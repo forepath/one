@@ -20,7 +20,7 @@ ENV VERSION=${VERSION}
 ENV HOST=0.0.0.0
 ENV PORT=3300
 ENV NVM_DIR=/home/agenstra/.nvm
-ENV NODE_VERSION=24.22.1
+ENV NODE_VERSION=26.13.1
 ENV HOME=/home/agenstra
 ENV PATH="/home/agenstra/.nvm/versions/node/v${NODE_VERSION}/bin:${PATH}"
 
@@ -34,6 +34,7 @@ RUN apt-get update && \
     curl \
     bash \
     ca-certificates \
+    libatomic1 \
     util-linux && \
     groupadd --gid "${APP_GID}" agenstra && \
     useradd --uid "${APP_UID}" --gid "${APP_GID}" --create-home --home-dir /home/agenstra --shell /bin/bash agenstra && \

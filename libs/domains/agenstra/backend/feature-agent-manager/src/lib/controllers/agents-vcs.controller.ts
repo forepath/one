@@ -1,4 +1,16 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+} from '@nestjs/common';
 
 import { CommitDto } from '../dto/commit.dto';
 import { CreateBranchDto } from '../dto/create-branch.dto';
@@ -53,7 +65,7 @@ export class AgentsVcsController {
     @Query('path') filePath: string,
   ): Promise<GitDiffDto> {
     if (!filePath) {
-      throw new Error('File path is required');
+      throw new BadRequestException('File path is required');
     }
 
     return await this.agentsVcsService.getFileDiff(agentId, filePath);

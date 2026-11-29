@@ -1,4 +1,4 @@
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter, withRouterConfig } from '@angular/router';
 import {
@@ -36,6 +36,7 @@ import {
   provideFpcDensity,
   provideFpcOverlayPortal,
 } from '@forepath/shared/frontend/ui-components';
+import type { BaseEnvironment } from '@forepath/shared/frontend/util-configuration';
 import { createCookieConsentConfig } from '@forepath/shared/frontend/util-cookie-consent';
 import { provideStore } from '@ngrx/store';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
@@ -174,6 +175,7 @@ export const appConfig: ApplicationConfig = {
     provideOidc(),
     // Provide HTTP client with auth interceptor (API key, OIDC access token, or users / SAML session JWT)
     provideHttpClient(
+      withXhr(),
       withInterceptors([getBillingTenantInterceptor(), getAuthInterceptor(), getUsersSessionInvalidationInterceptor()]),
     ),
     // NgRx Store - base store required at root level
@@ -210,7 +212,27 @@ export const appConfig: ApplicationConfig = {
       ],
       withRouterConfig({ paramsInheritanceStrategy: 'always' }),
     ),
-    ...(environment.cookieConsent.enabled ? [provideNgcCookieConsent(createCookieConsentConfig(environment))] : []),
     provideLocale(),
   ],
 };
+
+/**
+ * Completes {@link appConfig} with the environment loaded at runtime. Cookie consent is decided by that
+ * environment, the same one `AppComponent` reads, not by the build-time one: the Agenstra and Forepath
+ * billing consoles reuse this config with their own environments, which enable the banner.
+ */
+export function withRuntimeEnvironment(
+  config: ApplicationConfig,
+  runtimeEnvironment: BaseEnvironment,
+): ApplicationConfig {
+  return {
+    ...config,
+    providers: [
+      ...config.providers,
+      { provide: ENVIRONMENT, useValue: runtimeEnvironment },
+      ...(runtimeEnvironment.cookieConsent.enabled
+        ? [provideNgcCookieConsent(createCookieConsentConfig(runtimeEnvironment))]
+        : []),
+    ],
+  };
+}
