@@ -13,7 +13,7 @@
   "tags": ["domain:decabill", "type:app", "scope:frontend"],
   "targets": {
     "build": {
-      "executor": "@angular-devkit/build-angular:application",
+      "executor": "@angular/build:application",
       "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
       "options": {
@@ -101,7 +101,7 @@
     },
     "serve": {
       "continuous": true,
-      "executor": "@angular-devkit/build-angular:dev-server",
+      "executor": "@angular/build:dev-server",
       "defaultConfiguration": "development",
       "options": {
         "hmr": false,
@@ -117,7 +117,7 @@
       }
     },
     "extract-i18n-angular": {
-      "executor": "@angular-devkit/build-angular:extract-i18n",
+      "executor": "@angular/build:extract-i18n",
       "options": {
         "buildTarget": "decabill-frontend-landingpage:build",
         "outputPath": "apps/decabill/frontend-landingpage/src/i18n"

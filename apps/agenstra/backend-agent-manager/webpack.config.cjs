@@ -1,20 +1,42 @@
-const { composePlugins, withNx } = require('@nx/webpack');
+const { NxAppWebpackPlugin } = require('@nx/webpack/app-plugin');
+const { join } = require('path');
 
-// Nx plugins for webpack.
-module.exports = composePlugins(
-  withNx({
-    target: 'node',
-  }),
-  (config) => {
-    config.output = {
-      ...config.output,
-      ...(process.env.NODE_ENV !== 'production' && {
-        devtoolModuleFilenameTemplate: '[absolute-resource-path]',
-      }),
-    };
-    config.devtool = 'source-map';
+const isProduction = process.env.NODE_ENV === 'production';
+
+module.exports = {
+  output: {
+    path: join(__dirname, '../../../dist/apps/agenstra/backend-agent-manager'),
+    library: { type: 'commonjs' },
+    ...(!isProduction && {
+      devtoolModuleFilenameTemplate: '[absolute-resource-path]',
+    }),
+  },
+  plugins: [
     // Leave `@opencode-ai/sdk` as a runtime ESM import (see OpenCodeClientFactory webpackIgnore).
     // Do not externalize as commonjs — the package only declares "import" exports.
-    return config;
-  },
-);
+    new NxAppWebpackPlugin({
+      target: 'node',
+      compiler: 'tsc',
+      main: './src/main.ts',
+      tsConfig: './tsconfig.app.json',
+      assets: [
+        './src/assets',
+        './src/migrations',
+        {
+          glob: '**/*',
+          input: './worker-desktop',
+          output: 'worker-desktop',
+        },
+        {
+          glob: '**/*',
+          input: './worker-microvm',
+          output: 'worker-microvm',
+        },
+      ],
+      outputHashing: 'none',
+      optimization: false,
+      sourceMap: true,
+      generatePackageJson: true,
+    }),
+  ],
+};

@@ -1,20 +1,51 @@
-const { composePlugins, withNx } = require('@nx/webpack');
+const { NxAppWebpackPlugin } = require('@nx/webpack/app-plugin');
+const { join } = require('path');
 
-// Nx plugins for webpack.
-module.exports = composePlugins(
-  withNx({
-    target: 'node',
-  }),
-  (config) => {
-    config.output = {
-      ...config.output,
-      ...(process.env.NODE_ENV !== 'production' && {
-        devtoolModuleFilenameTemplate: '[absolute-resource-path]',
-      }),
-    };
-    config.devtool = 'source-map';
-    // Update the webpack config as needed here.
-    // e.g. `config.plugins.push(new MyPlugin())`
-    return config;
+const isProduction = process.env.NODE_ENV === 'production';
+
+module.exports = {
+  output: {
+    path: join(
+      __dirname,
+      '../../../dist/apps/agenstra/backend-agent-controller',
+    ),
+    library: { type: 'commonjs' },
+    ...(!isProduction && {
+      devtoolModuleFilenameTemplate: '[absolute-resource-path]',
+    }),
   },
-);
+  plugins: [
+    new NxAppWebpackPlugin({
+      target: 'node',
+      compiler: 'tsc',
+      main: './src/main.ts',
+      tsConfig: './tsconfig.app.json',
+      assets: [
+        './src/assets',
+        './src/migrations',
+        {
+          glob: '*.template.html',
+          input:
+            'libs/domains/shared/backend/feature-notifications/src/lib/templates',
+          output: 'templates',
+        },
+        {
+          glob: '*.template.txt',
+          input:
+            'libs/domains/shared/backend/feature-notifications/src/lib/templates',
+          output: 'templates',
+        },
+        {
+          glob: 'email-layout.partial.html',
+          input:
+            'libs/domains/shared/backend/feature-notifications/src/lib/templates',
+          output: 'templates',
+        },
+      ],
+      outputHashing: 'none',
+      optimization: false,
+      sourceMap: true,
+      generatePackageJson: true,
+    }),
+  ],
+};

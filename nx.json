@@ -35,6 +35,13 @@
         "buildTarget": "docker:build",
         "runTarget": "docker:run"
       }
+    },
+    {
+      "plugin": "@nx/webpack/plugin",
+      "include": ["apps/**/backend-*/webpack.config.cjs"],
+      "options": {
+        "buildTargetName": "build"
+      }
     }
   ],
   "targetDefaults": {
@@ -69,12 +76,7 @@
         "{workspaceRoot}/tools/eslint-rules/**/*"
       ]
     },
-    "@angular-devkit/build-angular:application": {
-      "cache": true,
-      "dependsOn": ["^build"],
-      "inputs": ["production", "^production"]
-    },
-    "@nx/webpack:webpack": {
+    "@angular/build:application": {
       "cache": true,
       "dependsOn": ["^build"],
       "inputs": ["production", "^production"]
@@ -92,11 +94,6 @@
         "{workspaceRoot}/package-lock.json"
       ],
       "outputs": ["{workspaceRoot}/dist/sboms/{projectName}.cdx.json"]
-    },
-    "@angular/build:application": {
-      "cache": true,
-      "dependsOn": ["^build"],
-      "inputs": ["production", "^production"]
     },
     "build-storybook": {
       "cache": true,

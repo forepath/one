@@ -25,7 +25,7 @@
       }
     },
     "build": {
-      "executor": "@angular-devkit/build-angular:application",
+      "executor": "@angular/build:application",
       "dependsOn": ["generate-docs"],
       "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
@@ -148,7 +148,7 @@
     },
     "serve": {
       "continuous": true,
-      "executor": "@angular-devkit/build-angular:dev-server",
+      "executor": "@angular/build:dev-server",
       "defaultConfiguration": "development",
       "options": {
         "hmr": false,
@@ -164,7 +164,7 @@
       }
     },
     "extract-i18n-angular": {
-      "executor": "@angular-devkit/build-angular:extract-i18n",
+      "executor": "@angular/build:extract-i18n",
       "options": {
         "buildTarget": "agenstra-frontend-docs:build",
         "outputPath": "apps/shared/frontend-docs/src/i18n"
