@@ -1870,6 +1870,7 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
     const resolvedContextInjection = this.capContextInjectionToScopes(
       (await this.autoContextResolverService.resolve({
         clientId,
+        agentId,
         prompt: promptForAutoContext,
         contextInjection,
         workspaceAutoEnrichEnabledGlobal,

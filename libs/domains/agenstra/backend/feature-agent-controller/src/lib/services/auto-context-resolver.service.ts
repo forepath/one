@@ -34,6 +34,8 @@ interface ContextInjectionPayload {
 
 interface AutoContextResolveInput {
   clientId: string;
+  /** Agent the message goes to; enrichment metrics are recorded for it. */
+  agentId?: string;
   prompt: string;
   contextInjection: ContextInjectionPayload;
   /**
@@ -144,13 +146,21 @@ export class AutoContextResolverService {
 
     if ((output.knowledgeContexts?.length ?? 0) > 0) {
       const totalChars = (output.knowledgeContexts ?? []).reduce((sum, ctx) => sum + ctx.length, 0);
+      // Statistics agents are unique per agent id: a shared placeholder id collided across workspaces, so
+      // enrichment without a known agent is not recorded.
       const metricsAgentId =
-        output.environmentIds?.find((environmentId) => environmentId.trim().length > 0) ??
-        '00000000-0000-0000-0000-000000000000';
+        input.agentId?.trim() || output.environmentIds?.find((environmentId) => environmentId.trim().length > 0);
 
-      this.statisticsService
-        .recordAutoContextEnrichment(input.clientId, metricsAgentId, output.knowledgeContexts?.length ?? 0, totalChars)
-        .catch(() => undefined);
+      if (metricsAgentId) {
+        this.statisticsService
+          .recordAutoContextEnrichment(
+            input.clientId,
+            metricsAgentId,
+            output.knowledgeContexts?.length ?? 0,
+            totalChars,
+          )
+          .catch(() => undefined);
+      }
     }
 
     return output;

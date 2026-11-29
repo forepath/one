@@ -24,6 +24,8 @@ import { AgenstraSearchIndexService } from '../search/agenstra-search-index.serv
 import type { AgenstraSearchEntityType } from '../search/agenstra-search.types';
 
 const MAX_SEARCH_LENGTH = 200;
+/** Search hits fetched as candidates when SQL filters still apply (well below OpenSearch's 10,000 window). */
+const STATISTICS_SEARCH_CANDIDATE_LIMIT = 1000;
 
 function escapeIlikePattern(value: string): string {
   return value.replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');
@@ -80,6 +82,33 @@ export class StatisticsRepository {
     });
 
     return rows.map((row) => row.originalClientId);
+  }
+
+  /**
+   * OpenSearch paging for a statistics search. When SQL still filters the hits (time window, type, agent),
+   * paging in OpenSearch would drop matches and miscount, so the candidates are fetched unpaged instead.
+   */
+  private searchWindow(limit: number, offset: number, sqlFiltered: boolean): { limit: number; offset: number } {
+    return sqlFiltered ? { limit: STATISTICS_SEARCH_CANDIDATE_LIMIT, offset: 0 } : { limit, offset };
+  }
+
+  /**
+   * Orders the SQL rows by search relevance and pages them. Unfiltered searches were paged by OpenSearch and
+   * report its total; filtered searches page here and report how many candidates passed the SQL filters.
+   */
+  private pageSearchMatches(
+    search: { ids: string[]; total: number },
+    rows: Array<{ id: string }>,
+    options: { limit: number; offset: number; sqlFiltered: boolean; sqlTotal: number },
+  ): { ids: string[]; total: number } {
+    const present = new Set(rows.map((row) => row.id));
+    const ordered = search.ids.filter((id) => present.has(id));
+
+    if (!options.sqlFiltered) {
+      return { ids: ordered, total: search.total };
+    }
+
+    return { ids: ordered.slice(options.offset, options.offset + options.limit), total: options.sqlTotal };
   }
 
   /**
@@ -428,7 +457,16 @@ export class StatisticsRepository {
     const sanitized = sanitizeSearch(search);
 
     if (sanitized) {
-      const openSearchIds = await this.trySearchIds('chat-io', sanitized, statisticsClientIds, limit, offset);
+      // Filters applied in SQL after the search: fetch candidates unpaged, then page what passes them.
+      const sqlFiltered = Boolean(agentId || from || to || direction || interactionKind);
+      const window = this.searchWindow(limit, offset, sqlFiltered);
+      const openSearchIds = await this.trySearchIds(
+        'chat-io',
+        sanitized,
+        statisticsClientIds,
+        window.limit,
+        window.offset,
+      );
 
       if (openSearchIds) {
         if (openSearchIds.ids.length === 0) {
@@ -461,13 +499,10 @@ export class StatisticsRepository {
         const total = await countQb.getCount();
         const dataQb = applyChatIoWhere(this.statisticsChatIo.createQueryBuilder('cio'));
         const rowsPlain = await dataQb.orderBy('cio.occurred_at', 'DESC').getMany();
-        const byId = new Map(rowsPlain.map((row) => [row.id, row]));
-        const ordered = openSearchIds.ids
-          .map((id) => byId.get(id))
-          .filter((row): row is StatisticsChatIoEntity => Boolean(row));
-        const rows = ordered.length === 0 ? [] : await this.loadChatIoWithRelations(ordered.map((row) => row.id));
+        const page = this.pageSearchMatches(openSearchIds, rowsPlain, { limit, offset, sqlFiltered, sqlTotal: total });
+        const rows = page.ids.length === 0 ? [] : await this.loadChatIoWithRelations(page.ids);
 
-        return { rows, total: total || openSearchIds.total };
+        return { rows, total: page.total };
       }
     }
 
@@ -676,7 +711,16 @@ export class StatisticsRepository {
     const sanitized = sanitizeSearch(search);
 
     if (sanitized) {
-      const openSearchIds = await this.trySearchIds('filter-drops', sanitized, statisticsClientIds, limit, offset);
+      // Filters applied in SQL after the search: fetch candidates unpaged, then page what passes them.
+      const sqlFiltered = Boolean(agentId || filterType || from || to);
+      const window = this.searchWindow(limit, offset, sqlFiltered);
+      const openSearchIds = await this.trySearchIds(
+        'filter-drops',
+        sanitized,
+        statisticsClientIds,
+        window.limit,
+        window.offset,
+      );
 
       if (openSearchIds) {
         if (openSearchIds.ids.length === 0) {
@@ -707,13 +751,10 @@ export class StatisticsRepository {
         const rowsPlain = await applyFilterDropsWhere(this.statisticsChatFilterDrops.createQueryBuilder('fd'))
           .orderBy('fd.occurred_at', 'DESC')
           .getMany();
-        const byId = new Map(rowsPlain.map((row) => [row.id, row]));
-        const ordered = openSearchIds.ids
-          .map((id) => byId.get(id))
-          .filter((row): row is StatisticsChatFilterDropEntity => Boolean(row));
-        const rows = ordered.length === 0 ? [] : await this.loadFilterDropsWithRelations(ordered.map((row) => row.id));
+        const page = this.pageSearchMatches(openSearchIds, rowsPlain, { limit, offset, sqlFiltered, sqlTotal: total });
+        const rows = page.ids.length === 0 ? [] : await this.loadFilterDropsWithRelations(page.ids);
 
-        return { rows, total: total || openSearchIds.total };
+        return { rows, total: page.total };
       }
     }
 
@@ -869,7 +910,16 @@ export class StatisticsRepository {
     const sanitized = sanitizeSearch(search);
 
     if (sanitized) {
-      const openSearchIds = await this.trySearchIds('filter-flags', sanitized, statisticsClientIds, limit, offset);
+      // Filters applied in SQL after the search: fetch candidates unpaged, then page what passes them.
+      const sqlFiltered = Boolean(agentId || filterType || from || to);
+      const window = this.searchWindow(limit, offset, sqlFiltered);
+      const openSearchIds = await this.trySearchIds(
+        'filter-flags',
+        sanitized,
+        statisticsClientIds,
+        window.limit,
+        window.offset,
+      );
 
       if (openSearchIds) {
         if (openSearchIds.ids.length === 0) {
@@ -900,13 +950,10 @@ export class StatisticsRepository {
         const rowsPlain = await applyWhere(this.statisticsChatFilterFlags.createQueryBuilder('ff'))
           .orderBy('ff.occurred_at', 'DESC')
           .getMany();
-        const byId = new Map(rowsPlain.map((row) => [row.id, row]));
-        const ordered = openSearchIds.ids
-          .map((id) => byId.get(id))
-          .filter((row): row is StatisticsChatFilterFlagEntity => Boolean(row));
-        const rows = ordered.length === 0 ? [] : await this.loadFilterFlagsWithRelations(ordered.map((row) => row.id));
+        const page = this.pageSearchMatches(openSearchIds, rowsPlain, { limit, offset, sqlFiltered, sqlTotal: total });
+        const rows = page.ids.length === 0 ? [] : await this.loadFilterFlagsWithRelations(page.ids);
 
-        return { rows, total: total || openSearchIds.total };
+        return { rows, total: page.total };
       }
     }
 
@@ -1067,7 +1114,16 @@ export class StatisticsRepository {
     ];
 
     if (sanitized) {
-      const openSearchIds = await this.trySearchIds('entity-events', sanitized, statisticsClientIds, limit, offset);
+      // Filters applied in SQL after the search: fetch candidates unpaged, then page what passes them.
+      const sqlFiltered = Boolean(entityType || eventType || from || to);
+      const window = this.searchWindow(limit, offset, sqlFiltered);
+      const openSearchIds = await this.trySearchIds(
+        'entity-events',
+        sanitized,
+        statisticsClientIds,
+        window.limit,
+        window.offset,
+      );
 
       if (openSearchIds) {
         if (openSearchIds.ids.length === 0) {
@@ -1089,13 +1145,10 @@ export class StatisticsRepository {
 
         const total = await qb.getCount();
         const rowsPlain = await qb.orderBy('e.occurred_at', 'DESC').getMany();
-        const byId = new Map(rowsPlain.map((row) => [row.id, row]));
-        const ordered = openSearchIds.ids
-          .map((id) => byId.get(id))
-          .filter((row): row is StatisticsEntityEventEntity => Boolean(row));
-        const rows = ordered.length === 0 ? [] : await this.loadEntityEventsWithRelations(ordered.map((row) => row.id));
+        const page = this.pageSearchMatches(openSearchIds, rowsPlain, { limit, offset, sqlFiltered, sqlTotal: total });
+        const rows = page.ids.length === 0 ? [] : await this.loadEntityEventsWithRelations(page.ids);
 
-        return { rows, total: total || openSearchIds.total };
+        return { rows, total: page.total };
       }
     }
 

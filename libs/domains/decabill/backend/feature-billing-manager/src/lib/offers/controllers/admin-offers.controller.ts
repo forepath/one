@@ -5,7 +5,6 @@ import {
   Controller,
   Delete,
   Get,
-  Header,
   Param,
   ParseIntPipe,
   ParseUUIDPipe,
@@ -178,7 +177,6 @@ export class AdminOffersController {
 
   @Get(':id/pdf')
   @RequireScopes('offers:admin')
-  @Header('Content-Type', 'application/pdf')
   async downloadPdf(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string): Promise<StreamableFile> {
     const { buffer, filename } = await this.offersAdminService.readPdf(id);
 

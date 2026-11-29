@@ -35,6 +35,7 @@ import { ProviderRegistryService } from '../services/provider-registry.service';
 import { ProviderServerTypesService } from '../services/provider-server-types.service';
 import type { RequestWithUser } from '../utils/billing-access.utils';
 import { canViewInternalPricing } from '../utils/internal-pricing-visibility.util';
+import { isPostgresForeignKeyViolation } from '../utils/postgres-foreign-key-violation.util';
 import {
   getProvidersEnvDefaultFieldKeys,
   getProvidersEnvDefaultFields,
@@ -312,7 +313,18 @@ export class ServiceTypesController {
   @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) {
-    await this.serviceTypesRepository.delete(id);
+    try {
+      await this.serviceTypesRepository.delete(id);
+    } catch (error: unknown) {
+      // Plans (also inactive ones), subscription items and backorders keep their service type.
+      if (isPostgresForeignKeyViolation(error)) {
+        throw new BadRequestException(
+          'Service type is still referenced by service plans or subscriptions and cannot be deleted; deactivate it instead',
+        );
+      }
+
+      throw error;
+    }
   }
 
   private resolveProvidersForPersist(dto: {

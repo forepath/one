@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PDFDocument } from 'pdf-lib';
+import { decodePDFRawStream, PDFDocument, PDFName, PDFRawStream } from 'pdf-lib';
 
 import type {
   SupplierInvoiceParsePreviewLineDto,
@@ -39,20 +39,20 @@ export class EInvoiceInboundParseService {
 
   private async extractXmlFromPdf(buffer: Buffer, warnings: string[]): Promise<string | null> {
     try {
-      const pdfDoc = await PDFDocument.load(buffer, { ignoreEncryption: true });
-      const attachments = pdfDoc.context.enumerateIndirectObjects();
+      const pdfDoc = await PDFDocument.load(buffer, { ignoreEncryption: true, updateMetadata: false });
+      const embeddedFileType = PDFName.of('EmbeddedFile');
 
-      for (const [, object] of attachments) {
-        const dict = object as { get?: (key: unknown) => unknown };
-        const stream = dict?.get?.(pdfDoc.context.obj('EmbeddedFile'));
+      // ZUGFeRD / Factur-X / XRechnung attach the XML as an embedded file stream (referenced from the
+      // EmbeddedFiles name tree and /AF). Streams are usually Flate-compressed, so decode before reading.
+      for (const [, object] of pdfDoc.context.enumerateIndirectObjects()) {
+        if (!(object instanceof PDFRawStream) || object.dict.get(PDFName.of('Type')) !== embeddedFileType) {
+          continue;
+        }
 
-        if (stream && typeof (stream as { getContents?: () => Uint8Array }).getContents === 'function') {
-          const contents = (stream as { getContents: () => Uint8Array }).getContents();
-          const text = Buffer.from(contents).toString('utf8');
+        const text = Buffer.from(decodePDFRawStream(object).decode()).toString('utf8');
 
-          if (text.includes('CrossIndustryInvoice')) {
-            return text;
-          }
+        if (text.includes('CrossIndustryInvoice')) {
+          return text;
         }
       }
     } catch {

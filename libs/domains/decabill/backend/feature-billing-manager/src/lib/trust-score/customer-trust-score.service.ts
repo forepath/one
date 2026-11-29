@@ -92,11 +92,11 @@ export class CustomerTrustScoreService {
     );
     const level = this.resolveLevel(score);
     const computedAt = new Date();
-    const updatedProfile = await this.customerProfilesRepository.update(profile.id, {
-      trustScore: score,
-      trustLevel: level,
-      trustScoreUpdatedAt: computedAt,
-    });
+    const snapshot = { trustScore: score, trustLevel: level, trustScoreUpdatedAt: computedAt };
+
+    await this.customerProfilesRepository.saveTrustScoreSnapshot(profile.id, snapshot);
+
+    const updatedProfile: CustomerProfileEntity = { ...profile, ...snapshot };
 
     if (profile.trustLevel && profile.trustLevel !== level) {
       this.billingNotificationPublisher.publish(

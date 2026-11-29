@@ -135,6 +135,18 @@ export class CustomerProfilesRepository {
     return await this.repository.save(entity);
   }
 
+  /**
+   * Stores the trust score snapshot of a profile the caller already loaded through a tenant-scoped read.
+   * Unlike `update`, it does not re-resolve the profile through its user, so profiles whose user was deleted
+   * (still reachable via search results) do not fail.
+   */
+  async saveTrustScoreSnapshot(
+    id: string,
+    snapshot: Pick<CustomerProfileEntity, 'trustScore' | 'trustLevel' | 'trustScoreUpdatedAt'>,
+  ): Promise<void> {
+    await this.repository.update({ id }, snapshot);
+  }
+
   async delete(id: string): Promise<void> {
     await this.findByIdOrThrow(id);
     await this.repository.delete(id);

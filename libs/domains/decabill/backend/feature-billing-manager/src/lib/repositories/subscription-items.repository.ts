@@ -212,9 +212,11 @@ export class SubscriptionItemsRepository {
   }
 
   /**
-   * Returns items still awaiting server provisioning: pending, without a provider reference,
-   * on an active subscription, and backed by a provider that provisions servers. Used by the
-   * provisioning coordinator to enqueue provisioning unit jobs.
+   * Returns items still awaiting provisioning: pending, without a provider reference, on an active
+   * subscription. Used by the provisioning coordinator to enqueue provisioning unit jobs. The unit job
+   * decides per item: server providers provision, everything else (no provider, providers without
+   * provisioning) is marked active. The provider may come from the item's config snapshot, so it is not
+   * filtered here.
    */
   async findPendingProvisioningIds(limit = 100): Promise<string[]> {
     const qb = this.repository
@@ -222,11 +224,9 @@ export class SubscriptionItemsRepository {
       .select('item.id', 'id')
       .innerJoin('item.subscription', 'sub')
       .innerJoin('users', 'user', 'user.id = sub.user_id')
-      .innerJoin('item.serviceType', 'st')
       .where('item.provisioning_status = :status', { status: 'pending' })
       .andWhere('item.provider_reference IS NULL')
       .andWhere('sub.status = :subStatus', { subStatus: SubscriptionStatus.ACTIVE })
-      .andWhere('st.provider IN (:...providers)', { providers: ['hetzner', 'digital-ocean'] })
       .orderBy('item.created_at', 'ASC')
       .take(limit);
 

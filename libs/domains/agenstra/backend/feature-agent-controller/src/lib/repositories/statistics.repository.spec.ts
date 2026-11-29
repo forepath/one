@@ -166,4 +166,73 @@ describe('StatisticsRepository filter breakdowns', () => {
     });
     expect(dropsQb.getRawMany).not.toHaveBeenCalled();
   });
+
+  describe('search with SQL-side filters (entity events)', () => {
+    const ids = Array.from({ length: 6 }, (_, i) => `ev-${i}`);
+    const build = (sqlRowIds: string[]) => {
+      const qb = createMockQb();
+
+      qb.getCount.mockResolvedValue(sqlRowIds.length);
+      qb.getMany.mockResolvedValue(sqlRowIds.map((id) => ({ id })));
+
+      const eventsRepo = { createQueryBuilder: jest.fn().mockReturnValue(qb) };
+      const unused = {} as never;
+      const repo = new StatisticsRepository(
+        unused,
+        unused,
+        unused,
+        unused,
+        unused,
+        unused,
+        unused,
+        unused,
+        eventsRepo as never,
+      );
+      const trySearchIds = jest.spyOn(repo as never, 'trySearchIds' as never);
+
+      jest
+        .spyOn(repo as never, 'loadEntityEventsWithRelations' as never)
+        .mockImplementation((async (loaded: string[]) => loaded.map((id) => ({ id }))) as never);
+
+      return { repo, trySearchIds };
+    };
+
+    it('pages in OpenSearch and reports its total when nothing else filters', async () => {
+      const { repo, trySearchIds } = build(['ev-2', 'ev-3']);
+
+      trySearchIds.mockResolvedValue({ ids: ['ev-2', 'ev-3'], total: 40 } as never);
+
+      const result = await repo.queryEntityEvents({
+        statisticsClientIds: ['sc-1'],
+        search: 'e2e',
+        limit: 2,
+        offset: 2,
+      });
+
+      expect(trySearchIds).toHaveBeenCalledWith('entity-events', 'e2e', ['sc-1'], 2, 2);
+      expect(result.rows.map((row) => row.id)).toEqual(['ev-2', 'ev-3']);
+      expect(result.total).toBe(40);
+    });
+
+    // Paging in OpenSearch first and filtering the page by time afterwards returned `data: []` with a
+    // non-zero total.
+    it('fetches candidates unpaged and pages after the time window when one is set', async () => {
+      const { repo, trySearchIds } = build(['ev-1', 'ev-3', 'ev-5']);
+
+      trySearchIds.mockResolvedValue({ ids, total: ids.length } as never);
+
+      const result = await repo.queryEntityEvents({
+        statisticsClientIds: ['sc-1'],
+        search: 'e2e',
+        from: '2026-11-01T00:00:00Z',
+        to: '2026-11-30T00:00:00Z',
+        limit: 2,
+        offset: 1,
+      });
+
+      expect(trySearchIds).toHaveBeenCalledWith('entity-events', 'e2e', ['sc-1'], 1000, 0);
+      expect(result.rows.map((row) => row.id)).toEqual(['ev-3', 'ev-5']);
+      expect(result.total).toBe(3);
+    });
+  });
 });

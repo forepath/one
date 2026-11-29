@@ -147,7 +147,7 @@ describe('SubscriptionItemsRepository', () => {
     expect(result).toEqual(items);
   });
 
-  it('findPendingProvisioningIds returns ids of pending server items', async () => {
+  it('findPendingProvisioningIds returns ids of all pending items on active subscriptions', async () => {
     mockGetRawMany.mockResolvedValue([{ id: 'item-1' }, { id: 'item-2' }]);
 
     const result = await runWithTenantId('default', () => repository.findPendingProvisioningIds(50));
@@ -156,9 +156,9 @@ describe('SubscriptionItemsRepository', () => {
     expect(mockWhere).toHaveBeenCalledWith('item.provisioning_status = :status', { status: 'pending' });
     expect(mockAndWhere).toHaveBeenCalledWith('item.provider_reference IS NULL');
     expect(mockAndWhere).toHaveBeenCalledWith('sub.status = :subStatus', { subStatus: 'active' });
-    expect(mockAndWhere).toHaveBeenCalledWith('st.provider IN (:...providers)', {
-      providers: ['hetzner', 'digital-ocean'],
-    });
+    // The unit job decides per item (provider may come from the config snapshot); items of service types
+    // without server provisioning must reach it too, or they stay pending forever.
+    expect(mockAndWhere).not.toHaveBeenCalledWith('st.provider IN (:...providers)', expect.anything());
     expect(mockTake).toHaveBeenCalledWith(50);
   });
 
