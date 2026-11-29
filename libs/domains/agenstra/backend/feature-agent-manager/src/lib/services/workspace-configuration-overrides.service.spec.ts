@@ -54,6 +54,66 @@ describe('WorkspaceConfigurationOverridesService', () => {
     );
   });
 
+  describe('secret settings', () => {
+    it('never returns credential values, only whether one is set', async () => {
+      process.env.GIT_TOKEN = 'env-token-value';
+      delete process.env.GIT_PASSWORD;
+      repository.findAll.mockResolvedValue([
+        {
+          id: '1',
+          settingKey: 'gitPrivateKey',
+          value: '-----BEGIN KEY-----',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        } as any,
+      ]);
+
+      const settings = await service.getEffectiveSettings();
+      const byKey = Object.fromEntries(settings.map((entry) => [entry.settingKey, entry]));
+
+      expect(byKey['gitPrivateKey']).toEqual(
+        expect.objectContaining({ isSecret: true, hasValue: true, source: 'override', hasOverride: true }),
+      );
+      expect(byKey['gitToken']).toEqual(
+        expect.objectContaining({ isSecret: true, hasValue: true, source: 'default_env' }),
+      );
+      expect(byKey['gitPassword']).toEqual(
+        expect.objectContaining({ isSecret: true, hasValue: false, source: 'unset' }),
+      );
+
+      for (const key of ['gitPrivateKey', 'gitToken', 'gitPassword']) {
+        expect(byKey[key].value).toBeUndefined();
+      }
+
+      expect(JSON.stringify(settings)).not.toContain('BEGIN KEY');
+      expect(JSON.stringify(settings)).not.toContain('env-token-value');
+    });
+
+    it('keeps returning values of non-secret settings', async () => {
+      process.env.GIT_USERNAME = 'bot';
+      repository.findAll.mockResolvedValue([]);
+
+      const settings = await service.getEffectiveSettings();
+
+      expect(settings.find((entry) => entry.settingKey === 'gitUsername')).toEqual(
+        expect.objectContaining({ value: 'bot', isSecret: false, hasValue: true }),
+      );
+    });
+
+    it('stores a secret override but does not echo it back', async () => {
+      repository.upsert.mockResolvedValue({} as any);
+
+      const response = await service.upsertOverride('gitToken', 'new-secret-token');
+
+      expect(repository.upsert).toHaveBeenCalledWith('gitToken', 'new-secret-token');
+      expect(process.env.GIT_TOKEN).toBe('new-secret-token');
+      expect(response).toEqual(
+        expect.objectContaining({ settingKey: 'gitToken', isSecret: true, hasValue: true, hasOverride: true }),
+      );
+      expect(response.value).toBeUndefined();
+    });
+  });
+
   it('upserts override and mutates process.env', async () => {
     repository.upsert.mockResolvedValue({
       id: '1',

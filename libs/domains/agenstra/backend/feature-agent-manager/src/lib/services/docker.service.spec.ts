@@ -1713,6 +1713,36 @@ describe('DockerService', () => {
       expect(result).toBe('test output');
     });
 
+    describe('output whitespace', () => {
+      const runWithOutput = async (text: string, options?: { preserveLeadingWhitespace?: boolean }) => {
+        mockContainer.inspect.mockResolvedValue({});
+        const outputData = frame(1, text);
+
+        mockStream.on = jest.fn((event: string, callback: (chunk?: Buffer) => void) => {
+          if (event === 'data') {
+            setTimeout(() => callback(outputData), 5);
+          } else if (event === 'end') {
+            setTimeout(() => callback(), 10);
+          }
+
+          return mockStream;
+        });
+
+        return service.sendCommandToContainer(containerId, 'git status --porcelain', undefined, false, options);
+      };
+
+      it('trims the output on both sides by default', async () => {
+        await expect(runWithOutput(' M src/a.ts\n?? b.ts\n')).resolves.toBe('M src/a.ts\n?? b.ts');
+      });
+
+      // Porcelain status codes start with a space for unstaged changes (" M file").
+      it('keeps leading whitespace when asked to', async () => {
+        await expect(runWithOutput(' M src/a.ts\n?? b.ts\n', { preserveLeadingWhitespace: true })).resolves.toBe(
+          ' M src/a.ts\n?? b.ts',
+        );
+      });
+    });
+
     it('appends explicit env entries (e.g. a fixed root PATH) to the exec environment', async () => {
       mockContainer.inspect.mockResolvedValue({});
       mockStream.on = jest.fn((event: string, callback: () => void) => {

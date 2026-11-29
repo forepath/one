@@ -233,7 +233,8 @@ export class AgentTaskRunnerService {
   ): Promise<AgentTaskRunHandoffDelivery> {
     const run = handoff.sourceTaskRunId
       ? await this.runRepo.findOne({
-          where: { id: handoff.sourceTaskRunId, taskId: handoff.sourceTaskId ?? undefined },
+          // Narrow by task only when the handoff knows it (TypeORM 1.x rejects undefined condition values).
+          where: { id: handoff.sourceTaskRunId, ...(handoff.sourceTaskId ? { taskId: handoff.sourceTaskId } : {}) },
         })
       : null;
     const task = run ? await this.taskRepo.findOne({ where: { id: run.taskId } }) : null;

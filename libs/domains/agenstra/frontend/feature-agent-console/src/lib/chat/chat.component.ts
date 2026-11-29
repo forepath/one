@@ -5863,6 +5863,15 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
     }
   }
 
+  /** Credentials are write-only: a stored secret shows a hint instead of its value. */
+  getWorkspaceConfigurationPlaceholder(setting: WorkspaceConfigurationSettingResponseDto): string {
+    if (setting.isSecret && setting.hasValue) {
+      return $localize`:@@featureChat-workspaceConfigurationSecretPlaceholder:Stored value is hidden. Enter a new value to replace it.`;
+    }
+
+    return $localize`:@@featureChat-workspaceConfigurationValuePlaceholder:Enter override value`;
+  }
+
   onWorkspaceConfigurationValueChange(settingKey: WorkspaceConfigurationSettingKey, value: string): void {
     this.editingWorkspaceConfigurationValues.update((current) => ({ ...current, [settingKey]: value }));
   }

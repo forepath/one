@@ -2989,6 +2989,9 @@
       <trans-unit id="featureChat-workspaceConfigurationValuePlaceholder" datatype="html">
         <source>Enter override value</source>
         </trans-unit>
+      <trans-unit id="featureChat-workspaceConfigurationSecretPlaceholder" datatype="html">
+        <source>Stored value is hidden. Enter a new value to replace it.</source>
+        </trans-unit>
       <trans-unit id="featureChat-saveWorkspaceConfigurationTitle" datatype="html">
         <source>Save override</source>
         </trans-unit>

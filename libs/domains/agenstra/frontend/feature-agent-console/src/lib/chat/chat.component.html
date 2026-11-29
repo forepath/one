@@ -2991,16 +2991,14 @@
                             [rows]="5"
                             [value]="getEditingWorkspaceConfigurationValue(setting)"
                             (valueChange)="onWorkspaceConfigurationValueChange(setting.settingKey, $event)"
-                            i18n-placeholder="@@featureChat-workspaceConfigurationValuePlaceholder"
-                            placeholder="Enter override value"
+                            [placeholder]="getWorkspaceConfigurationPlaceholder(setting)"
                           />
                         } @else {
                           <fpc-form-control
                             [controlId]="'wc-' + setting.settingKey"
                             [value]="getEditingWorkspaceConfigurationValue(setting)"
                             (valueChange)="onWorkspaceConfigurationValueChange(setting.settingKey, $event)"
-                            i18n-placeholder="@@featureChat-workspaceConfigurationValuePlaceholder"
-                            placeholder="Enter override value"
+                            [placeholder]="getWorkspaceConfigurationPlaceholder(setting)"
                           />
                         }
                       </div>
