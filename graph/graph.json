@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-29T09:42:55.733Z",
+  "generatedAt": "2026-11-29T10:01:47.687Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -43377,11 +43377,6 @@
     },
     {
       "from": "project:decabill-frontend-billing-console",
-      "to": "project:decabill-frontend-data-access-billing-console",
-      "type": "depends_on"
-    },
-    {
-      "from": "project:decabill-frontend-billing-console",
       "to": "project:shared-frontend-data-access-action-center",
       "type": "depends_on"
     },
@@ -43403,6 +43398,11 @@
     {
       "from": "project:decabill-frontend-billing-console",
       "to": "project:shared-frontend-ui-components",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-billing-console",
+      "to": "project:decabill-frontend-data-access-billing-console",
       "type": "depends_on"
     },
     {
@@ -43512,11 +43512,6 @@
     },
     {
       "from": "project:agenstra-frontend-agent-console",
-      "to": "project:agenstra-frontend-data-access-agent-console",
-      "type": "depends_on"
-    },
-    {
-      "from": "project:agenstra-frontend-agent-console",
       "to": "project:agenstra-frontend-util-configuration",
       "type": "depends_on"
     },
@@ -43543,6 +43538,11 @@
     {
       "from": "project:agenstra-frontend-agent-console",
       "to": "project:shared-frontend-ui-components",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-agent-console",
+      "to": "project:agenstra-frontend-data-access-agent-console",
       "type": "depends_on"
     },
     {
