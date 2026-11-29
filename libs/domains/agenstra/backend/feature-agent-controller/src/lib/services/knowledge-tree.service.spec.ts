@@ -1,4 +1,5 @@
 import { ForbiddenException } from '@nestjs/common';
+import { IsNull } from 'typeorm';
 
 import {
   KnowledgeActionType,
@@ -88,6 +89,27 @@ describe('KnowledgeTreeService', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+  });
+
+  describe('nextSortOrder', () => {
+    it('numbers root nodes among the nodes without a parent', async () => {
+      nodeRepo.find.mockResolvedValueOnce([{ sortOrder: 4 }]);
+
+      await expect((service as any).nextSortOrder('c1', null)).resolves.toBe(5);
+      // TypeORM 1.x rejects a plain null condition; root siblings need IsNull().
+      expect(nodeRepo.find).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { clientId: 'c1', parentId: IsNull() } }),
+      );
+    });
+
+    it('numbers child nodes among the siblings of their parent', async () => {
+      nodeRepo.find.mockResolvedValueOnce([]);
+
+      await expect((service as any).nextSortOrder('c1', 'parent-1')).resolves.toBe(0);
+      expect(nodeRepo.find).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { clientId: 'c1', parentId: 'parent-1' } }),
+      );
+    });
   });
 
   describe('knowledge node webhooks', () => {
@@ -578,6 +600,10 @@ describe('KnowledgeTreeService', () => {
       expect(result.created).toHaveLength(1);
       expect(result.created[0].title).toBe('Guide');
       expect(result.created[0].content).toBe('# Hello');
+      // Root upload: siblings are the nodes without a parent (TypeORM 1.x rejects a plain null condition).
+      expect(nodeRepo.find).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { clientId: 'client-1', parentId: IsNull() } }),
+      );
     });
 
     it('numbers title when onConflict is number', async () => {

@@ -18,7 +18,7 @@ import {
   Optional,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { IsNull, Repository } from 'typeorm';
 
 import {
   CreateKnowledgeNodeDto,
@@ -152,7 +152,7 @@ export class KnowledgeTreeService {
       }
 
       visited.add(current);
-      const row = await this.knowledgeNodeRepo.findOne({ where: { id: current }, select: ['parentId'] });
+      const row = await this.knowledgeNodeRepo.findOne({ where: { id: current }, select: { parentId: true } });
 
       current = row?.parentId ?? null;
     }
@@ -186,8 +186,9 @@ export class KnowledgeTreeService {
 
   private async nextSortOrder(clientId: string, parentId?: string | null): Promise<number> {
     const siblings = await this.knowledgeNodeRepo.find({
-      where: { clientId, parentId: parentId ?? null },
-      select: ['sortOrder'],
+      // Root nodes have no parent: match SQL NULL explicitly (TypeORM 1.x rejects a plain null condition).
+      where: { clientId, parentId: parentId ?? IsNull() },
+      select: { sortOrder: true },
       order: { sortOrder: 'DESC' },
       take: 1,
     });
@@ -840,7 +841,8 @@ export class KnowledgeTreeService {
     }
 
     const siblings = await this.knowledgeNodeRepo.find({
-      where: { clientId: clientId!, parentId },
+      // Uploads to the root have no parent: match SQL NULL explicitly (TypeORM 1.x rejects a plain null condition).
+      where: { clientId: clientId!, parentId: parentId ?? IsNull() },
       order: { sortOrder: 'ASC', createdAt: 'ASC' },
     });
     const created: KnowledgeNodeResponseDto[] = [];

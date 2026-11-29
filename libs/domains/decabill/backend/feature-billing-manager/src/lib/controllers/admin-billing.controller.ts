@@ -494,7 +494,6 @@ export class AdminBillingController {
 
   @RequireScopes('invoices:admin')
   @Get('invoices/:invoiceRefId/pdf')
-  @Header('Content-Type', 'application/pdf')
   async downloadInvoicePdf(
     @Param('invoiceRefId', new ParseUUIDPipe({ version: '4' })) invoiceRefId: string,
     @Res({ passthrough: true }) res?: Response,
@@ -510,12 +509,11 @@ export class AdminBillingController {
 
     res?.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
 
-    return new StreamableFile(buffer);
+    return new StreamableFile(buffer, { type: 'application/pdf' });
   }
 
   @RequireScopes('invoices:admin')
   @Get('invoices/:invoiceRefId/void-document/pdf')
-  @Header('Content-Type', 'application/pdf')
   async downloadVoidDocumentPdf(
     @Param('invoiceRefId', new ParseUUIDPipe({ version: '4' })) invoiceRefId: string,
     @Res({ passthrough: true }) res?: Response,
@@ -531,12 +529,11 @@ export class AdminBillingController {
 
     res?.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
 
-    return new StreamableFile(buffer);
+    return new StreamableFile(buffer, { type: 'application/pdf' });
   }
 
   @RequireScopes('invoices:admin')
   @Get('invoices/:invoiceRefId/time-report/pdf')
-  @Header('Content-Type', 'application/pdf')
   async downloadTimeReportPdf(
     @Param('invoiceRefId', new ParseUUIDPipe({ version: '4' })) invoiceRefId: string,
     @Res({ passthrough: true }) res?: Response,
@@ -552,7 +549,7 @@ export class AdminBillingController {
 
     res?.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
 
-    return new StreamableFile(buffer);
+    return new StreamableFile(buffer, { type: 'application/pdf' });
   }
 
   @RequireScopes('invoices:admin')

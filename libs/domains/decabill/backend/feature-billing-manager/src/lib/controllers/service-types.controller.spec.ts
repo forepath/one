@@ -1,4 +1,6 @@
+import { BadRequestException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { QueryFailedError } from 'typeorm';
 
 import { ServiceTypeEntity } from '../entities/service-type.entity';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
@@ -334,6 +336,49 @@ describe('ServiceTypesController', () => {
       expect(mockMeterService.syncServiceTypeProviderMeters).toHaveBeenCalledWith(updatedRow);
       expect(response.providerDefaultsConfigured).toEqual({ HETZNER_API_TOKEN: false });
       expect(response).not.toHaveProperty('providerDefaults');
+    });
+  });
+
+  describe('remove', () => {
+    const build = async (deleteImpl: jest.Mock) => {
+      const moduleRef = await Test.createTestingModule({
+        controllers: [ServiceTypesController],
+        providers: [
+          { provide: ServiceTypesRepository, useValue: { delete: deleteImpl } },
+          { provide: ProviderRegistryService, useValue: providerRegistryStub },
+          { provide: ProviderServerTypesService, useValue: mockProviderServerTypes },
+          { provide: ProviderLocationsService, useValue: mockProviderLocations },
+          meterProvider,
+          notificationProvider,
+          ...pricingProviders,
+        ],
+      }).compile();
+
+      return moduleRef.get(ServiceTypesController);
+    };
+    const id = '6f1b0c7e-3f4a-4b8e-9c1d-2a3b4c5d6e7f';
+
+    it('deletes an unreferenced service type', async () => {
+      const deleteImpl = jest.fn().mockResolvedValue(undefined);
+      const controller = await build(deleteImpl);
+
+      await controller.remove(id);
+
+      expect(deleteImpl).toHaveBeenCalledWith(id);
+    });
+
+    it('answers 400 instead of 500 when plans or subscriptions still reference it', async () => {
+      const fkError = new QueryFailedError('DELETE', [], Object.assign(new Error('fk'), { code: '23503' }));
+      const controller = await build(jest.fn().mockRejectedValue(fkError));
+
+      await expect(controller.remove(id)).rejects.toThrow(BadRequestException);
+      await expect(controller.remove(id)).rejects.toThrow(/still referenced/);
+    });
+
+    it('rethrows other errors', async () => {
+      const controller = await build(jest.fn().mockRejectedValue(new Error('connection lost')));
+
+      await expect(controller.remove(id)).rejects.toThrow('connection lost');
     });
   });
 });

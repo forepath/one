@@ -1,3 +1,12 @@
+// The host is a flex item of the editor column: let it fill the column, otherwise the editor container's
+// 100% height resolves to 0 and Monaco's diff editor is never created.
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
 .git-diff-viewer-container {
   background-color: var(--bs-body-bg);
   min-height: 0;

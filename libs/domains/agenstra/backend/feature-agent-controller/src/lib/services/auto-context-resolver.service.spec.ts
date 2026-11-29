@@ -313,40 +313,48 @@ describe('AutoContextResolverService', () => {
     warn.mockRestore();
   });
 
-  it('uses all-zero agent id placeholder when environmentIds missing for metrics', async () => {
-    process.env.AUTO_ENRICH_MAX_SECTIONS = '5';
-    const qb = createQueryBuilderMock([{ knowledgeNodeId: 'n1', chunkText: 'ctx' }]);
-    const embeddingRepo: any = {
-      createQueryBuilder: jest.fn().mockReturnValue(qb),
-    };
-    const ticketsService: any = { resolveTicketIdByClientSha: jest.fn() };
-    const knowledgeTreeService: any = { findNodeBySha: jest.fn(), collectPromptContextsForSource: jest.fn() };
-    const localEmbeddingProvider: any = {
-      embedMany: jest.fn().mockResolvedValue([{ vector: [1] }]),
-    };
-    const statisticsService: any = {
-      recordAutoContextEnrichment: jest.fn().mockRejectedValue(new Error('db')),
-    };
-    const service = new AutoContextResolverService(
-      embeddingRepo,
-      ticketsService,
-      knowledgeTreeService,
-      localEmbeddingProvider,
-      statisticsService,
-    );
+  describe('enrichment metrics agent', () => {
+    const build = () => {
+      process.env.AUTO_ENRICH_MAX_SECTIONS = '5';
+      const qb = createQueryBuilderMock([{ knowledgeNodeId: 'n1', chunkText: 'ctx' }]);
+      const statisticsService: any = { recordAutoContextEnrichment: jest.fn().mockRejectedValue(new Error('db')) };
+      const service = new AutoContextResolverService(
+        { createQueryBuilder: jest.fn().mockReturnValue(qb) } as any,
+        { resolveTicketIdByClientSha: jest.fn() } as any,
+        { findNodeBySha: jest.fn(), collectPromptContextsForSource: jest.fn() } as any,
+        { embedMany: jest.fn().mockResolvedValue([{ vector: [1] }]) } as any,
+        statisticsService,
+      );
 
-    await service.resolve({
-      clientId: 'c1',
-      prompt: 'p',
-      contextInjection: {},
+      return { service, statisticsService };
+    };
+
+    it('records enrichment for the agent the message goes to', async () => {
+      const { service, statisticsService } = build();
+
+      await service.resolve({
+        clientId: 'c1',
+        agentId: 'agent-1',
+        prompt: 'p',
+        contextInjection: { environmentIds: ['env-1'] },
+      });
+
+      expect(statisticsService.recordAutoContextEnrichment).toHaveBeenCalledWith(
+        'c1',
+        'agent-1',
+        expect.any(Number),
+        expect.any(Number),
+      );
     });
 
-    expect(statisticsService.recordAutoContextEnrichment).toHaveBeenCalledWith(
-      'c1',
-      '00000000-0000-0000-0000-000000000000',
-      expect.any(Number),
-      expect.any(Number),
-    );
+    // A shared all-zero placeholder agent collided with the unique statistics agent id across workspaces.
+    it('skips the metric when no agent is known', async () => {
+      const { service, statisticsService } = build();
+
+      await service.resolve({ clientId: 'c1', prompt: 'p', contextInjection: {} });
+
+      expect(statisticsService.recordAutoContextEnrichment).not.toHaveBeenCalled();
+    });
   });
 
   it('does not run vector path when AUTO_ENRICH_VECTOR_ENABLED is false', async () => {

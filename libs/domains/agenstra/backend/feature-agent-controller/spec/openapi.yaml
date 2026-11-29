@@ -2735,9 +2735,11 @@ paths:
               schema:
                 $ref: '#/components/schemas/ClientUserResponseDto'
         '400':
-          description: User not found, relationship already exists, or permission denied
+          description: User not found or relationship already exists
         '403':
-          description: User does not have access to this client
+          description: |
+            User does not have access to this client, or may not add users (client admins can only add the
+            `user` role)
   /clients/{id}/users/{relationshipId}:
     delete:
       summary: Remove a user from a client
@@ -2771,9 +2773,11 @@ paths:
         '204':
           description: User removed from client
         '400':
-          description: Relationship not found or permission denied
+          description: Relationship does not belong to this client
         '403':
-          description: User does not have access to this client
+          description: |
+            User does not have access to this client, or may not remove this member (client admins cannot
+            remove other admins)
   /clients/{id}/isolation:
     get:
       summary: Get container isolation summary of a workspace host
@@ -11468,7 +11472,8 @@ components:
           description: Override value
     WorkspaceConfigurationSettingResponseDto:
       type: object
-      required: [settingKey, envVarName, source, hasOverride]
+      required:
+        [settingKey, envVarName, source, hasOverride, isSecret, hasValue]
       properties:
         settingKey:
           $ref: '#/components/schemas/WorkspaceConfigurationSettingKey'
@@ -11476,6 +11481,13 @@ components:
           type: string
         value:
           type: string
+          description: Effective value; omitted for secret settings (gitToken, gitPassword, gitPrivateKey).
+        isSecret:
+          type: boolean
+          description: The setting holds a credential; its value is write-only and never returned.
+        hasValue:
+          type: boolean
+          description: Whether a value is in effect (override or environment), also for secret settings.
         source:
           type: string
           enum: [override, default_env, unset]

@@ -1,3 +1,4 @@
+import { BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { CreateBranchDto } from '../dto/create-branch.dto';
@@ -117,8 +118,9 @@ describe('AgentsVcsController', () => {
       expect(service.getFileDiff).toHaveBeenCalledWith(mockAgentId, filePath);
     });
 
-    it('should throw error if file path is missing', async () => {
-      await expect(controller.getFileDiff(mockAgentId, '')).rejects.toThrow();
+    it('should reject a missing file path as a bad request', async () => {
+      await expect(controller.getFileDiff(mockAgentId, '')).rejects.toThrow(BadRequestException);
+      expect(service.getFileDiff).not.toHaveBeenCalled();
     });
   });
 

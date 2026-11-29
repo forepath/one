@@ -1,10 +1,10 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { ENVIRONMENT, loadRuntimeEnvironment } from '@forepath/agenstra/frontend/util-configuration';
+import { loadRuntimeEnvironment } from '@forepath/agenstra/frontend/util-configuration';
 
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { AppComponent } from '../../../decabill/frontend-billing-console/src/app/app.component';
 // eslint-disable-next-line @nx/enforce-module-boundaries
-import { appConfig } from '../../../decabill/frontend-billing-console/src/app/app.config';
+import { appConfig, withRuntimeEnvironment } from '../../../decabill/frontend-billing-console/src/app/app.config';
 
 const workerPaths: Record<string, string> = {
   editorWorkerService: 'editor/editor.worker.js',
@@ -47,14 +47,5 @@ self.MonacoEnvironment = {
 };
 
 loadRuntimeEnvironment().then((environment) => {
-  bootstrapApplication(AppComponent, {
-    ...appConfig,
-    providers: [
-      ...appConfig.providers,
-      {
-        provide: ENVIRONMENT,
-        useValue: environment,
-      },
-    ],
-  }).catch((err) => console.error(err));
+  bootstrapApplication(AppComponent, withRuntimeEnvironment(appConfig, environment)).catch((err) => console.error(err));
 });

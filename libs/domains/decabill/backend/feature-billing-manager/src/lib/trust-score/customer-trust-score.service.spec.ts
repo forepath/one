@@ -6,7 +6,7 @@ describe('CustomerTrustScoreService', () => {
   const customerProfilesRepository = {
     findByIdOrThrow: jest.fn(),
     findByUserId: jest.fn(),
-    update: jest.fn(),
+    saveTrustScoreSnapshot: jest.fn(),
   };
   const billingNotificationPublisher = {
     publish: jest.fn(),
@@ -49,18 +49,13 @@ describe('CustomerTrustScoreService', () => {
       userId: 'user-1',
       trustLevel: CustomerTrustLevel.YELLOW,
     });
-    customerProfilesRepository.update.mockImplementation(async (_id: string, dto: Record<string, unknown>) => ({
-      id: 'profile-1',
-      userId: 'user-1',
-      ...dto,
-    }));
 
     const result = await service.recomputeForProfileId('profile-1');
 
     expect(result.score).toBe(90);
     expect(result.level).toBe(CustomerTrustLevel.YELLOW);
     expect(result.factors[0]).toEqual(expect.objectContaining({ id: 'base_score', points: 100 }));
-    expect(customerProfilesRepository.update).toHaveBeenCalledWith(
+    expect(customerProfilesRepository.saveTrustScoreSnapshot).toHaveBeenCalledWith(
       'profile-1',
       expect.objectContaining({
         trustScore: 90,
@@ -99,7 +94,7 @@ describe('CustomerTrustScoreService', () => {
     expect(result.score).toBe(110);
     expect(result.level).toBe(CustomerTrustLevel.YELLOW);
     expect(result.computedAt).toBe(computedAt);
-    expect(customerProfilesRepository.update).not.toHaveBeenCalled();
+    expect(customerProfilesRepository.saveTrustScoreSnapshot).not.toHaveBeenCalled();
     expect(billingNotificationPublisher.publish).not.toHaveBeenCalled();
   });
 
@@ -121,11 +116,6 @@ describe('CustomerTrustScoreService', () => {
       userId: 'user-1',
       trustLevel: CustomerTrustLevel.RED,
     });
-    customerProfilesRepository.update.mockImplementation(async (_id: string, dto: Record<string, unknown>) => ({
-      id: 'profile-1',
-      userId: 'user-1',
-      ...dto,
-    }));
 
     const result = await service.recomputeForUser('user-1');
 
@@ -148,5 +138,20 @@ describe('CustomerTrustScoreService', () => {
     customerProfilesRepository.findByUserId.mockResolvedValue(null);
 
     await expect(service.recomputeForUser('user-1')).resolves.toBeNull();
+  });
+
+  // Profiles found via search can belong to a deleted user; re-resolving them through the user failed.
+  it('refreshes a stale snapshot without re-resolving the profile through its user', async () => {
+    registry.register({ id: 'provider-a', evaluate: jest.fn().mockResolvedValue([]) });
+
+    const profile = { id: 'orphan-profile', userId: 'deleted-user', trustScore: null, trustLevel: null } as never;
+    const refreshed = await service.ensureFreshSnapshot(profile);
+
+    expect(customerProfilesRepository.findByIdOrThrow).not.toHaveBeenCalled();
+    expect(customerProfilesRepository.saveTrustScoreSnapshot).toHaveBeenCalledWith(
+      'orphan-profile',
+      expect.objectContaining({ trustScore: 100, trustScoreUpdatedAt: expect.any(Date) }),
+    );
+    expect(refreshed).toEqual(expect.objectContaining({ id: 'orphan-profile', trustScore: 100 }));
   });
 });

@@ -136,7 +136,7 @@ export class AgentsVcsService {
       ['sh', '-c', script],
       undefined,
       checkExitCode,
-      { user: 'agenstra' },
+      { user: 'agenstra', ...(preserveLeadingSpaces ? { preserveLeadingWhitespace: true } : {}) },
     );
 
     return this.cleanOutput(output, !preserveLeadingSpaces);

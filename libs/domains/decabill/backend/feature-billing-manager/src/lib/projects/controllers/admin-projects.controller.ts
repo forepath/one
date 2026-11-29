@@ -5,7 +5,6 @@ import {
   Controller,
   Delete,
   Get,
-  Header,
   HttpCode,
   HttpStatus,
   Optional,
@@ -111,7 +110,6 @@ export class AdminProjectsController {
 
   @RequireScopes('projects:admin')
   @Post(':id/time-report')
-  @Header('Content-Type', 'application/pdf')
   async generateTimeReport(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Body() dto: ProjectTimeReportRequestDto,
@@ -121,7 +119,7 @@ export class AdminProjectsController {
 
     res.setHeader('Content-Disposition', `attachment; filename="time-report-${id}.pdf"`);
 
-    return new StreamableFile(buffer);
+    return new StreamableFile(buffer, { type: 'application/pdf' });
   }
 
   @RequireScopes('projects:admin')

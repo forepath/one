@@ -3,7 +3,6 @@ import {
   BadRequestException,
   Controller,
   Get,
-  Header,
   Param,
   ParseIntPipe,
   ParseUUIDPipe,
@@ -102,7 +101,6 @@ export class OffersController {
 
   @Get(':offerRefId/pdf')
   @RequireScopes('offers:read')
-  @Header('Content-Type', 'application/pdf')
   async downloadPdf(
     @Req() req: RequestWithUser,
     @Param('offerRefId', new ParseUUIDPipe({ version: '4' })) offerRefId: string,

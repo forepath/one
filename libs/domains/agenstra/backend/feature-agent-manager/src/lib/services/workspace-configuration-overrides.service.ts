@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, OnModuleInit } from '@nestjs/common';
 
 import {
+  isWorkspaceConfigurationSecret,
   isWorkspaceConfigurationSettingKey,
   WORKSPACE_CONFIGURATION_ENV_BY_SETTING,
   WORKSPACE_CONFIGURATION_SETTINGS,
@@ -41,10 +42,14 @@ export class WorkspaceConfigurationOverridesService implements OnModuleInit {
         source = 'default_env';
       }
 
+      const isSecret = isWorkspaceConfigurationSecret(setting.settingKey);
+
       return {
         settingKey: setting.settingKey,
         envVarName: setting.envVarName,
-        value,
+        value: isSecret ? undefined : value,
+        isSecret,
+        hasValue: value !== undefined && value !== '',
         source,
         hasOverride: overrideValue !== undefined,
       };
@@ -83,10 +88,14 @@ export class WorkspaceConfigurationOverridesService implements OnModuleInit {
       [envVarName]: storedValue,
     });
 
+    const isSecret = isWorkspaceConfigurationSecret(settingKey);
+
     return {
       settingKey,
       envVarName,
-      value: storedValue,
+      value: isSecret ? undefined : storedValue,
+      isSecret,
+      hasValue: storedValue !== '',
       source: 'override',
       hasOverride: true,
     };

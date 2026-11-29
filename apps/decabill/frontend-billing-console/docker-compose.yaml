@@ -10,6 +10,9 @@ services:
       DEFAULT_LOCALE: ${DEFAULT_LOCALE:-en}
       CSP_ENFORCE: ${CSP_ENFORCE:-true}
       CSP_CONNECT_SRC_EXTRA: ${CSP_CONNECT_SRC_EXTRA:-http://host.docker.internal:3200}
+      # Set by consoles whose index.html embeds Google Tag Manager (agenstra, forepath).
+      CSP_SCRIPT_SRC_EXTRA: ${CSP_SCRIPT_SRC_EXTRA:-}
+      CSP_IMG_SRC_EXTRA: ${CSP_IMG_SRC_EXTRA:-}
     ports:
       - '${PORT:-4202}:${PORT:-4202}'
     networks:

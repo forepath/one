@@ -8,7 +8,7 @@ import {
   isAdministrativeRole,
   UserRole,
 } from '@forepath/identity/backend';
-import { BadRequestException, Inject, Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Inject, Injectable, Optional } from '@nestjs/common';
 
 import { AddClientUserDto } from '../dto/add-client-user.dto';
 import { ClientUserResponseDto } from '../dto/client-user-response.dto';
@@ -78,11 +78,11 @@ export class ClientUsersService {
     } else if (requestingClientUserRole === ClientUserRole.ADMIN) {
       // Client admin: can only add 'user' role
       if (addClientUserDto.role !== ClientUserRole.USER) {
-        throw new BadRequestException('Client admins can only add users with "user" role');
+        throw new ForbiddenException('Client admins can only add users with "user" role');
       }
     } else {
       // Client user or no relationship: cannot add anyone
-      throw new BadRequestException('You do not have permission to add users to this client');
+      throw new ForbiddenException('You do not have permission to add users to this client');
     }
 
     // Create the relationship
@@ -159,11 +159,11 @@ export class ClientUsersService {
     } else if (requestingClientUserRole === ClientUserRole.ADMIN) {
       // Client admin: can only remove users (not other admins)
       if (relationship.role === ClientUserRole.ADMIN) {
-        throw new BadRequestException('Client admins cannot remove other admins');
+        throw new ForbiddenException('Client admins cannot remove other admins');
       }
     } else {
       // Client user or no relationship: cannot remove anyone
-      throw new BadRequestException('You do not have permission to remove users from this client');
+      throw new ForbiddenException('You do not have permission to remove users from this client');
     }
 
     this.statisticsService?.recordEntityDeleted('client_user', relationshipId, requestingUserId).catch(() => {

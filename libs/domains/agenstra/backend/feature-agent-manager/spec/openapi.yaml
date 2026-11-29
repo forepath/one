@@ -5570,7 +5570,8 @@ components:
           description: Override value
     WorkspaceConfigurationSettingResponseDto:
       type: object
-      required: [settingKey, envVarName, source, hasOverride]
+      required:
+        [settingKey, envVarName, source, hasOverride, isSecret, hasValue]
       properties:
         settingKey:
           $ref: '#/components/schemas/WorkspaceConfigurationSettingKey'
@@ -5578,6 +5579,13 @@ components:
           type: string
         value:
           type: string
+          description: Effective value; omitted for secret settings (gitToken, gitPassword, gitPrivateKey).
+        isSecret:
+          type: boolean
+          description: The setting holds a credential; its value is write-only and never returned.
+        hasValue:
+          type: boolean
+          description: Whether a value is in effect (override or environment), also for secret settings.
         source:
           type: string
           enum: [override, default_env, unset]

@@ -1,0 +1,202 @@
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { ROUTER_CONFIGURATION, Route, RouteReuseStrategy, Router } from '@angular/router';
+import { ENVIRONMENT, environment, LocaleService } from '@forepath/agenstra/frontend/util-configuration';
+import {
+  IDENTITY_AUTH_ENVIRONMENT,
+  LOGIN_SUCCESS_REDIRECT_TARGET,
+  USERS_JWT_STORAGE_KEY,
+} from '@forepath/identity/frontend';
+import {
+  ACTION_CENTER_ENVIRONMENT,
+  ACTION_CENTER_SOCKET_AUTH,
+} from '@forepath/shared/frontend/data-access-action-center';
+import { NOTIFICATION_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-notifications';
+import { SETTINGS_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-settings';
+import { UPDATES_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-updates';
+import {
+  FPC_CONTROL_SIZE,
+  FPC_DATA_TABLE_DEFAULT_LABELS,
+  FPC_LIST_TOOLBAR_LABELS,
+  FPC_OVERLAY_PORTAL,
+  FPC_TAB_GROUP_LABELS,
+} from '@forepath/shared/frontend/ui-components';
+import { Store } from '@ngrx/store';
+import { StoreDevtools } from '@ngrx/store-devtools';
+import { firstValueFrom, type Observable } from 'rxjs';
+
+import { appConfig } from './app.config';
+import { ComponentReuseStrategy } from './strategies/component-reuse.strategy';
+
+// The real feature library pulls in Monaco (AMD), which Jest cannot load; a marker proves the lazy route
+// imports the right library and export.
+const mockFeatureRoutes = [{ path: 'feature-agent-console-marker' }];
+
+jest.mock('@forepath/agenstra/frontend/feature-agent-console', () => ({ agentConsoleRoutes: mockFeatureRoutes }));
+
+describe('appConfig (agent console)', () => {
+  const restApi = environment.console.urls.restApi;
+  const testEnvironment = {
+    ...environment,
+    application: { ...environment.application, version: '9.9.9-test' },
+  };
+
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      // main.ts adds the runtime environment the same way.
+      providers: [
+        ...appConfig.providers,
+        { provide: ENVIRONMENT, useValue: testEnvironment },
+        provideHttpClientTesting(),
+      ],
+    });
+  });
+
+  afterEach(() => {
+    TestBed.inject(HttpTestingController).verify();
+    localStorage.clear();
+  });
+
+  describe('environment-derived tokens', () => {
+    it('maps the identity auth environment from the console environment', () => {
+      expect(TestBed.inject(IDENTITY_AUTH_ENVIRONMENT)).toEqual({
+        productName: testEnvironment.application.productName,
+        authLayout: testEnvironment.authentication.layout,
+        apiUrl: restApi,
+        authentication: testEnvironment.authentication.config,
+        controllerApiUrl: restApi,
+        termsUrl: testEnvironment.cookieConsent.urls.terms,
+        privacyPolicyUrl: testEnvironment.cookieConsent.urls.privacyPolicy,
+        legalDisclosureUrl: testEnvironment.cookieConsent.urls.legalDisclosure,
+      });
+    });
+
+    it('points the admin areas at the controller API', () => {
+      expect(TestBed.inject(NOTIFICATION_ADMIN_ENVIRONMENT)).toEqual({
+        apiUrl: restApi,
+        webhooksBasePath: 'admin/webhooks',
+        applicationId: 'agenstra',
+        clientFilterEnabled: true,
+      });
+      expect(TestBed.inject(SETTINGS_ADMIN_ENVIRONMENT)).toEqual({
+        apiUrl: restApi,
+        settingsBasePath: 'admin/settings',
+      });
+      expect(TestBed.inject(UPDATES_ADMIN_ENVIRONMENT)).toEqual({
+        apiUrl: restApi,
+        updatesBasePath: 'admin/updates',
+        frontendVersion: '9.9.9-test',
+      });
+    });
+
+    it('derives the action center socket URL from the console websocket', () => {
+      expect(TestBed.inject(ACTION_CENTER_ENVIRONMENT)).toEqual({
+        apiUrl: restApi,
+        basePath: 'admin/action-center',
+        websocketUrl: expect.stringContaining('action-center'),
+      });
+    });
+
+    it('authenticates the action center socket with the current session token', async () => {
+      const resolveAuth = TestBed.inject(ACTION_CENTER_SOCKET_AUTH) as () => Observable<unknown>;
+
+      expect(await firstValueFrom(resolveAuth())).toBeNull();
+
+      localStorage.setItem(USERS_JWT_STORAGE_KEY, 'session-jwt');
+
+      expect(JSON.stringify(await firstValueFrom(resolveAuth()))).toContain('session-jwt');
+    });
+
+    it('redirects to the start page after login', () => {
+      expect(TestBed.inject(LOGIN_SUCCESS_REDIRECT_TARGET)).toEqual(['/']);
+    });
+  });
+
+  describe('UI component defaults', () => {
+    it('renders overlays at body level with the dense control size', () => {
+      expect(TestBed.inject(FPC_OVERLAY_PORTAL)).toBe(true);
+      expect(TestBed.inject(FPC_CONTROL_SIZE)).toBe('sm');
+    });
+
+    it('provides localized list, table and tab labels', () => {
+      expect(TestBed.inject(FPC_DATA_TABLE_DEFAULT_LABELS)).toEqual(
+        expect.objectContaining({ search: 'Search', nextPage: 'Next page', range: '{from}–{to} of {total}' }),
+      );
+      expect(TestBed.inject(FPC_LIST_TOOLBAR_LABELS)).toEqual({
+        filters: 'Filters',
+        clearAll: 'Clear all',
+        activeFilters: 'Active filters',
+        removeFilter: 'Remove filter',
+      });
+      expect(TestBed.inject(FPC_TAB_GROUP_LABELS)).toEqual(expect.objectContaining({ more: 'More' }));
+    });
+  });
+
+  describe('HTTP client', () => {
+    it('sends the session JWT to the controller API', () => {
+      localStorage.setItem(USERS_JWT_STORAGE_KEY, 'session-jwt');
+
+      TestBed.inject(HttpClient).get(`${restApi}/clients`).subscribe();
+
+      const req = TestBed.inject(HttpTestingController).expectOne(`${restApi}/clients`);
+
+      expect(req.request.headers.get('Authorization')).toBe('Bearer session-jwt');
+      req.flush([]);
+    });
+
+    it('does not leak the session JWT to other hosts', () => {
+      localStorage.setItem(USERS_JWT_STORAGE_KEY, 'session-jwt');
+
+      TestBed.inject(HttpClient).get('https://example.com/data').subscribe();
+
+      const req = TestBed.inject(HttpTestingController).expectOne('https://example.com/data');
+
+      expect(req.request.headers.has('Authorization')).toBe(false);
+      req.flush({});
+    });
+
+    it('drops an invalidated session and returns to the login page', async () => {
+      localStorage.setItem(USERS_JWT_STORAGE_KEY, 'expired-jwt');
+      const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      const dispatch = jest.spyOn(TestBed.inject(Store), 'dispatch');
+      const response = firstValueFrom(TestBed.inject(HttpClient).get(`${restApi}/clients`));
+
+      TestBed.inject(HttpTestingController)
+        .expectOne(`${restApi}/clients`)
+        .flush({ message: 'Unauthorized' }, { status: 401, statusText: 'Unauthorized' });
+
+      await expect(response).rejects.toBeInstanceOf(HttpErrorResponse);
+      expect(localStorage.getItem(USERS_JWT_STORAGE_KEY)).toBeNull();
+      expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: expect.stringMatching(/logout/i) }));
+      expect(navigate).toHaveBeenCalledWith(['/login']);
+    });
+  });
+
+  describe('state and routing', () => {
+    it('provides the root store with devtools outside production', () => {
+      expect(TestBed.inject(Store)).toBeDefined();
+      expect(TestBed.inject(StoreDevtools, null)).not.toBeNull();
+    });
+
+    it('lazy-loads the agent console routes at the root (no locale prefixes outside production)', async () => {
+      const routes = TestBed.inject(Router).config;
+
+      expect(routes.map((route) => route.path)).toEqual(['']);
+      await expect((routes[0].loadChildren as () => Promise<Route[]>)()).resolves.toBe(mockFeatureRoutes);
+    });
+
+    it('inherits route params into child routes', () => {
+      expect(TestBed.inject(ROUTER_CONFIGURATION).paramsInheritanceStrategy).toBe('always');
+    });
+
+    it('reuses component instances between routes', () => {
+      expect(TestBed.inject(RouteReuseStrategy)).toBeInstanceOf(ComponentReuseStrategy);
+    });
+
+    it('provides the locale service', () => {
+      expect(TestBed.inject(LocaleService)).toBeInstanceOf(LocaleService);
+    });
+  });
+});

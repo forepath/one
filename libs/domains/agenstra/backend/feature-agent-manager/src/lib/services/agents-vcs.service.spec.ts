@@ -127,6 +127,14 @@ describe('AgentsVcsService', () => {
       expect(result.files[0].path).toBe('file1.txt');
       expect(result.files[0].status).toBe(' M'); // Porcelain format includes leading space for unstaged
       expect(result.files[0].type).toBe('unstaged');
+      // The exec layer trims output by default, which would eat the leading space of the first line.
+      expect(dockerService.sendCommandToContainer).toHaveBeenCalledWith(
+        mockContainerId,
+        shGitScriptContaining('status --porcelain'),
+        undefined,
+        false,
+        { user: 'agenstra', preserveLeadingWhitespace: true },
+      );
     });
 
     it('should unquote C-style porcelain paths and rename destinations', async () => {

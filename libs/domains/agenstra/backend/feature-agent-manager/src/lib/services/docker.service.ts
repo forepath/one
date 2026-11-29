@@ -1622,8 +1622,15 @@ export class DockerService {
     command: string | string[],
     input?: string | string[],
     checkExitCode = false,
-    options?: { user?: string; env?: string[] },
+    options?: {
+      user?: string;
+      env?: string[];
+      /** Trim only the end of the output (e.g. `git status --porcelain`, whose first line may start with a space). */
+      preserveLeadingWhitespace?: boolean;
+    },
   ): Promise<string> {
+    const finishOutput = (text: string): string => (options?.preserveLeadingWhitespace ? text.trimEnd() : text.trim());
+
     try {
       this.logger.debug(
         `Sending command to container ${containerId}: ${Array.isArray(command) ? command.join(' ') : command}`,
@@ -1694,7 +1701,7 @@ export class DockerService {
           offset = end;
         }
 
-        return Buffer.concat(chunks).toString('utf-8').trim();
+        return finishOutput(Buffer.concat(chunks).toString('utf-8'));
       };
 
       stream.on('data', (chunk: Buffer) => {
@@ -1774,7 +1781,7 @@ export class DockerService {
           // If exit code checking is disabled, resolve immediately (backward compatible)
           // Otherwise, wait for close event to check exit code
           if (!checkExitCode) {
-            resolveOnce(extractedOutput.trim());
+            resolveOnce(finishOutput(extractedOutput));
           }
         });
 
@@ -2814,7 +2821,8 @@ export class DockerService {
       }
     }
 
-    const bridgeIp = inspectInfo.NetworkSettings?.IPAddress;
+    // Top-level IPAddress is only reported by Docker daemons older than API 1.44 (dropped from @types/dockerode 4).
+    const bridgeIp = (inspectInfo.NetworkSettings as { IPAddress?: string } | undefined)?.IPAddress;
 
     if (bridgeIp) {
       return `http://${bridgeIp}:${containerPort}`;

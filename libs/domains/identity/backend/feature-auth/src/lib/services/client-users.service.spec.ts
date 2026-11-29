@@ -1,5 +1,5 @@
 import { ClientUserRole, UserRole } from '@forepath/identity/backend';
-import { BadRequestException } from '@nestjs/common';
+import { ForbiddenException } from '@nestjs/common';
 
 import { ClientUsersService } from './client-users.service';
 
@@ -55,10 +55,10 @@ describe('ClientUsersService (console roles)', () => {
           amr: ['pat'],
         },
       ),
-    ).rejects.toThrow(BadRequestException);
+    ).rejects.toThrow(ForbiddenException);
     await expect(
       service.removeUserFromClient('c1', 'rel-1', 'actor', UserRole.MANAGER, false, undefined, { amr: ['pat'] }),
-    ).rejects.toThrow(BadRequestException);
+    ).rejects.toThrow(ForbiddenException);
   });
 
   it('keeps regular users without membership out', async () => {
@@ -70,6 +70,6 @@ describe('ClientUsersService (console roles)', () => {
         UserRole.USER,
         false,
       ),
-    ).rejects.toThrow(BadRequestException);
+    ).rejects.toThrow(ForbiddenException);
   });
 });

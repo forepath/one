@@ -2,9 +2,9 @@ export const WORKSPACE_CONFIGURATION_SETTINGS = [
   { settingKey: 'gitRepositorySetupMode', envVarName: 'GIT_REPOSITORY_SETUP_MODE' },
   { settingKey: 'gitRepositoryUrl', envVarName: 'GIT_REPOSITORY_URL' },
   { settingKey: 'gitUsername', envVarName: 'GIT_USERNAME' },
-  { settingKey: 'gitToken', envVarName: 'GIT_TOKEN' },
-  { settingKey: 'gitPassword', envVarName: 'GIT_PASSWORD' },
-  { settingKey: 'gitPrivateKey', envVarName: 'GIT_PRIVATE_KEY' },
+  { settingKey: 'gitToken', envVarName: 'GIT_TOKEN', secret: true },
+  { settingKey: 'gitPassword', envVarName: 'GIT_PASSWORD', secret: true },
+  { settingKey: 'gitPrivateKey', envVarName: 'GIT_PRIVATE_KEY', secret: true },
   { settingKey: 'agentDefaultImage', envVarName: 'AGENT_DEFAULT_IMAGE' },
   { settingKey: 'autoEnrichEnabledGlobal', envVarName: 'AUTO_ENRICH_ENABLED_GLOBAL' },
   {
@@ -24,6 +24,11 @@ export const WORKSPACE_CONFIGURATION_ENV_BY_SETTING: Readonly<Record<WorkspaceCo
       return acc;
     }, {}) as Record<WorkspaceConfigurationSettingKey, string>,
   );
+
+/** Credentials: their values are write-only in the API (responses only say whether one is set). */
+export function isWorkspaceConfigurationSecret(settingKey: WorkspaceConfigurationSettingKey): boolean {
+  return WORKSPACE_CONFIGURATION_SETTINGS.some((entry) => entry.settingKey === settingKey && 'secret' in entry);
+}
 
 export function isWorkspaceConfigurationSettingKey(value: string): value is WorkspaceConfigurationSettingKey {
   return value in WORKSPACE_CONFIGURATION_ENV_BY_SETTING;
