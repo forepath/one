@@ -5,17 +5,5 @@
   "prefix": "shared",
   "projectType": "library",
   "tags": ["domain:shared", "scope:frontend", "type:feature"],
-  "targets": {
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-      "options": {
-        "jestConfig": "libs/domains/shared/frontend/feature-landingpage/jest.config.cts",
-        "tsConfig": "libs/domains/shared/frontend/feature-landingpage/tsconfig.spec.json"
-      }
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint"
-    }
-  }
+  "targets": {}
 }

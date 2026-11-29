@@ -42,39 +42,19 @@
       "options": {
         "buildTargetName": "build"
       }
+    },
+    {
+      "plugin": "@nx/jest/plugin",
+      "options": {
+        "targetName": "test"
+      }
     }
   ],
   "targetDefaults": {
-    "@nx/jest:jest": {
-      "cache": true,
-      "inputs": ["default", "^production", "{workspaceRoot}/jest.preset.cjs"],
-      "options": {
-        "passWithNoTests": true
-      },
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true,
-          "coverageReporters": ["json-summary", "json"],
-          "maxWorkers": 2
-        }
-      }
-    },
     "@nx/js:tsc": {
       "cache": true,
       "dependsOn": ["^build"],
       "inputs": ["production", "^production"]
-    },
-    "@nx/eslint:lint": {
-      "cache": true,
-      "inputs": [
-        "default",
-        "^default",
-        "{workspaceRoot}/eslint.config.mjs",
-        "{workspaceRoot}/eslint.overrides.mjs",
-        "{workspaceRoot}/eslint.dep-constraints.json",
-        "{workspaceRoot}/tools/eslint-rules/**/*"
-      ]
     },
     "@angular/build:application": {
       "cache": true,
@@ -102,6 +82,37 @@
         "^production",
         "{projectRoot}/.storybook/**/*",
         "{projectRoot}/tsconfig.storybook.json"
+      ]
+    },
+    "test": {
+      "cache": true,
+      "options": {
+        "args": ["--passWithNoTests"]
+      },
+      "configurations": {
+        "ci": {
+          "args": [
+            "--passWithNoTests",
+            "--ci",
+            "--coverage",
+            "--coverageReporters=json-summary",
+            "--coverageReporters=json"
+          ]
+        }
+      }
+    },
+    "lint": {
+      "cache": true,
+      "inputs": [
+        "default",
+        "^default",
+        "{workspaceRoot}/eslint.config.mjs",
+        "{workspaceRoot}/eslint.overrides.mjs",
+        "{workspaceRoot}/eslint.dep-constraints.json",
+        "{workspaceRoot}/tools/eslint-rules/**/*",
+        {
+          "externalDependencies": ["eslint"]
+        }
       ]
     }
   },

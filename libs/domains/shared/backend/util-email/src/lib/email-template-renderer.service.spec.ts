@@ -11,7 +11,7 @@ import {
 } from './email-template.loader';
 
 describe('EmailTemplateRendererService', () => {
-  const roots = [path.resolve(process.cwd(), 'libs/domains/shared/backend/feature-notifications/src/lib/templates')];
+  const roots = [path.resolve(__dirname, '../../../feature-notifications/src/lib/templates')];
 
   beforeEach(() => {
     resetEmailTemplateCacheForTests();
@@ -112,7 +112,7 @@ describe('email-template.loader', () => {
   });
 
   it('caches loaded templates and layouts', () => {
-    const roots = [path.resolve(process.cwd(), 'libs/domains/shared/backend/feature-notifications/src/lib/templates')];
+    const roots = [path.resolve(__dirname, '../../../feature-notifications/src/lib/templates')];
     const first = loadEmailTemplate(roots, 'email-confirmation', 'html');
     const second = loadEmailTemplate(roots, 'email-confirmation', 'html');
     const layoutA = loadEmailLayoutPartial(roots);

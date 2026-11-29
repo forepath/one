@@ -3,6 +3,7 @@ import { formatFiles, GeneratorCallback, Tree, updateJson } from '@nx/devkit';
 import { libraryGenerator as jsLibraryGenerator } from '@nx/js';
 import { libraryGenerator as nodeLibraryGenerator } from '@nx/node';
 
+import { useInferredTestAndLintTargets } from '../utils/use-inferred-targets';
 import { LibGeneratorSchema } from './schema';
 
 export async function libGenerator(tree: Tree, options: LibGeneratorSchema) {
@@ -39,6 +40,8 @@ export async function libGenerator(tree: Tree, options: LibGeneratorSchema) {
     style: 'scss',
     unitTestRunner: UnitTestRunner.Jest,
   });
+
+  useInferredTestAndLintTargets(tree, libRoot);
 
   const domainIndex = `libs/domains/${options.domain}/${options.scope}/index.ts`;
 

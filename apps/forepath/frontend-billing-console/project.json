@@ -143,17 +143,6 @@
         "cwd": "apps/decabill/frontend-billing-console"
       }
     },
-    "lint": {
-      "executor": "@nx/eslint:lint"
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-      "options": {
-        "jestConfig": "apps/decabill/frontend-billing-console/jest.config.ts",
-        "tsConfig": "apps/decabill/frontend-billing-console/tsconfig.spec.json"
-      }
-    },
     "serve-static": {
       "continuous": true,
       "executor": "@nx/web:file-server",

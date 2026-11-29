@@ -87,14 +87,6 @@
         }
       }
     },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-      "options": {
-        "jestConfig": "apps/agenstra/backend-agent-manager/jest.config.ts",
-        "passWithNoTests": true
-      }
-    },
     "api-container-image": {
       "dependsOn": ["prune"],
       "cache": false,

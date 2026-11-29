@@ -138,17 +138,6 @@
         "cwd": "apps/agenstra/frontend-agent-console"
       }
     },
-    "lint": {
-      "executor": "@nx/eslint:lint"
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-      "options": {
-        "jestConfig": "apps/agenstra/frontend-agent-console/jest.config.ts",
-        "tsConfig": "apps/agenstra/frontend-agent-console/tsconfig.spec.json"
-      }
-    },
     "serve-static": {
       "continuous": true,
       "executor": "@nx/web:file-server",

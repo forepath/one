@@ -133,17 +133,6 @@
         "cwd": "apps/forepath/frontend-landingpage"
       }
     },
-    "lint": {
-      "executor": "@nx/eslint:lint"
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-      "options": {
-        "jestConfig": "apps/forepath/frontend-landingpage/jest.config.cts",
-        "tsConfig": "apps/forepath/frontend-landingpage/tsconfig.spec.json"
-      }
-    },
     "serve-static": {
       "continuous": true,
       "executor": "@nx/web:file-server",

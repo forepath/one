@@ -1,13 +1,16 @@
 /**
  * Writes a compact per-project Jest summary for PR comments.
  * Uses NX_TASK_TARGET_PROJECT so parallel affected runs do not clobber each other.
+ * Paths resolve from the workspace root, not the cwd: inferred jest targets run inside each project directory.
  */
+const WORKSPACE_ROOT = require('path').resolve(__dirname, '../..');
+
 class JestPrSummaryReporter {
   onRunComplete(_contexts, results) {
     const fs = require('fs');
     const path = require('path');
     const project = process.env.NX_TASK_TARGET_PROJECT || 'unknown';
-    const outDir = path.join(process.cwd(), 'test-results');
+    const outDir = path.join(WORKSPACE_ROOT, 'test-results');
 
     fs.mkdirSync(outDir, { recursive: true });
 
@@ -37,7 +40,7 @@ class JestPrSummaryReporter {
 
         return {
           name: path.relative(
-            process.cwd(),
+            WORKSPACE_ROOT,
             suite.testFilePath || suite.name || '',
           ),
           status,

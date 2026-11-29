@@ -16,13 +16,5 @@
     "shared-backend-util-opensearch",
     "shared-backend-feature-notifications"
   ],
-  "targets": {
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-      "options": {
-        "jestConfig": "libs/domains/decabill/backend/feature-billing-manager/jest.config.ts"
-      }
-    }
-  }
+  "targets": {}
 }
