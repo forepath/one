@@ -130,6 +130,10 @@ jobs:
       - name: Nx Format - Check
         run: npx nx format:check
 
+      # The app builds silence Sass's `import` deprecation for the Bootstrap layer; keep @import from spreading.
+      - name: Sass @import - Check
+        run: node tools/ci/check-sass-imports.mjs
+
       - name: Nx Lint - Check
         if: needs.detect-affected.outputs.has_lint == 'true'
         run: npx nx affected --target=lint --parallel=3
@@ -598,13 +602,23 @@ jobs:
       - name: Setup environment
         uses: ./.github/actions/setup-env
 
+      - name: Detect affected native projects
+        id: native
+        run: |
+          projects=$(npx nx show projects --affected --withTarget=package --json | jq -r 'join(" ")')
+          echo "Affected native projects: ${projects:-none}"
+          if [ -n "${projects// /}" ]; then echo "any=true" >> "$GITHUB_OUTPUT"; else echo "any=false" >> "$GITHUB_OUTPUT"; fi
+
+      # One package at a time: each runs nested frontend builds plus electron-forge and they exhaust the runner together.
+      # Static output keeps each task's log visible (Nx hides the output of successful tasks otherwise).
       - name: Build binaries
         env:
           ELECTRON_FORGE_PLATFORM: linux
         run: |
-          xvfb-run -a npx nx affected --target=package --configuration=development-linux --parallel=3
+          xvfb-run -a npx nx affected --target=package --configuration=development-linux --parallel=1 --output-style=static
 
       - name: Upload build artifacts
+        if: steps.native.outputs.any == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: binary-artifacts-linux
@@ -612,6 +626,7 @@ jobs:
             dist/**/out/make/**/*.zip
             dist/**/out/make/**/*.deb
             dist/**/out/make/**/*.rpm
+          if-no-files-found: error
           retention-days: 1
           compression-level: 6
 
@@ -642,29 +657,46 @@ jobs:
       - name: Setup Windows build environment
         uses: ./.github/actions/setup-windows-build-env
 
+      - name: Detect affected native projects
+        id: native
+        run: |
+          projects=$(npx nx show projects --affected --withTarget=package --json | jq -r 'join(" ")')
+          echo "Affected native projects: ${projects:-none}"
+          if [ -n "${projects// /}" ]; then echo "any=true" >> "$GITHUB_OUTPUT"; else echo "any=false" >> "$GITHUB_OUTPUT"; fi
+          # The NSIS installer is built from the Agenstra bundle only.
+          case " $projects " in
+            *" agenstra-native-agent-console "*) echo "agenstra=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "agenstra=false" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      # One package at a time: each runs nested frontend builds plus electron-forge and they exhaust the runner together.
+      # Static output keeps each task's log visible (Nx hides the output of successful tasks otherwise).
       - name: Build binaries
         env:
           ELECTRON_FORGE_PLATFORM: win32
         run: |
-          xvfb-run -a npx nx affected --target=package --configuration=development-windows --parallel=3
+          xvfb-run -a npx nx affected --target=package --configuration=development-windows --parallel=1 --output-style=static
 
       - name: Upload Windows Electron bundle
+        if: steps.native.outputs.agenstra == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: windows-electron-bundle
           path: dist/apps/agenstra/native-agent-console/out/native-agent-console-win32-x64
-          if-no-files-found: ignore
+          if-no-files-found: error
           retention-days: 1
 
       - name: Upload Windows zip artifacts
+        if: steps.native.outputs.any == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: binary-artifacts-windows
           path: dist/**/out/make/**/win32/**/*.zip
-          if-no-files-found: ignore
+          if-no-files-found: error
           retention-days: 1
           compression-level: 6
 
+      # Fails (instead of quietly skipping the installer job) when Agenstra was packaged but left no bundle.
       - name: Detect Windows Electron bundle
         id: detect-windows-bundle
         if: ${{ !cancelled() }}
@@ -674,6 +706,10 @@ jobs:
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
+            if [ "${{ steps.native.outputs.agenstra }}" = "true" ]; then
+              echo "::error::agenstra-native-agent-console was packaged but $bundle_path does not exist."
+              exit 1
+            fi
           fi
 
   build-native-applications-windows-installer:

@@ -1,4 +1,4 @@
-@import '../page.component.scss';
+@use '../page.component' as page;
 
 .forepath-one-teaser-copy {
   padding-left: var(--bs-gutter-x, 0.75rem);

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-29T15:50:29.839Z",
+  "generatedAt": "2026-11-30T07:08:20.890Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -1558,7 +1558,6 @@
         "type": "app",
         "targets": [
           "lint",
-          "test",
           "sbom",
           "build",
           "prebuild-server",
@@ -1622,7 +1621,6 @@
         "type": "app",
         "targets": [
           "lint",
-          "test",
           "sbom",
           "build",
           "prebuild-server",
@@ -2082,7 +2080,6 @@
         "type": "app",
         "targets": [
           "lint",
-          "test",
           "sbom",
           "build",
           "generate-docs",
@@ -2114,7 +2111,6 @@
         "type": "app",
         "targets": [
           "lint",
-          "test",
           "sbom",
           "build",
           "generate-docs",

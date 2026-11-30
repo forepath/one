@@ -1,4 +1,4 @@
-@import '../page.component.scss';
+@use '../page.component' as page;
 
 // Plain brand-coloured icon (no tinted tile).
 .desktop-pillar-icon {
