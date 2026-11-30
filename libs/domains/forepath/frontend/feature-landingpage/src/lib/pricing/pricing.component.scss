@@ -1,4 +1,4 @@
-@import '../page.component.scss';
+@use '../page.component' as page;
 
 .pricing-table-wrapper {
   --pricing-rate-col-width: 10.5rem;

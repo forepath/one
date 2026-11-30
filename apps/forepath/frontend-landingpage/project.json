@@ -58,6 +58,11 @@
             "forepath.io",
             "*.forepath.io"
           ]
+        },
+        "stylePreprocessorOptions": {
+          "sass": {
+            "silenceDeprecations": ["import"]
+          }
         }
       },
       "configurations": {

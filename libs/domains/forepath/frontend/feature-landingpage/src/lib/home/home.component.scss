@@ -1,4 +1,4 @@
-@import '../page.component.scss';
+@use '../page.component' as page;
 
 .hero-lead {
   max-width: 700px;
@@ -358,7 +358,7 @@
 }
 
 .home-human-meets__photo {
-  @include landing-photo-grade;
+  @include page.landing-photo-grade;
 
   position: relative;
   width: 100%;

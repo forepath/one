@@ -1,4 +1,4 @@
-@import '../../page.component.scss';
+@use '../../page.component' as page;
 
 // Page hosts default to display:inline; keep the outlet sibling block-level above the footer.
 :host {

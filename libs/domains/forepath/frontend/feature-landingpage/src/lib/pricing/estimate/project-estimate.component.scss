@@ -1,4 +1,4 @@
-@import '../../page.component.scss';
+@use '../../page.component' as page;
 
 .estimate-chat__messages {
   min-height: 24rem;

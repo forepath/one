@@ -1,6 +1,8 @@
 // Shared console chrome (type, controls, radii). Load after a brand `_palette.scss`
 // and before `bootstrap/scss/bootstrap`.
 
+@use 'sass:color';
+
 $font-family-base: 'Plus Jakarta Sans Variable', sans-serif;
 $font-size-base: 0.875rem;
 
@@ -41,14 +43,23 @@ $fpc-on-primary-min-contrast: 4.5 !default;
 // Decabill green and ForePath orange get a slightly deeper shade for white labels. Needs Bootstrap's `contrast-ratio()`
 // (`bootstrap/scss/functions`), resolved when the mixin below is included.
 @function fpc-on-primary-fill($fill, $ink, $min: $fpc-on-primary-min-contrast) {
-  $toward: if(luminance($ink) > 0.5, #000, #fff);
+  $toward: fpc-tone-away-from($ink);
   $step: 0;
   $out: $fill;
   @while contrast-ratio($out, $ink) < $min and $step < 50 {
     $step: $step + 1;
-    $out: mix($toward, $fill, $step * 2%);
+    $out: color.mix($toward, $fill, $step * 2%);
   }
   @return $out;
+}
+
+// Black for a light ink, white for a dark one: the direction that raises the contrast against `$ink`.
+@function fpc-tone-away-from($ink) {
+  @if luminance($ink) > 0.5 {
+    @return #000;
+  }
+
+  @return #fff;
 }
 
 // `--fpc-primary-contrast` (on-primary ink), `--fpc-primary-fill` (a primary surface that carries it at >= 4.5 : 1) and
@@ -58,5 +69,5 @@ $fpc-on-primary-min-contrast: 4.5 !default;
 @mixin fpc-brand-on-primary-vars {
   --fpc-primary-contrast: #{$fpc-primary-contrast};
   --fpc-primary-fill: #{fpc-on-primary-fill($primary, $fpc-primary-contrast)};
-  --fpc-primary-fill-tone: #{if(luminance($fpc-primary-contrast) > 0.5, #000, #fff)};
+  --fpc-primary-fill-tone: #{fpc-tone-away-from($fpc-primary-contrast)};
 }

@@ -1,4 +1,4 @@
-@import '../page.component.scss';
+@use '../page.component' as page;
 
 // Hero "From" price. Same card pattern as pricing page cloud tier.
 .cloud-hero-price {

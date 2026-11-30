@@ -1,4 +1,4 @@
-@import '../page.component.scss';
+@use '../page.component' as page;
 
 .pricing-carousel-scroll-buttons {
   position: absolute;

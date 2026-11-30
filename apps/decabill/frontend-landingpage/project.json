@@ -56,6 +56,11 @@
             "decabill.com",
             "*.decabill.com"
           ]
+        },
+        "stylePreprocessorOptions": {
+          "sass": {
+            "silenceDeprecations": ["import"]
+          }
         }
       },
       "configurations": {

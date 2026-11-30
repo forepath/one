@@ -1,4 +1,4 @@
-@import '../page.component.scss';
+@use '../page.component' as page;
 
 // Context folder scene inset in the bento card, running off its right and bottom edges.
 .agentctx-context-illustration {

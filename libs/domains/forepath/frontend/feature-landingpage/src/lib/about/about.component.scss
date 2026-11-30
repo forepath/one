@@ -1,4 +1,4 @@
-@import '../page.component.scss';
+@use '../page.component' as page;
 
 .about-stat {
   font-size: clamp(2.75rem, 5vw, 3.75rem);
@@ -224,7 +224,7 @@
 }
 
 .about-story__photo {
-  @include landing-photo-grade(var(--bs-body-bg));
+  @include page.landing-photo-grade(var(--bs-body-bg));
 
   position: relative;
   display: flex;

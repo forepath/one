@@ -1,4 +1,4 @@
-@import '../page.component.scss';
+@use '../page.component' as page;
 
 .one-product-card--coming-soon {
   border-style: dashed !important;

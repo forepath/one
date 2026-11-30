@@ -1,4 +1,4 @@
-@import '../invoices/invoices.component.scss';
+@use '../invoices/invoices.component' as invoices;
 
 .project-detail-container {
   min-height: 0;

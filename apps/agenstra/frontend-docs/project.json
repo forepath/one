@@ -95,6 +95,11 @@
             "agenstra.com",
             "*.agenstra.com"
           ]
+        },
+        "stylePreprocessorOptions": {
+          "sass": {
+            "silenceDeprecations": ["import"]
+          }
         }
       },
       "configurations": {
