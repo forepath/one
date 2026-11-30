@@ -20,4 +20,9 @@ module.exports = {
   // CI runs several projects in parallel with coverage on 4-vCPU / 16 GB runners; recycle workers that grow past
   // 1 GB between test files so memory cannot pile up until the runner VM is shut down.
   ...(isCi ? { workerIdleMemoryLimit: '1GB' } : {}),
+  // Cap workers for `--configuration=ci` here rather than as a CLI arg in nx.json: Jest keeps the first of duplicated
+  // flags, so an arg there would silently win over a `--maxWorkers` passed on the command line.
+  ...(process.env.NX_TASK_TARGET_CONFIGURATION === 'ci'
+    ? { maxWorkers: 2 }
+    : {}),
 };

@@ -5,17 +5,5 @@
   "prefix": "identity",
   "projectType": "library",
   "tags": ["domain:identity", "scope:frontend", "type:feature"],
-  "targets": {
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-      "options": {
-        "jestConfig": "libs/domains/identity/frontend/feature-auth/jest.config.ts",
-        "tsConfig": "libs/domains/identity/frontend/feature-auth/tsconfig.spec.json"
-      }
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint"
-    }
-  }
+  "targets": {}
 }

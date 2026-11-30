@@ -77,14 +77,6 @@
         "command": "npx nx run shared-mcp-proxy:build --watch"
       }
     },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-      "options": {
-        "jestConfig": "apps/shared/mcp-proxy/jest.config.ts",
-        "passWithNoTests": true
-      }
-    },
     "debug": {
       "executor": "nx:run-commands",
       "options": {

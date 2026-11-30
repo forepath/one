@@ -35,46 +35,28 @@
         "buildTarget": "docker:build",
         "runTarget": "docker:run"
       }
+    },
+    {
+      "plugin": "@nx/webpack/plugin",
+      "include": ["apps/**/backend-*/webpack.config.cjs"],
+      "options": {
+        "buildTargetName": "build"
+      }
+    },
+    {
+      "plugin": "@nx/jest/plugin",
+      "options": {
+        "targetName": "test"
+      }
     }
   ],
   "targetDefaults": {
-    "@nx/jest:jest": {
-      "cache": true,
-      "inputs": ["default", "^production", "{workspaceRoot}/jest.preset.cjs"],
-      "options": {
-        "passWithNoTests": true
-      },
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true,
-          "coverageReporters": ["json-summary", "json"],
-          "maxWorkers": 2
-        }
-      }
-    },
     "@nx/js:tsc": {
       "cache": true,
       "dependsOn": ["^build"],
       "inputs": ["production", "^production"]
     },
-    "@nx/eslint:lint": {
-      "cache": true,
-      "inputs": [
-        "default",
-        "^default",
-        "{workspaceRoot}/eslint.config.mjs",
-        "{workspaceRoot}/eslint.overrides.mjs",
-        "{workspaceRoot}/eslint.dep-constraints.json",
-        "{workspaceRoot}/tools/eslint-rules/**/*"
-      ]
-    },
-    "@angular-devkit/build-angular:application": {
-      "cache": true,
-      "dependsOn": ["^build"],
-      "inputs": ["production", "^production"]
-    },
-    "@nx/webpack:webpack": {
+    "@angular/build:application": {
       "cache": true,
       "dependsOn": ["^build"],
       "inputs": ["production", "^production"]
@@ -93,11 +75,6 @@
       ],
       "outputs": ["{workspaceRoot}/dist/sboms/{projectName}.cdx.json"]
     },
-    "@angular/build:application": {
-      "cache": true,
-      "dependsOn": ["^build"],
-      "inputs": ["production", "^production"]
-    },
     "build-storybook": {
       "cache": true,
       "inputs": [
@@ -105,6 +82,37 @@
         "^production",
         "{projectRoot}/.storybook/**/*",
         "{projectRoot}/tsconfig.storybook.json"
+      ]
+    },
+    "test": {
+      "cache": true,
+      "options": {
+        "args": ["--passWithNoTests"]
+      },
+      "configurations": {
+        "ci": {
+          "args": [
+            "--passWithNoTests",
+            "--ci",
+            "--coverage",
+            "--coverageReporters=json-summary",
+            "--coverageReporters=json"
+          ]
+        }
+      }
+    },
+    "lint": {
+      "cache": true,
+      "inputs": [
+        "default",
+        "^default",
+        "{workspaceRoot}/eslint.config.mjs",
+        "{workspaceRoot}/eslint.overrides.mjs",
+        "{workspaceRoot}/eslint.dep-constraints.json",
+        "{workspaceRoot}/tools/eslint-rules/**/*",
+        {
+          "externalDependencies": ["eslint"]
+        }
       ]
     }
   },

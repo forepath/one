@@ -13,7 +13,7 @@
   "tags": ["domain:forepath", "type:app", "scope:frontend"],
   "targets": {
     "build": {
-      "executor": "@angular-devkit/build-angular:application",
+      "executor": "@angular/build:application",
       "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
       "options": {
@@ -103,7 +103,7 @@
     },
     "serve": {
       "continuous": true,
-      "executor": "@angular-devkit/build-angular:dev-server",
+      "executor": "@angular/build:dev-server",
       "defaultConfiguration": "development",
       "options": {
         "hmr": false,
@@ -119,7 +119,7 @@
       }
     },
     "extract-i18n-angular": {
-      "executor": "@angular-devkit/build-angular:extract-i18n",
+      "executor": "@angular/build:extract-i18n",
       "options": {
         "buildTarget": "forepath-frontend-landingpage:build",
         "outputPath": "apps/forepath/frontend-landingpage/src/i18n"
@@ -131,17 +131,6 @@
       "options": {
         "command": "node ../../../remove-context-groups.cjs src/i18n/messages.xlf",
         "cwd": "apps/forepath/frontend-landingpage"
-      }
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint"
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-      "options": {
-        "jestConfig": "apps/forepath/frontend-landingpage/jest.config.cts",
-        "tsConfig": "apps/forepath/frontend-landingpage/tsconfig.spec.json"
       }
     },
     "serve-static": {

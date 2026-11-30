@@ -4,13 +4,5 @@
   "sourceRoot": "libs/domains/shared/shared/util-network-address/src",
   "projectType": "library",
   "tags": ["domain:shared", "scope:shared", "type:util"],
-  "targets": {
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-      "options": {
-        "jestConfig": "libs/domains/shared/shared/util-network-address/jest.config.ts"
-      }
-    }
-  }
+  "targets": {}
 }

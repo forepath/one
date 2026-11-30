@@ -13,7 +13,7 @@
   "tags": ["domain:agenstra", "type:app", "scope:frontend"],
   "targets": {
     "build": {
-      "executor": "@angular-devkit/build-angular:application",
+      "executor": "@angular/build:application",
       "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
       "options": {
@@ -100,7 +100,7 @@
     },
     "serve": {
       "continuous": true,
-      "executor": "@angular-devkit/build-angular:dev-server",
+      "executor": "@angular/build:dev-server",
       "defaultConfiguration": "development",
       "options": {
         "hmr": false,
@@ -116,7 +116,7 @@
       }
     },
     "extract-i18n-angular": {
-      "executor": "@angular-devkit/build-angular:extract-i18n",
+      "executor": "@angular/build:extract-i18n",
       "options": {
         "buildTarget": "agenstra-frontend-landingpage:build",
         "outputPath": "apps/agenstra/frontend-landingpage/src/i18n"
@@ -128,17 +128,6 @@
       "options": {
         "command": "node ../../../remove-context-groups.cjs src/i18n/messages.xlf",
         "cwd": "apps/agenstra/frontend-landingpage"
-      }
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint"
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-      "options": {
-        "jestConfig": "apps/agenstra/frontend-landingpage/jest.config.ts",
-        "tsConfig": "apps/agenstra/frontend-landingpage/tsconfig.spec.json"
       }
     },
     "serve-static": {

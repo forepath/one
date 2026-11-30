@@ -7,23 +7,9 @@
   "implicitDependencies": ["forepath-backend-feature-communication-manager"],
   "targets": {
     "build": {
-      "executor": "@nx/webpack:webpack",
-      "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
-      "options": {
-        "target": "node",
-        "compiler": "tsc",
-        "outputPath": "dist/apps/forepath/backend-communication",
-        "main": "apps/forepath/backend-communication/src/main.ts",
-        "tsConfig": "apps/forepath/backend-communication/tsconfig.app.json",
-        "assets": ["apps/forepath/backend-communication/src/assets"],
-        "webpackConfig": "apps/forepath/backend-communication/webpack.config.cjs",
-        "generatePackageJson": true
-      },
       "configurations": {
-        "development": {
-          "outputHashing": "none"
-        },
+        "development": {},
         "production": {}
       }
     },
@@ -70,14 +56,6 @@
         "production": {
           "buildTarget": "forepath-backend-communication:build:production"
         }
-      }
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-      "options": {
-        "jestConfig": "apps/forepath/backend-communication/jest.config.cts",
-        "passWithNoTests": true
       }
     },
     "api-container-image": {

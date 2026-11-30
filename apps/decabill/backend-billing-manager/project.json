@@ -10,61 +10,9 @@
   ],
   "targets": {
     "build": {
-      "executor": "@nx/webpack:webpack",
-      "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
-      "options": {
-        "target": "node",
-        "compiler": "tsc",
-        "outputPath": "dist/apps/decabill/backend-billing-manager",
-        "main": "apps/decabill/backend-billing-manager/src/main.ts",
-        "tsConfig": "apps/decabill/backend-billing-manager/tsconfig.app.json",
-        "assets": [
-          "apps/decabill/backend-billing-manager/src/assets",
-          "apps/decabill/backend-billing-manager/src/migrations",
-          {
-            "glob": "*.template.html",
-            "input": "libs/domains/decabill/backend/feature-billing-manager/src/lib/templates",
-            "output": "templates"
-          },
-          {
-            "glob": "*.template.txt",
-            "input": "libs/domains/decabill/backend/feature-billing-manager/src/lib/templates",
-            "output": "templates"
-          },
-          {
-            "glob": "email-layout.partial.html",
-            "input": "libs/domains/decabill/backend/feature-billing-manager/src/lib/templates",
-            "output": "templates"
-          },
-          {
-            "glob": "*.template.html",
-            "input": "libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/templates",
-            "output": "templates"
-          },
-          {
-            "glob": "*.template.html",
-            "input": "libs/domains/shared/backend/feature-notifications/src/lib/templates",
-            "output": "templates"
-          },
-          {
-            "glob": "*.template.txt",
-            "input": "libs/domains/shared/backend/feature-notifications/src/lib/templates",
-            "output": "templates"
-          },
-          {
-            "glob": "email-layout.partial.html",
-            "input": "libs/domains/shared/backend/feature-notifications/src/lib/templates",
-            "output": "templates"
-          }
-        ],
-        "webpackConfig": "apps/decabill/backend-billing-manager/webpack.config.cjs",
-        "generatePackageJson": true
-      },
       "configurations": {
-        "development": {
-          "outputHashing": "none"
-        },
+        "development": {},
         "production": {}
       }
     },
@@ -138,14 +86,6 @@
         "production": {
           "buildTarget": "decabill-backend-billing-manager:build:production"
         }
-      }
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-      "options": {
-        "jestConfig": "apps/decabill/backend-billing-manager/jest.config.ts",
-        "passWithNoTests": true
       }
     },
     "api-container-image": {

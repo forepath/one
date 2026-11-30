@@ -4,6 +4,7 @@ import { E2eTestRunner, applicationGenerator as generatorFn, UnitTestRunner } fr
 import { formatFiles, generateFiles, OverwriteStrategy, Tree, updateJson } from '@nx/devkit';
 
 import { FrontendGeneratorSchema } from './schema';
+import { useInferredTestAndLintTargets } from '../utils/use-inferred-targets';
 import { resolveDomainAppPaths } from '../utils/domain-app-paths';
 import { setupDocker as setupDockerGeneratorFn } from '../utils/setup-docker';
 
@@ -24,6 +25,9 @@ export async function frontendGenerator(tree: Tree, options: FrontendGeneratorSc
     unitTestRunner: UnitTestRunner.Jest,
     e2eTestRunner: E2eTestRunner.Playwright,
   });
+
+  useInferredTestAndLintTargets(tree, appRoot);
+  useInferredTestAndLintTargets(tree, `${appRoot}-e2e`);
 
   updateJson(
     tree,
