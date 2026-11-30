@@ -13,7 +13,10 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, NavigationEnd, Router, RouterModule } from '@angular/router';
-import { SharedHeroMascotComponent, type SharedHeroMascotBrand } from '@forepath/shared/frontend/feature-landingpage';
+import {
+  SharedHeroMascotComponent,
+  type SharedHeroMascotBrand,
+} from '@forepath/shared/frontend/feature-landingpage/branding';
 import { FpcAlertComponent, FpcSpinnerComponent } from '@forepath/shared/frontend/ui-components';
 import { ENVIRONMENT, type EnvironmentWithDocs } from '@forepath/shared/frontend/util-configuration';
 import { DocMetadata, NavigationNode } from '@forepath/shared/frontend/util-docs-parser';

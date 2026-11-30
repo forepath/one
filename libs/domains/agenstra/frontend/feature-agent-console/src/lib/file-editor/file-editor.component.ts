@@ -38,7 +38,6 @@ import {
   utf8ToArrayBuffer,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
 import { LocaleService } from '@forepath/agenstra/frontend/util-configuration';
-import { StandaloneLoadingService } from '@forepath/shared/frontend';
 import {
   FpcBadgeComponent,
   FpcButtonComponent,
@@ -54,6 +53,7 @@ import {
   FpcTabComponent,
   FpcTabGroupComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { StandaloneLoadingService } from '@forepath/shared/frontend/util-loading-indicator';
 import { Actions, ofType } from '@ngrx/effects';
 import { combineLatest, debounceTime, filter, map, Observable, of, Subject, switchMap, take } from 'rxjs';
 

@@ -3,7 +3,7 @@ import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
 import { provideClientHydration, withEventReplay, withNoIncrementalHydration } from '@angular/platform-browser';
 import { provideRouter, withInMemoryScrolling, withRouterConfig } from '@angular/router';
-import { getBillingTenantInterceptor } from '@forepath/decabill/frontend/data-access-billing-console';
+import { getBillingTenantInterceptor } from '@forepath/decabill/frontend/data-access-billing-console/interceptors';
 import { environment, provideLocale } from '@forepath/decabill/frontend/util-configuration';
 import { createCookieConsentConfig } from '@forepath/shared/frontend/util-cookie-consent';
 import { provideStore } from '@ngrx/store';

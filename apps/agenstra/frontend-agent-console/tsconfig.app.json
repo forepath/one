@@ -14,6 +14,7 @@
   ],
   "angularCompilerOptions": {
     "extendedDiagnostics": {
+      "defaultCategory": "error",
       "checks": {
         "nullishCoalescingNotNullable": "suppress",
         "optionalChainNotNullable": "suppress"

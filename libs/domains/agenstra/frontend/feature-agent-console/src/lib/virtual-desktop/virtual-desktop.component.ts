@@ -11,8 +11,8 @@ import {
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { VncSessionsService } from '@forepath/agenstra/frontend/data-access-agent-console';
-import { StandaloneLoadingService } from '@forepath/shared/frontend';
 import { FpcEmptyStateComponent } from '@forepath/shared/frontend/ui-components';
+import { StandaloneLoadingService } from '@forepath/shared/frontend/util-loading-indicator';
 
 import { loadNovncRfb, type NovncRfbInstance } from './load-novnc-rfb';
 

@@ -24,7 +24,6 @@ import {
   IdentityLogoutConfirmModalComponent,
   usesStaticCredential,
 } from '@forepath/identity/frontend';
-import { StandaloneLoadingService } from '@forepath/shared/frontend';
 import { ActionCenterFacade } from '@forepath/shared/frontend/data-access-action-center';
 import { AdminUpdatesFacade } from '@forepath/shared/frontend/data-access-updates';
 import {
@@ -46,6 +45,7 @@ import {
   type FpcSidebarNavEntry,
   type FpcSidebarNavGroup,
 } from '@forepath/shared/frontend/ui-components';
+import { StandaloneLoadingService } from '@forepath/shared/frontend/util-loading-indicator';
 import { combineLatest, distinctUntilChanged, filter, map, pairwise, startWith } from 'rxjs';
 
 import { ThemeService } from '../theme.service';

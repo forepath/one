@@ -12,7 +12,7 @@ import {
   isAuthMascotVisible,
   type IdentityAuthEnvironment,
 } from '@forepath/identity/frontend';
-import { SharedHeroMascotComponent } from '@forepath/shared/frontend/feature-landingpage';
+import { SharedHeroMascotComponent } from '@forepath/shared/frontend/feature-landingpage/branding';
 
 import { resolveAuthBrand } from '../auth-brand/auth-brand';
 

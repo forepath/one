@@ -16,7 +16,6 @@ import {
   type UserResponseDto,
   type UserRole,
 } from '@forepath/identity/frontend';
-import { StandaloneLoadingService } from '@forepath/shared/frontend';
 import {
   FpcDatePipe,
   FpcAlertComponent,
@@ -37,6 +36,7 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { StandaloneLoadingService } from '@forepath/shared/frontend/util-loading-indicator';
 import { Actions, ofType } from '@ngrx/effects';
 import { firstValueFrom } from 'rxjs';
 import { combineLatestWith, map } from 'rxjs/operators';

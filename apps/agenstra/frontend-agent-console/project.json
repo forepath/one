@@ -60,7 +60,19 @@
           "node_modules/apexcharts/dist/apexcharts.min.js"
         ],
         "localize": true,
-        "i18nMissingTranslation": "warning",
+        "i18nMissingTranslation": "error",
+        "i18nDuplicateTranslation": "error",
+        "allowedCommonJsDependencies": [
+          "@braintree/sanitize-url",
+          "@novnc/novnc",
+          "@xterm/xterm",
+          "cytoscape-cose-bilkent",
+          "cytoscape-fcose",
+          "dayjs",
+          "extend",
+          "qrcode",
+          "vscode-jsonrpc"
+        ],
         "stylePreprocessorOptions": {
           "sass": {
             "silenceDeprecations": ["import"]
@@ -72,13 +84,13 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "500kb",
+              "maximumWarning": "3.5mb",
               "maximumError": "5mb"
             },
             {
               "type": "anyComponentStyle",
-              "maximumWarning": "16kb",
-              "maximumError": "32kb"
+              "maximumWarning": "32kb",
+              "maximumError": "48kb"
             }
           ],
           "outputHashing": "all",

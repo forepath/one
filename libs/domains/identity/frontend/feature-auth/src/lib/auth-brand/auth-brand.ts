@@ -1,4 +1,4 @@
-import type { SharedHeroMascotBrand } from '@forepath/shared/frontend/feature-landingpage';
+import type { SharedHeroMascotBrand } from '@forepath/shared/frontend/feature-landingpage/branding';
 
 /** The products with brand artwork (the character, the mark stack); any other shows none. */
 const AUTH_BRANDS: Record<string, SharedHeroMascotBrand> = {
