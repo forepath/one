@@ -1,3 +1,11 @@
+@use 'sass:meta';
+
+// xterm's base styles, scoped to this component. Loaded here instead of a side-effect
+// import in the TS file, which the Vite dev server would try (and fail) to prebundle.
+:host ::ng-deep {
+  @include meta.load-css('@xterm/xterm/css/xterm');
+}
+
 :host {
   display: flex;
   flex-direction: column;
