@@ -20,7 +20,6 @@ import {
   FpcDropdownItemComponent,
 } from '@forepath/shared/frontend/ui-components';
 import { type ITheme, Terminal } from '@xterm/xterm';
-import '@xterm/xterm/css/xterm.css';
 
 import { ThemeService } from '../../theme.service';
 

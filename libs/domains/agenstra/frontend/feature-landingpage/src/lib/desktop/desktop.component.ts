@@ -7,7 +7,7 @@ import {
   SharedHeroMascotComponent,
   SharedMarkStackComponent,
 } from '@forepath/shared/frontend/feature-landingpage';
-import { FpcBadgeComponent, FpcButtonComponent } from '@forepath/shared/frontend/ui-components';
+import { FpcButtonComponent } from '@forepath/shared/frontend/ui-components';
 import { ENVIRONMENT, type EnvironmentWithLandingAndCommunication } from '@forepath/shared/frontend/util-configuration';
 import { addPageMetaTags, buildPageMetaTags } from '@forepath/shared/frontend/util-meta';
 
@@ -21,7 +21,6 @@ import { ToolchainIllustrationComponent } from '../illustrations/toolchain-illus
     SharedMarkStackComponent,
     SharedHeroMascotComponent,
     SharedContactPersonComponent,
-    FpcBadgeComponent,
     FpcButtonComponent,
     CommonModule,
     RouterModule,
