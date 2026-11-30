@@ -4362,6 +4362,54 @@
         <source>Marcel Menk on LinkedIn</source>
         <target>Marcel Menk auf LinkedIn</target>
       </trans-unit>
+      <trans-unit id="sharedDataList-bulkDenied" datatype="html">
+        <source>{count} not allowed</source>
+        <target>{count} nicht erlaubt</target>
+      </trans-unit>
+      <trans-unit id="sharedDataList-bulkFailed" datatype="html">
+        <source>{count} failed</source>
+        <target>{count} fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="sharedDataList-bulkSucceeded" datatype="html">
+        <source>{count} done</source>
+        <target>{count} erledigt</target>
+      </trans-unit>
+      <trans-unit id="sharedDataList-copyId" datatype="html">
+        <source>Copy ID</source>
+        <target>ID kopieren</target>
+      </trans-unit>
+      <trans-unit id="sharedDataList-delete" datatype="html">
+        <source>Delete</source>
+        <target>Löschen</target>
+      </trans-unit>
+      <trans-unit id="sharedDataList-deliveries" datatype="html">
+        <source>Deliveries</source>
+        <target>Zustellungen</target>
+      </trans-unit>
+      <trans-unit id="sharedDataList-edit" datatype="html">
+        <source>Edit</source>
+        <target>Bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="sharedDataList-lock" datatype="html">
+        <source>Lock</source>
+        <target>Sperren</target>
+      </trans-unit>
+      <trans-unit id="sharedDataList-remove2fa" datatype="html">
+        <source>Remove 2FA</source>
+        <target>2FA entfernen</target>
+      </trans-unit>
+      <trans-unit id="sharedDataList-revoke" datatype="html">
+        <source>Revoke</source>
+        <target>Widerrufen</target>
+      </trans-unit>
+      <trans-unit id="sharedDataList-test" datatype="html">
+        <source>Test</source>
+        <target>Testen</target>
+      </trans-unit>
+      <trans-unit id="sharedDataList-unlock" datatype="html">
+        <source>Unlock</source>
+        <target>Entsperren</target>
+      </trans-unit>
   </body>
   </file>
 </xliff>

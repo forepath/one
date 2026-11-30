@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { AuthService, AuthenticationFacade, type UserResponseDto } from '@forepath/identity/frontend';
-import { StandaloneLoadingService } from '@forepath/shared/frontend';
+import { StandaloneLoadingService } from '@forepath/shared/frontend/util-loading-indicator';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { BehaviorSubject, EMPTY, of, throwError } from 'rxjs';
 

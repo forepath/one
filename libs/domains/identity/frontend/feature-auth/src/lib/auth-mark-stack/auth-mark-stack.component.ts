@@ -4,7 +4,7 @@ import {
   isAuthMarkStackVisible,
   type IdentityAuthEnvironment,
 } from '@forepath/identity/frontend';
-import { SharedMarkStackComponent } from '@forepath/shared/frontend/feature-landingpage';
+import { SharedMarkStackComponent } from '@forepath/shared/frontend/feature-landingpage/branding';
 
 import { resolveAuthBrand } from '../auth-brand/auth-brand';
 

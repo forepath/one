@@ -77,7 +77,15 @@
           "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"
         ],
         "localize": true,
-        "i18nMissingTranslation": "warning",
+        "i18nMissingTranslation": "error",
+        "i18nDuplicateTranslation": "error",
+        "allowedCommonJsDependencies": [
+          "@braintree/sanitize-url",
+          "cytoscape-cose-bilkent",
+          "cytoscape-fcose",
+          "dayjs",
+          "vscode-jsonrpc"
+        ],
         "security": {
           "allowedHosts": [
             "localhost",
@@ -97,13 +105,13 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "500kb",
-              "maximumError": "5mb"
+              "maximumWarning": "1.5mb",
+              "maximumError": "2.5mb"
             },
             {
               "type": "anyComponentStyle",
-              "maximumWarning": "16kb",
-              "maximumError": "32kb"
+              "maximumWarning": "32kb",
+              "maximumError": "48kb"
             }
           ],
           "outputHashing": "all",

@@ -83,6 +83,9 @@
       "@forepath/shared/frontend/util-cookie-consent": [
         "libs/domains/shared/frontend/util-cookie-consent/src/index.ts"
       ],
+      "@forepath/shared/frontend/util-loading-indicator": [
+        "libs/domains/shared/frontend/util-loading-indicator/src/index.ts"
+      ],
       "@forepath/shared/frontend/util-meta": [
         "libs/domains/shared/frontend/util-meta/src/index.ts"
       ],
@@ -133,6 +136,9 @@
       "@forepath/decabill/frontend/data-access-billing-console": [
         "libs/domains/decabill/frontend/data-access-billing-console/src/index.ts"
       ],
+      "@forepath/decabill/frontend/data-access-billing-console/interceptors": [
+        "libs/domains/decabill/frontend/data-access-billing-console/src/interceptors.ts"
+      ],
       "@forepath/decabill/frontend/feature-billing-console": [
         "libs/domains/decabill/frontend/feature-billing-console/src/index.ts"
       ],
@@ -174,6 +180,9 @@
       ],
       "@forepath/shared/frontend/feature-landingpage": [
         "libs/domains/shared/frontend/feature-landingpage/src/index.ts"
+      ],
+      "@forepath/shared/frontend/feature-landingpage/branding": [
+        "libs/domains/shared/frontend/feature-landingpage/src/branding.ts"
       ],
       "@forepath/shared/backend/feature-agent-harness": [
         "libs/domains/shared/backend/feature-agent-harness/src/index.ts"

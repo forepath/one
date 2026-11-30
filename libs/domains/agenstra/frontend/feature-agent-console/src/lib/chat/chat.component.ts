@@ -82,7 +82,6 @@ import {
 } from '@forepath/agenstra/frontend/data-access-agent-console';
 import { AgentConfigEditorComponent } from '@forepath/agenstra/frontend/feature-agent-config';
 import { ENVIRONMENT, type Environment } from '@forepath/agenstra/frontend/util-configuration';
-import { StandaloneLoadingService } from '@forepath/shared/frontend';
 import {
   FPC_DEFAULT_PAGE_SIZE,
   FpcAlertComponent,
@@ -122,6 +121,7 @@ import {
   type FpcTableColumn,
   type FpcTableState,
 } from '@forepath/shared/frontend/ui-components';
+import { StandaloneLoadingService } from '@forepath/shared/frontend/util-loading-indicator';
 import {
   catchError,
   combineLatest,

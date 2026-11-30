@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-30T07:08:20.890Z",
+  "generatedAt": "2026-11-30T18:26:40.189Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -42689,6 +42689,11 @@
     },
     {
       "from": "project:decabill-frontend-feature-billing-console",
+      "to": "project:shared-frontend-util-loading-indicator",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-feature-billing-console",
       "to": "project:shared-shared-util-barcode",
       "type": "depends_on"
     },
@@ -42840,6 +42845,11 @@
     {
       "from": "project:agenstra-frontend-feature-agent-console",
       "to": "project:agenstra-frontend-util-configuration",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-feature-agent-console",
+      "to": "project:shared-frontend-util-loading-indicator",
       "type": "depends_on"
     },
     {
@@ -43225,6 +43235,11 @@
     {
       "from": "project:identity-frontend-feature-auth",
       "to": "project:shared-frontend-util-configuration",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:identity-frontend-feature-auth",
+      "to": "project:shared-frontend-util-loading-indicator",
       "type": "depends_on"
     },
     {

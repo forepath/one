@@ -3260,6 +3260,42 @@
       <trans-unit id="utilCookieConsent-policy" datatype="html">
         <source>Cookie Policy</source>
         </trans-unit>
+      <trans-unit id="sharedDataList-bulkDenied" datatype="html">
+        <source>{count} not allowed</source>
+        </trans-unit>
+      <trans-unit id="sharedDataList-bulkFailed" datatype="html">
+        <source>{count} failed</source>
+        </trans-unit>
+      <trans-unit id="sharedDataList-bulkSucceeded" datatype="html">
+        <source>{count} done</source>
+        </trans-unit>
+      <trans-unit id="sharedDataList-copyId" datatype="html">
+        <source>Copy ID</source>
+        </trans-unit>
+      <trans-unit id="sharedDataList-delete" datatype="html">
+        <source>Delete</source>
+        </trans-unit>
+      <trans-unit id="sharedDataList-deliveries" datatype="html">
+        <source>Deliveries</source>
+        </trans-unit>
+      <trans-unit id="sharedDataList-edit" datatype="html">
+        <source>Edit</source>
+        </trans-unit>
+      <trans-unit id="sharedDataList-lock" datatype="html">
+        <source>Lock</source>
+        </trans-unit>
+      <trans-unit id="sharedDataList-remove2fa" datatype="html">
+        <source>Remove 2FA</source>
+        </trans-unit>
+      <trans-unit id="sharedDataList-revoke" datatype="html">
+        <source>Revoke</source>
+        </trans-unit>
+      <trans-unit id="sharedDataList-test" datatype="html">
+        <source>Test</source>
+        </trans-unit>
+      <trans-unit id="sharedDataList-unlock" datatype="html">
+        <source>Unlock</source>
+        </trans-unit>
     </body>
   </file>
 </xliff>
