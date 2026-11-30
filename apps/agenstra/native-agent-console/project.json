@@ -8,6 +8,12 @@
   "targets": {
     "build": {
       "executor": "nx:run-commands",
+      "dependsOn": [
+        {
+          "projects": ["agenstra-frontend-agent-console"],
+          "target": "prebuild-server"
+        }
+      ],
       "options": {
         "parallel": false
       },
@@ -18,9 +24,7 @@
       "configurations": {
         "development": {
           "commands": [
-            "nx build agenstra-frontend-agent-console --configuration=development",
-            "nx run agenstra-frontend-agent-console:prebuild-server --configuration=development",
-            "nx run agenstra-frontend-agent-console:server",
+            "bash -c \"test -d dist/apps/agenstra/frontend-agent-console/browser && mkdir -p dist/apps/agenstra/frontend-agent-console/server && cp -r dist/apps/agenstra/frontend-agent-console/browser dist/apps/agenstra/frontend-agent-console/server/browser || (echo 'Error: Browser directory not found. Please run build first.' && exit 1)\"",
             "tsc -p apps/agenstra/native-agent-console/tsconfig.json",
             "rm -rf dist/apps/agenstra/native-agent-console",
             "npx esbuild apps/agenstra/native-agent-console/src/main.ts apps/agenstra/native-agent-console/src/preload-console.ts apps/agenstra/native-agent-console/src/preload-titlebar.ts apps/agenstra/native-agent-console/src/preload-settings.ts --bundle --platform=node --target=node22 --format=cjs --external:electron --log-level=warning --outdir=dist/apps/agenstra/native-agent-console",
@@ -39,9 +43,7 @@
         },
         "production": {
           "commands": [
-            "nx build agenstra-frontend-agent-console --configuration=production",
-            "nx run agenstra-frontend-agent-console:prebuild-server --configuration=production",
-            "nx run agenstra-frontend-agent-console:server",
+            "bash -c \"test -d dist/apps/agenstra/frontend-agent-console/browser && mkdir -p dist/apps/agenstra/frontend-agent-console/server && cp -r dist/apps/agenstra/frontend-agent-console/browser dist/apps/agenstra/frontend-agent-console/server/browser || (echo 'Error: Browser directory not found. Please run build first.' && exit 1)\"",
             "tsc -p apps/agenstra/native-agent-console/tsconfig.json",
             "rm -rf dist/apps/agenstra/native-agent-console",
             "npx esbuild apps/agenstra/native-agent-console/src/main.ts apps/agenstra/native-agent-console/src/preload-console.ts apps/agenstra/native-agent-console/src/preload-titlebar.ts apps/agenstra/native-agent-console/src/preload-settings.ts --bundle --platform=node --target=node22 --format=cjs --external:electron --log-level=warning --outdir=dist/apps/agenstra/native-agent-console",

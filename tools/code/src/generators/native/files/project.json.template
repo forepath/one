@@ -8,6 +8,12 @@
   "targets": {
     "build": {
       "executor": "nx:run-commands",
+      "dependsOn": [
+        {
+          "projects": ["<%= frontendProjectName %>"],
+          "target": "prebuild-server"
+        }
+      ],
       "options": {
         "parallel": false
       },
@@ -18,9 +24,7 @@
       "configurations": {
         "development": {
           "commands": [
-            "nx build <%= frontendProjectName %> --configuration=development",
-            "nx run <%= frontendProjectName %>:prebuild-server --configuration=development",
-            "nx run <%= frontendProjectName %>:server",
+            "bash -c \"test -d dist/<%= frontendAppRoot %>/browser && mkdir -p dist/<%= frontendAppRoot %>/server && cp -r dist/<%= frontendAppRoot %>/browser dist/<%= frontendAppRoot %>/server/browser || (echo 'Error: Browser directory not found. Please run build first.' && exit 1)\"",
             "tsc -p <%= appRoot %>/tsconfig.json",
             "node -e \"require('fs').writeFileSync('dist/<%= appRoot %>/package.json', JSON.stringify({type:'commonjs'}, null, 2))\"",
             "cp -r dist/<%= frontendAppRoot %>/server dist/<%= appRoot %>/server",
@@ -33,9 +37,7 @@
         },
         "production": {
           "commands": [
-            "nx build <%= frontendProjectName %> --configuration=production",
-            "nx run <%= frontendProjectName %>:prebuild-server --configuration=production",
-            "nx run <%= frontendProjectName %>:server",
+            "bash -c \"test -d dist/<%= frontendAppRoot %>/browser && mkdir -p dist/<%= frontendAppRoot %>/server && cp -r dist/<%= frontendAppRoot %>/browser dist/<%= frontendAppRoot %>/server/browser || (echo 'Error: Browser directory not found. Please run build first.' && exit 1)\"",
             "tsc -p <%= appRoot %>/tsconfig.json",
             "node -e \"require('fs').writeFileSync('dist/<%= appRoot %>/package.json', JSON.stringify({type:'commonjs'}, null, 2))\"",
             "cp -r dist/<%= frontendAppRoot %>/server dist/<%= appRoot %>/server",
