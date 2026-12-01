@@ -51,7 +51,6 @@
         "localize": true,
         "i18nMissingTranslation": "error",
         "i18nDuplicateTranslation": "error",
-        "allowedCommonJsDependencies": ["@tryghost/content-api", "axios"],
         "security": {
           "allowedHosts": [
             "localhost",

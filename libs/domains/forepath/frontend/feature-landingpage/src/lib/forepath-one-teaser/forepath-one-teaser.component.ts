@@ -44,7 +44,7 @@ export class ForepathOneTeaserComponent {
     {
       id: 'community',
       label: $localize`:@@featureForepathOneTeaser-nodeCommunity:Community`,
-      detail: $localize`:@@featureForepathOneTeaser-detailCommunity:Blog, open source, and Discord`,
+      detail: $localize`:@@featureForepathOneTeaser-detailCommunity:Open source and Discord`,
     },
   ];
 }

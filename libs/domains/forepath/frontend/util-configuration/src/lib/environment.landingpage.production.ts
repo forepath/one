@@ -21,10 +21,4 @@ export const environment: ForepathLandingEnvironment = {
     },
     turnstileSiteKey: CLOUDFLARE_TURNSTILE_TEST_SITE_KEY,
   },
-  blog: {
-    urls: {
-      contentApi: 'https://blog.forepath.io',
-    },
-    contentApiKey: '851c4d770ec5fbc780ba2fc925',
-  },
 };

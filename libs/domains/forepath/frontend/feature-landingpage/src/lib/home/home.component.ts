@@ -1,6 +1,5 @@
-import { CommonModule, DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, LOCALE_ID, OnInit, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, LOCALE_ID, OnInit } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import {
@@ -13,10 +12,6 @@ import {
 import { FpcBadgeComponent, FpcButtonComponent } from '@forepath/shared/frontend/ui-components';
 import { ENVIRONMENT, type EnvironmentWithLandingAndCommunication } from '@forepath/shared/frontend/util-configuration';
 import { addPageMetaTags, buildPageMetaTags } from '@forepath/shared/frontend/util-meta';
-import { catchError, of } from 'rxjs';
-
-import { GhostContentApiService } from '../blog/ghost-content-api.service';
-import type { GhostPost } from '../blog/ghost.types';
 
 import { HeroCollageComponent } from './hero-collage.component';
 
@@ -49,7 +44,6 @@ const PLATFORM_LOGO_SLOTS: readonly (readonly SharedLogoGridLogo[])[] = [
     FpcButtonComponent,
     CommonModule,
     RouterModule,
-    DatePipe,
     SharedLogoGridComponent,
     SharedHeroMascotComponent,
     SharedMarkStackComponent,
@@ -62,14 +56,12 @@ const PLATFORM_LOGO_SLOTS: readonly (readonly SharedLogoGridLogo[])[] = [
 })
 export class ForepathHomeComponent implements OnInit {
   protected readonly logoSlots = PLATFORM_LOGO_SLOTS;
-  readonly latestBlogPost = signal<GhostPost | null>(null);
 
   private readonly titleService = inject(Title);
   private readonly metaService = inject(Meta);
   private readonly environment = inject<EnvironmentWithLandingAndCommunication>(ENVIRONMENT);
   private readonly locale = inject(LOCALE_ID);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly ghostApi = inject(GhostContentApiService);
 
   ngOnInit(): void {
     const metaTitle = $localize`:@@featureForepathHome-metaTitle:Consulting and engineering for modern IT :: ForePath`;
@@ -93,19 +85,5 @@ export class ForepathHomeComponent implements OnInit {
         }),
       ),
     );
-
-    this.loadLatestBlogPost();
-  }
-
-  private loadLatestBlogPost(): void {
-    this.ghostApi
-      .browsePosts({ page: 1, limit: 1 })
-      .pipe(
-        catchError(() => of(null)),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe((result) => {
-        this.latestBlogPost.set(result?.posts[0] ?? null);
-      });
   }
 }

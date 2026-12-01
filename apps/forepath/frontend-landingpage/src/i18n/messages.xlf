@@ -195,81 +195,6 @@
       <trans-unit id="featureForepathAbout-metaKeywords" datatype="html">
         <source>ForePath, about us, IPvX UG, company history, Herford, Ostwestfalen-Lippe, IT systems, software development</source>
         </trans-unit>
-      <trans-unit id="featureForepathBlog-heroTitle" datatype="html">
-        <source>Blog</source>
-        </trans-unit>
-      <trans-unit id="featureForepathBlog-heroLead" datatype="html">
-        <source> Practical notes on consulting, engineering, and operating modern IT. </source>
-        </trans-unit>
-      <trans-unit id="featureForepathBlog-searchLabel" datatype="html">
-        <source>Search posts</source>
-        </trans-unit>
-      <trans-unit id="featureForepathBlog-searchPlaceholder" datatype="html">
-        <source>Search posts</source>
-        </trans-unit>
-      <trans-unit id="featureForepathBlog-loading" datatype="html">
-        <source>Loading posts...</source>
-        </trans-unit>
-      <trans-unit id="featureForepathBlog-empty" datatype="html">
-        <source>No posts found. Check back soon.</source>
-        </trans-unit>
-      <trans-unit id="featureForepathBlog-aiGeneratedAlt" datatype="html">
-        <source>AI Generated</source>
-        </trans-unit>
-      <trans-unit id="featureForepathBlog-aiModifiedAlt" datatype="html">
-        <source>AI Modified</source>
-        </trans-unit>
-      <trans-unit id="featureForepathBlog-readMore" datatype="html">
-        <source>Read more</source>
-        </trans-unit>
-      <trans-unit id="featureForepathBlog-loadingMore" datatype="html">
-        <source>Loading...</source>
-        </trans-unit>
-      <trans-unit id="featureForepathBlog-loadMore" datatype="html">
-        <source>Load more</source>
-        </trans-unit>
-      <trans-unit id="featureForepathBlog-loadError" datatype="html">
-        <source>We could not load blog posts right now. Please try again later.</source>
-        </trans-unit>
-      <trans-unit id="featureForepathBlog-metaTitle" datatype="html">
-        <source>Blog :: ForePath</source>
-        </trans-unit>
-      <trans-unit id="featureForepathBlog-metaDescription" datatype="html">
-        <source>Insights from ForePath on consulting, software engineering, IT systems, and shipping reliable platforms.</source>
-        </trans-unit>
-      <trans-unit id="featureForepathBlog-metaKeywords" datatype="html">
-        <source>ForePath blog, consulting, software engineering, IT systems, cloud, DevOps</source>
-        </trans-unit>
-      <trans-unit id="featureForepathBlogPost-loading" datatype="html">
-        <source>Loading post...</source>
-        </trans-unit>
-      <trans-unit id="featureForepathBlogPost-notFoundTitle" datatype="html">
-        <source>Post not found</source>
-        </trans-unit>
-      <trans-unit id="featureForepathBlogPost-notFoundBody" datatype="html">
-        <source> This article may have been moved or is no longer published. </source>
-        </trans-unit>
-      <trans-unit id="featureForepathBlogPost-notFoundCta" datatype="html">
-        <source>Browse all posts</source>
-        </trans-unit>
-      <trans-unit id="featureForepathBlogPost-backToBlog" datatype="html">
-        <source>Back to blog</source>
-        </trans-unit>
-      <trans-unit id="featureForepathBlogPost-readingTimeUnit" datatype="html">
-        <source>min read</source>
-        </trans-unit>
-      <trans-unit id="featureForepathBlogPost-loadError" datatype="html">
-        <source>We could not load this post right now. Please try again later.</source>
-        </trans-unit>
-      <trans-unit id="featureForepathBlogPost-fallbackDescription" datatype="html">
-        <source>Article from the ForePath blog.</source>
-        </trans-unit>
-      <trans-unit id="featureForepathBlogPost-notFoundMetaTitle" datatype="html">
-        <source>Post not found :: ForePath</source>
-        </trans-unit>
-      <trans-unit id="featureForepathBlogPost-notFoundMetaDescription" datatype="html">
-        <source>The requested ForePath blog post could not be found.</source>
-        </trans-unit>
       <trans-unit id="featureForepathConsulting-heroTitle" datatype="html">
         <source> Consulting that turns <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;text-primary&quot;&gt;"/>strategy into systems<x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/></source>
         </trans-unit>
@@ -646,9 +571,6 @@
       <trans-unit id="featureForepath-navProjectEstimate" datatype="html">
         <source>Instant quote</source>
         </trans-unit>
-      <trans-unit id="featureForepath-navBlog" datatype="html">
-        <source>Blog</source>
-        </trans-unit>
       <trans-unit id="sharedFeatureLandingpageTheme-toggleAriaLabel" datatype="html">
         <source>Toggle dark mode</source>
         </trans-unit>
@@ -723,7 +645,7 @@
         <source>Community</source>
         </trans-unit>
       <trans-unit id="featureForepathOneTeaser-detailCommunity" datatype="html">
-        <source>Blog, open source, and Discord</source>
+        <source>Open source and Discord</source>
         </trans-unit>
       <trans-unit id="featureForepathHome-heroTitle" datatype="html">
         <source><x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;text-primary&quot;&gt;"/>Practical engineering<x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/> for teams that ship and operate with confidence </source>
@@ -742,9 +664,6 @@
         </trans-unit>
       <trans-unit id="featureForepathHome-heroIllustration" datatype="html">
         <source>Shared architecture board where ForePath and your team split a monolith into services, ship them, operate them and extend them with Agenstra agents</source>
-        </trans-unit>
-      <trans-unit id="featureForepathHome-blogTeaserLabel" datatype="html">
-        <source>Latest from the blog</source>
         </trans-unit>
       <trans-unit id="featureForepathHome-processRegionLabel" datatype="html">
         <source>How a ForePath engagement comes together</source>

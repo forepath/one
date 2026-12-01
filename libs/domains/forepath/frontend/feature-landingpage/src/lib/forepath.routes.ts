@@ -29,9 +29,6 @@ import { provideEffects } from '@ngrx/effects';
 import { provideState } from '@ngrx/store';
 
 import { ForepathAboutComponent } from './about/about.component';
-import { blogLocaleGuard } from './blog/blog-locale.guard';
-import { ForepathBlogComponent } from './blog/blog.component';
-import { ForepathBlogPostComponent } from './blog/post/blog-post.component';
 import { ForepathConsultingComponent } from './consulting/consulting.component';
 import { ForepathContainerComponent } from './container/container.component';
 import { ForepathHomeComponent } from './home/home.component';
@@ -166,16 +163,6 @@ export const forepathRoutes: Route[] = [
           websiteUrl: 'https://forepath.io',
         }),
       }),
-      {
-        path: 'blog',
-        component: ForepathBlogComponent,
-        canActivate: [blogLocaleGuard],
-      },
-      {
-        path: 'blog/:slug',
-        component: ForepathBlogPostComponent,
-        canActivate: [blogLocaleGuard],
-      },
       {
         path: '**',
         redirectTo: '',

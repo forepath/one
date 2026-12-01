@@ -147,16 +147,6 @@ export interface ChatModelOptions {
   [provider: string]: Record<string, string>;
 }
 
-/** Ghost Content API (forepath landing). Shared exports the shape; only forepath composes it. */
-export interface BlogUrls {
-  contentApi: string;
-}
-
-export interface BlogConfig {
-  urls: BlogUrls;
-  contentApiKey: string;
-}
-
 export type EnvironmentWithCommunication = BaseEnvironment & {
   communication: CommunicationConfig;
 };
