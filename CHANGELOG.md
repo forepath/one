@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [5.8.2](https://github.com/forepath/one/compare/v5.8.1...v5.8.2) (2026-12-01)
+
+
+### Chores
+
+* **forepath:** remove external blog ([#786](https://github.com/forepath/one/issues/786)) ([9b7d427](https://github.com/forepath/one/commit/9b7d4273205769b94dad61b0f327801d5b7263e3))
+
 ## [5.8.1](https://github.com/forepath/one/compare/v5.8.0...v5.8.1) (2026-12-01)
 
 
