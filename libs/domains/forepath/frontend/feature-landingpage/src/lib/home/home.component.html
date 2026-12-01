@@ -48,30 +48,6 @@
         </div>
       </div>
     </div>
-    @if (latestBlogPost(); as post) {
-      <!-- In the copy column from lg up, like the copy above it. -->
-      <div class="row justify-content-center justify-content-lg-start home-hero__teaser">
-        <div class="col-12 col-lg-7">
-          <a
-            [routerLink]="['/blog', post.slug]"
-            class="home-blog-teaser card border rounded-pill shadow-sm bg-body text-decoration-none text-body d-flex flex-row align-items-center gap-3"
-          >
-            <span
-              class="home-blog-teaser__label small fw-semibold text-primary text-nowrap"
-              i18n="@@featureForepathHome-blogTeaserLabel"
-              >Latest from the blog</span
-            >
-            @if (post.published_at) {
-              <time class="home-blog-teaser__date small text-muted text-nowrap" [attr.datetime]="post.published_at">
-                {{ post.published_at | date: 'mediumDate' }}
-              </time>
-            }
-            <span class="home-blog-teaser__title fw-semibold text-truncate">{{ post.title }}</span>
-            <i class="bi bi-arrow-right ms-auto text-primary flex-shrink-0" aria-hidden="true"></i>
-          </a>
-        </div>
-      </div>
-    }
   </div>
 </section>
 

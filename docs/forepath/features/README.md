@@ -25,16 +25,6 @@ Naming convention for outbound webhook event types shared by Agenstra and Decabi
 - Shared identity, application-update and search event groups
 - Same event names for the same concept across applications (cross-application syncs)
 
-### [Blog](./blog.md)
-
-Marketing blog pages on the ForePath landing site, fed by the Ghost Content API at `blog.forepath.io`.
-
-**Key capabilities:**
-
-- `/blog` browse and title search
-- `/blog/:slug` post pages with SEO meta from Ghost
-- Content API key configured via `environment.blog`
-
 ## Related documentation
 
 - **Library:** `libs/domains/shared/backend/util-otel/README.md`

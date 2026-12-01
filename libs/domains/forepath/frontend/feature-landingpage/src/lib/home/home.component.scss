@@ -60,9 +60,7 @@
 
 // Wide screens: the fact cards sit in the hero's bottom-right corner, out of the flow and positioned
 // on the hero's grid container: their right edge on the content edge (the same line as the
-// navigation's call to action), their bottom on the end of the content. They stack above the blog
-// teaser row (z-index 2), which spans the full container width at the same height and would
-// otherwise swallow clicks on the lower half of the linked rate card.
+// navigation's call to action), their bottom on the end of the content.
 @media (min-width: 992px) {
   .home-hero__collage {
     position: absolute;
@@ -72,40 +70,6 @@
     width: auto;
     margin: 0;
   }
-}
-
-// The latest blog post sits under the copy (centred below lg, in the copy column from lg up).
-.home-hero__teaser {
-  position: relative;
-  z-index: 2;
-  margin-top: 2rem;
-
-  @media (min-width: 576px) {
-    margin-top: 3rem;
-  }
-
-  @media (min-width: 768px) {
-    margin-top: 6rem;
-  }
-}
-
-.home-blog-teaser {
-  width: 100%;
-  flex-direction: row;
-  padding: 0.875rem 1.25rem;
-  text-align: start;
-  transition: border-color 0.2s ease;
-}
-
-.home-blog-teaser:hover {
-  border-color: color-mix(in srgb, var(--bs-primary) 45%, transparent);
-}
-
-.home-blog-teaser__title {
-  letter-spacing: -0.01em;
-  line-height: 1.35;
-  min-width: 0;
-  color: var(--bs-body-emphasis-color);
 }
 
 .home-process__stage {
@@ -429,9 +393,8 @@
 
 // From xl up: the brand character (`shared-hero-mascot`) stands on the hero's bottom edge (the cards end
 // the content, the section's bottom padding lies below them; its box ends at the soles), just left of
-// the cards (`framework-forepath-hero-collage`, 26rem wide), tall enough to point up at them. The blog
-// teaser in the copy column ends 1.5rem short of it. Below xl the copy column is too narrow: without a
-// teaser the call-to-action buttons end the content and would run into it.
+// the cards (`framework-forepath-hero-collage`, 26rem wide), tall enough to point up at them. Below xl
+// the copy column is too narrow: the call-to-action buttons end the content and would run into it.
 .home-hero__mascot {
   display: none;
 }
@@ -447,11 +410,5 @@
     right: calc(100% + 0.5rem);
     bottom: calc(-1 * var(--grid-section-padding-bottom));
     width: var(--home-hero-mascot-width);
-  }
-
-  // The row spans the content plus half a gutter on each side; the collage sits on the content's right
-  // edge with the character 0.5rem left of it, so this leaves 1.5rem between the pill and the character.
-  .home-hero__teaser > [class*='col-'] {
-    width: min(58.333333%, calc(100% - 26rem - 0.5rem - var(--home-hero-mascot-width) - 1.5rem));
   }
 }

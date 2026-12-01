@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-30T18:26:40.189Z",
+  "generatedAt": "2026-12-01T17:18:21.807Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -3099,14 +3099,6 @@
       "attrs": {
         "name": "@mlc-ai/web-llm",
         "version": "0.2.89"
-      }
-    },
-    {
-      "id": "package:@tryghost/content-api",
-      "type": "package",
-      "attrs": {
-        "name": "@tryghost/content-api",
-        "version": "1.12.10"
       }
     },
     {
@@ -14378,24 +14370,6 @@
       }
     },
     {
-      "id": "file:libs/domains/forepath/frontend/feature-landingpage/src/lib/blog/blog-locale.guard.ts",
-      "type": "guard",
-      "attrs": {
-        "path": "libs/domains/forepath/frontend/feature-landingpage/src/lib/blog/blog-locale.guard.ts",
-        "languageOrKind": "ts",
-        "projectName": "forepath-frontend-feature-landingpage"
-      }
-    },
-    {
-      "id": "file:libs/domains/forepath/frontend/feature-landingpage/src/lib/blog/ghost-content-api.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/forepath/frontend/feature-landingpage/src/lib/blog/ghost-content-api.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "forepath-frontend-feature-landingpage"
-      }
-    },
-    {
       "id": "file:libs/domains/shared/frontend/feature-action-center/src/lib/presenters/action-center-presenters.service.ts",
       "type": "service",
       "attrs": {
@@ -18153,14 +18127,6 @@
       "type": "doc",
       "attrs": {
         "path": "docs/forepath/features/README.md",
-        "languageOrKind": "md"
-      }
-    },
-    {
-      "id": "file:docs/forepath/features/blog.md",
-      "type": "doc",
-      "attrs": {
-        "path": "docs/forepath/features/blog.md",
         "languageOrKind": "md"
       }
     },
@@ -42161,46 +42127,6 @@
       }
     },
     {
-      "id": "concept:forepath-blog-ghost-cms",
-      "type": "concept",
-      "attrs": {
-        "title": "Blog (Ghost CMS)",
-        "docPath": "docs/forepath/features/blog.md",
-        "sectionAnchor": "blog-ghost-cms",
-        "domain": "forepath"
-      }
-    },
-    {
-      "id": "concept:forepath-routes",
-      "type": "concept",
-      "attrs": {
-        "title": "Routes",
-        "docPath": "docs/forepath/features/blog.md",
-        "sectionAnchor": "routes",
-        "domain": "forepath"
-      }
-    },
-    {
-      "id": "concept:forepath-configuration",
-      "type": "concept",
-      "attrs": {
-        "title": "Configuration",
-        "docPath": "docs/forepath/features/blog.md",
-        "sectionAnchor": "configuration",
-        "domain": "forepath"
-      }
-    },
-    {
-      "id": "concept:forepath-implementation",
-      "type": "concept",
-      "attrs": {
-        "title": "Implementation",
-        "docPath": "docs/forepath/features/blog.md",
-        "sectionAnchor": "implementation",
-        "domain": "forepath"
-      }
-    },
-    {
       "id": "concept:forepath-opentelemetry",
       "type": "concept",
       "attrs": {
@@ -43015,11 +42941,6 @@
     {
       "from": "project:forepath-frontend-feature-landingpage",
       "to": "project:shared-frontend-util-meta",
-      "type": "depends_on"
-    },
-    {
-      "from": "project:forepath-frontend-feature-landingpage",
-      "to": "project:forepath-frontend-util-configuration",
       "type": "depends_on"
     },
     {
@@ -45610,11 +45531,6 @@
     {
       "from": "project:forepath-frontend-landingpage",
       "to": "package:@ngrx/store",
-      "type": "depends_on"
-    },
-    {
-      "from": "project:forepath-frontend-landingpage",
-      "to": "package:@tryghost/content-api",
       "type": "depends_on"
     },
     {
@@ -51850,16 +51766,6 @@
     {
       "from": "project:forepath-frontend-feature-landingpage",
       "to": "file:libs/domains/forepath/frontend/feature-landingpage/README.md",
-      "type": "contains"
-    },
-    {
-      "from": "project:forepath-frontend-feature-landingpage",
-      "to": "file:libs/domains/forepath/frontend/feature-landingpage/src/lib/blog/blog-locale.guard.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:forepath-frontend-feature-landingpage",
-      "to": "file:libs/domains/forepath/frontend/feature-landingpage/src/lib/blog/ghost-content-api.service.ts",
       "type": "contains"
     },
     {
@@ -67245,26 +67151,6 @@
     {
       "from": "file:docs/forepath/features/README.md",
       "to": "concept:forepath-related-documentation",
-      "type": "contains"
-    },
-    {
-      "from": "file:docs/forepath/features/blog.md",
-      "to": "concept:forepath-blog-ghost-cms",
-      "type": "contains"
-    },
-    {
-      "from": "file:docs/forepath/features/blog.md",
-      "to": "concept:forepath-routes",
-      "type": "contains"
-    },
-    {
-      "from": "file:docs/forepath/features/blog.md",
-      "to": "concept:forepath-configuration",
-      "type": "contains"
-    },
-    {
-      "from": "file:docs/forepath/features/blog.md",
-      "to": "concept:forepath-implementation",
       "type": "contains"
     },
     {
@@ -101368,11 +101254,6 @@
       "type": "documents"
     },
     {
-      "from": "concept:forepath-implementation",
-      "to": "api:HTTP:POST:/auth/register",
-      "type": "documents"
-    },
-    {
       "from": "concept:forepath-kill-switch",
       "to": "api:HTTP:POST:/auth/register",
       "type": "documents"
@@ -103584,11 +103465,6 @@
     },
     {
       "from": "file:docs/forepath/features/README.md",
-      "to": "domain:forepath",
-      "type": "belongs_to"
-    },
-    {
-      "from": "file:docs/forepath/features/blog.md",
       "to": "domain:forepath",
       "type": "belongs_to"
     },
@@ -109554,26 +109430,6 @@
     },
     {
       "from": "concept:forepath-related-documentation",
-      "to": "domain:forepath",
-      "type": "belongs_to"
-    },
-    {
-      "from": "concept:forepath-blog-ghost-cms",
-      "to": "domain:forepath",
-      "type": "belongs_to"
-    },
-    {
-      "from": "concept:forepath-routes",
-      "to": "domain:forepath",
-      "type": "belongs_to"
-    },
-    {
-      "from": "concept:forepath-configuration",
-      "to": "domain:forepath",
-      "type": "belongs_to"
-    },
-    {
-      "from": "concept:forepath-implementation",
       "to": "domain:forepath",
       "type": "belongs_to"
     },

@@ -17,7 +17,6 @@
   <a href="https://forepath.io"><b>Website</b></a> ·
   <a href="https://agenstra.com"><b>Agenstra</b></a> ·
   <a href="https://decabill.com"><b>Decabill</b></a> ·
-  <a href="https://blog.forepath.io"><b>Blog</b></a> ·
   <a href="./CONTRIBUTING.md"><b>Contributing</b></a> ·
   <a href="./SECURITY.md"><b>Security</b></a>
 </p>

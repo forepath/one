@@ -16,5 +16,4 @@ export type {
   ApiConfigWithWebsocket,
   CommunicationConfig,
   LandingConfig,
-  BlogConfig,
 } from '@forepath/shared/frontend/util-configuration';
