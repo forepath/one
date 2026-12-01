@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [5.8.1](https://github.com/forepath/one/compare/v5.8.0...v5.8.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **agenstra:** template issues ([#784](https://github.com/forepath/one/issues/784)) ([9e1902f](https://github.com/forepath/one/commit/9e1902fd307783e4b0dec31a964402608d55f313))
+* **shared:** sass deprecation warnings ([#783](https://github.com/forepath/one/issues/783)) ([13d353e](https://github.com/forepath/one/commit/13d353e8ee136a5c0b9473829c6c952a9e77e53c))
+
+
+### Chores
+
+* **deps:** bump cycjimmy/semantic-release-action ([#738](https://github.com/forepath/one/issues/738)) ([e887472](https://github.com/forepath/one/commit/e887472d3927357e099c46bc5e985d072b5c13f0))
+* **shared:** bump bootstrap dependencies ([#779](https://github.com/forepath/one/issues/779)) ([7a45ffb](https://github.com/forepath/one/commit/7a45ffb1e24c2f93e9894fbe314f8826237d9ecd))
+* **shared:** bump framework dependencies ([#780](https://github.com/forepath/one/issues/780)) ([ee95a78](https://github.com/forepath/one/commit/ee95a78ecdae813780ec1b982387488a4dda189a))
+* **shared:** modernize build process ([#782](https://github.com/forepath/one/issues/782)) ([fc61b12](https://github.com/forepath/one/commit/fc61b12bc02220adb1b93459b851e2bfeeed7a00))
+* **shared:** stricter linting ([#785](https://github.com/forepath/one/issues/785)) ([a3d987c](https://github.com/forepath/one/commit/a3d987c133af325abefea7add5c1353efccfa564))
+
 ## [5.8.0](https://github.com/forepath/one/compare/v5.7.0...v5.8.0) (2026-11-26)
 
 
