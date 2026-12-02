@@ -87,7 +87,7 @@ export class PortalHomeComponent implements OnInit {
 
     const pageTitle = $localize`:@@featureDecabillHome-metaTitlePage:Billing for agencies and digital products`;
     const metaTitle = formatProductMetaTitle(pageTitle, this.environment.application.productName);
-    const metaDescription = $localize`:@@featureDecabillHome-metaDescription:Decabill helps agencies and digital product teams bill services, projects, SaaS subscriptions, and hosting. Offers, e-invoicing, payments, accounting, and customer self-service in one multi-tenant platform.`;
+    const metaDescription = $localize`:@@featureDecabillHome-metaDescription:Decabill helps agencies and digital product teams bill services, projects, SaaS subscriptions, and hosting. Offers, e-invoicing, payments, dunning, accounting, and customer self-service in one multi-tenant platform.`;
 
     this.titleService.setTitle(metaTitle);
     this.destroyRef.onDestroy(
@@ -95,7 +95,7 @@ export class PortalHomeComponent implements OnInit {
         this.metaService,
         buildPageMetaTags({
           description: metaDescription,
-          keywords: $localize`:@@featureDecabillHome-metaKeywords:Decabill, agency billing, digital products, SaaS billing, hosting billing, multi-tenant, NestJS, invoicing, Stripe, ZUGFeRD, XRechnung, accounting, DATEV`,
+          keywords: $localize`:@@featureDecabillHome-metaKeywords:Decabill, agency billing, digital products, SaaS billing, hosting billing, multi-tenant, NestJS, invoicing, Stripe, ZUGFeRD, XRechnung, dunning, accounting, DATEV`,
           author: 'IPvX UG (haftungsbeschränkt)',
           robots: 'index, follow',
           canonicalUrl: 'https://decabill.com',

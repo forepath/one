@@ -60,4 +60,16 @@ export const CUSTOMER_TRUST_SCORE_FACTOR_CONFIG = {
     points: -5,
     cap: 3,
   },
+  /** Per dunning level of the customer's most advanced open dunning case. */
+  dunningLevel: {
+    id: 'dunning_level',
+    points: -5,
+    cap: 3,
+  },
+  /** Per invoice handed over to collection (ever). */
+  collectionCases: {
+    id: 'collection_cases',
+    points: -30,
+    cap: 2,
+  },
 } as const;

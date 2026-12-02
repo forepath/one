@@ -18,6 +18,7 @@ import {
   getSubscriptionStatusBadgeTone,
   getSubscriptionStatusLabel,
 } from '../billing-status-labels';
+import { getDunningStatusIcon, getDunningStatusLabel, getDunningStatusTone } from '../dunning/dunning-labels';
 
 /** State-column values (icon + tone + readable label) of the Decabill tables. */
 export function subscriptionState(status: string | null | undefined): FpcTableState {
@@ -156,4 +157,20 @@ export function offerState(status: string | null | undefined, options: { unsent?
   };
 
   return { label: getOfferStatusLabel(status), tone: getOfferStatusBadgeTone(status), icon: icons[status ?? ''] };
+}
+
+/** Dunning case status ("In dunning", "Paused", "In collection", "Closed"); null without dunning. The level is shown separately. */
+export function dunningState(status: string | null | undefined): FpcTableState | null {
+  if (!status) return null;
+
+  return {
+    label: getDunningStatusLabel(status),
+    tone: getDunningStatusTone(status),
+    icon: getDunningStatusIcon(status),
+  };
+}
+
+/** Suspended service (customer actions blocked until an admin lifts the suspension or the invoices are paid). */
+export function suspendedState(): FpcTableState {
+  return { label: $localize`:@@featureBilling-serviceSuspended:Suspended`, tone: 'danger', icon: 'pause-circle-fill' };
 }

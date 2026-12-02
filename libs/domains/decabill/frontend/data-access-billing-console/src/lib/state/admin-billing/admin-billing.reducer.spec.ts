@@ -20,6 +20,9 @@ import {
   loadAdminStatisticsByCountry,
   loadAdminStatisticsByCountryFailure,
   loadAdminStatisticsByCountrySuccess,
+  loadAdminStatisticsDunning,
+  loadAdminStatisticsDunningFailure,
+  loadAdminStatisticsDunningSuccess,
   loadAdminStatisticsByProduct,
   loadAdminStatisticsByProductFailure,
   loadAdminStatisticsByProductSuccess,
@@ -238,6 +241,31 @@ describe('adminBillingReducer', () => {
 
     expect(state.statisticsByCountry).toEqual(byCountry);
     expect(state.statisticsByCountryLoading).toBe(false);
+  });
+
+  it('stores the dunning statistics on success and the error on failure', () => {
+    const dunning = {
+      series: [],
+      totals: { interestCollected: 1, chargesCollected: 0, collectionRecovered: 0, collectionWrittenOff: 0 },
+      byLevel: [{ key: 'level' as const, level: 1, count: 2, amount: 30 }],
+      levelCount: 3,
+      from: '2024-01-01',
+      to: '2024-01-31',
+      groupBy: 'day' as const,
+    };
+    const loading = adminBillingReducer(initialAdminBillingState, loadAdminStatisticsDunning({ params: {} }));
+
+    expect(loading.statisticsDunningLoading).toBe(true);
+
+    const state = adminBillingReducer(loading, loadAdminStatisticsDunningSuccess({ dunning }));
+
+    expect(state.statisticsDunning).toEqual(dunning);
+    expect(state.statisticsDunningLoading).toBe(false);
+
+    const failed = adminBillingReducer(loading, loadAdminStatisticsDunningFailure({ error: 'dunning fail' }));
+
+    expect(failed.statisticsError).toBe('dunning fail');
+    expect(failed.statisticsDunningLoading).toBe(false);
   });
 
   it('stores statistics error on by-country failure', () => {

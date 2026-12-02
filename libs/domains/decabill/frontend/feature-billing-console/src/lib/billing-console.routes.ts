@@ -113,6 +113,7 @@ import {
   loadAdminBillingSummary$,
   loadAdminOpenOverdue$,
   loadAdminStatisticsByCountry$,
+  loadAdminStatisticsDunning$,
   loadAdminStatisticsByProduct$,
   loadAdminStatisticsSummary$,
   AvailabilityFacade,
@@ -367,6 +368,7 @@ import { CONSOLE_MODE_HOME } from './container/console-mode';
 import { BillingConsoleContainerComponent } from './container/container.component';
 import { collectContributorNgrx, collectContributorRoutes } from './contributors/contributor-ui.registry';
 import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from './contributors/first-party-contributor-ui.modules';
+import { AdminDunningPageComponent } from './dunning/admin-dunning-page.component';
 import { accountingEnabledGuard, accountingGlobalAccessGuard } from './guards/accounting-enabled.guard';
 import { billingAdminGuard } from './guards/billing-admin.guard';
 import { datevExportEnabledGuard } from './guards/datev-export-enabled.guard';
@@ -767,6 +769,18 @@ export const billingConsoleRoutes: Route[] = [
             component: AdminSpoolerPageComponent,
             title: () => buildPageTitle($localize`:@@featureContainer-adminSpoolerPage:Spooler`),
           },
+          {
+            path: 'dunning',
+            canActivate: [authGuard, billingAdminGuard],
+            component: AdminDunningPageComponent,
+            title: () => buildPageTitle($localize`:@@featureContainer-adminDunningPage:Dunning`),
+          },
+          {
+            path: 'dunning/:section',
+            canActivate: [authGuard, billingAdminGuard],
+            component: AdminDunningPageComponent,
+            title: () => buildPageTitle($localize`:@@featureContainer-adminDunningPage:Dunning`),
+          },
           ...createSettingsAdminRoutes([authGuard, adminOnlyGuard], 'settings'),
           ...contributorRoutes.admin,
         ],
@@ -950,6 +964,7 @@ export const billingConsoleRoutes: Route[] = [
         loadAdminStatisticsSummary$,
         loadAdminStatisticsByProduct$,
         loadAdminStatisticsByCountry$,
+        loadAdminStatisticsDunning$,
         loadAdminAuditLogs$,
         loadAdminInvoiceManager$,
         createManualInvoice$,

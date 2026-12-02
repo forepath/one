@@ -25,7 +25,8 @@ Entity-wide entries (closings, depreciation, VAT payments) have no tenant and on
 
 Charts are created from a **country template** or **empty**, and every account stays editable (number, name, type, statement position, automatic tax code, active flag, export codes). Full official charts can be imported from CSV (`number;name;type;position`) or a DATEV _Kontenbeschriftungen_ file (EXTF category 20).
 
-- **Roles** (receivables, payables, bank, processor clearing, revenue per tax treatment, VAT accounts, fees, bad debt, inventory, COGS, depreciation, FX gain/loss, rounding, opening-balance accounts …) let the posting rules find accounts independent of numbering. A role belongs to at most one account per chart; a missing role produces a posting issue that names it.
+- **Roles** (receivables, payables, bank, processor clearing, revenue per tax treatment, VAT accounts, fees, bad debt, default interest income, dunning charges income, collection costs, inventory, COGS, depreciation, FX gain/loss, rounding, opening-balance accounts …) let the posting rules find accounts independent of numbering. A role belongs to at most one account per chart; a missing role produces a posting issue that names it.
+- **Roles added later** (`default_interest_income`, `dunning_charges_income`, `collection_costs` for [dunning and collection](./dunning.md)) are provisioned on first use in charts created from a template before they existed: an account with the template's number takes the role when it has none, otherwise the template account is created. Charts without a template, or whose template number belongs to an account with another role, get a posting issue naming the role; assign it to an account and run the catch-up.
 - **Tax codes** define rate, VAT accounts, the VAT return boxes for base and tax (reverse charge: two tax boxes), EC-sales-list / OSS flags and the DATEV BU key.
 - **Automatic accounts** (DATEV _Automatikkonten_) derive VAT from their default tax code; DATEV rows on them carry no BU key.
 - Accounts with bookings cannot change number or type and cannot be deleted (deactivate them instead).
@@ -82,6 +83,9 @@ Each template states its legal basis and **what could not be verified** (for exa
 | Payment (processor webhook, auto charge, manual, bank match)         | Processor clearing / bank ↔ receivable; FX difference to FX gain/loss                                                                                             |
 | Refund, payment reversal                                             | Opposite of the payment                                                                                                                                            |
 | Write-off                                                            | Bad debt + proportional output-VAT correction ↔ receivable                                                                                                        |
+| Dunning charges collected (`default_interest` / `dunning_charge`)    | Receivable ↔ default interest income / dunning charges income, without VAT (damages, not consideration for a supply); booked only when received                   |
+| Charges taken back (`interest_reversal` / `dunning_charge_reversal`) | The collection entry in reverse (income ↔ receivable) when the paying payment is reversed, refunded or its credit moved                                           |
+| Collection payout commission (`collection_event`)                    | Collection costs ↔ bank (the payout itself is a payment of the gross amount collected)                                                                            |
 | Customer credit applied to another invoice                           | Receivable (source open item) ↔ receivable (target open item)                                                                                                     |
 | Supplier invoice issued / voided / paid                              | Expense or asset / inventory per line (account assignment), input VAT; EU / third-country services with reverse charge (input + output VAT); payable per open item |
 | Stock withdrawal / return                                            | COGS ↔ inventory at moving average cost                                                                                                                           |
@@ -93,7 +97,32 @@ Open items from **before the bookkeeping start** are taken over automatically as
 
 ## Settlements (billing)
 
-Balances and statuses of customer and supplier invoices are derived from **settlements** (`billing_document_settlements`): payment, payment reversal, credit, refund, write-off, cash discount and customer-credit transfers, each with its date and source. This makes "paid by cash" (`paid`), "settled by credit notes" (`credited`) and "written off" (`written_off`) distinguishable, enables **partial payments** (`partially_paid`), and keeps customer credit (negative balance) until it is applied to the next invoice or refunded. See [Invoices](./invoices.md#settlements).
+Balances and statuses of customer and supplier invoices are derived from **settlements** (`billing_document_settlements`): payment, payment reversal, credit, refund, write-off, cash discount, customer-credit transfers and collected dunning charges (`default_interest`, `dunning_charge`), each with its date and source. This makes "paid by cash" (`paid`), "settled by credit notes" (`credited`) and "written off" (`written_off`) distinguishable, enables **partial payments** (`partially_paid`), and keeps customer credit (negative balance) until it is applied to the next invoice or refunded. See [Invoices](./invoices.md#settlements).
+
+### Dunning charges and collection
+
+Default interest, the flat fee for business debtors and documented dunning costs are never booked when a dunning notice is issued; they become income only when a payment brings them in (so waiving charges needs no reversal). A payment that exceeds the open principal of a dunned invoice first credits the receivable with the full amount; the excess is recorded as `dunning_charge` (flat fee and costs first) and `default_interest` settlements (source `dunning`), which move it from the receivable to `dunning_charges_income` / `default_interest_income`. Anything beyond the open charges stays customer credit.
+
+- **Cash-basis statements** (EÜR and the other cash-basis layouts) count the charges in the period they were collected.
+- **Cash-basis VAT** (`BILLING_ACCOUNTING_VAT_BASIS=payment`, Ist-Versteuerung): the charges carry no VAT, and the part of a payment that settled them does not count towards the paid share of the invoice, so the output VAT declared for the invoice stays at most 100 % of its VAT.
+- **Collection payouts** recorded on a collection case (manually or reported by the provider) are payments of the gross amount collected (source `collection`), booked to the bank like any payment; the commission the agency kept is a separate entry from collection costs (`collection_costs`) to the bank, linked to the invoice and the payout settlement (source type `collection_event`). Closing a case as `uncollectible` or `partially_recovered` writes the rest off as bad debt.
+- **Bank reconciliation** treats a transfer as an exact match for a dunned invoice when it equals the balance, the balance plus the open charges or the latest notice's amount due.
+
+Template accounts for the roles:
+
+| Profile          | `default_interest_income` | `dunning_charges_income` | `collection_costs` |
+| ---------------- | ------------------------- | ------------------------ | ------------------ |
+| DE SKR03 / SKR04 | 2650 / 7100               | 2700 / 4830              | 4950 / 6825        |
+| AT               | 8130                      | 4885                     | 7750               |
+| CH               | 6955                      | 6995                     | 6535               |
+| BE               | 751500                    | 743500                   | 613300             |
+| LU               | 7553                      | 7488                     | 61336              |
+| FR               | 763100                    | 758100                   | 622700             |
+| ES               | 769100                    | 759100                   | 623100             |
+| IT               | 3115                      | 3060                     | 4135               |
+| NL               | 8420                      | 8430                     | 4410               |
+| GB               | 4920                      | 4930                     | 7610               |
+| Generic          | 4520                      | 4530                     | 6310               |
 
 ## Banking
 
@@ -160,6 +189,7 @@ Journal rows cannot be deleted. Keep books, statements and the procedure documen
 ## Related documentation
 
 - [Invoices](./invoices.md) — settlements, statuses, RF payment reference
+- [Dunning and collection](./dunning.md) — default interest, dunning charges and collection commission
 - [E-invoice formats](./e-invoice-formats.md)
 - [VAT and tax treatment](./vat-and-tax-treatment.md)
 - [Supplier invoices](./supplier-invoices.md) — account assignment and capitalization

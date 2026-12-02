@@ -86,6 +86,9 @@ const ROWS: TemplateRow[] = [
   ['3800', 'Erlösminderungen (Rabatte, Preisnachlässe)', T.REVENUE, 'PL.1', R.REVENUE_REDUCTIONS],
   ['3801', 'Gewährte Skonti', T.REVENUE, 'PL.1', R.CASH_DISCOUNTS_GRANTED],
   ['3805', 'Verluste aus Forderungen (Debitorenverluste)', T.REVENUE, 'PL.1', R.BAD_DEBT],
+  ['6955', 'Verzugszinsertrag', T.REVENUE, 'PL.7a', R.DEFAULT_INTEREST_INCOME],
+  ['6995', 'Mahngebühren (Ertrag)', T.REVENUE, 'PL.7a', R.DUNNING_CHARGES_INCOME],
+  ['6535', 'Inkassokosten', T.EXPENSE, 'PL.5', R.COLLECTION_COSTS],
   // Aufwand für Material, Waren und Dienstleistungen
   ['4200', 'Einkauf Handelswaren Normalsatz', T.EXPENSE, 'PL.3', u, C.IN_STANDARD],
   ['4201', 'Einkauf Handelswaren reduzierter Satz', T.EXPENSE, 'PL.3', u, C.IN_REDUCED],

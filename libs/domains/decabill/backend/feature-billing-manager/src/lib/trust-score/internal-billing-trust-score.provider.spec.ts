@@ -13,6 +13,7 @@ describe('InternalBillingTrustScoreProvider', () => {
     findOpenOverdueByUserId: jest.fn(),
     countBilledSubscriptionInvoicesByUserId: jest.fn(),
     hasAutoPaymentExhaustedByUserId: jest.fn(),
+    countWithCollectionByUserId: jest.fn().mockResolvedValue(0),
   };
   const paymentAttemptsRepository = {
     countSucceededOnTimeByUserId: jest.fn(),

@@ -56,12 +56,14 @@ describe('AdminBillingController', () => {
     list: jest.fn(),
     getDefault: jest.fn(),
   };
+  const dunningStatistics = { getStatistics: jest.fn() };
   const controller = new AdminBillingController(
     billingAdminService as never,
     adminBillNowService as never,
     invoiceAdminService as never,
     manualInvoiceService as never,
     statisticsQueryService as never,
+    dunningStatistics as never,
     auditLogService as never,
     invoiceService as never,
     invoicesRepository as never,

@@ -19,6 +19,7 @@ Decabill provides a complete set of capabilities for subscription billing, invoi
 - **[Admin Overview](./admin-overview.md)** Dashboard of the key tenant figures, with other tenants and combined numbers for global-view tenants
 - **[Postal delivery](./postal-delivery.md)** Invoices, credit notes and offers sent as physical letters through Pingen (or a plugin provider), with letter status webhooks
 - **[Spooler](./spooler.md)** Background document sends and printouts with retries, retry / cancel and file downloads
+- **[Dunning and collection](./dunning.md)** Numbered dunning notices with statutory default interest, collection agency handover, order block and service suspension
 - **[Action Center](./action-center.md)** Live to-do sidebar for admins and managers: unsent documents, overdue items, incomplete profiles, bookings and setup suggestions, with silencing
 - **Customer Profiles** Self-service and admin billing metadata required for ordering
 - **VAT and tax treatment** EU place-of-supply modes, VIES VAT ID validation, OSS threshold, reverse charge
@@ -149,10 +150,23 @@ Issue, preview, download, void, and pay invoices. Open positions accumulate unti
 - Stripe checkout initiation and webhook reconciliation
 - Admin manual invoice draft, edit, and issue workflow
 - Delivery by email, as a physical letter or marked as sent outside Decabill
+- Dunning level and status per invoice (see [Dunning and collection](./dunning.md))
+
+### [Dunning and collection](./dunning.md)
+
+Remind customers of overdue invoices with numbered dunning notices and hand claims that stay unpaid over to a collection agency.
+
+**Key Capabilities**:
+
+- Tenant dunning levels (built-in: payment reminder, dunning notice, final notice) issued as `DUN-{year}-{nnnnn}` PDFs by email or letter
+- Proposal or automatic mode (`dunning.coordinator` job); pause, resume, waive charges and exclude customers
+- Statutory charges only: default interest (§ 288 BGB, EU Late Payment Directive or a fixed rate), the 40 EUR flat fee for business debtors and documented costs; booked as income when received
+- Collection handover (`COL-{year}-{nnnnn}`) with a case file for any agency or plugin providers with signed webhooks; payouts, commission and outcomes
+- Optional order block and service suspension from a configured dunning level; PAT scopes `dunning:admin`, `collection:admin`
 
 ### [Postal delivery](./postal-delivery.md)
 
-Send invoices, credit notes and offers as physical letters through a postal provider (built-in: Pingen).
+Send invoices, credit notes, offers and dunning notices as physical letters through a postal provider (built-in: Pingen).
 
 **Key Capabilities**:
 
@@ -167,7 +181,7 @@ Admin document sends and printouts run as tracked background jobs instead of ins
 
 **Key Capabilities**:
 
-- Document sends (email and letter), inventory labels, inventory movement documents and project time reports
+- Document sends (email and letter, including dunning notices), inventory labels, inventory movement documents and project time reports
 - 3 attempts with exponential backoff; retry failed and cancel queued jobs on the Spooler page
 - Files kept for download until `BILLING_SPOOLER_RETENTION_DAYS`; PAT scope `spooler:admin`
 
@@ -244,7 +258,7 @@ EU place-of-supply tax modes (domestic, reverse charge, OSS, third-country), cou
 
 ### [Customer Trust Score](./customer-trust-score.md)
 
-Admin-only trust ranking for billing profiles based on Decabill subscription, invoice, payment, auto-billing, withdrawal, and backorder history.
+Admin-only trust ranking for billing profiles based on Decabill subscription, invoice, payment, auto-billing, dunning, collection, withdrawal, and backorder history.
 
 ### [Dashboard and Server Control](./dashboard-and-server-control.md)
 
@@ -309,6 +323,7 @@ Extend billing backends with extra payment processors and billing UI provider me
 
 - `DYNAMIC_PAYMENT_PROCESSORS` for payment backends
 - `DYNAMIC_BILLING_PROVIDER_METADATA` for admin UI registry entries
+- `DYNAMIC_POSTAL_PROVIDERS` and `DYNAMIC_COLLECTION_PROVIDERS` for letter and collection agency providers
 - Baked-in or post-build plugin loading via shared dynamic provider registry
 - Critical registry fail-fast in production
 
@@ -390,6 +405,7 @@ graph TB
     DP[Dynamic Provider Plugins]
     PRJ[Projects]
     PB[Project Board]
+    DUN[Dunning and collection]
 
     AUTH --> MT
     MT --> SUB
@@ -418,6 +434,9 @@ graph TB
     BA --> PRJ
     PRJ --> PB
     PRJ --> INV
+    INV --> DUN
+    DUN --> SUB
+    DP --> DUN
 ```
 
 ## Related documentation

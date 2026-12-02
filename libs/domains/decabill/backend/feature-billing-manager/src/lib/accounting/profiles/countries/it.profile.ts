@@ -162,6 +162,9 @@ const ROWS: TemplateRow[] = [
   ['4130', 'Commissioni e spese bancarie', T.EXPENSE, 'PL.B7', R.PAYMENT_FEES, u, 'SEMP.C.servizi'],
   ['4210', 'Ammortamento immobilizzazioni materiali', T.EXPENSE, 'PL.B10b', R.DEPRECIATION, u, 'SEMP.C.amm'],
   ['4310', 'Perdite su crediti', T.EXPENSE, 'PL.B14', R.BAD_DEBT, u, 'SEMP.C.altri'],
+  ['3115', 'Interessi di mora attivi', T.REVENUE, 'PL.C16', R.DEFAULT_INTEREST_INCOME, u, 'SEMP.R.altri'],
+  ['3060', 'Rimborsi spese di sollecito', T.REVENUE, 'PL.A5', R.DUNNING_CHARGES_INCOME, u, 'SEMP.R.altri'],
+  ['4135', 'Spese di recupero crediti', T.EXPENSE, 'PL.B7', R.COLLECTION_COSTS, u, 'SEMP.C.servizi'],
   [
     '4320',
     'Minusvalenze da alienazione di beni strumentali',

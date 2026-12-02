@@ -23,6 +23,19 @@ export interface SubscriptionItemResponseDto {
    * The reference value itself is never exposed.
    */
   hasProviderReference: boolean;
+  /** Suspended services reject every customer action (admins keep full access). */
+  suspended: boolean;
+  suspendedAt: string | null;
+  /** `payment` (dunning) or `administrative` (suspended by an admin); null when not suspended. */
+  suspensionCause: 'payment' | 'administrative' | null;
+}
+
+/** Admin detail adds the suspension's source and internal reason. */
+export interface AdminSuspensionDetailsDto {
+  suspensionSource: 'admin' | 'dunning' | null;
+  suspensionReason: string | null;
+  /** Whether the provider can power the service off / on for a suspension. */
+  suspensionSupported: boolean;
 }
 
 /** Who contributed a service-detail tab. */
@@ -70,6 +83,8 @@ export interface SubscriptionItemDetailResponseDto extends SubscriptionItemRespo
   activeAddons: ActiveSubscriptionAddonSummaryDto[];
   /** Present when Container Manager is active on the subscription. */
   containerManager?: ContainerManagerSummaryDto;
+  /** Admin detail only. */
+  suspension?: AdminSuspensionDetailsDto;
 }
 
 /** One-time SSH private key response. Never log this payload. */

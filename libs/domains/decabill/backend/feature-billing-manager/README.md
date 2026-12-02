@@ -22,6 +22,7 @@ Backend billing module providing subscription management, backorders, availabili
 - **Admin customer profiles:** CRUD via `/admin/billing/customer-profiles` (admin only).
 - **Admin customer trust score:** Traffic-light ranking and factor detail under `/admin/billing/customer-profiles/{id}/trust-score`.
 - Usage-based pricing supported via usage records.
+- **Dunning and collection:** numbered dunning notices with statutory default interest, collection agency handover, order block and service suspension (`/admin/billing/dunning`, `/admin/billing/collection`; see `docs/decabill/features/dunning.md`).
 
 ## Auth
 
@@ -67,6 +68,8 @@ When **`AUTHENTICATION_METHOD=api-key`** (or api-key is inferred from **`STATIC_
 - DIGITALOCEAN_API_TOKEN
 - OPEN_POSITION_INVOICE_SCHEDULER_INTERVAL (optional; default 86400000 ms = daily)
 - SUBSCRIPTION_UPDATE_SCHEDULER_INTERVAL (optional; default 86400000 ms = 24 hours; SSH update scheduler)
+- DUNNING_SCHEDULER_INTERVAL (optional; default 3600000 ms = hourly), DUNNING_SCHEDULER_BATCH_SIZE (optional; default 100) – dunning coordinator
+- Dunning and collection tenant settings (console **Administration → Settings → Dunning / Collection**): DUNNING_MODE, DUNNING_MIN_AMOUNT, DUNNING_INTEREST_RULE, DUNNING_INTEREST_FIXED_RATE_PERCENT, DUNNING_REFERENCE_RATE_OVERRIDE_PERCENT, DUNNING_REFERENCE_RATE_OVERRIDE_VALID_FROM, DUNNING_FLAT_FEE_BUSINESS, DUNNING_ORDER_BLOCK_THRESHOLD, DUNNING_SUSPENSION_THRESHOLD, COLLECTION_MODE, COLLECTION_HANDOVER_GRACE_DAYS, BILLING_DEFAULT_COLLECTION_PROVIDER, COLLECTION_AGENCY_NAME, COLLECTION_AGENCY_EMAIL (see `docs/decabill/deployment/environment-configuration.md#dunning`)
 - CLOUDFLARE_API_TOKEN, CLOUDFLARE_ZONE_ID (for DNS A record creation on provisioned servers)
 - DNS_BASE_DOMAIN (optional; default `spirde.com`) – base domain for FQDN in SSL certificates and CORS
 - `PORT` (optional; default `3200`) – HTTP REST, Socket.IO, and Engine.IO on one port
@@ -105,6 +108,7 @@ samples via provider/addon `collectMeters` into usage history with `usageSource:
 
 - `DYNAMIC_PAYMENT_PROCESSORS` - Comma-separated extra payment processor packages (critical; use with `DYNAMIC_PROVIDERS_FAIL_FAST=true` in production)
 - `DYNAMIC_POSTAL_PROVIDERS` - Comma-separated extra postal provider packages for letters (optional; Pingen is built in, see `docs/decabill/features/postal-delivery.md`)
+- `DYNAMIC_COLLECTION_PROVIDERS` - Comma-separated extra collection agency provider packages (optional; the `manual` provider is built in, see `docs/decabill/features/dunning.md`)
 - `DYNAMIC_BILLING_PROVIDER_METADATA` - Comma-separated packages exporting `providerMetadata` for the billing UI registry
 - `DYNAMIC_BILLING_PROVIDER_MODULES` - Comma-separated runtime provider modules (`collectMeters`, optional `provision` / lifecycle / catalog hooks, optional `jobs` / `migrations` / `nestModule`)
 - `DYNAMIC_ADDON_MODULES` - Addon lifecycle modules (`provision` / `teardown` / optional `collectMeters` / optional `serviceTabs` / optional `jobs` / optional `migrations` / optional `nestModule`)

@@ -1,0 +1,9 @@
+New collection case
+
+{{#if recipientName}}Dear {{recipientName}} team,{{else}}Hello,{{/if}}
+
+We hand over the claim from invoice {{invoiceNumber}} as collection case {{caseNumber}}.
+
+Claim: {{amountLabel}}
+
+The case file (summary, invoice and all dunning notices) and its machine-readable data are attached. Please refer to the case number in all correspondence.

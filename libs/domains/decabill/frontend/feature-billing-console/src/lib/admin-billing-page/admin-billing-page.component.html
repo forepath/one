@@ -224,6 +224,57 @@
                   />
                 }
               </fpc-panel>
+              <fpc-panel [title]="dunningChartTitle" data-testid="admin-billing-dunning-chart">
+                @if (dunningChartOptions(); as chart) {
+                  <apx-chart
+                    [series]="chart.series"
+                    [chart]="chart.chart"
+                    [colors]="chart.colors"
+                    [stroke]="chart.stroke"
+                    [fill]="chart.fill"
+                    [dataLabels]="chart.dataLabels"
+                    [xaxis]="chart.xaxis"
+                    [yaxis]="chart.yaxis"
+                    [grid]="chart.grid"
+                    [legend]="chart.legend"
+                    [tooltip]="chart.tooltip"
+                    [responsive]="chart.responsive"
+                  ></apx-chart>
+                } @else if (statisticsDunningLoading$ | async) {
+                  <fpc-empty-state size="sm" loading />
+                } @else {
+                  <fpc-empty-state
+                    size="sm"
+                    message="No dunning activity in the selected period."
+                    i18n-message="@@featureAdminBilling-noDunningData"
+                  />
+                }
+              </fpc-panel>
+              <fpc-panel [title]="dunningLevelChartTitle" data-testid="admin-billing-dunning-level-chart">
+                @if (dunningLevelChartOptions(); as chart) {
+                  <p class="small text-body-secondary mb-2" i18n="@@featureAdminBilling-dunningLevelSnapshot">
+                    Today's open amounts; the period filter does not apply.
+                  </p>
+                  <apx-chart
+                    [series]="chart.series"
+                    [chart]="chart.chart"
+                    [labels]="chart.labels"
+                    [colors]="chart.colors"
+                    [dataLabels]="chart.dataLabels"
+                    [legend]="chart.legend"
+                    [tooltip]="chart.tooltip"
+                    [responsive]="chart.responsive"
+                  ></apx-chart>
+                } @else if (statisticsDunningLoading$ | async) {
+                  <fpc-empty-state size="sm" loading />
+                } @else {
+                  <fpc-empty-state
+                    size="sm"
+                    message="No overdue invoices."
+                    i18n-message="@@featureAdminBilling-noDunningLevelData"
+                  />
+                }
+              </fpc-panel>
             </fpc-panel-grid>
           </fpc-board-lane>
         </fpc-section-column>
@@ -327,6 +378,13 @@
               <ng-template fpcTableCell="customer" let-row
                 ><span [attr.title]="customerTitle(row)">{{ customerLabel(row) }}</span></ng-template
               >
+              <ng-template fpcTableCell="dunning" let-row>
+                <framework-dunning-badges
+                  [level]="row.dunningLevel"
+                  [status]="row.dunningStatus"
+                  data-testid="admin-invoice-dunning-badges"
+                />
+              </ng-template>
             </fpc-data-table>
           </fpc-board-lane>
         </fpc-section-column>
@@ -1741,3 +1799,11 @@
     />
   }
 </fpc-confirm-dialog>
+
+<framework-admin-invoice-dunning-modal
+  [(open)]="dunningModalOpen"
+  [invoiceId]="dunningInvoice()?.id ?? null"
+  [invoiceLabel]="dunningInvoice()?.invoiceNumber ?? ''"
+  [userId]="dunningInvoice()?.userId ?? null"
+  (changed)="invoicePaging.reload()"
+/>

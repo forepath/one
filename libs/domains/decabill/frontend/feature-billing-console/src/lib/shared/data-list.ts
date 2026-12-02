@@ -49,6 +49,8 @@ export const DB_DL_STOP = $localize`:@@featureDataList-stop:Stop`;
 export const DB_DL_RESTART = $localize`:@@featureDataList-restart:Restart`;
 export const DB_DL_CONSOLE = $localize`:@@featureDataList-console:Console`;
 export const DB_DL_SSH_KEY = $localize`:@@featureDataList-sshKey:SSH key`;
+export const DB_DL_SUSPEND = $localize`:@@featureDataList-suspend:Suspend`;
+export const DB_DL_UNSUSPEND = $localize`:@@featureDataList-unsuspend:Lift suspension`;
 
 export const DB_DL_BULK_LABELS: FpcBulkSummaryLabels = {
   succeeded: $localize`:@@featureDataList-bulkSucceeded:{count} done`,

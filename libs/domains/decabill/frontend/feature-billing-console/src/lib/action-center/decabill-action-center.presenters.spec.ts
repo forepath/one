@@ -63,4 +63,41 @@ describe('decabillActionCenterPresenters', () => {
     });
     expect(DECABILL_PLATFORM_ACTION_LINKS.emailSettings.commands).toEqual(['/administration/settings']);
   });
+
+  it('deep-links dunning, collection and suspended services', () => {
+    const item = (params: Record<string, string>) => ({ id: 'x', params, occurredAt: null, silencedBy: null });
+
+    expect(set.types['decabill.dunning.due'].link?.({} as never)).toEqual({
+      commands: ['/administration/dunning', 'proposals'],
+      queryParams: undefined,
+    });
+    expect(
+      set.types['decabill.dunning.notices_unsent'].itemLink?.(
+        item({ number: 'M-1', invoiceNumber: 'R-7' }),
+        {} as never,
+      ),
+    ).toEqual({ commands: ['/administration/billing'], queryParams: { 'inv-q': 'R-7' } });
+    expect(
+      set.types['decabill.collection.failed'].itemLink?.(item({ caseId: 'c-1', number: 'IK-1' }), {} as never),
+    ).toEqual({
+      commands: ['/administration/dunning', 'collection'],
+      queryParams: { 'col-q': 'IK-1', case: 'c-1' },
+    });
+    expect(set.types['decabill.dunning.due'].itemLink?.(item({ number: 'R-9' }), {} as never)).toEqual({
+      commands: ['/administration/dunning', 'proposals'],
+      queryParams: { 'prop-q': 'R-9' },
+    });
+    expect(set.types['decabill.dunning.ready_for_collection'].itemLink?.(item({ number: 'R-9' }), {} as never)).toEqual(
+      { commands: ['/administration/dunning', 'cases'], queryParams: { 'case-q': 'R-9' } },
+    );
+    expect(
+      set.types['decabill.subscriptions.services_suspended'].itemLink?.(
+        item({ subscriptionId: 's-1', itemId: 'i-1' }),
+        {} as never,
+      ),
+    ).toEqual({
+      commands: ['/administration/subscriptions', 's-1', 'services', 'i-1', 'details'],
+      queryParams: undefined,
+    });
+  });
 });

@@ -67,6 +67,8 @@ describe('admin-file-manager-path.util', () => {
       'invoices',
       'offers',
       'timesheets',
+      'dunning',
+      'collections',
     ]);
     expect(structuralChildrenForPath(['supplier'], AdminFileManagerView.TENANT)).toEqual(['invoices']);
     expect(structuralChildrenForPath(['export'], AdminFileManagerView.TENANT)).toEqual(['datev']);
@@ -87,6 +89,8 @@ describe('admin-file-manager-path.util', () => {
       'invoices',
       'offers',
       'timesheets',
+      'dunning',
+      'collections',
     ]);
   });
 });

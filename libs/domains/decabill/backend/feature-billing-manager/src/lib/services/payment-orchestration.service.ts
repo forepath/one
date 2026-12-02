@@ -2,12 +2,13 @@ import { createHash } from 'crypto';
 
 import { getTenantIdOrDefault, runWithTenantId } from '@forepath/shared/backend/util-http-context';
 import { incrementCounter } from '@forepath/shared/backend/util-otel/metrics';
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { AutoPaymentStatus, isAutoPaymentBlocking } from '../constants/auto-payment-status.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { getMinCheckoutPaymentAmount } from '../constants/payment-amount.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../constants/settlement.constants';
+import { DunningAmountDueService } from '../dunning/services/dunning-amount-due.service';
 import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import { PaymentAttemptStatus } from '../entities/payment-attempt.entity';
@@ -41,6 +42,7 @@ export class PaymentOrchestrationService {
     private readonly autoBillingService: AutoBillingService,
     private readonly customerTrustScoreService: CustomerTrustScoreService,
     private readonly documentSettlementService: DocumentSettlementService,
+    @Optional() private readonly dunningAmountDue?: DunningAmountDueService,
   ) {}
 
   async initiatePayment(invoiceId: string, subscriptionId: string, userId: string): Promise<{ checkoutUrl: string }> {
@@ -76,7 +78,8 @@ export class PaymentOrchestrationService {
       throw new BadRequestException('Manual payment is blocked while auto-billing is in progress');
     }
 
-    const balance = Number(invoice.balanceDue);
+    // Dunned invoices: the payment covers the open dunning charges too (the excess books them as income).
+    const balance = this.dunningAmountDue ? await this.dunningAmountDue.amountDue(invoice) : Number(invoice.balanceDue);
 
     if (balance <= 0) {
       throw new BadRequestException('Nothing to pay');

@@ -81,6 +81,7 @@ import {
   filter,
   finalize,
   map,
+  type Observable,
   of,
   startWith,
   switchMap,
@@ -91,6 +92,8 @@ import {
 import { BILLING_CHART_RESPONSIVE, billingChartTimeAxis } from '../billing-chart';
 import { hideBillingModal, showBillingModal } from '../billing-modal';
 import { getProvisioningStatusBadgeTone, getProvisioningStatusLabel } from '../billing-status-labels';
+import { DB_DL_SUSPEND, DB_DL_UNSUSPEND } from '../shared/data-list';
+import { suspendedServiceMessage } from '../shared/service-suspension';
 
 import { resolveServiceDetailAddonTabComponent } from './service-detail-addon-tab.registry';
 import {
@@ -310,6 +313,41 @@ export class ServiceDetailPageComponent implements OnInit {
   readonly clearNameAriaLabel = $localize`:@@featureServiceDetail-clearNameAria:Clear display name draft`;
   readonly sshAccessButtonTitle = $localize`:@@featureOverview-sshAccessButtonTitle:Show SSH access key`;
   readonly sshAccessGrantedButtonTitle = $localize`:@@featureOverview-sshAccessGrantedButtonTitle:SSH access key already revealed`;
+  readonly suspendLabel = DB_DL_SUSPEND;
+  readonly unsuspendLabel = DB_DL_UNSUSPEND;
+
+  /** Suspended services reject every customer action (admins keep everything). */
+  readonly customerLocked = computed(() => !this.isAdminView() && !!this.detail()?.suspended);
+  /** Suspension alert: customers get the generic text by cause; admins the source (heading) and the internal reason. */
+  readonly suspensionMessage = computed(() => {
+    const detail = this.detail();
+
+    if (!detail?.suspended) return '';
+
+    if (this.isAdminView()) {
+      return detail.suspension?.suspensionSource === 'dunning'
+        ? $localize`:@@featureServiceDetail-suspendedByDunning:Suspended because of overdue invoices; lifted automatically after payment.`
+        : $localize`:@@featureServiceDetail-suspendedByAdmin:Suspended by an admin.`;
+    }
+
+    return suspendedServiceMessage(detail.suspensionCause);
+  });
+  /** Admin view: the internal reason, shown as the alert message under the source heading. */
+  readonly suspensionReason = computed(() =>
+    this.isAdminView() && this.detail()?.suspended ? this.detail()?.suspension?.suspensionReason?.trim() || null : null,
+  );
+  /** Admin view: the provider cannot power the service off (only customer actions are blocked). */
+  readonly suspensionNotPoweredOff = computed(() => {
+    const detail = this.detail();
+
+    return this.isAdminView() && !!detail?.suspended && detail.suspension?.suspensionSupported === false;
+  });
+  readonly notPoweredOffTitle = $localize`:@@featureServiceDetail-notPoweredOffTitle:The provider cannot power this service off; only customer actions are blocked.`;
+  readonly suspendedActionTitle = computed(() => suspendedServiceMessage(this.detail()?.suspensionCause));
+  readonly suspendModalOpen = signal(false);
+  readonly suspendBusy = signal(false);
+  readonly suspendError = signal<string | null>(null);
+  suspendReason = '';
 
   readonly isServerOnline = isBillingServerOnline;
   readonly isServerOff = isBillingServerOff;
@@ -660,7 +698,47 @@ export class ServiceDetailPageComponent implements OnInit {
     return `https://${serverInfo.hostnameFqdn || serverInfo.publicIp}`;
   }
 
+  openSuspend(): void {
+    this.suspendReason = '';
+    this.suspendError.set(null);
+    showBillingModal(this.suspendModalOpen);
+  }
+
+  confirmSuspend(): void {
+    const reason = this.suspendReason.trim();
+
+    this.runSuspension(
+      this.adminBillingService.suspendAdminSubscriptionItem(this.subscriptionId, this.itemId, reason ? { reason } : {}),
+    );
+  }
+
+  unsuspend(): void {
+    this.runSuspension(this.adminBillingService.unsuspendAdminSubscriptionItem(this.subscriptionId, this.itemId));
+  }
+
+  private runSuspension(request: Observable<unknown>): void {
+    if (!this.isAdminView() || !this.subscriptionId || !this.itemId) return;
+
+    this.suspendBusy.set(true);
+    this.suspendError.set(null);
+    request
+      .pipe(
+        finalize(() => this.suspendBusy.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: () => {
+          this.suspendModalOpen.set(false);
+          this.facade.enter(this.subscriptionId, this.itemId, true);
+        },
+        error: (error: { error?: { message?: string }; message?: string }) =>
+          this.suspendError.set(error.error?.message ?? error.message ?? 'Request failed'),
+      });
+  }
+
   openSshAccessConfirm(detail: SubscriptionItemDetailResponse): void {
+    if (this.customerLocked()) return;
+
     if (detail.sshAccessGranted) {
       return;
     }
@@ -739,6 +817,8 @@ export class ServiceDetailPageComponent implements OnInit {
   }
 
   onTitleClick(detail: SubscriptionItemDetailResponse): void {
+    if (this.customerLocked()) return;
+
     this.titleDraft.set(detail.displayName?.trim() ?? resolveDisplayLabelFallback(detail));
     this.titleEditing.set(true);
     afterNextRender(

@@ -794,6 +794,8 @@ export class InvoiceService {
       issuedAt: invoice.issuedAt ?? null,
       dueDate: invoice.dueDate,
       paidAt: invoice.paidAt ?? null,
+      dunningLevel: invoice.dunningLevel ?? 0,
+      dunningStatus: invoice.dunningStatus ?? null,
       ...this.capabilityFlags(invoice),
     };
   }

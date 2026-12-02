@@ -6,6 +6,7 @@ import type { DocumentDeliveryChannel } from '../constants/document-delivery.con
 import { DeliveryTermsCode } from '../constants/document-terms.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { EinvoiceTaxCategoryCode, TaxMode } from '../constants/tax-mode.constants';
+import type { DunningStatus } from '../dunning/constants/dunning.constants';
 import { ProjectEntity } from '../projects/entities/project.entity';
 
 import { InvoiceLineItemEntity } from './invoice-line-item.entity';
@@ -116,6 +117,18 @@ export class InvoiceEntity {
   paidAt?: Date | null;
 
   /** Payment terms: payable within N days (resolved and frozen at issuance). */
+  /** Highest dunning notice level issued (0 = none); mirrors the invoice's dunning case. */
+  @Column({ type: 'int', name: 'dunning_level', default: 0 })
+  dunningLevel!: number;
+
+  /** Dunning case status (`active`, `paused`, `in_collection`, `closed`) or null without a case. */
+  @Column({ type: 'varchar', length: 16, nullable: true, name: 'dunning_status' })
+  dunningStatus?: DunningStatus | null;
+
+  /** Open (or last) collection case of the invoice. */
+  @Column({ type: 'uuid', nullable: true, name: 'collection_case_id' })
+  collectionCaseId?: string | null;
+
   @Column({ type: 'int', nullable: true, name: 'payment_due_days' })
   paymentDueDays?: number | null;
 

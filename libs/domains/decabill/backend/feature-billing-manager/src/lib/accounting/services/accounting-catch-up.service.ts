@@ -149,8 +149,8 @@ export class AccountingCatchUpService {
     let count = 0;
     // Effect of a settlement on the open balance (positive = reduces it).
     const settledBefore = (documentType: string, documentId: string) => `COALESCE((
-             SELECT SUM(CASE WHEN st.type IN ('payment', 'credit', 'write_off', 'discount', 'credit_transfer_in') THEN st.amount
-                             WHEN st.type IN ('payment_reversal', 'refund', 'credit_transfer_out') THEN -st.amount
+             SELECT SUM(CASE WHEN st.type IN ('payment', 'credit', 'write_off', 'discount', 'credit_transfer_in', 'interest_reversal', 'dunning_charge_reversal') THEN st.amount
+                             WHEN st.type IN ('payment_reversal', 'refund', 'credit_transfer_out', 'default_interest', 'dunning_charge') THEN -st.amount
                              ELSE 0 END)
              FROM billing_document_settlements st
              WHERE st.document_type = '${documentType}' AND st.document_id = ${documentId}
@@ -357,6 +357,8 @@ export class AccountingCatchUpService {
         return (m, id) => this.posting.onSupplierInvoiceVoided(m, id);
       case 'inventory_movement:booked':
         return (m, id) => this.posting.onInventoryMovementBooked(m, id);
+      case 'collection_event:commission':
+        return (m, id) => this.posting.onCollectionCommission(m, id);
       default:
         // Settlement events carry the settlement type as event name.
         return sourceType === 'settlement' ? (m, id) => this.posting.onSettlementApplied(m, id) : null;

@@ -29,6 +29,8 @@ Credit notes and void documents derive their document numbers from the invoice n
 | Putaway        | `PUT-{year}-{nnnnn}`  | Yearly counter; allocated inside the movement transaction                           |
 | Transfer       | `TRF-{year}-{nnnnn}`  | Yearly counter; allocated inside the movement transaction                           |
 | Withdrawal     | `WDR-{year}-{nnnnn}`  | Yearly counter; allocated inside the movement transaction                           |
+| Dunning notice | `DUN-{year}-{nnnnn}`  | Yearly counter; allocated when the notice is issued (see [Dunning](./dunning.md))   |
+| Collection     | `COL-{year}-{nnnnn}`  | Yearly counter; allocated at the collection handover (see [Dunning](./dunning.md))  |
 | DATEV debtor   | integer               | Allocated within tenant DATEV range (`debtorAccountStart`–`debtorAccountEnd`)       |
 | DATEV creditor | integer               | Allocated within (`creditorAccountStart`–`creditorAccountEnd`, default 70000–99999) |
 
@@ -40,6 +42,7 @@ Credit notes and void documents derive their document numbers from the invoice n
 - Supplier counters: `billing_supplier_number_sequences` keyed by `scope_key`; profiles store `number_scope` with a unique `(number_scope, supplier_number)`
 - Supplier invoice counters: `billing_supplier_invoice_number_sequences` keyed by `(scope, year)`; invoices store `number_scope` with issued `invoice_number`
 - Inventory counters: `billing_inventory_number_sequences` keyed by `(scope_key, kind, year)` (`ART` uses year 0); articles and movements store `number_scope` with unique numbers
+- Dunning and collection counters: `billing_dunning_number_sequences` keyed by `(scope_key, kind, year)` (`DUN`, `COL`); notices and collection cases store `number_scope` with a unique `(number_scope, number)`
 - Debtors: `billing_datev_debtor_accounts.allocation_scope` with unique `(allocation_scope, debtor_number)`
 - Creditors: `billing_datev_creditor_accounts.allocation_scope` with unique `(allocation_scope, creditor_number)`
 

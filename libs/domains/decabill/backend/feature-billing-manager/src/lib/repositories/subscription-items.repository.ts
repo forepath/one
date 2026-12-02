@@ -151,6 +151,87 @@ export class SubscriptionItemsRepository {
     return await this.repository.save(entity);
   }
 
+  /** Records / clears a service suspension (columns only; provider calls happen in ServiceSuspensionService). */
+  async updateSuspension(
+    id: string,
+    patch: Pick<
+      SubscriptionItemEntity,
+      'suspendedAt' | 'suspensionSource' | 'suspensionReason' | 'suspendedByUserId' | 'suspensionState'
+    >,
+  ): Promise<void> {
+    await this.repository.update(id, patch);
+  }
+
+  /**
+   * Claims an item for a suspension (only while it is not suspended): concurrent suspensions cannot both call the
+   * provider and overwrite each other's saved power state. Resolves `false` when another suspension won.
+   */
+  async claimSuspension(
+    id: string,
+    claim: { suspendedAt: Date; source: string; reason: string | null; actorUserId: string | null },
+  ): Promise<boolean> {
+    const rows: unknown[] = await this.repository.query(
+      `UPDATE billing_subscription_items
+          SET suspended_at = $2, suspension_source = $3, suspension_reason = $4, suspended_by_user_id = $5,
+              suspension_state = NULL, updated_at = now()
+        WHERE id = $1 AND suspended_at IS NULL
+        RETURNING id`,
+      [id, claim.suspendedAt, claim.source, claim.reason, claim.actorUserId],
+    );
+
+    return (Array.isArray(rows[0]) ? rows[0] : rows).length > 0;
+  }
+
+  /** Stores the provider state of the suspension made at `suspendedAt` (no-op when it was lifted meanwhile). */
+  async setSuspensionState(id: string, suspendedAt: Date, state: Record<string, unknown>): Promise<void> {
+    await this.repository.query(
+      `UPDATE billing_subscription_items SET suspension_state = $3, updated_at = now()
+        WHERE id = $1 AND suspended_at = $2`,
+      [id, suspendedAt, JSON.stringify(state)],
+    );
+  }
+
+  /** Clears the suspension made at `suspendedAt` (claim release after a provider failure, or the lift itself). */
+  async clearSuspension(id: string, suspendedAt: Date): Promise<boolean> {
+    const rows: unknown[] = await this.repository.query(
+      `UPDATE billing_subscription_items
+          SET suspended_at = NULL, suspension_source = NULL, suspension_reason = NULL, suspended_by_user_id = NULL,
+              suspension_state = NULL, updated_at = now()
+        WHERE id = $1 AND suspended_at = $2
+        RETURNING id`,
+      [id, suspendedAt],
+    );
+
+    return (Array.isArray(rows[0]) ? rows[0] : rows).length > 0;
+  }
+
+  /** Provisioned items of a customer's live subscriptions in the current tenant (suspension by dunning). */
+  async findLiveProvisionedByUserId(userId: string): Promise<SubscriptionItemEntity[]> {
+    const qb = this.repository
+      .createQueryBuilder('item')
+      .innerJoinAndSelect('item.subscription', 'sub')
+      .innerJoin('users', 'user', 'user.id = sub.user_id')
+      .leftJoinAndSelect('item.serviceType', 'st')
+      .where('sub.user_id = :userId', { userId })
+      .andWhere('item.provisioning_status = :status', { status: 'active' })
+      .andWhere('sub.status IN (:...liveStatuses)', { liveStatuses: [...LIVE_ACCESSIBLE_SUBSCRIPTION_STATUSES] });
+
+    applyUserTenantFilter(qb, 'user');
+
+    return await qb.getMany();
+  }
+
+  /** Whether any item of the subscription is suspended (blocks customer actions on the whole subscription). */
+  async hasSuspendedItem(subscriptionId: string): Promise<boolean> {
+    return (
+      (await this.repository
+        .createQueryBuilder('item')
+        .where('item.subscription_id = :subscriptionId', { subscriptionId })
+        .andWhere('item.suspended_at IS NOT NULL')
+        .getCount()) > 0
+    );
+  }
+
   /**
    * Atomically marks SSH access as granted. Returns true when this call claimed the reveal;
    * false when access was already granted (or the item is missing).
@@ -181,6 +262,8 @@ export class SubscriptionItemsRepository {
       .where('item.provisioning_status = :status', { status: 'active' })
       .andWhere('item.provider_reference IS NOT NULL')
       .andWhere('item.ssh_private_key IS NOT NULL')
+      // Suspended servers are powered off; nothing may run on them until the suspension ends.
+      .andWhere('item.suspended_at IS NULL')
       .andWhere('sub.status = :subStatus', { subStatus: SubscriptionStatus.ACTIVE });
 
     applyUserTenantFilter(qb, 'user');
@@ -202,6 +285,7 @@ export class SubscriptionItemsRepository {
       .andWhere('item.provider_reference IS NOT NULL')
       .andWhere("item.provider_reference <> ''")
       .andWhere('item.ssh_private_key IS NOT NULL')
+      .andWhere('item.suspended_at IS NULL')
       .andWhere('sub.status IN (:...liveStatuses)', {
         liveStatuses: [...LIVE_ACCESSIBLE_SUBSCRIPTION_STATUSES],
       });

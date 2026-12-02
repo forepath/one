@@ -37,6 +37,11 @@ export const BILLING_PAT_SCOPES = [
   // Physical letters through the postal provider (costs money): required in addition to invoices:admin / offers:admin
   // for the send-letter actions
   'letters:admin',
+  // Dunning (admin-only): levels, cases and proposals, issue / send / mark notices, pause, waive charges, exclude
+  // customers. Sending a notice as a letter additionally needs letters:admin.
+  'dunning:admin',
+  // Collection handover (admin-only; transfers debtor data to an agency): hand over, payouts, close, case files
+  'collection:admin',
   // Spooler (background printouts and sends): list jobs, download their files, retry and cancel; also required in
   // addition to the domain scope to spool printouts (labels, inventory documents, time reports)
   'spooler:admin',

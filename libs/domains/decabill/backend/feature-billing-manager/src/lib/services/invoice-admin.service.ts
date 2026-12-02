@@ -73,6 +73,7 @@ export class InvoiceAdminService {
         userId: invoice.userId,
         userEmail: userEmailById.get(invoice.userId),
         customerName: customerNameById.get(invoice.userId),
+        collectionCaseId: invoice.collectionCaseId ?? null,
       })),
       total,
       limit: params.limit,
@@ -429,6 +430,7 @@ export class InvoiceAdminService {
       ...invoiceDeliveryFields(invoice),
       userId: invoice.userId,
       userEmail: user?.email,
+      collectionCaseId: invoice.collectionCaseId ?? null,
     };
   }
 }

@@ -15,6 +15,12 @@ export const DECABILL_ACTION_TYPES = {
   invoicesDraft: 'decabill.invoices.draft',
   invoicesOverdue: 'decabill.invoices.overdue',
   invoicesAutoPaymentExhausted: 'decabill.invoices.auto_payment_exhausted',
+  // dunning / collection
+  dunningDue: 'decabill.dunning.due',
+  dunningReadyForCollection: 'decabill.dunning.ready_for_collection',
+  dunningNoticesUnsent: 'decabill.dunning.notices_unsent',
+  collectionFailed: 'decabill.collection.failed',
+  collectionSettled: 'decabill.collection.settled',
   // offers
   offersDraft: 'decabill.offers.draft',
   offersUnsent: 'decabill.offers.unsent',
@@ -33,6 +39,7 @@ export const DECABILL_ACTION_TYPES = {
   addonsFailed: 'decabill.subscriptions.addon_failed',
   configChangesFailed: 'decabill.subscriptions.config_change_failed',
   backordersFailed: 'decabill.subscriptions.backorder_failed',
+  servicesSuspended: 'decabill.subscriptions.services_suspended',
   // inventory
   withdrawalRequestsPending: 'decabill.inventory.withdrawal_pending',
   lendingsOverdue: 'decabill.inventory.lending_overdue',

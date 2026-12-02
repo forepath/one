@@ -107,6 +107,9 @@ class EntryBuilder {
  * transactions). Every call is idempotent and never throws: errors roll back to a savepoint and are recorded as
  * posting issues for the catch-up job.
  */
+/** Roles added after charts were created: provisioned from the chart's template on first use. */
+const LATE_TEMPLATE_ROLES = new Set<R>([R.DEFAULT_INTEREST_INCOME, R.DUNNING_CHARGES_INCOME, R.COLLECTION_COSTS]);
+
 @Injectable()
 export class AccountingPostingService implements AccountingPostingPort {
   private readonly logger = new Logger(AccountingPostingService.name);
@@ -294,6 +297,96 @@ export class AccountingPostingService implements AccountingPostingPort {
     });
   }
 
+  /**
+   * Dunning charges collected with a payment: the payment credited the receivable with more than the principal, the
+   * excess becomes income. No VAT: default interest and dunning charges are damages, not consideration for a supply.
+   */
+  private async addDunningChargeLines(
+    manager: EntityManager,
+    chartId: string,
+    builder: EntryBuilder,
+    role: R,
+    params: {
+      receivables: string;
+      invoiceConv: DocumentFxConversion;
+      cashConv: DocumentFxConversion;
+      amount: number;
+      arExtra: Omit<JournalLineInput, 'accountId' | 'debit' | 'credit'>;
+      tenantId: string | null;
+    },
+  ): Promise<void> {
+    const income = await this.role(manager, chartId, role);
+
+    builder.addFx(params.receivables, params.invoiceConv, params.amount, params.arExtra);
+    builder.addFx(income, params.cashConv, -params.amount, { tenantId: params.tenantId });
+    await this.addFxDifference(manager, chartId, builder, params.tenantId);
+  }
+
+  /**
+   * Commission a collection agency retained from a payout: the payout settlement booked the gross amount to the bank,
+   * the commission moves the retained part to collection costs (bank receives the net amount).
+   */
+  async onCollectionCommission(manager: EntityManager, eventId: string): Promise<void> {
+    await this.safely(manager, JournalSourceType.COLLECTION_EVENT, eventId, 'commission', async () => {
+      const rows: Array<{
+        commission: string | null;
+        occurred_at: Date;
+        tenant_id: string;
+        number: string;
+        currency: string;
+        invoice_id: string;
+        user_id: string;
+        settlement_id: string | null;
+      }> = await manager.query(
+        `SELECT e.commission, e.occurred_at, e.tenant_id, e.settlement_id, c.number, c.currency, c.invoice_id, c.user_id
+           FROM billing_collection_case_events e
+           JOIN billing_collection_cases c ON c.id = e.case_id
+          WHERE e.id = $1`,
+        [eventId],
+      );
+      const row = rows[0];
+      const commission = Number(row?.commission ?? 0);
+
+      if (!row || !(commission > 0)) {
+        return null;
+      }
+
+      const date = toBookingDate(row.occurred_at);
+
+      if (this.beforeStart(date)) {
+        return null;
+      }
+
+      const chartId = await this.chartFor(date, manager);
+      const conv = await this.fxFor(row.currency, date, manager);
+      const costs = await this.role(manager, chartId, R.COLLECTION_COSTS);
+      const bank = await this.role(manager, chartId, R.BANK);
+      const builder = new EntryBuilder();
+
+      builder.addFx(costs, conv, commission, { tenantId: row.tenant_id });
+      builder.addFx(bank, conv, -commission, { tenantId: row.tenant_id });
+
+      return this.entry({
+        documentDate: date,
+        documentNumber: row.number,
+        description: `Collection commission ${row.number}`,
+        sourceType: JournalSourceType.COLLECTION_EVENT,
+        sourceId: eventId,
+        sourceEvent: 'commission',
+        tenantId: row.tenant_id,
+        currency: row.currency,
+        fxRate: conv.rate,
+        lines: await this.balance(manager, chartId, builder),
+        links: [
+          { linkType: JournalLinkType.INVOICE, targetId: row.invoice_id, role: JournalLinkRole.RELATED },
+          ...(row.settlement_id
+            ? [{ linkType: JournalLinkType.SETTLEMENT, targetId: row.settlement_id, role: JournalLinkRole.RELATED }]
+            : []),
+        ],
+      });
+    });
+  }
+
   /** Implemented by the inventory valuation extension (registered later in the module). */
   async onInventoryMovementBooked(manager: EntityManager, movementId: string): Promise<void> {
     if (this.inventoryHandler) {
@@ -464,6 +557,58 @@ export class AccountingPostingService implements AccountingPostingPort {
 
         builder.add(receivables, -amountF, arExtra);
         description = `${settlement.type === SettlementType.WRITE_OFF ? 'Write-off' : 'Cash discount'} ${invoice.invoiceNumber ?? ''}`;
+        break;
+      }
+
+      case SettlementType.DEFAULT_INTEREST: {
+        await this.addDunningChargeLines(manager, chartId, builder, R.DEFAULT_INTEREST_INCOME, {
+          receivables,
+          invoiceConv,
+          cashConv,
+          amount,
+          arExtra,
+          tenantId,
+        });
+        description = `Default interest ${invoice.invoiceNumber ?? ''}`;
+        break;
+      }
+
+      case SettlementType.INTEREST_REVERSAL: {
+        await this.addDunningChargeLines(manager, chartId, builder, R.DEFAULT_INTEREST_INCOME, {
+          receivables,
+          invoiceConv,
+          cashConv,
+          amount: -amount,
+          arExtra,
+          tenantId,
+        });
+        description = `Default interest reversed ${invoice.invoiceNumber ?? ''}`;
+        break;
+      }
+
+      case SettlementType.DUNNING_CHARGE_REVERSAL: {
+        await this.addDunningChargeLines(manager, chartId, builder, R.DUNNING_CHARGES_INCOME, {
+          receivables,
+          invoiceConv,
+          cashConv,
+          amount: -amount,
+          arExtra,
+          tenantId,
+        });
+        description = `Dunning charges reversed ${invoice.invoiceNumber ?? ''}`;
+        break;
+      }
+
+      case SettlementType.DUNNING_CHARGE: {
+        await this.addDunningChargeLines(manager, chartId, builder, R.DUNNING_CHARGES_INCOME, {
+          receivables,
+          invoiceConv,
+          cashConv,
+          amount,
+          arExtra,
+          tenantId,
+        });
+        description = `Dunning charges ${invoice.invoiceNumber ?? ''}`;
         break;
       }
 
@@ -891,6 +1036,10 @@ export class AccountingPostingService implements AccountingPostingPort {
   }
 
   private async role(manager: EntityManager, chartId: string, role: R): Promise<string> {
+    if (LATE_TEMPLATE_ROLES.has(role)) {
+      await this.charts.ensureTemplateRole(chartId, role, manager);
+    }
+
     return (await this.charts.requireAccountByRole(chartId, role, manager)).id;
   }
 

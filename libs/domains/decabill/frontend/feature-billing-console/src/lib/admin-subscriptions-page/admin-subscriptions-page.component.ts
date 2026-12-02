@@ -45,6 +45,7 @@ import {
   FpcTableRowDetailDirective,
   type FpcMenuItem,
   type FpcTableColumn,
+  type FpcTableState,
   FpcSpinnerComponent,
   FpcSummaryBarComponent,
   FpcSummaryCardComponent,
@@ -83,7 +84,7 @@ import {
   DB_DL_RESUME,
 } from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
-import { provisioningState, subscriptionState } from '../shared/table-states';
+import { provisioningState, subscriptionState, suspendedState } from '../shared/table-states';
 
 interface MeterEntryForm {
   meterId: string;
@@ -99,6 +100,17 @@ interface AddonMeterOption {
   meterId: string;
   addonId: string;
   label: string;
+}
+
+/** Suspended service in the admin lists: the cause decides the label (details on the service detail page). */
+export function adminSuspendedServiceState(cause: string | null | undefined): FpcTableState {
+  return {
+    ...suspendedState(),
+    label:
+      cause === 'payment'
+        ? $localize`:@@featureAdminSubscriptions-suspendedPayment:Suspended because of overdue invoices`
+        : $localize`:@@featureAdminSubscriptions-suspendedAdmin:Suspended by an admin`,
+  };
 }
 
 @Component({
@@ -469,7 +481,10 @@ export class AdminSubscriptionsPageComponent implements OnInit {
         id: 'state',
         label: $localize`:@@featureAdminSubscriptions-colProvisioning:Provisioning`,
         type: 'state',
-        state: (item) => provisioningState(resolveSubscriptionItemProvisioningDisplayStatus(item, sub.status)),
+        state: (item) =>
+          item.suspended
+            ? adminSuspendedServiceState(item.suspensionCause)
+            : provisioningState(resolveSubscriptionItemProvisioningDisplayStatus(item, sub.status)),
       },
       {
         id: 'service',

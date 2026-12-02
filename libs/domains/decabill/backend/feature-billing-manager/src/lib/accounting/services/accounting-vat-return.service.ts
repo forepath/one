@@ -369,7 +369,8 @@ export class AccountingVatReturnService {
          FROM billing_accounting_journal_lines l JOIN billing_accounting_journal_entries e ON e.id = l.entry_id
          WHERE e.source_type = 'settlement' AND l.counterparty_type = 'customer' AND l.open_item_id IS NOT NULL
            AND e.posting_date >= $1 AND e.posting_date <= $2
-           AND e.source_event IN ('payment', 'payment_reversal', 'refund', 'credit_transfer_in')
+           -- Dunning charges collected with a payment re-debit the receivable: the invoice's paid share stays at most 100 %.
+           AND e.source_event IN ('payment', 'payment_reversal', 'refund', 'credit_transfer_in', 'default_interest', 'dunning_charge', 'interest_reversal', 'dunning_charge_reversal')
          GROUP BY l.open_item_id
        ), origin AS (
          SELECT DISTINCT ON (l.open_item_id) l.open_item_id, e.id AS entry_id

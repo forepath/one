@@ -2,6 +2,8 @@ import { inject, Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 
+import type { ServiceSuspensionCause } from '../../types/billing.types';
+
 import {
   loadOverviewServerInfo,
   markSshAccessGranted,
@@ -18,6 +20,7 @@ import {
   selectServerActionInProgress,
   selectServerActionInProgressForSubscriptionId,
   selectSubscriptionsWithServerInfo,
+  selectSuspensionCauseBySubscriptionId,
 } from './subscription-server-info.selectors';
 
 @Injectable({
@@ -28,6 +31,11 @@ export class SubscriptionServerInfoFacade {
 
   getSubscriptionsWithServerInfo$(): Observable<SubscriptionWithServerInfo[]> {
     return this.store.select(selectSubscriptionsWithServerInfo);
+  }
+
+  /** Suspension cause of each subscription's tracked service (null: not suspended). */
+  getSuspensionCauseBySubscriptionId$(): Observable<Record<string, ServiceSuspensionCause | null>> {
+    return this.store.select(selectSuspensionCauseBySubscriptionId);
   }
 
   getOverviewServerInfoLoading$(): Observable<boolean> {

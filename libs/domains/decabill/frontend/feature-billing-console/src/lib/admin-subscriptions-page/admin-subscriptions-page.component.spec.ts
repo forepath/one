@@ -155,4 +155,17 @@ describe('AdminSubscriptionsPageComponent (bulk actions)', () => {
     TestBed.tick();
     expect(metersFacade['loadEntries']).toHaveBeenLastCalledWith('s2', 1, 50);
   });
+
+  it('shows suspended services with their cause in the service rows', () => {
+    const state = component.serviceColumns({ id: 's1', status: 'active' } as AdminSubscriptionListItem)[0].state;
+    const item = (patch: Record<string, unknown>) => ({ id: 'i1', provisioningStatus: 'active', ...patch }) as never;
+
+    expect(state?.(item({ suspended: true, suspensionCause: 'payment' }))?.label).toBe(
+      'Suspended because of overdue invoices',
+    );
+    expect(state?.(item({ suspended: true, suspensionCause: 'administrative' }))).toEqual(
+      expect.objectContaining({ label: 'Suspended by an admin', tone: 'danger' }),
+    );
+    expect(state?.(item({ suspended: false }))?.label).not.toContain('Suspended');
+  });
 });

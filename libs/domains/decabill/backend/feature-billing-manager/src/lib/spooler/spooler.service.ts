@@ -289,19 +289,27 @@ export class SpoolerService {
     message: string,
     context: Record<string, unknown>,
   ): Promise<void> {
+    // Dunning notices are not invoices: their id stays in the context.
     const documentRef =
       job.documentType === 'offer'
         ? { offerId: job.documentId ?? undefined }
-        : job.documentId
-          ? { invoiceId: job.documentId }
-          : {};
+        : job.documentType === 'dunning_notice'
+          ? {}
+          : job.documentId
+            ? { invoiceId: job.documentId }
+            : {};
 
     await this.auditLog.log({
       process,
       level,
       message,
       ...documentRef,
-      context: { spoolJobId: job.id, kind: job.kind, ...context },
+      context: {
+        spoolJobId: job.id,
+        kind: job.kind,
+        ...(job.documentType === 'dunning_notice' ? { noticeId: job.documentId } : {}),
+        ...context,
+      },
     });
   }
 }

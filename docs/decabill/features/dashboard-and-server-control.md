@@ -68,7 +68,7 @@ When WebSocket URL is not configured:
 
 ## Authorization
 
-Users see only their own subscriptions and items. Server control actions verify subscription ownership on every request. Admin users using the customer overview still see only their personal subscriptions unless using admin routes.
+Users see only their own subscriptions and items. Server control actions verify subscription ownership on every request and are rejected with 403 while the service is [suspended](./service-details.md#suspension) (admins keep full access through the admin routes). Admin users using the customer overview still see only their personal subscriptions unless using admin routes.
 
 API key authentication does not populate an end-user identity on the overview WebSocket path; use oidc, saml or users auth for the dashboard stream.
 

@@ -17,6 +17,8 @@ export function mapSubscriptionItemToResponse(item: {
   configSnapshot?: Record<string, unknown>;
   sshAccessGrantedAt?: Date | null;
   providerReference?: string | null;
+  suspendedAt?: Date | null;
+  suspensionSource?: string | null;
 }): SubscriptionItemResponseDto {
   const hasServiceType = item.serviceTypeId != null;
   const service = hasServiceType
@@ -34,6 +36,10 @@ export function mapSubscriptionItemToResponse(item: {
     ...(service ? { service } : {}),
     sshAccessGranted: item.sshAccessGrantedAt != null,
     hasProviderReference: !!item.providerReference?.trim(),
+    suspended: item.suspendedAt != null,
+    suspendedAt: item.suspendedAt ? new Date(item.suspendedAt).toISOString() : null,
+    // Customers see the cause only; the admin's reason text stays internal.
+    suspensionCause: item.suspendedAt ? (item.suspensionSource === 'dunning' ? 'payment' : 'administrative') : null,
   };
 }
 

@@ -25,6 +25,18 @@
               {{ serverStatusLabel(serverInfo) }}
             </fpc-badge>
           }
+          @if (detailValue.suspended) {
+            <fpc-badge tone="danger" [title]="suspensionMessage()" data-testid="service-suspended-badge">
+              <i class="bi bi-pause-circle-fill me-1" aria-hidden="true"></i>
+              <span i18n="@@featureServiceDetail-suspendedBadge">Suspended</span>
+            </fpc-badge>
+          }
+          @if (suspensionNotPoweredOff()) {
+            <fpc-badge tone="warning" [title]="notPoweredOffTitle" data-testid="service-not-powered-off-badge">
+              <i class="bi bi-power me-1" aria-hidden="true"></i>
+              <span i18n="@@featureServiceDetail-notPoweredOff">Still powered on</span>
+            </fpc-badge>
+          }
           @if (detailValue.sshAccessGranted) {
             <fpc-badge
               tone="warning"
@@ -62,10 +74,11 @@
             </div>
           } @else {
             <span
-              class="text-truncate min-w-0 service-detail-page__title-clickable"
+              class="text-truncate min-w-0"
+              [class.service-detail-page__title-clickable]="!customerLocked()"
               role="button"
               tabindex="0"
-              [attr.title]="displayLabel$ | async"
+              [attr.title]="customerLocked() ? suspendedActionTitle() : (displayLabel$ | async)"
               (click)="onTitleClick(detailValue)"
               (keydown.enter)="onTitleClick(detailValue)"
               (keydown.space)="$event.preventDefault(); onTitleClick(detailValue)"
@@ -93,11 +106,13 @@
               size="sm"
               ariaLabel="Server actions"
               i18n-ariaLabel="@@featureServiceDetail-serverActionsAria"
+              [attr.title]="customerLocked() ? suspendedActionTitle() : null"
             >
               @if (isServerStartable(serverInfo)) {
                 <fpc-button
                   variant="success"
                   iconOnly
+                  [disabled]="customerLocked()"
                   (clicked)="serverInfoFacade.startServer(subscriptionId, itemId, isAdminView())"
                   title="Start server"
                   i18n-title="@@featureServiceDetail-serverStartButtonTitle"
@@ -109,6 +124,7 @@
                 <fpc-button
                   variant="danger"
                   iconOnly
+                  [disabled]="customerLocked()"
                   (clicked)="serverInfoFacade.stopServer(subscriptionId, itemId, isAdminView())"
                   title="Stop server"
                   i18n-title="@@featureServiceDetail-serverStopButtonTitle"
@@ -118,6 +134,7 @@
                 <fpc-button
                   variant="warning"
                   iconOnly
+                  [disabled]="customerLocked()"
                   (clicked)="serverInfoFacade.restartServer(subscriptionId, itemId, isAdminView())"
                   title="Restart server"
                   i18n-title="@@featureServiceDetail-serverRestartButtonTitle"
@@ -138,8 +155,14 @@
             variant="dark"
             iconOnly
             (clicked)="openSshAccessConfirm(detailValue)"
-            [disabled]="!!detailValue.sshAccessGranted"
-            [title]="detailValue.sshAccessGranted ? sshAccessGrantedButtonTitle : sshAccessButtonTitle"
+            [disabled]="!!detailValue.sshAccessGranted || customerLocked()"
+            [title]="
+              customerLocked()
+                ? suspendedActionTitle()
+                : detailValue.sshAccessGranted
+                  ? sshAccessGrantedButtonTitle
+                  : sshAccessButtonTitle
+            "
             [ariaLabel]="detailValue.sshAccessGranted ? sshAccessGrantedButtonTitle : sshAccessButtonTitle"
           >
             <i class="bi bi-key" aria-hidden="true"></i>
@@ -159,11 +182,50 @@
           }
         </div>
       }
+      @if (isAdminView()) {
+        <div fpcPageHeaderActions class="d-flex align-items-center gap-2 flex-shrink-0">
+          @if (detailValue.suspended) {
+            <fpc-button
+              variant="outline-success"
+              [loading]="suspendBusy()"
+              (clicked)="unsuspend()"
+              [title]="unsuspendLabel"
+              data-testid="service-unsuspend"
+            >
+              <i class="bi bi-play-circle me-1" aria-hidden="true"></i>
+              <span>{{ unsuspendLabel }}</span>
+            </fpc-button>
+          } @else if (detailValue.provisioningStatus === 'active') {
+            <fpc-button
+              variant="outline-danger"
+              [disabled]="suspendBusy()"
+              (clicked)="openSuspend()"
+              [title]="suspendLabel"
+              data-testid="service-suspend"
+            >
+              <i class="bi bi-pause-circle me-1" aria-hidden="true"></i>
+              <span>{{ suspendLabel }}</span>
+            </fpc-button>
+          }
+        </div>
+      }
     }
   </fpc-page-header>
 
   @if (error$ | async; as err) {
     <fpc-alert [flush]="true" variant="danger" [message]="err" />
+  }
+  @if (suspendError(); as err) {
+    <fpc-alert [flush]="true" variant="danger" [message]="err" [dismissible]="true" (closed)="suspendError.set(null)" />
+  }
+  @if (detail()?.suspended) {
+    <fpc-alert
+      [flush]="true"
+      variant="warning"
+      [heading]="suspensionReason() ? suspensionMessage() : null"
+      [message]="suspensionReason() ?? suspensionMessage()"
+      data-testid="service-suspended-alert"
+    />
   }
 
   @if (showServiceTabs()) {
@@ -412,6 +474,45 @@
       } @else {
         <span i18n="@@featureOverview-sshAccessCopy">Copy</span>
       }
+    </fpc-button>
+  </div>
+</fpc-modal>
+
+<fpc-modal
+  [(open)]="suspendModalOpen"
+  i18n-title="@@featureServiceDetail-suspendTitle"
+  title="Suspend service"
+  accent="danger"
+  data-testid="service-suspend-modal"
+>
+  <p i18n="@@featureServiceDetail-suspendIntro">
+    The server is powered off where the provider supports it, and the customer cannot use, change or cancel the service
+    until you lift the suspension. Admins keep full access.
+  </p>
+  <fpc-form-field
+    forId="serviceSuspendReason"
+    i18n-label="@@featureServiceDetail-suspendReason"
+    label="Internal reason"
+    i18n-hint="@@featureServiceDetail-suspendReasonHint"
+    hint="Only visible to admins; the customer is asked to contact support."
+  >
+    <fpc-form-control
+      controlId="serviceSuspendReason"
+      controlType="textarea"
+      [rows]="3"
+      maxLength="500"
+      [(ngModel)]="suspendReason"
+      name="serviceSuspendReason"
+    />
+  </fpc-form-field>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="danger"
+      [loading]="suspendBusy()"
+      (clicked)="confirmSuspend()"
+      data-testid="service-suspend-submit"
+    >
+      <span>{{ suspendLabel }}</span>
     </fpc-button>
   </div>
 </fpc-modal>

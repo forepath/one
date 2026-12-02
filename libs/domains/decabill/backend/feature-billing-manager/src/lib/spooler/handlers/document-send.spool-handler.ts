@@ -1,7 +1,10 @@
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
-import { InvoiceStatus } from '../../constants/invoice-status.constants';
+import { InvoiceStatus, OPEN_OVERDUE_INVOICE_STATUSES } from '../../constants/invoice-status.constants';
+import type { DunningNoticeEntity } from '../../dunning/entities/dunning-notice.entity';
+import { DunningCasesRepository, DunningNoticesRepository } from '../../dunning/repositories/dunning.repositories';
+import { DunningDocumentsService } from '../../dunning/services/dunning-documents.service';
 import { BillingEmailPublisher } from '../../email/billing-email.publisher';
 import type { InvoiceEntity } from '../../entities/invoice.entity';
 import { OfferStatus } from '../../offers/constants/offer-status.constants';
@@ -25,7 +28,16 @@ import { SpoolJobKind } from '../spooler.constants';
 
 type DeliverableDocument =
   | { type: DeliverableDocumentType.INVOICE | DeliverableDocumentType.CREDIT_NOTE; invoice: InvoiceEntity }
-  | { type: DeliverableDocumentType.OFFER; offer: OfferEntity };
+  | { type: DeliverableDocumentType.OFFER; offer: OfferEntity }
+  | { type: DeliverableDocumentType.DUNNING_NOTICE; notice: DunningNoticeEntity; invoice: InvoiceEntity };
+
+function documentUserId(document: DeliverableDocument): string {
+  if (document.type === DeliverableDocumentType.OFFER) return document.offer.userId;
+
+  if (document.type === DeliverableDocumentType.DUNNING_NOTICE) return document.notice.userId;
+
+  return document.invoice.userId;
+}
 
 /**
  * Worker side of document sends (`document.send`): emails the document (PDF attached, as before) or submits it as a
@@ -49,6 +61,9 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
     private readonly postalLettersRepository: PostalLettersRepository,
     private readonly documentDelivery: DocumentDeliveryService,
     private readonly auditLog: BillingAuditLogService,
+    private readonly dunningNotices: DunningNoticesRepository,
+    private readonly dunningCases: DunningCasesRepository,
+    private readonly dunningDocuments: DunningDocumentsService,
     @Optional() private readonly preferredLetter?: PreferredLetterService,
   ) {}
 
@@ -71,7 +86,7 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
       documentType: payload.documentType,
       documentId: job.documentId as string,
       documentNumber: documentNumberOf(document),
-      userId: document.type === DeliverableDocumentType.OFFER ? document.offer.userId : document.invoice.userId,
+      userId: documentUserId(document),
       adminUserId: payload.adminUserId,
     });
 
@@ -97,7 +112,7 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
     if (payload.supplementary) {
       // Same delivery again (same idempotency key): only the document state and the postal setup are checked.
       const document = await this.loadClaimedDocument(payload.documentType, documentId, null);
-      const userId = document.type === DeliverableDocumentType.OFFER ? document.offer.userId : document.invoice.userId;
+      const userId = documentUserId(document);
 
       await this.documentDelivery.assertChannelReady(payload.channel, userId);
 
@@ -126,6 +141,10 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
       const storageKey = await this.offerArchiveService.getStoredPdfKey(document.offer);
 
       queued = await this.billingEmailPublisher.publishOfferArchived(document.offer, storageKey);
+    } else if (document.type === DeliverableDocumentType.DUNNING_NOTICE) {
+      const storageKey = await this.noticePdfKey(document.notice, document.invoice);
+
+      queued = await this.billingEmailPublisher.publishDunningNotice(document.notice, document.invoice, storageKey);
     } else if (document.type === DeliverableDocumentType.INVOICE) {
       const storageKey = await this.invoiceService.getStoredPdfKey(document.invoice);
       const fresh = await this.invoicesRepository.findByIdOrThrow(document.invoice.id);
@@ -183,6 +202,21 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
     return { payload: { externalLetterId: letter.externalId } };
   }
 
+  /** Stored notice PDF; generated when it is still missing (failed generation at issue time). */
+  private async noticePdfKey(notice: DunningNoticeEntity, invoice: InvoiceEntity): Promise<string> {
+    if (notice.pdfStorageKey) {
+      return notice.pdfStorageKey;
+    }
+
+    const dunningCase = await this.dunningCases.findById(notice.caseId);
+
+    if (!dunningCase) {
+      throw new SpoolPermanentError('The dunning case of the notice no longer exists');
+    }
+
+    return await this.dunningDocuments.ensureNoticePdf(notice, { invoice, dunningCase });
+  }
+
   private async letterContent(document: DeliverableDocument): Promise<{
     userId: string;
     documentNumber: string;
@@ -197,6 +231,18 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
         userId: offer.userId,
         documentNumber: offer.offerNumber ?? offer.id,
         documentDate: offer.archivedAt ?? null,
+        pdfs: [pdf],
+      };
+    }
+
+    if (document.type === DeliverableDocumentType.DUNNING_NOTICE) {
+      const notice = document.notice;
+      const pdf = await this.dunningDocuments.readNoticePdf(await this.noticePdfKey(notice, document.invoice));
+
+      return {
+        userId: notice.userId,
+        documentNumber: notice.number,
+        documentDate: new Date(`${notice.noticeDate}T00:00:00Z`),
         pdfs: [pdf],
       };
     }
@@ -252,6 +298,25 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
       return { type, offer };
     }
 
+    if (type === DeliverableDocumentType.DUNNING_NOTICE) {
+      const notice = await this.dunningNotices.findById(documentId);
+
+      if (!notice) {
+        throw new SpoolPermanentError('The dunning notice no longer exists');
+      }
+
+      if (claimedAt) assertClaim(notice.sentAt, claimedAt);
+
+      const noticeInvoice = await this.invoicesRepository.findByIdOrThrow(notice.invoiceId);
+
+      // Paid while the send waited in the queue: the customer must not get a reminder anymore.
+      if (!OPEN_OVERDUE_INVOICE_STATUSES.includes(noticeInvoice.status) || Number(noticeInvoice.balanceDue) <= 0.005) {
+        throw new SpoolPermanentError('The invoice has been settled; the notice is no longer sent');
+      }
+
+      return { type, notice, invoice: noticeInvoice };
+    }
+
     const invoice = await this.invoicesRepository.findByIdOrThrow(documentId);
 
     if (claimedAt) {
@@ -275,6 +340,18 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
   }
 
   private async loadUnsentDocumentUserId(type: DeliverableDocumentType, documentId: string): Promise<string> {
+    if (type === DeliverableDocumentType.DUNNING_NOTICE) {
+      const notice = await this.dunningNotices.findById(documentId);
+
+      if (!notice) {
+        throw new BadRequestException('The dunning notice no longer exists');
+      }
+
+      await this.documentDelivery.assertDunningNoticeSendable(notice);
+
+      return notice.userId;
+    }
+
     if (type === DeliverableDocumentType.OFFER) {
       const offer = await this.offersRepository.findByIdOrThrow(documentId);
 
@@ -320,6 +397,21 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
       return;
     }
 
+    if (document.type === DeliverableDocumentType.DUNNING_NOTICE) {
+      const notice = document.notice;
+
+      await this.auditLog.log({
+        process: `invoice.dunning_notice_send${suffix}`,
+        level: 'info',
+        message: `Sent ${notice.levelName} ${notice.number} to the customer${how}`,
+        invoiceId: notice.invoiceId,
+        userId: notice.userId,
+        context: { ...context, noticeId: notice.id, noticeNumber: notice.number },
+      });
+
+      return;
+    }
+
     const invoice = document.invoice;
     const creditNote = document.type === DeliverableDocumentType.CREDIT_NOTE;
 
@@ -360,6 +452,8 @@ function assertClaim(current: Date | null | undefined, claimedAt: Date): void {
 
 function documentNumberOf(document: DeliverableDocument): string {
   if (document.type === DeliverableDocumentType.OFFER) return document.offer.offerNumber ?? document.offer.id;
+
+  if (document.type === DeliverableDocumentType.DUNNING_NOTICE) return document.notice.number;
 
   return document.type === DeliverableDocumentType.CREDIT_NOTE
     ? buildCreditNoteNumber(document.invoice.invoiceNumber as string)

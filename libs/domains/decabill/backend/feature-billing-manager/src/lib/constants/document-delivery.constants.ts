@@ -16,6 +16,8 @@ export enum DeliverableDocumentType {
   INVOICE = 'invoice',
   CREDIT_NOTE = 'credit_note',
   OFFER = 'offer',
+  /** Dunning notice (payment reminder / dunning letter) of an overdue invoice. */
+  DUNNING_NOTICE = 'dunning_notice',
 }
 
 export const DELIVERABLE_DOCUMENT_TYPES = Object.values(DeliverableDocumentType);

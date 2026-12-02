@@ -77,6 +77,8 @@ Events are published from the **billing** service after successful mutations.
 - `invoice.refunded`: money was paid back from a customer credit
 - `invoice.settlement_recorded`, `invoice.written_off`: settlement events
 - `credit_note.created`, `payment.refunded`
+- `dunning_notice.issued`, `dunning_case.paused`, `dunning_case.resumed`, `dunning_case.charges_waived`, `dunning_case.closed` (see [Dunning and collection](./dunning.md))
+- `collection_case.created`, `collection_case.submitted`, `collection_case.failed`, `collection_case.payout_recorded`, `collection_case.closed`
 - `offer.created`, `offer.updated`, `offer.archived`, `offer.revoked`, `offer.accepted`, `offer.declined`, `offer.expired`, `offer.line.fulfilled`, `offer.line.fulfillment_failed` (see [Offers](./offers.md))
 - `article.created`, `article.updated`, `article.deleted`, `article.low_stock`, `inventory_movement.created`, `withdrawal_request.created`, `withdrawal_request.accepted`, `withdrawal_request.rejected`, `inventory_lending.created`, `inventory_lending.returned` (see [Inventory](./inventory.md))
 - `invoice.tax_mode_applied` (non-domestic tax modes at issue time)
@@ -105,7 +107,7 @@ Events are published from the **billing** service after successful mutations.
 - `service_type.meter_attached`, `service_type.meter_updated`, `service_type.meter_detached`
 - `service_type.allowed_providers_changed`, `service_plan.allowed_providers_changed` (see [Customer provider selection](./customer-provider-selection.md))
 - `service_plan.price_recalculated`, `subscription.price_changed` (see [Automatic price recalculation](./automatic-price-recalculation.md))
-- `subscription.service.renamed`, `subscription.service.started`, `subscription.service.stopped`, `subscription.service.restarted`, `subscription.service.removed` (see [Service details](./service-details.md))
+- `subscription.service.renamed`, `subscription.service.started`, `subscription.service.stopped`, `subscription.service.restarted`, `subscription.service.suspended`, `subscription.service.unsuspended`, `subscription.service.removed` (see [Service details](./service-details.md))
 - `usage.recorded`, `usage.updated`, `usage.deleted` (high volume; no email)
 
 `subscription.period_charged` may include `meterCharges[]` (`meterId`, `attachmentType`, optional `addonId`, `aggregatedValue`, `effectiveIncludedUsage`, `billableValue`, charge amounts). Meter catalog and attachment events include `defaultIncludedUsage` / `includedUsage` where applicable. See [Usage meters](./usage-meters.md).
@@ -125,6 +127,10 @@ Admin instant cancel (like statutory withdrawal accept) emits `subscription.upda
 Payment success/failure payloads may include `mode` (`checkout` | `auto`). Auto-billing events are documented in [Auto-Billing](./auto-billing.md).
 `customer_trust.level_changed` only includes identifiers plus level and score metadata; it never includes billing-profile address fields or other PII.
 `customer_profile.created` / `updated` / `deleted` never include address, contact or tax fields. Fetch the profile through the API (`customer_profile:read`) when you need them. `customer_profile.updated` fires for customer self-service and admin edits. `customer_profile.custom_data_*` events include `profileId`, `userId`, and `key` only — custom data values are never included in webhook payloads.
+
+Dunning and collection payloads carry identifiers and amounts only, never addresses or the case file: `dunning_notice.issued` has `noticeId`, `noticeNumber`, `invoiceId`, `invoiceNumber`, `level`, `levelName`, `noticeDate`, `deadline`, `currency`, `principalDue`, `chargesOpen`, `totalDue`; `dunning_case.*` have `caseId`, `invoiceId`, `invoiceNumber`, `status`, `level`, `nextActionOn`, `pausedUntil`, `closeReason`, `collectionCaseId` (`charges_waived` adds `waived`); `collection_case.*` have `caseId`, `caseNumber`, `invoiceId`, `invoiceNumber`, `provider`, `status`, `outcome`, `currency`, `principalAmount`, `chargesAmount`, `recoveredAmount`, `commissionAmount`, `handedOverAt`, `closedAt` (`failed` adds `reason`, `payout_recorded` adds `amount` and `commission`). Excluding a customer from dunning emits `customer_profile.updated` with `userId` and `dunningBlocked`.
+
+`subscription.service.suspended` carries `subscriptionId`, `itemId`, `source` (`admin` or `dunning`) and `suspendedAt`; `subscription.service.unsuspended` carries `subscriptionId`, `itemId` and the `source` of the lifted suspension. The admin's reason is never included. See [Service details](./service-details.md#suspension).
 
 `supplier_profile.*` and `supplier_invoice.*` events are tenant-scoped admin operations; `client_id` is omitted. Custom data values are never included. See [Supplier profiles](./supplier-profiles.md) and [Supplier invoices](./supplier-invoices.md).
 

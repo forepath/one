@@ -114,6 +114,7 @@ describe('Subscription Server Info Effects', () => {
           sshAccessGrantedBySubscriptionId: {},
           serviceTypeNameBySubscriptionId: {},
           displayNameBySubscriptionId: {},
+          suspensionCauseBySubscriptionId: {},
         }),
       );
       done();
@@ -137,6 +138,7 @@ describe('Subscription Server Info Effects', () => {
           sshAccessGrantedBySubscriptionId: { 'sub-1': false },
           serviceTypeNameBySubscriptionId: { 'sub-1': 'Hetzner' },
           displayNameBySubscriptionId: {},
+          suspensionCauseBySubscriptionId: { 'sub-1': null },
         }),
       );
       expect(subscriptionItemsService.listSubscriptionItems).toHaveBeenCalledWith('sub-1');
@@ -163,6 +165,7 @@ describe('Subscription Server Info Effects', () => {
           sshAccessGrantedBySubscriptionId: { 'sub-1': false },
           serviceTypeNameBySubscriptionId: { 'sub-1': 'Hetzner' },
           displayNameBySubscriptionId: {},
+          suspensionCauseBySubscriptionId: { 'sub-1': null },
         }),
       );
       expect(subscriptionItemsService.listSubscriptionItems).toHaveBeenCalledWith('sub-1');
@@ -186,6 +189,7 @@ describe('Subscription Server Info Effects', () => {
           sshAccessGrantedBySubscriptionId: {},
           serviceTypeNameBySubscriptionId: {},
           displayNameBySubscriptionId: {},
+          suspensionCauseBySubscriptionId: {},
         }),
       );
       expect(subscriptionItemsService.listSubscriptionItems).not.toHaveBeenCalled();
@@ -211,6 +215,7 @@ describe('Subscription Server Info Effects', () => {
           sshAccessGrantedBySubscriptionId: { 'sub-1': false },
           serviceTypeNameBySubscriptionId: { 'sub-1': 'Hetzner' },
           displayNameBySubscriptionId: {},
+          suspensionCauseBySubscriptionId: { 'sub-1': null },
         }),
       );
       expect(subscriptionItemsService.getServerInfo).not.toHaveBeenCalled();
@@ -236,6 +241,7 @@ describe('Subscription Server Info Effects', () => {
           sshAccessGrantedBySubscriptionId: { 'sub-1': false },
           serviceTypeNameBySubscriptionId: { 'sub-1': 'Hetzner' },
           displayNameBySubscriptionId: {},
+          suspensionCauseBySubscriptionId: { 'sub-1': null },
         }),
       );
       expect(subscriptionItemsService.getServerInfo).not.toHaveBeenCalled();
@@ -278,6 +284,7 @@ describe('Subscription Server Info Effects', () => {
           sshAccessGrantedBySubscriptionId: { 'sub-1': false },
           serviceTypeNameBySubscriptionId: { 'sub-1': 'Hetzner' },
           displayNameBySubscriptionId: {},
+          suspensionCauseBySubscriptionId: { 'sub-1': null },
         }),
       );
       expect(subscriptionItemsService.listSubscriptionItems).toHaveBeenCalledTimes(1);

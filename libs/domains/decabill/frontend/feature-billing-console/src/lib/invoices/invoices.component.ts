@@ -17,8 +17,10 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   InvoicesFacade,
+  InvoicesService,
   SubscriptionsFacade,
   type CreateInvoiceDto,
+  type InvoiceDunning,
   type InvoiceDetailResponse,
   type InvoiceResponse,
   type InvoicesSummaryResponse,
@@ -70,6 +72,12 @@ import { showBillingModal, watchBillingMutationModalClose } from '../billing-mod
 import { getInvoiceStatusBadgeTone, getInvoiceStatusLabel } from '../billing-status-labels';
 import { DocumentNoteSummaryComponent } from '../document-note/document-note-summary.component';
 import { DocumentTermsSummaryComponent } from '../document-terms/document-terms-summary.component';
+import { DunningBadgesComponent } from '../dunning/dunning-badges.component';
+import { dunningErrorMessage, saveDunningBlob } from '../dunning/dunning.util';
+import {
+  InvoiceDunningSummaryComponent,
+  type DunningNoticeActionEvent,
+} from '../dunning/invoice-dunning-summary.component';
 import { getUnnumberedInvoiceLabel } from '../named-label.util';
 import { NextBillingDayPipe } from '../pipes/next-billing-day.pipe';
 import {
@@ -102,6 +110,8 @@ type PaymentReturnFeedback = 'waiting' | 'confirmed' | 'canceled';
     NextBillingDayPipe,
     DocumentTermsSummaryComponent,
     DocumentNoteSummaryComponent,
+    InvoiceDunningSummaryComponent,
+    DunningBadgesComponent,
     FpcAlertComponent,
     FpcBadgeComponent,
     FpcDataTableComponent,
@@ -139,6 +149,11 @@ export class InvoicesComponent implements OnInit {
   private readonly subscriptionsFacade = inject(SubscriptionsFacade);
   private readonly authFacade = inject(AuthenticationFacade);
   private readonly datePipe = inject(DatePipe);
+  private readonly invoicesService = inject(InvoicesService);
+
+  /** Dunning of the previewed invoice (customers: read-only charges, notices and collection). */
+  readonly previewDunning = signal<InvoiceDunning | null>(null);
+  readonly previewDunningError = signal<string | null>(null);
 
   readonly pageTitle = $localize`:@@featureInvoices-title:Billing`;
   readonly mobilePanel = signal<CustomerBillingMobilePanel>('openOverdue');
@@ -430,7 +445,41 @@ export class InvoicesComponent implements OnInit {
     this.previewSubscriptionId$.next(resolvedSubscriptionId ?? null);
     this.previewInvoiceRefId$.next(inv.id);
     this.invoicesFacade.loadInvoiceDetails(resolvedSubscriptionId, inv.id);
+    this.loadPreviewDunning(inv);
     showBillingModal(this.previewInvoiceModalOpen);
+  }
+
+  private loadPreviewDunning(inv: InvoiceResponse): void {
+    this.previewDunning.set(null);
+    this.previewDunningError.set(null);
+
+    if (!inv.dunningStatus) return;
+
+    this.invoicesService
+      .getInvoiceDunning(inv.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (dunning) => {
+          // Ignore late answers of a previously opened preview.
+          if (this.previewInvoiceRefId$.value === inv.id) this.previewDunning.set(dunning);
+        },
+        error: (error) => this.previewDunningError.set(dunningErrorMessage(error)),
+      });
+  }
+
+  /** Customers can only download their notices. */
+  onPreviewNoticeAction(event: DunningNoticeActionEvent): void {
+    const dunning = this.previewDunning();
+
+    if (event.action !== 'download' || !dunning) return;
+
+    this.invoicesService
+      .downloadDunningNoticePdf(dunning.invoiceId, event.notice.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (blob) => saveDunningBlob(blob, `${event.notice.number}.pdf`),
+        error: (error) => this.previewDunningError.set(dunningErrorMessage(error)),
+      });
   }
 
   payInvoice(subscriptionId: string | undefined, inv: InvoiceResponse): void {
@@ -630,6 +679,13 @@ export class InvoicesComponent implements OnInit {
         id: 'due',
         label: $localize`:@@featureInvoices-colDue:Due`,
         value: (inv) => inv.dueDate ?? '',
+        priority: 2,
+      },
+      {
+        id: 'dunning',
+        label: $localize`:@@featureInvoices-colDunning:Reminders`,
+        // Sorts by level; the cell shows level and status badges.
+        value: (inv) => (inv.dunningStatus ? (inv.dunningLevel ?? 0) : ''),
         priority: 2,
       },
     ];

@@ -790,6 +790,34 @@ export interface SubscriptionItemResponse {
    * The reference value itself is never returned by the API.
    */
   hasProviderReference?: boolean;
+  /** Suspended services reject every customer action (admins keep full access). */
+  suspended?: boolean;
+  suspendedAt?: string | null;
+  /** `payment` (dunning) or `administrative` (suspended by an admin); null when not suspended. */
+  suspensionCause?: ServiceSuspensionCause | null;
+}
+
+/** Why a service is suspended, as customers see it. */
+export type ServiceSuspensionCause = 'payment' | 'administrative';
+
+/** Admin detail: the suspension's source and internal reason. */
+export interface AdminServiceSuspensionDetails {
+  suspensionSource: 'admin' | 'dunning' | null;
+  suspensionReason: string | null;
+  /** Whether the provider can power the service off / on for a suspension. */
+  suspensionSupported: boolean;
+}
+
+/** `POST admin/billing/subscriptions/:id/items/:itemId/actions/suspend` (the reason stays internal). */
+export interface SuspendServiceDto {
+  reason?: string;
+}
+
+export interface ServiceSuspensionResponse {
+  itemId: string;
+  suspended: boolean;
+  /** Whether the provider powered the service off / on (false: the suspension only blocks customer actions). */
+  providerApplied: boolean;
 }
 
 export type ServiceDetailTabSource = 'details' | 'addon' | 'integrated' | 'cloud-init';
@@ -824,6 +852,8 @@ export interface SubscriptionItemDetailResponse extends SubscriptionItemResponse
   tabs: ServiceDetailTabDto[];
   activeAddons: ActiveSubscriptionAddonSummaryDto[];
   containerManager?: ContainerManagerSummaryDto;
+  /** Admin detail only. */
+  suspension?: AdminServiceSuspensionDetails;
 }
 
 export interface ContainerManagerResourceStats {
@@ -1187,6 +1217,10 @@ export interface InvoiceResponse {
   canDownloadTimeReport?: boolean;
   voidDocumentNumber?: string | null;
   autoPaymentStatus?: string | null;
+  /** Highest dunning notice level issued (0 = none). */
+  dunningLevel?: number;
+  /** `active`, `paused`, `in_collection`, `closed` or null (no dunning). */
+  dunningStatus?: string | null;
 }
 
 export interface InvoiceLineItemResponse {
@@ -1436,6 +1470,8 @@ export interface AdminInvoiceListItem extends InvoiceResponse {
   canSendCreditNote?: boolean;
   /** Set on send responses: the spool job delivering the document. */
   spoolJobId?: string;
+  /** Open (or last) collection case of the invoice. */
+  collectionCaseId?: string | null;
 }
 
 export interface PaginatedAdminInvoicesResponse {
@@ -1491,7 +1527,11 @@ export type InvoiceSettlementType =
   | 'write_off'
   | 'discount'
   | 'credit_transfer_in'
-  | 'credit_transfer_out';
+  | 'credit_transfer_out'
+  | 'default_interest'
+  | 'dunning_charge'
+  | 'interest_reversal'
+  | 'dunning_charge_reversal';
 
 export interface InvoiceSettlementResponse {
   id: string;
@@ -1564,6 +1604,37 @@ export interface BillingStatisticsByCountry {
   totalGross: number;
   from: string;
   to: string;
+}
+
+/** Dunning money flows of one period (charges booked when collected). */
+export interface BillingDunningStatisticsSeriesPoint {
+  period: string;
+  interestCollected: number;
+  chargesCollected: number;
+  collectionRecovered: number;
+  collectionWrittenOff: number;
+}
+
+export type BillingDunningStatisticsTotals = Omit<BillingDunningStatisticsSeriesPoint, 'period'>;
+
+/** Open receivables per dunning state today (snapshot; respects the customer filter, not the period). */
+export interface BillingDunningLevelBucket {
+  key: 'overdue' | 'level' | 'paused' | 'in_collection';
+  /** Set for `level` buckets. */
+  level: number | null;
+  count: number;
+  amount: number;
+}
+
+/** `GET admin/billing/statistics/dunning`. */
+export interface BillingDunningStatistics {
+  series: BillingDunningStatisticsSeriesPoint[];
+  totals: BillingDunningStatisticsTotals;
+  byLevel: BillingDunningLevelBucket[];
+  levelCount: number;
+  from: string;
+  to: string;
+  groupBy: 'day' | 'month';
 }
 
 export interface AdminBillingStatisticsParams {

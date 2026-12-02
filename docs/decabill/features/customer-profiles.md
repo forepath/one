@@ -21,13 +21,15 @@ Before `POST /subscriptions`, the backend validates:
 - City
 - Country
 
+Ordering is also refused (403) while the tenant's dunning order block applies to the customer (`DUNNING_ORDER_BLOCK_THRESHOLD`, see [Dunning and collection](./dunning.md#order-block-and-service-suspension)).
+
 Optional fields may include company name, customer type (business/consumer), VAT ID (with VIES validation status), postal code, and phone depending on deployment configuration and invoice issuer rules.
 
 See [VAT and tax treatment](./vat-and-tax-treatment.md) for reverse-charge eligibility and cross-border rules.
 
 ## Preferred delivery
 
-`preferredDeliveryChannel` chooses how documents reach the customer: `email` (default) or `letter`, which additionally posts every emailed invoice, credit note and offer through the tenant's postal provider (the email is still sent). Customers and admins can set it; it is offered only while a postal provider is configured and needs a complete postal address. See [Postal delivery](./postal-delivery.md#customer-preference).
+`preferredDeliveryChannel` chooses how documents reach the customer: `email` (default) or `letter`, which additionally posts every emailed invoice, credit note, offer and dunning notice through the tenant's postal provider (the email is still sent). Customers and admins can set it; it is offered only while a postal provider is configured and needs a complete postal address. See [Postal delivery](./postal-delivery.md#customer-preference).
 
 ## Self-Service
 
@@ -56,6 +58,8 @@ Admin profile **detail** also returns:
 - `datevDebtorNumber` — nullable DATEV debtor account number when one already exists for the user (lazy allocation on DATEV export; not created from this UI)
 
 Neither field is writable. Customer self-service APIs never expose `datevDebtorNumber` or `numberScope`.
+
+**Dunning exclusion.** `dunningBlocked` on the profile excludes the customer from dunning: no new dunning cases, no notices or steps for open ones, no collection handover. It is set with `PUT /admin/billing/dunning/customers/{userId}/block` `{ "blocked": true|false }` (`dunning:admin`) from the invoice dunning dialog and is shown there (`customerDunningBlocked`); it is not part of the profile payloads. The customer type (`business` / `consumer`) also decides the statutory default interest rate and whether the flat fee for business debtors applies. See [Dunning and collection](./dunning.md#pause-and-exclusion).
 
 Rules:
 
@@ -115,6 +119,7 @@ The user's registration date (day of month, capped at 28) defaults as their **bi
 - **[Projects](./projects.md)** Profile required for project bill-time
 - **[Billing Administration](./billing-administration.md)** Admin profile CRUD
 - **[Customer Trust Score](./customer-trust-score.md)** Admin-only trust ranking and factor breakdown
+- **[Dunning and collection](./dunning.md)** Dunning exclusion and order block
 - **[Payment Processing](./payment-processing.md)** Stripe customer linkage
 - **[Billing Manager OpenAPI](/spec/billing-manager/openapi.yaml)** Profile DTO schemas
 

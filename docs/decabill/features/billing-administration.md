@@ -18,12 +18,13 @@ Split layout with dashboard cards and charts on the left, invoice list on the ri
 
 ### KPIs and Statistics
 
-| Method | Path                                   | Purpose                                           |
-| ------ | -------------------------------------- | ------------------------------------------------- |
-| GET    | `/admin/billing/summary`               | High-level billing summary                        |
-| GET    | `/admin/billing/statistics/summary`    | Aggregated statistics                             |
-| GET    | `/admin/billing/statistics/by-product` | Breakdown by plan or project (Unknown if neither) |
-| GET    | `/admin/billing/statistics/by-country` | Breakdown by buyer country                        |
+| Method | Path                                   | Purpose                                                                                                                  |
+| ------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| GET    | `/admin/billing/summary`               | High-level billing summary                                                                                               |
+| GET    | `/admin/billing/statistics/summary`    | Aggregated statistics                                                                                                    |
+| GET    | `/admin/billing/statistics/by-product` | Breakdown by plan or project (Unknown if neither)                                                                        |
+| GET    | `/admin/billing/statistics/by-country` | Breakdown by buyer country                                                                                               |
+| GET    | `/admin/billing/statistics/dunning`    | Dunning charges collected and collection outcomes over time, open receivables by dunning level ([Dunning](./dunning.md)) |
 
 ### Invoice Lists
 
@@ -47,19 +48,20 @@ The invoice list supports batch loading with client-side search in list-group st
 | `/administration/subscriptions`                                    | Contracts list with nested services / usage meters subsection |
 | `/administration/subscriptions/{subscriptionId}/services/{itemId}` | Service details (metadata, rename, power, meter charts)       |
 
-| Method | Path                                                                            | Purpose                                                    |
-| ------ | ------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| GET    | `/admin/billing/subscriptions`                                                  | Paginated subscription list (embeds `items[]`, `meters[]`) |
-| POST   | `/admin/billing/subscriptions/{id}/cancel`                                      | Schedule cancel (same policy as customer)                  |
-| POST   | `/admin/billing/subscriptions/{id}/withdraw`                                    | Statutory withdraw when eligible                           |
-| POST   | `/admin/billing/subscriptions/{id}/instant-cancel`                              | Force instant removal (bypasses cancel/Widerruf policy)    |
-| POST   | `/admin/billing/subscriptions/{id}/resume`                                      | Resume pending cancel                                      |
-| GET    | `/admin/billing/subscriptions/{id}/items/{itemId}`                              | Service detail (active + provisioned only; no ownership)   |
-| POST   | `/admin/billing/subscriptions/{id}/items/{itemId}/display-name`                 | Set or clear service display-name override                 |
-| GET    | `/admin/billing/subscriptions/{id}/items/{itemId}/server-info`                  | Live server info                                           |
-| POST   | `/admin/billing/subscriptions/{id}/items/{itemId}/actions/start\|stop\|restart` | Power actions                                              |
-| GET    | `/admin/billing/subscriptions/{id}/meters`                                      | Meter summaries for the current period                     |
-| GET    | `/admin/billing/subscriptions/{id}/meters/history`                              | Meter history series (`from`, `to`, `groupBy`)             |
+| Method | Path                                                                            | Purpose                                                                                                               |
+| ------ | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/admin/billing/subscriptions`                                                  | Paginated subscription list (embeds `items[]`, `meters[]`)                                                            |
+| POST   | `/admin/billing/subscriptions/{id}/cancel`                                      | Schedule cancel (same policy as customer)                                                                             |
+| POST   | `/admin/billing/subscriptions/{id}/withdraw`                                    | Statutory withdraw when eligible                                                                                      |
+| POST   | `/admin/billing/subscriptions/{id}/instant-cancel`                              | Force instant removal (bypasses cancel/Widerruf policy)                                                               |
+| POST   | `/admin/billing/subscriptions/{id}/resume`                                      | Resume pending cancel                                                                                                 |
+| GET    | `/admin/billing/subscriptions/{id}/items/{itemId}`                              | Service detail (active + provisioned only; no ownership)                                                              |
+| POST   | `/admin/billing/subscriptions/{id}/items/{itemId}/display-name`                 | Set or clear service display-name override                                                                            |
+| GET    | `/admin/billing/subscriptions/{id}/items/{itemId}/server-info`                  | Live server info                                                                                                      |
+| POST   | `/admin/billing/subscriptions/{id}/items/{itemId}/actions/start\|stop\|restart` | Power actions                                                                                                         |
+| POST   | `/admin/billing/subscriptions/{id}/items/{itemId}/actions/suspend\|unsuspend`   | Suspend a service (optional internal `reason`) or lift any suspension ([Suspension](./service-details.md#suspension)) |
+| GET    | `/admin/billing/subscriptions/{id}/meters`                                      | Meter summaries for the current period                                                                                |
+| GET    | `/admin/billing/subscriptions/{id}/meters/history`                              | Meter history series (`from`, `to`, `groupBy`)                                                                        |
 
 Service-visibility admin APIs require `ADMIN` plus PAT scope `subscriptions:admin`. Meter history and meter-entry list/create/update/delete use `usage:admin`. See [Service details](./service-details.md).
 
@@ -203,6 +205,7 @@ See **[Webhooks](./webhooks.md)** for payload envelope, signing, and event types
 - **[Service types and plans](./service-types-and-plans.md)** Catalog administration in the billing console
 - **[Authentication](./authentication.md)** Shared identity user manager (`/users`)
 - **[Invoices](./invoices.md)** Status model and open positions
+- **[Dunning and collection](./dunning.md)** Dunning levels, notices, collection cases (`/administration/dunning`)
 - **[Multi-tenancy](./multi-tenancy.md)** Tenant scope and DR-002
 - **[Billing Manager OpenAPI](/spec/billing-manager/openapi.yaml)** Full admin path schemas
 

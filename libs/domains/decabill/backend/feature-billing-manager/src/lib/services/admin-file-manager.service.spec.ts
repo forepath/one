@@ -106,7 +106,13 @@ describe('AdminFileManagerService', () => {
       service.listDirectory('customer', AdminFileManagerView.TENANT),
     );
 
-    expect(result.entries.map((entry) => entry.name)).toEqual(['invoices', 'offers', 'timesheets']);
+    expect(result.entries.map((entry) => entry.name)).toEqual([
+      'collections',
+      'dunning',
+      'invoices',
+      'offers',
+      'timesheets',
+    ]);
     expect(result.entries.every((entry) => entry.type === 'directory')).toBe(true);
   });
 

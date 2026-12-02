@@ -21,6 +21,10 @@ export class InvoiceResponseDto {
   canDownloadTimeReport?: boolean;
   voidDocumentNumber?: string;
   autoPaymentStatus?: AutoPaymentStatus | string;
+  /** Highest dunning notice level issued (0 = none). */
+  dunningLevel?: number;
+  /** `active`, `paused`, `in_collection`, `closed` or null (no dunning). */
+  dunningStatus?: string | null;
 }
 
 export class InitiatePaymentResponseDto {

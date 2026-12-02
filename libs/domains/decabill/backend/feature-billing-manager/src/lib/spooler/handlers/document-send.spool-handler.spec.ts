@@ -52,6 +52,9 @@ describe('DocumentSendSpoolHandler', () => {
   const documentDelivery = { release: jest.fn(), claim: jest.fn(), assertChannelReady: jest.fn() };
   const auditLog = { log: jest.fn() };
   const preferredLetter = { sendIfPreferred: jest.fn() };
+  const dunningNotices = { findById: jest.fn() };
+  const dunningCases = { findById: jest.fn() };
+  const dunningDocuments = { ensureNoticePdf: jest.fn(), readNoticePdf: jest.fn() };
   const handler = new DocumentSendSpoolHandler(
     invoicesRepository as never,
     offersRepository as never,
@@ -65,6 +68,9 @@ describe('DocumentSendSpoolHandler', () => {
     postalLettersRepository as never,
     documentDelivery as never,
     auditLog as never,
+    dunningNotices as never,
+    dunningCases as never,
+    dunningDocuments as never,
     preferredLetter as never,
   );
 

@@ -223,6 +223,17 @@ const ROWS: TemplateRow[] = [
   ['627000', 'Services bancaires et assimilés', T.EXPENSE, 'PL.CE.ext', R.PAYMENT_FEES, u, 'DEP.fin'],
   ['651000', 'Redevances pour concessions, brevets, licences, logiciels', T.EXPENSE, 'PL.CE.autres', u, u, 'DEP.div'],
   ['654000', 'Pertes sur créances irrécouvrables', T.EXPENSE, 'PL.CE.autres', R.BAD_DEBT, u, 'DEP.div'],
+  ['763100', 'Intérêts de retard', T.REVENUE, 'PL.PF', R.DEFAULT_INTEREST_INCOME, u, 'REC.div'],
+  [
+    '758100',
+    'Indemnités forfaitaires de recouvrement',
+    T.REVENUE,
+    'PL.PE.autres',
+    R.DUNNING_CHARGES_INCOME,
+    u,
+    'REC.div',
+  ],
+  ['622700', 'Frais de recouvrement', T.EXPENSE, 'PL.CE.ext', R.COLLECTION_COSTS, u, 'DEP.div'],
   [
     '656000',
     'Pertes de change sur créances et dettes commerciales',

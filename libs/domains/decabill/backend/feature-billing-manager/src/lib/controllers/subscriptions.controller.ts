@@ -24,7 +24,9 @@ import { SubscriptionMeterHistoryQueryDto } from '../dto/subscription-meter-hist
 import { SubscriptionResponseDto } from '../dto/subscription-response.dto';
 import { SubscriptionsSummaryResponseDto } from '../dto/subscriptions-summary-response.dto';
 import { WithdrawSubscriptionDto } from '../dto/withdraw-subscription.dto';
+import { DunningOrderGateService } from '../dunning/services/dunning-order-gate.service';
 import { MeterBillingService } from '../services/meter-billing.service';
+import { ServiceSuspensionService } from '../services/service-suspension.service';
 import { SubscriptionConfigChangeService } from '../services/subscription-config-change.service';
 import { SubscriptionService } from '../services/subscription.service';
 import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
@@ -36,7 +38,18 @@ export class SubscriptionsController {
     private readonly subscriptionService: SubscriptionService,
     private readonly subscriptionConfigChangeService: SubscriptionConfigChangeService,
     private readonly meterBillingService: MeterBillingService,
+    private readonly serviceSuspension: ServiceSuspensionService,
+    private readonly dunningOrderGate: DunningOrderGateService,
   ) {}
+
+  /**
+   * Customer subscription actions: ownership first (no existence leak), then no actions while suspended. Cancelling and
+   * withdrawing stay possible (contract rights, e.g. the cancellation button duty); everything else is blocked.
+   */
+  private async assertMayAct(subscriptionId: string, userId: string): Promise<void> {
+    await this.subscriptionService.getSubscription(subscriptionId, userId);
+    await this.serviceSuspension.assertSubscriptionNotSuspended(subscriptionId);
+  }
 
   @RequireScopes('subscriptions:write')
   @Post()
@@ -46,6 +59,8 @@ export class SubscriptionsController {
     if (!userInfo.userId) {
       throw new BadRequestException('User not authenticated');
     }
+
+    await this.dunningOrderGate.assertCustomerMayOrder(userInfo.userId);
 
     const subscription = await this.subscriptionService.createSubscription(
       userInfo.userId,
@@ -205,6 +220,8 @@ export class SubscriptionsController {
       throw new BadRequestException('User not authenticated');
     }
 
+    await this.assertMayAct(id, userInfo.userId);
+
     const row = await this.subscriptionService.resumeSubscription(id, userInfo.userId);
 
     return (await this.subscriptionService.mapManyToResponses([row]))[0];
@@ -238,6 +255,9 @@ export class SubscriptionsController {
     if (!userInfo.userId) {
       throw new BadRequestException('User not authenticated');
     }
+
+    await this.assertMayAct(id, userInfo.userId);
+    await this.dunningOrderGate.assertCustomerMayOrder(userInfo.userId);
 
     return await this.subscriptionConfigChangeService.submit(id, userInfo.userId, dto);
   }

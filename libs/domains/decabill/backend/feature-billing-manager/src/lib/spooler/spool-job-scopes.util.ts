@@ -9,7 +9,12 @@ import { SpoolJobKind } from './spooler.constants';
 export function requiredScopesForSpoolJob(job: Pick<SpoolJobEntity, 'kind' | 'documentType' | 'payload'>): string[] {
   switch (job.kind) {
     case SpoolJobKind.DOCUMENT_SEND: {
-      const domain = job.documentType === 'offer' ? 'offers:admin' : 'invoices:admin';
+      const domain =
+        job.documentType === 'offer'
+          ? 'offers:admin'
+          : job.documentType === 'dunning_notice'
+            ? 'dunning:admin'
+            : 'invoices:admin';
 
       return job.payload?.['channel'] === 'letter' ? [domain, 'letters:admin'] : [domain];
     }

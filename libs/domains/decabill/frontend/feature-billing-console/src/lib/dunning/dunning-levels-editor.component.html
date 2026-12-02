@@ -1,0 +1,199 @@
+<div class="d-flex flex-column gap-3 p-3" data-testid="dunning-levels-editor">
+  @if (error(); as message) {
+    <fpc-alert variant="danger" [message]="message" [dismissible]="true" (closed)="error.set(null)" />
+  }
+  @if (success(); as message) {
+    <fpc-alert variant="success" [message]="message" [dismissible]="true" (closed)="success.set(null)" />
+  }
+  @if (defaults()) {
+    <fpc-alert
+      variant="info"
+      i18n-message="@@featureDunningLevels-defaultsActive"
+      message="The built-in levels apply (payment reminder, dunning notice, final notice). Saving below makes them your own levels."
+      data-testid="dunning-levels-defaults"
+    />
+  }
+  <p class="small text-body-secondary mb-0" i18n="@@featureDunningLevels-intro">
+    Dunning does not charge fixed fees. The first level is a free payment reminder; later levels may pass on the
+    material and postage costs a notice actually causes (at most 5 per notice, documented). Default interest and the
+    flat fee for business customers are set in the dunning settings and added automatically.
+  </p>
+
+  @if (loading() && levels().length === 0) {
+    <fpc-empty-state size="sm" loading />
+  }
+
+  @for (level of levels(); track $index; let index = $index) {
+    <div class="card" [attr.data-testid]="'dunning-level-' + (index + 1)">
+      <fpc-lane-header>
+        <span fpcLaneHeaderTitle i18n="@@featureDunningLevels-levelTitle">Level {{ index + 1 }}</span>
+        @if (levels().length > 1) {
+          <span fpcLaneHeaderActions>
+            <fpc-button
+              variant="outline-danger"
+              size="sm"
+              iconOnly
+              i18n-ariaLabel="@@featureDunningLevels-remove"
+              ariaLabel="Remove level"
+              i18n-title="@@featureDunningLevels-remove"
+              title="Remove level"
+              (clicked)="removeLevel(index)"
+            >
+              <i class="bi bi-trash" aria-hidden="true"></i>
+            </fpc-button>
+          </span>
+        }
+      </fpc-lane-header>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <fpc-form-field
+              [forId]="'dunningLevelName' + index"
+              i18n-label="@@featureDunningLevels-name"
+              label="Name"
+              required
+            >
+              <fpc-form-control
+                [controlId]="'dunningLevelName' + index"
+                [maxLength]="nameMaxLength"
+                [(ngModel)]="level.name"
+                [name]="'dunningLevelName' + index"
+              />
+            </fpc-form-field>
+          </div>
+          <div class="col-6 col-md-2">
+            <fpc-form-field
+              [forId]="'dunningLevelDays' + index"
+              i18n-label="@@featureDunningLevels-days"
+              label="After (days)"
+              [hint]="levelHint(index)"
+            >
+              <fpc-form-control
+                [controlId]="'dunningLevelDays' + index"
+                inputType="number"
+                min="1"
+                [max]="maxDays"
+                step="1"
+                [(ngModel)]="level.daysAfterPrevious"
+                [name]="'dunningLevelDays' + index"
+              />
+            </fpc-form-field>
+          </div>
+          <div class="col-6 col-md-2">
+            <fpc-form-field
+              [forId]="'dunningLevelDeadline' + index"
+              i18n-label="@@featureDunningLevels-deadline"
+              label="Pay within (days)"
+              i18n-hint="@@featureDunningLevels-deadlineHint"
+              hint="Deadline printed on the notice."
+            >
+              <fpc-form-control
+                [controlId]="'dunningLevelDeadline' + index"
+                inputType="number"
+                min="1"
+                [max]="maxDays"
+                step="1"
+                [(ngModel)]="level.paymentDeadlineDays"
+                [name]="'dunningLevelDeadline' + index"
+              />
+            </fpc-form-field>
+          </div>
+          <div class="col-md-2">
+            <fpc-form-field
+              [forId]="'dunningLevelCost' + index"
+              i18n-label="@@featureDunningLevels-cost"
+              label="Costs"
+              [hint]="index === 0 ? firstLevelCostHint : costHint"
+            >
+              <fpc-form-control
+                [controlId]="'dunningLevelCost' + index"
+                inputType="number"
+                min="0"
+                [max]="maxCost"
+                step="0.01"
+                [disabled]="index === 0"
+                [(ngModel)]="level.costReimbursement"
+                [name]="'dunningLevelCost' + index"
+              />
+            </fpc-form-field>
+          </div>
+          <div class="col-md-6">
+            <fpc-form-field
+              [forId]="'dunningLevelIntro' + index"
+              i18n-label="@@featureDunningLevels-intro"
+              label="Introduction"
+              i18n-hint="@@featureDunningLevels-introHint"
+              hint="Printed above the amounts."
+            >
+              <fpc-form-control
+                [controlId]="'dunningLevelIntro' + index"
+                controlType="textarea"
+                [rows]="3"
+                [maxLength]="textMaxLength"
+                [(ngModel)]="level.introText"
+                [name]="'dunningLevelIntro' + index"
+              />
+            </fpc-form-field>
+          </div>
+          <div class="col-md-6">
+            <fpc-form-field
+              [forId]="'dunningLevelClosing' + index"
+              i18n-label="@@featureDunningLevels-closing"
+              label="Closing text"
+              i18n-hint="@@featureDunningLevels-closingHint"
+              hint="Printed below the amounts."
+            >
+              <fpc-form-control
+                [controlId]="'dunningLevelClosing' + index"
+                controlType="textarea"
+                [rows]="3"
+                [maxLength]="textMaxLength"
+                [(ngModel)]="level.closingText"
+                [name]="'dunningLevelClosing' + index"
+              />
+            </fpc-form-field>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <div class="d-flex flex-wrap justify-content-between gap-2">
+    <fpc-button
+      variant="outline-secondary"
+      [disabled]="levels().length >= maxLevels || saving()"
+      (clicked)="addLevel()"
+      data-testid="dunning-levels-add"
+    >
+      <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+      <span i18n="@@featureDunningLevels-add">Add level</span>
+    </fpc-button>
+    <div class="d-flex flex-wrap gap-2">
+      @if (!defaults()) {
+        <fpc-button variant="outline-danger" [disabled]="saving()" (clicked)="resetConfirmOpen.set(true)">
+          <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>
+          <span>{{ resetLabel }}</span>
+        </fpc-button>
+      }
+      <fpc-button
+        variant="primary"
+        [loading]="saving()"
+        [disabled]="levels().length === 0"
+        (clicked)="save()"
+        data-testid="dunning-levels-save"
+      >
+        <span i18n="@@featureDunningLevels-save">Save levels</span>
+      </fpc-button>
+    </div>
+  </div>
+</div>
+
+<fpc-confirm-dialog
+  [(open)]="resetConfirmOpen"
+  [title]="resetTitle"
+  [message]="resetMessage"
+  [confirmLabel]="resetLabel"
+  [busy]="saving()"
+  danger
+  (confirmed)="reset()"
+/>

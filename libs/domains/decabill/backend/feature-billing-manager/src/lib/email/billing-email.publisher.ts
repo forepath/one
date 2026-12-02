@@ -6,6 +6,7 @@ import {
 } from '@forepath/shared/backend';
 import { Injectable, Logger } from '@nestjs/common';
 
+import type { DunningNoticeEntity } from '../dunning/entities/dunning-notice.entity';
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import type { SubscriptionEntity } from '../entities/subscription.entity';
@@ -61,6 +62,76 @@ export class BillingEmailPublisher {
         ...(dueDateLabel ? { dueDateLabel } : {}),
       },
       attachments,
+    });
+
+    return true;
+  }
+
+  /** Emails a dunning notice (PDF attached) to the customer; resolves `false` when no mail was queued. */
+  async publishDunningNotice(
+    notice: DunningNoticeEntity,
+    invoice: InvoiceEntity,
+    pdfStorageKey: string,
+  ): Promise<boolean> {
+    const profile = await this.customerProfilesRepository.findByUserId(notice.userId);
+    const to = await this.resolveRecipientEmail(notice.userId, profile);
+
+    if (!to) {
+      this.logger.warn(`No billing email found for user ${notice.userId}, skipping dunning notice email`);
+
+      return false;
+    }
+
+    await this.emailDispatcher.publish({
+      eventType: 'dunning_notice.issued',
+      scopeKey: getTenantIdOrDefault(),
+      to,
+      templateKey: 'dunning-notice',
+      templateContext: {
+        recipientName: this.greeting(profile),
+        levelName: notice.levelName,
+        noticeNumber: notice.number,
+        invoiceNumber: invoice.invoiceNumber ?? '',
+        amountLabel: this.formatAmount(Number(notice.totalDue), notice.currency),
+        deadlineLabel: this.formatDueDate(notice.deadline) ?? notice.deadline,
+        chargesLabel:
+          Number(notice.chargesOpen) > 0 ? this.formatAmount(Number(notice.chargesOpen), notice.currency) : '',
+      },
+      attachments: [{ storageKey: pdfStorageKey, filename: `${notice.number}.pdf` }],
+      correlationId: notice.id,
+    });
+
+    return true;
+  }
+
+  /** Emails a collection case file (PDF + JSON) to the tenant's collection agency. */
+  async publishCollectionCaseFile(params: {
+    to: string;
+    agencyName: string | null;
+    caseNumber: string;
+    invoiceNumber: string | null;
+    claimTotal: number;
+    currency: string;
+    pdfStorageKey: string;
+    jsonStorageKey: string;
+    correlationId: string;
+  }): Promise<boolean> {
+    await this.emailDispatcher.publish({
+      eventType: 'collection_case.submitted',
+      scopeKey: getTenantIdOrDefault(),
+      to: params.to,
+      templateKey: 'collection-case-file',
+      templateContext: {
+        recipientName: params.agencyName ?? '',
+        caseNumber: params.caseNumber,
+        invoiceNumber: params.invoiceNumber ?? '',
+        amountLabel: this.formatAmount(params.claimTotal, params.currency),
+      },
+      attachments: [
+        { storageKey: params.pdfStorageKey, filename: `${params.caseNumber}.pdf` },
+        { storageKey: params.jsonStorageKey, filename: `${params.caseNumber}.json` },
+      ],
+      correlationId: params.correlationId.slice(0, 64),
     });
 
     return true;

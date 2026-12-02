@@ -219,6 +219,9 @@ const ROWS: TemplateRow[] = [
     'ED.G.servext',
   ],
   ['650000', 'Pérdidas de créditos comerciales incobrables', T.EXPENSE, 'PL.7', R.BAD_DEBT, u, 'ED.G.otros'],
+  ['769100', 'Intereses de demora', T.REVENUE, 'PL.12', R.DEFAULT_INTEREST_INCOME, u, 'ED.I.otros'],
+  ['759100', 'Ingresos por costes de cobro', T.REVENUE, 'PL.5', R.DUNNING_CHARGES_INCOME, u, 'ED.I.otros'],
+  ['623100', 'Servicios de gestión de cobro', T.EXPENSE, 'PL.7', R.COLLECTION_COSTS, u, 'ED.G.servext'],
   ['659000', 'Otras pérdidas en gestión corriente (redondeos)', T.EXPENSE, 'PL.7', R.ROUNDING, u, 'ED.G.otros'],
   ['668000', 'Diferencias negativas de cambio', T.EXPENSE, 'PL.15', R.FX_LOSS, u, 'ED.G.financ'],
   [

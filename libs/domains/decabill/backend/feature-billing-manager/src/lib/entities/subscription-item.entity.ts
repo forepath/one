@@ -12,6 +12,11 @@ import {
 import { ServiceTypeEntity } from './service-type.entity';
 import { SubscriptionEntity } from './subscription.entity';
 
+export enum ServiceSuspensionSource {
+  ADMIN = 'admin',
+  DUNNING = 'dunning',
+}
+
 export enum ProvisioningStatus {
   PENDING = 'pending',
   ACTIVE = 'active',
@@ -83,6 +88,28 @@ export class SubscriptionItemEntity {
   /** Set when the customer successfully reveals the SSH private key (one-time). */
   @Column({ type: 'timestamptz', nullable: true, name: 'ssh_access_granted_at' })
   sshAccessGrantedAt?: Date;
+
+  /**
+   * Set while the service is suspended (by an admin or by dunning): customers cannot act on it, admins still can.
+   * Servers are powered off on suspension; `suspensionState` restores the original power state on unsuspend.
+   */
+  @Column({ type: 'timestamptz', nullable: true, name: 'suspended_at' })
+  suspendedAt?: Date | null;
+
+  /** `admin` (manual, never lifted automatically) or `dunning` (lifted when the customer's dunning clears). */
+  @Column({ type: 'varchar', length: 16, nullable: true, name: 'suspension_source' })
+  suspensionSource?: ServiceSuspensionSource | null;
+
+  /** Internal reason (admins only; customers see the cause, not the text). */
+  @Column({ type: 'varchar', length: 500, nullable: true, name: 'suspension_reason' })
+  suspensionReason?: string | null;
+
+  @Column({ type: 'uuid', nullable: true, name: 'suspended_by_user_id' })
+  suspendedByUserId?: string | null;
+
+  /** Provider state captured on suspension (e.g. whether the server was running); no secrets. */
+  @Column({ type: 'jsonb', nullable: true, name: 'suspension_state' })
+  suspensionState?: Record<string, unknown> | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;

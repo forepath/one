@@ -1,4 +1,11 @@
-import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 
 import { ContainerManagerService } from '../contributors/container-manager/services/container-manager.service';
 import {
@@ -47,6 +54,7 @@ import { CloudInitModuleRegistryService } from './cloud-init-module-registry.ser
 import { CloudflareDnsService } from './cloudflare-dns.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
+import { SUSPENDED_SERVICE_MESSAGE, ServiceSuspensionService } from './service-suspension.service';
 import { SubscriptionService } from './subscription.service';
 
 const CLOUD_INIT_CONFIG_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -70,6 +78,7 @@ export class SubscriptionItemServerService {
     private readonly integratedStackRegistry: IntegratedStackRegistryService,
     private readonly cloudInitModuleRegistry: CloudInitModuleRegistryService,
     private readonly cloudInitConfigsRepository: CloudInitConfigsRepository,
+    private readonly serviceSuspension: ServiceSuspensionService,
   ) {}
 
   /**
@@ -101,7 +110,7 @@ export class SubscriptionItemServerService {
   async getItemDetailAsAdmin(subscriptionId: string, itemId: string): Promise<SubscriptionItemDetailResponseDto> {
     await this.subscriptionsRepository.findByIdOrThrow(subscriptionId);
 
-    return await this.buildItemDetail(subscriptionId, itemId);
+    return await this.buildItemDetail(subscriptionId, itemId, { admin: true });
   }
 
   /**
@@ -115,6 +124,7 @@ export class SubscriptionItemServerService {
     displayName: string | null,
   ): Promise<SubscriptionItemResponseDto> {
     await this.subscriptionService.getSubscription(subscriptionId, userId);
+    await this.serviceSuspension.assertItemNotSuspended(subscriptionId, itemId);
 
     return await this.updateDisplayNameInternal(subscriptionId, itemId, displayName);
   }
@@ -140,6 +150,8 @@ export class SubscriptionItemServerService {
     userId: string,
   ): Promise<SubscriptionSshAccessKeyResponseDto> {
     const subscription = await this.subscriptionService.getSubscription(subscriptionId, userId);
+
+    await this.serviceSuspension.assertItemNotSuspended(subscriptionId, itemId);
 
     return await this.revealSshAccessKey(subscription, itemId, userId);
   }
@@ -298,7 +310,11 @@ export class SubscriptionItemServerService {
     );
   }
 
-  private async buildItemDetail(subscriptionId: string, itemId: string): Promise<SubscriptionItemDetailResponseDto> {
+  private async buildItemDetail(
+    subscriptionId: string,
+    itemId: string,
+    options: { admin?: boolean } = {},
+  ): Promise<SubscriptionItemDetailResponseDto> {
     const subscription = await this.subscriptionsRepository.findByIdOrThrow(subscriptionId);
 
     if (!this.isSubscriptionServiceDetailAccessible(subscription.status)) {
@@ -316,6 +332,17 @@ export class SubscriptionItemServerService {
       tabs: [createDetailsTab()],
       activeAddons: [],
     };
+
+    if (options.admin) {
+      const itemProvider = resolveItemProvider(item);
+
+      response.suspension = {
+        suspensionSource: (item.suspensionSource as 'admin' | 'dunning' | null | undefined) ?? null,
+        suspensionReason: item.suspensionReason ?? null,
+        suspensionSupported: itemProvider ? this.provisioningDispatchService.supportsSuspension(itemProvider) : false,
+      };
+    }
+
     const hostname = item.hostname;
     const hostnameFqdn = hostname ? this.cloudflareDnsService.getFqdn(hostname) : undefined;
     const provider = resolveItemProvider(item);
@@ -518,10 +545,17 @@ export class SubscriptionItemServerService {
     return isLiveAccessibleSubscriptionStatus(status);
   }
 
+  /** Customer power actions: ownership, then no actions while the service is suspended (admins are not affected). */
   private async resolveItemForAction(subscriptionId: string, itemId: string, userId: string) {
     await this.subscriptionService.getSubscription(subscriptionId, userId);
 
-    return (await this.resolveItemForAdminAction(subscriptionId, itemId)).item;
+    const { item } = await this.resolveItemForAdminAction(subscriptionId, itemId);
+
+    if (item.suspendedAt) {
+      throw new ForbiddenException(SUSPENDED_SERVICE_MESSAGE);
+    }
+
+    return item;
   }
 
   private async resolveItemForAdminAction(subscriptionId: string, itemId: string) {

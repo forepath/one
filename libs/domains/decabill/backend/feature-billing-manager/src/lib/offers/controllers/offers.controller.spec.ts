@@ -4,7 +4,8 @@ import { OffersController } from './offers.controller';
 
 describe('OffersController (customer lists)', () => {
   const service = { listPending: jest.fn(), listHistory: jest.fn() };
-  const controller = new OffersController(service as never);
+  const dunningOrderGate = { assertCustomerMayOrder: jest.fn().mockResolvedValue(undefined) };
+  const controller = new OffersController(service as never, dunningOrderGate as never);
   const req = { user: { id: 'user-1', roles: [] } } as never;
 
   beforeEach(() => {

@@ -144,6 +144,9 @@
               invoiceDueDate(row)
             }}</span></ng-template
           >
+          <ng-template fpcTableCell="dunning" let-row>
+            <framework-dunning-badges [level]="row.dunningLevel" [status]="row.dunningStatus" />
+          </ng-template>
         </fpc-data-table>
       }
       @case ('history') {
@@ -198,6 +201,9 @@
               invoiceDueDate(row)
             }}</span></ng-template
           >
+          <ng-template fpcTableCell="dunning" let-row>
+            <framework-dunning-badges [level]="row.dunningLevel" [status]="row.dunningStatus" />
+          </ng-template>
         </fpc-data-table>
       }
     }
@@ -249,6 +255,18 @@
         <framework-document-terms-summary [terms]="detail" />
 
         <framework-document-note-summary [note]="detail.note" />
+
+        @if (previewDunningError(); as message) {
+          <fpc-alert
+            variant="danger"
+            [message]="message"
+            [dismissible]="true"
+            (closed)="previewDunningError.set(null)"
+          />
+        }
+        @if (previewDunning(); as dunning) {
+          <framework-invoice-dunning-summary [dunning]="dunning" (noticeAction)="onPreviewNoticeAction($event)" />
+        }
 
         <div class="card">
           <fpc-lane-header>

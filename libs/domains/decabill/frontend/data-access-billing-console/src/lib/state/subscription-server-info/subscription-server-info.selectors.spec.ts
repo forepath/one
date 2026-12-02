@@ -119,6 +119,30 @@ describe('Subscription Server Info Selectors', () => {
       expect(result[0].serviceTypeName).toBe('Hetzner');
     });
 
+    it('should map the suspension of the tracked item', () => {
+      const subscriptionsState = {
+        entities: [mockSubscription],
+        selectedSubscription: null,
+        loading: false,
+        loadingSubscription: false,
+        creating: false,
+        canceling: false,
+        resuming: false,
+        error: null,
+      };
+      const serverInfoState = createServerInfoState({
+        activeItemIdBySubscriptionId: { 'sub-1': 'item-1' },
+        suspensionCauseBySubscriptionId: { 'sub-1': 'payment' },
+      });
+      const result = selectSubscriptionsWithServerInfo({
+        subscriptions: subscriptionsState,
+        subscriptionServerInfo: serverInfoState,
+      } as never);
+
+      expect(result[0].suspended).toBe(true);
+      expect(result[0].suspensionCause).toBe('payment');
+    });
+
     it('should map sshAccessGranted from state', () => {
       const subscriptionsState = {
         entities: [mockSubscription],

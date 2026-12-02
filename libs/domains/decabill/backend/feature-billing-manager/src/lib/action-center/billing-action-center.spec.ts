@@ -15,6 +15,7 @@ import { BillingActionCenterGateway } from './billing-action-center.gateway';
 import { BillingActionCenterRegistrar } from './billing-action-center.registrar';
 import { BillingDeliveryActionSource } from './billing-delivery.action-source';
 import { BillingDocumentsActionSource } from './billing-documents.action-source';
+import { BillingDunningActionSource } from './billing-dunning.action-source';
 import { BillingOperationsActionSource } from './billing-operations.action-source';
 import { BillingPartnersActionSource } from './billing-partners.action-source';
 import { BillingSetupActionSource } from './billing-setup.action-source';
@@ -77,6 +78,7 @@ describe('Decabill action center sources', () => {
       new BillingPartnersActionSource(runner as never),
       new BillingOperationsActionSource(runner as never),
       new BillingDeliveryActionSource(runner as never),
+      new BillingDunningActionSource(runner as never),
       setupSource(runner, { accounting: true, datev: true, global: true }),
       new PlatformWebhooksActionSource(runner),
       new PlatformEmailDeliveryActionSource(runner),
@@ -109,6 +111,7 @@ describe('Decabill action center sources', () => {
       new BillingPartnersActionSource(runner as never),
       new BillingOperationsActionSource(runner as never),
       new BillingDeliveryActionSource(runner as never),
+      new BillingDunningActionSource(runner as never),
       setupSource(runner),
     ].flatMap((source) => source.types);
 
@@ -415,6 +418,7 @@ describe('BillingActionCenterRegistrar', () => {
       {} as never,
       {} as never,
       {} as never,
+      {} as never,
     );
 
     registrar.onModuleInit();
@@ -423,7 +427,7 @@ describe('BillingActionCenterRegistrar', () => {
 
     expect(registry.register).toHaveBeenCalledTimes(1);
     expect(publisher.addListener).toHaveBeenCalledTimes(1);
-    expect(registry.register.mock.calls[0]).toHaveLength(8);
+    expect(registry.register.mock.calls[0]).toHaveLength(9);
     publishListener?.('invoice.issued', 'tenant-a');
     expect(actionCenter.signalChange).toHaveBeenCalledWith('tenant-a');
 

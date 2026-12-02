@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        /* Neutral print palette (shared by the invoice, offer, time report and inventory movement templates) */
+        --body-bg: #ffffff;
+        --body-color: #404040;
+        --body-emphasis: #111111;
+        --card-bg: #ffffff;
+        --surface-subtle: #f4f4f4;
+        --border: #cccccc;
+        --border-translucent: rgba(0, 0, 0, 0.08);
+        --secondary: #666666;
+        /* Boxes: square 1px frames; the horizontal padding equals the table cell padding so text edges line up */
+        --box-pad-y: 12px;
+        --box-pad-x: 12px;
+        --stack-gap: 16px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 15px;
+        line-height: 1.5;
+        color: var(--body-color);
+        background: var(--body-bg);
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .page {
+        max-width: 794px;
+        margin: 0 auto;
+        /* A4 minus the 12 mm print margins is 702.99px wide: a 1px inset keeps right-hand box borders off the clip edge */
+        padding: 0 1px;
+      }
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 24px;
+        margin-bottom: 20px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .header-title {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--accent);
+        letter-spacing: -0.02em;
+      }
+
+      .header-subtitle {
+        margin: 6px 0 0;
+        font-size: 13px;
+        color: var(--secondary);
+        font-weight: 500;
+      }
+
+      .header-aside {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 8px;
+        flex-shrink: 0;
+        text-align: right;
+      }
+
+      .header-logo {
+        display: block;
+        flex-shrink: 0;
+        width: auto;
+        max-width: 200px;
+        height: 56px;
+        object-fit: contain;
+        object-position: right center;
+      }
+
+      .box {
+        margin: 0 0 var(--stack-gap);
+        padding: var(--box-pad-y) var(--box-pad-x);
+        border: 1px solid var(--border);
+        background: var(--card-bg);
+        break-inside: avoid;
+      }
+
+      .meta-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px 16px;
+      }
+
+      .meta-label {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--secondary);
+        margin-bottom: 2px;
+      }
+
+      .meta-value {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--body-emphasis);
+        overflow-wrap: anywhere;
+      }
+
+      .line-items {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0 0 var(--stack-gap);
+        border: 1px solid var(--border);
+        background: var(--card-bg);
+      }
+
+      .line-items thead {
+        background: var(--surface-subtle);
+      }
+
+      .line-items tr {
+        break-inside: avoid;
+      }
+
+      .line-items th {
+        padding: 9px var(--box-pad-x);
+        text-align: left;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--body-emphasis);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .line-items th.num,
+      .line-items td.num {
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      .line-items td {
+        padding: 9px var(--box-pad-x);
+        font-size: 13px;
+        border-bottom: 1px solid var(--border-translucent);
+        vertical-align: top;
+      }
+
+      .line-items tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      .line-items .description {
+        font-weight: 500;
+        color: var(--body-emphasis);
+        word-break: break-word;
+      }
+
+      .totals-wrap {
+        display: flex;
+        justify-content: flex-end;
+        margin: 0 0 var(--stack-gap);
+      }
+
+      .totals-wrap .totals {
+        width: 300px;
+        margin: 0;
+      }
+
+      .totals-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 3px 0;
+        font-size: 13px;
+      }
+
+      .totals-row > span:last-child {
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      .totals-row.total {
+        margin-top: 6px;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--body-emphasis);
+      }
+
+      .totals-row.total:first-child {
+        margin-top: 0;
+        padding-top: 0;
+        border-top: none;
+      }
+
+      .box-heading {
+        margin: 0 0 8px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--body-emphasis);
+      }
+
+      .empty {
+        color: var(--secondary);
+        font-style: italic;
+        font-size: 13px;
+      }
+
+      .authenticity-mark {
+        margin: 4px 0 0;
+        font-size: 10px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: var(--secondary);
+      }
+
+      .addresses {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--stack-gap);
+        margin: 0 0 var(--stack-gap);
+      }
+
+      .addresses .box {
+        margin: 0;
+      }
+
+      .address-name {
+        margin: 0 0 4px;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--body-emphasis);
+      }
+
+      .address-line {
+        margin: 0;
+        font-size: 13px;
+        color: var(--body-color);
+        overflow-wrap: anywhere;
+      }
+
+      .totals-row.balance {
+        margin-top: 4px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--body-emphasis);
+      }
+
+      .payment-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px 16px;
+      }
+
+      .payment-row {
+        display: flex;
+        gap: 24px;
+        align-items: flex-start;
+      }
+
+      /* Next to the QR code: two columns, so an IBAN fits on one line */
+      .payment-row .payment-grid {
+        flex: 1;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .payment-qr {
+        margin: 0;
+        width: 112px;
+        flex-shrink: 0;
+        text-align: center;
+      }
+
+      .payment-qr img {
+        display: block;
+        width: 112px;
+        height: 112px;
+      }
+
+      .payment-qr figcaption {
+        margin-top: 4px;
+        font-size: 9px;
+        color: var(--secondary);
+      }
+
+      .payment-item-label {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--secondary);
+        margin-bottom: 2px;
+      }
+
+      .payment-item-value {
+        font-size: 13px;
+        color: var(--body-emphasis);
+        overflow-wrap: anywhere;
+      }
+
+      .terms-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px 16px;
+      }
+
+      .terms-value {
+        font-size: 13px;
+        color: var(--body-emphasis);
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+      }
+
+      .document-note {
+        margin: 0;
+        font-size: 13px;
+        color: var(--body-color);
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+      }
+    </style>
+    <style>
+      /* Brand accent for the document type title only (BILLING_DOCUMENT_BRAND_COLOR, validated #rrggbb) */
+      :root {
+        --accent: {{branding.accentColor}};
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="header">
+        <div class="header-text">
+          <h1 class="header-title">{{documentTitle}}</h1>
+          <p class="header-subtitle">{{issuer.name}}</p>
+        </div>
+        {{#if branding.logoDataUri}}
+        <img class="header-logo" src="{{branding.logoDataUri}}" alt="{{issuer.name}}" />
+        {{/if}}
+      </header>
+
+      <div class="meta-grid box">
+        <div class="meta-card">
+          <span class="meta-label">Notice number</span>
+          <span class="meta-value">{{noticeNumber}}</span>
+        </div>
+        <div class="meta-card">
+          <span class="meta-label">Notice date</span>
+          <span class="meta-value">{{noticeDate}}</span>
+        </div>
+        <div class="meta-card">
+          <span class="meta-label">Pay by</span>
+          <span class="meta-value">{{deadline}}</span>
+        </div>
+        <div class="meta-card">
+          <span class="meta-label">Invoice</span>
+          <span class="meta-value">{{invoiceNumber}}</span>
+        </div>
+        {{#if invoiceDate}}
+        <div class="meta-card">
+          <span class="meta-label">Invoice date</span>
+          <span class="meta-value">{{invoiceDate}}</span>
+        </div>
+        {{/if}} {{#if invoiceDueDate}}
+        <div class="meta-card">
+          <span class="meta-label">Originally due</span>
+          <span class="meta-value">{{invoiceDueDate}}</span>
+        </div>
+        {{/if}}
+      </div>
+
+      <div class="addresses">
+        <section class="address-card box">
+          <h2 class="box-heading">From</h2>
+          <p class="address-name">{{issuer.name}}</p>
+          {{#each issuer.lines}}
+          <p class="address-line">{{this}}</p>
+          {{/each}} {{#if issuer.vatId}}
+          <p class="address-line">VAT: {{issuer.vatId}}</p>
+          {{/if}} {{#if issuer.email}}
+          <p class="address-line">{{issuer.email}}</p>
+          {{/if}}
+        </section>
+        <section class="address-card box">
+          <h2 class="box-heading">To</h2>
+          <p class="address-name">{{buyer.name}}</p>
+          {{#each buyer.lines}}
+          <p class="address-line">{{this}}</p>
+          {{/each}} {{#if buyer.email}}
+          <p class="address-line">{{buyer.email}}</p>
+          {{/if}}
+        </section>
+      </div>
+
+      {{#if introText}}
+      <section class="box">
+        <p class="document-note">{{introText}}</p>
+      </section>
+      {{/if}}
+
+      <table class="line-items">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Details</th>
+            <th class="num">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{#each rows}}
+          <tr>
+            <td class="description">{{label}}</td>
+            <td>{{details}}</td>
+            <td class="num">{{amount}} {{../currency}}</td>
+          </tr>
+          {{/each}}
+        </tbody>
+      </table>
+
+      <div class="totals-wrap">
+        <div class="totals box">
+          <div class="totals-row">
+            <span>Outstanding invoice amount</span>
+            <span>{{principalDue}} {{currency}}</span>
+          </div>
+          {{#if showCharges}}
+          <div class="totals-row">
+            <span>Open charges</span>
+            <span>{{chargesOpen}} {{currency}}</span>
+          </div>
+          {{/if}}
+          <div class="totals-row total">
+            <span>Amount due</span>
+            <span>{{totalDue}} {{currency}}</span>
+          </div>
+        </div>
+      </div>
+
+      {{#if interestSegments.length}}
+      <section class="payment-details box">
+        <h2 class="box-heading">Default interest</h2>
+        <table class="line-items">
+          <thead>
+            <tr>
+              <th>Period</th>
+              <th class="num">Days</th>
+              <th class="num">Principal</th>
+              <th class="num">Rate p.a.</th>
+              <th class="num">Interest</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each interestSegments}}
+            <tr>
+              <td>{{from}} to {{to}}</td>
+              <td class="num">{{days}}</td>
+              <td class="num">{{principal}} {{../currency}}</td>
+              <td class="num">{{rate}} %</td>
+              <td class="num">{{amount}} {{../currency}}</td>
+            </tr>
+            {{/each}}
+          </tbody>
+        </table>
+        {{#if interestBasis}}
+        <p class="address-line">{{interestBasis}}</p>
+        {{/if}}
+      </section>
+      {{/if}} {{#if closingText}}
+      <section class="box">
+        <p class="document-note">{{closingText}}</p>
+      </section>
+      {{/if}} {{#if paymentDetails}}
+      <section class="payment-details box">
+        <h2 class="box-heading">Payment details</h2>
+        <div class="payment-row">
+          <div class="payment-grid">
+            {{#if paymentDetails.bank}}
+            <div>
+              <span class="payment-item-label">Bank</span>
+              <span class="payment-item-value">{{paymentDetails.bank}}</span>
+            </div>
+            {{/if}} {{#if paymentDetails.iban}}
+            <div>
+              <span class="payment-item-label">IBAN</span>
+              <span class="payment-item-value">{{paymentDetails.iban}}</span>
+            </div>
+            {{/if}} {{#if paymentDetails.bic}}
+            <div>
+              <span class="payment-item-label">BIC</span>
+              <span class="payment-item-value">{{paymentDetails.bic}}</span>
+            </div>
+            {{/if}} {{#if paymentDetails.paymentReference}}
+            <div>
+              <span class="payment-item-label">Payment reference</span>
+              <span class="payment-item-value">{{paymentDetails.paymentReference}}</span>
+            </div>
+            {{/if}}
+          </div>
+          {{#if epcQrDataUri}}
+          <figure class="payment-qr">
+            <img src="{{epcQrDataUri}}" alt="SEPA payment QR code" />
+            <figcaption>Scan with your banking app (GiroCode)</figcaption>
+          </figure>
+          {{/if}}
+        </div>
+      </section>
+      {{/if}} {{#if authenticityShortSha}}
+      <p class="authenticity-mark">Document ID: {{authenticityShortSha}}</p>
+      {{/if}}
+    </div>
+  </body>
+</html>

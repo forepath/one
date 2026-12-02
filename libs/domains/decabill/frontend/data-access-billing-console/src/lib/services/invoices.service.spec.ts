@@ -255,4 +255,20 @@ describe('InvoicesService', () => {
     expect(req.request.method).toBe('POST');
     req.flush({ ...mockInvoice, status: 'voided' });
   });
+
+  it('should get the read-only dunning view of an invoice', () => {
+    service.getInvoiceDunning('inv-1').subscribe();
+    const req = httpMock.expectOne(`${apiUrl}/invoices/ref/inv-1/dunning`);
+
+    expect(req.request.method).toBe('GET');
+    req.flush({ invoiceId: 'inv-1', level: 1, notices: [] });
+  });
+
+  it('should download a dunning notice PDF', () => {
+    service.downloadDunningNoticePdf('inv-1', 'n-1').subscribe();
+    const req = httpMock.expectOne(`${apiUrl}/invoices/ref/inv-1/dunning-notices/n-1/pdf`);
+
+    expect(req.request.responseType).toBe('blob');
+    req.flush(new Blob(['%PDF']));
+  });
 });

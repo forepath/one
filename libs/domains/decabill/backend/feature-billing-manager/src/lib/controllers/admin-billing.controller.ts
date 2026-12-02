@@ -52,6 +52,7 @@ import { ResumeSubscriptionDto } from '../dto/resume-subscription.dto';
 import { SubscriptionResponseDto } from '../dto/subscription-response.dto';
 import { TaxPreviewRequestDto } from '../dto/tax-preview.dto';
 import { WithdrawSubscriptionDto } from '../dto/withdraw-subscription.dto';
+import { DunningStatisticsService, type DunningStatisticsDto } from '../dunning/services/dunning-statistics.service';
 import { PostalLetterService } from '../postal-providers/postal-letter.service';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { AdminBillNowService } from '../services/admin-bill-now.service';
@@ -79,6 +80,7 @@ export class AdminBillingController {
     private readonly invoiceAdminService: InvoiceAdminService,
     private readonly manualInvoiceService: ManualInvoiceService,
     private readonly statisticsQueryService: BillingStatisticsQueryService,
+    private readonly dunningStatistics: DunningStatisticsService,
     private readonly auditLogService: BillingAuditLogService,
     private readonly invoiceService: InvoiceService,
     private readonly invoicesRepository: InvoicesRepository,
@@ -615,6 +617,29 @@ export class AdminBillingController {
     return await this.statisticsQueryService.getByCountry({
       from: fromDate,
       to: toDate,
+      userId,
+    });
+  }
+
+  /** Dunning in the statistics column: charges collected and collection outcomes over time, open receivables by level. */
+  @RequireScopes('billing:admin')
+  @Get('statistics/dunning')
+  async getStatisticsDunning(
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+    @Query('groupBy') groupBy?: 'day' | 'month',
+    @Query('userId') userId?: string,
+  ): Promise<DunningStatisticsDto> {
+    const { fromDate, toDate } = this.parseDateRange(from, to);
+
+    if (userId !== undefined && !/^[0-9a-f-]{36}$/i.test(userId)) {
+      throw new BadRequestException('userId must be a UUID');
+    }
+
+    return await this.dunningStatistics.getStatistics({
+      from: fromDate,
+      to: toDate,
+      groupBy: groupBy === 'month' ? 'month' : 'day',
       userId,
     });
   }

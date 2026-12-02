@@ -29,6 +29,18 @@ export interface ProviderChangeServerTypeOptions {
 }
 
 /**
+ * Provider state captured when a service is suspended and handed back on unsuspend (e.g. whether the server was
+ * running). Stored on the subscription item (`suspension_state`); must stay JSON-serializable and secret-free.
+ */
+export interface ProviderSuspensionState {
+  /** Whether the server was powered on when it was suspended (restored on unsuspend). */
+  wasRunning?: boolean;
+  /** Raw provider status at suspension time. */
+  previousStatus?: string | null;
+  [key: string]: unknown;
+}
+
+/**
  * Runtime provider module: meter collection and optional cloud provisioning hooks.
  * Distinct from ProviderDetailDto metadata (DYNAMIC_BILLING_PROVIDER_METADATA).
  * First-party provisioners implement provisioning hooks; meter-only DYNAMIC modules may omit them.
@@ -51,6 +63,17 @@ export interface BillingProviderModule {
   stopServer?(serverId: string, credentials?: ProvisioningCredentials): Promise<void>;
   restartServer?(serverId: string, credentials?: ProvisioningCredentials): Promise<void>;
   changeServerType?(serverId: string, serverType: string, options?: ProviderChangeServerTypeOptions): Promise<void>;
+  /**
+   * Suspends a deployed service (servers: power off) and returns the state needed to restore it. Optional: services of
+   * providers without the hook are suspended in Decabill only (customer actions blocked, nothing changes at the provider).
+   */
+  suspendServer?(serverId: string, credentials?: ProvisioningCredentials): Promise<ProviderSuspensionState>;
+  /** Lifts a suspension using the state returned by `suspendServer` (servers: restore the original power state). */
+  unsuspendServer?(
+    serverId: string,
+    state: ProviderSuspensionState,
+    credentials?: ProvisioningCredentials,
+  ): Promise<void>;
   getLocations?(providerDefaults?: Record<string, string>): Promise<ProviderLocationDto[]>;
   getServerTypes?(providerDefaults?: Record<string, string>): Promise<ServerTypeDto[]>;
   checkAvailability?(params: ProviderAvailabilityParams): Promise<ProviderAvailabilityResult>;

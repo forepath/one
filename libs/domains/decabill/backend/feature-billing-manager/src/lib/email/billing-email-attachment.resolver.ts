@@ -1,6 +1,8 @@
 import type { EmailAttachmentRef, EmailAttachmentResolver } from '@forepath/shared/backend';
+import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import { Injectable, Optional } from '@nestjs/common';
 
+import { CollectionCasesRepository, DunningNoticesRepository } from '../dunning/repositories/dunning.repositories';
 import { OffersRepository } from '../offers/repositories/offers.repository';
 import { OfferPdfService } from '../offers/services/offer-pdf.service';
 import { ProjectTimeReportPdfService } from '../projects/services/project-time-report-pdf.service';
@@ -9,11 +11,12 @@ import { InvoiceVoidDocumentsRepository } from '../repositories/invoice-void-doc
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { InvoicePdfService } from '../services/invoice-pdf.service';
 
-type AttachmentSource = 'invoice' | 'offer';
+type AttachmentSource = 'invoice' | 'offer' | 'dunning_notice' | 'collection_case';
 
 /**
  * Resolves email PDF attachments only after verifying the storage key belongs to
- * a tenant-scoped invoice, void, or credit document (or its time report), or to a tenant-scoped, non-draft offer.
+ * a tenant-scoped invoice, void, or credit document (or its time report), to a tenant-scoped, non-draft offer, to a
+ * dunning notice or to a collection case file (each read from its own storage area).
  * Offer PDFs live in their own storage area and are read from there.
  */
 @Injectable()
@@ -26,6 +29,9 @@ export class BillingEmailAttachmentResolver implements EmailAttachmentResolver {
     private readonly creditDocumentsRepository: InvoiceCreditDocumentsRepository,
     @Optional() private readonly offersRepository?: OffersRepository,
     @Optional() private readonly offerPdfService?: OfferPdfService,
+    @Optional() private readonly dunningNoticesRepository?: DunningNoticesRepository,
+    @Optional() private readonly collectionCasesRepository?: CollectionCasesRepository,
+    @Optional() private readonly fileStorage?: FileStorageService,
   ) {}
 
   async resolve(refs: EmailAttachmentRef[]): Promise<Array<{ filename: string; content: Buffer }>> {
@@ -45,6 +51,14 @@ export class BillingEmailAttachmentResolver implements EmailAttachmentResolver {
 
     if (!source) {
       throw new Error('Email attachment storage key is not authorized for this tenant');
+    }
+
+    if (source === 'dunning_notice' && this.fileStorage) {
+      return await this.fileStorage.readFile(FileStorageScope.customerDunning, ref.storageKey);
+    }
+
+    if (source === 'collection_case' && this.fileStorage) {
+      return await this.fileStorage.readFile(FileStorageScope.customerCollections, ref.storageKey);
     }
 
     if (source === 'offer' && this.offerPdfService) {
@@ -75,6 +89,14 @@ export class BillingEmailAttachmentResolver implements EmailAttachmentResolver {
       if (await this.offersRepository.existsAuthorizedByPdfStorageKey(storageKey)) {
         return 'offer';
       }
+    }
+
+    if (await this.dunningNoticesRepository?.existsByPdfStorageKey(storageKey)) {
+      return 'dunning_notice';
+    }
+
+    if (await this.collectionCasesRepository?.existsByStorageKey(storageKey)) {
+      return 'collection_case';
     }
 
     return null;

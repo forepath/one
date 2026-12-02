@@ -70,7 +70,7 @@ const DECABILL_TOOLTIPS: readonly string[] = [
   $localize`:@@featureDecabillComparison-decabillT2:Multi-tenant deployment with X-Tenant scoping and per-tenant URLs so agencies can run multiple brands and clients from one stack.`,
   $localize`:@@featureDecabillComparison-decabillT3:Open-source core with Docker-based self-hosting and optional Decabill Cloud for managed operation.`,
   $localize`:@@featureDecabillComparison-decabillT4:Dedicated customer console for subscriptions, invoices, payment state, and hosting lifecycle in one view.`,
-  $localize`:@@featureDecabillComparison-decabillT5:Admin overview, action center, open and overdue views, bill-now, and manual invoice lifecycle designed for operators and finance.`,
+  $localize`:@@featureDecabillComparison-decabillT5:Admin overview, action center, open and overdue views, dunning with collection handover, bill-now, and manual invoice lifecycle designed for operators and finance.`,
   $localize`:@@featureDecabillComparison-decabillT6:Emits Factur-X / ZUGFeRD PDFs with embedded EN 16931 XML, plus XRechnung, Peppol BIS 3.0, and UBL per customer, so invoices align with German and EU e-invoicing mandates.`,
   $localize`:@@featureDecabillComparison-decabillT7:Built-in Hetzner Cloud and DigitalOcean provisioning via cloud-init, with subscription-driven lifecycle and backorders when capacity is exhausted.`,
   $localize`:@@featureDecabillComparison-decabillT8:Service types and plans with provider schemas and pricing previews, exposed via a public offerings API for marketing sites.`,

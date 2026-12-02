@@ -6,6 +6,7 @@ import { BadRequestException, Injectable, Logger, NotFoundException, Unauthorize
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../constants/document-delivery.constants';
 import { canTransitionPostalLetter, PostalLetterStatus } from '../constants/postal-letter.constants';
 import type { PostalAddressPosition } from '../constants/postal-provider.constants';
+import { DunningNoticesRepository } from '../dunning/repositories/dunning.repositories';
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { PostalLetterEntity } from '../entities/postal-letter.entity';
 import { OffersRepository } from '../offers/repositories/offers.repository';
@@ -49,6 +50,7 @@ const DOCUMENT_TITLES: Record<DeliverableDocumentType, string> = {
   [DeliverableDocumentType.INVOICE]: 'Invoice',
   [DeliverableDocumentType.CREDIT_NOTE]: 'Credit note',
   [DeliverableDocumentType.OFFER]: 'Offer',
+  [DeliverableDocumentType.DUNNING_NOTICE]: 'Dunning notice',
 };
 
 /**
@@ -74,6 +76,7 @@ export class PostalLetterService {
     private readonly offersRepository: OffersRepository,
     private readonly billingIssuerConfig: BillingIssuerConfigService,
     private readonly auditLog: BillingAuditLogService,
+    private readonly dunningNoticesRepository: DunningNoticesRepository,
   ) {}
 
   /** Whether letters can be sent in the current tenant (default provider registered and configured). */
@@ -298,6 +301,8 @@ export class PostalLetterService {
         return await this.invoicesRepository.releaseDelivery(letter.documentId, 'voidDocumentSentAt', letter.claimedAt);
       case DeliverableDocumentType.OFFER:
         return await this.offersRepository.releaseSent(letter.documentId, letter.claimedAt);
+      case DeliverableDocumentType.DUNNING_NOTICE:
+        return await this.dunningNoticesRepository.releaseDelivery(letter.documentId, letter.claimedAt);
     }
   }
 
@@ -320,6 +325,12 @@ export class PostalLetterService {
         );
       case DeliverableDocumentType.OFFER:
         return await this.offersRepository.claimSent(
+          letter.documentId,
+          letter.claimedAt,
+          DocumentDeliveryChannel.LETTER,
+        );
+      case DeliverableDocumentType.DUNNING_NOTICE:
+        return await this.dunningNoticesRepository.claimDelivery(
           letter.documentId,
           letter.claimedAt,
           DocumentDeliveryChannel.LETTER,
@@ -371,5 +382,10 @@ export function buildPostalRecipient(profile: CustomerProfileEntity): PostalLett
 }
 
 function documentRefs(type: DeliverableDocumentType, documentId: string): { invoiceId?: string; offerId?: string } {
+  if (type === DeliverableDocumentType.DUNNING_NOTICE) {
+    // Notices are not invoices: the notice id stays in the entry's context.
+    return {};
+  }
+
   return type === DeliverableDocumentType.OFFER ? { offerId: documentId } : { invoiceId: documentId };
 }
