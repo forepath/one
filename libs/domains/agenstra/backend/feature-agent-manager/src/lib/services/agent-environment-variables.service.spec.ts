@@ -8,12 +8,12 @@ import { AgentProviderFactory } from '../providers/agent-provider.factory';
 import { AgentEnvironmentVariablesRepository } from '../repositories/agent-environment-variables.repository';
 import { AgentMessagesRepository } from '../repositories/agent-messages.repository';
 import { AgentsRepository } from '../repositories/agents.repository';
+import { AgentRuntime } from '../runtime/agent-runtime';
 
 import { AgentEnvironmentVariablesService } from './agent-environment-variables.service';
 import { AgentMessagesService } from './agent-messages.service';
 import { AgentRuntimeRefreshService } from './agent-runtime-refresh.service';
 import { AgentSessionHydrationService } from './agent-session-hydration.service';
-import { DockerService } from './docker.service';
 import { EnvironmentProgressService } from './environment-progress.service';
 
 describe('AgentEnvironmentVariablesService', () => {
@@ -114,7 +114,7 @@ describe('AgentEnvironmentVariablesService', () => {
           useValue: mockAgentSessionHydrationService,
         },
         {
-          provide: DockerService,
+          provide: AgentRuntime,
           useValue: mockDockerService,
         },
         {

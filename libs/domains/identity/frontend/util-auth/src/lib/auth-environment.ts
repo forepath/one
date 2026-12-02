@@ -130,6 +130,12 @@ export interface IdentityAuthEnvironment {
    * Linked under the public auth pages' card, with the terms and privacy policy, when set.
    */
   legalDisclosureUrl?: string;
+  /**
+   * Optional: public endpoint answering `{ claimRequired: boolean }` (e.g. Loadweaver's `/api/install/claim-status`).
+   * When set, the registration form asks it and, while the deployment requires a one-time admin claim for its first
+   * account, shows a required claim-token field. Unset: no request, no field (unchanged default).
+   */
+  adminClaimStatusUrl?: string;
 }
 
 /**

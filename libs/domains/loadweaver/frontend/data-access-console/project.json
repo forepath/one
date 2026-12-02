@@ -1,0 +1,9 @@
+{
+  "name": "loadweaver-frontend-data-access-console",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/loadweaver/frontend/data-access-console/src",
+  "prefix": "framework",
+  "projectType": "library",
+  "tags": ["domain:loadweaver", "scope:frontend", "type:data-access"],
+  "targets": {}
+}

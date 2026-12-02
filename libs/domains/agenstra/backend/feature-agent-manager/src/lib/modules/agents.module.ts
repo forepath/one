@@ -73,6 +73,9 @@ import { AgentMessageEventsRepository } from '../repositories/agent-message-even
 import { AgentMessagesRepository } from '../repositories/agent-messages.repository';
 import { AgentsRepository } from '../repositories/agents.repository';
 import { WorkspaceConfigurationOverridesRepository } from '../repositories/workspace-configuration-overrides.repository';
+import { AgentRuntime, resolveAgentRuntimeKind } from '../runtime/agent-runtime';
+import { LoadweaverClient, loadweaverRuntimeConfig } from '../runtime/loadweaver/loadweaver-client';
+import { LoadweaverRuntime } from '../runtime/loadweaver/loadweaver.runtime';
 import { AgenstraManagerMetricsCollectorService } from '../services/agenstra-manager-metrics-collector.service';
 import { AgentActiveTurnsService } from '../services/agent-active-turns.service';
 import { AgentChatSessionsService } from '../services/agent-chat-sessions.service';
@@ -220,6 +223,17 @@ import { WorkspaceInotifySupervisor } from '../services/workspace-inotify-superv
     AgentChatSessionsRepository,
     AgentEnvironmentVariablesRepository,
     DockerService,
+    // Runtime of agent environments, per manager (= per workspace) by AGENT_RUNTIME; consumers inject AgentRuntime
+    // only. `docker`: this Docker host (DockerService, unchanged); `loadweaver`: deployments in the workspace's
+    // Loadweaver project (LOADWEAVER_URL, LOADWEAVER_PROJECT, LOADWEAVER_TOKEN_FILE).
+    {
+      provide: AgentRuntime,
+      useFactory: (docker: DockerService): AgentRuntime =>
+        resolveAgentRuntimeKind() === 'loadweaver'
+          ? new LoadweaverRuntime(new LoadweaverClient(loadweaverRuntimeConfig()))
+          : docker,
+      inject: [DockerService],
+    },
     OpenCodeClientFactory,
     OpenCodeSessionService,
     OpenCodeEventBridge,

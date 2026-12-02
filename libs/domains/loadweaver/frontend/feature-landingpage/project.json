@@ -1,0 +1,9 @@
+{
+  "name": "loadweaver-frontend-feature-landingpage",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/loadweaver/frontend/feature-landingpage/src",
+  "prefix": "loadweaver",
+  "projectType": "library",
+  "tags": ["domain:loadweaver", "scope:frontend", "type:feature"],
+  "targets": {}
+}

@@ -8,7 +8,7 @@
     "shared-platform-authentication",
     "agenstra-backend-feature-agent-manager",
     "agenstra-agent-context-mcp",
-    "agenstra-backend-util-microvm-bridge"
+    "shared-microvm-launcher"
   ],
   "targets": {
     "build": {
@@ -135,26 +135,6 @@
         "parallel": false
       }
     },
-    "copy-microvm-bridge": {
-      "dependsOn": [
-        "build",
-        {
-          "projects": ["agenstra-backend-util-microvm-bridge"],
-          "target": "build"
-        }
-      ],
-      "executor": "nx:run-commands",
-      "outputs": [
-        "{workspaceRoot}/dist/apps/agenstra/backend-agent-manager/microvm-bridge"
-      ],
-      "options": {
-        "commands": [
-          "mkdir -p dist/apps/agenstra/backend-agent-manager/microvm-bridge",
-          "cp dist/libs/domains/agenstra/backend/util-microvm-bridge/bridge-host.cjs dist/libs/domains/agenstra/backend/util-microvm-bridge/bridge-guest.cjs dist/apps/agenstra/backend-agent-manager/microvm-bridge/"
-        ],
-        "parallel": false
-      }
-    },
     "worker-container-image": {
       "dependsOn": ["prune", "copy-context-mcp"],
       "cache": false,
@@ -186,7 +166,13 @@
       "defaultConfiguration": "test"
     },
     "worker-microvm-container-image": {
-      "dependsOn": ["worker-container-image", "copy-microvm-bridge"],
+      "dependsOn": [
+        "worker-container-image",
+        {
+          "projects": ["shared-microvm-launcher"],
+          "target": "container-image"
+        }
+      ],
       "cache": false,
       "executor": "@nx-tools/nx-container:build",
       "options": {
@@ -203,7 +189,8 @@
           ],
           "build-args": [
             "VERSION",
-            "WORKER_IMAGE=registry.forenet.internal/forepath/agenstra-manager-worker:test"
+            "WORKER_IMAGE=registry.forenet.internal/forepath/agenstra-manager-worker:test",
+            "LAUNCHER_IMAGE=registry.forenet.internal/forepath/microvm-launcher:test"
           ],
           "tags": [
             "registry.forenet.internal/forepath/agenstra-manager-worker-microvm:test"

@@ -10,13 +10,13 @@ import { ForbiddenException, Injectable, Logger, NotFoundException } from '@nest
 
 import type { AgentEntity } from '../entities/agent.entity';
 import { AgentsRepository } from '../repositories/agents.repository';
+import { AgentRuntime } from '../runtime/agent-runtime';
 
 import { AgentGraphCollectorService } from './agent-graph-collector.service';
 import type { AgentGraphPathBase } from './agent-graph.service';
 import { AgentGraphService } from './agent-graph.service';
 import { AgentHandoffsApiService } from './agent-handoffs-api.service';
 import { workspaceMountIdOf } from './agent-workspace-mounts.service';
-import { DockerService } from './docker.service';
 
 /** A graph an agent may read, and how its paths look from the agent's container. */
 export interface AgentGraphAccessTarget {
@@ -59,7 +59,7 @@ export class AgentGraphAccessService {
 
   constructor(
     private readonly agentsRepository: AgentsRepository,
-    private readonly dockerService: DockerService,
+    private readonly runtime: AgentRuntime,
     private readonly handoffs: AgentHandoffsApiService,
     private readonly graphs: AgentGraphService,
     private readonly collector: AgentGraphCollectorService,
@@ -239,7 +239,7 @@ export class AgentGraphAccessService {
     let value = false;
 
     try {
-      value = await this.dockerService.hasWorkspaceContextMount(containerId);
+      value = await this.runtime.hasWorkspaceContextMount(containerId);
     } catch (error) {
       this.logger.debug(`Workspace mount check for ${containerId} failed: ${String(error)}`);
     }

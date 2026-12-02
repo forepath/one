@@ -4,6 +4,7 @@ import type { AgentProviderFactory } from '../providers/agent-provider.factory';
 import type { ChatFilterFactory } from '../providers/chat-filter.factory';
 import type { OpenCodePtyService } from '../providers/opencode/opencode-pty.service';
 import type { AgentsRepository } from '../repositories/agents.repository';
+import type { AgentRuntime } from '../runtime/agent-runtime';
 import type { AgentChatSessionsService } from '../services/agent-chat-sessions.service';
 import { AgentContextAccessService } from '../services/agent-context-access.service';
 import { AgentContextApiService } from '../services/agent-context-api.service';
@@ -14,7 +15,6 @@ import type { AgentMessageEventsService } from '../services/agent-message-events
 import type { AgentMessagesService } from '../services/agent-messages.service';
 import type { AgentSessionHydrationService } from '../services/agent-session-hydration.service';
 import type { AgentsService } from '../services/agents.service';
-import type { DockerService } from '../services/docker.service';
 import { PromptContextComposerService } from '../services/prompt-context-composer.service';
 import type { WorkspaceChangeNotifierService } from '../services/workspace-change-notifier.service';
 import type { AgentContextTicketRecord } from '../types/agent-context.types';
@@ -69,7 +69,7 @@ describe('AgentsGateway context MCP integration', () => {
     gateway = new AgentsGateway(
       { findOne: jest.fn().mockResolvedValue(agent) } as unknown as AgentsService,
       { findById: jest.fn().mockResolvedValue(agent) } as unknown as AgentsRepository,
-      {} as DockerService,
+      {} as AgentRuntime,
       { closeAll: jest.fn() } as unknown as OpenCodePtyService,
       {
         getChatHistory: jest.fn().mockResolvedValue([{ id: 'existing' }]),

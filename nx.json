@@ -38,7 +38,11 @@
     },
     {
       "plugin": "@nx/webpack/plugin",
-      "include": ["apps/**/backend-*/webpack.config.cjs"],
+      "include": [
+        "apps/**/backend-*/webpack.config.cjs",
+        "apps/loadweaver/cli/webpack.config.cjs",
+        "apps/loadweaver/terraform-provider/webpack.config.cjs"
+      ],
       "options": {
         "buildTargetName": "build"
       }

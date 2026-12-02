@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <title>Loadweaver</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0f0f11" />
+    <link rel="icon" sizes="any" type="image/x-icon" href="favicon.ico" />
+    <link rel="icon" sizes="any" type="image/svg+xml" href="assets/images/favicon.svg" />
+
+    <!-- Apply theme early to prevent flash (same preference key as the portals and docs) -->
+    <script>
+      (function () {
+        let stored = null;
+        try {
+          stored = localStorage.getItem('theme-preference');
+        } catch (e) {}
+        const isDark =
+          stored === 'dark' ||
+          (stored === null && (!window.matchMedia || window.matchMedia('(prefers-color-scheme: dark)').matches));
+        document.documentElement.setAttribute('data-bs-theme', isDark ? 'dark' : 'light');
+      })();
+    </script>
+
+    <!-- Google Tag Manager -->
+    <script>
+      (function (w, d, s, l, i) {
+        w[l] = w[l] || [];
+        w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+        var f = d.getElementsByTagName(s)[0],
+          j = d.createElement(s),
+          dl = l != 'dataLayer' ? '&l=' + l : '';
+        j.async = true;
+        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+        f.parentNode.insertBefore(j, f);
+      })(window, document, 'script', 'dataLayer', 'GTM-TQTLVJ4N');
+    </script>
+  </head>
+  <body>
+    <app-root></app-root>
+  </body>
+</html>

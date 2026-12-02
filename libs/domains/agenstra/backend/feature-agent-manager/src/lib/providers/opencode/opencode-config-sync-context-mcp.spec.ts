@@ -1,7 +1,7 @@
 import type { AgentsRepository } from '../../repositories/agents.repository';
+import type { AgentRuntime } from '../../runtime/agent-runtime';
 import type { AgentContextMcpService } from '../../services/agent-context-mcp.service';
 import type { AgentRuntimeRefreshService } from '../../services/agent-runtime-refresh.service';
-import type { DockerService } from '../../services/docker.service';
 
 import type { OpenCodeClientFactory } from './opencode-client.factory';
 import { OpenCodeConfigSyncService } from './opencode-config-sync.service';
@@ -27,7 +27,7 @@ describe('OpenCodeConfigSyncService platform context MCP', () => {
         sendCommandToContainer: jest.fn().mockResolvedValue(''),
         getContainerHomeDirectory: jest.fn().mockResolvedValue('/home/agenstra'),
         getEnvironmentApplyStrategy: jest.fn().mockResolvedValue('restart'),
-      } as unknown as DockerService,
+      } as unknown as AgentRuntime,
       undefined,
       {
         invalidateConnections: jest.fn(),

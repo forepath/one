@@ -49,9 +49,9 @@ import { buildIntegrityArtifactsForDirectory, verifyDirectoryAgainstManifest } f
 
 ## Signed release manifests
 
-`signing/` adds **signed per-product release manifests** for Agenstra, Decabill and ForePath (the release workflow signs one per product). All products' public keys live in one registry, `@forepath/shared/shared/util-release-keys` (`RELEASE_SIGNING_KEYS.<product>`), which the desktop apps also compile in to verify in-app updates; Loadweaver's key is registered there already for its upcoming release bundles. The generic part (canonical JSON, ECDSA P-256 signatures with key ids, manifest schema, file checks) is the shared library `@forepath/shared/shared/util-release-signing`.
+`signing/` adds **signed per-product release manifests** for Agenstra, Decabill, ForePath and Loadweaver (the release workflow signs one per product). All products' public keys live in one registry, `@forepath/shared/shared/util-release-keys` (`RELEASE_SIGNING_KEYS.<product>`), which the desktop apps also compile in to verify in-app updates, and Loadweaver's control plane, agent and CLI to verify release bundles; Loadweaver's key signs both its bundle and its manifest. The generic part (canonical JSON, ECDSA P-256 signatures with key ids, manifest schema, file checks) is the shared library `@forepath/shared/shared/util-release-signing`.
 
-- **`<product>-release-manifest-<version>.json`** canonical JSON: product, version, channel (prereleases = `beta`), source repository + commit, container images by digest (discovered from the `release` tags of the container-image targets under `apps/<product>/`), files by SHA-256 + size (Agenstra: `desktop/…`, `agentctx/…`; Decabill: `desktop/…`)
+- **`<product>-release-manifest-<version>.json`** canonical JSON: product, version, channel (prereleases = `beta`), source repository + commit, container images by digest (discovered from the `release` tags of the container-image targets under `apps/<product>/`), files by SHA-256 + size (Agenstra: `desktop/…`, `agentctx/…`; Decabill: `desktop/…`; Loadweaver: `terraform-provider/…`)
 - **`….json.sig`** `{ "algorithm": "ecdsa-p256-sha256", "keyId", "signature" }` over exactly the manifest bytes
 
 ```bash

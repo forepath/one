@@ -33,6 +33,7 @@ Contact files for automated discovery (RFC 9116) are published at:
 - https://forepath.io/.well-known/security.txt
 - https://agenstra.com/.well-known/security.txt
 - https://decabill.com/.well-known/security.txt
+- https://loadweaver.com/.well-known/security.txt
 
 Each domain also serves a `/security.txt` fallback. Renew the `Expires:` field at least annually.
 
@@ -163,18 +164,20 @@ This framework includes several built-in security features:
 
 The products intentionally depart from stricter baselines in a few places. Each item below is **accepted** with compensating measures and a **review cadence**. Expanded register entries live in the product security docs linked below.
 
-### Agenstra (register AR-001 through AR-006)
+### Agenstra (register AR-001 through AR-008)
 
 Full register: **[docs/agenstra/security/accepted-risks.md](./docs/agenstra/security/accepted-risks.md)**
 
-| ID         | Area                       | Summary                                                                     |
-| ---------- | -------------------------- | --------------------------------------------------------------------------- |
-| **AR-001** | Desktop app                | No OS-trusted code signing; no in-app auto-update (checksum manifests)      |
-| **AR-002** | Web frontends              | CSP allows `unsafe-inline` / `unsafe-eval` for Monaco (report-only default) |
-| **AR-003** | Backend auth resolution    | `AUTHENTICATION_METHOD` optional; implicit oidc when no API key set         |
-| **AR-004** | Desktop window open policy | Electron `setWindowOpenHandler` allows new windows                          |
-| **AR-005** | Trivy gate                 | Unfixed CVEs do not fail CI (`ignore-unfixed: true`)                        |
-| **AR-006** | mTLS authentication        | No CRL / OCSP; certificate assertions replayable within their lifetime      |
+| ID         | Area                         | Summary                                                                      |
+| ---------- | ---------------------------- | ---------------------------------------------------------------------------- |
+| **AR-001** | Desktop app                  | No OS-trusted code signing; no in-app auto-update (checksum manifests)       |
+| **AR-002** | Web frontends                | CSP allows `unsafe-inline` / `unsafe-eval` for Monaco (report-only default)  |
+| **AR-003** | Backend auth resolution      | `AUTHENTICATION_METHOD` optional; implicit oidc when no API key set          |
+| **AR-004** | Desktop window open policy   | Electron `setWindowOpenHandler` allows new windows                           |
+| **AR-005** | Trivy gate                   | Unfixed CVEs do not fail CI (`ignore-unfixed: true`)                         |
+| **AR-006** | mTLS authentication          | No CRL / OCSP; certificate assertions replayable within their lifetime       |
+| **AR-007** | App catalog Postgres images  | CVE-2025-68121 in `gosu` ignored for that path only, until upstream rebuilds |
+| **AR-008** | App catalog own 4.1.0 images | Temporary: CVE-2026-111497 in `libbrotli1` 1.1.0-2+b7 until the next release |
 
 ### Decabill (register DR-001 through DR-007)
 

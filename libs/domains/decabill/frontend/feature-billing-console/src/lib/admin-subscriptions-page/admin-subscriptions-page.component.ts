@@ -37,6 +37,7 @@ import {
   FpcDataTableComponent,
   FpcEmptyStateComponent,
   FpcModalComponent,
+  FpcFormCheckComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
   FpcPageHeaderComponent,
@@ -119,6 +120,7 @@ interface AddonMeterOption {
     FpcSummaryCardValueDirective,
     FpcFormControlComponent,
     FpcFormFieldComponent,
+    FpcFormCheckComponent,
     FpcButtonComponent,
     FpcConfirmDialogComponent,
     FpcEmptyStateComponent,
@@ -133,6 +135,8 @@ export class AdminSubscriptionsPageComponent implements OnInit {
   readonly cancelSubscriptionModalOpen = signal(false);
   readonly withdrawSubscriptionModalOpen = signal(false);
   readonly instantCancelSubscriptionModalOpen = signal(false);
+  /** Required by the API when the subscription runs a Loadweaver cluster (its data is deleted). */
+  readonly confirmDataTeardown = signal(false);
   readonly resumeConfirmModalOpen = signal(false);
   readonly metersModalOpen = signal(false);
   readonly deleteEntryModalOpen = signal(false);
@@ -419,12 +423,14 @@ export class AdminSubscriptionsPageComponent implements OnInit {
     this.bulkCancel.set(true);
     this.cancelDialogCount.set(this.selectedWithStatus('active').length);
     this.subscriptionToCancel = null;
+    this.confirmDataTeardown.set(false);
     showBillingModal(this.cancelSubscriptionModalOpen);
   }
 
-  /** Bulk Cancel: one `POST …/subscriptions/:id/cancel` per active contract. */
+  /** Bulk Cancel: one `POST …/subscriptions/:id/cancel` per active contract (same teardown confirmation for all). */
   async cancelSelected(): Promise<void> {
     const targets = this.selectedWithStatus('active');
+    const options = { confirmDataTeardown: this.confirmDataTeardown() };
 
     this.bulkCancel.set(false);
     this.cancelSubscriptionModalOpen.set(false);
@@ -432,7 +438,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
     if (targets.length === 0) return;
 
     const result = await fpcRunBulk(targets, (sub) =>
-      firstValueFrom(this.adminBillingService.cancelSubscription(sub.id)),
+      firstValueFrom(this.adminBillingService.cancelSubscription(sub.id, options)),
     );
 
     this.finishBulk(dbBulkSummary(result, (sub) => this.subscriptionTitle(sub)));
@@ -692,24 +698,28 @@ export class AdminSubscriptionsPageComponent implements OnInit {
     this.bulkCancel.set(false);
     this.cancelDialogCount.set(1);
     this.subscriptionToCancel = sub;
+    this.confirmDataTeardown.set(false);
     showBillingModal(this.cancelSubscriptionModalOpen);
   }
 
   confirmCancelSubscription(): void {
     if (!this.subscriptionToCancel) return;
 
-    this.facade.cancelSubscription(this.subscriptionToCancel.id);
+    this.facade.cancelSubscription(this.subscriptionToCancel.id, { confirmDataTeardown: this.confirmDataTeardown() });
   }
 
   openWithdrawConfirm(sub: AdminSubscriptionListItem): void {
     this.subscriptionToWithdraw = sub;
+    this.confirmDataTeardown.set(false);
     showBillingModal(this.withdrawSubscriptionModalOpen);
   }
 
   confirmWithdrawSubscription(): void {
     if (!this.subscriptionToWithdraw) return;
 
-    this.facade.withdrawSubscription(this.subscriptionToWithdraw.id);
+    this.facade.withdrawSubscription(this.subscriptionToWithdraw.id, {
+      confirmDataTeardown: this.confirmDataTeardown(),
+    });
   }
 
   canInstantCancel(sub: AdminSubscriptionListItem): boolean {
@@ -718,13 +728,16 @@ export class AdminSubscriptionsPageComponent implements OnInit {
 
   openInstantCancelConfirm(sub: AdminSubscriptionListItem): void {
     this.subscriptionToInstantCancel = sub;
+    this.confirmDataTeardown.set(false);
     showBillingModal(this.instantCancelSubscriptionModalOpen);
   }
 
   confirmInstantCancelSubscription(): void {
     if (!this.subscriptionToInstantCancel) return;
 
-    this.facade.instantCancelSubscription(this.subscriptionToInstantCancel.id);
+    this.facade.instantCancelSubscription(this.subscriptionToInstantCancel.id, {
+      confirmDataTeardown: this.confirmDataTeardown(),
+    });
   }
 
   openResumeConfirm(sub: AdminSubscriptionListItem): void {

@@ -11,13 +11,13 @@ import { ChatFilter, FilterDirection } from '../providers/chat-filter.interface'
 import { OpenCodeConfigSyncService } from '../providers/opencode/opencode-config-sync.service';
 import { OpenCodePtyService } from '../providers/opencode/opencode-pty.service';
 import { AgentsRepository } from '../repositories/agents.repository';
+import { AgentRuntime } from '../runtime/agent-runtime';
 import { AgentChatSessionsService } from '../services/agent-chat-sessions.service';
 import { AgentGitStateBroadcastService } from '../services/agent-git-state-broadcast.service';
 import { AgentMessageEventsService } from '../services/agent-message-events.service';
 import { AgentMessagesService } from '../services/agent-messages.service';
 import { AgentSessionHydrationService } from '../services/agent-session-hydration.service';
 import { AgentsService } from '../services/agents.service';
-import { DockerService } from '../services/docker.service';
 import { EnvironmentProgressService } from '../services/environment-progress.service';
 import { PromptContextComposerService } from '../services/prompt-context-composer.service';
 import { WorkspaceChangeNotifierService } from '../services/workspace-change-notifier.service';
@@ -39,7 +39,7 @@ describe('AgentsGateway', () => {
   let gateway: AgentsGateway;
   let agentsService: jest.Mocked<AgentsService>;
   let agentsRepository: jest.Mocked<AgentsRepository>;
-  let dockerService: jest.Mocked<DockerService>;
+  let dockerService: jest.Mocked<AgentRuntime>;
   let agentMessagesService: jest.Mocked<AgentMessagesService>;
   let agentProviderFactory: jest.Mocked<AgentProviderFactory>;
   let chatFilterFactory: jest.Mocked<ChatFilterFactory>;
@@ -86,7 +86,7 @@ describe('AgentsGateway', () => {
   };
   const mockDockerService = {
     sendCommandToContainer: jest.fn(),
-  } as unknown as jest.Mocked<DockerService>;
+  } as unknown as jest.Mocked<AgentRuntime>;
   const mockOpenCodePtyService = {
     open: jest.fn().mockResolvedValue(undefined),
     write: jest.fn().mockResolvedValue(undefined),
@@ -173,7 +173,7 @@ describe('AgentsGateway', () => {
           useValue: mockAgentsRepository,
         },
         {
-          provide: DockerService,
+          provide: AgentRuntime,
           useValue: mockDockerService,
         },
         {
@@ -238,7 +238,7 @@ describe('AgentsGateway', () => {
     gateway.onModuleInit();
     agentsService = module.get(AgentsService);
     agentsRepository = module.get(AgentsRepository);
-    dockerService = module.get(DockerService);
+    dockerService = module.get(AgentRuntime);
     agentMessagesService = module.get(AgentMessagesService);
     agentProviderFactory = module.get(AgentProviderFactory);
     chatFilterFactory = module.get(ChatFilterFactory);

@@ -98,10 +98,11 @@ describe('AdminSubscriptionsPageComponent (bulk actions)', () => {
     component.openBulkCancelConfirm();
     expect(component.cancelDialogTitle()).toBe('Cancel subscriptions?');
     expect(component.cancelDialogMessage()).toContain('2 selected subscriptions');
+    component.confirmDataTeardown.set(true);
     await component.cancelSelected();
 
     expect(service['cancelSubscription']).toHaveBeenCalledTimes(2);
-    expect(service['cancelSubscription']).toHaveBeenCalledWith('a1');
+    expect(service['cancelSubscription']).toHaveBeenCalledWith('a1', { confirmDataTeardown: true });
     expect(component.bulkResult()?.message).toContain('1 done');
     expect(component.bulkResult()?.message).toContain('1 not allowed');
   });

@@ -1,0 +1,8 @@
+{
+  "name": "loadweaver-backend-feature-fleet",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/loadweaver/backend/feature-fleet/src",
+  "projectType": "library",
+  "tags": ["domain:loadweaver", "scope:backend", "type:feature"],
+  "targets": {}
+}
