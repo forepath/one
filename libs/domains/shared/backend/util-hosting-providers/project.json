@@ -1,0 +1,8 @@
+{
+  "name": "shared-backend-util-hosting-providers",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/shared/backend/util-hosting-providers/src",
+  "projectType": "library",
+  "tags": ["domain:shared", "scope:backend", "type:util"],
+  "targets": {}
+}

@@ -27,11 +27,6 @@ module.exports = {
           input: './worker-desktop',
           output: 'worker-desktop',
         },
-        {
-          glob: '**/*',
-          input: './worker-microvm',
-          output: 'worker-microvm',
-        },
       ],
       outputHashing: 'none',
       optimization: false,

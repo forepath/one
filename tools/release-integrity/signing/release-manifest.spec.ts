@@ -1,7 +1,17 @@
+import { createHash } from 'node:crypto';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import {
+  BundleError,
+  buildManifest,
+  canonicalJson,
+  RELEASE_DEV_KEYS_ENV,
+  trustedReleaseKeys,
+  verifyManifest,
+} from '@forepath/loadweaver/shared/util-release';
+import { RELEASE_SIGNING_KEYS } from '@forepath/shared/shared/util-release-keys';
 import {
   createProductReleaseManifest,
   generateReleaseKeyPair,
@@ -21,6 +31,12 @@ import {
 const DIGEST = `sha256:${'d'.repeat(64)}`;
 
 describe('release keys', () => {
+  it('signs Loadweaver releases with exactly the keys its control plane, agent and CLI trust', () => {
+    expect(trustedReleaseKeys({ NODE_ENV: 'production', [RELEASE_DEV_KEYS_ENV]: '' })).toEqual([
+      ...RELEASE_SIGNING_KEYS.loadweaver,
+    ]);
+  });
+
   it('refuses a signing key the product does not trust', () => {
     const pair = generateReleaseKeyPair();
 
@@ -91,6 +107,12 @@ describe('release images', () => {
     expect(names).toEqual(expect.arrayContaining(['billing-api', 'billing-console-server']));
   });
 
+  it('finds the Loadweaver release images', () => {
+    const names = discoverReleaseImages(join(__dirname, '..', '..', '..', 'apps'), 'loadweaver').map((i) => i.name);
+
+    expect(names).toEqual(expect.arrayContaining(['control-plane-api', 'console-server']));
+  });
+
   it('parses explicit image arguments', () => {
     expect(parseImageArgument(`api=ghcr.io/forepath/demo-api:3.5.0@${DIGEST}`)).toEqual({
       name: 'api',
@@ -142,5 +164,69 @@ describe('release files', () => {
     );
 
     expect(check.ok && check.manifest.files).toHaveLength(2);
+  });
+});
+
+describe('Loadweaver documents under one key', () => {
+  const pair = generateReleaseKeyPair();
+  const agent = Buffer.from('agent');
+
+  it('never accepts a release bundle manifest as a product manifest, or the other way round', () => {
+    const bundleBytes = Buffer.from(
+      canonicalJson(
+        buildManifest({
+          version: '3.5.0',
+          channel: 'stable',
+          created: '2026-10-19T00:00:00.000Z',
+          images: { 'control-plane': `ghcr.io/forepath/loadweaver-control-plane-api:3.5.0@${DIGEST}` },
+          agentBinaries: {
+            amd64: {
+              path: 'artifacts/bin/loadweaver-agent-linux-amd64',
+              sha256: createHash('sha256').update(agent).digest('hex'),
+              size: agent.length,
+            },
+          },
+        }),
+      ),
+    );
+    const productBytes = productReleaseManifestBytes(
+      createProductReleaseManifest({
+        product: 'loadweaver',
+        version: '3.5.0',
+        source: { repository: 'forepath/one', commit: 'e'.repeat(40) },
+        images: [parseImageArgument(`control-plane-api=ghcr.io/forepath/loadweaver-control-plane-api:3.5.0@${DIGEST}`)],
+        files: [],
+      }),
+    );
+    const trustedKeys = [pair.publicKeyPem];
+
+    // Each signature is valid for its own kind of document only.
+    expect(
+      verifyManifest(bundleBytes, signManifest(bundleBytes, pair.privateKeyPem), { trustedKeys, allowUnsigned: false })
+        .keyId,
+    ).toBe(pair.keyId);
+    expect(
+      verifyProductReleaseManifest(
+        productBytes,
+        signManifest(productBytes, pair.privateKeyPem),
+        trustedKeys,
+        'loadweaver',
+      ).ok,
+    ).toBe(true);
+
+    expect(
+      verifyProductReleaseManifest(
+        bundleBytes,
+        signManifest(bundleBytes, pair.privateKeyPem),
+        trustedKeys,
+        'loadweaver',
+      ).ok,
+    ).toBe(false);
+    expect(() =>
+      verifyManifest(productBytes, signManifest(productBytes, pair.privateKeyPem), {
+        trustedKeys,
+        allowUnsigned: false,
+      }),
+    ).toThrow(BundleError);
   });
 });

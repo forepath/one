@@ -30,7 +30,7 @@ import { addPageMetaTags, buildPageMetaTags } from '@forepath/shared/frontend/ut
 import { NgxTurnstileComponent, NgxTurnstileModule } from 'ngx-turnstile';
 
 import { SharedContactPersonComponent } from '../contact-person/contact-person.component';
-import { SharedHeroMascotComponent } from '../hero-mascot/hero-mascot.component';
+import { SharedHeroMascotComponent, type SharedHeroMascotBrand } from '../hero-mascot/hero-mascot.component';
 import { SharedMarkStackComponent } from '../mark-stack/mark-stack.component';
 
 import { readAndClearContactMessagePrefill } from './contact-message-prefill.storage';
@@ -94,8 +94,14 @@ export class SharedContactPageComponent implements OnInit {
   private readonly pageConfig = this.route.snapshot.data[SHARED_CONTACT_PAGE_DATA_KEY] as SharedContactPageConfig;
 
   readonly heroTheme: SharedContactPageHeroTheme = this.pageConfig.heroTheme;
-  /** The brand character in the hero: the brand the contact person speaks for. */
-  readonly mascotBrand = this.pageConfig.contactPerson ?? null;
+  /**
+   * The brand character in the hero: the brand the contact person speaks for, for the brands that have a
+   * character and mark stack (Loadweaver has none yet).
+   */
+  readonly mascotBrand: SharedHeroMascotBrand | null =
+    this.pageConfig.contactPerson && this.pageConfig.contactPerson !== 'loadweaver'
+      ? this.pageConfig.contactPerson
+      : null;
   readonly contactDetails = this.pageConfig.contactDetails;
   readonly contactPerson = this.pageConfig.contactPerson ?? null;
   readonly contactPersonSignature = this.pageConfig.contactPersonSignature ?? 'facing';

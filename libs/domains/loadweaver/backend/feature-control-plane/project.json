@@ -1,0 +1,8 @@
+{
+  "name": "loadweaver-backend-feature-control-plane",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/loadweaver/backend/feature-control-plane/src",
+  "projectType": "library",
+  "tags": ["domain:loadweaver", "scope:backend", "type:feature"],
+  "targets": {}
+}

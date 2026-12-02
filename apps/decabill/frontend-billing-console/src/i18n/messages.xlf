@@ -12398,6 +12398,177 @@
       <trans-unit id="featureDeliveryPreference-unavailable" datatype="html">
         <source>Letters are currently not available; documents are only emailed.</source>
       </trans-unit>
+      <trans-unit id="featureAdminSubscriptions-confirmLoadweaverTeardown" datatype="html">
+        <source> Delete Loadweaver cluster data: required when this subscription runs a Loadweaver cluster. Its server, volumes, backups and secrets are deleted. </source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-title" datatype="html">
+        <source>Loadweaver cluster</source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-checkedAt" datatype="html">
+        <source>Checked</source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-refresh" datatype="html">
+        <source> Refresh </source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-loading" datatype="html">
+        <source>Loading cluster status...</source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-teardownScheduledHeading" datatype="html">
+        <source>Cluster deletion scheduled</source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-teardownScheduled" datatype="html">
+        <source> This subscription is cancelled. The server and all cluster data are deleted on or after <x id="INTERPOLATION" equiv-text="{{ deletion | fpcDate: &apos;datetime&apos; }}"/>. Run a final backup to your external target and save the recovery kit before then. </source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-claimHeading" datatype="html">
+        <source>Claim your cluster</source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-claimIntro" datatype="html">
+        <source> Register the first console account now: it becomes the cluster administrator. The registration asks for this one-time admin claim token; without it nobody can register until the first account exists. </source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-claimTokenLabel" datatype="html">
+        <source>Admin claim token</source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-claimKeepSecret" datatype="html">
+        <source> Keep the token secret. It is removed from here once the cluster reports its first account. </source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-claimPendingAdmin" datatype="html">
+        <source> The cluster has no account yet. The customer registers the first account with the admin claim token from this tab. </source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-endpointTitle" datatype="html">
+        <source>Endpoint</source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-console" datatype="html">
+        <source>Console</source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-api" datatype="html">
+        <source>API</source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-initialVersion" datatype="html">
+        <source>Provisioned release</source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-firstAccountHint" datatype="html">
+        <source> The first account registered in the console becomes the cluster administrator; it needs the one-time admin claim token. Loadweaver updates itself through its own rollout (Updates in the console). </source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-noEndpoint" datatype="html">
+        <source> The endpoint is available once provisioning has finished. </source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-addNodesTitle" datatype="html">
+        <source>Add nodes</source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-addNodesIntro" datatype="html">
+        <source> This subscription includes the first node with control plane and console. Further nodes run on your own servers or provider accounts: you pay the provider directly, they are not provisioned or billed here. </source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-addNodesStep1" datatype="html">
+        <source>Create a join token in the console (Nodes, Add node).</source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-addNodesStep2" datatype="html">
+        <source> Run the installer on the new server (Debian 12 / 13, Ubuntu 22.04 / 24.04): </source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-openNodes" datatype="html">
+        <source> Open nodes </source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-beforeCancelTitle" datatype="html">
+        <source>Before you cancel</source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-beforeCancelIntro" datatype="html">
+        <source> Cancelling deletes this server, its addresses and DNS records together with all cluster data on it. Nodes in your own provider accounts are not deleted. </source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-beforeCancelStep1" datatype="html">
+        <source> Run a final platform backup and copy it to your external target. </source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-beforeCancelStep2" datatype="html">
+        <source> Save the recovery kit and the disaster-recovery info file (Backups, Keys and Platform). </source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-beforeCancelStep3" datatype="html">
+        <source>Drain and remove or keep your own nodes.</source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-graceHint" datatype="html">
+        <source> After the cancellation takes effect the cluster keeps running for <x id="INTERPOLATION" equiv-text="{{ c.teardown.graceDays }}"/> more days (not billed) before the server is deleted. </source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-openPlatformBackups" datatype="html">
+        <source> Platform backups </source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-openRecoveryKit" datatype="html">
+        <source> Recovery kit </source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-loadError" datatype="html">
+        <source>The cluster status could not be loaded.</source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-healthProvisioning" datatype="html">
+        <source>Provisioning</source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-healthStarting" datatype="html">
+        <source>Starting</source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-healthHealthy" datatype="html">
+        <source>Healthy</source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-healthDegraded" datatype="html">
+        <source>Console unavailable</source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-healthUnreachable" datatype="html">
+        <source>Unreachable</source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-healthFailed" datatype="html">
+        <source>Provisioning failed</source>
+        </trans-unit>
+      <trans-unit id="featureLoadweaverCluster-healthRemoved" datatype="html">
+        <source>Removed</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-loadweaverOrderHeading" datatype="html">
+        <source>Single-node Loadweaver cluster</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-loadweaverOrderInfo" datatype="html">
+        <source> The server becomes a complete Loadweaver cluster with control plane and console. Its secrets are generated on the server; the first account you register in the console becomes the administrator. Further nodes run on your own servers or provider accounts and are not billed here. </source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-loadweaverTeardownTitle" datatype="html">
+        <source>Delete the Loadweaver cluster?</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-loadweaverTeardownHeading" datatype="html">
+        <source>All cluster data on this server will be deleted</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-loadweaverTeardownWithdraw" datatype="html">
+        <source> Withdrawing ends the subscription immediately. The server with the control plane and console, its addresses and DNS records are deleted right away, together with every volume, backup and secret stored on it. </source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-loadweaverTeardownCancel" datatype="html">
+        <source> The cluster keeps running until the end of the period and for a short grace period afterwards (not billed). Then the server with the control plane and console, its addresses and DNS records are deleted, together with every volume, backup and secret stored on it. </source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-loadweaverTeardownStepsIntro" datatype="html">
+        <source> Before you continue, in the Loadweaver console: </source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-loadweaverTeardownStep1" datatype="html">
+        <source> Run a final platform backup and copy it to your external target (Backups, Platform). </source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-loadweaverTeardownStep2" datatype="html">
+        <source> Save the recovery kit and the disaster-recovery info file: without them the backups cannot be restored. </source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-loadweaverTeardownStep3" datatype="html">
+        <source> Drain and remove, or keep, the nodes in your own provider accounts. They are not deleted here. </source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-loadweaverTeardownCheckbox" datatype="html">
+        <source> I have saved what I need. I understand that the cluster data on this server is deleted and cannot be recovered by the provider. </source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-loadweaverTeardownKeep" datatype="html">
+        <source> Keep the cluster </source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-loadweaverTeardownConfirmWithdraw" datatype="html">
+        <source>Withdraw and delete</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-loadweaverTeardownConfirmCancel" datatype="html">
+        <source>Cancel and delete</source>
+        </trans-unit>
+      <trans-unit id="featureRegister-adminClaimTokenHint" datatype="html">
+        <source> This installation has no account yet. The first account becomes the administrator and needs the one-time admin claim token from your provider (for Loadweaver Cloud: the Cluster tab of your service). </source>
+        </trans-unit>
+      <trans-unit id="featureRegister-adminClaimTokenLabel" datatype="html">
+        <source>Admin claim token</source>
+        </trans-unit>
+      <trans-unit id="featureRegister-adminClaimTokenPlaceholder" datatype="html">
+        <source>Paste the admin claim token</source>
+        </trans-unit>
+      <trans-unit id="featureRegister-adminClaimTokenRequired" datatype="html">
+        <source> The admin claim token is required. </source>
+        </trans-unit>
     </body>
   </file>
 </xliff>

@@ -66,8 +66,9 @@ export function resolveUpdateState(installed: string, latest: string | null | un
   return 'up_to_date';
 }
 
+/** Keeps prerelease identifiers (`3.6.0-beta.1`, `4.3.0-rc.1`), so prerelease channels report their real version. */
 export function normalizeVersion(value: string): string | null {
-  const coerced = coerce(value);
+  const coerced = coerce(value, { includePrerelease: true });
 
   return coerced ? coerced.version : null;
 }

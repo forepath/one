@@ -547,7 +547,12 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
       }
     } else if (service === 'none') {
       this.integratedConfig = { ...createDefaultIntegratedOrderConfig(), service: 'none' };
-    } else if (service === 'agenstra-controller' || service === 'agenstra-manager' || service === 'decabill-billing') {
+    } else if (
+      service === 'agenstra-controller' ||
+      service === 'agenstra-manager' ||
+      service === 'decabill-billing' ||
+      service === 'loadweaver'
+    ) {
       this.integratedConfig = this.mergeIntegratedConfigFromSnapshot(config);
     } else {
       this.integratedConfig = createDefaultIntegratedOrderConfig();

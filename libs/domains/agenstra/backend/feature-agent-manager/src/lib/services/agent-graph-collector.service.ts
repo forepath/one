@@ -3,6 +3,7 @@ import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 
 import type { AgentEntity } from '../entities/agent.entity';
 import { AgentProviderFactory } from '../providers/agent-provider.factory';
+import { AgentRuntime } from '../runtime/agent-runtime';
 import { DEFAULT_AGENT_WORKSPACE_ROOT, normalizeWorkspaceRoot } from '../utils/agent-file-path.utils';
 import type { AgentGraphListedEntry, AgentGraphParsedFile } from '../utils/agent-graph-builder.utils';
 import {
@@ -24,7 +25,6 @@ import {
 import { parseAgentGraphManifest } from '../utils/agent-graph-manifests.utils';
 import { scanAgentGraphDocument, scanAgentGraphSource } from '../utils/agent-graph-scanners.utils';
 
-import { DockerService } from './docker.service';
 
 export interface AgentGraphCollection {
   workingDirectory: string;
@@ -52,7 +52,7 @@ export class AgentGraphCollectorService {
   private readonly logger = new Logger(AgentGraphCollectorService.name);
 
   constructor(
-    private readonly dockerService: DockerService,
+    private readonly runtime: AgentRuntime,
     private readonly providerFactory: AgentProviderFactory,
   ) {}
 
@@ -75,7 +75,7 @@ export class AgentGraphCollectorService {
     }
 
     const workingDirectory = this.workingDirectoryOf(agent);
-    const listingResult = await this.dockerService.collectExecStdout(
+    const listingResult = await this.runtime.collectExecStdout(
       agent.containerId,
       buildAgentGraphListingCommand(workingDirectory, AGENT_GRAPH_LIMITS.maxListedFiles),
       { user: GRAPH_EXEC_USER, maxBytes: LISTING_MAX_BYTES, timeoutMs: LISTING_TIMEOUT_MS },
@@ -107,7 +107,7 @@ export class AgentGraphCollectorService {
       const expectedBytes = batch.reduce((sum, path) => sum + (sizeByPath.get(path)?.size ?? 0) + 1536, 10_240);
 
       try {
-        const archive = await this.dockerService.collectExecStdout(
+        const archive = await this.runtime.collectExecStdout(
           agent.containerId,
           buildAgentGraphArchiveCommand(workingDirectory, batch),
           {

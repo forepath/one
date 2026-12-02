@@ -1,0 +1,9 @@
+{
+  "name": "loadweaver-frontend-util-configuration",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/loadweaver/frontend/util-configuration/src",
+  "prefix": "loadweaver",
+  "projectType": "library",
+  "tags": ["domain:loadweaver", "scope:frontend", "type:util"],
+  "targets": {}
+}

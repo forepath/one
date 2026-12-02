@@ -37,6 +37,20 @@ export {
 } from './lib/chart-theme/chart-theme';
 export type { FpcChartType } from './lib/chart-theme/chart-theme';
 
+// Brand tokens (resolved `--bs-*` colours for canvas / third-party renderers)
+export {
+  FPC_BRAND_ATTRIBUTES,
+  fpcCompositeColor,
+  fpcCssColorAlpha,
+  fpcIsDarkTheme,
+  fpcObserveBrandChanges,
+  fpcReadBrandPalette,
+  fpcReadCssColor,
+  fpcToHexColor,
+  fpcWithAlpha,
+} from './lib/brand-tokens/brand-tokens';
+export type { FpcBrandPalette } from './lib/brand-tokens/brand-tokens';
+
 // Display formats (money, dates, ranges, relative time, plural units; X-04)
 export {
   fpcFormatDate,

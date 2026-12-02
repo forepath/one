@@ -56,6 +56,7 @@ describe('parseChangelogEntry', () => {
       text: 'failing ci pipelines ([abc1234](https://github.com/x/y/commit/abc1234))',
     });
     expect(parseChangelogEntry('* **decabill**: secrets page').scope).toBe('decabill');
+    expect(parseChangelogEntry('* **loadweaver**: secrets page').scope).toBe('loadweaver');
   });
 
   it('reads raw conventional-commit lines and files a generic entry under its type', () => {
@@ -102,6 +103,7 @@ describe('splitSharedChangelog', () => {
       { text: '**deps:** bump' },
       { text: '**agenstra:** isolation' },
       { text: 'fix(forepath): landing' },
+      { text: '**loadweaver:** secrets page' },
       { text: 'forepath landingpage hardware rental ([#447](https://x))' },
       { text: 'decabill instant cancellations' },
     ];

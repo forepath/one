@@ -15,6 +15,11 @@ const ALLOWED_LIST_ITEM = new Set([
   'libs/domains/agenstra/frontend/feature-agent-console/src/lib/tickets/tickets-board.component.html',
   'libs/domains/decabill/frontend/feature-billing-console/src/lib/project-board/project-board.component.html',
   'libs/domains/identity/frontend/feature-auth/src/lib/settings/security/security-settings.component.html',
+  'libs/domains/loadweaver/frontend/feature-console/src/lib/container/container.component.html',
+  'libs/domains/loadweaver/frontend/feature-console/src/lib/import/import-page.component.html',
+  'libs/domains/loadweaver/frontend/feature-console/src/lib/nav/draft-tray.component.ts',
+  'libs/domains/loadweaver/frontend/feature-console/src/lib/search/search-results.component.html',
+  'libs/domains/loadweaver/frontend/feature-console/src/lib/topology/topology-map.component.html',
   'libs/domains/shared/frontend/feature-docs/src/lib/pages/docs-search-page/docs-search-page.component.html',
 ]);
 const REMOVED =

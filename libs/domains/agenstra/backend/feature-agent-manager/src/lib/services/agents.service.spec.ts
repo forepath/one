@@ -12,11 +12,11 @@ import { AgentProviderFactory } from '../providers/agent-provider.factory';
 import { AgentProvider, AgentProviderModels } from '../providers/agent-provider.interface';
 import { OpenCodeClientFactory } from '../providers/opencode/opencode-client.factory';
 import { AgentsRepository } from '../repositories/agents.repository';
+import { AgentRuntime } from '../runtime/agent-runtime';
 
 import { AgentChatSessionsService } from './agent-chat-sessions.service';
 import { AgentGitCredentialsService } from './agent-git-credentials.service';
 import { AgentsService } from './agents.service';
-import { DockerService } from './docker.service';
 import { EnvironmentProgressService } from './environment-progress.service';
 import { WorkspaceInotifySupervisor } from './workspace-inotify-supervisor.service';
 
@@ -24,7 +24,7 @@ describe('AgentsService', () => {
   let service: AgentsService;
   let repository: jest.Mocked<AgentsRepository>;
   let passwordService: jest.Mocked<PasswordService>;
-  let dockerService: jest.Mocked<DockerService>;
+  let dockerService: jest.Mocked<AgentRuntime>;
   let agentProviderFactory: jest.Mocked<AgentProviderFactory>;
   const mockPrimaryChatSession = {
     id: 'primary-chat-id',
@@ -150,7 +150,7 @@ describe('AgentsService', () => {
           useValue: mockPasswordService,
         },
         {
-          provide: DockerService,
+          provide: AgentRuntime,
           useValue: mockDockerService,
         },
         {
@@ -179,7 +179,7 @@ describe('AgentsService', () => {
     service = module.get<AgentsService>(AgentsService);
     repository = module.get(AgentsRepository);
     passwordService = module.get(PasswordService);
-    dockerService = module.get(DockerService);
+    dockerService = module.get(AgentRuntime);
     agentProviderFactory = module.get(AgentProviderFactory);
   });
 
@@ -219,12 +219,12 @@ describe('AgentsService', () => {
 
         const serviceWithProgress = new AgentsService(
           mockRepository as unknown as AgentsRepository,
-          mockDockerService as unknown as DockerService,
+          mockDockerService as unknown as AgentRuntime,
           mockPasswordService as unknown as PasswordService,
           mockAgentProviderFactory as unknown as AgentProviderFactory,
           mockAgentChatSessionsService as unknown as AgentChatSessionsService,
           mockOpenCodeClientFactory as unknown as OpenCodeClientFactory,
-          new AgentGitCredentialsService(mockDockerService as unknown as DockerService),
+          new AgentGitCredentialsService(mockDockerService as unknown as AgentRuntime),
           undefined,
           progressService,
         );
@@ -2478,12 +2478,12 @@ describe('AgentsService', () => {
       };
       guardedService = new AgentsService(
         mockRepository as unknown as AgentsRepository,
-        mockDockerService as unknown as DockerService,
+        mockDockerService as unknown as AgentRuntime,
         mockPasswordService as unknown as PasswordService,
         mockAgentProviderFactory as unknown as AgentProviderFactory,
         mockAgentChatSessionsService as unknown as AgentChatSessionsService,
         mockOpenCodeClientFactory as unknown as OpenCodeClientFactory,
-        new AgentGitCredentialsService(mockDockerService as unknown as DockerService),
+        new AgentGitCredentialsService(mockDockerService as unknown as AgentRuntime),
         undefined,
         undefined,
         egress as never,

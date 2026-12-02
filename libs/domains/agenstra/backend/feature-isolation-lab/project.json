@@ -10,8 +10,8 @@
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}-lab"],
       "cache": false,
       "options": {
-        "command": "jest --config jest.isolation-lab.config.cts --runInBand",
-        "cwd": "{projectRoot}"
+        "command": "bash libs/domains/shared/backend/util-vm-lab/scripts/run-lab.sh --config libs/domains/agenstra/backend/feature-isolation-lab/jest.isolation-lab.config.cts --label io.agenstra.isolation-lab --cleanup-args '--ready-marker golden.qcow2 --prune-unfinished-golden'",
+        "forwardAllArgs": true
       }
     },
     "isolation-lab-cleanup": {

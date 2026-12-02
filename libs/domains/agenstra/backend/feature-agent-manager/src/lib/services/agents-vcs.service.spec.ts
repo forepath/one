@@ -5,19 +5,19 @@ import { CreateBranchDto } from '../dto/create-branch.dto';
 import { ResolveConflictDto } from '../dto/resolve-conflict.dto';
 import { AgentEntity } from '../entities/agent.entity';
 import { AgentsRepository } from '../repositories/agents.repository';
+import { AgentRuntime } from '../runtime/agent-runtime';
 
 import { AgentFileSystemService } from './agent-file-system.service';
 import { AgentGitStateBroadcastService } from './agent-git-state-broadcast.service';
 import { AgentsVcsService } from './agents-vcs.service';
 import { AgentsService } from './agents.service';
-import { DockerService } from './docker.service';
 import { WorkspaceChangeNotifierService } from './workspace-change-notifier.service';
 
 describe('AgentsVcsService', () => {
   let service: AgentsVcsService;
   let agentsService: jest.Mocked<AgentsService>;
   let agentsRepository: jest.Mocked<AgentsRepository>;
-  let dockerService: jest.Mocked<DockerService>;
+  let dockerService: jest.Mocked<AgentRuntime>;
   let agentFileSystemService: jest.Mocked<AgentFileSystemService>;
   const mockAgentId = 'test-agent-uuid';
   const mockContainerId = 'test-container-id';
@@ -63,7 +63,7 @@ describe('AgentsVcsService', () => {
           useValue: mockAgentsRepository,
         },
         {
-          provide: DockerService,
+          provide: AgentRuntime,
           useValue: mockDockerService,
         },
         {
@@ -88,7 +88,7 @@ describe('AgentsVcsService', () => {
     service = module.get<AgentsVcsService>(AgentsVcsService);
     agentsService = module.get(AgentsService);
     agentsRepository = module.get(AgentsRepository);
-    dockerService = module.get(DockerService);
+    dockerService = module.get(AgentRuntime);
     agentFileSystemService = module.get(AgentFileSystemService);
 
     // Set default environment variables

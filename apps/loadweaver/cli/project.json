@@ -1,0 +1,70 @@
+{
+  "name": "loadweaver-cli",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/loadweaver/cli/src",
+  "projectType": "application",
+  "tags": ["domain:loadweaver", "type:app", "scope:cli"],
+  "targets": {
+    "copy-workspace-modules": {
+      "dependsOn": ["build"],
+      "cache": true,
+      "outputs": ["{workspaceRoot}/dist/apps/loadweaver/cli/workspace_modules"],
+      "executor": "@nx/js:copy-workspace-modules",
+      "options": {
+        "buildTarget": "build"
+      }
+    },
+    "prune": {
+      "dependsOn": ["prune-lockfile", "copy-workspace-modules"],
+      "executor": "nx:noop"
+    },
+    "serve": {
+      "continuous": true,
+      "executor": "@nx/js:node",
+      "defaultConfiguration": "development",
+      "dependsOn": ["build"],
+      "options": {
+        "buildTarget": "loadweaver-cli:build",
+        "runBuildTargetDependencies": false
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "loadweaver-cli:build:development"
+        },
+        "production": {
+          "buildTarget": "loadweaver-cli:build:production"
+        }
+      }
+    },
+    "sea": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "commands": [
+          "LOADWEAVER_SEA_BUILD=1 npx nx run loadweaver-cli:build --skip-nx-cache",
+          "node apps/loadweaver/backend-node-agent/scripts/build-sea.mjs --bundle dist/apps/loadweaver/cli/main.js --out dist/apps/loadweaver/cli/sea --name loadweaver"
+        ],
+        "parallel": false
+      }
+    },
+    "build": {
+      "defaultConfiguration": "production",
+      "configurations": {
+        "development": {},
+        "production": {}
+      }
+    },
+    "prune-lockfile": {
+      "dependsOn": ["build"],
+      "cache": true,
+      "executor": "@nx/js:prune-lockfile",
+      "outputs": [
+        "{workspaceRoot}/dist/apps/loadweaver/cli/package.json",
+        "{workspaceRoot}/dist/apps/loadweaver/cli/package-lock.json"
+      ],
+      "options": {
+        "buildTarget": "build"
+      }
+    }
+  }
+}

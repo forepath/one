@@ -3,10 +3,10 @@ import { Test, TestingModule } from '@nestjs/testing';
 
 import { AgentEntity } from '../entities/agent.entity';
 import { AgentsRepository } from '../repositories/agents.repository';
+import { AgentRuntime } from '../runtime/agent-runtime';
 
 import { AgentsVerificationService } from './agents-verification.service';
 import { AgentsService } from './agents.service';
-import { DockerService } from './docker.service';
 
 describe('AgentsVerificationService', () => {
   let service: AgentsVerificationService;
@@ -32,7 +32,7 @@ describe('AgentsVerificationService', () => {
         AgentsVerificationService,
         { provide: AgentsService, useValue: agentsService },
         { provide: AgentsRepository, useValue: agentsRepository },
-        { provide: DockerService, useValue: dockerService },
+        { provide: AgentRuntime, useValue: dockerService },
       ],
     }).compile();
 

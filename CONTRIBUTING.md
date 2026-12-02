@@ -50,25 +50,28 @@ We welcome contributions of all kinds:
 ### Local Containers and Disk Usage
 
 Run an application's local stack with `npx nx run <project>:start-containers`.
-The following 13 applications expose this target and build 14 local test images.
+The following 16 applications expose this target and build 17 local test images.
 Image names below use `ghcr.io/forepath/` and `:latest`, except for the manager's
 worker, which uses `registry.forenet.internal/forepath/agenstra-manager-worker:test`.
 
-| Project                                                                                  | Test image name(s)                                | Build prerequisite | Image usage                                                |
-| ---------------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------ | ---------------------------------------------------------- |
-| [agenstra-backend-agent-controller](apps/agenstra/backend-agent-controller/project.json) | `agenstra-controller-api`                         | `prune`            | API, scheduler, and worker Compose services                |
-| [agenstra-backend-agent-manager](apps/agenstra/backend-agent-manager/project.json)       | `agenstra-manager-api`, `agenstra-manager-worker` | `prune`            | API Compose service; worker containers created dynamically |
-| [agenstra-frontend-agent-console](apps/agenstra/frontend-agent-console/project.json)     | `agenstra-console-server`                         | `server`           | Console server                                             |
-| [agenstra-frontend-billing-console](apps/agenstra/frontend-billing-console/project.json) | `agenstra-billing-console-server`                 | `server`           | Billing console server                                     |
-| [agenstra-frontend-docs](apps/agenstra/frontend-docs/project.json)                       | `agenstra-docs-server`                            | `postbuild`        | Documentation server                                       |
-| [agenstra-frontend-landingpage](apps/agenstra/frontend-landingpage/project.json)         | `agenstra-landingpage-server`                     | `postbuild`        | Landing page server                                        |
-| [decabill-backend-billing-manager](apps/decabill/backend-billing-manager/project.json)   | `decabill-billing-api`                            | `prune`            | API, scheduler, and worker Compose services                |
-| [decabill-frontend-billing-console](apps/decabill/frontend-billing-console/project.json) | `decabill-billing-console-server`                 | `server`           | Billing console server                                     |
-| [decabill-frontend-docs](apps/decabill/frontend-docs/project.json)                       | `decabill-docs-server`                            | `postbuild`        | Documentation server                                       |
-| [decabill-frontend-landingpage](apps/decabill/frontend-landingpage/project.json)         | `decabill-landingpage-server`                     | `postbuild`        | Landing page server                                        |
-| [forepath-backend-communication](apps/forepath/backend-communication/project.json)       | `forepath-communication-api`                      | `prune`            | API Compose service                                        |
-| [forepath-frontend-billing-console](apps/forepath/frontend-billing-console/project.json) | `forepath-billing-console-server`                 | `server`           | Billing console server                                     |
-| [forepath-frontend-landingpage](apps/forepath/frontend-landingpage/project.json)         | `forepath-landingpage-server`                     | `postbuild`        | Landing page server                                        |
+| Project                                                                                      | Test image name(s)                                | Build prerequisite | Image usage                                                |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------ | ---------------------------------------------------------- |
+| [agenstra-backend-agent-controller](apps/agenstra/backend-agent-controller/project.json)     | `agenstra-controller-api`                         | `prune`            | API, scheduler, and worker Compose services                |
+| [agenstra-backend-agent-manager](apps/agenstra/backend-agent-manager/project.json)           | `agenstra-manager-api`, `agenstra-manager-worker` | `prune`            | API Compose service; worker containers created dynamically |
+| [agenstra-frontend-agent-console](apps/agenstra/frontend-agent-console/project.json)         | `agenstra-console-server`                         | `server`           | Console server                                             |
+| [agenstra-frontend-billing-console](apps/agenstra/frontend-billing-console/project.json)     | `agenstra-billing-console-server`                 | `server`           | Billing console server                                     |
+| [agenstra-frontend-docs](apps/agenstra/frontend-docs/project.json)                           | `agenstra-docs-server`                            | `postbuild`        | Documentation server                                       |
+| [agenstra-frontend-landingpage](apps/agenstra/frontend-landingpage/project.json)             | `agenstra-landingpage-server`                     | `postbuild`        | Landing page server                                        |
+| [decabill-backend-billing-manager](apps/decabill/backend-billing-manager/project.json)       | `decabill-billing-api`                            | `prune`            | API, scheduler, and worker Compose services                |
+| [decabill-frontend-billing-console](apps/decabill/frontend-billing-console/project.json)     | `decabill-billing-console-server`                 | `server`           | Billing console server                                     |
+| [decabill-frontend-docs](apps/decabill/frontend-docs/project.json)                           | `decabill-docs-server`                            | `postbuild`        | Documentation server                                       |
+| [decabill-frontend-landingpage](apps/decabill/frontend-landingpage/project.json)             | `decabill-landingpage-server`                     | `postbuild`        | Landing page server                                        |
+| [loadweaver-frontend-billing-console](apps/loadweaver/frontend-billing-console/project.json) | `loadweaver-billing-console-server`               | `server`           | Billing console server                                     |
+| [loadweaver-frontend-docs](apps/loadweaver/frontend-docs/project.json)                       | `loadweaver-docs-server`                          | `postbuild`        | Documentation server                                       |
+| [loadweaver-frontend-landingpage](apps/loadweaver/frontend-landingpage/project.json)         | `loadweaver-landingpage-server`                   | `postbuild`        | Landing page server                                        |
+| [forepath-backend-communication](apps/forepath/backend-communication/project.json)           | `forepath-communication-api`                      | `prune`            | API Compose service                                        |
+| [forepath-frontend-billing-console](apps/forepath/frontend-billing-console/project.json)     | `forepath-billing-console-server`                 | `server`           | Billing console server                                     |
+| [forepath-frontend-landingpage](apps/forepath/frontend-landingpage/project.json)             | `forepath-landingpage-server`                     | `postbuild`        | Landing page server                                        |
 
 All image targets use `@nx-tools/nx-container:build`, default to the `test`
 configuration, disable Nx caching, pass the `VERSION` build argument, and load

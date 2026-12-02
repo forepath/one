@@ -30,6 +30,7 @@ import { OutgoingChatFilter } from '../providers/filters/outgoing-chat-filter';
 import { AgentEnvironmentVariablesRepository } from '../repositories/agent-environment-variables.repository';
 import { AgentMessagesRepository } from '../repositories/agent-messages.repository';
 import { AgentsRepository } from '../repositories/agents.repository';
+import { AgentRuntime } from '../runtime/agent-runtime';
 import { AgentChatSessionsService } from '../services/agent-chat-sessions.service';
 import { AgentClientToolsApiService } from '../services/agent-client-tools-api.service';
 import { AgentDeploymentActionsService } from '../services/agent-deployment-actions.service';
@@ -136,6 +137,13 @@ describe('AgentsModule', () => {
 
     expect(service).toBeDefined();
     expect(service).toBeInstanceOf(DockerService);
+  });
+
+  it('should provide the Docker host runtime as AgentRuntime', () => {
+    const runtime = module.get(AgentRuntime);
+
+    expect(runtime).toBeInstanceOf(DockerService);
+    expect(runtime).toBe(module.get(DockerService));
   });
 
   it('should provide AgentGitCredentialsService', () => {

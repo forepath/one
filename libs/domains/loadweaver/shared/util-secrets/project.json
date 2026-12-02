@@ -1,0 +1,27 @@
+{
+  "name": "loadweaver-shared-util-secrets",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/loadweaver/shared/util-secrets/src",
+  "projectType": "library",
+  "tags": ["domain:loadweaver", "scope:shared", "type:util"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/loadweaver/shared/util-secrets",
+        "main": "libs/domains/loadweaver/shared/util-secrets/src/index.ts",
+        "tsConfig": "libs/domains/loadweaver/shared/util-secrets/tsconfig.lib.json",
+        "assets": ["libs/domains/loadweaver/shared/util-secrets/*.md"]
+      }
+    },
+    "integration-test": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "jest --config jest.integration.config.cts --runInBand",
+        "cwd": "{projectRoot}"
+      }
+    }
+  }
+}

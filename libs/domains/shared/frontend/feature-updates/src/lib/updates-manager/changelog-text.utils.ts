@@ -91,7 +91,7 @@ export function parseChangelogEntry(raw: string): ChangelogEntryView {
 
   // Older notes name the product as the first word ("decabill instant cancellations"): that is the scope.
   if (!scope) {
-    const leading = /^(agenstra|decabill|forepath)\s+(.+)$/is.exec(text);
+    const leading = /^(agenstra|decabill|loadweaver|forepath)\s+(.+)$/is.exec(text);
 
     if (leading) {
       scope = leading[1].toLowerCase();
@@ -131,7 +131,12 @@ export function changelogBreaking(category: string | null | undefined, view: Cha
 }
 
 /** Product scopes of the monorepo: their entries belong to that product, never to the shared changelog. */
-export const CHANGELOG_PRODUCT_SCOPES: ReadonlySet<string> = new Set(['agenstra', 'decabill', 'forepath']);
+export const CHANGELOG_PRODUCT_SCOPES: ReadonlySet<string> = new Set([
+  'agenstra',
+  'decabill',
+  'loadweaver',
+  'forepath',
+]);
 
 /**
  * Splits the shared list the way the release notes mean it (user, 2026-10-29: shared = the `shared` scope and unscoped

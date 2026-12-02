@@ -5,6 +5,7 @@ export type IntegratedOrderService =
   | 'agenstra-controller'
   | 'agenstra-manager'
   | 'decabill-billing'
+  | 'loadweaver'
   | 'custom'
   | 'none';
 
@@ -179,6 +180,18 @@ export function buildPlanOrderRequestedConfig(params: BuildPlanOrderRequestedCon
   if (cfg.service === 'none') {
     // Bare server: no product stack, so no stack-specific settings are sent.
     const requestedConfig: Record<string, unknown> = { service: 'none' };
+
+    attachOrderProvider(requestedConfig, params);
+    attachGeography(requestedConfig, params);
+    attachServerType(requestedConfig, params.provisioningServerType);
+    attachProvisioningOptionKey(requestedConfig, params);
+
+    return requestedConfig;
+  }
+
+  if (cfg.service === 'loadweaver') {
+    // Loadweaver generates its own secrets and accounts on the node (bootstrap); no auth / SMTP order fields.
+    const requestedConfig: Record<string, unknown> = { service: 'loadweaver' };
 
     attachOrderProvider(requestedConfig, params);
     attachGeography(requestedConfig, params);

@@ -2,6 +2,8 @@ import { BadRequestException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import * as sshpk from 'sshpk';
 
+import { AgentRuntime } from '../runtime/agent-runtime';
+
 import {
   AgentGitCredentialsService,
   decodeLegacyEnvironmentValue,
@@ -9,7 +11,6 @@ import {
   resolveLegacyEncodedPrivateKey,
   touchesGitCredentialEnvironment,
 } from './agent-git-credentials.service';
-import { DockerService } from './docker.service';
 
 describe('AgentGitCredentialsService', () => {
   let service: AgentGitCredentialsService;
@@ -25,7 +26,7 @@ describe('AgentGitCredentialsService', () => {
     dockerService.getContainerHomeDirectory.mockResolvedValue('/home/agenstra');
 
     const module = await Test.createTestingModule({
-      providers: [AgentGitCredentialsService, { provide: DockerService, useValue: dockerService }],
+      providers: [AgentGitCredentialsService, { provide: AgentRuntime, useValue: dockerService }],
     }).compile();
 
     service = module.get(AgentGitCredentialsService);

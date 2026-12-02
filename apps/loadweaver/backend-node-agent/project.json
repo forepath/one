@@ -1,0 +1,76 @@
+{
+  "name": "loadweaver-backend-node-agent",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/loadweaver/backend-node-agent/src",
+  "projectType": "application",
+  "tags": ["domain:loadweaver", "type:app", "scope:backend"],
+  "targets": {
+    "build": {
+      "defaultConfiguration": "production",
+      "configurations": {
+        "development": {},
+        "production": {}
+      }
+    },
+    "copy-workspace-modules": {
+      "dependsOn": ["build"],
+      "cache": true,
+      "outputs": [
+        "{workspaceRoot}/dist/apps/loadweaver/backend-node-agent/workspace_modules"
+      ],
+      "executor": "@nx/js:copy-workspace-modules",
+      "options": {
+        "buildTarget": "build"
+      }
+    },
+    "prune": {
+      "dependsOn": ["prune-lockfile", "copy-workspace-modules"],
+      "executor": "nx:noop"
+    },
+    "serve": {
+      "continuous": true,
+      "executor": "@nx/js:node",
+      "defaultConfiguration": "development",
+      "dependsOn": ["build"],
+      "options": {
+        "buildTarget": "loadweaver-backend-node-agent:build",
+        "runBuildTargetDependencies": false
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "loadweaver-backend-node-agent:build:development"
+        },
+        "production": {
+          "buildTarget": "loadweaver-backend-node-agent:build:production"
+        }
+      }
+    },
+    "sea": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "commands": [
+          "LOADWEAVER_SEA_BUILD=1 npx nx run loadweaver-backend-node-agent:build --skip-nx-cache",
+          "node apps/loadweaver/backend-node-agent/scripts/build-sea.mjs --bundle dist/apps/loadweaver/backend-node-agent/main.js --out dist/apps/loadweaver/backend-node-agent/sea"
+        ],
+        "parallel": false
+      }
+    },
+    "sbom": {
+      "executor": "@forepath/sbom:sbom",
+      "dependsOn": ["sbom:build", "build"]
+    },
+    "prune-lockfile": {
+      "dependsOn": ["build"],
+      "cache": true,
+      "executor": "@nx/js:prune-lockfile",
+      "outputs": [
+        "{workspaceRoot}/dist/apps/loadweaver/backend-node-agent/package.json",
+        "{workspaceRoot}/dist/apps/loadweaver/backend-node-agent/package-lock.json"
+      ],
+      "options": {
+        "buildTarget": "build"
+      }
+    }
+  }
+}
