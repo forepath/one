@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 
 export interface McpSkillFile {
   stem: string;
@@ -30,7 +30,7 @@ export function registerMcpSkill(server: McpServer, skillStem: string, skillDir?
   const skill = loadMcpSkill(skillStem, skillDir);
   const resourceUri = `skill://${skillStem}`;
 
-  server.prompt(skillStem, skill.description, async () => ({
+  server.registerPrompt(skillStem, { description: skill.description }, async () => ({
     messages: [
       {
         role: 'user' as const,
@@ -42,7 +42,7 @@ export function registerMcpSkill(server: McpServer, skillStem: string, skillDir?
     ],
   }));
 
-  server.resource(skillStem, resourceUri, async () => ({
+  server.registerResource(skillStem, resourceUri, { mimeType: 'text/markdown' }, async () => ({
     contents: [
       {
         uri: resourceUri,

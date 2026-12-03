@@ -55,6 +55,8 @@ Within a layer, the editable surface is `compose(config, overrides)` — structu
 
 Worker sync applies effective config via `PATCH /global/config` (durable OpenCode global config). Immediate on save for agent PUT; workspace/global cascade processes a first batch immediately; BullMQ retries pending/failed about every `OPENCODE_CONFIG_SYNC_INTERVAL_MS` (default 30s).
 
+OpenCode answers that PATCH before it reloads: it disposes its instances afterwards, and requests arriving meanwhile still run on the old instance with the old config. When the stored config really changed, the manager therefore waits for OpenCode's `global.disposed` event (global event stream, at most `OPENCODE_CONFIG_RELOAD_TIMEOUT_MS`, default 60 s) before the sync counts as applied, and bootstraps the new instance right away. Config syncs and MCP authorization calls of one Environment run one after another in the manager (an authorization call waits up to `OPENCODE_AGENT_OPERATION_WAIT_MS`, default 60 s, then answers 409).
+
 ## V2-only config
 
 Stored overlays and worker payloads use OpenCode **V2** field names only.
@@ -126,17 +128,38 @@ Worker sync:
 OpenCode exposes live MCP connection state via `GET /mcp` (`connected` | `disabled` | `failed` |
 `needs_auth` | `needs_client_registration`). Environment (agent) config can start interactive OAuth:
 
-| Controller                                                                                        | Manager                    | OpenCode                                                |
-| ------------------------------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------- |
-| `GET …/agents/:agentId/opencode/mcp`                                                              | `GET …/opencode/mcp`       | `GET /mcp`                                              |
-| `POST …/opencode/mcp/:name/auth`                                                                  | same (+ `{ redirectUri }`) | patch `oauth.redirectUri`, then `POST /mcp/{name}/auth` |
-| `POST …/opencode/mcp/:name/auth/callback`                                                         | same                       | `POST /mcp/{name}/auth/callback` `{ code }`             |
-| `DELETE …/opencode/mcp/:name/auth`                                                                | same                       | `DELETE /mcp/{name}/auth`                               |
-| **Public** `GET /clients/:clientId/agents/:agentId/opencode/mcp/:name/oauth/callback` (no `/api`) | —                          | verifies HMAC, proxies `code` to worker `auth/callback` |
+| Controller                                                                                        | Manager                    | OpenCode                                                                                |
+| ------------------------------------------------------------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------- |
+| `GET …/agents/:agentId/opencode/mcp`                                                              | `GET …/opencode/mcp`       | `GET /mcp`                                                                              |
+| `POST …/opencode/mcp/:name/auth`                                                                  | same (+ `{ redirectUri }`) | patch `oauth.redirectUri`, then `POST /mcp/{name}/auth`                                 |
+| `POST …/opencode/mcp/:name/auth/callback` `{ code, state, iss? }`                                 | same (`{ code }`)          | `POST /mcp/{name}/auth/callback` `{ code }`                                             |
+| `DELETE …/opencode/mcp/:name/auth`                                                                | same                       | `DELETE /mcp/{name}/auth`                                                               |
+| **Public** `GET /clients/:clientId/agents/:agentId/opencode/mcp/:name/oauth/callback` (no `/api`) | —                          | verifies HMAC + pending flow (`state`, `iss`), proxies `code` to worker `auth/callback` |
 
 On Authenticate, the controller builds a signed redirect URL (`exp` + HMAC `sig` via
 `MCP_OAUTH_CALLBACK_SECRET`), sets that as the worker `oauth.redirectUri`, then opens the
-IdP. The IdP returns to the public callback (not OpenCode’s default `127.0.0.1:19876`). Env:
+IdP. The IdP returns to the public callback (not OpenCode’s default `127.0.0.1:19876`).
+
+Because OpenCode's `POST /mcp/{name}/auth/callback` only accepts the `code`, the controller checks the
+authorization response itself before handing the code over:
+
+- On Authenticate it stores a **pending flow** per workspace, Environment and MCP server
+  (`mcp_oauth_pending_flows`, 10 minutes, a newer start replaces it): the SHA-256 of the OAuth `state` from
+  OpenCode's authorization URL (cross-checked with `oauthState`) and the origin of the authorization endpoint.
+  Without a `state` the start is refused.
+- The public callback requires `state` and consumes the flow once (a wrong `state` leaves it intact). When the
+  authorization server sends an RFC 9207 `iss` (MCP 2026-07-28 authorization), it must be an http(s) issuer
+  without query/fragment on the authorization endpoint's origin; otherwise the code is not forwarded.
+- Repeated or non-string query parameters are rejected.
+- The bearer endpoint `POST …/opencode/mcp/:name/auth/callback` (a pasted authorization response) applies the
+  same checks: it requires `state`, takes the optional `iss`, and consumes the same pending flow.
+
+While the Environment's configuration is still being applied (sync target `pending`), Authenticate and the
+pasted response are refused with **409**, so OAuth never runs against the previous worker config (for example
+without the new server or with OpenCode's default redirect URI). The Environment GET/PUT returns the `sync`
+summary for this.
+
+Env:
 
 - `MCP_OAUTH_CALLBACK_SECRET` — required HMAC secret
 - `MCP_OAUTH_PUBLIC_BASE_URL` — controller public origin with a **non-privileged** port
@@ -144,7 +167,10 @@ IdP. The IdP returns to the public callback (not OpenCode’s default `127.0.0.1
   Decabill-provisioned controllers set `http://{fqdn}:3100` and a random callback secret.
 
 The Environment editor shows runtime status as a line-item badge and an Authenticate button in the
-expanded row (disabled when connected).
+expanded row (disabled when connected, and while the configuration is saved or applied; the editor checks the
+sync state until it is done). After Authenticate, the expanded row offers a field for the address the sign-in
+ended on: when the browser could not reach the public callback, pasting that address completes the
+authorization with the same checks.
 
 The `opencode-mcp-servers.refresh` job walks **all** upstream cursor pages of
 `GET /v0.1/servers?version=latest`, then upserts and deletes stale rows. Bootstrap enqueues when the

@@ -256,6 +256,8 @@ Provisioned managers receive `OIDC_ISSUER`, `OIDC_TOKEN_VALIDATION=OFFLINE` and 
 ### OpenCode Agent Configuration
 
 - `OPENCODE_AGENT_DOCKER_IMAGE` - Primary worker image (default: `ghcr.io/forepath/agenstra-manager-worker:latest`)
+- `OPENCODE_CONFIG_RELOAD_TIMEOUT_MS` - After a config change, how long the manager waits for OpenCode to dispose its instances (`global.disposed`) before it goes on; until then requests would still run with the old config (default: `60000`, minimum `5000`).
+- `OPENCODE_AGENT_OPERATION_WAIT_MS` - Config syncs and MCP authorization calls of one Environment run one after another. An authorization call waits at most this long for a running sync, then answers 409 (default: `60000`, minimum `1000`).
 
 ### Chat turns
 

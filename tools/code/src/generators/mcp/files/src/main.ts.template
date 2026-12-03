@@ -1,21 +1,29 @@
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { McpServer } from '@modelcontextprotocol/server';
+import { serveStdio } from '@modelcontextprotocol/server/stdio';
 
-const server = new McpServer({
-  name: '<%= name %>',
-  version: '1.0.0',
+/**
+ * Build the MCP server. `serveStdio` answers 2026-07-28 clients (`server/discover`, per-request `_meta`) and
+ * 2025-era clients (`initialize` handshake) from the same server.
+ */
+export function createServer(): McpServer {
+  const server = new McpServer({
+    name: '<%= name %>',
+    version: '1.0.0',
+  });
+
+  server.registerTool('get-number-of-the-day', { description: 'Returns a random number between 0 and 100' }, async () => {
+    const number = Math.floor(Math.random() * 101);
+
+    return {
+      content: [{ type: 'text', text: JSON.stringify(number) }],
+    };
+  });
+
+  return server;
+}
+
+const server = createServer();
+
+serveStdio(() => server, {
+  onerror: (error) => console.error(`[<%= name %>-mcp] ${error.message}`),
 });
-
-server.tool('get-number-of-the-day', async () => {
-  const number = Math.floor(Math.random() * 101);
-
-  return {
-    content: [{ type: 'text', text: JSON.stringify(number) }],
-  };
-});
-
-const transport = new StdioServerTransport();
-
-(async () => {
-  await server.connect(transport);
-})();

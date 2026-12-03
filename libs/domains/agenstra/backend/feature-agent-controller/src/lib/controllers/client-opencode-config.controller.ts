@@ -14,6 +14,7 @@ import {
 import {
   BadRequestException,
   Body,
+  ConflictException,
   Controller,
   Delete,
   Get,
@@ -40,6 +41,7 @@ import {
 import { AgenstraNotificationPublisher, type AgentConfigLayer } from '../notifications/agenstra-notification.publisher';
 import { ClientsRepository } from '../repositories/clients.repository';
 import { ClientAgentOpencodeConfigProxyService } from '../services/client-agent-opencode-config-proxy.service';
+import { McpOAuthPendingFlowService } from '../services/mcp-oauth-pending-flow.service';
 import { OpencodeConfigSyncTargetsService } from '../services/opencode-config-sync-targets.service';
 import { OpencodeConfigService } from '../services/opencode-config.service';
 import {
@@ -49,6 +51,7 @@ import {
 } from '../utils/agent-config-change.utils';
 import {
   buildMcpOAuthCallbackUrl,
+  McpOAuthFlowError,
   readMcpOAuthCallbackSecret,
   resolveMcpOAuthPublicBaseUrl,
 } from '../utils/mcp-oauth-callback.util';
@@ -64,6 +67,7 @@ export class ClientOpencodeConfigController {
     private readonly configSyncTargets: OpencodeConfigSyncTargetsService,
     private readonly clientsRepository: ClientsRepository,
     private readonly clientUsersRepository: ClientUsersRepository,
+    private readonly mcpOAuthPendingFlows: McpOAuthPendingFlowService,
     @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
   ) {}
 
@@ -275,6 +279,7 @@ export class ClientOpencodeConfigController {
     @Req() req: Request & RequestWithUser,
   ): Promise<OpencodeMcpAuthStartResponseDto> {
     await ensureWorkspaceManagementAccess(this.clientsRepository, this.clientUsersRepository, clientId, req);
+    await this.assertAgentConfigApplied(agentId);
 
     let publicBaseUrl: string;
     let secret: string;
@@ -301,8 +306,20 @@ export class ClientOpencodeConfigController {
       name,
       secret,
     });
+    const started = await this.agentProxy.startMcpAuth(clientId, agentId, name, redirectUri);
 
-    return await this.agentProxy.startMcpAuth(clientId, agentId, name, redirectUri);
+    // Bind the public callback to this flow (state + RFC 9207 issuer origin); OpenCode only receives the code.
+    try {
+      await this.mcpOAuthPendingFlows.record({ clientId, agentId, serverName: name }, started);
+    } catch (error) {
+      if (error instanceof McpOAuthFlowError) {
+        throw new BadRequestException(error.message);
+      }
+
+      throw error;
+    }
+
+    return started;
   }
 
   @Post('agents/:agentId/opencode/mcp/:name/auth/callback')
@@ -315,8 +332,36 @@ export class ClientOpencodeConfigController {
     @Req() req?: RequestWithUser,
   ): Promise<OpencodeMcpServerStatusDto> {
     await ensureWorkspaceManagementAccess(this.clientsRepository, this.clientUsersRepository, clientId, req);
+    await this.assertAgentConfigApplied(agentId);
 
-    return await this.agentProxy.completeMcpAuth(clientId, agentId, name, dto.code);
+    // Same checks as the public callback: the pasted response must belong to the flow started for this server
+    // (state) and come from its authorization server (RFC 9207 iss); one-time use.
+    try {
+      await this.mcpOAuthPendingFlows.consume(
+        { clientId, agentId, serverName: name },
+        { state: dto.state, ...(dto.iss !== undefined ? { iss: dto.iss } : {}) },
+      );
+    } catch (error) {
+      if (error instanceof McpOAuthFlowError) {
+        throw new BadRequestException(error.message);
+      }
+
+      throw error;
+    }
+
+    return await this.agentProxy.completeMcpAuth(clientId, agentId, name, dto.code.trim());
+  }
+
+  /**
+   * MCP authorization runs against the worker's live OpenCode config: refuse it while a config change for the agent
+   * is still being applied (it would run on the previous config, e.g. without the server or its redirect URI).
+   */
+  private async assertAgentConfigApplied(agentId: string): Promise<void> {
+    const sync = await this.configSyncTargets.getSummaryForAgent(agentId);
+
+    if (sync?.syncStatus === 'pending') {
+      throw new ConflictException('The environment configuration is being applied. Try again in a moment.');
+    }
   }
 
   @Delete('agents/:agentId/opencode/mcp/:name/auth')

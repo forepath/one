@@ -7,7 +7,7 @@
   "main": "./src/index.js",
   "types": "./src/index.d.ts",
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.18.2",
+    "@modelcontextprotocol/server": "2.4.0",
     "@nx/devkit": "23.3.2",
     "@nx/js": "23.3.2",
     "js-yaml": "3.14.2",

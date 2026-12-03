@@ -122,6 +122,7 @@ export * from './lib/entities/global-opencode-config.entity';
 export * from './lib/entities/client-opencode-config.entity';
 export * from './lib/entities/opencode-provider.entity';
 export * from './lib/entities/opencode-mcp-server.entity';
+export * from './lib/entities/mcp-oauth-pending-flow.entity';
 export * from './lib/entities/opencode-layer-file.entity';
 export * from './lib/entities/opencode-layer-file-sync-target.entity';
 export * from './lib/entities/opencode-config-sync-target.entity';

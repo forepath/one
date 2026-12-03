@@ -162,8 +162,23 @@ export class OpencodeMcpAuthStartResponseDto {
   oauthState?: string;
 }
 
+/**
+ * Authorization response pasted by the user (when the browser could not reach the public callback). `state` (and an
+ * RFC 9207 `iss`, when the authorization server sends one) must match the flow the user started.
+ */
 export class OpencodeMcpAuthCallbackDto {
   @IsString()
   @MinLength(1)
+  @MaxLength(4096)
   code!: string;
+
+  @IsString()
+  @MinLength(1)
+  @MaxLength(2048)
+  state!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(2048)
+  iss?: string;
 }

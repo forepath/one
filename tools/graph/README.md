@@ -63,6 +63,7 @@ nx run graph:impact -- --base main
 nx run graph:query -- mentions shared-backend-feature-notifications
 
 # MCP (stdio) — registered via .agenstra/mcp-definitions/knowledge-graph.mcp.json
+# Speaks MCP 2026-07-28 and the 2025-era revisions (@modelcontextprotocol/server v2, serveStdio).
 # Launcher builds dist on demand if missing:
 #   node tools/graph/mcp-run.cjs
 nx run graph:mcp

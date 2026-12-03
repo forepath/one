@@ -182,6 +182,16 @@ export class OpenCodeClientFactory {
   }
 
   /**
+   * Forget that the directory instance was verified (OpenCode disposed it after a config change), then bootstrap the
+   * new instance right away with a request without a short timeout, like after a (re)start. Not awaited: callers
+   * that need the instance await {@link ensureInstanceReady}, which joins this check.
+   */
+  reloadInstance(agentId: string, containerId: string): void {
+    this.instanceReadyUntil.delete(`${agentId}:${containerId}`);
+    void this.ensureInstanceReady(agentId, containerId);
+  }
+
+  /**
    * Make sure the worker's directory instance is bootstrapped and usable before short-timeout calls or prompts reach
    * it: one request without a short timeout performs (or waits for) the bootstrap, and an instance stuck after an
    * interrupted bootstrap ({@link OPENCODE_INTERRUPTED_INSTANCE_STATUS}) is disposed and bootstrapped again.

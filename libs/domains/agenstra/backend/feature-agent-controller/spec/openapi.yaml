@@ -8749,6 +8749,8 @@ paths:
                 $ref: '#/components/schemas/OpencodeMcpAuthStartResponseDto'
         '400':
           description: Agent not running, MCP OAuth unsupported, or callback env not configured
+        '409':
+          description: The Environment configuration is still being applied; retry once it is synced
     delete:
       summary: Remove MCP OAuth credentials for an Environment MCP server
       operationId: removeClientAgentOpencodeMcpAuth
@@ -8786,7 +8788,12 @@ paths:
                     enum: [true]
   /clients/{id}/agents/{agentId}/opencode/mcp/{name}/auth/callback:
     post:
-      summary: Complete MCP OAuth with authorization code
+      summary: Complete MCP OAuth with a pasted authorization response
+      description: >
+        For authorizations whose redirect could not reach the public callback: the user pastes the
+        authorization response (`code`, `state` and, when the authorization server sends it, the RFC 9207
+        `iss`). Checked against the pending flow of this Environment and server exactly like the public
+        callback (state hash, issuer origin, 10 minutes, single use) before the code reaches OpenCode.
       operationId: completeClientAgentOpencodeMcpAuth
       security:
         - bearerAuth: [clients:write]
@@ -8814,11 +8821,20 @@ paths:
           application/json:
             schema:
               type: object
-              required: [code]
+              required: [code, state]
               properties:
                 code:
                   type: string
                   minLength: 1
+                  maxLength: 4096
+                state:
+                  type: string
+                  minLength: 1
+                  maxLength: 2048
+                iss:
+                  type: string
+                  maxLength: 2048
+                  description: RFC 9207 issuer; must match the authorization server origin when present
       responses:
         '200':
           description: Updated MCP status after OAuth
@@ -8826,14 +8842,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OpencodeMcpServerStatusDto'
+        '400':
+          description: >
+            Missing or invalid parameters, unknown / reused / expired flow (wrong state), unexpected issuer,
+            or OAuth failed
+        '409':
+          description: The Environment configuration is still being applied; retry once it is synced
   /clients/{clientId}/agents/{agentId}/opencode/mcp/{name}/oauth/callback:
     get:
       summary: Public MCP OAuth redirect callback (no /api prefix)
       description: >
         IdP redirect target for Environment interactive MCP auth. Verifies HMAC `sig`/`exp`
-        query params (`MCP_OAUTH_CALLBACK_SECRET`), then proxies the authorization
-        `code` to the agent manager OpenCode auth/callback. Mounted outside the Nest `/api`
-        global prefix.
+        query params (`MCP_OAUTH_CALLBACK_SECRET`), consumes the pending flow started for this
+        Environment and server (matching `state`, RFC 9207 `iss` origin when present, 10 minutes,
+        single use), then proxies the authorization `code` to the agent manager OpenCode
+        auth/callback. Repeated parameters are rejected. Mounted outside the Nest `/api` global prefix.
       operationId: publicClientAgentOpencodeMcpOAuthCallback
       servers:
         - url: http://localhost:3100
@@ -8865,6 +8888,11 @@ paths:
           schema:
             type: string
         - in: query
+          name: iss
+          description: RFC 9207 issuer identifier; must match the authorization server origin when present
+          schema:
+            type: string
+        - in: query
           name: exp
           required: true
           schema:
@@ -8890,7 +8918,9 @@ paths:
               schema:
                 type: string
         '400':
-          description: Missing code or auth completion failed
+          description: >
+            Missing code or state, unknown / reused / expired flow, unexpected issuer, or auth completion
+            failed
         '403':
           description: Invalid or expired signature
   /clients/{id}/agents/{agentId}/graph/status:

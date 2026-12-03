@@ -389,6 +389,12 @@ export type RequestResult<T> = {
   response?: Response;
 };
 
+/** One event of OpenCode's global event stream (`directory` is `global` for server-wide events). */
+export type OpencodeGlobalEvent = {
+  directory?: string;
+  payload?: { type?: string; properties?: Record<string, unknown> };
+};
+
 export type OpencodeClient = {
   session: {
     create(options?: {
@@ -426,6 +432,12 @@ export type OpencodeClient = {
   event: {
     subscribe(options?: { signal?: AbortSignal }): Promise<{
       stream: AsyncGenerator<Event>;
+    }>;
+  };
+  /** Server-wide events (`GET /global/event`): `server.connected`, `global.disposed`, ... */
+  global?: {
+    event(options?: { signal?: AbortSignal }): Promise<{
+      stream: AsyncGenerator<OpencodeGlobalEvent>;
     }>;
   };
   /** v1 top-level permission reply (session-scoped). */

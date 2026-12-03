@@ -2,7 +2,8 @@
 
 Chat prompts no longer carry the full text of referenced tickets, knowledge pages and linked chat plans. The agent-manager adds a short
 hint (titles, sizes, refs and a **context ticket**) and the agent reads what it needs through the platform-managed
-`agenstra` MCP server that ships in the worker image.
+`agenstra` MCP server that ships in the worker image. The server speaks MCP 2026-07-28 as well as the 2025-era
+revisions OpenCode uses (`@modelcontextprotocol/server` v2, `serveStdio`).
 
 ## Flow
 

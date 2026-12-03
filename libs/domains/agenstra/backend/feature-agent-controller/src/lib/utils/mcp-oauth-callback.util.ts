@@ -1,6 +1,10 @@
-import { createHmac, timingSafeEqual } from 'crypto';
+import { createHash, createHmac, timingSafeEqual } from 'crypto';
 
-const DEFAULT_TTL_SECONDS = 10 * 60;
+/** Lifetime of a signed callback URL and of the pending flow it belongs to. */
+export const MCP_OAUTH_CALLBACK_TTL_SECONDS = 10 * 60;
+const DEFAULT_TTL_SECONDS = MCP_OAUTH_CALLBACK_TTL_SECONDS;
+/** Upper bound for an OAuth `state` value we store a hash of (longer values are rejected). */
+const MAX_OAUTH_STATE_LENGTH = 2048;
 
 export interface McpOAuthCallbackClaims {
   clientId: string;
@@ -116,4 +120,86 @@ export function buildMcpOAuthCallbackUrl(input: {
   url.searchParams.set('sig', sig);
 
   return url.toString();
+}
+
+/** Thrown when an MCP OAuth flow cannot be started or completed safely (message is safe to show to the user). */
+export class McpOAuthFlowError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'McpOAuthFlowError';
+  }
+}
+
+export interface McpOAuthExpectedFlow {
+  /** The OAuth `state` the authorization server will echo to the callback. */
+  state: string;
+  /** Origin of the authorization endpoint; an RFC 9207 `iss` must be on this origin. */
+  issuerOrigin: string;
+}
+
+/**
+ * Derive what the public callback must see from the authorization request OpenCode built: the `state` it carries
+ * (cross-checked with the `oauthState` OpenCode reports) and the authorization endpoint's origin.
+ */
+export function resolveMcpOAuthExpectedFlow(authorizationUrl: string, oauthState?: string): McpOAuthExpectedFlow {
+  let url: URL;
+
+  try {
+    url = new URL(authorizationUrl);
+  } catch {
+    throw new McpOAuthFlowError('OpenCode returned an invalid MCP authorization URL');
+  }
+
+  if ((url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password) {
+    throw new McpOAuthFlowError('OpenCode returned an unsupported MCP authorization URL');
+  }
+
+  const urlState = url.searchParams.get('state')?.trim() || undefined;
+  const reportedState = oauthState?.trim() || undefined;
+
+  if (urlState && reportedState && urlState !== reportedState) {
+    throw new McpOAuthFlowError('OpenCode returned an OAuth state that does not match its authorization URL');
+  }
+
+  const state = urlState ?? reportedState;
+
+  if (!state) {
+    throw new McpOAuthFlowError('OpenCode did not return an OAuth state for the MCP authorization');
+  }
+
+  if (state.length > MAX_OAUTH_STATE_LENGTH) {
+    throw new McpOAuthFlowError('OpenCode returned an oversized OAuth state');
+  }
+
+  return { state, issuerOrigin: url.origin };
+}
+
+/** Hex SHA-256 of an OAuth `state` (only the hash is stored). */
+export function hashMcpOAuthState(state: string): string {
+  return createHash('sha256').update(state, 'utf8').digest('hex');
+}
+
+/**
+ * RFC 9207 check for the authorization response `iss`: an issuer identifier is an https (http only for local
+ * authorization servers whose endpoint is http as well) URL without credentials, query or fragment, on the same origin
+ * as the authorization endpoint the flow started with.
+ */
+export function mcpOAuthIssuerMatches(iss: string, issuerOrigin: string): boolean {
+  let url: URL;
+
+  try {
+    url = new URL(iss);
+  } catch {
+    return false;
+  }
+
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+    return false;
+  }
+
+  if (url.username || url.password || url.search || url.hash) {
+    return false;
+  }
+
+  return url.origin === issuerOrigin;
 }

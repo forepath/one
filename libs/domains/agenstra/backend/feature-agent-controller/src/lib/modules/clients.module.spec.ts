@@ -39,6 +39,7 @@ import { KnowledgeNodeEmbeddingEntity } from '../entities/knowledge-node-embeddi
 import { KnowledgeNodeEntity } from '../entities/knowledge-node.entity';
 import { KnowledgePageActivityEntity } from '../entities/knowledge-page-activity.entity';
 import { KnowledgeRelationEntity } from '../entities/knowledge-relation.entity';
+import { McpOAuthPendingFlowEntity } from '../entities/mcp-oauth-pending-flow.entity';
 import { OpencodeConfigSyncTargetEntity } from '../entities/opencode-config-sync-target.entity';
 import { OpencodeLayerFileSyncTargetEntity } from '../entities/opencode-layer-file-sync-target.entity';
 import { OpencodeLayerFileEntity } from '../entities/opencode-layer-file.entity';
@@ -260,6 +261,8 @@ describe('ClientsModule', () => {
       .overrideProvider(getRepositoryToken(OpencodeProviderEntity))
       .useValue(mockRepository)
       .overrideProvider(getRepositoryToken(OpencodeMcpServerEntity))
+      .useValue(mockRepository)
+      .overrideProvider(getRepositoryToken(McpOAuthPendingFlowEntity))
       .useValue(mockRepository)
       .overrideProvider(getRepositoryToken(OpencodeLayerFileEntity))
       .useValue(mockRepository)

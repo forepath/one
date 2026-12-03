@@ -3,17 +3,26 @@ import { Controller, Get, Logger, Param, ParseUUIDPipe, Query, Res } from '@nest
 import type { Response } from 'express';
 
 import { ClientAgentOpencodeConfigProxyService } from '../services/client-agent-opencode-config-proxy.service';
-import { readMcpOAuthCallbackSecret, verifyMcpOAuthCallback } from '../utils/mcp-oauth-callback.util';
+import { McpOAuthPendingFlowService } from '../services/mcp-oauth-pending-flow.service';
+import {
+  McpOAuthFlowError,
+  readMcpOAuthCallbackSecret,
+  verifyMcpOAuthCallback,
+} from '../utils/mcp-oauth-callback.util';
 
 /**
  * Public (no /api prefix) MCP OAuth redirect target for Environment interactive auth.
- * IdP redirects here with ?code=&state=; we verify HMAC then proxy code to OpenCode.
+ * IdP redirects here with ?code=&state=[&iss=]; we verify the HMAC of the callback URL, consume the pending flow the
+ * console started (matching `state`, RFC 9207 `iss` origin, single use) and then proxy the code to OpenCode.
  */
 @Controller('clients/:clientId/agents/:agentId/opencode/mcp/:name/oauth')
 export class McpOAuthCallbackController {
   private readonly logger = new Logger(McpOAuthCallbackController.name);
 
-  constructor(private readonly agentProxy: ClientAgentOpencodeConfigProxyService) {}
+  constructor(
+    private readonly agentProxy: ClientAgentOpencodeConfigProxyService,
+    private readonly pendingFlows: McpOAuthPendingFlowService,
+  ) {}
 
   @Public()
   @Get('callback')
@@ -21,15 +30,26 @@ export class McpOAuthCallbackController {
     @Param('clientId', new ParseUUIDPipe({ version: '4' })) clientId: string,
     @Param('agentId', new ParseUUIDPipe({ version: '4' })) agentId: string,
     @Param('name') name: string,
-    @Query('code') code: string | undefined,
-    @Query('state') _state: string | undefined,
-    @Query('error') oauthError: string | undefined,
-    @Query('error_description') errorDescription: string | undefined,
-    @Query('exp') expRaw: string | undefined,
-    @Query('sig') sig: string | undefined,
+    @Query('code') codeRaw: unknown,
+    @Query('state') stateRaw: unknown,
+    @Query('iss') issRaw: unknown,
+    @Query('error') oauthErrorRaw: unknown,
+    @Query('error_description') errorDescriptionRaw: unknown,
+    @Query('exp') expRawValue: unknown,
+    @Query('sig') sigRaw: unknown,
     @Res() res: Response,
   ): Promise<void> {
     const decodedName = decodeURIComponent(name);
+    const rawParams = [codeRaw, stateRaw, issRaw, oauthErrorRaw, errorDescriptionRaw, expRawValue, sigRaw];
+
+    // Query values may arrive as arrays (repeated keys) or objects; only single strings are accepted.
+    if (rawParams.some((value) => value !== undefined && typeof value !== 'string')) {
+      this.sendHtml(res, 400, false, 'Invalid callback parameters');
+
+      return;
+    }
+
+    const [code, state, iss, oauthError, errorDescription, expRaw, sig] = rawParams as Array<string | undefined>;
 
     if (oauthError) {
       const message = errorDescription || oauthError;
@@ -71,6 +91,17 @@ export class McpOAuthCallbackController {
 
     if (!valid) {
       this.sendHtml(res, 403, false, 'Invalid or expired callback signature');
+
+      return;
+    }
+
+    try {
+      await this.pendingFlows.consume({ clientId, agentId, serverName: decodedName }, { state, iss });
+    } catch (error) {
+      const message = error instanceof McpOAuthFlowError ? error.message : 'Failed to verify MCP authorization';
+
+      this.logger.warn(`MCP OAuth callback rejected for ${agentId}/${decodedName}: ${message}`);
+      this.sendHtml(res, 400, false, message);
 
       return;
     }
