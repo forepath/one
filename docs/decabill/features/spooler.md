@@ -1,41 +1,68 @@
 # Spooler
 
-Admin-triggered document sends and printouts run as tracked background jobs (BullMQ) instead of inside the console request. The console gets a job back right away, the worker does the work, and admins see every job of the tenant on the **Spooler** page with its status, error, file, retry and cancel.
+Admin-triggered document sends, printouts and downloads run as tracked background jobs (BullMQ) instead of inside the console request. The console gets a job back right away, the worker does the work, and admins see every job of the tenant on the **Spooler** page with its status, error, file, retry and cancel.
 
 ## What is spooled
 
-| Kind                        | Triggered by                                                                                       | Output                                                    |
-| --------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `document.send`             | Sending an unsent invoice, credit note, offer or dunning notice by email or as a letter            | Email to the customer, or a letter at the postal provider |
-| `print.inventory_labels`    | Printing inventory labels / property stickers in the console                                       | PDF kept for download                                     |
-| `print.inventory_movement`  | Downloading an inventory movement document (putaway, transfer, withdrawal, lending) in the console | PDF kept for download                                     |
-| `print.project_time_report` | Generating a project time report in the console                                                    | PDF kept for download                                     |
+| Kind                              | Triggered by                                                                                       | Output                                                      |
+| --------------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `document.send`                   | Sending an unsent invoice, credit note, offer or dunning notice by email or as a letter            | Email to the customer, or a letter at the postal provider   |
+| `print.inventory_labels`          | Printing inventory labels / property stickers in the console                                       | PDF kept for download                                       |
+| `print.inventory_movement`        | Downloading an inventory movement document (putaway, transfer, withdrawal, lending) in the console | PDF kept for download                                       |
+| `print.project_time_report`       | Generating a project time report in the console                                                    | PDF kept for download                                       |
+| `print.invoice_document`          | Downloading an invoice PDF, credit note, time report or e-invoice XML in the console               | File kept for download                                      |
+| `print.dunning_notice`            | Downloading a dunning notice PDF in the console                                                    | PDF kept for download                                       |
+| `print.collection_case_file`      | Downloading a collection case file (PDF or JSON) in the console                                    | File kept for download                                      |
+| `print.offer_document`            | Downloading an offer PDF in the console                                                            | PDF kept for download                                       |
+| `print.supplier_invoice_document` | Downloading a supplier invoice document in the console                                             | File kept for download                                      |
+| `export.datev_download`           | Downloading a DATEV export ZIP in the console                                                      | ZIP kept for download                                       |
+| `export.accounting`               | Accounting exports in the console (journal / trial balance CSV, GDPdU, FEC, SAF-T, XAF)            | File kept for download, archived under `export/accounting`  |
+| `export.accounting_vat_return`    | Downloading a VAT return CSV in the console                                                        | CSV kept for download, archived under `export/accounting`   |
+| `print.accounting_receipt`        | Downloading a booking receipt in the console                                                       | File kept for download                                      |
+| `print.accounting_import_file`    | Downloading the original statement file of a bank / processor import in the console                | File kept for download                                      |
+| `export.cost_center_journal`      | Exporting the cost center journal as CSV in the console                                            | CSV kept for download, archived under `export/cost-centers` |
 
 Not spooled:
 
-- **Customer downloads** (invoice, credit note and offer PDFs in the customer's account) stay instant.
+- **Customer downloads** (invoice, credit note and offer PDFs in the customer's account / customer portal) stay instant.
+- **Ticket attachments** and the **File explorer**'s own downloads stay direct.
 - **Emails sent while finalizing** (issuing, voiding, archiving or billing project time with "notify customer" on) and automatic emails (billing run, offer acceptance) are sent as before. Dunning notices are the exception: issued notices are always emailed through a `document.send` job, also when the dunning job issues them automatically.
 - **Mark as sent** records a manual delivery right away; nothing is sent.
 
-The synchronous printout endpoints stay available for API clients: `POST /admin/billing/inventory/labels`, `GET /admin/billing/inventory/movements/{id}/pdf` and `POST /admin/billing/projects/{projectId}/time-report` still return the PDF in the response.
+The synchronous printout and download endpoints stay available for API clients and PATs: `POST /admin/billing/inventory/labels`, `GET /admin/billing/inventory/movements/{id}/pdf`, `POST /admin/billing/projects/{projectId}/time-report` and the admin `GET` download routes (invoice PDF / credit note / time report / e-invoice, dunning notice PDF, collection case file, offer PDF, supplier invoice document, DATEV export ZIP, accounting exports, receipts, statement files, VAT return CSV, cost center journal CSV) still return the file in the response. Only the console uses the spool routes. Files downloaded synchronously are not archived.
 
 ## Spooling endpoints
 
-| Endpoint                                                              | Scope                               | Response                   |
-| --------------------------------------------------------------------- | ----------------------------------- | -------------------------- |
-| `POST /admin/billing/invoices/{invoiceRefId}/send`                    | `invoices:admin`                    | Invoice with `spoolJobId`  |
-| `POST /admin/billing/invoices/{invoiceRefId}/send-credit-note`        | `invoices:admin`                    | Invoice with `spoolJobId`  |
-| `POST /admin/billing/invoices/{invoiceRefId}/send-letter`             | `invoices:admin` + `letters:admin`  | Invoice with `spoolJobId`  |
-| `POST /admin/billing/invoices/{invoiceRefId}/send-credit-note-letter` | `invoices:admin` + `letters:admin`  | Invoice with `spoolJobId`  |
-| `POST /admin/billing/offers/{id}/send`                                | `offers:admin`                      | Offer with `spoolJobId`    |
-| `POST /admin/billing/offers/{id}/send-letter`                         | `offers:admin` + `letters:admin`    | Offer with `spoolJobId`    |
-| `POST /admin/billing/dunning/notices/{noticeId}/send`                 | `dunning:admin`                     | `{ noticeId, spoolJobId }` |
-| `POST /admin/billing/dunning/notices/{noticeId}/send-letter`          | `dunning:admin` + `letters:admin`   | `{ noticeId, spoolJobId }` |
-| `POST /admin/billing/inventory/labels/spool`                          | `inventory:admin` + `spooler:admin` | `202` spool job            |
-| `POST /admin/billing/inventory/movements/{id}/pdf/spool`              | `inventory:admin` + `spooler:admin` | `202` spool job            |
-| `POST /admin/billing/projects/{projectId}/time-report/spool`          | `projects:admin` + `spooler:admin`  | `202` spool job            |
+| Endpoint                                                                                                                         | Scope                                       | Response                   |
+| -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | -------------------------- |
+| `POST /admin/billing/invoices/{invoiceRefId}/send`                                                                               | `invoices:admin`                            | Invoice with `spoolJobId`  |
+| `POST /admin/billing/invoices/{invoiceRefId}/send-credit-note`                                                                   | `invoices:admin`                            | Invoice with `spoolJobId`  |
+| `POST /admin/billing/invoices/{invoiceRefId}/send-letter`                                                                        | `invoices:admin` + `letters:admin`          | Invoice with `spoolJobId`  |
+| `POST /admin/billing/invoices/{invoiceRefId}/send-credit-note-letter`                                                            | `invoices:admin` + `letters:admin`          | Invoice with `spoolJobId`  |
+| `POST /admin/billing/offers/{id}/send`                                                                                           | `offers:admin`                              | Offer with `spoolJobId`    |
+| `POST /admin/billing/offers/{id}/send-letter`                                                                                    | `offers:admin` + `letters:admin`            | Offer with `spoolJobId`    |
+| `POST /admin/billing/dunning/notices/{noticeId}/send`                                                                            | `dunning:admin`                             | `{ noticeId, spoolJobId }` |
+| `POST /admin/billing/dunning/notices/{noticeId}/send-letter`                                                                     | `dunning:admin` + `letters:admin`           | `{ noticeId, spoolJobId }` |
+| `POST /admin/billing/inventory/labels/spool`                                                                                     | `inventory:admin` + `spooler:admin`         | `202` spool job            |
+| `POST /admin/billing/inventory/movements/{id}/pdf/spool`                                                                         | `inventory:admin` + `spooler:admin`         | `202` spool job            |
+| `POST /admin/billing/projects/{projectId}/time-report/spool`                                                                     | `projects:admin` + `spooler:admin`          | `202` spool job            |
+| `POST /admin/billing/invoices/{invoiceRefId}/documents/spool` (body `{ variant }`: `invoice`, `void`, `time_report`, `einvoice`) | `invoices:admin` + `spooler:admin`          | `202` spool job            |
+| `POST /admin/billing/dunning/notices/{noticeId}/pdf/spool`                                                                       | `dunning:admin` + `spooler:admin`           | `202` spool job            |
+| `POST /admin/billing/collection/cases/{caseId}/file/spool` (body `{ kind? }`: `pdf` (default), `json`)                           | `collection:admin` + `spooler:admin`        | `202` spool job            |
+| `POST /admin/billing/offers/{id}/pdf/spool`                                                                                      | `offers:admin` + `spooler:admin`            | `202` spool job            |
+| `POST /admin/billing/supplier-invoices/{id}/document/spool`                                                                      | `supplier_invoices:admin` + `spooler:admin` | `202` spool job            |
+| `POST /admin/billing/datev-exports/{exportId}/download/spool` (body `{ viewTenantId? }`)                                         | `datev:admin` + `spooler:admin`             | `202` spool job            |
+| `POST /admin/billing/accounting/receipts/{storedFileId}/spool` (body `{ viewTenantId? }`)                                        | `accounting_audit:admin` + `spooler:admin`  | `202` spool job            |
+| `POST /admin/billing/accounting/exports/spool` (body `{ kind, from, to, viewTenantId? }`)                                        | `accounting_audit:admin` + `spooler:admin`  | `202` spool job            |
+| `POST /admin/billing/accounting/vat-returns/{id}/csv/spool`                                                                      | `accounting_audit:admin` + `spooler:admin`  | `202` spool job            |
+| `POST /admin/billing/accounting/banking/imports/{id}/file/spool`                                                                 | `accounting_audit:admin` + `spooler:admin`  | `202` spool job            |
+| `POST /admin/billing/cost-centers/bookings/export/spool` (body: journal filters)                                                 | `cost_centers:admin` + `spooler:admin`      | `202` spool job            |
 
-The request checks what it can before a job is created (the document can be sent on this channel, the movement or project exists in the tenant); the label content itself (nothing to print, too many labels, missing company name) is checked by the job, which then fails with that reason.
+The request checks what it can before a job is created (the document can be sent on this channel, the movement, project, invoice, offer, supplier invoice, DATEV export or import exists in the tenant, the requested view tenant is allowed, statutory accounting exports use `viewTenantId=all`, the date range is valid); the job checks access again when it runs (global views may have been revoked meanwhile). The label content itself (nothing to print, too many labels, missing company name) is checked by the job, which then fails with that reason.
+
+### Exports archived in the file explorer
+
+Spooled accounting exports (`export.accounting`: journal / trial balance CSV, GDPdU, FEC, SAF-T, XAF), VAT return CSVs (`export.accounting_vat_return`) and cost center journal CSVs (`export.cost_center_journal`) are also archived in the [File explorer](./file-explorer.md) when the job runs: `export/accounting` for accounting exports and VAT returns, `export/cost-centers` for the cost center journal. Each file is registered in the signed file registry with the storage key `{tenant}/{year}/{timestamp}-{hash}-{name}`, under the exported tenant; exports over all tenants (`viewTenantId=all`, statutory exports, VAT returns) are archived under the requesting tenant. The completed job carries the archive reference. The spool job file itself is removed by the retention like any other job file; the archived copy stays.
 
 ### Document sends
 
@@ -70,19 +97,35 @@ Unit jobs (`spooler.unit`) run in the worker inside the job's tenant. Files are 
 
 The **Spooler** page in the administration lists the tenant's jobs, newest first, with counts per status. Completed printouts can be downloaded there, failed jobs retried and queued jobs cancelled.
 
-Pages that print (labels, movement documents, time reports) spool the printout and download the file automatically once the job completed: the page polls the job (every second at first, then every 3 seconds) for up to 5 minutes. If the job takes longer, the page stops waiting and the file stays available on the Spooler page; a failed or cancelled printout shows its error.
+Pages that print or download admin documents and exports (labels, movement documents, time reports, invoice documents, dunning notices, collection case files, offers, supplier invoice documents, DATEV exports, accounting exports, receipts, statement files, VAT return CSVs, cost center journal CSVs) spool the file and download it automatically once the job completed: the page polls the job (every second at first, then every 3 seconds) for up to 5 minutes. If the job takes longer, the page stops waiting and the file stays available on the Spooler page; a failed or cancelled printout shows its error.
 
 Failed jobs appear in the action center as `decabill.spooler.failed` (Platform) until they are retried or removed by the retention.
 
 ## API
 
-Base path `/admin/billing/spooler/jobs`, admins and managers, PAT scope `spooler:admin`. Downloading, retrying or cancelling a job with a token additionally needs the scopes of the job's domain: `invoices:admin`, `offers:admin` or `dunning:admin` for document sends (plus `letters:admin` for letters), `inventory:admin` for inventory printouts, `projects:admin` for time reports:
+Base path `/admin/billing/spooler/jobs`, admins and managers, PAT scope `spooler:admin`. Downloading, retrying or cancelling a job with a token additionally needs the scopes of the job's domain (the same scope as the route that created it; unknown kinds are refused):
+
+| Kind                                                                                                            | Domain scope                                                                                       |
+| --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `document.send`                                                                                                 | `invoices:admin`, `offers:admin` or `dunning:admin` by document (plus `letters:admin` for letters) |
+| `print.inventory_labels`, `print.inventory_movement`                                                            | `inventory:admin`                                                                                  |
+| `print.project_time_report`                                                                                     | `projects:admin`                                                                                   |
+| `print.invoice_document`                                                                                        | `invoices:admin`                                                                                   |
+| `print.dunning_notice`                                                                                          | `dunning:admin`                                                                                    |
+| `print.collection_case_file`                                                                                    | `collection:admin`                                                                                 |
+| `print.offer_document`                                                                                          | `offers:admin`                                                                                     |
+| `print.supplier_invoice_document`                                                                               | `supplier_invoices:admin`                                                                          |
+| `export.datev_download`                                                                                         | `datev:admin`                                                                                      |
+| `export.accounting`, `export.accounting_vat_return`, `print.accounting_receipt`, `print.accounting_import_file` | `accounting_audit:admin`                                                                           |
+| `export.cost_center_journal`                                                                                    | `cost_centers:admin`                                                                               |
+
+Endpoints:
 
 | Endpoint            | Description                                                                                                                                                       |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET /`             | List (`status`, `kind`, `documentType` (`invoice`, `credit_note`, `offer`, `dunning_notice`), `documentId`, `limit` 1 to 100, default 25, `offset`) with `counts` |
 | `GET /{id}`         | One job                                                                                                                                                           |
-| `GET /{id}/file`    | File of a completed printout (404 when there is none or it was removed)                                                                                           |
+| `GET /{id}/file`    | File of a completed printout or download (404 when there is none or it was removed)                                                                               |
 | `POST /{id}/retry`  | Retry a failed job                                                                                                                                                |
 | `POST /{id}/cancel` | Cancel a queued job                                                                                                                                               |
 
@@ -99,5 +142,7 @@ Full schemas: [Billing Manager OpenAPI](/spec/billing-manager/openapi.yaml).
 - **[Dunning and collection](./dunning.md)** Sending dunning notices
 - **[Inventory](./inventory.md)** Labels and movement documents
 - **[Projects](./projects.md)** Time reports
+- **[Accounting](./accounting.md)** and **[Cost accounting](./cost-accounting.md)** Exports archived in the file explorer
+- **[File explorer](./file-explorer.md)** `export/accounting` and `export/cost-centers`
 - **[Action Center](./action-center.md)** Failed spool jobs
 - **[Background Jobs](../deployment/background-jobs.md)** Queue roles and coordinators

@@ -33,6 +33,7 @@ describe('CustomerProfileEffects', () => {
     customerProfileService = {
       getCustomerProfile: jest.fn(),
       updateCustomerProfile: jest.fn(),
+      updateCurrency: jest.fn(),
     } as never;
 
     TestBed.configureTestingModule({
@@ -89,6 +90,42 @@ describe('CustomerProfileEffects', () => {
 
       updateCustomerProfile$(actions$, customerProfileService).subscribe((result) => {
         expect(result).toEqual(updateCustomerProfileFailure({ error: 'Update failed' }));
+        done();
+      });
+    });
+
+    it('does not touch the billing currency without a currency', (done) => {
+      actions$ = of(updateCustomerProfile({ profile: {} }));
+      customerProfileService.updateCustomerProfile.mockReturnValue(of(mockProfile));
+
+      updateCustomerProfile$(actions$, customerProfileService).subscribe(() => {
+        expect(customerProfileService.updateCurrency).not.toHaveBeenCalled();
+        done();
+      });
+    });
+
+    it('changes the billing currency after the profile when given', (done) => {
+      const withCurrency = { ...mockProfile, billingCurrency: 'USD', effectiveCurrency: 'USD' };
+
+      actions$ = of(updateCustomerProfile({ profile: {}, currency: 'USD' }));
+      customerProfileService.updateCustomerProfile.mockReturnValue(of(mockProfile));
+      customerProfileService.updateCurrency.mockReturnValue(of(withCurrency));
+
+      updateCustomerProfile$(actions$, customerProfileService).subscribe((result) => {
+        expect(customerProfileService.updateCurrency).toHaveBeenCalledWith('USD');
+        expect(result).toEqual(updateCustomerProfileSuccess({ profile: withCurrency }));
+        done();
+      });
+    });
+
+    it('reports a blocked currency change as failure', (done) => {
+      actions$ = of(updateCustomerProfile({ profile: {}, currency: null }));
+      customerProfileService.updateCustomerProfile.mockReturnValue(of(mockProfile));
+      customerProfileService.updateCurrency.mockReturnValue(throwError(() => new Error('Something is still open')));
+
+      updateCustomerProfile$(actions$, customerProfileService).subscribe((result) => {
+        expect(customerProfileService.updateCurrency).toHaveBeenCalledWith(null);
+        expect(result).toEqual(updateCustomerProfileFailure({ error: 'Something is still open' }));
         done();
       });
     });

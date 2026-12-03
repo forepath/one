@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import type { TaxCategory } from '../constants/tax-category.constants';
 import { getStatutoryWithdrawalPeriodDays } from '../constants/withdrawal-policy.config';
@@ -11,6 +12,7 @@ import { ServicePlansRepository } from '../repositories/service-plans.repository
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
+import { minBillableAmount, roundCurrencyAmount } from '../utils/currency-amount.util';
 import {
   PLAN_PRICE_MIGRATE_ADJUSTMENT_KINDS,
   PLAN_PRICE_MIGRATE_CREDIT_REASON,
@@ -21,10 +23,11 @@ import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 import {
   PRICE_RECALC_ADJUSTMENT_KINDS,
   PRICE_RECALC_CREDIT_REASON,
+  currencyPriceRecalcCarrySourceRef,
+  currencyPriceRecalcPrimarySourceRef,
   priceRecalcCarrySourceRef,
   priceRecalcPrimarySourceRef,
 } from '../utils/price-recalc-billing-source-ref.util';
-import { roundMoney } from '../utils/promotion-advantage.util';
 import { normalizeStoredProviderDefaults } from '../utils/provider-env-defaults.utils';
 import { resolveServiceTypeAllowedProviders } from '../utils/provider-selection.utils';
 import {
@@ -32,15 +35,28 @@ import {
   resolveServerTypePriceMonthly,
   resolveSubscriptionBillingBaseOverride,
 } from '../utils/server-type-billing.utils';
+import {
+  BILLING_CURRENCY_PRICING_CONFIG_KEY,
+  type SubscriptionCurrencyPricingSnapshot,
+  extractSubscriptionCurrencyPricing,
+  parseSubscriptionCurrencyPricing,
+  withSubscriptionCurrencyPricing,
+} from '../utils/subscription-currency-pricing.util';
 
 import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import type { PeriodPriceChangeBillingOutcome } from './period-price-change-billing.types';
 import { PricingService } from './pricing.service';
 import { ProviderServerTypesService } from './provider-server-types.service';
 import { SubscriptionConfigChangeBillingService } from './subscription-config-change-billing.service';
+import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
 import { TaxCalculationService } from './tax-calculation.service';
 
-const MIN_BILLABLE_AMOUNT = 0.01;
+/**
+ * Provider catalogs in another currency (e.g. DigitalOcean in USD) are converted into EUR at today's rate, so their EUR
+ * price moves with the exchange rate every day. Changes below this relative threshold are ignored for such plans, so
+ * subscriptions are not migrated (and customers not notified) for daily FX noise.
+ */
+export const FX_CONVERTED_PRICE_RECALC_TOLERANCE = 0.02;
 
 export interface PriceRecalcSubscriptionMigration {
   subscription: SubscriptionEntity;
@@ -49,6 +65,8 @@ export interface PriceRecalcSubscriptionMigration {
   subscriptionNumber?: string;
   productName: string;
   runDate: string;
+  /** Currency of the amounts (the subscription currency; missing = EUR). */
+  currency?: string;
   oldNet: number;
   oldTax: number;
   oldTotal: number;
@@ -96,6 +114,7 @@ export class ServicePlanPriceRecalcService {
     private readonly invoiceTaxContextService: InvoiceTaxContextService,
     private readonly taxCalculationService: TaxCalculationService,
     private readonly billingService: SubscriptionConfigChangeBillingService,
+    @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
   ) {}
 
   async processTenant(runDate: string, changedAt: Date): Promise<ServicePlanPriceRecalcTenantResult> {
@@ -129,7 +148,268 @@ export class ServicePlanPriceRecalcService {
       }
     }
 
+    for (const migration of await this.processCurrencySubscriptions(runDate, changedAt)) {
+      const list = migrationsByUserId[migration.userId] ?? [];
+
+      list.push(migration);
+      migrationsByUserId[migration.userId] = list;
+    }
+
     return { planEvents, migrationsByUserId };
+  }
+
+  /**
+   * Daily refresh of subscriptions in currencies other than EUR (EUR-only tenants: one query, nothing else):
+   *
+   * - `explicit`: the plan's explicit price in the currency was edited (or removed / added) → the new price applies.
+   * - `derived`: today's ECB rate moved at least `FX_CONVERTED_PRICE_RECALC_TOLERANCE` away from the frozen rate →
+   *   the subscription moves to today's rate (smaller moves are FX noise and ignored).
+   *
+   * A change is settled and notified like any other price change (same flow, same notice rules). Negotiated
+   * (`fixed`, offer) prices are never refreshed. Without a rate nothing changes.
+   */
+  async processCurrencySubscriptions(runDate: string, changedAt: Date): Promise<PriceRecalcSubscriptionMigration[]> {
+    if (!this.subscriptionCurrencyPricing) {
+      return [];
+    }
+
+    const subscriptions = await this.subscriptionsRepository.findEligibleForCurrencyPriceRecalc();
+    const migrations: PriceRecalcSubscriptionMigration[] = [];
+
+    for (const subscription of subscriptions) {
+      try {
+        const migration = await this.processCurrencySubscription(subscription, runDate, changedAt);
+
+        if (migration) {
+          migrations.push(migration);
+        }
+      } catch (error) {
+        this.logger.error(
+          `Currency price refresh failed for subscription ${subscription.id}: ${(error as Error).message}`,
+        );
+      }
+    }
+
+    return migrations;
+  }
+
+  private async processCurrencySubscription(
+    subscription: SubscriptionEntity,
+    runDate: string,
+    changedAt: Date,
+  ): Promise<PriceRecalcSubscriptionMigration | null> {
+    const currency = normalizeCurrency(subscription.currency);
+    const pricing = this.subscriptionCurrencyPricing;
+
+    if (currency === DEFAULT_CURRENCY || !pricing) {
+      return null;
+    }
+
+    const plan = subscription.plan ?? (await this.servicePlansRepository.findByIdOrThrow(subscription.planId));
+    const items = await this.subscriptionItemsRepository.findBySubscription(subscription.id);
+    const stored = extractSubscriptionCurrencyPricing(items);
+
+    if (stored?.source === 'fixed') {
+      return null;
+    }
+
+    const eurBase = await resolveSubscriptionBillingBaseOverride(items, this.providerServerTypesService);
+    let fresh: SubscriptionCurrencyPricingSnapshot | null;
+
+    try {
+      fresh = await pricing.buildSnapshot(plan, currency, { eurBase, date: changedAt });
+    } catch (error) {
+      this.logger.warn(`Keeping the ${currency} price of subscription ${subscription.id}: ${(error as Error).message}`);
+
+      return null;
+    }
+
+    if (!fresh) {
+      return null;
+    }
+
+    if (!stored) {
+      // Priced live until now (no snapshot): freeze today's basis without a price change.
+      await this.writeCurrencySnapshot(items, fresh);
+
+      return null;
+    }
+
+    if (!this.currencySnapshotChanged(stored, fresh)) {
+      return null;
+    }
+
+    const activeAddons = await this.subscriptionAddonsRepository.findActiveBySubscriptionId(subscription.id);
+    const addonTotalNet = activeAddons.reduce((sum, addon) => sum + this.parseAddonPrice(addon), 0);
+    const currentPeriodNet = roundCurrencyAmount(
+      (await pricing.applySnapshot(plan, eurBase, stored)) + addonTotalNet,
+      currency,
+    );
+    const newPeriodNet = roundCurrencyAmount(
+      (await pricing.applySnapshot(plan, eurBase, fresh)) + addonTotalNet,
+      currency,
+    );
+    const periodDeltaNet = roundCurrencyAmount(newPeriodNet - currentPeriodNet, currency);
+
+    if (Math.abs(periodDeltaNet) < minBillableAmount(currency)) {
+      await this.writeCurrencySnapshot(items, fresh);
+
+      return null;
+    }
+
+    const remainingPeriodRatio = this.resolveRemainingPeriodRatio(subscription, changedAt);
+    const elapsedPeriodRatio = Math.min(1, Math.max(0, 1 - remainingPeriodRatio));
+    const immediateAdjustmentNet = await this.resolveImmediateAdjustmentNet({
+      plan,
+      subscriptionId: subscription.id,
+      currentPeriodNet,
+      periodDeltaNet,
+      remainingPeriodRatio,
+      elapsedPeriodRatio,
+      currency,
+    });
+    const primarySourceRef = currencyPriceRecalcPrimarySourceRef(runDate, subscription.id);
+    const billingOutcome = await this.billingService.applySettlement({
+      subscription,
+      plan,
+      changedAt,
+      snapshot: { currentPeriodNet, periodDeltaNet, immediateAdjustmentNet },
+      primarySourceRef,
+      carrySourceRef: currencyPriceRecalcCarrySourceRef(runDate, subscription.id),
+      adjustmentKinds: PRICE_RECALC_ADJUSTMENT_KINDS,
+      creditReason: PRICE_RECALC_CREDIT_REASON,
+      description: `Daily price recalculation ${runDate} (${subscription.number})`,
+      creditLineDescription: `Daily price recalculation ${runDate} credit (${subscription.number})`,
+      auditProcess: 'subscription.price_recalc.billing',
+      auditIdKey: 'priceRecalcRef',
+      auditIdValue: primarySourceRef,
+    });
+
+    await this.writeCurrencySnapshot(items, fresh);
+    await this.subscriptionsRepository.update(subscription.id, { statutoryWithdrawalRestartedAt: changedAt });
+
+    const taxContext = await this.invoiceTaxContextService.resolveForUser(subscription.userId);
+    const previousTotals = this.computePeriodTotals(currentPeriodNet, plan, taxContext, currency);
+    const nextTotals = this.computePeriodTotals(newPeriodNet, plan, taxContext, currency);
+
+    return {
+      subscription,
+      planBilling: {
+        billInAdvance: plan.billInAdvance,
+        billingIntervalType: plan.billingIntervalType,
+      },
+      userId: subscription.userId,
+      subscriptionNumber: subscription.number,
+      productName: plan.name,
+      runDate,
+      currency,
+      oldNet: currentPeriodNet,
+      oldTax: previousTotals.tax,
+      oldTotal: previousTotals.total,
+      newNet: newPeriodNet,
+      newTax: nextTotals.tax,
+      newTotal: nextTotals.total,
+      billingOutcome,
+    };
+  }
+
+  /**
+   * Currency pricing basis of a non-EUR subscription for a plan price migration: the frozen one (`stored`) and the one
+   * after the change (`next`). Derived prices keep their frozen rate (they follow the EUR edit); an explicit price in
+   * the currency that was added, edited or removed applies; negotiated (offer) prices stay. Null for EUR (or without
+   * the currency pricing service / a stored basis).
+   */
+  private async commercialCurrencyBasis(
+    subscription: SubscriptionEntity,
+    plan: ServicePlanEntity,
+    eurBase: number | undefined,
+    items: Array<{ configSnapshot?: Record<string, unknown> }>,
+  ): Promise<{
+    pricing: SubscriptionCurrencyPricingService;
+    stored: SubscriptionCurrencyPricingSnapshot;
+    next: SubscriptionCurrencyPricingSnapshot;
+    changed: boolean;
+  } | null> {
+    const currency = normalizeCurrency(subscription.currency);
+    const stored = extractSubscriptionCurrencyPricing(items);
+
+    if (currency === DEFAULT_CURRENCY || !this.subscriptionCurrencyPricing || !stored || stored.source === 'fixed') {
+      return null;
+    }
+
+    let fresh: SubscriptionCurrencyPricingSnapshot | null = null;
+
+    try {
+      fresh = await this.subscriptionCurrencyPricing.buildSnapshot(plan, currency, { eurBase });
+    } catch (error) {
+      this.logger.warn(`Keeping the ${currency} basis of subscription ${subscription.id}: ${(error as Error).message}`);
+    }
+
+    const explicitChanged =
+      !!fresh &&
+      (fresh.source === 'explicit' || stored.source === 'explicit') &&
+      (fresh.source !== stored.source || Math.abs(Number(fresh.amount) - Number(stored.amount)) >= 0.00005);
+    const next = explicitChanged && fresh ? fresh : stored;
+
+    return { pricing: this.subscriptionCurrencyPricing, stored, next, changed: next !== stored };
+  }
+
+  /** Whether a fresh currency pricing basis differs enough from the frozen one to change the price. */
+  private currencySnapshotChanged(
+    stored: SubscriptionCurrencyPricingSnapshot,
+    fresh: SubscriptionCurrencyPricingSnapshot,
+  ): boolean {
+    if (stored.source !== fresh.source) {
+      return true;
+    }
+
+    if (fresh.source === 'explicit') {
+      return Math.abs(Number(stored.amount) - Number(fresh.amount)) >= 0.00005;
+    }
+
+    if (!stored.rate || !fresh.rate) {
+      return false;
+    }
+
+    return Math.abs(fresh.rate - stored.rate) / stored.rate >= FX_CONVERTED_PRICE_RECALC_TOLERANCE;
+  }
+
+  /** Stores the pricing snapshot on the items carrying one (else on the first item). */
+  private async writeCurrencySnapshot(
+    items: Array<{ id: string; configSnapshot?: Record<string, unknown> }>,
+    snapshot: SubscriptionCurrencyPricingSnapshot,
+  ): Promise<void> {
+    const carrying = items.filter((item) =>
+      parseSubscriptionCurrencyPricing(item.configSnapshot?.[BILLING_CURRENCY_PRICING_CONFIG_KEY]),
+    );
+
+    for (const item of carrying.length > 0 ? carrying : items.slice(0, 1)) {
+      await this.subscriptionItemsRepository.updateConfigSnapshot(
+        item.id,
+        withSubscriptionCurrencyPricing(item.configSnapshot, snapshot),
+      );
+    }
+  }
+
+  /** Plan price per period (net) of a subscription in its currency for an EUR infrastructure base. */
+  private async subscriptionPlanNet(
+    subscription: SubscriptionEntity,
+    plan: ServicePlanEntity,
+    eurBase: number | undefined,
+    items: Array<{ configSnapshot?: Record<string, unknown> }>,
+  ): Promise<number> {
+    const currency = normalizeCurrency(subscription.currency);
+
+    if (currency === DEFAULT_CURRENCY || !this.subscriptionCurrencyPricing) {
+      return this.pricingService.calculate(plan, eurBase).totalPrice;
+    }
+
+    return await this.subscriptionCurrencyPricing.planPeriodNet({
+      currency,
+      plan,
+      eurBase,
+      snapshot: extractSubscriptionCurrencyPricing(items),
+    });
   }
 
   /**
@@ -236,6 +516,26 @@ export class ServicePlanPriceRecalcService {
       };
     }
 
+    if (
+      currentPlanBase != null &&
+      currentPlanBase > 0 &&
+      this.providerServerTypesService.isConvertedCatalog?.(provider) &&
+      Math.abs(livePlanBase - currentPlanBase) / currentPlanBase < FX_CONVERTED_PRICE_RECALC_TOLERANCE
+    ) {
+      this.logger.debug(
+        `Skipping service plan ${plan.id}; converted provider price moved less than ${FX_CONVERTED_PRICE_RECALC_TOLERANCE * 100}%`,
+      );
+
+      return {
+        planId: plan.id,
+        planName: plan.name,
+        planUpdated: false,
+        oldPeriodPriceNet,
+        newPeriodPriceNet: oldPeriodPriceNet,
+        migrations: [],
+      };
+    }
+
     const newPeriodPriceNet = this.pricingService.calculate(plan, livePlanBase).totalPrice;
     const planUpdated = !this.sameBasePrice(currentPlanBase, livePlanBase);
 
@@ -293,14 +593,23 @@ export class ServicePlanPriceRecalcService {
     const currentInfraBase = await resolveSubscriptionBillingBaseOverride(items, this.providerServerTypesService);
     const newInfraBase = await this.resolveNewInfraBase(items, provider, providerDefaults, livePlanBase);
     const addonTotalNet = activeAddons.reduce((sum, addon) => sum + this.parseAddonPrice(addon), 0);
-    const currentPeriodNet = roundMoney(
-      this.pricingService.calculate(plan, currentInfraBase).totalPrice + addonTotalNet,
+    // Amounts in the subscription currency (EUR: unchanged EUR calculation).
+    const currency = normalizeCurrency(subscription.currency);
+    const currentPeriodNet = roundCurrencyAmount(
+      (await this.subscriptionPlanNet(subscription, plan, currentInfraBase, items)) + addonTotalNet,
+      currency,
     );
-    const newPeriodNet = roundMoney(this.pricingService.calculate(plan, newInfraBase).totalPrice + addonTotalNet);
-    const periodDeltaNet = roundMoney(newPeriodNet - currentPeriodNet);
+    const newPeriodNet = roundCurrencyAmount(
+      (await this.subscriptionPlanNet(subscription, plan, newInfraBase, items)) + addonTotalNet,
+      currency,
+    );
+    const periodDeltaNet = roundCurrencyAmount(newPeriodNet - currentPeriodNet, currency);
     const currentComparableBase = currentInfraBase ?? this.parseNumeric(plan.basePrice);
 
-    if (Math.abs(periodDeltaNet) < MIN_BILLABLE_AMOUNT && this.sameBasePrice(currentComparableBase, newInfraBase)) {
+    if (
+      Math.abs(periodDeltaNet) < minBillableAmount(currency) &&
+      this.sameBasePrice(currentComparableBase, newInfraBase)
+    ) {
       return null;
     }
 
@@ -313,6 +622,7 @@ export class ServicePlanPriceRecalcService {
       periodDeltaNet,
       remainingPeriodRatio,
       elapsedPeriodRatio,
+      currency,
     });
     const billingOutcome = await this.billingService.applySettlement({
       subscription,
@@ -346,8 +656,8 @@ export class ServicePlanPriceRecalcService {
     });
 
     const taxContext = await this.invoiceTaxContextService.resolveForUser(subscription.userId);
-    const previousTotals = this.computePeriodTotals(currentPeriodNet, plan, taxContext);
-    const nextTotals = this.computePeriodTotals(newPeriodNet, plan, taxContext);
+    const previousTotals = this.computePeriodTotals(currentPeriodNet, plan, taxContext, currency);
+    const nextTotals = this.computePeriodTotals(newPeriodNet, plan, taxContext, currency);
 
     return {
       subscription,
@@ -359,6 +669,7 @@ export class ServicePlanPriceRecalcService {
       subscriptionNumber: subscription.number,
       productName: plan.name,
       runDate,
+      ...(currency !== DEFAULT_CURRENCY ? { currency } : {}),
       oldNet: currentPeriodNet,
       oldTax: previousTotals.tax,
       oldTotal: previousTotals.total,
@@ -382,22 +693,40 @@ export class ServicePlanPriceRecalcService {
     const activeAddons = await this.subscriptionAddonsRepository.findActiveBySubscriptionId(subscription.id);
     const billingBase = await resolveSubscriptionBillingBaseOverride(items, this.providerServerTypesService);
     const addonTotalNet = activeAddons.reduce((sum, addon) => sum + this.parseAddonPrice(addon), 0);
-    const currentPeriodNet = roundMoney(
-      this.pricingService.calculate(previousPlan, billingBase).totalPrice + addonTotalNet,
+    // Amounts in the subscription currency: derived prices follow the EUR edit at the frozen rate; explicit prices
+    // follow an edit of the explicit price in the currency (the job is also enqueued for those, with the unchanged
+    // EUR pricing as `previousPricing`).
+    const currency = normalizeCurrency(subscription.currency);
+    const minBillable = minBillableAmount(currency);
+    const currencyBasis = await this.commercialCurrencyBasis(subscription, plan, billingBase, items);
+    const currentPeriodNet = roundCurrencyAmount(
+      (currencyBasis
+        ? await currencyBasis.pricing.applySnapshot(previousPlan, billingBase, currencyBasis.stored)
+        : await this.subscriptionPlanNet(subscription, previousPlan, billingBase, items)) + addonTotalNet,
+      currency,
     );
-    const newPeriodNet = roundMoney(this.pricingService.calculate(plan, billingBase).totalPrice + addonTotalNet);
-    const periodDeltaNet = roundMoney(newPeriodNet - currentPeriodNet);
+    const newPeriodNet = roundCurrencyAmount(
+      (currencyBasis
+        ? await currencyBasis.pricing.applySnapshot(plan, billingBase, currencyBasis.next)
+        : await this.subscriptionPlanNet(subscription, plan, billingBase, items)) + addonTotalNet,
+      currency,
+    );
+    const periodDeltaNet = roundCurrencyAmount(newPeriodNet - currentPeriodNet, currency);
     const previousTaxCategory = resolvePlanTaxCategory(previousPlan);
     const nextTaxCategory = resolvePlanTaxCategory(plan);
     const taxCategoryChanged = previousTaxCategory !== nextTaxCategory;
 
-    if (Math.abs(periodDeltaNet) < MIN_BILLABLE_AMOUNT && !taxCategoryChanged) {
+    if (Math.abs(periodDeltaNet) < minBillable && !taxCategoryChanged) {
+      if (currencyBasis?.changed) {
+        await this.writeCurrencySnapshot(items as never, currencyBasis.next);
+      }
+
       return null;
     }
 
     let billingOutcome: PeriodPriceChangeBillingOutcome = 'none';
 
-    if (Math.abs(periodDeltaNet) >= MIN_BILLABLE_AMOUNT) {
+    if (Math.abs(periodDeltaNet) >= minBillable) {
       const remainingPeriodRatio = this.resolveRemainingPeriodRatio(subscription, changedAt);
       const elapsedPeriodRatio = Math.min(1, Math.max(0, 1 - remainingPeriodRatio));
       const immediateAdjustmentNet = await this.resolveImmediateAdjustmentNet({
@@ -407,6 +736,7 @@ export class ServicePlanPriceRecalcService {
         periodDeltaNet,
         remainingPeriodRatio,
         elapsedPeriodRatio,
+        currency,
       });
 
       billingOutcome = await this.billingService.applySettlement({
@@ -430,13 +760,17 @@ export class ServicePlanPriceRecalcService {
       });
     }
 
+    if (currencyBasis?.changed) {
+      await this.writeCurrencySnapshot(items as never, currencyBasis.next);
+    }
+
     await this.subscriptionsRepository.update(subscription.id, {
       statutoryWithdrawalRestartedAt: changedAt,
     });
 
     const taxContext = await this.invoiceTaxContextService.resolveForUser(subscription.userId);
-    const previousTotals = this.computePeriodTotals(currentPeriodNet, previousPlan, taxContext);
-    const nextTotals = this.computePeriodTotals(newPeriodNet, plan, taxContext);
+    const previousTotals = this.computePeriodTotals(currentPeriodNet, previousPlan, taxContext, currency);
+    const nextTotals = this.computePeriodTotals(newPeriodNet, plan, taxContext, currency);
 
     return {
       subscription,
@@ -448,6 +782,7 @@ export class ServicePlanPriceRecalcService {
       subscriptionNumber: subscription.number,
       productName: plan.name,
       runDate,
+      ...(currency !== DEFAULT_CURRENCY ? { currency } : {}),
       oldNet: currentPeriodNet,
       oldTax: previousTotals.tax,
       oldTotal: previousTotals.total,
@@ -517,8 +852,9 @@ export class ServicePlanPriceRecalcService {
     periodDeltaNet: number;
     remainingPeriodRatio: number;
     elapsedPeriodRatio: number;
+    currency?: string;
   }): Promise<number> {
-    const { plan, currentPeriodNet, periodDeltaNet, remainingPeriodRatio, elapsedPeriodRatio } = params;
+    const { plan, currentPeriodNet, periodDeltaNet, remainingPeriodRatio, elapsedPeriodRatio, currency } = params;
 
     if (plan.billInAdvance === true) {
       const hasUnbilledPeriodCharge = await this.openPositionsRepository.hasUnbilledPeriodChargeForSubscription(
@@ -526,13 +862,13 @@ export class ServicePlanPriceRecalcService {
       );
 
       if (hasUnbilledPeriodCharge) {
-        return roundMoney(-periodDeltaNet * elapsedPeriodRatio);
+        return roundCurrencyAmount(-periodDeltaNet * elapsedPeriodRatio, currency);
       }
 
-      return roundMoney(periodDeltaNet * remainingPeriodRatio);
+      return roundCurrencyAmount(periodDeltaNet * remainingPeriodRatio, currency);
     }
 
-    return roundMoney(currentPeriodNet * elapsedPeriodRatio);
+    return roundCurrencyAmount(currentPeriodNet * elapsedPeriodRatio, currency);
   }
 
   private resolveRemainingPeriodRatio(subscription: SubscriptionEntity, now: Date): number {
@@ -552,6 +888,7 @@ export class ServicePlanPriceRecalcService {
     net: number,
     plan: ServicePlanEntity,
     taxContext: Awaited<ReturnType<InvoiceTaxContextService['resolveForUser']>>,
+    currency?: string,
   ): { tax: number; total: number } {
     const totalGross = this.taxCalculationService.computeLines(
       [
@@ -569,8 +906,8 @@ export class ServicePlanPriceRecalcService {
     ).totalGross;
 
     return {
-      tax: roundMoney(totalGross - net),
-      total: roundMoney(totalGross),
+      tax: roundCurrencyAmount(totalGross - net, currency),
+      total: roundCurrencyAmount(totalGross, currency),
     };
   }
 

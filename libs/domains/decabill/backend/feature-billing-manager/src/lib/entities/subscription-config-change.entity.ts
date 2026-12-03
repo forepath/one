@@ -25,6 +25,11 @@ export interface SubscriptionConfigChangeRequestedPayload {
   addAddonIds?: string[];
   removeAddonIds?: string[];
   addonConfigs?: Record<string, Record<string, string>>;
+  /**
+   * Non-EUR subscriptions without a frozen rate (explicit-only pricing basis): today's rate at submit, frozen for the
+   * added addons so provisioning prices them exactly as the accepted preview.
+   */
+  addonCurrencyRate?: { currency: string; rate: number; rateDate: string | null };
 }
 
 /** Frozen billing preview shown to (and accepted by) the customer at submit time. */

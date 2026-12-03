@@ -226,4 +226,102 @@ describe('InvoicePdfService', () => {
       expect(fileStorage.readCustomerInvoiceFile).toHaveBeenCalledWith('sub-1/inv-1.pdf');
     });
   });
+
+  describe('VAT accounting currency (BT-6 / BT-111)', () => {
+    const fx = { findRate: jest.fn() };
+    const withFx = new InvoicePdfService(
+      eInvoiceXmlService,
+      eInvoiceEmbedService,
+      invoicePdfTemplateService,
+      invoicePdfHtmlRendererService,
+      invoicePromotionApplicationsRepository as never,
+      fileStorage as never,
+      storedFileRegistry as never,
+      undefined,
+      undefined,
+      fx as never,
+    );
+    const usdInvoice = { ...invoice, currency: 'USD', issuedAt: new Date('2026-06-01T09:00:00Z') } as InvoiceEntity;
+
+    beforeEach(() => fx.findRate.mockReset());
+
+    it('converts the VAT total into EUR at the invoice date for a DE issuer', async () => {
+      fx.findRate.mockResolvedValue({ rate: 1.1, rateDate: '2026-05-29', source: 'ecb' });
+
+      await expect(withFx.resolveTaxCurrency(usdInvoice, issuer, 19)).resolves.toEqual({
+        code: 'EUR',
+        taxTotal: 17.27,
+      });
+      expect(fx.findRate).toHaveBeenCalledWith('USD', '2026-06-01', 'EUR');
+
+      const { xml } = await withFx.buildStructuredXml(
+        usdInvoice,
+        lineItems,
+        issuer,
+        buyer,
+        purchaseOrderReference,
+        invoicingPeriod,
+      );
+
+      expect(xml).toContain('<ram:TaxCurrencyCode>EUR</ram:TaxCurrencyCode>');
+      expect(xml).toContain('<ram:TaxTotalAmount currencyID="EUR">17.27</ram:TaxTotalAmount>');
+    });
+
+    it('adds nothing (and looks up nothing) for invoices in the VAT currency or unknown issuer countries', async () => {
+      await expect(withFx.resolveTaxCurrency(invoice, issuer, 19)).resolves.toBeUndefined();
+      await expect(
+        withFx.resolveTaxCurrency({ ...invoice, currency: null } as never, issuer, 19),
+      ).resolves.toBeUndefined();
+      await expect(withFx.resolveTaxCurrency(usdInvoice, { country: 'US' }, 19)).resolves.toBeUndefined();
+      expect(fx.findRate).not.toHaveBeenCalled();
+
+      const eur = await withFx.buildStructuredXml(
+        invoice,
+        lineItems,
+        issuer,
+        buyer,
+        purchaseOrderReference,
+        invoicingPeriod,
+      );
+      const plain = await service.buildStructuredXml(
+        invoice,
+        lineItems,
+        issuer,
+        buyer,
+        purchaseOrderReference,
+        invoicingPeriod,
+      );
+
+      expect(eur.xml).toBe(plain.xml);
+      expect(eur.xml).not.toContain('TaxCurrencyCode');
+    });
+
+    it('omits BT-6 / BT-111 without a rate instead of blocking the document', async () => {
+      fx.findRate.mockResolvedValue(null);
+
+      await expect(withFx.resolveTaxCurrency(usdInvoice, issuer, 19)).resolves.toBeUndefined();
+
+      const { xml } = await withFx.buildStructuredXml(
+        usdInvoice,
+        lineItems,
+        issuer,
+        buyer,
+        purchaseOrderReference,
+        invoicingPeriod,
+      );
+
+      expect(xml).not.toContain('TaxCurrencyCode');
+      expect(xml).toContain('<ram:InvoiceCurrencyCode>USD</ram:InvoiceCurrencyCode>');
+    });
+
+    it('uses the national VAT currency of non-euro issuer countries', async () => {
+      fx.findRate.mockResolvedValue({ rate: 0.95, rateDate: '2026-06-01', source: 'ecb' });
+
+      await expect(withFx.resolveTaxCurrency(invoice, { country: 'ch' }, -9.5)).resolves.toEqual({
+        code: 'CHF',
+        taxTotal: -10,
+      });
+      expect(fx.findRate).toHaveBeenCalledWith('EUR', '2026-06-01', 'CHF');
+    });
+  });
 });

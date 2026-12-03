@@ -80,10 +80,13 @@ export class AdminOfferLineEditorComponent implements OnInit, OnChanges {
   @Input({ required: true }) prefix!: string;
   @Input({ required: true }) lines!: OfferFormLineItem[];
   @Input() customerUserId = '';
+  /** Offer currency: service plan lines are EUR-only (subscriptions are billed in EUR). */
+  @Input() currency: string | null | undefined = 'EUR';
 
   @ViewChildren(PlanOrderConfiguratorComponent) private configurators!: QueryList<PlanOrderConfiguratorComponent>;
 
   readonly lineTypes: OfferLineType[] = ['standard', 'article', 'project_template', 'plan_template'];
+
   readonly maxPriceLabel = $localize`:@@featureAdminProjects-maxPriceLabel:Maximum price (net)`;
   readonly fixedPriceLabel = $localize`:@@featureAdminProjects-fixedPriceLabel:Fixed price (net)`;
 
@@ -103,6 +106,11 @@ export class AdminOfferLineEditorComponent implements OnInit, OnChanges {
 
   readonly plansLoading = toSignal(this.servicePlansFacade.getServicePlansLoading$(), { initialValue: false });
   private readonly planPricingRevision = signal(0);
+
+  /** Whether service plan lines can be chosen (offers in EUR only). */
+  planTemplatesAllowed(): boolean {
+    return !this.currency?.trim() || this.currency.trim().toUpperCase() === 'EUR';
+  }
 
   ngOnInit(): void {
     if (this.servicePlans().length === 0) {

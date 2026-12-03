@@ -47,6 +47,7 @@ describe('BILLING_PAT_SCOPES', () => {
     'inventory:admin',
     'accounting_audit:admin',
     'accounting:admin',
+    'cost_centers:admin',
     'websocket:billing:read',
     'websocket:projects:read',
     'websocket:inventory:read',

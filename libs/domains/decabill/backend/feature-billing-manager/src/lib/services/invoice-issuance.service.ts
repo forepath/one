@@ -235,6 +235,9 @@ export class InvoiceIssuanceService {
     if (taxContext.countsTowardOssLedger && isEuMemberState(issued.buyerCountry) && Number(issued.subtotalNet) > 0) {
       await this.ossThresholdService.recordCrossBorderB2cNet({
         netAmount: Number(issued.subtotalNet),
+        currency: issued.currency,
+        invoiceId: issued.id,
+        ...(issued.issuedAt ? { at: new Date(issued.issuedAt) } : {}),
       });
     }
 

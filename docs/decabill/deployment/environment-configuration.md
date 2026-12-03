@@ -213,7 +213,7 @@ Double-entry bookkeeping, bank / processor statement import, VAT returns and sta
 | `BILLING_ACCOUNTING_VAT_BASIS`                    | `invoice` (Soll) or `payment` (Ist)                                                                          | `invoice`                                          |
 | `BILLING_ACCOUNTING_FISCAL_YEAR_START_MONTH`      | First month of the fiscal year (1–12)                                                                        | `BILLING_DATEV_FISCAL_YEAR_START_MONTH` or `1`     |
 | `BILLING_ACCOUNTING_START_DATE`                   | Bookkeeping start (`YYYY-MM-DD`); earlier open items become opening balances                                 | start of the current fiscal year                   |
-| `BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY`          | Ledger currency                                                                                              | `EUR`                                              |
+| `BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY`          | Ledger and reporting currency (known ISO 4217 code); the same for all tenants sharing the books (enforced)   | `EUR`                                              |
 | `BILLING_ACCOUNTING_TIMEZONE`                     | Time zone turning timestamps into booking dates                                                              | `BILLING_DATEV_EXPORT_TIMEZONE` or `Europe/Berlin` |
 | `BILLING_ACCOUNTING_VAT_RETURN_PERIOD`            | Default VAT return period in the console (`month`, `quarter`, `year`)                                        | `month`                                            |
 | `BILLING_ACCOUNTING_FX_SOURCE`                    | `ecb` (fetch reference rates) or `manual`                                                                    | `ecb`                                              |
@@ -230,15 +230,28 @@ Double-entry bookkeeping, bank / processor statement import, VAT returns and sta
 | `BILLING_ISSUER_SIREN`                            | French SIREN (9 digits) — needed for FEC                                                                     | -                                                  |
 | `BILLING_DATEV_EXPORT_INCLUDE_BANK_POSTINGS`      | Include bookings from bank statement lines in DATEV exports (also per tenant: `includeBankPostings`)         | `true`                                             |
 | `BILLING_EINVOICE_FORMAT`                         | Issuer default e-invoice format (see [E-invoice formats](../features/e-invoice-formats.md))                  | by issuer country                                  |
+| `BILLING_DEFAULT_CURRENCY`                        | Default currency for new billing profiles (stored at creation) and landing page prices                       | `EUR`                                              |
 | `BILLING_DOCUMENT_LOGO`                           | PDF logo: base64 `data:` image URI (see [Document branding](../features/document-branding.md))               | no logo                                            |
 | `BILLING_DOCUMENT_BRAND_COLOR`                    | PDF accent color (`#rrggbb`)                                                                                 | `#32a852`                                          |
+
+`BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY`, `BILLING_ACCOUNTING_FX_SOURCE`, `BILLING_ACCOUNTING_ECB_RATES_URL` and `BILLING_ACCOUNTING_FX_CRON` also apply **without accounting**: reports convert foreign-currency documents into the functional currency of the tenant, and the ECB job runs whenever a tenant uses accounting or a non-EUR functional currency, or a document in another currency than EUR exists (EUR-only installations make no outbound call). The first fetch reads the 90-day history feed next to the configured daily feed once (backfill). Rates can be checked, set and fetched on the console page _Exchange rates_ (see [Accounting: exchange rates without accounting](../features/accounting.md#exchange-rates-without-accounting)).
+
+### Cost accounting
+
+Cost centers for internal controlling (see [Cost accounting](../features/cost-accounting.md)). Console settings category **Cost accounting**; works with and without accounting.
+
+| Variable                                   | Description                                                                                                       | Default      |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- | ------------ |
+| `BILLING_COST_CENTER_ALLOCATION_AUTO_RUN`  | Tenant setting: book all active allocation keys for the previous month automatically                              | `false`      |
+| `BILLING_COST_CENTER_ALLOCATION_CRON`      | Schedule of the automatic allocation job (`BILLING_ACCOUNTING_TIMEZONE`, default `Europe/Berlin`); restart needed | `30 3 5 * *` |
+| `BILLING_COST_CENTER_CATCH_UP_INTERVAL_MS` | Interval of the catch-up job booking documents onto cost centers (ms); restart needed                             | `300000`     |
 
 ### Stripe and Payment Processors
 
 | Variable                                       | Description                                                                                                                                                                                    |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `BILLING_DEFAULT_PAYMENT_PROCESSOR`            | Default processor (default `stripe`)                                                                                                                                                           |
-| `BILLING_MIN_CHECKOUT_PAYMENT_AMOUNT`          | Minimum invoice balance for Checkout / PM charges (default `1`). Billing-day and bill-now also hold open positions below this payable total until the next billing day.                        |
+| `BILLING_MIN_CHECKOUT_PAYMENT_AMOUNT`          | Minimum invoice balance for Checkout / PM charges in EUR (default `1`). Billing-day and bill-now also hold open positions below this payable total until the next billing day.                 |
 | `STRIPE_SECRET_KEY`                            | Stripe secret API key                                                                                                                                                                          |
 | `STRIPE_WEBHOOK_SECRET`                        | Stripe webhook signing secret                                                                                                                                                                  |
 | `STRIPE_CHECKOUT_SUCCESS_URL`                  | Redirect after successful checkout                                                                                                                                                             |

@@ -53,6 +53,43 @@ describe('SubscriptionPeriodChargeService', () => {
     expect(billingNotificationPublisher.publishPeriodCharged).toHaveBeenCalled();
   });
 
+  it('open positions carry the subscription currency (EUR rows keep the column default)', async () => {
+    const plan = { billInAdvance: true, billingIntervalType: BillingIntervalType.YEAR };
+    const start = new Date('2026-01-01T00:00:00Z');
+    const end = new Date('2027-01-01T00:00:00Z');
+
+    await service.recordOpenPositionForPeriod(
+      { id: 'sub-1', userId: 'user-1', number: '100', currency: 'USD' } as never,
+      plan,
+      end,
+      start,
+      end,
+    );
+    await service.recordOpenPositionForPeriod(
+      { id: 'sub-2', userId: 'user-1', number: '101', currency: 'EUR' } as never,
+      plan,
+      end,
+      start,
+      end,
+    );
+
+    expect(openPositionsRepository.create).toHaveBeenNthCalledWith(1, {
+      subscriptionId: 'sub-1',
+      userId: 'user-1',
+      description: 'Subscription 100',
+      billUntil: end,
+      skipIfNoBillableAmount: true,
+      currency: 'USD',
+    });
+    expect(openPositionsRepository.create).toHaveBeenNthCalledWith(2, {
+      subscriptionId: 'sub-2',
+      userId: 'user-1',
+      description: 'Subscription 101',
+      billUntil: end,
+      skipIfNoBillableAmount: true,
+    });
+  });
+
   it('arrear due billing uses previous nextBillingAt as billUntil', async () => {
     const nextBillingAt = new Date('2026-02-01T00:00:00Z');
     const subscription = {

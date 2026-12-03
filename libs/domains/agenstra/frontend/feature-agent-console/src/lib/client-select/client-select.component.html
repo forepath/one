@@ -1,6 +1,6 @@
 <div class="client-select">
   @if (selectedClient(); as client) {
-    <fpc-badge variant="info" color="secondary" class="client-select__chip">
+    <fpc-badge variant="info" color="secondary" class="client-select__chip" [disabled]="disabled()">
       <span class="text-truncate">{{ client.name }}</span>
       <button
         type="button"

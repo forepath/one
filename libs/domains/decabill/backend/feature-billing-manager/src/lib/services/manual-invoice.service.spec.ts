@@ -15,6 +15,7 @@ describe('ManualInvoiceService', () => {
   const invoiceLineItemsRepository = {
     deleteByInvoiceId: jest.fn(),
     createMany: jest.fn(),
+    findByInvoiceId: jest.fn().mockResolvedValue([]),
   };
   const subscriptionsRepository = { findByIdOrThrow: jest.fn() };
   const usersRepository = { findByIdForTenant: jest.fn() };
@@ -83,6 +84,7 @@ describe('ManualInvoiceService', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
+    invoiceLineItemsRepository.findByInvoiceId.mockResolvedValue([]);
     usersRepository.findByIdForTenant.mockResolvedValue({ id: 'user-1', email: 'user@example.com' });
     invoicesRepository.findByIdOrThrow.mockResolvedValue(draftInvoice);
     invoiceService.createDraft.mockResolvedValue(draftInvoice);

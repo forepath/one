@@ -614,4 +614,108 @@ describe('SubscriptionConfigChangeService', () => {
   it('rejects subscriptions owned by another user', async () => {
     await expect(service.getEligibility('sub-1', 'other-user')).rejects.toThrow(BadRequestException);
   });
+
+  it('previews in EUR regardless of BILLING_DEFAULT_CURRENCY for EUR subscriptions', async () => {
+    const previous = process.env.BILLING_DEFAULT_CURRENCY;
+
+    process.env.BILLING_DEFAULT_CURRENCY = 'USD';
+
+    try {
+      const preview = await service.preview('sub-1', 'user-1', { serverType: 'cx21' });
+
+      expect(preview.amounts.currency).toBe('EUR');
+      expect(preview.amounts.newPeriodNet).toBe(10);
+    } finally {
+      if (previous === undefined) {
+        delete process.env.BILLING_DEFAULT_CURRENCY;
+      } else {
+        process.env.BILLING_DEFAULT_CURRENCY = previous;
+      }
+    }
+  });
+
+  it('previews non-EUR subscriptions in their currency (frozen plan price, addon in the currency)', async () => {
+    const planPeriodNet = jest
+      .fn()
+      .mockImplementation(async ({ eurBase }: { eurBase: number }) => Math.round(eurBase * 1.1 * 100) / 100);
+    const addonPeriodPriceAtRate = jest.fn().mockResolvedValue(2.2);
+    const addonRateFor = jest.fn().mockResolvedValue({ rate: 1.2, rateDate: '2026-03-14', frozen: true });
+    const usdService = new SubscriptionConfigChangeService(
+      subscriptionsRepository as never,
+      servicePlansRepository as never,
+      subscriptionItemsRepository as never,
+      subscriptionAddonsRepository as never,
+      addonsRepository as never,
+      configChangesRepository as never,
+      promotionRedemptionsRepository as never,
+      openPositionsRepository as never,
+      providerRegistry as never,
+      providerCatalogDispatchService as never,
+      providerServerTypesService as never,
+      new PricingService(),
+      addonService as never,
+      billingNotificationPublisher as never,
+      billingEmailPublisher as never,
+      { planPeriodNet, addonPeriodPriceAtRate, addonRateFor } as never,
+    );
+
+    subscriptionsRepository.findByIdOrThrow.mockResolvedValue({
+      id: 'sub-1',
+      userId: 'user-1',
+      planId: 'plan-1',
+      currency: 'USD',
+      status: SubscriptionStatus.ACTIVE,
+      currentPeriodStart: new Date(Date.now() - HALF_PERIOD_MS),
+      currentPeriodEnd: new Date(Date.now() + HALF_PERIOD_MS),
+    });
+    addonsRepository.findByIds.mockResolvedValue([
+      {
+        id: 'addon-1',
+        key: 'backup',
+        name: 'Backup',
+        isActive: true,
+        compatibleProviders: ['hetzner'],
+        basePrice: '2',
+        priceIntervalType: BillingIntervalType.MONTH,
+        priceIntervalValue: 1,
+      },
+    ]);
+
+    const preview = await usdService.preview('sub-1', 'user-1', { serverType: 'cx21', addAddonIds: ['addon-1'] });
+
+    expect(preview.amounts.currency).toBe('USD');
+    expect(preview.amounts.currentPeriodNet).toBe(5.5);
+    // 10 × 1.1 + 2.20 (addon).
+    expect(preview.amounts.newPeriodNet).toBe(13.2);
+    expect(preview.amounts.periodDeltaNet).toBe(7.7);
+    expect(planPeriodNet).toHaveBeenCalledWith(expect.objectContaining({ currency: 'USD', eurBase: 10 }));
+    expect(addonPeriodPriceAtRate).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'addon-1' }),
+      expect.anything(),
+      'USD',
+      1.2,
+    );
+
+    // Submit freezes the rate on the change so provisioning prices the addon exactly like this preview.
+    await usdService.submit('sub-1', 'user-1', { addAddonIds: ['addon-1'] });
+
+    expect(configChangesRepository.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        requestedPayload: {
+          addAddonIds: ['addon-1'],
+          addonCurrencyRate: { currency: 'USD', rate: 1.2, rateDate: '2026-03-14' },
+        },
+      }),
+    );
+
+    // A snapshot with a frozen rate needs nothing on the change.
+    addonRateFor.mockResolvedValue({ rate: 1.1, rateDate: '2026-03-01', frozen: false });
+    configChangesRepository.create.mockClear();
+
+    await usdService.submit('sub-1', 'user-1', { addAddonIds: ['addon-1'] });
+
+    expect(configChangesRepository.create).toHaveBeenCalledWith(
+      expect.objectContaining({ requestedPayload: { addAddonIds: ['addon-1'] } }),
+    );
+  });
 });

@@ -20,7 +20,9 @@ export type FpcLanguageSwitcherAppearance = 'default' | 'footer';
  *
  * - `appearance="default"` (consoles): link-style trigger with optional translate icon + uppercase locale code.
  * - `appearance="footer"` (landings): soft dark chip (footer-listing style; overridable via `--fpc-lang-footer-btn-*`)
- *   with globe + “Language” label; menu opens upward.
+ *   with an icon (globe by default, `icon` to change it) + the current value (`triggerLabel`, else the label of the
+ *   current option, e.g. `English`); `ariaLabel` names the control (title, and `Language: English` for screen
+ *   readers); menu opens upward. The landing currency picker uses the same chip with its own icon and value.
  *
  * Optional `href` on locale options renders anchor menuitems for full-page locale navigation.
  * Otherwise the consuming app handles `(localeChange)` (reload, route change, runtime i18n).
@@ -43,7 +45,7 @@ export type FpcLanguageSwitcherAppearance = 'default' | 'footer';
         [size]="buttonSize()"
         [btnClass]="triggerBtnClass()"
         [disabled]="disabled()"
-        [ariaLabel]="ariaLabel()"
+        [ariaLabel]="triggerAriaLabel()"
         [title]="ariaLabel()"
       >
         @if (showIcon()) {
@@ -77,8 +79,12 @@ export class FpcLanguageSwitcherComponent {
   readonly disabled = input(false);
   readonly showIcon = input(true);
   readonly ariaLabel = input('Language');
-  /** Visible trigger text for `appearance="footer"` (defaults to `ariaLabel`). */
+  /**
+   * Visible trigger text for `appearance="footer"`; defaults to the label of the current option, then `ariaLabel`.
+   */
   readonly triggerLabel = input<string | null>(null);
+  /** Bootstrap icon class of the trigger (e.g. `bi-cash-coin` for a currency picker); default globe / translate. */
+  readonly icon = input<string | null>(null);
 
   protected readonly buttonSize = computed<FpcButtonSize>(() => this.size());
   protected readonly triggerVariant = computed<FpcButtonVariant>(() =>
@@ -89,8 +95,21 @@ export class FpcLanguageSwitcherComponent {
   );
   protected readonly menuAlignment = computed(() => (this.appearance() === 'footer' ? 'start' : 'end'));
   protected readonly triggerBtnClass = computed(() => (this.appearance() === 'footer' ? 'dropdown-toggle' : null));
-  protected readonly triggerIconClass = computed(() => (this.appearance() === 'footer' ? 'bi-globe' : 'bi-translate'));
-  protected readonly resolvedTriggerLabel = computed(() => this.triggerLabel() ?? this.ariaLabel());
+  protected readonly triggerIconClass = computed(
+    () => this.icon() ?? (this.appearance() === 'footer' ? 'bi-globe' : 'bi-translate'),
+  );
+  protected readonly resolvedTriggerLabel = computed(
+    () =>
+      this.triggerLabel() ?? this.locales().find((option) => option.code === this.locale())?.label ?? this.ariaLabel(),
+  );
+
+  /** Footer chip: the control name with its current value (`Language: English`); default appearance: the name. */
+  protected readonly triggerAriaLabel = computed(() => {
+    const name = this.ariaLabel();
+    const value = this.resolvedTriggerLabel();
+
+    return this.appearance() === 'footer' && value !== name ? `${name}: ${value}` : name;
+  });
 
   protected readonly currentCode = computed(() => {
     const code = this.locale() ?? this.locales()[0]?.code ?? '';

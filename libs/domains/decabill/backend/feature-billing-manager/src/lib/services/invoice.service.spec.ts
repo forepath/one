@@ -5,6 +5,7 @@ import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { TaxCategory } from '../constants/tax-category.constants';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 
+import { EurLimitService } from './eur-limit.service';
 import { InvoiceService } from './invoice.service';
 import { TaxCalculationService } from './tax-calculation.service';
 import { TaxRateConfigService } from './tax-rate-config.service';
@@ -541,6 +542,32 @@ describe('InvoiceService', () => {
 
       expect(response.canPay).toBe(false);
       expect(response.balance).toBe(0.99);
+      expect(response.belowMinimumPayment).toBe(true);
+    });
+
+    it('compares foreign-currency balances with the EUR minimum once the page rates are primed', async () => {
+      const fx = { findRate: jest.fn().mockResolvedValue({ rate: 1.5, rateDate: '2026-12-01', source: 'ecb' }) };
+      // Positional dependencies are unused by mapToResponse; the last one is the EUR limit service.
+      const withLimits = new (InvoiceService as unknown as new (...args: unknown[]) => InvoiceService)(
+        ...Array.from({ length: 25 }, () => ({})),
+        new EurLimitService(fx as never),
+      );
+      const invoice = {
+        id: 'inv-usd',
+        subscriptionId,
+        status: InvoiceStatus.ISSUED,
+        balanceDue: 1.2,
+        currency: 'USD',
+        createdAt: new Date(),
+      } as InvoiceEntity;
+
+      await withLimits.primePaymentLimits([invoice, { ...invoice, currency: 'EUR' }]);
+
+      // 1.20 USD = 0.80 EUR < 1 EUR, as in the payment check
+      expect(withLimits.mapToResponse(invoice)).toEqual(
+        expect.objectContaining({ canPay: false, belowMinimumPayment: true }),
+      );
+      expect(fx.findRate).toHaveBeenCalledTimes(1);
     });
 
     it('blocks canPay while auto-payment is in progress', () => {

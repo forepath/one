@@ -104,8 +104,10 @@ export const updateAdminCustomerProfile$ = createEffect(
   (actions$ = inject(Actions), service = inject(AdminCustomerProfilesService)) =>
     actions$.pipe(
       ofType(updateAdminCustomerProfile),
-      switchMap(({ id, dto }) =>
+      switchMap(({ id, dto, currency }) =>
         service.update(id, dto).pipe(
+          // The billing currency has its own endpoint (only while nothing is open).
+          switchMap((profile) => (currency === undefined ? of(profile) : service.updateCurrency(id, currency))),
           map((profile) => updateAdminCustomerProfileSuccess({ profile })),
           catchError((error) => of(updateAdminCustomerProfileFailure({ error: normalizeError(error) }))),
         ),

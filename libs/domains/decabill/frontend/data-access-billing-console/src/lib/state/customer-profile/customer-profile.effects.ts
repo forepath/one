@@ -60,8 +60,12 @@ export const updateCustomerProfile$ = createEffect(
   (actions$ = inject(Actions), customerProfileService = inject(CustomerProfileService)) => {
     return actions$.pipe(
       ofType(updateCustomerProfile),
-      switchMap(({ profile }) =>
+      switchMap(({ profile, currency }) =>
         customerProfileService.updateCustomerProfile(profile).pipe(
+          // The billing currency has its own endpoint (only while nothing is open).
+          switchMap((updatedProfile) =>
+            currency === undefined ? of(updatedProfile) : customerProfileService.updateCurrency(currency),
+          ),
           map((updatedProfile) => updateCustomerProfileSuccess({ profile: updatedProfile })),
           catchError((error) => of(updateCustomerProfileFailure({ error: normalizeError(error) }))),
         ),

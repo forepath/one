@@ -100,6 +100,65 @@ describe('EInvoiceXmlService', () => {
     expect(xml).toContain('<udt:DateTimeString format="102">20260601</udt:DateTimeString>');
   });
 
+  describe('seller contact (BG-6: BT-41 / BT-42 / BT-43)', () => {
+    const build = (seller: Record<string, unknown>) =>
+      service.buildEn16931Xml(
+        invoice,
+        lineItems,
+        seller as never,
+        buyer,
+        purchaseOrderReference,
+        invoicingPeriod,
+        buildInvoiceDocumentOptions(invoice),
+      );
+
+    it('adds DefinedTradeContact between Name and PostalTradeAddress when a contact is configured', () => {
+      const xml = build({
+        ...issuer,
+        contactName: 'Billing team',
+        contactPhone: '+49 30 123456',
+        email: 'billing@forepath.example',
+      });
+      const seller = xml.match(/<ram:SellerTradeParty>[\s\S]*?<\/ram:SellerTradeParty>/)?.[0] ?? '';
+
+      expect(seller).toMatch(
+        /<ram:Name>Forepath GmbH<\/ram:Name>\s*<ram:DefinedTradeContact>\s*<ram:PersonName>Billing team<\/ram:PersonName>\s*<ram:TelephoneUniversalCommunication>\s*<ram:CompleteNumber>\+49 30 123456<\/ram:CompleteNumber>\s*<\/ram:TelephoneUniversalCommunication>\s*<ram:EmailURIUniversalCommunication>\s*<ram:URIID>billing@forepath.example<\/ram:URIID>\s*<\/ram:EmailURIUniversalCommunication>\s*<\/ram:DefinedTradeContact>\s*<ram:PostalTradeAddress>/,
+      );
+    });
+
+    it('leaves documents unchanged without a contact (email alone does not add one)', () => {
+      expect(build({ ...issuer, email: 'billing@forepath.example' })).toBe(build(issuer));
+      expect(build(issuer)).not.toContain('DefinedTradeContact');
+    });
+  });
+
+  describe('VAT accounting currency (BT-6 / BT-111)', () => {
+    const usdInvoice = { ...invoice, currency: 'USD' } as InvoiceEntity;
+    const build = (options = buildInvoiceDocumentOptions(usdInvoice)) =>
+      service.buildEn16931Xml(usdInvoice, lineItems, issuer, buyer, purchaseOrderReference, invoicingPeriod, options);
+
+    it('adds TaxCurrencyCode before InvoiceCurrencyCode and a second TaxTotalAmount after BT-110', () => {
+      const xml = build({ ...buildInvoiceDocumentOptions(usdInvoice), taxCurrency: { code: 'EUR', taxTotal: 17.27 } });
+      const settlement =
+        xml.match(/<ram:ApplicableHeaderTradeSettlement>[\s\S]*<\/ram:ApplicableHeaderTradeSettlement>/)?.[0] ?? '';
+
+      expect(settlement).toMatch(
+        /<ram:TaxCurrencyCode>EUR<\/ram:TaxCurrencyCode>\s*<ram:InvoiceCurrencyCode>USD<\/ram:InvoiceCurrencyCode>/,
+      );
+      expect(settlement).toMatch(
+        /<ram:TaxTotalAmount currencyID="USD">19.00<\/ram:TaxTotalAmount>\s*<ram:TaxTotalAmount currencyID="EUR">17.27<\/ram:TaxTotalAmount>\s*<ram:GrandTotalAmount>/,
+      );
+    });
+
+    it('leaves documents without a tax currency unchanged', () => {
+      const plain = build();
+
+      expect(plain).not.toContain('TaxCurrencyCode');
+      expect(plain.match(/<ram:TaxTotalAmount/g)).toHaveLength(1);
+      expect(build({ ...buildInvoiceDocumentOptions(usdInvoice), taxCurrency: undefined })).toBe(plain);
+    });
+  });
+
   it('uses company name as buyer when set', () => {
     const xml = service.buildEn16931Xml(
       invoice,

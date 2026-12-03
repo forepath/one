@@ -127,6 +127,19 @@ export class ProjectsRepository {
     return parseInt(result?.count ?? '0', 10);
   }
 
+  /** Issued (non-draft) invoices of the project, voided ones included (they were billed in its currency). */
+  async countIssuedInvoices(projectId: string): Promise<number> {
+    const result = await this.repository.manager
+      .createQueryBuilder()
+      .select('COUNT(*)', 'count')
+      .from('billing_invoices', 'inv')
+      .where('inv.project_id = :projectId', { projectId })
+      .andWhere('inv.status <> :draft', { draft: 'draft' })
+      .getRawOne<{ count: string }>();
+
+    return parseInt(result?.count ?? '0', 10);
+  }
+
   async countUnbilledTimeEntries(projectId: string): Promise<number> {
     const result = await this.repository.manager
       .createQueryBuilder()

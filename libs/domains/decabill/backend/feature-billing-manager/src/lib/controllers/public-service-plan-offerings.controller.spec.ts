@@ -1,9 +1,13 @@
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { DataSource } from 'typeorm';
 
 import { BillingIntervalType, ServicePlanEntity } from '../entities/service-plan.entity';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { BillingDocumentTermsConfigService } from '../services/billing-document-terms-config.service';
+import { CurrencyPricingService } from '../services/currency-pricing.service';
+import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
+import { CustomerCurrencyService } from '../services/customer-currency.service';
 import { InvoiceTaxContextService } from '../services/invoice-tax-context.service';
 import { PricingService } from '../services/pricing.service';
 import { ProviderServerTypesService } from '../services/provider-server-types.service';
@@ -31,8 +35,18 @@ describe('PublicServicePlanOfferingsController', () => {
   let findActiveWithServiceType: jest.Mock;
   let findAllActiveWithServiceType: jest.Mock;
   let calculate: jest.Mock;
+  const customerCurrency = { resolve: jest.fn(), tenantDefaultCurrency: jest.fn(() => 'EUR') };
+  const currencyPricing = { priceMany: jest.fn() };
+  const currencyProviders = [
+    CustomerCatalogPricingService,
+    { provide: DataSource, useValue: { query: jest.fn() } },
+    { provide: CurrencyPricingService, useValue: currencyPricing },
+    { provide: CustomerCurrencyService, useValue: customerCurrency },
+  ];
 
   beforeEach(async () => {
+    jest.clearAllMocks();
+    customerCurrency.tenantDefaultCurrency.mockReturnValue('EUR');
     findActiveWithServiceType = jest.fn().mockResolvedValue([planRow]);
     findAllActiveWithServiceType = jest.fn().mockResolvedValue([planRow]);
     calculate = jest.fn().mockReturnValue({
@@ -71,6 +85,7 @@ describe('PublicServicePlanOfferingsController', () => {
         },
         { provide: ProviderServerTypesService, useValue: { getServerTypes: jest.fn().mockResolvedValue([]) } },
         { provide: WithdrawalPolicyService, useValue: new WithdrawalPolicyService() },
+        ...currencyProviders,
       ],
     }).compile();
 
@@ -93,6 +108,7 @@ describe('PublicServicePlanOfferingsController', () => {
       billingIntervalValue: 1,
       billInAdvance: false,
       autoRecalculatePriceDaily: false,
+      currency: 'EUR',
       totalPrice: 12,
       totalGross: 14.28,
       taxRate: 19,
@@ -170,6 +186,7 @@ describe('PublicServicePlanOfferingsController', () => {
         },
         { provide: ProviderServerTypesService, useValue: { getServerTypes } },
         { provide: WithdrawalPolicyService, useValue: new WithdrawalPolicyService() },
+        ...currencyProviders,
       ],
     }).compile();
     const localController = moduleRef.get(PublicServicePlanOfferingsController);
@@ -296,6 +313,7 @@ describe('PublicServicePlanOfferingsController', () => {
           },
           { provide: ProviderServerTypesService, useValue: { getServerTypes } },
           { provide: WithdrawalPolicyService, useValue: new WithdrawalPolicyService() },
+          ...currencyProviders,
         ],
       }).compile();
       const localController = moduleRef.get(PublicServicePlanOfferingsController);
@@ -326,6 +344,60 @@ describe('PublicServicePlanOfferingsController', () => {
     it('throws NotFoundException when no active plans', async () => {
       findAllActiveWithServiceType.mockResolvedValue([]);
       await expect(controller.getCheapest(undefined)).rejects.toBeInstanceOf(NotFoundException);
+    });
+  });
+
+  describe('currency', () => {
+    it('defaults to the tenant default currency and prices in it', async () => {
+      customerCurrency.tenantDefaultCurrency.mockReturnValue('CHF');
+      currencyPricing.priceMany.mockResolvedValue([{ amount: 11.5, currency: 'CHF', source: 'derived' }]);
+
+      const [offering] = await controller.list(undefined, undefined, undefined);
+
+      expect(currencyPricing.priceMany).toHaveBeenCalledWith(
+        'service_plan',
+        [{ targetId: planRow.id, eurAmount: 12 }],
+        'CHF',
+        { allowMissing: true },
+      );
+      expect(offering).toEqual(expect.objectContaining({ currency: 'CHF', totalPrice: 11.5, totalGross: 13.69 }));
+      expect(offering.priceUnavailable).toBeUndefined();
+    });
+
+    it('accepts ?currency= case-insensitively and keeps EUR without any rate lookup', async () => {
+      const [offering] = await controller.list(undefined, undefined, undefined, 'eur');
+
+      expect(offering).toEqual(expect.objectContaining({ currency: 'EUR', totalPrice: 12, totalGross: 14.28 }));
+      expect(currencyPricing.priceMany).not.toHaveBeenCalled();
+    });
+
+    it('flags offerings without a price in the currency', async () => {
+      currencyPricing.priceMany.mockResolvedValue([null]);
+
+      const [offering] = await controller.list(undefined, undefined, undefined, 'USD');
+
+      expect(offering).toEqual(
+        expect.objectContaining({ currency: 'USD', totalPrice: null, totalGross: null, priceUnavailable: true }),
+      );
+    });
+
+    it('rejects unknown currency codes', async () => {
+      await expect(controller.list(undefined, undefined, undefined, 'XYZ')).rejects.toBeInstanceOf(BadRequestException);
+      await expect(controller.getCheapest(undefined, 'XYZ')).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('cheapest prefers offerings with a price in the currency', async () => {
+      const other = { ...planRow, id: '00000000-0000-4000-8000-000000000000', name: 'Basic' } as ServicePlanEntity;
+
+      findAllActiveWithServiceType.mockResolvedValue([other, planRow]);
+      currencyPricing.priceMany.mockImplementation(async (_type: string, items: Array<{ targetId: string }>) =>
+        items.map((item) => (item.targetId === other.id ? null : { amount: 20, currency: 'USD', source: 'derived' })),
+      );
+
+      const result = await controller.getCheapest(undefined, 'USD');
+
+      expect(result.id).toBe(planRow.id);
+      expect(result.currency).toBe('USD');
     });
   });
 });

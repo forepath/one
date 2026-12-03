@@ -12,9 +12,10 @@ import {
   type ActionCenterGroupDraft,
   type ActionCenterSource,
 } from '@forepath/shared/backend';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
+import { AccountingBooksCurrencyService } from '../accounting/services/accounting-books-currency.service';
 import { AccountingConfigService } from '../accounting/services/accounting-config.service';
 import { DatevExportConfigService } from '../services/datev-export-config.service';
 import { TenantsGlobalViewsConfigService } from '../services/tenants-global-views-config.service';
@@ -49,6 +50,7 @@ export class BillingSetupActionSource implements ActionCenterSource {
     T.setupIssuer,
     T.setupIssuerDetails,
     T.setupAccounting,
+    T.setupAccountingCurrency,
     T.setupDatev,
     T.setupFirstCustomer,
     T.accountingUnbooked,
@@ -68,6 +70,7 @@ export class BillingSetupActionSource implements ActionCenterSource {
     private readonly accountingConfig: AccountingConfigService,
     private readonly datevConfig: DatevExportConfigService,
     private readonly globalViews: TenantsGlobalViewsConfigService,
+    @Optional() private readonly booksCurrency?: AccountingBooksCurrencyService,
   ) {
     this.sql = limitActionCenterSql(dataSource);
   }
@@ -79,6 +82,7 @@ export class BillingSetupActionSource implements ActionCenterSource {
     const accountingMissing = this.accountingConfig
       .getMissingCorePrerequisites()
       .filter((key) => key !== 'BILLING_ACCOUNTING_ENABLED');
+    const currencySplit = this.accountingConfig.isEnabled() ? this.currencySplit(tenantId, global) : null;
     const datevEnabled = this.datevConfig.isEnabled();
     const issuerMissing = missingSettings(ISSUER_REQUIRED_SETTINGS);
     const detailsMissing = missingSettings(ISSUER_DETAIL_SETTINGS);
@@ -105,6 +109,11 @@ export class BillingSetupActionSource implements ActionCenterSource {
         { missing: accountingMissing.join(', ') },
       ),
       ...setupGroup(
+        { type: T.setupAccountingCurrency, category: 'setup', severity: 'danger', audience: 'admin' },
+        currencySplit !== null,
+        { currencies: currencySplit ?? '' },
+      ),
+      ...setupGroup(
         { type: T.setupDatev, category: 'setup', severity: 'info', audience: 'admin' },
         datevEnabled && this.datevConfig.resolveForTenant(tenantId) === null,
       ),
@@ -112,6 +121,20 @@ export class BillingSetupActionSource implements ActionCenterSource {
       ...accounting,
       ...datev,
     ];
+  }
+
+  /**
+   * Tenants sharing the books with different functional currencies (postings are blocked): `null` when consistent or
+   * the tenant is not part of the books. Other tenants' ids are only named for tenants with global views.
+   */
+  private currencySplit(tenantId: string, global: boolean): string | null {
+    const state = this.booksCurrency?.state();
+
+    if (!state || state.consistent || !state.groups.some((g) => g.tenantIds.includes(tenantId))) {
+      return null;
+    }
+
+    return state.groups.map((g) => (global ? `${g.currency} (${g.tenantIds.join(', ')})` : g.currency)).join(', ');
   }
 
   private async customerCount(tenantId: string): Promise<number> {
@@ -235,7 +258,7 @@ export class BillingSetupActionSource implements ActionCenterSource {
       // VAT returns are entity-wide: only tenants with global views file them.
       global
         ? (this.sql.query(
-            `SELECT v.id, v.definition_key, v.period_start, v.period_end, v.result_amount, v.updated_at AS at,
+            `SELECT v.id, v.definition_key, v.period_start, v.period_end, v.result_amount, v.currency, v.updated_at AS at,
                     COUNT(*) OVER () AS total
                FROM billing_accounting_vat_returns v
               WHERE v.status = 'draft' AND v.period_end < CURRENT_DATE
@@ -249,6 +272,7 @@ export class BillingSetupActionSource implements ActionCenterSource {
               period_start: string;
               period_end: string;
               result_amount: string | null;
+              currency: string | null;
               at: Date;
               total: string;
             }>
@@ -333,6 +357,8 @@ export class BillingSetupActionSource implements ActionCenterSource {
             periodStart: toDateString(row.period_start),
             periodEnd: toDateString(row.period_end),
             resultAmount: toDecimalString(row.result_amount),
+            // VAT currency of the return; returns computed before it was recorded are in the functional currency.
+            currency: (row.currency || this.accountingConfig.getConfig().functionalCurrency || 'EUR').toUpperCase(),
           },
         })),
       ),

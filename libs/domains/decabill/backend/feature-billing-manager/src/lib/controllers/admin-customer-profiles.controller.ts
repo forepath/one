@@ -10,6 +10,7 @@ import {
   ParseIntPipe,
   ParseUUIDPipe,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
 
@@ -19,6 +20,7 @@ import {
   type PaginatedAdminCustomerProfilesResponseDto,
 } from '../dto/admin-customer-profile.dto';
 import { AddCustomerProfileCustomDataDto, UpdateCustomerProfileCustomDataDto } from '../dto/admin-customer-profile.dto';
+import { UpdateCustomerBillingCurrencyDto } from '../dto/customer-billing-currency.dto';
 import type { CustomerProfileResponseDto } from '../dto/customer-profile-response.dto';
 import { CustomerProfileDto } from '../dto/customer-profile.dto';
 import type { CustomerTrustScoreResponseDto } from '../dto/customer-trust-score.dto';
@@ -62,6 +64,15 @@ export class AdminCustomerProfilesController {
     @Body() dto: CustomerProfileDto,
   ): Promise<CustomerProfileResponseDto> {
     return await this.customerProfilesAdminService.update(id, dto);
+  }
+
+  /** Changes the customer's billing currency (`null` = tenant default); 409 with `blockers` while anything is open. */
+  @Put(':id/currency')
+  async updateCurrency(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Body() dto: UpdateCustomerBillingCurrencyDto,
+  ): Promise<AdminCustomerProfileDetailDto> {
+    return await this.customerProfilesAdminService.changeCurrency(id, dto.currency || null);
   }
 
   @Post(':id/trust-score/recompute')

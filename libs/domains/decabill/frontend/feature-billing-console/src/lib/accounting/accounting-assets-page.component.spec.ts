@@ -18,6 +18,7 @@ describe('AccountingAssetsPageComponent', () => {
     assets$: empty(),
     asset$: empty(),
     assetSchedule$: empty(),
+    functionalCurrency$: new BehaviorSubject<string | null>('CHF'),
     mutating$: new BehaviorSubject(false),
     mutationError$: new BehaviorSubject<string | null>(null),
     lastMutation$: new BehaviorSubject<unknown>(null),
@@ -74,6 +75,9 @@ describe('AccountingAssetsPageComponent', () => {
       key: 'assetSchedule',
       range: { from: `${year}-01-01`, to: `${year}-12-31` },
     });
+    // Asset values are in the functional currency of the books (from the overview).
+    expect(facade.load).toHaveBeenCalledWith({ key: 'overview' });
+    expect(page.money(10)).toContain('CHF');
   });
 
   it('runs the depreciation through the chosen month', () => {

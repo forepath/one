@@ -120,8 +120,8 @@ export interface FpcCrumb {
               >
                 <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
               </fpc-button>
-              @for (item of moreItems(); track item.id) {
-                @if (item.dividerBefore) {
+              @for (item of moreItems(); track item.id; let first = $first) {
+                @if (item.dividerBefore && !first) {
                   <hr class="dropdown-divider" />
                 }
                 <fpc-dropdown-item

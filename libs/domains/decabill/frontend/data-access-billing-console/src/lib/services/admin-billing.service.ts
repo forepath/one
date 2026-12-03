@@ -55,13 +55,19 @@ import type {
 } from '../types/billing.types';
 import type { TaxPreviewRequestDto, TaxPreviewResponse } from '../types/billing.types';
 import type { EffectiveDocumentTerms } from '../types/document-terms.types';
-import type { MarkDocumentSentDto } from '../types/spooler.types';
+import type { MarkDocumentSentDto, SpoolJob } from '../types/spooler.types';
+
+import { AdminSpoolerService } from './admin-spooler.service';
+
+/** Document variants the console spools for an invoice (`POST …/documents/spool`). */
+type InvoiceSpoolDocumentVariant = 'invoice' | 'void' | 'time_report' | 'einvoice';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AdminBillingService {
   private readonly http = inject(HttpClient);
+  private readonly spooler = inject(AdminSpoolerService);
   private readonly environment = inject<Environment>(ENVIRONMENT);
 
   private get apiUrl(): string {
@@ -193,10 +199,9 @@ export class AdminBillingService {
   }
 
   /** Structured e-invoice XML (format of the invoice snapshot). */
+  /** E-invoice XML, rendered by the spooler (the job and its file stay on the Spooler page). */
   downloadInvoiceEinvoice(invoiceRefId: string): Observable<Blob> {
-    return this.http.get(`${this.apiUrl}/admin/billing/invoices/${invoiceRefId}/einvoice`, {
-      responseType: 'blob',
-    });
+    return this.spoolInvoiceDocument(invoiceRefId, 'einvoice');
   }
 
   listAuditLogs(invoiceRefId: string, limit = 20, offset = 0): Observable<PaginatedBillingAuditLogsResponse> {
@@ -346,22 +351,25 @@ export class AdminBillingService {
     return this.http.delete<void>(`${this.apiUrl}/admin/billing/invoices/${invoiceRefId}`);
   }
 
+  /** Invoice PDF, rendered by the spooler (the job and its file stay on the Spooler page). */
   downloadInvoicePdf(invoiceRefId: string): Observable<Blob> {
-    return this.http.get(`${this.apiUrl}/admin/billing/invoices/${invoiceRefId}/pdf`, {
-      responseType: 'blob',
-    });
+    return this.spoolInvoiceDocument(invoiceRefId, 'invoice');
   }
 
+  /** Void document PDF, rendered by the spooler (the job and its file stay on the Spooler page). */
   downloadVoidDocumentPdf(invoiceRefId: string): Observable<Blob> {
-    return this.http.get(`${this.apiUrl}/admin/billing/invoices/${invoiceRefId}/void-document/pdf`, {
-      responseType: 'blob',
-    });
+    return this.spoolInvoiceDocument(invoiceRefId, 'void');
   }
 
+  /** Time report PDF of an invoice, rendered by the spooler (the job and its file stay on the Spooler page). */
   downloadTimeReportPdf(invoiceRefId: string): Observable<Blob> {
-    return this.http.get(`${this.apiUrl}/admin/billing/invoices/${invoiceRefId}/time-report/pdf`, {
-      responseType: 'blob',
-    });
+    return this.spoolInvoiceDocument(invoiceRefId, 'time_report');
+  }
+
+  private spoolInvoiceDocument(invoiceRefId: string, variant: InvoiceSpoolDocumentVariant): Observable<Blob> {
+    return this.spooler.spoolAndDownload(
+      this.http.post<SpoolJob>(`${this.apiUrl}/admin/billing/invoices/${invoiceRefId}/documents/spool`, { variant }),
+    );
   }
 
   getCapabilities(): Observable<BillingCapabilitiesResponse> {
@@ -401,17 +409,16 @@ export class AdminBillingService {
     return this.http.post<TriggerDatevExportResponse>(`${this.apiUrl}/admin/billing/datev-exports`, dto);
   }
 
+  /** DATEV export file, prepared by the spooler (the job and its file stay on the Spooler page). */
   downloadDatevExport(exportId: string, viewTenantId?: string): Observable<Blob> {
-    let httpParams = new HttpParams();
+    const tenant = viewTenantId?.trim();
 
-    if (viewTenantId?.trim()) {
-      httpParams = httpParams.set('viewTenantId', viewTenantId.trim());
-    }
-
-    return this.http.get(`${this.apiUrl}/admin/billing/datev-exports/${exportId}/download`, {
-      params: httpParams,
-      responseType: 'blob',
-    });
+    return this.spooler.spoolAndDownload(
+      this.http.post<SpoolJob>(
+        `${this.apiUrl}/admin/billing/datev-exports/${exportId}/download/spool`,
+        tenant ? { viewTenantId: tenant } : {},
+      ),
+    );
   }
 
   listAdminFiles(params: AdminFileManagerListParams): Observable<AdminFileManagerListResponse> {

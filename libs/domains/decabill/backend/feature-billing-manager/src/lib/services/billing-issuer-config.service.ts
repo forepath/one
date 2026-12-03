@@ -10,6 +10,10 @@ export interface BillingIssuerConfig {
   city: string;
   country: string;
   email?: string;
+  /** Seller contact point (BT-41), e.g. a person or department. */
+  contactName?: string;
+  /** Seller contact telephone (BT-42). */
+  contactPhone?: string;
   bank?: string;
   iban?: string;
   bic?: string;
@@ -43,6 +47,8 @@ export class BillingIssuerConfigService implements OnModuleInit {
       city: process.env.BILLING_ISSUER_CITY ?? '',
       country: process.env.BILLING_ISSUER_COUNTRY ?? 'DE',
       email: process.env.BILLING_ISSUER_EMAIL,
+      contactName: process.env.BILLING_ISSUER_CONTACT_NAME?.trim() || undefined,
+      contactPhone: process.env.BILLING_ISSUER_CONTACT_PHONE?.trim() || undefined,
       bank: process.env.BILLING_ISSUER_BANK,
       iban: process.env.BILLING_ISSUER_IBAN,
       bic: process.env.BILLING_ISSUER_BIC,

@@ -225,6 +225,15 @@
       </fpc-form-field>
     </div>
     <div class="col-12">
+      <framework-catalog-currency-prices
+        targetType="meter"
+        [idPrefix]="prefix + 'MeterPrices'"
+        [eurAmount]="form.defaultUnitPriceNet"
+        [(rows)]="form.prices"
+        [disabled]="disabled === true"
+      />
+    </div>
+    <div class="col-12">
       <fpc-form-switch
         [switchId]="prefix + 'MeterActive'"
         [(ngModel)]="form.isActive"

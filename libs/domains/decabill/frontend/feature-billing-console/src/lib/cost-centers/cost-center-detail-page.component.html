@@ -1,0 +1,313 @@
+<div class="accounting-page border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="cost-center-detail-page">
+  <fpc-page-header [title]="current()?.name ?? ''">
+    <a
+      fpcPageHeaderTitle
+      routerLink="/administration/cost-centers"
+      class="btn btn-sm btn-link text-body-secondary order-first px-1"
+      [title]="backLabel"
+      [attr.aria-label]="backLabel"
+      data-testid="cost-center-back"
+    >
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>
+    </a>
+    @if (current(); as c) {
+      <fpc-badge fpcPageHeaderContext color="light" size="sm"
+        ><span class="font-monospace">{{ c.number }}</span></fpc-badge
+      >
+    }
+    @if (current()?.isDefault) {
+      <fpc-badge fpcPageHeaderContext color="primary" size="sm" i18n="@@featureCostCenters-default">Default</fpc-badge>
+    }
+    @if (current() && !current()!.active) {
+      <fpc-badge fpcPageHeaderContext color="secondary" size="sm" i18n="@@featureCostCenters-inactive"
+        >Inactive</fpc-badge
+      >
+    }
+    <framework-cost-centers-tenant-switch fpcPageHeaderContext />
+  </fpc-page-header>
+  <framework-cost-centers-nav active="overview" />
+  <fpc-summary-bar [columns]="6" data-testid="cost-center-detail-kpis">
+    <fpc-summary-card icon="graph-up-arrow" [label]="incomeLabel" [value]="money(kpis()?.income)" />
+    <fpc-summary-card icon="graph-down-arrow" [label]="expenseLabel" [value]="money(kpis()?.expense)" />
+    <fpc-summary-card
+      icon="calculator"
+      [label]="resultLabel"
+      [tone]="(kpis()?.result ?? 0) < 0 ? 'danger' : 'success'"
+      [value]="money(kpis()?.result)"
+    />
+    <fpc-summary-card icon="percent" [label]="marginLabel" [value]="percent(kpis()?.margin)" />
+    <fpc-summary-card icon="piggy-bank" [label]="budgetLabel" [value]="money(kpis()?.budgetExpense)" />
+    <fpc-summary-card
+      icon="speedometer"
+      [label]="utilisationLabel"
+      [tone]="(kpis()?.budgetUtilisation ?? 0) > 1 ? 'danger' : 'default'"
+      [value]="percent(kpis()?.budgetUtilisation)"
+    />
+  </fpc-summary-bar>
+  <framework-fx-notice [unconverted]="statistics().data?.unconverted" />
+
+  @if (detail().error; as error) {
+    <fpc-alert [flush]="true" variant="danger" [message]="error" />
+  }
+
+  <fpc-list-toolbar
+    [open]="!filtersCollapsed()"
+    (openChange)="filtersCollapsed.set(!$event)"
+    [title]="filtersPanelTitle"
+    [activeCount]="activePeriodFilterCount()"
+    (applied)="filterState.apply()"
+    (cleared)="onResetPeriod()"
+  >
+    <span fpcListToolbarLead class="small text-body-secondary text-truncate">{{ periodLabel() }}</span>
+    <fpc-form-field forId="costCenterDetailFrom" i18n-label="@@featureCostCenters-from" label="From">
+      <fpc-form-control
+        controlId="costCenterDetailFrom"
+        inputType="date"
+        [ngModel]="filterState.draft().from"
+        (ngModelChange)="filterState.patch({ from: $event })"
+        name="costCenterDetailFrom"
+      />
+    </fpc-form-field>
+    <fpc-form-field forId="costCenterDetailTo" i18n-label="@@featureCostCenters-to" label="To">
+      <fpc-form-control
+        controlId="costCenterDetailTo"
+        inputType="date"
+        [ngModel]="filterState.draft().to"
+        (ngModelChange)="filterState.patch({ to: $event })"
+        name="costCenterDetailTo"
+      />
+    </fpc-form-field>
+  </fpc-list-toolbar>
+
+  <div class="accounting-scroll">
+    @if (detail().loading && !current()) {
+      <fpc-empty-state size="sm" loading />
+    } @else if (current(); as c) {
+      <fpc-panel-grid [columns]="3">
+        <fpc-panel [title]="detailsTitle">
+          <fpc-key-value-list [items]="items()" [columns]="1" />
+        </fpc-panel>
+        <fpc-panel [title]="monthlyTitle" [span]="2">
+          <framework-cost-center-chart [loading]="statistics().loading" [chart]="monthlyChart()" />
+        </fpc-panel>
+
+        <fpc-panel [title]="resultTitle" [span]="2">
+          <framework-cost-center-chart [loading]="statistics().loading" [chart]="resultChart()" />
+        </fpc-panel>
+        <fpc-panel [title]="sourceTitle">
+          <framework-cost-center-chart [loading]="statistics().loading" [chart]="sourceChart()" />
+        </fpc-panel>
+
+        <fpc-panel [title]="budgetsTitle" data-testid="cost-center-budgets">
+          @if (!readOnly()) {
+            <div class="d-flex justify-content-end mb-2">
+              <fpc-button variant="secondary" size="sm" (clicked)="openBudget()" data-testid="cost-center-add-budget">
+                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ addBudgetLabel }}
+              </fpc-button>
+            </div>
+          }
+          @if (c.budgets.length === 0) {
+            <p class="small text-body-secondary mb-0" i18n="@@featureCostCenterDetail-noBudgets">No budgets yet.</p>
+          } @else {
+            <table class="accounting-table">
+              <thead>
+                <tr>
+                  <th i18n="@@featureCostCenterDetail-year">Year</th>
+                  <th class="accounting-amount" i18n="@@featureCostCenterDetail-incomeBudget">Income</th>
+                  <th class="accounting-amount" i18n="@@featureCostCenterDetail-expenseBudget">Expense</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (budget of c.budgets; track budget.year) {
+                  <tr>
+                    <td>
+                      {{ budget.year }}
+                      @if (budget.note) {
+                        <i class="bi bi-info-circle text-body-secondary ms-1" [title]="budget.note"></i>
+                      }
+                    </td>
+                    <td class="accounting-amount">{{ money(budget.incomeBudget) }}</td>
+                    <td class="accounting-amount">{{ money(budget.expenseBudget) }}</td>
+                    <td class="text-end text-nowrap">
+                      @if (!readOnly()) {
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-link p-0 me-2"
+                          (click)="openBudget(budget)"
+                          i18n-title="@@featureCostCenterDetail-editBudget"
+                          title="Edit budget"
+                        >
+                          <i class="bi bi-pencil" aria-hidden="true"></i>
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-link p-0 text-danger"
+                          (click)="askDeleteBudget(budget)"
+                          i18n-title="@@featureCostCenterDetail-deleteBudget"
+                          title="Delete budget"
+                        >
+                          <i class="bi bi-trash" aria-hidden="true"></i>
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </fpc-panel>
+        <fpc-panel [title]="assignmentsTitle" data-testid="cost-center-assignments">
+          @if (c.assignments.length === 0) {
+            <p class="small text-body-secondary mb-2" i18n="@@featureCostCenterDetail-noAssignments">
+              Not the default of any master data yet.
+            </p>
+          } @else {
+            <ul class="list-unstyled mb-2">
+              @for (assignment of c.assignments; track assignment.targetType) {
+                <li class="d-flex justify-content-between py-1 border-bottom">
+                  <a
+                    routerLink="/administration/cost-centers/assignments"
+                    [queryParams]="assignmentsLink(assignment.targetType)"
+                    >{{ targetLabel(assignment.targetType) }}</a
+                  >
+                  <span class="text-body-secondary">{{ assignment.count }}</span>
+                </li>
+              }
+            </ul>
+          }
+          @if (!readOnly()) {
+            <a
+              class="small"
+              routerLink="/administration/cost-centers/assignments"
+              i18n="@@featureCostCenterDetail-manageAssignments"
+              >Manage assignments</a
+            >
+          }
+        </fpc-panel>
+        <fpc-panel [title]="childrenTitle">
+          @if (c.children.length === 0) {
+            <p class="small text-body-secondary mb-0" i18n="@@featureCostCenterDetail-noChildren">
+              No sub cost centers.
+            </p>
+          } @else {
+            <ul class="list-unstyled mb-0">
+              @for (child of c.children; track child.id) {
+                <li class="py-1 border-bottom">
+                  <a role="button" tabindex="0" (click)="openChild(child.id)" (keydown.enter)="openChild(child.id)">
+                    <span class="font-monospace me-2">{{ child.number }}</span
+                    >{{ child.name }}
+                  </a>
+                  @if (!child.active) {
+                    <fpc-badge class="ms-2" color="secondary" size="sm" i18n="@@featureCostCenters-inactive"
+                      >Inactive</fpc-badge
+                    >
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </fpc-panel>
+
+        <fpc-panel [title]="bookingsTitle" [span]="3" flush>
+          <fpc-data-table
+            [ariaLabel]="bookingsTitle"
+            [columns]="bookingColumns"
+            [rows]="bookings().data?.items ?? []"
+            paging="server"
+            [total]="bookings().data?.total ?? 0"
+            [(page)]="paging.page"
+            [(pageSize)]="paging.pageSize"
+            [(query)]="paging.search"
+            [loading]="bookings().loading"
+            [error]="bookings().error"
+            refreshable
+            (refresh)="paging.reload()"
+            emptyIcon="journal-text"
+            persistKey="decabill-cost-center-bookings"
+            data-testid="cost-center-detail-bookings"
+          >
+            <span fpcDataTableEmpty i18n="@@featureCostCenterDetail-noBookings"
+              >No bookings in the selected period.</span
+            >
+          </fpc-data-table>
+        </fpc-panel>
+      </fpc-panel-grid>
+    }
+  </div>
+</div>
+
+<fpc-modal [(open)]="budgetOpen" [title]="addBudgetLabel" data-testid="cost-center-budget-modal">
+  @if (mutationError(); as error) {
+    <fpc-alert variant="danger" [message]="error" />
+  }
+  <div class="row g-3 mb-3">
+    <div class="col-sm-4">
+      <fpc-form-field forId="costCenterBudgetYear" i18n-label="@@featureCostCenterDetail-year" label="Year" required>
+        <fpc-form-control
+          controlId="costCenterBudgetYear"
+          inputType="number"
+          [(ngModel)]="budgetForm.year"
+          name="costCenterBudgetYear"
+          data-testid="cost-center-budget-year"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-sm-4">
+      <fpc-form-field
+        forId="costCenterBudgetIncome"
+        i18n-label="@@featureCostCenterDetail-incomeBudgetNet"
+        label="Income budget (net)"
+      >
+        <fpc-form-control
+          controlId="costCenterBudgetIncome"
+          inputType="number"
+          [(ngModel)]="budgetForm.incomeBudget"
+          name="costCenterBudgetIncome"
+          data-testid="cost-center-budget-income"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-sm-4">
+      <fpc-form-field
+        forId="costCenterBudgetExpense"
+        i18n-label="@@featureCostCenterDetail-expenseBudgetNet"
+        label="Expense budget (net)"
+      >
+        <fpc-form-control
+          controlId="costCenterBudgetExpense"
+          inputType="number"
+          [(ngModel)]="budgetForm.expenseBudget"
+          name="costCenterBudgetExpense"
+          data-testid="cost-center-budget-expense"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+  <fpc-form-field forId="costCenterBudgetNote" i18n-label="@@featureCostCenterDetail-note" label="Note">
+    <fpc-form-control controlId="costCenterBudgetNote" [(ngModel)]="budgetForm.note" name="costCenterBudgetNote" />
+  </fpc-form-field>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="mutating() || !budgetValid()"
+      [loading]="mutating()"
+      (clicked)="submitBudget()"
+      data-testid="cost-center-budget-save"
+      i18n="@@featureCostCenters-save"
+      >Save</fpc-button
+    >
+  </div>
+</fpc-modal>
+
+<fpc-confirm-dialog
+  [(open)]="confirmBudgetDeleteOpen"
+  i18n-title="@@featureCostCenterDetail-deleteBudgetTitle"
+  title="Delete budget?"
+  [message]="mutationError() ?? ''"
+  i18n-confirmLabel="@@featureCostCenterDetail-deleteBudgetConfirm"
+  confirmLabel="Delete"
+  danger
+  [busy]="mutating()"
+  (confirmed)="runDeleteBudget()"
+/>

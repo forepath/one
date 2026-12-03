@@ -14,10 +14,14 @@ import {
   UploadedFile,
   UseGuards,
   UseInterceptors,
+  HttpCode,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 
 import { TenantsGlobalViewsConfigService } from '../../services/tenants-global-views-config.service';
+import { SpoolViewTenantDto } from '../../spooler/spool-download.dto';
+import { SpoolDownloadService } from '../../spooler/spool-download.service';
+import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
 import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import { CounterpartyType, JOURNAL_LINK_TYPES, JournalLinkType } from '../constants/accounting.constants';
 import {
@@ -63,6 +67,7 @@ export class AdminAccountingJournalController {
     private readonly reports: AccountingReportsService,
     private readonly exports: AccountingExportService,
     private readonly references: AccountingReferenceService,
+    private readonly spoolDownloads: SpoolDownloadService,
   ) {}
 
   @Get('journal')
@@ -208,6 +213,32 @@ export class AdminAccountingJournalController {
       resolveAccountingScope(this.globalViews, viewTenantId),
       getUserFromRequest(req).userId ?? null,
     );
+  }
+
+  /** Spools a receipt download (console); downloaded from the spooler once the job completed. */
+  @Post('receipts/:storedFileId/spool')
+  @RequireScopes('accounting_audit:admin', 'spooler:admin')
+  @HttpCode(202)
+  async spoolReceipt(
+    @Param('storedFileId', new ParseUUIDPipe({ version: '4' })) storedFileId: string,
+    @Body() dto: SpoolViewTenantDto,
+    @Req() req: RequestWithUser,
+  ): Promise<SpoolJobResponseDto> {
+    return mapSpoolJob(
+      await this.spoolDownloads.accountingReceipt(
+        storedFileId,
+        dto.viewTenantId,
+        getUserFromRequest(req).userId ?? undefined,
+      ),
+    );
+  }
+
+  /** Spools an export (console); archived under export/accounting in the file explorer. */
+  @Post('exports/spool')
+  @RequireScopes('accounting_audit:admin', 'spooler:admin')
+  @HttpCode(202)
+  async spoolExport(@Body() dto: AccountingExportQueryDto, @Req() req: RequestWithUser): Promise<SpoolJobResponseDto> {
+    return mapSpoolJob(await this.spoolDownloads.accountingExport(dto, getUserFromRequest(req).userId ?? undefined));
   }
 
   @Get('receipts/:storedFileId')

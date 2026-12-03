@@ -1,6 +1,6 @@
 <div class="project-milestone-select">
   @if (selectedMilestone(); as milestone) {
-    <fpc-badge variant="info" color="secondary" class="project-milestone-select__chip">
+    <fpc-badge variant="info" color="secondary" class="project-milestone-select__chip" [disabled]="disabled()">
       <span class="text-truncate">{{ milestone.name }}</span>
       <button
         type="button"

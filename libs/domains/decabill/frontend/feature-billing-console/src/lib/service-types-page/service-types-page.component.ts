@@ -57,6 +57,7 @@ import { showBillingModal, watchBillingMutationModalClose } from '../billing-mod
 import { BILLING_MULTI_SELECT_LABELS } from '../billing-multi-select';
 import { getProviderDisplayName } from '../billing-status-labels';
 import { optionalNumberInputValue } from '../optional-number-input.util';
+import { CatalogCurrencyPricesComponent, MeterOverridePriceRows } from '../shared/catalog-currency-prices.component';
 import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
 import { activeState } from '../shared/table-states';
 
@@ -69,6 +70,7 @@ const NONE_PROVIDER_SENTINEL = '';
   selector: 'framework-billing-service-types-page',
   standalone: true,
   imports: [
+    CatalogCurrencyPricesComponent,
     FpcFormTextDirective,
     FpcMultiSelectComponent,
     FpcMoneyPipe,
@@ -210,6 +212,8 @@ export class ServiceTypesPageComponent implements OnInit {
 
   createAttachedMeters: AttachedMeterResponse[] = [];
   editAttachedMeters: AttachedMeterResponse[] = [];
+  /** Currency prices of the meter overrides being edited (per modal and meter). */
+  readonly overridePrices = new MeterOverridePriceRows();
   createMeterAttachMeterId = '';
   createMeterAttachUnitPrice: string | number | null = '';
   createMeterAttachIncludedUsage: string | number | null = '';
@@ -607,6 +611,7 @@ export class ServiceTypesPageComponent implements OnInit {
       .subscribe({
         next: (meters) => {
           this.editAttachedMeters = meters;
+          this.overridePrices.reset('edit');
           this.meterAttachLoading = false;
         },
         error: (error: unknown) => {
@@ -720,6 +725,7 @@ export class ServiceTypesPageComponent implements OnInit {
                 Number.isFinite(includedOverride as number) && includedOverride != null
                   ? includedOverride
                   : item.defaultIncludedUsage,
+              prices: this.overridePrices.payload('create', item.meterId, override != null) ?? item.prices,
             }
           : item,
       );
@@ -737,6 +743,7 @@ export class ServiceTypesPageComponent implements OnInit {
       .updateServiceTypeMeter(this.editForm.id, meter.meterId, {
         unitPriceNet: trimmed ? Number(trimmed) : null,
         includedUsage: includedTrimmed ? Number(includedTrimmed) : null,
+        prices: this.overridePrices.payload('edit', meter.meterId, Boolean(trimmed)),
       })
       .pipe(take(1))
       .subscribe({
@@ -894,6 +901,10 @@ export class ServiceTypesPageComponent implements OnInit {
                   meterId: meter.meterId,
                   unitPriceNet: meter.unitPriceNetOverride ?? undefined,
                   includedUsage: meter.includedUsageOverride ?? undefined,
+                  prices:
+                    meter.unitPriceNetOverride != null
+                      ? (this.overridePrices.payload('create', meter.meterId, true) ?? meter.prices)
+                      : undefined,
                 })
                 .pipe(catchError(() => of(null))),
             ),
@@ -942,6 +953,7 @@ export class ServiceTypesPageComponent implements OnInit {
     this.createSelectedProviders = [NONE_PROVIDER_SENTINEL];
     this.createProviderDefaultsExpanded.set(false);
     this.createAttachedMeters = [];
+    this.overridePrices.reset('create');
     this.resetMeterAttachForm('create');
     this.meterAttachError = null;
   }

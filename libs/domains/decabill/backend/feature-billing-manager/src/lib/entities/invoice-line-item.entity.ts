@@ -52,4 +52,16 @@ export class InvoiceLineItemEntity {
   /** Article position: issuing the invoice raises a withdrawal request for `quantity` of this article. */
   @Column({ type: 'uuid', nullable: true, name: 'inventory_article_id' })
   inventoryArticleId?: string | null;
+
+  /** Service plan the line bills (cost center defaults chain). */
+  @Column({ type: 'uuid', nullable: true, name: 'service_plan_id' })
+  servicePlanId?: string | null;
+
+  /** Addon the line bills (cost center defaults chain). */
+  @Column({ type: 'uuid', nullable: true, name: 'addon_id' })
+  addonId?: string | null;
+
+  /** Explicit cost center (internal controlling only; never rendered on customer documents). */
+  @Column({ type: 'uuid', nullable: true, name: 'cost_center_id' })
+  costCenterId?: string | null;
 }

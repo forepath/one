@@ -1,0 +1,163 @@
+<div class="accounting-page border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="exchange-rates-page">
+  <fpc-page-header [title]="pageTitle" />
+  <fpc-summary-bar [columns]="4" data-testid="exchange-rates-summary">
+    <fpc-summary-card icon="cash-coin" [label]="functionalLabel" [value]="functionalCurrency()" />
+    <fpc-summary-card icon="currency-exchange" [label]="inUseLabel" [value]="inUseCount()" />
+    <fpc-summary-card
+      icon="exclamation-triangle"
+      [label]="missingLabel"
+      [tone]="(overview()?.missingCurrencies?.length ?? 0) > 0 ? 'warning' : 'default'"
+      [value]="missingCount()"
+    />
+    <fpc-summary-card icon="calendar-check" [label]="latestEcbLabel" [value]="latestEcb()" />
+  </fpc-summary-bar>
+
+  @if (overviewError(); as error) {
+    <fpc-alert [flush]="true" variant="danger" [message]="error" />
+  }
+  @if (missingMessage(); as message) {
+    <fpc-alert [flush]="true" variant="warning" [message]="message" data-testid="exchange-rates-missing" />
+  }
+  @if (notice(); as message) {
+    <fpc-alert
+      [flush]="true"
+      variant="success"
+      [dismissible]="true"
+      [message]="message"
+      (closed)="notice.set(null)"
+      data-testid="exchange-rates-notice"
+    />
+  }
+  @if (mutationError(); as error) {
+    @if (!rateModalOpen()) {
+      <fpc-alert [flush]="true" variant="danger" [message]="error" />
+    }
+  }
+  @if (overview(); as o) {
+    @if (o.currencies.length > 0) {
+      <div class="d-flex flex-wrap gap-2 px-3 py-2 border-bottom" data-testid="exchange-rates-currencies">
+        @for (status of o.currencies; track status.currency) {
+          <fpc-badge
+            size="sm"
+            [tone]="status.hasCurrentRate ? 'success' : 'warning'"
+            [icon]="status.hasCurrentRate ? 'check-circle' : 'exclamation-triangle'"
+            >{{ status.currency }}</fpc-badge
+          >
+        }
+      </div>
+    }
+  }
+
+  <fpc-data-table
+    class="flex-grow-1 min-h-0"
+    [ariaLabel]="pageTitle"
+    [columns]="columns"
+    [rows]="rates().data?.items ?? []"
+    paging="server"
+    [total]="rates().data?.total ?? 0"
+    [(page)]="paging.page"
+    [(pageSize)]="paging.pageSize"
+    [(query)]="paging.search"
+    [searchPlaceholder]="searchPlaceholder"
+    [clientSort]="false"
+    persistKey="decabill-exchange-rates"
+    showFilterButton
+    [(filtersOpen)]="filtersOpen"
+    [filtersActive]="filtersActive()"
+    (filtersApplied)="applyFilters()"
+    (filtersCleared)="clearFilters()"
+    [loading]="rates().loading"
+    refreshable
+    (refresh)="reload()"
+    [error]="rates().error"
+    [rowMenu]="rowMenu"
+    (rowAction)="onRowAction($event.row, $event.item.id)"
+    emptyIcon="currency-exchange"
+    data-testid="exchange-rates-table"
+  >
+    @if (canEdit()) {
+      <fpc-button
+        fpcDataTableToolbar
+        variant="primary"
+        iconOnly
+        [disabled]="mutating()"
+        [title]="setRateLabel"
+        [ariaLabel]="setRateLabel"
+        (clicked)="openRateModal()"
+        data-testid="exchange-rates-set"
+      >
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      </fpc-button>
+    }
+    @if (canEdit()) {
+      <fpc-button
+        fpcDataTableToolbar
+        variant="secondary"
+        iconOnly
+        [disabled]="mutating()"
+        [loading]="mutating()"
+        [title]="fetchLabel"
+        [ariaLabel]="fetchLabel"
+        (clicked)="fetchEcb()"
+        data-testid="exchange-rates-fetch"
+      >
+        <i class="bi bi-cloud-download" aria-hidden="true"></i>
+      </fpc-button>
+    }
+
+    <fpc-form-field
+      fpcDataTableFilters
+      forId="fxFilterCurrency"
+      i18n-label="@@featureExchangeRates-currency"
+      label="Currency"
+    >
+      <framework-currency-select inputId="fxFilterCurrency" [allowEmpty]="true" [(currency)]="draft.currency" />
+    </fpc-form-field>
+    <fpc-form-field fpcDataTableFilters forId="fxFilterFrom" i18n-label="@@featureExchangeRates-from" label="From">
+      <fpc-form-control controlId="fxFilterFrom" inputType="date" [(ngModel)]="draft.from" name="fxFilterFrom" />
+    </fpc-form-field>
+    <fpc-form-field fpcDataTableFilters forId="fxFilterTo" i18n-label="@@featureExchangeRates-to" label="To">
+      <fpc-form-control controlId="fxFilterTo" inputType="date" [(ngModel)]="draft.to" name="fxFilterTo" />
+    </fpc-form-field>
+
+    <ng-template fpcTableCell="source" let-row>
+      <fpc-badge size="sm" [tone]="row.source === 'manual' ? 'info' : 'neutral'">{{ sourceLabel(row) }}</fpc-badge>
+    </ng-template>
+
+    <span fpcDataTableEmpty>
+      <fpc-empty-state
+        size="sm"
+        icon="currency-exchange"
+        i18n-message="@@featureExchangeRates-empty"
+        message="No exchange rates stored yet."
+      />
+    </span>
+  </fpc-data-table>
+</div>
+
+<fpc-modal [(open)]="rateModalOpen" [title]="setRateLabel" data-testid="exchange-rates-modal">
+  <fpc-form-field forId="fxRateCurrency" i18n-label="@@featureExchangeRates-currency" label="Currency" required>
+    <framework-currency-select inputId="fxRateCurrency" [excludeCodes]="['EUR']" [(currency)]="rateForm.currency" />
+  </fpc-form-field>
+  <fpc-form-field forId="fxRateDate" i18n-label="@@featureExchangeRates-date" label="Date" required>
+    <fpc-form-control controlId="fxRateDate" inputType="date" [(ngModel)]="rateForm.rateDate" name="fxRateDate" />
+  </fpc-form-field>
+  <fpc-form-field forId="fxRateValue" i18n-label="@@featureExchangeRates-rate" label="Rate (units per 1 EUR)" required>
+    <fpc-form-control
+      controlId="fxRateValue"
+      inputType="number"
+      step="0.000001"
+      min="0"
+      [(ngModel)]="rateForm.rate"
+      name="fxRateValue"
+    />
+  </fpc-form-field>
+  @if (mutationError(); as err) {
+    <fpc-alert variant="danger" [message]="err" />
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button variant="primary" [disabled]="mutating() || !rateFormValid()" (clicked)="submitRate()">
+      <span i18n="@@featureExchangeRates-save">Save</span>
+    </fpc-button>
+  </div>
+</fpc-modal>

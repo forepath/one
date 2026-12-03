@@ -183,4 +183,54 @@ describe('DatevBookingMapperService', () => {
     expect(row[7]).toBe('4900');
     expect(row[10]).toBe('SINV-2026-00001');
   });
+
+  describe('currency columns', () => {
+    it('labels rows in the batch currency without foreign-currency fields', () => {
+      const row = service.mapIssuedLineItem({
+        line: line(),
+        invoice: invoice(),
+        debtorAccount: 10_001,
+        config,
+        scope: DatevExportScope.TENANT,
+      });
+
+      expect(row[2]).toBe('EUR');
+      expect(row.slice(3, 6)).toEqual(['', '', '']);
+    });
+
+    it('fills WKZ Umsatz, Kurs, Basis-Umsatz and WKZ Basis-Umsatz for foreign-currency documents', () => {
+      const row = service.mapIssuedLineItem({
+        line: line({ lineGross: 108.5 }),
+        invoice: invoice(),
+        debtorAccount: 10_001,
+        config,
+        scope: DatevExportScope.TENANT,
+        baseCurrency: 'EUR',
+        fx: { currency: 'usd', rate: 1.085 },
+      });
+
+      expect(row[0]).toBe('108,50');
+      expect(row[2]).toBe('USD');
+      expect(row[3]).toBe('1,085');
+      expect(row[4]).toBe('100,00');
+      expect(row[5]).toBe('EUR');
+    });
+
+    it('converts voids and partial credits the same way', () => {
+      const voided = service.mapVoidedLineItem({
+        line: line({ lineGross: 21.7 }),
+        invoice: invoice(),
+        debtorAccount: 10_001,
+        config,
+        scope: DatevExportScope.TENANT,
+        voidedAt: new Date('2026-02-01T00:00:00Z'),
+        fx: { currency: 'USD', rate: 1.085 },
+      });
+
+      expect(voided[1]).toBe('H');
+      expect(voided[2]).toBe('USD');
+      expect(voided[4]).toBe('20,00');
+      expect(voided[5]).toBe('EUR');
+    });
+  });
 });

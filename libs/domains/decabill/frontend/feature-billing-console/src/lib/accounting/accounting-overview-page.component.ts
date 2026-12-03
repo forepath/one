@@ -50,9 +50,11 @@ import {
   type FpcKeyValueItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { isKnownCurrency, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 
 import { formatBillingDate, formatBillingDateTime } from '../billing-format';
 import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
+import { CurrencySelectComponent } from '../shared/currency-select.component';
 
 import { AccountingNavComponent } from './accounting-nav.component';
 import { AccountingTenantSwitchComponent } from './accounting-tenant-switch.component';
@@ -91,6 +93,7 @@ interface FxForm {
   standalone: true,
   imports: [
     CommonModule,
+    CurrencySelectComponent,
     FormsModule,
     FpcAlertComponent,
     FpcBadgeComponent,
@@ -574,7 +577,9 @@ export class AccountingOverviewPageComponent implements OnInit {
   }
 
   fxFormValid(): boolean {
-    return /^[A-Za-z]{3}$/.test(this.fxForm.currency.trim()) && !!this.fxForm.rateDate && Number(this.fxForm.rate) > 0;
+    const currency = normalizeCurrency(this.fxForm.currency, '');
+
+    return isKnownCurrency(currency) && currency !== 'EUR' && !!this.fxForm.rateDate && Number(this.fxForm.rate) > 0;
   }
 
   submitFxRate(): void {
@@ -583,7 +588,7 @@ export class AccountingOverviewPageComponent implements OnInit {
     this.facade.mutate({
       kind: 'setFxRate',
       dto: {
-        currency: this.fxForm.currency.trim().toUpperCase(),
+        currency: normalizeCurrency(this.fxForm.currency, ''),
         rateDate: this.fxForm.rateDate,
         rate: Number(this.fxForm.rate),
       },

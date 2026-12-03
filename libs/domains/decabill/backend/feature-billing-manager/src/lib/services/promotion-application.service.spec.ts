@@ -187,4 +187,84 @@ describe('PromotionApplicationService', () => {
       }),
     );
   });
+
+  describe('fixed-amount credit currency', () => {
+    const chargeLines = [{ description: 'Charge', quantity: 1, unitPriceNet: 100, taxCategory: TaxCategory.STANDARD }];
+    const fixed = (overrides: Record<string, unknown> = {}) =>
+      buildRedemption({
+        remainingAmountNet: '30.0000',
+        remainingBillingPeriods: null,
+        promotion: {
+          isActive: true,
+          advantageType: PromotionAdvantageType.FIXED_AMOUNT_NET,
+          advantageConfig: { amountNet: 30 },
+          applicablePlanIds: null,
+        },
+        ...overrides,
+      });
+
+    it('EUR credit on an EUR subscription is applied as before (no currency anywhere = EUR)', async () => {
+      promotionRedemptionsRepository.findActiveBySubscription.mockResolvedValue([fixed()]);
+
+      const result = await service.calculatePromotions({
+        userId: 'user-1',
+        subscriptionId: 'sub-1',
+        chargeLines,
+        defaultTaxCategory: TaxCategory.STANDARD,
+      });
+
+      expect(result.applications).toEqual([expect.objectContaining({ amountAppliedNet: 30 })]);
+      expect(result.adjustedSubtotalNet).toBe(70);
+    });
+
+    it('uses credit in the currency it was redeemed in (charge currency from the subscription)', async () => {
+      promotionRedemptionsRepository.findActiveBySubscription.mockResolvedValue([
+        fixed({ currency: 'USD', subscription: { planId: 'plan-1', currency: 'USD' } }),
+      ]);
+
+      const result = await service.calculatePromotions({
+        userId: 'user-1',
+        subscriptionId: 'sub-1',
+        chargeLines,
+        defaultTaxCategory: TaxCategory.STANDARD,
+      });
+
+      expect(result.adjustedSubtotalNet).toBe(70);
+    });
+
+    it('never applies credit to a charge in another currency', async () => {
+      promotionRedemptionsRepository.findActiveBySubscription.mockResolvedValue([
+        fixed({ currency: 'USD', subscription: { planId: 'plan-1', currency: 'USD' } }),
+      ]);
+
+      const result = await service.calculatePromotions({
+        userId: 'user-1',
+        subscriptionId: 'sub-1',
+        chargeLines,
+        defaultTaxCategory: TaxCategory.STANDARD,
+        currency: 'EUR',
+      });
+
+      expect(result.applications).toHaveLength(0);
+      expect(result.redemptionUpdates).toHaveLength(0);
+      expect(result.adjustedSubtotalNet).toBe(100);
+    });
+
+    it('free days are applied regardless of the redemption currency (they scale with the charge)', async () => {
+      promotionRedemptionsRepository.findActiveBySubscription.mockResolvedValue([
+        buildRedemption({ currency: 'USD', remainingBillingPeriods: null }),
+      ]);
+
+      const result = await service.calculatePromotions({
+        userId: 'user-1',
+        subscriptionId: 'sub-1',
+        chargeLines,
+        defaultTaxCategory: TaxCategory.STANDARD,
+        chargePeriod: { start: new Date('2026-01-01T00:00:00Z'), end: new Date('2026-01-31T00:00:00Z') },
+        currency: 'EUR',
+      });
+
+      expect(result.applications).toEqual([expect.objectContaining({ amountAppliedNet: 100 })]);
+    });
+  });
 });

@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, ConflictException } from '@nestjs/common';
 
 import { AccountingAccountType, JournalEntryKind, JournalSourceType } from '../constants/accounting.constants';
 import { AccountingAccountEntity } from '../entities/accounting-account.entity';
@@ -155,6 +155,36 @@ describe('AccountingJournalService', () => {
 
     expect(result).toEqual({ entry: existing, created: false });
     expect(manager.query).not.toHaveBeenCalled();
+  });
+
+  describe('one functional currency per set of books', () => {
+    it('refuses new postings while the tenants of the books disagree (existing entries are still returned)', async () => {
+      const booksCurrency = {
+        assertConsistent: jest.fn(() => {
+          throw new ConflictException('Posting is blocked');
+        }),
+      };
+      const guarded = new AccountingJournalService({} as never, fiscalYears as never, booksCurrency as never);
+
+      await expect(guarded.post(base, manager as never)).rejects.toBeInstanceOf(ConflictException);
+      expect(saved[AccountingJournalEntryEntity.name]).toBeUndefined();
+
+      const existing = { id: 'je-old' };
+
+      manager.getRepository(AccountingJournalEntryEntity).findOne.mockResolvedValueOnce(existing as never);
+      await expect(guarded.post({ ...base, idempotencyKey: 'k' }, manager as never)).resolves.toEqual({
+        entry: existing,
+        created: false,
+      });
+    });
+
+    it('posts when the books are consistent', async () => {
+      const booksCurrency = { assertConsistent: jest.fn() };
+      const guarded = new AccountingJournalService({} as never, fiscalYears as never, booksCurrency as never);
+
+      await expect(guarded.post(base, manager as never)).resolves.toEqual(expect.objectContaining({ created: true }));
+      expect(booksCurrency.assertConsistent).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('stores deduplicated links with the entry', async () => {

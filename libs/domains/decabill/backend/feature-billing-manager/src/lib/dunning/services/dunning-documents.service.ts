@@ -226,7 +226,9 @@ export class DunningDocumentsService {
         amount: formatAmount(s.amount),
       })),
       flatFeeNote: data.charges.flatFeeApplied
-        ? `The flat fee of ${formatAmount(DUNNING_FLAT_FEE_AMOUNT)} EUR (§ 288 (5) BGB) is to be offset against the costs of legal pursuit.`
+        ? data.currency.toUpperCase() === 'EUR'
+          ? `The flat fee of ${formatAmount(data.charges.flatFeeAmount)} EUR (§ 288 (5) BGB) is to be offset against the costs of legal pursuit.`
+          : `The flat fee of ${formatAmount(data.charges.flatFeeAmount)} ${data.currency} (equivalent of ${formatAmount(DUNNING_FLAT_FEE_AMOUNT)} EUR, § 288 (5) BGB) is to be offset against the costs of legal pursuit.`
         : null,
       authenticityShortSha,
     });
@@ -318,7 +320,11 @@ export class DunningDocumentsService {
       charges: {
         open: Number(collectionCase.chargesAmount),
         flatFeeApplied: dunningCase?.flatFeeApplied ?? false,
-        flatFeeAmount: dunningCase?.flatFeeApplied ? DUNNING_FLAT_FEE_AMOUNT : 0,
+        // In the invoice currency as charged on the notice (a EUR flat fee converted at the notice date).
+        flatFeeAmount: dunningCase?.flatFeeApplied
+          ? Math.round(notices.reduce((sum, n) => sum + Number(n.flatFeeAmount ?? 0), 0) * 100) / 100 ||
+            DUNNING_FLAT_FEE_AMOUNT
+          : 0,
       },
       claimTotal:
         Math.round((Number(collectionCase.principalAmount) + Number(collectionCase.chargesAmount)) * 100) / 100,

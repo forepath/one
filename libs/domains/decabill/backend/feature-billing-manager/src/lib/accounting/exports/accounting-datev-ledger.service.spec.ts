@@ -87,6 +87,7 @@ describe('AccountingDatevLedgerService', () => {
         taxRate: '19',
         taxRole: 'base',
         serviceDate: '2026-03-10',
+        costCenter: 'CC-100',
       },
       { accountId: 'vat', debit: '0', credit: '19', taxCodeId: 'tc-std', taxRate: '19', taxRole: 'tax' },
       {
@@ -132,7 +133,9 @@ describe('AccountingDatevLedgerService', () => {
     ]);
     expect(domestic[114]).toBe('10032026');
     expect(domestic[113]).toBe('1');
-    expect(domestic[36]).toBe('acme');
+    // KOST1 = cost center of the line, KOST2 = tenant (unified export).
+    expect(domestic[36]).toBe('CC-100');
+    expect(domestic[37]).toBe('acme');
     expect(domestic[13]).toBe('[acme] Invoice INV-2026-00001');
     expect(domestic[19]).toBe('BEDI "belege/INV-1.pdf"');
     expect([oss[0], oss[7], oss[39], oss[40]]).toEqual(['119,00', '8331', 'AT', '19,00']);

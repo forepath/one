@@ -6,6 +6,8 @@ import {
   AdminBillNowService,
   BackorderRetryJobHandler,
   BillingTenantService,
+  CostCenterAllocationService,
+  CostCenterLedgerService,
   type AdminBillNowCoordinatorPayload,
   DatevExportConfigService,
   DatevExportJobHandler,
@@ -105,6 +107,8 @@ export class BillingJobsProcessor extends WorkerHost {
     private readonly accountingConfig: AccountingConfigService,
     private readonly spooler: SpoolerService,
     private readonly dunning: DunningService,
+    private readonly costCenterLedger: CostCenterLedgerService,
+    private readonly costCenterAllocation: CostCenterAllocationService,
   ) {
     super();
   }
@@ -141,11 +145,20 @@ export class BillingJobsProcessor extends WorkerHost {
       case BillingJobName.ACCOUNTING_CATCH_UP_COORDINATOR:
         await this.accountingCatchUp.run();
         break;
+      case BillingJobName.COST_CENTER_CATCH_UP_COORDINATOR:
+        // Per tenant: amounts are converted into the tenant's own functional currency (tenant-scoped setting).
+        await this.forEachConfiguredTenant(async (tenantId) => {
+          await this.costCenterLedger.catchUp(tenantId);
+        });
+        break;
+      case BillingJobName.COST_CENTER_ALLOCATION_COORDINATOR:
+        await this.forEachConfiguredTenant(async (tenantId) => {
+          await this.costCenterLedger.catchUp(tenantId);
+          await this.costCenterAllocation.autoRun(tenantId);
+        });
+        break;
       case BillingJobName.ACCOUNTING_FX_RATES_COORDINATOR:
-        if (this.accountingConfig.isEnabled()) {
-          await this.accountingFx.fetchEcbRates();
-        }
-
+        await this.fetchExchangeRatesWhenNeeded();
         break;
       case BillingJobName.ACCOUNTING_PROCESSOR_SYNC_COORDINATOR:
         await this.accountingProcessorSync.syncAll();
@@ -368,6 +381,24 @@ export class BillingJobsProcessor extends WorkerHost {
       ...options,
       payload: { ...options.payload, tenantId },
     });
+  }
+
+  /**
+   * ECB rates are fetched when any tenant uses accounting, a non-EUR functional currency or a non-EUR default billing
+   * currency, or non-EUR data exists (EUR-only installations make no outbound call).
+   */
+  private async fetchExchangeRatesWhenNeeded(): Promise<void> {
+    let accounting = false;
+    const functionalCurrencies: string[] = [];
+
+    await this.forEachConfiguredTenant(async () => {
+      accounting ||= this.accountingConfig.isEnabled();
+      functionalCurrencies.push(this.accountingFx.functionalCurrency(), process.env.BILLING_DEFAULT_CURRENCY || 'EUR');
+    });
+
+    if (accounting || (await this.accountingFx.ratesNeeded(functionalCurrencies))) {
+      await this.accountingFx.fetchEcbRates();
+    }
   }
 
   private async forEachConfiguredTenant(run: (tenantId: string) => Promise<void>): Promise<void> {

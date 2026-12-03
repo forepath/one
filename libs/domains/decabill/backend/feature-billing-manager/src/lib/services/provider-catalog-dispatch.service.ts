@@ -37,6 +37,11 @@ export class ProviderCatalogDispatchService {
     return module.getServerTypes(providerDefaults);
   }
 
+  /** Declared currency of a provider's catalog prices (upper-case; EUR when the module declares none). */
+  catalogCurrency(providerId: string): string {
+    return (this.providerModuleRegistry.get(providerId)?.catalogCurrency || 'EUR').trim().toUpperCase();
+  }
+
   async checkAvailability(
     provider: string,
     region: string,

@@ -241,6 +241,14 @@
     </div>
   </div>
   <ng-container *ngTemplateOutlet="profileFields; context: { form: editForm, prefix: 'edit' }"></ng-container>
+  <framework-billing-currency-field
+    class="d-block mt-3"
+    controlId="editBillingCurrency"
+    [(currency)]="editCurrency"
+    [changeable]="editCurrencyChangeable"
+    [blockers]="editCurrencyBlockers"
+    [disabled]="(updating$ | async) === true"
+  />
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"

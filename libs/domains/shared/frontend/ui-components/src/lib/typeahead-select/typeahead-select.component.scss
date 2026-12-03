@@ -69,6 +69,21 @@
   }
 }
 
+// Disabled / read-only: the whole strip (search glyph, input, clear) takes the disabled control surface, not only the
+// input, so the glyph does not stay on the light background beside a grey field. Projected selection chips follow
+// through `fpc-badge [disabled]` at the call site.
+:host(.fpc-typeahead-select--disabled) .fpc-typeahead-select__input-group {
+  background-color: var(--bs-secondary-bg);
+
+  i.bi-search {
+    color: var(--bs-secondary-color);
+  }
+}
+
+:host(.fpc-typeahead-select--disabled) .fpc-typeahead-select__clear {
+  pointer-events: none;
+}
+
 // Doubled class: outranks the global control tier (`.form-control…form-control-sm` sets the full tier height, which
 // made the bordered strip two border widths taller than the fields beside it).
 .fpc-typeahead-select__input.fpc-typeahead-select__input.fpc-typeahead-select__input {

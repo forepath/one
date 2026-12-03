@@ -1,6 +1,7 @@
 import { BadRequestException, NotFoundException, StreamableFile } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
+import { AccountingFxService } from '../accounting/services/accounting-fx.service';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { OfferProfileSummaryService } from '../offers/services/offer-profile-summary.service';
 import { InvoicesRepository } from '../repositories/invoices.repository';
@@ -31,6 +32,7 @@ describe('InvoicesController', () => {
     Pick<
       InvoiceService,
       | 'mapToResponse'
+      | 'primePaymentLimits'
       | 'getDetail'
       | 'getDetailForUser'
       | 'getPdfBuffer'
@@ -40,7 +42,7 @@ describe('InvoicesController', () => {
     >
   >;
   let usersBillingDayRepository: jest.Mocked<Pick<UsersBillingDayRepository, 'getEffectiveBillingDayForUser'>>;
-  let invoiceCreationService: jest.Mocked<Pick<InvoiceCreationService, 'getUnbilledTotalForUser'>>;
+  let invoiceCreationService: jest.Mocked<Pick<InvoiceCreationService, 'getUnbilledTotalsForUser'>>;
   let subscriptionService: jest.Mocked<Pick<SubscriptionService, 'getSubscription'>>;
   let subscriptionsRepository: jest.Mocked<Pick<SubscriptionsRepository, 'findByIdOrThrow'>>;
   let paymentOrchestrationService: jest.Mocked<
@@ -63,6 +65,7 @@ describe('InvoicesController', () => {
       findByIdAndSubscriptionId: jest.fn(),
     };
     invoiceService = {
+      primePaymentLimits: jest.fn().mockResolvedValue(undefined),
       mapToResponse: jest.fn((inv) => ({
         id: inv.id,
         subscriptionId: inv.subscriptionId,
@@ -82,7 +85,7 @@ describe('InvoicesController', () => {
       getEffectiveBillingDayForUser: jest.fn().mockResolvedValue(10),
     };
     invoiceCreationService = {
-      getUnbilledTotalForUser: jest.fn().mockResolvedValue(0),
+      getUnbilledTotalsForUser: jest.fn().mockResolvedValue([]),
     };
     subscriptionService = {
       getSubscription: jest.fn().mockResolvedValue({ id: subscriptionId, userId }),
@@ -109,6 +112,16 @@ describe('InvoicesController', () => {
         { provide: PaymentOrchestrationService, useValue: paymentOrchestrationService },
         { provide: SubscriptionsRepository, useValue: subscriptionsRepository },
         { provide: OfferProfileSummaryService, useValue: offerProfileSummaryService },
+        {
+          provide: AccountingFxService,
+          useValue: {
+            functionalCurrency: () => 'EUR',
+            batch: () => ({
+              convert: async (amount: number) => amount,
+              unconverted: () => [],
+            }),
+          },
+        },
       ],
     }).compile();
 
@@ -117,9 +130,14 @@ describe('InvoicesController', () => {
 
   describe('getSummary', () => {
     it('returns summary for authenticated user', async () => {
-      invoicesRepository.findOpenOverdueSummaryByUserId.mockResolvedValue({ count: 2, totalBalance: 50 });
+      invoicesRepository.findOpenOverdueSummaryByUserId.mockResolvedValue({
+        count: 2,
+        totalBalance: 50,
+        currency: 'EUR',
+        unconverted: [{ currency: 'USD', amount: 12 }],
+      });
       usersBillingDayRepository.getEffectiveBillingDayForUser.mockResolvedValue(12);
-      invoiceCreationService.getUnbilledTotalForUser.mockResolvedValue(10);
+      invoiceCreationService.getUnbilledTotalsForUser.mockResolvedValue([{ currency: 'EUR', amount: 10 }]);
       invoicesRepository.countHistoryByUserId.mockResolvedValue(7);
 
       const result = await controller.getSummary(reqWithUser as never);
@@ -130,9 +148,13 @@ describe('InvoicesController', () => {
         billingDayOfMonth: 12,
         unbilledTotal: 10,
         minCheckoutPaymentAmount: 1,
+        minCheckoutPaymentCurrency: 'EUR',
         pendingOffersCount: 3,
         historyCount: 7,
+        currency: 'EUR',
+        unconverted: [{ currency: 'USD', amount: 12 }],
       });
+      expect(invoicesRepository.findOpenOverdueSummaryByUserId).toHaveBeenCalledWith(userId, 'EUR');
       expect(invoicesRepository.countHistoryByUserId).toHaveBeenCalledWith(userId);
     });
 
@@ -179,6 +201,10 @@ describe('InvoicesController', () => {
         limit: undefined,
         offset: undefined,
       });
+      // Rates of the page's currencies are loaded before the capability flags are computed.
+      expect(invoiceService.primePaymentLimits).toHaveBeenCalledWith([
+        expect.objectContaining({ id: expect.any(String) }),
+      ]);
       expect(invoiceService.mapToResponse).toHaveBeenCalled();
     });
 

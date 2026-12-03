@@ -56,7 +56,11 @@ export interface OpenItemRow {
   documentNumber: string | null;
   documentDate: string | null;
   dueDate: string | null;
+  /** Document gross total in the document currency (`currency`). */
   amount: number;
+  /** Document currency of `amount` (`null` when the document is gone). */
+  currency: string | null;
+  /** Open balance from the books, in the functional currency. */
   open: number;
   daysOverdue: number;
   tenantId: string | null;
@@ -202,7 +206,7 @@ export class AccountingReportsService {
     type: CounterpartyType,
     asOf: string,
     tenant: TenantFilter,
-  ): Promise<{ items: OpenItemRow[]; aging: Record<string, number>; total: number }> {
+  ): Promise<{ items: OpenItemRow[]; aging: Record<string, number>; total: number; currency: string }> {
     const sign = type === CounterpartyType.CUSTOMER ? 1 : -1;
     const params: unknown[] = [type, asOf];
     const tenantSql = tenant !== null ? `AND l.tenant_id = $${params.push(tenant)}` : '';
@@ -219,12 +223,13 @@ export class AccountingReportsService {
       doc_date: string | null;
       due_date: string | null;
       amount: string;
+      currency: string | null;
       open: string;
       tenant_id: string | null;
     }> = await this.dataSource.query(
       `SELECT l.open_item_id, MAX(l.counterparty_id) AS counterparty_id, MAX(d.invoice_number) AS number,
               MAX(${docDate})::text AS doc_date, MAX(d.due_date)::text AS due_date,
-              MAX(d.total_gross) AS amount, SUM(l.debit - l.credit) AS open, MAX(l.tenant_id) AS tenant_id
+              MAX(d.total_gross) AS amount, MAX(UPPER(d.currency)) AS currency, SUM(l.debit - l.credit) AS open, MAX(l.tenant_id) AS tenant_id
        FROM billing_accounting_journal_lines l
        JOIN billing_accounting_journal_entries e ON e.id = l.entry_id
        ${docJoin}
@@ -260,13 +265,20 @@ export class AccountingReportsService {
         documentDate: r.doc_date,
         dueDate: r.due_date ? r.due_date.slice(0, 10) : null,
         amount: Number(r.amount ?? 0),
+        currency: r.currency ?? null,
         open,
         daysOverdue,
         tenantId: r.tenant_id,
       };
     });
 
-    return { items, aging, total: fromCents(items.reduce((s, i) => s + toCents(i.open), 0)) };
+    return {
+      items,
+      aging,
+      total: fromCents(items.reduce((s, i) => s + toCents(i.open), 0)),
+      // `open`, `aging` and `total` come from the books (functional currency); `items[].amount` is per document.
+      currency: (this.config.getConfig().functionalCurrency || 'EUR').toUpperCase(),
+    };
   }
 
   /** Balance sheet as of `asOf` (fiscal year start → asOf), result of the year as its own equity position. */

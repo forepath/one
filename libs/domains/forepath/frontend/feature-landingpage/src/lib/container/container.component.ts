@@ -2,7 +2,11 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, HostListener, computed, inject, LOCALE_ID, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
-import { LandingThemeToggleComponent, SharedHeroMascotComponent } from '@forepath/shared/frontend/feature-landingpage';
+import {
+  LandingCurrencyToggleComponent,
+  LandingThemeToggleComponent,
+  SharedHeroMascotComponent,
+} from '@forepath/shared/frontend/feature-landingpage';
 import {
   FpcButtonComponent,
   FpcDropdownComponent,
@@ -59,6 +63,7 @@ function isIndustriesDropdownRoutePath(path: string): boolean {
     FpcDropdownItemComponent,
     FpcLanguageSwitcherComponent,
     LandingThemeToggleComponent,
+    LandingCurrencyToggleComponent,
     SharedHeroMascotComponent,
   ],
   styleUrls: ['./container.component.scss'],

@@ -23,7 +23,10 @@ export class SubscriptionResponseDto {
   instantCanceledAt?: Date;
   withdrawalEligibility?: WithdrawalEligibilityDto;
   withdrawalResult?: WithdrawalResultDto;
+  /** Gross plan price per billing period in `currency` (missing when it cannot be priced right now). */
   periodTotalPrice?: number;
+  /** ISO 4217 code the subscription bills in (snapshot of the customer currency at order time; EUR default). */
+  currency?: string;
   meters!: SubscriptionMeterSummaryDto[];
   items!: SubscriptionItemResponseDto[];
   createdAt!: Date;

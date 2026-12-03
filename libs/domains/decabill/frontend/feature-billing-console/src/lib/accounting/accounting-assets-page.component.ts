@@ -119,6 +119,8 @@ export class AccountingAssetsPageComponent implements OnInit {
   private readonly capabilities = inject(BillingCapabilitiesFacade);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  /** Functional currency of the books (asset values are booked in it). */
+  readonly functionalCurrency = toSignal(this.facade.functionalCurrency$, { initialValue: null as string | null });
 
   readonly pageTitle = $localize`:@@featureAccountingAssets-title:Fixed assets`;
   readonly filtersTitle = $localize`:@@featureAccountingAssets-filters:Filters`;
@@ -209,7 +211,11 @@ export class AccountingAssetsPageComponent implements OnInit {
           data: years.map((y) => round2(byYear.get(y)!.depreciation)),
         },
       ],
-      { money: true, colors: ['var(--bs-primary)', 'var(--bs-success)', 'var(--bs-danger)'] },
+      {
+        money: true,
+        currency: this.functionalCurrency(),
+        colors: ['var(--bs-primary)', 'var(--bs-success)', 'var(--bs-danger)'],
+      },
     );
   });
 
@@ -238,7 +244,7 @@ export class AccountingAssetsPageComponent implements OnInit {
     {
       id: 'cost',
       label: $localize`:@@featureAccountingAssets-colCost:Cost`,
-      value: (row) => accountingMoney(row.acquisitionCost),
+      value: (row) => this.money(row.acquisitionCost),
       align: 'end',
       priority: 2,
     },
@@ -258,14 +264,14 @@ export class AccountingAssetsPageComponent implements OnInit {
     {
       id: 'accumulated',
       label: $localize`:@@featureAccountingAssets-colAccumulated:Accumulated depreciation`,
-      value: (row) => accountingMoney(row.accumulatedDepreciation),
+      value: (row) => this.money(row.accumulatedDepreciation),
       align: 'end',
       priority: 3,
     },
     {
       id: 'bookValue',
       label: $localize`:@@featureAccountingAssets-colBookValue:Book value`,
-      value: (row) => accountingMoney(this.bookValue(row)),
+      value: (row) => this.money(this.bookValue(row)),
       align: 'end',
       priority: 1,
     },
@@ -332,7 +338,7 @@ export class AccountingAssetsPageComponent implements OnInit {
       {
         key: 'cost',
         label: $localize`:@@featureAccountingAssets-colCost:Cost`,
-        value: accountingMoney(asset.acquisitionCost),
+        value: this.money(asset.acquisitionCost),
       },
       {
         key: 'method',
@@ -353,17 +359,17 @@ export class AccountingAssetsPageComponent implements OnInit {
       {
         key: 'residual',
         label: $localize`:@@featureAccountingAssets-residual:Residual value`,
-        value: accountingMoney(asset.residualValue),
+        value: this.money(asset.residualValue),
       },
       {
         key: 'accumulated',
         label: $localize`:@@featureAccountingAssets-colAccumulated:Accumulated depreciation`,
-        value: accountingMoney(asset.accumulatedDepreciation),
+        value: this.money(asset.accumulatedDepreciation),
       },
       {
         key: 'bookValue',
         label: $localize`:@@featureAccountingAssets-colBookValue:Book value`,
-        value: accountingMoney(this.bookValue(asset)),
+        value: this.money(this.bookValue(asset)),
       },
       {
         key: 'through',
@@ -387,6 +393,7 @@ export class AccountingAssetsPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.capabilities.loadCapabilities();
+    this.facade.load({ key: 'overview' });
     this.loadSchedule();
     this.registerModalWatchers();
   }
@@ -437,7 +444,7 @@ export class AccountingAssetsPageComponent implements OnInit {
   }
 
   money(value: number | string | null | undefined): string {
-    return accountingMoney(value);
+    return accountingMoney(value, this.functionalCurrency());
   }
 
   bookValue(asset: AccountingFixedAsset): number {

@@ -53,7 +53,7 @@
                   <td>{{ formatDate(row.postingDate) }}</td>
                   <td>{{ row.description }}</td>
                   <td>{{ entryKindLabel(row.kind) }}</td>
-                  <td class="accounting-amount">{{ money(row.total, row.currency) }}</td>
+                  <td class="accounting-amount">{{ money(row.total) }}</td>
                 </tr>
               }
             </tbody>
@@ -405,6 +405,9 @@
             <th i18n="@@featureAccountingJournal-lineAccount">Account</th>
             <th class="accounting-amount" i18n="@@featureAccountingJournal-lineDebit">Debit</th>
             <th class="accounting-amount" i18n="@@featureAccountingJournal-lineCredit">Credit</th>
+            @if (hasOriginalAmounts()) {
+              <th class="accounting-amount" i18n="@@featureAccountingJournal-lineOriginal">Original amount</th>
+            }
             <th class="accounting-amount" i18n="@@featureAccountingJournal-lineTaxRate">Tax rate</th>
             <th i18n="@@featureAccountingJournal-lineDescription">Description</th>
             <th i18n="@@featureAccountingJournal-lineCounterparty">Counterparty</th>
@@ -416,6 +419,9 @@
               <td>{{ accountLabel(line) }}</td>
               <td class="accounting-amount">{{ lineAmount(line.debit) }}</td>
               <td class="accounting-amount">{{ lineAmount(line.credit) }}</td>
+              @if (hasOriginalAmounts()) {
+                <td class="accounting-amount">{{ lineOriginal(line) }}</td>
+              }
               <td class="accounting-amount">{{ lineTaxRate(line) }}</td>
               <td>{{ line.description ?? '' }}</td>
               <td>{{ lineCounterparty(line) }}</td>
@@ -693,6 +699,20 @@
           <option value="" i18n="@@featureAccountingJournal-noTaxCode">No tax</option>
           @for (taxCode of activeTaxCodes(); track taxCode.id) {
             <option [value]="taxCode.code">{{ taxCode.code }} – {{ taxCode.name }}</option>
+          }
+        </fpc-form-control>
+        <fpc-form-control
+          controlType="select"
+          [controlId]="'manualCostCenter' + index"
+          [name]="'manualCostCenter' + index"
+          [(ngModel)]="line.costCenter"
+          i18n-ariaLabel="@@featureAccountingJournal-lineCostCenter"
+          ariaLabel="Cost center"
+          data-testid="accounting-manual-cost-center"
+        >
+          <option value="" i18n="@@featureAccountingJournal-noCostCenter">No cost center</option>
+          @for (center of costCenterOptions(); track center.id) {
+            <option [value]="center.number">{{ center.number }} {{ center.name }}</option>
           }
         </fpc-form-control>
         <fpc-form-control

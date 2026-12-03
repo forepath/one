@@ -310,7 +310,9 @@
 
 // Footer language trigger tones live on `fpc-language-switcher` (`appearance="footer"`).
 // Its default is a dark chip; on the light footer it becomes a pale chip in the emphasis ink.
-:host-context([data-bs-theme='light']) fpc-language-switcher {
+// The currency picker is the same footer chip, one component deeper.
+:host-context([data-bs-theme='light']) fpc-language-switcher,
+:host-context([data-bs-theme='light']) shared-landing-currency-toggle ::ng-deep fpc-language-switcher {
   --fpc-lang-footer-btn-color: var(--bs-emphasis-color);
   --fpc-lang-footer-btn-bg: var(--bs-secondary-bg);
   --fpc-lang-footer-btn-hover-bg: color-mix(in srgb, var(--bs-secondary-bg) 92%, var(--bs-emphasis-color));

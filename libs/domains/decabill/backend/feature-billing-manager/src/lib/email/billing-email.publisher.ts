@@ -12,6 +12,7 @@ import type { InvoiceEntity } from '../entities/invoice.entity';
 import type { SubscriptionEntity } from '../entities/subscription.entity';
 import type { OfferEntity } from '../offers/entities/offer.entity';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
+import { formatCurrencyAmount } from '../utils/currency-amount.util';
 
 @Injectable()
 export class BillingEmailPublisher {
@@ -407,7 +408,17 @@ export class BillingEmailPublisher {
         billInAdvance: options?.billInAdvance === true,
         ...(subscription.number ? { subscriptionNumber: subscription.number } : {}),
         ...(periodEndDate ? { periodEndDate } : {}),
-        ...(options?.addons && options.addons.length > 0 ? { addons: options.addons } : {}),
+        // Add-on prices are in the subscription currency (EUR by default); the template prints the price as is.
+        ...(options?.addons && options.addons.length > 0
+          ? {
+              addons: options.addons.map((addon) => ({
+                name: addon.name,
+                ...(addon.periodPrice != null && Number.isFinite(Number(addon.periodPrice))
+                  ? { periodPrice: this.formatAmount(Number(addon.periodPrice), subscription.currency || 'EUR') }
+                  : {}),
+              })),
+            }
+          : {}),
       },
     });
   }
@@ -676,6 +687,8 @@ export class BillingEmailPublisher {
       newNet: number;
       newTax: number;
       newTotal: number;
+      /** Currency of the amounts (the subscription currency; default EUR). */
+      currency?: string;
     }>;
   }): Promise<void> {
     if (params.changes.length === 0) {
@@ -691,8 +704,6 @@ export class BillingEmailPublisher {
       return;
     }
 
-    const currency = 'EUR';
-
     await this.emailDispatcher.publish({
       eventType: 'subscription.price_changed',
       scopeKey: getTenantIdOrDefault(),
@@ -702,16 +713,21 @@ export class BillingEmailPublisher {
       templateContext: {
         recipientName: this.greeting(profile),
         withdrawalPeriodDays: params.withdrawalPeriodDays,
-        changes: params.changes.map((change) => ({
-          ...(change.subscriptionNumber ? { subscriptionNumber: change.subscriptionNumber } : {}),
-          productName: change.productName,
-          oldNet: this.formatAmount(change.oldNet, currency),
-          oldTax: this.formatAmount(change.oldTax, currency),
-          oldTotal: this.formatAmount(change.oldTotal, currency),
-          newNet: this.formatAmount(change.newNet, currency),
-          newTax: this.formatAmount(change.newTax, currency),
-          newTotal: this.formatAmount(change.newTotal, currency),
-        })),
+        changes: params.changes.map((change) => {
+          // Each subscription is priced in its own currency.
+          const currency = change.currency || 'EUR';
+
+          return {
+            ...(change.subscriptionNumber ? { subscriptionNumber: change.subscriptionNumber } : {}),
+            productName: change.productName,
+            oldNet: this.formatAmount(change.oldNet, currency),
+            oldTax: this.formatAmount(change.oldTax, currency),
+            oldTotal: this.formatAmount(change.oldTotal, currency),
+            newNet: this.formatAmount(change.newNet, currency),
+            newTax: this.formatAmount(change.newTax, currency),
+            newTotal: this.formatAmount(change.newTotal, currency),
+          };
+        }),
       },
     });
   }
@@ -775,8 +791,9 @@ export class BillingEmailPublisher {
     return profile?.firstName?.trim() || 'Customer';
   }
 
+  /** `12.34 EUR` with the currency's decimals (JPY none, KWD three). */
   private formatAmount(amount: number, currency: string): string {
-    return `${amount.toFixed(2)} ${currency}`;
+    return `${formatCurrencyAmount(amount, currency)} ${currency}`;
   }
 
   private formatDueDate(dueDate?: Date | string | null): string | undefined {

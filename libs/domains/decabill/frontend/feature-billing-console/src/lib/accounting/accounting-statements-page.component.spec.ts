@@ -16,6 +16,7 @@ const resource = <T>(data: T | null = null) => ({ data, loading: false, error: n
 describe('AccountingStatementsPageComponent', () => {
   const overview = {
     profile: { exports: ['datev', 'gdpdu', 'journal_csv'], hasCashBasis: true },
+    functionalCurrency: 'CHF',
     features: [
       { key: 'gdpdu', available: true, missing: [] },
       { key: 'fec', available: false, missing: ['BILLING_SIREN'] },
@@ -69,6 +70,12 @@ describe('AccountingStatementsPageComponent', () => {
       key: 'statement',
       params: { kind: 'profit_and_loss', from: page.from, to: page.to },
     });
+  });
+
+  it('formats statement amounts in the functional currency', () => {
+    const page = create();
+
+    expect(page.money(12.5)).toContain('CHF');
   });
 
   it('reloads on kind change', () => {

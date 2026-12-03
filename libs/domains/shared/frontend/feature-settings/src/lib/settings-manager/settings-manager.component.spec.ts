@@ -64,7 +64,10 @@ describe('SettingsManagerComponent', () => {
           provide: SETTINGS_ADMIN_LABELS,
           useValue: {
             categories: { email: { label: 'Email', section: 'Communication' } },
-            settings: { SMTP_HOST: { title: 'SMTP host', description: 'Mail server' } },
+            settings: {
+              SMTP_HOST: { title: 'SMTP host', description: 'Mail server' },
+              CURRENCY: { title: 'Currency', optionLabel: (option: string) => `${option} label` },
+            },
           },
         },
       ],
@@ -107,6 +110,23 @@ describe('SettingsManagerComponent', () => {
     component.save(host);
     expect(facade.save).toHaveBeenCalledWith('SMTP_HOST', 'smtp.example.com');
     expect(component.isDirty(host)).toBe(false);
+  });
+
+  it('renders long enums as a typeahead with the option labels of the consumer', () => {
+    const long = setting({
+      key: 'CURRENCY',
+      type: 'enum',
+      options: Array.from({ length: 21 }, (_, index) => `C${String(index).padStart(2, '0')}`),
+    });
+    const short = setting({ key: 'MODE', type: 'enum', options: ['a', 'b'] });
+
+    expect(component.usesTypeahead(long)).toBe(true);
+    expect(component.usesTypeahead(short)).toBe(false);
+    expect(component.enumOptionLabel('C01', long)).toBe('C01 label');
+    expect(component.enumOptionLabel('a', short)).toBe('a');
+    expect(component.enumOptionLabel('', long)).toBe('(none)');
+    expect(component.optionLabelFn(long)?.('C02')).toBe('C02 label');
+    expect(component.optionLabelFn(short)).toBeNull();
   });
 
   it('resets only overridden settings', () => {

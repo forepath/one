@@ -29,7 +29,7 @@ import { formatInventoryQuantity } from './inventory-labels';
   template: `
     <div class="billing-admin-user-select">
       @if (selectedArticle(); as article) {
-        <fpc-badge variant="info" color="secondary" class="billing-admin-user-select__chip">
+        <fpc-badge variant="info" color="secondary" class="billing-admin-user-select__chip" [disabled]="disabled()">
           <span class="text-truncate">
             {{ article.name }}<span class="ms-1 font-monospace text-body-secondary">{{ article.articleNumber }}</span>
           </span>

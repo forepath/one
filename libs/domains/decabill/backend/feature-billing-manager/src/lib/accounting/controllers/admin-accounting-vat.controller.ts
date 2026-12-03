@@ -11,12 +11,14 @@ import {
   Req,
   StreamableFile,
   UseGuards,
+  HttpCode,
 } from '@nestjs/common';
 
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { TenantsGlobalViewsConfigService } from '../../services/tenants-global-views-config.service';
+import { SpoolDownloadService } from '../../spooler/spool-download.service';
+import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
 import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
-import { neutralizeCsvCell } from '../bank-import/parsers/csv-injection.util';
 import { ComputeVatReturnDto, PayVatReturnDto, SubmitVatReturnDto } from '../dto/accounting.dto';
 import { AccountingEnabledGuard } from '../guards/accounting-enabled.guard';
 import { AccountingVatReturnService } from '../services/accounting-vat-return.service';
@@ -31,6 +33,7 @@ export class AdminAccountingVatController {
     private readonly globalViews: TenantsGlobalViewsConfigService,
     private readonly vatReturns: AccountingVatReturnService,
     private readonly auditLog: BillingAuditLogService,
+    private readonly spoolDownloads: SpoolDownloadService,
   ) {}
 
   @Get('definitions')
@@ -59,23 +62,30 @@ export class AdminAccountingVatController {
     assertGlobalAccounting(this.globalViews);
 
     const { items } = await this.vatReturns.list(undefined, 200, 0);
+    // Figures are in the VAT currency; the total only adds returns in the current one (a country change keeps older
+    // returns in their own currency, see `series[].currency`).
+    const currency = this.vatReturns.vatCurrency();
     const periodic = items
       .filter((r) => r.resultAmount != null)
       .sort((a, b) => a.periodStart.localeCompare(b.periodStart));
 
     return {
+      currency,
       kpis: {
         returns: items.length,
         drafts: items.filter((r) => r.status === 'draft').length,
         submitted: items.filter((r) => r.status === 'submitted').length,
         paid: items.filter((r) => r.status === 'paid').length,
-        payableTotal: periodic.reduce((s, r) => s + Math.max(0, Number(r.resultAmount)), 0),
+        payableTotal: periodic
+          .filter((r) => (r.currency ?? currency) === currency)
+          .reduce((s, r) => s + Math.max(0, Number(r.resultAmount)), 0),
       },
       series: periodic.map((r) => ({
         key: r.definitionKey,
         period: r.periodStart,
         result: Number(r.resultAmount),
         status: r.status,
+        currency: r.currency ?? currency,
       })),
     };
   }
@@ -88,34 +98,27 @@ export class AdminAccountingVatController {
     return await this.vatReturns.get(id);
   }
 
+  /** Spools the VAT return CSV (console); archived under export/accounting in the file explorer. */
+  @Post(':id/csv/spool')
+  @RequireScopes('accounting_audit:admin', 'spooler:admin')
+  @HttpCode(202)
+  async spoolCsv(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Req() req: RequestWithUser,
+  ): Promise<SpoolJobResponseDto> {
+    return mapSpoolJob(await this.spoolDownloads.vatReturn(id, getUserFromRequest(req).userId ?? undefined));
+  }
+
   @Get(':id/csv')
   @RequireScopes('accounting_audit:admin')
   async csv(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string): Promise<StreamableFile> {
     assertGlobalAccounting(this.globalViews);
 
-    const row = await this.vatReturns.get(id);
-    const def = this.vatReturns.definition(row.definitionKey);
-    const lines = ['box;label;amount'];
+    const file = await this.vatReturns.csvFile(id);
 
-    for (const box of def.boxes) {
-      lines.push(
-        [box.box, neutralizeCsvCell(box.label), String(row.figures[box.box] ?? 0).replace('.', ',')]
-          .map((v) => `"${v.replace(/"/g, '""')}"`)
-          .join(';'),
-      );
-    }
-
-    for (const detail of row.details ?? []) {
-      lines.push(
-        Object.values(detail)
-          .map((v) => `"${neutralizeCsvCell(String(v)).replace(/"/g, '""')}"`)
-          .join(';'),
-      );
-    }
-
-    return new StreamableFile(Buffer.from(`\uFEFF${lines.join('\r\n')}\r\n`, 'utf8'), {
-      type: 'text/csv; charset=utf-8',
-      disposition: `attachment; filename="${row.definitionKey}_${row.periodStart}_${row.periodEnd}.csv"`,
+    return new StreamableFile(file.content, {
+      type: file.contentType,
+      disposition: `attachment; filename="${file.fileName}"`,
     });
   }
 

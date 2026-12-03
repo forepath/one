@@ -1288,6 +1288,15 @@
       <trans-unit id="featureAccountingJournal-entryTenant" datatype="html">
         <source>Tenant</source>
         </trans-unit>
+      <trans-unit id="featureAccountingJournal-entryDocumentCurrency" datatype="html">
+        <source>Document currency</source>
+        </trans-unit>
+      <trans-unit id="featureAccountingJournal-entryFxRate" datatype="html">
+        <source>Exchange rate</source>
+        </trans-unit>
+      <trans-unit id="featureAccountingJournal-lineOriginal" datatype="html">
+        <source>Original amount</source>
+        </trans-unit>
       <trans-unit id="featureAccountingJournal-receiptDownloadFailed" datatype="html">
         <source>The receipt could not be downloaded.</source>
         </trans-unit>
@@ -2098,6 +2107,9 @@
       <trans-unit id="featureAccountingVat-payAmountHint" datatype="html">
         <source>Defaults to the computed result. Negative amounts are refunds from the tax office.</source>
         </trans-unit>
+      <trans-unit id="featureAccountingVat-convertedNotice" datatype="html">
+        <source>Figures are in <x id="vatCurrency" equiv-text="row.currency"/>, the currency this return is filed in. The books are kept in <x id="functionalCurrency" equiv-text="functional"/>; every amount was converted at its posting date (payment basis: at the payment date).</source>
+        </trans-unit>
       <trans-unit id="featureAccountingVat-paySubmit" datatype="html">
         <source>Book payment</source>
         </trans-unit>
@@ -2658,9 +2670,6 @@
       <trans-unit id="featureAdminSupplierInvoices-lineAccounting" datatype="html">
         <source>Accounting</source>
         </trans-unit>
-      <trans-unit id="featureAdminSupplierInvoices-lineStockArticle" datatype="html">
-        <source>Stock article</source>
-        </trans-unit>
       <trans-unit id="featureAdminSupplierInvoices-lineInventoryArticle" datatype="html">
         <source>Stock article (optional)</source>
         </trans-unit>
@@ -3000,6 +3009,9 @@
       <trans-unit id="featureAdminProfiles-colCountry" datatype="html">
         <source>Country</source>
         </trans-unit>
+      <trans-unit id="featureAdminProfiles-colCurrency" datatype="html">
+        <source>Currency</source>
+      </trans-unit>
       <trans-unit id="featureAdminProfiles-colUpdated" datatype="html">
         <source>Updated</source>
         </trans-unit>
@@ -3332,6 +3344,12 @@
         </trans-unit>
       <trans-unit id="featureAdminOffers-billToOpenPositions" datatype="html">
         <source>Bill accepted charges to open positions</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-billToOpenPositionsEurOnly" datatype="html">
+        <source>Only for offers in EUR: open positions are billed in EUR.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-planTemplateEurOnly" datatype="html">
+        <source> Plan templates are only available for offers in EUR: subscriptions are billed in EUR. </source>
         </trans-unit>
       <trans-unit id="featureServicePlans-documentTerms" datatype="html">
         <source>Payment and delivery terms</source>
@@ -8239,6 +8257,18 @@
       <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_EMAIL" datatype="html">
         <source>Contact address on documents.</source>
         </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_CONTACT_NAME" datatype="html">
+        <source>Contact person</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_CONTACT_NAME" datatype="html">
+        <source>Seller contact on e-invoices (person or department); required for XRechnung.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_CONTACT_PHONE" datatype="html">
+        <source>Contact phone</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_CONTACT_PHONE" datatype="html">
+        <source>Seller contact telephone on e-invoices; required for XRechnung.</source>
+      </trans-unit>
       <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_BANK" datatype="html">
         <source>Bank</source>
         </trans-unit>
@@ -8288,10 +8318,10 @@
         <source>Default format; empty derives it from the issuer country.</source>
         </trans-unit>
       <trans-unit id="featureBillingSettings-title-BILLING_DEFAULT_CURRENCY" datatype="html">
-        <source>Currency</source>
+        <source>Default customer currency</source>
         </trans-unit>
       <trans-unit id="featureBillingSettings-description-BILLING_DEFAULT_CURRENCY" datatype="html">
-        <source>Currency of new invoices (ISO code).</source>
+        <source>Default currency for new billing profiles and landing page prices (ISO code).</source>
         </trans-unit>
       <trans-unit id="featureBillingSettings-title-BILLING_DOCUMENT_LOGO" datatype="html">
         <source>Document logo</source>
@@ -8741,7 +8771,7 @@
         <source>Ledger currency</source>
         </trans-unit>
       <trans-unit id="featureBillingSettings-description-BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY" datatype="html">
-        <source>Currency of the ledger (ISO code).</source>
+        <source>Currency of the ledger (ISO code). Tenants sharing the books must all use the same currency; VAT returns are converted into the VAT currency of the country when it differs.</source>
         </trans-unit>
       <trans-unit id="featureBillingSettings-title-BILLING_ACCOUNTING_TIMEZONE" datatype="html">
         <source>Booking time zone</source>
@@ -11735,6 +11765,12 @@
       <trans-unit id="featureBillingActionCenter-setupAccountingDescription" datatype="html">
         <source>Accounting is switched on but cannot start yet. Missing: <x id="missing" equiv-text="paramText(group.params, &apos;missing&apos;)"/></source>
         </trans-unit>
+      <trans-unit id="featureBillingActionCenter-setupAccountingCurrencyTitle" datatype="html">
+        <source>Use one ledger currency for the shared books</source>
+        </trans-unit>
+      <trans-unit id="featureBillingActionCenter-setupAccountingCurrencyDescription" datatype="html">
+        <source>Tenants sharing the books use different ledger currencies (<x id="currencies" equiv-text="paramText(group.params, &apos;currencies&apos;)"/>). Postings are paused until the ledger currency is the same for all of them.</source>
+        </trans-unit>
       <trans-unit id="featureBillingActionCenter-setupDatevTitle" datatype="html">
         <source>Configure the DATEV export</source>
         </trans-unit>
@@ -12114,7 +12150,7 @@
         <source>Sales</source>
         </trans-unit>
       <trans-unit id="featureContainer-navGroupFinanceTitle" datatype="html">
-        <source>Finance: billing, dunning, accounting and DATEV</source>
+        <source>Finance: billing, dunning, accounting, cost centers and DATEV</source>
         </trans-unit>
       <trans-unit id="featureContainer-navGroupFinance" datatype="html">
         <source>Finance</source>
@@ -13366,6 +13402,1035 @@
       </trans-unit>
       <trans-unit id="featureAdminBilling-noDunningLevelData" datatype="html">
         <source>No overdue invoices.</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-title" datatype="html">
+        <source>Allocations</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-keys" datatype="html">
+        <source>Allocation keys</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-runs" datatype="html">
+        <source>Runs</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-create" datatype="html">
+        <source>New allocation key</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-edit" datatype="html">
+        <source>Edit allocation key</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-run" datatype="html">
+        <source>Allocate</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-reverse" datatype="html">
+        <source>Reverse</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-colState" datatype="html">
+        <source>State</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-active" datatype="html">
+        <source>Active</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-inactive" datatype="html">
+        <source>Inactive</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-colName" datatype="html">
+        <source>Name</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-colSender" datatype="html">
+        <source>Sender</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-colReceivers" datatype="html">
+        <source>Receivers</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-colLastPeriod" datatype="html">
+        <source>Last allocated</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-colRunState" datatype="html">
+        <source>State</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-booked" datatype="html">
+        <source>Booked</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-reversed" datatype="html">
+        <source>Reversed</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-colPeriod" datatype="html">
+        <source>Period</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-colKey" datatype="html">
+        <source>Key</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-colBase" datatype="html">
+        <source>Allocated</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-colTrigger" datatype="html">
+        <source>Trigger</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-automatic" datatype="html">
+        <source>Automatic</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-manual" datatype="html">
+        <source>Manual</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-colCreated" datatype="html">
+        <source>Booked at</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAssignments-title" datatype="html">
+        <source>Assignments</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAssignments-search" datatype="html">
+        <source>Search</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAssignments-colName" datatype="html">
+        <source>Name</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAssignments-colDetail" datatype="html">
+        <source>Detail</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAssignments-colCostCenter" datatype="html">
+        <source>Default cost center</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterBookings-stateReversal" datatype="html">
+        <source>Reversal</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterBookings-stateReversed" datatype="html">
+        <source>Reversed</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterBookings-colState" datatype="html">
+        <source>Type</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterBookings-colDate" datatype="html">
+        <source>Date</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterBookings-colCostCenter" datatype="html">
+        <source>Cost center</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterBookings-colDescription" datatype="html">
+        <source>Description</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterBookings-colDocument" datatype="html">
+        <source>Document</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterBookings-colSource" datatype="html">
+        <source>Source</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterBookings-colOrigin" datatype="html">
+        <source>Assigned by</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterBookings-colAmount" datatype="html">
+        <source>Amount</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterBookings-colOriginal" datatype="html">
+        <source>Document amount</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterBookings-rateOn" datatype="html">
+        <source>rate <x id="rate" equiv-text="value"/> on <x id="date" equiv-text="formatBillingDate(date)"/></source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterBookings-rate" datatype="html">
+        <source>rate <x id="rate" equiv-text="value"/></source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterJournal-amountCurrency" datatype="html">
+        <source>In <x id="currency" equiv-text="currency"/></source>
+      </trans-unit>
+      <trans-unit id="featureFxNotice-unconverted" datatype="html">
+        <source>Not included in the figures because no exchange rate exists yet:</source>
+      </trans-unit>
+      <trans-unit id="featureFxNotice-pending" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{pendingDocuments()}}"/> foreign-currency documents wait for an exchange rate of their date and are booked as soon as one exists:</source>
+      </trans-unit>
+      <trans-unit id="featureFxNotice-hint" datatype="html">
+        <source>Exchange rates come from the ECB daily; missing dates can be entered under Exchange rates.</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterBookings-colTenant" datatype="html">
+        <source>Tenant</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-noChartData" datatype="html">
+        <source>No bookings in the selected period.</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-back" datatype="html">
+        <source>Back to cost centers</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-details" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-budgets" datatype="html">
+        <source>Budgets</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-assignments" datatype="html">
+        <source>Default for</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-children" datatype="html">
+        <source>Sub cost centers</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-bookings" datatype="html">
+        <source>Bookings</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-chartMonthly" datatype="html">
+        <source>Income vs expense per month</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-chartResult" datatype="html">
+        <source>Result</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-chartSources" datatype="html">
+        <source>Volume by source</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-period" datatype="html">
+        <source>Period</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-kpiIncome" datatype="html">
+        <source>Income</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-kpiExpense" datatype="html">
+        <source>Expense</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-kpiResult" datatype="html">
+        <source>Result</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-kpiMargin" datatype="html">
+        <source>Margin</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-kpiBudget" datatype="html">
+        <source>Expense budget (period)</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-kpiUtilisation" datatype="html">
+        <source>Budget used</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-addBudget" datatype="html">
+        <source>Set budget</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-number" datatype="html">
+        <source>Number</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-kind" datatype="html">
+        <source>Kind</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-parent" datatype="html">
+        <source>Parent cost center</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-responsible" datatype="html">
+        <source>Responsible</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-validity" datatype="html">
+        <source>Validity</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-tenant" datatype="html">
+        <source>Tenant</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-description" datatype="html">
+        <source>Description</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterJournal-title" datatype="html">
+        <source>Cost center journal</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterJournal-search" datatype="html">
+        <source>Search description or document</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterJournal-reallocate" datatype="html">
+        <source>Reallocate</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterJournal-export" datatype="html">
+        <source>Export CSV</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterJournal-reverse" datatype="html">
+        <source>Reverse</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterJournal-reverseMessage" datatype="html">
+        <source>Both bookings of the reallocation are counter-booked.</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterJournal-exportFailed" datatype="html">
+        <source>The export could not be created.</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterSelect-automatic" datatype="html">
+        <source>Automatic (defaults)</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterStatistics-title" datatype="html">
+        <source>Cost accounting statistics</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterStatistics-filters" datatype="html">
+        <source>Filters</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterStatistics-kpiIncome" datatype="html">
+        <source>Income</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterStatistics-kpiExpense" datatype="html">
+        <source>Expense</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterStatistics-kpiResult" datatype="html">
+        <source>Result</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterStatistics-kpiMargin" datatype="html">
+        <source>Margin</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterStatistics-kpiUnassigned" datatype="html">
+        <source>Unassigned share</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterStatistics-kpiUtilisation" datatype="html">
+        <source>Budget used</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-chartMonthly" datatype="html">
+        <source>Income vs expense per month</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterStatistics-chartResult" datatype="html">
+        <source>Result and cumulative result</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-chartByCenter" datatype="html">
+        <source>By cost center</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterStatistics-chartSources" datatype="html">
+        <source>Volume by source</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-chartOrigin" datatype="html">
+        <source>How bookings were assigned</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterStatistics-chartBudget" datatype="html">
+        <source>Plan vs. actual (budgets prorated to the period)</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterStatistics-chartTenants" datatype="html">
+        <source>By tenant</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterStatistics-noBudgets" datatype="html">
+        <source>No budgets for the selected period.</source>
+      </trans-unit>
+      <trans-unit id="featureCostCentersNav-overview" datatype="html">
+        <source>Cost centers</source>
+      </trans-unit>
+      <trans-unit id="featureCostCentersNav-journal" datatype="html">
+        <source>Journal</source>
+      </trans-unit>
+      <trans-unit id="featureCostCentersNav-statistics" datatype="html">
+        <source>Statistics</source>
+      </trans-unit>
+      <trans-unit id="featureCostCentersNav-allocations" datatype="html">
+        <source>Allocations</source>
+      </trans-unit>
+      <trans-unit id="featureCostCentersNav-assignments" datatype="html">
+        <source>Assignments</source>
+      </trans-unit>
+      <trans-unit id="featureCostCentersNav-aria" datatype="html">
+        <source>Cost accounting sections</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-title" datatype="html">
+        <source>Cost accounting</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-statistics" datatype="html">
+        <source>Statistics</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-centers" datatype="html">
+        <source>Cost centers</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-filters" datatype="html">
+        <source>Filters</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-search" datatype="html">
+        <source>Search number or name</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-create" datatype="html">
+        <source>New cost center</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-edit" datatype="html">
+        <source>Edit cost center</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-sync" datatype="html">
+        <source>Book new documents now</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-rebuild" datatype="html">
+        <source>Rebuild period</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-deleteMessage" datatype="html">
+        <source>Only cost centers without bookings, sub cost centers and allocation keys can be deleted; deactivate used ones instead.</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-colCostCenter" datatype="html">
+        <source>Cost center</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-colKind" datatype="html">
+        <source>Kind</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-colResponsible" datatype="html">
+        <source>Responsible</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-colIncome" datatype="html">
+        <source>Income</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-colExpense" datatype="html">
+        <source>Expense</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-colResult" datatype="html">
+        <source>Result</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-colBudget" datatype="html">
+        <source>Expense budget (year)</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-colTenant" datatype="html">
+        <source>Tenant</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-rebuildDone" datatype="html">
+        <source>The period was rebuilt with the current assignments.</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-syncDone" datatype="html">
+        <source><x id="count" equiv-text="booked"/> new document events booked.</source>
+      </trans-unit>
+      <trans-unit id="featureCostCentersSummary-centers" datatype="html">
+        <source>Active cost centers</source>
+      </trans-unit>
+      <trans-unit id="featureCostCentersSummary-income" datatype="html">
+        <source>Income (YTD)</source>
+      </trans-unit>
+      <trans-unit id="featureCostCentersSummary-expense" datatype="html">
+        <source>Expense (YTD)</source>
+      </trans-unit>
+      <trans-unit id="featureCostCentersSummary-result" datatype="html">
+        <source>Result (YTD)</source>
+      </trans-unit>
+      <trans-unit id="featureCostCentersSummary-unassigned" datatype="html">
+        <source>Unassigned (YTD)</source>
+      </trans-unit>
+      <trans-unit id="featureCostCentersSummary-keys" datatype="html">
+        <source>Allocation keys</source>
+      </trans-unit>
+      <trans-unit id="featureExchangeRates-title" datatype="html">
+        <source>Exchange rates</source>
+      </trans-unit>
+      <trans-unit id="featureExchangeRates-searchPlaceholder" datatype="html">
+        <source>Search currency, source or date</source>
+      </trans-unit>
+      <trans-unit id="featureExchangeRates-summaryFunctional" datatype="html">
+        <source>Functional currency</source>
+      </trans-unit>
+      <trans-unit id="featureExchangeRates-summaryInUse" datatype="html">
+        <source>Foreign currencies in use</source>
+      </trans-unit>
+      <trans-unit id="featureExchangeRates-summaryMissing" datatype="html">
+        <source>Without current rate</source>
+      </trans-unit>
+      <trans-unit id="featureExchangeRates-summaryLatestEcb" datatype="html">
+        <source>Latest ECB rate</source>
+      </trans-unit>
+      <trans-unit id="featureExchangeRates-setRate" datatype="html">
+        <source>Set rate</source>
+      </trans-unit>
+      <trans-unit id="featureExchangeRates-fetchEcb" datatype="html">
+        <source>Fetch ECB rates</source>
+      </trans-unit>
+      <trans-unit id="featureExchangeRates-sourceManual" datatype="html">
+        <source>Manual</source>
+      </trans-unit>
+      <trans-unit id="featureExchangeRates-missingWarning" datatype="html">
+        <source>No current exchange rate (at most 14 days old) for <x id="currencies" equiv-text="currencies"/>. Amounts in these currencies are left out of converted totals until a rate exists.</source>
+      </trans-unit>
+      <trans-unit id="featureExchangeRates-colDate" datatype="html">
+        <source>Date</source>
+      </trans-unit>
+      <trans-unit id="featureExchangeRates-colCurrency" datatype="html">
+        <source>Currency</source>
+      </trans-unit>
+      <trans-unit id="featureExchangeRates-colRate" datatype="html">
+        <source>Rate per 1 EUR</source>
+      </trans-unit>
+      <trans-unit id="featureExchangeRates-colSource" datatype="html">
+        <source>Source</source>
+      </trans-unit>
+      <trans-unit id="featureExchangeRates-rateSaved" datatype="html">
+        <source>Rate for <x id="currency" equiv-text="currency"/> on <x id="date" equiv-text="date"/> saved.</source>
+      </trans-unit>
+      <trans-unit id="featureExchangeRates-ecbStored" datatype="html">
+        <source>ECB reference rates fetched: <x id="count" equiv-text="count"/> rates stored.</source>
+      </trans-unit>
+      <trans-unit id="featureExchangeRates-currency" datatype="html">
+        <source>Currency</source>
+      </trans-unit>
+      <trans-unit id="featureExchangeRates-from" datatype="html">
+        <source>From</source>
+      </trans-unit>
+      <trans-unit id="featureExchangeRates-to" datatype="html">
+        <source>To</source>
+      </trans-unit>
+      <trans-unit id="featureExchangeRates-empty" datatype="html">
+        <source>No exchange rates stored yet.</source>
+      </trans-unit>
+      <trans-unit id="featureExchangeRates-date" datatype="html">
+        <source>Date</source>
+      </trans-unit>
+      <trans-unit id="featureExchangeRates-rate" datatype="html">
+        <source>Rate (units per 1 EUR)</source>
+      </trans-unit>
+      <trans-unit id="featureExchangeRates-save" datatype="html">
+        <source>Save</source>
+      </trans-unit>
+      <trans-unit id="featureContainer-exchangeRatesPage" datatype="html">
+        <source>Exchange rates</source>
+      </trans-unit>
+      <trans-unit id="featureContainer-adminExchangeRatesTitle" datatype="html">
+        <source>Exchange rates</source>
+      </trans-unit>
+      <trans-unit id="featureContainer-adminExchangeRates" datatype="html">
+        <source>Exchange rates</source>
+      </trans-unit>
+      <trans-unit id="featureCostCentersTenantSwitch-home" datatype="html">
+        <source>Home tenant</source>
+      </trans-unit>
+      <trans-unit id="featureCostCentersTenantSwitch-all" datatype="html">
+        <source>All tenants</source>
+      </trans-unit>
+      <trans-unit id="featureCostCentersTenantSwitch-allNote" datatype="html">
+        <source>Read-only aggregation across all tenants</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-kindPrimary" datatype="html">
+        <source>Primary</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-kindAuxiliary" datatype="html">
+        <source>Auxiliary</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-kindOverhead" datatype="html">
+        <source>Overhead</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-directionIncome" datatype="html">
+        <source>Income</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-directionExpense" datatype="html">
+        <source>Expense</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-sourceInvoice" datatype="html">
+        <source>Invoice</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-sourceCreditDocument" datatype="html">
+        <source>Credit note</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-sourceSupplierInvoice" datatype="html">
+        <source>Supplier invoice</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-sourceInventory" datatype="html">
+        <source>Cost of goods</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-sourceCollection" datatype="html">
+        <source>Collection commission</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-sourceJournal" datatype="html">
+        <source>Accounting entry</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-sourceReallocation" datatype="html">
+        <source>Reallocation</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-sourceAllocation" datatype="html">
+        <source>Allocation</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-originLine" datatype="html">
+        <source>Document line</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-originProject" datatype="html">
+        <source>Project</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-originAddon" datatype="html">
+        <source>Addon</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-originServicePlan" datatype="html">
+        <source>Service plan</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-originArticle" datatype="html">
+        <source>Inventory article</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-originSupplier" datatype="html">
+        <source>Supplier</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-originDefault" datatype="html">
+        <source>Default cost center</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-originUnassigned" datatype="html">
+        <source>Unassigned</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-originDocument" datatype="html">
+        <source>Split by invoice</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-originJournal" datatype="html">
+        <source>Accounting line</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-originManual" datatype="html">
+        <source>Manual</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-originAllocation" datatype="html">
+        <source>Allocation key</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-targetServicePlan" datatype="html">
+        <source>Service plans</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-targetAddon" datatype="html">
+        <source>Addons</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-targetProject" datatype="html">
+        <source>Projects</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-targetArticle" datatype="html">
+        <source>Inventory articles</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-targetSupplier" datatype="html">
+        <source>Suppliers</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-unassigned" datatype="html">
+        <source>Unassigned</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-chartIncome" datatype="html">
+        <source>Income</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-chartExpense" datatype="html">
+        <source>Expense</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-chartResult" datatype="html">
+        <source>Result</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-chartCumulative" datatype="html">
+        <source>Cumulative result</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-chartBudgetExpense" datatype="html">
+        <source>Planned expense</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-chartActualExpense" datatype="html">
+        <source>Actual expense</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-chartBudgetIncome" datatype="html">
+        <source>Planned income</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-chartActualIncome" datatype="html">
+        <source>Actual income</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-emptyKeys" datatype="html">
+        <source>No allocation keys. A key distributes the monthly expenses of a sender (for example IT or rent) to the cost centers that use it.</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-emptyRuns" datatype="html">
+        <source>No allocations booked yet.</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-name" datatype="html">
+        <source>Name</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-sender" datatype="html">
+        <source>Sender (distributes its expenses)</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-description" datatype="html">
+        <source>Description</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-receivers" datatype="html">
+        <source>Receivers</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-removeShare" datatype="html">
+        <source>Remove receiver</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-addShare" datatype="html">
+        <source>Add receiver</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-total" datatype="html">
+        <source>Total</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-activeSwitch" datatype="html">
+        <source>Active (included in automatic runs)</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-save" datatype="html">
+        <source>Save</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-period" datatype="html">
+        <source>Month</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-alreadyBooked" datatype="html">
+        <source>This month is already allocated with this key. Reverse that run to allocate again.</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-colReceiver" datatype="html">
+        <source>Cost center</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-colAmount" datatype="html">
+        <source>Amount</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-base" datatype="html">
+        <source>Sender expenses of the month</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterJournal-book" datatype="html">
+        <source>Book</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-deleteTitle" datatype="html">
+        <source>Delete allocation key?</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-reverseTitle" datatype="html">
+        <source>Reverse allocation run?</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAssignments-aggregate" datatype="html">
+        <source>Assignments are master data of one tenant. Choose a tenant to manage them.</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterJournal-any" datatype="html">
+        <source>Any</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterJournal-costCenter" datatype="html">
+        <source>Cost center</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAssignments-empty" datatype="html">
+        <source>No records of this type.</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-default" datatype="html">
+        <source>Default</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-inactive" datatype="html">
+        <source>Inactive</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-from" datatype="html">
+        <source>From</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-to" datatype="html">
+        <source>To</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-noBudgets" datatype="html">
+        <source>No budgets yet.</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-year" datatype="html">
+        <source>Year</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-incomeBudget" datatype="html">
+        <source>Income</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-expenseBudget" datatype="html">
+        <source>Expense</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-editBudget" datatype="html">
+        <source>Edit budget</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-deleteBudget" datatype="html">
+        <source>Delete budget</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-noAssignments" datatype="html">
+        <source>Not the default of any master data yet.</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-manageAssignments" datatype="html">
+        <source>Manage assignments</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-noChildren" datatype="html">
+        <source>No sub cost centers.</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-noBookings" datatype="html">
+        <source>No bookings in the selected period.</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-incomeBudgetNet" datatype="html">
+        <source>Income budget (net)</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-expenseBudgetNet" datatype="html">
+        <source>Expense budget (net)</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-note" datatype="html">
+        <source>Note</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-deleteBudgetTitle" datatype="html">
+        <source>Delete budget?</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-deleteBudgetConfirm" datatype="html">
+        <source>Delete</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterJournal-direction" datatype="html">
+        <source>Type</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterJournal-source" datatype="html">
+        <source>Source</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterJournal-origin" datatype="html">
+        <source>Assigned by</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterJournal-empty" datatype="html">
+        <source>No bookings. Issued invoices, credit notes and supplier invoices are booked onto cost centers automatically.</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterJournal-reallocateHint" datatype="html">
+        <source>Moves an amount from one cost center to another (internal transfer); both bookings are reversible together.</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterJournal-fromCenter" datatype="html">
+        <source>From cost center</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterJournal-toCenter" datatype="html">
+        <source>To cost center</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterJournal-date" datatype="html">
+        <source>Date</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterJournal-amount" datatype="html">
+        <source>Amount (net)</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterJournal-description" datatype="html">
+        <source>Reason</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterJournal-reverseTitle" datatype="html">
+        <source>Reverse reallocation?</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterStatistics-allCenters" datatype="html">
+        <source>All cost centers</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-activeOnly" datatype="html">
+        <source>Active cost centers only</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-empty" datatype="html">
+        <source>No cost centers yet. Create one and mark it as default to collect everything not assigned otherwise.</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-number" datatype="html">
+        <source>Number</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-numberHint" datatype="html">
+        <source>Exported as DATEV KOST1.</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-name" datatype="html">
+        <source>Name</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-kind" datatype="html">
+        <source>Kind</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-parent" datatype="html">
+        <source>Parent cost center</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-responsible" datatype="html">
+        <source>Responsible</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-validFrom" datatype="html">
+        <source>Valid from</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-validTo" datatype="html">
+        <source>Valid to</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-defaultSwitch" datatype="html">
+        <source>Default cost center (receives everything not assigned otherwise)</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-activeSwitch" datatype="html">
+        <source>Active (used by default assignments)</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-rebuildHint" datatype="html">
+        <source>Automatic bookings of the period are booked again with today&apos;s assignments and defaults. Manual reallocations and allocation runs stay; reverse and repeat allocation runs of the period if their base changed.</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-rebuildSubmit" datatype="html">
+        <source>Rebuild</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-deleteTitle" datatype="html">
+        <source>Delete cost center?</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingJournal-noCostCenter" datatype="html">
+        <source>No cost center</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingJournal-lineCostCenter" datatype="html">
+        <source>Cost center</source>
+      </trans-unit>
+      <trans-unit id="featureAdminInvoices-lineCostCenter" datatype="html">
+        <source>Cost center (internal)</source>
+      </trans-unit>
+      <trans-unit id="featureAdminInvoices-lineCostCenterHint" datatype="html">
+        <source>Internal controlling only, never printed. Empty uses the project, plan or default cost center.</source>
+      </trans-unit>
+      <trans-unit id="featureAdminSupplierInvoices-lineStockArticleCostCenter" datatype="html">
+        <source>Stock article and cost center</source>
+      </trans-unit>
+      <trans-unit id="featureAdminSupplierInvoices-lineCostCenter" datatype="html">
+        <source>Cost center (internal)</source>
+      </trans-unit>
+      <trans-unit id="featureAdminSupplierInvoices-lineCostCenterHint" datatype="html">
+        <source>Empty uses the supplier&apos;s or the default cost center.</source>
+      </trans-unit>
+      <trans-unit id="featureContainer-adminCostCentersTitle" datatype="html">
+        <source>Cost accounting</source>
+      </trans-unit>
+      <trans-unit id="featureContainer-adminCostCenters" datatype="html">
+        <source>Cost centers</source>
+      </trans-unit>
+      <trans-unit id="featureContainer-costCentersPage" datatype="html">
+        <source>Cost centers</source>
+      </trans-unit>
+      <trans-unit id="featureContainer-costCenterJournalPage" datatype="html">
+        <source>Cost center journal</source>
+      </trans-unit>
+      <trans-unit id="featureContainer-costCenterStatisticsPage" datatype="html">
+        <source>Cost accounting statistics</source>
+      </trans-unit>
+      <trans-unit id="featureContainer-costCenterAllocationsPage" datatype="html">
+        <source>Allocations</source>
+      </trans-unit>
+      <trans-unit id="featureContainer-costCenterAssignmentsPage" datatype="html">
+        <source>Cost center assignments</source>
+      </trans-unit>
+      <trans-unit id="featureContainer-costCenterDetailPage" datatype="html">
+        <source>Cost center</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-category-cost_centers" datatype="html">
+        <source>Cost accounting</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_COST_CENTER_ALLOCATION_AUTO_RUN" datatype="html">
+        <source>Automatic allocations</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_COST_CENTER_ALLOCATION_AUTO_RUN" datatype="html">
+        <source>Books all active allocation keys for the previous month automatically.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_COST_CENTER_ALLOCATION_CRON" datatype="html">
+        <source>Automatic allocation schedule</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_COST_CENTER_ALLOCATION_CRON" datatype="html">
+        <source>When automatic allocations for the previous month run.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_COST_CENTER_CATCH_UP_INTERVAL_MS" datatype="html">
+        <source>Cost center booking interval</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_COST_CENTER_CATCH_UP_INTERVAL_MS" datatype="html">
+        <source>How often issued documents are booked onto cost centers.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-costCentersNoDefaultTitle" datatype="html">
+        <source>Choose a default cost center</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-costCentersNoDefaultDescription" datatype="html">
+        <source>Bookings without an assignment stay unassigned until one cost center is the default.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-costCentersUnassignedTitle" datatype="html">
+        <source>Bookings without cost center</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-costCentersUnassignedDescription" datatype="html">
+        <source>Recent documents booked without a cost center. Assign defaults, then rebuild the period.</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterSelect-clearAria" datatype="html">
+        <source>Clear cost center</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterSelect-none" datatype="html">
+        <source>No cost centers found.</source>
+      </trans-unit>
+      <trans-unit id="featureCurrencySelect-none" datatype="html">
+        <source>No currencies found.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingCurrency-blocker-subscriptions" datatype="html">
+        <source>Subscriptions that have not ended</source>
+      </trans-unit>
+      <trans-unit id="featureBillingCurrency-blocker-openPositions" datatype="html">
+        <source>Charges not billed yet</source>
+      </trans-unit>
+      <trans-unit id="featureBillingCurrency-blocker-invoices" datatype="html">
+        <source>Invoices with an open balance or credit</source>
+      </trans-unit>
+      <trans-unit id="featureBillingCurrency-blocker-offers" datatype="html">
+        <source>Offers awaiting an answer or not fulfilled yet</source>
+      </trans-unit>
+      <trans-unit id="featureBillingCurrency-blocker-promotions" datatype="html">
+        <source>Promotion credit left</source>
+      </trans-unit>
+      <trans-unit id="featureBillingCurrency-label" datatype="html">
+        <source>Billing currency</source>
+      </trans-unit>
+      <trans-unit id="featureBillingCurrency-blockedHint" datatype="html">
+        <source>The billing currency can only be changed while nothing is open. Still open:</source>
+      </trans-unit>
+      <trans-unit id="featureBillingCurrency-hint" datatype="html">
+        <source>Prices, invoices and payments use this currency. It can only be changed while nothing is open.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingCurrency-priceUnavailable" datatype="html">
+        <source>Not available in your currency</source>
+      </trans-unit>
+      <trans-unit id="featureBillingCurrency-priceUnavailableHint" datatype="html">
+        <source>Not available in your billing currency right now. Please try again later or contact us.</source>
+      </trans-unit>
+      <trans-unit id="featureCurrencySelect-placeholder" datatype="html">
+        <source>Search by code or name</source>
+      </trans-unit>
+      <trans-unit id="featureCurrencySelect-clearAria" datatype="html">
+        <source>Clear currency</source>
+      </trans-unit>
+      <trans-unit id="featureSettings-typeaheadNone" datatype="html">
+        <source>No matching values.</source>
+      </trans-unit>
+      <trans-unit id="featureSettings-typeaheadClear" datatype="html">
+        <source>Clear search</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAssignments-typeahead" datatype="html">
+        <source>Search cost center</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-summaryActiveKeys" datatype="html">
+        <source>Active keys</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-summaryBookedRuns" datatype="html">
+        <source>Booked runs</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-summaryAutomaticRuns" datatype="html">
+        <source>Automatic runs</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-summaryLastPeriod" datatype="html">
+        <source>Last allocated period</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterJournal-summaryBookings" datatype="html">
+        <source>Bookings</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterJournal-summaryIncome" datatype="html">
+        <source>Income</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterJournal-summaryExpense" datatype="html">
+        <source>Expense</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterJournal-summaryResult" datatype="html">
+        <source>Result</source>
+      </trans-unit>
+      <trans-unit id="featureAdminSpooler-kindInvoiceDocument" datatype="html">
+        <source>Invoice document</source>
+      </trans-unit>
+      <trans-unit id="featureAdminSpooler-kindDunningNotice" datatype="html">
+        <source>Dunning notice</source>
+      </trans-unit>
+      <trans-unit id="featureAdminSpooler-kindCollectionCaseFile" datatype="html">
+        <source>Collection case file</source>
+      </trans-unit>
+      <trans-unit id="featureAdminSpooler-kindOfferDocument" datatype="html">
+        <source>Offer document</source>
+      </trans-unit>
+      <trans-unit id="featureAdminSpooler-kindSupplierInvoiceDocument" datatype="html">
+        <source>Supplier invoice document</source>
+      </trans-unit>
+      <trans-unit id="featureAdminSpooler-kindAccountingReceipt" datatype="html">
+        <source>Accounting receipt</source>
+      </trans-unit>
+      <trans-unit id="featureAdminSpooler-kindAccountingImportFile" datatype="html">
+        <source>Bank import file</source>
+      </trans-unit>
+      <trans-unit id="featureAdminSpooler-kindDatevDownload" datatype="html">
+        <source>DATEV export</source>
+      </trans-unit>
+      <trans-unit id="featureAdminSpooler-kindAccountingExport" datatype="html">
+        <source>Accounting export</source>
+      </trans-unit>
+      <trans-unit id="featureAdminSpooler-kindAccountingVatReturn" datatype="html">
+        <source>VAT return export</source>
+      </trans-unit>
+      <trans-unit id="featureAdminSpooler-kindCostCenterJournal" datatype="html">
+        <source>Cost center journal</source>
+      </trans-unit>
+      <trans-unit id="featureBillingDownload-failed" datatype="html">
+        <source>The file could not be downloaded. Check the Spooler page for details.</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-noParentSearch" datatype="html">
+        <source>Top level (search to choose a parent)</source>
+      </trans-unit>
+      <trans-unit id="featureCatalogPrices-derivedList" datatype="html">
+        <source>Derived from EUR at today&apos;s ECB rate:</source>
+      </trans-unit>
+      <trans-unit id="featureCatalogPrices-label" datatype="html">
+        <source>Prices in other currencies</source>
+      </trans-unit>
+      <trans-unit id="featureCatalogPrices-hint" datatype="html">
+        <source>Optional. Currencies without a price here are derived from the EUR price at today&apos;s ECB rate.</source>
+      </trans-unit>
+      <trans-unit id="featureCatalogPrices-add" datatype="html">
+        <source>Add currency</source>
+      </trans-unit>
+      <trans-unit id="featureCatalogPrices-empty" datatype="html">
+        <source>No prices in other currencies: all currencies are derived from EUR.</source>
+      </trans-unit>
+      <trans-unit id="featureCatalogPrices-currency" datatype="html">
+        <source>Currency</source>
+      </trans-unit>
+      <trans-unit id="featureCatalogPrices-amount" datatype="html">
+        <source>Amount (net)</source>
+      </trans-unit>
+      <trans-unit id="featureCatalogPrices-remove" datatype="html">
+        <source>Remove {label}</source>
+      </trans-unit>
+      <trans-unit id="featureCatalogPrices-added" datatype="html">
+        <source>{label} added</source>
+      </trans-unit>
+      <trans-unit id="featureCatalogPrices-removed" datatype="html">
+        <source>{label} removed</source>
+      </trans-unit>
+      <trans-unit id="featureCatalogPrices-noRate" datatype="html">
+        <source>No exchange rate for <x id="currency" equiv-text="currency"/> yet: enter a price or wait for the next ECB rate.</source>
+      </trans-unit>
+      <trans-unit id="featureCatalogPrices-derivedRow" datatype="html">
+        <source>Without a price here: <x id="amount" equiv-text="this.money(derived.amount, currency)"/> (derived from EUR at today&apos;s ECB rate)</source>
+      </trans-unit>
+      <trans-unit id="featureCatalogPrices-badgeNoRate" datatype="html">
+        <source><x id="currency" equiv-text="price.currency"/> no exchange rate</source>
       </trans-unit>
     </body>
   </file>

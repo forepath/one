@@ -7,6 +7,7 @@ import { OpenPositionsRepository } from '../repositories/open-positions.reposito
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
+import { openPositionCurrency } from '../utils/currency-amount.util';
 import { getProvisioningCredentials } from '../utils/provider-env-defaults.utils';
 import { resolveItemProvider as resolveSubscriptionItemProvider } from '../utils/provider-selection.utils';
 
@@ -185,6 +186,7 @@ export class SubscriptionTeardownService {
             : `Subscription ${subscription.number}`,
           billUntil,
           skipIfNoBillableAmount: true,
+          ...openPositionCurrency(subscription.currency),
         });
       } catch (error) {
         this.logger.warn(

@@ -213,6 +213,51 @@ describe('AccountingPostingService', () => {
     expect(line(entry, 'acc-vat-out-7')[0]).toEqual(expect.objectContaining({ credit: 0.7 }));
   });
 
+  it('splits revenue of one tax rate per cost center (journal line cost center, DATEV KOST1)', async () => {
+    rows.set(InvoiceLineItemEntity, [
+      { id: 'l1', invoiceId: 'inv-1', lineNet: 60, lineTax: 11.4, taxRate: 19 },
+      { id: 'l2', invoiceId: 'inv-1', lineNet: 40, lineTax: 7.6, taxRate: 19 },
+    ]);
+    rows.set(InvoiceEntity, [invoice({ totalGross: 119, subtotalNet: 100, taxTotal: 19 })]);
+
+    const resolver = {
+      resolveInvoiceLines: jest.fn(
+        async () =>
+          new Map([
+            ['l1', { costCenterId: 'c1', number: '100', origin: 'line' }],
+            ['l2', { costCenterId: 'c2', number: '200', origin: 'service_plan' }],
+          ]),
+      ),
+    };
+    const withCostCenters = new AccountingPostingService(
+      {} as never,
+      config as never,
+      charts as never,
+      fiscalYears as never,
+      journal as never,
+      fx as never,
+      assets as never,
+      resolver as never,
+    );
+
+    await withCostCenters.onInvoiceIssued(manager as never, 'inv-1');
+
+    const revenue = line(posted[0], `acc-${R.REVENUE_STANDARD}`);
+
+    expect(revenue.map((l) => [l.costCenter, l.credit]).sort()).toEqual([
+      ['100', 60],
+      ['200', 40],
+    ]);
+    expect(resolver.resolveInvoiceLines).toHaveBeenCalledWith(
+      expect.anything(),
+      'acme',
+      expect.anything(),
+      expect.anything(),
+      '2026-03-10',
+    );
+    expect(sumSide(posted[0], 'debit')).toBe(sumSide(posted[0], 'credit'));
+  });
+
   it('books EU reverse-charge revenue with the buyer VAT id and no VAT line', async () => {
     rows.set(InvoiceEntity, [
       invoice({

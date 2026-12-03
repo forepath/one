@@ -274,7 +274,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
     {
       id: 'charge',
       label: $localize`:@@featureAdminSubscriptions-colCharge:Estimated charge`,
-      value: (meter) => this.formatMeterCharge(meter.estimatedChargeNet),
+      value: (meter) => this.formatMeterCharge(meter.estimatedChargeNet, meter.currency),
       align: 'end',
       priority: 1,
     },
@@ -631,8 +631,9 @@ export class AdminSubscriptionsPageComponent implements OnInit {
     return resolveNamedLabel(this.activeMeters().find((meter) => meter.id === meterId)?.name);
   }
 
-  formatMeterCharge(amount: number): string {
-    return formatBillingMoney(amount);
+  /** Usage charge in the subscription currency (EUR when missing). */
+  formatMeterCharge(amount: number, currency?: string | null): string {
+    return formatBillingMoney(amount, currency);
   }
 
   formatMeterValue(summary: SubscriptionMeterSummary): string {
@@ -796,7 +797,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
       sub.periodTotalPrice,
       { value: sub.billingIntervalValue, type: sub.billingIntervalType },
       (sub.meters?.length ?? 0) > 0,
-      (amount) => formatBillingMoney(amount),
+      (amount) => formatBillingMoney(amount, sub.currency),
     );
   }
 

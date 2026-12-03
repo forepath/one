@@ -378,10 +378,6 @@
         <source> Practical consulting and engineering for teams that need reliable infrastructure, modern software delivery, and products they can operate with confidence. </source>
         <target>Praxisnahe Beratung und Technik für Teams, die zuverlässige Infrastruktur, moderne Softwarebereitstellung und Produkte brauchen, die sie selbstbewusst betreiben können.</target>
       </trans-unit>
-      <trans-unit id="featureForepath-languageSwitcherAriaLabel" datatype="html">
-        <source>Select language</source>
-        <target>Sprache auswählen</target>
-      </trans-unit>
       <trans-unit id="featureForepath-language" datatype="html">
         <source>Language</source>
         <target>Sprache</target>
@@ -517,10 +513,6 @@
       <trans-unit id="featureForepathHome-heroFactRateFrom" datatype="html">
         <source>From</source>
         <target>ab</target>
-      </trans-unit>
-      <trans-unit id="featureForepathHome-heroFactRate" datatype="html">
-        <source>€30.54</source>
-        <target>30,54 €</target>
       </trans-unit>
       <trans-unit id="featureForepathHome-heroFactRateLabel" datatype="html">
         <source>per 15 minutes</source>
@@ -1895,8 +1887,8 @@
         <target>Pauschale innerhalb des Landkreises Herford</target>
       </trans-unit>
       <trans-unit id="featureForepathPricing-travelShortRate" datatype="html">
-        <source>€48.23 flat</source>
-        <target>48,23 € pauschal</target>
+        <source><x id="INTERPOLATION" equiv-text="{{ 48.23 | landingPrice }}"/> flat</source>
+        <target><x id="INTERPOLATION" equiv-text="{{ 48.23 | landingPrice }}"/> pauschal</target>
       </trans-unit>
       <trans-unit id="featureForepathPricing-travelLongTitle" datatype="html">
         <source>Long-distance travel time</source>
@@ -1907,8 +1899,8 @@
         <target>Außerhalb des Landkreises Herford, je angefangene Stunde</target>
       </trans-unit>
       <trans-unit id="featureForepathPricing-travelLongRate" datatype="html">
-        <source>€64.30 / hour</source>
-        <target>64,30 € stündlich</target>
+        <source><x id="INTERPOLATION" equiv-text="{{ 64.3 | landingPrice }}"/> / hour</source>
+        <target><x id="INTERPOLATION" equiv-text="{{ 64.3 | landingPrice }}"/> stündlich</target>
       </trans-unit>
       <trans-unit id="featureForepathPricing-travelExpensesTitle" datatype="html">
         <source>Travel expenses</source>
@@ -2525,6 +2517,10 @@
       <trans-unit id="sharedFeatureLandingpageContact-footerLink" datatype="html">
         <source>Contact</source>
         <target>Kontakt</target>
+      </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageCurrency-toggleAriaLabel" datatype="html">
+        <source>Currency</source>
+        <target>Währung</target>
       </trans-unit>
       <trans-unit id="sharedFeatureLandingpageTheme-toggleAriaLabel" datatype="html">
         <source>Toggle dark mode</source>

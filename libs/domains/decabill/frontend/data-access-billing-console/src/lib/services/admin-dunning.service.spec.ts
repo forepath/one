@@ -90,7 +90,11 @@ describe('AdminDunningService', () => {
     expect(httpMock.expectOne(`${base}/dunning/notices/n-1/mark-sent`).request.body).toEqual({
       sentAt: '2026-11-30',
     });
-    expect(httpMock.expectOne(`${base}/dunning/notices/n-1/pdf`).request.responseType).toBe('blob');
+
+    const pdf = httpMock.expectOne(`${base}/dunning/notices/n-1/pdf/spool`);
+
+    expect(pdf.request.method).toBe('POST');
+    expect(pdf.request.body).toEqual({});
   });
 
   it('manages collection cases and downloads case files', () => {
@@ -119,9 +123,9 @@ describe('AdminDunningService', () => {
       note: 'Called the agency',
     });
 
-    const file = httpMock.expectOne((r) => r.url === `${base}/collection/cases/c-1/file`);
+    const file = httpMock.expectOne(`${base}/collection/cases/c-1/file/spool`);
 
-    expect(file.request.params.get('kind')).toBe('json');
-    expect(file.request.responseType).toBe('blob');
+    expect(file.request.method).toBe('POST');
+    expect(file.request.body).toEqual({ kind: 'json' });
   });
 });

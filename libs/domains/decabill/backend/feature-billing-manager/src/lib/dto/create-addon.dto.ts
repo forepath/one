@@ -12,10 +12,13 @@ import {
   IsString,
   Min,
   ValidateIf,
+  ValidateNested,
 } from 'class-validator';
 
 import type { AddonImplementationType } from '../entities/addon.entity';
 import { BillingIntervalType } from '../entities/service-plan.entity';
+
+import { CatalogPriceInputDto } from './catalog-price.dto';
 
 const IMPLEMENTATION_TYPES: AddonImplementationType[] = ['module', 'cloud_init_script'];
 const INTERVAL_TYPES = Object.values(BillingIntervalType);
@@ -82,4 +85,14 @@ export class CreateAddonDto {
   @IsOptional()
   @IsBoolean({ message: 'isActive must be a boolean' })
   isActive?: boolean;
+
+  /**
+   * Explicit base prices in currencies other than EUR; replaces all of them when sent. Currencies without one are
+   * derived from `basePrice` at the ECB rate of the day.
+   */
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CatalogPriceInputDto)
+  prices?: CatalogPriceInputDto[];
 }

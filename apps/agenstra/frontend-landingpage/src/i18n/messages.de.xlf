@@ -1334,13 +1334,9 @@
         <source><x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;fw-bold&quot;&gt;"/>Want to learn even more?<x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/> Check out the Agenstra listings on these platforms:</source>
         <target><x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;fw-bold&quot;&gt;"/>Möchten Sie noch mehr erfahren?<x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/> Schauen Sie sich die Agenstra-Listings auf diesen Plattformen an:</target>
       </trans-unit>
-      <trans-unit id="featurePortal-languageSwitcherAriaLabel" datatype="html">
-        <source>Select language</source>
-        <target> Sprache auswählen </target>
-      </trans-unit>
       <trans-unit id="featurePortal-language" datatype="html">
         <source>Language</source>
-        <target> Sprache </target>
+        <target>Sprache</target>
       </trans-unit>
       <trans-unit id="featurePortal-footerProduct" datatype="html">
         <source>Product</source>
@@ -2342,6 +2338,10 @@
         <source>On request</source>
         <target>Auf Anfrage</target>
       </trans-unit>
+      <trans-unit id="featurePortalCurrency-priceUnavailable" datatype="html">
+        <source>Not available in this currency</source>
+        <target>In dieser Währung nicht verfügbar</target>
+      </trans-unit>
       <trans-unit id="featurePortalPricing-getStartedNow" datatype="html">
         <source>Get Started Now</source>
         <target> Jetzt loslegen </target>
@@ -3199,8 +3199,8 @@
         <target> Umfangreiche Web-UI für Agent-Management </target>
       </trans-unit>
       <trans-unit id="featurePortalPricing-startupNote" datatype="html">
-        <source>For businesses with Total Finances &lt; €2,000,000/year</source>
-        <target> Für Unternehmen mit Jahresumsatz &lt; 2.000.000 € </target>
+        <source>For businesses with Total Finances &lt; <x id="INTERPOLATION" equiv-text="{{ 2000000 | landingPrice: 0 }}"/>/year</source>
+        <target> Für Unternehmen mit Jahresumsatz &lt; <x id="INTERPOLATION" equiv-text="{{ 2000000 | landingPrice: 0 }}"/> </target>
       </trans-unit>
       <trans-unit id="featurePortalPricing-mostPopularBadge" datatype="html">
         <source>Most Popular</source>
@@ -3211,8 +3211,8 @@
         <target> Business </target>
       </trans-unit>
       <trans-unit id="featurePortalPricing-businessPrice" datatype="html">
-        <source>€499/mo</source>
-        <target> 499 €/Monat </target>
+        <source><x id="INTERPOLATION" equiv-text="{{ 499 | landingPrice: 0 }}"/>/mo</source>
+        <target> <x id="INTERPOLATION" equiv-text="{{ 499 | landingPrice: 0 }}"/>/Monat </target>
       </trans-unit>
       <trans-unit id="featurePortalPricing-businessLicense" datatype="html">
         <source>BUSL-1.1 with Additional Use Grant</source>
@@ -3231,8 +3231,8 @@
         <target> Standard-Support (E-Mail, Telefon) </target>
       </trans-unit>
       <trans-unit id="featurePortalPricing-businessNote" datatype="html">
-        <source>For businesses with Total Finances ≥ €2,000,000/year</source>
-        <target> Für Unternehmen mit Jahresumsatz ≥ 2.000.000 € </target>
+        <source>For businesses with Total Finances ≥ <x id="INTERPOLATION" equiv-text="{{ 2000000 | landingPrice: 0 }}"/>/year</source>
+        <target> Für Unternehmen mit Jahresumsatz ≥ <x id="INTERPOLATION" equiv-text="{{ 2000000 | landingPrice: 0 }}"/> </target>
       </trans-unit>
       <trans-unit id="featurePortalPricing-bookDemo" datatype="html">
         <source>Book a Demo</source>
@@ -3425,6 +3425,10 @@
       <trans-unit id="sharedFeatureLandingpageBlog-footerLink" datatype="html">
         <source>Blog</source>
         <target>Blog</target>
+      </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageCurrency-toggleAriaLabel" datatype="html">
+        <source>Currency</source>
+        <target>Währung</target>
       </trans-unit>
       <trans-unit id="sharedFeatureLandingpageTheme-toggleAriaLabel" datatype="html">
         <source>Toggle dark mode</source>

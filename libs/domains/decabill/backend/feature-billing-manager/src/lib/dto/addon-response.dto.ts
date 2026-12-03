@@ -1,7 +1,9 @@
 import type { AddonImplementationType } from '../entities/addon.entity';
 import type { BillingIntervalType } from '../entities/service-plan.entity';
 
+import type { CatalogCurrencyPriceDto, CatalogPriceDto } from './catalog-price.dto';
 import type { CloudInitConfigOrderFieldDto } from './cloud-init-config-response.dto';
+import type { CustomerPricedAttachedMeterDto } from './customer-pricing.dto';
 import type { AttachedMeterResponseDto } from './meter-response.dto';
 
 export class AddonResponseDto {
@@ -24,6 +26,10 @@ export class AddonResponseDto {
   isActive!: boolean;
   createdAt!: Date;
   updatedAt!: Date;
+  /** Explicit base prices in currencies other than EUR (the EUR price is `basePrice`). */
+  prices?: CatalogPriceDto[];
+  /** Effective base price per relevant currency (explicit or derived from EUR, `null` without rate). */
+  currencyPrices?: CatalogCurrencyPriceDto[];
 }
 
 /** Customer-facing addon option for a plan (order form). */
@@ -36,12 +42,16 @@ export class PlanAddonOptionDto {
   basePrice?: string | null;
   priceIntervalType?: BillingIntervalType | null;
   priceIntervalValue?: number | null;
-  /** Period-normalized price for the plan's billing interval. */
-  periodPrice!: number;
+  /** Period-normalized price for the plan's billing interval, in `currency` (`null` with `priceUnavailable`). */
+  periodPrice!: number | null;
+  /** ISO 4217 code of `basePrice` / `periodPrice` / meter prices (customer currency; EUR for admins). */
+  currency?: string;
+  /** No price in `currency` (no explicit price and no exchange rate): the addon cannot be ordered right now. */
+  priceUnavailable?: boolean;
   /** Customer-visible config fields (no secret values). */
   orderFields!: CloudInitConfigOrderFieldDto[];
-  /** Attached usage meters (read-only on customer order). */
-  meters!: AttachedMeterResponseDto[];
+  /** Attached usage meters (read-only on customer order); unit prices in `currency`. */
+  meters!: Array<AttachedMeterResponseDto | CustomerPricedAttachedMeterDto>;
   /** When true, the addon is required for this plan and cannot be deselected. */
   mandatory!: boolean;
   /** Provider ids this addon supports; empty means all addon-capable providers. */

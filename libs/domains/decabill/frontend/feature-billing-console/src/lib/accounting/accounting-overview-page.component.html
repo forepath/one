@@ -502,7 +502,7 @@
   data-testid="accounting-fx-modal"
 >
   <fpc-form-field forId="accFxCurrency" i18n-label="@@featureAccountingOverview-fxCurrency" label="Currency" required>
-    <fpc-form-control controlId="accFxCurrency" [(ngModel)]="fxForm.currency" name="accFxCurrency" placeholder="USD" />
+    <framework-currency-select inputId="accFxCurrency" [excludeCodes]="['EUR']" [(currency)]="fxForm.currency" />
   </fpc-form-field>
   <fpc-form-field forId="accFxDate" i18n-label="@@featureAccountingOverview-fxDate" label="Date" required>
     <fpc-form-control controlId="accFxDate" inputType="date" [(ngModel)]="fxForm.rateDate" name="accFxDate" />

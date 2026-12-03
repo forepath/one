@@ -57,12 +57,14 @@ import { AccountingEnabledGuard } from './accounting/guards/accounting-enabled.g
 import { ACCOUNTING_POSTING_PORT } from './accounting/ports/accounting-posting.port';
 import { AccountingAdminService } from './accounting/services/accounting-admin.service';
 import { AccountingBankImportService } from './accounting/services/accounting-bank-import.service';
+import { AccountingBooksCurrencyService } from './accounting/services/accounting-books-currency.service';
 import { AccountingCatchUpService } from './accounting/services/accounting-catch-up.service';
 import { AccountingChartService } from './accounting/services/accounting-chart.service';
 import { AccountingClosingService } from './accounting/services/accounting-closing.service';
 import { AccountingConfigService } from './accounting/services/accounting-config.service';
 import { AccountingFiscalYearService } from './accounting/services/accounting-fiscal-year.service';
 import { AccountingFixedAssetService } from './accounting/services/accounting-fixed-asset.service';
+import { AccountingFxClearingService } from './accounting/services/accounting-fx-clearing.service';
 import { AccountingFxService } from './accounting/services/accounting-fx.service';
 import { AccountingInventoryValuationService } from './accounting/services/accounting-inventory-valuation.service';
 import { AccountingJournalService } from './accounting/services/accounting-journal.service';
@@ -74,6 +76,7 @@ import { AccountingReportsService } from './accounting/services/accounting-repor
 import { AccountingVatReturnService } from './accounting/services/accounting-vat-return.service';
 import { BillingActionCenterGateway } from './action-center/billing-action-center.gateway';
 import { BillingActionCenterRegistrar } from './action-center/billing-action-center.registrar';
+import { BillingCostCentersActionSource } from './action-center/billing-cost-centers.action-source';
 import { BillingDeliveryActionSource } from './action-center/billing-delivery.action-source';
 import { BillingDocumentsActionSource } from './action-center/billing-documents.action-source';
 import { BillingDunningActionSource } from './action-center/billing-dunning.action-source';
@@ -93,9 +96,11 @@ import { AddonsController } from './controllers/addons.controller';
 import { AdminActionCenterController } from './controllers/admin-action-center.controller';
 import { AdminBillingSettingsController } from './controllers/admin-billing-settings.controller';
 import { AdminBillingController } from './controllers/admin-billing.controller';
+import { AdminCatalogPricesController } from './controllers/admin-catalog-prices.controller';
 import { AdminCustomerAutoBillingController } from './controllers/admin-customer-auto-billing.controller';
 import { AdminCustomerProfilesController } from './controllers/admin-customer-profiles.controller';
 import { AdminDatevExportsController } from './controllers/admin-datev-exports.controller';
+import { AdminExchangeRatesController } from './controllers/admin-exchange-rates.controller';
 import { AdminFileManagerController } from './controllers/admin-file-manager.controller';
 import { AdminOverviewController } from './controllers/admin-overview.controller';
 import { AdminPromotionsController } from './controllers/admin-promotions.controller';
@@ -115,6 +120,7 @@ import { PaymentsWebhookController } from './controllers/payments-webhook.contro
 import { PostalWebhookController } from './controllers/postal-webhook.controller';
 import { PricingController } from './controllers/pricing.controller';
 import { PromotionsController } from './controllers/promotions.controller';
+import { PublicExchangeRatesController } from './controllers/public-exchange-rates.controller';
 import { PublicServicePlanOfferingsController } from './controllers/public-service-plan-offerings.controller';
 import { PublicWithdrawalController } from './controllers/public-withdrawal.controller';
 import { ServicePlansController } from './controllers/service-plans.controller';
@@ -122,6 +128,18 @@ import { ServiceTypesController } from './controllers/service-types.controller';
 import { SubscriptionItemsController } from './controllers/subscription-items.controller';
 import { SubscriptionsController } from './controllers/subscriptions.controller';
 import { UsageController } from './controllers/usage.controller';
+import { AdminCostCentersController } from './cost-centers/controllers/admin-cost-centers.controller';
+import { CostCenterAllocationKeyEntity } from './cost-centers/entities/cost-center-allocation-key.entity';
+import { CostCenterAllocationRunEntity } from './cost-centers/entities/cost-center-allocation-run.entity';
+import { CostCenterAssignmentEntity } from './cost-centers/entities/cost-center-assignment.entity';
+import { CostCenterBookingEntity } from './cost-centers/entities/cost-center-booking.entity';
+import { CostCenterBudgetEntity } from './cost-centers/entities/cost-center-budget.entity';
+import { CostCenterSourceStateEntity } from './cost-centers/entities/cost-center-source-state.entity';
+import { CostCenterEntity } from './cost-centers/entities/cost-center.entity';
+import { CostCenterAllocationService } from './cost-centers/services/cost-center-allocation.service';
+import { CostCenterLedgerService } from './cost-centers/services/cost-center-ledger.service';
+import { CostCenterResolverService } from './cost-centers/services/cost-center-resolver.service';
+import { CostCentersAdminService } from './cost-centers/services/cost-centers-admin.service';
 import { COLLECTION_PROVIDER_INIT } from './dunning/collection-providers/collection-provider-init.token';
 import { CollectionProviderFactory } from './dunning/collection-providers/collection-provider.factory';
 import type { CollectionProvider } from './dunning/collection-providers/collection-provider.interface';
@@ -163,6 +181,7 @@ import { AvailabilitySnapshotEntity } from './entities/availability-snapshot.ent
 import { BackorderEntity } from './entities/backorder.entity';
 import { BillingAuditLogEntity } from './entities/billing-audit-log.entity';
 import { BillingSettingsOverrideEntity } from './entities/billing-settings-override.entity';
+import { CatalogPriceEntity } from './entities/catalog-price.entity';
 import { CloudInitConfigEntity } from './entities/cloud-init-config.entity';
 import { ContainerStatsSampleEntity } from './entities/container-stats-sample.entity';
 import { ContainerStatsSummaryEntity } from './entities/container-stats-summary.entity';
@@ -329,6 +348,7 @@ import { AvailabilitySnapshotsRepository } from './repositories/availability-sna
 import { BackordersRepository } from './repositories/backorders.repository';
 import { BillingAuditLogsRepository } from './repositories/billing-audit-logs.repository';
 import { BillingSettingsOverridesRepository } from './repositories/billing-settings-overrides.repository';
+import { CatalogPricesRepository } from './repositories/catalog-prices.repository';
 import { CloudInitConfigsRepository } from './repositories/cloud-init-configs.repository';
 import { ContainerStatsSamplesRepository } from './repositories/container-stats-samples.repository';
 import { ContainerStatsSummariesRepository } from './repositories/container-stats-summaries.repository';
@@ -397,6 +417,8 @@ import { BillingSettingsService } from './services/billing-settings.service';
 import { BillingStatisticsQueryService } from './services/billing-statistics-query.service';
 import { BillingTenantService } from './services/billing-tenant.service';
 import { CancellationPolicyService } from './services/cancellation-policy.service';
+import { CatalogPriceViewsService } from './services/catalog-price-views.service';
+import { CatalogPricesService } from './services/catalog-prices.service';
 import { CloudInitConfigService } from './services/cloud-init-config.service';
 import { CloudInitDispatchService } from './services/cloud-init-dispatch.service';
 import { CloudInitModuleRegistryService } from './services/cloud-init-module-registry.service';
@@ -405,6 +427,9 @@ import { CloudflareDnsService } from './services/cloudflare-dns.service';
 import { ContributorCollectJobHandler } from './services/contributor-collect.job-handler';
 import { ContributorJobRegistryService } from './services/contributor-job-registry.service';
 import { ContributorMigrationService } from './services/contributor-migration.service';
+import { CurrencyPricingService } from './services/currency-pricing.service';
+import { CustomerCatalogPricingService } from './services/customer-catalog-pricing.service';
+import { CustomerCurrencyService } from './services/customer-currency.service';
 import { CustomerProfilesAdminService } from './services/customer-profiles-admin.service';
 import { CustomerProfilesService } from './services/customer-profiles.service';
 import { DatevBookingMapperService } from './services/datev-booking-mapper.service';
@@ -424,6 +449,8 @@ import { EInvoiceFormatConfigService } from './services/e-invoice-format-config.
 import { EInvoiceInboundParseService } from './services/e-invoice-inbound-parse.service';
 import { EInvoiceUblService } from './services/e-invoice-ubl.service';
 import { EInvoiceXmlService } from './services/e-invoice-xml.service';
+import { EurLimitService } from './services/eur-limit.service';
+import { ExchangeRatesService } from './services/exchange-rates.service';
 import { HostnameReservationService } from './services/hostname-reservation.service';
 import { IntegratedStackRegistryService } from './services/integrated-stack-registry.service';
 import type { IntegratedStackModule } from './services/integrated-stack-registry.service';
@@ -470,6 +497,7 @@ import { SubscriptionChargePeriodService } from './services/subscription-charge-
 import { SubscriptionConfigChangeBillingService } from './services/subscription-config-change-billing.service';
 import { SubscriptionConfigChangeJobHandler } from './services/subscription-config-change.job-handler';
 import { SubscriptionConfigChangeService } from './services/subscription-config-change.service';
+import { SubscriptionCurrencyPricingService } from './services/subscription-currency-pricing.service';
 import { SubscriptionExpirationJobHandler } from './services/subscription-expiration.job-handler';
 import { SubscriptionInstantCancelJobHandler } from './services/subscription-instant-cancel.job-handler';
 import { SubscriptionItemServerService } from './services/subscription-item-server.service';
@@ -500,13 +528,16 @@ import { DocumentDeliveryService } from './spooler/document-delivery.service';
 import { SpoolJobOutputEntity } from './spooler/entities/spool-job-output.entity';
 import { SpoolJobEntity } from './spooler/entities/spool-job.entity';
 import { DocumentSendSpoolHandler } from './spooler/handlers/document-send.spool-handler';
+import { DOWNLOAD_SPOOL_HANDLERS, SpoolExportArchiveService } from './spooler/handlers/download.spool-handlers';
 import {
   InventoryLabelsSpoolHandler,
   InventoryMovementSpoolHandler,
   ProjectTimeReportSpoolHandler,
 } from './spooler/handlers/printout.spool-handlers';
 import { PreferredLetterService } from './spooler/preferred-letter.service';
+import { SpoolDownloadService } from './spooler/spool-download.service';
 import { SpoolJobsRepository } from './spooler/spool-jobs.repository';
+import type { SpoolKindHandler } from './spooler/spool-kind-handler.interface';
 import { SpoolPrintoutService } from './spooler/spool-printout.service';
 import { SPOOLER_ENQUEUE } from './spooler/spooler-enqueue.token';
 import { SPOOLER_INIT } from './spooler/spooler-init.token';
@@ -620,6 +651,14 @@ import type { RegisteredContributorNestModule } from './utils/contributor-nest.t
       InventoryNumberSequenceEntity,
       InventorySerialUnitEntity,
       InventoryLendingEntity,
+      CostCenterEntity,
+      CostCenterAssignmentEntity,
+      CostCenterBudgetEntity,
+      CostCenterBookingEntity,
+      CostCenterSourceStateEntity,
+      CostCenterAllocationKeyEntity,
+      CostCenterAllocationRunEntity,
+      CatalogPriceEntity,
       SupplierInvoiceLineItemEntity,
       SupplierNumberSequenceEntity,
       SupplierInvoiceNumberSequenceEntity,
@@ -642,10 +681,12 @@ import type { RegisteredContributorNestModule } from './utils/contributor-nest.t
     AdminAccountingVatController,
     AdminAccountingBankingController,
     AdminAccountingAssetsController,
+    AdminCostCentersController,
     ServiceTypesController,
     CloudInitConfigsController,
     AddonsController,
     MetersController,
+    PublicExchangeRatesController,
     PublicServicePlanOfferingsController,
     PublicWithdrawalController,
     ServicePlansController,
@@ -677,6 +718,8 @@ import type { RegisteredContributorNestModule } from './utils/contributor-nest.t
     AdminBillingSettingsController,
     AdminFileManagerController,
     AdminOverviewController,
+    AdminExchangeRatesController,
+    AdminCatalogPricesController,
     AdminActionCenterController,
     PaymentsWebhookController,
     PostalWebhookController,
@@ -698,6 +741,10 @@ import type { RegisteredContributorNestModule } from './utils/contributor-nest.t
   ],
   providers: [
     AvailabilityService,
+    CostCenterResolverService,
+    CostCenterLedgerService,
+    CostCenterAllocationService,
+    CostCentersAdminService,
     BackorderService,
     BackorderRetryJobHandler,
     BillingScheduleService,
@@ -723,6 +770,13 @@ import type { RegisteredContributorNestModule } from './utils/contributor-nest.t
     CloudflareDnsService,
     HostnameReservationService,
     ProviderServerTypesService,
+    CatalogPricesRepository,
+    CatalogPricesService,
+    CatalogPriceViewsService,
+    CurrencyPricingService,
+    CustomerCurrencyService,
+    CustomerCatalogPricingService,
+    SubscriptionCurrencyPricingService,
     ProviderLocationsService,
     TaxRateConfigService,
     TaxTreatmentService,
@@ -766,6 +820,7 @@ import type { RegisteredContributorNestModule } from './utils/contributor-nest.t
     BillingSettingsService,
     AdminFileManagerService,
     AdminOverviewService,
+    ExchangeRatesService,
     StoredFileSigningConfigService,
     StoredFileRegistryService,
     StoredFilesBackfillJobHandler,
@@ -773,10 +828,13 @@ import type { RegisteredContributorNestModule } from './utils/contributor-nest.t
     InvoiceAdminService,
     DocumentSettlementService,
     AccountingConfigService,
+    AccountingBooksCurrencyService,
+    AccountingFxClearingService,
     AccountingChartService,
     AccountingFiscalYearService,
     AccountingJournalService,
     AccountingFxService,
+    EurLimitService,
     AccountingFixedAssetService,
     AccountingPostingService,
     AccountingCatchUpService,
@@ -950,6 +1008,9 @@ import type { RegisteredContributorNestModule } from './utils/contributor-nest.t
     DocumentDeliveryService,
     PreferredLetterService,
     SpoolPrintoutService,
+    SpoolDownloadService,
+    SpoolExportArchiveService,
+    ...DOWNLOAD_SPOOL_HANDLERS,
     DocumentSendSpoolHandler,
     InventoryLabelsSpoolHandler,
     InventoryMovementSpoolHandler,
@@ -962,8 +1023,9 @@ import type { RegisteredContributorNestModule } from './utils/contributor-nest.t
         labels: InventoryLabelsSpoolHandler,
         movement: InventoryMovementSpoolHandler,
         timeReport: ProjectTimeReportSpoolHandler,
+        ...downloads: SpoolKindHandler[]
       ) => {
-        for (const handler of [documentSend, labels, movement, timeReport]) {
+        for (const handler of [documentSend, labels, movement, timeReport, ...downloads]) {
           spooler.registerHandler(handler);
         }
 
@@ -975,6 +1037,7 @@ import type { RegisteredContributorNestModule } from './utils/contributor-nest.t
         InventoryLabelsSpoolHandler,
         InventoryMovementSpoolHandler,
         ProjectTimeReportSpoolHandler,
+        ...DOWNLOAD_SPOOL_HANDLERS,
       ],
     },
     ProvisioningDispatchService,
@@ -1133,6 +1196,7 @@ import type { RegisteredContributorNestModule } from './utils/contributor-nest.t
     BillingDeliveryActionSource,
     BillingDunningActionSource,
     BillingSetupActionSource,
+    BillingCostCentersActionSource,
     BillingActionCenterRegistrar,
     TenantUserGuard,
     {
@@ -1141,12 +1205,20 @@ import type { RegisteredContributorNestModule } from './utils/contributor-nest.t
     },
   ],
   exports: [
+    CostCenterLedgerService,
+    CostCenterAllocationService,
     DunningService,
     DunningConfigService,
     CollectionService,
     ServiceSuspensionService,
     AccountingCatchUpService,
     AccountingFxService,
+    CatalogPricesRepository,
+    CatalogPricesService,
+    CurrencyPricingService,
+    CustomerCurrencyService,
+    CustomerCatalogPricingService,
+    SubscriptionCurrencyPricingService,
     AccountingProcessorSyncService,
     AccountingConfigService,
     AdminBillNowService,

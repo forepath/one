@@ -1013,9 +1013,6 @@
       <trans-unit id="featurePortal-footerListings" datatype="html">
         <source><x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;fw-bold&quot;&gt;"/>Want to learn even more?<x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/> Check out the Agenstra listings on these platforms: </source>
         </trans-unit>
-      <trans-unit id="featurePortal-languageSwitcherAriaLabel" datatype="html">
-        <source>Select language</source>
-        </trans-unit>
       <trans-unit id="featurePortal-language" datatype="html">
         <source>Language</source>
         </trans-unit>
@@ -1045,6 +1042,9 @@
         </trans-unit>
       <trans-unit id="sharedFeatureLandingpageBlog-footerLink" datatype="html">
         <source>Blog</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageCurrency-toggleAriaLabel" datatype="html">
+        <source>Currency</source>
         </trans-unit>
       <trans-unit id="sharedFeatureLandingpageTheme-toggleAriaLabel" datatype="html">
         <source>Toggle dark mode</source>
@@ -1790,6 +1790,9 @@
       <trans-unit id="featurePortalPricing-cloudPriceUnavailable" datatype="html">
         <source> On request </source>
         </trans-unit>
+      <trans-unit id="featurePortalCurrency-priceUnavailable" datatype="html">
+        <source>Not available in this currency</source>
+      </trans-unit>
       <trans-unit id="featurePortalPricing-getStartedNow" datatype="html">
         <source>Get Started Now</source>
         </trans-unit>
@@ -3021,7 +3024,7 @@
         <source>Full web console for agent management</source>
         </trans-unit>
       <trans-unit id="featurePortalPricing-startupNote" datatype="html">
-        <source>For businesses with Total Finances &lt; €2,000,000/year</source>
+        <source>For businesses with Total Finances &lt; <x id="INTERPOLATION" equiv-text="{{ 2000000 | landingPrice: 0 }}"/>/year</source>
         </trans-unit>
       <trans-unit id="featurePortalPricing-mostPopularBadge" datatype="html">
         <source>Most Popular</source>
@@ -3030,7 +3033,7 @@
         <source>Business</source>
         </trans-unit>
       <trans-unit id="featurePortalPricing-businessPrice" datatype="html">
-        <source> €499/mo </source>
+        <source> <x id="INTERPOLATION" equiv-text="{{ 499 | landingPrice: 0 }}"/>/mo </source>
         </trans-unit>
       <trans-unit id="featurePortalPricing-businessLicense" datatype="html">
         <source> BUSL-1.1 with Additional Use Grant </source>
@@ -3045,7 +3048,7 @@
         <source>Standard support (E-Mail, Phone)</source>
         </trans-unit>
       <trans-unit id="featurePortalPricing-businessNote" datatype="html">
-        <source>For businesses with Total Finances ≥ €2,000,000/year</source>
+        <source>For businesses with Total Finances ≥ <x id="INTERPOLATION" equiv-text="{{ 2000000 | landingPrice: 0 }}"/>/year</source>
         </trans-unit>
       <trans-unit id="featurePortalPricing-bookDemo" datatype="html">
         <source>Book a Demo</source>

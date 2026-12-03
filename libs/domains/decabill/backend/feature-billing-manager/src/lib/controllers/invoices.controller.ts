@@ -17,7 +17,9 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 
+import { AccountingFxService } from '../accounting/services/accounting-fx.service';
 import { getMinCheckoutPaymentAmount } from '../constants/payment-amount.constants';
+import { FxUnconvertedAmountDto } from '../dto/admin-billing.dto';
 import { CreateInvoiceDto } from '../dto/create-invoice.dto';
 import { InvoiceDetailResponseDto } from '../dto/invoice-detail-response.dto';
 import { InitiatePaymentResponseDto, InvoiceResponseDto } from '../dto/invoice-response.dto';
@@ -30,13 +32,23 @@ import { InvoiceService } from '../services/invoice.service';
 import { PaymentOrchestrationService } from '../services/payment-orchestration.service';
 import { SubscriptionService } from '../services/subscription.service';
 import { ensureAdminForForeignRecord, getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
+import { mergeUnconverted } from '../utils/fx-report.util';
 
 export class InvoicesSummaryResponseDto {
   openOverdueCount!: number;
+  /** Open balance in `currency` (today's rate). */
   openOverdueTotal!: number;
   billingDayOfMonth!: number;
+  /** Unbilled usage (EUR) in `currency` (today's rate). */
   unbilledTotal!: number;
+  /** ISO 4217 code of `openOverdueTotal` and `unbilledTotal` (the tenant's functional currency). */
+  currency!: string;
+  /** Amounts left out of the totals (no exchange rate), per original currency. */
+  unconverted!: FxUnconvertedAmountDto[];
+  /** Minimum payable amount, in `minCheckoutPaymentCurrency`. */
   minCheckoutPaymentAmount!: number;
+  /** ISO 4217 code of `minCheckoutPaymentAmount` (always EUR; other invoice currencies compare at today's rate). */
+  minCheckoutPaymentCurrency!: string;
   pendingOffersCount!: number;
   /** Size of the invoice history (pager total when no search is applied). */
   historyCount!: number;
@@ -53,6 +65,7 @@ export class InvoicesController {
     private readonly paymentOrchestrationService: PaymentOrchestrationService,
     private readonly subscriptionsRepository: SubscriptionsRepository,
     private readonly offerProfileSummaryService: OfferProfileSummaryService,
+    private readonly fx: AccountingFxService,
   ) {}
 
   @RequireScopes('invoices:read')
@@ -64,20 +77,34 @@ export class InvoicesController {
       throw new BadRequestException('User not authenticated');
     }
 
-    const [summary, billingDayOfMonth, unbilledTotal, offerCounts, historyCount] = await Promise.all([
-      this.invoicesRepository.findOpenOverdueSummaryByUserId(userInfo.userId),
+    const currency = this.fx.functionalCurrency();
+    const [summary, billingDayOfMonth, unbilledByCurrency, offerCounts, historyCount] = await Promise.all([
+      this.invoicesRepository.findOpenOverdueSummaryByUserId(userInfo.userId, currency),
       this.usersBillingDayRepository.getEffectiveBillingDayForUser(userInfo.userId),
-      this.invoiceCreationService.getUnbilledTotalForUser(userInfo.userId),
+      this.invoiceCreationService.getUnbilledTotalsForUser(userInfo.userId),
       this.offerProfileSummaryService.getCustomerCounts(userInfo.userId),
       this.invoicesRepository.countHistoryByUserId(userInfo.userId),
     ]);
+    // Unbilled usage is in the currencies of the subscriptions: shown in the functional currency at today's rate.
+    const batch = this.fx.batch(currency);
+    const today = new Date().toISOString().slice(0, 10);
+    let unbilledTotal = 0;
+
+    for (const entry of unbilledByCurrency) {
+      unbilledTotal += (await batch.convert(entry.amount, entry.currency, today)) ?? 0;
+    }
+
+    unbilledTotal = Math.round(unbilledTotal * 100) / 100;
 
     return {
       openOverdueCount: summary.count,
       openOverdueTotal: summary.totalBalance,
       billingDayOfMonth,
       unbilledTotal,
+      currency,
+      unconverted: mergeUnconverted(summary.unconverted, batch.unconverted()),
       minCheckoutPaymentAmount: getMinCheckoutPaymentAmount(),
+      minCheckoutPaymentCurrency: 'EUR',
       pendingOffersCount: offerCounts.pendingOffersCount,
       historyCount,
     };
@@ -103,6 +130,8 @@ export class InvoicesController {
       offset,
     });
 
+    await this.invoiceService.primePaymentLimits(rows);
+
     return rows.map((row) => this.invoiceService.mapToResponse(row, row.subscription?.number));
   }
 
@@ -125,6 +154,8 @@ export class InvoicesController {
       limit,
       offset,
     });
+
+    await this.invoiceService.primePaymentLimits(rows);
 
     return rows.map((row) => this.invoiceService.mapToResponse(row, row.subscription?.number));
   }
@@ -275,6 +306,8 @@ export class InvoicesController {
 
     await this.subscriptionService.getSubscription(subscriptionId, userInfo.userId);
     const rows = await this.invoicesRepository.findBySubscription(userInfo.userId, subscriptionId);
+
+    await this.invoiceService.primePaymentLimits(rows);
 
     return rows.map((row) => this.invoiceService.mapToResponse(row));
   }
@@ -447,6 +480,8 @@ export class InvoicesController {
     const voided = await this.invoiceService.voidInvoice(invoiceRefId, subscriptionId, userInfo.userId, {
       adminUserId: userInfo.userId,
     });
+
+    await this.invoiceService.primePaymentLimits([voided]);
 
     return this.invoiceService.mapToResponse(voided);
   }

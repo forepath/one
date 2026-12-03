@@ -12,7 +12,7 @@ import { ProviderLocationDto } from '../../dto/provider-location.dto';
 import { ServerTypeDto } from '../../dto/server-type.dto';
 import { resolveProviderApiToken } from '../../utils/provider-env-defaults.utils';
 
-import { DIGITAL_OCEAN_PROVIDER_ID } from './digital-ocean-provider.constants';
+import { DIGITAL_OCEAN_CATALOG_CURRENCY, DIGITAL_OCEAN_PROVIDER_ID } from './digital-ocean-provider.constants';
 
 const DIGITALOCEAN_API_BASE = 'https://api.digitalocean.com/v2';
 
@@ -97,6 +97,7 @@ export class DigitalOceanCatalogService {
           disk: size.disk,
           priceMonthly: parseProviderPrice(size.price_monthly),
           priceHourly: parseProviderPrice(size.price_hourly),
+          currency: DIGITAL_OCEAN_CATALOG_CURRENCY,
           description: size.description || size.slug,
         }));
     } catch (error) {

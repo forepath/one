@@ -20,13 +20,13 @@ The `PaymentProcessorFactory` resolves processors by type string at runtime.
 
 ## Stripe Configuration
 
-| Variable                              | Purpose                                                 |
-| ------------------------------------- | ------------------------------------------------------- |
-| `STRIPE_SECRET_KEY`                   | Stripe API secret key                                   |
-| `STRIPE_WEBHOOK_SECRET`               | Webhook signing secret                                  |
-| `STRIPE_CHECKOUT_SUCCESS_URL`         | Legacy full URL or path used with tenant frontend base  |
-| `STRIPE_CHECKOUT_CANCEL_URL`          | Cancel redirect path                                    |
-| `BILLING_MIN_CHECKOUT_PAYMENT_AMOUNT` | Minimum balance for Checkout / PM charges (default `1`) |
+| Variable                              | Purpose                                                                                          |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `STRIPE_SECRET_KEY`                   | Stripe API secret key                                                                            |
+| `STRIPE_WEBHOOK_SECRET`               | Webhook signing secret                                                                           |
+| `STRIPE_CHECKOUT_SUCCESS_URL`         | Legacy full URL or path used with tenant frontend base                                           |
+| `STRIPE_CHECKOUT_CANCEL_URL`          | Cancel redirect path                                                                             |
+| `BILLING_MIN_CHECKOUT_PAYMENT_AMOUNT` | Minimum balance for Checkout / PM charges in EUR (default `1`; other currencies at today's rate) |
 
 Per-tenant redirect bases come from [Multi-tenancy](./multi-tenancy.md):
 
@@ -73,6 +73,15 @@ Behavior:
 - Process events idempotently (duplicate deliveries safe)
 - Update invoice payment status to `paid` on successful checkout
 - Store Stripe customer id on [Customer Profile](./customer-profiles.md) when created
+- Apply a payment only when its currency (checkout session / payment intent `currency`) equals the invoice currency; a mismatching payment is logged with a warning (audit log) and not applied, for manual review
+
+### Amounts and currencies
+
+Stripe amounts are integers in the smallest currency unit. Decabill converts with the currency's ISO 4217 decimals: ×100 for two-decimal currencies (EUR, USD, …), ×1 for zero-decimal ones (JPY, KRW, …), ×1000 for three-decimal ones (BHD, KWD, JOD, OMR, TND, IQD, LYD). Stripe requires the last digit of three-decimal amounts to be 0, so they are rounded to the nearest 10 minor units (5.124 KWD is charged as 5.120). ISK and UGX are sent as two-decimal whole units (Stripe's backward-compatible representation). Incoming amounts (checkout sessions, payment intents, balance transactions in their own currency) are divided accordingly. Checkout, off-session charges and refunds use the invoice currency. Auto-billing payment method setup sessions use the customer's billing currency (`BILLING_DEFAULT_CURRENCY` for customers without their own, EUR when unset).
+
+### Minimum charge amounts
+
+Besides the EUR rule `BILLING_MIN_CHECKOUT_PAYMENT_AMOUNT` (other currencies compared at today's rate), Stripe checkouts and off-session charges must reach Stripe's minimum charge of the invoice currency (`STRIPE_MINIMUM_CHARGE_AMOUNTS`: e.g. EUR / USD 0.50, GBP 0.30, CHF 0.50, JPY 50, HUF 175). A checkout below it is rejected with the minimum in the invoice currency and its decimals ("Payment is only available for amounts of 50 JPY or more"); auto-billing does not schedule (or cancels) such charges. Currencies without a listed minimum are only checked against the EUR rule. Bank transfer (and the EPC / GiroCode QR code, EUR only) is not affected.
 
 ## Admin Manual Payment Status
 

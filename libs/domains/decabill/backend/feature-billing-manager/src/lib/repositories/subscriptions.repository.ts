@@ -351,6 +351,23 @@ export class SubscriptionsRepository {
     return await qb.getMany();
   }
 
+  /** Active / pending-cancel subscriptions billed in a currency other than EUR (daily currency price refresh). */
+  async findEligibleForCurrencyPriceRecalc(): Promise<SubscriptionEntity[]> {
+    const qb = this.repository
+      .createQueryBuilder('subscription')
+      .innerJoin('users', 'user', 'user.id = subscription.user_id')
+      .leftJoinAndSelect('subscription.plan', 'plan')
+      .where('subscription.currency <> :eur', { eur: 'EUR' })
+      .andWhere('subscription.status IN (:...statuses)', {
+        statuses: [SubscriptionStatus.ACTIVE, SubscriptionStatus.PENDING_CANCEL],
+      })
+      .orderBy('subscription.createdAt', 'ASC');
+
+    applyUserTenantFilter(qb, 'user');
+
+    return await qb.getMany();
+  }
+
   async findEligibleForPriceRecalcByPlanId(planId: string): Promise<SubscriptionEntity[]> {
     const qb = this.repository
       .createQueryBuilder('subscription')

@@ -48,6 +48,14 @@
   font-weight: 400;
 }
 
+// Footer menus open upwards inline (not portaled), so long option lists (e.g. the currency chip with every currency
+// that has an exchange rate) are capped and scroll inside the menu instead of running off the top of the viewport.
+:host(.fpc-language-switcher--footer) ::ng-deep .dropdown-menu {
+  max-height: min(22rem, 60vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 // Landing footer: soft dark chip (same metrics as `.footer-listing-link`). Brands may override
 // `--fpc-lang-footer-btn-*` (e.g. Forepath tertiary mix on light footers).
 :host(.fpc-language-switcher--footer) {

@@ -1,3 +1,4 @@
+import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { Injectable, Logger } from '@nestjs/common';
 
 import { CONFIG_CHANGE_ERROR_CODES } from '../constants/config-change-error.constants';
@@ -14,6 +15,7 @@ import { SubscriptionsRepository } from '../repositories/subscriptions.repositor
 import { getProvisioningCredentials, normalizeStoredProviderDefaults } from '../utils/provider-env-defaults.utils';
 import { resolveItemProvider } from '../utils/provider-selection.utils';
 import { BILLING_BASE_PRICE_CONFIG_KEY, resolveServerTypePriceMonthly } from '../utils/server-type-billing.utils';
+import { extractSubscriptionCurrencyPricing } from '../utils/subscription-currency-pricing.util';
 
 import { AddonLifecycleService } from './addon-lifecycle.service';
 import { ProviderServerTypesService } from './provider-server-types.service';
@@ -381,10 +383,36 @@ export class SubscriptionConfigChangeJobHandler {
         provider,
         addonIds: [addonId],
         ...(addonConfigs ? { addonConfigs } : {}),
+        ...this.addonPricingRate(subscription, item, change),
       });
 
       await this.recordStep(change.id, step, appliedSteps, claimGeneration);
     }
+  }
+
+  /**
+   * Frozen rate for addons added to a non-EUR subscription: the rate of its pricing snapshot, else the one frozen on
+   * the change at submit (the preview used exactly this rate). EUR: nothing (unchanged call).
+   */
+  private addonPricingRate(
+    subscription: SubscriptionEntity,
+    item: SubscriptionItemEntity,
+    change: SubscriptionConfigChangeEntity,
+  ): { addonRate?: number | null } {
+    const currency = normalizeCurrency(subscription.currency);
+
+    if (currency === DEFAULT_CURRENCY) {
+      return {};
+    }
+
+    const snapshot = extractSubscriptionCurrencyPricing([item]);
+    const frozen = change.requestedPayload?.addonCurrencyRate;
+
+    if (snapshot?.currency === currency && snapshot.rate != null) {
+      return { addonRate: snapshot.rate };
+    }
+
+    return { addonRate: frozen && normalizeCurrency(frozen.currency) === currency ? frozen.rate : null };
   }
 
   private async recordStep(

@@ -5,6 +5,7 @@ import type { SubscriptionEntity } from '../entities/subscription.entity';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { OpenPositionsRepository } from '../repositories/open-positions.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
+import { openPositionCurrency } from '../utils/currency-amount.util';
 
 import { BillingScheduleService } from './billing-schedule.service';
 import { MeterBillingService } from './meter-billing.service';
@@ -38,6 +39,7 @@ export class SubscriptionPeriodChargeService {
       description: `Subscription ${subscription.number}`,
       billUntil,
       skipIfNoBillableAmount: true,
+      ...openPositionCurrency(subscription.currency),
     });
 
     const meterCharges = await this.resolveMeterCharges(subscription, plan, periodStart, periodEnd);
@@ -81,6 +83,7 @@ export class SubscriptionPeriodChargeService {
       description: `Subscription ${subscription.number}`,
       billUntil,
       skipIfNoBillableAmount: true,
+      ...openPositionCurrency(subscription.currency),
     });
 
     const meterCharges = await this.resolveMeterCharges(subscription, plan, periodStart, periodEnd);

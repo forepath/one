@@ -14,6 +14,7 @@ describe('AdminCustomerProfilesController', () => {
     addCustomData: jest.fn(),
     updateCustomData: jest.fn(),
     deleteCustomData: jest.fn(),
+    changeCurrency: jest.fn(),
   };
   const controller = new AdminCustomerProfilesController(customerProfilesAdminService as never);
 
@@ -109,5 +110,15 @@ describe('AdminCustomerProfilesController', () => {
     await controller.deleteCustomData('profile-1', 'erpId');
 
     expect(customerProfilesAdminService.deleteCustomData).toHaveBeenCalledWith('profile-1', 'erpId');
+  });
+
+  it('updateCurrency delegates to admin service (empty = tenant default)', async () => {
+    customerProfilesAdminService.changeCurrency.mockResolvedValue({ id: 'p1', effectiveCurrency: 'USD' });
+
+    await controller.updateCurrency('p1', { currency: 'USD' });
+    await controller.updateCurrency('p1', { currency: '' });
+
+    expect(customerProfilesAdminService.changeCurrency).toHaveBeenNthCalledWith(1, 'p1', 'USD');
+    expect(customerProfilesAdminService.changeCurrency).toHaveBeenNthCalledWith(2, 'p1', null);
   });
 });

@@ -25,7 +25,7 @@ export interface LedgerDatevParams {
   periodEnd: Date;
   /** Exclude entries originating from bank statement lines (the tax advisor receives bank data directly). */
   includeBankPostings: boolean;
-  /** Prefix booking texts with the tenant (unified exports) and fill KOST1. */
+  /** Prefix booking texts with the tenant (unified exports) and fill KOST2 with it (KOST1 = cost center). */
   unified: boolean;
   resolveDebtor: (tenantId: string, userId: string) => Promise<number>;
   resolveCreditor: (tenantId: string, supplierId: string) => Promise<number>;
@@ -46,6 +46,8 @@ interface Combined {
   counterparty: { type: CounterpartyType; id: string } | null;
   tenantId: string | null;
   serviceDate: string | null;
+  /** Cost center number of the line (KOST1). */
+  costCenter: string | null;
 }
 
 /**
@@ -175,8 +177,16 @@ export class AccountingDatevLedgerService {
           fields[DATEV_BOOKING_FIELD.documentLink] = link;
         }
 
+        // KOST1 = cost center of the counter line (internal controlling); unified exports carry the tenant in KOST2.
+        // The anchor's cost center applies when the counter line has none (e.g. COGS withdrawals, two-line entries).
+        const costCenter = line.costCenter ?? anchor.costCenter;
+
+        if (costCenter) {
+          fields[DATEV_BOOKING_FIELD.costCenter1] = truncateDatevText(costCenter, 36);
+        }
+
         if (params.unified && entry.tenantId) {
-          fields[DATEV_BOOKING_FIELD.costCenter1] = truncateDatevText(entry.tenantId, 36);
+          fields[DATEV_BOOKING_FIELD.costCenter2] = truncateDatevText(entry.tenantId, 36);
         }
 
         if (line.euCountry || line.euVatId) {
@@ -261,6 +271,7 @@ export class AccountingDatevLedgerService {
             : null,
         tenantId: line.tenantId ?? null,
         serviceDate: line.serviceDate ?? null,
+        costCenter: line.costCenter?.trim() || null,
       };
 
       if (isBase) {

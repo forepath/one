@@ -483,6 +483,17 @@
         />
       </fpc-form-field>
     </div>
+    @if (form.basePrice.trim()) {
+      <div class="col-12">
+        <framework-catalog-currency-prices
+          targetType="addon"
+          [idPrefix]="prefix + 'AddonPrices'"
+          [eurAmount]="form.basePrice"
+          [(rows)]="form.prices"
+          [disabled]="disabled === true"
+        />
+      </div>
+    }
     <div class="col-12">
       <fpc-item-card class="d-block" title="Usage meters" i18n-title="@@featureAddons-meters">
         <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureAddons-metersHelp">
@@ -585,6 +596,18 @@
                 >
               }
             </div>
+            @if (addonMeterOverride.value().trim()) {
+              <div class="col-12">
+                <framework-catalog-currency-prices
+                  targetType="addon_meter"
+                  [idPrefix]="prefix + 'AddonMeterPrices' + attached.meterId"
+                  [eurAmount]="addonMeterOverride.value()"
+                  [rows]="overridePrices.get(prefix, attached)"
+                  (rowsChange)="overridePrices.set(prefix, attached.meterId, $event)"
+                  [disabled]="disabled === true || (prefix === 'edit' && addonMeterAttachLoading)"
+                />
+              </div>
+            }
           </div>
         } @empty {
           @if (prefix === 'create' || !addonMeterAttachLoading) {

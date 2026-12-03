@@ -3,6 +3,7 @@ import { Injectable, Logger, NotFoundException, OnModuleInit } from '@nestjs/com
 
 import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
 import { parseBooleanEnv } from '../../utils/datev-format.util';
+import { vatAccountingCurrency } from '../../utils/vat-accounting-currency.util';
 import { AccountingMethod, VatBasis } from '../constants/accounting.constants';
 import type { AccountingCountryProfile } from '../profiles/accounting-profile.types';
 import { EINVOICE_MANDATE_COUNTRIES, resolveAccountingProfile } from '../profiles/accounting-profiles.registry';
@@ -20,6 +21,11 @@ export interface AccountingConfig {
   /** ISO date; documents dated before it are taken over as opening items instead of being posted. */
   startDate: string;
   functionalCurrency: string;
+  /**
+   * Currency VAT returns are filed in: EUR for euro countries, the national currency for CH/LI, GB, NO, IS, CZ, DK,
+   * HU, PL, RO, SE; the functional currency for other countries.
+   */
+  vatCurrency: string;
   vatReturnPeriod: VatReturnPeriodicity;
   fxSource: 'ecb' | 'manual';
   ecbRatesUrl: string;
@@ -109,6 +115,8 @@ export class AccountingConfigService implements OnModuleInit {
       12,
     );
     const template = (process.env.BILLING_ACCOUNTING_CHART_TEMPLATE ?? '').trim();
+    const functionalCurrency =
+      (process.env.BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY ?? 'EUR').trim().toUpperCase() || 'EUR';
     const missingCore: string[] = [];
 
     if (!parseBooleanEnv('BILLING_ACCOUNTING_ENABLED', false)) {
@@ -140,7 +148,8 @@ export class AccountingConfigService implements OnModuleInit {
       vatBasis: envEnum('BILLING_ACCOUNTING_VAT_BASIS', [VatBasis.INVOICE, VatBasis.PAYMENT], VatBasis.INVOICE),
       fiscalYearStartMonth,
       startDate: this.resolveStartDate(fiscalYearStartMonth),
-      functionalCurrency: (process.env.BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY ?? 'EUR').trim().toUpperCase() || 'EUR',
+      functionalCurrency,
+      vatCurrency: vatAccountingCurrency(country) ?? functionalCurrency,
       vatReturnPeriod: envEnum('BILLING_ACCOUNTING_VAT_RETURN_PERIOD', ['month', 'quarter', 'year'] as const, 'month'),
       fxSource: envEnum('BILLING_ACCOUNTING_FX_SOURCE', ['ecb', 'manual'] as const, 'ecb'),
       ecbRatesUrl: this.resolveEcbUrl(),

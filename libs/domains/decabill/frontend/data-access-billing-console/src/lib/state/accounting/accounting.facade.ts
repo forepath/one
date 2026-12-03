@@ -17,6 +17,7 @@ import type { AccountingResource } from './accounting.reducer';
 import {
   selectAccountingAccountIndex,
   selectAccountingCurrentFiscalYear,
+  selectAccountingFunctionalCurrency,
   selectAccountingLastMutation,
   selectAccountingMutating,
   selectAccountingMutationError,
@@ -40,6 +41,8 @@ export class AccountingFacade {
   readonly lastMutation$ = this.store.select(selectAccountingLastMutation);
   readonly accountIndex$ = this.store.select(selectAccountingAccountIndex);
   readonly currentFiscalYear$ = this.store.select(selectAccountingCurrentFiscalYear);
+  /** Functional currency of the books (`null` until `load({ key: 'overview' })` has answered). */
+  readonly functionalCurrency$ = this.store.select(selectAccountingFunctionalCurrency);
 
   readonly overview$ = this.resource$('overview');
   readonly templates$ = this.resource$('templates');

@@ -41,6 +41,22 @@ describe('AccountingConfigService', () => {
     expect(build({ BILLING_ACCOUNTING_ENABLED: 'true', BILLING_ISSUER_COUNTRY: 'DE' }).isEnabled()).toBe(true);
   });
 
+  it('derives the VAT currency from the accounting country (functional currency for other countries)', () => {
+    const of = (country: string, functional?: string) =>
+      build({
+        BILLING_ACCOUNTING_ENABLED: 'true',
+        BILLING_ISSUER_COUNTRY: 'DE',
+        BILLING_ACCOUNTING_COUNTRY: country,
+        BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY: functional,
+      }).getConfig();
+
+    expect(of('DE')).toEqual(expect.objectContaining({ functionalCurrency: 'EUR', vatCurrency: 'EUR' }));
+    expect(of('DE', 'usd')).toEqual(expect.objectContaining({ functionalCurrency: 'USD', vatCurrency: 'EUR' }));
+    expect(of('CH', 'EUR').vatCurrency).toBe('CHF');
+    expect(of('GB', 'EUR').vatCurrency).toBe('GBP');
+    expect(of('US', 'USD').vatCurrency).toBe('USD');
+  });
+
   it('selects the national profile and reports outputs whose identifiers are missing', () => {
     const service = build({
       BILLING_ACCOUNTING_ENABLED: 'true',

@@ -57,6 +57,7 @@ describe('AdminCustomerProfilesEffects', () => {
       recomputeTrustScore: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
+      updateCurrency: jest.fn(),
       delete: jest.fn(),
       addCustomData: jest.fn(),
       updateCustomData: jest.fn(),
@@ -165,6 +166,30 @@ describe('AdminCustomerProfilesEffects', () => {
 
       updateAdminCustomerProfile$(actions$, service).subscribe((result) => {
         expect(result).toEqual(updateAdminCustomerProfileFailure({ error: 'Update failed' }));
+        done();
+      });
+    });
+
+    it('changes the billing currency after the profile when given', (done) => {
+      const detail = { ...profile, billingCurrency: 'USD', effectiveCurrency: 'USD' };
+
+      actions$ = of(updateAdminCustomerProfile({ id: 'p-1', dto: {}, currency: 'USD' }));
+      service.update.mockReturnValue(of(profile as never));
+      service.updateCurrency.mockReturnValue(of(detail as never));
+
+      updateAdminCustomerProfile$(actions$, service).subscribe((result) => {
+        expect(service.updateCurrency).toHaveBeenCalledWith('p-1', 'USD');
+        expect(result).toEqual(updateAdminCustomerProfileSuccess({ profile: detail as never }));
+        done();
+      });
+    });
+
+    it('keeps the billing currency without a currency', (done) => {
+      actions$ = of(updateAdminCustomerProfile({ id: 'p-1', dto: {} }));
+      service.update.mockReturnValue(of(profile as never));
+
+      updateAdminCustomerProfile$(actions$, service).subscribe(() => {
+        expect(service.updateCurrency).not.toHaveBeenCalled();
         done();
       });
     });

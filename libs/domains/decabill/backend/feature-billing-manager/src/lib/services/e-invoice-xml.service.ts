@@ -138,11 +138,34 @@ export class EInvoiceXmlService {
       agreement = agreement.ele('ram:BuyerReference').txt(buyerReference).up();
     }
 
-    let chain = agreement
-      .ele('ram:SellerTradeParty')
-      .ele('ram:Name')
-      .txt(issuer.name)
-      .up()
+    let seller = agreement.ele('ram:SellerTradeParty').ele('ram:Name').txt(issuer.name).up();
+
+    // BG-6 seller contact (BT-41 name, BT-42 phone, BT-43 email) only when a contact is configured, so documents of
+    // issuers without one stay as before. XRechnung requires it (BR-DE-2/5/6/7).
+    if (issuer.contactName || issuer.contactPhone) {
+      seller = seller.ele('ram:DefinedTradeContact');
+
+      if (issuer.contactName) {
+        seller = seller.ele('ram:PersonName').txt(issuer.contactName).up();
+      }
+
+      if (issuer.contactPhone) {
+        seller = seller
+          .ele('ram:TelephoneUniversalCommunication')
+          .ele('ram:CompleteNumber')
+          .txt(issuer.contactPhone)
+          .up()
+          .up();
+      }
+
+      if (issuer.email?.trim()) {
+        seller = seller.ele('ram:EmailURIUniversalCommunication').ele('ram:URIID').txt(issuer.email.trim()).up().up();
+      }
+
+      seller = seller.up();
+    }
+
+    let chain = seller
       .ele('ram:PostalTradeAddress')
       .ele('ram:PostcodeCode')
       .txt(issuer.postalCode)
@@ -218,6 +241,11 @@ export class EInvoiceXmlService {
       chain = chain.ele('ram:PaymentReference').txt(invoice.paymentReference).up();
     }
 
+    // BT-6 VAT accounting currency precedes BT-5 in the CII HeaderTradeSettlement sequence.
+    if (documentOptions.taxCurrency) {
+      chain = chain.ele('ram:TaxCurrencyCode').txt(documentOptions.taxCurrency.code).up();
+    }
+
     chain = chain.ele('ram:InvoiceCurrencyCode').txt(invoice.currency).up();
 
     // Children follow the CII HeaderTradeSettlement sequence: payment means → tax → billing period → payment
@@ -273,10 +301,17 @@ export class EInvoiceXmlService {
       .up()
       .ele('ram:TaxTotalAmount', { currencyID: invoice.currency })
       .txt(this.formatAmount(invoice.taxTotal))
-      .up()
-      .ele('ram:GrandTotalAmount')
-      .txt(this.formatAmount(invoice.totalGross))
       .up();
+
+    if (documentOptions.taxCurrency) {
+      // BT-111 total VAT in the VAT accounting currency: a second TaxTotalAmount right after BT-110.
+      summation = summation
+        .ele('ram:TaxTotalAmount', { currencyID: documentOptions.taxCurrency.code })
+        .txt(this.formatAmount(documentOptions.taxCurrency.taxTotal))
+        .up();
+    }
+
+    summation = summation.ele('ram:GrandTotalAmount').txt(this.formatAmount(invoice.totalGross)).up();
     // BR-CO-16: amount due = total − paid amount; promotions / earlier payments / voids reduce the amount due.
     const grandTotalCents = this.toCents(invoice.totalGross);
     const dueCents = this.toCents(documentOptions.duePayableAmount);

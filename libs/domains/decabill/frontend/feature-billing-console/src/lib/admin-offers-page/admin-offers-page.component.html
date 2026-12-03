@@ -1,5 +1,15 @@
 <div class="admin-offers-container border-top d-flex flex-column flex-grow-1 min-h-0">
   <fpc-page-header [title]="pageTitle" />
+  @if (downloadError(); as message) {
+    <fpc-alert
+      [flush]="true"
+      variant="danger"
+      [message]="message"
+      dismissible
+      (closed)="downloadError.set(null)"
+      data-testid="download-error"
+    />
+  }
 
   <div class="flex-grow-1 d-flex flex-column min-h-0 w-100 h-100 overflow-hidden">
     @if (error$ | async; as err) {
@@ -39,11 +49,12 @@
           @if (statisticsLoading$ | async) {
             <fpc-spinner size="sm" />
           } @else if (statistics$ | async; as stats) {
-            {{ stats.pendingGross | fpcMoney }}
+            {{ stats.pendingGross | fpcMoney: stats.currency }}
           }
         </span>
       </fpc-summary-card>
     </fpc-summary-bar>
+    <framework-fx-notice [unconverted]="statistics()?.unconverted" />
 
     @if (bulkResult(); as result) {
       <fpc-alert
@@ -475,6 +486,8 @@
     name="createBillToOpenPositions"
     i18n-label="@@featureAdminOffers-billToOpenPositions"
     label="Bill accepted charges to open positions"
+    [disabled]="!isEurOffer(createForm.currency)"
+    [hint]="isEurOffer(createForm.currency) ? null : eurOnlyOpenPositionsHint"
   />
   <fpc-item-card
     class="d-block mb-3"
@@ -491,6 +504,7 @@
     #createLineEditor
     prefix="create"
     [lines]="createLineItems"
+    [currency]="createForm.currency"
     [customerUserId]="createUserId"
   ></framework-admin-offer-line-editor>
   <framework-document-note-field class="d-block mt-3" controlId="createOfferNote" [(value)]="createNote" />
@@ -498,6 +512,7 @@
     <framework-pricing-totals-summary
       variant="primary"
       [summary]="createLineEditor?.draftSummary() ?? null"
+      [currency]="createForm.currency"
     ></framework-pricing-totals-summary>
     <div class="d-flex justify-content-end gap-2 w-100">
       <fpc-button
@@ -533,6 +548,8 @@
       name="editBillToOpenPositions"
       i18n-label="@@featureAdminOffers-billToOpenPositions"
       label="Bill accepted charges to open positions"
+      [disabled]="!isEurOffer(editForm.currency)"
+      [hint]="isEurOffer(editForm.currency) ? null : eurOnlyOpenPositionsHint"
     />
     <fpc-item-card
       class="d-block mb-3"
@@ -549,6 +566,7 @@
       #editLineEditor
       prefix="edit"
       [lines]="editLineItems"
+      [currency]="editForm.currency"
       [customerUserId]="editForm.userId"
     ></framework-admin-offer-line-editor>
     <framework-document-note-field class="d-block mt-3" controlId="editOfferNote" [(value)]="editNote" />
@@ -558,6 +576,7 @@
       <framework-pricing-totals-summary
         variant="primary"
         [summary]="editLineEditor?.draftSummary() ?? null"
+        [currency]="editForm.currency"
       ></framework-pricing-totals-summary>
     }
     <div class="d-flex justify-content-end gap-2 w-100">

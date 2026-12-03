@@ -25,6 +25,7 @@ import { catchError, debounceTime, distinctUntilChanged, of, skip, switchMap, ta
           color="secondary"
           class="workspace-user-select__chip"
           data-testid="workspace-user-chip"
+          [disabled]="disabled()"
         >
           <span class="text-truncate">{{ selected }}</span>
           <button

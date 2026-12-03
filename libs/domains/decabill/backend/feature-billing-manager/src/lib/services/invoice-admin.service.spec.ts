@@ -12,6 +12,7 @@ describe('InvoiceAdminService', () => {
     update: jest.fn(),
   };
   const invoiceService = {
+    primePaymentLimits: jest.fn().mockResolvedValue(undefined),
     mapToResponse: jest.fn(),
     voidInvoice: jest.fn(),
     markInvoiceSent: jest.fn(),

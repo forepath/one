@@ -1,5 +1,5 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
 
 import type { AdminOfferDetailResponse, AdminOfferListItem } from '../types/offers.types';
@@ -180,20 +180,25 @@ describe('AdminOffersService', () => {
     decline.flush({ ...mockListItem, status: 'declined' });
   });
 
-  it('downloads the offer PDF as a blob', (done) => {
+  it('spools the offer PDF and returns the finished file', fakeAsync(() => {
     const pdf = new Blob(['%PDF'], { type: 'application/pdf' });
+    let res: Blob | undefined;
 
-    service.downloadPdf('offer-1').subscribe((res) => {
-      expect(res).toBe(pdf);
-      done();
-    });
+    service.downloadPdf('offer-1').subscribe((value) => (res = value));
 
-    const req = httpMock.expectOne(`${apiUrl}/admin/billing/offers/offer-1/pdf`);
+    const req = httpMock.expectOne(`${apiUrl}/admin/billing/offers/offer-1/pdf/spool`);
 
-    expect(req.request.method).toBe('GET');
-    expect(req.request.responseType).toBe('blob');
-    req.flush(pdf);
-  });
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({});
+    req.flush({ id: 'job-1', status: 'queued', hasFile: false });
+    tick(0);
+    httpMock
+      .expectOne(`${apiUrl}/admin/billing/spooler/jobs/job-1`)
+      .flush({ id: 'job-1', status: 'completed', hasFile: true });
+    httpMock.expectOne(`${apiUrl}/admin/billing/spooler/jobs/job-1/file`).flush(pdf);
+
+    expect(res).toBe(pdf);
+  }));
 
   it('gets statistics with filters', (done) => {
     const stats = {

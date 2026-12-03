@@ -62,6 +62,10 @@ export class PromotionRedemptionEntity {
   @Column({ type: 'int', nullable: true, name: 'remaining_billing_periods' })
   remainingBillingPeriods?: number;
 
+  /** Currency the redemption was redeemed in (fixed amounts and `remainingAmountNet` are in it; default EUR). */
+  @Column({ type: 'varchar', length: 3, name: 'currency', default: 'EUR' })
+  currency!: string;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 }

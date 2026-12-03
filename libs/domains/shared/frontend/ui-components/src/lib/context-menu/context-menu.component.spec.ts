@@ -50,6 +50,14 @@ describe('FpcContextMenuComponent', () => {
     expect(fixture.componentInstance.position()).toBeNull();
   });
 
+  it('draws no divider above the first entry (e.g. a menu with only "Copy ID")', () => {
+    fixture.componentRef.setInput('items', [{ id: 'copy-id', label: 'Copy ID', dividerBefore: true }]);
+    open();
+
+    expect(host.querySelectorAll('button[role="menuitem"]')).toHaveLength(1);
+    expect(host.querySelector('.dropdown-divider')).toBeNull();
+  });
+
   it('closes on Escape and on an outside click', () => {
     open();
     const menu = host.querySelector('[data-testid="fpc-context-menu"]') as HTMLElement;

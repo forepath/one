@@ -249,7 +249,10 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
       type,
       {
         ...this.toSubscriptionPayload(subscription, plan),
-        ...(extras?.addons && extras.addons.length > 0 ? { addons: extras.addons } : {}),
+        // Add-on period prices are in the subscription currency (`addonsCurrency`, additive; EUR by default).
+        ...(extras?.addons && extras.addons.length > 0
+          ? { addons: extras.addons, addonsCurrency: subscription.currency || 'EUR' }
+          : {}),
       },
       subscription.userId,
     );
@@ -415,6 +418,8 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
         chargedPeriodStart: periodStart.toISOString(),
         chargedPeriodEnd: periodEnd.toISOString(),
         meterCharges: meterCharges ?? [],
+        // Meter charge amounts are in the subscription currency (additive; EUR by default).
+        currency: subscription.currency || 'EUR',
       },
       subscription.userId,
     );
@@ -641,6 +646,8 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
       newNet: number;
       newTax: number;
       newTotal: number;
+      /** Currency of the amounts (default: the subscription currency). */
+      currency?: string;
     },
   ): void {
     this.publish(
@@ -655,6 +662,8 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
         newNet: context.newNet,
         newTax: context.newTax,
         newTotal: context.newTotal,
+        // Amounts are in the subscription currency (EUR unless the subscription was ordered in another currency).
+        currency: context.currency || subscription.currency || 'EUR',
       },
       subscription.userId,
     );

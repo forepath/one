@@ -19,6 +19,8 @@ import {
 import {
   buildStripeCheckoutSessionCreateParams,
   buildStripeSetupSessionCreateParams,
+  fromStripeAmount,
+  toStripeAmount,
 } from '../stripe-checkout-session.utils';
 import { isStripeCheckoutFraudProtectionEnabled } from '../stripe-checkout.config';
 
@@ -38,6 +40,7 @@ interface StripeCheckoutSessionPayload {
   metadata?: Record<string, string | undefined>;
   client_reference_id?: string | null;
   amount_total?: number | null;
+  currency?: string | null;
   payment_status?: string | null;
   customer?: string | { id?: string } | null;
   payment_intent?: string | { id?: string; payment_method?: string | { id?: string } | null } | null;
@@ -49,6 +52,7 @@ interface StripePaymentIntentPayload {
   status?: string | null;
   amount?: number | null;
   amount_received?: number | null;
+  currency?: string | null;
   metadata?: Record<string, string | undefined>;
   customer?: string | { id?: string } | null;
   payment_method?: string | { id?: string } | null;
@@ -140,7 +144,7 @@ export class StripePaymentProcessor implements PaymentProcessor {
     try {
       const paymentIntent = await this.client().paymentIntents.create(
         {
-          amount: Math.round(params.amount * 100),
+          amount: toStripeAmount(params.amount, params.currency),
           currency: params.currency.toLowerCase(),
           customer: params.stripeCustomerId,
           payment_method: params.paymentMethodExternalId,
@@ -203,8 +207,13 @@ export class StripePaymentProcessor implements PaymentProcessor {
     return { eventId: parsed.id, type: parsed.type, data: parsed.data, created: parsed.created };
   }
 
-  private minorToMajor(value: number | null | undefined): number | undefined {
-    return value != null && Number.isFinite(value) ? value / 100 : undefined;
+  /** Stripe smallest-unit amount in major units of its currency (2 decimals when Stripe sends no currency). */
+  private minorToMajor(value: number | null | undefined, currency: string | null | undefined): number | undefined {
+    return value != null && Number.isFinite(value) ? fromStripeAmount(value, currency) : undefined;
+  }
+
+  private upperCurrency(currency: string | null | undefined): string | undefined {
+    return currency?.trim() ? currency.trim().toUpperCase() : undefined;
   }
 
   private eventTime(event: { created?: number }): Date | undefined {
@@ -255,7 +264,8 @@ export class StripePaymentProcessor implements PaymentProcessor {
       invoiceId,
       externalId: session.id,
       status,
-      amountPaid: status === 'succeeded' && session.amount_total != null ? session.amount_total / 100 : undefined,
+      amountPaid: status === 'succeeded' ? this.minorToMajor(session.amount_total, session.currency) : undefined,
+      currency: this.upperCurrency(session.currency),
       occurredAt: this.eventTime(event as { created?: number }),
       paymentIntentId:
         typeof session.payment_intent === 'string'
@@ -367,7 +377,10 @@ export class StripePaymentProcessor implements PaymentProcessor {
       externalId: paymentIntent.id,
       status,
       amountPaid:
-        status === 'succeeded' ? this.minorToMajor(paymentIntent.amount_received ?? paymentIntent.amount) : undefined,
+        status === 'succeeded'
+          ? this.minorToMajor(paymentIntent.amount_received ?? paymentIntent.amount, paymentIntent.currency)
+          : undefined,
+      currency: this.upperCurrency(paymentIntent.currency),
       occurredAt: this.eventTime(event as { created?: number }),
       paymentIntentId: paymentIntent.id,
       tenantId: paymentIntent.metadata?.tenantId,
@@ -485,7 +498,7 @@ export class StripePaymentProcessor implements PaymentProcessor {
     const refund = await this.client().refunds.create(
       {
         payment_intent: paymentIntentId,
-        amount: Math.round(params.amount * 100),
+        amount: toStripeAmount(params.amount, params.currency),
       },
       { idempotencyKey: params.idempotencyKey },
     );
@@ -528,9 +541,10 @@ export class StripePaymentProcessor implements PaymentProcessor {
         id: bt.id,
         type: bt.type,
         reportingCategory: bt.reporting_category,
-        amount: bt.amount / 100,
-        fee: bt.fee / 100,
-        net: bt.net / 100,
+        // Balance transactions carry their own (settlement) currency.
+        amount: fromStripeAmount(bt.amount, bt.currency),
+        fee: fromStripeAmount(bt.fee, bt.currency),
+        net: fromStripeAmount(bt.net, bt.currency),
         currency: bt.currency.toUpperCase(),
         created: new Date(bt.created * 1000),
         availableOn: bt.available_on ? new Date(bt.available_on * 1000) : undefined,

@@ -597,6 +597,144 @@ describe('InvoiceCreationService', () => {
       expect(openPositionsRepository.markManyBilled).toHaveBeenCalledWith(['pos-1', 'pos-2'], 'ref-1');
     });
 
+    it('creates one invoice per currency of the open positions (EUR call unchanged)', async () => {
+      const positions = [
+        {
+          id: 'pos-eur',
+          subscriptionId: 'sub-eur',
+          userId: 'user-1',
+          description: 'Subscription EUR',
+          billUntil: new Date('2024-02-01'),
+          skipIfNoBillableAmount: true,
+          currency: 'EUR',
+        },
+        {
+          id: 'pos-usd',
+          subscriptionId: 'sub-usd',
+          userId: 'user-1',
+          description: 'Subscription USD',
+          billUntil: new Date('2024-02-01'),
+          skipIfNoBillableAmount: true,
+          currency: 'USD',
+        },
+        {
+          id: 'pos-usd-adj',
+          subscriptionId: 'sub-usd',
+          userId: 'user-1',
+          description: 'Configuration change',
+          billUntil: new Date('2024-02-01'),
+          skipIfNoBillableAmount: true,
+          adjustmentNet: '2.5000',
+          currency: 'USD',
+        },
+      ] as any;
+      const subscriptionsRepository = {
+        findByIdOrThrow: jest
+          .fn()
+          .mockImplementation((id: string) =>
+            Promise.resolve({ ...subscriptionBase, id, currency: id === 'sub-usd' ? 'USD' : 'EUR' }),
+          ),
+      } as any;
+      const plansRepository = { findByIdOrThrow: jest.fn().mockResolvedValue(planBase) } as any;
+      const invoiceService = {
+        createAndIssue: jest
+          .fn()
+          .mockResolvedValueOnce({ invoiceRefId: 'ref-eur' })
+          .mockResolvedValueOnce({ invoiceRefId: 'ref-usd' }),
+      } as any;
+      const openPositionsRepository = { markManyBilled: jest.fn().mockResolvedValue(undefined) } as any;
+      const service = createService({
+        subscriptionsRepository,
+        plansRepository,
+        invoiceService,
+        openPositionsRepository,
+      });
+      const charge = jest.fn().mockResolvedValue({
+        amount: 10,
+        chargePeriod: {
+          baseAmount: 10,
+          meterPeriodStart: new Date('2024-01-01'),
+          periodStart: new Date('2024-01-01'),
+          periodEnd: new Date('2024-02-01'),
+        },
+        meterLines: [],
+      });
+
+      (service as any).getBillableChargeForPosition = charge;
+
+      const result = await service.createAccumulatedInvoice('user-1', positions);
+
+      expect(result).toEqual({ invoiceRefId: 'ref-eur', invoiceRefIds: ['ref-eur', 'ref-usd'] });
+      expect(charge).toHaveBeenCalledWith(expect.objectContaining({ id: 'pos-eur' }), 'EUR');
+      expect(charge).toHaveBeenCalledWith(expect.objectContaining({ id: 'pos-usd' }), 'USD');
+      expect(invoiceService.createAndIssue).toHaveBeenNthCalledWith(1, {
+        subscriptionId: 'sub-eur',
+        userId: 'user-1',
+        lineInputs: [expect.objectContaining({ description: 'Subscription EUR', unitPriceNet: 10 })],
+        promotionApplications: [],
+      });
+      expect(invoiceService.createAndIssue).toHaveBeenNthCalledWith(2, {
+        subscriptionId: 'sub-usd',
+        userId: 'user-1',
+        currency: 'USD',
+        lineInputs: [
+          expect.objectContaining({ description: 'Subscription USD', unitPriceNet: 10 }),
+          expect.objectContaining({ description: 'Configuration change', unitPriceNet: 2.5 }),
+        ],
+        promotionApplications: [],
+      });
+      expect(defaultPromotionApplicationService.calculatePromotions).toHaveBeenCalledWith(
+        expect.objectContaining({ subscriptionId: 'sub-usd', currency: 'USD' }),
+      );
+      expect(defaultPromotionApplicationService.calculatePromotions).toHaveBeenCalledWith(
+        expect.not.objectContaining({ currency: expect.anything() }),
+      );
+      expect(openPositionsRepository.markManyBilled).toHaveBeenCalledWith(['pos-eur'], 'ref-eur');
+      expect(openPositionsRepository.markManyBilled).toHaveBeenCalledWith(['pos-usd', 'pos-usd-adj'], 'ref-usd');
+    });
+
+    it('still bills the other currencies when one currency fails', async () => {
+      const positions = [
+        { id: 'p1', subscriptionId: 's1', userId: 'user-1', billUntil: new Date('2024-02-01'), currency: 'USD' },
+        { id: 'p2', subscriptionId: 's2', userId: 'user-1', billUntil: new Date('2024-02-01'), currency: 'EUR' },
+      ] as any;
+      const service = createService({
+        invoiceService: { createAndIssue: jest.fn() },
+        openPositionsRepository: { markManyBilled: jest.fn() },
+      });
+      const inner = jest
+        .fn()
+        .mockRejectedValueOnce(new Error('No price in USD is available'))
+        .mockResolvedValueOnce({ invoiceRefId: 'ref-eur' });
+
+      (service as any).createAccumulatedInvoiceInCurrency = inner;
+
+      await expect(service.createAccumulatedInvoice('user-1', positions)).resolves.toEqual({
+        invoiceRefId: 'ref-eur',
+        invoiceRefIds: ['ref-eur'],
+      });
+      expect(inner).toHaveBeenCalledWith('user-1', [positions[0]], 'USD');
+      expect(inner).toHaveBeenCalledWith('user-1', [positions[1]], 'EUR');
+
+      inner.mockReset().mockRejectedValue(new Error('boom'));
+      await expect(service.createAccumulatedInvoice('user-1', positions)).rejects.toThrow('boom');
+    });
+
+    it('leaves a position unbilled when its currency differs from its subscription', async () => {
+      const service = createService({
+        subscriptionsRepository: {
+          findByIdOrThrow: jest.fn().mockResolvedValue({ ...subscriptionBase, currency: 'USD' }),
+        },
+      });
+
+      await expect(
+        (service as any).getBillableChargeForPosition(
+          { id: 'p1', subscriptionId: 'sub-1', userId: 'user-1', currency: 'EUR' },
+          'EUR',
+        ),
+      ).resolves.toBeNull();
+    });
+
     it('returns undefined when no positions', async () => {
       const openPositionsRepository = { markManyBilled: jest.fn() } as any;
       const service = createService({ openPositionsRepository });
@@ -858,6 +996,30 @@ describe('InvoiceCreationService', () => {
 
       expect(result).toBe(0);
       expect(openPositionsRepository.findUnbilledByUserId).toHaveBeenCalledWith('user-1');
+    });
+
+    it('sums unbilled amounts per currency (getUnbilledTotalForUser: the EUR part)', async () => {
+      const openPositionsRepository = {
+        findUnbilledByUserId: jest.fn().mockResolvedValue([
+          { id: 'a', subscriptionId: 's-eur', userId: 'user-1', currency: 'EUR', adjustmentNet: null },
+          { id: 'b', subscriptionId: 's-eur', userId: 'user-1', currency: 'EUR', adjustmentNet: '1.2500' },
+          { id: 'c', subscriptionId: 's-usd', userId: 'user-1', currency: 'USD', adjustmentNet: null },
+        ]),
+      } as any;
+      const service = createService({ openPositionsRepository });
+      const netTotal = jest
+        .fn()
+        .mockImplementation(async (position: { currency: string }, _userId: string, currency: string) =>
+          currency === 'USD' ? 7.333 : 10,
+        );
+
+      (service as any).getBillableNetTotalAfterPromotionsForPosition = netTotal;
+
+      await expect(service.getUnbilledTotalsForUser('user-1')).resolves.toEqual([
+        { currency: 'EUR', amount: 11.25 },
+        { currency: 'USD', amount: 7.33 },
+      ]);
+      await expect(service.getUnbilledTotalForUser('user-1')).resolves.toBe(11.25);
     });
   });
 

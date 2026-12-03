@@ -1,5 +1,6 @@
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 
 import {
   AUTO_PAYMENT_MAX_ATTEMPTS,
@@ -8,8 +9,8 @@ import {
   getAutoPaymentRetryDelayMs,
 } from '../constants/auto-payment-status.constants';
 import { OPEN_OVERDUE_INVOICE_STATUSES } from '../constants/invoice-status.constants';
-import { getMinCheckoutPaymentAmount } from '../constants/payment-amount.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../constants/settlement.constants';
+import { meetsStripeMinimumCharge } from '../constants/stripe-minimum-charge.constants';
 import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
@@ -23,8 +24,13 @@ import { CustomerTrustScoreService } from '../trust-score/customer-trust-score.s
 import { resolveTenantFrontendBaseUrl } from '../utils/tenant-frontend-url.utils';
 
 import { BillingAuditLogService } from './billing-audit-log.service';
+import { CustomerCurrencyService } from './customer-currency.service';
 import { CustomerProfilesService } from './customer-profiles.service';
 import { DocumentSettlementService } from './document-settlement.service';
+import { EurLimitService } from './eur-limit.service';
+
+/** Without the injected service (unit tests) limits compare unconverted amounts. */
+const UNCONVERTED_LIMITS = new EurLimitService();
 
 export interface AutoBillingSetupResult {
   setupUrl: string;
@@ -46,7 +52,25 @@ export class AutoBillingService {
     private readonly billingEmailPublisher: BillingEmailPublisher,
     private readonly customerTrustScoreService: CustomerTrustScoreService,
     private readonly documentSettlementService: DocumentSettlementService,
+    @Optional() private readonly eurLimits?: EurLimitService,
+    @Optional() private readonly customerCurrencyService?: CustomerCurrencyService,
   ) {}
+
+  /**
+   * The minimum payable amount is in EUR; foreign-currency balances are compared at today's rate. Stripe charges
+   * must also reach Stripe's minimum charge of the invoice currency (e.g. JPY 50), or Stripe rejects them.
+   */
+  private async meetsMinCheckoutPayment(invoice: InvoiceEntity): Promise<boolean> {
+    const balance = Number(invoice.balanceDue);
+
+    if ((invoice.paymentProcessor ?? this.resolveDefaultProcessorType()) === 'stripe') {
+      if (!meetsStripeMinimumCharge(balance, invoice.currency)) {
+        return false;
+      }
+    }
+
+    return await (this.eurLimits ?? UNCONVERTED_LIMITS).meetsMinCheckoutPayment(balance, invoice.currency);
+  }
 
   get batchSizeLimit(): number {
     return this.batchSize;
@@ -76,7 +100,10 @@ export class AutoBillingService {
     const session = await processor.createSetupSession({
       customerEmail: profile.email,
       stripeCustomerId: profile.stripeCustomerId,
-      currency: process.env.BILLING_DEFAULT_CURRENCY ?? 'EUR',
+      // The saved payment method is set up in the customer's billing currency (the currency of their invoices).
+      currency: this.customerCurrencyService
+        ? await this.customerCurrencyService.resolve(userId)
+        : normalizeCurrency(process.env.BILLING_DEFAULT_CURRENCY),
       successUrl,
       cancelUrl,
       idempotencyKey,
@@ -185,10 +212,7 @@ export class AutoBillingService {
   }
 
   async scheduleIfEligible(invoice: InvoiceEntity): Promise<void> {
-    if (
-      !OPEN_OVERDUE_INVOICE_STATUSES.includes(invoice.status) ||
-      Number(invoice.balanceDue) < getMinCheckoutPaymentAmount()
-    ) {
+    if (!OPEN_OVERDUE_INVOICE_STATUSES.includes(invoice.status) || !(await this.meetsMinCheckoutPayment(invoice))) {
       return;
     }
 
@@ -303,7 +327,7 @@ export class AutoBillingService {
       return;
     }
 
-    if (Number(invoice.balanceDue) < getMinCheckoutPaymentAmount()) {
+    if (!(await this.meetsMinCheckoutPayment(invoice))) {
       this.logger.debug(`Canceling auto-payment for invoice ${invoiceId}: balance below minimum checkout amount`);
       await this.invoicesRepository.update(invoiceId, {
         autoPaymentStatus: AutoPaymentStatus.CANCELED,

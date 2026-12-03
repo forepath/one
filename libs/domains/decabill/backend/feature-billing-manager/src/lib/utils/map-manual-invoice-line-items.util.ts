@@ -9,5 +9,6 @@ export function mapManualInvoiceLineItemsToInputs(items: ManualInvoiceLineItemDt
     unitPriceNet: item.unitPriceNet,
     taxCategory: item.taxCategory ?? TaxCategory.STANDARD,
     ...(item.inventoryArticleId ? { inventoryArticleId: item.inventoryArticleId } : {}),
+    ...(item.costCenterId ? { costCenterId: item.costCenterId } : {}),
   }));
 }

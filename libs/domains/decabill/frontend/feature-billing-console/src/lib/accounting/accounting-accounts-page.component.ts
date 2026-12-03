@@ -154,6 +154,8 @@ export class AccountingAccountsPageComponent implements OnInit {
   private readonly facade = inject(AccountingFacade);
   private readonly capabilities = inject(BillingCapabilitiesFacade);
   private readonly destroyRef = inject(DestroyRef);
+  /** Functional currency of the books (trial balance and ledger amounts). */
+  readonly functionalCurrency = toSignal(this.facade.functionalCurrency$, { initialValue: null as string | null });
 
   readonly pageTitle = $localize`:@@featureAccountingAccounts-title:Accounts`;
   readonly accountTypes = ACCOUNTING_ACCOUNT_TYPES;
@@ -422,7 +424,7 @@ export class AccountingAccountsPageComponent implements OnInit {
           data: types.map((t) => Math.round((byType.get(t) ?? 0) * 100) / 100),
         },
       ],
-      { money: true },
+      { money: true, currency: this.functionalCurrency() },
     );
   });
 
@@ -496,7 +498,7 @@ export class AccountingAccountsPageComponent implements OnInit {
   }
 
   money(value: number | string | null | undefined): string {
-    return accountingMoney(value);
+    return accountingMoney(value, this.functionalCurrency());
   }
 
   date(value: string | null | undefined): string {

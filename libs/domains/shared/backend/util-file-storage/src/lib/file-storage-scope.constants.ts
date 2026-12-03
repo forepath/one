@@ -15,6 +15,10 @@ export const FileStorageScope = {
   inventoryDocuments: 'inventoryDocuments',
   accountingImports: 'accountingImports',
   accountingReceipts: 'accountingReceipts',
+  /** Accounting exports produced through the spooler (journal / trial balance CSV, GDPdU, FEC, SAF-T, XAF, VAT returns). */
+  accountingExports: 'accountingExports',
+  /** Cost accounting exports produced through the spooler (cost center journal CSV). */
+  costCenterExports: 'costCenterExports',
 } as const;
 
 export type FileStorageScope = (typeof FileStorageScope)[keyof typeof FileStorageScope];
@@ -33,6 +37,8 @@ export const FILE_STORAGE_SCOPE_SEGMENTS: Readonly<Record<FileStorageScope, stri
   [FileStorageScope.inventoryDocuments]: 'inventory/documents',
   [FileStorageScope.accountingImports]: 'accounting/imports',
   [FileStorageScope.accountingReceipts]: 'accounting/receipts',
+  [FileStorageScope.accountingExports]: 'export/accounting',
+  [FileStorageScope.costCenterExports]: 'export/cost-centers',
 };
 
 export const FILE_STORAGE_SCOPES: readonly FileStorageScope[] = [
@@ -48,6 +54,8 @@ export const FILE_STORAGE_SCOPES: readonly FileStorageScope[] = [
   FileStorageScope.inventoryDocuments,
   FileStorageScope.accountingImports,
   FileStorageScope.accountingReceipts,
+  FileStorageScope.accountingExports,
+  FileStorageScope.costCenterExports,
 ];
 
 /**

@@ -32,9 +32,19 @@
               [checked]="line.lineType === type"
               (valueSelect)="onLineTypeChange(line, $any($event))"
               [label]="lineTypeLabel(type)"
+              [disabled]="type === 'plan_template' && !planTemplatesAllowed() && line.lineType !== 'plan_template'"
             />
           }
         </fpc-form-check-group>
+        @if (!planTemplatesAllowed()) {
+          <div
+            class="form-text"
+            [class.text-danger]="line.lineType === 'plan_template'"
+            i18n="@@featureAdminOffers-planTemplateEurOnly"
+          >
+            Plan templates are only available for offers in EUR: subscriptions are billed in EUR.
+          </div>
+        }
       </div>
 
       <fpc-form-field
@@ -324,6 +334,7 @@
           [summary]="lineSummary(line, i)"
           [leadingRows]="lineLeadingRows(line, i)"
           [loading]="linePricingLoading(line, i)"
+          [currency]="currency"
         ></framework-pricing-totals-summary>
       </div>
     }

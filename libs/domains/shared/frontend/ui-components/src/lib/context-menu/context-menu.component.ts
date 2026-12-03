@@ -63,8 +63,9 @@ export function fpcClampMenuPosition(
         (keydown)="onKeydown($event)"
         data-testid="fpc-context-menu"
       >
-        @for (item of items(); track item.id) {
-          @if (item.dividerBefore) {
+        @for (item of items(); track item.id; let first = $first) {
+          <!-- A divider separates groups: never above the first entry (e.g. a menu with only "Copy ID"). -->
+          @if (item.dividerBefore && !first) {
             <hr class="dropdown-divider" role="separator" />
           }
           @if (item.heading) {

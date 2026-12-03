@@ -50,7 +50,7 @@
             [class.text-body-secondary]="!isPrimary && row.invalid === true"
             [class.opacity-75]="isPrimary && row.invalid === true"
           >
-            {{ formatAmount(row.amount) }}
+            {{ row.unavailable === true ? priceUnavailableLabel : formatAmount(row.amount) }}
           </dd>
         </div>
       }
@@ -78,6 +78,11 @@
         <dd class="mb-0 text-nowrap fw-semibold">{{ formatAmount(totals.totalGross) }}</dd>
       </div>
     </dl>
+    @if (unavailableHint) {
+      <p class="small mb-0 mt-2" [class.text-danger]="!isPrimary" data-testid="pricing-unavailable-hint">
+        <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ unavailableHint }}
+      </p>
+    }
   } @else {
     <p class="small mb-0" [class.text-body-secondary]="!isPrimary">-</p>
   }

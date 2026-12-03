@@ -75,6 +75,7 @@
   @if (error(); as err) {
     <fpc-alert flush variant="danger" [message]="err" data-testid="admin-overview-error" />
   }
+  <framework-fx-notice [unconverted]="overview()?.combined.unconverted" />
 
   <fpc-list-toolbar
     class="flex-shrink-0"

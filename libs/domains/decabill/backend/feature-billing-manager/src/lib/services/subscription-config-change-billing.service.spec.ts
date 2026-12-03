@@ -204,6 +204,30 @@ describe('SubscriptionConfigChangeBillingService', () => {
     expect(subscriptionsRepository.update).toHaveBeenCalledWith('sub-1', { currentPeriodStart: CHANGED_AT });
   });
 
+  it('books adjustments of a non-EUR subscription in its currency (EUR rows without currency field)', async () => {
+    await service.apply({
+      subscription: { ...subscription, currency: 'JPY' } as never,
+      plan: buildPlan(false) as never,
+      change: buildChange({ currentPeriodNet: 1000, immediateAdjustmentNet: 500.4 }) as never,
+      changedAt: CHANGED_AT,
+    });
+
+    expect(openPositionsRepository.createUniqueBySourceRef).toHaveBeenCalledWith(
+      expect.objectContaining({ adjustmentNet: '500.0000', currency: 'JPY' }),
+    );
+
+    openPositionsRepository.createUniqueBySourceRef.mockClear();
+
+    await service.apply({
+      subscription: subscription as never,
+      plan: buildPlan(false) as never,
+      change: buildChange({ currentPeriodNet: 100, immediateAdjustmentNet: 50 }) as never,
+      changedAt: CHANGED_AT,
+    });
+
+    expect(openPositionsRepository.createUniqueBySourceRef.mock.calls[0][0]).not.toHaveProperty('currency');
+  });
+
   it('credits the elapsed share of the delta when the advance period is not invoiced yet', async () => {
     openPositionsRepository.hasUnbilledPeriodChargeForSubscription.mockResolvedValue(true);
 

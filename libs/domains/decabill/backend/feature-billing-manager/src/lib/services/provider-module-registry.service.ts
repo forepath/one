@@ -76,6 +76,11 @@ export interface BillingProviderModule {
   ): Promise<void>;
   getLocations?(providerDefaults?: Record<string, string>): Promise<ProviderLocationDto[]>;
   getServerTypes?(providerDefaults?: Record<string, string>): Promise<ServerTypeDto[]>;
+  /**
+   * ISO 4217 currency of the prices returned by `getServerTypes` (e.g. `USD` for DigitalOcean). Missing means EUR.
+   * Plans and subscriptions are EUR: other currencies are converted at today's ECB rate (ProviderServerTypesService).
+   */
+  readonly catalogCurrency?: string;
   checkAvailability?(params: ProviderAvailabilityParams): Promise<ProviderAvailabilityResult>;
 }
 

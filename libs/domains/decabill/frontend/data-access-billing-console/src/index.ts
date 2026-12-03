@@ -339,6 +339,21 @@ export * from './lib/state/accounting/accounting.facade';
 export * from './lib/state/accounting/accounting.reducer';
 export * from './lib/state/accounting/accounting.selectors';
 
+// Cost accounting (admin)
+export * from './lib/types/cost-centers.types';
+export * from './lib/services/admin-cost-centers.service';
+export * from './lib/state/cost-centers/cost-centers.actions';
+export * from './lib/state/cost-centers/cost-centers.effects';
+export * from './lib/state/cost-centers/cost-centers.facade';
+export * from './lib/state/cost-centers/cost-centers.reducer';
+export * from './lib/state/cost-centers/cost-centers.selectors';
+
+// Exchange rates (admin, without accounting)
+export * from './lib/types/exchange-rates.types';
+export * from './lib/services/admin-exchange-rates.service';
+export * from './lib/types/catalog-prices.types';
+export * from './lib/services/admin-catalog-prices.service';
+
 // Admin Spooler
 export * from './lib/services/admin-spooler.service';
 

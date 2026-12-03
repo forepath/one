@@ -2,8 +2,10 @@ import { TaxCategory } from '../constants/tax-category.constants';
 import { BillingIntervalType } from '../entities/service-plan.entity';
 import { SubscriptionStatus } from '../entities/subscription.entity';
 
+import { CurrencyPricingService } from './currency-pricing.service';
 import { PricingService } from './pricing.service';
 import { ServicePlanPriceRecalcService } from './service-plan-price-recalc.service';
+import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
 
 describe('ServicePlanPriceRecalcService', () => {
   const servicePlansRepository = {
@@ -12,6 +14,7 @@ describe('ServicePlanPriceRecalcService', () => {
   };
   const subscriptionsRepository = {
     findEligibleForPriceRecalcByPlanId: jest.fn(),
+    findEligibleForCurrencyPriceRecalc: jest.fn(),
     update: jest.fn(),
   };
   const subscriptionItemsRepository = {
@@ -109,6 +112,53 @@ describe('ServicePlanPriceRecalcService', () => {
     expect(result.planUpdated).toBe(false);
     expect(result.migrations).toEqual([]);
     expect(servicePlansRepository.update).not.toHaveBeenCalled();
+  });
+
+  it('keeps the last EUR price when a converted provider price has no exchange rate', async () => {
+    providerServerTypesService.getServerTypes.mockResolvedValue([
+      { id: 'cpx11', priceUnavailable: true, providerCurrency: 'USD', providerPriceMonthly: 12 },
+    ]);
+
+    const result = await service.processPlan(plan as never, runDate, changedAt);
+
+    expect(result.planUpdated).toBe(false);
+    expect(servicePlansRepository.update).not.toHaveBeenCalled();
+    expect(subscriptionsRepository.findEligibleForPriceRecalcByPlanId).not.toHaveBeenCalled();
+  });
+
+  it('ignores FX noise below the tolerance for converted catalogs only', async () => {
+    const converted = { ...providerServerTypesService, isConvertedCatalog: jest.fn(() => true) };
+    const fxService = new ServicePlanPriceRecalcService(
+      servicePlansRepository as never,
+      subscriptionsRepository as never,
+      subscriptionItemsRepository as never,
+      subscriptionAddonsRepository as never,
+      openPositionsRepository as never,
+      converted as never,
+      pricingService,
+      invoiceTaxContextService as never,
+      taxCalculationService as never,
+      billingService as never,
+    );
+
+    providerServerTypesService.getServerTypes.mockResolvedValue([{ id: 'cpx11', priceMonthly: 10.15 }]);
+    await expect(fxService.processPlan(plan as never, runDate, changedAt)).resolves.toEqual(
+      expect.objectContaining({ planUpdated: false, migrations: [] }),
+    );
+    expect(servicePlansRepository.update).not.toHaveBeenCalled();
+
+    providerServerTypesService.getServerTypes.mockResolvedValue([{ id: 'cpx11', priceMonthly: 10.5 }]);
+    await expect(fxService.processPlan(plan as never, runDate, changedAt)).resolves.toEqual(
+      expect.objectContaining({ planUpdated: true }),
+    );
+    expect(servicePlansRepository.update).toHaveBeenCalledWith('plan-1', { basePrice: '10.5000' });
+
+    // EUR catalogs keep following every change.
+    servicePlansRepository.update.mockClear();
+    providerServerTypesService.getServerTypes.mockResolvedValue([{ id: 'cpx11', priceMonthly: 10.15 }]);
+    await expect(service.processPlan(plan as never, runDate, changedAt)).resolves.toEqual(
+      expect.objectContaining({ planUpdated: true }),
+    );
   });
 
   it('skips subscription settlement when the period price is unchanged', async () => {
@@ -233,5 +283,180 @@ describe('ServicePlanPriceRecalcService', () => {
         },
       }),
     );
+  });
+
+  describe('daily currency price refresh (subscriptions in other currencies)', () => {
+    const fx = { findRate: jest.fn() };
+    const catalogPrices = { findForTargets: jest.fn() };
+    const currencyService = new ServicePlanPriceRecalcService(
+      servicePlansRepository as never,
+      subscriptionsRepository as never,
+      subscriptionItemsRepository as never,
+      subscriptionAddonsRepository as never,
+      openPositionsRepository as never,
+      providerServerTypesService as never,
+      pricingService,
+      invoiceTaxContextService as never,
+      taxCalculationService as never,
+      billingService as never,
+      new SubscriptionCurrencyPricingService(
+        new CurrencyPricingService(catalogPrices as never, fx as never),
+        pricingService,
+        fx as never,
+        providerServerTypesService as never,
+      ),
+    );
+    const usdSubscription = { ...subscription, currency: 'USD', plan: { ...plan, serviceType: null } };
+
+    function itemsWith(snapshot: Record<string, unknown> | null) {
+      return [{ id: 'item-1', configSnapshot: snapshot ? { billingCurrencyPricing: snapshot } : {} }];
+    }
+
+    beforeEach(() => {
+      subscriptionsRepository.findEligibleForCurrencyPriceRecalc.mockResolvedValue([usdSubscription]);
+      catalogPrices.findForTargets.mockResolvedValue([]);
+      fx.findRate.mockResolvedValue({ rate: 1.11, rateDate: runDate, source: 'ecb' });
+      providerServerTypesService.getServerTypes.mockResolvedValue([]);
+    });
+
+    it('does nothing without subscriptions in other currencies (EUR-only tenants)', async () => {
+      subscriptionsRepository.findEligibleForCurrencyPriceRecalc.mockResolvedValue([]);
+
+      await expect(currencyService.processCurrencySubscriptions(runDate, changedAt)).resolves.toEqual([]);
+      expect(fx.findRate).not.toHaveBeenCalled();
+      expect(subscriptionItemsRepository.findBySubscription).not.toHaveBeenCalled();
+    });
+
+    it('ignores FX moves below the tolerance', async () => {
+      subscriptionItemsRepository.findBySubscription.mockResolvedValue(
+        itemsWith({ currency: 'USD', source: 'derived', rate: 1.1, rateDate: '2026-03-01' }),
+      );
+
+      await expect(currencyService.processCurrencySubscriptions(runDate, changedAt)).resolves.toEqual([]);
+      expect(billingService.applySettlement).not.toHaveBeenCalled();
+      expect(subscriptionItemsRepository.updateConfigSnapshot).not.toHaveBeenCalled();
+    });
+
+    it('moves a derived price to today rate once it moved by the tolerance and notifies in the currency', async () => {
+      fx.findRate.mockResolvedValue({ rate: 1.2, rateDate: runDate, source: 'ecb' });
+      subscriptionItemsRepository.findBySubscription.mockResolvedValue(
+        itemsWith({ currency: 'USD', source: 'derived', rate: 1.1, rateDate: '2026-03-01' }),
+      );
+
+      const [migration] = await currencyService.processCurrencySubscriptions(runDate, changedAt);
+
+      expect(billingService.applySettlement).toHaveBeenCalledWith(
+        expect.objectContaining({
+          snapshot: expect.objectContaining({ currentPeriodNet: 11, periodDeltaNet: 1 }),
+          primarySourceRef: `price_recalc:currency:${runDate}:sub-1`,
+          carrySourceRef: `price_recalc:currency:${runDate}:sub-1:carry`,
+        }),
+      );
+      expect(subscriptionItemsRepository.updateConfigSnapshot).toHaveBeenCalledWith('item-1', {
+        billingCurrencyPricing: { currency: 'USD', source: 'derived', rate: 1.2, rateDate: runDate },
+      });
+      expect(migration).toMatchObject({ currency: 'USD', oldNet: 11, newNet: 12, oldTotal: 13.2, newTotal: 14.4 });
+    });
+
+    it('applies an edited explicit price', async () => {
+      catalogPrices.findForTargets.mockResolvedValue([{ targetId: 'plan-1', amount: '14.0000' }]);
+      subscriptionItemsRepository.findBySubscription.mockResolvedValue(
+        itemsWith({ currency: 'USD', source: 'explicit', rate: 1.1, rateDate: '2026-03-01', amount: 12 }),
+      );
+
+      const [migration] = await currencyService.processCurrencySubscriptions(runDate, changedAt);
+
+      expect(migration).toMatchObject({ currency: 'USD', oldNet: 12, newNet: 14 });
+    });
+
+    it('never refreshes negotiated (offer) prices', async () => {
+      subscriptionItemsRepository.findBySubscription.mockResolvedValue(
+        itemsWith({ currency: 'USD', source: 'fixed', rate: 1.1, rateDate: null, amount: 9, eurBase: 10 }),
+      );
+
+      await expect(currencyService.processCurrencySubscriptions(runDate, changedAt)).resolves.toEqual([]);
+      expect(fx.findRate).not.toHaveBeenCalled();
+    });
+
+    it('freezes a missing snapshot silently and keeps prices without a rate', async () => {
+      subscriptionItemsRepository.findBySubscription.mockResolvedValue(itemsWith(null));
+
+      await expect(currencyService.processCurrencySubscriptions(runDate, changedAt)).resolves.toEqual([]);
+      expect(subscriptionItemsRepository.updateConfigSnapshot).toHaveBeenCalledWith('item-1', {
+        billingCurrencyPricing: { currency: 'USD', source: 'derived', rate: 1.11, rateDate: runDate },
+      });
+      expect(billingService.applySettlement).not.toHaveBeenCalled();
+
+      subscriptionItemsRepository.updateConfigSnapshot.mockClear();
+      fx.findRate.mockResolvedValue(null);
+
+      await expect(currencyService.processCurrencySubscriptions(runDate, changedAt)).resolves.toEqual([]);
+      expect(subscriptionItemsRepository.updateConfigSnapshot).not.toHaveBeenCalled();
+    });
+
+    it('plan price migration applies an edited explicit price and keeps derived prices at the frozen rate', async () => {
+      (servicePlansRepository as Record<string, unknown>)['findByIdOrThrow'] = jest.fn().mockResolvedValue(plan);
+      subscriptionsRepository.findEligibleForPriceRecalcByPlanId.mockResolvedValue([
+        { ...subscription, currency: 'USD' },
+      ]);
+      catalogPrices.findForTargets.mockResolvedValue([{ targetId: 'plan-1', amount: '15.0000' }]);
+      subscriptionItemsRepository.findBySubscription.mockResolvedValue(
+        itemsWith({ currency: 'USD', source: 'explicit', rate: 1.1, rateDate: '2026-03-01', amount: 12 }),
+      );
+
+      const unchangedEur = { basePrice: '10.0000', marginPercent: null, marginFixed: null, taxCategory: 'standard' };
+      const explicitResult = await currencyService.processCommercialPlanUpdate({
+        planId: 'plan-1',
+        changeId: 'change-1',
+        runDate,
+        changedAt,
+        previousPricing: unchangedEur as never,
+      });
+
+      expect(explicitResult.migrations[0]).toMatchObject({ currency: 'USD', oldNet: 12, newNet: 15 });
+      expect(subscriptionItemsRepository.updateConfigSnapshot).toHaveBeenCalledWith('item-1', {
+        billingCurrencyPricing: expect.objectContaining({ source: 'explicit', amount: 15 }),
+      });
+
+      subscriptionItemsRepository.updateConfigSnapshot.mockClear();
+      catalogPrices.findForTargets.mockResolvedValue([]);
+      fx.findRate.mockResolvedValue({ rate: 1.5, rateDate: runDate, source: 'ecb' });
+      subscriptionItemsRepository.findBySubscription.mockResolvedValue(
+        itemsWith({ currency: 'USD', source: 'derived', rate: 1.1, rateDate: '2026-03-01' }),
+      );
+
+      // EUR base 8 → 10: derived follows at the frozen 1.1 (8.80 → 11.00), not today's 1.5.
+      const derivedResult = await currencyService.processCommercialPlanUpdate({
+        planId: 'plan-1',
+        changeId: 'change-2',
+        runDate,
+        changedAt,
+        previousPricing: { ...unchangedEur, basePrice: '8.0000' } as never,
+      });
+
+      expect(derivedResult.migrations[0]).toMatchObject({ currency: 'USD', oldNet: 8.8, newNet: 11 });
+      expect(subscriptionItemsRepository.updateConfigSnapshot).not.toHaveBeenCalled();
+    });
+
+    it('prices provider recalculation of a USD subscription at its frozen rate', async () => {
+      subscriptionsRepository.findEligibleForPriceRecalcByPlanId.mockResolvedValue([
+        { ...subscription, currency: 'USD' },
+      ]);
+      subscriptionItemsRepository.findBySubscription.mockResolvedValue([
+        {
+          id: 'item-1',
+          configSnapshot: {
+            serverType: 'cpx11',
+            billingBasePrice: 10,
+            billingCurrencyPricing: { currency: 'USD', source: 'derived', rate: 1.1, rateDate: '2026-03-01' },
+          },
+        },
+      ]);
+      providerServerTypesService.getServerTypes.mockResolvedValue([{ id: 'cpx11', priceMonthly: 12 }]);
+
+      const result = await currencyService.processPlan(plan as never, runDate, changedAt);
+
+      expect(result.migrations[0]).toMatchObject({ currency: 'USD', oldNet: 11, newNet: 13.2 });
+    });
   });
 });

@@ -11,6 +11,7 @@ import type {
 } from '../dto/promotion.dto';
 import { PromotionRedemptionService } from '../services/promotion-redemption.service';
 import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
+import { IsKnownCurrency } from '../utils/known-currency.validator';
 
 class ValidatePromotionBodyDto implements ValidatePromotionDto {
   @IsString()
@@ -44,6 +45,11 @@ class RedeemPromotionBodyDto implements RedeemPromotionDto {
   @IsOptional()
   @IsISO8601({}, { message: 'benefitStartsAt must be an ISO 8601 date string' })
   benefitStartsAt?: string;
+
+  /** Currency of the validation response; 400 when the subscription is billed in another currency. */
+  @IsOptional()
+  @IsKnownCurrency()
+  currency?: string;
 }
 
 @Controller('promotions')
@@ -74,7 +80,7 @@ export class PromotionsController {
       dto.code,
       dto.subscriptionId,
       dto.redemptionContext,
-      { benefitStartsAt: dto.benefitStartsAt },
+      { benefitStartsAt: dto.benefitStartsAt, currency: dto.currency },
     );
   }
 

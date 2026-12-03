@@ -72,6 +72,8 @@ export const BILLING_PAT_SCOPES = [
   // accounting = write: postings, imports, reconciliation, closing, charts and settings.
   'accounting_audit:admin',
   'accounting:admin',
+  // Cost accounting (internal controlling): cost centers, assignments, budgets, journal, allocations, statistics
+  'cost_centers:admin',
   // WebSockets (connect + subscribe). Events stay capped by the domain scopes above (see billing-websocket.scopes.ts).
   'websocket:billing:read',
   'websocket:projects:read',

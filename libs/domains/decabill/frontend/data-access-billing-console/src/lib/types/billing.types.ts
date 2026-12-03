@@ -1,5 +1,6 @@
 // Types based on OpenAPI spec for Billing Service API
 
+import type { CatalogCurrencyPrice, CatalogPrice } from './catalog-prices.types';
 import type {
   DeliveryTermsCode,
   DocumentTerms,
@@ -83,6 +84,10 @@ export interface ServerType {
   description?: string;
   /** Final net period price of the requested plan on this server type (when the request names a plan). */
   customerPrice?: number;
+  /** Customers: currency of `customerPrice` (their billing currency); admins: EUR (provider prices). */
+  currency?: string;
+  /** No price available (no exchange rate): `customerPrice` is missing. */
+  priceUnavailable?: boolean;
 }
 
 // Provider geography option (GET .../providers/:id/locations)
@@ -315,6 +320,10 @@ export interface AddonResponse {
   meters?: AttachedMeterResponse[];
   createdAt: string;
   updatedAt: string;
+  /** Explicit base prices in currencies other than EUR. */
+  prices?: CatalogPrice[];
+  /** Effective base price per relevant currency (explicit or derived from EUR; amount null without rate). */
+  currencyPrices?: CatalogCurrencyPrice[];
 }
 
 // Usage meters
@@ -332,6 +341,10 @@ export interface MeterResponse {
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
+  /** Explicit default unit prices in currencies other than EUR. */
+  prices?: CatalogPrice[];
+  /** Effective default unit price per relevant currency. */
+  currencyPrices?: CatalogCurrencyPrice[];
 }
 
 export interface CreateMeterDto {
@@ -343,6 +356,8 @@ export interface CreateMeterDto {
   defaultUnitPriceNet: number;
   defaultIncludedUsage?: number;
   isActive?: boolean;
+  /** Explicit unit prices in other currencies (replaces all when sent). */
+  prices?: CatalogPrice[];
 }
 
 export interface UpdateMeterDto {
@@ -353,9 +368,13 @@ export interface UpdateMeterDto {
   defaultUnitPriceNet?: number;
   defaultIncludedUsage?: number;
   isActive?: boolean;
+  /** Explicit unit prices in other currencies (replaces all when sent). */
+  prices?: CatalogPrice[];
 }
 
 export interface AttachedMeterResponse {
+  /** Id of the link row (target of the override's currency prices). */
+  attachmentId?: string;
   meterId: string;
   key: string;
   name: string;
@@ -373,17 +392,27 @@ export interface AttachedMeterResponse {
   required?: boolean;
   /** True when listed on a plan but sourced from the plan's service type. */
   inherited?: boolean;
+  /** Customer-facing lists: currency of the unit prices (the customer's billing currency). */
+  currency?: string;
+  /** Customer-facing lists: no unit price in `currency` (the prices are null then). */
+  priceUnavailable?: boolean;
+  /** Explicit unit prices of the override in currencies other than EUR (only with an own unit price). */
+  prices?: CatalogPrice[];
 }
 
 export interface AttachMeterDto {
   meterId: string;
   unitPriceNet?: number | null;
   includedUsage?: number | null;
+  /** Explicit override unit prices in other currencies (needs `unitPriceNet`). */
+  prices?: CatalogPrice[];
 }
 
 export interface UpdateAttachedMeterDto {
   unitPriceNet?: number | null;
   includedUsage?: number | null;
+  /** Explicit override unit prices in other currencies (replaces all when sent; cleared with the override). */
+  prices?: CatalogPrice[];
 }
 
 export interface SubscriptionMeterSummary {
@@ -400,6 +429,10 @@ export interface SubscriptionMeterSummary {
   aggregatedValue: number;
   billableValue: number;
   estimatedChargeNet: number;
+  /** Currency of the unit price and estimate (the subscription currency; EUR when missing). */
+  currency?: string;
+  /** No unit price in `currency` right now (no exchange rate): the amounts are 0. */
+  priceUnavailable?: boolean;
   entryCount: number;
   periodStart?: string | null;
   periodEnd?: string | null;
@@ -497,7 +530,12 @@ export interface PlanAddonOptionDto {
   basePrice?: string | null;
   priceIntervalType?: BillingIntervalType | null;
   priceIntervalValue?: number | null;
-  periodPrice: number;
+  /** Price for the plan's billing period in `currency` (`null` with `priceUnavailable`). */
+  periodPrice: number | null;
+  /** Currency of `basePrice` / `periodPrice` / meter prices (the customer's billing currency; EUR for admins). */
+  currency?: string;
+  /** No price in `currency`: the addon cannot be ordered right now. */
+  priceUnavailable?: boolean;
   /** Customer-visible config fields (no secret values). */
   orderFields: AddonConfigOrderField[];
   /** Attached usage meters (read-only on customer order). */
@@ -523,6 +561,8 @@ export interface CreateAddonDto {
   priceIntervalType?: BillingIntervalType;
   priceIntervalValue?: number;
   isActive?: boolean;
+  /** Explicit base prices in other currencies (replaces all when sent). */
+  prices?: CatalogPrice[];
 }
 
 export interface UpdateAddonDto {
@@ -539,6 +579,8 @@ export interface UpdateAddonDto {
   priceIntervalType?: BillingIntervalType | null;
   priceIntervalValue?: number | null;
   isActive?: boolean;
+  /** Explicit base prices in other currencies (replaces all when sent). */
+  prices?: CatalogPrice[];
 }
 
 // Service Plans
@@ -568,8 +610,15 @@ export interface ServicePlanResponse extends DocumentTerms {
   marginPercent?: string | null;
   /** Admins only (internal). */
   marginFixed?: string | null;
-  /** Final net period price for the plan's own base price (server-computed; also sent to customers). */
-  customerPrice?: number;
+  /**
+   * Final net period price for the plan's own base price (server-computed; also sent to customers), in `currency`.
+   * `null` with `priceUnavailable`.
+   */
+  customerPrice?: number | null;
+  /** Currency of `customerPrice` and the meter prices: the customer's billing currency (admins: EUR). */
+  currency?: string;
+  /** No price in `currency` (no explicit price and no exchange rate): the plan cannot be ordered right now. */
+  priceUnavailable?: boolean;
   providerConfigDefaults: Record<string, unknown>;
   orderingHighlights: ServicePlanOrderingHighlight[];
   allowCustomerLocationSelection: boolean;
@@ -589,6 +638,10 @@ export interface ServicePlanResponse extends DocumentTerms {
   meters?: AttachedMeterResponse[];
   createdAt: string;
   updatedAt: string;
+  /** Admins only: explicit customer prices per period in currencies other than EUR. */
+  prices?: CatalogPrice[];
+  /** Admins only: effective customer price per relevant currency (explicit or derived; amount null without rate). */
+  currencyPrices?: CatalogCurrencyPrice[];
 }
 
 export interface CreateServicePlanDto extends DocumentTermsInput {
@@ -618,6 +671,8 @@ export interface CreateServicePlanDto extends DocumentTermsInput {
   /** Max 50, unique article ids, quantity > 0 with at most 3 decimals; null / empty clears. */
   inventoryArticles?: ServicePlanInventoryArticle[] | null;
   isActive?: boolean;
+  /** Explicit customer prices per period in other currencies (replaces all when sent). */
+  prices?: CatalogPrice[];
 }
 
 export interface UpdateServicePlanDto extends DocumentTermsInput {
@@ -647,6 +702,8 @@ export interface UpdateServicePlanDto extends DocumentTermsInput {
   /** Request-only: migrate eligible subscriptions when commercial pricing fields change. */
   migrateExistingSubscriptions?: boolean;
   isActive?: boolean;
+  /** Explicit customer prices per period in other currencies (replaces all when sent). */
+  prices?: CatalogPrice[];
 }
 
 // Subscriptions
@@ -669,7 +726,10 @@ export interface SubscriptionResponse {
   instantCanceledAt?: string | null;
   withdrawalEligibility?: WithdrawalEligibility;
   withdrawalResult?: WithdrawalResult;
+  /** Gross price per billing period in `currency`. */
   periodTotalPrice?: number;
+  /** Currency the subscription bills in (customer currency at order time; EUR when missing). */
+  currency?: string;
   meters?: SubscriptionMeterSummary[];
   items?: SubscriptionItemResponse[];
   createdAt: string;
@@ -1016,6 +1076,8 @@ export interface BackorderResponse {
   preferredAlternatives: Record<string, unknown>;
   retryAfter?: string | null;
   periodTotalPrice?: number;
+  /** Currency the backorder will bill in (the customer's billing currency; EUR when missing). */
+  currency?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -1053,9 +1115,12 @@ export interface PricingPreviewDto {
 export interface PricingPreviewAddonLine {
   addonId: string;
   name: string;
-  periodPrice: number;
+  /** In the preview `currency` (`null` when the addon has no price in it). */
+  periodPrice: number | null;
   /** When true, the addon is incompatible with the selected provider and excluded from totals. */
   invalid?: boolean;
+  /** No price in the preview currency: excluded from the totals. */
+  unavailable?: boolean;
 }
 
 export interface PricingPreviewResponse {
@@ -1071,6 +1136,10 @@ export interface PricingPreviewResponse {
   addonLines?: PricingPreviewAddonLine[];
   addonsTotal?: number;
   grandTotal?: number;
+  /** Currency of all amounts (the ordering customer's billing currency; EUR when missing). */
+  currency?: string;
+  /** The plan or a selected addon has no price in `currency`: the order cannot be placed right now. */
+  priceUnavailable?: boolean;
 }
 
 export interface TaxPreviewRates {
@@ -1153,10 +1222,26 @@ export interface CustomerProfileResponse {
   autoBillingEnabled?: boolean;
   hasPaymentMethodOnFile?: boolean;
   supportsAutoPayment?: boolean;
+  /** Stored billing currency; `null` = tenant default. Change it with `PUT /customer-profile/currency`. */
+  billingCurrency?: string | null;
+  /** Currency the customer is billed and priced in (stored value, else tenant default, else EUR). */
+  effectiveCurrency?: string;
+  /** The billing currency can be changed now (nothing open). */
+  currencyChangeable?: boolean;
+  /** What keeps the billing currency fixed (empty when changeable). */
+  currencyBlockers?: CustomerCurrencyBlocker[];
   pendingOffersCount?: number;
   actionRequiredOffersCount?: number;
   createdAt: string;
   updatedAt: string;
+}
+
+/** Kind of open business that keeps a customer's billing currency fixed. */
+export type CustomerCurrencyBlockerReason = 'subscriptions' | 'open_positions' | 'invoices' | 'offers' | 'promotions';
+
+export interface CustomerCurrencyBlocker {
+  reason: CustomerCurrencyBlockerReason;
+  count: number;
 }
 
 export interface CustomerProfileDto {
@@ -1204,6 +1289,8 @@ export interface InvoiceResponse {
   status?: InvoiceStatus | string | null;
   balance?: number | null;
   totalGross?: number | null;
+  /** ISO 4217 code of `balance` and `totalGross` (EUR when missing). */
+  currency?: string | null;
   subscriptionNumber?: string | null;
   createdAt: string;
   /** Issue date (null for drafts). */
@@ -1217,6 +1304,8 @@ export interface InvoiceResponse {
   canDownloadTimeReport?: boolean;
   voidDocumentNumber?: string | null;
   autoPaymentStatus?: string | null;
+  /** Open balance above zero but below the minimum payable amount (EUR; other currencies at today's rate). */
+  belowMinimumPayment?: boolean;
   /** Highest dunning notice level issued (0 = none). */
   dunningLevel?: number;
   /** `active`, `paused`, `in_collection`, `closed` or null (no dunning). */
@@ -1272,6 +1361,8 @@ export interface InvoiceDetailResponse {
   canDownloadVoidDocument?: boolean;
   canDownloadTimeReport?: boolean;
   voidDocumentNumber?: string | null;
+  /** Open balance above zero but below the minimum payable amount (EUR; other currencies at today's rate). */
+  belowMinimumPayment?: boolean;
 }
 
 export interface CreateInvoiceDto {
@@ -1287,15 +1378,28 @@ export interface InitiatePaymentResponse {
   checkoutUrl: string;
 }
 
+/** Amount a report left out because no exchange rate exists (original currency and amount). */
+export interface BillingFxUnconvertedAmount {
+  currency: string;
+  amount: number;
+}
+
 export interface InvoicesSummaryResponse {
   openOverdueCount: number;
+  /** Open balance in `currency` (today's rate). */
   openOverdueTotal: number;
   /** Day of month (1-28) when the user is billed for open positions. */
   billingDayOfMonth: number;
-  /** Total amount of unbilled open positions (to be invoiced on the next billing day). */
+  /** Total amount of unbilled open positions (to be invoiced on the next billing day), in `currency`. */
   unbilledTotal: number;
-  /** Minimum balance due required for Checkout / payment-method charges. */
+  /** ISO 4217 code of `openOverdueTotal` and `unbilledTotal` (the tenant's functional currency). */
+  currency?: string;
+  /** Amounts left out of the totals (no exchange rate). */
+  unconverted?: BillingFxUnconvertedAmount[];
+  /** Minimum balance due required for Checkout / payment-method charges, in `minCheckoutPaymentCurrency`. */
   minCheckoutPaymentAmount?: number;
+  /** ISO 4217 code of `minCheckoutPaymentAmount` (EUR; other invoice currencies are compared at today's rate). */
+  minCheckoutPaymentCurrency?: string;
   pendingOffersCount?: number;
   /** Size of the invoice history (pager total without search). */
   historyCount?: number;
@@ -1439,6 +1543,9 @@ export interface AdminBillingSummaryResponse {
   openOverdueCount: number;
   openOverdueTotal: number;
   unbilledTotal: number;
+  /** ISO 4217 code of the amounts (the tenant's functional currency). */
+  currency?: string;
+  unconverted?: BillingFxUnconvertedAmount[];
 }
 
 export interface AdminBillNowDto {
@@ -1575,6 +1682,9 @@ export interface BillingStatisticsSummary {
   series: BillingStatisticsSeriesPoint[];
   totalGross: number;
   paidCount: number;
+  /** ISO 4217 code of the amounts (functional currency; invoices converted at their issue date). */
+  currency?: string;
+  unconverted?: BillingFxUnconvertedAmount[];
   from: string;
   to: string;
   groupBy: 'day' | 'month';
@@ -1589,6 +1699,8 @@ export interface BillingStatisticsByProductItem {
 export interface BillingStatisticsByProduct {
   items: BillingStatisticsByProductItem[];
   totalGross: number;
+  currency?: string;
+  unconverted?: BillingFxUnconvertedAmount[];
   from: string;
   to: string;
 }
@@ -1602,6 +1714,8 @@ export interface BillingStatisticsByCountryItem {
 export interface BillingStatisticsByCountry {
   items: BillingStatisticsByCountryItem[];
   totalGross: number;
+  currency?: string;
+  unconverted?: BillingFxUnconvertedAmount[];
   from: string;
   to: string;
 }
@@ -1632,6 +1746,9 @@ export interface BillingDunningStatistics {
   totals: BillingDunningStatisticsTotals;
   byLevel: BillingDunningLevelBucket[];
   levelCount: number;
+  /** ISO 4217 code of every amount (functional currency). */
+  currency?: string;
+  unconverted?: BillingFxUnconvertedAmount[];
   from: string;
   to: string;
   groupBy: 'day' | 'month';
@@ -1658,6 +1775,8 @@ export interface ManualInvoiceLineItemDto {
   taxCategory?: TaxCategory;
   /** Article position: issuing the invoice raises an inventory withdrawal request for `quantity`. */
   inventoryArticleId?: string | null;
+  /** Cost accounting: explicit cost center (internal, never printed). */
+  costCenterId?: string | null;
 }
 
 export interface CreateManualInvoiceDto {
@@ -1699,6 +1818,8 @@ export interface ManualInvoiceDetailResponse extends InvoiceDetailResponse {
   voidDocumentSentVia?: DocumentDeliveryChannel | null;
   canSend?: boolean;
   canSendCreditNote?: boolean;
+  /** Cost accounting (admin only): explicit cost center per line, in line order. */
+  lineCostCenterIds?: Array<string | null>;
 }
 
 export interface AdminCustomerProfileListItem {
@@ -1716,6 +1837,10 @@ export interface AdminCustomerProfileListItem {
   vatIdValidationSource?: VatIdValidationSource | null;
   email?: string;
   country?: string;
+  /** Stored billing currency; `null` = tenant default. */
+  billingCurrency?: string | null;
+  /** Currency the customer is billed in (stored value, else tenant default, else EUR). */
+  effectiveCurrency?: string;
   isComplete: boolean;
   stripeCustomerId?: string;
   trustScore?: number;

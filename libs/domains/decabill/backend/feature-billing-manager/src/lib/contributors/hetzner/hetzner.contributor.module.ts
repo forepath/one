@@ -8,7 +8,7 @@ import { createPowerStateSuspensionHooks } from '../../utils/server-suspension.u
 
 import { HetznerAvailabilityService } from './hetzner-availability.service';
 import { HetznerCatalogService } from './hetzner-catalog.service';
-import { HETZNER_PROVIDER_ID, HETZNER_PROVIDER_METADATA } from './hetzner-provider.constants';
+import { HETZNER_CATALOG_CURRENCY, HETZNER_PROVIDER_ID, HETZNER_PROVIDER_METADATA } from './hetzner-provider.constants';
 import { HetznerProvisioningService } from './hetzner-provisioning.service';
 
 export { HETZNER_PROVIDER_ID };
@@ -53,6 +53,7 @@ export class HetznerContributorModule implements OnModuleInit {
         }),
       getLocations: (providerDefaults) => this.catalogService.getLocations(providerDefaults),
       getServerTypes: (providerDefaults) => this.catalogService.getServerTypes(providerDefaults),
+      catalogCurrency: HETZNER_CATALOG_CURRENCY,
       checkAvailability: (params) => this.availabilityService.checkAvailability(params),
     });
   }

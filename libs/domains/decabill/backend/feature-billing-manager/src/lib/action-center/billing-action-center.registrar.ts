@@ -7,11 +7,12 @@ import {
   toActionCenterSilenceWebhookPayload,
   UpdatesQueryService,
 } from '@forepath/shared/backend';
-import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Injectable, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 
+import { BillingCostCentersActionSource } from './billing-cost-centers.action-source';
 import { BillingDeliveryActionSource } from './billing-delivery.action-source';
 import { BillingDocumentsActionSource } from './billing-documents.action-source';
 import { BillingDunningActionSource } from './billing-dunning.action-source';
@@ -40,6 +41,7 @@ export class BillingActionCenterRegistrar implements OnModuleInit, OnModuleDestr
     private readonly setup: BillingSetupActionSource,
     private readonly delivery: BillingDeliveryActionSource,
     private readonly dunning: BillingDunningActionSource,
+    @Optional() private readonly costCenters?: BillingCostCentersActionSource,
   ) {}
 
   onModuleInit(): void {
@@ -55,6 +57,7 @@ export class BillingActionCenterRegistrar implements OnModuleInit, OnModuleDestr
       this.operations,
       this.delivery,
       this.dunning,
+      ...(this.costCenters ? [this.costCenters] : []),
       new PlatformUpdatesActionSource(() => this.updatesQuery.getStatusSummary()),
       new PlatformWebhooksActionSource(this.dataSource),
       // SMTP settings are tenant settings on the admin-only settings page.

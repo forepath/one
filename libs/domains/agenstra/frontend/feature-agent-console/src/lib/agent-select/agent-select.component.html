@@ -1,6 +1,6 @@
 <div class="agent-select">
   @if (selectedAgent(); as agent) {
-    <fpc-badge variant="info" color="secondary" class="agent-select__chip">
+    <fpc-badge variant="info" color="secondary" class="agent-select__chip" [disabled]="disabled()">
       <span class="text-truncate">{{ agent.name }}</span>
       <button
         type="button"

@@ -9,7 +9,7 @@ describe('BillingAdminService', () => {
   };
   const invoicesRepository = { findGlobalOpenOverdueSummary: jest.fn() };
   const openPositionsRepository = { findDistinctUserIdsWithUnbilled: jest.fn() };
-  const invoiceCreationService = { getUnbilledTotalForUser: jest.fn() };
+  const invoiceCreationService = { getUnbilledTotalsForUser: jest.fn() };
   const subscriptionService = {
     listSubscriptions: jest.fn(),
     mapManyToResponses: jest.fn(),
@@ -21,6 +21,8 @@ describe('BillingAdminService', () => {
   const usersRepository = { findByIdForTenant: jest.fn() };
   const servicePlansRepository = { findById: jest.fn() };
   const customerProfilesRepository = { findByUserIds: jest.fn() };
+  const batch = { convert: jest.fn(), unconverted: jest.fn() };
+  const fx = { functionalCurrency: jest.fn(), batch: jest.fn() };
   const service = new BillingAdminService(
     subscriptionsRepository as never,
     invoicesRepository as never,
@@ -29,6 +31,7 @@ describe('BillingAdminService', () => {
     subscriptionService as never,
     usersRepository as never,
     servicePlansRepository as never,
+    fx as never,
     customerProfilesRepository as never,
   );
 
@@ -37,9 +40,20 @@ describe('BillingAdminService', () => {
     customerProfilesRepository.findByUserIds.mockResolvedValue([]);
     subscriptionsRepository.countAll.mockResolvedValue(12);
     subscriptionsRepository.countByStatus.mockResolvedValue(5);
-    invoicesRepository.findGlobalOpenOverdueSummary.mockResolvedValue({ count: 2, totalBalance: 100 });
+    invoicesRepository.findGlobalOpenOverdueSummary.mockResolvedValue({
+      count: 2,
+      totalBalance: 100,
+      currency: 'EUR',
+      unconverted: [{ currency: 'USD', amount: 40 }],
+    });
+    fx.functionalCurrency.mockReturnValue('EUR');
+    fx.batch.mockReturnValue(batch);
+    batch.convert.mockImplementation(async (amount: number) => amount);
+    batch.unconverted.mockReturnValue([]);
     openPositionsRepository.findDistinctUserIdsWithUnbilled.mockResolvedValue(['user-1', 'user-2']);
-    invoiceCreationService.getUnbilledTotalForUser.mockImplementation(async (id: string) => (id === 'user-1' ? 10 : 5));
+    invoiceCreationService.getUnbilledTotalsForUser.mockImplementation(async (id: string) => [
+      { currency: 'EUR', amount: id === 'user-1' ? 10 : 5 },
+    ]);
   });
 
   it('getGlobalSummary aggregates KPIs', async () => {
@@ -51,7 +65,47 @@ describe('BillingAdminService', () => {
       openOverdueCount: 2,
       openOverdueTotal: 100,
       unbilledTotal: 15,
+      currency: 'EUR',
+      unconverted: [{ currency: 'USD', amount: 40 }],
     });
+    expect(invoicesRepository.findGlobalOpenOverdueSummary).toHaveBeenCalledWith('EUR');
+  });
+
+  it('getGlobalSummary converts the EUR unbilled total into another target currency', async () => {
+    batch.convert.mockResolvedValue(null);
+    batch.unconverted.mockReturnValue([{ currency: 'EUR', amount: 15 }]);
+
+    const result = await service.getGlobalSummary('chf');
+
+    expect(invoicesRepository.findGlobalOpenOverdueSummary).toHaveBeenCalledWith('CHF');
+    expect(fx.batch).toHaveBeenCalledWith('CHF');
+    expect(batch.convert).toHaveBeenCalledWith(10, 'EUR', expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/));
+    expect(batch.convert).toHaveBeenCalledWith(5, 'EUR', expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/));
+    expect(result.currency).toBe('CHF');
+    expect(result.unbilledTotal).toBe(0);
+    expect(result.unconverted).toEqual([
+      { currency: 'EUR', amount: 15 },
+      { currency: 'USD', amount: 40 },
+    ]);
+  });
+
+  it('getGlobalSummary converts unbilled amounts per currency', async () => {
+    invoiceCreationService.getUnbilledTotalsForUser.mockImplementation(async (id: string) =>
+      id === 'user-1'
+        ? [
+            { currency: 'EUR', amount: 10 },
+            { currency: 'USD', amount: 11 },
+          ]
+        : [],
+    );
+    batch.convert.mockImplementation(async (amount: number, currency: string) =>
+      currency === 'USD' ? amount / 1.1 : amount,
+    );
+
+    const result = await service.getGlobalSummary();
+
+    expect(batch.convert).toHaveBeenCalledWith(11, 'USD', expect.any(String));
+    expect(result.unbilledTotal).toBe(20);
   });
 
   it('listUserSubscriptions returns subscriptions for an existing user', async () => {

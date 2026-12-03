@@ -16,7 +16,7 @@ import { catchError, debounceTime, distinctUntilChanged, map, of, skip, switchMa
   template: `
     <div class="billing-admin-user-select">
       @if (selected(); as compartment) {
-        <fpc-badge variant="info" color="secondary" class="billing-admin-user-select__chip">
+        <fpc-badge variant="info" color="secondary" class="billing-admin-user-select__chip" [disabled]="disabled()">
           <span class="text-truncate"
             ><span class="font-monospace">{{ compartment.warehouseCode }} / {{ compartment.code }}</span>
             @if (compartment.name) {

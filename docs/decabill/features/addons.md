@@ -67,6 +67,8 @@ Resolved map is stored encrypted on `billing_subscription_addons.configSnapshot`
 
 Optional `basePrice` (non-negative) with `priceIntervalType` / `priceIntervalValue`. Rates are converted to the plan billing period (hour/day/month/year) and appear as separate invoice line items. Zero is valid (free addon). Config values do not affect price.
 
+`basePrice` is the EUR price. Other currencies use an explicit base price (`prices: [{ currency, amount }]` on create / update; replaces all when sent) or are derived from `basePrice` at the ECB rate of the day. Admin responses carry `prices` and `currencyPrices` (effective price per relevant currency, `amount: null` without a rate); addon meter overrides take their own `prices`. Deleting an addon removes its explicit prices. See [Service types and plans](./service-types-and-plans.md#prices-in-other-currencies).
+
 ## Plan linkage
 
 Stored in `providerConfigDefaults`:

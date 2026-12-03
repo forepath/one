@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
+import { AccountingFxService } from '../../accounting/services/accounting-fx.service';
+import { mergeUnconverted } from '../../utils/fx-report.util';
 import { fillMeterHistoryPeriodSeries } from '../../utils/meter-history-date.util';
 import { OfferStatus } from '../constants/offer-status.constants';
 import type { OfferStatisticsResponseDto } from '../dto/offer.dto';
@@ -7,7 +9,10 @@ import { OffersRepository } from '../repositories/offers.repository';
 
 @Injectable()
 export class OfferStatisticsQueryService {
-  constructor(private readonly offersRepository: OffersRepository) {}
+  constructor(
+    private readonly offersRepository: OffersRepository,
+    private readonly fx: AccountingFxService,
+  ) {}
 
   async getStatistics(params: {
     from: Date;
@@ -15,6 +20,8 @@ export class OfferStatisticsQueryService {
     groupBy: 'day' | 'month';
     userId?: string;
   }): Promise<OfferStatisticsResponseDto> {
+    // Functional currency: pending offers at today's rate, accepted offers at their acceptance date.
+    const currency = this.fx.functionalCurrency();
     const [
       draftCount,
       pendingCount,
@@ -30,14 +37,14 @@ export class OfferStatisticsQueryService {
     ] = await Promise.all([
       this.offersRepository.countByStatus(OfferStatus.DRAFT, params.userId),
       this.offersRepository.countByStatus(OfferStatus.ARCHIVED, params.userId),
-      this.offersRepository.sumGrossByStatus(OfferStatus.ARCHIVED, params.userId),
+      this.offersRepository.sumGrossByStatus(OfferStatus.ARCHIVED, currency, params.userId),
       this.offersRepository.countByTimestampField({
         field: 'accepted_at',
         from: params.from,
         to: params.to,
         userId: params.userId,
       }),
-      this.offersRepository.sumGrossByStatus(OfferStatus.ACCEPTED, params.userId),
+      this.offersRepository.sumGrossByStatus(OfferStatus.ACCEPTED, currency, params.userId),
       this.offersRepository.countByTimestampField({
         field: 'declined_at',
         from: params.from,
@@ -93,12 +100,15 @@ export class OfferStatisticsQueryService {
     return {
       draftCount,
       pendingCount,
-      pendingGross,
+      pendingGross: pendingGross.total,
       acceptedCount,
-      acceptedGross,
+      acceptedGross: acceptedGross.total,
       declinedCount,
       expiredCount,
       revokedCount,
+      currency,
+      // Pending and accepted offers are different documents: their left-out amounts add up.
+      unconverted: mergeUnconverted(pendingGross.unconverted, acceptedGross.unconverted),
       series,
       from,
       to,

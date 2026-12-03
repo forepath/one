@@ -19,10 +19,17 @@ export class PublicServicePlanOfferingDto {
    * Checkout UIs must disclose this and the statutory withdrawal restart on change.
    */
   autoRecalculatePriceDaily!: boolean;
-  /** Customer-facing total (base + margin); margin breakdown is not exposed. */
-  totalPrice!: number;
-  /** Customer-facing gross total (incl. VAT) for the default server type. */
-  totalGross!: number;
+  /** ISO 4217 code of all prices (`?currency=`, else the tenant default customer currency, EUR when unset). */
+  currency!: string;
+  /**
+   * Customer-facing total (base + margin) in `currency`; margin breakdown is not exposed. `null` with
+   * `priceUnavailable`.
+   */
+  totalPrice!: number | null;
+  /** Customer-facing gross total (incl. VAT) for the default server type, in `currency` (`null` when unavailable). */
+  totalGross!: number | null;
+  /** No price in `currency` (no explicit price and no exchange rate): show the plan as not available. */
+  priceUnavailable?: boolean;
   /** Applied VAT rate in percent for this plan. */
   taxRate!: number;
   /** Lowest customer total across allowed server types when allowCustomerServerTypeSelection is true. */

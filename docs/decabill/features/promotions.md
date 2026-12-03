@@ -16,6 +16,14 @@ Decabill marketing promotions let tenants define discount codes that customers r
 | `free_days`            | Waives charges overlapping the benefit window (prorated) |
 | `free_billing_periods` | Waives full subscription charge for N billing runs       |
 
+## Currencies
+
+`advantageConfig.amountNet` of a fixed-amount promotion is EUR. For other currencies the admin may set explicit amounts (`prices: [{ currency, amount }]` on create / update; fixed amounts only, 400 for other types; switching to another type removes them); otherwise the amount is derived from EUR at the ECB rate of the day. Admin responses carry `prices` and `currencyPrices`. Free days and free billing periods have no currency.
+
+- **Validation** answers in the currency the code would be redeemed in (the subscription's currency, else the customer's billing currency; EUR by default): `amountNet`, `currency` and `advantageSummary` use that amount. Without an explicit amount and without a rate the code is answered invalid with a clear message.
+- **Redemption** binds the credit to that currency: `currency` and `remaining_amount_net` of the redemption are in the subscription's currency. `POST /promotions/redeem` accepts the validated `currency`; a different subscription currency is rejected with 400.
+- **Application** never converts credit: a fixed-amount redemption is only applied to charges in its own currency.
+
 ## Product scoping
 
 - Optional `applicable_plan_ids` restricts a promotion to specific service plans.

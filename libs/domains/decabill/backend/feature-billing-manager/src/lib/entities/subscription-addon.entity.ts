@@ -49,6 +49,10 @@ export class SubscriptionAddonEntity {
   @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'unit_price_snapshot' })
   unitPriceSnapshot?: string | null;
 
+  /** Currency of `unitPriceSnapshot` (the subscription currency; ISO 4217, default EUR). */
+  @Column({ type: 'varchar', length: 3, name: 'currency', default: 'EUR' })
+  currency!: string;
+
   @Column({ type: 'varchar', length: 16, nullable: true, name: 'price_interval_type' })
   priceIntervalType?: BillingIntervalType | null;
 

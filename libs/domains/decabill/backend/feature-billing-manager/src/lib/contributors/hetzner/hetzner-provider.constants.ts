@@ -5,6 +5,9 @@ import { HOST_PROVIDER_CONFIG_PROPERTIES } from '../shared/host-provider-config.
 
 export const HETZNER_PROVIDER_ID = 'hetzner';
 
+/** Currency of the catalog prices returned by the provider API (`prices[].price_monthly.gross`). */
+export const HETZNER_CATALOG_CURRENCY = 'EUR';
+
 export const HETZNER_CONFIG_SCHEMA: Record<string, unknown> = {
   required: ['serverType', 'location', 'service'],
   basePriceFromField: 'serverType',

@@ -289,7 +289,9 @@
                             <option value="" i18n="@@featureSubscriptions-choosePlan">Choose a plan</option>
                           }
                           @for (plan of plans; track plan.id) {
-                            <option [value]="plan.id">{{ formatPlanOptionLabel(plan) }}</option>
+                            <option [value]="plan.id" [disabled]="plan.priceUnavailable === true">
+                              {{ formatPlanOptionLabel(plan) }}
+                            </option>
                           }
                         </fpc-form-control>
                       </fpc-form-field>
@@ -336,7 +338,7 @@
                                       class="text-nowrap"
                                       [class.text-decoration-line-through]="isOrderAddonInvalid(addon.id)"
                                       [class.text-body-secondary]="isOrderAddonInvalid(addon.id)"
-                                      >{{ formatCurrencyAmount(addon.periodPrice) }}</span
+                                      >{{ formatOrderAddonPrice(addon) }}</span
                                     >
                                   </span>
                                 </label>
@@ -1497,6 +1499,8 @@
                   [loading]="orderPricingLoading"
                   [summary]="orderPricingTotalsSummary()"
                   [leadingRows]="orderPricingLeadingRows()"
+                  [currency]="orderCurrency()"
+                  [unavailableHint]="orderPricingPreview()?.priceUnavailable ? priceUnavailableHint : null"
                 />
                 @if (selectedPlan) {
                   <div class="card bg-body border mt-3">
@@ -1530,7 +1534,7 @@
                               Subtotal (net)
                             </dt>
                             <dd class="mb-2 text-nowrap fw-semibold">
-                              {{ formatCurrencyAmount(promo.afterBenefit.subtotalNet) }}
+                              {{ formatCurrencyAmount(promo.afterBenefit.subtotalNet, orderCurrency()) }}
                             </dd>
                           </div>
                           <div class="d-flex justify-content-between gap-3">
@@ -1539,13 +1543,13 @@
                               <span> ({{ promo.taxRate | number: '1.0-1' }}%)</span>
                             </dt>
                             <dd class="mb-2 text-nowrap fw-semibold">
-                              {{ formatCurrencyAmount(promo.afterBenefit.taxTotal) }}
+                              {{ formatCurrencyAmount(promo.afterBenefit.taxTotal, orderCurrency()) }}
                             </dd>
                           </div>
                           <div class="d-flex justify-content-between gap-3 border-top pt-2">
                             <dt class="text-body-secondary fw-semibold" i18n="@@featureInvoices-totalGross">Total</dt>
                             <dd class="mb-0 text-nowrap fw-semibold">
-                              {{ formatCurrencyAmount(promo.afterBenefit.totalGross) }}
+                              {{ formatCurrencyAmount(promo.afterBenefit.totalGross, orderCurrency()) }}
                             </dd>
                           </div>
                         </dl>
@@ -1592,6 +1596,7 @@
                 !isOrderProvisioningReady() ||
                 orderForm.invalid ||
                 subscriptionsCreating() ||
+                isOrderPriceUnavailable() ||
                 (isCustomerProfileComplete$ | async) !== true ||
                 (orderPromotionCode().trim() && !orderPromotionCanProceed())
               "
@@ -1761,7 +1766,7 @@
                                         >
                                       }
                                     </span>
-                                    <span class="text-nowrap">{{ formatCurrencyAmount(addon.periodPrice) }}</span>
+                                    <span class="text-nowrap">{{ formatOrderAddonPrice(addon) }}</span>
                                   </span>
                                 </label>
                                 @if (addon.description) {
@@ -2105,7 +2110,7 @@
   @if (subscriptionToWithdraw?.withdrawalEligibility?.estimatedRefundGross; as refund) {
     <p class="mb-0 text-body-secondary small">
       <span i18n="@@featureSubscriptions-estimatedRefund">Estimated refund</span>:
-      <strong class="ms-1">{{ formatCurrencyAmount(refund) }}</strong>
+      <strong class="ms-1">{{ formatCurrencyAmount(refund, subscriptionToWithdraw.currency) }}</strong>
     </p>
   }
 </fpc-confirm-dialog>
@@ -2347,6 +2352,14 @@
       [disabled]="(customerProfileUpdating$ | async) === true"
       [value]="profileForm.preferredDeliveryChannel ?? 'email'"
       (valueChange)="profileForm.preferredDeliveryChannel = $event"
+    />
+    <framework-billing-currency-field
+      class="d-block mt-3"
+      controlId="profileBillingCurrency"
+      [(currency)]="profileCurrency"
+      [changeable]="profileCurrencyChangeable"
+      [blockers]="profileCurrencyBlockers"
+      [disabled]="(customerProfileUpdating$ | async) === true"
     />
     @if (customerProfile$ | async; as profile) {
       @if (profile.supportsAutoPayment !== false && (isCustomerProfileComplete$ | async) === true) {

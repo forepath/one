@@ -56,6 +56,9 @@
       "@forepath/shared/shared/util-barcode": [
         "libs/domains/shared/shared/util-barcode/src/index.ts"
       ],
+      "@forepath/shared/shared/util-currency": [
+        "libs/domains/shared/shared/util-currency/src/index.ts"
+      ],
       "@forepath/shared/frontend": ["libs/domains/shared/frontend/index.ts"],
       "@forepath/shared/keycloak": ["libs/domains/shared/keycloak/index.ts"],
       "@forepath/shared/shared": ["libs/domains/shared/shared/index.ts"],

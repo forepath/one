@@ -519,7 +519,51 @@ describe('BillingNotificationPublisher', () => {
         productName: 'Pro VPS',
         oldTotal: 11.9,
         newTotal: 14.28,
+        currency: 'EUR',
       }),
     });
+
+    publisher.publishSubscriptionPriceChanged(
+      { ...subscription, currency: 'USD' } as SubscriptionEntity,
+      { billInAdvance: true, billingIntervalType: BillingIntervalType.MONTH },
+      {
+        runDate: '2026-07-25',
+        productName: 'Pro VPS',
+        oldNet: 11,
+        oldTax: 0,
+        oldTotal: 11,
+        newNet: 12,
+        newTax: 0,
+        newTotal: 12,
+      },
+    );
+
+    expect(dispatcher.publishFireAndForget).toHaveBeenLastCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ currency: 'USD', newTotal: 12 }) }),
+    );
+  });
+
+  it('marks the currency of add-on prices on subscription.created', () => {
+    const dispatcher = { publishFireAndForget: jest.fn() } as unknown as NotificationDispatcherService;
+    const publisher = new BillingNotificationPublisher(dispatcher);
+
+    publisher.publishSubscription(
+      'subscription.created',
+      {
+        id: 'sub-1',
+        planId: 'plan-1',
+        userId: 'user-1',
+        status: SubscriptionStatus.ACTIVE,
+        currency: 'USD',
+        createdAt: new Date('2026-07-01T10:00:00.000Z'),
+        updatedAt: new Date('2026-07-01T10:00:00.000Z'),
+      } as SubscriptionEntity,
+      undefined,
+      { addons: [{ id: 'a1', key: 'backup', name: 'Backup', periodPrice: 5.5 }] },
+    );
+
+    expect(dispatcher.publishFireAndForget).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ addonsCurrency: 'USD' }) }),
+    );
   });
 });

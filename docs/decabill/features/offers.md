@@ -59,6 +59,8 @@ Revoking asks whether to notify the customer, like voiding an invoice: the check
 | `project_template` | Creates a customer project from stored template payload                                                                 |
 | `plan_template`    | Creates a subscription using prepared plan/addon snapshots                                                              |
 
+Subscriptions and open positions are billed in the customer's billing currency (EUR unless the customer has another one). `plan_template` lines and `billToOpenPositions` are therefore only allowed when the offer currency equals the customer's billing currency (`CustomerCurrencyService.resolve`); otherwise create, update, finalize (archive) and send answer 400 with the reason, and the console disables both options (with a hint) for such offers. Fulfillment checks again and fails the line instead of creating a subscription or open position in the wrong currency. Plan template lines of an offer in a currency other than EUR are priced in that currency (plan + addons, like the customer price preview; `pricingSnapshot` adds `currency` and `periodUnitPriceNet`), and the subscription created on fulfillment bills the accepted line price in that currency (open positions from the offer carry it too). EUR offers behave as before. Standard, article and project lines of offers in any currency are billed with an invoice in the offer currency.
+
 ### Project template pricing
 
 A `project_template` payload carries the project's `hourlyRateNet`, optional `targetHours`, and a `pricingModel`:

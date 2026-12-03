@@ -1,0 +1,377 @@
+<div class="accounting-page border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="cost-centers-page">
+  <fpc-page-header [title]="pageTitle">
+    <framework-cost-centers-tenant-switch fpcPageHeaderContext />
+  </fpc-page-header>
+  <framework-cost-centers-nav active="overview" />
+  <framework-cost-centers-summary />
+
+  @if (notice(); as message) {
+    <fpc-alert [flush]="true" variant="info" [message]="message" data-testid="cost-centers-notice" />
+  }
+  @if (mutationError(); as error) {
+    @if (!formOpen() && !rebuildOpen() && !confirmDeleteOpen()) {
+      <fpc-alert [flush]="true" variant="danger" [message]="error" />
+    }
+  }
+
+  <!-- Phone: one lane at a time; md and up show Statistics and Cost centers side by side. -->
+  <fpc-tab-group class="d-md-none flex-shrink-0" [activeId]="activeTab()" (activeIdChange)="onTabChange($event)">
+    <fpc-tab id="centers" [label]="tabLabel('centers')" />
+    <fpc-tab id="statistics" [label]="tabLabel('statistics')" />
+  </fpc-tab-group>
+
+  <fpc-section-row class="flex-grow-1 min-h-0" [nowrap]="true">
+    <fpc-section-column class="d-flex d-md-flex" [class.d-none]="activeTab() !== 'statistics'">
+      <fpc-board-lane class="h-100">
+        <fpc-lane-header fpcBoardLaneHeader flush visibility="md-up">
+          <span fpcLaneHeaderTitle>{{ statisticsTitle }}</span>
+        </fpc-lane-header>
+        <fpc-list-toolbar
+          fpcBoardLaneSearch
+          [open]="!filtersCollapsed()"
+          (openChange)="filtersCollapsed.set(!$event)"
+          [title]="filtersPanelTitle"
+          [activeCount]="activePeriodFilterCount()"
+          (applied)="filterState.apply()"
+          (cleared)="onResetPeriod()"
+        >
+          <span fpcListToolbarLead class="accounting-statistics-scope small text-body-secondary text-truncate">{{
+            periodLabel()
+          }}</span>
+          <fpc-form-field forId="costCentersFrom" i18n-label="@@featureCostCenters-from" label="From">
+            <fpc-form-control
+              controlId="costCentersFrom"
+              inputType="date"
+              [ngModel]="filterState.draft().from"
+              (ngModelChange)="filterState.patch({ from: $event })"
+              name="costCentersFrom"
+            />
+          </fpc-form-field>
+          <fpc-form-field forId="costCentersTo" i18n-label="@@featureCostCenters-to" label="To">
+            <fpc-form-control
+              controlId="costCentersTo"
+              inputType="date"
+              [ngModel]="filterState.draft().to"
+              (ngModelChange)="filterState.patch({ to: $event })"
+              name="costCentersTo"
+            />
+          </fpc-form-field>
+        </fpc-list-toolbar>
+
+        @if (statistics().error; as statsErr) {
+          <fpc-alert [flush]="true" variant="danger" [message]="statsErr" />
+        }
+
+        <div class="accounting-scroll">
+          <fpc-panel-grid [columns]="1" [bordered]="false">
+            <fpc-panel [title]="monthlyTitle">
+              <framework-cost-center-chart [loading]="statistics().loading" [chart]="monthlyChart()" />
+            </fpc-panel>
+            <fpc-panel [title]="byCenterTitle">
+              <framework-cost-center-chart [loading]="statistics().loading" [chart]="byCenterChart()" />
+            </fpc-panel>
+            <fpc-panel [title]="originTitle">
+              <framework-cost-center-chart [loading]="statistics().loading" [chart]="originChart()" />
+            </fpc-panel>
+          </fpc-panel-grid>
+        </div>
+      </fpc-board-lane>
+    </fpc-section-column>
+
+    <fpc-section-column class="d-md-flex" [class.d-none]="activeTab() !== 'centers'">
+      <fpc-board-lane class="h-100">
+        <fpc-lane-header fpcBoardLaneHeader flush visibility="md-up">
+          <span fpcLaneHeaderTitle>{{ centersTitle }}</span>
+        </fpc-lane-header>
+        <fpc-data-table
+          class="flex-grow-1 min-h-0"
+          [ariaLabel]="centersTitle"
+          [columns]="columns"
+          [rows]="rows()"
+          [clientSort]="false"
+          [(query)]="search"
+          [searchPlaceholder]="searchPlaceholder"
+          persistKey="decabill-cost-centers"
+          showFilterButton
+          [(filtersOpen)]="listFiltersOpen"
+          [filtersActive]="activeOnly() ? 1 : 0"
+          (filtersApplied)="applyListFilters()"
+          (filtersCleared)="clearListFilters()"
+          [loading]="list().loading"
+          refreshable
+          (refresh)="loadPeriod()"
+          [error]="list().error"
+          [rowMenu]="rowMenu"
+          (rowAction)="onRowAction($event.row, $event.item.id)"
+          (rowActivate)="open($event)"
+          emptyIcon="diagram-3"
+          data-testid="cost-centers-table"
+        >
+          @if (!aggregate()) {
+            <fpc-button
+              fpcDataTableToolbar
+              variant="primary"
+              iconOnly
+              [disabled]="mutating()"
+              [title]="createLabel"
+              [ariaLabel]="createLabel"
+              (clicked)="openForm()"
+              data-testid="cost-centers-create"
+            >
+              <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            </fpc-button>
+          }
+          @if (!aggregate()) {
+            <fpc-button
+              fpcDataTableToolbar
+              variant="secondary"
+              iconOnly
+              [disabled]="mutating()"
+              [loading]="mutating()"
+              [title]="syncLabel"
+              [ariaLabel]="syncLabel"
+              (clicked)="sync()"
+              data-testid="cost-centers-sync"
+            >
+              <i class="bi bi-cloud-download" aria-hidden="true"></i>
+            </fpc-button>
+          }
+          @if (!aggregate()) {
+            <fpc-button
+              fpcDataTableToolbar
+              variant="secondary"
+              iconOnly
+              [disabled]="mutating()"
+              [title]="rebuildLabel"
+              [ariaLabel]="rebuildLabel"
+              (clicked)="openRebuild()"
+              data-testid="cost-centers-rebuild"
+            >
+              <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+            </fpc-button>
+          }
+
+          <fpc-form-switch
+            fpcDataTableFilters
+            switchId="costCentersActiveOnly"
+            name="costCentersActiveOnly"
+            [(ngModel)]="activeOnlyDraft"
+            i18n-label="@@featureCostCenters-activeOnly"
+            label="Active cost centers only"
+          />
+
+          <ng-template fpcTableCell="number" let-row>
+            <span
+              class="d-inline-flex align-items-center gap-2 min-w-0"
+              [style.padding-inline-start]="indent(row.depth)"
+            >
+              @if (row.depth > 0) {
+                <i class="bi bi-arrow-return-right text-body-secondary" aria-hidden="true"></i>
+              }
+              <span class="font-monospace">{{ row.number }}</span>
+              <span class="text-truncate">{{ row.name }}</span>
+              @if (row.isDefault) {
+                <fpc-badge variant="info" color="primary" i18n="@@featureCostCenters-default">Default</fpc-badge>
+              }
+              @if (!row.active) {
+                <fpc-badge variant="info" color="secondary" i18n="@@featureCostCenters-inactive">Inactive</fpc-badge>
+              }
+            </span>
+          </ng-template>
+
+          <span fpcDataTableEmpty>
+            <fpc-empty-state
+              size="sm"
+              icon="diagram-3"
+              i18n-message="@@featureCostCenters-empty"
+              message="No cost centers yet. Create one and mark it as default to collect everything not assigned otherwise."
+            />
+          </span>
+        </fpc-data-table>
+      </fpc-board-lane>
+    </fpc-section-column>
+  </fpc-section-row>
+</div>
+
+<!-- Create / edit -->
+<fpc-modal [(open)]="formOpen" [title]="form.id ? editLabel : createLabel" data-testid="cost-center-form-modal">
+  @if (mutationError(); as error) {
+    <fpc-alert variant="danger" [message]="error" />
+  }
+  <div class="row g-3 mb-3">
+    <div class="col-sm-4">
+      <fpc-form-field
+        forId="costCenterNumber"
+        i18n-label="@@featureCostCenters-number"
+        label="Number"
+        i18n-hint="@@featureCostCenters-numberHint"
+        hint="Exported as DATEV KOST1."
+        required
+      >
+        <fpc-form-control
+          controlId="costCenterNumber"
+          [(ngModel)]="form.number"
+          name="costCenterNumber"
+          [maxLength]="32"
+          required
+          data-testid="cost-center-number"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-sm-8">
+      <fpc-form-field forId="costCenterName" i18n-label="@@featureCostCenters-name" label="Name" required>
+        <fpc-form-control
+          controlId="costCenterName"
+          [(ngModel)]="form.name"
+          name="costCenterName"
+          [maxLength]="120"
+          required
+          data-testid="cost-center-name"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-sm-6">
+      <fpc-form-field forId="costCenterKind" i18n-label="@@featureCostCenters-kind" label="Kind">
+        <fpc-form-control controlType="select" controlId="costCenterKind" [(ngModel)]="form.kind" name="costCenterKind">
+          @for (kind of kinds; track kind) {
+            <option [value]="kind">{{ kindLabel(kind) }}</option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+    </div>
+    <div class="col-sm-6">
+      <fpc-form-field forId="costCenterParent" i18n-label="@@featureCostCenters-parent" label="Parent cost center">
+        <framework-cost-center-select
+          inputId="costCenterParent"
+          [costCenterId]="form.parentId || null"
+          (costCenterIdChange)="form.parentId = $event ?? ''"
+          [viewTenantId]="viewTenantId()"
+          [excludeIds]="parentExcluded"
+          [emptyLabel]="noParentLabel"
+          data-testid="cost-center-parent"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+  <fpc-form-field forId="costCenterResponsible" i18n-label="@@featureCostCenters-responsible" label="Responsible">
+    <fpc-form-control
+      controlId="costCenterResponsible"
+      [(ngModel)]="form.responsible"
+      name="costCenterResponsible"
+      [maxLength]="120"
+    />
+  </fpc-form-field>
+  <fpc-form-field forId="costCenterDescription" i18n-label="@@featureCostCenters-description" label="Description">
+    <fpc-form-control
+      controlType="textarea"
+      controlId="costCenterDescription"
+      [(ngModel)]="form.description"
+      name="costCenterDescription"
+    />
+  </fpc-form-field>
+  <div class="row g-3 mb-3">
+    <div class="col-sm-6">
+      <fpc-form-field forId="costCenterValidFrom" i18n-label="@@featureCostCenters-validFrom" label="Valid from">
+        <fpc-form-control
+          controlId="costCenterValidFrom"
+          inputType="date"
+          [(ngModel)]="form.validFrom"
+          name="costCenterValidFrom"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-sm-6">
+      <fpc-form-field forId="costCenterValidTo" i18n-label="@@featureCostCenters-validTo" label="Valid to">
+        <fpc-form-control
+          controlId="costCenterValidTo"
+          inputType="date"
+          [(ngModel)]="form.validTo"
+          name="costCenterValidTo"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+  <fpc-form-switch
+    switchId="costCenterDefault"
+    name="costCenterDefault"
+    [(ngModel)]="form.isDefault"
+    i18n-label="@@featureCostCenters-defaultSwitch"
+    label="Default cost center (receives everything not assigned otherwise)"
+    data-testid="cost-center-default"
+  />
+  <fpc-form-switch
+    switchId="costCenterActive"
+    name="costCenterActive"
+    [(ngModel)]="form.active"
+    i18n-label="@@featureCostCenters-activeSwitch"
+    label="Active (used by default assignments)"
+  />
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="mutating() || !formValid()"
+      [loading]="mutating()"
+      (clicked)="submitForm()"
+      data-testid="cost-center-save"
+      i18n="@@featureCostCenters-save"
+      >Save</fpc-button
+    >
+  </div>
+</fpc-modal>
+
+<!-- Rebuild a period -->
+<fpc-modal [(open)]="rebuildOpen" [title]="rebuildLabel" data-testid="cost-centers-rebuild-modal">
+  @if (mutationError(); as error) {
+    <fpc-alert variant="danger" [message]="error" />
+  }
+  <p class="small text-body-secondary" i18n="@@featureCostCenters-rebuildHint">
+    Automatic bookings of the period are booked again with today's assignments and defaults. Manual reallocations and
+    allocation runs stay; reverse and repeat allocation runs of the period if their base changed.
+  </p>
+  <div class="row g-3">
+    <div class="col-sm-6">
+      <fpc-form-field forId="costCentersRebuildFrom" i18n-label="@@featureCostCenters-from" label="From" required>
+        <fpc-form-control
+          controlId="costCentersRebuildFrom"
+          inputType="date"
+          [(ngModel)]="rebuildFrom"
+          name="costCentersRebuildFrom"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-sm-6">
+      <fpc-form-field forId="costCentersRebuildTo" i18n-label="@@featureCostCenters-to" label="To" required>
+        <fpc-form-control
+          controlId="costCentersRebuildTo"
+          inputType="date"
+          [(ngModel)]="rebuildTo"
+          name="costCentersRebuildTo"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="mutating() || !rebuildFrom || !rebuildTo || rebuildFrom > rebuildTo"
+      [loading]="mutating()"
+      (clicked)="submitRebuild()"
+      data-testid="cost-centers-rebuild-submit"
+      i18n="@@featureCostCenters-rebuildSubmit"
+      >Rebuild</fpc-button
+    >
+  </div>
+</fpc-modal>
+
+<fpc-confirm-dialog
+  [(open)]="confirmDeleteOpen"
+  i18n-title="@@featureCostCenters-deleteTitle"
+  title="Delete cost center?"
+  [message]="mutationError() ?? deleteMessage"
+  [confirmLabel]="deleteLabel"
+  danger
+  [busy]="mutating()"
+  (confirmed)="runDelete()"
+/>

@@ -120,7 +120,7 @@
         @if (loadingSummary$ | async) {
           <fpc-spinner size="sm" />
         } @else if (summary$ | async; as summary) {
-          {{ summary.openBillableAmountNet | fpcMoney }}
+          {{ summary.openBillableAmountNet | fpcMoney: (selectedProject$ | async)?.currency }}
         } @else {
           <span class="text-body-secondary">-</span>
         }
@@ -130,8 +130,9 @@
           @if (selectedProject$ | async; as project) {
             @if (project.pricingModel === 'capped' || project.pricingModel === 'fixed') {
               <span class="small text-body-secondary" data-testid="project-remaining-price">
-                {{ priceLimitSummaryLabel(project.pricingModel) }}: {{ summary.remainingPriceNet ?? 0 | fpcMoney }} /
-                {{ project.priceLimitNet ?? 0 | fpcMoney }}
+                {{ priceLimitSummaryLabel(project.pricingModel) }}:
+                {{ summary.remainingPriceNet ?? 0 | fpcMoney: project.currency }} /
+                {{ project.priceLimitNet ?? 0 | fpcMoney: project.currency }}
               </span>
             }
           }

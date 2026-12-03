@@ -198,5 +198,37 @@ describe('Portal ServicePlansEffects', () => {
         done();
       });
     });
+
+    it('requests the cheapest offering in the chosen currency', (done) => {
+      actions$ = of(loadCheapestServicePlanOffering({ currency: 'USD' }));
+      offeringsService.getCheapestOffering.mockReturnValue(of(mockOffering));
+
+      loadCheapestServicePlanOffering$(actions$, offeringsService).subscribe(() => {
+        expect(offeringsService.getCheapestOffering).toHaveBeenCalledWith(undefined, 'USD');
+        done();
+      });
+    });
+
+    it('keeps the former call without a currency', (done) => {
+      actions$ = of(loadCheapestServicePlanOffering({}));
+      offeringsService.getCheapestOffering.mockReturnValue(of(mockOffering));
+
+      loadCheapestServicePlanOffering$(actions$, offeringsService).subscribe(() => {
+        expect(offeringsService.getCheapestOffering).toHaveBeenCalledWith(undefined);
+        done();
+      });
+    });
+  });
+
+  it('loadServicePlansBatch$ keeps the filters of the first batch', (done) => {
+    actions$ = of(loadServicePlansBatch({ offset: 10, accumulatedServicePlans: [], params: { currency: 'USD' } }));
+    offeringsService.listOfferings.mockReturnValue(of([]));
+
+    loadServicePlansBatch$(actions$, offeringsService).subscribe(() => {
+      expect(offeringsService.listOfferings).toHaveBeenCalledWith(
+        expect.objectContaining({ currency: 'USD', limit: SERVICE_PLANS_BATCH_SIZE, offset: 10 }),
+      );
+      done();
+    });
   });
 });

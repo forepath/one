@@ -7,6 +7,7 @@ import { PaymentAttemptStatus } from '../entities/payment-attempt.entity';
 import { PaymentProcessorFactory } from '../payment-processors/payment-processor.factory';
 import type { PaymentProcessor } from '../payment-processors/payment-processor.interface';
 
+import { EurLimitService } from './eur-limit.service';
 import { PaymentOrchestrationService } from './payment-orchestration.service';
 
 describe('PaymentOrchestrationService', () => {
@@ -141,6 +142,57 @@ describe('PaymentOrchestrationService', () => {
 
       await expect(service.initiatePayment('inv-1', 'sub-1', 'user-1')).rejects.toThrow(
         /Payment is only available for amounts of 1.00 or more/,
+      );
+      expect(processor.createCheckoutSession).not.toHaveBeenCalled();
+    });
+
+    it("compares foreign-currency balances with the EUR minimum at today's rate", async () => {
+      const fx = { findRate: jest.fn().mockResolvedValue({ rate: 1.5, rateDate: '2026-12-01', source: 'ecb' }) };
+      const withLimits = new PaymentOrchestrationService(
+        invoicesRepository as never,
+        paymentAttemptsRepository as never,
+        paymentWebhookEventsRepository as never,
+        customerProfilesRepository as never,
+        factory,
+        auditLog as never,
+        billingNotificationPublisher as never,
+        billingEmailPublisher as never,
+        autoBillingService as never,
+        customerTrustScoreService as never,
+        documentSettlementService as never,
+        undefined,
+        new EurLimitService(fx as never),
+      );
+
+      invoicesRepository.findByIdAndSubscriptionId.mockResolvedValue({
+        id: 'inv-1',
+        subscriptionId: 'sub-1',
+        userId: 'user-1',
+        status: InvoiceStatus.ISSUED,
+        balanceDue: 1.2,
+        currency: 'USD',
+      });
+
+      await expect(withLimits.initiatePayment('inv-1', 'sub-1', 'user-1')).rejects.toThrow(
+        /Payment is only available for amounts of 1.50 USD or more/,
+      );
+      expect(processor.createCheckoutSession).not.toHaveBeenCalled();
+    });
+
+    it('rejects Stripe checkouts below the Stripe minimum of the invoice currency (in its decimals)', async () => {
+      invoicesRepository.findByIdAndSubscriptionId.mockResolvedValue({
+        id: 'inv-1',
+        subscriptionId: 'sub-1',
+        userId: 'user-1',
+        status: InvoiceStatus.ISSUED,
+        // Passes the (unconverted) EUR minimum of 1, but Stripe needs JPY 50.
+        balanceDue: 45,
+        currency: 'JPY',
+        paymentProcessor: 'stripe',
+      });
+
+      await expect(service.initiatePayment('inv-1', 'sub-1', 'user-1')).rejects.toThrow(
+        'Payment is only available for amounts of 50 JPY or more',
       );
       expect(processor.createCheckoutSession).not.toHaveBeenCalled();
     });
@@ -400,6 +452,68 @@ describe('PaymentOrchestrationService', () => {
 
       expect(documentSettlementService.apply).not.toHaveBeenCalled();
       expect(auditLog.log).toHaveBeenCalledWith(expect.objectContaining({ level: 'warn' }));
+    });
+
+    it('does not apply a payment whose currency differs from the invoice currency', async () => {
+      processor.verifyWebhookSignature.mockReturnValue(true);
+      processor.parseWebhookEvent.mockReturnValue({ eventId: 'evt_cur', type: 'checkout.session.completed', data: {} });
+      processor.mapWebhookToPaymentUpdate.mockResolvedValue({
+        invoiceId: 'inv-1',
+        externalId: 'cs_cur',
+        status: 'succeeded',
+        amountPaid: 119,
+        currency: 'USD',
+        tenantId: 'default',
+      });
+      paymentWebhookEventsRepository.exists.mockResolvedValue(false);
+      invoicesRepository.findById.mockResolvedValue({
+        id: 'inv-1',
+        userId: 'user-1',
+        status: InvoiceStatus.ISSUED,
+        balanceDue: 119,
+        currency: 'EUR',
+      });
+      paymentAttemptsRepository.findByExternalId.mockResolvedValue({ id: 'attempt-1' });
+
+      await service.handleWebhook('stripe', Buffer.from('{}'), 'sig');
+
+      expect(documentSettlementService.apply).not.toHaveBeenCalled();
+      expect(paymentAttemptsRepository.update).not.toHaveBeenCalled();
+      expect(auditLog.log).toHaveBeenCalledWith(
+        expect.objectContaining({
+          level: 'warn',
+          message: expect.stringContaining('differs from invoice currency EUR'),
+        }),
+      );
+    });
+
+    it('applies a payment in the invoice currency (case-insensitive)', async () => {
+      processor.verifyWebhookSignature.mockReturnValue(true);
+      processor.parseWebhookEvent.mockReturnValue({ eventId: 'evt_jpy', type: 'checkout.session.completed', data: {} });
+      processor.mapWebhookToPaymentUpdate.mockResolvedValue({
+        invoiceId: 'inv-1',
+        externalId: 'cs_jpy',
+        status: 'succeeded',
+        amountPaid: 1500,
+        currency: 'JPY',
+        tenantId: 'default',
+      });
+      paymentWebhookEventsRepository.exists.mockResolvedValue(false);
+      invoicesRepository.findById.mockResolvedValue({
+        id: 'inv-1',
+        userId: 'user-1',
+        status: InvoiceStatus.ISSUED,
+        balanceDue: 1500,
+        currency: 'jpy',
+      });
+      paymentAttemptsRepository.findByExternalId.mockResolvedValue(null);
+      documentSettlementService.apply.mockResolvedValue({ created: false, becameSettled: false, document: null });
+
+      await service.handleWebhook('stripe', Buffer.from('{}'), 'sig');
+
+      expect(documentSettlementService.apply).toHaveBeenCalledWith(
+        expect.objectContaining({ amount: 1500, currency: 'jpy' }),
+      );
     });
 
     it('skips duplicate webhook events', async () => {

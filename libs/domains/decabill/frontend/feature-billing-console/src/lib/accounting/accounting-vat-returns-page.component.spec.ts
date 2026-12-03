@@ -61,7 +61,11 @@ describe('AccountingVatReturnsPageComponent', () => {
 
   function create() {
     facade = {
-      overview$: resource({ features: [{ key: 'DE-USTVA', available: true, missing: [] }], fiscalYears: [] }),
+      overview$: resource({
+        features: [{ key: 'DE-USTVA', available: true, missing: [] }],
+        fiscalYears: [],
+        functionalCurrency: 'CHF',
+      }),
       vatDefinitions$: resource([definition]),
       vatReturns$: resource(),
       vatStatistics$: resource(),
@@ -111,6 +115,26 @@ describe('AccountingVatReturnsPageComponent', () => {
     expect(facade.load).toHaveBeenCalledWith({ key: 'vatDefinitions' });
     expect(facade.load).toHaveBeenCalledWith({ key: 'vatReturns', params: { limit: 200 } });
     expect(facade.load).toHaveBeenCalledWith({ key: 'vatStatistics' });
+    // Returns are computed from the journal: functional currency.
+    expect(page.money(5)).toContain('CHF');
+    expect(page.detailValue({ amount: 5 }, 'amount')).toContain('CHF');
+  });
+
+  it('shows returns, statistics and the conversion notice in the VAT currency', () => {
+    const page = create();
+
+    (facade['overview$'] as BehaviorSubject<unknown>).next({
+      data: { features: [], fiscalYears: [], functionalCurrency: 'USD', vatCurrency: 'EUR' },
+      loading: false,
+      error: null,
+      loaded: true,
+    });
+
+    expect(page.money(5)).toMatch(/€|EUR/);
+    expect(page.money(5, 'USD')).toMatch(/\$|USD/);
+    expect(page.conversionNotice({ currency: 'EUR' } as never)).toContain('USD');
+    expect(page.conversionNotice({ currency: 'USD' } as never)).toBeNull();
+    expect(page.conversionNotice({ currency: null } as never)).toBeNull();
   });
 
   it('computes the selected quarter of the definition', () => {

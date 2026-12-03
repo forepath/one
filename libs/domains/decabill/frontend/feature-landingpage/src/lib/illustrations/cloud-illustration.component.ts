@@ -1,5 +1,9 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { SharedAppIllustrationComponent } from '@forepath/shared/frontend/feature-landingpage';
+import {
+  LANDING_PRICE_EN,
+  LandingPricePipe,
+  SharedAppIllustrationComponent,
+} from '@forepath/shared/frontend/feature-landingpage';
 import {
   FpcBadgeComponent,
   FpcLaneHeaderComponent,
@@ -16,6 +20,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     SharedAppIllustrationComponent,
+    LandingPricePipe,
     FpcBadgeComponent,
     FpcLaneHeaderComponent,
     FpcListComponent,
@@ -42,7 +47,12 @@ import {
         <div class="cloud-illustration__summary">
           <fpc-summary-card icon="people" label="Customers" value="128" />
           <fpc-summary-card icon="arrow-repeat" label="Active subscriptions" value="214" tone="success" />
-          <fpc-summary-card icon="cash-coin" label="Revenue this month" value="€38,920.00" tone="success" />
+          <fpc-summary-card
+            icon="cash-coin"
+            label="Revenue this month"
+            [value]="38920 | landingPrice: enPrice"
+            tone="success"
+          />
           <fpc-summary-card icon="activity" label="Uptime (30 days)" value="99.98%" />
         </div>
         <fpc-lane-header title="Platform" flush />
@@ -83,6 +93,9 @@ import {
   ],
 })
 export class CloudIllustrationComponent {
+  /** English mock screen: `€1,240.00` on every page language, converted into the visitor's currency. */
+  protected readonly enPrice = LANDING_PRICE_EN;
+
   readonly label = input.required<string>();
 
   protected readonly jobs = [

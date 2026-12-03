@@ -212,7 +212,7 @@
                 <li class="d-flex align-items-start gap-2">
                   <i class="bi bi-info-circle-fill text-muted mt-1 flex-shrink-0" aria-hidden="true"></i>
                   <span class="text-muted" i18n="@@featureDecabillPricing-startupNote"
-                    >For businesses with Total Finances &lt; €2,000,000/year</span
+                    >For businesses with Total Finances &lt; {{ 2000000 | landingPrice: 0 }}/year</span
                   >
                 </li>
               </ul>
@@ -248,7 +248,7 @@
                 >
                 <div class="pricing-price p-3 my-3">
                   <div class="display-6 fw-bold text-primary mb-1" i18n="@@featureDecabillPricing-businessPrice">
-                    €499/mo
+                    {{ 499 | landingPrice: 0 }}/mo
                   </div>
                   <p class="text-muted small mb-0" i18n="@@featureDecabillPricing-businessLicense">
                     BUSL-1.1 with Additional Use Grant
@@ -271,7 +271,7 @@
                 <li class="d-flex align-items-start gap-2">
                   <i class="bi bi-info-circle-fill text-muted mt-1 flex-shrink-0" aria-hidden="true"></i>
                   <span class="text-muted" i18n="@@featureDecabillPricing-businessNote"
-                    >For businesses with Total Finances ≥ €2,000,000/year</span
+                    >For businesses with Total Finances ≥ {{ 2000000 | landingPrice: 0 }}/year</span
                   >
                 </li>
               </ul>
@@ -407,12 +407,18 @@
             } @else {
               @if (cheapestOffering(); as cloudPlan) {
                 @if (formatPublicOfferingPrice(cloudPlan); as price) {
-                  <div class="h2 fw-bold text-primary mb-0">
-                    {{ price.prefix }}€{{ price.amount | number: '1.2-2'
-                    }}<span class="fs-6 text-muted fw-normal" i18n="@@featureDecabillPricing-cloudPriceUnit"
-                      >/ month</span
-                    >
-                  </div>
+                  @if (price.unavailable) {
+                    <div class="h2 fw-bold text-primary mb-0" i18n="@@featureDecabillCurrency-priceUnavailable">
+                      Not available in this currency
+                    </div>
+                  } @else {
+                    <div class="h2 fw-bold text-primary mb-0">
+                      {{ price.prefix }}{{ formatPriceAmount(price)
+                      }}<span class="fs-6 text-muted fw-normal" i18n="@@featureDecabillPricing-cloudPriceUnit"
+                        >/ month</span
+                      >
+                    </div>
+                  }
                 }
               } @else {
                 <div class="h2 fw-bold text-primary mb-0" i18n="@@featureDecabillPricing-cloudPriceUnavailable">

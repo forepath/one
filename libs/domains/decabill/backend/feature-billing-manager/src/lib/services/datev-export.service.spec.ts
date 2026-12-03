@@ -572,4 +572,103 @@ describe('DatevExportService', () => {
 
     expect(bookingMapper.mapIssuedLineItem).toHaveBeenCalledWith(expect.objectContaining({ config: acmeConfig }));
   });
+
+  describe('foreign-currency documents (legacy rows)', () => {
+    const fx = { findRate: jest.fn() };
+    const fxService = new DatevExportService(
+      configService as never,
+      billingTenantService as never,
+      invoicesRepository as never,
+      customerProfilesRepository as never,
+      supplierInvoicesRepository as never,
+      supplierProfilesRepository as never,
+      voidDocumentsRepository as never,
+      creditDocumentsRepository as never,
+      invoicePdfService as never,
+      exportRepository as never,
+      fileStorage as never,
+      bookingMapper as never,
+      debtorMapper as never,
+      debtorAccountService as never,
+      creditorAccountService as never,
+      creditorMapper as never,
+      extfCsvService as never,
+      documentArchiveService as never,
+      billingNotificationPublisher as never,
+      { registerFromBuffer: jest.fn().mockResolvedValue({}) } as never,
+      undefined,
+      undefined,
+      undefined,
+      fx as never,
+    );
+    const run = () =>
+      runWithTenantId('default', () =>
+        fxService.runExport({
+          scope: DatevExportScope.TENANT,
+          tenantId: 'default',
+          year: 2026,
+          month: 1,
+          periodStart: new Date('2026-01-01'),
+          periodEnd: new Date('2026-01-31'),
+          triggeredBy: 'scheduler',
+        }),
+      );
+    const usdInvoice = {
+      id: 'inv-usd',
+      userId: 'user-1',
+      invoiceNumber: 'INV-2026-00010',
+      currency: 'USD',
+      issuedAt: new Date('2026-01-12T10:00:00Z'),
+      createdAt: new Date('2026-01-12T10:00:00Z'),
+      lineItems: [{ description: 'Line', lineGross: 108.5, taxCategory: 'standard' }],
+    };
+
+    beforeEach(() => {
+      customerProfilesRepository.findByUserId.mockResolvedValue({ userId: 'user-1', company: 'Co' });
+      debtorAccountService.resolveDebtorNumber.mockResolvedValue(10_001);
+      bookingMapper.mapIssuedLineItem.mockImplementation(() => ['row']);
+    });
+
+    it('passes the document rate at the issue date and labels the batch EUR', async () => {
+      invoicesRepository.findIssuedInPeriod.mockResolvedValue([usdInvoice]);
+      fx.findRate.mockResolvedValue({ rate: 1.085, rateDate: '2026-01-12', source: 'ecb' });
+
+      const result = await run();
+
+      expect(result.status).toBe(DatevExportStatus.COMPLETED);
+      expect(fx.findRate).toHaveBeenCalledWith('USD', '2026-01-12', 'EUR');
+      expect(bookingMapper.mapIssuedLineItem).toHaveBeenCalledWith(
+        expect.objectContaining({ baseCurrency: 'EUR', fx: { currency: 'USD', rate: 1.085 } }),
+      );
+      expect(extfCsvService.buildBookingBatchCsv).toHaveBeenCalledWith(expect.objectContaining({ currency: 'EUR' }));
+    });
+
+    it('needs no rate for EUR documents', async () => {
+      invoicesRepository.findIssuedInPeriod.mockResolvedValue([{ ...usdInvoice, currency: 'EUR' }]);
+
+      await run();
+
+      expect(fx.findRate).not.toHaveBeenCalled();
+      expect(bookingMapper.mapIssuedLineItem).toHaveBeenCalledWith(
+        expect.not.objectContaining({ fx: expect.anything() }),
+      );
+    });
+
+    it('fails the export naming the document when a rate is missing', async () => {
+      invoicesRepository.findIssuedInPeriod.mockResolvedValue([usdInvoice]);
+      fx.findRate.mockResolvedValue(null);
+
+      const result = await run();
+
+      expect(result.status).toBe(DatevExportStatus.FAILED);
+      expect(exportRepository.update).toHaveBeenCalledWith(
+        'exp-1',
+        expect.objectContaining({
+          status: DatevExportStatus.FAILED,
+          errorMessage: expect.stringContaining('INV-2026-00010 (USD, 2026-01-12)'),
+        }),
+      );
+      expect(fileStorage.writeDatevExportFile).not.toHaveBeenCalled();
+    });
+  });
 });

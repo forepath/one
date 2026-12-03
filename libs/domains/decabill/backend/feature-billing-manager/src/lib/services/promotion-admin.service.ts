@@ -1,6 +1,11 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 
-import { PromotionSubscriptionEligibility } from '../constants/promotion.constants';
+import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
+import {
+  PromotionAdvantageType,
+  PromotionSubscriptionEligibility,
+  type FixedAmountAdvantageConfig,
+} from '../constants/promotion.constants';
 import type {
   AdminPromotionResponseDto,
   CreateAdminPromotionDto,
@@ -14,6 +19,7 @@ import { PromotionsRepository } from '../repositories/promotions.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { validateAdvantageConfig } from '../utils/promotion-advantage.util';
 
+import { CatalogPriceViewsService, type CatalogPriceViews } from './catalog-price-views.service';
 import { PromotionRedemptionService } from './promotion-redemption.service';
 
 @Injectable()
@@ -23,13 +29,15 @@ export class PromotionAdminService {
     private readonly promotionRedemptionsRepository: PromotionRedemptionsRepository,
     private readonly servicePlansRepository: ServicePlansRepository,
     private readonly promotionRedemptionService: PromotionRedemptionService,
+    private readonly catalogPriceViews: CatalogPriceViewsService,
   ) {}
 
   async list(limit: number, offset: number, search?: string): Promise<PaginatedAdminPromotionsResponseDto> {
     const { items, total } = await this.promotionsRepository.findAll(limit, offset, search);
+    const views = await this.priceViews(items);
 
     return {
-      items: await Promise.all(items.map((item) => this.mapPromotion(item))),
+      items: await Promise.all(items.map((item) => this.mapPromotion(item, views.get(item.id)))),
       total,
       limit,
       offset,
@@ -61,6 +69,8 @@ export class PromotionAdminService {
       subscriptionEligibility: dto.subscriptionEligibility ?? PromotionSubscriptionEligibility.BOTH,
     });
 
+    await this.savePrices(promotion.id, dto);
+
     return await this.mapPromotion(promotion);
   }
 
@@ -82,6 +92,8 @@ export class PromotionAdminService {
       applicablePlanIds: this.normalizeApplicablePlanIds(dto.applicablePlanIds),
       subscriptionEligibility: dto.subscriptionEligibility,
     });
+
+    await this.savePrices(promotion.id, dto);
 
     return await this.mapPromotion(promotion);
   }
@@ -118,6 +130,37 @@ export class PromotionAdminService {
     }
 
     validateAdvantageConfig(dto.advantageType, dto.advantageConfig);
+
+    if (dto.advantageType !== PromotionAdvantageType.FIXED_AMOUNT_NET && (dto.prices?.length ?? 0) > 0) {
+      throw new BadRequestException('Prices in other currencies are only possible for fixed-amount promotions');
+    }
+
+    this.catalogPriceViews.validateInput(CatalogPriceTargetType.PROMOTION, dto.prices);
+  }
+
+  /** Fixed amounts: replaces the explicit currency amounts when sent; other advantage types keep none. */
+  private async savePrices(promotionId: string, dto: CreateAdminPromotionDto): Promise<void> {
+    if (dto.advantageType !== PromotionAdvantageType.FIXED_AMOUNT_NET) {
+      await this.catalogPriceViews.deleteForTargets(CatalogPriceTargetType.PROMOTION, [promotionId]);
+
+      return;
+    }
+
+    await this.catalogPriceViews.save(CatalogPriceTargetType.PROMOTION, promotionId, dto.prices);
+  }
+
+  /** Explicit currency amounts and effective amount per relevant currency of fixed-amount promotions. */
+  private async priceViews(promotions: PromotionEntity[]): Promise<Map<string, CatalogPriceViews>> {
+    return await this.catalogPriceViews.forTargets(
+      CatalogPriceTargetType.PROMOTION,
+      promotions.map((promotion) => ({
+        targetId: promotion.id,
+        eurAmount:
+          promotion.advantageType === PromotionAdvantageType.FIXED_AMOUNT_NET
+            ? Number((promotion.advantageConfig as FixedAmountAdvantageConfig).amountNet)
+            : null,
+      })),
+    );
   }
 
   private normalizeApplicablePlanIds(planIds?: string[]): string[] | null {
@@ -138,8 +181,12 @@ export class PromotionAdminService {
     }
   }
 
-  private async mapPromotion(promotion: PromotionEntity): Promise<AdminPromotionResponseDto> {
+  private async mapPromotion(
+    promotion: PromotionEntity,
+    views?: CatalogPriceViews,
+  ): Promise<AdminPromotionResponseDto> {
     const redemptionCount = await this.promotionRedemptionsRepository.countByPromotion(promotion.id);
+    const priceViews = views ?? (await this.priceViews([promotion])).get(promotion.id);
     const applicablePlans = await this.resolveApplicablePlans(promotion.applicablePlanIds);
 
     return {
@@ -160,6 +207,8 @@ export class PromotionAdminService {
       redemptionCount,
       createdAt: promotion.createdAt.toISOString(),
       updatedAt: promotion.updatedAt.toISOString(),
+      prices: priceViews?.prices ?? [],
+      currencyPrices: priceViews?.currencyPrices ?? [],
     };
   }
 

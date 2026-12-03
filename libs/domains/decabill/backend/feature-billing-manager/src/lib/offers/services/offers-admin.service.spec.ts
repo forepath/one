@@ -63,6 +63,7 @@ describe('OffersAdminService', () => {
   const auditLog = { log: jest.fn() };
   const subscriptionOrderPreparationService = {
     prepareForUser: jest.fn(),
+    priceInCurrency: jest.fn(),
   };
   const offerArchiveService = { archive: jest.fn(), getPdfBuffer: jest.fn() };
   const billingNotificationPublisher = { publishOffer: jest.fn() };
@@ -126,6 +127,97 @@ describe('OffersAdminService', () => {
         },
       ],
     });
+  });
+
+  it('rejects plan template lines and open-position billing for non-EUR offers (400, nothing prepared)', async () => {
+    await expect(
+      service.create({
+        userId: 'user-1',
+        currency: 'USD',
+        lineItems: [
+          { lineType: OfferLineType.PLAN_TEMPLATE, payload: { description: 'Cloud', planId: 'plan-1' } },
+        ] as never,
+      }),
+    ).rejects.toThrow(/Plan template lines are only supported for offers in the customer's billing currency \(EUR\)/);
+    await expect(
+      service.create({
+        userId: 'user-1',
+        currency: 'USD',
+        billToOpenPositions: true,
+        lineItems: [{ lineType: OfferLineType.STANDARD, payload: { description: 'X', quantity: 1, unitPriceNet: 1 } }],
+      }),
+    ).rejects.toThrow(/open positions/);
+    expect(subscriptionOrderPreparationService.prepareForUser).not.toHaveBeenCalled();
+    expect(offersRepository.create).not.toHaveBeenCalled();
+  });
+
+  it('prices plan template lines in the offer currency when it is the customer billing currency', async () => {
+    const orderPeriodNet = jest.fn();
+    const usdSnapshot = { totalPrice: 12.3, grandTotal: 14.3, currency: 'USD', periodUnitPriceNet: 14.3 };
+
+    subscriptionOrderPreparationService.priceInCurrency.mockResolvedValue({
+      pricingSnapshot: usdSnapshot,
+      periodUnitPriceNet: 14.3,
+      periodTotalPrice: 14.64,
+    });
+    const usdService = new OffersAdminService(
+      offersRepository as never,
+      offerLineItemsRepository as never,
+      usersRepository as never,
+      taxCalculationService as never,
+      invoiceTaxContextService as never,
+      auditLog as never,
+      subscriptionOrderPreparationService as never,
+      offerArchiveService as never,
+      billingNotificationPublisher as never,
+      billingSearchIndexService as never,
+      new BillingDocumentTermsConfigService(),
+      { findByIds: jest.fn().mockResolvedValue([]) } as never,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { resolve: jest.fn().mockResolvedValue('USD') } as never,
+      { orderPeriodNet } as never,
+    );
+    const plan = { id: 'plan-1', name: 'Cloud', taxCategory: 'standard' };
+
+    subscriptionOrderPreparationService.prepareForUser.mockResolvedValue({
+      plan,
+      planName: 'Cloud',
+      unitLabel: 'month',
+      periodUnitPriceNet: 13,
+      periodTotalPrice: 15.47,
+      effectiveConfig: { serverType: 'cx22' },
+      selectedAddons: [],
+      addonIds: [],
+      pricingSnapshot: { totalPrice: 13 },
+      availabilityCheckedAt: null,
+    });
+
+    await usdService.create({
+      userId: 'user-1',
+      currency: 'USD',
+      lineItems: [
+        { lineType: OfferLineType.PLAN_TEMPLATE, payload: { description: 'Cloud', planId: 'plan-1' } },
+      ] as never,
+    });
+
+    expect(subscriptionOrderPreparationService.priceInCurrency).toHaveBeenCalledWith(
+      expect.objectContaining({ plan }),
+      'user-1',
+      'USD',
+    );
+    expect(orderPeriodNet).not.toHaveBeenCalled();
+    expect(taxCalculationService.computeLines).toHaveBeenCalledWith(
+      [expect.objectContaining({ unitPriceNet: 14.3 })],
+      expect.anything(),
+    );
+    expect(offerLineItemsRepository.createMany).toHaveBeenCalledWith([
+      expect.objectContaining({
+        pricingSnapshot: usdSnapshot,
+      }),
+    ]);
   });
 
   it('creates a draft offer with a standard line', async () => {
@@ -425,6 +517,15 @@ describe('OffersAdminService revoke / expiry notifications', () => {
     expect(documentDelivery.spoolOffer).toHaveBeenNthCalledWith(1, 'offer-1', 'email', 'admin-1');
     expect(documentDelivery.spoolOffer).toHaveBeenNthCalledWith(2, 'offer-1', 'letter', 'admin-1');
     expect(offerArchiveService.markSent).toHaveBeenCalledWith('offer-1', 'admin-1', { sentAt: '2026-11-20' });
+  });
+
+  it('refuses to archive or send a stored non-EUR offer that bills to open positions', async () => {
+    stored = offer({ status: OfferStatus.DRAFT, currency: 'USD', billToOpenPositions: true });
+
+    await expect(service.archive('offer-1', 'admin-1')).rejects.toThrow(/open positions/);
+    await expect(service.send('offer-1', 'admin-1')).rejects.toThrow(/open positions/);
+    expect(offerArchiveService.archive).not.toHaveBeenCalled();
+    expect(documentDelivery.spoolOffer).not.toHaveBeenCalled();
   });
 
   it('records accept / decline through the shared response service as the admin (tenant-scoped lookup first)', async () => {

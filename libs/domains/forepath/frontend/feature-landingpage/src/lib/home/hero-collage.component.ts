@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { LandingPricePipe } from '@forepath/shared/frontend/feature-landingpage';
 
 /**
  * Home hero facts: the lead figure across, two cards side by side, then the starting rate across.
@@ -10,7 +11,7 @@ import { RouterLink } from '@angular/router';
   selector: 'framework-forepath-hero-collage',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [RouterLink, LandingPricePipe],
   host: { class: 'forepath-hero-collage' },
   template: `
     <ul
@@ -44,7 +45,7 @@ import { RouterLink } from '@angular/router';
         <a class="forepath-hero-collage__card forepath-hero-collage__card--rate" routerLink="/pricing">
           <span class="forepath-hero-collage__rate">
             <span class="forepath-hero-collage__eyebrow" i18n="@@featureForepathHome-heroFactRateFrom">From</span>
-            <span class="forepath-hero-collage__value" i18n="@@featureForepathHome-heroFactRate">€30.54</span>
+            <span class="forepath-hero-collage__value">{{ 30.54 | landingPrice }}</span>
           </span>
           <span class="forepath-hero-collage__rate-unit">
             <span class="forepath-hero-collage__label" i18n="@@featureForepathHome-heroFactRateLabel"

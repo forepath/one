@@ -352,18 +352,21 @@ export const ACCOUNTING_AGING_BUCKETS: readonly string[] = ['current', '1-30', '
 
 // ---- Charts ----
 
-function compactMoneyAxis() {
+function compactMoneyAxis(currency?: string | null) {
   return fpcChartValueAxis((value) =>
-    fpcFormatMoney(value, DEFAULT_BILLING_CURRENCY, billingLocale(), { compact: true }),
+    fpcFormatMoney(value, currency || DEFAULT_BILLING_CURRENCY, billingLocale(), { compact: true }),
   ) as ApexYAxis;
 }
 
-/** Bar / line chart over category buckets (months, sources …); `money` formats axis + tooltip as currency. */
+/**
+ * Bar / line chart over category buckets (months, sources …); `money` formats axis + tooltip as currency (`currency`,
+ * default EUR: pass the currency of the figures).
+ */
 export function accountingSeriesChart(
   type: 'bar' | 'area' | 'line',
   categories: readonly string[],
   series: Array<{ name: string; data: number[] }>,
-  options: { money?: boolean; colors?: string[]; stacked?: boolean; height?: number } = {},
+  options: { money?: boolean; currency?: string | null; colors?: string[]; stacked?: boolean; height?: number } = {},
 ) {
   if (categories.length === 0) return null;
 
@@ -377,9 +380,11 @@ export function accountingSeriesChart(
     dataLabels: { enabled: false } as ApexDataLabels,
     legend: { ...FPC_CHART_LEGEND, position: 'top' } as ApexLegend,
     xaxis: billingChartTimeAxis([...categories]) as ApexXAxis,
-    yaxis: (money ? compactMoneyAxis() : fpcChartCountAxis()) as ApexYAxis,
+    yaxis: (money ? compactMoneyAxis(options.currency) : fpcChartCountAxis()) as ApexYAxis,
     grid: FPC_CHART_GRID,
-    tooltip: (money ? { y: { formatter: (value: number) => formatBillingMoney(value) } } : {}) as ApexTooltip,
+    tooltip: (money
+      ? { y: { formatter: (value: number) => formatBillingMoney(value, options.currency) } }
+      : {}) as ApexTooltip,
     responsive: BILLING_CHART_RESPONSIVE,
   };
 }
@@ -390,7 +395,7 @@ export type AccountingSeriesChart = NonNullable<ReturnType<typeof accountingSeri
 export function accountingDonutChart(
   labels: readonly string[],
   values: readonly number[],
-  options: { money?: boolean; dark?: boolean; colors?: string[] } = {},
+  options: { money?: boolean; currency?: string | null; dark?: boolean; colors?: string[] } = {},
 ) {
   if (values.length === 0 || values.every((v) => !v)) return null;
 
@@ -408,7 +413,9 @@ export function accountingDonutChart(
     legend: FPC_CHART_LEGEND_SCROLL as ApexLegend,
     tooltip: {
       ...FPC_CHART_SLICE_TOOLTIP,
-      y: { formatter: (value: number) => (options.money ? formatBillingMoney(value) : String(value)) },
+      y: {
+        formatter: (value: number) => (options.money ? formatBillingMoney(value, options.currency) : String(value)),
+      },
     } as ApexTooltip,
     responsive: BILLING_CHART_RESPONSIVE,
   };

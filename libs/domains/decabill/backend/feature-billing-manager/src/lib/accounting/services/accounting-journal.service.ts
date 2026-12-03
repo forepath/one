@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource, EntityManager, In } from 'typeorm';
 
 import {
@@ -19,6 +19,7 @@ import { AccountingJournalLineEntity } from '../entities/accounting-journal-line
 import { AccountingPeriodEntity } from '../entities/accounting-period.entity';
 import { toCents, fromCents } from '../utils/accounting-money.util';
 
+import { AccountingBooksCurrencyService } from './accounting-books-currency.service';
 import { AccountingFiscalYearService } from './accounting-fiscal-year.service';
 
 export interface JournalLineInput {
@@ -87,6 +88,8 @@ export class AccountingJournalService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly fiscalYears: AccountingFiscalYearService,
+    /** Posting guard: no bookings while the tenants of the books disagree on the functional currency. */
+    @Optional() private readonly booksCurrency?: AccountingBooksCurrencyService,
   ) {}
 
   static automaticKey(sourceType: JournalSourceType, sourceId: string, event: string): string {
@@ -296,6 +299,9 @@ export class AccountingJournalService {
     if (existing) {
       return { entry: existing, created: false };
     }
+
+    // Automatic postings record this as a posting issue (retried by the catch-up once the setting is fixed).
+    this.booksCurrency?.assertConsistent();
 
     const lines = input.lines.filter((l) => toCents(l.debit ?? 0) !== 0 || toCents(l.credit ?? 0) !== 0);
 

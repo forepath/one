@@ -4,11 +4,25 @@ import { Test } from '@nestjs/testing';
 import { BillingIntervalType } from '../entities/service-plan.entity';
 import { AddonsRepository } from '../repositories/addons.repository';
 import { AddonService } from '../services/addon.service';
+import { CatalogPriceViewsService } from '../services/catalog-price-views.service';
 import { MeterService } from '../services/meter.service';
 
 import { AddonsController } from './addons.controller';
 
 describe('AddonsController', () => {
+  const catalogPriceViews = {
+    forTargets: jest.fn(async () => new Map()),
+    validateInput: jest.fn((_type: unknown, prices: unknown) => prices ?? []),
+    save: jest.fn(async () => undefined),
+    deleteForTargets: jest.fn(async () => undefined),
+  };
+  let meterService: Record<string, jest.Mock>;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    catalogPriceViews.forTargets.mockImplementation(async () => new Map());
+  });
+
   const sampleRow = {
     id: '11111111-1111-4111-8111-111111111111',
     tenantId: 'default',
@@ -38,14 +52,15 @@ describe('AddonsController', () => {
         { provide: AddonService, useValue: addonService },
         {
           provide: MeterService,
-          useValue: {
+          useValue: (meterService = {
             listAddonMeters: jest.fn().mockResolvedValue([]),
             attachAddonMeter: jest.fn(),
             updateAddonMeter: jest.fn(),
             detachAddonMeter: jest.fn(),
             syncAddonModuleMeters: jest.fn().mockResolvedValue([]),
-          },
+          }),
         },
+        { provide: CatalogPriceViewsService, useValue: catalogPriceViews },
       ],
     }).compile();
 
@@ -325,6 +340,61 @@ describe('AddonsController', () => {
 
       expect(addonService.assertCanDelete).toHaveBeenCalledWith(sampleRow.id);
       expect(repository.delete).toHaveBeenCalledWith(sampleRow.id);
+    });
+  });
+
+  describe('currency prices', () => {
+    it('adds explicit and effective prices of the base price (null without base price)', async () => {
+      const noPrice = { ...sampleRow, id: '22222222-2222-4222-8222-222222222222', basePrice: null };
+      const views = {
+        prices: [{ currency: 'USD', amount: 6 }],
+        currencyPrices: [{ currency: 'USD', amount: 6, source: 'explicit' }],
+      };
+
+      catalogPriceViews.forTargets.mockImplementation(async () => new Map([[sampleRow.id, views]]));
+
+      const controller = await createModule({ findAll: jest.fn().mockResolvedValue([sampleRow, noPrice]) }, {});
+      const result = await controller.list();
+
+      expect(catalogPriceViews.forTargets).toHaveBeenCalledWith('addon', [
+        { targetId: sampleRow.id, eurAmount: 5 },
+        { targetId: noPrice.id, eurAmount: null },
+      ]);
+      expect(result[0]).toEqual(expect.objectContaining(views));
+      expect(result[1]).toEqual(expect.objectContaining({ prices: [], currencyPrices: [] }));
+    });
+
+    it('update validates prices first and replaces them after saving the addon', async () => {
+      const repository = {
+        findByIdOrThrow: jest.fn().mockResolvedValue(sampleRow),
+        update: jest.fn().mockResolvedValue(sampleRow),
+      };
+      const addonService = {
+        validateUpdatePayload: jest.fn().mockReturnValue({
+          implementationType: sampleRow.implementationType,
+          moduleKey: null,
+          scriptTemplate: sampleRow.scriptTemplate,
+        }),
+      };
+      const controller = await createModule(repository, addonService);
+      const prices = [{ currency: 'CHF', amount: 4.5 }];
+
+      await controller.update(sampleRow.id, { prices });
+
+      expect(catalogPriceViews.validateInput).toHaveBeenCalledWith('addon', prices);
+      expect(catalogPriceViews.save).toHaveBeenCalledWith('addon', sampleRow.id, prices);
+    });
+
+    it('remove deletes the addon prices and the prices of its meter overrides', async () => {
+      const repository = { delete: jest.fn().mockResolvedValue(undefined) };
+      const controller = await createModule(repository, { assertCanDelete: jest.fn().mockResolvedValue(undefined) });
+
+      meterService.listAddonMeters.mockResolvedValueOnce([{ attachmentId: 'link-1', meterId: 'm-1' }]);
+
+      await controller.remove(sampleRow.id);
+
+      expect(catalogPriceViews.deleteForTargets).toHaveBeenCalledWith('addon', [sampleRow.id]);
+      expect(catalogPriceViews.deleteForTargets).toHaveBeenCalledWith('addon_meter', ['link-1']);
     });
   });
 });

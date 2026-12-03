@@ -57,6 +57,9 @@ function coerceServerType(raw: unknown, fallbackId?: string): ServerType | null 
     priceHourly: readNumber(raw['priceHourly'] ?? raw['price_hourly']),
     description: readString(raw['description']),
     customerPrice: readNumber(raw['customerPrice']),
+    // Additive: only set when the API sends them (EUR-only responses stay unchanged).
+    ...(readString(raw['currency']) ? { currency: readString(raw['currency']) } : {}),
+    ...(raw['priceUnavailable'] === true ? { priceUnavailable: true } : {}),
   };
 }
 

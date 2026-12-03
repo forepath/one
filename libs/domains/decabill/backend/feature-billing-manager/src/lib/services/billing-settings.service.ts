@@ -4,8 +4,19 @@ import {
   SettingsOverviewResponse,
   SettingStateView,
 } from '@forepath/shared/backend/util-settings-overrides';
-import { ForbiddenException, Injectable, NotFoundException, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+  OnModuleDestroy,
+  OnModuleInit,
+  Optional,
+} from '@nestjs/common';
 
+import {
+  AccountingBooksCurrencyService,
+  BOOKS_CURRENCY_RELEVANT_SETTINGS,
+} from '../accounting/services/accounting-books-currency.service';
 import { BILLING_SETTINGS, BILLING_SETTINGS_CATEGORIES } from '../constants/billing-settings.catalog';
 import { BillingSettingsOverridesRepository } from '../repositories/billing-settings-overrides.repository';
 import { resolveAdminViewTenant } from '../utils/admin-view-tenant.util';
@@ -34,6 +45,8 @@ export class BillingSettingsService implements OnModuleInit, OnModuleDestroy {
     repository: BillingSettingsOverridesRepository,
     private readonly globalViews: TenantsGlobalViewsConfigService,
     private readonly tenants: BillingTenantService,
+    /** Cross-tenant check: tenants sharing the books keep one functional currency. */
+    @Optional() private readonly booksCurrency?: AccountingBooksCurrencyService,
   ) {
     this.manager = new SettingsOverridesManager(repository, BILLING_SETTINGS);
   }
@@ -71,6 +84,16 @@ export class BillingSettingsService implements OnModuleInit, OnModuleDestroy {
   ): Promise<SettingStateView> {
     const target = this.resolveTarget(level ?? 'tenant', viewTenantId);
 
+    // Every setting that decides who shares the books (accounting on, issuer prerequisites) or their currency.
+    if (BOOKS_CURRENCY_RELEVANT_SETTINGS.has(settingKey) && value !== null && value !== undefined) {
+      this.booksCurrency?.assertSettingChange({
+        key: settingKey,
+        level: target.level,
+        tenantId: target.tenantId,
+        value: String(value),
+      });
+    }
+
     return await this.manager.upsert(target.level, settingKey, value, target.tenantId, updatedByUserId, {
       revealInherited: this.canManageGlobal(),
     });
@@ -78,6 +101,15 @@ export class BillingSettingsService implements OnModuleInit, OnModuleDestroy {
 
   async reset(settingKey: string, level: SettingsLevel | undefined, viewTenantId: string | undefined) {
     const target = this.resolveTarget(level ?? 'tenant', viewTenantId);
+
+    if (BOOKS_CURRENCY_RELEVANT_SETTINGS.has(settingKey)) {
+      this.booksCurrency?.assertSettingChange({
+        key: settingKey,
+        level: target.level,
+        tenantId: target.tenantId,
+        value: null,
+      });
+    }
 
     return await this.manager.reset(target.level, settingKey, target.tenantId, {
       revealInherited: this.canManageGlobal(),

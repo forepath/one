@@ -126,6 +126,8 @@ import {
   DB_DL_PREVIEW,
   DB_DL_SEND,
 } from '../shared/data-list';
+import { billingDownloadErrorMessage } from '../shared/download-error';
+import { FxNoticeComponent } from '../shared/fx-notice.component';
 import { invoiceTaxItems } from '../shared/invoice-totals';
 import { dbServerPaging } from '../shared/server-paging';
 import { offerState } from '../shared/table-states';
@@ -151,6 +153,7 @@ function isUnsentOffer(offer: Pick<AdminOfferListItem, 'status' | 'sentAt'>): bo
   standalone: true,
   imports: [
     DeliveryChoiceComponent,
+    FxNoticeComponent,
     FpcMoneyPipe,
     CommonModule,
     FormsModule,
@@ -947,7 +950,7 @@ export class AdminOffersPageComponent implements OnInit {
     this.facade.createOffer({
       userId: this.createUserId,
       expiresAt: this.createForm.expiresAt || undefined,
-      billToOpenPositions: this.createForm.billToOpenPositions,
+      billToOpenPositions: this.createForm.billToOpenPositions && this.isEurOffer(this.createForm.currency),
       ...documentTermsFormToInput(this.createTermsForm),
       lineItems: mapOfferFormLinesToDto(this.createLineItems),
       note: documentNoteToInput(this.createNote),
@@ -962,7 +965,7 @@ export class AdminOffersPageComponent implements OnInit {
     this.facade.updateOffer(this.editForm.id, {
       userId: this.editForm.userId,
       expiresAt: this.editForm.expiresAt || undefined,
-      billToOpenPositions: this.editForm.billToOpenPositions,
+      billToOpenPositions: this.editForm.billToOpenPositions && this.isEurOffer(this.editForm.currency),
       ...documentTermsFormToInput(this.editTermsForm),
       lineItems: mapOfferFormLinesToDto(this.editLineItems),
       note: documentNoteToInput(this.editNote),
@@ -973,14 +976,29 @@ export class AdminOffersPageComponent implements OnInit {
     return (
       Boolean(this.createUserId) &&
       isOfferFormValid(this.createLineItems) &&
-      isDocumentTermsFormValid(this.createTermsForm)
+      isDocumentTermsFormValid(this.createTermsForm) &&
+      this.linesFitOfferCurrency(this.createForm.currency, this.createLineItems)
     );
   }
 
   canSubmitEdit(): boolean {
     return (
-      isOfferFormValid(this.editLineItems) && isDocumentTermsFormValid(this.editTermsForm) && !this.editDetailLoading
+      isOfferFormValid(this.editLineItems) &&
+      isDocumentTermsFormValid(this.editTermsForm) &&
+      !this.editDetailLoading &&
+      this.linesFitOfferCurrency(this.editForm.currency, this.editLineItems)
     );
+  }
+
+  readonly eurOnlyOpenPositionsHint = $localize`:@@featureAdminOffers-billToOpenPositionsEurOnly:Only for offers in EUR: open positions are billed in EUR.`;
+
+  /** Open-position billing and service plan lines are EUR-only (subscriptions and open positions are billed in EUR). */
+  isEurOffer(currency: string | null | undefined): boolean {
+    return !currency?.trim() || currency.trim().toUpperCase() === 'EUR';
+  }
+
+  private linesFitOfferCurrency(currency: string | null | undefined, lines: OfferFormLineItem[]): boolean {
+    return this.isEurOffer(currency) || !lines.some((line) => line.lineType === 'plan_template');
   }
 
   confirmDelete(): void {
@@ -1049,6 +1067,7 @@ export class AdminOffersPageComponent implements OnInit {
   }
 
   private downloadPdfBlob(source: Observable<Blob>, filename: string): void {
+    this.downloadError.set(null);
     source.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (blob) => {
         const url = URL.createObjectURL(blob);
@@ -1059,8 +1078,12 @@ export class AdminOffersPageComponent implements OnInit {
         anchor.click();
         URL.revokeObjectURL(url);
       },
+      error: (error: unknown) => this.downloadError.set(billingDownloadErrorMessage(error)),
     });
   }
+
+  /** Last failed document download (spool job error or HTTP error). */
+  readonly downloadError = signal<string | null>(null);
 
   private loadStatistics(): void {
     this.facade.loadStatistics({

@@ -62,4 +62,6 @@ export class InvoiceDetailResponseDto {
   canDownloadTimeReport?: boolean;
   voidDocumentNumber?: string;
   autoPaymentStatus?: string;
+  /** Open balance above zero but below `BILLING_MIN_CHECKOUT_PAYMENT_AMOUNT` (EUR; other currencies at today's rate). */
+  belowMinimumPayment?: boolean;
 }

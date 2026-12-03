@@ -22,12 +22,17 @@ export const loadServicePlansFailure = createAction(
 
 export const loadServicePlansBatch = createAction(
   '[Service Plans] Load Service Plans Batch',
-  props<{ offset: number; accumulatedServicePlans: PublicServicePlanOffering[] }>(),
+  props<{
+    offset: number;
+    accumulatedServicePlans: PublicServicePlanOffering[];
+    /** Filters of the first batch (service type, currency), kept for the following batches. */
+    params?: PublicServicePlanOfferingsListParams;
+  }>(),
 );
 
 export const loadCheapestServicePlanOffering = createAction(
   '[Service Plans] Load Cheapest Service Plan Offering',
-  props<{ serviceTypeId?: string }>(),
+  props<{ serviceTypeId?: string; currency?: string }>(),
 );
 
 export const loadCheapestServicePlanOfferingSuccess = createAction(

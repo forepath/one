@@ -1,11 +1,16 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { SharedAppIllustrationComponent } from '@forepath/shared/frontend/feature-landingpage';
+import {
+  LANDING_PRICE_EN,
+  LandingPricePipe,
+  SharedAppIllustrationComponent,
+} from '@forepath/shared/frontend/feature-landingpage';
 
 interface RentalItem {
   icon: string;
   name: string;
   meta: string;
-  rate: string;
+  /** Monthly rate in EUR (converted into the visitor's currency). */
+  rate: number;
   /** ForePath managed services folded into the same monthly rate. */
   service?: boolean;
 }
@@ -15,7 +20,7 @@ interface RentalItem {
   selector: 'framework-forepath-rental-illustration',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SharedAppIllustrationComponent],
+  imports: [SharedAppIllustrationComponent, LandingPricePipe],
   template: `
     <shared-app-illustration [label]="label()" address="topi.eu/checkout" [width]="620" [height]="600">
       <section class="sai-col sai-col--grow rental-illustration">
@@ -58,7 +63,7 @@ interface RentalItem {
                   <span class="d-block fw-semibold">{{ item.name }}</span>
                   <span class="small text-body-secondary">{{ item.meta }}</span>
                 </span>
-                <span class="text-nowrap">{{ item.rate }}</span>
+                <span class="text-nowrap">{{ item.rate | landingPrice: wholePrice }}</span>
               </li>
             }
           </ul>
@@ -76,7 +81,7 @@ interface RentalItem {
         <footer class="rental-illustration__footer">
           <span>
             <span class="small text-body-secondary d-block">Monthly rate, 24 months</span>
-            <span class="rental-illustration__total">€ 512 / month</span>
+            <span class="rental-illustration__total">{{ 512 | landingPrice: wholePrice }} / month</span>
           </span>
           <span class="rental-illustration__cta">Request rental</span>
         </footer>
@@ -224,6 +229,9 @@ interface RentalItem {
   ],
 })
 export class RentalIllustrationComponent {
+  /** English mock screen with whole amounts (`€512`) on every page language, converted into the visitor's currency. */
+  protected readonly wholePrice = { ...LANDING_PRICE_EN, decimals: 0 };
+
   readonly label = input.required<string>();
 
   protected readonly steps = ['Hardware', 'Rental term', 'Company check', 'Delivery'];
@@ -232,14 +240,14 @@ export class RentalIllustrationComponent {
   protected readonly activeTerm = 24;
 
   protected readonly items: readonly RentalItem[] = [
-    { icon: 'bi-laptop', name: 'Business laptop', meta: '5 devices, 14 inch', rate: '€ 195' },
-    { icon: 'bi-hdd-rack', name: 'Rack server', meta: '1 device, 2 sockets', rate: '€ 149' },
-    { icon: 'bi-router', name: 'Network switch', meta: '2 devices, 24 ports', rate: '€ 48' },
+    { icon: 'bi-laptop', name: 'Business laptop', meta: '5 devices, 14 inch', rate: 195 },
+    { icon: 'bi-hdd-rack', name: 'Rack server', meta: '1 device, 2 sockets', rate: 149 },
+    { icon: 'bi-router', name: 'Network switch', meta: '2 devices, 24 ports', rate: 48 },
     {
       icon: 'bi-headset',
       name: 'ForePath managed services',
       meta: 'Monitoring, patching, support',
-      rate: '€ 120',
+      rate: 120,
       service: true,
     },
   ];

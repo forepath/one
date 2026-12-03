@@ -13,6 +13,7 @@ describe('ProjectsAdminService', () => {
     delete: jest.fn(),
     countBilledTimeEntries: jest.fn(),
     countUnbilledTimeEntries: jest.fn(),
+    countIssuedInvoices: jest.fn(),
   };
   const projectsService = {
     mapResponse: jest.fn((p) => p),
@@ -100,6 +101,53 @@ describe('ProjectsAdminService', () => {
     await service.update('p1', { name: 'Renamed' } as never);
 
     expect(projectsRepository.update).toHaveBeenCalledWith('p1', expect.objectContaining({ targetHours: undefined }));
+  });
+
+  describe('currency lock', () => {
+    const project = { id: 'p1', userId: 'u1', hourlyRateNet: 100, currency: 'EUR', billedAmountNet: 0 };
+
+    beforeEach(() => {
+      projectsRepository.findByIdOrThrow.mockResolvedValue(project);
+      projectsRepository.countBilledTimeEntries.mockResolvedValue(0);
+      projectsRepository.countIssuedInvoices.mockResolvedValue(0);
+      projectsRepository.update.mockResolvedValue({ id: 'p1' });
+      projectsService.mapResponse.mockReturnValue({ id: 'p1' });
+    });
+
+    it('allows changing the currency before the first bill', async () => {
+      await service.update('p1', { currency: 'USD' } as never);
+
+      expect(projectsRepository.update).toHaveBeenCalledWith('p1', expect.objectContaining({ currency: 'USD' }));
+    });
+
+    it('accepts the unchanged currency after the first bill (edit form sends it back)', async () => {
+      projectsRepository.countBilledTimeEntries.mockResolvedValue(3);
+
+      await service.update('p1', { currency: 'eur', name: 'Renamed' } as never);
+
+      expect(projectsRepository.update).toHaveBeenCalled();
+    });
+
+    it('rejects a currency change after billed time', async () => {
+      projectsRepository.countBilledTimeEntries.mockResolvedValue(1);
+
+      await expect(service.update('p1', { currency: 'USD' } as never)).rejects.toThrow(
+        'Currency is locked after first bill',
+      );
+      expect(projectsRepository.update).not.toHaveBeenCalled();
+    });
+
+    it('rejects a currency change after an issued project invoice without time entries', async () => {
+      projectsRepository.countIssuedInvoices.mockResolvedValue(1);
+
+      await expect(service.update('p1', { currency: 'USD' } as never)).rejects.toThrow(BadRequestException);
+    });
+
+    it('rejects a currency change once an amount was billed', async () => {
+      projectsRepository.findByIdOrThrow.mockResolvedValue({ ...project, billedAmountNet: 250 });
+
+      await expect(service.update('p1', { currency: 'USD' } as never)).rejects.toThrow(BadRequestException);
+    });
   });
 
   it('delete blocked when unbilled time entries exist', async () => {

@@ -3,6 +3,7 @@ const checkoutSessionsRetrieve = jest.fn();
 const refundsCreate = jest.fn();
 const customersCreate = jest.fn();
 const paymentIntentsCreate = jest.fn();
+const balanceTransactionsList = jest.fn();
 
 jest.mock('stripe', () => ({
   __esModule: true,
@@ -16,6 +17,7 @@ jest.mock('stripe', () => ({
     customers: { create: customersCreate },
     paymentIntents: { create: paymentIntentsCreate },
     refunds: { create: refundsCreate },
+    balanceTransactions: { list: balanceTransactionsList },
     webhooks: { constructEvent: jest.fn() },
   })),
 }));
@@ -353,6 +355,100 @@ describe('StripePaymentProcessor', () => {
       { idempotencyKey: 'withdraw-refund-inv-1' },
     );
     expect(result).toEqual({ externalRefundId: 're_test' });
+  });
+
+  it('converts inbound amounts with the currency minor units and reports the currency', async () => {
+    await expect(
+      processor.mapWebhookToPaymentUpdate({
+        type: 'checkout.session.completed',
+        data: { object: { ...sessionPayload.object, amount_total: 1500, currency: 'jpy', payment_status: 'paid' } },
+      }),
+    ).resolves.toEqual(expect.objectContaining({ amountPaid: 1500, currency: 'JPY' }));
+    await expect(
+      processor.mapWebhookToPaymentUpdate({
+        type: 'payment_intent.succeeded',
+        data: {
+          object: {
+            id: 'pi_2',
+            amount: 5120,
+            currency: 'kwd',
+            metadata: { invoiceId: 'inv-1', tenantId: 'forepath', mode: 'auto' },
+          },
+        },
+      }),
+    ).resolves.toEqual(expect.objectContaining({ amountPaid: 5.12, currency: 'KWD' }));
+    await expect(
+      processor.mapWebhookToPaymentUpdate({
+        type: 'checkout.session.completed',
+        data: { object: { ...sessionPayload.object, currency: 'eur', payment_status: 'paid' } },
+      }),
+    ).resolves.toEqual(expect.objectContaining({ amountPaid: 99.5, currency: 'EUR' }));
+  });
+
+  it('charges and refunds in the currency minor units', async () => {
+    paymentIntentsCreate.mockResolvedValue({ id: 'pi_3', status: 'succeeded' });
+    await processor.chargeOffSession({
+      invoiceId: 'inv-1',
+      amount: 1500,
+      currency: 'JPY',
+      stripeCustomerId: 'cus_1',
+      paymentMethodExternalId: 'pm_1',
+      idempotencyKey: 'auto-inv-1',
+      metadata: {},
+    } as never);
+    expect(paymentIntentsCreate).toHaveBeenCalledWith(
+      expect.objectContaining({ amount: 1500, currency: 'jpy' }),
+      expect.anything(),
+    );
+
+    refundsCreate.mockResolvedValue({ id: 're_2' });
+    await processor.refundPayment({
+      externalCheckoutSessionId: 'pi_3',
+      amount: 5.124,
+      currency: 'BHD',
+      idempotencyKey: 'refund-1',
+    });
+    expect(refundsCreate).toHaveBeenCalledWith(
+      { payment_intent: 'pi_3', amount: 5120 },
+      { idempotencyKey: 'refund-1' },
+    );
+  });
+
+  it('reads balance transactions in their own currency', async () => {
+    balanceTransactionsList.mockResolvedValue({
+      has_more: false,
+      data: [
+        {
+          id: 'txn_1',
+          type: 'charge',
+          reporting_category: 'charge',
+          amount: 9950,
+          fee: 150,
+          net: 9800,
+          currency: 'eur',
+          created: 1,
+          available_on: 2,
+          source: 'ch_1',
+        },
+        {
+          id: 'txn_2',
+          type: 'charge',
+          reporting_category: 'charge',
+          amount: 1500,
+          fee: 50,
+          net: 1450,
+          currency: 'jpy',
+          created: 1,
+          available_on: 2,
+          source: 'ch_2',
+        },
+      ],
+    });
+
+    const { items } = await processor.listBalanceTransactions({ limit: 10 });
+
+    expect(items[0]).toEqual(expect.objectContaining({ amount: 99.5, fee: 1.5, net: 98, currency: 'EUR' }));
+    expect(items[1]).toEqual(expect.objectContaining({ amount: 1500, fee: 50, net: 1450, currency: 'JPY' }));
   });
 
   it('throws when checkout session has no payment intent', async () => {

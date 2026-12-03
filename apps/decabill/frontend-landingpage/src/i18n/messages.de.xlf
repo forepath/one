@@ -251,16 +251,16 @@
         <target state="translated">Integriertes Hetzner Cloud- und DigitalOcean-Provisioning per cloud-init mit abonnementgesteuertem Lebenszyklus und Backorders bei erschöpfter Kapazität.</target>
       </trans-unit>
       <trans-unit id="featureDecabillComparison-decabillT8" datatype="html">
-        <source>Service types and plans with provider schemas and pricing previews, exposed via a public offerings API for marketing sites.</source>
-        <target state="translated">Servicetypen und Tarife mit Anbieterschemata und Preisvorschau, bereitgestellt über eine öffentliche Offerings-API für Marketing-Sites.</target>
+        <source>Service types and plans with provider schemas and pricing previews, exposed via a public offerings API for marketing sites, with prices per currency (set by hand or derived at ECB rates) and a billing currency per customer.</source>
+        <target state="translated">Servicetypen und Tarife mit Anbieterschemata und Preisvorschau, bereitgestellt über eine öffentliche Offerings-API für Marketing-Sites, mit Preisen je Währung (manuell gesetzt oder zu EZB-Kursen abgeleitet) und einer Rechnungswährung je Kunde.</target>
       </trans-unit>
       <trans-unit id="featureDecabillComparison-decabillT9" datatype="html">
         <source>WebSocket-powered dashboards stream live provisioning and subscription status into operator and customer views.</source>
         <target state="translated">WebSocket-gestützte Dashboards streamen Live-Provisioning und Abonnementstatus in Betreiber- und Kundenansichten.</target>
       </trans-unit>
       <trans-unit id="featureDecabillComparison-decabillT10" datatype="html">
-        <source>Double-entry accounting per national standard with bank statement import, reconciliation, VAT returns, and DATEV, GoBD, FEC, or SAF-T exports from a signed archive.</source>
-        <target state="translated">Doppelte Buchführung nach nationalem Standard mit Kontoauszugsimport, Abstimmung, Umsatzsteuermeldungen und DATEV-, GoBD-, FEC- oder SAF-T-Exporten aus einem signierten Archiv.</target>
+        <source>Double-entry accounting per national standard with bank statement import, reconciliation, VAT returns, and DATEV, GoBD, FEC, or SAF-T exports from a signed archive, plus cost accounting with cost centers, budgets, and allocations, and documents in foreign currencies converted at ECB rates.</source>
+        <target state="translated">Doppelte Buchführung nach nationalem Standard mit Kontoauszugsimport, Abstimmung, Umsatzsteuermeldungen und DATEV-, GoBD-, FEC- oder SAF-T-Exporten aus einem signierten Archiv, dazu Kostenrechnung mit Kostenstellen, Budgets und Umlagen sowie Belege in Fremdwährung, umgerechnet zu EZB-Kursen.</target>
       </trans-unit>
       <trans-unit id="featureDecabillComparison-decabillT11" datatype="html">
         <source>Stripe Checkout and webhook integration combined with pluggable payment providers so operators can keep their own PSP relationships.</source>
@@ -690,10 +690,6 @@
         <source> Billing for agencies and digital product teams. Bill services, projects, SaaS subscriptions, and managed hosting from one multi-tenant platform. </source>
         <target>Abrechnung für Agenturen und Teams für digitale Produkte. Rechnen Sie Services, Projekte, SaaS-Abonnements und verwaltetes Hosting von einer Multi-Tenant-Plattform aus.</target>
       </trans-unit>
-      <trans-unit id="featureDecabillPortal-languageSwitcherAriaLabel" datatype="html">
-        <source>Select language</source>
-        <target state="translated">Sprache auswählen</target>
-      </trans-unit>
       <trans-unit id="featureDecabillPortal-language" datatype="html">
         <source>Language</source>
         <target state="translated">Sprache</target>
@@ -1019,8 +1015,8 @@
         <target state="translated"> Meldungen aus demselben Journal </target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-solutionAdvantageBooksBenefit2Desc" datatype="html">
-        <source> VAT returns, balance sheet, and profit and loss come from the bookings behind your invoices, on accrual or cash basis. </source>
-        <target state="translated"> Umsatzsteuermeldungen, Bilanz und GuV oder EÜR entstehen aus den Buchungen hinter Ihren Rechnungen. </target>
+        <source> VAT returns, balance sheet, and profit and loss come from the bookings behind your invoices, and cost centers with budgets show which product line pays off. </source>
+        <target state="translated"> Umsatzsteuermeldungen, Bilanz und GuV oder EÜR entstehen aus den Buchungen hinter Ihren Rechnungen, und Kostenstellen mit Budgets zeigen, welche Produktlinie sich lohnt. </target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-solutionAdvantageBooksBenefit3Title" datatype="html">
         <source> Exports your accountant expects </source>
@@ -2227,8 +2223,8 @@
         <target state="translated">Automatische Produktbereitstellung aus Abonnements</target>
       </trans-unit>
       <trans-unit id="featureDecabillPricing-startupNote" datatype="html">
-        <source>For businesses with Total Finances &lt; €2,000,000/year</source>
-        <target state="translated">Für Unternehmen mit Jahresumsatz &lt; 2.000.000 €</target>
+        <source>For businesses with Total Finances &lt; <x id="INTERPOLATION" equiv-text="{{ 2000000 | landingPrice: 0 }}"/>/year</source>
+        <target state="translated">Für Unternehmen mit Jahresumsatz &lt; <x id="INTERPOLATION" equiv-text="{{ 2000000 | landingPrice: 0 }}"/></target>
       </trans-unit>
       <trans-unit id="featureDecabillPricing-mostPopularBadge" datatype="html">
         <source>Most Popular</source>
@@ -2239,8 +2235,8 @@
         <target state="translated">Business</target>
       </trans-unit>
       <trans-unit id="featureDecabillPricing-businessPrice" datatype="html">
-        <source> €499/mo </source>
-        <target state="translated">499 €/Monat</target>
+        <source> <x id="INTERPOLATION" equiv-text="{{ 499 | landingPrice: 0 }}"/>/mo </source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{ 499 | landingPrice: 0 }}"/>/Monat</target>
       </trans-unit>
       <trans-unit id="featureDecabillPricing-businessLicense" datatype="html">
         <source> BUSL-1.1 with Additional Use Grant </source>
@@ -2259,8 +2255,8 @@
         <target state="translated">Standard-Support (E-Mail, Telefon)</target>
       </trans-unit>
       <trans-unit id="featureDecabillPricing-businessNote" datatype="html">
-        <source>For businesses with Total Finances ≥ €2,000,000/year</source>
-        <target state="translated">Für Unternehmen mit Jahresumsatz ≥ 2.000.000 €</target>
+        <source>For businesses with Total Finances ≥ <x id="INTERPOLATION" equiv-text="{{ 2000000 | landingPrice: 0 }}"/>/year</source>
+        <target state="translated">Für Unternehmen mit Jahresumsatz ≥ <x id="INTERPOLATION" equiv-text="{{ 2000000 | landingPrice: 0 }}"/></target>
       </trans-unit>
       <trans-unit id="featureDecabillPricing-bookDemo" datatype="html">
         <source>Book a Demo</source>
@@ -2345,6 +2341,10 @@
       <trans-unit id="featureDecabillPricing-cloudPriceUnavailable" datatype="html">
         <source>On request</source>
         <target state="translated">Auf Anfrage</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCurrency-priceUnavailable" datatype="html">
+        <source>Not available in this currency</source>
+        <target state="translated">In dieser Währung nicht verfügbar</target>
       </trans-unit>
       <trans-unit id="featureDecabillPricing-getStartedNow" datatype="html">
         <source>Get Started Now</source>
@@ -2473,6 +2473,10 @@
       <trans-unit id="sharedFeatureLandingpageBlog-footerLink" datatype="html">
         <source>Blog</source>
         <target state="translated">Blog</target>
+      </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageCurrency-toggleAriaLabel" datatype="html">
+        <source>Currency</source>
+        <target state="translated">Währung</target>
       </trans-unit>
       <trans-unit id="sharedFeatureLandingpageTheme-toggleAriaLabel" datatype="html">
         <source>Toggle dark mode</source>

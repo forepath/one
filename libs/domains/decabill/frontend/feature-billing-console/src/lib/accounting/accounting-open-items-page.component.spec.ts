@@ -80,6 +80,24 @@ describe('AccountingOpenItemsPageComponent', () => {
     expect(page.agingChart()?.series[0]).toEqual(expect.objectContaining({ data: [100, 50, 0, 0, 25] }));
   });
 
+  it('formats open balances in the report currency and document amounts in their own currency', () => {
+    const page = create();
+
+    facade.openItems$.next({
+      data: { ...data, currency: 'CHF', items: [{ ...item('d', 80, 0), amount: 100, currency: 'USD' }] },
+      loading: false,
+      error: null,
+      loaded: true,
+    });
+
+    const column = (id: string) => page.columns.find((c) => c.id === id)!;
+
+    expect(page.money(80)).toContain('CHF');
+    expect(column('open').value!(page.rows()[0])).toContain('CHF');
+    expect(column('amount').value!(page.rows()[0])).toContain('$');
+    expect(column('amount').value!({ ...page.rows()[0], currency: null })).toContain('CHF');
+  });
+
   it('opens the bookings of a supplier document', () => {
     const page = create();
 

@@ -2,6 +2,7 @@ import { randomUUID } from 'crypto';
 
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
+import { DEFAULT_CURRENCY } from '@forepath/shared/shared/util-currency';
 import {
   BadRequestException,
   Body,
@@ -20,12 +21,14 @@ import {
   Req,
 } from '@nestjs/common';
 
+import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
 import { fromApiServiceTypeId, isNoneServiceTypeId, toApiServiceTypeId } from '../constants/service-type-id.constants';
 import { TaxCategory } from '../constants/tax-category.constants';
 import { ContainerManagerCatalogService } from '../contributors/container-manager/services/container-manager-catalog.service';
 import { PlanAddonOptionDto } from '../dto/addon-response.dto';
 import { CloudInitConfigOrderFieldDto } from '../dto/cloud-init-config-response.dto';
 import { CreateServicePlanDto } from '../dto/create-service-plan.dto';
+import type { CustomerPricedAttachedMeterDto } from '../dto/customer-pricing.dto';
 import { mapDocumentTermsToResponse, mapEffectiveDocumentTermsToResponse } from '../dto/document-terms.dto';
 import { AttachedMeterResponseDto } from '../dto/meter-response.dto';
 import { AttachMeterDto, UpdateAttachedMeterDto } from '../dto/meter.dto';
@@ -47,13 +50,18 @@ import { ServiceTypesRepository } from '../repositories/service-types.repository
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { AddonService } from '../services/addon.service';
 import { BillingDocumentTermsConfigService } from '../services/billing-document-terms-config.service';
+import {
+  CatalogPriceViewsService,
+  sameCatalogPrices,
+  type CatalogPriceViews,
+} from '../services/catalog-price-views.service';
 import { CloudInitConfigService } from '../services/cloud-init-config.service';
+import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { MeterService } from '../services/meter.service';
 import { PricingService } from '../services/pricing.service';
 import { ProviderRegistryService } from '../services/provider-registry.service';
 import { WithdrawalPolicyService } from '../services/withdrawal-policy.service';
 import { isAddonCompatibleWithProvider } from '../utils/addon-compatibility.utils';
-import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
 import type { RequestWithUser } from '../utils/billing-access.utils';
 import { normalizePlanProviderConfigDefaults } from '../utils/cloud-init/plan-provisioning-options.utils';
 import {
@@ -99,6 +107,8 @@ export class ServicePlansController {
     private readonly planPriceMigrateEnqueue: PlanPriceMigrateEnqueuePort,
     private readonly inventoryArticlesRepository: InventoryArticlesRepository,
     private readonly pricingService: PricingService,
+    private readonly catalogPriceViews: CatalogPriceViewsService,
+    private readonly customerCatalogPricing: CustomerCatalogPricingService,
   ) {}
 
   @RequireScopes('catalog:read')
@@ -119,8 +129,10 @@ export class ServicePlansController {
     }
 
     const internal = canViewInternalPricing(req);
+    const views = internal ? await this.priceViews(rows) : undefined;
+    const responses = await Promise.all(rows.map((row) => this.mapToResponse(row, internal, views?.get(row.id))));
 
-    return await Promise.all(rows.map((row) => this.mapToResponse(row, internal)));
+    return await this.withCustomerCurrency(responses, rows, req);
   }
 
   @RequireScopes('catalog:read')
@@ -141,10 +153,21 @@ export class ServicePlansController {
   @Get(':id/meters')
   async listPlanMeters(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
-  ): Promise<AttachedMeterResponseDto[]> {
+    @Req() req?: RequestWithUser,
+  ): Promise<Array<AttachedMeterResponseDto | CustomerPricedAttachedMeterDto>> {
     const plan = await this.servicePlansRepository.findByIdOrThrow(id);
+    const meters = await this.meterService.listEffectivePlanMeters(id, plan.serviceTypeId);
 
-    return await this.meterService.listEffectivePlanMeters(id, plan.serviceTypeId);
+    if (canViewInternalPricing(req)) {
+      return meters;
+    }
+
+    // Customers: unit prices in their billing currency (EUR unchanged).
+    return await this.customerCatalogPricing.priceAttachedMeters(
+      meters,
+      { kind: 'plan', planId: id, serviceTypeId: plan.serviceTypeId },
+      await this.customerCatalogPricing.currencyForRequest(req),
+    );
   }
 
   @RequireScopes('catalog:admin')
@@ -156,7 +179,7 @@ export class ServicePlansController {
   ): Promise<AttachedMeterResponseDto> {
     await this.servicePlansRepository.findByIdOrThrow(id);
 
-    return await this.meterService.attachPlanMeter(id, dto.meterId, dto.unitPriceNet, dto.includedUsage);
+    return await this.meterService.attachPlanMeter(id, dto.meterId, dto.unitPriceNet, dto.includedUsage, dto.prices);
   }
 
   @RequireScopes('catalog:admin')
@@ -169,7 +192,7 @@ export class ServicePlansController {
   ): Promise<AttachedMeterResponseDto> {
     await this.servicePlansRepository.findByIdOrThrow(id);
 
-    return await this.meterService.updatePlanMeter(id, meterId, dto.unitPriceNet, dto.includedUsage);
+    return await this.meterService.updatePlanMeter(id, meterId, dto.unitPriceNet, dto.includedUsage, dto.prices);
   }
 
   @RequireScopes('catalog:admin')
@@ -189,6 +212,7 @@ export class ServicePlansController {
   async listOrderAddons(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Query('provider') provider?: string,
+    @Req() req?: RequestWithUser,
   ): Promise<PlanAddonOptionDto[]> {
     const plan = await this.servicePlansRepository.findByIdOrThrow(id);
 
@@ -217,23 +241,40 @@ export class ServicePlansController {
     const compatible = addons
       .filter((addon) => addon.isActive)
       .filter((addon) => isAddonCompatibleWithProvider(addon, filterProvider));
+    // Customers see prices in their billing currency; admins the canonical EUR catalog prices.
+    const internal = canViewInternalPricing(req);
+    const currency = await this.customerCatalogPricing.currencyForRequest(req);
+    const basePrices = await this.customerCatalogPricing.addonBasePrices(compatible, currency);
 
     return await Promise.all(
-      compatible.map(async (addon) => ({
-        id: addon.id,
-        key: addon.key,
-        name: addon.name,
-        description: addon.description ?? null,
-        implementationType: addon.implementationType,
-        basePrice: addon.basePrice ?? null,
-        priceIntervalType: addon.priceIntervalType ?? null,
-        priceIntervalValue: addon.priceIntervalValue ?? null,
-        periodPrice: convertAddonPriceToPlanPeriod(addon, plan),
-        orderFields: this.addonService.getOrderFieldsForAddon(addon),
-        meters: await this.meterService.listAddonMeters(addon.id),
-        mandatory: mandatoryIds.has(addon.id),
-        compatibleProviders: addon.compatibleProviders ?? [],
-      })),
+      compatible.map(async (addon) => {
+        const basePrice = basePrices.get(addon.id);
+        const meters = await this.meterService.listAddonMeters(addon.id);
+
+        return {
+          id: addon.id,
+          key: addon.key,
+          name: addon.name,
+          description: addon.description ?? null,
+          implementationType: addon.implementationType,
+          basePrice: basePrice ?? null,
+          priceIntervalType: addon.priceIntervalType ?? null,
+          priceIntervalValue: addon.priceIntervalValue ?? null,
+          periodPrice: this.customerCatalogPricing.addonPeriodPrice(addon, plan, basePrice, currency),
+          currency,
+          ...(basePrice === undefined ? { priceUnavailable: true } : {}),
+          orderFields: this.addonService.getOrderFieldsForAddon(addon),
+          meters: internal
+            ? meters
+            : await this.customerCatalogPricing.priceAttachedMeters(
+                meters,
+                { kind: 'addon', addonId: addon.id },
+                currency,
+              ),
+          mandatory: mandatoryIds.has(addon.id),
+          compatibleProviders: addon.compatibleProviders ?? [],
+        };
+      }),
     );
   }
 
@@ -259,8 +300,13 @@ export class ServicePlansController {
     @Req() req?: RequestWithUser,
   ): Promise<ServicePlanResponseDto> {
     const row = await this.servicePlansRepository.findByIdOrThrow(id);
+    const [response] = await this.withCustomerCurrency(
+      [await this.mapToResponse(row, canViewInternalPricing(req))],
+      [row],
+      req,
+    );
 
-    return await this.mapToResponse(row, canViewInternalPricing(req));
+    return response;
   }
 
   @RequireScopes('catalog:admin')
@@ -269,6 +315,8 @@ export class ServicePlansController {
   async create(@Body() dto: CreateServicePlanDto): Promise<ServicePlanResponseDto> {
     const dbServiceTypeId = fromApiServiceTypeId(dto.serviceTypeId);
     const isNone = dbServiceTypeId == null;
+
+    this.catalogPriceViews.validateInput(CatalogPriceTargetType.SERVICE_PLAN, dto.prices);
 
     if (isNone) {
       this.assertNonePlanConstraints(dto);
@@ -348,6 +396,8 @@ export class ServicePlansController {
       nextAllowedProviders: allowedProviders,
     });
 
+    await this.catalogPriceViews.save(CatalogPriceTargetType.SERVICE_PLAN, row.id, dto.prices);
+
     return await this.mapToResponse(row);
   }
 
@@ -364,6 +414,13 @@ export class ServicePlansController {
     if (isNone) {
       this.assertNonePlanUpdateConstraints(dto);
     }
+
+    const nextPrices = this.catalogPriceViews.validateInput(CatalogPriceTargetType.SERVICE_PLAN, dto.prices);
+    const previousPrices =
+      dto.prices !== undefined
+        ? (await this.catalogPriceViews.forTarget(CatalogPriceTargetType.SERVICE_PLAN, id, null, [])).prices
+        : [];
+    const currencyPricesChanged = dto.prices !== undefined && !sameCatalogPrices(previousPrices, nextPrices);
 
     if (!isNone && existing.serviceTypeId) {
       if (dto.allowCustomerLocationSelection === true) {
@@ -423,7 +480,10 @@ export class ServicePlansController {
       );
     }
 
-    const shouldMigrate = dto.migrateExistingSubscriptions === true && commercialPricingFieldsChanged(existing, dto);
+    // Explicit currency prices are commercial pricing too: changing them may migrate subscriptions in that currency.
+    const shouldMigrate =
+      dto.migrateExistingSubscriptions === true &&
+      (commercialPricingFieldsChanged(existing, dto) || currencyPricesChanged);
     const previousPricing = shouldMigrate ? snapshotCommercialPricing(existing) : null;
     // Only assign defined DTO fields — Object.assign + TypeORM save would otherwise persist `undefined` as NULL
     // and wipe commercial pricing on partial admin updates (e.g. marginFixed-only + migrateExistingSubscriptions).
@@ -511,6 +571,9 @@ export class ServicePlansController {
       });
     }
 
+    // Before the migration is enqueued: it prices subscriptions with the new explicit currency prices.
+    await this.catalogPriceViews.save(CatalogPriceTargetType.SERVICE_PLAN, id, dto.prices);
+
     if (shouldMigrate && previousPricing) {
       const changeId = randomUUID();
       const runDate = new Intl.DateTimeFormat('en-CA', {
@@ -551,6 +614,8 @@ export class ServicePlansController {
       );
     }
 
+    const meterLinks = await this.meterService.listPlanMeters(id);
+
     try {
       await this.servicePlansRepository.delete(id);
     } catch (error: unknown) {
@@ -561,13 +626,70 @@ export class ServicePlansController {
 
       throw error;
     }
+
+    await this.catalogPriceViews.deleteForTargets(CatalogPriceTargetType.SERVICE_PLAN, [id]);
+    await this.catalogPriceViews.deleteForTargets(
+      CatalogPriceTargetType.SERVICE_PLAN_METER,
+      (meterLinks ?? []).map((link) => link.attachmentId),
+    );
+  }
+
+  /** Explicit currency prices and effective price per relevant currency of the plans' customer prices. */
+  private async priceViews(rows: ServicePlanEntity[]): Promise<Map<string, CatalogPriceViews>> {
+    return await this.catalogPriceViews.forTargets(
+      CatalogPriceTargetType.SERVICE_PLAN,
+      rows.map((row) => ({ targetId: row.id, eurAmount: this.pricingService.calculate(row).totalPrice })),
+    );
+  }
+
+  /**
+   * Sets `currency` on plan responses. Admins (internal pricing) keep the canonical EUR catalog prices; customers get
+   * `customerPrice` and the meter unit prices in their billing currency (explicit price, else derived from EUR;
+   * `priceUnavailable` without a price in that currency). EUR customers get the unchanged EUR prices.
+   */
+  private async withCustomerCurrency(
+    responses: ServicePlanResponseDto[],
+    rows: ServicePlanEntity[],
+    req?: RequestWithUser,
+  ): Promise<ServicePlanResponseDto[]> {
+    if (canViewInternalPricing(req)) {
+      return responses.map((response) => ({ ...response, currency: DEFAULT_CURRENCY }));
+    }
+
+    const currency = await this.customerCatalogPricing.currencyForRequest(req);
+    const prices = await this.customerCatalogPricing.planPrices(
+      rows.map((plan) => ({ plan })),
+      currency,
+    );
+
+    return await Promise.all(
+      responses.map(async (response, index) => {
+        const customerPrice = prices[index] ?? null;
+
+        return {
+          ...response,
+          customerPrice,
+          currency,
+          ...(customerPrice === null ? { priceUnavailable: true } : {}),
+          meters: await this.customerCatalogPricing.priceAttachedMeters(
+            response.meters as AttachedMeterResponseDto[],
+            { kind: 'plan', planId: rows[index].id, serviceTypeId: rows[index].serviceTypeId },
+            currency,
+          ),
+        };
+      }),
+    );
   }
 
   /**
    * `internal` (admins, static API key) adds the commercial internals: provider base price, margins and per-period
    * articles. Everyone gets `customerPrice`, the final period price the customer pays (before tax).
    */
-  private async mapToResponse(row: ServicePlanEntity, internal = true): Promise<ServicePlanResponseDto> {
+  private async mapToResponse(
+    row: ServicePlanEntity,
+    internal = true,
+    views?: CatalogPriceViews,
+  ): Promise<ServicePlanResponseDto> {
     const withdrawalPolicy = row.serviceTypeId
       ? this.withdrawalPolicyService.buildPolicyInfo(
           await this.serviceTypesRepository.findByIdOrThrow(row.serviceTypeId),
@@ -615,6 +737,13 @@ export class ServicePlansController {
       delete response.marginPercent;
       delete response.marginFixed;
       delete response.inventoryArticles;
+    }
+
+    if (internal) {
+      const priceViews = views ?? (await this.priceViews([row])).get(row.id);
+
+      response.prices = priceViews?.prices ?? [];
+      response.currencyPrices = priceViews?.currencyPrices ?? [];
     }
 
     return response;

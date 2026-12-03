@@ -57,8 +57,10 @@
               <td class="px-4 py-3">
                 <div class="fw-semibold" i18n="@@featureForepathPricing-itNormalTitle">Standard rate</div>
               </td>
-              <td class="text-end bg-body-tertiary px-4 py-3 fw-semibold pricing-table-rate">€30.54</td>
-              <td class="text-end px-4 py-3 fw-semibold pricing-table-rate">€1,160.62</td>
+              <td class="text-end bg-body-tertiary px-4 py-3 fw-semibold pricing-table-rate">
+                {{ 30.54 | landingPrice: enPrice }}
+              </td>
+              <td class="text-end px-4 py-3 fw-semibold pricing-table-rate">{{ 1160.62 | landingPrice: enPrice }}</td>
             </tr>
             <tr>
               <td class="px-4 py-3">
@@ -67,8 +69,10 @@
                   Monday to Saturday, 50% surcharge
                 </div>
               </td>
-              <td class="text-end bg-body-tertiary px-4 py-3 fw-semibold pricing-table-rate">€45.81</td>
-              <td class="text-end px-4 py-3 fw-semibold pricing-table-rate">€1,740.93</td>
+              <td class="text-end bg-body-tertiary px-4 py-3 fw-semibold pricing-table-rate">
+                {{ 45.81 | landingPrice: enPrice }}
+              </td>
+              <td class="text-end px-4 py-3 fw-semibold pricing-table-rate">{{ 1740.93 | landingPrice: enPrice }}</td>
             </tr>
             <tr>
               <td class="px-4 py-3">
@@ -77,8 +81,10 @@
                   Sunday, 100% surcharge
                 </div>
               </td>
-              <td class="text-end bg-body-tertiary px-4 py-3 fw-semibold pricing-table-rate">€61.08</td>
-              <td class="text-end px-4 py-3 fw-semibold pricing-table-rate">€2,321.24</td>
+              <td class="text-end bg-body-tertiary px-4 py-3 fw-semibold pricing-table-rate">
+                {{ 61.08 | landingPrice: enPrice }}
+              </td>
+              <td class="text-end px-4 py-3 fw-semibold pricing-table-rate">{{ 2321.24 | landingPrice: enPrice }}</td>
             </tr>
           </tbody>
         </table>
@@ -111,8 +117,10 @@
               <td class="px-4 py-3">
                 <div class="fw-semibold" i18n="@@featureForepathPricing-softwareNormalTitle">Standard rate</div>
               </td>
-              <td class="text-end bg-body-tertiary px-4 py-3 fw-semibold pricing-table-rate">€33.76</td>
-              <td class="text-end px-4 py-3 fw-semibold pricing-table-rate">€1,282.79</td>
+              <td class="text-end bg-body-tertiary px-4 py-3 fw-semibold pricing-table-rate">
+                {{ 33.76 | landingPrice: enPrice }}
+              </td>
+              <td class="text-end px-4 py-3 fw-semibold pricing-table-rate">{{ 1282.79 | landingPrice: enPrice }}</td>
             </tr>
           </tbody>
         </table>
@@ -143,7 +151,9 @@
                   Per kilometer started, plus travel time
                 </div>
               </td>
-              <td class="text-end bg-body-tertiary px-4 py-3 fw-semibold pricing-table-rate">€0.75</td>
+              <td class="text-end bg-body-tertiary px-4 py-3 fw-semibold pricing-table-rate">
+                {{ 0.75 | landingPrice: enPrice }}
+              </td>
             </tr>
             <tr>
               <td class="px-4 py-3">
@@ -158,7 +168,7 @@
                 class="text-end bg-body-tertiary px-4 py-3 fw-semibold pricing-table-rate"
                 i18n="@@featureForepathPricing-travelShortRate"
               >
-                €48.23 flat
+                {{ 48.23 | landingPrice }} flat
               </td>
             </tr>
             <tr>
@@ -172,7 +182,7 @@
                 class="text-end bg-body-tertiary px-4 py-3 fw-semibold pricing-table-rate"
                 i18n="@@featureForepathPricing-travelLongRate"
               >
-                €64.30 / hour
+                {{ 64.3 | landingPrice }} / hour
               </td>
             </tr>
             <tr>

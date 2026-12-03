@@ -165,3 +165,85 @@ describe('BackorderService server type validation', () => {
     await expect(service.retry('bo-1')).rejects.toBeInstanceOf(BadRequestException);
   });
 });
+
+describe('BackorderService mapToResponse currency', () => {
+  const plan = { id: 'plan-1', name: 'Cloud', serviceTypeId: 'type-1', taxCategory: 'standard', basePrice: '10' };
+  const serviceType = { id: 'type-1', provider: 'hetzner', providerDefaults: {} };
+  const row = {
+    id: 'bo-1',
+    userId: 'user-1',
+    serviceTypeId: 'type-1',
+    planId: 'plan-1',
+    status: BackorderStatus.PENDING,
+    requestedConfigSnapshot: {},
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+  const taxContext = {
+    resolveForUser: jest.fn().mockResolvedValue({
+      treatment: {
+        taxMode: 'domestic_vat',
+        taxCountryCode: 'DE',
+        chargeVat: true,
+        invoiceNote: '',
+        einvoiceTaxCategoryCode: 'S',
+        issuerIsInEu: true,
+      },
+      forceChargeNonEuIssuerEuB2b: false,
+    }),
+  };
+  const computeLines = jest.fn((lines: Array<{ unitPriceNet: number }>) => ({
+    totalGross: Math.round(lines[0].unitPriceNet * 119) / 100,
+    lines: [{ taxRate: 19 }],
+    taxTotal: 0,
+  }));
+  const customerCurrency = { resolve: jest.fn() };
+  const planPeriodNet = jest.fn();
+
+  function service() {
+    return new BackorderService(
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      { getServerTypes: jest.fn().mockResolvedValue([]) } as never,
+      { calculate: jest.fn().mockReturnValue({ totalPrice: 10 }) } as never,
+      { computeLines } as never,
+      taxContext as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      customerCurrency as never,
+      { planPeriodNet } as never,
+    );
+  }
+
+  beforeEach(() => jest.clearAllMocks());
+
+  it('keeps EUR backorders on the EUR price', async () => {
+    customerCurrency.resolve.mockResolvedValue('EUR');
+
+    const result = await service().mapToResponse(row as never, plan as never, serviceType as never);
+
+    expect(result).toEqual(expect.objectContaining({ currency: 'EUR', periodTotalPrice: 11.9 }));
+    expect(planPeriodNet).not.toHaveBeenCalled();
+  });
+
+  it('prices backorders in the customer currency', async () => {
+    customerCurrency.resolve.mockResolvedValue('USD');
+    planPeriodNet.mockResolvedValue(11);
+
+    const result = await service().mapToResponse(row as never, plan as never, serviceType as never);
+
+    expect(planPeriodNet).toHaveBeenCalledWith(expect.objectContaining({ currency: 'USD' }));
+    expect(result).toEqual(expect.objectContaining({ currency: 'USD', periodTotalPrice: 13.09 }));
+  });
+});

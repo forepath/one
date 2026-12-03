@@ -12,6 +12,7 @@ import { CustomerNumberSequencesRepository } from '../repositories/customer-numb
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { normalizeVatId } from '../utils/vat-id.utils';
 
+import { resolveTenantDefaultCurrency } from './customer-currency.service';
 import { VatIdValidationService } from './vat-id-validation.service';
 
 const REQUIRED_PROFILE_FIELDS: (keyof CustomerProfileEntity)[] = [
@@ -100,6 +101,8 @@ export class CustomerProfilesService {
       customerNumber: allocated.number,
       numberScope: allocated.numberScope,
       vatIdValidationStatus: prepared.vatIdValidationStatus ?? VatIdValidationStatus.NONE,
+      // New profiles keep the tenant default of their creation (a later default change does not move them).
+      billingCurrency: resolveTenantDefaultCurrency(),
     });
     const result = await this.applyVatValidationIfNeeded(created, null, prepared);
 
@@ -183,6 +186,10 @@ export class CustomerProfilesService {
     existing: CustomerProfileEntity | null,
   ): Partial<CustomerProfileEntity> {
     const patch: Partial<CustomerProfileEntity> = { ...dto };
+
+    // The billing currency changes only through CustomerCurrencyService.change (open-business rule).
+    delete patch.billingCurrency;
+
     const inferredType = inferCustomerType({
       ...existing,
       ...dto,

@@ -37,10 +37,13 @@ function parseNumeric(value?: string | null): number {
 /**
  * Converts an addon's base rate to the subscription plan's billing period.
  * Example: addon €10/month on a yearly plan → €120 (approx, 12× month).
+ *
+ * @param decimals decimal places of the result (the currency's minor units; default 2 as for EUR).
  */
 export function convertAddonPriceToPlanPeriod(
   addon: Pick<AddonEntity, 'basePrice' | 'priceIntervalType' | 'priceIntervalValue'>,
   plan: Pick<ServicePlanEntity, 'billingIntervalType' | 'billingIntervalValue'>,
+  decimals = 2,
 ): number {
   const basePrice = parseNumeric(addon.basePrice);
 
@@ -60,8 +63,9 @@ export function convertAddonPriceToPlanPeriod(
   }
 
   const converted = basePrice * (planMs / addonMs);
+  const factor = 10 ** decimals;
 
-  return Math.round(converted * 100) / 100;
+  return Math.round(converted * factor) / factor;
 }
 
 export function assertNonNegativeAddonPrice(basePrice: string | null | undefined): void {

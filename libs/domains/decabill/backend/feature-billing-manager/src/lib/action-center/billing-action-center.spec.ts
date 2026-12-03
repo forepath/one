@@ -13,6 +13,7 @@ import {
 
 import { BillingActionCenterGateway } from './billing-action-center.gateway';
 import { BillingActionCenterRegistrar } from './billing-action-center.registrar';
+import { BillingCostCentersActionSource } from './billing-cost-centers.action-source';
 import { BillingDeliveryActionSource } from './billing-delivery.action-source';
 import { BillingDocumentsActionSource } from './billing-documents.action-source';
 import { BillingDunningActionSource } from './billing-dunning.action-source';
@@ -53,6 +54,7 @@ function setupSource(
     datev?: boolean;
     datevConfig?: unknown;
     global?: boolean;
+    booksCurrency?: unknown;
   } = {},
 ) {
   return new BillingSetupActionSource(
@@ -67,6 +69,7 @@ function setupSource(
       resolveForTenant: () => ('datevConfig' in overrides ? overrides.datevConfig : {}),
     } as never,
     { isGlobalViewsAllowedForTenant: () => overrides.global ?? false } as never,
+    overrides.booksCurrency as never,
   );
 }
 
@@ -79,6 +82,7 @@ describe('Decabill action center sources', () => {
       new BillingOperationsActionSource(runner as never),
       new BillingDeliveryActionSource(runner as never),
       new BillingDunningActionSource(runner as never),
+      new BillingCostCentersActionSource(runner as never),
       setupSource(runner, { accounting: true, datev: true, global: true }),
       new PlatformWebhooksActionSource(runner),
       new PlatformEmailDeliveryActionSource(runner),
@@ -112,6 +116,7 @@ describe('Decabill action center sources', () => {
       new BillingOperationsActionSource(runner as never),
       new BillingDeliveryActionSource(runner as never),
       new BillingDunningActionSource(runner as never),
+      new BillingCostCentersActionSource(runner as never),
       setupSource(runner),
     ].flatMap((source) => source.types);
 
@@ -249,6 +254,58 @@ describe('Decabill action center sources', () => {
         DECABILL_ACTION_TYPES.setupFirstCustomer,
       ]);
       expect(groups[0].params).toEqual({ missing: 'BILLING_ISSUER_COUNTRY' });
+    });
+
+    it('flags tenants of the books with different functional currencies (other tenant ids only for global views)', async () => {
+      const split = {
+        state: () => ({
+          consistent: false,
+          groups: [
+            { currency: 'EUR', tenantIds: ['default', 'tenant-a'] },
+            { currency: 'USD', tenantIds: ['tenant-b'] },
+          ],
+        }),
+      };
+      const typeOf = DECABILL_ACTION_TYPES.setupAccountingCurrency;
+      const tenantView = await setupSource(recordingRunner().runner, {
+        accounting: true,
+        booksCurrency: split,
+      }).collect(context);
+
+      expect(tenantView.find((group) => group.type === typeOf)).toEqual(
+        expect.objectContaining({
+          category: 'setup',
+          severity: 'danger',
+          audience: 'admin',
+          params: { currencies: 'EUR, USD' },
+        }),
+      );
+
+      const globalView = await setupSource(recordingRunner().runner, {
+        accounting: true,
+        global: true,
+        booksCurrency: split,
+      }).collect(context);
+
+      expect(globalView.find((group) => group.type === typeOf)?.params).toEqual({
+        currencies: 'EUR (default, tenant-a), USD (tenant-b)',
+      });
+
+      const consistent = {
+        state: () => ({ consistent: true, groups: [{ currency: 'EUR', tenantIds: ['tenant-a'] }] }),
+      };
+
+      expect(
+        (
+          await setupSource(recordingRunner().runner, { accounting: true, booksCurrency: consistent }).collect(context)
+        ).some((group) => group.type === typeOf),
+      ).toBe(false);
+      // Not part of the books (accounting disabled): no item.
+      expect(
+        (await setupSource(recordingRunner().runner, { booksCurrency: split }).collect(context)).some(
+          (group) => group.type === typeOf,
+        ),
+      ).toBe(false);
     });
 
     it('limits entity-wide accounting records to tenants with global views', async () => {

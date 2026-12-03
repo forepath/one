@@ -1,4 +1,5 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { getMinCheckoutPaymentAmount } from '../constants/payment-amount.constants';
 import type { InvoicePromotionApplicationDraft } from '../dto/promotion.dto';
@@ -13,11 +14,14 @@ import { SubscriptionItemsRepository } from '../repositories/subscription-items.
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { UsageRecordsRepository } from '../repositories/usage-records.repository';
 import { calculateProratedAmount } from '../utils/billing-proration.util';
+import { formatCurrencyAmount, minBillableAmount, roundCurrencyAmount } from '../utils/currency-amount.util';
 import { groupOpenPositionsBySubscription } from '../utils/open-position-grouping.util';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 import { resolveSubscriptionBillingBaseOverride } from '../utils/server-type-billing.utils';
+import { extractSubscriptionCurrencyPricing } from '../utils/subscription-currency-pricing.util';
 
 import { BillingScheduleService } from './billing-schedule.service';
+import { EurLimitService } from './eur-limit.service';
 import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import { InvoiceService } from './invoice.service';
 import { MeterBillingService, type MeterChargeLine } from './meter-billing.service';
@@ -25,6 +29,7 @@ import { PricingService } from './pricing.service';
 import { PromotionApplicationService, type PromotionRedemptionUpdate } from './promotion-application.service';
 import { ProviderServerTypesService } from './provider-server-types.service';
 import { SubscriptionChargePeriodService, type SubscriptionChargePeriod } from './subscription-charge-period.service';
+import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
 import { TaxCalculationService } from './tax-calculation.service';
 import type { LineItemInput } from './tax-calculation.service';
 
@@ -35,8 +40,15 @@ interface InvoiceCreationOptions {
 
 type ChargePeriodResult = SubscriptionChargePeriod;
 
-/** Floor for treating a charge period as billable at all (not the checkout payment minimum). */
-const MIN_BILLABLE_AMOUNT = 0.01;
+/** Without the injected service (unit tests) limits compare unconverted amounts. */
+const UNCONVERTED_LIMITS = new EurLimitService();
+
+/** Result of an accumulated run: the first invoice plus all invoices (one per currency of the open positions). */
+export interface AccumulatedInvoiceResult {
+  invoiceRefId: string;
+  /** Every invoice created by the run (more than one when open positions are in several currencies). */
+  invoiceRefIds?: string[];
+}
 
 @Injectable()
 export class InvoiceCreationService {
@@ -59,6 +71,8 @@ export class InvoiceCreationService {
     private readonly billingScheduleService: BillingScheduleService,
     private readonly meterBillingService: MeterBillingService,
     private readonly inventoryWithdrawalRequests: InventoryWithdrawalRequestsService,
+    @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
+    @Optional() private readonly eurLimits?: EurLimitService,
   ) {}
 
   async createInvoice(subscriptionId: string, userId: string, description?: string, options?: InvoiceCreationOptions) {
@@ -69,7 +83,10 @@ export class InvoiceCreationService {
     }
 
     const plan = await this.servicePlansRepository.findByIdOrThrow(subscription.planId);
-    const pricing = await this.resolveSubscriptionPricing(subscriptionId, plan);
+    // Every amount of the invoice is in the subscription currency (EUR unless ordered in another currency).
+    const currency = normalizeCurrency(subscription.currency);
+    const minBillable = minBillableAmount(currency);
+    const pricing = await this.resolveSubscriptionPricing(subscription, plan);
     const billUntil = options?.billUntil ?? new Date();
     const chargePeriod = await this.subscriptionChargePeriodService.resolveChargePeriod(
       subscription,
@@ -90,8 +107,11 @@ export class InvoiceCreationService {
     const usageCost =
       plan.billInAdvance === true || hasMeterAttachments
         ? 0
-        : this.extractUsageCost(
-            (await this.usageRecordsRepository.findLatestForSubscription(subscriptionId))?.usagePayload ?? {},
+        : await this.usageCostIn(
+            currency,
+            this.extractUsageCost(
+              (await this.usageRecordsRepository.findLatestForSubscription(subscriptionId))?.usagePayload ?? {},
+            ),
           );
     const meterLines = hasMeterAttachments
       ? await this.meterBillingService.buildMeterChargeLines({
@@ -104,7 +124,7 @@ export class InvoiceCreationService {
     const meterTotal = meterLines.reduce((sum, line) => sum + line.unitPriceNet, 0);
     const total = chargePeriod.baseAmount + usageCost + meterTotal;
 
-    if (total < MIN_BILLABLE_AMOUNT) {
+    if (total < minBillable) {
       if (options?.skipIfNoBillableAmount) {
         return undefined;
       }
@@ -112,7 +132,7 @@ export class InvoiceCreationService {
       throw new BadRequestException('No billable amount since last invoice');
     }
 
-    const roundedTotal = Math.round((chargePeriod.baseAmount + usageCost) * 100) / 100;
+    const roundedTotal = roundCurrencyAmount(chargePeriod.baseAmount + usageCost, currency);
     const taxCategory = resolvePlanTaxCategory(plan);
     const chargeLine = {
       description: description || 'Subscription charge',
@@ -121,34 +141,7 @@ export class InvoiceCreationService {
       taxCategory,
     };
     const billableAddons = await this.subscriptionAddonsRepository.findBillableBySubscriptionId(subscriptionId);
-    const addonChargeLines = billableAddons
-      .map((row) => {
-        const fullAddonPrice = Number(row.unitPriceSnapshot ?? 0);
-
-        if (!Number.isFinite(fullAddonPrice) || fullAddonPrice <= 0) {
-          return null;
-        }
-
-        const prorated = calculateProratedAmount(
-          plan,
-          fullAddonPrice,
-          chargePeriod.periodStart,
-          chargePeriod.periodEnd,
-          this.billingScheduleService,
-        );
-
-        if (prorated < MIN_BILLABLE_AMOUNT) {
-          return null;
-        }
-
-        return {
-          description: `Addon: ${row.addonNameSnapshot}`,
-          quantity: 1,
-          unitPriceNet: Math.round(prorated * 100) / 100,
-          taxCategory,
-        };
-      })
-      .filter((line): line is NonNullable<typeof line> => line != null);
+    const addonChargeLines = this.buildAddonChargeLines(billableAddons, plan, chargePeriod, taxCategory, currency);
     const meterChargeLines = this.mapMeterLinesToInputs(meterLines, taxCategory);
     const promoResult = await this.promotionApplicationService.calculatePromotions({
       userId,
@@ -156,34 +149,38 @@ export class InvoiceCreationService {
       chargeLines: [chargeLine, ...addonChargeLines, ...meterChargeLines],
       defaultTaxCategory: taxCategory,
       chargePeriod: { start: chargePeriod.periodStart, end: chargePeriod.periodEnd },
-      subscriptionChargeNet: Math.round(chargePeriod.baseAmount * 100) / 100,
+      subscriptionChargeNet: roundCurrencyAmount(chargePeriod.baseAmount, currency),
+      ...promotionCurrency(currency),
     });
-    const lineInputs = [...promoResult.discountLines, chargeLine, ...addonChargeLines, ...meterChargeLines];
+    const lineInputs = withServicePlan(
+      [...promoResult.discountLines, chargeLine, ...addonChargeLines, ...meterChargeLines],
+      plan.id,
+    );
     const taxContext = await this.invoiceTaxContextService.resolveForUser(userId);
     const totals = this.taxCalculationService.computeLines(lineInputs, {
       taxTreatment: taxContext.treatment,
       forceChargeNonEuIssuerEuB2b: taxContext.forceChargeNonEuIssuerEuB2b,
     });
-    const minCheckoutPaymentAmount = getMinCheckoutPaymentAmount();
 
     // Align with accumulate/hold: do not issue positive balances below the Checkout minimum.
-    if (totals.totalGross > 0 && totals.totalGross < minCheckoutPaymentAmount) {
+    if (totals.totalGross > 0 && !(await this.meetsMinCheckoutPayment(totals.totalGross, currency))) {
+      const minimumLabel = await this.minCheckoutPaymentLabel(currency);
+
       if (options?.skipIfNoBillableAmount) {
         this.logger.debug(
-          `Skipping invoice for subscription ${subscriptionId}: payable amount ${totals.totalGross.toFixed(2)} is below minimum ${minCheckoutPaymentAmount.toFixed(2)}`,
+          `Skipping invoice for subscription ${subscriptionId}: payable amount ${formatCurrencyAmount(totals.totalGross, currency)} is below minimum ${minimumLabel}`,
         );
 
         return undefined;
       }
 
-      throw new BadRequestException(
-        `Invoice amount is below the minimum payment amount of ${minCheckoutPaymentAmount.toFixed(2)}`,
-      );
+      throw new BadRequestException(`Invoice amount is below the minimum payment amount of ${minimumLabel}`);
     }
 
     const issued = await this.issueInvoiceWithPromotionCommit({
       subscriptionId,
       userId,
+      currency,
       lineInputs,
       promotionApplications: promoResult.applications,
       redemptionUpdates: promoResult.redemptionUpdates,
@@ -199,14 +196,72 @@ export class InvoiceCreationService {
     return issued;
   }
 
+  /**
+   * Bills a customer's open positions. Positions are billed per currency (subscriptions and their open positions
+   * carry the subscription currency): one invoice per currency, each held or skipped on its own (minimum payable
+   * amount, credits exceeding charges). Returns the first invoice created (and all of them in `invoiceRefIds`).
+   */
   async createAccumulatedInvoice(
     userId: string,
     positions: OpenPositionEntity[],
-  ): Promise<{ invoiceRefId: string } | undefined> {
+  ): Promise<AccumulatedInvoiceResult | undefined> {
     if (positions.length === 0) {
       return undefined;
     }
 
+    const byCurrency = new Map<string, OpenPositionEntity[]>();
+
+    for (const position of positions) {
+      const currency = normalizeCurrency(position.currency);
+      const list = byCurrency.get(currency) ?? [];
+
+      list.push(position);
+      byCurrency.set(currency, list);
+    }
+
+    if (byCurrency.size === 1) {
+      const [[currency, currencyPositions]] = [...byCurrency.entries()];
+
+      return await this.createAccumulatedInvoiceInCurrency(userId, currencyPositions, currency);
+    }
+
+    const invoiceRefIds: string[] = [];
+    let firstError: unknown;
+
+    for (const [currency, currencyPositions] of byCurrency) {
+      try {
+        const result = await this.createAccumulatedInvoiceInCurrency(userId, currencyPositions, currency);
+
+        if (result) {
+          invoiceRefIds.push(result.invoiceRefId);
+        }
+      } catch (error) {
+        // One currency failing (e.g. no exchange rate for a usage price) must not hold the others back.
+        this.logger.error(
+          `Failed to bill ${currency} open positions for user ${userId}: ${(error as Error).message ?? String(error)}`,
+        );
+        firstError ??= error;
+      }
+    }
+
+    if (invoiceRefIds.length === 0) {
+      if (firstError) {
+        throw firstError;
+      }
+
+      return undefined;
+    }
+
+    return { invoiceRefId: invoiceRefIds[0], invoiceRefIds };
+  }
+
+  /** One accumulated invoice for the positions of one currency (all amounts in `currency`). */
+  private async createAccumulatedInvoiceInCurrency(
+    userId: string,
+    positions: OpenPositionEntity[],
+    currency: string,
+  ): Promise<{ invoiceRefId: string } | undefined> {
+    const minBillable = minBillableAmount(currency);
     const adjustmentPositions = positions.filter((position) => this.parseAdjustmentNet(position) != null);
     const groups = groupOpenPositionsBySubscription(
       positions.filter((position) => this.parseAdjustmentNet(position) == null),
@@ -223,9 +278,9 @@ export class InvoiceCreationService {
         throw new BadRequestException('Position does not belong to user');
       }
 
-      const charge = await this.getBillableChargeForPosition(group.representative);
+      const charge = await this.getBillableChargeForPosition(group.representative, currency);
 
-      if (charge && charge.amount >= MIN_BILLABLE_AMOUNT) {
+      if (charge && charge.amount >= minBillable) {
         billableGroups.push({
           group,
           chargePeriod: charge.chargePeriod,
@@ -235,7 +290,7 @@ export class InvoiceCreationService {
       }
     }
 
-    const adjustmentLines = await this.buildAdjustmentLines(adjustmentPositions, userId);
+    const adjustmentLines = await this.buildAdjustmentLines(adjustmentPositions, userId, currency);
     const recurringTotal = billableGroups.reduce((sum, entry) => sum + entry.amount, 0);
     const adjustmentTotal = adjustmentLines.reduce((sum, line) => sum + line.unitPriceNet, 0);
 
@@ -243,7 +298,7 @@ export class InvoiceCreationService {
       return undefined;
     }
 
-    if (Math.abs(Math.round((recurringTotal + adjustmentTotal) * 100) / 100) < MIN_BILLABLE_AMOUNT) {
+    if (Math.abs(roundCurrencyAmount(recurringTotal + adjustmentTotal, currency)) < minBillable) {
       return undefined;
     }
 
@@ -259,38 +314,11 @@ export class InvoiceCreationService {
       billedSubscriptions.push({ subscription, plan });
       const taxCategory = resolvePlanTaxCategory(plan);
       const billableAddons = await this.subscriptionAddonsRepository.findBillableBySubscriptionId(group.subscriptionId);
-      const addonChargeLines = billableAddons
-        .map((row) => {
-          const fullAddonPrice = Number(row.unitPriceSnapshot ?? 0);
-
-          if (!Number.isFinite(fullAddonPrice) || fullAddonPrice <= 0) {
-            return null;
-          }
-
-          const prorated = calculateProratedAmount(
-            plan,
-            fullAddonPrice,
-            chargePeriod.periodStart,
-            chargePeriod.periodEnd,
-            this.billingScheduleService,
-          );
-
-          if (prorated < MIN_BILLABLE_AMOUNT) {
-            return null;
-          }
-
-          return {
-            description: `Addon: ${row.addonNameSnapshot}`,
-            quantity: 1,
-            unitPriceNet: Math.round(prorated * 100) / 100,
-            taxCategory,
-          };
-        })
-        .filter((line): line is NonNullable<typeof line> => line != null);
+      const addonChargeLines = this.buildAddonChargeLines(billableAddons, plan, chargePeriod, taxCategory, currency);
       const meterChargeLines = this.mapMeterLinesToInputs(meterLines, taxCategory);
       const addonTotal = addonChargeLines.reduce((sum, line) => sum + line.unitPriceNet, 0);
       const meterTotal = meterChargeLines.reduce((sum, line) => sum + line.unitPriceNet, 0);
-      const planAmount = Math.max(0, Math.round((amount - addonTotal - meterTotal) * 100) / 100);
+      const planAmount = Math.max(0, roundCurrencyAmount(amount - addonTotal - meterTotal, currency));
       const chargeLine = {
         description: group.representative.description ?? 'Subscription',
         quantity: 1,
@@ -303,10 +331,16 @@ export class InvoiceCreationService {
         chargeLines: [chargeLine, ...addonChargeLines, ...meterChargeLines],
         defaultTaxCategory: taxCategory,
         chargePeriod: { start: chargePeriod.periodStart, end: chargePeriod.periodEnd },
-        subscriptionChargeNet: Math.round(chargePeriod.baseAmount * 100) / 100,
+        subscriptionChargeNet: roundCurrencyAmount(chargePeriod.baseAmount, currency),
+        ...promotionCurrency(currency),
       });
 
-      lineInputs.push(...promoResult.discountLines, chargeLine, ...addonChargeLines, ...meterChargeLines);
+      lineInputs.push(
+        ...withServicePlan(
+          [...promoResult.discountLines, chargeLine, ...addonChargeLines, ...meterChargeLines],
+          plan.id,
+        ),
+      );
       promotionApplications.push(...promoResult.applications);
       redemptionUpdates.push(...promoResult.redemptionUpdates);
     }
@@ -319,13 +353,12 @@ export class InvoiceCreationService {
       taxTreatment: taxContext.treatment,
       forceChargeNonEuIssuerEuB2b: taxContext.forceChargeNonEuIssuerEuB2b,
     });
-    const minCheckoutPaymentAmount = getMinCheckoutPaymentAmount();
 
     // A credit-heavy run must not become a negative invoice; hold the positions so the credit
     // nets against the next charge instead.
     if (totals.totalGross < 0) {
       this.logger.debug(
-        `Holding open positions for user ${userId}: credits exceed charges by ${Math.abs(totals.totalGross).toFixed(2)}`,
+        `Holding open positions for user ${userId}: credits exceed charges by ${formatCurrencyAmount(Math.abs(totals.totalGross), currency)}`,
       );
 
       return undefined;
@@ -333,9 +366,9 @@ export class InvoiceCreationService {
 
     // Hold unbilled positions when there is a positive payable amount below the Checkout minimum.
     // Zero-gross (e.g. fully promotional) invoices are still issued.
-    if (totals.totalGross > 0 && totals.totalGross < minCheckoutPaymentAmount) {
+    if (totals.totalGross > 0 && !(await this.meetsMinCheckoutPayment(totals.totalGross, currency))) {
       this.logger.debug(
-        `Holding open positions for user ${userId}: payable amount ${totals.totalGross.toFixed(2)} is below minimum ${minCheckoutPaymentAmount.toFixed(2)}`,
+        `Holding open positions for user ${userId}: payable amount ${formatCurrencyAmount(totals.totalGross, currency)} is below minimum ${await this.minCheckoutPaymentLabel(currency)}`,
       );
 
       return undefined;
@@ -344,6 +377,7 @@ export class InvoiceCreationService {
     const result = await this.issueInvoiceWithPromotionCommit({
       subscriptionId: primarySubscriptionId,
       userId,
+      currency,
       lineInputs,
       promotionApplications,
       redemptionUpdates,
@@ -366,30 +400,67 @@ export class InvoiceCreationService {
     return { invoiceRefId: result.invoiceRefId };
   }
 
+  /**
+   * Unbilled net amount of a customer in EUR (open positions in EUR only). Use {@link getUnbilledTotalsForUser} for
+   * customers with positions in other currencies.
+   */
   async getUnbilledTotalForUser(userId: string): Promise<number> {
-    const positions = await this.openPositionsRepository.findUnbilledByUserId(userId);
-    const groups = groupOpenPositionsBySubscription(
-      positions.filter((position) => this.parseAdjustmentNet(position) == null),
+    return (
+      (await this.getUnbilledTotalsForUser(userId)).find((entry) => entry.currency === DEFAULT_CURRENCY)?.amount ?? 0
     );
-    let total = positions.reduce((sum, position) => sum + (this.parseAdjustmentNet(position) ?? 0), 0);
+  }
 
-    for (const group of groups) {
-      const netTotal = await this.getBillableNetTotalAfterPromotionsForPosition(group.representative, userId);
+  /** Unbilled net amounts of a customer per currency of the open positions (only currencies with positions). */
+  async getUnbilledTotalsForUser(userId: string): Promise<Array<{ currency: string; amount: number }>> {
+    const positions = await this.openPositionsRepository.findUnbilledByUserId(userId);
+    const byCurrency = new Map<string, OpenPositionEntity[]>();
 
-      if (netTotal >= MIN_BILLABLE_AMOUNT) {
-        total += netTotal;
-      }
+    for (const position of positions) {
+      const currency = normalizeCurrency(position.currency);
+      const list = byCurrency.get(currency) ?? [];
+
+      list.push(position);
+      byCurrency.set(currency, list);
     }
 
-    return Math.round(total * 100) / 100;
+    const totals: Array<{ currency: string; amount: number }> = [];
+
+    for (const [currency, currencyPositions] of byCurrency) {
+      const minBillable = minBillableAmount(currency);
+      const groups = groupOpenPositionsBySubscription(
+        currencyPositions.filter((position) => this.parseAdjustmentNet(position) == null),
+      );
+      let total = currencyPositions.reduce((sum, position) => sum + (this.parseAdjustmentNet(position) ?? 0), 0);
+
+      for (const group of groups) {
+        const netTotal = await this.getBillableNetTotalAfterPromotionsForPosition(
+          group.representative,
+          userId,
+          currency,
+        );
+
+        if (netTotal >= minBillable) {
+          total += netTotal;
+        }
+      }
+
+      totals.push({ currency, amount: roundCurrencyAmount(total, currency) });
+    }
+
+    return totals;
   }
 
   /**
    * Signed corrections (e.g. mid-life configuration changes) carry their own frozen amount and
    * bypass period pricing, which would otherwise reprice them at the current configuration.
    */
-  private async buildAdjustmentLines(positions: OpenPositionEntity[], userId: string): Promise<LineItemInput[]> {
+  private async buildAdjustmentLines(
+    positions: OpenPositionEntity[],
+    userId: string,
+    currency: string = DEFAULT_CURRENCY,
+  ): Promise<LineItemInput[]> {
     const lines: LineItemInput[] = [];
+    const minBillable = minBillableAmount(currency);
 
     for (const position of positions) {
       if (position.userId !== userId) {
@@ -398,7 +469,7 @@ export class InvoiceCreationService {
 
       const amount = this.parseAdjustmentNet(position);
 
-      if (amount == null || Math.abs(amount) < MIN_BILLABLE_AMOUNT) {
+      if (amount == null || Math.abs(amount) < minBillable) {
         continue;
       }
 
@@ -408,7 +479,7 @@ export class InvoiceCreationService {
       lines.push({
         description: position.description ?? 'Adjustment',
         quantity: 1,
-        unitPriceNet: Math.round(amount * 100) / 100,
+        unitPriceNet: roundCurrencyAmount(amount, currency),
         taxCategory: resolvePlanTaxCategory(plan),
       });
     }
@@ -429,8 +500,9 @@ export class InvoiceCreationService {
   private async getBillableNetTotalAfterPromotionsForPosition(
     position: OpenPositionEntity,
     userId: string,
+    currency: string = DEFAULT_CURRENCY,
   ): Promise<number> {
-    const charge = await this.getBillableChargeForPosition(position);
+    const charge = await this.getBillableChargeForPosition(position, currency);
 
     if (!charge) {
       return 0;
@@ -442,7 +514,7 @@ export class InvoiceCreationService {
     const chargeLine = {
       description: position.description ?? 'Subscription',
       quantity: 1,
-      unitPriceNet: Math.round(charge.amount * 100) / 100,
+      unitPriceNet: roundCurrencyAmount(charge.amount, currency),
       taxCategory,
     };
     const promoResult = await this.promotionApplicationService.calculatePromotions({
@@ -451,14 +523,20 @@ export class InvoiceCreationService {
       chargeLines: [chargeLine],
       defaultTaxCategory: taxCategory,
       chargePeriod: { start: charge.chargePeriod.periodStart, end: charge.chargePeriod.periodEnd },
-      subscriptionChargeNet: Math.round(charge.chargePeriod.baseAmount * 100) / 100,
+      subscriptionChargeNet: roundCurrencyAmount(charge.chargePeriod.baseAmount, currency),
+      ...promotionCurrency(currency),
     });
 
     return promoResult.adjustedSubtotalNet;
   }
 
+  /**
+   * Recurring charge of a subscription up to the position's `billUntil`, in the subscription currency. A position in
+   * another currency than its subscription (`currency`, the run's currency) is left unbilled (never mixed).
+   */
   private async getBillableChargeForPosition(
     position: OpenPositionEntity,
+    currency: string = DEFAULT_CURRENCY,
   ): Promise<{ amount: number; chargePeriod: ChargePeriodResult; meterLines: MeterChargeLine[] } | null> {
     const subscription = await this.subscriptionsRepository.findByIdOrThrow(position.subscriptionId);
 
@@ -466,8 +544,17 @@ export class InvoiceCreationService {
       throw new BadRequestException('Subscription does not belong to user');
     }
 
+    if (normalizeCurrency(subscription.currency) !== currency) {
+      this.logger.warn(
+        `Open position ${position.id} is in ${currency}, subscription ${subscription.id} bills in ${normalizeCurrency(subscription.currency)}; left unbilled`,
+      );
+
+      return null;
+    }
+
+    const minBillable = minBillableAmount(currency);
     const plan = await this.servicePlansRepository.findByIdOrThrow(subscription.planId);
-    const pricing = await this.resolveSubscriptionPricing(position.subscriptionId, plan);
+    const pricing = await this.resolveSubscriptionPricing(subscription, plan);
     const billableAddons = await this.subscriptionAddonsRepository.findBillableBySubscriptionId(
       position.subscriptionId,
     );
@@ -495,8 +582,12 @@ export class InvoiceCreationService {
     const usageCost =
       plan.billInAdvance === true || hasMeterAttachments
         ? 0
-        : this.extractUsageCost(
-            (await this.usageRecordsRepository.findLatestForSubscription(position.subscriptionId))?.usagePayload ?? {},
+        : await this.usageCostIn(
+            currency,
+            this.extractUsageCost(
+              (await this.usageRecordsRepository.findLatestForSubscription(position.subscriptionId))?.usagePayload ??
+                {},
+            ),
           );
     const meterLines = hasMeterAttachments
       ? await this.meterBillingService.buildMeterChargeLines({
@@ -509,7 +600,7 @@ export class InvoiceCreationService {
     const meterTotal = meterLines.reduce((sum, line) => sum + line.unitPriceNet, 0);
     const total = chargePeriod.baseAmount + usageCost + meterTotal;
 
-    if (total < MIN_BILLABLE_AMOUNT) {
+    if (total < minBillable) {
       if (position.skipIfNoBillableAmount) {
         return null;
       }
@@ -518,6 +609,83 @@ export class InvoiceCreationService {
     }
 
     return { amount: total, chargePeriod, meterLines };
+  }
+
+  /** Prorated addon lines of a charge period (frozen addon prices, already in the subscription currency). */
+  private buildAddonChargeLines(
+    billableAddons: Awaited<ReturnType<SubscriptionAddonsRepository['findBillableBySubscriptionId']>>,
+    plan: ServicePlanEntity,
+    chargePeriod: ChargePeriodResult,
+    taxCategory: ReturnType<typeof resolvePlanTaxCategory>,
+    currency: string,
+  ): Array<LineItemInput & { addonId: string }> {
+    const minBillable = minBillableAmount(currency);
+
+    return billableAddons
+      .map((row) => {
+        const fullAddonPrice = Number(row.unitPriceSnapshot ?? 0);
+
+        if (!Number.isFinite(fullAddonPrice) || fullAddonPrice <= 0) {
+          return null;
+        }
+
+        const prorated = calculateProratedAmount(
+          plan,
+          fullAddonPrice,
+          chargePeriod.periodStart,
+          chargePeriod.periodEnd,
+          this.billingScheduleService,
+        );
+
+        if (prorated < minBillable) {
+          return null;
+        }
+
+        return {
+          description: `Addon: ${row.addonNameSnapshot}`,
+          quantity: 1,
+          unitPriceNet: roundCurrencyAmount(prorated, currency),
+          taxCategory,
+          addonId: row.addonId,
+        };
+      })
+      .filter((line): line is NonNullable<typeof line> => line != null);
+  }
+
+  /** Legacy usage cost (provider usage payload, EUR) in the subscription currency at today's rate. */
+  private async usageCostIn(currency: string, eurUsageCost: number): Promise<number> {
+    if (currency === DEFAULT_CURRENCY || eurUsageCost === 0) {
+      return eurUsageCost;
+    }
+
+    if (!this.subscriptionCurrencyPricing) {
+      throw new BadRequestException(`Usage prices in ${currency} are not available`);
+    }
+
+    return await this.subscriptionCurrencyPricing.eurAmountIn(eurUsageCost, currency);
+  }
+
+  /**
+   * Whether a payable amount reaches the minimum payable amount (`BILLING_MIN_CHECKOUT_PAYMENT_AMOUNT`, EUR). EUR is
+   * compared directly (as before); other currencies are converted to EUR at today's rate (EurLimitService).
+   */
+  private async meetsMinCheckoutPayment(amount: number, currency: string): Promise<boolean> {
+    if (currency === DEFAULT_CURRENCY) {
+      return amount >= getMinCheckoutPaymentAmount();
+    }
+
+    return await (this.eurLimits ?? UNCONVERTED_LIMITS).meetsMinCheckoutPayment(amount, currency);
+  }
+
+  /** The minimum payable amount for messages: `1.00` for EUR (as before), `1.08 USD` in other currencies. */
+  private async minCheckoutPaymentLabel(currency: string): Promise<string> {
+    if (currency === DEFAULT_CURRENCY) {
+      return getMinCheckoutPaymentAmount().toFixed(2);
+    }
+
+    const minimum = await (this.eurLimits ?? UNCONVERTED_LIMITS).minCheckoutPaymentIn(currency);
+
+    return `${formatCurrencyAmount(minimum, currency)} ${currency}`;
   }
 
   private mapMeterLinesToInputs(
@@ -533,7 +701,7 @@ export class InvoiceCreationService {
   }
 
   private async getBillableAmountForPosition(position: OpenPositionEntity): Promise<number> {
-    const charge = await this.getBillableChargeForPosition(position);
+    const charge = await this.getBillableChargeForPosition(position, normalizeCurrency(position.currency));
 
     return charge?.amount ?? 0;
   }
@@ -610,6 +778,8 @@ export class InvoiceCreationService {
   private async issueInvoiceWithPromotionCommit(params: {
     subscriptionId: string;
     userId: string;
+    /** Invoice currency (the subscription / open position currency; EUR is the invoice default). */
+    currency?: string;
     lineInputs: LineItemInput[];
     promotionApplications: InvoicePromotionApplicationDraft[];
     redemptionUpdates: PromotionRedemptionUpdate[];
@@ -622,6 +792,7 @@ export class InvoiceCreationService {
       return await this.invoiceService.createAndIssue({
         subscriptionId: params.subscriptionId,
         userId: params.userId,
+        ...(params.currency && params.currency !== DEFAULT_CURRENCY ? { currency: params.currency } : {}),
         lineInputs: params.lineInputs,
         promotionApplications: params.promotionApplications,
       });
@@ -631,10 +802,43 @@ export class InvoiceCreationService {
     }
   }
 
-  private async resolveSubscriptionPricing(subscriptionId: string, plan: ServicePlanEntity) {
-    const items = await this.subscriptionItemsRepository.findBySubscription(subscriptionId);
+  /**
+   * Plan price per billing period (net, without addons) in the subscription currency. EUR: `PricingService` with the
+   * subscription's infrastructure base (unchanged); other currencies: the frozen currency pricing snapshot.
+   */
+  private async resolveSubscriptionPricing(
+    subscription: Pick<SubscriptionEntity, 'id' | 'currency'>,
+    plan: ServicePlanEntity,
+  ): Promise<{ totalPrice: number }> {
+    const items = await this.subscriptionItemsRepository.findBySubscription(subscription.id);
     const basePriceOverride = await resolveSubscriptionBillingBaseOverride(items, this.providerServerTypesService);
+    const currency = normalizeCurrency(subscription.currency);
 
-    return this.pricingService.calculate(plan, basePriceOverride);
+    if (currency === DEFAULT_CURRENCY) {
+      return this.pricingService.calculate(plan, basePriceOverride);
+    }
+
+    if (!this.subscriptionCurrencyPricing) {
+      throw new BadRequestException(`Subscription prices in ${currency} are not available`);
+    }
+
+    return {
+      totalPrice: await this.subscriptionCurrencyPricing.planPeriodNet({
+        currency,
+        plan,
+        eurBase: basePriceOverride,
+        snapshot: extractSubscriptionCurrencyPricing(items),
+      }),
+    };
   }
+}
+
+/** Cost accounting: remembers the billed service plan on each line (accumulated invoices span subscriptions). */
+function withServicePlan<T extends LineItemInput>(lines: T[], servicePlanId: string): T[] {
+  return lines.map((line) => ({ ...line, servicePlanId }));
+}
+
+/** Invoice currency for promotion calculation (EUR: omitted, the subscription currency is the default anyway). */
+function promotionCurrency(currency: string): { currency?: string } {
+  return currency === DEFAULT_CURRENCY ? {} : { currency };
 }

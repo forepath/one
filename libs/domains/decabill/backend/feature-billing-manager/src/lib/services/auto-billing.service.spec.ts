@@ -212,6 +212,65 @@ describe('AutoBillingService', () => {
     );
   });
 
+  it('sets the saved payment method up in the customer billing currency', async () => {
+    const resolve = jest.fn().mockResolvedValue('USD');
+    const withCurrency = new AutoBillingService(
+      customerProfilesRepository as never,
+      customerProfilesService as unknown as CustomerProfilesService,
+      invoicesRepository as never,
+      paymentAttemptsRepository as never,
+      factory,
+      auditLog as never,
+      billingNotificationPublisher as never,
+      billingEmailPublisher as never,
+      customerTrustScoreService as never,
+      documentSettlementService as never,
+      undefined,
+      { resolve } as never,
+    );
+
+    customerProfilesRepository.findByUserId.mockResolvedValue({ ...completeProfileBase });
+    processor.createSetupSession.mockResolvedValue({
+      externalId: 'seti_1',
+      setupUrl: 'https://stripe.test/setup',
+      stripeCustomerId: 'cus_1',
+    } as never);
+
+    await withCurrency.createSetupSessionForUser('u1');
+
+    expect(resolve).toHaveBeenCalledWith('u1');
+    expect(processor.createSetupSession).toHaveBeenCalledWith(expect.objectContaining({ currency: 'USD' }));
+  });
+
+  it('does not schedule Stripe auto-payments below the Stripe minimum of the invoice currency', async () => {
+    customerProfilesRepository.findByUserId.mockResolvedValue({ ...completeProfileBase, autoBillingEnabled: true });
+
+    await service.scheduleIfEligible({
+      id: 'inv-1',
+      userId: 'u1',
+      status: InvoiceStatus.ISSUED,
+      balanceDue: 45,
+      currency: 'JPY',
+      paymentProcessor: 'stripe',
+    } as never);
+
+    expect(invoicesRepository.update).not.toHaveBeenCalled();
+
+    await service.scheduleIfEligible({
+      id: 'inv-2',
+      userId: 'u1',
+      status: InvoiceStatus.ISSUED,
+      balanceDue: 50,
+      currency: 'JPY',
+      paymentProcessor: 'stripe',
+    } as never);
+
+    expect(invoicesRepository.update).toHaveBeenCalledWith(
+      'inv-2',
+      expect.objectContaining({ autoPaymentStatus: AutoPaymentStatus.SCHEDULED }),
+    );
+  });
+
   it('charges off-session and marks invoice paid on success', async () => {
     const invoice = {
       id: 'inv-1',

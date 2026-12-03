@@ -1,4 +1,5 @@
 import { UsersRepository } from '@forepath/identity/backend';
+import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
@@ -108,7 +109,7 @@ export class ProjectsAdminService {
       pricingModel: pricing.pricingModel,
       priceLimitNet: pricing.priceLimitNet,
       targetHours: dto.targetHours ?? null,
-      currency: dto.currency ?? 'EUR',
+      currency: normalizeCurrency(dto.currency),
     });
 
     this.billingNotificationPublisher.publishProject('project.created', project);
@@ -138,6 +139,17 @@ export class ProjectsAdminService {
 
     if (dto.hourlyRateNet !== undefined && billedCount > 0 && dto.hourlyRateNet !== Number(project.hourlyRateNet)) {
       throw new BadRequestException('Hourly rate is locked after first bill');
+    }
+
+    if (
+      dto.currency !== undefined &&
+      normalizeCurrency(dto.currency) !== normalizeCurrency(project.currency) &&
+      (billedCount > 0 ||
+        Number(project.billedAmountNet ?? 0) > 0 ||
+        (await this.projectsRepository.countIssuedInvoices(id)) > 0)
+    ) {
+      // Price limit and billed amount are compared in the project currency; billed amounts cannot be re-denominated.
+      throw new BadRequestException('Currency is locked after first bill');
     }
 
     const pricingChanged = dto.pricingModel !== undefined || dto.priceLimitNet !== undefined;

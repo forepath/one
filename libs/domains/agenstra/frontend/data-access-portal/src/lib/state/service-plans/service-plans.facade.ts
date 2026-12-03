@@ -81,7 +81,12 @@ export class ServicePlansFacade {
     this.store.dispatch(loadServicePlans({ params }));
   }
 
-  loadCheapestServicePlanOffering(serviceTypeId?: string): void {
-    this.store.dispatch(loadCheapestServicePlanOffering({ serviceTypeId }));
+  /** `currency`: ISO 4217 code of the prices (omit for the tenant default currency). */
+  loadCheapestServicePlanOffering(serviceTypeId?: string, currency?: string): void {
+    this.store.dispatch(
+      currency
+        ? loadCheapestServicePlanOffering({ serviceTypeId, currency })
+        : loadCheapestServicePlanOffering({ serviceTypeId }),
+    );
   }
 }

@@ -69,6 +69,9 @@ import { ManualInvoiceService } from '../services/manual-invoice.service';
 import { StoredFileSigningConfigService } from '../services/stored-file-signing-config.service';
 import { TaxPreviewService } from '../services/tax-preview.service';
 import { TenantsGlobalViewsConfigService } from '../services/tenants-global-views-config.service';
+import { InvoiceDocumentSpoolDto } from '../spooler/spool-download.dto';
+import { SpoolDownloadService } from '../spooler/spool-download.service';
+import { mapSpoolJob, type SpoolJobResponseDto } from '../spooler/spooler.dto';
 import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 
 @Controller('admin/billing')
@@ -92,6 +95,7 @@ export class AdminBillingController {
     private readonly documentTermsConfig: BillingDocumentTermsConfigService,
     private readonly accountingConfig: AccountingConfigService,
     private readonly einvoiceFormats: EInvoiceFormatConfigService,
+    private readonly spoolDownloads: SpoolDownloadService,
     @Optional() private readonly postalLetterService?: PostalLetterService,
   ) {}
 
@@ -492,6 +496,24 @@ export class AdminBillingController {
     res?.setHeader('Content-Disposition', `attachment; filename="${result.fileName}"`);
 
     return new StreamableFile(Buffer.from(result.xml, 'utf8'));
+  }
+
+  /** Spools an invoice document (console); the file is downloaded from the spooler once the job completed. */
+  @RequireScopes('invoices:admin', 'spooler:admin')
+  @Post('invoices/:invoiceRefId/documents/spool')
+  @HttpCode(202)
+  async spoolInvoiceDocument(
+    @Param('invoiceRefId', new ParseUUIDPipe({ version: '4' })) invoiceRefId: string,
+    @Body() dto: InvoiceDocumentSpoolDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<SpoolJobResponseDto> {
+    return mapSpoolJob(
+      await this.spoolDownloads.invoiceDocument(
+        invoiceRefId,
+        dto.variant,
+        getUserFromRequest(req || ({} as RequestWithUser)).userId,
+      ),
+    );
   }
 
   @RequireScopes('invoices:admin')

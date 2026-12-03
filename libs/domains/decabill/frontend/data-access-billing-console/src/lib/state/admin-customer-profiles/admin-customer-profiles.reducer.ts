@@ -155,6 +155,9 @@ export const adminCustomerProfilesReducer = createReducer(
             company: toOptionalString(profile.company),
             email: toOptionalString(profile.email),
             country: toOptionalString(profile.country),
+            ...(profile.effectiveCurrency
+              ? { billingCurrency: profile.billingCurrency ?? null, effectiveCurrency: profile.effectiveCurrency }
+              : {}),
             updatedAt: profile.updatedAt,
           }
         : item,

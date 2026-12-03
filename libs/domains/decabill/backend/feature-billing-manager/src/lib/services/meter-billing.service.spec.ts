@@ -1,3 +1,4 @@
+import { CurrencyPriceUnavailableException } from './currency-pricing.service';
 import { MeterBillingService } from './meter-billing.service';
 
 describe('MeterBillingService buildSubscriptionMeterHistory', () => {
@@ -443,5 +444,183 @@ describe('MeterBillingService charges and summaries', () => {
         estimatedChargeNet: 20,
       }),
     );
+  });
+});
+
+describe('MeterBillingService charges in the subscription currency', () => {
+  const meter = {
+    id: 'meter-1',
+    key: 'api_calls',
+    name: 'API Calls',
+    unitLabel: 'calls',
+    aggregator: 'sum' as const,
+    defaultUnitPriceNet: '0.0125',
+    defaultIncludedUsage: '0',
+    isActive: true,
+  };
+  const servicePlanMetersRepository = { findByPlanId: jest.fn() };
+  const serviceTypeMetersRepository = { findByServiceTypeId: jest.fn() };
+  const addonMetersRepository = { findByAddonIds: jest.fn() };
+  const subscriptionAddonsRepository = { findBillableBySubscriptionId: jest.fn() };
+  const usageRecordsRepository = { findMeteredForSubscription: jest.fn() };
+  const currencyPricing = { price: jest.fn() };
+  const service = new MeterBillingService(
+    { findById: jest.fn() } as never,
+    servicePlanMetersRepository as never,
+    serviceTypeMetersRepository as never,
+    addonMetersRepository as never,
+    subscriptionAddonsRepository as never,
+    usageRecordsRepository as never,
+    currencyPricing as never,
+  );
+  const periodStart = new Date('2026-01-01T00:00:00Z');
+  const periodEnd = new Date('2026-01-31T00:00:00Z');
+  const plan = { id: 'plan-1', serviceTypeId: 'type-1', billInAdvance: false };
+
+  function usage(value: string, addonId: string | null = null) {
+    return {
+      id: `entry-${value}`,
+      meterId: meter.id,
+      value,
+      attachmentType: addonId ? 'addon' : 'plan',
+      addonId,
+      periodStart,
+      periodEnd: new Date('2026-01-15T00:00:00Z'),
+      createdAt: new Date('2026-01-15T00:00:00Z'),
+    };
+  }
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+    servicePlanMetersRepository.findByPlanId.mockResolvedValue([]);
+    serviceTypeMetersRepository.findByServiceTypeId.mockResolvedValue([]);
+    subscriptionAddonsRepository.findBillableBySubscriptionId.mockResolvedValue([]);
+    addonMetersRepository.findByAddonIds.mockResolvedValue([]);
+    currencyPricing.price.mockImplementation(async (_type: string, _id: string, eur: number, currency: string) => ({
+      amount: eur * 2,
+      currency,
+      source: 'derived',
+    }));
+  });
+
+  it('EUR subscriptions keep the EUR unit prices without a price lookup', async () => {
+    servicePlanMetersRepository.findByPlanId.mockResolvedValue([
+      { id: 'link-1', meterId: meter.id, meter, unitPriceNet: null, includedUsage: null },
+    ]);
+    usageRecordsRepository.findMeteredForSubscription.mockResolvedValue([usage('1000')]);
+
+    const lines = await service.buildMeterChargeLines({
+      subscription: { id: 'sub-1', planId: 'plan-1', currency: 'EUR' } as never,
+      plan: plan as never,
+      periodStart,
+      periodEnd,
+    });
+
+    expect(lines[0]).toMatchObject({ effectiveUnitPriceNet: 0.0125, unitPriceNet: 12.5 });
+    expect(currencyPricing.price).not.toHaveBeenCalled();
+  });
+
+  it('prices the meter default via the meter and an override via its override row', async () => {
+    servicePlanMetersRepository.findByPlanId.mockResolvedValue([
+      { id: 'plan-link', meterId: meter.id, meter, unitPriceNet: null, includedUsage: null },
+    ]);
+    serviceTypeMetersRepository.findByServiceTypeId.mockResolvedValue([
+      {
+        id: 'type-link',
+        meterId: 'meter-2',
+        meter: { ...meter, id: 'meter-2', name: 'Storage' },
+        unitPriceNet: '0.02',
+        includedUsage: null,
+      },
+    ]);
+    usageRecordsRepository.findMeteredForSubscription.mockResolvedValue([
+      usage('1000'),
+      { ...usage('500'), id: 'storage', meterId: 'meter-2' },
+    ]);
+
+    const lines = await service.buildMeterChargeLines({
+      subscription: { id: 'sub-1', planId: 'plan-1', currency: 'USD' } as never,
+      plan: plan as never,
+      periodStart,
+      periodEnd,
+    });
+
+    expect(currencyPricing.price).toHaveBeenCalledWith('meter', 'meter-1', 0.0125, 'USD');
+    expect(currencyPricing.price).toHaveBeenCalledWith('service_type_meter', 'type-link', 0.02, 'USD');
+    // Rate 2 in the mock: 1000 × 0.025 = 25; 500 × 0.04 = 20.
+    expect(lines.map((line) => [line.effectiveUnitPriceNet, line.unitPriceNet])).toEqual([
+      [0.025, 25],
+      [0.04, 20],
+    ]);
+  });
+
+  it('prices addon meter overrides via the addon meter row and rounds JPY to whole yen', async () => {
+    subscriptionAddonsRepository.findBillableBySubscriptionId.mockResolvedValue([
+      { addonId: 'addon-1', addonNameSnapshot: 'Backup' },
+    ]);
+    addonMetersRepository.findByAddonIds.mockResolvedValue([
+      { id: 'addon-link', addonId: 'addon-1', meterId: meter.id, meter, unitPriceNet: '0.5', includedUsage: null },
+    ]);
+    usageRecordsRepository.findMeteredForSubscription.mockResolvedValue([usage('3', 'addon-1')]);
+    currencyPricing.price.mockResolvedValue({ amount: 80.33, currency: 'JPY', source: 'derived' });
+
+    const lines = await service.buildMeterChargeLines({
+      subscription: { id: 'sub-1', planId: 'plan-1', currency: 'JPY' } as never,
+      plan: plan as never,
+      periodStart,
+      periodEnd,
+    });
+
+    expect(currencyPricing.price).toHaveBeenCalledWith('addon_meter', 'addon-link', 0.5, 'JPY');
+    // 3 × 80.33 = 240.99 → 241 JPY.
+    expect(lines[0]).toMatchObject({ unitPriceNet: 241, attachmentType: 'addon' });
+  });
+
+  it('summaries show unit prices and estimates in the subscription currency', async () => {
+    servicePlanMetersRepository.findByPlanId.mockResolvedValue([
+      { id: 'plan-link', meterId: meter.id, meter, unitPriceNet: null, includedUsage: null },
+    ]);
+    usageRecordsRepository.findMeteredForSubscription.mockResolvedValue([usage('1000')]);
+
+    const [summary] = await service.buildSubscriptionMeterSummaries({
+      subscription: { id: 'sub-1', planId: 'plan-1', currency: 'USD', currentPeriodStart: periodStart } as never,
+      periodStart,
+      periodEnd,
+    });
+
+    expect(summary).toMatchObject({ currency: 'USD', effectiveUnitPriceNet: 0.025, estimatedChargeNet: 25 });
+    expect(summary).not.toHaveProperty('priceUnavailable');
+  });
+
+  it('summaries flag meters without a price in the subscription currency instead of failing', async () => {
+    servicePlanMetersRepository.findByPlanId.mockResolvedValue([
+      { id: 'plan-link', meterId: meter.id, meter, unitPriceNet: null, includedUsage: null },
+    ]);
+    usageRecordsRepository.findMeteredForSubscription.mockResolvedValue([usage('1000')]);
+    currencyPricing.price.mockRejectedValue(new CurrencyPriceUnavailableException('USD', '2026-01-31'));
+
+    const [summary] = await service.buildSubscriptionMeterSummaries({
+      subscription: { id: 'sub-1', planId: 'plan-1', currency: 'USD' } as never,
+      periodStart,
+      periodEnd,
+    });
+
+    expect(summary).toMatchObject({ currency: 'USD', priceUnavailable: true, estimatedChargeNet: 0 });
+  });
+
+  it('EUR summaries keep the EUR prices without a price lookup', async () => {
+    servicePlanMetersRepository.findByPlanId.mockResolvedValue([
+      { id: 'plan-link', meterId: meter.id, meter, unitPriceNet: null, includedUsage: null },
+    ]);
+    usageRecordsRepository.findMeteredForSubscription.mockResolvedValue([usage('1000')]);
+
+    const [summary] = await service.buildSubscriptionMeterSummaries({
+      subscription: { id: 'sub-1', planId: 'plan-1' } as never,
+      periodStart,
+      periodEnd,
+    });
+
+    expect(summary).toMatchObject({ currency: 'EUR', effectiveUnitPriceNet: 0.0125, estimatedChargeNet: 12.5 });
+    expect(currencyPricing.price).not.toHaveBeenCalled();
   });
 });

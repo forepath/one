@@ -1,6 +1,8 @@
+import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
 import { EntityManager } from 'typeorm';
 
+import { CostCenterResolverService } from '../../cost-centers/services/cost-center-resolver.service';
 import { InventoryMovementReason, InventoryMovementType } from '../../inventory/constants/inventory.constants';
 import { InventoryArticleEntity } from '../../inventory/entities/inventory-article.entity';
 import { InventoryMovementEntity } from '../../inventory/entities/inventory-movement.entity';
@@ -42,6 +44,7 @@ export class AccountingInventoryValuationService implements InventoryValuationHo
     private readonly fiscalYears: AccountingFiscalYearService,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly port?: AccountingPostingPort,
     @Optional() private readonly fx?: AccountingFxService,
+    @Optional() private readonly costCenters?: CostCenterResolverService,
   ) {}
 
   onModuleInit(): void {
@@ -62,7 +65,12 @@ export class AccountingInventoryValuationService implements InventoryValuationHo
     );
     const totalAfter = Number(rows[0]?.total ?? 0);
     const quantity = Number(movement.quantity);
-    const average = article.averageCost != null ? Number(article.averageCost) : Number(article.purchasePriceNet ?? 0);
+    // The article purchase price is in the article currency; the average cost is kept in the functional currency.
+    const movementDate = toBookingDate(movement.createdAt ?? new Date());
+    const average =
+      article.averageCost != null
+        ? Number(article.averageCost)
+        : ((await this.articlePurchasePrice(manager, article, movementDate)) ?? 0);
     let unitCost = average;
 
     if (movement.type === InventoryMovementType.PUTAWAY && INFLOW_REASONS.includes(movement.reason ?? '')) {
@@ -71,7 +79,9 @@ export class AccountingInventoryValuationService implements InventoryValuationHo
         (params.supplierInvoiceId
           ? await this.invoiceLinePrice(manager, params.supplierInvoiceId, article.id)
           : null) ??
-        (movement.reason === InventoryMovementReason.RETURN ? average : Number(article.purchasePriceNet ?? average));
+        (movement.reason === InventoryMovementReason.RETURN
+          ? average
+          : ((await this.articlePurchasePrice(manager, article, movementDate)) ?? average));
 
       const totalBefore = Math.max(0, totalAfter - quantity);
       const newAverage = totalAfter > 0 ? (totalBefore * average + quantity * unitCost) / totalAfter : unitCost;
@@ -124,6 +134,9 @@ export class AccountingInventoryValuationService implements InventoryValuationHo
     const inventory = (await this.charts.requireAccountByRole(chartId, R.INVENTORY, manager)).id;
     const cogs = (await this.charts.requireAccountByRole(chartId, R.COST_OF_GOODS_SOLD, manager)).id;
     const amount = Math.round(total * 100) / 100;
+    const costCenter = this.costCenters
+      ? (await this.costCenters.resolveArticle(manager, movement.tenantId, movement.articleId, date)).number
+      : null;
 
     return {
       documentDate: date,
@@ -141,15 +154,39 @@ export class AccountingInventoryValuationService implements InventoryValuationHo
       lines:
         direction < 0
           ? [
-              { accountId: cogs, debit: amount, tenantId: movement.tenantId },
+              { accountId: cogs, debit: amount, tenantId: movement.tenantId, ...(costCenter ? { costCenter } : {}) },
               { accountId: inventory, credit: amount, tenantId: movement.tenantId },
             ]
           : [
               { accountId: inventory, debit: amount, tenantId: movement.tenantId },
-              { accountId: cogs, credit: amount, tenantId: movement.tenantId },
+              { accountId: cogs, credit: amount, tenantId: movement.tenantId, ...(costCenter ? { costCenter } : {}) },
             ],
       links: [{ linkType: JournalLinkType.INVENTORY_MOVEMENT, targetId: movement.id, role: JournalLinkRole.SOURCE }],
     };
+  }
+
+  /**
+   * Article purchase price (net, per unit) in the functional currency at the movement date's rate; `null` without a
+   * price. Like the supplier invoice price, a missing rate fails the booking (no foreign amount valued as functional).
+   */
+  private async articlePurchasePrice(
+    manager: EntityManager,
+    article: InventoryArticleEntity,
+    date: string,
+  ): Promise<number | null> {
+    if (article.purchasePriceNet == null) {
+      return null;
+    }
+
+    const price = Number(article.purchasePriceNet);
+
+    if (!this.fx) {
+      return price;
+    }
+
+    const { rate } = await this.fx.convert(1, normalizeCurrency(article.currency), date, manager);
+
+    return rate === 1 ? price : Math.round((price / rate) * 10000) / 10000;
   }
 
   private async invoiceLinePrice(

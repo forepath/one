@@ -54,7 +54,6 @@ export class BillingQueueRegistrarService implements OnModuleInit {
     if (!parseBooleanEnv('BILLING_ACCOUNTING_ENABLED', false)) {
       for (const [name, key] of [
         [BillingJobName.ACCOUNTING_CATCH_UP_COORDINATOR, 'accounting-catch-up'],
-        [BillingJobName.ACCOUNTING_FX_RATES_COORDINATOR, 'accounting-fx-rates'],
         [BillingJobName.ACCOUNTING_PROCESSOR_SYNC_COORDINATOR, 'accounting-processor-sync'],
       ] as const) {
         await removeRepeatableCoordinatorJob(this.billingQueue, name, buildCoordinatorJobId(key));

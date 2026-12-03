@@ -195,7 +195,19 @@ export class AccountingExportService {
 
   private async trialBalanceCsv(from: string, to: string, tenant: TenantFilter): Promise<ExportFile> {
     const rows = await this.reports.trialBalance(from, to, tenant);
-    const header = ['account', 'name', 'type', 'statement_position', 'opening', 'debit', 'credit', 'closing'];
+    const header = [
+      'account',
+      'name',
+      'type',
+      'statement_position',
+      'opening',
+      'debit',
+      'credit',
+      'closing',
+      'currency',
+    ];
+    // Balances come from the books: functional currency (as in the journal CSV).
+    const currency = this.config.getConfig().functionalCurrency;
     const lines = rows.map((r) =>
       [
         r.number,
@@ -206,6 +218,7 @@ export class AccountingExportService {
         r.debit.toFixed(2),
         r.credit.toFixed(2),
         r.closing.toFixed(2),
+        currency,
       ].map((v) => this.csvCell(v)),
     );
 

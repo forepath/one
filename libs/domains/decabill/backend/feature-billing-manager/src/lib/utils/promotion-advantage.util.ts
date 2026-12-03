@@ -47,12 +47,16 @@ export function isPlanEligible(promotion: PromotionEntity, planId: string): bool
   return applicable.includes(planId);
 }
 
-export function buildAdvantageSummary(promotion: PromotionEntity, currency = 'EUR'): string {
+/**
+ * Plain-text summary of the advantage. `amountNet` is the fixed amount in `currency` (default: the EUR amount of the
+ * promotion; pass the amount in the customer currency for other currencies).
+ */
+export function buildAdvantageSummary(promotion: PromotionEntity, currency = 'EUR', amountNet?: number): string {
   const config = promotion.advantageConfig;
 
   switch (promotion.advantageType) {
     case PromotionAdvantageType.FIXED_AMOUNT_NET: {
-      const amount = (config as FixedAmountAdvantageConfig).amountNet;
+      const amount = Number(amountNet ?? (config as FixedAmountAdvantageConfig).amountNet);
 
       return `${amount.toFixed(2)} ${currency} credit`;
     }
@@ -81,12 +85,13 @@ export function buildAdvantageSummary(promotion: PromotionEntity, currency = 'EU
 export function buildAdvantageAmounts(
   promotion: PromotionEntity,
   currency = 'EUR',
+  amountNet?: number,
 ): { amountNet?: number; currency?: string; days?: number; periods?: number } {
   const config = promotion.advantageConfig;
 
   switch (promotion.advantageType) {
     case PromotionAdvantageType.FIXED_AMOUNT_NET:
-      return { amountNet: Number((config as FixedAmountAdvantageConfig).amountNet), currency };
+      return { amountNet: Number(amountNet ?? (config as FixedAmountAdvantageConfig).amountNet), currency };
     case PromotionAdvantageType.FREE_DAYS:
       return { days: Number((config as FreeDaysAdvantageConfig).days) };
     case PromotionAdvantageType.FREE_BILLING_PERIODS:
@@ -96,13 +101,18 @@ export function buildAdvantageAmounts(
   }
 }
 
+/**
+ * Benefit of a redemption starting at `now`. `fixedAmountNet` is the fixed amount in the redemption currency (default:
+ * the EUR amount of the promotion).
+ */
 export function computeBenefitWindow(
   promotion: PromotionEntity,
   now: Date = new Date(),
+  fixedAmountNet?: number,
 ): { benefitStartsAt: Date; benefitEndsAt?: Date; remainingAmountNet?: number; remainingBillingPeriods?: number } {
   switch (promotion.advantageType) {
     case PromotionAdvantageType.FIXED_AMOUNT_NET: {
-      const amount = (promotion.advantageConfig as FixedAmountAdvantageConfig).amountNet;
+      const amount = fixedAmountNet ?? (promotion.advantageConfig as FixedAmountAdvantageConfig).amountNet;
 
       return { benefitStartsAt: now, remainingAmountNet: amount };
     }
@@ -174,7 +184,12 @@ export function validateAdvantageConfig(type: PromotionAdvantageType, config: Pr
   }
 }
 
-export function buildActivePromotionDisplay(redemption: PromotionRedemptionEntity, currency = 'EUR') {
+/** Display values of a redemption; `currency` defaults to the redemption's own currency (EUR for old rows). */
+export function buildActivePromotionDisplay(
+  redemption: PromotionRedemptionEntity,
+  currency = redemption.currency || 'EUR',
+  amountNet?: number,
+) {
   const promotion = redemption.promotion;
 
   return {
@@ -182,7 +197,7 @@ export function buildActivePromotionDisplay(redemption: PromotionRedemptionEntit
     validTo: redemption.benefitEndsAt,
     remainingMonetaryNet: redemption.remainingAmountNet != null ? Number(redemption.remainingAmountNet) : undefined,
     remainingPeriods: redemption.remainingBillingPeriods ?? undefined,
-    advantageLabel: promotion ? buildAdvantageSummary(promotion, currency) : redemption.codeSnapshot,
+    advantageLabel: promotion ? buildAdvantageSummary(promotion, currency, amountNet) : redemption.codeSnapshot,
   };
 }
 

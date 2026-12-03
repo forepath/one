@@ -5,7 +5,8 @@ import { DunningStatisticsService } from './dunning-statistics.service';
 describe('DunningStatisticsService', () => {
   const query = jest.fn();
   const levels = { getLevels: jest.fn().mockResolvedValue([{ level: 1 }, { level: 2 }, { level: 3 }]) };
-  const service = new DunningStatisticsService({ query } as never, levels as never);
+  const fx = { functionalCurrency: jest.fn(() => 'EUR') };
+  const service = new DunningStatisticsService({ query } as never, levels as never, fx as never);
 
   beforeEach(() => query.mockReset());
 
@@ -20,11 +21,16 @@ describe('DunningStatisticsService', () => {
           written_off: '395',
         },
       ])
+      .mockResolvedValueOnce([{ currency: 'USD', amount: '12.5' }])
       .mockResolvedValueOnce([
         { bucket: 'paused', level: null, count: '1', amount: '50' },
         { bucket: 'level', level: 2, count: '2', amount: '700' },
         { bucket: 'overdue', level: null, count: '4', amount: '100' },
         { bucket: 'level', level: 1, count: '1', amount: '20' },
+      ])
+      .mockResolvedValueOnce([
+        { currency: 'USD', amount: '100' },
+        { currency: 'CHF', amount: '40' },
       ]);
 
     const result = await runWithTenantId('decabill', () =>
@@ -51,16 +57,25 @@ describe('DunningStatisticsService', () => {
       ['paused', null],
     ]);
     expect(result.levelCount).toBe(3);
+    expect(result.currency).toBe('EUR');
+    expect(result.unconverted).toEqual([
+      { currency: 'CHF', amount: 40 },
+      { currency: 'USD', amount: 112.5 },
+    ]);
 
     // Tenant first; the customer filter is a bind value, never interpolated.
     expect(query.mock.calls[0][1]).toEqual([
       'decabill',
       expect.any(Date),
       expect.any(Date),
+      'EUR',
       '5e2b32a6-9141-47d4-9ced-187a12a05bed',
     ]);
-    expect(query.mock.calls[0][0]).toContain('i.user_id = $4');
-    expect(query.mock.calls[1][1]).toEqual(['decabill', '5e2b32a6-9141-47d4-9ced-187a12a05bed']);
+    expect(query.mock.calls[0][0]).toContain('i.user_id = $5');
+    expect(query.mock.calls[0][0]).toContain('billing_fx_convert(s.amount');
+    expect(query.mock.calls[1][0]).toContain('IS NULL');
+    expect(query.mock.calls[2][1]).toEqual(['decabill', 'EUR', '5e2b32a6-9141-47d4-9ced-187a12a05bed']);
+    expect(query.mock.calls[2][0]).toContain('billing_fx_convert(i.balance_due');
   });
 
   it('only truncates by whitelisted units', async () => {
@@ -71,6 +86,6 @@ describe('DunningStatisticsService', () => {
     );
 
     expect(query.mock.calls[0][0]).toContain("DATE_TRUNC('month'");
-    expect(query.mock.calls[0][1]).toHaveLength(3);
+    expect(query.mock.calls[0][1]).toHaveLength(4);
   });
 });

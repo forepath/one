@@ -2,6 +2,7 @@ import { parseConfiguredTenants, runWithTenantId } from '@forepath/shared/backen
 import { isOtelEffectivelyEnabled, resolveOtelRuntimeConfig, setGauge } from '@forepath/shared/backend/util-otel';
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 
+import { AccountingFxService } from '../accounting/services/accounting-fx.service';
 import { InvoiceStatus, OPEN_OVERDUE_INVOICE_STATUSES } from '../constants/invoice-status.constants';
 import { SubscriptionStatus } from '../entities/subscription.entity';
 import { ProjectStatus, ProjectTicketStatus } from '../projects/entities/project.enums';
@@ -30,6 +31,7 @@ export class BillingMetricsCollectorService implements OnModuleInit, OnModuleDes
     private readonly projectsRepository: ProjectsRepository,
     private readonly projectTicketsRepository: ProjectTicketsRepository,
     private readonly projectTimeEntriesRepository: ProjectTimeEntriesRepository,
+    private readonly fx: AccountingFxService,
   ) {}
 
   onModuleInit(): void {
@@ -73,23 +75,32 @@ export class BillingMetricsCollectorService implements OnModuleInit, OnModuleDes
             tenant_id: tenantId,
           });
 
-          const openOverdue = await this.invoicesRepository.findGlobalOpenOverdueSummary();
+          // Amounts in the tenant's functional currency (today's rate); balances without a rate are left out.
+          const currency = this.fx.functionalCurrency();
+          const openOverdue = await this.invoicesRepository.findGlobalOpenOverdueSummary(currency);
 
           setGauge(METER_NAME, 'decabill.invoices.open_total', openOverdue.totalBalance, {
             tenant_id: tenantId,
+            currency,
           });
 
           const userIdsWithUnbilled = await this.openPositionsRepository.findDistinctUserIdsWithUnbilled();
+          // Unbilled usage is in the subscription currencies: converted into the functional currency at today's rate.
+          const unbilledBatch = this.fx.batch(currency);
+          const today = new Date().toISOString().slice(0, 10);
           let unbilledTotal = 0;
 
           for (const userId of userIdsWithUnbilled) {
-            unbilledTotal += await this.invoiceCreationService.getUnbilledTotalForUser(userId);
+            for (const entry of await this.invoiceCreationService.getUnbilledTotalsForUser(userId)) {
+              unbilledTotal += (await unbilledBatch.convert(entry.amount, entry.currency, today)) ?? 0;
+            }
           }
 
           unbilledTotal = Math.round(unbilledTotal * 100) / 100;
 
           setGauge(METER_NAME, 'decabill.open_positions.unbilled_total', unbilledTotal, {
             tenant_id: tenantId,
+            currency,
           });
           setGauge(METER_NAME, 'decabill.open_positions.unbilled_users', userIdsWithUnbilled.length, {
             tenant_id: tenantId,

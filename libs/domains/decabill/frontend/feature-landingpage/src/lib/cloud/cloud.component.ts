@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  effect,
   ElementRef,
   inject,
   LOCALE_ID,
@@ -16,8 +17,14 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { Meta, Title } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import type { PublicServicePlanOffering } from '@forepath/decabill/frontend/data-access-portal';
-import { formatPublicOfferingPrice, ServicePlansFacade } from '@forepath/decabill/frontend/data-access-portal';
 import {
+  formatPublicOfferingAmount,
+  formatPublicOfferingPrice,
+  ServicePlansFacade,
+  type PublicOfferingPriceDisplay,
+} from '@forepath/decabill/frontend/data-access-portal';
+import {
+  LandingCurrencyService,
   SharedContactPersonComponent,
   SharedHeroMascotComponent,
   SharedMarkStackComponent,
@@ -62,6 +69,7 @@ export class PortalCloudComponent implements OnInit, AfterViewInit {
   private readonly locale = inject(LOCALE_ID);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly landingCurrency = inject(LandingCurrencyService);
 
   @ViewChild('plansCarousel') plansCarousel!: ElementRef<HTMLDivElement>;
 
@@ -145,11 +153,18 @@ export class PortalCloudComponent implements OnInit, AfterViewInit {
         }),
       ),
     );
+  }
 
-    if (isPlatformBrowser(this.platformId)) {
-      this.servicePlansFacade.loadCheapestServicePlanOffering();
-      this.servicePlansFacade.loadServicePlans();
-    }
+  constructor() {
+    // Prices in the visitor's currency (none chosen: the tenant default); reloaded when the choice changes.
+    effect(() => {
+      const currency = this.landingCurrency.selected() ?? undefined;
+
+      if (isPlatformBrowser(this.platformId)) {
+        this.servicePlansFacade.loadCheapestServicePlanOffering(undefined, currency);
+        this.servicePlansFacade.loadServicePlans(currency ? { currency } : undefined);
+      }
+    });
   }
 
   ngAfterViewInit(): void {
@@ -196,6 +211,11 @@ export class PortalCloudComponent implements OnInit, AfterViewInit {
   }
 
   formatPublicOfferingPrice = formatPublicOfferingPrice;
+
+  /** `€12.34` / `$12.34` / `CHF 12.34` in the page locale. */
+  formatPriceAmount(price: PublicOfferingPriceDisplay): string {
+    return formatPublicOfferingAmount(price.amount ?? 0, price.currency, this.locale);
+  }
 
   syncPlansScrollState(): void {
     const el = this.plansCarousel?.nativeElement;

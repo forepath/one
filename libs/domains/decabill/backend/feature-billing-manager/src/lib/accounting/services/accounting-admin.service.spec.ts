@@ -584,7 +584,12 @@ describe('AccountingAdminService', () => {
         ['fa-1'],
         '2026-01-01',
         '2026-12-31',
+        'EUR',
       ]);
+      expect(dataSource.query).toHaveBeenCalledWith(
+        expect.stringContaining('billing_fx_convert(amount, currency, $4, booking_date)'),
+        expect.anything(),
+      );
       expect(stats.kpis).toEqual({
         accounts: 1,
         transactions: 4,
@@ -592,6 +597,73 @@ describe('AccountingAdminService', () => {
         unmatched: 1,
         balance: 100.5,
       });
+      expect(stats.currency).toBe('EUR');
+      expect(stats.unconverted).toEqual([]);
+    });
+
+    it('converts balances of foreign-currency accounts at today and lists flows and balances without a rate', async () => {
+      const fx = {
+        batch: jest.fn((target: string) => {
+          const missing = new Map<string, number>();
+
+          return {
+            currency: target,
+            sum: jest.fn(async (items: Array<{ amount: number | string; currency: string; date: string }>) => {
+              let total = 0;
+
+              for (const item of items) {
+                if (item.currency === target) total += Number(item.amount);
+                else if (item.currency === 'USD') total += Number(item.amount) / 1.25;
+                else missing.set(item.currency, (missing.get(item.currency) ?? 0) + Number(item.amount));
+              }
+
+              return Math.round(total * 100) / 100;
+            }),
+            unconverted: () => [...missing.entries()].map(([currency, amount]) => ({ currency, amount })),
+          };
+        }),
+      };
+      const withFx = new AccountingAdminService(
+        dataSource as never,
+        config as never,
+        charts as never,
+        fiscalYears as never,
+        journal as never,
+        reports as never,
+        reconciliation as never,
+        auditLog as never,
+        fileStorage as never,
+        storedFileRegistry as never,
+        references as never,
+        fx as never,
+      );
+
+      financialAccounts = [
+        { ...financialAccounts[0] },
+        { id: 'fa-usd', tenantId: 'acme', name: 'USD', currency: 'USD', lastClosingBalance: '125.00' },
+        { id: 'fa-chf', tenantId: 'acme', name: 'CHF', currency: 'CHF', lastClosingBalance: '40.00' },
+      ];
+      dataSource.query.mockImplementation(async (sql: string) =>
+        sql.includes('IS NULL') ? [{ currency: 'CHF', amount: 10 }] : [],
+      );
+
+      const stats = await withFx.bankStatistics(tenantScope, '2026-01-01', '2026-12-31');
+
+      expect(fx.batch).toHaveBeenCalledWith('EUR');
+      expect(stats.kpis.balance).toBe(200.5);
+      expect(stats.unconverted).toEqual([{ currency: 'CHF', amount: 50 }]);
+    });
+
+    it('leaves foreign balances out without the FX service', async () => {
+      financialAccounts = [
+        { ...financialAccounts[0] },
+        { id: 'fa-usd', tenantId: 'acme', name: 'USD', currency: 'USD', lastClosingBalance: '125.00' },
+      ];
+
+      const stats = await service.bankStatistics(tenantScope, '2026-01-01', '2026-12-31');
+
+      expect(stats.kpis.balance).toBe(100.5);
+      expect(stats.unconverted).toEqual([{ currency: 'USD', amount: 125 }]);
     });
 
     it('does not query flows without visible accounts', async () => {

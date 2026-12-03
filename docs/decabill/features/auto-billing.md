@@ -28,7 +28,7 @@ Dynamic processors that do not support auto-pay must return `supportsAutoPayment
 ## Setup and enable flow
 
 1. Customer profile must be **complete** (same required fields as ordering/invoicing)
-2. `POST /customer-profile/auto-billing/setup` → hosted setup URL
+2. `POST /customer-profile/auto-billing/setup` → hosted setup URL (setup session in the customer's billing currency)
 3. Customer completes setup and returns to `/subscriptions?profile=true&autoBilling=setup_success`; the UI shows a waiting message until the inbound webhook stores the default payment method and emits `payment_method.attached` (local Stripe CLI forwarding required for that step)
 4. `POST /customer-profile/auto-billing/enable` (requires complete profile + PM on file)
 5. Open invoices are scheduled for auto-pay; new issues are scheduled on issuance
@@ -47,6 +47,8 @@ Checkout payments also set `setup_future_usage=off_session` so successful Checko
 | `scheduled` / `exhausted` / `canceled` / `idle` / `succeeded` | Allowed when otherwise payable |
 
 **Retries:** max 3 attempts, immediate, then +1 day, then +3 days (`BILLING_AUTO_PAYMENT_RETRY_DELAY_1_MS`, `BILLING_AUTO_PAYMENT_RETRY_DELAY_2_MS`). Pending / SCA off-session results stay `in_progress` with a safety `autoPaymentNextRetryAt` (`BILLING_AUTO_PAYMENT_PENDING_SAFETY_DELAY_MS`, default 15 minutes); after that window the coordinator releases them to `retrying`. After exhaustion, `payment.auto_exhausted` is published and manual pay unlocks.
+
+Off-session charges use the invoice currency. Invoices below the EUR minimum payable amount (other currencies at today's rate) or, for Stripe, below Stripe's minimum charge of the invoice currency are not scheduled (scheduled ones are canceled); see [Payment Processing](./payment-processing.md#minimum-charge-amounts).
 
 **Jobs:** `invoice-auto-payment.coordinator` / `.unit` (interval `INVOICE_AUTO_PAYMENT_SCHEDULER_INTERVAL`, default 60s). Claims use an optimistic `UPDATE … WHERE status IN (scheduled, retrying)`.
 

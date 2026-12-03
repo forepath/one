@@ -13,10 +13,13 @@ import {
   Query,
   Req,
   StreamableFile,
+  HttpCode,
 } from '@nestjs/common';
 
 import type { PaginatedBillingAuditLogsResponseDto } from '../../dto/admin-billing.dto';
 import { MarkDocumentSentDto } from '../../dto/document-delivery.dto';
+import { SpoolDownloadService } from '../../spooler/spool-download.service';
+import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
 import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import {
   AcceptAdminOfferDto,
@@ -40,6 +43,7 @@ export class AdminOffersController {
   constructor(
     private readonly offersAdminService: OffersAdminService,
     private readonly offerStatisticsQueryService: OfferStatisticsQueryService,
+    private readonly spoolDownloads: SpoolDownloadService,
   ) {}
 
   @Get()
@@ -173,6 +177,17 @@ export class AdminOffersController {
     @Req() req: AdminRequest,
   ): Promise<AdminOfferDetailResponseDto> {
     return await this.offersAdminService.decline(id, getUserFromRequest(req)?.userId, dto);
+  }
+
+  /** Spools the offer PDF (console); downloaded from the spooler once the job completed. */
+  @Post(':id/pdf/spool')
+  @RequireScopes('offers:admin', 'spooler:admin')
+  @HttpCode(202)
+  async spoolPdf(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Req() req: RequestWithUser,
+  ): Promise<SpoolJobResponseDto> {
+    return mapSpoolJob(await this.spoolDownloads.offerDocument(id, getUserFromRequest(req)?.userId));
   }
 
   @Get(':id/pdf')

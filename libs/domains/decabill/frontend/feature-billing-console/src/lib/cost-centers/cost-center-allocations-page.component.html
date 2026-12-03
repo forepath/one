@@ -1,0 +1,307 @@
+<div
+  class="accounting-page border-top d-flex flex-column flex-grow-1 min-h-0"
+  data-testid="cost-center-allocations-page"
+>
+  <fpc-page-header [title]="pageTitle">
+    <framework-cost-centers-tenant-switch fpcPageHeaderContext />
+  </fpc-page-header>
+  <framework-cost-centers-nav active="allocations" />
+  <fpc-summary-bar [columns]="4" data-testid="cost-center-allocations-summary">
+    <fpc-summary-card icon="shuffle" [label]="activeKeysLabel" [value]="keysFigure()" />
+    <fpc-summary-card icon="check2-circle" [label]="bookedRunsLabel" [value]="bookedRunsFigure()" />
+    <fpc-summary-card icon="clock-history" [label]="automaticRunsLabel" [value]="automaticRunsFigure()" />
+    <fpc-summary-card icon="calendar-check" [label]="lastPeriodLabel" [value]="lastPeriodFigure()" />
+  </fpc-summary-bar>
+
+  @if (mutationError(); as error) {
+    @if (!keyOpen() && !runOpen() && !confirmDeleteOpen() && !confirmReverseOpen()) {
+      <fpc-alert [flush]="true" variant="danger" [message]="error" />
+    }
+  }
+
+  <fpc-section-row class="flex-grow-1 min-h-0" [nowrap]="true">
+    <fpc-section-column class="d-flex">
+      <fpc-board-lane class="h-100">
+        <fpc-lane-header fpcBoardLaneHeader flush>
+          <span fpcLaneHeaderTitle>{{ keysTitle }}</span>
+        </fpc-lane-header>
+        <fpc-data-table
+          class="flex-grow-1 min-h-0"
+          [ariaLabel]="keysTitle"
+          [columns]="keyColumns"
+          [rows]="keys().data ?? []"
+          paging="client"
+          persistKey="decabill-cost-center-allocation-keys"
+          [loading]="keys().loading"
+          [error]="keys().error"
+          refreshable
+          (refresh)="reload()"
+          [rowMenu]="keyMenu"
+          (rowAction)="onKeyAction($event.row, $event.item.id)"
+          (rowActivate)="readOnly() ? null : openRun($event)"
+          emptyIcon="shuffle"
+          data-testid="cost-center-allocation-keys"
+        >
+          @if (!readOnly()) {
+            <fpc-button
+              fpcDataTableToolbar
+              variant="primary"
+              iconOnly
+              [disabled]="mutating()"
+              [title]="createLabel"
+              [ariaLabel]="createLabel"
+              (clicked)="openKey()"
+              data-testid="cost-center-allocation-create"
+            >
+              <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            </fpc-button>
+          }
+          <span fpcDataTableEmpty>
+            <fpc-empty-state
+              size="sm"
+              icon="shuffle"
+              i18n-message="@@featureCostCenterAllocations-emptyKeys"
+              message="No allocation keys. A key distributes the monthly expenses of a sender (for example IT or rent) to the cost centers that use it."
+            />
+          </span>
+        </fpc-data-table>
+      </fpc-board-lane>
+    </fpc-section-column>
+    <fpc-section-column class="d-flex">
+      <fpc-board-lane class="h-100">
+        <fpc-lane-header fpcBoardLaneHeader flush>
+          <span fpcLaneHeaderTitle>{{ runsTitle }}</span>
+        </fpc-lane-header>
+        <fpc-data-table
+          class="flex-grow-1 min-h-0"
+          [ariaLabel]="runsTitle"
+          [columns]="runColumns"
+          [rows]="runs().data?.items ?? []"
+          paging="server"
+          [total]="runs().data?.total ?? 0"
+          [(page)]="runsPaging.page"
+          [(pageSize)]="runsPaging.pageSize"
+          persistKey="decabill-cost-center-allocation-runs"
+          [loading]="runs().loading"
+          [error]="runs().error"
+          refreshable
+          (refresh)="runsPaging.reload()"
+          [rowMenu]="runMenu"
+          (rowAction)="onRunAction($event.row, $event.item.id)"
+          emptyIcon="clock-history"
+          data-testid="cost-center-allocation-runs"
+        >
+          <span fpcDataTableEmpty i18n="@@featureCostCenterAllocations-emptyRuns">No allocations booked yet.</span>
+        </fpc-data-table>
+      </fpc-board-lane>
+    </fpc-section-column>
+  </fpc-section-row>
+</div>
+
+<!-- Key editor -->
+<fpc-modal
+  [(open)]="keyOpen"
+  size="lg"
+  [title]="form.id ? editLabel : createLabel"
+  data-testid="cost-center-allocation-key-modal"
+>
+  @if (mutationError(); as error) {
+    <fpc-alert variant="danger" [message]="error" />
+  }
+  <div class="row g-3 mb-3">
+    <div class="col-sm-6">
+      <fpc-form-field forId="ccKeyName" i18n-label="@@featureCostCenterAllocations-name" label="Name" required>
+        <fpc-form-control
+          controlId="ccKeyName"
+          [(ngModel)]="form.name"
+          name="ccKeyName"
+          [maxLength]="120"
+          data-testid="cost-center-allocation-name"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-sm-6">
+      <fpc-form-field
+        forId="ccKeySender"
+        i18n-label="@@featureCostCenterAllocations-sender"
+        label="Sender (distributes its expenses)"
+        required
+      >
+        <framework-cost-center-select
+          inputId="ccKeySender"
+          [costCenterId]="form.sourceCostCenterId || null"
+          (costCenterIdChange)="form.sourceCostCenterId = $event ?? ''"
+          [viewTenantId]="viewTenantId()"
+          [emptyLabel]="searchCostCenterLabel"
+          data-testid="cost-center-allocation-sender"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+  <fpc-form-field forId="ccKeyDescription" i18n-label="@@featureCostCenters-description" label="Description">
+    <fpc-form-control
+      controlId="ccKeyDescription"
+      [(ngModel)]="form.description"
+      name="ccKeyDescription"
+      [maxLength]="500"
+    />
+  </fpc-form-field>
+
+  <h6 class="mt-3" i18n="@@featureCostCenterAllocations-receivers">Receivers</h6>
+  @for (share of form.shares; track $index; let i = $index) {
+    <div class="row g-2 align-items-end mb-2" data-testid="cost-center-allocation-share">
+      <div class="col-7">
+        <framework-cost-center-select
+          [inputId]="'ccShareCenter' + i"
+          [costCenterId]="share.costCenterId || null"
+          (costCenterIdChange)="share.costCenterId = $event ?? ''"
+          [viewTenantId]="viewTenantId()"
+          [emptyLabel]="searchCostCenterLabel"
+        />
+      </div>
+      <div class="col-3">
+        <fpc-form-control
+          inputType="number"
+          [controlId]="'ccSharePercent' + i"
+          [(ngModel)]="share.percent"
+          [name]="'ccSharePercent' + i"
+          placeholder="%"
+        />
+      </div>
+      <div class="col-2 text-end">
+        <fpc-button
+          variant="secondary"
+          size="sm"
+          iconOnly
+          [disabled]="form.shares.length <= 1"
+          (clicked)="removeShare(i)"
+          i18n-ariaLabel="@@featureCostCenterAllocations-removeShare"
+          ariaLabel="Remove receiver"
+        >
+          <i class="bi bi-trash" aria-hidden="true"></i>
+        </fpc-button>
+      </div>
+    </div>
+  }
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <fpc-button variant="secondary" size="sm" (clicked)="addShare()" data-testid="cost-center-allocation-add-share">
+      <i class="bi bi-plus-lg me-1" aria-hidden="true"></i
+      ><span i18n="@@featureCostCenterAllocations-addShare">Add receiver</span>
+    </fpc-button>
+    <span class="small" [class.text-danger]="shareTotal() !== 100">
+      <span i18n="@@featureCostCenterAllocations-total">Total</span> {{ shareTotal() }} %
+    </span>
+  </div>
+  <fpc-form-switch
+    switchId="ccKeyActive"
+    name="ccKeyActive"
+    [(ngModel)]="form.active"
+    i18n-label="@@featureCostCenterAllocations-activeSwitch"
+    label="Active (included in automatic runs)"
+  />
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="mutating() || !keyValid()"
+      [loading]="mutating()"
+      (clicked)="submitKey()"
+      data-testid="cost-center-allocation-save"
+      i18n="@@featureCostCenters-save"
+      >Save</fpc-button
+    >
+  </div>
+</fpc-modal>
+
+<!-- Run with preview -->
+<fpc-modal
+  [(open)]="runOpen"
+  size="lg"
+  [title]="runLabel + ': ' + (runKey()?.name ?? '')"
+  data-testid="cost-center-allocation-run-modal"
+>
+  @if (mutationError(); as error) {
+    <fpc-alert variant="danger" [message]="error" />
+  }
+  <fpc-form-field forId="ccRunPeriod" i18n-label="@@featureCostCenterAllocations-period" label="Month" required>
+    <fpc-form-control
+      controlId="ccRunPeriod"
+      inputType="month"
+      [(ngModel)]="period"
+      (ngModelChange)="loadPreview()"
+      name="ccRunPeriod"
+      data-testid="cost-center-allocation-period"
+    />
+  </fpc-form-field>
+  @if (preview().loading) {
+    <fpc-empty-state size="sm" loading />
+  } @else if (preview().error; as error) {
+    <fpc-alert variant="danger" [message]="error" />
+  } @else if (preview().data; as p) {
+    @if (p.bookedRunId) {
+      <fpc-alert
+        variant="warning"
+        i18n-message="@@featureCostCenterAllocations-alreadyBooked"
+        message="This month is already allocated with this key. Reverse that run to allocate again."
+      />
+    }
+    <table class="accounting-table" data-testid="cost-center-allocation-preview">
+      <thead>
+        <tr>
+          <th i18n="@@featureCostCenterAllocations-colReceiver">Cost center</th>
+          <th class="accounting-amount">%</th>
+          <th class="accounting-amount" i18n="@@featureCostCenterAllocations-colAmount">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (share of p.shares; track share.costCenterId) {
+          <tr>
+            <td>
+              <span class="font-monospace me-2">{{ share.number }}</span
+              >{{ share.name }}
+            </td>
+            <td class="accounting-amount">{{ share.percent }}</td>
+            <td class="accounting-amount">{{ money(share.amount) }}</td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="2" i18n="@@featureCostCenterAllocations-base">Sender expenses of the month</td>
+          <td class="accounting-amount" data-testid="cost-center-allocation-base">{{ money(p.baseAmount) }}</td>
+        </tr>
+      </tfoot>
+    </table>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="mutating() || !preview().data || !!preview().data?.bookedRunId || !preview().data?.baseAmount"
+      [loading]="mutating()"
+      (clicked)="submitRun()"
+      data-testid="cost-center-allocation-book"
+      i18n="@@featureCostCenterJournal-book"
+      >Book</fpc-button
+    >
+  </div>
+</fpc-modal>
+
+<fpc-confirm-dialog
+  [(open)]="confirmDeleteOpen"
+  i18n-title="@@featureCostCenterAllocations-deleteTitle"
+  title="Delete allocation key?"
+  [message]="mutationError() ?? ''"
+  [confirmLabel]="deleteLabel"
+  danger
+  [busy]="mutating()"
+  (confirmed)="runDelete()"
+/>
+<fpc-confirm-dialog
+  [(open)]="confirmReverseOpen"
+  i18n-title="@@featureCostCenterAllocations-reverseTitle"
+  title="Reverse allocation run?"
+  [message]="mutationError() ?? ''"
+  [confirmLabel]="reverseLabel"
+  danger
+  [busy]="mutating()"
+  (confirmed)="runReverse()"
+/>

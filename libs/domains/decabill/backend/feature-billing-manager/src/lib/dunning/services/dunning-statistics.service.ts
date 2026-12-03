@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
+import { AccountingFxService, type FxUnconverted } from '../../accounting/services/accounting-fx.service';
+import { fxConvertSql, mergeUnconverted, toUnconverted } from '../../utils/fx-report.util';
 import { fillMeterHistoryPeriodSeries } from '../../utils/meter-history-date.util';
 import { roundMoney } from '../../utils/settlement-state.util';
 import { getRequiredTenantId } from '../../utils/tenant-query.utils';
@@ -33,6 +35,10 @@ export interface DunningStatisticsDto {
   /** Snapshot of today's open receivables by dunning state (independent of the period). */
   byLevel: DunningStatisticsLevelBucket[];
   levelCount: number;
+  /** ISO 4217 code of every amount (functional currency: flows at `occurred_at`, open balances at today's rate). */
+  currency: string;
+  /** Amounts left out (no exchange rate), per original currency. */
+  unconverted: FxUnconverted[];
   from: string;
   to: string;
   groupBy: 'day' | 'month';
@@ -40,6 +46,8 @@ export interface DunningStatisticsDto {
 
 type SeriesKey = keyof Omit<DunningStatisticsSeriesPoint, 'period'>;
 
+/** Signed contribution of a settlement row to the dunning figures (reversals count negative), in its own currency. */
+const SETTLEMENT_SIGNED_AMOUNT = `CASE WHEN s.type IN ('interest_reversal', 'dunning_charge_reversal') THEN -s.amount ELSE s.amount END`;
 const BUCKET_ORDER: Record<DunningStatisticsLevelBucket['key'], number> = {
   overdue: 0,
   level: 1,
@@ -56,6 +64,7 @@ export class DunningStatisticsService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly levels: DunningLevelsService,
+    private readonly fx: AccountingFxService,
   ) {}
 
   async getStatistics(params: {
@@ -65,29 +74,40 @@ export class DunningStatisticsService {
     userId?: string;
   }): Promise<DunningStatisticsDto> {
     const tenantId = getRequiredTenantId();
+    const currency = this.fx.functionalCurrency();
     const trunc = params.groupBy === 'month' ? 'month' : 'day';
-    const seriesParams: unknown[] = [tenantId, params.from, params.to];
+    const seriesParams: unknown[] = [tenantId, params.from, params.to, currency];
     const seriesUser = params.userId ? `AND i.user_id = $${seriesParams.push(params.userId)}` : '';
-    const rows: Array<{ period: Date; interest: string; charges: string; recovered: string; written_off: string }> =
-      await this.dataSource.query(
-        `SELECT DATE_TRUNC('${trunc}', s.occurred_at) AS period,
-                SUM(CASE s.type WHEN 'default_interest' THEN s.amount WHEN 'interest_reversal' THEN -s.amount ELSE 0 END) AS interest,
-                SUM(CASE s.type WHEN 'dunning_charge' THEN s.amount WHEN 'dunning_charge_reversal' THEN -s.amount ELSE 0 END) AS charges,
-                SUM(CASE WHEN s.type = 'payment' AND s.source = 'collection' THEN s.amount ELSE 0 END) AS recovered,
-                SUM(CASE WHEN s.type = 'write_off' AND s.source = 'collection' THEN s.amount ELSE 0 END) AS written_off
-           FROM billing_document_settlements s
+    // Settlements carry the invoice currency; each converts at its own date (NULL without a rate: left out).
+    const amount = fxConvertSql('s.amount', 'COALESCE(s.currency, i.currency)', 'CAST(s.occurred_at AS date)', '$4');
+    const seriesFrom = `FROM billing_document_settlements s
            JOIN billing_invoices i ON i.id = s.document_id
            JOIN users u ON u.id = i.user_id
           WHERE s.document_type = 'invoice' AND u.tenant_id = $1
             AND s.occurred_at >= $2 AND s.occurred_at <= $3
             AND (s.type IN ('default_interest', 'interest_reversal', 'dunning_charge', 'dunning_charge_reversal')
                  OR (s.source = 'collection' AND s.type IN ('payment', 'write_off')))
-            ${seriesUser}
+            ${seriesUser}`;
+    const rows: Array<{ period: Date; interest: string; charges: string; recovered: string; written_off: string }> =
+      await this.dataSource.query(
+        `SELECT DATE_TRUNC('${trunc}', s.occurred_at) AS period,
+                COALESCE(SUM(CASE s.type WHEN 'default_interest' THEN ${amount} WHEN 'interest_reversal' THEN -${amount} ELSE 0 END), 0) AS interest,
+                COALESCE(SUM(CASE s.type WHEN 'dunning_charge' THEN ${amount} WHEN 'dunning_charge_reversal' THEN -${amount} ELSE 0 END), 0) AS charges,
+                COALESCE(SUM(CASE WHEN s.type = 'payment' AND s.source = 'collection' THEN ${amount} ELSE 0 END), 0) AS recovered,
+                COALESCE(SUM(CASE WHEN s.type = 'write_off' AND s.source = 'collection' THEN ${amount} ELSE 0 END), 0) AS written_off
+           ${seriesFrom}
           GROUP BY 1
           ORDER BY 1`,
         seriesParams,
       );
-    const sparse: DunningStatisticsSeriesPoint[] = rows.map((row) => ({
+    const seriesUnconverted: Array<{ currency: string; amount: string }> = await this.dataSource.query(
+      `SELECT UPPER(COALESCE(s.currency, i.currency)) AS currency, SUM(${SETTLEMENT_SIGNED_AMOUNT}) AS amount
+         ${seriesFrom}
+          AND ${amount} IS NULL
+        GROUP BY 1`,
+      seriesParams,
+    );
+    const sparse: DunningStatisticsSeriesPoint[] = (rows ?? []).map((row) => ({
       period: row.period instanceof Date ? row.period.toISOString().slice(0, 10) : String(row.period).slice(0, 10),
       interestCollected: roundMoney(Number(row.interest)),
       chargesCollected: roundMoney(Number(row.charges)),
@@ -104,6 +124,7 @@ export class DunningStatisticsService {
       collectionWrittenOff: 0,
     }));
     const sum = (key: SeriesKey) => roundMoney(sparse.reduce((total, point) => total + point[key], 0));
+    const open = await this.openByLevel(tenantId, currency, params.userId);
 
     return {
       series,
@@ -113,17 +134,33 @@ export class DunningStatisticsService {
         collectionRecovered: sum('collectionRecovered'),
         collectionWrittenOff: sum('collectionWrittenOff'),
       },
-      byLevel: await this.openByLevel(tenantId, params.userId),
+      byLevel: open.buckets,
       levelCount: (await this.levels.getLevels()).length,
+      currency,
+      // Collected amounts and open balances are different money: their left-out amounts add up.
+      unconverted: mergeUnconverted(toUnconverted(seriesUnconverted), open.unconverted),
       from,
       to,
       groupBy: params.groupBy,
     };
   }
 
-  private async openByLevel(tenantId: string, userId?: string): Promise<DunningStatisticsLevelBucket[]> {
-    const params: unknown[] = [tenantId];
+  /** Today's open balances by dunning state in `currency` (today's rate; balances without a rate are left out). */
+  private async openByLevel(
+    tenantId: string,
+    currency: string,
+    userId?: string,
+  ): Promise<{ buckets: DunningStatisticsLevelBucket[]; unconverted: FxUnconverted[] }> {
+    const params: unknown[] = [tenantId, currency];
     const userFilter = userId ? `AND i.user_id = $${params.push(userId)}` : '';
+    const balance = fxConvertSql('i.balance_due', 'i.currency', 'CURRENT_DATE', '$2');
+    const openFrom = `FROM billing_invoices i
+           JOIN users u ON u.id = i.user_id
+           LEFT JOIN billing_dunning_cases c ON c.invoice_id = i.id AND c.status <> 'closed'
+          WHERE u.tenant_id = $1
+            AND i.status IN ('issued', 'partially_paid', 'overdue') AND i.balance_due > 0
+            AND (i.status = 'overdue' OR c.id IS NOT NULL)
+            ${userFilter}`;
     const rows: Array<{ bucket: string; level: number | null; count: string; amount: string }> =
       await this.dataSource.query(
         `SELECT CASE
@@ -134,20 +171,20 @@ export class DunningStatisticsService {
                 END AS bucket,
                 CASE WHEN c.status = 'active' AND c.level > 0 THEN c.level ELSE NULL END AS level,
                 COUNT(*) AS count,
-                COALESCE(SUM(i.balance_due), 0) AS amount
-           FROM billing_invoices i
-           JOIN users u ON u.id = i.user_id
-           LEFT JOIN billing_dunning_cases c ON c.invoice_id = i.id AND c.status <> 'closed'
-          WHERE u.tenant_id = $1
-            AND i.status IN ('issued', 'partially_paid', 'overdue') AND i.balance_due > 0
-            AND (i.status = 'overdue' OR c.id IS NOT NULL)
-            ${userFilter}
+                COALESCE(SUM(${balance}), 0) AS amount
+           ${openFrom}
           GROUP BY 1, 2
           ORDER BY 1, 2`,
         params,
       );
-
-    return rows
+    const unconverted: Array<{ currency: string; amount: string }> = await this.dataSource.query(
+      `SELECT UPPER(i.currency) AS currency, SUM(i.balance_due) AS amount
+         ${openFrom}
+          AND ${balance} IS NULL
+        GROUP BY 1`,
+      params,
+    );
+    const buckets = (rows ?? [])
       .map((row) => ({
         key: row.bucket as DunningStatisticsLevelBucket['key'],
         level: row.level === null ? null : Number(row.level),
@@ -155,5 +192,7 @@ export class DunningStatisticsService {
         amount: roundMoney(Number(row.amount)),
       }))
       .sort((a, b) => BUCKET_ORDER[a.key] - BUCKET_ORDER[b.key] || (a.level ?? 0) - (b.level ?? 0));
+
+    return { buckets, unconverted: toUnconverted(unconverted) };
   }
 }

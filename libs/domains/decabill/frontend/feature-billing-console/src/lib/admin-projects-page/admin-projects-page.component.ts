@@ -37,6 +37,7 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { isKnownCurrency, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { firstValueFrom } from 'rxjs';
 
 import { BillingAdminUserSelectComponent } from '../billing-admin-user-select/billing-admin-user-select.component';
@@ -260,7 +261,8 @@ export class AdminProjectsPageComponent implements OnInit {
           hourlyRateNet: full.hourlyRateNet,
           pricingModel: full.pricingModel ?? 'hourly',
           priceLimitNet: full.priceLimitNet ?? null,
-          currency: full.currency,
+          // Only a known code is sent back (an older unknown code stays as stored: the API rejects unknown input).
+          ...(isKnownCurrency(normalizeCurrency(full.currency)) ? { currency: normalizeCurrency(full.currency) } : {}),
         };
         this.editTargetHoursInput = full.targetHours ?? null;
         showBillingModal(this.editModalOpen);

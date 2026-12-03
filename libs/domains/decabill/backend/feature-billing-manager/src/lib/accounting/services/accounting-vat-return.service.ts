@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
+import { neutralizeCsvCell } from '../bank-import/parsers/csv-injection.util';
 import {
   AccountingAccountRole as R,
   JournalEntryKind,
@@ -18,6 +19,7 @@ import { fromCents, toCents } from '../utils/accounting-money.util';
 import { AccountingChartService } from './accounting-chart.service';
 import { AccountingConfigService } from './accounting-config.service';
 import { AccountingFiscalYearService } from './accounting-fiscal-year.service';
+import { AccountingFxService } from './accounting-fx.service';
 import { AccountingJournalService } from './accounting-journal.service';
 
 interface BoxLine {
@@ -32,12 +34,28 @@ interface BoxLine {
   eu_vat_id: string | null;
   tax_rate: string | null;
   amount: string;
+  /** Posting / payment dates without an exchange rate (only when converting into the VAT currency). */
+  missing_dates?: string | null;
 }
+
+/** Conversion of journal amounts (functional currency) into the VAT currency; `null` = same currency. */
+interface VatConversion {
+  functional: string;
+  vat: string;
+}
+
+/** At most this many missing rate dates are named in the error. */
+const MAX_MISSING_DATES_LISTED = 20;
 
 /**
  * VAT returns of the active country profile, computed from the journal for manual filing. Output VAT follows the
  * configured basis (invoice = Soll, payment = Ist: share of each invoice paid in the period); input VAT always
  * follows the invoice. Submitting freezes the figures and locks the periods (Festschreibung).
+ *
+ * Figures are in the VAT currency of the country (`AccountingConfig.vatCurrency`). When the functional currency of the
+ * books differs, every journal line is converted at its posting date (payment basis: at the payment date) — lines of
+ * documents issued in the VAT currency itself keep their original amount — and a missing rate fails the computation
+ * with the dates it lacks instead of producing false figures.
  */
 @Injectable()
 export class AccountingVatReturnService {
@@ -47,7 +65,33 @@ export class AccountingVatReturnService {
     private readonly fiscalYears: AccountingFiscalYearService,
     private readonly journal: AccountingJournalService,
     private readonly charts: AccountingChartService,
+    private readonly fx: AccountingFxService,
   ) {}
+
+  /** Currency of newly computed returns (the VAT currency of the accounting country). */
+  vatCurrency(): string {
+    const cfg = this.config.getConfig();
+
+    return (cfg.vatCurrency || cfg.functionalCurrency || 'EUR').trim().toUpperCase();
+  }
+
+  private functionalCurrency(): string {
+    return (this.config.getConfig().functionalCurrency || 'EUR').trim().toUpperCase();
+  }
+
+  /** Returns computed before the currency was recorded are in the functional currency of the books. */
+  private withCurrency(row: AccountingVatReturnEntity): AccountingVatReturnEntity {
+    row.currency = (row.currency || this.functionalCurrency()).toUpperCase();
+
+    return row;
+  }
+
+  private conversion(): VatConversion | null {
+    const functional = this.functionalCurrency();
+    const vat = this.vatCurrency();
+
+    return functional === vat ? null : { functional, vat };
+  }
 
   definitions(): VatReturnDefinition[] {
     return this.config.getConfig().profile.vatReturns;
@@ -97,7 +141,39 @@ export class AccountingVatReturnService {
 
     const [items, total] = await qb.getManyAndCount();
 
-    return { items, total };
+    return { items: items.map((row) => this.withCurrency(row)), total };
+  }
+
+  /** CSV of a VAT return (boxes, then the detail rows) for manual filing; formula cells neutralized. */
+  async csvFile(id: string): Promise<{ content: Buffer; fileName: string; contentType: string }> {
+    const row = await this.get(id);
+    const def = this.definition(row.definitionKey);
+    // Figures converted into a VAT currency other than the ledger currency name it (trailing column); returns in the
+    // functional currency keep the original layout.
+    const currency = row.currency && row.currency !== this.functionalCurrency() ? [row.currency] : [];
+    const lines = [currency.length ? 'box;label;amount;currency' : 'box;label;amount'];
+
+    for (const box of def.boxes) {
+      lines.push(
+        [box.box, neutralizeCsvCell(box.label), String(row.figures[box.box] ?? 0).replace('.', ','), ...currency]
+          .map((v) => `"${v.replace(/"/g, '""')}"`)
+          .join(';'),
+      );
+    }
+
+    for (const detail of row.details ?? []) {
+      lines.push(
+        [...Object.values(detail).map((v) => neutralizeCsvCell(String(v))), ...currency]
+          .map((v) => `"${v.replace(/"/g, '""')}"`)
+          .join(';'),
+      );
+    }
+
+    return {
+      content: Buffer.from(`\uFEFF${lines.join('\r\n')}\r\n`, 'utf8'),
+      fileName: `${row.definitionKey}_${row.periodStart}_${row.periodEnd}.csv`,
+      contentType: 'text/csv; charset=utf-8',
+    };
   }
 
   async get(id: string): Promise<AccountingVatReturnEntity> {
@@ -107,7 +183,7 @@ export class AccountingVatReturnService {
       throw new NotFoundException('VAT return not found');
     }
 
-    return row;
+    return this.withCurrency(row);
   }
 
   /** Computes (or recomputes a draft) return for the period. */
@@ -141,6 +217,10 @@ export class AccountingVatReturnService {
     const manualValues = this.sanitizeManual(def, { ...(existing?.manualValues ?? {}), ...(input.manualValues ?? {}) });
     const { figures, details } = await this.calculate(def, input.periodStart, input.periodEnd, manualValues);
     const resultAmount = def.resultBox ? (figures[def.resultBox] ?? 0) : null;
+    const functionalResultAmount =
+      resultAmount !== null && this.conversion()
+        ? await this.functionalResult(def, input.periodStart, input.periodEnd, manualValues)
+        : null;
     const row = repo.create({
       ...(existing ?? {}),
       definitionKey: def.key,
@@ -152,6 +232,8 @@ export class AccountingVatReturnService {
       details,
       manualValues,
       resultAmount,
+      currency: this.vatCurrency(),
+      functionalResultAmount,
       computedAt: new Date(),
     });
 
@@ -181,6 +263,8 @@ export class AccountingVatReturnService {
       note: input.note ?? null,
       figures: recomputed.figures,
       details: recomputed.details,
+      currency: recomputed.currency ?? this.vatCurrency(),
+      functionalResultAmount: recomputed.functionalResultAmount ?? null,
     });
 
     return await this.get(id);
@@ -200,11 +284,41 @@ export class AccountingVatReturnService {
       throw new BadRequestException('Nothing to pay');
     }
 
+    const currency = (row.currency || this.functionalCurrency()).toUpperCase();
     const result = await this.dataSource.transaction(async (manager) => {
       const target = await this.fiscalYears.resolvePostingTarget(input.date, manager);
       const prepayments = await this.charts.requireAccountByRole(target.fiscalYear.chartId, R.VAT_PREPAYMENTS, manager);
       const bank = await this.charts.requireAccountByRole(target.fiscalYear.chartId, R.BANK, manager);
-      const cents = toCents(amount);
+      // The return (and its payment) is in the VAT currency: booked in the functional currency at the payment date's
+      // rate, keeping the original amount on the lines (400 without a rate, like any posting).
+      const foreign = currency !== this.functionalCurrency();
+      const conv = foreign ? await this.fx.convert(amount, currency, input.date, manager) : null;
+      const cents = toCents(conv ? conv.functionalAmount : amount);
+      const original = (sign: 1 | -1) =>
+        conv ? { originalAmount: sign * fromCents(toCents(amount)), originalCurrency: currency } : {};
+      // Paying the full result clears the return: the prepayment account takes the liability as booked (functional
+      // result at the posting dates' rates) and the difference to the payment at today's rate is an exchange
+      // difference (same roles as settlements).
+      const liabilityCents =
+        conv && row.functionalResultAmount != null && toCents(amount) === toCents(Number(row.resultAmount ?? 0))
+          ? toCents(Number(row.functionalResultAmount))
+          : cents;
+      const fxDiff = cents - liabilityCents;
+      const fxLines =
+        fxDiff === 0
+          ? []
+          : [
+              {
+                accountId: (
+                  await this.charts.requireAccountByRole(
+                    target.fiscalYear.chartId,
+                    fxDiff > 0 ? R.FX_LOSS : R.FX_GAIN,
+                    manager,
+                  )
+                ).id,
+                ...(fxDiff > 0 ? { debit: fromCents(fxDiff) } : { credit: fromCents(-fxDiff) }),
+              },
+            ];
 
       return await this.journal.post(
         {
@@ -217,9 +331,19 @@ export class AccountingVatReturnService {
           sourceEvent: 'payment',
           idempotencyKey: `vat_return:${row.id}:payment`,
           createdByUserId: userId,
+          ...(conv ? { currency, fxRate: conv.rate } : {}),
           lines: [
-            { accountId: prepayments.id, ...(cents > 0 ? { debit: fromCents(cents) } : { credit: fromCents(-cents) }) },
-            { accountId: bank.id, ...(cents > 0 ? { credit: fromCents(cents) } : { debit: fromCents(-cents) }) },
+            {
+              accountId: prepayments.id,
+              ...(liabilityCents > 0 ? { debit: fromCents(liabilityCents) } : { credit: fromCents(-liabilityCents) }),
+              ...original(1),
+            },
+            {
+              accountId: bank.id,
+              ...(cents > 0 ? { credit: fromCents(cents) } : { debit: fromCents(-cents) }),
+              ...original(-1),
+            },
+            ...fxLines,
           ],
           links: [{ linkType: JournalLinkType.VAT_RETURN, targetId: row.id, role: JournalLinkRole.SOURCE }],
         },
@@ -234,13 +358,58 @@ export class AccountingVatReturnService {
     return await this.get(id);
   }
 
+  /**
+   * Result of the return in the functional currency (the liability as booked): the same computation without
+   * conversion, manual boxes (entered in the VAT currency) converted at the period end. `null` without a rate.
+   */
+  private async functionalResult(
+    def: VatReturnDefinition,
+    from: string,
+    to: string,
+    manualValues: Record<string, number>,
+  ): Promise<number | null> {
+    const conversion = this.conversion();
+
+    if (!conversion || !def.resultBox) {
+      return null;
+    }
+
+    const manual: Record<string, number> = {};
+
+    for (const [box, value] of Object.entries(manualValues)) {
+      if (toCents(value) === 0) {
+        manual[box] = 0;
+        continue;
+      }
+
+      const rate = await this.fx.findRate(conversion.vat, to, conversion.functional);
+
+      if (!rate) {
+        return null;
+      }
+
+      manual[box] = fromCents(Math.round(toCents(value) / rate.rate));
+    }
+
+    const { figures } = await this.calculate(def, from, to, manual, null);
+
+    return figures[def.resultBox] ?? 0;
+  }
+
   async calculate(
     def: VatReturnDefinition,
     from: string,
     to: string,
     manualValues: Record<string, number>,
+    conversionOverride?: VatConversion | null,
   ): Promise<{ figures: Record<string, number>; details: Array<Record<string, unknown>> }> {
-    const lines = await this.boxLines(from, to);
+    const conversion = conversionOverride === undefined ? this.conversion() : conversionOverride;
+    const lines = await this.boxLines(from, to, conversion);
+
+    if (conversion) {
+      this.assertRates(lines, conversion);
+    }
+
     const figures: Record<string, number> = {};
     const add = (box: string | null, cents: number): void => {
       if (box) {
@@ -329,22 +498,55 @@ export class AccountingVatReturnService {
     return { figures, details };
   }
 
-  /** Journal lines with tax codes in [from, to], adjusted to the output basis. */
-  private async boxLines(from: string, to: string): Promise<BoxLine[]> {
+  /** Names the posting / payment dates without a rate (the return is not computed with gaps). */
+  private assertRates(lines: BoxLine[], conversion: VatConversion): void {
+    const dates = [
+      ...new Set(lines.flatMap((line) => (line.missing_dates ?? '').split(',').filter((d) => d.trim() !== ''))),
+    ].sort();
+
+    if (dates.length === 0) {
+      return;
+    }
+
+    const listed = dates.slice(0, MAX_MISSING_DATES_LISTED).join(', ');
+    const more = dates.length > MAX_MISSING_DATES_LISTED ? ` and ${dates.length - MAX_MISSING_DATES_LISTED} more` : '';
+
+    throw new BadRequestException(
+      `The VAT return is filed in ${conversion.vat} but the books are kept in ${conversion.functional}: no exchange rate (of at most 14 days before) for ${listed}${more}. Add the missing rates under exchange rates and compute again.`,
+    );
+  }
+
+  /**
+   * Journal lines with tax codes in [from, to], adjusted to the output basis. With a `conversion`, amounts are in the
+   * VAT currency (per line at its posting date; payment basis output: at the payment date) and each group names the
+   * dates without a rate in `missing_dates`; without one the statements are the original ones.
+   */
+  private async boxLines(from: string, to: string, conversion: VatConversion | null = null): Promise<BoxLine[]> {
     const basis = this.config.getConfig().vatBasis;
     const base = `
       SELECT tc.kind, l.tax_role, tc.base_box, tc.tax_box, tc.reverse_tax_box, tc.ec_sales_list, tc.oss,
              l.eu_country, l.eu_vat_id, l.tax_rate::text AS tax_rate`;
+    const params = conversion ? [from, to, conversion.functional, conversion.vat] : [from, to];
+    // Lines of documents in the VAT currency keep their exact original amount (signed like debit − credit).
+    const converted = (dateExpr: string) =>
+      `CASE WHEN UPPER(l.original_currency) = $4 AND l.original_amount IS NOT NULL
+              THEN SIGN(l.debit - l.credit) * ABS(l.original_amount)
+            ELSE billing_fx_convert(l.debit - l.credit, $3, $4, ${dateExpr}) END`;
+    const lineAmount = (dateExpr: string) =>
+      conversion
+        ? `SUM(${converted(dateExpr)})::text AS amount,
+           string_agg(DISTINCT CASE WHEN ${converted(dateExpr)} IS NULL THEN (${dateExpr})::text END, ',') AS missing_dates`
+        : `SUM(l.debit - l.credit)::text AS amount`;
 
     if (basis === VatBasis.INVOICE) {
       return await this.dataSource.query(
-        `${base}, SUM(l.debit - l.credit)::text AS amount
+        `${base}, ${lineAmount('e.posting_date')}
          FROM billing_accounting_journal_lines l
          JOIN billing_accounting_journal_entries e ON e.id = l.entry_id
          JOIN billing_accounting_tax_codes tc ON tc.id = l.tax_code_id
          WHERE e.posting_date >= $1 AND e.posting_date <= $2 AND l.tax_role IS NOT NULL
          GROUP BY tc.kind, l.tax_role, tc.base_box, tc.tax_box, tc.reverse_tax_box, tc.ec_sales_list, tc.oss, l.eu_country, l.eu_vat_id, l.tax_rate`,
-        [from, to],
+        params,
       );
     }
 
@@ -354,24 +556,31 @@ export class AccountingVatReturnService {
     // its VAT). Write-offs, discounts and other customer settlement corrections are not booked on their own: cash
     // that never came in was never declared. Other entries (manual, assets, …) count as booked.
     const inputLines: BoxLine[] = await this.dataSource.query(
-      `${base}, SUM(l.debit - l.credit)::text AS amount
+      `${base}, ${lineAmount('e.posting_date')}
        FROM billing_accounting_journal_lines l
        JOIN billing_accounting_journal_entries e ON e.id = l.entry_id
        JOIN billing_accounting_tax_codes tc ON tc.id = l.tax_code_id
        WHERE e.posting_date >= $1 AND e.posting_date <= $2 AND l.tax_role IS NOT NULL
          AND (tc.kind IN ('input', 'reverse_charge') OR e.source_type NOT IN ('invoice', 'credit_document', 'settlement'))
        GROUP BY tc.kind, l.tax_role, tc.base_box, tc.tax_box, tc.reverse_tax_box, tc.ec_sales_list, tc.oss, l.eu_country, l.eu_vat_id, l.tax_rate`,
-      [from, to],
+      params,
     );
+    // Converted: paid amounts per payment date, so each share is converted at the date the VAT arose.
+    const paidDate = conversion ? ', e.posting_date AS paid_on' : '';
+    const paidGroup = conversion ? ', e.posting_date' : '';
+    const outputAmount = conversion
+      ? `SUM(${converted('paid.paid_on')} * (paid.paid / NULLIF(totals.gross, 0)))::text AS amount,
+         string_agg(DISTINCT CASE WHEN ${converted('paid.paid_on')} IS NULL THEN paid.paid_on::text END, ',') AS missing_dates`
+      : `SUM((l.debit - l.credit) * (paid.paid / NULLIF(totals.gross, 0)))::text AS amount`;
     const outputLines: BoxLine[] = await this.dataSource.query(
       `WITH paid AS (
-         SELECT l.open_item_id, SUM(l.credit - l.debit) AS paid
+         SELECT l.open_item_id${paidDate}, SUM(l.credit - l.debit) AS paid
          FROM billing_accounting_journal_lines l JOIN billing_accounting_journal_entries e ON e.id = l.entry_id
          WHERE e.source_type = 'settlement' AND l.counterparty_type = 'customer' AND l.open_item_id IS NOT NULL
            AND e.posting_date >= $1 AND e.posting_date <= $2
            -- Dunning charges collected with a payment re-debit the receivable: the invoice's paid share stays at most 100 %.
            AND e.source_event IN ('payment', 'payment_reversal', 'refund', 'credit_transfer_in', 'default_interest', 'dunning_charge', 'interest_reversal', 'dunning_charge_reversal')
-         GROUP BY l.open_item_id
+         GROUP BY l.open_item_id${paidGroup}
        ), origin AS (
          SELECT DISTINCT ON (l.open_item_id) l.open_item_id, e.id AS entry_id
          FROM billing_accounting_journal_lines l JOIN billing_accounting_journal_entries e ON e.id = l.entry_id
@@ -384,14 +593,14 @@ export class AccountingVatReturnService {
          JOIN billing_accounting_journal_lines l ON l.entry_id = o.entry_id AND l.open_item_id = o.open_item_id
          GROUP BY o.open_item_id, o.entry_id
        )
-       ${base}, SUM((l.debit - l.credit) * (paid.paid / NULLIF(totals.gross, 0)))::text AS amount
+       ${base}, ${outputAmount}
        FROM paid
        JOIN totals ON totals.open_item_id = paid.open_item_id
        JOIN billing_accounting_journal_lines l ON l.entry_id = totals.entry_id
        JOIN billing_accounting_tax_codes tc ON tc.id = l.tax_code_id
        WHERE tc.kind IN ('output', 'exempt') AND l.tax_role IS NOT NULL
        GROUP BY tc.kind, l.tax_role, tc.base_box, tc.tax_box, tc.reverse_tax_box, tc.ec_sales_list, tc.oss, l.eu_country, l.eu_vat_id, l.tax_rate`,
-      [from, to],
+      params,
     );
 
     return [...inputLines, ...outputLines];

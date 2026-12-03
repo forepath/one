@@ -94,6 +94,26 @@ describe('buildMatchInput', () => {
     });
   });
 
+  it('keeps the payout a suggestion picked for an account target', () => {
+    expect(
+      buildMatchInput(
+        [
+          {
+            type: 'account',
+            id: '',
+            number: '',
+            accountNumber: '1460',
+            taxCode: '',
+            description: '',
+            amount: 92,
+            payoutTransactionId: 'po-1',
+          },
+        ],
+        false,
+      ).targets,
+    ).toEqual([{ type: 'account', accountNumber: '1460', amount: 92, payoutTransactionId: 'po-1' }]);
+  });
+
   it('sends a typed document number when no suggestion picked the id', () => {
     expect(
       buildMatchInput(
@@ -183,6 +203,32 @@ describe('AccountingBankingPageComponent', () => {
       key: 'transactions',
       params: expect.objectContaining({ limit: 25, offset: 0 }),
     });
+  });
+
+  it('formats the balance KPI and the flows in the statistics currency', () => {
+    const page = create();
+
+    (facade['bankStatistics$'] as BehaviorSubject<unknown>).next({
+      data: {
+        kpis: { accounts: 2, transactions: 1, reconciliationRate: 1, unmatched: 0, balance: 10 },
+        currency: 'CHF',
+        unconverted: [{ currency: 'USD', amount: 5 }],
+        flows: [{ month: '2026-01', inflow: 10, outflow: 2, count: 1 }],
+        statuses: [],
+        balances: [],
+      },
+      loading: false,
+      error: null,
+      loaded: true,
+    });
+
+    expect(page.statisticsCurrency()).toBe('CHF');
+    expect(page.money(10, page.statisticsCurrency())).toContain('CHF');
+
+    const formatter = (page.flowsChart()?.tooltip as { y?: { formatter?: (v: number) => string } } | undefined)?.y
+      ?.formatter;
+
+    expect(formatter?.(10)).toContain('CHF');
   });
 
   it('matches a transaction with the learn flag', () => {

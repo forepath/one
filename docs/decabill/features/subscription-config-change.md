@@ -76,6 +76,8 @@ Stuck `processing` rows are reclaimed once after `CONFIG_CHANGE_PROCESSING_TIMEO
 
 Rounding and tax follow `TaxCalculationService` (half-up to 2 decimals; net → tax → gross). Active promotions carry over; discounts apply to net before tax.
 
+All amounts are in the **subscription currency** (preview `amounts.currency`, the disclaimer snapshot and the adjustment open positions; EUR for EUR subscriptions regardless of `BILLING_DEFAULT_CURRENCY`). Subscriptions in other currencies price the new server type at their frozen rate (see [Subscription currency](./subscriptions.md#subscription-currency)) and added addons on the same frozen basis (explicit addon price, else EUR price × the subscription's frozen rate, or the rate frozen on the change at submit when the basis has none; preview and provisioning use the identical rate); amounts round to the currency's minor units and the "worth billing" floor is one unit of its smallest coin.
+
 Settlement is implemented via shared `SubscriptionConfigChangeBillingService.applySettlement` (also used by [automatic daily price recalculation](./automatic-price-recalculation.md) with `price_recalc_*` source refs and credit reason). Prepaid branching uses `hasUnbilledPeriodChargeForSubscription` (unbilled OP with `adjustment_net IS NULL`), not “any open position.”
 
 **Recurring billing authority:** After any step commits to item/addon snapshots, subsequent period charges use those committed prices **even if** the config-change row ends `failed`.

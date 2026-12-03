@@ -16,6 +16,7 @@ import {
   AdminCustomerProfilesService,
   BillingCapabilitiesFacade,
   type AdminCustomerProfileListItem,
+  type CustomerCurrencyBlocker,
   type CustomerTrustLevel,
   type CustomerTrustScoreDetail,
   type CustomerTrustScoreFactor,
@@ -46,7 +47,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { BillingAdminUserSelectComponent } from '../billing-admin-user-select/billing-admin-user-select.component';
 import { BILLING_COUNTRY_OPTIONS, DEFAULT_BILLING_COUNTRY_CODE, withOptionalCountry } from '../billing-country-options';
-import { formatBillingDate } from '../billing-format';
+import { DEFAULT_BILLING_CURRENCY, formatBillingDate } from '../billing-format';
 import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import {
   getCustomerTrustLevelIconClass,
@@ -61,6 +62,7 @@ import {
 import { DeliveryPreferenceFieldComponent } from '../document-delivery/delivery-preference-field.component';
 import { EinvoiceSettingsFieldsComponent } from '../einvoice/einvoice-settings-fields.component';
 import { einvoiceSettingsPayload, isEinvoiceEndpointValid } from '../einvoice/einvoice-settings.util';
+import { BillingCurrencyFieldComponent } from '../shared/billing-currency-field.component';
 import {
   DB_DL_DELETE,
   dbBulkSummary,
@@ -78,6 +80,7 @@ import { trustState } from '../shared/table-states';
   standalone: true,
   imports: [
     DeliveryPreferenceFieldComponent,
+    BillingCurrencyFieldComponent,
     FpcFormTextDirective,
     CommonModule,
     FormsModule,
@@ -208,6 +211,14 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
       priority: 3,
     },
     {
+      id: 'currency',
+      label: $localize`:@@featureAdminProfiles-colCurrency:Currency`,
+      value: (profile) => profile.effectiveCurrency ?? '',
+      mono: true,
+      priority: 3,
+      hidden: true,
+    },
+    {
       id: 'updated',
       label: $localize`:@@featureAdminProfiles-colUpdated:Updated`,
       value: (profile) => profile.updatedAt,
@@ -275,6 +286,11 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
     vatIdValidationStatus?: VatIdValidationStatus;
     vatIdValidatedAt?: string | null;
   } = this.emptyEditForm();
+  /** Billing currency in the edit form (effective currency; changed via its own endpoint, only while nothing is open). */
+  editCurrency = DEFAULT_BILLING_CURRENCY;
+  editCurrencyInitial = DEFAULT_BILLING_CURRENCY;
+  editCurrencyChangeable = true;
+  editCurrencyBlockers: CustomerCurrencyBlocker[] = [];
   profileToDelete: AdminCustomerProfileListItem | null = null;
   trustScoreProfile: AdminCustomerProfileListItem | null = null;
   customDataProfile: AdminCustomerProfileListItem | null = null;
@@ -372,6 +388,10 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
           einvoiceEndpoint: full.einvoiceEndpoint ?? '',
           preferredDeliveryChannel: full.preferredDeliveryChannel ?? 'email',
         };
+        this.editCurrency = full.effectiveCurrency || DEFAULT_BILLING_CURRENCY;
+        this.editCurrencyInitial = this.editCurrency;
+        this.editCurrencyChangeable = full.currencyChangeable !== false;
+        this.editCurrencyBlockers = full.currencyBlockers ?? [];
         showBillingModal(this.editModalOpen);
       },
     });
@@ -448,7 +468,15 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
 
     if (!isEinvoiceEndpointValid(dto.einvoiceEndpoint)) return;
 
-    this.facade.updateProfile(id, withOptionalCountry({ ...dto, ...einvoiceSettingsPayload(dto) }));
+    // The billing currency is only sent when it was changed (and may change: nothing open).
+    const currencyChanged = this.editCurrencyChangeable && this.editCurrency !== this.editCurrencyInitial;
+    const profile = withOptionalCountry({ ...dto, ...einvoiceSettingsPayload(dto) });
+
+    if (currencyChanged) {
+      this.facade.updateProfile(id, profile, this.editCurrency);
+    } else {
+      this.facade.updateProfile(id, profile);
+    }
   }
 
   submitCustomData(): void {

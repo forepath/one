@@ -218,3 +218,37 @@ describe('calculatePromotionOverlapDiscount', () => {
     expect(calculatePromotionOverlapDiscount(126.39, chargeStart, chargeEnd, benefitStart, benefitEnd)).toBe(4.21);
   });
 });
+
+describe('fixed amounts in other currencies', () => {
+  const fixed = {
+    advantageType: PromotionAdvantageType.FIXED_AMOUNT_NET,
+    advantageConfig: { amountNet: 10 } as FixedAmountAdvantageConfig,
+  } as never;
+
+  it('keeps the EUR defaults unchanged', () => {
+    expect(buildAdvantageSummary(fixed)).toBe('10.00 EUR credit');
+    expect(buildAdvantageAmounts(fixed)).toEqual({ amountNet: 10, currency: 'EUR' });
+    expect(computeBenefitWindow(fixed, new Date('2026-01-01T00:00:00Z')).remainingAmountNet).toBe(10);
+  });
+
+  it('uses the amount in the given currency', () => {
+    expect(buildAdvantageSummary(fixed, 'USD', 11.5)).toBe('11.50 USD credit');
+    expect(buildAdvantageAmounts(fixed, 'USD', 11.5)).toEqual({ amountNet: 11.5, currency: 'USD' });
+    expect(computeBenefitWindow(fixed, new Date('2026-01-01T00:00:00Z'), 11.5).remainingAmountNet).toBe(11.5);
+  });
+
+  it('labels a redemption in its own currency (EUR for rows without one)', () => {
+    const redemption = {
+      codeSnapshot: 'SAVE10',
+      benefitStartsAt: new Date('2026-01-01T00:00:00Z'),
+      remainingAmountNet: '5.0000',
+      currency: 'GBP',
+      promotion: fixed,
+    } as never;
+
+    expect(buildActivePromotionDisplay(redemption, undefined, 8.5).advantageLabel).toBe('8.50 GBP credit');
+    expect(
+      buildActivePromotionDisplay({ ...(redemption as object), currency: undefined } as never).advantageLabel,
+    ).toBe('10.00 EUR credit');
+  });
+});

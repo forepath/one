@@ -71,8 +71,13 @@ export class AdminCustomerProfilesFacade {
     this.store.dispatch(createAdminCustomerProfile({ dto }));
   }
 
-  updateProfile(id: string, dto: CustomerProfileDto): void {
-    this.store.dispatch(updateAdminCustomerProfile({ id, dto }));
+  /** Saves the profile; with `currency` (`null` = tenant default) the billing currency is changed afterwards. */
+  updateProfile(id: string, dto: CustomerProfileDto, currency?: string | null): void {
+    this.store.dispatch(
+      currency === undefined
+        ? updateAdminCustomerProfile({ id, dto })
+        : updateAdminCustomerProfile({ id, dto, currency }),
+    );
   }
 
   deleteProfile(id: string): void {

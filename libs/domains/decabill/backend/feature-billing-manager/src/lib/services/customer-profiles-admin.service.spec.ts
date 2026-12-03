@@ -39,6 +39,11 @@ describe('CustomerProfilesAdminService', () => {
       revoked: 0,
     }),
   };
+  const customerCurrencyService = {
+    openItems: jest.fn().mockResolvedValue([]),
+    tenantDefaultCurrency: jest.fn(() => 'EUR'),
+    change: jest.fn(),
+  };
   const service = new CustomerProfilesAdminService(
     customerProfilesRepository as never,
     customerProfilesService as never,
@@ -50,6 +55,7 @@ describe('CustomerProfilesAdminService', () => {
     datevDebtorAccountsRepository as never,
     billingSearchIndexService as never,
     offerProfileSummaryService as never,
+    customerCurrencyService as never,
   );
   const profile = {
     id: 'profile-1',
@@ -71,6 +77,8 @@ describe('CustomerProfilesAdminService', () => {
     customerProfilesService.upsert.mockReset();
     customerTrustScoreService.ensureFreshSnapshot.mockImplementation(async (value: unknown) => value);
     datevDebtorAccountsRepository.findByTenantAndUserId.mockResolvedValue(null);
+    customerCurrencyService.openItems.mockResolvedValue([]);
+    customerCurrencyService.tenantDefaultCurrency.mockReturnValue('EUR');
   });
 
   it('create rejects duplicate profile for user', async () => {
@@ -326,5 +334,50 @@ describe('CustomerProfilesAdminService', () => {
 
   it('rejects invalid custom data keys', async () => {
     await expect(service.addCustomData('profile-1', 'bad key!', 'x')).rejects.toThrow(BadRequestException);
+  });
+
+  it('getById returns the tenant default currency (EUR) and changeability', async () => {
+    customerProfilesRepository.findByIdOrThrow.mockResolvedValue({ ...profile, billingCurrency: null });
+
+    const result = await service.getById('profile-1');
+
+    expect(result).toEqual(
+      expect.objectContaining({
+        billingCurrency: null,
+        effectiveCurrency: 'EUR',
+        currencyChangeable: true,
+        currencyBlockers: [],
+      }),
+    );
+  });
+
+  it('getById lists what blocks a currency change', async () => {
+    customerProfilesRepository.findByIdOrThrow.mockResolvedValue({ ...profile, billingCurrency: 'CHF' });
+    customerCurrencyService.openItems.mockResolvedValue([{ reason: 'open_positions', count: 3 }]);
+
+    const result = await service.getById('profile-1');
+
+    expect(result.effectiveCurrency).toBe('CHF');
+    expect(result.currencyChangeable).toBe(false);
+    expect(result.currencyBlockers).toEqual([{ reason: 'open_positions', count: 3 }]);
+  });
+
+  it('changeCurrency changes the currency of the profile user and returns the detail', async () => {
+    customerProfilesRepository.findByIdOrThrow.mockResolvedValue({ ...profile, billingCurrency: 'USD' });
+    customerCurrencyService.change.mockResolvedValue('USD');
+
+    const result = await service.changeCurrency('profile-1', 'USD');
+
+    expect(customerCurrencyService.change).toHaveBeenCalledWith('user-1', 'USD');
+    expect(result.effectiveCurrency).toBe('USD');
+  });
+
+  it('list items carry the effective currency', async () => {
+    customerProfilesRepository.findAll.mockResolvedValue({ items: [{ ...profile, billingCurrency: null }], total: 1 });
+    customerCurrencyService.tenantDefaultCurrency.mockReturnValue('CHF');
+
+    const result = await service.list(10, 0);
+
+    expect(result.items[0]).toEqual(expect.objectContaining({ billingCurrency: null, effectiveCurrency: 'CHF' }));
   });
 });

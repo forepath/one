@@ -1,7 +1,7 @@
 import { createHash } from 'crypto';
 
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { Brackets, DataSource, In, IsNull } from 'typeorm';
 
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
@@ -22,6 +22,7 @@ import type { AccountingViewScope } from '../utils/accounting-scope.util';
 import { AccountingChartService } from './accounting-chart.service';
 import { AccountingConfigService } from './accounting-config.service';
 import { AccountingFiscalYearService } from './accounting-fiscal-year.service';
+import { AccountingFxService, type FxUnconverted } from './accounting-fx.service';
 import { AccountingJournalService, type JournalLineInput } from './accounting-journal.service';
 import { AccountingReconciliationService } from './accounting-reconciliation.service';
 import { AccountingReferenceService } from './accounting-reference.service';
@@ -53,6 +54,7 @@ export class AccountingAdminService {
     private readonly fileStorage: FileStorageService,
     private readonly storedFileRegistry: StoredFileRegistryService,
     private readonly references: AccountingReferenceService,
+    @Optional() private readonly fx?: AccountingFxService,
   ) {}
 
   async overview(scope: AccountingViewScope) {
@@ -92,6 +94,7 @@ export class AccountingAdminService {
       startDate: cfg.startDate,
       fiscalYearStartMonth: cfg.fiscalYearStartMonth,
       functionalCurrency: cfg.functionalCurrency,
+      vatCurrency: cfg.vatCurrency ?? cfg.functionalCurrency,
       vatReturnPeriod: cfg.vatReturnPeriod,
       features: this.config
         .getFeatureAvailability()
@@ -691,21 +694,39 @@ export class AccountingAdminService {
     };
   }
 
+  /**
+   * Banking statistics. Accounts can be kept in other currencies than the books: flows convert into the functional
+   * currency at their booking date, the balance KPI at today's rate; amounts without a rate are left out and listed
+   * in `unconverted` (per currency, in that currency). `balances[]` stay in each account's own currency.
+   */
   async bankStatistics(scope: AccountingViewScope, from: string, to: string) {
+    const currency = (this.config.getConfig().functionalCurrency || 'EUR').trim().toUpperCase();
     const accounts = await this.listFinancialAccounts(scope);
     const ids = accounts.map((a) => a.id);
+    const window = `FROM billing_accounting_bank_transactions
+           WHERE financial_account_id = ANY($1) AND status = 'booked' AND match_status <> 'superseded'
+             AND booking_date >= $2 AND booking_date <= $3`;
+    const converted = `billing_fx_convert(amount, currency, $4, booking_date)`;
     const flows: Array<{ month: string; inflow: number; outflow: number; count: number }> = ids.length
       ? await this.dataSource.query(
           `SELECT to_char(date_trunc('month', booking_date), 'YYYY-MM') AS month,
-                  SUM(CASE WHEN amount > 0 THEN amount ELSE 0 END)::float AS inflow,
-                  SUM(CASE WHEN amount < 0 THEN -amount ELSE 0 END)::float AS outflow, COUNT(*)::int AS count
-           FROM billing_accounting_bank_transactions
-           WHERE financial_account_id = ANY($1) AND status = 'booked' AND match_status <> 'superseded'
-             AND booking_date >= $2 AND booking_date <= $3
+                  COALESCE(SUM(CASE WHEN amount > 0 THEN ${converted} ELSE 0 END), 0)::float AS inflow,
+                  COALESCE(SUM(CASE WHEN amount < 0 THEN -${converted} ELSE 0 END), 0)::float AS outflow,
+                  COUNT(*)::int AS count
+           ${window}
            GROUP BY 1 ORDER BY 1`,
-          [ids, from, to],
+          [ids, from, to, currency],
         )
       : [];
+    const unconvertedFlows: Array<{ currency: string; amount: number }> = ids.length
+      ? await this.dataSource.query(
+          `SELECT UPPER(currency) AS currency, SUM(ABS(amount))::float AS amount
+           ${window} AND ${converted} IS NULL
+           GROUP BY 1 ORDER BY 1`,
+          [ids, from, to, currency],
+        )
+      : [];
+    const balance = await this.convertBalances(accounts, currency);
     const statuses = await this.reconciliation.statusCounts(ids);
     const total = statuses.reduce((s, r) => s + r.count, 0);
     const reconciled = statuses
@@ -720,8 +741,13 @@ export class AccountingAdminService {
         unmatched: statuses
           .filter((s) => s.status === 'unmatched' || s.status === 'suggested')
           .reduce((s, r) => s + r.count, 0),
-        balance: accounts.reduce((s, a) => s + Number(a.lastClosingBalance ?? 0), 0),
+        balance: balance.total,
       },
+      currency,
+      unconverted: mergeUnconverted([
+        ...balance.unconverted,
+        ...unconvertedFlows.map((u) => ({ currency: u.currency, amount: Number(u.amount) })),
+      ]),
       flows,
       statuses,
       balances: accounts.map((a) => ({
@@ -732,6 +758,37 @@ export class AccountingAdminService {
         date: a.lastClosingDate,
       })),
     };
+  }
+
+  /** Sum of the accounts' last closing balances in `currency` at today's rate (open amounts). */
+  private async convertBalances(
+    accounts: AccountingFinancialAccountEntity[],
+    currency: string,
+  ): Promise<{ total: number; unconverted: FxUnconverted[] }> {
+    const withBalance = accounts.filter((a) => a.lastClosingBalance != null);
+
+    if (this.fx) {
+      const batch = this.fx.batch(currency);
+      const today = isoToday();
+      const total = await batch.sum(
+        withBalance.map((a) => ({ amount: a.lastClosingBalance ?? 0, currency: a.currency, date: today })),
+      );
+
+      return { total, unconverted: batch.unconverted() };
+    }
+
+    // No FX service (minimal module setups): only accounts already in the target currency can be summed.
+    let cents = 0;
+    const unconverted: FxUnconverted[] = [];
+
+    for (const a of withBalance) {
+      const cur = (a.currency || currency).trim().toUpperCase();
+
+      if (cur === currency) cents += toCents(Number(a.lastClosingBalance));
+      else unconverted.push({ currency: cur, amount: Number(a.lastClosingBalance) });
+    }
+
+    return { total: fromCents(cents), unconverted: mergeUnconverted(unconverted) };
   }
 
   private assertEntryVisible(entry: AccountingJournalEntryEntity, scope: AccountingViewScope): void {
@@ -751,4 +808,18 @@ export class AccountingAdminService {
 
     return requested === 'none' ? null : requested;
   }
+}
+
+/** Adds up unconverted amounts per currency (sorted by currency, zero sums dropped). */
+function mergeUnconverted(items: FxUnconverted[]): FxUnconverted[] {
+  const byCurrency = new Map<string, number>();
+
+  for (const item of items) {
+    byCurrency.set(item.currency, (byCurrency.get(item.currency) ?? 0) + toCents(item.amount));
+  }
+
+  return [...byCurrency.entries()]
+    .filter(([, cents]) => cents !== 0)
+    .map(([currency, cents]) => ({ currency, amount: fromCents(cents) }))
+    .sort((a, b) => a.currency.localeCompare(b.currency));
 }

@@ -21,6 +21,7 @@ import { CustomerProfilesRepository } from '../../repositories/customer-profiles
 import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { DocumentSettlementService } from '../../services/document-settlement.service';
+import { EurLimitService } from '../../services/eur-limit.service';
 import { ServiceSuspensionService } from '../../services/service-suspension.service';
 import { DocumentDeliveryService, type SpooledDeliveryChannel } from '../../spooler/document-delivery.service';
 import { CustomerTrustScoreService } from '../../trust-score/customer-trust-score.service';
@@ -115,7 +116,51 @@ export class DunningService {
     private readonly store: DunningCaseStore,
     @Optional() @Inject(DUNNING_ENQUEUE) private readonly enqueuer?: DunningEnqueuePort,
     @Optional() private readonly trustScore?: CustomerTrustScoreService,
+    @Optional() private readonly eurLimits?: EurLimitService,
   ) {}
+
+  /**
+   * Open balance in EUR for the `DUNNING_MIN_AMOUNT` limit (EUR): today's rate for foreign currencies, the
+   * unconverted amount without a rate (dunning is never skipped because a rate is missing).
+   */
+  private async balanceInEur(invoice: InvoiceEntity): Promise<number> {
+    const balance = Number(invoice.balanceDue);
+
+    return this.eurLimits
+      ? await this.eurLimits.toEurForComparison(balance, invoice.currency, 'dunning minimum')
+      : balance;
+  }
+
+  /** A EUR charge in the invoice currency at the notice date (0 without a rate, logged). */
+  private async eurChargeIn(
+    eurAmount: number,
+    invoice: InvoiceEntity,
+    noticeDate: string,
+    manager: EntityManager,
+    label: string,
+  ): Promise<number> {
+    if (eurAmount <= 0) {
+      return 0;
+    }
+
+    if ((invoice.currency ?? 'EUR').toUpperCase() === 'EUR') {
+      return eurAmount;
+    }
+
+    const converted = this.eurLimits
+      ? await this.eurLimits.eurToCurrency(eurAmount, invoice.currency, noticeDate, manager)
+      : null;
+
+    if (converted === null) {
+      this.logger.warn(
+        `Dunning ${label} of ${eurAmount.toFixed(2)} EUR left out for invoice ${invoice.id}: no ${invoice.currency.toUpperCase()} exchange rate on ${noticeDate}`,
+      );
+
+      return 0;
+    }
+
+    return converted;
+  }
 
   registerCollectionHandover(handler: CollectionHandoverHandler): void {
     this.collectionHandover = handler;
@@ -204,7 +249,7 @@ export class DunningService {
         cfg.mode === DunningMode.OFF ||
         invoice.status !== InvoiceStatus.OVERDUE ||
         !invoice.dueDate ||
-        Number(invoice.balanceDue) < cfg.minAmount ||
+        (await this.balanceInEur(invoice)) < cfg.minAmount ||
         profile?.dunningBlocked
       ) {
         return;
@@ -336,16 +381,26 @@ export class DunningService {
 
       const inDefault = !!locked.defaultSince && locked.defaultSince <= today;
       const waived = !!locked.chargesWaivedAt;
+      // Cost reimbursement (cap 5 EUR) and the § 288 (5) BGB flat fee (40 EUR) are EUR amounts: a foreign-currency
+      // invoice is charged their equivalent at the notice date. Without a rate the charge is left out (the flat fee
+      // then follows with a later notice).
       const cost =
-        !waived && next >= 2 ? Math.min(DUNNING_COST_REIMBURSEMENT_MAX, roundMoney(definition.costReimbursement)) : 0;
+        !waived && next >= 2
+          ? await this.eurChargeIn(
+              Math.min(DUNNING_COST_REIMBURSEMENT_MAX, roundMoney(definition.costReimbursement)),
+              fresh,
+              today,
+              manager,
+              'cost reimbursement',
+            )
+          : 0;
       const flatFee =
         !waived &&
         inDefault &&
         cfg.flatFeeBusiness &&
         locked.customerType === CustomerType.BUSINESS &&
-        !locked.flatFeeApplied &&
-        fresh.currency.toUpperCase() === 'EUR'
-          ? DUNNING_FLAT_FEE_AMOUNT
+        !locked.flatFeeApplied
+          ? await this.eurChargeIn(DUNNING_FLAT_FEE_AMOUNT, fresh, today, manager, 'flat fee')
           : 0;
 
       locked.feesTotal = roundMoney(Number(locked.feesTotal) + cost + flatFee);

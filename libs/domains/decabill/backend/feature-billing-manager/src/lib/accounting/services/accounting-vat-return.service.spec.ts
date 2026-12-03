@@ -12,6 +12,7 @@ describe('AccountingVatReturnService', () => {
     {} as never,
     {} as never,
     {} as never,
+    {} as never,
   );
   const ustva = DE_PROFILE.vatReturns.find((r) => r.key === 'DE-USTVA')!;
   const box = (
@@ -145,5 +146,276 @@ describe('AccountingVatReturnService', () => {
   it('derives month / quarter / year periods', () => {
     expect(service.periodBounds('quarter', '2026-11-20')).toEqual({ start: '2026-10-01', end: '2026-12-31' });
     expect(service.periodBounds('month', '2028-02-10')).toEqual({ start: '2028-02-01', end: '2028-02-29' });
+  });
+
+  describe('VAT currency', () => {
+    const rows = new Map<string, Record<string, unknown>>();
+    const repo = {
+      findOne: jest.fn(async ({ where }: { where: { id: string } }) => rows.get(where.id) ?? null),
+      update: jest.fn(async (id: string, patch: Record<string, unknown>) =>
+        rows.set(id, { ...rows.get(id), ...patch }),
+      ),
+    };
+    const journal = { post: jest.fn(async () => ({ entry: { id: 'je-pay' } })) };
+    const fx = {
+      convert: jest.fn(async (amount: number) => ({
+        rate: 0.8,
+        functionalAmount: Math.round((amount / 0.8) * 100) / 100,
+        rateDate: '2026-02-10',
+        source: 'ecb',
+      })),
+    };
+    const charts = { requireAccountByRole: jest.fn(async (_chart: string, role: string) => ({ id: `acc-${role}` })) };
+    const fiscalYears = { resolvePostingTarget: jest.fn(async () => ({ fiscalYear: { chartId: 'chart-1' } })) };
+    const query = jest.fn();
+    const ds = {
+      query,
+      getRepository: () => repo,
+      transaction: jest.fn(async (work: (m: unknown) => unknown) => await work({ marker: 'manager' })),
+    };
+    const make = (cfg: Record<string, unknown>) =>
+      new AccountingVatReturnService(
+        ds as never,
+        { getConfig: () => ({ profile: DE_PROFILE, vatBasis: 'invoice', ...cfg }) } as never,
+        fiscalYears as never,
+        journal as never,
+        charts as never,
+        fx as never,
+      );
+
+    beforeEach(() => {
+      rows.clear();
+      jest.clearAllMocks();
+      query.mockResolvedValue([]);
+    });
+
+    it('keeps the original statements when the functional currency is the VAT currency', async () => {
+      await make({ functionalCurrency: 'EUR', vatCurrency: 'EUR' }).calculate(ustva, '2026-01-01', '2026-01-31', {});
+      await make({ functionalCurrency: 'EUR', vatCurrency: 'EUR', vatBasis: 'payment' }).calculate(
+        ustva,
+        '2026-01-01',
+        '2026-01-31',
+        {},
+      );
+
+      for (const [sql, params] of query.mock.calls as Array<[string, unknown[]]>) {
+        expect(sql).not.toContain('billing_fx_convert');
+        expect(sql).not.toContain('missing_dates');
+        expect(params).toEqual(['2026-01-01', '2026-01-31']);
+      }
+
+      expect((query.mock.calls as Array<[string]>).some(([sql]) => sql.includes('GROUP BY l.open_item_id\n'))).toBe(
+        true,
+      );
+    });
+
+    it('converts every line into the VAT currency at its posting date (payment basis: per payment date)', async () => {
+      query.mockResolvedValue([
+        box(TaxCodeKind.OUTPUT, 'base', -1000, { base_box: '81', tax_box: '81T' }, { missing_dates: null }),
+        box(TaxCodeKind.OUTPUT, 'tax', -190, { base_box: '81', tax_box: '81T' }, { missing_dates: null }),
+      ]);
+
+      const service = make({ functionalCurrency: 'USD', vatCurrency: 'EUR' });
+      const { figures } = await service.calculate(ustva, '2026-01-01', '2026-01-31', {});
+
+      expect(figures['81']).toBe(1000);
+      expect(figures['81T']).toBe(190);
+
+      const [sql, params] = query.mock.calls[0] as [string, unknown[]];
+
+      expect(params).toEqual(['2026-01-01', '2026-01-31', 'USD', 'EUR']);
+      expect(sql).toContain('billing_fx_convert(l.debit - l.credit, $3, $4, e.posting_date)');
+      // Lines of documents in the VAT currency keep their original amount.
+      expect(sql).toContain('UPPER(l.original_currency) = $4');
+
+      query.mockClear();
+      await make({ functionalCurrency: 'USD', vatCurrency: 'EUR', vatBasis: 'payment' }).calculate(
+        ustva,
+        '2026-01-01',
+        '2026-01-31',
+        {},
+      );
+
+      const output = (query.mock.calls as Array<[string, unknown[]]>).find(([q]) => q.includes('WITH paid AS'))!;
+
+      expect(output[0]).toContain('GROUP BY l.open_item_id, e.posting_date');
+      expect(output[0]).toContain('billing_fx_convert(l.debit - l.credit, $3, $4, paid.paid_on)');
+      expect(output[1]).toEqual(['2026-01-01', '2026-01-31', 'USD', 'EUR']);
+    });
+
+    it('fails with the dates that lack a rate instead of computing false figures', async () => {
+      query.mockResolvedValue([
+        box(TaxCodeKind.OUTPUT, 'base', -1000, { base_box: '81' }, { missing_dates: '2026-01-05,2026-01-03' }),
+        box(TaxCodeKind.INPUT, 'tax', 38, { tax_box: '66' }, { missing_dates: '2026-01-03' }),
+      ]);
+
+      await expect(
+        make({ functionalCurrency: 'CHF', vatCurrency: 'EUR' }).calculate(ustva, '2026-01-01', '2026-01-31', {}),
+      ).rejects.toThrow(/filed in EUR but the books are kept in CHF: .* for 2026-01-03, 2026-01-05\./);
+    });
+
+    it('stores and shows the currency of a return (legacy rows: functional currency)', async () => {
+      rows.set('r-1', { id: 'r-1', definitionKey: 'DE-USTVA', figures: { '81': 10 }, details: [], currency: null });
+      rows.set('r-2', { id: 'r-2', definitionKey: 'DE-USTVA', figures: { '81': 10 }, details: [], currency: 'EUR' });
+
+      const service = make({ functionalCurrency: 'USD', vatCurrency: 'EUR' });
+
+      expect((await service.get('r-1')).currency).toBe('USD');
+
+      const legacyCsv = (await service.csvFile('r-1')).content.toString('utf8');
+      const convertedCsv = (await service.csvFile('r-2')).content.toString('utf8');
+
+      expect(legacyCsv.split('\r\n')[0]).toBe('\uFEFFbox;label;amount');
+      expect(convertedCsv.split('\r\n')[0]).toBe('\uFEFFbox;label;amount;currency');
+      expect(convertedCsv).toContain('"81";');
+      expect(convertedCsv.split('\r\n').find((line) => line.startsWith('"81"'))).toMatch(/;"10";"EUR"$/);
+    });
+
+    it('books a payment in the VAT currency at the payment date rate in the functional currency', async () => {
+      rows.set('r-1', {
+        id: 'r-1',
+        definitionKey: 'DE-USTVA',
+        periodStart: '2026-01-01',
+        periodEnd: '2026-01-31',
+        status: 'submitted',
+        resultAmount: '100.00',
+        currency: 'EUR',
+      });
+
+      await make({ functionalCurrency: 'USD', vatCurrency: 'EUR' }).recordPayment('r-1', { date: '2026-02-10' }, 'u-1');
+
+      expect(fx.convert).toHaveBeenCalledWith(100, 'EUR', '2026-02-10', { marker: 'manager' });
+
+      const input = (journal.post.mock.calls[0] as unknown[])[0] as Record<string, unknown> & {
+        lines: Array<Record<string, unknown>>;
+      };
+
+      expect(input).toEqual(expect.objectContaining({ currency: 'EUR', fxRate: 0.8 }));
+      expect(input.lines).toEqual([
+        expect.objectContaining({ debit: 125, originalAmount: 100, originalCurrency: 'EUR' }),
+        expect.objectContaining({ credit: 125, originalAmount: -100, originalCurrency: 'EUR' }),
+      ]);
+    });
+
+    it.each([
+      // Liability 130.00 USD as booked; paying 100 EUR costs 125.00 USD: 5.00 gain.
+      ['gain', '130.00', { accountId: 'acc-fx_gain', credit: 5 }],
+      // Liability 120.00 USD as booked; paying costs 125.00 USD: 5.00 loss.
+      ['loss', '120.00', { accountId: 'acc-fx_loss', debit: 5 }],
+    ])('clears the return on full payment and books the exchange %s', async (_kind, functional, fxLine) => {
+      rows.set('r-1', {
+        id: 'r-1',
+        definitionKey: 'DE-USTVA',
+        periodStart: '2026-01-01',
+        periodEnd: '2026-01-31',
+        status: 'submitted',
+        resultAmount: '100.00',
+        functionalResultAmount: functional,
+        currency: 'EUR',
+      });
+
+      await make({ functionalCurrency: 'USD', vatCurrency: 'EUR' }).recordPayment('r-1', { date: '2026-02-10' }, 'u-1');
+
+      const input = (journal.post.mock.calls[0] as unknown[])[0] as { lines: Array<Record<string, unknown>> };
+
+      expect(input.lines).toEqual([
+        expect.objectContaining({ accountId: 'acc-vat_prepayments', debit: Number(functional), originalAmount: 100 }),
+        expect.objectContaining({ accountId: 'acc-bank', credit: 125, originalAmount: -100 }),
+        fxLine,
+      ]);
+    });
+
+    it('books no exchange difference for a partial payment', async () => {
+      rows.set('r-1', {
+        id: 'r-1',
+        definitionKey: 'DE-USTVA',
+        periodStart: '2026-01-01',
+        periodEnd: '2026-01-31',
+        status: 'submitted',
+        resultAmount: '100.00',
+        functionalResultAmount: '130.00',
+        currency: 'EUR',
+      });
+
+      await make({ functionalCurrency: 'USD', vatCurrency: 'EUR' }).recordPayment(
+        'r-1',
+        { date: '2026-02-10', amount: 80 },
+        'u-1',
+      );
+
+      const input = (journal.post.mock.calls[0] as unknown[])[0] as { lines: Array<Record<string, unknown>> };
+
+      expect(input.lines).toHaveLength(2);
+      expect(input.lines[0]).toEqual(expect.objectContaining({ debit: 100 }));
+    });
+
+    it('stores the functional result of a converted return (none for the same currency)', async () => {
+      const save = jest.fn(async (row: Record<string, unknown>) => row);
+      const computeRepo = { ...repo, findOne: jest.fn(async () => null), create: (x: unknown) => x, save };
+      const computeDs = { ...ds, getRepository: () => computeRepo };
+      const build = (cfg: Record<string, unknown>) =>
+        new AccountingVatReturnService(
+          computeDs as never,
+          {
+            getConfig: () => ({ profile: DE_PROFILE, vatBasis: 'invoice', ...cfg }),
+            isFeatureAvailable: () => true,
+          } as never,
+          fiscalYears as never,
+          journal as never,
+          charts as never,
+          { findRate: jest.fn(async () => ({ rate: 0.8 })) } as never,
+        );
+
+      // Converted (EUR) and functional (USD) figures: the statements differ by their parameters.
+      query.mockImplementation(async (_sql: string, params: unknown[]) =>
+        params.length === 4
+          ? [box(TaxCodeKind.OUTPUT, 'tax', -100, { tax_box: '81T' }, { missing_dates: null })]
+          : [box(TaxCodeKind.OUTPUT, 'tax', -125, { tax_box: '81T' })],
+      );
+
+      const converted = await build({ functionalCurrency: 'USD', vatCurrency: 'EUR' }).compute({
+        definitionKey: 'DE-USTVA',
+        periodStart: '2026-01-01',
+        periodEnd: '2026-01-31',
+        manualValues: { '39': 8 },
+      });
+
+      expect(converted.resultAmount).toBe(92);
+      // 125 USD booked VAT minus the special prepayment 8 EUR at 0.8 EUR per USD (10 USD).
+      expect(converted.functionalResultAmount).toBe(115);
+
+      const same = await build({ functionalCurrency: 'EUR', vatCurrency: 'EUR' }).compute({
+        definitionKey: 'DE-USTVA',
+        periodStart: '2026-01-01',
+        periodEnd: '2026-01-31',
+      });
+
+      expect(same.functionalResultAmount).toBeNull();
+    });
+
+    it('books a payment in the functional currency as before', async () => {
+      rows.set('r-1', {
+        id: 'r-1',
+        definitionKey: 'DE-USTVA',
+        periodStart: '2026-01-01',
+        periodEnd: '2026-01-31',
+        status: 'submitted',
+        resultAmount: '100.00',
+        currency: null,
+      });
+
+      await make({ functionalCurrency: 'EUR', vatCurrency: 'EUR' }).recordPayment('r-1', { date: '2026-02-10' }, 'u-1');
+
+      const input = (journal.post.mock.calls[0] as unknown[])[0] as Record<string, unknown> & {
+        lines: Array<Record<string, unknown>>;
+      };
+
+      expect(fx.convert).not.toHaveBeenCalled();
+      expect(input).not.toHaveProperty('fxRate');
+      expect(input.lines).toEqual([
+        { accountId: 'acc-vat_prepayments', debit: 100 },
+        { accountId: 'acc-bank', credit: 100 },
+      ]);
+    });
   });
 });

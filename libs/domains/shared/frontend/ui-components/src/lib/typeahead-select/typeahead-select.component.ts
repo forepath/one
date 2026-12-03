@@ -52,6 +52,7 @@ export type FpcTypeaheadSelectVariant = 'menu' | 'inline';
     '[class.fpc-typeahead-select--sm]': 'resolvedSize() === "sm"',
     '[class.fpc-typeahead-select--inline]': 'variant() === "inline"',
     '[class.fpc-typeahead-select--clearable]': 'clearable()',
+    '[class.fpc-typeahead-select--disabled]': 'disabled()',
   },
   template: `
     <div class="fpc-typeahead-select__selection">

@@ -20,6 +20,7 @@ import {
 import { TaxCategory } from '../constants/tax-category.constants';
 import { BillingIntervalType } from '../entities/service-plan.entity';
 
+import { CatalogPriceInputDto } from './catalog-price.dto';
 import { DocumentTermsInputDto } from './document-terms.dto';
 import { ServicePlanInventoryArticleDto } from './service-plan-inventory-article.dto';
 import { ServicePlanOrderingHighlightDto } from './service-plan-ordering-highlight.dto';
@@ -138,4 +139,14 @@ export class CreateServicePlanDto extends DocumentTermsInputDto {
   @ValidateNested({ each: true })
   @Type(() => ServicePlanInventoryArticleDto)
   inventoryArticles?: ServicePlanInventoryArticleDto[] | null;
+
+  /**
+   * Explicit customer prices per billing period (net) in currencies other than EUR; replaces all of them when
+   * sent. Currencies without one are derived from the EUR customer price at the ECB rate of the day.
+   */
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CatalogPriceInputDto)
+  prices?: CatalogPriceInputDto[];
 }

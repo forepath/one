@@ -279,6 +279,7 @@ describe('AccountingReportsService', () => {
           doc_date: '2026-02-01',
           due_date: '2026-03-01',
           amount: '119.00',
+          currency: 'USD',
           open: '119.00',
           tenant_id: 'acme',
         },
@@ -313,10 +314,14 @@ describe('AccountingReportsService', () => {
       ]);
       expect(result.aging).toEqual({ current: 20, '1-30': 0, '31-60': 119, '61-90': 0, '90+': 10 });
       expect(result.total).toBe(149);
+      expect(result.currency).toBe('EUR');
+      expect(result.items[0]).toEqual(expect.objectContaining({ amount: 119, currency: 'USD' }));
+      expect(result.items[1].currency).toBeNull();
 
       const query = lastQuery('GROUP BY l.open_item_id');
 
       expect(query.sql).toContain('LEFT JOIN billing_invoices d');
+      expect(query.sql).toContain('MAX(UPPER(d.currency)) AS currency');
       expect(query.sql).toContain('AND l.tenant_id = $3');
       expect(query.params).toEqual([CounterpartyType.CUSTOMER, '2026-04-15', 'acme']);
     });

@@ -14,6 +14,7 @@ import {
   Query,
 } from '@nestjs/common';
 
+import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
 import { AddonResponseDto } from '../dto/addon-response.dto';
 import { CreateAddonDto } from '../dto/create-addon.dto';
 import { AttachedMeterResponseDto } from '../dto/meter-response.dto';
@@ -23,6 +24,7 @@ import { AddonEntity } from '../entities/addon.entity';
 import { BillingIntervalType } from '../entities/service-plan.entity';
 import { AddonsRepository } from '../repositories/addons.repository';
 import { AddonService } from '../services/addon.service';
+import { CatalogPriceViewsService, type CatalogPriceViews } from '../services/catalog-price-views.service';
 import { MeterService } from '../services/meter.service';
 import { interpolateAddonScriptTemplate, parseAddonConfigFields } from '../utils/addon-config.utils';
 
@@ -33,6 +35,7 @@ export class AddonsController {
     private readonly addonsRepository: AddonsRepository,
     private readonly addonService: AddonService,
     private readonly meterService: MeterService,
+    private readonly catalogPriceViews: CatalogPriceViewsService,
   ) {}
 
   @Get()
@@ -43,8 +46,9 @@ export class AddonsController {
     @Query('search') search?: string,
   ): Promise<AddonResponseDto[]> {
     const rows = await this.addonsRepository.findAll(limit ?? 10, offset ?? 0, search);
+    const views = await this.priceViews(rows);
 
-    return await Promise.all(rows.map((row) => this.mapToResponse(row, false)));
+    return await Promise.all(rows.map((row) => this.mapToResponse(row, false, views.get(row.id))));
   }
 
   @Get('modules')
@@ -85,7 +89,7 @@ export class AddonsController {
   ): Promise<AttachedMeterResponseDto> {
     await this.addonsRepository.findByIdOrThrow(id);
 
-    return await this.meterService.attachAddonMeter(id, dto.meterId, dto.unitPriceNet, dto.includedUsage);
+    return await this.meterService.attachAddonMeter(id, dto.meterId, dto.unitPriceNet, dto.includedUsage, dto.prices);
   }
 
   @Post(':id/meters/:meterId')
@@ -97,7 +101,7 @@ export class AddonsController {
   ): Promise<AttachedMeterResponseDto> {
     await this.addonsRepository.findByIdOrThrow(id);
 
-    return await this.meterService.updateAddonMeter(id, meterId, dto.unitPriceNet, dto.includedUsage);
+    return await this.meterService.updateAddonMeter(id, meterId, dto.unitPriceNet, dto.includedUsage, dto.prices);
   }
 
   @Delete(':id/meters/:meterId')
@@ -123,6 +127,7 @@ export class AddonsController {
   @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)
   async create(@Body() dto: CreateAddonDto): Promise<AddonResponseDto> {
     this.addonService.validateCreatePayload(dto);
+    this.catalogPriceViews.validateInput(CatalogPriceTargetType.ADDON, dto.prices);
 
     const sanitized = this.addonService.resolveConfigForWrite({
       implementationType: dto.implementationType,
@@ -155,6 +160,7 @@ export class AddonsController {
     });
 
     await this.meterService.syncAddonModuleMeters(row);
+    await this.catalogPriceViews.save(CatalogPriceTargetType.ADDON, row.id, dto.prices);
 
     return await this.mapToResponse(row, true);
   }
@@ -167,6 +173,8 @@ export class AddonsController {
   ): Promise<AddonResponseDto> {
     const existing = await this.addonsRepository.findByIdOrThrow(id);
     const validated = this.addonService.validateUpdatePayload(existing, dto);
+
+    this.catalogPriceViews.validateInput(CatalogPriceTargetType.ADDON, dto.prices);
     const updatePayload: Partial<AddonEntity> = {};
 
     if (dto.name !== undefined) {
@@ -247,6 +255,7 @@ export class AddonsController {
     const row = await this.addonsRepository.update(id, updatePayload);
 
     await this.meterService.syncAddonModuleMeters(row);
+    await this.catalogPriceViews.save(CatalogPriceTargetType.ADDON, row.id, dto.prices);
 
     return await this.mapToResponse(row, true);
   }
@@ -256,7 +265,15 @@ export class AddonsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string): Promise<void> {
     await this.addonService.assertCanDelete(id);
+
+    const meterLinks = await this.meterService.listAddonMeters(id);
+
     await this.addonsRepository.delete(id);
+    await this.catalogPriceViews.deleteForTargets(CatalogPriceTargetType.ADDON, [id]);
+    await this.catalogPriceViews.deleteForTargets(
+      CatalogPriceTargetType.ADDON_METER,
+      meterLinks.map((link) => link.attachmentId),
+    );
   }
 
   private assertScriptTemplateInterpolable(
@@ -279,7 +296,25 @@ export class AddonsController {
     }
   }
 
-  private async mapToResponse(row: AddonEntity, includeDefaults: boolean): Promise<AddonResponseDto> {
+  /** Explicit currency prices and effective price per relevant currency of the addon base prices. */
+  private async priceViews(rows: AddonEntity[]): Promise<Map<string, CatalogPriceViews>> {
+    return await this.catalogPriceViews.forTargets(
+      CatalogPriceTargetType.ADDON,
+      rows.map((row) => ({
+        targetId: row.id,
+        eurAmount:
+          row.basePrice !== null && row.basePrice !== undefined && row.basePrice !== '' ? Number(row.basePrice) : null,
+      })),
+    );
+  }
+
+  private async mapToResponse(
+    row: AddonEntity,
+    includeDefaults: boolean,
+    views?: CatalogPriceViews,
+  ): Promise<AddonResponseDto> {
+    const priceViews = views ?? (await this.priceViews([row])).get(row.id);
+
     return {
       id: row.id,
       key: row.key,
@@ -299,6 +334,8 @@ export class AddonsController {
       isActive: row.isActive,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
+      prices: priceViews?.prices ?? [],
+      currencyPrices: priceViews?.currencyPrices ?? [],
     };
   }
 }

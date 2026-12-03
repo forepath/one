@@ -121,7 +121,6 @@ export class AccountingOpenItemsPageComponent implements OnInit {
   readonly overdue90Label = $localize`:@@featureAccountingOpenItems-kpiOverdue90:More than 90 days`;
   readonly agingChartTitle = $localize`:@@featureAccountingOpenItems-agingChart:Aging`;
   readonly bookingsLabel = $localize`:@@featureAccountingOpenItems-bookings:Bookings`;
-  readonly money = accountingMoney;
 
   readonly type = signal<AccountingCounterpartyType>('customer');
   readonly activeTab = signal<OpenItemsTab>('statistics');
@@ -137,6 +136,8 @@ export class AccountingOpenItemsPageComponent implements OnInit {
     initialValue: emptyAccountingResource<AccountingOpenItems>(),
   });
   readonly rows = computed(() => this.openItems().data?.items ?? []);
+  /** Currency of the open balances, aging and KPIs (functional currency of the books, from the report). */
+  readonly currency = computed(() => this.openItems().data?.currency ?? null);
   readonly kpis = computed(() => {
     const data = this.openItems().data;
 
@@ -163,6 +164,7 @@ export class AccountingOpenItemsPageComponent implements OnInit {
       [{ name: this.totalOpenLabel, data: ACCOUNTING_AGING_BUCKETS.map((bucket) => accountingNumber(aging[bucket])) }],
       {
         money: true,
+        currency: this.currency(),
         colors: ['var(--bs-warning)'],
       },
     );
@@ -197,14 +199,15 @@ export class AccountingOpenItemsPageComponent implements OnInit {
     {
       id: 'amount',
       label: $localize`:@@featureAccountingOpenItems-colAmount:Amount`,
-      value: (row) => accountingMoney(row.amount),
+      // Document gross total in the document currency; `open` comes from the books (functional currency).
+      value: (row) => accountingMoney(row.amount, row.currency ?? this.currency()),
       align: 'end',
       priority: 2,
     },
     {
       id: 'open',
       label: $localize`:@@featureAccountingOpenItems-colOpen:Open`,
-      value: (row) => accountingMoney(row.open),
+      value: (row) => this.money(row.open),
       align: 'end',
       required: true,
       priority: 1,
@@ -235,6 +238,11 @@ export class AccountingOpenItemsPageComponent implements OnInit {
   ngOnInit(): void {
     this.capabilities.loadCapabilities();
     this.load();
+  }
+
+  /** Functional-currency amount (open balances, aging, KPIs). */
+  money(value: number | string | null | undefined): string {
+    return accountingMoney(value, this.currency());
   }
 
   load(): void {

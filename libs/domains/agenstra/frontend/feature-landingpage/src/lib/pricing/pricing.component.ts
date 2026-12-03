@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  effect,
   ElementRef,
   HostListener,
   inject,
@@ -16,8 +17,15 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Meta, Title } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
-import { formatPublicOfferingPrice, ServicePlansFacade } from '@forepath/agenstra/frontend/data-access-portal';
 import {
+  formatPublicOfferingAmount,
+  formatPublicOfferingPrice,
+  ServicePlansFacade,
+  type PublicOfferingPriceDisplay,
+} from '@forepath/agenstra/frontend/data-access-portal';
+import {
+  LandingCurrencyService,
+  LandingPricePipe,
   SharedContactPersonComponent,
   SharedHeroMascotComponent,
   SharedMarkStackComponent,
@@ -36,6 +44,7 @@ import { addPageMetaTags, buildPageMetaTags } from '@forepath/shared/frontend/ut
     RouterModule,
     FpcBadgeComponent,
     FpcButtonComponent,
+    LandingPricePipe,
   ],
   styleUrls: ['./pricing.component.scss'],
   templateUrl: './pricing.component.html',
@@ -50,6 +59,7 @@ export class PortalPricingComponent implements OnInit, AfterViewInit {
   private readonly locale = inject(LOCALE_ID);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly landingCurrency = inject(LandingCurrencyService);
 
   @ViewChild('pricingCarousel') pricingCarousel!: ElementRef<HTMLDivElement>;
   @ViewChild('enterpriseCard') enterpriseCard!: ElementRef<HTMLDivElement>;
@@ -72,11 +82,18 @@ export class PortalPricingComponent implements OnInit, AfterViewInit {
     ? `${this.environment.landing.urls.portal}/${this.locale}/subscriptions?order=true`
     : `${this.environment.landing.urls.portal}/subscriptions?order=true`;
 
-  ngOnInit(): void {
-    if (isPlatformBrowser(this.platformId)) {
-      this.servicePlansFacade.loadCheapestServicePlanOffering();
-    }
+  constructor() {
+    // Prices in the visitor's currency (none chosen: the tenant default); reloaded when the choice changes.
+    effect(() => {
+      const currency = this.landingCurrency.selected();
 
+      if (isPlatformBrowser(this.platformId)) {
+        this.servicePlansFacade.loadCheapestServicePlanOffering(undefined, currency ?? undefined);
+      }
+    });
+  }
+
+  ngOnInit(): void {
     const metaTitle = $localize`:@@featurePortalPricing-metaTitle:Licensing from open source to enterprise :: Agenstra`;
     const metaDescription = $localize`:@@featurePortalPricing-metaDescription:Compare open-source, team, and enterprise Agenstra plans. Flexible licensing for self-hosted or cloud deployments, with governance and scale when you need it.`;
 
@@ -140,4 +157,9 @@ export class PortalPricingComponent implements OnInit, AfterViewInit {
   }
 
   formatPublicOfferingPrice = formatPublicOfferingPrice;
+
+  /** `€12.34` / `$12.34` / `CHF 12.34` in the page locale. */
+  formatPriceAmount(price: PublicOfferingPriceDisplay): string {
+    return formatPublicOfferingAmount(price.amount ?? 0, price.currency, this.locale);
+  }
 }

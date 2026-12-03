@@ -69,12 +69,16 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { isKnownCurrency, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { NgApexchartsModule } from 'ng-apexcharts';
 import { firstValueFrom } from 'rxjs';
 
 import { formatBillingDate, formatBillingDateRange, formatBillingDateTime } from '../billing-format';
 import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
+import { CurrencySelectComponent } from '../shared/currency-select.component';
 import { dbCopyIdItem } from '../shared/data-list';
+import { billingDownloadErrorMessage } from '../shared/download-error';
+import { FxNoticeComponent } from '../shared/fx-notice.component';
 import { dbServerPaging } from '../shared/server-paging';
 import { ThemeService } from '../theme.service';
 
@@ -112,6 +116,8 @@ export interface BankingMatchTargetForm {
   taxCode: string;
   description: string;
   amount: number | null;
+  /** Account targets from a suggestion: the foreign processor payout this amount clears from cash in transit. */
+  payoutTransactionId?: string;
 }
 
 interface FinancialAccountForm {
@@ -194,6 +200,7 @@ export function buildMatchInput(targets: readonly BankingMatchTargetForm[], lear
             amount: Math.abs(Number(t.amount ?? 0)),
             ...(t.taxCode ? { taxCode: t.taxCode } : {}),
             ...(t.description.trim() ? { description: t.description.trim() } : {}),
+            ...(t.payoutTransactionId ? { payoutTransactionId: t.payoutTransactionId } : {}),
           }
         : {
             type: t.type,
@@ -211,6 +218,7 @@ export function buildMatchInput(targets: readonly BankingMatchTargetForm[], lear
   standalone: true,
   imports: [
     CommonModule,
+    CurrencySelectComponent,
     FormsModule,
     NgApexchartsModule,
     AccountingNavComponent,
@@ -239,6 +247,7 @@ export function buildMatchInput(targets: readonly BankingMatchTargetForm[], lear
     FpcSummaryCardComponent,
     FpcTabComponent,
     FpcTabGroupComponent,
+    FxNoticeComponent,
   ],
   templateUrl: './accounting-banking-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -274,6 +283,8 @@ export class AccountingBankingPageComponent implements OnInit {
   readonly statistics = toSignal(this.facade.bankStatistics$, {
     initialValue: emptyAccountingResource<AccountingBankStatistics>(),
   });
+  /** Currency of the balance KPI and the flows (functional currency, converted by the backend). */
+  readonly statisticsCurrency = computed(() => this.statistics().data?.currency ?? null);
   readonly transactions = toSignal(this.facade.transactions$, {
     initialValue: emptyAccountingResource<AccountingPage<AccountingBankTransaction>>(),
   });
@@ -327,7 +338,7 @@ export class AccountingBankingPageComponent implements OnInit {
         { name: $localize`:@@featureAccountingBanking-inflow:Inflow`, data: flows.map((f) => f.inflow) },
         { name: $localize`:@@featureAccountingBanking-outflow:Outflow`, data: flows.map((f) => f.outflow) },
       ],
-      { money: true, colors: ['var(--bs-success)', 'var(--bs-danger)'] },
+      { money: true, currency: this.statisticsCurrency(), colors: ['var(--bs-success)', 'var(--bs-danger)'] },
     );
   });
   readonly statusChart = computed(() => {
@@ -926,6 +937,7 @@ export class AccountingBankingPageComponent implements OnInit {
                 taxCode: t.taxCode ?? '',
                 description: t.description ?? '',
                 amount: Math.abs(t.amount),
+                ...(t.payoutTransactionId ? { payoutTransactionId: t.payoutTransactionId } : {}),
               }
             : {
                 type: t.type,
@@ -1037,10 +1049,19 @@ export class AccountingBankingPageComponent implements OnInit {
     showBillingModal(this.importDetailOpen);
   }
 
-  async downloadImport(row: AccountingBankImport): Promise<void> {
-    const blob = await firstValueFrom(this.service.downloadImportFile(row.id));
+  /** Last failed statement file download (spool job error or HTTP error). */
+  readonly downloadError = signal<string | null>(null);
 
-    saveAccountingBlob(blob, row.fileName);
+  async downloadImport(row: AccountingBankImport): Promise<void> {
+    this.downloadError.set(null);
+
+    try {
+      const blob = await firstValueFrom(this.service.downloadImportFile(row.id));
+
+      saveAccountingBlob(blob, row.fileName);
+    } catch (error) {
+      this.downloadError.set(billingDownloadErrorMessage(error));
+    }
   }
 
   showImportTransactions(importId: string): void {
@@ -1094,7 +1115,7 @@ export class AccountingBankingPageComponent implements OnInit {
   accountFormValid(): boolean {
     const f = this.accountForm;
 
-    return Boolean(f.name.trim() && /^[A-Za-z]{3}$/.test(f.currency.trim()) && f.ledgerAccountNumber.trim());
+    return Boolean(f.name.trim() && isKnownCurrency(normalizeCurrency(f.currency, '')) && f.ledgerAccountNumber.trim());
   }
 
   submitAccount(): void {
@@ -1107,7 +1128,7 @@ export class AccountingBankingPageComponent implements OnInit {
       iban: f.iban.trim() || null,
       accountNumber: f.accountNumber.trim() || null,
       bic: f.bic.trim().toUpperCase() || null,
-      currency: f.currency.trim().toUpperCase(),
+      currency: normalizeCurrency(f.currency),
       ledgerAccountNumber: f.ledgerAccountNumber.trim(),
       processor: f.kind === 'processor' && f.processor ? f.processor : null,
       isActive: f.isActive,

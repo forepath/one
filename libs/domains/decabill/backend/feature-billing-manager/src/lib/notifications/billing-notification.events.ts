@@ -153,6 +153,19 @@ export const BILLING_NOTIFICATION_EVENTS = [
   'withdrawal_request.rejected',
   'inventory_lending.created',
   'inventory_lending.returned',
+  'cost_center.created',
+  'cost_center.updated',
+  'cost_center.deleted',
+  'cost_center.budget.saved',
+  'cost_center.budget.deleted',
+  'cost_center.assignment.updated',
+  'cost_center.reallocation.booked',
+  'cost_center.reallocation.reversed',
+  'cost_center.allocation_key.created',
+  'cost_center.allocation_key.updated',
+  'cost_center.allocation_key.deleted',
+  'cost_center.allocation.booked',
+  'cost_center.allocation.reversed',
 ] as const;
 
 export type BillingNotificationEventType = (typeof BILLING_NOTIFICATION_EVENTS)[number];

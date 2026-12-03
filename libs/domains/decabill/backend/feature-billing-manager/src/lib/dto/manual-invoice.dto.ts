@@ -17,6 +17,7 @@ import {
 import type { DocumentDeliveryChannel } from '../constants/document-delivery.constants';
 import { PAYMENT_DUE_DAYS_MAX } from '../constants/document-terms.constants';
 import { TaxCategory } from '../constants/tax-category.constants';
+import { IsKnownCurrency } from '../utils/known-currency.validator';
 
 import { IsOptionalNotifyFlag } from './document-delivery.dto';
 import { IsOptionalDocumentNote } from './document-note.dto';
@@ -43,6 +44,12 @@ export class ManualInvoiceLineItemDto {
   @ValidateIf((_, value) => value !== null)
   @IsUUID('4', { message: 'Inventory article ID must be a valid UUID' })
   inventoryArticleId?: string | null;
+
+  /** Cost accounting: explicit cost center of this line (internal; never printed). */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsUUID('4', { message: 'Cost center ID must be a valid UUID' })
+  costCenterId?: string | null;
 }
 
 export class CreateManualInvoiceDto {
@@ -60,7 +67,7 @@ export class CreateManualInvoiceDto {
   lineItems!: ManualInvoiceLineItemDto[];
 
   @IsOptional()
-  @IsString({ message: 'Currency must be a string' })
+  @IsKnownCurrency()
   currency?: string;
 
   /** Optional document note printed on the invoice and embedded as invoice note (BT-22). */
@@ -106,4 +113,6 @@ export class ManualInvoiceDetailResponseDto extends InvoiceDetailResponseDto {
   voidDocumentSentVia?: DocumentDeliveryChannel | null;
   canSend?: boolean;
   canSendCreditNote?: boolean;
+  /** Cost accounting (admin only): explicit cost center per line, in line order. */
+  lineCostCenterIds?: Array<string | null>;
 }

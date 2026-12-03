@@ -1,7 +1,7 @@
 import { createHash } from 'crypto';
 
 import { Injectable, Logger } from '@nestjs/common';
-import { DataSource, In } from 'typeorm';
+import { DataSource, In, IsNull } from 'typeorm';
 
 import { SettlementDocumentType, SettlementType } from '../../constants/settlement.constants';
 import { DocumentSettlementEntity } from '../../entities/document-settlement.entity';
@@ -41,6 +41,12 @@ export function parseSyncCursor(
  * land on the processor's financial (clearing) account. Charges/refunds already settled by webhooks are only
  * marked as reconciled; fees are booked to payment fees; payouts move to cash in transit, where the bank's payout
  * line clears them.
+ *
+ * Every settlement currency has its own financial account: an account syncs the movements in its currency, and a
+ * movement in a currency without an account (same processor and owning tenant, active or not) creates one on first
+ * use — a copy of the account that saw it (ledger account, processor, account number), named with the currency —
+ * which then syncs from the accounting start. Its account bookings are converted into the functional currency at the
+ * booking date (see `AccountingReconciliationService`).
  */
 @Injectable()
 export class AccountingProcessorSyncService {
@@ -60,19 +66,32 @@ export class AccountingProcessorSyncService {
       return [];
     }
 
-    const accounts = await this.dataSource
-      .getRepository(AccountingFinancialAccountEntity)
-      .find({ where: { kind: 'processor', isActive: true } });
     const results: Array<{ accountId: string; imported: number; error?: string }> = [];
+    const done = new Set<string>();
 
-    for (const account of accounts) {
-      try {
-        results.push({ accountId: account.id, imported: await this.syncAccount(account) });
-      } catch (error) {
-        const message = (error as Error).message;
+    // Second pass: accounts created for new settlement currencies during the first one.
+    for (let pass = 0; pass < 2; pass += 1) {
+      const accounts = (
+        await this.dataSource
+          .getRepository(AccountingFinancialAccountEntity)
+          .find({ where: { kind: 'processor', isActive: true } })
+      ).filter((account) => !done.has(account.id));
 
-        this.logger.warn(`Processor sync for ${account.name} failed: ${message}`);
-        results.push({ accountId: account.id, imported: 0, error: message });
+      for (const account of accounts) {
+        done.add(account.id);
+
+        try {
+          results.push({ accountId: account.id, imported: await this.syncAccount(account) });
+        } catch (error) {
+          const message = (error as Error).message;
+
+          this.logger.warn(`Processor sync for ${account.name} failed: ${message}`);
+          results.push({ accountId: account.id, imported: 0, error: message });
+        }
+      }
+
+      if (accounts.length === 0 || pass > 0) {
+        break;
       }
     }
 
@@ -103,6 +122,8 @@ export class AccountingProcessorSyncService {
     let startingAfter = state.resumeAfter ?? undefined;
     let truncated = false;
     let newestMs = state.pendingNewestMs ?? 0;
+    const accountCurrency = (account.currency || 'EUR').toUpperCase();
+    const otherCurrencies = new Set<string>();
 
     for (let page = 0; ; page += 1) {
       if (page >= MAX_PAGES_PER_RUN) {
@@ -116,7 +137,15 @@ export class AccountingProcessorSyncService {
         newestMs = Math.max(newestMs, item.created.getTime());
       }
 
-      items.push(...result.items.filter((i) => i.currency === account.currency));
+      for (const item of result.items) {
+        const currency = (item.currency || '').toUpperCase();
+
+        if (currency === accountCurrency) {
+          items.push(item);
+        } else if (currency) {
+          otherCurrencies.add(currency);
+        }
+      }
 
       if (!result.hasMore || result.items.length === 0) {
         break;
@@ -124,6 +153,8 @@ export class AccountingProcessorSyncService {
 
       startingAfter = result.items[result.items.length - 1].id;
     }
+
+    await this.ensureCurrencyAccounts(account, account.processor, otherCurrencies);
 
     // Newest first: when the page budget runs out, older movements are still pending. Keep the old cursor and resume
     // paging after the oldest movement seen; the cursor only moves forward once the backlog is fully listed.
@@ -231,6 +262,51 @@ export class AccountingProcessorSyncService {
     }
 
     return inserted.length;
+  }
+
+  /**
+   * Creates the financial account of each settlement currency that has none yet (same processor and owning tenant;
+   * an existing inactive account counts, so a deactivated currency is not recreated).
+   */
+  private async ensureCurrencyAccounts(
+    account: AccountingFinancialAccountEntity,
+    processor: string,
+    currencies: Set<string>,
+  ): Promise<void> {
+    const repo = this.dataSource.getRepository(AccountingFinancialAccountEntity);
+
+    for (const currency of [...currencies].sort()) {
+      if (!/^[A-Z]{3}$/.test(currency)) {
+        continue;
+      }
+
+      const existing = await repo.findOne({
+        where: {
+          kind: 'processor',
+          processor,
+          currency,
+          tenantId: account.tenantId ? account.tenantId : IsNull(),
+        },
+      });
+
+      if (existing) {
+        continue;
+      }
+
+      await repo.save(
+        repo.create({
+          tenantId: account.tenantId ?? null,
+          name: `${account.name} (${currency})`.slice(0, 255),
+          kind: 'processor',
+          accountNumber: account.accountNumber ?? null,
+          currency,
+          ledgerAccountNumber: account.ledgerAccountNumber,
+          processor,
+          isActive: true,
+        }),
+      );
+      this.logger.log(`Created ${processor} financial account for settlement currency ${currency}`);
+    }
   }
 
   private async reconcile(

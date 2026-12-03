@@ -1,5 +1,9 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { SharedAppIllustrationComponent } from '@forepath/shared/frontend/feature-landingpage';
+import {
+  LANDING_PRICE_EN,
+  LandingPricePipe,
+  SharedAppIllustrationComponent,
+} from '@forepath/shared/frontend/feature-landingpage';
 import {
   FpcBadgeComponent,
   FpcLaneHeaderComponent,
@@ -14,6 +18,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     SharedAppIllustrationComponent,
+    LandingPricePipe,
     FpcBadgeComponent,
     FpcLaneHeaderComponent,
     FpcListComponent,
@@ -63,12 +68,12 @@ import {
             @for (line of lines; track line.title) {
               <div class="desktop-illustration__line">
                 <span>{{ line.title }}</span>
-                <span class="fw-semibold">{{ line.amount }}</span>
+                <span class="fw-semibold">{{ line.amount | landingPrice: enPrice }}</span>
               </div>
             }
             <div class="desktop-illustration__line desktop-illustration__line--total">
               <span>Total incl. 19% VAT</span>
-              <span>€1,240.00</span>
+              <span>{{ 1240 | landingPrice: enPrice }}</span>
             </div>
           </div>
         </div>
@@ -118,6 +123,9 @@ import {
   ],
 })
 export class DesktopIllustrationComponent {
+  /** English mock screen: `€1,240.00` on every page language, converted into the visitor's currency. */
+  protected readonly enPrice = LANDING_PRICE_EN;
+
   readonly label = input.required<string>();
 
   protected readonly invoices = [
@@ -134,7 +142,7 @@ export class DesktopIllustrationComponent {
   ];
 
   protected readonly lines = [
-    { title: 'Managed hosting M, October', amount: '€480.00' },
-    { title: 'Website care, 6 hours', amount: '€562.02' },
+    { title: 'Managed hosting M, October', amount: 480 },
+    { title: 'Website care, 6 hours', amount: 562.02 },
   ];
 }

@@ -32,6 +32,12 @@ import { debounceTime, distinctUntilChanged, firstValueFrom, skip } from 'rxjs';
 import { formatBillingMoney } from '../billing-format';
 import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { getMeterAggregatorLabel } from '../billing-status-labels';
+import {
+  CatalogCurrencyPricesComponent,
+  catalogPriceRows,
+  catalogPricesPayload,
+  type CatalogPriceRow,
+} from '../shared/catalog-currency-prices.component';
 import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
 import { activeState } from '../shared/table-states';
 
@@ -44,6 +50,8 @@ interface MeterForm {
   defaultUnitPriceNet: number;
   defaultIncludedUsage: number;
   isActive: boolean;
+  /** Explicit default unit prices in other currencies. */
+  prices: CatalogPriceRow[];
 }
 
 @Component({
@@ -63,6 +71,7 @@ interface MeterForm {
     FpcModalFooterDirective,
     FpcEmptyStateComponent,
     FpcPageHeaderComponent,
+    CatalogCurrencyPricesComponent,
   ],
   templateUrl: './meters-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -200,6 +209,7 @@ export class MetersPageComponent implements OnInit {
       defaultUnitPriceNet: meter.defaultUnitPriceNet,
       defaultIncludedUsage: meter.defaultIncludedUsage ?? 0,
       isActive: meter.isActive,
+      prices: catalogPriceRows(meter.prices),
     };
     showBillingModal(this.editModalOpen);
   }
@@ -285,6 +295,7 @@ export class MetersPageComponent implements OnInit {
       defaultUnitPriceNet: Number(form.defaultUnitPriceNet) || 0,
       defaultIncludedUsage: Number(form.defaultIncludedUsage) || 0,
       isActive: form.isActive,
+      prices: catalogPricesPayload(form.prices),
     };
   }
 
@@ -297,6 +308,7 @@ export class MetersPageComponent implements OnInit {
       defaultUnitPriceNet: Number(form.defaultUnitPriceNet) || 0,
       defaultIncludedUsage: Number(form.defaultIncludedUsage) || 0,
       isActive: form.isActive,
+      prices: catalogPricesPayload(form.prices),
     };
   }
 
@@ -310,6 +322,7 @@ export class MetersPageComponent implements OnInit {
       defaultUnitPriceNet: 0,
       defaultIncludedUsage: 0,
       isActive: true,
+      prices: [],
     };
   }
 

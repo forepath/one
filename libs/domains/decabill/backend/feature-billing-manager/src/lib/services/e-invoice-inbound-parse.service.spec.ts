@@ -31,6 +31,25 @@ describe('EInvoiceInboundParseService', () => {
     expect(result.lineItems[0]?.description).toBe('Hosting');
   });
 
+  it('defaults to EUR without currencyID and normalizes known codes', async () => {
+    const plain = await service.parseDocument(Buffer.from(sampleXml, 'utf8'), 'application/xml');
+    const usd = await service.parseDocument(
+      Buffer.from(sampleXml.replace('<ram:LineTotalAmount>', '<ram:LineTotalAmount currencyID=" usd ">'), 'utf8'),
+      'application/xml',
+    );
+
+    expect(plain.currency).toBe('EUR');
+    expect(usd.currency).toBe('USD');
+  });
+
+  it('rejects an unknown currencyID', async () => {
+    const xml = sampleXml.replace('<ram:LineTotalAmount>', '<ram:LineTotalAmount currencyID="XYZ">');
+
+    await expect(service.parseDocument(Buffer.from(xml, 'utf8'), 'application/xml')).rejects.toThrow(
+      /Unsupported currency "XYZ"/,
+    );
+  });
+
   it('returns warnings for unsupported content', async () => {
     const result = await service.parseDocument(Buffer.from('not-an-invoice', 'utf8'), 'text/plain');
 

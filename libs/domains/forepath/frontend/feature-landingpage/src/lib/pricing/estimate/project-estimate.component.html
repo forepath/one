@@ -118,7 +118,7 @@
                                 <td>{{ lineItem.serviceName }}</td>
                                 <td>{{ lineItem.description }}</td>
                                 <td class="text-end fw-semibold">
-                                  {{ lineItem.lineTotal | currency: 'EUR' : 'symbol' : '1.2-2' }}
+                                  {{ lineItem.lineTotal | landingPrice: 2 }}
                                 </td>
                               </tr>
                             }
@@ -127,7 +127,7 @@
                       </div>
                       <p class="fw-semibold mb-2">
                         <span i18n="@@featureForepathProjectEstimate-subtotal">Subtotal (net):</span>
-                        {{ message.estimate.subtotalNet | currency: 'EUR' : 'symbol' : '1.2-2' }}
+                        {{ message.estimate.subtotalNet | landingPrice: 2 }}
                       </p>
                       @if (message.estimate.assumptions.length > 0) {
                         <div class="mb-3">

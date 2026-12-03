@@ -90,8 +90,8 @@
 .accounting-line {
   display: grid;
   grid-template-columns:
-    minmax(6rem, 1.2fr) minmax(5rem, 1fr) minmax(5rem, 1fr) minmax(6rem, 1fr) minmax(8rem, 2fr)
-    auto;
+    minmax(6rem, 1.2fr) minmax(5rem, 1fr) minmax(5rem, 1fr) minmax(6rem, 1fr) minmax(6rem, 1fr)
+    minmax(8rem, 2fr) auto;
   gap: 0.5rem;
   align-items: start;
 

@@ -96,6 +96,10 @@ export class SubscriptionEntity {
   @Column({ type: 'boolean', name: 'auto_backorder', default: false })
   autoBackorder!: boolean;
 
+  /** Currency the subscription bills in (snapshot of the customer currency at order time; ISO 4217, default EUR). */
+  @Column({ type: 'varchar', length: 3, name: 'currency', default: 'EUR' })
+  currency!: string;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 

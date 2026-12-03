@@ -21,8 +21,10 @@ import { SubscriptionsRepository } from '../repositories/subscriptions.repositor
 import { mapCustomerProfileToSearchDocument } from '../search/billing-search-document.mapper';
 import { BillingSearchIndexService } from '../search/billing-search-index.service';
 import { CustomerTrustScoreService } from '../trust-score/customer-trust-score.service';
+import { buildCustomerCurrencyInfo } from '../utils/customer-currency-info.util';
 import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
+import { CustomerCurrencyService } from './customer-currency.service';
 import { CustomerProfilesService } from './customer-profiles.service';
 
 @Injectable()
@@ -38,6 +40,7 @@ export class CustomerProfilesAdminService {
     private readonly datevDebtorAccountsRepository: DatevDebtorAccountsRepository,
     private readonly billingSearchIndexService: BillingSearchIndexService,
     private readonly offerProfileSummaryService: OfferProfileSummaryService,
+    private readonly customerCurrencyService: CustomerCurrencyService,
   ) {}
 
   async list(limit: number, offset: number, search?: string): Promise<PaginatedAdminCustomerProfilesResponseDto> {
@@ -77,6 +80,18 @@ export class CustomerProfilesAdminService {
     );
 
     return await this.mapDetail(profile, user?.email, debtor?.debtorNumber ?? null);
+  }
+
+  /**
+   * Changes the customer's billing currency (`null` = tenant default); same rule as for customers: only while nothing
+   * is open (409 `CustomerCurrencyChangeBlockedException` with `blockers`).
+   */
+  async changeCurrency(id: string, currency: string | null): Promise<AdminCustomerProfileDetailDto> {
+    const profile = await this.customerProfilesRepository.findByIdOrThrow(id);
+
+    await this.customerCurrencyService.change(profile.userId, currency);
+
+    return await this.getById(id);
   }
 
   async getTrustScore(id: string): Promise<CustomerTrustScoreResponseDto> {
@@ -277,6 +292,13 @@ export class CustomerProfilesAdminService {
     return result;
   }
 
+  /** Stored billing currency or the tenant default (`BILLING_DEFAULT_CURRENCY`, default EUR). */
+  private effectiveCurrency(profile: CustomerProfileEntity): string {
+    return profile.billingCurrency
+      ? profile.billingCurrency.toUpperCase()
+      : this.customerCurrencyService.tenantDefaultCurrency();
+  }
+
   private mapListItem(profile: CustomerProfileEntity, userEmail?: string): AdminCustomerProfileListItemDto {
     return {
       id: profile.id,
@@ -288,6 +310,8 @@ export class CustomerProfilesAdminService {
       company: profile.company,
       email: profile.email,
       country: profile.country,
+      billingCurrency: profile.billingCurrency ?? null,
+      effectiveCurrency: this.effectiveCurrency(profile),
       isComplete: this.customerProfilesService.isProfileComplete(profile),
       stripeCustomerId: profile.stripeCustomerId,
       trustScore: profile.trustScore,
@@ -324,6 +348,8 @@ export class CustomerProfilesAdminService {
       stripeCustomerId: row.stripeCustomerId,
       autoBillingEnabled: row.autoBillingEnabled ?? false,
       hasPaymentMethodOnFile: Boolean(row.defaultPaymentMethodExternalId),
+      billingCurrency: row.billingCurrency ?? null,
+      effectiveCurrency: this.effectiveCurrency(row),
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     };
@@ -335,9 +361,11 @@ export class CustomerProfilesAdminService {
     datevDebtorNumber: number | null = null,
   ): Promise<AdminCustomerProfileDetailDto> {
     const offerCounts = await this.offerProfileSummaryService.getAdminCountsByStatus(profile.userId);
+    const currency = await buildCustomerCurrencyInfo(this.customerCurrencyService, profile);
 
     return {
       ...this.mapResponse(profile),
+      ...currency,
       numberScope: profile.numberScope,
       datevDebtorNumber,
       userEmail,

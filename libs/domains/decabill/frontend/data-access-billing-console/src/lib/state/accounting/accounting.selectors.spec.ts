@@ -4,6 +4,7 @@ import { initialAccountingState, type AccountingState } from './accounting.reduc
 import {
   selectAccountingAccountIndex,
   selectAccountingCurrentFiscalYear,
+  selectAccountingFunctionalCurrency,
   selectAccountingMutating,
   selectAccountingResource,
   selectAccountingViewTenantId,
@@ -60,5 +61,14 @@ describe('Accounting selectors', () => {
     const state = root({ resources: { overview: { data: overview, loading: false, error: null, loaded: true } } });
 
     expect(selectAccountingCurrentFiscalYear(state)?.id).toBe('now');
+  });
+
+  it('selects the functional currency of the overview (null until loaded)', () => {
+    expect(selectAccountingFunctionalCurrency(root())).toBeNull();
+
+    const overview = { functionalCurrency: 'chf' } as unknown as AccountingOverview;
+    const state = root({ resources: { overview: { data: overview, loading: false, error: null, loaded: true } } });
+
+    expect(selectAccountingFunctionalCurrency(state)).toBe('CHF');
   });
 });

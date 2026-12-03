@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { normalizeCurrency, isKnownCurrency } from '@forepath/shared/shared/util-currency';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { decodePDFRawStream, PDFDocument, PDFName, PDFRawStream } from 'pdf-lib';
 
 import type {
@@ -84,7 +85,15 @@ export class EInvoiceInboundParseService {
   private parseEn16931Xml(xml: string, warnings: string[]): SupplierInvoiceParsePreviewResponseDto {
     const issueDate = this.extractTagValue(xml, 'IssueDateTime') ?? this.extractDate102(xml);
     const dueDate = this.extractDueDate(xml);
-    const currency = this.extractAttribute(xml, 'currencyID') ?? 'EUR';
+    const currency = normalizeCurrency(this.extractAttribute(xml, 'currencyID'));
+
+    if (!isKnownCurrency(currency)) {
+      // Never store an unknown code: amounts could not be formatted, converted or posted.
+      throw new BadRequestException(
+        `Unsupported currency "${currency}" in e-invoice: only known ISO 4217 currency codes can be imported`,
+      );
+    }
+
     const lineItems = this.extractLineItems(xml, warnings);
     const subtotalNet = this.extractAmount(xml, 'TaxBasisTotalAmount');
     const taxTotal = this.extractAmount(xml, 'TaxTotalAmount');

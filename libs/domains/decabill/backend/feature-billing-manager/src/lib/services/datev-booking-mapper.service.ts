@@ -13,7 +13,25 @@ import { formatDatevAmount, formatDatevDate, truncateDatevText } from '../utils/
 import type { DatevTenantExportConfig } from './datev-export-config.service';
 import { buildCreditNoteNumber } from './e-invoice-document-options';
 
-export interface DatevBookingRowInput {
+/**
+ * Foreign-currency data of a legacy booking row: the document currency and its rate (units of the document currency
+ * per 1 batch currency) at the document date. DATEV gets the amount in the document currency with WKZ Umsatz, Kurs,
+ * Basis-Umsatz and WKZ Basis-Umsatz (same columns as the ledger export).
+ */
+export interface DatevRowFx {
+  currency: string;
+  rate: number;
+}
+
+/** Currency fields shared by all legacy row inputs. */
+export interface DatevRowCurrency {
+  /** Batch currency (header field "WKZ"); EUR when omitted. */
+  baseCurrency?: string;
+  /** Set when the document currency differs from the batch currency. */
+  fx?: DatevRowFx;
+}
+
+export interface DatevBookingRowInput extends DatevRowCurrency {
   amountGross: number;
   debitCredit: 'S' | 'H';
   debtorAccount: number;
@@ -25,7 +43,7 @@ export interface DatevBookingRowInput {
   documentLink?: string;
 }
 
-export interface DatevSupplierBookingRowInput {
+export interface DatevSupplierBookingRowInput extends DatevRowCurrency {
   amountGross: number;
   debitCredit: 'S' | 'H';
   creditorAccount: number;
@@ -39,15 +57,17 @@ export interface DatevSupplierBookingRowInput {
 
 @Injectable()
 export class DatevBookingMapperService {
-  mapIssuedLineItem(params: {
-    line: InvoiceLineItemEntity;
-    invoice: InvoiceEntity;
-    debtorAccount: number;
-    config: DatevTenantExportConfig;
-    scope: DatevExportScope;
-    tenantSlug?: string;
-    documentLink?: string;
-  }): string[] {
+  mapIssuedLineItem(
+    params: {
+      line: InvoiceLineItemEntity;
+      invoice: InvoiceEntity;
+      debtorAccount: number;
+      config: DatevTenantExportConfig;
+      scope: DatevExportScope;
+      tenantSlug?: string;
+      documentLink?: string;
+    } & DatevRowCurrency,
+  ): string[] {
     const { revenueAccount, buKey } = this.resolveAccounts(params.invoice, params.line.taxCategory, params.config);
 
     return this.toRow({
@@ -65,19 +85,23 @@ export class DatevBookingMapperService {
         params.invoice.buyerVatId,
       ),
       documentLink: params.documentLink,
+      baseCurrency: params.baseCurrency,
+      fx: params.fx,
     });
   }
 
-  mapVoidedLineItem(params: {
-    line: InvoiceLineItemEntity;
-    invoice: InvoiceEntity;
-    debtorAccount: number;
-    config: DatevTenantExportConfig;
-    scope: DatevExportScope;
-    tenantSlug?: string;
-    voidedAt: Date;
-    documentLink?: string;
-  }): string[] {
+  mapVoidedLineItem(
+    params: {
+      line: InvoiceLineItemEntity;
+      invoice: InvoiceEntity;
+      debtorAccount: number;
+      config: DatevTenantExportConfig;
+      scope: DatevExportScope;
+      tenantSlug?: string;
+      voidedAt: Date;
+      documentLink?: string;
+    } & DatevRowCurrency,
+  ): string[] {
     const { revenueAccount, buKey } = this.resolveAccounts(params.invoice, params.line.taxCategory, params.config);
     const creditNoteNumber = params.invoice.invoiceNumber
       ? buildCreditNoteNumber(params.invoice.invoiceNumber)
@@ -98,18 +122,22 @@ export class DatevBookingMapperService {
         params.invoice.buyerVatId,
       ),
       documentLink: params.documentLink,
+      baseCurrency: params.baseCurrency,
+      fx: params.fx,
     });
   }
 
-  mapPartialCreditDocument(params: {
-    credit: InvoiceCreditDocumentEntity;
-    invoice: InvoiceEntity;
-    debtorAccount: number;
-    config: DatevTenantExportConfig;
-    scope: DatevExportScope;
-    tenantSlug?: string;
-    documentLink?: string;
-  }): string[] {
+  mapPartialCreditDocument(
+    params: {
+      credit: InvoiceCreditDocumentEntity;
+      invoice: InvoiceEntity;
+      debtorAccount: number;
+      config: DatevTenantExportConfig;
+      scope: DatevExportScope;
+      tenantSlug?: string;
+      documentLink?: string;
+    } & DatevRowCurrency,
+  ): string[] {
     const { revenueAccount, buKey } = this.resolveAccounts(
       params.invoice,
       params.credit.taxCategory as TaxCategory,
@@ -127,15 +155,16 @@ export class DatevBookingMapperService {
       documentNumber: params.credit.documentNumber,
       bookingText: this.buildBookingText(bookingText, params.scope, params.tenantSlug, params.invoice.buyerVatId),
       documentLink: params.documentLink,
+      baseCurrency: params.baseCurrency,
+      fx: params.fx,
     });
   }
 
   toRow(input: DatevBookingRowInput): string[] {
     const fields = Array.from({ length: DATEV_BOOKING_ROW_FIELD_COUNT }, () => '');
 
-    fields[0] = formatDatevAmount(input.amountGross);
+    this.applyAmount(fields, input);
     fields[1] = input.debitCredit;
-    fields[2] = 'EUR';
     fields[6] = String(input.debtorAccount);
     fields[7] = input.revenueAccount;
     fields[8] = input.buKey;
@@ -150,15 +179,17 @@ export class DatevBookingMapperService {
     return fields;
   }
 
-  mapIssuedSupplierLineItem(params: {
-    line: SupplierInvoiceLineItemEntity;
-    invoice: SupplierInvoiceEntity;
-    creditorAccount: number;
-    config: DatevTenantExportConfig;
-    scope: DatevExportScope;
-    tenantSlug?: string;
-    documentLink?: string;
-  }): string[] {
+  mapIssuedSupplierLineItem(
+    params: {
+      line: SupplierInvoiceLineItemEntity;
+      invoice: SupplierInvoiceEntity;
+      creditorAccount: number;
+      config: DatevTenantExportConfig;
+      scope: DatevExportScope;
+      tenantSlug?: string;
+      documentLink?: string;
+    } & DatevRowCurrency,
+  ): string[] {
     const { expenseAccount, buKey } = this.resolveExpenseAccounts(
       params.invoice,
       params.line.taxCategory,
@@ -183,19 +214,23 @@ export class DatevBookingMapperService {
         params.invoice.supplierVatId,
       ),
       documentLink: params.documentLink,
+      baseCurrency: params.baseCurrency,
+      fx: params.fx,
     });
   }
 
-  mapVoidedSupplierLineItem(params: {
-    line: SupplierInvoiceLineItemEntity;
-    invoice: SupplierInvoiceEntity;
-    creditorAccount: number;
-    config: DatevTenantExportConfig;
-    scope: DatevExportScope;
-    tenantSlug?: string;
-    voidedAt: Date;
-    documentLink?: string;
-  }): string[] {
+  mapVoidedSupplierLineItem(
+    params: {
+      line: SupplierInvoiceLineItemEntity;
+      invoice: SupplierInvoiceEntity;
+      creditorAccount: number;
+      config: DatevTenantExportConfig;
+      scope: DatevExportScope;
+      tenantSlug?: string;
+      voidedAt: Date;
+      documentLink?: string;
+    } & DatevRowCurrency,
+  ): string[] {
     const { expenseAccount, buKey } = this.resolveExpenseAccounts(
       params.invoice,
       params.line.taxCategory,
@@ -220,15 +255,16 @@ export class DatevBookingMapperService {
         params.invoice.supplierVatId,
       ),
       documentLink: params.documentLink,
+      baseCurrency: params.baseCurrency,
+      fx: params.fx,
     });
   }
 
   toSupplierRow(input: DatevSupplierBookingRowInput): string[] {
     const fields = Array.from({ length: DATEV_BOOKING_ROW_FIELD_COUNT }, () => '');
 
-    fields[0] = formatDatevAmount(input.amountGross);
+    this.applyAmount(fields, input);
     fields[1] = input.debitCredit;
-    fields[2] = 'EUR';
     fields[6] = String(input.creditorAccount);
     fields[7] = input.expenseAccount;
     fields[8] = input.buKey;
@@ -241,6 +277,24 @@ export class DatevBookingMapperService {
     }
 
     return fields;
+  }
+
+  /**
+   * Umsatz and currency columns: in the batch currency, or for foreign-currency documents the document amount with
+   * WKZ Umsatz (2), Kurs (3), Basis-Umsatz (4) and WKZ Basis-Umsatz (5), like the ledger export.
+   */
+  private applyAmount(fields: string[], input: DatevRowCurrency & { amountGross: number }): void {
+    const base = (input.baseCurrency || 'EUR').toUpperCase();
+
+    fields[0] = formatDatevAmount(input.amountGross);
+    fields[2] = base;
+
+    if (input.fx && input.fx.currency.toUpperCase() !== base && input.fx.rate > 0) {
+      fields[2] = input.fx.currency.toUpperCase();
+      fields[3] = String(Math.round(input.fx.rate * 1_000_000) / 1_000_000).replace('.', ',');
+      fields[4] = formatDatevAmount(Math.round((Math.abs(input.amountGross) / input.fx.rate) * 100) / 100);
+      fields[5] = base;
+    }
   }
 
   private resolveExpenseAccounts(

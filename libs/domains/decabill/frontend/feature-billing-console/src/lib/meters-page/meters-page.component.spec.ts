@@ -81,4 +81,35 @@ describe('MetersPageComponent (data list)', () => {
     expect(service.deleteMeter).toHaveBeenCalledTimes(2);
     expect(component.bulkResult()).toEqual(expect.objectContaining({ tone: 'warning' }));
   });
+
+  it('sends the explicit currency prices with create and edit (empty rows stay derived)', () => {
+    facade['createMeter'] = jest.fn();
+    facade['updateMeter'] = jest.fn();
+    component.createForm = {
+      ...component.createForm,
+      key: 'traffic',
+      name: 'Traffic',
+      defaultUnitPriceNet: 0.01,
+      prices: [
+        { currency: 'USD', amount: '0.012' },
+        { currency: 'GBP', amount: '' },
+      ],
+    };
+
+    component.onSubmitCreate();
+
+    expect(facade['createMeter']).toHaveBeenCalledWith(
+      expect.objectContaining({ prices: [{ currency: 'USD', amount: 0.012 }] }),
+    );
+
+    component.openEditModal({ ...meter('m1'), prices: [{ currency: 'CHF', amount: 0.009 }] });
+    expect(component.editForm.prices).toEqual([{ currency: 'CHF', amount: '0.009' }]);
+
+    component.onSubmitEdit();
+
+    expect(facade['updateMeter']).toHaveBeenCalledWith(
+      'm1',
+      expect.objectContaining({ prices: [{ currency: 'CHF', amount: 0.009 }] }),
+    );
+  });
 });

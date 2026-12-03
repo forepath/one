@@ -1,5 +1,9 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { SharedAppIllustrationComponent } from '@forepath/shared/frontend/feature-landingpage';
+import {
+  LANDING_PRICE_EN,
+  LandingPricePipe,
+  SharedAppIllustrationComponent,
+} from '@forepath/shared/frontend/feature-landingpage';
 import {
   FpcBadgeComponent,
   FpcLaneHeaderComponent,
@@ -17,6 +21,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     SharedAppIllustrationComponent,
+    LandingPricePipe,
     FpcBadgeComponent,
     FpcLaneHeaderComponent,
     FpcListComponent,
@@ -42,7 +47,12 @@ import {
           <fpc-summary-card icon="stack" label="Active plans" value="4" />
           <fpc-summary-card icon="kanban" label="Active projects" value="2" />
           <fpc-summary-card icon="exclamation-circle" label="Open and overdue invoices" value="1" tone="warning" />
-          <fpc-summary-card icon="cash-coin" label="Revenue this month" value="€12,480.00" tone="success" />
+          <fpc-summary-card
+            icon="cash-coin"
+            label="Revenue this month"
+            [value]="12480 | landingPrice: enPrice"
+            tone="success"
+          />
         </div>
         <div class="d-flex flex-grow-1 min-h-0">
           <section class="sai-col sai-col--grow overview-illustration__services">
@@ -75,7 +85,7 @@ import {
                   <span fpcListItemTitle>{{ invoice.number }}</span>
                   <span fpcListItemMeta>{{ invoice.meta }}</span>
                   <span fpcListItemActions class="d-flex align-items-center gap-2">
-                    <span class="fw-semibold">{{ invoice.amount }}</span>
+                    <span class="fw-semibold">{{ invoice.amount | landingPrice: enPrice }}</span>
                     <fpc-badge [color]="invoice.color" variant="info" size="sm">{{ invoice.state }}</fpc-badge>
                   </span>
                 </fpc-list-item>
@@ -105,6 +115,9 @@ import {
   ],
 })
 export class OverviewIllustrationComponent {
+  /** English mock screen: `€1,240.00` on every page language, converted into the visitor's currency. */
+  protected readonly enPrice = LANDING_PRICE_EN;
+
   readonly label = input.required<string>();
 
   protected readonly services = [
@@ -142,18 +155,18 @@ export class OverviewIllustrationComponent {
     {
       number: 'INV-2026-0142',
       meta: 'Issued 1 Oct, due 15 Oct',
-      amount: '€1,240.00',
+      amount: 1240,
       state: 'Open',
       color: 'primary' as const,
     },
-    { number: 'INV-2026-0131', meta: 'Issued 1 Sep', amount: '€980.00', state: 'Paid', color: 'success' as const },
+    { number: 'INV-2026-0131', meta: 'Issued 1 Sep', amount: 980, state: 'Paid', color: 'success' as const },
     {
       number: 'INV-2026-0118',
       meta: 'Issued 15 Aug, due 29 Aug',
-      amount: '€320.00',
+      amount: 320,
       state: 'Overdue',
       color: 'danger' as const,
     },
-    { number: 'INV-2026-0104', meta: 'Issued 1 Aug', amount: '€980.00', state: 'Paid', color: 'success' as const },
+    { number: 'INV-2026-0104', meta: 'Issued 1 Aug', amount: 980, state: 'Paid', color: 'success' as const },
   ];
 }

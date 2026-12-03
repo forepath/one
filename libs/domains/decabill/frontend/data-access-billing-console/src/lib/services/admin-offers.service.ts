@@ -19,13 +19,16 @@ import type {
   UpdateAdminOfferDto,
 } from '../types/offers.types';
 import type { AdminOfferListItem } from '../types/offers.types';
-import type { MarkDocumentSentDto } from '../types/spooler.types';
+import type { MarkDocumentSentDto, SpoolJob } from '../types/spooler.types';
+
+import { AdminSpoolerService } from './admin-spooler.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AdminOffersService {
   private readonly http = inject(HttpClient);
+  private readonly spooler = inject(AdminSpoolerService);
   private readonly environment = inject<Environment>(ENVIRONMENT);
 
   private get apiUrl(): string {
@@ -88,8 +91,11 @@ export class AdminOffersService {
   }
 
   /** Stored PDF of a sent offer (`404` while the offer is a draft). */
+  /** Offer PDF, rendered by the spooler (the job and its file stay on the Spooler page). */
   downloadPdf(id: string): Observable<Blob> {
-    return this.http.get(`${this.apiUrl}/admin/billing/offers/${id}/pdf`, { responseType: 'blob' });
+    return this.spooler.spoolAndDownload(
+      this.http.post<SpoolJob>(`${this.apiUrl}/admin/billing/offers/${id}/pdf/spool`, {}),
+    );
   }
 
   getStatistics(params?: AdminOfferStatisticsParams): Observable<OfferStatisticsResponse> {

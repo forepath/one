@@ -67,7 +67,7 @@
 
   <h6 class="fw-semibold mt-3" i18n="@@featureInventoryArticleForm-prices">Prices (net)</h6>
   <div class="row g-3">
-    <div class="col-sm-4">
+    <div class="col-sm-3">
       <fpc-form-field
         forId="inventoryArticlePurchase"
         i18n-label="@@featureInventoryArticleForm-purchasePrice"
@@ -86,7 +86,7 @@
         </fpc-input-group>
       </fpc-form-field>
     </div>
-    <div class="col-sm-4">
+    <div class="col-sm-3">
       <fpc-form-field
         forId="inventoryArticleSales"
         i18n-label="@@featureInventoryArticleForm-salesPrice"
@@ -108,18 +108,13 @@
         </fpc-input-group>
       </fpc-form-field>
     </div>
-    <div class="col-6 col-sm-2">
+    <div class="col-6 col-sm-4">
       <fpc-form-field
         forId="inventoryArticleCurrency"
         i18n-label="@@featureInventoryArticleForm-currency"
         label="Currency"
       >
-        <fpc-form-control
-          controlId="inventoryArticleCurrency"
-          [(ngModel)]="form.currency"
-          name="articleCurrency"
-          [maxLength]="3"
-        />
+        <framework-currency-select inputId="inventoryArticleCurrency" [(currency)]="form.currency" />
       </fpc-form-field>
     </div>
     <div class="col-6 col-sm-2">

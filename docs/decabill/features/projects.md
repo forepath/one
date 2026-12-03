@@ -18,6 +18,7 @@ Live board updates use the **`projects`** Socket.IO namespace. See [Project Boar
 | Reassignment    | Admin may change `userId` until billed time entries exist       |
 | Hourly rate     | Locked after the first successful bill-time operation           |
 | Pricing model   | `hourly`, `capped` or `fixed`; locked after the first bill      |
+| Currency        | Locked after the first bill (billed time or issued invoice)     |
 
 Projects inherit tenant scope through the assigned user's `tenant_id`. There is no separate `tenant_id` column on project rows.
 
@@ -59,6 +60,7 @@ All admin routes require admin role (`@UsersRoles(ADMIN)`).
 - **Reassign customer:** Blocked after billed time entries exist
 - **Change hourly rate:** Blocked after the first bill-time operation
 - **Change pricing model:** Blocked after the first bill-time operation; the maximum / fixed price may still change, but not below the already billed amount
+- **Change currency:** Blocked once the project has billed time, a billed amount or any issued (non-draft) project invoice (`Currency is locked after first bill`); the price limit and the billed amount are kept in the project currency. Sending the unchanged currency is accepted.
 
 ### Project Fields
 
@@ -130,6 +132,7 @@ Only unbilled entries where `startedAt >= from` and `endedAt <= to` are included
 1. Assigned customer has a **complete** billing profile (same rules as subscription ordering and manual invoice issuance)
 2. At least one unbilled time entry exists **within the requested range**
 3. Billable combined net amount (time line plus optional extras) is at least **0.01** in project currency
+4. A positive gross total reaches `BILLING_MIN_CHECKOUT_PAYMENT_AMOUNT` (EUR; other project currencies are compared at today's rate, unconverted when no rate exists)
 
 ### Result
 

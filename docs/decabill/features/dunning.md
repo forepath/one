@@ -42,8 +42,13 @@ German and EU law does not allow fixed "dunning fees". Decabill therefore only c
 | Charge                        | Setting                                       | Rule                                                                                                                                                                                                                                         |
 | ----------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Default interest              | `DUNNING_INTEREST_RULE`                       | `de_bgb_288`: base rate (§ 247 BGB) + 5 percentage points (consumers) / + 9 (businesses); `eu_late_payment`: ECB reference rate + 8 pp, business debtors only; `fixed`: agreed rate (`DUNNING_INTEREST_FIXED_RATE_PERCENT`); `off` (default) |
-| Flat fee for business debtors | `DUNNING_FLAT_FEE_BUSINESS` (default `false`) | 40 EUR once per invoice (§ 288 (5) BGB, Directive 2011/7/EU Art. 6), only for business debtors in default and EUR invoices; to be offset against later collection costs                                                                      |
-| Documented dunning costs      | Per level (`costReimbursement`, 0 to 5)       | Only actually incurred material / postage costs; level 1 can never carry costs (the notice that puts the customer in default is not recoverable)                                                                                             |
+| Flat fee for business debtors | `DUNNING_FLAT_FEE_BUSINESS` (default `false`) | 40 EUR once per invoice (§ 288 (5) BGB, Directive 2011/7/EU Art. 6), only for business debtors in default; to be offset against later collection costs                                                                                       |
+| Documented dunning costs      | Per level (`costReimbursement`, 0 to 5 EUR)   | Only actually incurred material / postage costs; level 1 can never carry costs (the notice that puts the customer in default is not recoverable)                                                                                             |
+
+The flat fee and the level costs are EUR amounts. On an invoice in another currency they are charged as their
+equivalent in the invoice currency at the notice date (latest ECB / manual rate of at most 14 days, rounded to cents);
+the case file names the EUR basis. Without a rate the charge is left out of that notice and logged; the flat fee then
+follows with the next notice that has a rate.
 
 - **Default** starts conservatively on the day after the first notice's payment deadline: interest accrues from that
   day, actual days / 365, on the open principal (partial payments lower it from their day on). The interest rule is
@@ -93,7 +98,8 @@ level was issued meanwhile.
   (unless another advancing case of the customer still reaches the suspension threshold); paused cases never suspend.
 - **Exclude a customer** from dunning (`PUT /admin/billing/dunning/customers/{userId}/block`): no new cases and no steps
   for open ones.
-- Invoices below `DUNNING_MIN_AMOUNT` get no case.
+- Invoices below `DUNNING_MIN_AMOUNT` (EUR) get no case. Open balances in other currencies are compared at today's
+  rate; without a rate the unconverted balance is compared (a missing rate never prevents dunning).
 
 ## Collection handover
 
@@ -194,7 +200,7 @@ All tenant settings (Administration → Settings → Dunning / Collection; resol
 | Setting                                      | Default    | Description                                             |
 | -------------------------------------------- | ---------- | ------------------------------------------------------- |
 | `DUNNING_MODE`                               | `proposal` | `off`, `proposal`, `automatic`                          |
-| `DUNNING_MIN_AMOUNT`                         | `0`        | Invoices with a smaller open balance get no case        |
+| `DUNNING_MIN_AMOUNT`                         | `0`        | Invoices with a smaller open balance (EUR) get no case  |
 | `DUNNING_INTEREST_RULE`                      | `off`      | `off`, `de_bgb_288`, `eu_late_payment`, `fixed`         |
 | `DUNNING_INTEREST_FIXED_RATE_PERCENT`        |            | Agreed rate for `fixed`                                 |
 | `DUNNING_REFERENCE_RATE_OVERRIDE_PERCENT`    |            | Newer base / reference rate                             |

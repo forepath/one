@@ -73,6 +73,8 @@ const TONE_COLOR: Record<FpcBadgeTone, FpcBadgeColor> = {
     '[class.rounded-pill]': 'pill()',
     '[class.fpc-badge--tone]': '!!tone()',
     '[class.fpc-badge--icon-only]': 'iconOnly() && !!icon()',
+    '[class.fpc-badge--disabled]': 'disabled()',
+    '[attr.aria-disabled]': 'disabled() ? "true" : null',
     '[attr.title]': 'label()',
     '[attr.aria-label]': 'iconOnly() && icon() ? label() : null',
     '[attr.role]': 'iconOnly() && icon() ? "img" : null',
@@ -98,6 +100,11 @@ export class FpcBadgeComponent {
   readonly iconOnly = input(false, { transform: booleanAttribute });
   /** Human-readable value: the tooltip, and the accessible name in `iconOnly` mode. */
   readonly label = input<string | null>(null);
+  /**
+   * Read-only look of a disabled form control (selected-value chips of disabled selects): the disabled control
+   * background and border instead of the variant colors.
+   */
+  readonly disabled = input(false, { transform: booleanAttribute });
 
   protected readonly resolvedColor = computed<FpcBadgeColor>(() => {
     const tone = this.tone();

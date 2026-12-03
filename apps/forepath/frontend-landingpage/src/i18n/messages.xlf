@@ -538,9 +538,6 @@
       <trans-unit id="featureForepath-footerTagline" datatype="html">
         <source> Practical consulting and engineering for teams that need reliable infrastructure, modern software delivery, and products they can operate with confidence. </source>
         </trans-unit>
-      <trans-unit id="featureForepath-languageSwitcherAriaLabel" datatype="html">
-        <source>Select language</source>
-        </trans-unit>
       <trans-unit id="featureForepath-language" datatype="html">
         <source>Language</source>
         </trans-unit>
@@ -570,6 +567,9 @@
         </trans-unit>
       <trans-unit id="featureForepath-navProjectEstimate" datatype="html">
         <source>Instant quote</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageCurrency-toggleAriaLabel" datatype="html">
+        <source>Currency</source>
         </trans-unit>
       <trans-unit id="sharedFeatureLandingpageTheme-toggleAriaLabel" datatype="html">
         <source>Toggle dark mode</source>
@@ -801,9 +801,6 @@
         </trans-unit>
       <trans-unit id="featureForepathHome-heroFactRateFrom" datatype="html">
         <source>From</source>
-        </trans-unit>
-      <trans-unit id="featureForepathHome-heroFactRate" datatype="html">
-        <source>€30.54</source>
         </trans-unit>
       <trans-unit id="featureForepathHome-heroFactRateLabel" datatype="html">
         <source>per 15 minutes</source>
@@ -4120,7 +4117,7 @@
         <source> Flat rate within Herford district </source>
         </trans-unit>
       <trans-unit id="featureForepathPricing-travelShortRate" datatype="html">
-        <source> €48.23 flat </source>
+        <source> <x id="INTERPOLATION" equiv-text="{{ 48.23 | landingPrice }}"/> flat </source>
         </trans-unit>
       <trans-unit id="featureForepathPricing-travelLongTitle" datatype="html">
         <source>Long-distance travel time</source>
@@ -4129,7 +4126,7 @@
         <source> Outside Herford district, per hour started </source>
         </trans-unit>
       <trans-unit id="featureForepathPricing-travelLongRate" datatype="html">
-        <source> €64.30 / hour </source>
+        <source> <x id="INTERPOLATION" equiv-text="{{ 64.3 | landingPrice }}"/> / hour </source>
         </trans-unit>
       <trans-unit id="featureForepathPricing-travelExpensesTitle" datatype="html">
         <source>Travel expenses</source>
