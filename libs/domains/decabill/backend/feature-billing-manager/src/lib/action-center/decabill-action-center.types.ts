@@ -7,6 +7,7 @@ export const DECABILL_ACTION_TYPES = {
   setupIssuer: 'decabill.setup.issuer',
   setupIssuerDetails: 'decabill.setup.issuer_details',
   setupAccounting: 'decabill.setup.accounting',
+  setupAccountingCurrency: 'decabill.setup.accounting_currency',
   setupDatev: 'decabill.setup.datev',
   setupFirstCustomer: 'decabill.setup.first_customer',
   // receivables
@@ -51,6 +52,9 @@ export const DECABILL_ACTION_TYPES = {
   accountingBankSuggested: 'decabill.accounting.bank_suggested',
   accountingBankImportFailed: 'decabill.accounting.bank_import_failed',
   accountingVatReturnsDue: 'decabill.accounting.vat_return_due',
+  // cost accounting
+  costCentersNoDefault: 'decabill.cost_centers.no_default',
+  costCentersUnassigned: 'decabill.cost_centers.unassigned',
   // delivery (spooler, postal letters)
   spoolJobsFailed: 'decabill.spooler.failed',
   lettersAttention: 'decabill.letters.attention',

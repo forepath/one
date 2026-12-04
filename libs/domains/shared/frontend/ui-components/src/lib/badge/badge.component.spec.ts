@@ -24,6 +24,18 @@ describe('FpcBadgeComponent tone', () => {
     expect(render({ tone: 'dark' }).classList).toContain('text-bg-dark');
   });
 
+  it('marks disabled chips (read-only look of a disabled control) and exposes aria-disabled', () => {
+    const chip = render({ variant: 'info', color: 'secondary', disabled: true });
+
+    expect(chip.classList).toContain('fpc-badge--disabled');
+    expect(chip.getAttribute('aria-disabled')).toBe('true');
+
+    const active = render({ variant: 'info', color: 'secondary' });
+
+    expect(active.classList).not.toContain('fpc-badge--disabled');
+    expect(active.hasAttribute('aria-disabled')).toBe(false);
+  });
+
   it('keeps variant / color without a tone', () => {
     const chip = render({ variant: 'info', color: 'secondary' });
 

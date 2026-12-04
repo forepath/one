@@ -123,5 +123,28 @@ describe('PublicServicePlanOfferingsService', () => {
 
       req.flush(mockOffering);
     });
+
+    it('should pass the currency query when provided', (done) => {
+      service.getCheapestOffering(undefined, 'USD').subscribe(() => done());
+
+      const req = httpMock.expectOne(
+        (r) =>
+          r.url === `${apiUrl}/public/service-plan-offerings/cheapest` &&
+          r.params.get('currency') === 'USD' &&
+          !r.params.has('serviceTypeId'),
+      );
+
+      req.flush(mockOffering);
+    });
+  });
+
+  it('listOfferings passes the currency query when provided', (done) => {
+    service.listOfferings({ currency: 'CHF' }).subscribe(() => done());
+
+    const req = httpMock.expectOne(
+      (r) => r.url === `${apiUrl}/public/service-plan-offerings` && r.params.get('currency') === 'CHF',
+    );
+
+    req.flush([]);
   });
 });

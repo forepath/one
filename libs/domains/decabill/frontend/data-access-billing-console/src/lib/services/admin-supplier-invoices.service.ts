@@ -5,6 +5,7 @@ import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
 import { Observable } from 'rxjs';
 
 import type { PaginatedBillingAuditLogsResponse } from '../types/billing.types';
+import type { SpoolJob } from '../types/spooler.types';
 import type {
   AdminSupplierInvoiceListItem,
   AdminSupplierInvoicesListParams,
@@ -18,11 +19,14 @@ import type {
   UpdateSupplierInvoiceDto,
 } from '../types/suppliers.types';
 
+import { AdminSpoolerService } from './admin-spooler.service';
+
 @Injectable({
   providedIn: 'root',
 })
 export class AdminSupplierInvoicesService {
   private readonly http = inject(HttpClient);
+  private readonly spooler = inject(AdminSpoolerService);
   private readonly environment = inject<Environment>(ENVIRONMENT);
 
   private get apiUrl(): string {
@@ -116,10 +120,11 @@ export class AdminSupplierInvoicesService {
     );
   }
 
+  /** Stored supplier invoice document, prepared by the spooler (the job and its file stay on the Spooler page). */
   downloadDocument(id: string): Observable<Blob> {
-    return this.http.get(`${this.apiUrl}/admin/billing/supplier-invoices/${id}/document`, {
-      responseType: 'blob',
-    });
+    return this.spooler.spoolAndDownload(
+      this.http.post<SpoolJob>(`${this.apiUrl}/admin/billing/supplier-invoices/${id}/document/spool`, {}),
+    );
   }
 
   listAuditLogs(id: string, limit = 20, offset = 0): Observable<PaginatedBillingAuditLogsResponse> {

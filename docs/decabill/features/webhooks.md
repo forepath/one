@@ -81,6 +81,7 @@ Events are published from the **billing** service after successful mutations.
 - `collection_case.created`, `collection_case.submitted`, `collection_case.failed`, `collection_case.payout_recorded`, `collection_case.closed`
 - `offer.created`, `offer.updated`, `offer.archived`, `offer.revoked`, `offer.accepted`, `offer.declined`, `offer.expired`, `offer.line.fulfilled`, `offer.line.fulfillment_failed` (see [Offers](./offers.md))
 - `article.created`, `article.updated`, `article.deleted`, `article.low_stock`, `inventory_movement.created`, `withdrawal_request.created`, `withdrawal_request.accepted`, `withdrawal_request.rejected`, `inventory_lending.created`, `inventory_lending.returned` (see [Inventory](./inventory.md))
+- `cost_center.created`, `cost_center.updated`, `cost_center.deleted`, `cost_center.budget.saved`, `cost_center.budget.deleted`, `cost_center.assignment.updated`, `cost_center.reallocation.booked`, `cost_center.reallocation.reversed`, `cost_center.allocation_key.created`, `cost_center.allocation_key.updated`, `cost_center.allocation_key.deleted`, `cost_center.allocation.booked` (manual and automatic runs), `cost_center.allocation.reversed`; scoped to the written tenant, internal controlling data (see [Cost accounting](./cost-accounting.md))
 - `invoice.tax_mode_applied` (non-domestic tax modes at issue time)
 - `payment.initiated`, `payment.succeeded`, `payment.failed`
 - `payment.auto_initiated`, `payment.auto_retry_scheduled`, `payment.auto_exhausted`
@@ -110,7 +111,7 @@ Events are published from the **billing** service after successful mutations.
 - `subscription.service.renamed`, `subscription.service.started`, `subscription.service.stopped`, `subscription.service.restarted`, `subscription.service.suspended`, `subscription.service.unsuspended`, `subscription.service.removed` (see [Service details](./service-details.md))
 - `usage.recorded`, `usage.updated`, `usage.deleted` (high volume; no email)
 
-`subscription.period_charged` may include `meterCharges[]` (`meterId`, `attachmentType`, optional `addonId`, `aggregatedValue`, `effectiveIncludedUsage`, `billableValue`, charge amounts). Meter catalog and attachment events include `defaultIncludedUsage` / `includedUsage` where applicable. See [Usage meters](./usage-meters.md).
+`subscription.period_charged` may include `meterCharges[]` (`meterId`, `attachmentType`, optional `addonId`, `aggregatedValue`, `effectiveIncludedUsage`, `billableValue`, charge amounts) with `currency` (the subscription currency, EUR by default). `subscription.created` with add-ons adds `addonsCurrency` for the add-on `periodPrice` values, and `subscription.price_changed` carries the subscription `currency`. Meter catalog and attachment events include `defaultIncludedUsage` / `includedUsage` where applicable. See [Usage meters](./usage-meters.md).
 
 Plans with `serviceTypeId: null` (billing-only, no deployment) do not emit `subscription.provisioned` / `provision_failed`; fulfillment is immediate and silent, same as other non-cloud providers. Plan catalog CRUD does not emit webhooks. Orders still emit `subscription.created`. See [Service Types and Plans](./service-types-and-plans.md#plans-without-a-service-type-null).
 

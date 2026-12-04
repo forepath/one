@@ -418,6 +418,17 @@ describe('AdminBillingPageComponent (bulk actions)', () => {
     ]);
   });
 
+  it('manual invoice: draft totals of an edited invoice use its currency, new invoices EUR', () => {
+    const service = TestBed.inject(AdminBillingService) as unknown as Record<string, jest.Mock>;
+
+    service['getManualInvoiceDetail'] = jest.fn(() => of({ lineItems: [], note: null, currency: 'USD' }));
+    component.openEditModal({ id: 'd1', userId: 'u1' } as never);
+
+    expect(component.editDocumentCurrency).toBe('USD');
+    expect(component.draftCurrency('edit')).toBe('USD');
+    expect(component.draftCurrency('create')).toBeNull();
+  });
+
   it('audit history: loads page 1 on open, then the requested page / size (replace-page, server total)', () => {
     component.openAuditHistory(invoice('i1', 'issued') as never);
     TestBed.tick();

@@ -1,6 +1,7 @@
 import { UsersRepository } from '@forepath/identity/backend';
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
+import { CostCenterResolverService } from '../cost-centers/services/cost-center-resolver.service';
 import { shouldNotify } from '../dto/document-delivery.dto';
 import type { CreateManualInvoiceDto, IssueManualInvoiceDto, UpdateManualInvoiceDto } from '../dto/manual-invoice.dto';
 import type { ManualInvoiceDetailResponseDto } from '../dto/manual-invoice.dto';
@@ -14,6 +15,7 @@ import { normalizeDeliveryTermsInput, normalizePaymentDueDaysInput } from '../ut
 import { invoiceDeliveryFields } from '../utils/invoice-delivery.util';
 import { assertDraftEditable } from '../utils/invoice-mutability.util';
 import { mapManualInvoiceLineItemsToInputs } from '../utils/map-manual-invoice-line-items.util';
+import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 import { BillingAuditLogService } from './billing-audit-log.service';
 import { CustomerProfilesService } from './customer-profiles.service';
@@ -36,6 +38,7 @@ export class ManualInvoiceService {
     private readonly auditLog: BillingAuditLogService,
     private readonly invoiceTaxContextService: InvoiceTaxContextService,
     private readonly inventoryArticlesRepository: InventoryArticlesRepository,
+    @Optional() private readonly costCenterResolver?: CostCenterResolverService,
   ) {}
 
   async createDraft(dto: CreateManualInvoiceDto, adminUserId: string): Promise<ManualInvoiceDetailResponseDto> {
@@ -54,6 +57,12 @@ export class ManualInvoiceService {
     }
 
     const lineInputs = mapManualInvoiceLineItemsToInputs(dto.lineItems);
+
+    await this.costCenterResolver?.assertInTenant(
+      getRequiredTenantId(),
+      lineInputs.map((line) => line.costCenterId),
+    );
+
     const draftParams: CreateInvoiceDraftParams = {
       subscriptionId: dto.subscriptionId,
       userId: dto.userId,
@@ -90,6 +99,10 @@ export class ManualInvoiceService {
       this.inventoryArticlesRepository,
       lineInputs.map((line) => line.inventoryArticleId),
     );
+    await this.costCenterResolver?.assertInTenant(
+      getRequiredTenantId(),
+      lineInputs.map((line) => line.costCenterId),
+    );
     const taxContext = await this.invoiceTaxContextService.resolveForUser(invoice.userId);
     const totals = this.taxCalculationService.computeLines(lineInputs, {
       taxTreatment: taxContext.treatment,
@@ -110,6 +123,7 @@ export class ManualInvoiceService {
         lineTax: line.lineTax,
         lineGross: line.lineGross,
         inventoryArticleId: lineInputs[index]?.inventoryArticleId ?? null,
+        costCenterId: lineInputs[index]?.costCenterId ?? null,
       })),
     );
 
@@ -206,12 +220,14 @@ export class ManualInvoiceService {
     const detail = await this.invoiceService.getDetailById(invoiceRefId);
     const user = await this.usersRepository.findByIdForTenant(detail.userId ?? '');
     const invoice = await this.invoicesRepository.findByIdOrThrow(invoiceRefId);
+    const lines = await this.invoiceLineItemsRepository.findByInvoiceId(invoiceRefId);
 
     return {
       ...detail,
       ...invoiceDeliveryFields(invoice),
       userId: detail.userId!,
       userEmail: user?.email,
+      lineCostCenterIds: lines.map((line) => line.costCenterId ?? null),
     };
   }
 }

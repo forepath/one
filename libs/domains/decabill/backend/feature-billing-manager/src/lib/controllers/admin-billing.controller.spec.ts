@@ -75,6 +75,7 @@ describe('AdminBillingController', () => {
     new BillingDocumentTermsConfigService(),
     accountingConfig as never,
     einvoiceFormats as never,
+    {} as never,
   );
 
   beforeEach(() => {

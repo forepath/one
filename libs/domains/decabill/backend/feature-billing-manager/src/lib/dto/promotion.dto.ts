@@ -1,4 +1,17 @@
-import { IsBoolean, IsEnum, IsInt, IsNotEmpty, IsObject, IsOptional, IsString, IsUUID, Min } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  IsArray,
+  IsBoolean,
+  IsEnum,
+  IsInt,
+  IsNotEmpty,
+  IsObject,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Min,
+  ValidateNested,
+} from 'class-validator';
 
 import {
   PromotionAdvantageType,
@@ -7,6 +20,8 @@ import {
   PromotionSubscriptionEligibility,
   type PromotionAdvantageConfig,
 } from '../constants/promotion.constants';
+
+import { CatalogPriceInputDto, type CatalogCurrencyPriceDto, type CatalogPriceDto } from './catalog-price.dto';
 
 export class PromotionValidationResponseDto {
   valid!: boolean;
@@ -39,6 +54,8 @@ export class RedeemPromotionDto {
   redemptionContext!: PromotionRedemptionContext;
   subscriptionId!: string;
   benefitStartsAt?: string;
+  /** Currency the code was validated in (see `PromotionValidationResponseDto.currency`); must match the subscription. */
+  currency?: string;
 }
 
 export class PromotionRedemptionResponseDto {
@@ -95,6 +112,10 @@ export class AdminPromotionResponseDto {
   redemptionCount!: number;
   createdAt!: string;
   updatedAt!: string;
+  /** Fixed-amount promotions: explicit amounts (net) in currencies other than EUR (EUR: `advantageConfig.amountNet`). */
+  prices!: CatalogPriceDto[];
+  /** Fixed-amount promotions: effective amount per relevant currency (explicit or derived, `null` without rate). */
+  currencyPrices!: CatalogCurrencyPriceDto[];
 }
 
 export class PaginatedAdminPromotionsResponseDto {
@@ -149,6 +170,16 @@ export class CreateAdminPromotionDto {
 
   @IsEnum(PromotionSubscriptionEligibility)
   subscriptionEligibility!: PromotionSubscriptionEligibility;
+
+  /**
+   * Fixed-amount promotions only: explicit amounts (net) in currencies other than EUR; replaces all of them when
+   * sent. Currencies without one are derived from `advantageConfig.amountNet` at the ECB rate of the day.
+   */
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CatalogPriceInputDto)
+  prices?: CatalogPriceInputDto[];
 }
 
 export class UpdateAdminPromotionDto extends CreateAdminPromotionDto {}

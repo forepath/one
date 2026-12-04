@@ -1,13 +1,16 @@
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
-import { Injectable, Optional } from '@nestjs/common';
+import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 
+import { AccountingFxService } from '../accounting/services/accounting-fx.service';
 import { TaxCategory } from '../constants/tax-category.constants';
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import { InvoicePromotionApplicationsRepository } from '../repositories/invoice-promotion-applications.repository';
 import { buildInvoicePdfStorageKey } from '../utils/invoice-pdf-storage.util';
+import { vatAccountingCurrency } from '../utils/vat-accounting-currency.util';
 
 import type { BillingIssuerConfig } from './billing-issuer-config.service';
 import {
@@ -17,6 +20,8 @@ import {
   buildPartialCreditNoteDocumentOptions,
   buildPartialCreditNoteNumber,
   buildZeroBalancePromotionalInvoiceDocumentOptions,
+  type EInvoiceDocumentOptions,
+  type EInvoiceTaxCurrency,
 } from './e-invoice-document-options';
 import { EInvoiceEmbedService, type FacturXDocumentMetadata } from './e-invoice-embed.service';
 import { EInvoiceFormatConfigService } from './e-invoice-format-config.service';
@@ -48,6 +53,8 @@ export interface VoidDocumentGenerationResult {
 
 @Injectable()
 export class InvoicePdfService {
+  private readonly logger = new Logger(InvoicePdfService.name);
+
   constructor(
     private readonly eInvoiceXmlService: EInvoiceXmlService,
     private readonly eInvoiceEmbedService: EInvoiceEmbedService,
@@ -58,22 +65,73 @@ export class InvoicePdfService {
     private readonly storedFileRegistry: StoredFileRegistryService,
     @Optional() private readonly einvoiceFormats?: EInvoiceFormatConfigService,
     @Optional() private readonly ublService?: EInvoiceUblService,
+    @Optional() private readonly fx?: AccountingFxService,
   ) {}
+
+  /**
+   * BT-6 / BT-111 for invoices whose currency differs from the issuer's VAT accounting currency (EUR in euro
+   * countries): the total VAT converted at the rate of the invoice date (issue date; credit notes use the original
+   * invoice's date, so they mirror the invoice). Same currency or unknown issuer country: nothing (documents unchanged).
+   * Without a rate (at most 14 days old) BT-6/BT-111 are left out with a warning instead of blocking the document.
+   */
+  async resolveTaxCurrency(
+    invoice: Pick<InvoiceEntity, 'id' | 'currency' | 'issuedAt' | 'createdAt'>,
+    issuer: Pick<BillingIssuerConfig, 'country'>,
+    taxTotal: number | string,
+  ): Promise<EInvoiceTaxCurrency | undefined> {
+    const vatCurrency = vatAccountingCurrency(issuer.country);
+    const invoiceCurrency = normalizeCurrency(invoice.currency);
+
+    if (!vatCurrency || vatCurrency === invoiceCurrency) {
+      return undefined;
+    }
+
+    const date = new Date(invoice.issuedAt ?? invoice.createdAt ?? new Date()).toISOString().slice(0, 10);
+    const rate = this.fx ? await this.fx.findRate(invoiceCurrency, date, vatCurrency) : null;
+
+    if (!rate || !(rate.rate > 0)) {
+      this.logger.warn(
+        `No ${invoiceCurrency}/${vatCurrency} exchange rate for ${date}; e-invoice of ${invoice.id} is written without VAT accounting currency (BT-6/BT-111)`,
+      );
+
+      return undefined;
+    }
+
+    const cents = Math.round((Math.abs(Number(taxTotal) || 0) / rate.rate) * 100);
+
+    return { code: vatCurrency, taxTotal: (Number(taxTotal) < 0 ? -cents : cents) / 100 };
+  }
+
+  private async withTaxCurrency<T extends EInvoiceDocumentOptions>(
+    options: T,
+    invoice: InvoiceEntity,
+    issuer: BillingIssuerConfig,
+    taxTotal: number | string,
+  ): Promise<T> {
+    const taxCurrency = await this.resolveTaxCurrency(invoice, issuer, taxTotal);
+
+    return taxCurrency ? { ...options, taxCurrency } : options;
+  }
 
   /**
    * Standalone structured e-invoice of an issued invoice in its snapshotted format (UBL for XRechnung UBL /
    * Peppol / UBL, CII otherwise). Built deterministically from the frozen invoice data.
    */
-  buildStructuredXml(
+  async buildStructuredXml(
     invoice: InvoiceEntity,
     lineItems: InvoiceLineItemEntity[],
     issuer: BillingIssuerConfig,
     buyer: CustomerProfileEntity,
     purchaseOrderReference: string,
     invoicingPeriod: InvoicingPeriod,
-  ): { xml: string; format: string; fileName: string } {
+  ): Promise<{ xml: string; format: string; fileName: string }> {
     const definition = this.formatDefinition(invoice, buyer);
-    const documentOptions = buildInvoiceDocumentOptions(invoice);
+    const documentOptions = await this.withTaxCurrency(
+      buildInvoiceDocumentOptions(invoice),
+      invoice,
+      issuer,
+      invoice.taxTotal,
+    );
     const xml =
       definition.syntax === 'ubl' && this.ublService
         ? this.ublService.build(
@@ -149,9 +207,14 @@ export class InvoicePdfService {
       invoice.id,
     );
     const zeroBalancePromotional = Number(invoice.balanceDue) === 0 && hasPromotionApplications;
-    const documentOptions = zeroBalancePromotional
-      ? buildZeroBalancePromotionalInvoiceDocumentOptions(invoice)
-      : buildInvoiceDocumentOptions(invoice);
+    const documentOptions = await this.withTaxCurrency(
+      zeroBalancePromotional
+        ? buildZeroBalancePromotionalInvoiceDocumentOptions(invoice)
+        : buildInvoiceDocumentOptions(invoice),
+      invoice,
+      issuer,
+      invoice.taxTotal,
+    );
     const embeddedProfile = this.embeddedCiiProfile(invoice, buyer);
     const xml = this.eInvoiceXmlService.buildEn16931Xml(
       invoice,
@@ -205,7 +268,12 @@ export class InvoicePdfService {
     }
 
     const documentNumber = buildCreditNoteNumber(originalInvoiceNumber);
-    const documentOptions = buildCreditNoteDocumentOptions(documentNumber, voidedAt, originalInvoiceNumber, note);
+    const documentOptions = await this.withTaxCurrency(
+      buildCreditNoteDocumentOptions(documentNumber, voidedAt, originalInvoiceNumber, note),
+      invoice,
+      issuer,
+      invoice.taxTotal,
+    );
     const xml = this.eInvoiceXmlService.buildEn16931Xml(
       invoice,
       lineItems,
@@ -285,11 +353,11 @@ export class InvoicePdfService {
       balanceDue: creditGross,
       resolvedTaxRate: syntheticLine.taxRate,
     } as InvoiceEntity;
-    const documentOptions = buildPartialCreditNoteDocumentOptions(
-      documentNumber,
-      issuedAt,
-      originalInvoiceNumber,
-      creditGross,
+    const documentOptions = await this.withTaxCurrency(
+      buildPartialCreditNoteDocumentOptions(documentNumber, issuedAt, originalInvoiceNumber, creditGross),
+      invoice,
+      issuer,
+      syntheticLine.lineTax,
     );
     const xml = this.eInvoiceXmlService.buildEn16931Xml(
       creditDocument,

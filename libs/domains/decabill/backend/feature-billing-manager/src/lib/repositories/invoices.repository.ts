@@ -1,8 +1,9 @@
 import { UserEntity } from '@forepath/identity/backend';
 import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { EntityManager, In, IsNull, Repository } from 'typeorm';
+import { EntityManager, In, IsNull, Repository, SelectQueryBuilder } from 'typeorm';
 
+import type { FxUnconverted } from '../accounting/services/accounting-fx.service';
 import { AutoPaymentStatus } from '../constants/auto-payment-status.constants';
 import { DocumentDeliveryChannel } from '../constants/document-delivery.constants';
 import {
@@ -17,11 +18,20 @@ import { OpenPositionEntity } from '../entities/open-position.entity';
 import { applyBillingSearchIlike } from '../search/billing-search-ilike.util';
 import { BillingSearchIndexService } from '../search/billing-search-index.service';
 import type { BillingSearchIdsLookup } from '../search/billing-search.types';
+import { fxConvertSql, FX_TARGET_PARAM, toUnconverted } from '../utils/fx-report.util';
 import { applyUserTenantFilter, getRequiredTenantId } from '../utils/tenant-query.utils';
+
+/** Gross of a billed invoice in the report's target currency at its issue date (NULL without a rate). */
+const BILLED_GROSS_CONVERTED = fxConvertSql('inv.total_gross', 'inv.currency', 'CAST(inv.issued_at AS date)');
 
 export interface OpenOverdueSummary {
   count: number;
+  /** Open balance converted into `currency` at today's rate (amounts without a rate are left out). */
   totalBalance: number;
+  /** Target currency of `totalBalance`. */
+  currency: string;
+  /** Balances left out of `totalBalance` (no exchange rate), per original currency. */
+  unconverted: FxUnconverted[];
 }
 
 export interface AdminInvoiceListParams {
@@ -467,7 +477,8 @@ export class InvoicesRepository {
     return await qb.getCount();
   }
 
-  async findOpenOverdueSummaryByUserId(userId: string): Promise<OpenOverdueSummary> {
+  /** Open balance of the customer's open/overdue invoices in `currency` (today's rate). */
+  async findOpenOverdueSummaryByUserId(userId: string, currency: string): Promise<OpenOverdueSummary> {
     const qb = this.repository
       .createQueryBuilder('inv')
       .innerJoin('users', 'user', 'user.id = inv.user_id')
@@ -476,14 +487,7 @@ export class InvoicesRepository {
 
     applyUserTenantFilter(qb, 'user');
 
-    const result = await qb
-      .select('COUNT(inv.id)', 'count')
-      .addSelect('COALESCE(SUM(inv.balance_due), 0)', 'total')
-      .getRawOne<{ count: string; total: string }>();
-    const count = result?.count != null ? parseInt(String(result.count), 10) : 0;
-    const totalBalance = result?.total != null ? parseFloat(String(result.total)) : 0;
-
-    return { count, totalBalance };
+    return await this.openOverdueSummary(qb, currency);
   }
 
   async countByStatus(status: InvoiceStatus): Promise<number> {
@@ -497,21 +501,47 @@ export class InvoicesRepository {
     return await qb.getCount();
   }
 
-  async findGlobalOpenOverdueSummary(): Promise<OpenOverdueSummary> {
+  /** Open balance of all open/overdue invoices of the tenant in `currency` (today's rate). */
+  async findGlobalOpenOverdueSummary(currency: string): Promise<OpenOverdueSummary> {
     const qb = this.repository
       .createQueryBuilder('inv')
       .innerJoin('users', 'user', 'user.id = inv.user_id')
-      .where('inv.status IN (:...statuses)', { statuses: OPEN_OVERDUE_INVOICE_STATUSES })
-      .select('COUNT(inv.id)', 'count')
-      .addSelect('COALESCE(SUM(inv.balance_due), 0)', 'total');
+      .where('inv.status IN (:...statuses)', { statuses: OPEN_OVERDUE_INVOICE_STATUSES });
 
     applyUserTenantFilter(qb, 'user');
 
-    const result = await qb.getRawOne<{ count: string; total: string }>();
+    return await this.openOverdueSummary(qb, currency);
+  }
+
+  /**
+   * Count and converted open balance of the invoices selected by `qb` (open amounts convert at today's rate); balances
+   * without a rate are left out and listed per currency.
+   */
+  private async openOverdueSummary(
+    qb: SelectQueryBuilder<InvoiceEntity>,
+    currency: string,
+  ): Promise<OpenOverdueSummary> {
+    const target = currency.trim().toUpperCase();
+    const converted = fxConvertSql('inv.balance_due', 'inv.currency', 'CURRENT_DATE');
+
+    qb.setParameter(FX_TARGET_PARAM, target);
+
+    const unconvertedRows = await qb
+      .clone()
+      .select('UPPER(inv.currency)', 'currency')
+      .addSelect('COALESCE(SUM(inv.balance_due), 0)', 'amount')
+      .andWhere(`${converted} IS NULL`)
+      .andWhere('inv.balance_due <> 0')
+      .groupBy('UPPER(inv.currency)')
+      .getRawMany<{ currency: string; amount: string }>();
+    const result = await qb
+      .select('COUNT(inv.id)', 'count')
+      .addSelect(`COALESCE(SUM(${converted}), 0)`, 'total')
+      .getRawOne<{ count: string; total: string }>();
     const count = result?.count != null ? parseInt(String(result.count), 10) : 0;
     const totalBalance = result?.total != null ? parseFloat(String(result.total)) : 0;
 
-    return { count, totalBalance };
+    return { count, totalBalance, currency: target, unconverted: toUnconverted(unconvertedRows) };
   }
 
   async findAllForAdmin(params: AdminInvoiceListParams): Promise<{ items: InvoiceEntity[]; total: number }> {
@@ -558,20 +588,70 @@ export class InvoicesRepository {
     return await this.findAllForAdmin(params);
   }
 
+  /**
+   * Billed (issued) invoices in the period, gross converted into `currency` at each invoice's `issued_at`. Periods
+   * whose invoices all lack a rate are omitted; see {@link findUnconvertedBilledInPeriod} for the amounts left out.
+   */
   async sumPaidGrossByPeriod(
     from: Date,
     to: Date,
     groupBy: 'day' | 'month',
+    currency: string,
     userId?: string,
   ): Promise<TurnoverSeriesRow[]> {
     const trunc = groupBy === 'month' ? 'month' : 'day';
+    const qb = this.billedInPeriodQuery(from, to, currency, userId);
+    const periodExpr = `DATE_TRUNC('${trunc}', inv.issued_at)`;
+    const rows = await qb
+      .select(periodExpr, 'period')
+      .addSelect(`SUM(${BILLED_GROSS_CONVERTED})`, 'totalGross')
+      .groupBy(periodExpr)
+      .orderBy(periodExpr, 'ASC')
+      .getRawMany<{ period: Date; totalGross: string | null }>();
+
+    return rows
+      .filter((row) => row.totalGross != null)
+      .map((row) => ({
+        period: row.period instanceof Date ? row.period.toISOString().slice(0, 10) : String(row.period),
+        totalGross: parseFloat(String(row.totalGross)),
+      }));
+  }
+
+  /**
+   * Gross of the billed invoices in the period that cannot be converted into `currency` (no rate at `issued_at`), per
+   * original currency: the amounts left out of {@link sumPaidGrossByPeriod}, {@link sumByPlanInPeriod} and
+   * {@link sumByBuyerCountryInPeriod}.
+   */
+  async findUnconvertedBilledInPeriod(
+    from: Date,
+    to: Date,
+    currency: string,
+    userId?: string,
+  ): Promise<FxUnconverted[]> {
+    const rows = await this.billedInPeriodQuery(from, to, currency, userId)
+      .select('UPPER(inv.currency)', 'currency')
+      .addSelect('COALESCE(SUM(inv.total_gross), 0)', 'amount')
+      .andWhere(`${BILLED_GROSS_CONVERTED} IS NULL`)
+      .groupBy('UPPER(inv.currency)')
+      .getRawMany<{ currency: string; amount: string }>();
+
+    return toUnconverted(rows);
+  }
+
+  private billedInPeriodQuery(
+    from: Date,
+    to: Date,
+    currency: string,
+    userId?: string,
+  ): SelectQueryBuilder<InvoiceEntity> {
     const qb = this.repository
       .createQueryBuilder('inv')
       .innerJoin('users', 'user', 'user.id = inv.user_id')
       .where('inv.status IN (:...statuses)', { statuses: BILLED_INVOICE_STATUSES })
       .andWhere('inv.issued_at IS NOT NULL')
       .andWhere('inv.issued_at >= :from', { from })
-      .andWhere('inv.issued_at <= :to', { to });
+      .andWhere('inv.issued_at <= :to', { to })
+      .setParameter(FX_TARGET_PARAM, currency.trim().toUpperCase());
 
     applyUserTenantFilter(qb, 'user');
 
@@ -579,18 +659,7 @@ export class InvoicesRepository {
       qb.andWhere('inv.userId = :userId', { userId });
     }
 
-    const periodExpr = `DATE_TRUNC('${trunc}', inv.issued_at)`;
-    const rows = await qb
-      .select(periodExpr, 'period')
-      .addSelect('COALESCE(SUM(inv.total_gross), 0)', 'totalGross')
-      .groupBy(periodExpr)
-      .orderBy(periodExpr, 'ASC')
-      .getRawMany<{ period: Date; totalGross: string }>();
-
-    return rows.map((row) => ({
-      period: row.period instanceof Date ? row.period.toISOString().slice(0, 10) : String(row.period),
-      totalGross: parseFloat(String(row.totalGross)),
-    }));
+    return qb;
   }
 
   async countPaidInPeriod(from: Date, to: Date, userId?: string): Promise<number> {
@@ -610,7 +679,8 @@ export class InvoicesRepository {
     return await qb.getCount();
   }
 
-  async sumByPlanInPeriod(from: Date, to: Date, userId?: string): Promise<TurnoverByPlanRow[]> {
+  /** Billed gross per product in `currency` (converted at `issued_at`; rows without any rate are omitted). */
+  async sumByPlanInPeriod(from: Date, to: Date, currency: string, userId?: string): Promise<TurnoverByPlanRow[]> {
     // Prefer service-plan product; fall back to project name; otherwise Unknown.
     // Use CAST(...) instead of :: so TypeORM does not mangle PostgreSQL casts.
     const productIdExpr = `COALESCE(
@@ -623,66 +693,51 @@ export class InvoicesRepository {
       NULLIF(TRIM(project.name), ''),
       'Unknown'
     )`;
-    const qb = this.repository
-      .createQueryBuilder('inv')
-      .innerJoin('users', 'user', 'user.id = inv.user_id')
+    const qb = this.billedInPeriodQuery(from, to, currency, userId)
       .leftJoin('billing_subscriptions', 'subscription', 'subscription.id = inv.subscription_id')
       .leftJoin('billing_service_plans', 'plan', 'plan.id = subscription.plan_id')
-      .leftJoin('billing_projects', 'project', 'project.id = inv.project_id')
-      .where('inv.status IN (:...statuses)', { statuses: BILLED_INVOICE_STATUSES })
-      .andWhere('inv.issued_at IS NOT NULL')
-      .andWhere('inv.issued_at >= :from', { from })
-      .andWhere('inv.issued_at <= :to', { to });
-
-    applyUserTenantFilter(qb, 'user');
-
-    if (userId) {
-      qb.andWhere('inv.userId = :userId', { userId });
-    }
-
+      .leftJoin('billing_projects', 'project', 'project.id = inv.project_id');
+    const convertedSum = `COALESCE(SUM(${BILLED_GROSS_CONVERTED}), 0)`;
     const rows = await qb
       .select(productIdExpr, 'planId')
       .addSelect(productNameExpr, 'planName')
-      .addSelect('COALESCE(SUM(inv.total_gross), 0)', 'totalGross')
+      .addSelect(`SUM(${BILLED_GROSS_CONVERTED})`, 'totalGross')
       .groupBy(productIdExpr)
       .addGroupBy(productNameExpr)
-      .orderBy('COALESCE(SUM(inv.total_gross), 0)', 'DESC')
-      .getRawMany<{ planId: string; planName: string; totalGross: string }>();
+      .orderBy(convertedSum, 'DESC')
+      .getRawMany<{ planId: string; planName: string; totalGross: string | null }>();
 
-    return rows.map((row) => ({
-      planId: row.planId,
-      planName: row.planName,
-      totalGross: parseFloat(String(row.totalGross)),
-    }));
+    return rows
+      .filter((row) => row.totalGross != null)
+      .map((row) => ({
+        planId: row.planId,
+        planName: row.planName,
+        totalGross: parseFloat(String(row.totalGross)),
+      }));
   }
 
-  async sumByBuyerCountryInPeriod(from: Date, to: Date, userId?: string): Promise<TurnoverByCountryRow[]> {
+  /** Billed gross per buyer country in `currency` (converted at `issued_at`; rows without any rate are omitted). */
+  async sumByBuyerCountryInPeriod(
+    from: Date,
+    to: Date,
+    currency: string,
+    userId?: string,
+  ): Promise<TurnoverByCountryRow[]> {
     const countryExpr = `COALESCE(NULLIF(UPPER(TRIM(inv.buyer_country)), ''), 'UNKNOWN')`;
-    const qb = this.repository
-      .createQueryBuilder('inv')
-      .innerJoin('users', 'user', 'user.id = inv.user_id')
-      .where('inv.status IN (:...statuses)', { statuses: BILLED_INVOICE_STATUSES })
-      .andWhere('inv.issued_at IS NOT NULL')
-      .andWhere('inv.issued_at >= :from', { from })
-      .andWhere('inv.issued_at <= :to', { to });
-
-    applyUserTenantFilter(qb, 'user');
-
-    if (userId) {
-      qb.andWhere('inv.userId = :userId', { userId });
-    }
-
-    const rows = await qb
+    const convertedSum = `COALESCE(SUM(${BILLED_GROSS_CONVERTED}), 0)`;
+    const rows = await this.billedInPeriodQuery(from, to, currency, userId)
       .select(countryExpr, 'countryCode')
-      .addSelect('COALESCE(SUM(inv.total_gross), 0)', 'totalGross')
+      .addSelect(`SUM(${BILLED_GROSS_CONVERTED})`, 'totalGross')
       .groupBy(countryExpr)
-      .orderBy('COALESCE(SUM(inv.total_gross), 0)', 'DESC')
-      .getRawMany<{ countryCode: string; totalGross: string }>();
+      .orderBy(convertedSum, 'DESC')
+      .getRawMany<{ countryCode: string; totalGross: string | null }>();
 
-    return rows.map((row) => ({
-      countryCode: row.countryCode,
-      totalGross: parseFloat(String(row.totalGross)),
-    }));
+    return rows
+      .filter((row) => row.totalGross != null)
+      .map((row) => ({
+        countryCode: row.countryCode,
+        totalGross: parseFloat(String(row.totalGross)),
+      }));
   }
 
   async update(id: string, dto: Partial<InvoiceEntity>): Promise<InvoiceEntity> {

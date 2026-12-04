@@ -3,10 +3,12 @@ import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, Repository } from 'typeorm';
 
+import type { FxUnconverted } from '../../accounting/services/accounting-fx.service';
 import { DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import { hydrateEntitiesBySearchIds } from '../../search/billing-search-hydrate.util';
 import { applyBillingSearchIlike } from '../../search/billing-search-ilike.util';
 import { BillingSearchIndexService } from '../../search/billing-search-index.service';
+import { fxConvertSql, FX_TARGET_PARAM, toUnconverted } from '../../utils/fx-report.util';
 import { applyUserTenantFilter, getRequiredTenantId } from '../../utils/tenant-query.utils';
 import { OfferStatus, HISTORY_OFFER_STATUSES, PENDING_OFFER_STATUSES } from '../constants/offer-status.constants';
 import { OfferEntity } from '../entities/offer.entity';
@@ -285,12 +287,23 @@ export class OffersRepository {
     return await qb.getCount();
   }
 
-  async sumGrossByStatus(status: OfferStatus, userId?: string): Promise<number> {
+  /**
+   * Gross of the offers in `status`, converted into `currency`: accepted offers at their `accepted_at`, every other
+   * status (pending = sent/archived) at today's rate. Gross without a rate is left out and listed per currency.
+   */
+  async sumGrossByStatus(
+    status: OfferStatus,
+    currency: string,
+    userId?: string,
+  ): Promise<{ total: number; unconverted: FxUnconverted[] }> {
+    const date =
+      status === OfferStatus.ACCEPTED ? 'COALESCE(CAST(offer.accepted_at AS date), CURRENT_DATE)' : 'CURRENT_DATE';
+    const converted = fxConvertSql('offer.total_gross', 'offer.currency', date);
     const qb = this.repository
       .createQueryBuilder('offer')
       .innerJoin('users', 'user', 'user.id = offer.user_id')
-      .select('COALESCE(SUM(offer.total_gross), 0)', 'total')
-      .where('offer.status = :status', { status });
+      .where('offer.status = :status', { status })
+      .setParameter(FX_TARGET_PARAM, currency.trim().toUpperCase());
 
     applyUserTenantFilter(qb, 'user');
 
@@ -298,9 +311,16 @@ export class OffersRepository {
       qb.andWhere('offer.user_id = :userId', { userId });
     }
 
-    const row = await qb.getRawOne<{ total: string }>();
+    const unconverted = await qb
+      .clone()
+      .select('UPPER(offer.currency)', 'currency')
+      .addSelect('COALESCE(SUM(offer.total_gross), 0)', 'amount')
+      .andWhere(`${converted} IS NULL`)
+      .groupBy('UPPER(offer.currency)')
+      .getRawMany<{ currency: string; amount: string }>();
+    const row = await qb.select(`COALESCE(SUM(${converted}), 0)`, 'total').getRawOne<{ total: string }>();
 
-    return Number(row?.total ?? 0);
+    return { total: Number(row?.total ?? 0), unconverted: toUnconverted(unconverted) };
   }
 
   async countByTimestampField(params: {

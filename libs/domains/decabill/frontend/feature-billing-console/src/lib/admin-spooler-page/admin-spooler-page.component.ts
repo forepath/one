@@ -41,6 +41,17 @@ const KIND_LABELS: Record<SpoolJobKind, string> = {
   'print.inventory_labels': $localize`:@@featureAdminSpooler-kindLabels:Labels`,
   'print.inventory_movement': $localize`:@@featureAdminSpooler-kindMovement:Inventory document`,
   'print.project_time_report': $localize`:@@featureAdminSpooler-kindTimeReport:Time report`,
+  'print.invoice_document': $localize`:@@featureAdminSpooler-kindInvoiceDocument:Invoice document`,
+  'print.dunning_notice': $localize`:@@featureAdminSpooler-kindDunningNotice:Dunning notice`,
+  'print.collection_case_file': $localize`:@@featureAdminSpooler-kindCollectionCaseFile:Collection case file`,
+  'print.offer_document': $localize`:@@featureAdminSpooler-kindOfferDocument:Offer document`,
+  'print.supplier_invoice_document': $localize`:@@featureAdminSpooler-kindSupplierInvoiceDocument:Supplier invoice document`,
+  'print.accounting_receipt': $localize`:@@featureAdminSpooler-kindAccountingReceipt:Accounting receipt`,
+  'print.accounting_import_file': $localize`:@@featureAdminSpooler-kindAccountingImportFile:Bank import file`,
+  'export.datev_download': $localize`:@@featureAdminSpooler-kindDatevDownload:DATEV export`,
+  'export.accounting': $localize`:@@featureAdminSpooler-kindAccountingExport:Accounting export`,
+  'export.accounting_vat_return': $localize`:@@featureAdminSpooler-kindAccountingVatReturn:VAT return export`,
+  'export.cost_center_journal': $localize`:@@featureAdminSpooler-kindCostCenterJournal:Cost center journal`,
 };
 const TARGET_LABELS: Record<SpoolOutputTarget, string> = {
   download: $localize`:@@featureAdminSpooler-targetDownload:Download`,
@@ -68,9 +79,10 @@ const STATUS_STATES: Record<SpoolJobStatus, FpcTableState> = {
 };
 
 /**
- * Spooler (Administration): admin printouts (labels, inventory documents, time reports) and document sends (email,
- * letter) that run as background jobs. Files of finished printouts can be downloaded again until the retention period
- * ends; failed jobs can be retried, queued ones cancelled (a cancelled send leaves the document unsent).
+ * Spooler (Administration): admin printouts and exports (documents, labels, time reports, accounting and DATEV
+ * exports) and document sends (email, letter) that run as background jobs. Files of finished printouts can be
+ * downloaded again until the retention period ends; failed jobs can be retried, queued ones cancelled (a cancelled
+ * send leaves the document unsent).
  */
 @Component({
   selector: 'framework-admin-spooler-page',

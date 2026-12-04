@@ -86,6 +86,17 @@ describe('InvoicesComponent (bulk Download PDFs)', () => {
     expect(component.bulkResult()?.message).toContain('1 not allowed');
   });
 
+  it("uses the server-side minimum check (EUR at today's rate) for foreign-currency invoices", () => {
+    const usd = { id: 'u1', balance: 1.2, canPay: false, belowMinimumPayment: true } as never;
+    const large = { id: 'u2', balance: 0.5, canPay: true, belowMinimumPayment: false } as never;
+
+    expect(component.isBelowMinimumPaymentAmount(usd)).toBe(true);
+    expect(component.payButtonTitle(usd)).toContain('1.00');
+    expect(component.isBelowMinimumPaymentAmount(large)).toBe(false);
+    // Older responses without the flag: local comparison with the minimum
+    expect(component.isBelowMinimumPaymentAmount({ id: 'x', balance: 0.5, canPay: false } as never)).toBe(true);
+  });
+
   it('preview Download saves the previewed invoice PDF for the subscription it was opened with', () => {
     const click = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
 

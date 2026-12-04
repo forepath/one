@@ -13,7 +13,29 @@ describe('AccountingProcessorSyncService', () => {
   let inserts: unknown[][];
   let settlements: Array<{ externalId: string; documentType: SettlementDocumentType; type?: string }>;
   let accountRow: Record<string, unknown>;
-  const accountRepo = { find: jest.fn(async () => [accountRow]), update: jest.fn() };
+  let currencyAccounts: Array<Record<string, unknown>>;
+  const accountRepo = {
+    find: jest.fn(async () => [accountRow, ...currencyAccounts.filter((a) => a['isActive'])]),
+    update: jest.fn(),
+    findOne: jest.fn(
+      async ({ where }: { where: Record<string, unknown> }) =>
+        [accountRow, ...currencyAccounts].find(
+          (a) =>
+            a['kind'] === where['kind'] &&
+            a['processor'] === where['processor'] &&
+            a['currency'] === where['currency'] &&
+            a['tenantId'] === where['tenantId'],
+        ) ?? null,
+    ),
+    create: jest.fn((data: Record<string, unknown>) => ({ ...data })),
+    save: jest.fn(async (row: Record<string, unknown>) => {
+      const saved = { ...row, id: `fa-${String(row['currency']).toLowerCase()}`, syncCursor: null };
+
+      currencyAccounts.push(saved);
+
+      return saved;
+    }),
+  };
   const importRepo = {
     create: jest.fn((data: Record<string, unknown>) => ({ ...data })),
     save: jest.fn(async (row: Record<string, unknown>) => ({ ...row, id: 'imp-1' })),
@@ -102,6 +124,7 @@ describe('AccountingProcessorSyncService', () => {
     insertKeys = new Set();
     inserts = [];
     settlements = [];
+    currencyAccounts = [];
     accountRow = {
       id: 'fa-stripe',
       name: 'Stripe',
@@ -264,8 +287,11 @@ describe('AccountingProcessorSyncService', () => {
     expect(txRepo.update).not.toHaveBeenCalled();
   });
 
-  it('pages from the stored cursor, ignores other currencies and advances the cursor to the newest movement', async () => {
+  it('pages from the stored cursor, leaves other currencies to their account and advances the cursor', async () => {
     accountRow['syncCursor'] = String(Date.parse('2026-03-01T00:00:00Z'));
+    currencyAccounts = [
+      { id: 'fa-usd', kind: 'processor', processor: 'stripe', currency: 'USD', tenantId: 'acme', isActive: false },
+    ];
     processor
       .listBalanceTransactions!.mockResolvedValueOnce(
         page(
@@ -287,8 +313,9 @@ describe('AccountingProcessorSyncService', () => {
       2,
       expect.objectContaining({ startingAfter: 'usd' }),
     );
-    // Sorted oldest first, USD movement skipped.
+    // Sorted oldest first, USD movement skipped (its account exists, even though deactivated: not recreated).
     expect(inserts.map((p) => p[8])).toEqual(['a', 'b', 'b:fee']);
+    expect(accountRepo.save).not.toHaveBeenCalled();
     expect(accountRepo.update).toHaveBeenCalledWith(
       'fa-stripe',
       expect.objectContaining({ syncCursor: String(Date.parse('2026-03-12T10:00:00Z')) }),
@@ -369,6 +396,46 @@ describe('AccountingProcessorSyncService', () => {
     expect(await service.syncAccount(account())).toBe(1);
     expect(reconciliation.suggestAndAutoMatch).toHaveBeenCalledWith(['bt-1']);
     expect(importRepo.update).toHaveBeenCalledWith('imp-1', expect.objectContaining({ matchedCount: 0 }));
+  });
+
+  it('creates a financial account per new settlement currency and syncs it in the same run', async () => {
+    accountRow['ledgerAccountNumber'] = '1361';
+    accountRow['accountNumber'] = 'acct_1';
+    processor.listBalanceTransactions!.mockImplementation(async () =>
+      page([item({ id: 'eur', fee: 0 }), item({ id: 'usd', fee: 0, currency: 'USD', amount: 50 })]),
+    );
+
+    const results = await service.syncAll();
+
+    expect(accountRepo.findOne).toHaveBeenCalledWith({
+      where: { kind: 'processor', processor: 'stripe', currency: 'USD', tenantId: 'acme' },
+    });
+    expect(accountRepo.save).toHaveBeenCalledTimes(1);
+    expect(accountRepo.create).toHaveBeenCalledWith({
+      tenantId: 'acme',
+      name: 'Stripe (USD)',
+      kind: 'processor',
+      accountNumber: 'acct_1',
+      currency: 'USD',
+      ledgerAccountNumber: '1361',
+      processor: 'stripe',
+      isActive: true,
+    });
+    expect(results.map((r) => r.accountId)).toEqual(['fa-stripe', 'fa-usd']);
+    // Each movement lands on the account of its currency, in that currency.
+    expect(inserts.map((p) => [p[0], p[6], p[8]])).toEqual([
+      ['fa-stripe', 'EUR', 'eur'],
+      ['fa-usd', 'USD', 'usd'],
+    ]);
+  });
+
+  it('creates nothing for EUR-only balances', async () => {
+    processor.listBalanceTransactions!.mockImplementation(async () => page([item({ fee: 0 })]));
+
+    await service.syncAll();
+
+    expect(accountRepo.findOne).not.toHaveBeenCalled();
+    expect(accountRepo.save).not.toHaveBeenCalled();
   });
 
   it('does nothing while accounting is disabled', async () => {

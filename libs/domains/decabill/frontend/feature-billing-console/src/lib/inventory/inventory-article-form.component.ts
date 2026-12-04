@@ -30,9 +30,11 @@ import {
   FpcModalFooterDirective,
 } from '@forepath/shared/frontend/ui-components';
 import { isValidGtin, normalizeGtin } from '@forepath/shared/shared/util-barcode';
+import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 
 import { BillingAdminSupplierSelectComponent } from '../billing-admin-supplier-select/billing-admin-supplier-select.component';
 import { watchBillingMutationModalClose } from '../billing-modal';
+import { CurrencySelectComponent } from '../shared/currency-select.component';
 
 import { InventoryBarcodeComponent } from './inventory-barcode.component';
 import { InventoryCompartmentSelectComponent } from './inventory-compartment-select.component';
@@ -84,6 +86,7 @@ const NO_SERIALS: InventorySerialSelection = { serialNumbers: [], tokens: [], va
   imports: [
     FormsModule,
     BillingAdminSupplierSelectComponent,
+    CurrencySelectComponent,
     FpcAlertComponent,
     FpcButtonComponent,
     FpcFormControlComponent,
@@ -232,7 +235,7 @@ export class InventoryArticleFormComponent {
       supplierArticleNumber: nullable(this.form.supplierArticleNumber),
       purchasePriceNet: number(this.form.purchasePriceNet),
       salesPriceNet: number(this.form.salesPriceNet),
-      currency: this.form.currency.trim().toUpperCase() || 'EUR',
+      currency: normalizeCurrency(this.form.currency),
       taxCategory: this.form.taxCategory,
       reorderPoint: number(this.form.reorderPoint),
       reorderQuantity: number(this.form.reorderQuantity),

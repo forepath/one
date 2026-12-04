@@ -12226,6 +12226,14 @@
         <source>Configured. Enter a new value to replace it</source>
         <target>Konfiguriert. Neuen Wert eingeben, um ihn zu ersetzen</target>
       </trans-unit>
+      <trans-unit id="featureSettings-typeaheadNone" datatype="html">
+        <source>No matching values.</source>
+        <target>Keine passenden Werte.</target>
+      </trans-unit>
+      <trans-unit id="featureSettings-typeaheadClear" datatype="html">
+        <source>Clear search</source>
+        <target>Suche leeren</target>
+      </trans-unit>
       <trans-unit id="featureSettings-secretEnter" datatype="html">
         <source>Enter a value to override</source>
         <target>Wert eingeben, um zu überschreiben</target>

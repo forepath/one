@@ -157,6 +157,102 @@ describe('AccountingFxService', () => {
     });
   });
 
+  describe('findRate / batch (reports: never throw)', () => {
+    it('returns null instead of throwing when no current rate exists', async () => {
+      await expect(service.findRate('USD', '2026-04-30')).resolves.toBeNull();
+      await expect(service.findRate('XYZ', '2026-03-06')).resolves.toBeNull();
+    });
+
+    it('converts into another target currency over EUR', async () => {
+      const rate = await service.findRate('USD', '2026-03-06', 'CHF');
+
+      // 1.08 USD per EUR / 0.95 CHF per EUR = USD per CHF
+      expect(rate?.rate).toBeCloseTo(1.08 / 0.95, 6);
+    });
+
+    it('sums converted amounts and lists what it could not convert per currency', async () => {
+      const batch = service.batch();
+
+      await expect(
+        batch.sum([
+          { amount: 100, currency: 'EUR', date: '2026-03-06' },
+          { amount: 108, currency: 'usd', date: '2026-03-06' },
+          { amount: 50, currency: 'JPY', date: '2026-03-06' },
+          { amount: '-25', currency: 'JPY', date: '2026-03-06' },
+        ]),
+      ).resolves.toBe(200);
+      expect(batch.currency).toBe('EUR');
+      expect(batch.unconverted()).toEqual([{ currency: 'JPY', amount: 25 }]);
+      // One lookup per currency and date.
+      expect(repo.find).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('ratesNeeded', () => {
+    it('is true for a non-EUR functional currency without asking the database', async () => {
+      await expect(service.ratesNeeded(['EUR', 'chf'])).resolves.toBe(true);
+      expect(dataSource.query).not.toHaveBeenCalled();
+    });
+
+    it('asks for non-EUR documents otherwise', async () => {
+      dataSource.query.mockResolvedValueOnce([{ needed: false }] as never);
+      await expect(service.ratesNeeded(['EUR'])).resolves.toBe(false);
+      dataSource.query.mockResolvedValueOnce([{ needed: true }] as never);
+      await expect(service.ratesNeeded()).resolves.toBe(true);
+    });
+
+    it('also checks non-EUR inventory articles; no provider check without foreign catalogs', async () => {
+      dataSource.query.mockResolvedValueOnce([{ needed: false }] as never);
+      await service.ratesNeeded(['EUR']);
+
+      const [sql, params] = dataSource.query.mock.calls[0];
+
+      expect(sql).toContain('billing_inventory_articles');
+      expect(sql).not.toContain('billing_service_types');
+      expect(params).toBeUndefined();
+    });
+
+    it('also checks customer billing currencies, subscription currencies and explicit catalog prices', async () => {
+      dataSource.query.mockResolvedValueOnce([{ needed: false }] as never);
+      await expect(service.ratesNeeded(['EUR', 'eur'])).resolves.toBe(false);
+
+      const [sql] = dataSource.query.mock.calls[0];
+
+      expect(sql).toContain(
+        "billing_customer_profiles\n                       WHERE billing_currency IS NOT NULL AND UPPER(billing_currency) <> 'EUR'",
+      );
+      expect(sql).toContain("billing_subscriptions WHERE UPPER(currency) <> 'EUR'");
+      expect(sql).toContain('EXISTS (SELECT 1 FROM billing_catalog_prices)');
+    });
+
+    it('treats blank configured currencies as EUR (no fetch on EUR-only installs)', async () => {
+      dataSource.query.mockResolvedValueOnce([{ needed: false }] as never);
+      await expect(service.ratesNeeded(['', ' ', 'EUR'])).resolves.toBe(false);
+      await expect(service.ratesNeeded(['EUR', 'usd'])).resolves.toBe(true);
+      expect(dataSource.query).toHaveBeenCalledTimes(1);
+    });
+
+    it('checks active service types of providers whose catalog is not in EUR', async () => {
+      const registry = {
+        list: jest.fn(() => [
+          { id: 'hetzner', catalogCurrency: 'EUR' },
+          { id: 'digital-ocean', catalogCurrency: 'usd' },
+          { id: 'custom' },
+        ]),
+      };
+      const withProviders = new AccountingFxService(dataSource as never, config as never, registry as never);
+
+      dataSource.query.mockResolvedValueOnce([{ needed: true }] as never);
+      await expect(withProviders.ratesNeeded(['EUR'])).resolves.toBe(true);
+
+      const [sql, params] = dataSource.query.mock.calls[0];
+
+      expect(sql).toContain('billing_service_types');
+      expect(sql).toContain('allowed_providers ?| $1::text[]');
+      expect(params).toEqual([['digital-ocean']]);
+    });
+  });
+
   describe('manual rates', () => {
     it('rejects EUR, malformed codes and non-positive rates', async () => {
       await expect(service.setManualRate('eur', '2026-03-06', 1, null)).rejects.toBeInstanceOf(BadRequestException);
@@ -199,24 +295,45 @@ describe('AccountingFxService', () => {
       expect(global.fetch).not.toHaveBeenCalled();
     });
 
+    /** ECB rates already stored (daily feed) or not (first fetch: 90-day history feed). */
+    const stored = (present: boolean) =>
+      dataSource.query.mockImplementation(async (sql: string) =>
+        sql.includes('EXISTS') ? ([{ present }] as never) : ([] as never),
+      );
+    const upserts = () => dataSource.query.mock.calls.filter(([sql]) => String(sql).includes('INSERT'));
+
     it('stores every parsed rate (upsert per currency and day)', async () => {
+      stored(true);
       global.fetch = jest.fn(async () => response(ECB_SAMPLE)) as never;
 
       await expect(service.fetchEcbRates()).resolves.toBe(4);
 
       expect(global.fetch).toHaveBeenCalledWith(settings.ecbRatesUrl, expect.objectContaining({ redirect: 'error' }));
-      expect(dataSource.query).toHaveBeenCalledTimes(4);
+      expect(upserts()).toHaveLength(4);
       expect(dataSource.query).toHaveBeenCalledWith(expect.stringContaining("'ecb'"), ['GBP', '2026-03-06', 0.8412]);
     });
 
+    it('reads the 90-day history feed on the first fetch (no ECB rate stored yet)', async () => {
+      stored(false);
+      global.fetch = jest.fn(async () => response(ECB_SAMPLE)) as never;
+
+      await expect(service.fetchEcbRates()).resolves.toBe(4);
+
+      expect(global.fetch).toHaveBeenCalledWith(
+        'https://ecb.example/eurofxref-hist-90d.xml',
+        expect.objectContaining({ redirect: 'error' }),
+      );
+    });
+
     it('fails on HTTP errors and oversized feeds without storing anything', async () => {
+      stored(true);
       global.fetch = jest.fn(async () => response('', { ok: false, status: 503 })) as never;
       await expect(service.fetchEcbRates()).rejects.toThrow('ECB feed returned HTTP 503');
 
       global.fetch = jest.fn(async () => response(ECB_SAMPLE, { length: String(10 * 1024 * 1024) })) as never;
       await expect(service.fetchEcbRates()).rejects.toThrow('ECB feed too large');
 
-      expect(dataSource.query).not.toHaveBeenCalled();
+      expect(upserts()).toHaveLength(0);
     });
   });
 });

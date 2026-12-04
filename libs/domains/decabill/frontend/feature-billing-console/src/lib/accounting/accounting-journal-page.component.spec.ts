@@ -4,6 +4,7 @@ import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import {
   AccountingFacade,
   AdminAccountingService,
+  AdminCostCentersService,
   BillingCapabilitiesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
@@ -34,6 +35,7 @@ describe('AccountingJournalPageComponent', () => {
       viewTenantId$: new BehaviorSubject<string | null>(null),
       accountIndex$: new BehaviorSubject(new Map()),
       currentFiscalYear$: new BehaviorSubject<unknown>(null),
+      functionalCurrency$: new BehaviorSubject<string | null>('CHF'),
       mutating$: new BehaviorSubject(false),
       mutationError$: new BehaviorSubject<string | null>(null),
       lastMutation$: new BehaviorSubject(null),
@@ -63,6 +65,7 @@ describe('AccountingJournalPageComponent', () => {
             getReferenceLabel: jest.fn().mockReturnValue(of({ label: 'INV-2026-00001' })),
           },
         },
+        { provide: AdminCostCentersService, useValue: { list: jest.fn().mockReturnValue(of([])) } },
         { provide: Router, useValue: { navigate: jest.fn(), navigateByUrl: jest.fn() } },
         {
           provide: ActivatedRoute,
@@ -208,6 +211,40 @@ describe('AccountingJournalPageComponent', () => {
     });
 
     expect(page.entryItems().find((item) => item.key === 'tenant')?.value).toBe('Decabill');
+  });
+
+  it('formats totals and lines in the functional currency and shows foreign document amounts separately', () => {
+    const page = create();
+
+    (facade['entry$'] as BehaviorSubject<unknown>).next({
+      data: {
+        id: 'e2',
+        entryNumber: 8,
+        currency: 'USD',
+        fxRate: '1.25',
+        total: '100.00',
+        lines: [
+          { id: 'l1', accountId: 'a1', debit: '100.00', credit: 0, originalAmount: '125.00', originalCurrency: 'USD' },
+          { id: 'l2', accountId: 'a2', debit: 0, credit: '100.00', originalAmount: null, originalCurrency: null },
+        ],
+        links: [],
+      },
+      loading: false,
+      error: null,
+      loaded: true,
+    });
+
+    const items = page.entryItems();
+    const total = page.columns.find((c) => c.id === 'total')!;
+
+    expect(items.find((item) => item.key === 'total')?.value).toContain('CHF');
+    expect(items.find((item) => item.key === 'documentCurrency')?.value).toBe('USD');
+    expect(items.find((item) => item.key === 'fxRate')?.value).toBe('1 CHF = 1.25 USD');
+    expect(total.value({ total: '5.00', currency: 'USD' } as never)).toContain('CHF');
+    expect(page.lineAmount('100.00')).toContain('CHF');
+    expect(page.hasOriginalAmounts()).toBe(true);
+    expect(page.lineOriginal(page.entryLines()[0])).toContain('$');
+    expect(page.lineOriginal(page.entryLines()[1])).toBe('');
   });
 
   it('ignores unknown link types', () => {

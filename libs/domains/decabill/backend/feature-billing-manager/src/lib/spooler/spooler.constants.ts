@@ -11,6 +11,28 @@ export enum SpoolJobKind {
   INVENTORY_MOVEMENT = 'print.inventory_movement',
   /** Project time report PDF for a period. */
   PROJECT_TIME_REPORT = 'print.project_time_report',
+  /** Admin copy of an invoice document: invoice PDF, credit note (void document), time report or e-invoice XML. */
+  INVOICE_DOCUMENT = 'print.invoice_document',
+  /** Dunning notice PDF. */
+  DUNNING_NOTICE = 'print.dunning_notice',
+  /** Collection case file (PDF or JSON). */
+  COLLECTION_CASE_FILE = 'print.collection_case_file',
+  /** Offer PDF (admin). */
+  OFFER_DOCUMENT = 'print.offer_document',
+  /** Stored supplier invoice document. */
+  SUPPLIER_INVOICE_DOCUMENT = 'print.supplier_invoice_document',
+  /** Stored DATEV export ZIP. */
+  DATEV_EXPORT_DOWNLOAD = 'export.datev_download',
+  /** Accounting export (journal / trial balance CSV, GDPdU, FEC, SAF-T, XAF); archived in the file explorer. */
+  ACCOUNTING_EXPORT = 'export.accounting',
+  /** VAT return CSV; archived in the file explorer. */
+  ACCOUNTING_VAT_RETURN = 'export.accounting_vat_return',
+  /** Booking receipt (stored file linked to a journal entry). */
+  ACCOUNTING_RECEIPT = 'print.accounting_receipt',
+  /** Original bank / processor statement file of an import. */
+  ACCOUNTING_IMPORT_FILE = 'print.accounting_import_file',
+  /** Cost center journal CSV; archived in the file explorer. */
+  COST_CENTER_JOURNAL = 'export.cost_center_journal',
 }
 
 export const SPOOL_JOB_KINDS = Object.values(SpoolJobKind);

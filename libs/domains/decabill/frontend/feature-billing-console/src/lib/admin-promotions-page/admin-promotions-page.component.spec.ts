@@ -130,4 +130,34 @@ describe('AdminPromotionsPageComponent (data list)', () => {
       } as never),
     ).toBe('€5.00 net credit');
   });
+
+  it('sends currency amounts for fixed-amount promotions only', () => {
+    facade['createPromotion'] = jest.fn();
+    facade['updatePromotion'] = jest.fn();
+    component.openCreateModal();
+    component.createForm = { ...component.createForm, code: 'SAVE', name: 'Save', advantageConfig: { amountNet: 10 } };
+    component.setCurrencyRows('create', [
+      { currency: 'USD', amount: '12' },
+      { currency: 'GBP', amount: '' },
+    ]);
+
+    component.submitCreate();
+
+    expect(facade['createPromotion']).toHaveBeenCalledWith(
+      expect.objectContaining({ prices: [{ currency: 'USD', amount: 12 }] }),
+    );
+
+    component.openEditModal({
+      ...promotion('a'),
+      advantageType: 'fixed_amount_net',
+      advantageConfig: { amountNet: 10 },
+      prices: [{ currency: 'CHF', amount: 9.5 }],
+    } as AdminPromotionResponse);
+    expect(component.currencyRows('edit')).toEqual([{ currency: 'CHF', amount: '9.5' }]);
+
+    component.editForm = { ...component.editForm, advantageType: 'free_days', advantageConfig: { days: 7 } };
+    component.submitEdit();
+
+    expect(facade['updatePromotion']).toHaveBeenCalledWith('a', expect.objectContaining({ prices: undefined }));
+  });
 });

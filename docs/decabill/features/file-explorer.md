@@ -4,7 +4,7 @@ Read-only browsing and download of billing files stored through the shared `File
 
 ## Overview
 
-Administrators open **Administration → File Explorer** in the billing console. The UI shows a virtual file tree built from **database storage keys** (not a raw bucket listing). Fixed structural folders (`customer/{invoices,offers,timesheets,dunning,collections}`, `supplier/invoices`, `export/datev`, `inventory/documents/{putaways,transfers,withdrawals,lendings,lending-returns}`) are always shown; dynamic folders (DATEV year/month, subscription keys, …) appear only when files exist. Orphan objects on disk/S3 that are not referenced by tenant-scoped entities are never shown or downloadable.
+Administrators open **Administration → File Explorer** in the billing console. The UI shows a virtual file tree built from **database storage keys** (not a raw bucket listing). Fixed structural folders (`customer/{invoices,offers,timesheets,dunning,collections}`, `supplier/invoices`, `export/{datev,accounting,cost-centers}`, `inventory/documents/{putaways,transfers,withdrawals,lendings,lending-returns}`) are always shown; dynamic folders (DATEV year/month, subscription keys, …) appear only when files exist. Orphan objects on disk/S3 that are not referenced by tenant-scoped entities are never shown or downloadable.
 
 Supported actions:
 
@@ -24,16 +24,20 @@ The explorer renders a flattened list of visible files and folders with depth-ba
 
 Files live under `{FILE_STORAGE_ROOT}`:
 
-| Virtual path           | Scope                 | Sources                                                                                |
-| ---------------------- | --------------------- | -------------------------------------------------------------------------------------- |
-| `customer/invoices`    | `customerInvoices`    | Invoice PDFs, void/credit docs                                                         |
-| `customer/offers`      | `customerOffers`      | Archived offer PDFs                                                                    |
-| `customer/timesheets`  | `customerTimesheets`  | Project time-report PDFs                                                               |
-| `customer/dunning`     | `customerDunning`     | Dunning notice PDFs (`{userId}/{invoiceId}/{DUN-number}.pdf`, [Dunning](./dunning.md)) |
-| `customer/collections` | `customerCollections` | Collection case files, PDF and JSON export (`{userId}/{COL-number}.pdf` / `.json`)     |
-| `supplier/invoices`    | `supplierInvoices`    | Supplier invoice documents                                                             |
-| `export/datev`         | `datevExports`        | Completed DATEV export ZIPs                                                            |
-| `inventory/documents`  | `inventoryDocuments`  | Inventory movement PDFs ([Inventory](./inventory.md))                                  |
+| Virtual path           | Scope                 | Sources                                                                                              |
+| ---------------------- | --------------------- | ---------------------------------------------------------------------------------------------------- |
+| `customer/invoices`    | `customerInvoices`    | Invoice PDFs, void/credit docs                                                                       |
+| `customer/offers`      | `customerOffers`      | Archived offer PDFs                                                                                  |
+| `customer/timesheets`  | `customerTimesheets`  | Project time-report PDFs                                                                             |
+| `customer/dunning`     | `customerDunning`     | Dunning notice PDFs (`{userId}/{invoiceId}/{DUN-number}.pdf`, [Dunning](./dunning.md))               |
+| `customer/collections` | `customerCollections` | Collection case files, PDF and JSON export (`{userId}/{COL-number}.pdf` / `.json`)                   |
+| `supplier/invoices`    | `supplierInvoices`    | Supplier invoice documents                                                                           |
+| `export/datev`         | `datevExports`        | Completed DATEV export ZIPs                                                                          |
+| `export/accounting`    | `accountingExports`   | Spooled accounting exports (journal / trial balance CSV, GDPdU, FEC, SAF-T, XAF) and VAT return CSVs |
+| `export/cost-centers`  | `costCenterExports`   | Spooled cost center journal CSVs ([Cost accounting](./cost-accounting.md))                           |
+| `inventory/documents`  | `inventoryDocuments`  | Inventory movement PDFs ([Inventory](./inventory.md))                                                |
+
+Files in `export/accounting` and `export/cost-centers` are written by the [Spooler](./spooler.md) when an admin exports from the console (synchronous API downloads are not archived). They are registered in the signed registry with the storage key `{tenant}/{year}/{timestamp}-{hash}-{name}` and listed from the registry. Exports of one tenant are archived under that tenant; exports over all tenants (`viewTenantId=all`, statutory exports, VAT returns) under the requesting tenant.
 
 A default-on layout migrator copies objects from the previous segments (`invoices/`, `supplier-invoices/`, `datev-exports/`) into this layout (local + S3). Dual-read remains enabled until cutover.
 

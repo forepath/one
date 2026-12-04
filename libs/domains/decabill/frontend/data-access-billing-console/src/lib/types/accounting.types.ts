@@ -143,6 +143,8 @@ export interface AccountingOverview {
   startDate: string;
   fiscalYearStartMonth: number;
   functionalCurrency: string;
+  /** Currency VAT returns are filed in (EUR for euro countries, national currency e.g. CHF / GBP / SEK). */
+  vatCurrency?: string;
   vatReturnPeriod: string | null;
   features: AccountingFeatureAvailability[];
   fiscalYears: AccountingFiscalYear[];
@@ -542,7 +544,11 @@ export interface AccountingOpenItemRow {
   documentNumber: string | null;
   documentDate: string | null;
   dueDate: string | null;
+  /** Document gross total in the document currency (`currency`). */
   amount: number;
+  /** Document currency of `amount` (`null` when the document is gone). */
+  currency?: string | null;
+  /** Open balance from the books (functional currency). */
   open: number;
   daysOverdue: number;
   tenantId: string | null;
@@ -553,6 +559,8 @@ export interface AccountingOpenItems {
   items: AccountingOpenItemRow[];
   aging: Record<string, number>;
   total: number;
+  /** ISO currency of `open`, `aging` and `total` (functional currency). */
+  currency?: string;
 }
 
 export interface AccountingStatementNode {
@@ -612,6 +620,10 @@ export interface AccountingVatReturn {
   details: Array<Record<string, unknown>>;
   manualValues: Record<string, number>;
   resultAmount?: number | string | null;
+  /** Currency of figures, details and result (the VAT currency). */
+  currency?: string | null;
+  /** Result in the functional currency (converted returns only). */
+  functionalResultAmount?: number | string | null;
   computedAt: string;
   submittedAt?: string | null;
   submittedByUserId?: string | null;
@@ -629,8 +641,16 @@ export interface AccountingVatReturnListParams {
 }
 
 export interface AccountingVatStatistics {
+  /** Current VAT currency (payable total adds only returns in it). */
+  currency?: string;
   kpis: { returns: number; drafts: number; submitted: number; paid: number; payableTotal: number };
-  series: Array<{ key: string; period: string; result: number; status: AccountingVatReturnStatus }>;
+  series: Array<{
+    key: string;
+    period: string;
+    result: number;
+    status: AccountingVatReturnStatus;
+    currency?: string;
+  }>;
 }
 
 export interface AccountingComputeVatReturnInput {
@@ -720,7 +740,15 @@ export interface AccountingBankImportUpload {
 export type AccountingMatchTarget =
   /** `id` from suggestions; `number` when entered by hand (resolved within the bank account's tenant). */
   | { type: 'invoice' | 'supplier_invoice'; id?: string; number?: string; amount: number }
-  | { type: 'account'; accountNumber: string; amount: number; taxCode?: string | null; description?: string | null };
+  | {
+      type: 'account';
+      accountNumber: string;
+      amount: number;
+      taxCode?: string | null;
+      description?: string | null;
+      /** Foreign processor payout cleared from cash in transit (from a suggestion). */
+      payoutTransactionId?: string | null;
+    };
 
 export interface AccountingMatchSuggestion {
   targets: AccountingMatchTarget[];
@@ -784,6 +812,7 @@ export interface AccountingMatchInput {
     amount: number;
     taxCode?: string;
     description?: string;
+    payoutTransactionId?: string;
   }>;
   /** Remember the counterparty → customer / supplier / account. */
   learn?: boolean;
@@ -791,6 +820,10 @@ export interface AccountingMatchInput {
 
 export interface AccountingBankStatistics {
   kpis: { accounts: number; transactions: number; reconciliationRate: number; unmatched: number; balance: number };
+  /** ISO currency of `kpis.balance` and `flows` (functional currency). */
+  currency?: string;
+  /** Balances / flow volume left out (no exchange rate), per currency in that currency. */
+  unconverted?: Array<{ currency: string; amount: number }>;
   flows: Array<{ month: string; inflow: number; outflow: number; count: number }>;
   statuses: Array<{ status: AccountingBankMatchStatus; count: number; amount: number }>;
   balances: Array<{ id: string; name: string; currency: string; balance: number | null; date: string | null }>;

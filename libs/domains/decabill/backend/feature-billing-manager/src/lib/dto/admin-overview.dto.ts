@@ -5,8 +5,8 @@ export type AdminOverviewGroupBy = 'day' | 'month';
 export type AdminOverviewScope = 'tenant' | 'all';
 
 /**
- * Key figures of one tenant (or the sum over tenants). Counts are plain numbers, amounts are gross in the billing
- * currency. `*InPeriod` fields cover the requested `from`–`to` range; all other fields are the current state.
+ * Key figures of one tenant (or the sum over tenants). Counts are plain numbers, amounts are gross in the row's
+ * `currency`. `*InPeriod` fields cover the requested `from`–`to` range; all other fields are the current state.
  */
 export interface AdminOverviewMetricsDto {
   customerCount: number;
@@ -46,6 +46,18 @@ export interface AdminOverviewSeriesPointDto {
 
 export interface AdminOverviewTenantDto {
   tenantId: string;
+  /**
+   * ISO 4217 code of the money figures: the tenant's functional currency (for `combined` of `scope: 'all'`, the
+   * viewer's functional currency). Open amounts convert at today's rate, revenue and expenses at their document dates.
+   */
+  currency: string;
+  /** Amounts left out of the money figures (no exchange rate), per original currency. */
+  unconverted: { currency: string; amount: number }[];
+  /**
+   * Only on `tenants` rows of `scope: 'all'`: `metrics.revenueInPeriod` in the viewer's functional currency (the
+   * currency of `combined`), for comparing tenants with different currencies.
+   */
+  revenueInViewerCurrency?: number;
   metrics: AdminOverviewMetricsDto;
   series: AdminOverviewSeriesPointDto[];
 }

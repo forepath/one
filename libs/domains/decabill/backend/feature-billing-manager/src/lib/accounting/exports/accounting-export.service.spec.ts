@@ -312,9 +312,9 @@ describe('AccountingExportService', () => {
 
       expect(reports.trialBalance).toHaveBeenCalledWith('2026-03-01', '2026-03-31', 'acme');
       expect(lines.slice(0, 3)).toEqual([
-        'account;name;type;statement_position;opening;debit;credit;closing',
-        "1400;'=1+1;asset;;0.00;119.00;0.00;119.00",
-        '8400;Revenue;revenue;pl.rev;0.00;0.00;100.50;-100.50',
+        'account;name;type;statement_position;opening;debit;credit;closing;currency',
+        "1400;'=1+1;asset;;0.00;119.00;0.00;119.00;EUR",
+        '8400;Revenue;revenue;pl.rev;0.00;0.00;100.50;-100.50;EUR',
       ]);
     });
   });

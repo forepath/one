@@ -68,3 +68,12 @@ export const selectAccountingCurrentFiscalYear = createSelector(
     );
   },
 );
+
+/**
+ * Functional currency of the books (ISO code from the overview): journal, ledger, statements, VAT, assets and open
+ * balances are in this currency. `null` until the overview is loaded.
+ */
+export const selectAccountingFunctionalCurrency = createSelector(
+  selectAccountingResource('overview'),
+  (overview): string | null => overview.data?.functionalCurrency?.trim().toUpperCase() || null,
+);

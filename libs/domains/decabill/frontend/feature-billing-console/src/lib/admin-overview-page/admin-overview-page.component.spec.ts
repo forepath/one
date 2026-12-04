@@ -275,6 +275,49 @@ describe('AdminOverviewPageComponent', () => {
     expect(facade.load).toHaveBeenLastCalledWith(expect.objectContaining({ viewTenantId: 'acme' }));
   });
 
+  it('shows tenants in their own currency, the combined figures in the viewer currency and the fx notice', () => {
+    globalViewsAllowed$.next(true);
+
+    const response = allOverview();
+
+    response.tenants = [
+      {
+        tenantId: 'decabill',
+        currency: 'EUR',
+        unconverted: [],
+        revenueInViewerCurrency: 200,
+        metrics: metrics(),
+        series,
+      },
+      {
+        tenantId: 'acme',
+        currency: 'CHF',
+        unconverted: [{ currency: 'USD', amount: 1200 }],
+        revenueInViewerCurrency: 50,
+        metrics: metrics({ revenueInPeriod: 100 }),
+        series,
+      },
+    ];
+    response.combined = { ...response.combined, currency: 'EUR', unconverted: [{ currency: 'USD', amount: 1200 }] };
+    overview$.next(response);
+
+    const { page, el } = render();
+    const rows = page.tenantRows();
+    const revenue = (row: (typeof rows)[number] | undefined) =>
+      row ? String(page.tenantColumns.find((column) => column.id === 'revenue')?.value(row)) : '';
+
+    expect(page.currency()).toBe('EUR');
+    expect(page.money(10)).toContain('€');
+    expect(revenue(rows[1])).toContain('CHF');
+    expect(revenue(rows[0])).toContain('€');
+    // The donut compares tenants in the viewer currency (acme: 50 EUR instead of its own 100 CHF).
+    const donut = page.tenantRevenueChartOptions();
+
+    expect(donut?.series).toEqual([200, 50]);
+    expect((donut?.tooltip.y as { formatter: (value: number) => string }).formatter(50)).toContain('€');
+    expect(el.querySelectorAll('[data-testid="fx-notice-amount"]')).toHaveLength(1);
+  });
+
   it('builds the revenue and expense series chart', () => {
     const { page } = render();
     const chart = page.cashflowChartOptions();

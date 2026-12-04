@@ -1,10 +1,21 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, SelectQueryBuilder } from 'typeorm';
 
+import type { FxUnconverted } from '../accounting/services/accounting-fx.service';
 import { BILLED_INVOICE_STATUSES, InvoiceStatus } from '../constants/invoice-status.constants';
 import { SupplierInvoiceEntity } from '../entities/supplier-invoice.entity';
+import { fxConvertSql, FX_TARGET_PARAM, toUnconverted } from '../utils/fx-report.util';
 import { getRequiredTenantId } from '../utils/tenant-query.utils';
+
+/** Document date of a supplier invoice for currency conversion (raw SQL alias `inv`). */
+const SUPPLIER_DOCUMENT_DATE = 'COALESCE(inv.issue_date, CAST(inv.issued_at AS date), CAST(inv.created_at AS date))';
+/** Gross converted at the document date into the target currency `$2` (raw SQL alias `inv`). */
+const SUPPLIER_GROSS_CONVERTED = fxConvertSql('inv.total_gross', 'inv.currency', SUPPLIER_DOCUMENT_DATE, '$2');
+/** Open balance converted at today's rate into the target currency `$2` (raw SQL alias `inv`). */
+const SUPPLIER_OPEN_CONVERTED = fxConvertSql('inv.balance_due', 'inv.currency', 'CURRENT_DATE', '$2');
+/** Gross converted at the issue date (query builder alias `invoice`, target `:fxTarget`). */
+const SUPPLIER_SERIES_CONVERTED = fxConvertSql('invoice.total_gross', 'invoice.currency', 'invoice.issue_date');
 
 @Injectable()
 export class SupplierInvoicesRepository {
@@ -180,46 +191,57 @@ export class SupplierInvoicesRepository {
       .getMany();
   }
 
-  async sumExpenseTotals(): Promise<{ totalGross: number; count: number }> {
+  /**
+   * Count and gross of all non-draft supplier invoices; the gross in `currency`, converted at each document date
+   * (issue date, else issued/created date). Gross without a rate is left out and listed per original currency.
+   */
+  async sumExpenseTotals(
+    currency: string,
+  ): Promise<{ totalGross: number; count: number; unconverted: FxUnconverted[] }> {
     const tenantId = getRequiredTenantId();
+    const target = currency.trim().toUpperCase();
+    const where = `FROM billing_supplier_invoices inv
+        INNER JOIN billing_supplier_profiles sp ON sp.id = inv.supplier_id
+        WHERE sp.tenant_id = $1
+          AND inv.status <> 'draft'`;
     const rows = await this.repository.query(
       `
         SELECT
           COUNT(*)::int AS count,
-          COALESCE(SUM(inv.total_gross), 0) AS total_gross
-        FROM billing_supplier_invoices inv
-        INNER JOIN billing_supplier_profiles sp ON sp.id = inv.supplier_id
-        WHERE sp.tenant_id = $1
-          AND inv.status <> 'draft'
+          COALESCE(SUM(${SUPPLIER_GROSS_CONVERTED}), 0) AS total_gross
+        ${where}
       `,
-      [tenantId],
+      [tenantId, target],
+    );
+    const unconverted = await this.repository.query(
+      `
+        SELECT UPPER(inv.currency) AS currency, COALESCE(SUM(inv.total_gross), 0) AS amount
+        ${where}
+          AND ${SUPPLIER_GROSS_CONVERTED} IS NULL
+        GROUP BY UPPER(inv.currency)
+      `,
+      [tenantId, target],
     );
 
     return {
       count: Number(rows?.[0]?.count ?? 0),
       totalGross: Number(rows?.[0]?.total_gross ?? 0),
+      unconverted: toUnconverted(unconverted),
     };
   }
 
+  /**
+   * Expense gross (billed supplier invoices) per period in `currency`, converted at each issue date. Periods whose
+   * invoices all lack a rate are omitted; see {@link findUnconvertedExpenseInPeriod}.
+   */
   async sumExpenseGrossByPeriod(
     from: Date,
     to: Date,
     groupBy: 'day' | 'month',
+    currency: string,
     supplierId?: string,
   ): Promise<{ period: string; totalGross: number }[]> {
-    const qb = this.repository
-      .createQueryBuilder('invoice')
-      .innerJoin('billing_supplier_profiles', 'supplierFilter', 'supplierFilter.id = invoice.supplier_id')
-      .andWhere('supplierFilter.tenant_id = :tenantId', { tenantId: getRequiredTenantId() })
-      .andWhere('invoice.status IN (:...statuses)', { statuses: BILLED_INVOICE_STATUSES })
-      .andWhere('invoice.issue_date IS NOT NULL')
-      .andWhere('invoice.issue_date >= :from', { from: from.toISOString().slice(0, 10) })
-      .andWhere('invoice.issue_date <= :to', { to: to.toISOString().slice(0, 10) });
-
-    if (supplierId) {
-      qb.andWhere('invoice.supplier_id = :supplierId', { supplierId });
-    }
-
+    const qb = this.expenseInPeriodQuery(from, to, currency, supplierId);
     // Format calendar issue_date in SQL so period keys never shift via JS/Date timezone conversion.
     const periodExpr =
       groupBy === 'month'
@@ -227,15 +249,57 @@ export class SupplierInvoicesRepository {
         : `to_char(invoice.issue_date, 'YYYY-MM-DD')`;
     const rows = await qb
       .select(periodExpr, 'period')
-      .addSelect('COALESCE(SUM(invoice.total_gross), 0)', 'totalGross')
+      .addSelect(`SUM(${SUPPLIER_SERIES_CONVERTED})`, 'totalGross')
       .groupBy(periodExpr)
       .orderBy(periodExpr, 'ASC')
-      .getRawMany<{ period: string | Date; totalGross: string }>();
+      .getRawMany<{ period: string | Date; totalGross: string | null }>();
 
-    return rows.map((row) => ({
-      period: this.normalizeExpensePeriodKey(row.period),
-      totalGross: parseFloat(String(row.totalGross)),
-    }));
+    return rows
+      .filter((row) => row.totalGross != null)
+      .map((row) => ({
+        period: this.normalizeExpensePeriodKey(row.period),
+        totalGross: parseFloat(String(row.totalGross)),
+      }));
+  }
+
+  /** Expense gross in the period left out of {@link sumExpenseGrossByPeriod} (no rate), per original currency. */
+  async findUnconvertedExpenseInPeriod(
+    from: Date,
+    to: Date,
+    currency: string,
+    supplierId?: string,
+  ): Promise<FxUnconverted[]> {
+    const rows = await this.expenseInPeriodQuery(from, to, currency, supplierId)
+      .select('UPPER(invoice.currency)', 'currency')
+      .addSelect('COALESCE(SUM(invoice.total_gross), 0)', 'amount')
+      .andWhere(`${SUPPLIER_SERIES_CONVERTED} IS NULL`)
+      .groupBy('UPPER(invoice.currency)')
+      .getRawMany<{ currency: string; amount: string }>();
+
+    return toUnconverted(rows);
+  }
+
+  private expenseInPeriodQuery(
+    from: Date,
+    to: Date,
+    currency: string,
+    supplierId?: string,
+  ): SelectQueryBuilder<SupplierInvoiceEntity> {
+    const qb = this.repository
+      .createQueryBuilder('invoice')
+      .innerJoin('billing_supplier_profiles', 'supplierFilter', 'supplierFilter.id = invoice.supplier_id')
+      .andWhere('supplierFilter.tenant_id = :tenantId', { tenantId: getRequiredTenantId() })
+      .andWhere('invoice.status IN (:...statuses)', { statuses: BILLED_INVOICE_STATUSES })
+      .andWhere('invoice.issue_date IS NOT NULL')
+      .andWhere('invoice.issue_date >= :from', { from: from.toISOString().slice(0, 10) })
+      .andWhere('invoice.issue_date <= :to', { to: to.toISOString().slice(0, 10) })
+      .setParameter(FX_TARGET_PARAM, currency.trim().toUpperCase());
+
+    if (supplierId) {
+      qb.andWhere('invoice.supplier_id = :supplierId', { supplierId });
+    }
+
+    return qb;
   }
 
   private normalizeExpensePeriodKey(period: string | Date): string {
@@ -249,27 +313,52 @@ export class SupplierInvoicesRepository {
     return dateOnly?.[1] ?? raw.slice(0, 10);
   }
 
-  async summaryStats(): Promise<{
+  /**
+   * Counts plus open and paid gross in `currency`: open balances at today's rate, paid gross at the document date.
+   * Amounts without a rate are left out: `openUnconverted` (open balances) and `paidUnconverted` (paid gross), per
+   * original currency.
+   */
+  async summaryStats(currency: string): Promise<{
     openCount: number;
     openGross: number;
     paidCount: number;
     paidGross: number;
     draftCount: number;
+    openUnconverted: FxUnconverted[];
+    paidUnconverted: FxUnconverted[];
   }> {
     const tenantId = getRequiredTenantId();
+    const target = currency.trim().toUpperCase();
+    const from = `FROM billing_supplier_invoices inv
+        INNER JOIN billing_supplier_profiles sp ON sp.id = inv.supplier_id
+        WHERE sp.tenant_id = $1`;
     const rows = await this.repository.query(
       `
         SELECT
           COUNT(*) FILTER (WHERE inv.status IN ('issued', 'partially_paid', 'overdue'))::int AS open_count,
-          COALESCE(SUM(inv.balance_due) FILTER (WHERE inv.status IN ('issued', 'partially_paid', 'overdue')), 0) AS open_gross,
+          COALESCE(SUM(${SUPPLIER_OPEN_CONVERTED}) FILTER (WHERE inv.status IN ('issued', 'partially_paid', 'overdue')), 0) AS open_gross,
           COUNT(*) FILTER (WHERE inv.status = 'paid')::int AS paid_count,
-          COALESCE(SUM(inv.total_gross) FILTER (WHERE inv.status = 'paid'), 0) AS paid_gross,
+          COALESCE(SUM(${SUPPLIER_GROSS_CONVERTED}) FILTER (WHERE inv.status = 'paid'), 0) AS paid_gross,
           COUNT(*) FILTER (WHERE inv.status = 'draft')::int AS draft_count
-        FROM billing_supplier_invoices inv
-        INNER JOIN billing_supplier_profiles sp ON sp.id = inv.supplier_id
-        WHERE sp.tenant_id = $1
+        ${from}
       `,
-      [tenantId],
+      [tenantId, target],
+    );
+    const missing: Array<{ kind: 'open' | 'paid'; currency: string; amount: string }> = await this.repository.query(
+      `
+        SELECT 'open' AS kind, UPPER(inv.currency) AS currency, COALESCE(SUM(inv.balance_due), 0) AS amount
+        ${from}
+          AND inv.status IN ('issued', 'partially_paid', 'overdue')
+          AND ${SUPPLIER_OPEN_CONVERTED} IS NULL
+        GROUP BY UPPER(inv.currency)
+        UNION ALL
+        SELECT 'paid' AS kind, UPPER(inv.currency) AS currency, COALESCE(SUM(inv.total_gross), 0) AS amount
+        ${from}
+          AND inv.status = 'paid'
+          AND ${SUPPLIER_GROSS_CONVERTED} IS NULL
+        GROUP BY UPPER(inv.currency)
+      `,
+      [tenantId, target],
     );
     const row = rows?.[0] ?? {};
 
@@ -279,6 +368,8 @@ export class SupplierInvoicesRepository {
       paidCount: Number(row.paid_count ?? 0),
       paidGross: Number(row.paid_gross ?? 0),
       draftCount: Number(row.draft_count ?? 0),
+      openUnconverted: toUnconverted((missing ?? []).filter((item) => item.kind === 'open')),
+      paidUnconverted: toUnconverted((missing ?? []).filter((item) => item.kind === 'paid')),
     };
   }
 }

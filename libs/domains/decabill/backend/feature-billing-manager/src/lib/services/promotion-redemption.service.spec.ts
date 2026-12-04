@@ -7,6 +7,7 @@ import {
   PromotionRedemptionStatus,
 } from '../constants/promotion.constants';
 
+import { CurrencyPriceUnavailableException } from './currency-pricing.service';
 import { PromotionRedemptionService } from './promotion-redemption.service';
 
 describe('PromotionRedemptionService', () => {
@@ -193,5 +194,191 @@ describe('PromotionRedemptionService', () => {
       expect.objectContaining({ advantageSummary: '10.00 EUR credit', amountNet: 10, currency: 'EUR' }),
     );
     expect(history.items).toHaveLength(1);
+  });
+
+  describe('currencies', () => {
+    const currencyPricing = { price: jest.fn() };
+    const customerCurrency = { resolve: jest.fn() };
+    let multi: PromotionRedemptionService;
+
+    beforeEach(() => {
+      multi = new PromotionRedemptionService(
+        dataSource as never,
+        promotionValidationService as never,
+        promotionsRepository as never,
+        promotionRedemptionsRepository as never,
+        subscriptionsRepository as never,
+        servicePlansRepository as never,
+        pricingService as never,
+        subscriptionChargePeriodService as never,
+        auditLog as never,
+        currencyPricing as never,
+        customerCurrency as never,
+      );
+      customerCurrency.resolve.mockResolvedValue('EUR');
+      currencyPricing.price.mockImplementation(async (_t, _id, eurAmount: number, currency: string) => ({
+        amount: currency === 'EUR' ? eurAmount : 11.5,
+        currency,
+        source: currency === 'EUR' ? 'eur' : 'explicit',
+      }));
+      promotionValidationService.validatePromotion.mockResolvedValue({
+        promotion: basePromotion,
+        target: { planId: 'plan-1' },
+      });
+      subscriptionsRepository.findByIdOrThrow.mockResolvedValue({ id: 'sub-1', planId: 'plan-1', currency: 'EUR' });
+    });
+
+    it('EUR customers: validation in EUR with the promotion amount, no pricing lookup', async () => {
+      const result = await multi.validate('user-1', 'SAVE10', PromotionRedemptionContext.NEW, { planId: 'plan-1' });
+
+      expect(result).toEqual(
+        expect.objectContaining({ valid: true, amountNet: 10, currency: 'EUR', advantageSummary: '10.00 EUR credit' }),
+      );
+      expect(currencyPricing.price).not.toHaveBeenCalled();
+    });
+
+    it('validates in the customer currency (explicit or derived fixed amount)', async () => {
+      customerCurrency.resolve.mockResolvedValue('USD');
+
+      const result = await multi.validate('user-1', 'SAVE10', PromotionRedemptionContext.NEW, { planId: 'plan-1' });
+
+      expect(customerCurrency.resolve).toHaveBeenCalledWith('user-1');
+      expect(currencyPricing.price).toHaveBeenCalledWith('promotion', 'promo-1', 10, 'USD', expect.any(Object));
+      expect(result).toEqual(
+        expect.objectContaining({
+          valid: true,
+          amountNet: 11.5,
+          currency: 'USD',
+          advantageSummary: '11.50 USD credit',
+        }),
+      );
+    });
+
+    it('uses the subscription currency when the code targets an existing subscription', async () => {
+      customerCurrency.resolve.mockResolvedValue('USD');
+      promotionValidationService.validatePromotion.mockResolvedValue({
+        promotion: basePromotion,
+        target: { planId: 'plan-1', subscriptionId: 'sub-1' },
+      });
+      subscriptionsRepository.findById.mockResolvedValue({ id: 'sub-1', planId: 'plan-1', currency: 'GBP' });
+      subscriptionsRepository.findByIdOrThrow.mockResolvedValue({ id: 'sub-1', planId: 'plan-1', currency: 'GBP' });
+      servicePlansRepository.findByIdOrThrow.mockResolvedValue({ id: 'plan-1' });
+      pricingService.calculate.mockReturnValue({ totalPrice: 10 });
+      subscriptionChargePeriodService.resolveChargePeriod.mockResolvedValue(null);
+
+      const result = await multi.validate('user-1', 'SAVE10', PromotionRedemptionContext.EXISTING, {
+        subscriptionId: 'sub-1',
+      });
+
+      expect(result.currency).toBe('GBP');
+      expect(customerCurrency.resolve).not.toHaveBeenCalled();
+    });
+
+    it('answers invalid with a clear message when the amount has no exchange rate', async () => {
+      customerCurrency.resolve.mockResolvedValue('USD');
+      currencyPricing.price.mockRejectedValue(new CurrencyPriceUnavailableException('USD', '2026-12-03'));
+
+      const result = await multi.validate('user-1', 'SAVE10', PromotionRedemptionContext.NEW, { planId: 'plan-1' });
+
+      expect(result.valid).toBe(false);
+      expect(result.message).toMatch(/No price in USD/);
+    });
+
+    it('percentage-free advantages (free days) carry no currency and need no pricing', async () => {
+      const freeDays = {
+        ...basePromotion,
+        advantageType: PromotionAdvantageType.FREE_DAYS,
+        advantageConfig: { days: 7 },
+      };
+
+      promotionValidationService.validatePromotion.mockResolvedValue({
+        promotion: freeDays,
+        target: { planId: 'plan-1' },
+      });
+
+      const result = await multi.validate('user-1', 'SAVE10', PromotionRedemptionContext.NEW, { planId: 'plan-1' });
+
+      expect(result.currency).toBeUndefined();
+      expect(result.days).toBe(7);
+      expect(currencyPricing.price).not.toHaveBeenCalled();
+    });
+
+    it('redeem binds the redemption to the subscription currency with the amount in that currency', async () => {
+      subscriptionsRepository.findByIdOrThrow.mockResolvedValue({ id: 'sub-1', planId: 'plan-1', currency: 'usd' });
+
+      await multi.redeem('user-1', 'SAVE10', 'sub-1', PromotionRedemptionContext.NEW);
+
+      expect(promotionRedemptionsRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ currency: 'USD', remainingAmountNet: 11.5 }),
+        { id: 'tx-manager' },
+      );
+      expect(currencyPricing.price).toHaveBeenCalledWith('promotion', 'promo-1', 10, 'USD', {
+        date: undefined,
+        manager: { id: 'tx-manager' },
+      });
+    });
+
+    it('redeem stores EUR explicitly for EUR subscriptions (amount unchanged)', async () => {
+      await multi.redeem('user-1', 'SAVE10', 'sub-1', PromotionRedemptionContext.NEW);
+
+      expect(promotionRedemptionsRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ currency: 'EUR', remainingAmountNet: 10 }),
+        { id: 'tx-manager' },
+      );
+      expect(currencyPricing.price).not.toHaveBeenCalled();
+    });
+
+    it('redeem rejects a code validated in another currency than the subscription bills in', async () => {
+      await expect(
+        multi.redeem('user-1', 'SAVE10', 'sub-1', PromotionRedemptionContext.NEW, { currency: 'USD' }),
+      ).rejects.toThrow(/checked in USD, but the subscription is billed in EUR/);
+      expect(promotionRedemptionsRepository.create).not.toHaveBeenCalled();
+    });
+
+    it('redeem fails with 400 when the fixed amount has no rate', async () => {
+      subscriptionsRepository.findByIdOrThrow.mockResolvedValue({ id: 'sub-1', planId: 'plan-1', currency: 'JPY' });
+      currencyPricing.price.mockRejectedValue(new CurrencyPriceUnavailableException('JPY', '2026-12-03'));
+
+      await expect(multi.redeem('user-1', 'SAVE10', 'sub-1', PromotionRedemptionContext.NEW)).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+      expect(promotionRedemptionsRepository.create).not.toHaveBeenCalled();
+    });
+
+    it('maps redemptions in their own currency (amount at the redemption date)', async () => {
+      const redeemedAt = new Date('2026-06-01T00:00:00Z');
+      const redemption = {
+        id: 'red-1',
+        codeSnapshot: 'SAVE10',
+        subscriptionId: 'sub-1',
+        redemptionContext: PromotionRedemptionContext.NEW,
+        status: PromotionRedemptionStatus.ACTIVE,
+        redeemedAt,
+        benefitStartsAt: redeemedAt,
+        remainingAmountNet: '4.0000',
+        currency: 'USD',
+        promotion: basePromotion,
+      };
+      const mapped = await multi.mapRedemptionEntity(redemption as never);
+
+      expect(currencyPricing.price).toHaveBeenCalledWith('promotion', 'promo-1', 10, 'USD', {
+        date: redeemedAt,
+        manager: undefined,
+      });
+      expect(mapped).toEqual(
+        expect.objectContaining({
+          amountNet: 11.5,
+          currency: 'USD',
+          advantageSummary: '11.50 USD credit',
+          remainingMonetaryNet: 4,
+        }),
+      );
+
+      currencyPricing.price.mockRejectedValue(new CurrencyPriceUnavailableException('USD', '2026-06-01'));
+      // Without a rate the remaining amount (already in USD) is shown, never the EUR amount under USD.
+      expect(await multi.mapRedemptionEntity(redemption as never)).toEqual(
+        expect.objectContaining({ amountNet: 4, currency: 'USD' }),
+      );
+    });
   });
 });

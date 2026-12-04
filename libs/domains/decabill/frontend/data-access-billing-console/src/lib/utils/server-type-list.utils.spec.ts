@@ -20,6 +20,19 @@ describe('server-type-list.utils', () => {
     expect(result.map((st) => st.id)).toEqual(['cpx11', 'cax21']);
   });
 
+  it('normalizeProviderServerTypes keeps the customer price currency and the unavailable flag', () => {
+    const [priced, unavailable, plain] = normalizeProviderServerTypes([
+      { id: 'a', name: 'A', customerPrice: 14.3, currency: 'USD' },
+      { id: 'b', name: 'B', currency: 'USD', priceUnavailable: true },
+      { id: 'c', name: 'C', customerPrice: 13 },
+    ]);
+
+    expect(priced).toEqual(expect.objectContaining({ customerPrice: 14.3, currency: 'USD' }));
+    expect(unavailable).toEqual(expect.objectContaining({ currency: 'USD', priceUnavailable: true }));
+    expect(plain).not.toHaveProperty('currency');
+    expect(plain).not.toHaveProperty('priceUnavailable');
+  });
+
   it('normalizeAllowedServerTypeIds unwraps numeric-keyed id objects', () => {
     expect(normalizeAllowedServerTypeIds({ '0': 'cpx11', '1': 'cax21' })).toEqual(['cpx11', 'cax21']);
   });

@@ -8,12 +8,24 @@ import { IsOptionalDocumentNote } from './document-note.dto';
 import { InvoiceResponseDto } from './invoice-response.dto';
 import { SubscriptionResponseDto } from './subscription-response.dto';
 
+/** Amount left out of a converted total because no exchange rate was found (original currency and amount). */
+export class FxUnconvertedAmountDto {
+  currency!: string;
+  amount!: number;
+}
+
 export class AdminBillingSummaryResponseDto {
   subscriptionsCount!: number;
   activeSubscriptionsCount!: number;
   openOverdueCount!: number;
+  /** Open balance in `currency` (today's rate). */
   openOverdueTotal!: number;
+  /** Unbilled usage (EUR) in `currency` (today's rate). */
   unbilledTotal!: number;
+  /** ISO 4217 code of the amounts (the tenant's functional currency). */
+  currency!: string;
+  /** Amounts left out of the totals (no exchange rate), per original currency. */
+  unconverted!: FxUnconvertedAmountDto[];
 }
 
 export class AdminBillNowDto {
@@ -162,6 +174,10 @@ export class BillingStatisticsSummaryDto {
   series!: BillingStatisticsSeriesPointDto[];
   totalGross!: number;
   paidCount!: number;
+  /** ISO 4217 code of the amounts (the tenant's functional currency; invoices converted at `issued_at`). */
+  currency!: string;
+  /** Gross left out (no exchange rate), per original currency. */
+  unconverted!: FxUnconvertedAmountDto[];
   from!: string;
   to!: string;
   groupBy!: 'day' | 'month';
@@ -176,6 +192,8 @@ export class BillingStatisticsByProductItemDto {
 export class BillingStatisticsByProductDto {
   items!: BillingStatisticsByProductItemDto[];
   totalGross!: number;
+  currency!: string;
+  unconverted!: FxUnconvertedAmountDto[];
   from!: string;
   to!: string;
 }
@@ -189,6 +207,8 @@ export class BillingStatisticsByCountryItemDto {
 export class BillingStatisticsByCountryDto {
   items!: BillingStatisticsByCountryItemDto[];
   totalGross!: number;
+  currency!: string;
+  unconverted!: FxUnconvertedAmountDto[];
   from!: string;
   to!: string;
 }

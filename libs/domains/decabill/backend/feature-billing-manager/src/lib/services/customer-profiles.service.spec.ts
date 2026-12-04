@@ -101,6 +101,49 @@ describe('CustomerProfilesService', () => {
     );
   });
 
+  it('new profiles store the tenant default currency of their creation', async () => {
+    const original = process.env['BILLING_DEFAULT_CURRENCY'];
+    const repository = {
+      findByUserId: jest.fn().mockResolvedValue(null),
+      create: jest.fn().mockImplementation(async (row) => ({ id: 'p1', ...row })),
+      update: jest.fn(),
+    } as any;
+    const service = createService(repository);
+
+    try {
+      delete process.env['BILLING_DEFAULT_CURRENCY'];
+      await service.upsert('user-1', { firstName: 'Jane' });
+      expect(repository.create).toHaveBeenLastCalledWith(expect.objectContaining({ billingCurrency: 'EUR' }));
+
+      process.env['BILLING_DEFAULT_CURRENCY'] = 'USD';
+      await service.upsert('user-2', { firstName: 'John', billingCurrency: 'GBP' } as Partial<CustomerProfileEntity>);
+      expect(repository.create).toHaveBeenLastCalledWith(expect.objectContaining({ billingCurrency: 'USD' }));
+    } finally {
+      if (original === undefined) {
+        delete process.env['BILLING_DEFAULT_CURRENCY'];
+      } else {
+        process.env['BILLING_DEFAULT_CURRENCY'] = original;
+      }
+    }
+  });
+
+  it('never changes the billing currency through the generic update', async () => {
+    const existing = { ...createCompleteProfile(), billingCurrency: null };
+    const repository = {
+      findByUserId: jest.fn().mockResolvedValue(existing),
+      update: jest.fn().mockResolvedValue({ ...existing, firstName: 'Jane' }),
+    } as any;
+    const service = createService(repository);
+
+    await service.upsert('user-1', { firstName: 'Jane', billingCurrency: 'USD' } as Partial<CustomerProfileEntity>);
+
+    expect(repository.update).toHaveBeenCalledWith(
+      'cp-1',
+      expect.not.objectContaining({ billingCurrency: expect.anything() }),
+    );
+    expect(repository.update.mock.calls[0][1]).not.toHaveProperty('billingCurrency');
+  });
+
   it('publishes customer_profile.created on create and customer_profile.updated on update', async () => {
     const notificationPublisher = { publishCustomerProfile: jest.fn() };
     const existing = createCompleteProfile();

@@ -1,6 +1,21 @@
-import { IsBoolean, IsIn, IsNumber, IsOptional, IsString, IsUUID, MaxLength, Min, MinLength } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  IsArray,
+  IsBoolean,
+  IsIn,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+  Min,
+  MinLength,
+  ValidateNested,
+} from 'class-validator';
 
 import { METER_AGGREGATORS, type MeterAggregator } from '../entities/meter.entity';
+
+import { CatalogPriceInputDto } from './catalog-price.dto';
 
 export class CreateMeterDto {
   @IsString()
@@ -37,6 +52,16 @@ export class CreateMeterDto {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
+
+  /**
+   * Explicit unit prices (net) in currencies other than EUR; replaces all of them when sent. Currencies without one
+   * are derived from the EUR price at the ECB rate of the day.
+   */
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CatalogPriceInputDto)
+  prices?: CatalogPriceInputDto[];
 }
 
 export class UpdateMeterDto {
@@ -72,6 +97,16 @@ export class UpdateMeterDto {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
+
+  /**
+   * Explicit unit prices (net) in currencies other than EUR; replaces all of them when sent. Currencies without one
+   * are derived from the EUR price at the ECB rate of the day.
+   */
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CatalogPriceInputDto)
+  prices?: CatalogPriceInputDto[];
 }
 
 export class AttachMeterDto {
@@ -87,6 +122,16 @@ export class AttachMeterDto {
   @IsNumber()
   @Min(0)
   includedUsage?: number | null;
+
+  /**
+   * Explicit unit prices (net) of this override in currencies other than EUR; replaces all of them when sent. Needs
+   * an own `unitPriceNet`; removed when the override is cleared.
+   */
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CatalogPriceInputDto)
+  prices?: CatalogPriceInputDto[];
 }
 
 export class UpdateAttachedMeterDto {
@@ -99,6 +144,16 @@ export class UpdateAttachedMeterDto {
   @IsNumber()
   @Min(0)
   includedUsage?: number | null;
+
+  /**
+   * Explicit unit prices (net) of this override in currencies other than EUR; replaces all of them when sent. Needs
+   * an own `unitPriceNet`; removed when the override is cleared.
+   */
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CatalogPriceInputDto)
+  prices?: CatalogPriceInputDto[];
 }
 
 export class MeterAttachmentInputDto {

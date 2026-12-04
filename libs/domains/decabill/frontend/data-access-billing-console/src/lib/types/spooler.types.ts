@@ -16,7 +16,18 @@ export type SpoolJobKind =
   | 'document.send'
   | 'print.inventory_labels'
   | 'print.inventory_movement'
-  | 'print.project_time_report';
+  | 'print.project_time_report'
+  | 'print.invoice_document'
+  | 'print.dunning_notice'
+  | 'print.collection_case_file'
+  | 'print.offer_document'
+  | 'print.supplier_invoice_document'
+  | 'print.accounting_receipt'
+  | 'print.accounting_import_file'
+  | 'export.datev_download'
+  | 'export.accounting'
+  | 'export.accounting_vat_return'
+  | 'export.cost_center_journal';
 
 export type SpoolJobStatus = 'queued' | 'processing' | 'completed' | 'failed' | 'cancelled';
 

@@ -78,6 +78,7 @@ describe('AccountingAccountsPageComponent', () => {
       ]),
       ledger$: resource(),
       currentFiscalYear$: new BehaviorSubject(null),
+      functionalCurrency$: new BehaviorSubject<string | null>('EUR'),
       viewTenantId$: new BehaviorSubject(null),
       mutating$: new BehaviorSubject(false),
       mutationError$: new BehaviorSubject<string | null>(null),

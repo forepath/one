@@ -1,4 +1,4 @@
-import { AsyncPipe, CurrencyPipe, NgClass, isPlatformServer } from '@angular/common';
+import { AsyncPipe, NgClass, isPlatformServer } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -26,6 +26,10 @@ import {
   type ProjectEstimatorDebugPreset,
 } from '@forepath/forepath/frontend/data-access-project-estimator';
 import {
+  LANDING_BASE_CURRENCY,
+  LandingCurrencyService,
+  formatLandingPrice,
+  LandingPricePipe,
   SharedContactPersonComponent,
   storeContactMessagePrefill,
   SharedHeroMascotComponent,
@@ -48,7 +52,7 @@ import { ForepathProjectEstimateLoadingPanelComponent } from './project-estimate
     SharedHeroMascotComponent,
     SharedContactPersonComponent,
     AsyncPipe,
-    CurrencyPipe,
+    LandingPricePipe,
     FormsModule,
     ForepathProjectEstimateDebugPanelComponent,
     ForepathProjectEstimateLoadingPanelComponent,
@@ -74,6 +78,7 @@ export class ForepathProjectEstimateComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly router = inject(Router);
+  private readonly landingCurrency = inject(LandingCurrencyService);
   readonly facade = inject(ProjectEstimatorFacade);
 
   readonly contact = FOREPATH_CONTACT;
@@ -275,13 +280,18 @@ export class ForepathProjectEstimateComponent implements OnInit {
     };
   }
 
+  /**
+   * Estimate amounts (EUR) in the visitor's currency for the contact message; a converted amount keeps the EUR figure
+   * of the quote beside it (`$1,084.20 (€1,000.00)`).
+   */
   private formatCurrency(amount: number): string {
-    return new Intl.NumberFormat(this.locale, {
-      style: 'currency',
-      currency: 'EUR',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(amount);
+    const formatted = this.landingCurrency.format(amount, { decimals: 2 });
+
+    if (this.landingCurrency.convert(amount) === null || this.landingCurrency.currency() === LANDING_BASE_CURRENCY) {
+      return formatted;
+    }
+
+    return `${formatted} (${formatLandingPrice(amount, LANDING_BASE_CURRENCY, this.locale, { decimals: 2 })})`;
   }
 
   profileIconClass(profileId: ForepathLlmMemoryProfileId): string {

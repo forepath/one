@@ -1,0 +1,95 @@
+<div
+  class="accounting-page border-top d-flex flex-column flex-grow-1 min-h-0"
+  data-testid="cost-center-assignments-page"
+>
+  <fpc-page-header [title]="pageTitle">
+    <framework-cost-centers-tenant-switch fpcPageHeaderContext />
+  </fpc-page-header>
+  <framework-cost-centers-nav active="assignments" />
+
+  @if (aggregate()) {
+    <fpc-empty-state
+      icon="buildings"
+      i18n-message="@@featureCostCenterAssignments-aggregate"
+      message="Assignments are master data of one tenant. Choose a tenant to manage them."
+    />
+  } @else {
+    <!-- Coverage of every record type: stays the same when the record type tab changes. -->
+    <fpc-summary-bar [columns]="5" data-testid="cost-center-assignments-summary">
+      @for (card of coverageCards(); track card.targetType) {
+        <fpc-summary-card [icon]="card.icon" [label]="card.label" [value]="card.value" [tone]="card.tone" />
+      }
+    </fpc-summary-bar>
+    <fpc-tab-group class="flex-shrink-0" [activeId]="targetType()" (activeIdChange)="onTargetChange($event)">
+      @for (target of targets; track target) {
+        <fpc-tab [id]="target" [label]="targetLabel(target)" />
+      }
+    </fpc-tab-group>
+    @if (mutationError(); as error) {
+      <fpc-alert [flush]="true" variant="danger" [message]="error" />
+    }
+    <fpc-data-table
+      class="flex-grow-1 min-h-0"
+      [ariaLabel]="pageTitle"
+      [columns]="columns()"
+      [rows]="items().data?.items ?? []"
+      paging="server"
+      [total]="items().data?.total ?? 0"
+      [(page)]="paging.page"
+      [(pageSize)]="paging.pageSize"
+      [(query)]="paging.search"
+      [searchPlaceholder]="searchPlaceholder"
+      persistKey="decabill-cost-center-assignments"
+      showFilterButton
+      [(filtersOpen)]="filtersOpen"
+      [filtersActive]="filterCostCenterId() ? 1 : 0"
+      (filtersApplied)="applyFilters()"
+      (filtersCleared)="clearFilters()"
+      [loading]="items().loading"
+      [error]="items().error"
+      refreshable
+      (refresh)="paging.reload()"
+      emptyIcon="link-45deg"
+      data-testid="cost-center-assignments-table"
+    >
+      <fpc-form-field
+        fpcDataTableFilters
+        forId="ccAssignFilter"
+        i18n-label="@@featureCostCenterJournal-costCenter"
+        label="Cost center"
+      >
+        <fpc-form-control
+          controlType="select"
+          controlId="ccAssignFilter"
+          [(ngModel)]="filterDraft"
+          name="ccAssignFilter"
+        >
+          <option value="" i18n="@@featureCostCenterJournal-any">Any</option>
+          @for (center of centerOptions(); track center.id) {
+            <option [value]="center.id">{{ center.number }} {{ center.name }}</option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+      <ng-template fpcTableCell="label" let-row>
+        <span class="d-inline-flex align-items-center gap-2 min-w-0">
+          <span class="text-truncate">{{ row.label }}</span>
+          @if (row.active === false) {
+            <fpc-badge color="secondary" size="sm" i18n="@@featureCostCenters-inactive">Inactive</fpc-badge>
+          }
+        </span>
+      </ng-template>
+      <ng-template fpcTableCell="costCenter" let-row>
+        <framework-cost-center-select
+          [inputId]="'ccAssign-' + row.id"
+          [viewTenantId]="viewTenantId()"
+          [disabled]="mutating()"
+          [emptyLabel]="noneLabel"
+          [costCenterId]="row.costCenterId"
+          (costCenterIdChange)="assign(row, $event ?? '')"
+          data-testid="cost-center-assignment-select"
+        />
+      </ng-template>
+      <span fpcDataTableEmpty i18n="@@featureCostCenterAssignments-empty">No records of this type.</span>
+    </fpc-data-table>
+  }
+</div>

@@ -1,4 +1,5 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { PromotionRedemptionContext } from '../constants/promotion.constants';
 import type { SubscriptionResponseDto } from '../dto/subscription-response.dto';
@@ -26,9 +27,14 @@ import { normalizeCloudInitService } from '../utils/cloud-init/cloud-init-dispat
 import { getProvisioningCredentials } from '../utils/provider-env-defaults.utils';
 import { mirrorGeographyInConfig, resolveProvisioningRegion } from '../utils/provider-location.utils';
 import { resolveItemProvider } from '../utils/provider-selection.utils';
-import { buildBackorderRequestedConfigSnapshot, resolvePeriodTotalPrice } from '../utils/server-type-billing.utils';
+import {
+  buildBackorderRequestedConfigSnapshot,
+  ignoreProviderPriceUnavailable,
+  resolvePeriodTotalPrice,
+} from '../utils/server-type-billing.utils';
 import { generateSshKeyPair } from '../utils/ssh-key.utils';
 import { mapSubscriptionItemToResponse } from '../utils/subscription-item-response.utils';
+import { resolvePeriodTotalPriceInCurrency } from '../utils/subscription-period-price-display.util';
 import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 import { AddonLifecycleService } from './addon-lifecycle.service';
@@ -40,6 +46,7 @@ import { CancellationPolicyService } from './cancellation-policy.service';
 import { CloudInitConfigService } from './cloud-init-config.service';
 import { CloudInitDispatchService } from './cloud-init-dispatch.service';
 import { CloudflareDnsService } from './cloudflare-dns.service';
+import { CustomerCurrencyService } from './customer-currency.service';
 import { CustomerProfilesService } from './customer-profiles.service';
 import { HostnameReservationService } from './hostname-reservation.service';
 import { InvoiceTaxContextService } from './invoice-tax-context.service';
@@ -51,6 +58,7 @@ import { ProviderRegistryService } from './provider-registry.service';
 import { ProviderServerTypesService } from './provider-server-types.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
 import { SshExecutorService } from './ssh-executor.service';
+import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
 import { SubscriptionPeriodChargeService } from './subscription-period-charge.service';
 import { TaxCalculationService } from './tax-calculation.service';
 import { WithdrawalPolicyService } from './withdrawal-policy.service';
@@ -104,6 +112,8 @@ export class SubscriptionService {
     private readonly cloudInitDispatchService: CloudInitDispatchService,
     private readonly providerRegistry: ProviderRegistryService,
     private readonly subscriptionOrderPreparationService: SubscriptionOrderPreparationService,
+    @Optional() private readonly customerCurrencyService?: CustomerCurrencyService,
+    @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
   ) {}
 
   async createSubscription(
@@ -144,14 +154,25 @@ export class SubscriptionService {
       autoBackorder?: boolean;
       promotionCode?: string;
       promotionBenefitStartsAt?: string;
+      /** Billing currency of the subscription (default: the customer's billing currency). */
+      currency?: string;
+      /**
+       * Negotiated price per billing period (net, in `currency`, incl. addons), e.g. an accepted offer line in a
+       * currency other than EUR. Ignored for EUR (EUR subscriptions always bill the catalog price).
+       */
+      fixedPeriodNet?: number;
     },
   ): Promise<SubscriptionEntity> {
     const autoBackorder = options?.autoBackorder ?? false;
     const promotionCode = options?.promotionCode;
     const promotionBenefitStartsAt = options?.promotionBenefitStartsAt;
+    const currency = await this.resolveOrderCurrency(userId, options?.currency);
 
     if (prepared.billingOnly) {
-      return this.createSubscriptionWithoutServiceType(userId, prepared, promotionCode, promotionBenefitStartsAt);
+      return this.createSubscriptionWithoutServiceType(userId, prepared, promotionCode, promotionBenefitStartsAt, {
+        currency,
+        fixedPeriodNet: options?.fixedPeriodNet,
+      });
     }
 
     if (prepared.availability && !prepared.availability.isAvailable) {
@@ -175,7 +196,15 @@ export class SubscriptionService {
     const plan = prepared.plan;
     const selectedAddons = prepared.selectedAddons;
     const filteredAddonConfigs = prepared.addonConfigs;
-    const effectiveConfig = prepared.effectiveConfig;
+    // Priced before anything is written: a missing exchange rate rejects the order (400) without side effects.
+    const currencyPricing = await this.prepareCurrencyPricing(
+      plan,
+      currency,
+      prepared.effectiveConfig,
+      selectedAddons,
+      options?.fixedPeriodNet,
+    );
+    const effectiveConfig = currencyPricing.configSnapshot;
     const schedule = this.billingScheduleService.calculateSchedule(
       plan.billingIntervalType as BillingIntervalType,
       plan.billingIntervalValue,
@@ -192,6 +221,7 @@ export class SubscriptionService {
       currentPeriodStart: schedule.currentPeriodStart,
       currentPeriodEnd: schedule.currentPeriodEnd,
       nextBillingAt: schedule.nextBillingAt,
+      ...(currency !== DEFAULT_CURRENCY ? { currency } : {}),
     });
 
     // The order is recorded synchronously with the item left pending; the actual server
@@ -203,11 +233,12 @@ export class SubscriptionService {
       configSnapshot: effectiveConfig,
     });
 
-    await this.addonLifecycleService.createPendingSubscriptionAddons({
+    const addonRows = await this.addonLifecycleService.createPendingSubscriptionAddons({
       subscriptionId: subscription.id,
       addons: selectedAddons,
       plan,
       addonConfigs: filteredAddonConfigs,
+      ...(currency !== DEFAULT_CURRENCY ? { currency } : {}),
     });
 
     if (promotionCode?.trim()) {
@@ -238,11 +269,16 @@ export class SubscriptionService {
       );
     }
 
+    // Addon prices in the subscription currency: the frozen row prices (EUR: the EUR base price as before).
+    const addonRowPrices = new Map((addonRows ?? []).map((row) => [row.addonId, Number(row.unitPriceSnapshot ?? 0)]));
     const addonSummaries = selectedAddons.map((addon) => ({
       id: addon.id,
       key: addon.key,
       name: addon.name,
-      periodPrice: convertAddonPriceToPlanPeriod(addon, plan),
+      periodPrice:
+        currency === DEFAULT_CURRENCY
+          ? convertAddonPriceToPlanPeriod(addon, plan)
+          : (addonRowPrices.get(addon.id) ?? 0),
     }));
 
     this.billingNotificationPublisher.publishSubscription('subscription.created', created, plan, {
@@ -267,8 +303,11 @@ export class SubscriptionService {
     prepared: PreparedPlanOrderContext,
     promotionCode?: string,
     promotionBenefitStartsAt?: string,
+    pricing: { currency: string; fixedPeriodNet?: number } = { currency: DEFAULT_CURRENCY },
   ) {
     const plan = prepared.plan;
+    const { currency } = pricing;
+    const currencyPricing = await this.prepareCurrencyPricing(plan, currency, {}, [], pricing.fixedPeriodNet);
     const schedule = this.billingScheduleService.calculateSchedule(
       plan.billingIntervalType as BillingIntervalType,
       plan.billingIntervalValue,
@@ -285,11 +324,12 @@ export class SubscriptionService {
       currentPeriodStart: schedule.currentPeriodStart,
       currentPeriodEnd: schedule.currentPeriodEnd,
       nextBillingAt: schedule.nextBillingAt,
+      ...(currency !== DEFAULT_CURRENCY ? { currency } : {}),
     });
     const item = await this.subscriptionItemsRepository.create({
       subscriptionId: subscription.id,
       serviceTypeId: null,
-      configSnapshot: {},
+      configSnapshot: currencyPricing.configSnapshot,
     });
 
     await this.subscriptionItemsRepository.updateProvisioningStatus(item.id, 'active');
@@ -332,6 +372,44 @@ export class SubscriptionService {
     this.customerTrustScoreService.triggerRecomputeForUser(created.userId);
 
     return created;
+  }
+
+  /** Billing currency of a new subscription: the given one, else the customer's billing currency (EUR default). */
+  private async resolveOrderCurrency(userId: string, requested?: string): Promise<string> {
+    if (requested?.trim()) {
+      return normalizeCurrency(requested);
+    }
+
+    return normalizeCurrency(await this.customerCurrencyService?.resolve(userId));
+  }
+
+  /**
+   * Item config snapshot of a new subscription with its currency pricing frozen (EUR: the config unchanged).
+   *
+   * @throws CurrencyPriceUnavailableException (400) when the price needs an exchange rate and none exists.
+   */
+  private async prepareCurrencyPricing(
+    plan: ServicePlanEntity,
+    currency: string,
+    configSnapshot: Record<string, unknown>,
+    addons: PreparedPlanOrderContext['selectedAddons'],
+    fixedPeriodNet?: number,
+  ): Promise<{ configSnapshot: Record<string, unknown> }> {
+    if (currency === DEFAULT_CURRENCY) {
+      return { configSnapshot };
+    }
+
+    if (!this.subscriptionCurrencyPricing) {
+      throw new BadRequestException(`Subscriptions in ${currency} are not available`);
+    }
+
+    return await this.subscriptionCurrencyPricing.prepareOrderConfig({
+      plan,
+      currency,
+      configSnapshot,
+      addons,
+      fixedPeriodNet,
+    });
   }
 
   /**
@@ -820,10 +898,29 @@ export class SubscriptionService {
   ): Promise<SubscriptionResponseDto> {
     let eligibility: WithdrawalEligibilityDto | undefined;
     let periodTotalPrice: number | undefined;
+    const currency = normalizeCurrency(subscription.currency);
 
-    if (plan) {
+    if (plan && currency !== DEFAULT_CURRENCY) {
       const taxContext = await this.invoiceTaxContextService.resolveForUser(subscription.userId);
 
+      // Display only: in the subscription currency from its frozen pricing snapshot (no price without a rate).
+      periodTotalPrice = await resolvePeriodTotalPriceInCurrency({
+        currency,
+        plan,
+        items,
+        subscriptionCurrencyPricing: this.subscriptionCurrencyPricing,
+        providerServerTypesService: this.providerServerTypesService,
+        taxCalculationService: this.taxCalculationService,
+        computeOptions: {
+          taxTreatment: taxContext.treatment,
+          forceChargeNonEuIssuerEuB2b: taxContext.forceChargeNonEuIssuerEuB2b,
+        },
+      });
+    } else if (plan) {
+      const taxContext = await this.invoiceTaxContextService.resolveForUser(subscription.userId);
+
+      // Display only: a legacy item without a stored base price whose provider price has no exchange rate shows no
+      // period price instead of failing the whole response.
       periodTotalPrice = await resolvePeriodTotalPrice(
         plan,
         this.pricingService,
@@ -836,7 +933,7 @@ export class SubscriptionService {
             forceChargeNonEuIssuerEuB2b: taxContext.forceChargeNonEuIssuerEuB2b,
           },
         },
-      );
+      ).catch(ignoreProviderPriceUnavailable);
     }
 
     if (serviceType) {
@@ -880,6 +977,7 @@ export class SubscriptionService {
       withdrawalEligibility: eligibility,
       withdrawalResult,
       periodTotalPrice,
+      currency,
       meters: await this.meterBillingService.buildSubscriptionMeterSummaries({
         subscription,
         periodStart: subscription.currentPeriodStart,

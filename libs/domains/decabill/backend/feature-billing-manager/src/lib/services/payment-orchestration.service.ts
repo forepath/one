@@ -2,12 +2,13 @@ import { createHash } from 'crypto';
 
 import { getTenantIdOrDefault, runWithTenantId } from '@forepath/shared/backend/util-http-context';
 import { incrementCounter } from '@forepath/shared/backend/util-otel/metrics';
+import { currencyMinorUnits } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { AutoPaymentStatus, isAutoPaymentBlocking } from '../constants/auto-payment-status.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
-import { getMinCheckoutPaymentAmount } from '../constants/payment-amount.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../constants/settlement.constants';
+import { stripeMinimumChargeAmount } from '../constants/stripe-minimum-charge.constants';
 import { DunningAmountDueService } from '../dunning/services/dunning-amount-due.service';
 import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import type { InvoiceEntity } from '../entities/invoice.entity';
@@ -25,6 +26,10 @@ import { buildStripeCheckoutReturnUrl } from '../utils/tenant-frontend-url.utils
 import { AutoBillingService } from './auto-billing.service';
 import { BillingAuditLogService } from './billing-audit-log.service';
 import { DocumentSettlementService, type ApplySettlementResult } from './document-settlement.service';
+import { EurLimitService } from './eur-limit.service';
+
+/** Without the injected service (unit tests) limits compare unconverted amounts. */
+const UNCONVERTED_LIMITS = new EurLimitService();
 
 @Injectable()
 export class PaymentOrchestrationService {
@@ -43,6 +48,7 @@ export class PaymentOrchestrationService {
     private readonly customerTrustScoreService: CustomerTrustScoreService,
     private readonly documentSettlementService: DocumentSettlementService,
     @Optional() private readonly dunningAmountDue?: DunningAmountDueService,
+    @Optional() private readonly eurLimits?: EurLimitService,
   ) {}
 
   async initiatePayment(invoiceId: string, subscriptionId: string, userId: string): Promise<{ checkoutUrl: string }> {
@@ -85,15 +91,30 @@ export class PaymentOrchestrationService {
       throw new BadRequestException('Nothing to pay');
     }
 
-    const minCheckoutPaymentAmount = getMinCheckoutPaymentAmount();
+    // The minimum is in EUR: foreign-currency balances are compared at today's rate (unconverted without a rate).
+    const limits = this.eurLimits ?? UNCONVERTED_LIMITS;
 
-    if (balance < minCheckoutPaymentAmount) {
+    if (!(await limits.meetsMinCheckoutPayment(balance, invoice.currency))) {
+      const minimum = await limits.minCheckoutPaymentIn(invoice.currency);
+      const currency = (invoice.currency ?? 'EUR').toUpperCase();
+
       throw new BadRequestException(
-        `Payment is only available for amounts of ${minCheckoutPaymentAmount.toFixed(2)} or more`,
+        `Payment is only available for amounts of ${minimum.toFixed(currencyMinorUnits(currency))}${currency === 'EUR' ? '' : ` ${currency}`} or more`,
       );
     }
 
     const processorType = invoice.paymentProcessor ?? process.env.BILLING_DEFAULT_PAYMENT_PROCESSOR ?? 'stripe';
+    // Stripe rejects charges below its minimum of the presentment currency (e.g. USD 0.50, JPY 50).
+    const stripeMinimum = processorType === 'stripe' ? stripeMinimumChargeAmount(invoice.currency) : null;
+
+    if (stripeMinimum !== null && balance < stripeMinimum) {
+      const currency = (invoice.currency ?? 'EUR').toUpperCase();
+
+      throw new BadRequestException(
+        `Payment is only available for amounts of ${stripeMinimum.toFixed(currencyMinorUnits(currency))}${currency === 'EUR' ? '' : ` ${currency}`} or more`,
+      );
+    }
+
     const processor = this.paymentProcessorFactory.getProcessor(processorType);
     const idempotencyKey = `pay-${invoice.id}-${Date.now()}`;
     const profile = await this.customerProfilesRepository.findByUserId(userId);
@@ -230,6 +251,7 @@ export class PaymentOrchestrationService {
       externalId: string;
       status: string;
       amountPaid?: number;
+      currency?: string;
       userId?: string;
       mode?: 'auto' | 'checkout';
       paymentMethodExternalId?: string;
@@ -249,6 +271,28 @@ export class PaymentOrchestrationService {
 
     const attempt = await this.paymentAttemptsRepository.findByExternalId(processorType, update.externalId);
     const mode = update.mode ?? (attempt?.metadata?.['kind'] === 'auto' ? 'auto' : 'checkout');
+
+    if (update.status === 'succeeded' && update.currency) {
+      const paidCurrency = update.currency.trim().toUpperCase();
+      const invoiceCurrency = (invoice.currency || 'EUR').trim().toUpperCase();
+
+      if (paidCurrency !== invoiceCurrency) {
+        // Never book an amount of another currency as if it were the invoice currency: leave it for manual review.
+        this.logger.warn(
+          `Payment ${update.externalId} for invoice ${invoice.id} is in ${paidCurrency}, invoice is in ${invoiceCurrency}; not applied`,
+        );
+        await this.auditLog.log({
+          process: 'payment.webhook',
+          level: 'warn',
+          message: `Payment currency ${paidCurrency} differs from invoice currency ${invoiceCurrency}; not applied, review manually`,
+          invoiceId: invoice.id,
+          userId: invoice.userId,
+          context: { externalId: update.externalId, mode, amountPaid: update.amountPaid, currency: paidCurrency },
+        });
+
+        return;
+      }
+    }
 
     if (update.status === 'succeeded') {
       const amount =

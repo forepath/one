@@ -13,7 +13,7 @@
       You can't list promotions. Type the promotion code.
     </div>
   } @else if (selectedPromotion(); as promotion) {
-    <fpc-badge variant="info" color="secondary" class="billing-admin-user-select__chip">
+    <fpc-badge variant="info" color="secondary" class="billing-admin-user-select__chip" [disabled]="disabled()">
       <span class="text-truncate"
         >{{ promotion.code }}
         @if (promotion.name) {

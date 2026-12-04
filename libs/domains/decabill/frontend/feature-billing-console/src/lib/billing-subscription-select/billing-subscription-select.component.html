@@ -1,6 +1,6 @@
 <div class="billing-subscription-select">
   @if (selectedSubscription(); as subscription) {
-    <fpc-badge variant="info" color="secondary" class="billing-subscription-select__chip">
+    <fpc-badge variant="info" color="secondary" class="billing-subscription-select__chip" [disabled]="disabled()">
       <span class="text-truncate">{{ subscriptionPrimaryLabel(subscription) }}</span>
       <button
         type="button"

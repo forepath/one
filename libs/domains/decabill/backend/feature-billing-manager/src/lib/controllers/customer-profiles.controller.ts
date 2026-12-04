@@ -1,14 +1,17 @@
 import { RequireScopes } from '@forepath/identity/backend';
-import { BadRequestException, Body, Controller, Get, Post, Req } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, NotFoundException, Post, Put, Req } from '@nestjs/common';
 
 import { DocumentDeliveryChannel } from '../constants/document-delivery.constants';
+import { UpdateCustomerBillingCurrencyDto } from '../dto/customer-billing-currency.dto';
 import { CustomerProfileResponseDto } from '../dto/customer-profile-response.dto';
 import { CustomerProfileDto } from '../dto/customer-profile.dto';
 import { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import { OfferProfileSummaryService } from '../offers/services/offer-profile-summary.service';
 import { PaymentProcessorFactory } from '../payment-processors/payment-processor.factory';
+import { CustomerCurrencyService } from '../services/customer-currency.service';
 import { CustomerProfilesService } from '../services/customer-profiles.service';
 import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
+import { buildCustomerCurrencyInfo } from '../utils/customer-currency-info.util';
 
 @Controller('customer-profile')
 @RequireScopes('customer_profile:write')
@@ -17,6 +20,7 @@ export class CustomerProfilesController {
     private readonly customerProfilesService: CustomerProfilesService,
     private readonly paymentProcessorFactory: PaymentProcessorFactory,
     private readonly offerProfileSummaryService: OfferProfileSummaryService,
+    private readonly customerCurrencyService: CustomerCurrencyService,
   ) {}
 
   @Get()
@@ -46,6 +50,32 @@ export class CustomerProfilesController {
     return await this.mapToResponse(profile);
   }
 
+  /**
+   * Changes the billing currency (`null` = tenant default). Only while nothing is open: 409 with `blockers`
+   * otherwise. The generic profile update never changes the currency.
+   */
+  @Put('currency')
+  async updateCurrency(
+    @Body() dto: UpdateCustomerBillingCurrencyDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<CustomerProfileResponseDto> {
+    const userInfo = getUserFromRequest(req || ({} as RequestWithUser));
+
+    if (!userInfo.userId) {
+      throw new BadRequestException('User not authenticated');
+    }
+
+    await this.customerCurrencyService.change(userInfo.userId, dto.currency || null);
+
+    const profile = await this.customerProfilesService.getByUserId(userInfo.userId);
+
+    if (!profile) {
+      throw new NotFoundException('Billing profile not found');
+    }
+
+    return await this.mapToResponse(profile);
+  }
+
   @Post('vat-id/revalidate')
   async revalidateVatId(@Req() req?: RequestWithUser): Promise<CustomerProfileResponseDto> {
     const userInfo = getUserFromRequest(req || ({} as RequestWithUser));
@@ -70,6 +100,7 @@ export class CustomerProfilesController {
     }
 
     const offerCounts = await this.offerProfileSummaryService.getCustomerCounts(row.userId);
+    const currency = await buildCustomerCurrencyInfo(this.customerCurrencyService, row);
 
     return {
       id: row.id,
@@ -97,6 +128,7 @@ export class CustomerProfilesController {
       autoBillingEnabled: row.autoBillingEnabled ?? false,
       hasPaymentMethodOnFile: Boolean(row.defaultPaymentMethodExternalId),
       supportsAutoPayment,
+      ...currency,
       pendingOffersCount: offerCounts.pendingOffersCount,
       actionRequiredOffersCount: offerCounts.actionRequiredOffersCount,
       createdAt: row.createdAt,

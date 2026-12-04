@@ -63,6 +63,7 @@ import { filter, map, take, withLatestFrom } from 'rxjs';
 
 import { BILLING_CHART_RESPONSIVE, billingChartTimeAxis } from '../billing-chart';
 import { formatBillingDateRange, formatBillingMoney } from '../billing-format';
+import { FxNoticeComponent } from '../shared/fx-notice.component';
 import { BillingTenantSwitchComponent, type BillingTenantSwitchOption } from '../shared/tenant-switch.component';
 import { ThemeService } from '../theme.service';
 
@@ -71,6 +72,8 @@ interface AdminOverviewTenantRow {
   id: string;
   tenantId: string;
   label: string;
+  /** Currency of the row's money figures (the tenant's functional currency). */
+  currency: string | undefined;
   metrics: AdminOverviewMetrics;
 }
 
@@ -100,6 +103,7 @@ const DEFAULT_RANGE_DAYS = 30;
     RouterLink,
     NgApexchartsModule,
     BillingTenantSwitchComponent,
+    FxNoticeComponent,
     FpcAlertComponent,
     FpcDataTableComponent,
     FpcEmptyStateComponent,
@@ -201,6 +205,8 @@ export class AdminOverviewPageComponent implements OnInit {
   readonly showPageLinks = computed(() => this.overview()?.tenants.length === 1 && !this.isForeignTenant());
   readonly isAllTenants = computed(() => this.overview()?.scope === 'all');
   readonly metrics = computed(() => this.overview()?.combined.metrics ?? null);
+  /** Currency of the combined figures (the viewed tenant's, or for all tenants the viewer's functional currency). */
+  readonly currency = computed(() => this.overview()?.combined.currency);
   readonly scopeLabel = computed(() => {
     const applied = this.filterState.applied();
     const range = formatBillingDateRange(applied.from || null, applied.to || null);
@@ -217,15 +223,22 @@ export class AdminOverviewPageComponent implements OnInit {
 
     return m ? this.buildSections(m) : [];
   });
-  readonly cashflowChartOptions = computed(() => this.buildCashflowChart(this.overview()?.combined.series ?? []));
+  readonly cashflowChartOptions = computed(() =>
+    this.buildCashflowChart(this.overview()?.combined.series ?? [], this.currency()),
+  );
+  /**
+   * Revenue share per tenant in the viewer's currency (the currency of the combined figures): each row's
+   * `revenueInViewerCurrency`, so tenants with different functional currencies stay comparable.
+   */
   readonly tenantRevenueChartOptions = computed(() =>
-    this.isAllTenants() ? this.buildTenantRevenueChart(this.overview()?.tenants ?? []) : null,
+    this.isAllTenants() ? this.buildTenantRevenueChart(this.overview()?.tenants ?? [], this.currency()) : null,
   );
   readonly tenantRows = computed<AdminOverviewTenantRow[]>(() =>
     (this.overview()?.tenants ?? []).map((tenant) => ({
       id: tenant.tenantId,
       tenantId: tenant.tenantId,
       label: this.tenantLabel(tenant.tenantId),
+      currency: tenant.currency,
       metrics: tenant.metrics,
     })),
   );
@@ -251,26 +264,26 @@ export class AdminOverviewPageComponent implements OnInit {
     {
       id: 'revenue',
       label: this.revenueLabel,
-      value: (row) => formatBillingMoney(row.metrics.revenueInPeriod),
+      value: (row) => formatBillingMoney(row.metrics.revenueInPeriod, row.currency),
       align: 'end',
     },
     {
       id: 'expenses',
       label: this.expensesLabel,
-      value: (row) => formatBillingMoney(row.metrics.expenseInPeriod),
+      value: (row) => formatBillingMoney(row.metrics.expenseInPeriod, row.currency),
       align: 'end',
       priority: 3,
     },
     {
       id: 'receivables',
       label: this.receivablesLabel,
-      value: (row) => formatBillingMoney(row.metrics.openReceivableTotal),
+      value: (row) => formatBillingMoney(row.metrics.openReceivableTotal, row.currency),
       align: 'end',
     },
     {
       id: 'payables',
       label: this.payablesLabel,
-      value: (row) => formatBillingMoney(row.metrics.openPayableTotal),
+      value: (row) => formatBillingMoney(row.metrics.openPayableTotal, row.currency),
       align: 'end',
       priority: 3,
     },
@@ -304,8 +317,9 @@ export class AdminOverviewPageComponent implements OnInit {
     return billingTenantDisplayName(tenantId);
   }
 
+  /** Combined figures in their currency (see {@link currency}). */
   money(value: number | null | undefined): string {
-    return formatBillingMoney(value ?? 0);
+    return formatBillingMoney(value ?? 0, this.currency());
   }
 
   resultTone(m: AdminOverviewMetrics): FpcSummaryCardTone {
@@ -515,7 +529,7 @@ export class AdminOverviewPageComponent implements OnInit {
     ];
   }
 
-  private buildCashflowChart(series: AdminOverviewSeriesPoint[]) {
+  private buildCashflowChart(series: AdminOverviewSeriesPoint[], currency: string | undefined) {
     if (series.length === 0) return null;
 
     return {
@@ -529,21 +543,24 @@ export class AdminOverviewPageComponent implements OnInit {
       fill: FPC_CHART_AREA_FILL as ApexFill,
       dataLabels: { enabled: false } as ApexDataLabels,
       xaxis: billingChartTimeAxis(series.map((p) => this.formatPeriodLabel(p.period))) as ApexXAxis,
-      yaxis: fpcChartValueAxis((value) => formatBillingMoney(value, undefined, { compact: true })) as ApexYAxis,
+      yaxis: fpcChartValueAxis((value) => formatBillingMoney(value, currency, { compact: true })) as ApexYAxis,
       grid: FPC_CHART_GRID,
       legend: { ...FPC_CHART_LEGEND, position: 'top', horizontalAlign: 'left' } as ApexLegend,
-      tooltip: { y: { formatter: (value: number) => formatBillingMoney(value) } } as ApexTooltip,
+      tooltip: { y: { formatter: (value: number) => formatBillingMoney(value, currency) } } as ApexTooltip,
       responsive: BILLING_CHART_RESPONSIVE,
     };
   }
 
-  private buildTenantRevenueChart(tenants: AdminOverviewTenant[]) {
-    const items = tenants.filter((tenant) => tenant.metrics.revenueInPeriod > 0);
+  private buildTenantRevenueChart(tenants: AdminOverviewTenant[], currency: string | undefined) {
+    // Older responses without the viewer-currency figure: the row's own revenue (same currency then).
+    const revenue = (tenant: AdminOverviewTenant): number =>
+      tenant.revenueInViewerCurrency ?? tenant.metrics.revenueInPeriod;
+    const items = tenants.filter((tenant) => revenue(tenant) > 0);
 
     if (items.length === 0) return null;
 
     return {
-      series: items.map((tenant) => tenant.metrics.revenueInPeriod) as ApexNonAxisChartSeries,
+      series: items.map(revenue) as ApexNonAxisChartSeries,
       chart: fpcChart('donut', 260) as ApexChart,
       labels: items.map((tenant) => this.tenantLabel(tenant.tenantId)),
       colors: fpcChartCategorical(items.length, this.themeService.isDarkMode()),
@@ -557,7 +574,7 @@ export class AdminOverviewPageComponent implements OnInit {
       responsive: BILLING_CHART_RESPONSIVE,
       tooltip: {
         ...FPC_CHART_SLICE_TOOLTIP,
-        y: { formatter: (value: number) => formatBillingMoney(value) },
+        y: { formatter: (value: number) => formatBillingMoney(value, currency) },
       } as ApexTooltip,
     };
   }

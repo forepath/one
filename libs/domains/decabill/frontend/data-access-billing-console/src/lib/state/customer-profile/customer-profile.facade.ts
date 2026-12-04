@@ -60,8 +60,11 @@ export class CustomerProfileFacade {
     this.store.dispatch(loadCustomerProfile());
   }
 
-  updateCustomerProfile(profile: CustomerProfileDto): void {
-    this.store.dispatch(updateCustomerProfile({ profile }));
+  /** Saves the profile; with `currency` (`null` = tenant default) the billing currency is changed afterwards. */
+  updateCustomerProfile(profile: CustomerProfileDto, currency?: string | null): void {
+    this.store.dispatch(
+      currency === undefined ? updateCustomerProfile({ profile }) : updateCustomerProfile({ profile, currency }),
+    );
   }
 
   setupAutoBilling(): void {

@@ -18,7 +18,8 @@ export const loadCustomerProfileFailure = createAction(
 // Update Customer Profile Actions
 export const updateCustomerProfile = createAction(
   '[Customer Profile] Update Customer Profile',
-  props<{ profile: CustomerProfileDto }>(),
+  /** `currency`: new billing currency (`null` = tenant default), changed after the profile; omit to keep it. */
+  props<{ profile: CustomerProfileDto; currency?: string | null }>(),
 );
 
 export const updateCustomerProfileSuccess = createAction(

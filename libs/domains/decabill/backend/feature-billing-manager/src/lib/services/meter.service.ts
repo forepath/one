@@ -1,6 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 
+import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
 import type { MeterAttachmentSource } from '../constants/meter-attachment.constants';
+import type { CatalogPriceInputDto } from '../dto/catalog-price.dto';
 import { assertDeclaredMeterCollectionInterval, type DeclaredMeterDefinition } from '../dto/declared-meter.dto';
 import type { AttachedMeterResponseDto, MeterResponseDto } from '../dto/meter-response.dto';
 import type { CreateMeterDto, UpdateMeterDto } from '../dto/meter.dto';
@@ -22,6 +24,7 @@ import { resolveEffectiveIncludedUsage, resolveEffectiveUnitPriceNet } from '../
 import { resolveServiceTypeAllowedProviders } from '../utils/provider-selection.utils';
 
 import { AddonModuleRegistryService } from './addon-module-registry.service';
+import { CatalogPricesService } from './catalog-prices.service';
 import { ProviderRegistryService } from './provider-registry.service';
 
 type MeterLinkEntity = ServicePlanMeterEntity | AddonMeterEntity | ServiceTypeMeterEntity;
@@ -61,6 +64,7 @@ export class MeterService {
     private readonly addonModuleRegistry: AddonModuleRegistryService,
     private readonly providerRegistry: ProviderRegistryService,
     private readonly billingSearchIndexService: BillingSearchIndexService,
+    @Optional() private readonly catalogPrices?: CatalogPricesService,
   ) {}
 
   mapMeterToResponse(row: MeterEntity): MeterResponseDto {
@@ -92,6 +96,7 @@ export class MeterService {
       link.includedUsage === null || link.includedUsage === undefined ? null : Number(link.includedUsage);
 
     return {
+      attachmentId: link.id,
       meterId: meter.id,
       key: meter.key,
       name: meter.name,
@@ -109,6 +114,95 @@ export class MeterService {
       required: link.required === true,
       inherited: options?.inherited === true ? true : undefined,
     };
+  }
+
+  /**
+   * Adds the explicit per-currency prices of the override rows (`prices`, sorted by currency; empty when the row has
+   * none or no own unit price) to attached meters of one kind of link.
+   */
+  async withOverridePrices(
+    targetType: CatalogPriceTargetType,
+    meters: AttachedMeterResponseDto[],
+  ): Promise<AttachedMeterResponseDto[]> {
+    if (!this.catalogPrices || meters.length === 0) {
+      return meters;
+    }
+
+    const ids = meters.map((meter) => meter.attachmentId).filter((id): id is string => !!id);
+    const prices = await this.catalogPrices.listForTargets(targetType, ids);
+
+    return meters.map((meter) => ({
+      ...meter,
+      prices: (meter.attachmentId ? prices.get(meter.attachmentId) : undefined) ?? [],
+    }));
+  }
+
+  /** Validates explicit override prices before anything is written (see `CatalogPricesService.validatePrice`). */
+  private validateOverridePrices(
+    targetType: CatalogPriceTargetType,
+    prices: CatalogPriceInputDto[] | null | undefined,
+    hasOverride: boolean,
+  ): void {
+    if (!this.catalogPrices || !prices) {
+      return;
+    }
+
+    if (prices.length > 0 && !hasOverride) {
+      throw new BadRequestException('Prices in other currencies need an own unit price on this meter link');
+    }
+
+    const seen = new Set<string>();
+
+    for (const price of prices) {
+      const { currency } = this.catalogPrices.validatePrice(targetType, price.currency, price.amount);
+
+      if (seen.has(currency)) {
+        throw new BadRequestException(`Currency ${currency} is listed more than once`);
+      }
+
+      seen.add(currency);
+    }
+  }
+
+  /**
+   * Stores the explicit per-currency prices of an override row: replaced when `prices` was sent, removed when the
+   * row has no own unit price (it then uses the meter's prices). Returns the attached meter with `prices`.
+   */
+  private async saveOverridePrices(
+    targetType: CatalogPriceTargetType,
+    attached: AttachedMeterResponseDto,
+    prices: CatalogPriceInputDto[] | null | undefined,
+  ): Promise<AttachedMeterResponseDto> {
+    if (!this.catalogPrices || !attached.attachmentId) {
+      return attached;
+    }
+
+    if (attached.unitPriceNetOverride === null || attached.unitPriceNetOverride === undefined) {
+      await this.catalogPrices.deleteForTarget(targetType, attached.attachmentId);
+    } else if (prices !== undefined) {
+      await this.catalogPrices.replaceAll(targetType, attached.attachmentId, prices ?? []);
+    }
+
+    const [withPrices] = await this.withOverridePrices(targetType, [attached]);
+
+    return withPrices ?? attached;
+  }
+
+  /** Removes the explicit prices of override rows whose owner (plan, addon, service type) was deleted. */
+  async deleteOverridePrices(
+    targetType: CatalogPriceTargetType,
+    meters: ReadonlyArray<Pick<AttachedMeterResponseDto, 'attachmentId'>>,
+  ): Promise<void> {
+    for (const meter of meters) {
+      await this.deletePrices(targetType, meter.attachmentId);
+    }
+  }
+
+  /** Removes the explicit prices of a deleted catalog item or override row (no foreign key). */
+  private async deletePrices(targetType: CatalogPriceTargetType, targetId: string | undefined): Promise<void> {
+    if (this.catalogPrices && targetId) {
+      await this.catalogPrices.deleteForTarget(targetType, targetId);
+    }
   }
 
   async ensureCatalogMeter(def: DeclaredMeterDefinition): Promise<MeterEntity> {
@@ -181,6 +275,7 @@ export class MeterService {
       }
 
       await this.addonMetersRepository.deleteByAddonAndMeter(addon.id, link.meterId);
+      await this.deletePrices(CatalogPriceTargetType.ADDON_METER, link.id);
       this.billingNotificationPublisher.publish('addon.meter_detached', {
         addonId: addon.id,
         meterId: link.meterId,
@@ -235,6 +330,7 @@ export class MeterService {
       }
 
       await this.serviceTypeMetersRepository.deleteByServiceTypeAndMeter(serviceType.id, link.meterId);
+      await this.deletePrices(CatalogPriceTargetType.SERVICE_TYPE_METER, link.id);
       this.billingNotificationPublisher.publish('service_type.meter_detached', {
         serviceTypeId: serviceType.id,
         meterId: link.meterId,
@@ -337,6 +433,7 @@ export class MeterService {
     }
 
     await this.metersRepository.delete(id);
+    await this.deletePrices(CatalogPriceTargetType.METER, id);
 
     this.billingNotificationPublisher.publish('meter.deleted', {
       meterId: row.id,
@@ -348,7 +445,10 @@ export class MeterService {
   async listPlanMeters(servicePlanId: string): Promise<AttachedMeterResponseDto[]> {
     const links = await this.servicePlanMetersRepository.findByPlanId(servicePlanId);
 
-    return links.filter((link) => link.meter).map((link) => this.mapAttachedMeter(link, link.meter!));
+    return await this.withOverridePrices(
+      CatalogPriceTargetType.SERVICE_PLAN_METER,
+      links.filter((link) => link.meter).map((link) => this.mapAttachedMeter(link, link.meter!)),
+    );
   }
 
   async listEffectivePlanMeters(
@@ -378,7 +478,14 @@ export class MeterService {
     meterId: string,
     unitPriceNet?: number | null,
     includedUsage?: number | null,
+    prices?: CatalogPriceInputDto[] | null,
   ): Promise<AttachedMeterResponseDto> {
+    this.validateOverridePrices(
+      CatalogPriceTargetType.SERVICE_PLAN_METER,
+      prices,
+      unitPriceNet !== null && unitPriceNet !== undefined,
+    );
+
     const meter = await this.metersRepository.findByIdOrThrow(meterId);
 
     if (!meter.isActive) {
@@ -407,7 +514,11 @@ export class MeterService {
       includedUsage: includedUsage ?? null,
     });
 
-    return this.mapAttachedMeter(link, meter);
+    return await this.saveOverridePrices(
+      CatalogPriceTargetType.SERVICE_PLAN_METER,
+      this.mapAttachedMeter(link, meter),
+      prices,
+    );
   }
 
   async updatePlanMeter(
@@ -415,8 +526,17 @@ export class MeterService {
     meterId: string,
     unitPriceNet?: number | null,
     includedUsage?: number | null,
+    prices?: CatalogPriceInputDto[] | null,
   ): Promise<AttachedMeterResponseDto> {
     const link = await this.servicePlanMetersRepository.findByPlanAndMeterOrThrow(servicePlanId, meterId);
+
+    this.validateOverridePrices(
+      CatalogPriceTargetType.SERVICE_PLAN_METER,
+      prices,
+      unitPriceNet !== undefined
+        ? unitPriceNet !== null
+        : link.unitPriceNet !== null && link.unitPriceNet !== undefined,
+    );
     const meter = link.meter ?? (await this.metersRepository.findByIdOrThrow(meterId));
     const updated = await this.servicePlanMetersRepository.update(link.id, {
       unitPriceNet: patchNullableNumericColumn(unitPriceNet, link.unitPriceNet),
@@ -440,7 +560,11 @@ export class MeterService {
             : null,
     });
 
-    return this.mapAttachedMeter(updated, meter);
+    return await this.saveOverridePrices(
+      CatalogPriceTargetType.SERVICE_PLAN_METER,
+      this.mapAttachedMeter(updated, meter),
+      prices,
+    );
   }
 
   async detachPlanMeter(servicePlanId: string, meterId: string): Promise<void> {
@@ -452,6 +576,7 @@ export class MeterService {
 
     await this.servicePlanMetersRepository.deleteByPlanAndMeter(servicePlanId, meterId);
 
+    await this.deletePrices(CatalogPriceTargetType.SERVICE_PLAN_METER, link.id);
     this.billingNotificationPublisher.publish('service_plan.meter_detached', {
       servicePlanId,
       meterId,
@@ -461,7 +586,10 @@ export class MeterService {
   async listAddonMeters(addonId: string): Promise<AttachedMeterResponseDto[]> {
     const links = await this.addonMetersRepository.findByAddonId(addonId);
 
-    return links.filter((link) => link.meter).map((link) => this.mapAttachedMeter(link, link.meter!));
+    return await this.withOverridePrices(
+      CatalogPriceTargetType.ADDON_METER,
+      links.filter((link) => link.meter).map((link) => this.mapAttachedMeter(link, link.meter!)),
+    );
   }
 
   async attachAddonMeter(
@@ -469,7 +597,14 @@ export class MeterService {
     meterId: string,
     unitPriceNet?: number | null,
     includedUsage?: number | null,
+    prices?: CatalogPriceInputDto[] | null,
   ): Promise<AttachedMeterResponseDto> {
+    this.validateOverridePrices(
+      CatalogPriceTargetType.ADDON_METER,
+      prices,
+      unitPriceNet !== null && unitPriceNet !== undefined,
+    );
+
     const meter = await this.metersRepository.findByIdOrThrow(meterId);
 
     if (!meter.isActive) {
@@ -498,7 +633,11 @@ export class MeterService {
       includedUsage: includedUsage ?? null,
     });
 
-    return this.mapAttachedMeter(link, meter);
+    return await this.saveOverridePrices(
+      CatalogPriceTargetType.ADDON_METER,
+      this.mapAttachedMeter(link, meter),
+      prices,
+    );
   }
 
   async updateAddonMeter(
@@ -506,8 +645,17 @@ export class MeterService {
     meterId: string,
     unitPriceNet?: number | null,
     includedUsage?: number | null,
+    prices?: CatalogPriceInputDto[] | null,
   ): Promise<AttachedMeterResponseDto> {
     const link = await this.addonMetersRepository.findByAddonAndMeterOrThrow(addonId, meterId);
+
+    this.validateOverridePrices(
+      CatalogPriceTargetType.ADDON_METER,
+      prices,
+      unitPriceNet !== undefined
+        ? unitPriceNet !== null
+        : link.unitPriceNet !== null && link.unitPriceNet !== undefined,
+    );
     const meter = link.meter ?? (await this.metersRepository.findByIdOrThrow(meterId));
     const updated = await this.addonMetersRepository.update(link.id, {
       unitPriceNet: patchNullableNumericColumn(unitPriceNet, link.unitPriceNet),
@@ -531,7 +679,11 @@ export class MeterService {
             : null,
     });
 
-    return this.mapAttachedMeter(updated, meter);
+    return await this.saveOverridePrices(
+      CatalogPriceTargetType.ADDON_METER,
+      this.mapAttachedMeter(updated, meter),
+      prices,
+    );
   }
 
   async detachAddonMeter(addonId: string, meterId: string): Promise<void> {
@@ -543,6 +695,7 @@ export class MeterService {
 
     await this.addonMetersRepository.deleteByAddonAndMeter(addonId, meterId);
 
+    await this.deletePrices(CatalogPriceTargetType.ADDON_METER, link.id);
     this.billingNotificationPublisher.publish('addon.meter_detached', {
       addonId,
       meterId,
@@ -552,7 +705,10 @@ export class MeterService {
   async listServiceTypeMeters(serviceTypeId: string): Promise<AttachedMeterResponseDto[]> {
     const links = await this.serviceTypeMetersRepository.findByServiceTypeId(serviceTypeId);
 
-    return links.filter((link) => link.meter).map((link) => this.mapAttachedMeter(link, link.meter!));
+    return await this.withOverridePrices(
+      CatalogPriceTargetType.SERVICE_TYPE_METER,
+      links.filter((link) => link.meter).map((link) => this.mapAttachedMeter(link, link.meter!)),
+    );
   }
 
   async attachServiceTypeMeter(
@@ -560,7 +716,14 @@ export class MeterService {
     meterId: string,
     unitPriceNet?: number | null,
     includedUsage?: number | null,
+    prices?: CatalogPriceInputDto[] | null,
   ): Promise<AttachedMeterResponseDto> {
+    this.validateOverridePrices(
+      CatalogPriceTargetType.SERVICE_TYPE_METER,
+      prices,
+      unitPriceNet !== null && unitPriceNet !== undefined,
+    );
+
     const meter = await this.metersRepository.findByIdOrThrow(meterId);
 
     if (!meter.isActive) {
@@ -589,7 +752,11 @@ export class MeterService {
       includedUsage: includedUsage ?? null,
     });
 
-    return this.mapAttachedMeter(link, meter);
+    return await this.saveOverridePrices(
+      CatalogPriceTargetType.SERVICE_TYPE_METER,
+      this.mapAttachedMeter(link, meter),
+      prices,
+    );
   }
 
   async updateServiceTypeMeter(
@@ -597,8 +764,17 @@ export class MeterService {
     meterId: string,
     unitPriceNet?: number | null,
     includedUsage?: number | null,
+    prices?: CatalogPriceInputDto[] | null,
   ): Promise<AttachedMeterResponseDto> {
     const link = await this.serviceTypeMetersRepository.findByServiceTypeAndMeterOrThrow(serviceTypeId, meterId);
+
+    this.validateOverridePrices(
+      CatalogPriceTargetType.SERVICE_TYPE_METER,
+      prices,
+      unitPriceNet !== undefined
+        ? unitPriceNet !== null
+        : link.unitPriceNet !== null && link.unitPriceNet !== undefined,
+    );
     const meter = link.meter ?? (await this.metersRepository.findByIdOrThrow(meterId));
     const updated = await this.serviceTypeMetersRepository.update(link.id, {
       unitPriceNet: patchNullableNumericColumn(unitPriceNet, link.unitPriceNet),
@@ -622,7 +798,11 @@ export class MeterService {
             : null,
     });
 
-    return this.mapAttachedMeter(updated, meter);
+    return await this.saveOverridePrices(
+      CatalogPriceTargetType.SERVICE_TYPE_METER,
+      this.mapAttachedMeter(updated, meter),
+      prices,
+    );
   }
 
   async detachServiceTypeMeter(serviceTypeId: string, meterId: string): Promise<void> {
@@ -634,6 +814,7 @@ export class MeterService {
 
     await this.serviceTypeMetersRepository.deleteByServiceTypeAndMeter(serviceTypeId, meterId);
 
+    await this.deletePrices(CatalogPriceTargetType.SERVICE_TYPE_METER, link.id);
     this.billingNotificationPublisher.publish('service_type.meter_detached', {
       serviceTypeId,
       meterId,

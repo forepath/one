@@ -13,9 +13,16 @@ const FIXTURES: Record<string, { customers: number; revenue: number; expense: nu
   default: { customers: 3, revenue: 100.1, expense: 40, unbilled: 5.5 },
   acme: { customers: 7, revenue: 50.2, expense: 10, unbilled: 1 },
 };
+/** Functional currency per tenant (EUR unless a test sets another one). */
+const CURRENCIES: Record<string, string> = {};
 
 function tenantFixture() {
   return FIXTURES[getTenantIdOrDefault()] ?? { customers: 0, revenue: 0, expense: 0, unbilled: 0 };
+}
+
+/** Mock conversion: amounts in CHF are twice the EUR amounts. */
+function inCurrency(amount: number, currency: string): number {
+  return currency === 'CHF' ? Math.round(amount * 200) / 100 : amount;
 }
 
 describe('AdminOverviewService', () => {
@@ -23,23 +30,31 @@ describe('AdminOverviewService', () => {
   const tenants = { getConfiguredTenants: jest.fn(), isValidTenant: jest.fn() };
   const seenTenants: string[] = [];
   const billingAdminService = {
-    getGlobalSummary: jest.fn(async () => {
+    getGlobalSummary: jest.fn(async (currency: string) => {
       seenTenants.push(getTenantIdOrDefault());
 
       return {
         subscriptionsCount: 4,
         activeSubscriptionsCount: 2,
         openOverdueCount: 1,
-        openOverdueTotal: 19.99,
-        unbilledTotal: tenantFixture().unbilled,
+        openOverdueTotal: inCurrency(19.99, currency),
+        unbilledTotal: inCurrency(tenantFixture().unbilled, currency),
+        currency,
+        unconverted: getTenantIdOrDefault() === 'acme' ? [{ currency: 'USD', amount: 70 }] : [],
       };
     }),
   };
   const invoicesRepository = {
     countByStatus: jest.fn(async () => 1),
-    sumPaidGrossByPeriod: jest.fn(async (_from: Date, _to: Date, groupBy: string) => [
-      { period: groupBy === 'month' ? '2026-11-01' : '2026-11-02', totalGross: tenantFixture().revenue },
+    sumPaidGrossByPeriod: jest.fn(async (_from: Date, _to: Date, groupBy: string, currency: string) => [
+      {
+        period: groupBy === 'month' ? '2026-11-01' : '2026-11-02',
+        totalGross: inCurrency(tenantFixture().revenue, currency),
+      },
     ]),
+    findUnconvertedBilledInPeriod: jest.fn(async () =>
+      getTenantIdOrDefault() === 'acme' ? [{ currency: 'USD', amount: 50 }] : [],
+    ),
     countPaidInPeriod: jest.fn(async () => 2),
   };
   const subscriptionsRepository = { countByStatus: jest.fn(async () => 1) };
@@ -48,14 +63,31 @@ describe('AdminOverviewService', () => {
   };
   const supplierProfilesRepository = { findAll: jest.fn(async () => ({ items: [], total: 2 })) };
   const supplierInvoicesRepository = {
-    summaryStats: jest.fn(async () => ({ openCount: 1, openGross: 30, paidCount: 0, paidGross: 0, draftCount: 0 })),
-    sumExpenseGrossByPeriod: jest.fn(async (_from: Date, _to: Date, groupBy: string) => [
-      { period: groupBy === 'month' ? '2026-11-01' : '2026-11-03', totalGross: tenantFixture().expense },
+    summaryStats: jest.fn(async (currency: string) => ({
+      openCount: 1,
+      openGross: inCurrency(30, currency),
+      paidCount: 0,
+      paidGross: 0,
+      draftCount: 0,
+      openUnconverted: [],
+      paidUnconverted: [],
+    })),
+    sumExpenseGrossByPeriod: jest.fn(async (_from: Date, _to: Date, groupBy: string, currency: string) => [
+      {
+        period: groupBy === 'month' ? '2026-11-01' : '2026-11-03',
+        totalGross: inCurrency(tenantFixture().expense, currency),
+      },
     ]),
+    findUnconvertedExpenseInPeriod: jest.fn(async () =>
+      getTenantIdOrDefault() === 'acme' ? [{ currency: 'GBP', amount: 9 }] : [],
+    ),
   };
   const offersRepository = {
     countByStatus: jest.fn(async (status: OfferStatus) => (status === OfferStatus.DRAFT ? 2 : 3)),
-    sumGrossByStatus: jest.fn(async () => 300),
+    sumGrossByStatus: jest.fn(async (_status: OfferStatus, currency: string) => ({
+      total: inCurrency(300, currency),
+      unconverted: [],
+    })),
     countByTimestampField: jest.fn(async () => 1),
   };
   const projectsRepository = { countByStatus: jest.fn(async () => 2) };
@@ -84,11 +116,15 @@ describe('AdminOverviewService', () => {
     projectsRepository as never,
     projectTicketsRepository as never,
     inventoryArticlesService as never,
+    { functionalCurrency: () => CURRENCIES[getTenantIdOrDefault()] ?? 'EUR' } as never,
   );
 
   beforeEach(() => {
     jest.clearAllMocks();
     seenTenants.length = 0;
+
+    for (const key of Object.keys(CURRENCIES)) delete CURRENCIES[key];
+
     globalViews.isGlobalViewsAllowedForTenant.mockReturnValue(false);
     tenants.getConfiguredTenants.mockReturnValue(['default', 'acme']);
     tenants.isValidTenant.mockImplementation((id: string) => ['default', 'acme'].includes(id));
@@ -106,6 +142,10 @@ describe('AdminOverviewService', () => {
     expect(result.to).toBe('2026-11-03');
     expect(result.groupBy).toBe('day');
     expect(result.combined.metrics).toEqual(result.tenants[0]?.metrics);
+    expect(result.tenants[0]?.revenueInViewerCurrency).toBeUndefined();
+    expect(result.tenants[0]?.currency).toBe('EUR');
+    expect(result.combined.currency).toBe('EUR');
+    expect(result.combined.unconverted).toEqual([]);
     expect(result.tenants[0]?.metrics).toEqual({
       customerCount: 3,
       subscriptionCount: 4,
@@ -213,6 +253,40 @@ describe('AdminOverviewService', () => {
       { period: '2026-10-01', revenueGross: 0, expenseGross: 0 },
       { period: '2026-11-01', revenueGross: 150.3, expenseGross: 50 },
     ]);
+  });
+
+  it('shows each tenant in its own currency and combines them in the viewer currency', async () => {
+    globalViews.isGlobalViewsAllowedForTenant.mockReturnValue(true);
+    CURRENCIES['acme'] = 'CHF';
+
+    const result = await runWithTenantId('default', () =>
+      service.getOverview({
+        viewTenantId: ADMIN_OVERVIEW_ALL_TENANTS,
+        from: '2026-10-15',
+        to: '2026-11-20',
+        groupBy: 'month',
+      }),
+    );
+    const acme = result.tenants.find((tenant) => tenant.tenantId === 'acme');
+
+    expect(acme?.currency).toBe('CHF');
+    expect(acme?.metrics.revenueInPeriod).toBe(100.4);
+    expect(acme?.metrics.unbilledTotal).toBe(2);
+    expect(acme?.metrics.customerCount).toBe(7);
+    // Revenue in the viewer currency (EUR) for comparing tenants; own-currency tenants carry the same value.
+    expect(acme?.revenueInViewerCurrency).toBe(50.2);
+    expect(result.tenants.find((tenant) => tenant.tenantId === 'default')?.revenueInViewerCurrency).toBe(100.1);
+    // acme's money figures are queried a second time in EUR (the viewer's currency) for the combined sum.
+    expect(invoicesRepository.sumPaidGrossByPeriod.mock.calls.map((call) => call[3])).toEqual(['EUR', 'CHF', 'EUR']);
+    expect(result.combined.currency).toBe('EUR');
+    expect(result.combined.metrics.revenueInPeriod).toBe(150.3);
+    expect(result.combined.metrics.unbilledTotal).toBe(6.5);
+    expect(result.combined.metrics.customerCount).toBe(10);
+    expect(acme?.unconverted).toEqual([
+      { currency: 'GBP', amount: 9 },
+      { currency: 'USD', amount: 70 },
+    ]);
+    expect(result.combined.unconverted).toEqual(acme?.unconverted);
   });
 
   it('includes the request tenant in all tenants even when it is not configured', async () => {

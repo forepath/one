@@ -2,10 +2,12 @@ import { randomUUID } from 'crypto';
 
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
+import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import { ACCOUNTING_POSTING_PORT, type AccountingPostingPort } from '../accounting/ports/accounting-posting.port';
+import { AccountingFxService } from '../accounting/services/accounting-fx.service';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../constants/settlement.constants';
 import { SupplierDocumentSource } from '../constants/supplier-document-source.constants';
@@ -27,11 +29,13 @@ import { SupplierInvoiceLineItemsRepository } from '../repositories/supplier-inv
 import { SupplierInvoiceNumberSequencesRepository } from '../repositories/supplier-invoice-number-sequences.repository';
 import { SupplierInvoicesRepository } from '../repositories/supplier-invoices.repository';
 import { SupplierProfilesRepository } from '../repositories/supplier-profiles.repository';
+import { maxUnconverted } from '../utils/fx-report.util';
 import { mapSupplierInvoiceLineItemsToInputs } from '../utils/map-supplier-invoice-line-items.util';
 import { fillMeterHistoryPeriodSeries } from '../utils/meter-history-date.util';
 import { resolvePaymentReceivedAt } from '../utils/resolve-payment-received-at.util';
 import { assertSupplierInvoiceDraftEditable } from '../utils/supplier-invoice-mutability.util';
 import { buildSupplierInvoicePdfStorageKey } from '../utils/supplier-invoice-pdf-storage.util';
+import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 import { BillingAuditLogService } from './billing-audit-log.service';
 import { BillingIssuerConfigService } from './billing-issuer-config.service';
@@ -77,6 +81,7 @@ export class SupplierInvoicesAdminService {
     private readonly storedFileRegistry: StoredFileRegistryService,
     private readonly dataSource: DataSource,
     private readonly documentSettlementService: DocumentSettlementService,
+    private readonly fx: AccountingFxService,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
   ) {}
 
@@ -107,13 +112,16 @@ export class SupplierInvoicesAdminService {
     groupBy: 'day' | 'month';
     supplierId?: string;
   }): Promise<SupplierExpenseStatisticsResponseDto> {
+    // Amounts in the functional currency: gross at the document date, open balances at today's rate.
+    const currency = this.fx.functionalCurrency();
     const [totals, breakdown, sparseSeries] = await Promise.all([
-      this.supplierInvoicesRepository.sumExpenseTotals(),
-      this.supplierInvoicesRepository.summaryStats(),
+      this.supplierInvoicesRepository.sumExpenseTotals(currency),
+      this.supplierInvoicesRepository.summaryStats(currency),
       this.supplierInvoicesRepository.sumExpenseGrossByPeriod(
         params.from,
         params.to,
         params.groupBy,
+        currency,
         params.supplierId,
       ),
     ]);
@@ -132,6 +140,9 @@ export class SupplierInvoicesAdminService {
       paidCount: breakdown.paidCount,
       paidGross: breakdown.paidGross,
       draftCount: breakdown.draftCount,
+      currency,
+      // Paid gross and the period series are part of the totals (same date): only open balances (today) can add more.
+      unconverted: maxUnconverted(totals.unconverted, breakdown.openUnconverted),
       series,
       from,
       to,
@@ -153,7 +164,7 @@ export class SupplierInvoicesAdminService {
       contractId,
       invoiceNumber,
       status: InvoiceStatus.DRAFT,
-      currency: dto.currency ?? 'EUR',
+      currency: normalizeCurrency(dto.currency),
       issueDate: dto.issueDate ?? null,
       dueDate: dto.dueDate ?? null,
       ...totals,
@@ -165,7 +176,7 @@ export class SupplierInvoicesAdminService {
       hasUploadedDocument: false,
     });
 
-    await this.persistLineItems(draft.id, totals.lines, dto.lineItems);
+    await this.persistLineItems(draft.id, totals.lines, dto.lineItems, supplier.tenantId);
 
     if (document) {
       await this.storeUploadedDocument(draft.id, document, adminUserId);
@@ -210,7 +221,7 @@ export class SupplierInvoicesAdminService {
         : await this.resolveManualInvoiceNumber(dto.invoiceNumber, id);
 
     await this.supplierInvoiceLineItemsRepository.deleteByInvoiceId(id);
-    await this.persistLineItems(id, totals.lines, dto.lineItems);
+    await this.persistLineItems(id, totals.lines, dto.lineItems, supplier.tenantId);
 
     await this.supplierInvoicesRepository.update(id, {
       contractId,
@@ -694,14 +705,18 @@ export class SupplierInvoicesAdminService {
       capitalizeAsAsset?: boolean;
       assetUsefulLifeMonths?: number | null;
       inventoryArticleId?: string | null;
+      costCenterId?: string | null;
     }>,
+    tenantId?: string,
   ): Promise<void> {
+    await this.assertCostCenters(tenantId, inputs?.map((input) => input.costCenterId) ?? []);
     await this.supplierInvoiceLineItemsRepository.createMany(
       lines.map((line, index) => ({
         ledgerAccountNumber: inputs?.[index]?.ledgerAccountNumber?.trim() || null,
         capitalizeAsAsset: inputs?.[index]?.capitalizeAsAsset ?? false,
         assetUsefulLifeMonths: inputs?.[index]?.assetUsefulLifeMonths ?? null,
         inventoryArticleId: inputs?.[index]?.inventoryArticleId ?? null,
+        costCenterId: inputs?.[index]?.costCenterId ?? null,
         invoiceId,
         position: index,
         description: line.description,
@@ -786,6 +801,25 @@ export class SupplierInvoicesAdminService {
       capitalizeAsAsset: line.capitalizeAsAsset ?? false,
       assetUsefulLifeMonths: line.assetUsefulLifeMonths ?? null,
       inventoryArticleId: line.inventoryArticleId ?? null,
+      costCenterId: line.costCenterId ?? null,
     };
+  }
+
+  /** Explicit line cost centers must belong to the supplier's tenant. */
+  private async assertCostCenters(tenantId: string | undefined, ids: Array<string | null | undefined>): Promise<void> {
+    const unique = [...new Set(ids.filter((id): id is string => !!id))];
+
+    if (unique.length === 0) {
+      return;
+    }
+
+    const found: Array<{ id: string }> = await this.dataSource.query(
+      `SELECT id FROM billing_cost_centers WHERE tenant_id = $1 AND id = ANY($2::uuid[])`,
+      [tenantId ?? getRequiredTenantId(), unique],
+    );
+
+    if (found.length !== unique.length) {
+      throw new BadRequestException('Unknown cost center');
+    }
   }
 }

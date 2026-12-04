@@ -11,9 +11,13 @@ import {
   Req,
   Res,
   StreamableFile,
+  HttpCode,
 } from '@nestjs/common';
 import type { Response } from 'express';
 
+import { CollectionCaseFileSpoolDto } from '../../spooler/spool-download.dto';
+import { SpoolDownloadService } from '../../spooler/spool-download.service';
+import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
 import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import {
   CloseCollectionCaseDto,
@@ -49,6 +53,7 @@ export class AdminCollectionController {
   constructor(
     private readonly collection: CollectionService,
     private readonly views: DunningViewService,
+    private readonly spoolDownloads: SpoolDownloadService,
   ) {}
 
   @Get('collection/cases')
@@ -136,6 +141,18 @@ export class AdminCollectionController {
     await this.collection.addNote(caseId, dto.note, adminUserId(req));
 
     return await this.views.collectionCaseDetail(caseId);
+  }
+
+  /** Spools the case file (console); downloaded from the spooler once the job completed. */
+  @Post('collection/cases/:caseId/file/spool')
+  @RequireScopes('collection:admin', 'spooler:admin')
+  @HttpCode(202)
+  async spoolFile(
+    @Param('caseId', new ParseUUIDPipe({ version: '4' })) caseId: string,
+    @Body() dto: CollectionCaseFileSpoolDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<SpoolJobResponseDto> {
+    return mapSpoolJob(await this.spoolDownloads.collectionCaseFile(caseId, dto.kind ?? 'pdf', adminUserId(req)));
   }
 
   @Get('collection/cases/:caseId/file')

@@ -1,5 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import { Injectable, Optional } from '@nestjs/common';
 
+import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
 import type { MeterHistorySeriesDto, SubscriptionMeterHistoryDto } from '../dto/meter-history.dto';
 import type { SubscriptionMeterSummaryDto } from '../dto/meter-response.dto';
 import type { MeterAggregator } from '../entities/meter.entity';
@@ -12,6 +14,7 @@ import { ServicePlansRepository } from '../repositories/service-plans.repository
 import { ServiceTypeMetersRepository } from '../repositories/service-type-meters.repository';
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
 import { UsageRecordsRepository } from '../repositories/usage-records.repository';
+import { minBillableAmount, roundCurrencyAmount } from '../utils/currency-amount.util';
 import {
   aggregateMeterValues,
   computeBillableMeterValue,
@@ -21,6 +24,8 @@ import {
   type MeterUsageEntry,
 } from '../utils/meter-aggregation.util';
 import { formatMeterHistoryPeriodBucket, fillMeterHistoryPeriodSeries } from '../utils/meter-history-date.util';
+
+import { CurrencyPriceUnavailableException, CurrencyPricingService } from './currency-pricing.service';
 
 export type MeterChargeLine = {
   description: string;
@@ -35,9 +40,11 @@ export type MeterChargeLine = {
   effectiveUnitPriceNet: number;
 };
 
-const MIN_BILLABLE_AMOUNT = 0.01;
-
 type EffectivePlanMeterLink = {
+  /** Id of the override row (service plan or service type meter link). */
+  id?: string;
+  /** Where the link comes from (decides the explicit-price target of an override unit price). */
+  source?: 'plan' | 'type';
   meterId: string;
   unitPriceNet?: string | null;
   includedUsage?: string | null;
@@ -53,6 +60,13 @@ type EffectivePlanMeterLink = {
   };
 };
 
+/** Estimated usage charge: EUR as before (2 decimals), other currencies in their minor units. */
+function estimateMeterCharge(billableValue: number, unitPriceNet: number, currency: string): number {
+  return currency === DEFAULT_CURRENCY
+    ? Math.round(billableValue * unitPriceNet * 100) / 100
+    : roundCurrencyAmount(billableValue * unitPriceNet, currency);
+}
+
 @Injectable()
 export class MeterBillingService {
   constructor(
@@ -62,7 +76,60 @@ export class MeterBillingService {
     private readonly addonMetersRepository: AddonMetersRepository,
     private readonly subscriptionAddonsRepository: SubscriptionAddonsRepository,
     private readonly usageRecordsRepository: UsageRecordsRepository,
+    @Optional() private readonly currencyPricing?: CurrencyPricingService,
   ) {}
+
+  /**
+   * Unit price (net) of a meter in `currency`: the override of the link or the meter default; for currencies other
+   * than EUR the explicit price of that row in the currency, else the EUR price at today's rate (unit prices keep
+   * two more decimals than the currency). EUR: the EUR price unchanged.
+   *
+   * @throws CurrencyPriceUnavailableException (400) when no rate exists (charging never falls back to EUR).
+   */
+  private async resolveUnitPriceIn(
+    currency: string,
+    link: { id?: string; unitPriceNet?: string | null },
+    overrideTarget: CatalogPriceTargetType,
+    meter: { id: string; defaultUnitPriceNet: string },
+  ): Promise<number> {
+    const eurUnitPrice = resolveEffectiveUnitPriceNet(link.unitPriceNet, meter.defaultUnitPriceNet);
+
+    if (currency === DEFAULT_CURRENCY) {
+      return eurUnitPrice;
+    }
+
+    if (!this.currencyPricing) {
+      throw new Error(`Meter prices in ${currency} are not available`);
+    }
+
+    const hasOverride = link.unitPriceNet != null && String(link.unitPriceNet).trim() !== '';
+    const price = await this.currencyPricing.price(
+      hasOverride ? overrideTarget : CatalogPriceTargetType.METER,
+      hasOverride ? (link.id ?? null) : meter.id,
+      eurUnitPrice,
+      currency,
+    );
+
+    return price.amount;
+  }
+
+  /** Display only: like `resolveUnitPriceIn`, but `null` instead of throwing when no rate exists. */
+  private async displayUnitPriceIn(
+    currency: string,
+    link: { id?: string; unitPriceNet?: string | null },
+    overrideTarget: CatalogPriceTargetType,
+    meter: { id: string; defaultUnitPriceNet: string },
+  ): Promise<number | null> {
+    try {
+      return await this.resolveUnitPriceIn(currency, link, overrideTarget, meter);
+    } catch (error) {
+      if (error instanceof CurrencyPriceUnavailableException) {
+        return null;
+      }
+
+      throw error;
+    }
+  }
 
   private async resolveServiceTypeIdForPlan(planId: string, known?: string | null): Promise<string | null> {
     if (known !== undefined) {
@@ -83,7 +150,7 @@ export class MeterBillingService {
     const byMeterId = new Map<string, EffectivePlanMeterLink>();
 
     for (const link of planLinks) {
-      byMeterId.set(link.meterId, link);
+      byMeterId.set(link.meterId, { ...link, source: 'plan' });
     }
 
     if (resolvedTypeId) {
@@ -91,7 +158,7 @@ export class MeterBillingService {
 
       for (const link of typeLinks) {
         if (!byMeterId.has(link.meterId)) {
-          byMeterId.set(link.meterId, link);
+          byMeterId.set(link.meterId, { ...link, source: 'type' });
         }
       }
     }
@@ -139,6 +206,9 @@ export class MeterBillingService {
       createdAt: row.createdAt,
     }));
     const lines: MeterChargeLine[] = [];
+    // Usage is billed in the subscription currency (EUR for subscriptions without one).
+    const currency = normalizeCurrency(params.subscription.currency);
+    const minBillable = minBillableAmount(currency);
     const planMeters = await this.resolveEffectivePlanMeterLinks(params.subscription.planId, params.plan.serviceTypeId);
 
     for (const link of planMeters) {
@@ -155,12 +225,17 @@ export class MeterBillingService {
         periodEnd: params.periodEnd,
       });
       const aggregatedValue = aggregateMeterValues(matching, meter.aggregator);
-      const effectiveUnitPriceNet = resolveEffectiveUnitPriceNet(link.unitPriceNet, meter.defaultUnitPriceNet);
+      const effectiveUnitPriceNet = await this.resolveUnitPriceIn(
+        currency,
+        link,
+        link.source === 'type' ? CatalogPriceTargetType.SERVICE_TYPE_METER : CatalogPriceTargetType.SERVICE_PLAN_METER,
+        meter,
+      );
       const effectiveIncludedUsage = resolveEffectiveIncludedUsage(link.includedUsage, meter.defaultIncludedUsage ?? 0);
       const billableValue = computeBillableMeterValue(aggregatedValue, effectiveIncludedUsage);
-      const unitPriceNet = Math.round(billableValue * effectiveUnitPriceNet * 100) / 100;
+      const unitPriceNet = roundCurrencyAmount(billableValue * effectiveUnitPriceNet, currency);
 
-      if (unitPriceNet < MIN_BILLABLE_AMOUNT) {
+      if (unitPriceNet < minBillable) {
         continue;
       }
 
@@ -209,15 +284,20 @@ export class MeterBillingService {
           periodEnd: params.periodEnd,
         });
         const aggregatedValue = aggregateMeterValues(matching, meter.aggregator);
-        const effectiveUnitPriceNet = resolveEffectiveUnitPriceNet(link.unitPriceNet, meter.defaultUnitPriceNet);
+        const effectiveUnitPriceNet = await this.resolveUnitPriceIn(
+          currency,
+          link,
+          CatalogPriceTargetType.ADDON_METER,
+          meter,
+        );
         const effectiveIncludedUsage = resolveEffectiveIncludedUsage(
           link.includedUsage,
           meter.defaultIncludedUsage ?? 0,
         );
         const billableValue = computeBillableMeterValue(aggregatedValue, effectiveIncludedUsage);
-        const unitPriceNet = Math.round(billableValue * effectiveUnitPriceNet * 100) / 100;
+        const unitPriceNet = roundCurrencyAmount(billableValue * effectiveUnitPriceNet, currency);
 
-        if (unitPriceNet < MIN_BILLABLE_AMOUNT) {
+        if (unitPriceNet < minBillable) {
           continue;
         }
 
@@ -249,6 +329,8 @@ export class MeterBillingService {
   }): Promise<SubscriptionMeterSummaryDto[]> {
     const periodStart = params.periodStart ?? params.subscription.currentPeriodStart ?? params.subscription.createdAt;
     const periodEnd = params.periodEnd ?? params.subscription.currentPeriodEnd ?? new Date();
+    // Display: unit prices and estimates in the subscription currency (EUR unchanged).
+    const currency = normalizeCurrency(params.subscription.currency);
     const usageRows = await this.usageRecordsRepository.findMeteredForSubscription(params.subscription.id);
     const entries: MeterUsageEntry[] = usageRows.map((row) => ({
       id: row.id,
@@ -277,11 +359,19 @@ export class MeterBillingService {
         periodEnd,
       });
       const aggregatedValue = aggregateMeterValues(matching, meter.aggregator);
-      const effectiveUnitPriceNet = resolveEffectiveUnitPriceNet(link.unitPriceNet, meter.defaultUnitPriceNet);
+      const unitPrice = await this.displayUnitPriceIn(
+        currency,
+        link,
+        link.source === 'type' ? CatalogPriceTargetType.SERVICE_TYPE_METER : CatalogPriceTargetType.SERVICE_PLAN_METER,
+        meter,
+      );
+      const effectiveUnitPriceNet = unitPrice ?? 0;
       const effectiveIncludedUsage = resolveEffectiveIncludedUsage(link.includedUsage, meter.defaultIncludedUsage ?? 0);
       const billableValue = computeBillableMeterValue(aggregatedValue, effectiveIncludedUsage);
 
       summaries.push({
+        currency,
+        ...(unitPrice === null ? { priceUnavailable: true } : {}),
         meterId: meter.id,
         key: meter.key,
         name: meter.name,
@@ -294,7 +384,7 @@ export class MeterBillingService {
         effectiveIncludedUsage,
         aggregatedValue,
         billableValue,
-        estimatedChargeNet: Math.round(billableValue * effectiveUnitPriceNet * 100) / 100,
+        estimatedChargeNet: estimateMeterCharge(billableValue, effectiveUnitPriceNet, currency),
         entryCount: matching.length,
         periodStart,
         periodEnd,
@@ -330,7 +420,8 @@ export class MeterBillingService {
           periodEnd,
         });
         const aggregatedValue = aggregateMeterValues(matching, meter.aggregator);
-        const effectiveUnitPriceNet = resolveEffectiveUnitPriceNet(link.unitPriceNet, meter.defaultUnitPriceNet);
+        const unitPrice = await this.displayUnitPriceIn(currency, link, CatalogPriceTargetType.ADDON_METER, meter);
+        const effectiveUnitPriceNet = unitPrice ?? 0;
         const effectiveIncludedUsage = resolveEffectiveIncludedUsage(
           link.includedUsage,
           meter.defaultIncludedUsage ?? 0,
@@ -338,6 +429,8 @@ export class MeterBillingService {
         const billableValue = computeBillableMeterValue(aggregatedValue, effectiveIncludedUsage);
 
         summaries.push({
+          currency,
+          ...(unitPrice === null ? { priceUnavailable: true } : {}),
           meterId: meter.id,
           key: meter.key,
           name: meter.name,
@@ -350,7 +443,7 @@ export class MeterBillingService {
           effectiveIncludedUsage,
           aggregatedValue,
           billableValue,
-          estimatedChargeNet: Math.round(billableValue * effectiveUnitPriceNet * 100) / 100,
+          estimatedChargeNet: estimateMeterCharge(billableValue, effectiveUnitPriceNet, currency),
           entryCount: matching.length,
           periodStart,
           periodEnd,

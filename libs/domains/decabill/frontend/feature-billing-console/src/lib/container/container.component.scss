@@ -14,15 +14,24 @@
 
 // Rail layout, item rows and the collapsed state live in `fpc-sidebar` (shared ui-components).
 
-// Mode rail item: a slight primary tint (the same in both modes) so the switch stands out from the page items. Its
-// popover rows stay neutral. Hover / active reuse the shared item rules through the sidebar tokens.
+// Mode rail item: a slight tint so the switch stands out from the page items: primary in the user UI, warning in the
+// admin / manager UI (signals elevated rights). Its popover rows stay neutral. Hover / active reuse the shared item
+// rules through the sidebar tokens.
 .sidebar__item--mode {
-  --sidebar-item-hover-bg: color-mix(in srgb, var(--bs-primary) 28%, var(--bs-tertiary-bg));
-  --sidebar-item-active-bg: color-mix(in srgb, var(--bs-primary) 36%, var(--bs-tertiary-bg));
-  --sidebar-item-open-bg: color-mix(in srgb, var(--bs-primary) 26%, var(--bs-tertiary-bg));
+  --sidebar-mode-hue: var(--bs-primary);
 
-  background-color: color-mix(in srgb, var(--bs-primary) 20%, var(--bs-tertiary-bg));
+  --sidebar-item-hover-bg: color-mix(in srgb, var(--sidebar-mode-hue) 28%, var(--bs-tertiary-bg));
+  --sidebar-item-active-bg: color-mix(in srgb, var(--sidebar-mode-hue) 36%, var(--bs-tertiary-bg));
+  --sidebar-item-open-bg: color-mix(in srgb, var(--sidebar-mode-hue) 26%, var(--bs-tertiary-bg));
+
+  background-color: color-mix(in srgb, var(--sidebar-mode-hue) 20%, var(--bs-tertiary-bg));
   color: var(--bs-primary-text-emphasis);
+
+  &.sidebar__item--mode-admin {
+    --sidebar-mode-hue: var(--bs-warning);
+
+    color: var(--bs-warning-text-emphasis);
+  }
 }
 
 // Mode rail icon: mirrored in admin mode so the toggles read as switched. Static on purpose (no transition).

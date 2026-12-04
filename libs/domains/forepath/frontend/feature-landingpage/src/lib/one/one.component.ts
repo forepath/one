@@ -3,6 +3,8 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, LOCALE_ID, OnIn
 import { Meta, Title } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import {
+  LANDING_PRICE_EN,
+  LandingPricePipe,
   SharedContactPersonComponent,
   SharedHeroMascotComponent,
   SharedMarkStackComponent,
@@ -31,6 +33,7 @@ export interface ForepathProduct {
     FpcButtonComponent,
     CommonModule,
     RouterModule,
+    LandingPricePipe,
   ],
   styleUrls: ['./one.component.scss'],
   templateUrl: './one.component.html',
@@ -38,6 +41,9 @@ export interface ForepathProduct {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ForepathOneComponent implements OnInit {
+  /** The starting rate is not translated: it keeps `€30.54` on every page language. */
+  protected readonly enPrice = LANDING_PRICE_EN;
+
   private readonly titleService = inject(Title);
   private readonly metaService = inject(Meta);
   private readonly environment = inject<EnvironmentWithLandingAndCommunication>(ENVIRONMENT);

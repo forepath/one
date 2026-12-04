@@ -169,4 +169,30 @@ describe('AdminCustomerProfilesPageComponent (data list)', () => {
       expect.objectContaining({ userId: 'u-1', einvoiceEndpoint: '0088:4012345000009', einvoiceFormat: null }),
     );
   });
+
+  it('edit: shows the billing currency and changes it only when changed', () => {
+    service.getById.mockReturnValue(
+      of({
+        id: 'p1',
+        customerNumber: 'C-p1',
+        country: 'DE',
+        effectiveCurrency: 'CHF',
+        currencyChangeable: false,
+        currencyBlockers: [{ reason: 'subscriptions', count: 1 }],
+      }),
+    );
+    component.openEditModal(profile('p1'));
+
+    expect(component.editCurrency).toBe('CHF');
+    expect(component.editCurrencyChangeable).toBe(false);
+    expect(component.editCurrencyBlockers).toEqual([{ reason: 'subscriptions', count: 1 }]);
+
+    component.submitEdit();
+    expect(facade['updateProfile'].mock.calls[0]).toHaveLength(2);
+
+    component.editCurrencyChangeable = true;
+    component.editCurrency = 'USD';
+    component.submitEdit();
+    expect(facade['updateProfile'].mock.calls[1][2]).toBe('USD');
+  });
 });

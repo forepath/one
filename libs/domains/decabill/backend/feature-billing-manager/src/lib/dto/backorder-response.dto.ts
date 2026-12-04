@@ -13,7 +13,10 @@ export class BackorderResponseDto {
   providerErrors!: Record<string, unknown>;
   preferredAlternatives!: Record<string, unknown>;
   retryAfter?: Date;
+  /** Gross plan price per billing period in `currency` (missing when it cannot be priced right now). */
   periodTotalPrice?: number;
+  /** Currency the backorder will bill in (the customer's billing currency; EUR default). */
+  currency?: string;
   createdAt!: Date;
   updatedAt!: Date;
 }

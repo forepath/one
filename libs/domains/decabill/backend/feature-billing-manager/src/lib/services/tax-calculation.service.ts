@@ -15,6 +15,10 @@ export interface LineItemInput {
   taxRate?: number;
   /** Article position: issuing the invoice raises an inventory withdrawal request. */
   inventoryArticleId?: string | null;
+  /** Cost accounting only (never on customer documents): billed service plan / addon, explicit cost center. */
+  servicePlanId?: string | null;
+  addonId?: string | null;
+  costCenterId?: string | null;
 }
 
 export interface ComputedLineItem {

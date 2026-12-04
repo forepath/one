@@ -71,7 +71,11 @@ describe('admin-file-manager-path.util', () => {
       'collections',
     ]);
     expect(structuralChildrenForPath(['supplier'], AdminFileManagerView.TENANT)).toEqual(['invoices']);
-    expect(structuralChildrenForPath(['export'], AdminFileManagerView.TENANT)).toEqual(['datev']);
+    expect(structuralChildrenForPath(['export'], AdminFileManagerView.TENANT)).toEqual([
+      'datev',
+      'accounting',
+      'cost-centers',
+    ]);
     expect(structuralChildrenForPath(['project'], AdminFileManagerView.TENANT)).toEqual(['tickets']);
     expect(structuralChildrenForPath(['project', 'tickets'], AdminFileManagerView.TENANT)).toEqual(['attachments']);
     expect(structuralChildrenForPath(['inventory'], AdminFileManagerView.TENANT)).toEqual(['documents']);

@@ -76,7 +76,8 @@ function toAmount(value: number | string | null | undefined): number | null {
 }
 
 /**
- * Money in the locale's grouping and symbol position, 2 decimals (`€65,059.45` / `65.059,45 €`). Unit prices below
+ * Money in the locale's grouping and symbol position with the currency's minor units (`€65,059.45` /
+ * `65.059,45 €`, `¥1,235`, `KWD 1.250`). Unit prices below
  * 0.01 keep up to 4 decimals (`unitPrice`); `compact` for axes (`€25K`). `currency` is an ISO 4217 code (default EUR).
  */
 export function fpcFormatMoney(
@@ -101,13 +102,19 @@ export function fpcFormatMoney(
   }
 
   const tiny = options.unitPrice && amount !== 0 && Math.abs(amount) < 0.01;
+  const digits = currencyFractionDigits(locale, code);
 
   return numberFormat(locale, {
     style: 'currency',
     currency: code,
-    minimumFractionDigits: 2,
-    maximumFractionDigits: tiny ? 4 : 2,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: tiny ? Math.max(digits, 4) : digits,
   }).format(amount);
+}
+
+/** Minor units of a currency as Intl knows them (EUR/USD 2, JPY 0, KWD 3). */
+function currencyFractionDigits(locale: string, code: string): number {
+  return numberFormat(locale, { style: 'currency', currency: code }).resolvedOptions().maximumFractionDigits ?? 2;
 }
 
 /** Plain number in the locale's grouping (`1,234.5`); `fractionDigits` fixes the decimals. */

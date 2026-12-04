@@ -50,7 +50,9 @@
   --portal-footer-chip-hover-bg: color-mix(in srgb, var(--bs-secondary-bg) 88%, var(--bs-emphasis-color));
   --portal-footer-chip-active-bg: color-mix(in srgb, var(--bs-secondary-bg) 82%, var(--bs-emphasis-color));
 
-  fpc-language-switcher {
+  // The currency picker is the same footer chip, one component deeper.
+  fpc-language-switcher,
+  shared-landing-currency-toggle ::ng-deep fpc-language-switcher {
     --fpc-lang-footer-btn-color: var(--portal-footer-chip-color);
     --fpc-lang-footer-btn-bg: var(--portal-footer-chip-bg);
     --fpc-lang-footer-btn-hover-bg: var(--portal-footer-chip-hover-bg);

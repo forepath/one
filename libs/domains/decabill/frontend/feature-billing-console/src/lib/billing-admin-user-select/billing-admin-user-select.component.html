@@ -1,6 +1,6 @@
 <div class="billing-admin-user-select">
   @if (selectedUser(); as user) {
-    <fpc-badge variant="info" color="secondary" class="billing-admin-user-select__chip">
+    <fpc-badge variant="info" color="secondary" class="billing-admin-user-select__chip" [disabled]="disabled()">
       <span class="text-truncate">{{ user.email }}</span>
       <button
         type="button"

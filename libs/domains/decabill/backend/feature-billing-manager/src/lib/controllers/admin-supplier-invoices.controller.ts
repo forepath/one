@@ -41,6 +41,8 @@ import {
   SupplierInvoicesAdminService,
   type UploadedSupplierDocument,
 } from '../services/supplier-invoices-admin.service';
+import { SpoolDownloadService } from '../spooler/spool-download.service';
+import { mapSpoolJob, type SpoolJobResponseDto } from '../spooler/spooler.dto';
 
 type AdminRequest = { user?: { id?: string } };
 
@@ -52,6 +54,7 @@ export class AdminSupplierInvoicesController {
     private readonly supplierContractsService: SupplierContractsService,
     private readonly eInvoiceInboundParseService: EInvoiceInboundParseService,
     private readonly auditLogService: BillingAuditLogService,
+    private readonly spoolDownloads: SpoolDownloadService,
   ) {}
 
   @Get('supplier-invoices/statistics')
@@ -94,6 +97,17 @@ export class AdminSupplierInvoicesController {
   @RequireScopes('supplier_invoices:admin')
   async get(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string): Promise<SupplierInvoiceDetailResponseDto> {
     return await this.supplierInvoicesAdminService.getById(id);
+  }
+
+  /** Spools the supplier invoice document (console); downloaded from the spooler once the job completed. */
+  @Post('supplier-invoices/:id/document/spool')
+  @RequireScopes('supplier_invoices:admin', 'spooler:admin')
+  @HttpCode(202)
+  async spoolDocument(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Req() req: AdminRequest,
+  ): Promise<SpoolJobResponseDto> {
+    return mapSpoolJob(await this.spoolDownloads.supplierInvoiceDocument(id, req.user?.id));
   }
 
   @Get('supplier-invoices/:id/document')

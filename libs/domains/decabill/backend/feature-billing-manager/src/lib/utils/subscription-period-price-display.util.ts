@@ -1,0 +1,60 @@
+import type { ServicePlanEntity } from '../entities/service-plan.entity';
+import { CurrencyPriceUnavailableException } from '../services/currency-pricing.service';
+import type { ProviderServerTypesService } from '../services/provider-server-types.service';
+import type { SubscriptionCurrencyPricingService } from '../services/subscription-currency-pricing.service';
+import type { ComputeLinesOptions, TaxCalculationService } from '../services/tax-calculation.service';
+
+import { resolvePlanTaxCategory } from './plan-tax.utils';
+import {
+  ignoreProviderPriceUnavailable,
+  resolveSubscriptionBillingBaseOverride,
+  type SubscriptionItemBillingContext,
+} from './server-type-billing.utils';
+import { extractSubscriptionCurrencyPricing } from './subscription-currency-pricing.util';
+
+/**
+ * Display only: gross plan price per billing period of a subscription in a currency other than EUR (its own
+ * `currency`), from the frozen currency pricing snapshot of its items, like the period invoice. `undefined` when the
+ * price needs an exchange rate and none exists (no price shown instead of failing the response).
+ */
+export async function resolvePeriodTotalPriceInCurrency(params: {
+  currency: string;
+  plan: ServicePlanEntity;
+  items: SubscriptionItemBillingContext[];
+  subscriptionCurrencyPricing: SubscriptionCurrencyPricingService | undefined;
+  providerServerTypesService: ProviderServerTypesService;
+  taxCalculationService: TaxCalculationService;
+  computeOptions?: ComputeLinesOptions;
+}): Promise<number | undefined> {
+  if (!params.subscriptionCurrencyPricing) {
+    return undefined;
+  }
+
+  try {
+    const eurBase = await resolveSubscriptionBillingBaseOverride(params.items, params.providerServerTypesService);
+    const net = await params.subscriptionCurrencyPricing.planPeriodNet({
+      currency: params.currency,
+      plan: params.plan,
+      eurBase,
+      snapshot: extractSubscriptionCurrencyPricing(params.items),
+    });
+
+    return params.taxCalculationService.computeLines(
+      [
+        {
+          description: 'Subscription period',
+          quantity: 1,
+          unitPriceNet: net,
+          taxCategory: resolvePlanTaxCategory(params.plan),
+        },
+      ],
+      params.computeOptions,
+    ).totalGross;
+  } catch (error) {
+    if (error instanceof CurrencyPriceUnavailableException) {
+      return undefined;
+    }
+
+    return ignoreProviderPriceUnavailable(error);
+  }
+}

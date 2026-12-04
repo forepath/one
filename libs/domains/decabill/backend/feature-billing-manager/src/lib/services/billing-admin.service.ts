@@ -1,6 +1,7 @@
 import { UsersRepository } from '@forepath/identity/backend';
 import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 
+import { AccountingFxService } from '../accounting/services/accounting-fx.service';
 import type {
   AdminBillingSummaryResponseDto,
   AdminSubscriptionListItemDto,
@@ -14,6 +15,7 @@ import { OpenPositionsRepository } from '../repositories/open-positions.reposito
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { resolveCustomerNamesByUserId } from '../utils/customer-display-name.util';
+import { mergeUnconverted } from '../utils/fx-report.util';
 
 import { InvoiceCreationService } from './invoice-creation.service';
 import { SubscriptionService } from './subscription.service';
@@ -28,20 +30,31 @@ export class BillingAdminService {
     private readonly subscriptionService: SubscriptionService,
     private readonly usersRepository: UsersRepository,
     private readonly servicePlansRepository: ServicePlansRepository,
+    private readonly fx: AccountingFxService,
     @Optional() private readonly customerProfilesRepository?: CustomerProfilesRepository,
   ) {}
 
-  async getGlobalSummary(): Promise<AdminBillingSummaryResponseDto> {
+  /**
+   * Tenant KPIs. Amounts are in `currency` (default: the tenant's functional currency): open receivables at today's
+   * rate, unbilled usage (always EUR) at today's rate as well; amounts without a rate are listed in `unconverted`.
+   */
+  async getGlobalSummary(currency?: string): Promise<AdminBillingSummaryResponseDto> {
+    const target = (currency ?? this.fx.functionalCurrency()).trim().toUpperCase();
     const [subscriptionsCount, activeSubscriptionsCount, openOverdue, userIdsWithUnbilled] = await Promise.all([
       this.subscriptionsRepository.countAll(),
       this.subscriptionsRepository.countByStatus(SubscriptionStatus.ACTIVE),
-      this.invoicesRepository.findGlobalOpenOverdueSummary(),
+      this.invoicesRepository.findGlobalOpenOverdueSummary(target),
       this.openPositionsRepository.findDistinctUserIdsWithUnbilled(),
     ]);
+    // Unbilled usage is in the currencies of the subscriptions: converted at today's rate (missing rates listed).
+    const batch = this.fx.batch(target);
+    const today = new Date().toISOString().slice(0, 10);
     let unbilledTotal = 0;
 
     for (const userId of userIdsWithUnbilled) {
-      unbilledTotal += await this.invoiceCreationService.getUnbilledTotalForUser(userId);
+      for (const entry of await this.invoiceCreationService.getUnbilledTotalsForUser(userId)) {
+        unbilledTotal += (await batch.convert(entry.amount, entry.currency, today)) ?? 0;
+      }
     }
 
     return {
@@ -50,6 +63,8 @@ export class BillingAdminService {
       openOverdueCount: openOverdue.count,
       openOverdueTotal: openOverdue.totalBalance,
       unbilledTotal: Math.round(unbilledTotal * 100) / 100,
+      currency: target,
+      unconverted: mergeUnconverted(openOverdue.unconverted, batch.unconverted()),
     };
   }
 

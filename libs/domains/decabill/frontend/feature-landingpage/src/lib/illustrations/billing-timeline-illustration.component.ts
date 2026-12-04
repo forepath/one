@@ -1,10 +1,16 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { SharedAppIllustrationComponent } from '@forepath/shared/frontend/feature-landingpage';
+import {
+  LANDING_PRICE_EN,
+  LandingPricePipe,
+  SharedAppIllustrationComponent,
+} from '@forepath/shared/frontend/feature-landingpage';
 import { FpcBadgeComponent, FpcLaneHeaderComponent } from '@forepath/shared/frontend/ui-components';
 
 interface TimelineEvent {
   title: string;
   meta: string;
+  /** EUR amount shown before `meta` (converted into the visitor's currency). */
+  amount?: number;
   time: string;
   /** Integration logo, or a Bootstrap icon when Decabill does the step itself. */
   logo?: string;
@@ -16,7 +22,7 @@ interface TimelineEvent {
   selector: 'framework-portal-billing-timeline-illustration',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SharedAppIllustrationComponent, FpcBadgeComponent, FpcLaneHeaderComponent],
+  imports: [SharedAppIllustrationComponent, LandingPricePipe, FpcBadgeComponent, FpcLaneHeaderComponent],
   template: `
     <shared-app-illustration
       [label]="label()"
@@ -45,7 +51,10 @@ interface TimelineEvent {
               </span>
               <span class="billing-timeline-illustration__body">
                 <span class="fw-semibold d-block">{{ event.title }}</span>
-                <span class="small text-body-secondary">{{ event.meta }}</span>
+                <span class="small text-body-secondary"
+                  >{{ event.amount === undefined ? '' : (event.amount | landingPrice: enPrice) + ' '
+                  }}{{ event.meta }}</span
+                >
               </span>
               <span class="small text-body-secondary">{{ event.time }}</span>
             </li>
@@ -103,6 +112,9 @@ interface TimelineEvent {
   ],
 })
 export class BillingTimelineIllustrationComponent {
+  /** English mock screen: `€1,240.00` on every page language, converted into the visitor's currency. */
+  protected readonly enPrice = LANDING_PRICE_EN;
+
   readonly label = input.required<string>();
 
   protected readonly events: TimelineEvent[] = [
@@ -120,7 +132,8 @@ export class BillingTimelineIllustrationComponent {
     },
     {
       title: 'Payment received',
-      meta: '€58.31 by card through Stripe',
+      amount: 58.31,
+      meta: 'by card through Stripe',
       time: '09:14',
       logo: 'assets/images/logos/stripe.svg',
     },

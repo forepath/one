@@ -37,7 +37,8 @@ export const createAdminCustomerProfileFailure = createAction(
 
 export const updateAdminCustomerProfile = createAction(
   '[AdminCustomerProfiles] Update Profile',
-  props<{ id: string; dto: CustomerProfileDto }>(),
+  /** `currency`: new billing currency (`null` = tenant default), changed after the profile; omit to keep it. */
+  props<{ id: string; dto: CustomerProfileDto; currency?: string | null }>(),
 );
 export const updateAdminCustomerProfileSuccess = createAction(
   '[AdminCustomerProfiles] Update Profile Success',

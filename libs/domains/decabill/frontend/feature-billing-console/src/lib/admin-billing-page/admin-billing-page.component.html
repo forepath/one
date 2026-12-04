@@ -15,6 +15,16 @@
       <option value="supplier">{{ supplierTabLabel }}</option>
     </fpc-form-control>
   </fpc-page-header>
+  @if (downloadError(); as message) {
+    <fpc-alert
+      [flush]="true"
+      variant="danger"
+      [message]="message"
+      dismissible
+      (closed)="downloadError.set(null)"
+      data-testid="download-error"
+    />
+  }
 
   <fpc-tab-group
     class="flex-shrink-0 d-none d-md-block"
@@ -66,7 +76,7 @@
             @if (summaryLoading$ | async) {
               <fpc-spinner size="sm" />
             } @else if (summary$ | async; as summary) {
-              {{ summary.openOverdueTotal | fpcMoney }}
+              {{ summary.openOverdueTotal | fpcMoney: summary.currency }}
             }
           </span>
         </fpc-summary-card>
@@ -75,11 +85,14 @@
             @if (summaryLoading$ | async) {
               <fpc-spinner size="sm" />
             } @else if (summary$ | async; as summary) {
-              {{ summary.unbilledTotal | fpcMoney }}
+              {{ summary.unbilledTotal | fpcMoney: summary.currency }}
             }
           </span>
         </fpc-summary-card>
       </fpc-summary-bar>
+      @if (summary$ | async; as summary) {
+        <framework-fx-notice [unconverted]="summary.unconverted" />
+      }
 
       <!-- Summary first: it is the same for both tabs (user, 2026-10-29). -->
       <fpc-tab-group
@@ -154,6 +167,7 @@
             @if (statisticsError$ | async; as err) {
               <fpc-alert flush variant="danger" [message]="err" />
             }
+            <framework-fx-notice [unconverted]="statisticsUnconverted()" />
 
             <fpc-panel-grid [columns]="1" [bordered]="false">
               <fpc-panel [title]="turnoverChartTitle">
@@ -418,7 +432,7 @@
             @if (supplierSummaryLoading$ | async) {
               <fpc-spinner size="sm" />
             } @else if (supplierSummary(); as summary) {
-              {{ summary.openGross | fpcMoney }}
+              {{ summary.openGross | fpcMoney: summary.currency }}
             }
           </span>
         </fpc-summary-card>
@@ -427,11 +441,12 @@
             @if (supplierSummaryLoading$ | async) {
               <fpc-spinner size="sm" />
             } @else if (supplierSummary(); as summary) {
-              {{ summary.totalGross | fpcMoney }}
+              {{ summary.totalGross | fpcMoney: summary.currency }}
             }
           </span>
         </fpc-summary-card>
       </fpc-summary-bar>
+      <framework-fx-notice [unconverted]="supplierSummary()?.unconverted" />
 
       <!-- Summary first: it is the same for both tabs (user, 2026-10-29). -->
       <fpc-tab-group
@@ -691,7 +706,7 @@
         variant="info"
         i18n-message="@@featureAdminBilling-refundCustomerCredit"
         message="Customer credit on this invoice: {{
-          customerCredit(refundInvoice) | fpcMoney
+          customerCredit(refundInvoice) | fpcMoney: refundInvoice.currency
         }}. Record the money paid back to the customer."
       />
     }
@@ -965,14 +980,14 @@
                 <tr>
                   <td class="text-break">{{ line.description }}</td>
                   <td class="text-end text-nowrap">{{ line.quantity | number: '1.0-2' }}</td>
-                  <td class="text-end text-nowrap">{{ line.unitPriceNet | fpcMoney }}</td>
-                  <td class="text-end text-nowrap">{{ line.lineNet | fpcMoney }}</td>
+                  <td class="text-end text-nowrap">{{ line.unitPriceNet | fpcMoney: detail.currency }}</td>
+                  <td class="text-end text-nowrap">{{ line.lineNet | fpcMoney: detail.currency }}</td>
                   <td class="text-end">
-                    <span class="text-nowrap">{{ line.lineTax | fpcMoney }}</span>
+                    <span class="text-nowrap">{{ line.lineTax | fpcMoney: detail.currency }}</span>
                     <br />
                     <small class="text-body-secondary">{{ line.taxRate | number: '1.0-1' }}%</small>
                   </td>
-                  <td class="text-end text-nowrap">{{ line.lineGross | fpcMoney }}</td>
+                  <td class="text-end text-nowrap">{{ line.lineGross | fpcMoney: detail.currency }}</td>
                 </tr>
               }
             </tbody>
@@ -1390,6 +1405,7 @@
     <framework-pricing-totals-summary
       variant="primary"
       [summary]="draftTotalsSummary(editSupplierInvoiceId ? editSupplierLineItems : editLineItems)"
+      [currency]="editDocumentCurrency"
     ></framework-pricing-totals-summary>
     <div class="d-flex justify-content-end gap-2 w-100">
       <fpc-button
@@ -1597,6 +1613,21 @@
           controlClass="mb-2"
         />
       </fpc-form-field>
+      @if (!isSupplierTarget(target)) {
+        <fpc-form-field
+          [forId]="prefix + 'LineCostCenter' + i"
+          i18n-label="@@featureAdminInvoices-lineCostCenter"
+          label="Cost center (internal)"
+          i18n-hint="@@featureAdminInvoices-lineCostCenterHint"
+          hint="Internal controlling only, never printed. Empty uses the project, plan or default cost center."
+        >
+          <framework-cost-center-select
+            [inputId]="prefix + 'LineCostCenter' + i"
+            [(costCenterId)]="line.costCenterId"
+            data-testid="invoice-line-cost-center"
+          />
+        </fpc-form-field>
+      }
       <div class="row g-2">
         <div class="col-sm-6">
           <fpc-form-field
@@ -1692,7 +1723,9 @@
             @if (accountingEnabled()) {
               <span i18n="@@featureAdminSupplierInvoices-lineAccounting">Accounting</span>
             } @else {
-              <span i18n="@@featureAdminSupplierInvoices-lineStockArticle">Stock article</span>
+              <span i18n="@@featureAdminSupplierInvoices-lineStockArticleCostCenter"
+                >Stock article and cost center</span
+              >
             }
           </fpc-button>
           @if (line.accountingOpen) {
@@ -1709,6 +1742,19 @@
                   [(selectedArticleId)]="line.inventoryArticleId"
                   (articlePicked)="onSupplierLineArticlePicked(line, $event)"
                   data-testid="supplier-line-article-select"
+                />
+              </fpc-form-field>
+              <fpc-form-field
+                [forId]="prefix + 'LineCostCenter' + i"
+                i18n-label="@@featureAdminSupplierInvoices-lineCostCenter"
+                label="Cost center (internal)"
+                i18n-hint="@@featureAdminSupplierInvoices-lineCostCenterHint"
+                hint="Empty uses the supplier's or the default cost center."
+              >
+                <framework-cost-center-select
+                  [inputId]="prefix + 'LineCostCenter' + i"
+                  [(costCenterId)]="line.costCenterId"
+                  data-testid="supplier-line-cost-center"
                 />
               </fpc-form-field>
               @if (accountingEnabled()) {
@@ -1771,7 +1817,10 @@
     </div>
     @if (itemCount > 1) {
       <div class="mt-2">
-        <framework-pricing-totals-summary [summary]="lineItemSummary(line)"></framework-pricing-totals-summary>
+        <framework-pricing-totals-summary
+          [summary]="lineItemSummary(line)"
+          [currency]="draftCurrency(target)"
+        ></framework-pricing-totals-summary>
       </div>
     }
   </fpc-item-card>

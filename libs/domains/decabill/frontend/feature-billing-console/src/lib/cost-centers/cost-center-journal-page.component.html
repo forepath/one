@@ -1,0 +1,288 @@
+<div class="accounting-page border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="cost-center-journal-page">
+  <fpc-page-header [title]="pageTitle">
+    <framework-cost-centers-tenant-switch fpcPageHeaderContext />
+  </fpc-page-header>
+  <framework-cost-centers-nav active="journal" />
+  <fpc-summary-bar [columns]="4" data-testid="cost-center-journal-summary">
+    <fpc-summary-card icon="journal-text" [label]="bookingsCountLabel" [value]="bookingsCount()" />
+    <fpc-summary-card icon="graph-up-arrow" [label]="incomeLabel" [value]="money(bookings().data?.income)" />
+    <fpc-summary-card icon="graph-down-arrow" [label]="expenseLabel" [value]="money(bookings().data?.expense)" />
+    <fpc-summary-card
+      icon="calculator"
+      [label]="resultLabel"
+      [tone]="(result() ?? 0) < 0 ? 'danger' : 'success'"
+      [value]="money(result())"
+    />
+  </fpc-summary-bar>
+  <framework-fx-notice [unconverted]="bookings().data?.unconverted" />
+
+  @if (exportError(); as error) {
+    <fpc-alert [flush]="true" variant="danger" [message]="error" />
+  }
+  <fpc-data-table
+    class="flex-grow-1 min-h-0"
+    [ariaLabel]="pageTitle"
+    [columns]="columns"
+    [rows]="bookings().data?.items ?? []"
+    paging="server"
+    [total]="bookings().data?.total ?? 0"
+    [(page)]="paging.page"
+    [(pageSize)]="paging.pageSize"
+    [(query)]="paging.search"
+    [searchPlaceholder]="searchPlaceholder"
+    persistKey="decabill-cost-center-journal"
+    showFilterButton
+    [(filtersOpen)]="filtersOpen"
+    [filtersActive]="filtersActive()"
+    (filtersApplied)="applyFilters()"
+    (filtersCleared)="clearFilters()"
+    [loading]="bookings().loading"
+    refreshable
+    (refresh)="paging.reload()"
+    [error]="bookings().error"
+    [rowMenu]="rowMenu"
+    (rowAction)="onRowAction($event.row, $event.item.id)"
+    emptyIcon="journal-text"
+    data-testid="cost-center-journal-table"
+  >
+    @if (!readOnly()) {
+      <fpc-button
+        fpcDataTableToolbar
+        variant="primary"
+        iconOnly
+        [disabled]="mutating()"
+        [title]="reallocateLabel"
+        [ariaLabel]="reallocateLabel"
+        (clicked)="openReallocate()"
+        data-testid="cost-center-journal-reallocate"
+      >
+        <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+      </fpc-button>
+    }
+    <fpc-button
+      fpcDataTableToolbar
+      variant="secondary"
+      iconOnly
+      [loading]="exporting()"
+      [title]="exportLabel"
+      [ariaLabel]="exportLabel"
+      (clicked)="exportCsv()"
+      data-testid="cost-center-journal-export"
+    >
+      <i class="bi bi-filetype-csv" aria-hidden="true"></i>
+    </fpc-button>
+
+    <fpc-form-field
+      fpcDataTableFilters
+      forId="ccJournalCenter"
+      i18n-label="@@featureCostCenterJournal-costCenter"
+      label="Cost center"
+    >
+      <fpc-form-control
+        controlType="select"
+        controlId="ccJournalCenter"
+        [(ngModel)]="draft.costCenterId"
+        name="ccJournalCenter"
+      >
+        <option value="" i18n="@@featureCostCenterJournal-any">Any</option>
+        <option [value]="unassigned">{{ unassignedLabel }}</option>
+        @for (center of centerOptions(); track center.id) {
+          <option [value]="center.id">{{ center.number }} {{ center.name }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+    <fpc-form-field
+      fpcDataTableFilters
+      forId="ccJournalDirection"
+      i18n-label="@@featureCostCenterJournal-direction"
+      label="Type"
+    >
+      <fpc-form-control
+        controlType="select"
+        controlId="ccJournalDirection"
+        [(ngModel)]="draft.direction"
+        name="ccJournalDirection"
+      >
+        <option value="" i18n="@@featureCostCenterJournal-any">Any</option>
+        @for (direction of directions; track direction) {
+          <option [value]="direction">{{ directionLabel(direction) }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+    <fpc-form-field
+      fpcDataTableFilters
+      forId="ccJournalSource"
+      i18n-label="@@featureCostCenterJournal-source"
+      label="Source"
+    >
+      <fpc-form-control
+        controlType="select"
+        controlId="ccJournalSource"
+        [(ngModel)]="draft.sourceType"
+        name="ccJournalSource"
+      >
+        <option value="" i18n="@@featureCostCenterJournal-any">Any</option>
+        @for (source of sources; track source) {
+          <option [value]="source">{{ sourceLabel(source) }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+    <fpc-form-field
+      fpcDataTableFilters
+      forId="ccJournalOrigin"
+      i18n-label="@@featureCostCenterJournal-origin"
+      label="Assigned by"
+    >
+      <fpc-form-control
+        controlType="select"
+        controlId="ccJournalOrigin"
+        [(ngModel)]="draft.origin"
+        name="ccJournalOrigin"
+      >
+        <option value="" i18n="@@featureCostCenterJournal-any">Any</option>
+        @for (origin of origins; track origin) {
+          <option [value]="origin">{{ originLabel(origin) }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+    <fpc-form-field fpcDataTableFilters forId="ccJournalFrom" i18n-label="@@featureCostCenters-from" label="From">
+      <fpc-form-control controlId="ccJournalFrom" inputType="date" [(ngModel)]="draft.from" name="ccJournalFrom" />
+    </fpc-form-field>
+    <fpc-form-field fpcDataTableFilters forId="ccJournalTo" i18n-label="@@featureCostCenters-to" label="To">
+      <fpc-form-control controlId="ccJournalTo" inputType="date" [(ngModel)]="draft.to" name="ccJournalTo" />
+    </fpc-form-field>
+
+    <span fpcDataTableEmpty>
+      <fpc-empty-state
+        size="sm"
+        icon="journal-text"
+        i18n-message="@@featureCostCenterJournal-empty"
+        message="No bookings. Issued invoices, credit notes and supplier invoices are booked onto cost centers automatically."
+      />
+    </span>
+  </fpc-data-table>
+</div>
+
+<fpc-modal [(open)]="reallocateOpen" [title]="reallocateLabel" data-testid="cost-center-reallocate-modal">
+  @if (mutationError(); as error) {
+    <fpc-alert variant="danger" [message]="error" />
+  }
+  <p class="small text-body-secondary" i18n="@@featureCostCenterJournal-reallocateHint">
+    Moves an amount from one cost center to another (internal transfer); both bookings are reversible together.
+  </p>
+  <div class="row g-3 mb-3">
+    <div class="col-sm-6">
+      <fpc-form-field
+        forId="ccReallocFrom"
+        i18n-label="@@featureCostCenterJournal-fromCenter"
+        label="From cost center"
+        required
+      >
+        <framework-cost-center-select
+          inputId="ccReallocFrom"
+          [costCenterId]="reallocation.fromCostCenterId || null"
+          (costCenterIdChange)="reallocation.fromCostCenterId = $event ?? ''"
+          [viewTenantId]="viewTenantId()"
+          [emptyLabel]="searchCostCenterLabel"
+          data-testid="cost-center-reallocate-from"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-sm-6">
+      <fpc-form-field
+        forId="ccReallocTo"
+        i18n-label="@@featureCostCenterJournal-toCenter"
+        label="To cost center"
+        required
+      >
+        <framework-cost-center-select
+          inputId="ccReallocTo"
+          [costCenterId]="reallocation.toCostCenterId || null"
+          (costCenterIdChange)="reallocation.toCostCenterId = $event ?? ''"
+          [viewTenantId]="viewTenantId()"
+          [emptyLabel]="searchCostCenterLabel"
+          data-testid="cost-center-reallocate-to"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-sm-4">
+      <fpc-form-field forId="ccReallocDate" i18n-label="@@featureCostCenterJournal-date" label="Date" required>
+        <fpc-form-control
+          controlId="ccReallocDate"
+          inputType="date"
+          [(ngModel)]="reallocation.date"
+          name="ccReallocDate"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-sm-4">
+      <fpc-form-field forId="ccReallocDirection" i18n-label="@@featureCostCenterJournal-direction" label="Type">
+        <fpc-form-control
+          controlType="select"
+          controlId="ccReallocDirection"
+          [(ngModel)]="reallocation.direction"
+          name="ccReallocDirection"
+        >
+          @for (direction of directions; track direction) {
+            <option [value]="direction">{{ directionLabel(direction) }}</option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+    </div>
+    <div class="col-sm-4">
+      <fpc-form-field
+        forId="ccReallocAmount"
+        i18n-label="@@featureCostCenterJournal-amount"
+        label="Amount (net)"
+        [hint]="amountHint()"
+        required
+      >
+        <fpc-form-control
+          controlId="ccReallocAmount"
+          inputType="number"
+          [(ngModel)]="reallocation.amount"
+          name="ccReallocAmount"
+          data-testid="cost-center-reallocate-amount"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+  <fpc-form-field
+    forId="ccReallocDescription"
+    i18n-label="@@featureCostCenterJournal-description"
+    label="Reason"
+    required
+  >
+    <fpc-form-control
+      controlId="ccReallocDescription"
+      [(ngModel)]="reallocation.description"
+      name="ccReallocDescription"
+      [maxLength]="255"
+      data-testid="cost-center-reallocate-description"
+    />
+  </fpc-form-field>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="mutating() || !reallocationValid()"
+      [loading]="mutating()"
+      (clicked)="submitReallocation()"
+      data-testid="cost-center-reallocate-save"
+      i18n="@@featureCostCenterJournal-book"
+      >Book</fpc-button
+    >
+  </div>
+</fpc-modal>
+
+<fpc-confirm-dialog
+  [(open)]="confirmReverseOpen"
+  i18n-title="@@featureCostCenterJournal-reverseTitle"
+  title="Reverse reallocation?"
+  [message]="mutationError() ?? reverseMessage"
+  [confirmLabel]="reverseLabel"
+  danger
+  [busy]="mutating()"
+  (confirmed)="runReverse()"
+/>

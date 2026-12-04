@@ -282,6 +282,7 @@
             <span
               fpcSidebarPopoverTrigger
               class="sidebar__item sidebar__item--mode border-top position-relative"
+              [class.sidebar__item--mode-admin]="consoleMode() === 'admin'"
               data-testid="sidebar-mode"
               tabindex="0"
               role="button"

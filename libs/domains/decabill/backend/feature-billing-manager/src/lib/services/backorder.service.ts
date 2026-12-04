@@ -1,4 +1,5 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 
 import type { BackorderResponseDto } from '../dto/backorder-response.dto';
 import { BackorderEntity, BackorderStatus } from '../entities/backorder.entity';
@@ -40,16 +41,19 @@ import {
 } from '../utils/provider-server-type.utils';
 import {
   BILLING_BASE_PRICE_CONFIG_KEY,
+  ignoreProviderPriceUnavailable,
   resolvePeriodTotalPrice,
   resolveServerTypePriceMonthly,
 } from '../utils/server-type-billing.utils';
 import { generateSshKeyPair } from '../utils/ssh-key.utils';
+import { resolvePeriodTotalPriceInCurrency } from '../utils/subscription-period-price-display.util';
 
 import { AvailabilityService } from './availability.service';
 import { BillingScheduleService } from './billing-schedule.service';
 import { CloudInitConfigService } from './cloud-init-config.service';
 import { CloudInitDispatchService } from './cloud-init-dispatch.service';
 import { CloudflareDnsService } from './cloudflare-dns.service';
+import { CustomerCurrencyService } from './customer-currency.service';
 import { HostnameReservationService } from './hostname-reservation.service';
 import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import { PricingService } from './pricing.service';
@@ -57,6 +61,7 @@ import { ProviderCatalogDispatchService } from './provider-catalog-dispatch.serv
 import { ProviderRegistryService } from './provider-registry.service';
 import { ProviderServerTypesService } from './provider-server-types.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
+import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
 import { SubscriptionPeriodChargeService } from './subscription-period-charge.service';
 import { TaxCalculationService } from './tax-calculation.service';
 
@@ -84,6 +89,8 @@ export class BackorderService {
     private readonly cloudInitDispatchService: CloudInitDispatchService,
     private readonly providerCatalogDispatchService: ProviderCatalogDispatchService,
     private readonly providerRegistry: ProviderRegistryService,
+    @Optional() private readonly customerCurrencyService?: CustomerCurrencyService,
+    @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
   ) {}
 
   async create(data: {
@@ -297,6 +304,25 @@ export class BackorderService {
       }
     }
 
+    // The subscription bills in the customer's billing currency at fulfillment (priced before anything is written).
+    const currency = normalizeCurrency(await this.customerCurrencyService?.resolve(backorder.userId));
+    let itemConfigSnapshot: Record<string, unknown> = { ...effectiveConfig };
+
+    if (currency !== DEFAULT_CURRENCY) {
+      if (!this.subscriptionCurrencyPricing) {
+        throw new BadRequestException(`Subscriptions in ${currency} are not available`);
+      }
+
+      itemConfigSnapshot = (
+        await this.subscriptionCurrencyPricing.prepareOrderConfig({
+          plan,
+          currency,
+          configSnapshot: itemConfigSnapshot,
+          serviceType,
+        })
+      ).configSnapshot;
+    }
+
     const schedule = this.billingScheduleService.calculateSchedule(
       plan.billingIntervalType,
       plan.billingIntervalValue,
@@ -309,11 +335,12 @@ export class BackorderService {
       currentPeriodStart: schedule.currentPeriodStart,
       currentPeriodEnd: schedule.currentPeriodEnd,
       nextBillingAt: schedule.nextBillingAt,
+      ...(currency !== DEFAULT_CURRENCY ? { currency } : {}),
     });
     const baseItem = await this.subscriptionItemsRepository.create({
       subscriptionId: subscription.id,
       serviceTypeId: plan.serviceTypeId,
-      configSnapshot: { ...effectiveConfig },
+      configSnapshot: itemConfigSnapshot,
     });
 
     if (provider && this.providerCatalogDispatchService.requiresProvisioning(provider)) {
@@ -413,6 +440,31 @@ export class BackorderService {
     const resolvedServiceType =
       serviceType ?? (await this.serviceTypesRepository.findByIdOrThrow(resolvedPlan.serviceTypeId));
     const taxContext = await this.invoiceTaxContextService.resolveForUser(row.userId);
+    // A backorder becomes a subscription in the customer's billing currency: price it like a new order in it.
+    const currency = normalizeCurrency(await this.customerCurrencyService?.resolve(row.userId));
+    const computeOptions = {
+      taxTreatment: taxContext.treatment,
+      forceChargeNonEuIssuerEuB2b: taxContext.forceChargeNonEuIssuerEuB2b,
+    };
+
+    if (currency !== DEFAULT_CURRENCY) {
+      return this.toResponse(
+        row,
+        resolvedPlan.name,
+        currency,
+        await resolvePeriodTotalPriceInCurrency({
+          currency,
+          plan: resolvedPlan,
+          items: [{ configSnapshot: row.requestedConfigSnapshot ?? {}, serviceType: resolvedServiceType }],
+          subscriptionCurrencyPricing: this.subscriptionCurrencyPricing,
+          providerServerTypesService: this.providerServerTypesService,
+          taxCalculationService: this.taxCalculationService,
+          computeOptions,
+        }),
+      );
+    }
+
+    // Display only: no period price when the provider price has no exchange rate (instead of failing the response).
     const periodTotalPrice = await resolvePeriodTotalPrice(
       resolvedPlan,
       this.pricingService,
@@ -421,19 +473,25 @@ export class BackorderService {
       {
         configSnapshot: row.requestedConfigSnapshot,
         serviceType: resolvedServiceType,
-        computeOptions: {
-          taxTreatment: taxContext.treatment,
-          forceChargeNonEuIssuerEuB2b: taxContext.forceChargeNonEuIssuerEuB2b,
-        },
+        computeOptions,
       },
-    );
+    ).catch(ignoreProviderPriceUnavailable);
 
+    return this.toResponse(row, resolvedPlan.name, DEFAULT_CURRENCY, periodTotalPrice);
+  }
+
+  private toResponse(
+    row: BackorderEntity,
+    planName: string,
+    currency: string,
+    periodTotalPrice: number | undefined,
+  ): BackorderResponseDto {
     return {
       id: row.id,
       userId: row.userId,
       serviceTypeId: row.serviceTypeId,
       planId: row.planId,
-      planName: resolvedPlan.name,
+      planName,
       status: row.status,
       failureReason: row.failureReason,
       requestedConfigSnapshot: row.requestedConfigSnapshot ?? {},
@@ -441,6 +499,7 @@ export class BackorderService {
       preferredAlternatives: row.preferredAlternatives ?? {},
       retryAfter: row.retryAfter,
       periodTotalPrice,
+      currency,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     };

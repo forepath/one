@@ -29,6 +29,7 @@ import {
 } from 'class-validator';
 
 import { TaxCategory } from '../../constants/tax-category.constants';
+import { IsKnownCurrency } from '../../utils/known-currency.validator';
 import {
   INVENTORY_ARTICLE_UNITS,
   INVENTORY_LABEL_KINDS,
@@ -384,8 +385,7 @@ class InventoryArticleFieldsDto {
   salesPriceNet?: number | null;
 
   @IsOptional()
-  @IsString()
-  @Matches(/^[A-Z]{3}$/, { message: 'Currency must be an ISO 4217 code' })
+  @IsKnownCurrency()
   currency?: string;
 
   @IsOptional()

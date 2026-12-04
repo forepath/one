@@ -35,6 +35,8 @@ Decabill provides a complete set of capabilities for subscription billing, invoi
 - **Projects** Customer-assigned work tracking with admin CRUD and billable time
 - **Project Board** Live ticket board with swimlanes and WebSocket updates
 - **[Accounting](./accounting.md)** Double-entry books per national standard, bank / processor statement import and reconciliation, VAT returns, statements, assets, DATEV / GoBD / FEC / SAF-T exports
+- **[Cost accounting](./cost-accounting.md)** Cost centers with hierarchy, defaults chain, budgets, reallocations and allocation keys; internal only, exported to DATEV as KOST1
+- **[Multi-currency](./multi-currency.md)** Customer billing currency, explicit or ECB-derived prices per currency, frozen subscription prices, per-currency invoices, converted reports, exchange rates and a landing currency switch (EUR by default)
 - **[E-invoice formats](./e-invoice-formats.md)** Factur-X profiles, XRechnung (CII/UBL), Peppol BIS 3.0 and UBL EN 16931 per issuer default or customer
 - **[Inventory](./inventory.md)** Warehouses, compartments, articles with barcodes, signed movement documents, and withdrawal requests from offers, invoices and subscriptions
 - **[Ticket attachments](./ticket-attachments.md)** Upload, list, download, and file-explorer integration for project ticket files
@@ -217,6 +219,30 @@ Admin dashboard of a tenant's key figures across customers, receivables, payable
 - Summary bar, revenue and expense chart and per-area figures for a selectable period
 - Tenant switch and an "All tenants" view with combined numbers and a per-tenant comparison (`TENANTS_ALLOW_GLOBAL_VIEWS`)
 - Tenant-scoped queries per tenant; admin role and `billing:admin` scope required
+
+### [Cost accounting](./cost-accounting.md)
+
+Internal controlling with cost centers (Kostenstellen): income and expenses of customer invoices, supplier invoices, cost of goods, collection commission and accounting entries booked onto cost centers in their own ledger.
+
+**Key Capabilities**:
+
+- Defaults chain: explicit line, project, addon, service plan, inventory article, supplier, tenant default (resolved at booking time; rebuild re-resolves a period)
+- Hierarchy with roll-up totals, yearly budgets (prorated in statistics), journal with CSV export and statistics
+- Manual reallocations and allocation keys (step ladder, monthly runs with preview, reversible, optional automatic run)
+- Tenant switch and read-only "All tenants" view (`TENANTS_ALLOW_GLOBAL_VIEWS`); never on customer documents; DATEV KOST1; PAT scope `cost_centers:admin`
+
+### [Multi-currency](./multi-currency.md)
+
+Sell, bill and report in several currencies; EUR stays the default wherever no currency is set, so EUR-only installations are unchanged.
+
+**Key Capabilities**:
+
+- Known currencies only (active ISO 4217 with minor units) in every input and API
+- Billing currency on the customer profile (tenant default for new profiles), changeable only while nothing is open
+- Explicit prices per currency for plans, addons, meters and fixed promotions, otherwise derived from EUR at the ECB rate
+- Subscription prices frozen at order time, invoices per currency, Stripe minor units and minimums per currency
+- Reports, dashboards and accounting converted into the functional currency (missing rates named, never estimated); one functional currency per set of books; VAT returns in the VAT currency
+- Exchange rates screen (ECB + manual) and a visitor currency switch on the landing pages (footer; all prices converted)
 
 ### [Action Center](./action-center.md)
 

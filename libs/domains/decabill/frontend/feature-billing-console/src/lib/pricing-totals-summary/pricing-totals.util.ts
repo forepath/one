@@ -13,7 +13,10 @@ export interface PricingTotalsSummary {
 
 export interface PricingTotalsLeadingRow {
   label: string;
-  amount: number;
+  /** `null` with `unavailable` (no price in the currency). */
+  amount: number | null;
+  /** No price in the summary currency: shows a hint instead of an amount. */
+  unavailable?: boolean;
   strong?: boolean;
   invalid?: boolean;
   invalidLabel?: string;
@@ -24,8 +27,9 @@ function roundMoney(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-export function formatPricingCurrencyAmount(amount: number): string {
-  return formatBillingMoney(amount);
+/** Amount in the summary currency (EUR when none is given). */
+export function formatPricingCurrencyAmount(amount: number | null, currency?: string | null): string {
+  return formatBillingMoney(amount, currency);
 }
 
 export function buildPricingTotalsSummary(input: {

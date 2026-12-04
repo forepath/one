@@ -34,6 +34,11 @@ export class SpoolJobFailedError extends Error {
   }
 }
 
+/** Message of a failed or still running spool job (shown instead of a generic download error); `null` otherwise. */
+export function spoolJobErrorMessage(error: unknown): string | null {
+  return error instanceof SpoolJobFailedError || error instanceof SpoolJobPendingError ? error.message : null;
+}
+
 /**
  * Central spooler (admin printouts and document sends run as background jobs). `spoolAndDownload` turns a spool
  * request into the finished file, so pages that used to download a PDF directly keep working unchanged.

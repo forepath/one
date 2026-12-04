@@ -1,5 +1,6 @@
 import { Public } from '@forepath/identity/backend';
-import { Controller, Get, NotFoundException, ParseIntPipe, Query } from '@nestjs/common';
+import { isKnownCurrency, normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import { BadRequestException, Controller, Get, NotFoundException, ParseIntPipe, Query } from '@nestjs/common';
 
 import { toApiServiceTypeId } from '../constants/service-type-id.constants';
 import { mapEffectiveDocumentTermsToResponse } from '../dto/document-terms.dto';
@@ -7,6 +8,7 @@ import { PublicServicePlanOfferingDto } from '../dto/public-service-plan-offerin
 import { ServicePlanEntity } from '../entities/service-plan.entity';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { BillingDocumentTermsConfigService } from '../services/billing-document-terms-config.service';
+import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { InvoiceTaxContextService } from '../services/invoice-tax-context.service';
 import { PricingService } from '../services/pricing.service';
 import { ProviderServerTypesService } from '../services/provider-server-types.service';
@@ -34,13 +36,18 @@ export class PublicServicePlanOfferingsController {
     private readonly withdrawalPolicyService: WithdrawalPolicyService,
     private readonly providerServerTypesService: ProviderServerTypesService,
     private readonly documentTermsConfig: BillingDocumentTermsConfigService,
+    private readonly customerCatalogPricing: CustomerCatalogPricingService,
   ) {}
 
   /**
    * Single active offering with the lowest customer total price (for "from …" copy). Tie-break: lexicographic plan id.
    */
   @Get('cheapest')
-  async getCheapest(@Query('serviceTypeId') serviceTypeId?: string): Promise<PublicServicePlanOfferingDto> {
+  async getCheapest(
+    @Query('serviceTypeId') serviceTypeId?: string,
+    @Query('currency') currency?: string,
+  ): Promise<PublicServicePlanOfferingDto> {
+    const code = this.resolveCurrency(currency);
     const rows = await this.servicePlansRepository.findAllActiveWithServiceType(serviceTypeId);
 
     if (rows.length === 0) {
@@ -48,13 +55,16 @@ export class PublicServicePlanOfferingsController {
     }
 
     const computeOptions = await this.resolveIssuerComputeOptions();
-    const offerings = await Promise.all(rows.map((row) => this.mapToOffering(row, computeOptions)));
-    let bestOffering = offerings[0];
-    let bestPrice = bestOffering.totalGrossFrom ?? bestOffering.totalGross;
+    const offerings = await Promise.all(rows.map((row) => this.mapToOffering(row, computeOptions, code)));
+    // Offerings without a price in the currency are only returned when none has one.
+    const priced = offerings.filter((offering) => !offering.priceUnavailable);
+    const candidates = priced.length > 0 ? priced : offerings;
+    let bestOffering = candidates[0];
+    let bestPrice = bestOffering.totalGrossFrom ?? bestOffering.totalGross ?? 0;
 
-    for (let i = 1; i < offerings.length; i++) {
-      const offering = offerings[i];
-      const price = offering.totalGrossFrom ?? offering.totalGross;
+    for (let i = 1; i < candidates.length; i++) {
+      const offering = candidates[i];
+      const price = offering.totalGrossFrom ?? offering.totalGross ?? 0;
 
       if (price < bestPrice || (price === bestPrice && offering.id < bestOffering.id)) {
         bestPrice = price;
@@ -70,7 +80,9 @@ export class PublicServicePlanOfferingsController {
     @Query('limit', new ParseIntPipe({ optional: true })) limit?: number,
     @Query('offset', new ParseIntPipe({ optional: true })) offset?: number,
     @Query('serviceTypeId') serviceTypeId?: string,
+    @Query('currency') currency?: string,
   ): Promise<PublicServicePlanOfferingDto[]> {
+    const code = this.resolveCurrency(currency);
     const rawLimit = limit ?? DEFAULT_LIMIT;
     const take = Math.min(Math.max(Number.isFinite(rawLimit) ? rawLimit : DEFAULT_LIMIT, 1), MAX_LIMIT);
     const rawOffset = offset ?? 0;
@@ -78,7 +90,27 @@ export class PublicServicePlanOfferingsController {
     const rows = await this.servicePlansRepository.findActiveWithServiceType(take, skip, serviceTypeId);
     const computeOptions = await this.resolveIssuerComputeOptions();
 
-    return Promise.all(rows.map((row) => this.mapToOffering(row, computeOptions)));
+    return Promise.all(rows.map((row) => this.mapToOffering(row, computeOptions, code)));
+  }
+
+  /**
+   * Price currency of the response: a known ISO 4217 code from `?currency=` (case-insensitive), otherwise the tenant
+   * default customer currency (`BILLING_DEFAULT_CURRENCY`, EUR when unset).
+   *
+   * @throws BadRequestException for an unknown currency code.
+   */
+  private resolveCurrency(currency: string | undefined): string {
+    if (currency === undefined || currency === null || String(currency).trim() === '') {
+      return this.customerCatalogPricing.tenantDefaultCurrency();
+    }
+
+    const code = normalizeCurrency(currency);
+
+    if (!isKnownCurrency(code)) {
+      throw new BadRequestException(`Unknown currency ${code}`);
+    }
+
+    return code;
   }
 
   private async resolveIssuerComputeOptions() {
@@ -93,10 +125,13 @@ export class PublicServicePlanOfferingsController {
   private async mapToOffering(
     row: ServicePlanEntity,
     computeOptions: Awaited<ReturnType<PublicServicePlanOfferingsController['resolveIssuerComputeOptions']>>,
+    currency: string,
   ): Promise<PublicServicePlanOfferingDto> {
     const taxCategory = resolvePlanTaxCategory(row);
+    // Net plan price in the requested currency (explicit, else derived from EUR; EUR unchanged; null without rate).
+    const netPrice = await this.customerCatalogPricing.planPrice(row, currency);
     const pricingWithTax = enrichPricingWithTax(
-      this.pricingService.calculate(row),
+      { ...this.pricingService.calculate(row), totalPrice: netPrice ?? 0 },
       taxCategory,
       this.taxCalculationService,
       computeOptions,
@@ -118,10 +153,17 @@ export class PublicServicePlanOfferingsController {
         allowedServerTypes,
         providerDefaults,
       );
+      const lowestNet =
+        lowestBase != null
+          ? await this.customerCatalogPricing.deriveAmount(
+              this.pricingService.calculate(row, lowestBase).totalPrice,
+              currency,
+            )
+          : null;
 
-      if (lowestBase != null) {
+      if (lowestNet != null && netPrice != null) {
         const fromPricing = enrichPricingWithTax(
-          this.pricingService.calculate(row, lowestBase),
+          { ...this.pricingService.calculate(row, lowestBase ?? undefined), totalPrice: lowestNet },
           taxCategory,
           this.taxCalculationService,
           computeOptions,
@@ -147,9 +189,11 @@ export class PublicServicePlanOfferingsController {
       billingIntervalValue: row.billingIntervalValue,
       billInAdvance: row.billInAdvance === true,
       autoRecalculatePriceDaily: row.autoRecalculatePriceDaily === true,
-      totalPrice: pricingWithTax.totalPrice,
-      totalGross: pricingWithTax.totalGross,
+      currency,
+      totalPrice: netPrice === null ? null : pricingWithTax.totalPrice,
+      totalGross: netPrice === null ? null : pricingWithTax.totalGross,
       taxRate: pricingWithTax.taxRate,
+      ...(netPrice === null ? { priceUnavailable: true } : {}),
       ...(totalPriceFrom != null ? { totalPriceFrom } : {}),
       ...(totalGrossFrom != null ? { totalGrossFrom } : {}),
       orderingHighlights: row.orderingHighlights ?? [],

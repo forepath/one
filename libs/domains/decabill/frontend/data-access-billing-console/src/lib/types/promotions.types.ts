@@ -1,4 +1,5 @@
 import type { ListParams } from './billing.types';
+import type { CatalogCurrencyPrice, CatalogPrice } from './catalog-prices.types';
 
 export type PromotionAdvantageType = 'fixed_amount_net' | 'free_days' | 'free_billing_periods';
 export type PromotionRedemptionContext = 'new' | 'existing';
@@ -43,6 +44,8 @@ export interface RedeemPromotionRequest {
   redemptionContext: PromotionRedemptionContext;
   subscriptionId: string;
   benefitStartsAt?: string;
+  /** Currency of the validation response; the API rejects it when the subscription bills in another currency. */
+  currency?: string;
 }
 
 export interface PromotionRedemptionResponse {
@@ -92,6 +95,10 @@ export interface AdminPromotionResponse {
   redemptionCount: number;
   createdAt: string;
   updatedAt: string;
+  /** Fixed-amount promotions: explicit amounts in currencies other than EUR. */
+  prices?: CatalogPrice[];
+  /** Fixed-amount promotions: effective amount per relevant currency (explicit or derived; null without rate). */
+  currencyPrices?: CatalogCurrencyPrice[];
 }
 
 export interface CreateAdminPromotionDto {
@@ -107,6 +114,8 @@ export interface CreateAdminPromotionDto {
   advantageConfig: Record<string, unknown>;
   applicablePlanIds?: string[];
   subscriptionEligibility: PromotionSubscriptionEligibility;
+  /** Fixed-amount promotions only: explicit amounts in other currencies (replaces all when sent). */
+  prices?: CatalogPrice[];
 }
 
 export type UpdateAdminPromotionDto = CreateAdminPromotionDto;

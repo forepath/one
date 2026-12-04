@@ -365,4 +365,132 @@ describe('MeterService', () => {
 
     await expect(service.isPlanMeterAttached('plan-1', 'st-1', 'meter-1')).resolves.toBe(true);
   });
+
+  describe('currency prices of meter overrides', () => {
+    const catalogPrices = {
+      validatePrice: jest.fn((_type: string, currency: string, amount: number) => ({
+        currency: currency.toUpperCase(),
+        amount,
+      })),
+      replaceAll: jest.fn().mockResolvedValue([]),
+      deleteForTarget: jest.fn().mockResolvedValue(undefined),
+      listForTargets: jest.fn().mockResolvedValue(new Map()),
+    };
+    const withPrices = new MeterService(
+      metersRepository as never,
+      servicePlanMetersRepository as never,
+      addonMetersRepository as never,
+      serviceTypeMetersRepository as never,
+      usageRecordsRepository as never,
+      billingNotificationPublisher as never,
+      addonModuleRegistry as never,
+      providerRegistry as never,
+      billingSearchIndexService as never,
+      catalogPrices as never,
+    );
+    const link = {
+      id: 'link-1',
+      servicePlanId: 'plan-1',
+      meterId: 'meter-1',
+      unitPriceNet: '0.02',
+      includedUsage: null,
+      source: 'manual',
+      required: false,
+      meter: catalogMeter,
+    };
+
+    beforeEach(() => {
+      catalogPrices.listForTargets.mockResolvedValue(new Map());
+    });
+
+    it('attach with an own unit price stores the override prices on the link row', async () => {
+      metersRepository.findByIdOrThrow.mockResolvedValue(catalogMeter);
+      servicePlanMetersRepository.findByPlanAndMeter.mockResolvedValue(null);
+      servicePlanMetersRepository.create.mockResolvedValue(link);
+      catalogPrices.listForTargets.mockResolvedValue(new Map([['link-1', [{ currency: 'USD', amount: 0.025 }]]]));
+
+      const result = await withPrices.attachPlanMeter('plan-1', 'meter-1', 0.02, null, [
+        { currency: 'usd', amount: 0.025 },
+      ]);
+
+      expect(catalogPrices.validatePrice).toHaveBeenCalledWith('service_plan_meter', 'usd', 0.025);
+      expect(catalogPrices.replaceAll).toHaveBeenCalledWith('service_plan_meter', 'link-1', [
+        { currency: 'usd', amount: 0.025 },
+      ]);
+      expect(result.attachmentId).toBe('link-1');
+      expect(result.prices).toEqual([{ currency: 'USD', amount: 0.025 }]);
+    });
+
+    it('rejects override prices without an own unit price before anything is stored', async () => {
+      await expect(
+        withPrices.attachPlanMeter('plan-1', 'meter-1', null, null, [{ currency: 'USD', amount: 1 }]),
+      ).rejects.toThrow(BadRequestException);
+      expect(servicePlanMetersRepository.create).not.toHaveBeenCalled();
+    });
+
+    it('rejects a currency listed twice', async () => {
+      await expect(
+        withPrices.attachPlanMeter('plan-1', 'meter-1', 0.02, null, [
+          { currency: 'USD', amount: 1 },
+          { currency: 'usd', amount: 2 },
+        ]),
+      ).rejects.toThrow(/more than once/);
+      expect(servicePlanMetersRepository.create).not.toHaveBeenCalled();
+    });
+
+    it('clearing the own unit price removes the override prices', async () => {
+      servicePlanMetersRepository.findByPlanAndMeterOrThrow.mockResolvedValue(link);
+      servicePlanMetersRepository.update.mockResolvedValue({ ...link, unitPriceNet: null });
+
+      const result = await withPrices.updatePlanMeter('plan-1', 'meter-1', null);
+
+      expect(catalogPrices.deleteForTarget).toHaveBeenCalledWith('service_plan_meter', 'link-1');
+      expect(catalogPrices.replaceAll).not.toHaveBeenCalled();
+      expect(result.prices).toEqual([]);
+    });
+
+    it('update without prices keeps the stored override prices', async () => {
+      servicePlanMetersRepository.findByPlanAndMeterOrThrow.mockResolvedValue(link);
+      servicePlanMetersRepository.update.mockResolvedValue(link);
+
+      await withPrices.updatePlanMeter('plan-1', 'meter-1', undefined, 10);
+
+      expect(catalogPrices.replaceAll).not.toHaveBeenCalled();
+      expect(catalogPrices.deleteForTarget).not.toHaveBeenCalled();
+    });
+
+    it('detach and meter delete remove the prices (no foreign key)', async () => {
+      servicePlanMetersRepository.findByPlanAndMeterOrThrow.mockResolvedValue(link);
+      await withPrices.detachPlanMeter('plan-1', 'meter-1');
+      expect(catalogPrices.deleteForTarget).toHaveBeenCalledWith('service_plan_meter', 'link-1');
+
+      metersRepository.findByIdOrThrow.mockResolvedValue(catalogMeter);
+      servicePlanMetersRepository.countByMeterId.mockResolvedValue(0);
+      addonMetersRepository.countByMeterId.mockResolvedValue(0);
+      serviceTypeMetersRepository.countByMeterId.mockResolvedValue(0);
+      usageRecordsRepository.countByMeterId.mockResolvedValue(0);
+      await withPrices.deleteMeter('meter-1');
+      expect(catalogPrices.deleteForTarget).toHaveBeenCalledWith('meter', 'meter-1');
+    });
+
+    it('lists attached meters with their override prices', async () => {
+      addonMetersRepository.findByAddonId.mockResolvedValue([{ ...link, id: 'addon-link', addonId: 'addon-1' }]);
+      catalogPrices.listForTargets.mockResolvedValue(new Map([['addon-link', [{ currency: 'GBP', amount: 0.03 }]]]));
+
+      const [meter] = await withPrices.listAddonMeters('addon-1');
+
+      expect(catalogPrices.listForTargets).toHaveBeenCalledWith('addon_meter', ['addon-link']);
+      expect(meter).toEqual(
+        expect.objectContaining({ attachmentId: 'addon-link', prices: [{ currency: 'GBP', amount: 0.03 }] }),
+      );
+    });
+
+    it('without the catalog price service (EUR-only wiring) attached meters carry no prices', async () => {
+      addonMetersRepository.findByAddonId.mockResolvedValue([{ ...link, id: 'addon-link', addonId: 'addon-1' }]);
+
+      const [meter] = await service.listAddonMeters('addon-1');
+
+      expect(meter).not.toHaveProperty('prices');
+    });
+  });
 });

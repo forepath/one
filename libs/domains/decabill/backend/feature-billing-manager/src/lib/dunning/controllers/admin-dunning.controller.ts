@@ -13,10 +13,13 @@ import {
   Req,
   Res,
   StreamableFile,
+  HttpCode,
 } from '@nestjs/common';
 import type { Response } from 'express';
 
 import { DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
+import { SpoolDownloadService } from '../../spooler/spool-download.service';
+import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
 import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import {
   DunningCaseListQueryDto,
@@ -60,6 +63,7 @@ export class AdminDunningController {
     private readonly views: DunningViewService,
     private readonly config: DunningConfigService,
     private readonly collection: CollectionService,
+    private readonly spoolDownloads: SpoolDownloadService,
   ) {}
 
   /** Tenant dunning setup at a glance (modes, interest rule, thresholds, collection availability). */
@@ -249,6 +253,17 @@ export class AdminDunningController {
     const notice = await this.dunning.markNoticeSent(noticeId, dto?.sentAt, actorUserId);
 
     return this.views.noticeResponse(notice, false);
+  }
+
+  /** Spools the notice PDF (console); downloaded from the spooler once the job completed. */
+  @Post('dunning/notices/:noticeId/pdf/spool')
+  @RequireScopes('dunning:admin', 'spooler:admin')
+  @HttpCode(202)
+  async spoolNoticePdf(
+    @Param('noticeId', new ParseUUIDPipe({ version: '4' })) noticeId: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<SpoolJobResponseDto> {
+    return mapSpoolJob(await this.spoolDownloads.dunningNotice(noticeId, adminUserId(req)));
   }
 
   @Get('dunning/notices/:noticeId/pdf')

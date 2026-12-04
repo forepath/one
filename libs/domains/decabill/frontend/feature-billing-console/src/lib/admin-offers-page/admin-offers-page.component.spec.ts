@@ -314,6 +314,33 @@ describe('AdminOffersPageComponent (data list)', () => {
     click.mockRestore();
   });
 
+  it('keeps open-position billing and plan templates to EUR offers', () => {
+    expect(component.isEurOffer(undefined)).toBe(true);
+    expect(component.isEurOffer('EUR')).toBe(true);
+    expect(component.isEurOffer('USD')).toBe(false);
+
+    component.editDetailLoading = false;
+    component.editForm = { ...component.editForm, id: 'o1', userId: 'u1', currency: 'USD', billToOpenPositions: true };
+    const planLine = {
+      ...component.editLineItems[0],
+      lineType: 'plan_template' as const,
+      description: 'Cloud',
+      planId: 'p1',
+    };
+
+    component.editLineItems = [planLine];
+    expect(component.canSubmitEdit()).toBe(false);
+    component.editForm = { ...component.editForm, currency: 'EUR' };
+    expect(component.canSubmitEdit()).toBe(true);
+    component.editForm = { ...component.editForm, currency: 'USD' };
+
+    component.editLineItems = [
+      { ...component.editLineItems[0], lineType: 'standard', description: 'Setup', quantity: 1, unitPriceNet: 10 },
+    ];
+    component.submitEdit();
+    expect(facade['updateOffer']).toHaveBeenCalledWith('o1', expect.objectContaining({ billToOpenPositions: false }));
+  });
+
   it('sums line taxes per rate for the tax breakdown', () => {
     const line = (taxRate: number, lineTax: number) => ({ taxRate, lineTax }) as never;
 

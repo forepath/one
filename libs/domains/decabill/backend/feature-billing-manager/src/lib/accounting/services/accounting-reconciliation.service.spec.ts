@@ -255,6 +255,312 @@ describe('AccountingReconciliationService', () => {
       expect(settlements.apply).toHaveBeenCalledWith(expect.objectContaining({ amount: 97 }), manager);
     });
 
+    it('converts account bookings of a line in another currency into the functional currency', async () => {
+      const fx = { getRate: jest.fn(async () => ({ rate: 1.25, rateDate: '2026-03-12', source: 'ecb' })) };
+      const withFx = new AccountingReconciliationService(
+        dataSource as never,
+        config as never,
+        settlements as never,
+        journal as never,
+        charts as never,
+        fiscalYears as never,
+        fx as never,
+      );
+
+      txRow = { ...baseTx, amount: '-10.01', currency: 'USD' };
+
+      await withFx.apply(
+        'bt-1',
+        [
+          { type: 'account', accountNumber: '4970', amount: -7.01 },
+          { type: 'account', accountNumber: '1460', amount: -3 },
+        ],
+        'admin',
+      );
+
+      expect(fx.getRate).toHaveBeenCalledWith('USD', '2026-03-12', manager);
+
+      const input = (journal.post.mock.calls.at(-1) as unknown[])[0] as {
+        currency: string;
+        fxRate: number;
+        lines: Array<{ accountId: string; debit?: number; credit?: number; originalAmount?: number }>;
+      };
+
+      expect(input.currency).toBe('USD');
+      expect(input.fxRate).toBe(1.25);
+      expect(input.lines).toEqual([
+        expect.objectContaining({
+          accountId: 'acc-1200',
+          credit: 8.01,
+          originalAmount: -10.01,
+          originalCurrency: 'USD',
+        }),
+        expect.objectContaining({ accountId: 'acc-4970', debit: 5.61, originalAmount: 7.01, originalCurrency: 'USD' }),
+        expect.objectContaining({ accountId: 'acc-1460', debit: 2.4, originalAmount: 3, originalCurrency: 'USD' }),
+      ]);
+      expect(input.lines[0].debit).toBeUndefined();
+    });
+
+    it('clears exchange residues of clearing accounts touched by a foreign booking', async () => {
+      const fx = { getRate: jest.fn(async () => ({ rate: 1.25, rateDate: '2026-03-12', source: 'ecb' })) };
+      const fxClearing = { clearResidues: jest.fn(async () => []) };
+      const clearingCharts = {
+        ...charts,
+        findAccountByNumber: jest.fn(async (_chart: string, number: string) => ({
+          id: `acc-${number}`,
+          number,
+          isActive: true,
+          role: number === '1460' ? 'cash_in_transit' : null,
+        })),
+      };
+      const withFx = new AccountingReconciliationService(
+        dataSource as never,
+        config as never,
+        settlements as never,
+        journal as never,
+        clearingCharts as never,
+        fiscalYears as never,
+        fx as never,
+        fxClearing as never,
+      );
+
+      txRow = { ...baseTx, amount: '100.00', currency: 'USD' };
+      await withFx.apply('bt-1', [{ type: 'account', accountNumber: '1460', amount: 100 }], 'admin');
+
+      expect(fxClearing.clearResidues).toHaveBeenCalledWith(
+        manager,
+        expect.objectContaining({
+          chartId: 'chart-1',
+          accountNumbers: ['1460'],
+          currency: 'USD',
+          date: '2026-03-12',
+          tenantId: 'acme',
+          triggerEntryId: 'je-1',
+          sourceId: 'bt-1',
+        }),
+      );
+
+      fxClearing.clearResidues.mockClear();
+      txRow = { ...baseTx, amount: '100.00' };
+      await withFx.apply('bt-1', [{ type: 'account', accountNumber: '1460', amount: 100 }], 'admin');
+
+      // Same currency: no FX check at all.
+      expect(fxClearing.clearResidues).not.toHaveBeenCalled();
+    });
+
+    describe('foreign payout received in the functional currency', () => {
+      const fxClearing = { clearResidues: jest.fn(async () => []) };
+      const payoutCharts = {
+        ...charts,
+        findAccountByNumber: jest.fn(async (_chart: string, number: string) => ({
+          id: `acc-${number}`,
+          number,
+          isActive: true,
+          role: number === '1460' ? 'cash_in_transit' : null,
+        })),
+      };
+      const reverse = jest.fn(async () => ({ entry: { id: 'rev' }, created: true }));
+      const payoutJournal = { ...journal, reverse };
+      const build = () =>
+        new AccountingReconciliationService(
+          dataSource as never,
+          config as never,
+          settlements as never,
+          payoutJournal as never,
+          payoutCharts as never,
+          fiscalYears as never,
+          { getRate: jest.fn() } as never,
+          fxClearing as never,
+        );
+      const payouts: Record<string, Record<string, unknown>> = {
+        'po-usd-1': { id: 'po-usd-1', amount: '-100.00', currency: 'USD', cleared: false },
+        'po-usd-2': { id: 'po-usd-2', amount: '-50.00', currency: 'USD', cleared: false },
+        'po-eur': { id: 'po-eur', amount: '-80.00', currency: 'EUR', cleared: false },
+        'po-done': { id: 'po-done', amount: '-10.00', currency: 'USD', cleared: true },
+      };
+
+      beforeEach(() => {
+        fxClearing.clearResidues.mockClear();
+        journal.post.mockClear();
+        reverse.mockClear();
+        (manager.query as jest.Mock).mockImplementation(async (sql: string, params: unknown[]) => {
+          queries.push({ sql, params });
+
+          if (sql.includes("bt.booking_text = 'payout'")) {
+            return payouts[String(params[0])] ? [payouts[String(params[0])]] : [];
+          }
+
+          if (sql.includes('fx_residue:') || String(params?.[0] ?? '').startsWith('fx_residue:')) {
+            return [{ id: 'je-fx-1' }];
+          }
+
+          return [];
+        });
+      });
+
+      afterAll(() => {
+        manager.query.mockImplementation(async (sql: string, params: unknown[]) => {
+          queries.push({ sql, params });
+
+          return sql.includes('JOIN users') ? [{ tenant_id: params[0] === 'inv-foreign' ? 'other' : 'acme' }] : [];
+        });
+      });
+
+      it('carries the original amount of each payout on its own transit line, links it and clears the USD residue', async () => {
+        txRow = { ...baseTx, amount: '138.00', currency: 'EUR' };
+
+        await build().apply(
+          'bt-1',
+          [
+            { type: 'account', accountNumber: '1460', amount: 92, payoutTransactionId: 'po-usd-1' },
+            { type: 'account', accountNumber: '1460', amount: 46, payoutTransactionId: 'po-usd-2' },
+          ],
+          'admin',
+        );
+
+        const input = (journal.post.mock.calls.at(-1) as unknown[])[0] as {
+          lines: Array<Record<string, unknown>>;
+          links: Array<Record<string, unknown>>;
+        };
+
+        expect(input.lines).toEqual([
+          { accountId: 'acc-1200', debit: 138, tenantId: 'acme' },
+          expect.objectContaining({ accountId: 'acc-1460', credit: 92, originalAmount: -100, originalCurrency: 'USD' }),
+          expect.objectContaining({ accountId: 'acc-1460', credit: 46, originalAmount: -50, originalCurrency: 'USD' }),
+        ]);
+        expect(input.links).toEqual([
+          { linkType: 'bank_transaction', targetId: 'bt-1', role: 'source' },
+          { linkType: 'bank_transaction', targetId: 'po-usd-1', role: 'settles' },
+          { linkType: 'bank_transaction', targetId: 'po-usd-2', role: 'settles' },
+        ]);
+        expect(fxClearing.clearResidues).toHaveBeenCalledTimes(1);
+        expect(fxClearing.clearResidues).toHaveBeenCalledWith(
+          manager,
+          expect.objectContaining({ accountNumbers: ['1460'], currency: 'USD', triggerEntryId: 'je-1' }),
+        );
+      });
+
+      it('books a payout in the currency of the bank line as before', async () => {
+        txRow = { ...baseTx, amount: '80.00', currency: 'EUR' };
+
+        await build().apply(
+          'bt-1',
+          [{ type: 'account', accountNumber: '1460', amount: 80, payoutTransactionId: 'po-eur' }],
+          'admin',
+        );
+
+        const input = (journal.post.mock.calls.at(-1) as unknown[])[0] as {
+          lines: Array<Record<string, unknown>>;
+          links: unknown[];
+        };
+
+        expect(input.lines[1]).not.toHaveProperty('originalAmount');
+        expect(input.links).toHaveLength(1);
+        expect(fxClearing.clearResidues).not.toHaveBeenCalled();
+      });
+
+      it('suggests the open foreign payout by its reference or a unique converted amount', async () => {
+        const payoutRows = [
+          {
+            id: 'po-usd-1',
+            amount: '-100.00',
+            currency: 'USD',
+            payout_ref: 'po_123',
+            converted: '92.10',
+            transit_number: '1460',
+          },
+          {
+            id: 'po-usd-2',
+            amount: '-500.00',
+            currency: 'USD',
+            payout_ref: 'po_456',
+            converted: '460.00',
+            transit_number: '1460',
+          },
+        ];
+        const original = dataSource.query.getMockImplementation();
+
+        dataSource.query.mockImplementation(async (sql: string) =>
+          sql.includes("bt.booking_text = 'payout'") ? (payoutRows as never) : ([] as never),
+        );
+
+        try {
+          const byAmount = await build().suggest({ ...baseTx, amount: '92.00', remittance: 'STRIPE PAYOUT' } as never);
+
+          expect(byAmount[0].targets).toEqual([
+            expect.objectContaining({
+              type: 'account',
+              accountNumber: '1460',
+              amount: 92,
+              payoutTransactionId: 'po-usd-1',
+            }),
+          ]);
+
+          const byRef = await build().suggest({ ...baseTx, amount: '470.00', remittance: 'STRIPE po_456' } as never);
+
+          expect(byRef[0].targets[0]).toEqual(expect.objectContaining({ payoutTransactionId: 'po-usd-2' }));
+          expect(byRef[0].reasons).toContain('payout reference');
+        } finally {
+          dataSource.query.mockImplementation(original!);
+        }
+      });
+
+      it('rejects a payout that is already cleared or unknown', async () => {
+        txRow = { ...baseTx, amount: '10.00', currency: 'EUR' };
+
+        for (const id of ['po-done', 'po-missing']) {
+          await expect(
+            build().apply(
+              'bt-1',
+              [{ type: 'account', accountNumber: '1460', amount: 10, payoutTransactionId: id }],
+              'admin',
+            ),
+          ).rejects.toThrow(/not an open processor payout/);
+        }
+      });
+
+      it('reverses the exchange differences when the match is undone', async () => {
+        txRow = { ...baseTx, matchStatus: 'booked', journalEntryId: 'je-1' };
+        previousSettlements = [];
+
+        await build().unmatch('bt-1', 'admin');
+
+        expect(reverse).toHaveBeenNthCalledWith(1, 'je-1', expect.anything(), manager);
+        expect(manager.query).toHaveBeenCalledWith(expect.stringContaining('idempotency_key LIKE $1'), [
+          'fx_residue:je-1:%',
+        ]);
+        expect(reverse).toHaveBeenNthCalledWith(2, 'je-fx-1', expect.anything(), manager);
+      });
+    });
+
+    it('books lines in the functional currency unchanged', async () => {
+      const fx = { getRate: jest.fn() };
+      const withFx = new AccountingReconciliationService(
+        dataSource as never,
+        config as never,
+        settlements as never,
+        journal as never,
+        charts as never,
+        fiscalYears as never,
+        fx as never,
+      );
+
+      txRow = { ...baseTx, amount: '-3.00' };
+      await withFx.apply('bt-1', [{ type: 'account', accountNumber: '4970', amount: -3 }], 'admin');
+
+      const input = (journal.post.mock.calls.at(-1) as unknown[])[0] as Record<string, unknown> & {
+        lines: Array<Record<string, unknown>>;
+      };
+
+      expect(fx.getRate).not.toHaveBeenCalled();
+      expect(input).not.toHaveProperty('fxRate');
+      expect(input.lines).toEqual([
+        { accountId: 'acc-1200', credit: 3, tenantId: 'acme' },
+        expect.objectContaining({ accountId: 'acc-4970', debit: 3 }),
+      ]);
+      expect(input.lines[1]).not.toHaveProperty('originalAmount');
+    });
+
     it('uses a fresh journal key when re-booked after an unmatch', async () => {
       previousDirectEntries = 1;
 

@@ -112,6 +112,13 @@ import {
 } from '../document-terms/document-terms.util';
 import { InventoryArticleSelectComponent } from '../inventory/inventory-article-select.component';
 import { optionalNumberInput, optionalNumberInputValue, requiredNumberInput } from '../optional-number-input.util';
+import {
+  CatalogCurrencyPricesComponent,
+  catalogPriceRows,
+  catalogPricesPayload,
+  MeterOverridePriceRows,
+  type CatalogPriceRow,
+} from '../shared/catalog-currency-prices.component';
 import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
 import { activeState } from '../shared/table-states';
 
@@ -147,6 +154,7 @@ interface ServerTypeProviderGroup {
   selector: 'framework-billing-service-plans-page',
   standalone: true,
   imports: [
+    CatalogCurrencyPricesComponent,
     FpcFormTextDirective,
     FpcMultiSelectComponent,
     FpcMoneyPipe,
@@ -336,6 +344,11 @@ export class ServicePlansPageComponent implements OnInit {
   providerLocationsLoading = false;
   createAttachedMeters: AttachedMeterResponse[] = [];
   editAttachedMeters: AttachedMeterResponse[] = [];
+  /** Explicit customer prices per period in other currencies (create / edit form). */
+  createCurrencyPrices: CatalogPriceRow[] = [];
+  editCurrencyPrices: CatalogPriceRow[] = [];
+  /** Currency prices of the plan meter overrides being edited (per modal and meter). */
+  readonly overridePrices = new MeterOverridePriceRows();
   createPlanMeterAttachMeterId = '';
   createPlanMeterAttachUnitPrice: string | number | null = '';
   createPlanMeterAttachIncludedUsage: string | number | null = '';
@@ -737,6 +750,7 @@ export class ServicePlansPageComponent implements OnInit {
       .subscribe({
         next: (meters) => {
           this.editAttachedMeters = meters;
+          this.overridePrices.reset('edit');
           this.planMeterAttachLoading = false;
         },
         error: (error: unknown) => {
@@ -847,6 +861,7 @@ export class ServicePlansPageComponent implements OnInit {
                 Number.isFinite(includedOverride as number) && includedOverride != null
                   ? includedOverride
                   : item.defaultIncludedUsage,
+              prices: this.overridePrices.payload('create', item.meterId, override != null) ?? item.prices,
             }
           : item,
       );
@@ -862,6 +877,7 @@ export class ServicePlansPageComponent implements OnInit {
       .updatePlanMeter(this.editForm.id, meter.meterId, {
         unitPriceNet: trimmed ? Number(trimmed) : null,
         includedUsage: includedTrimmed ? Number(includedTrimmed) : null,
+        prices: this.overridePrices.payload('edit', meter.meterId, Boolean(trimmed)),
       })
       .pipe(take(1))
       .subscribe({
@@ -961,6 +977,10 @@ export class ServicePlansPageComponent implements OnInit {
                   meterId: meter.meterId,
                   unitPriceNet: meter.unitPriceNetOverride ?? undefined,
                   includedUsage: meter.includedUsageOverride ?? undefined,
+                  prices:
+                    meter.unitPriceNetOverride != null
+                      ? (this.overridePrices.payload('create', meter.meterId, true) ?? meter.prices)
+                      : undefined,
                 })
                 .pipe(catchError(() => of(null))),
             ),
@@ -2687,6 +2707,7 @@ export class ServicePlansPageComponent implements OnInit {
     this.resetPlanMeterAttachForm('edit');
     this.planMeterAttachError = null;
     this.editAttachedMeters = plan.meters ?? [];
+    this.editCurrencyPrices = catalogPriceRows(plan.prices);
     this.loadPlanAttachedMeters(plan.id);
     this.currentServerTypes = [];
     this.currentServerTypeGroups = [];
@@ -2820,6 +2841,7 @@ export class ServicePlansPageComponent implements OnInit {
           inventoryArticles: inventoryArticles.length > 0 ? inventoryArticles : undefined,
           ...documentTermsFormToInput(this.createTermsForm),
           isActive: this.createForm.isActive ?? true,
+          prices: catalogPricesPayload(this.createCurrencyPrices),
         });
       });
     });
@@ -2883,6 +2905,7 @@ export class ServicePlansPageComponent implements OnInit {
           ...documentTermsFormToInput(this.editTermsForm),
           migrateExistingSubscriptions: this.editForm.migrateExistingSubscriptions === true,
           isActive: this.editForm.isActive,
+          prices: catalogPricesPayload(this.editCurrencyPrices),
         });
       });
     });
@@ -3060,6 +3083,8 @@ export class ServicePlansPageComponent implements OnInit {
 
   private resetCreateForm(): void {
     this.createForm = this.getDefaultCreateForm();
+    this.createCurrencyPrices = [];
+    this.overridePrices.reset('create');
     this.createTermsForm = emptyDocumentTermsForm();
     this.createInventoryArticles = [];
     this.createProvisioningOptionKeys = new Set();

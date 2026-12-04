@@ -1,6 +1,7 @@
 import { getTenantIdOrDefault, runWithTenantId } from '@forepath/shared/backend';
 import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 
+import { AccountingFxService, type FxUnconverted } from '../accounting/services/accounting-fx.service';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import type {
   AdminOverviewGroupBy,
@@ -22,6 +23,7 @@ import { SubscriptionsRepository } from '../repositories/subscriptions.repositor
 import { SupplierInvoicesRepository } from '../repositories/supplier-invoices.repository';
 import { SupplierProfilesRepository } from '../repositories/supplier-profiles.repository';
 import { resolveAdminViewTenant } from '../utils/admin-view-tenant.util';
+import { maxUnconverted, mergeUnconverted } from '../utils/fx-report.util';
 import { fillMeterHistoryPeriodSeries } from '../utils/meter-history-date.util';
 
 import { BillingAdminService } from './billing-admin.service';
@@ -89,6 +91,25 @@ function roundMoney(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
+/** Money figures of one tenant in one currency (see {@link AdminOverviewService.moneyFigures}). */
+interface OverviewMoneyFigures {
+  currency: string;
+  openReceivableTotal: number;
+  unbilledTotal: number;
+  openPayableTotal: number;
+  pendingOfferTotal: number;
+  revenueSeries: { period: string; totalGross: number }[];
+  expenseSeries: { period: string; totalGross: number }[];
+  unconverted: FxUnconverted[];
+}
+
+/** Figures of one tenant: the response row plus, when it differs, the same figures in the viewer's currency. */
+interface OverviewTenantFigures {
+  tenant: AdminOverviewTenantDto;
+  /** Row in the viewer's currency for the combined sum (the row itself when the currencies match). */
+  forCombine: AdminOverviewTenantDto;
+}
+
 /**
  * Admin overview (dashboard) of the key figures of a tenant. Tenants on TENANTS_ALLOW_GLOBAL_VIEWS may view another
  * configured tenant or `all` (every configured tenant plus combined sums). Each tenant's figures come from the
@@ -109,17 +130,32 @@ export class AdminOverviewService {
     private readonly projectsRepository: ProjectsRepository,
     private readonly projectTicketsRepository: ProjectTicketsRepository,
     private readonly inventoryArticlesService: InventoryArticlesService,
+    private readonly fx: AccountingFxService,
   ) {}
 
+  /**
+   * Each tenant row is in that tenant's functional currency. The combined figures of `all` are in the viewer's (request
+   * tenant's) functional currency: tenants with another currency are additionally computed in it for the sum.
+   */
   async getOverview(query: AdminOverviewQuery): Promise<AdminOverviewResponseDto> {
     const { scope, tenantIds } = this.resolveTenants(query.viewTenantId);
     const range = this.parseRange(query.from, query.to, query.groupBy);
-    const tenants: AdminOverviewTenantDto[] = [];
+    // Captured in the request tenant's context, before switching to the viewed tenants.
+    const viewerCurrency = scope === 'all' ? this.fx.functionalCurrency() : undefined;
+    const figures: OverviewTenantFigures[] = [];
 
     // Sequential on purpose: one tenant at a time keeps the DB pool free for regular traffic.
     for (const tenantId of tenantIds) {
-      tenants.push(await runWithTenantId(tenantId, () => this.buildTenant(tenantId, range)));
+      figures.push(await runWithTenantId(tenantId, () => this.buildTenant(tenantId, range, viewerCurrency)));
     }
+
+    // For `all`, each row also carries its revenue in the viewer's currency (the combined currency), so the
+    // per-tenant shares are comparable even when the tenants use different functional currencies.
+    const tenants = figures.map((entry) =>
+      viewerCurrency
+        ? { ...entry.tenant, revenueInViewerCurrency: entry.forCombine.metrics.revenueInPeriod }
+        : entry.tenant,
+    );
 
     return {
       scope,
@@ -127,7 +163,11 @@ export class AdminOverviewService {
       to: range.toKey,
       groupBy: range.groupBy,
       tenants,
-      combined: this.combine(tenants, range),
+      combined: this.combine(
+        figures.map((entry) => entry.forCombine),
+        range,
+        viewerCurrency ?? tenants[0]?.currency ?? this.fx.functionalCurrency(),
+      ),
     };
   }
 
@@ -195,63 +235,63 @@ export class AdminOverviewService {
     return date;
   }
 
-  /** Figures of the tenant of the current async context (see `runWithTenantId` in {@link getOverview}). */
-  private async buildTenant(tenantId: string, range: OverviewRange): Promise<AdminOverviewTenantDto> {
+  /**
+   * Figures of the tenant of the current async context (see `runWithTenantId` in {@link getOverview}), money in the
+   * tenant's functional currency; with `combineCurrency` set to another currency, the money figures once more in it.
+   */
+  private async buildTenant(
+    tenantId: string,
+    range: OverviewRange,
+    combineCurrency?: string,
+  ): Promise<OverviewTenantFigures> {
+    const currency = this.fx.functionalCurrency();
     const [
       billingSummary,
       pendingBackorderSubscriptionCount,
       overdueInvoiceCount,
-      revenueSeries,
       paidInvoiceCountInPeriod,
       customers,
       suppliers,
       payables,
-      expenseSeries,
       draftOfferCount,
       pendingOfferCount,
-      pendingOfferTotal,
       acceptedOfferCountInPeriod,
       activeProjectCount,
       openTicketCounts,
       inventory,
     ] = await Promise.all([
-      this.billingAdminService.getGlobalSummary(),
+      this.billingAdminService.getGlobalSummary(currency),
       this.subscriptionsRepository.countByStatus(SubscriptionStatus.PENDING_BACKORDER),
       this.invoicesRepository.countByStatus(InvoiceStatus.OVERDUE),
-      this.invoicesRepository.sumPaidGrossByPeriod(range.from, range.to, range.groupBy),
       this.invoicesRepository.countPaidInPeriod(range.from, range.to),
       this.customerProfilesRepository.findAll(1, 0),
       this.supplierProfilesRepository.findAll(1, 0),
-      this.supplierInvoicesRepository.summaryStats(),
-      this.supplierInvoicesRepository.sumExpenseGrossByPeriod(range.from, range.to, range.groupBy),
+      this.supplierInvoicesRepository.summaryStats(currency),
       this.offersRepository.countByStatus(OfferStatus.DRAFT),
       this.offersRepository.countByStatus(OfferStatus.ARCHIVED),
-      this.offersRepository.sumGrossByStatus(OfferStatus.ARCHIVED),
       this.offersRepository.countByTimestampField({ field: 'accepted_at', from: range.from, to: range.to }),
       this.projectsRepository.countByStatus(ProjectStatus.ACTIVE),
       Promise.all(OPEN_TICKET_STATUSES.map((status) => this.projectTicketsRepository.countByStatus(status))),
       this.inventoryArticlesService.summary(),
     ]);
-    const revenueInPeriod = revenueSeries.reduce((sum, point) => sum + point.totalGross, 0);
-    const expenseInPeriod = expenseSeries.reduce((sum, point) => sum + point.totalGross, 0);
-    const metrics: AdminOverviewMetricsDto = {
+    const counts: AdminOverviewMetricsDto = {
       customerCount: customers.total,
       subscriptionCount: billingSummary.subscriptionsCount,
       activeSubscriptionCount: billingSummary.activeSubscriptionsCount,
       pendingBackorderSubscriptionCount,
       openReceivableCount: billingSummary.openOverdueCount,
-      openReceivableTotal: roundMoney(billingSummary.openOverdueTotal),
+      openReceivableTotal: 0,
       overdueInvoiceCount,
-      unbilledTotal: roundMoney(billingSummary.unbilledTotal),
-      revenueInPeriod: roundMoney(revenueInPeriod),
+      unbilledTotal: 0,
+      revenueInPeriod: 0,
       paidInvoiceCountInPeriod,
       supplierCount: suppliers.total,
       openPayableCount: payables.openCount,
-      openPayableTotal: roundMoney(payables.openGross),
-      expenseInPeriod: roundMoney(expenseInPeriod),
+      openPayableTotal: 0,
+      expenseInPeriod: 0,
       draftOfferCount,
       pendingOfferCount,
-      pendingOfferTotal: roundMoney(pendingOfferTotal),
+      pendingOfferTotal: 0,
       acceptedOfferCountInPeriod,
       activeProjectCount,
       openTicketCount: openTicketCounts.reduce((sum, count) => sum + count, 0),
@@ -261,8 +301,79 @@ export class AdminOverviewService {
       openLendingCount: inventory.openLendingCount,
       overdueLendingCount: inventory.overdueLendingCount,
     };
+    const own = await this.moneyFigures(range, currency, billingSummary, payables);
+    const tenant = this.tenantRow(tenantId, counts, own, range);
+    const forCombine =
+      combineCurrency && combineCurrency !== currency
+        ? this.tenantRow(tenantId, counts, await this.moneyFigures(range, combineCurrency), range)
+        : tenant;
 
-    return { tenantId, metrics, series: this.mergeSeries(revenueSeries, expenseSeries, range) };
+    return { tenant, forCombine };
+  }
+
+  /**
+   * Money figures in `currency`: open receivables, open payables and pending offers at today's rate, unbilled usage
+   * (EUR) at today's rate, revenue and expenses at their document dates. `summary`/`payables` reuse figures already
+   * queried in that currency.
+   */
+  private async moneyFigures(
+    range: OverviewRange,
+    currency: string,
+    summary?: Awaited<ReturnType<BillingAdminService['getGlobalSummary']>>,
+    payables?: Awaited<ReturnType<SupplierInvoicesRepository['summaryStats']>>,
+  ): Promise<OverviewMoneyFigures> {
+    const [billingSummary, payableStats, revenueSeries, revenueUnconverted, expenseSeries, expenseUnconverted, offers] =
+      await Promise.all([
+        summary ?? this.billingAdminService.getGlobalSummary(currency),
+        payables ?? this.supplierInvoicesRepository.summaryStats(currency),
+        this.invoicesRepository.sumPaidGrossByPeriod(range.from, range.to, range.groupBy, currency),
+        this.invoicesRepository.findUnconvertedBilledInPeriod(range.from, range.to, currency),
+        this.supplierInvoicesRepository.sumExpenseGrossByPeriod(range.from, range.to, range.groupBy, currency),
+        this.supplierInvoicesRepository.findUnconvertedExpenseInPeriod(range.from, range.to, currency),
+        this.offersRepository.sumGrossByStatus(OfferStatus.ARCHIVED, currency),
+      ]);
+
+    return {
+      currency,
+      openReceivableTotal: billingSummary.openOverdueTotal,
+      unbilledTotal: billingSummary.unbilledTotal,
+      openPayableTotal: payableStats.openGross,
+      pendingOfferTotal: offers.total,
+      revenueSeries,
+      expenseSeries,
+      // Open receivables and revenue (likewise payables and expenses) can contain the same documents.
+      unconverted: mergeUnconverted(
+        maxUnconverted(billingSummary.unconverted, revenueUnconverted),
+        maxUnconverted(payableStats.openUnconverted, expenseUnconverted),
+        offers.unconverted,
+      ),
+    };
+  }
+
+  private tenantRow(
+    tenantId: string,
+    counts: AdminOverviewMetricsDto,
+    money: OverviewMoneyFigures,
+    range: OverviewRange,
+  ): AdminOverviewTenantDto {
+    const revenueInPeriod = money.revenueSeries.reduce((sum, point) => sum + point.totalGross, 0);
+    const expenseInPeriod = money.expenseSeries.reduce((sum, point) => sum + point.totalGross, 0);
+
+    return {
+      tenantId,
+      currency: money.currency,
+      unconverted: money.unconverted,
+      metrics: {
+        ...counts,
+        openReceivableTotal: roundMoney(money.openReceivableTotal),
+        unbilledTotal: roundMoney(money.unbilledTotal),
+        revenueInPeriod: roundMoney(revenueInPeriod),
+        openPayableTotal: roundMoney(money.openPayableTotal),
+        expenseInPeriod: roundMoney(expenseInPeriod),
+        pendingOfferTotal: roundMoney(money.pendingOfferTotal),
+      },
+      series: this.mergeSeries(money.revenueSeries, money.expenseSeries, range),
+    };
   }
 
   private mergeSeries(
@@ -300,7 +411,12 @@ export class AdminOverviewService {
     }));
   }
 
-  private combine(tenants: AdminOverviewTenantDto[], range: OverviewRange): AdminOverviewResponseDto['combined'] {
+  /** Sum over `tenants`, whose money figures are all in `currency` already. */
+  private combine(
+    tenants: AdminOverviewTenantDto[],
+    range: OverviewRange,
+    currency: string,
+  ): AdminOverviewResponseDto['combined'] {
     const metrics = Object.fromEntries(METRIC_KEYS.map((key) => [key, 0])) as unknown as AdminOverviewMetricsDto;
 
     for (const tenant of tenants) {
@@ -316,6 +432,12 @@ export class AdminOverviewService {
       tenant.series.map((p) => ({ period: p.period, totalGross: p.expenseGross })),
     );
 
-    return { metrics, series: this.mergeSeries(revenue, expenses, range) };
+    return {
+      currency,
+      // Tenants hold different documents: their left-out amounts add up.
+      unconverted: mergeUnconverted(...tenants.map((tenant) => tenant.unconverted)),
+      metrics,
+      series: this.mergeSeries(revenue, expenses, range),
+    };
   }
 }

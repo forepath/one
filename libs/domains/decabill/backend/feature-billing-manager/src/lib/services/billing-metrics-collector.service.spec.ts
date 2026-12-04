@@ -78,7 +78,7 @@ describe('BillingMetricsCollectorService', () => {
     findDistinctUserIdsWithUnbilled: jest.fn(),
   };
   const invoiceCreationService = {
-    getUnbilledTotalForUser: jest.fn(),
+    getUnbilledTotalsForUser: jest.fn(),
   };
   const projectsRepository = {
     countByStatus: jest.fn(),
@@ -106,11 +106,16 @@ describe('BillingMetricsCollectorService', () => {
 
       return 1;
     });
-    invoicesRepository.findGlobalOpenOverdueSummary.mockResolvedValue({ count: 4, totalBalance: 250.5 });
+    invoicesRepository.findGlobalOpenOverdueSummary.mockResolvedValue({
+      count: 4,
+      totalBalance: 250.5,
+      currency: 'EUR',
+      unconverted: [],
+    });
     openPositionsRepository.findDistinctUserIdsWithUnbilled.mockResolvedValue(['user-1', 'user-2']);
-    invoiceCreationService.getUnbilledTotalForUser.mockImplementation(async (id: string) =>
-      id === 'user-1' ? 10.125 : 5.5,
-    );
+    invoiceCreationService.getUnbilledTotalsForUser.mockImplementation(async (id: string) => [
+      { currency: 'EUR', amount: id === 'user-1' ? 10.125 : 5.5 },
+    ]);
     subscriptionsRepository.countByStatus.mockResolvedValue(5);
     projectsRepository.countByStatus.mockImplementation(async (status: string) => (status === 'active' ? 3 : 1));
     projectTicketsRepository.countByStatus.mockResolvedValue(2);
@@ -124,6 +129,10 @@ describe('BillingMetricsCollectorService', () => {
       projectsRepository as never,
       projectTicketsRepository as never,
       projectTimeEntriesRepository as never,
+      {
+        functionalCurrency: () => 'EUR',
+        batch: () => ({ convert: async (amount: number) => Math.round(amount * 100) / 100 }),
+      } as never,
     );
 
     await (service as unknown as { collectMetrics: () => Promise<void> }).collectMetrics();
@@ -138,11 +147,14 @@ describe('BillingMetricsCollectorService', () => {
     expect(setGauge).toHaveBeenCalledWith('forepath.decabill', 'decabill.invoices.overdue', 2, {
       tenant_id: 'tenant-a',
     });
+    expect(invoicesRepository.findGlobalOpenOverdueSummary).toHaveBeenCalledWith('EUR');
     expect(setGauge).toHaveBeenCalledWith('forepath.decabill', 'decabill.invoices.open_total', 250.5, {
       tenant_id: 'tenant-a',
+      currency: 'EUR',
     });
     expect(setGauge).toHaveBeenCalledWith('forepath.decabill', 'decabill.open_positions.unbilled_total', 15.63, {
       tenant_id: 'tenant-a',
+      currency: 'EUR',
     });
     expect(setGauge).toHaveBeenCalledWith('forepath.decabill', 'decabill.open_positions.unbilled_users', 2, {
       tenant_id: 'tenant-a',
@@ -166,7 +178,7 @@ describe('BillingMetricsCollectorService', () => {
       tenant_id: 'tenant-a',
     });
     expect(subscriptionsRepository.countByStatus).toHaveBeenCalledWith('active');
-    expect(invoiceCreationService.getUnbilledTotalForUser).toHaveBeenCalledWith('user-1');
-    expect(invoiceCreationService.getUnbilledTotalForUser).toHaveBeenCalledWith('user-2');
+    expect(invoiceCreationService.getUnbilledTotalsForUser).toHaveBeenCalledWith('user-1');
+    expect(invoiceCreationService.getUnbilledTotalsForUser).toHaveBeenCalledWith('user-2');
   });
 });

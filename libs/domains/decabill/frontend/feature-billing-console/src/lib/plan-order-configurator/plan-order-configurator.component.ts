@@ -54,6 +54,7 @@ import {
   getMeterAggregatorLabel,
   getProviderDisplayName,
 } from '../billing-status-labels';
+import { formatCustomerMeterPrice, formatCustomerPrice } from '../customer-price.util';
 import {
   buildPricingTotalsSummary,
   type PricingTotalsLeadingRow,
@@ -428,8 +429,19 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
     return description.toLowerCase() !== field.label.trim().toLowerCase();
   }
 
-  formatCurrencyAmount(amount: number): string {
-    return formatBillingMoney(amount);
+  /** Money in the currency of its response (EUR when missing). */
+  formatCurrencyAmount(amount: number | null | undefined, currency?: string | null): string {
+    return formatBillingMoney(amount, currency);
+  }
+
+  /** Addon period price in the addon's currency (a hint when it has no price in the customer currency). */
+  formatAddonPrice(addon: { periodPrice: number | null; currency?: string; priceUnavailable?: boolean }): string {
+    return formatCustomerPrice(addon.periodPrice, addon.currency, { unavailable: addon.priceUnavailable });
+  }
+
+  /** Currency of the pricing preview (EUR when missing). */
+  pricingCurrency(): string | undefined {
+    return this.pricingPreview()?.currency;
   }
 
   pricingLeadingRows(): PricingTotalsLeadingRow[] {
@@ -452,6 +464,7 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
       rows.push({
         label: addonLine.name,
         amount: addonLine.periodPrice,
+        unavailable: addonLine.unavailable === true,
         invalid: addonLine.invalid === true,
         invalidLabel: addonLine.invalid === true ? this.invalidAddonLabel : undefined,
       });
@@ -487,7 +500,7 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
   formatServerTypeOptionLabel(st: ServerType): string {
     const price =
       st.priceMonthly != null && Number.isFinite(st.priceMonthly)
-        ? ` - ${this.formatCurrencyAmount(st.priceMonthly)}`
+        ? ` - ${this.formatCurrencyAmount(st.priceMonthly, st.currency)}`
         : '';
 
     return `${st.name}${price}`;
@@ -501,11 +514,13 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
     return getMeterAggregatorLabel(aggregator);
   }
 
-  formatMeterPrice(meter: { effectiveUnitPriceNet: number; unitLabel?: string | null }): string {
-    const price = formatBillingMoney(meter.effectiveUnitPriceNet, undefined, { unitPrice: true });
-    const unit = meter.unitLabel?.trim();
-
-    return unit ? `${price} / ${unit}` : price;
+  formatMeterPrice(meter: {
+    effectiveUnitPriceNet: number | null;
+    unitLabel?: string | null;
+    currency?: string | null;
+    priceUnavailable?: boolean;
+  }): string {
+    return formatCustomerMeterPrice(meter);
   }
 
   fieldId(suffix: string): string {

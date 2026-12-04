@@ -59,6 +59,8 @@ export const BillingJobName = {
   ACCOUNTING_CATCH_UP_COORDINATOR: 'accounting-catch-up.coordinator',
   ACCOUNTING_FX_RATES_COORDINATOR: 'accounting-fx-rates.coordinator',
   ACCOUNTING_PROCESSOR_SYNC_COORDINATOR: 'accounting-processor-sync.coordinator',
+  COST_CENTER_CATCH_UP_COORDINATOR: 'cost-center-catch-up.coordinator',
+  COST_CENTER_ALLOCATION_COORDINATOR: 'cost-center-allocation.coordinator',
   SEARCH_REINDEX_COORDINATOR: 'search-reindex.coordinator',
   SEARCH_REINDEX_UNIT: 'search-reindex.unit',
   SEARCH_INDEX_SYNC_UNIT: 'search-index-sync.unit',
@@ -232,19 +234,37 @@ export function getBillingRepeatableJobs(): BillingRepeatableJobDefinition[] {
     });
   }
 
+  // Cost center ledger backfill (documents → cost centers) and automatic allocation runs for the previous month (tenants
+  // enabling BILLING_COST_CENTER_ALLOCATION_AUTO_RUN; the 5th leaves time for late supplier invoices).
+  jobs.push(
+    {
+      name: BillingJobName.COST_CENTER_CATCH_UP_COORDINATOR,
+      coordinatorJobId: buildCoordinatorJobId('cost-center-catch-up'),
+      everyMs: parseIntervalMs('BILLING_COST_CENTER_CATCH_UP_INTERVAL_MS', 5 * 60_000),
+    },
+    {
+      name: BillingJobName.COST_CENTER_ALLOCATION_COORDINATOR,
+      coordinatorJobId: buildCoordinatorJobId('cost-center-allocation'),
+      pattern: envCronOrDefault('BILLING_COST_CENTER_ALLOCATION_CRON', '30 3 5 * *'),
+      tz: process.env.BILLING_ACCOUNTING_TIMEZONE ?? 'Europe/Berlin',
+    },
+    {
+      // ECB reference rates (published ~16:00 CET): statistics, cost centers and accounting convert foreign-currency
+      // amounts. The job fetches only when rates are needed (accounting on, a non-EUR document or functional currency).
+      name: BillingJobName.ACCOUNTING_FX_RATES_COORDINATOR,
+      coordinatorJobId: buildCoordinatorJobId('accounting-fx-rates'),
+      pattern: envCronOrDefault('BILLING_ACCOUNTING_FX_CRON', '30 16 * * 1-5'),
+      tz: 'Europe/Berlin',
+    },
+  );
+
   if (parseBooleanEnv('BILLING_ACCOUNTING_ENABLED', false)) {
-    // Backfill + retry of failed postings, ECB reference rates (published ~16:00 CET), processor fee / payout sync.
+    // Backfill + retry of failed postings, processor fee / payout sync.
     jobs.push(
       {
         name: BillingJobName.ACCOUNTING_CATCH_UP_COORDINATOR,
         coordinatorJobId: buildCoordinatorJobId('accounting-catch-up'),
         everyMs: parseIntervalMs('BILLING_ACCOUNTING_CATCH_UP_INTERVAL_MS', 15 * 60_000),
-      },
-      {
-        name: BillingJobName.ACCOUNTING_FX_RATES_COORDINATOR,
-        coordinatorJobId: buildCoordinatorJobId('accounting-fx-rates'),
-        pattern: envCronOrDefault('BILLING_ACCOUNTING_FX_CRON', '30 16 * * 1-5'),
-        tz: 'Europe/Berlin',
       },
       {
         name: BillingJobName.ACCOUNTING_PROCESSOR_SYNC_COORDINATOR,

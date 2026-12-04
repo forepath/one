@@ -15,11 +15,14 @@ import {
   UploadedFile,
   UseGuards,
   UseInterceptors,
+  HttpCode,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { TenantsGlobalViewsConfigService } from '../../services/tenants-global-views-config.service';
+import { SpoolDownloadService } from '../../spooler/spool-download.service';
+import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
 import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import {
   AccountingDateRangeQueryDto,
@@ -68,6 +71,7 @@ export class AdminAccountingBankingController {
     private readonly processorSync: AccountingProcessorSyncService,
     private readonly auditLog: BillingAuditLogService,
     private readonly references: AccountingReferenceService,
+    private readonly spoolDownloads: SpoolDownloadService,
   ) {}
 
   @Get('accounts')
@@ -189,6 +193,17 @@ export class AdminAccountingBankingController {
     return await this.imports.getImport(id, { tenantId: scope.requestTenantId, global: scope.global });
   }
 
+  /** Spools the original statement file (console); downloaded from the spooler once the job completed. */
+  @Post('imports/:id/file/spool')
+  @RequireScopes('accounting_audit:admin', 'spooler:admin')
+  @HttpCode(202)
+  async spoolImportFile(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Req() req: RequestWithUser,
+  ): Promise<SpoolJobResponseDto> {
+    return mapSpoolJob(await this.spoolDownloads.accountingImportFile(id, getUserFromRequest(req).userId ?? undefined));
+  }
+
   @Get('imports/:id/file')
   @RequireScopes('accounting_audit:admin')
   async downloadImport(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string): Promise<StreamableFile> {
@@ -266,6 +281,7 @@ export class AdminAccountingBankingController {
           amount: t.amount,
           taxCode: t.taxCode ?? null,
           description: t.description ?? null,
+          ...(t.payoutTransactionId ? { payoutTransactionId: t.payoutTransactionId } : {}),
         });
         continue;
       }

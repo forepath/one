@@ -1,6 +1,8 @@
 import { TaxCategory } from '../constants/tax-category.constants';
 import { BillingIntervalType, ServicePlanOrderingHighlight } from '../entities/service-plan.entity';
 
+import type { CatalogCurrencyPriceDto, CatalogPriceDto } from './catalog-price.dto';
+import type { CustomerPricedAttachedMeterDto } from './customer-pricing.dto';
 import { DocumentTermsResponseDto, EffectiveDocumentTermsResponseDto } from './document-terms.dto';
 import { AttachedMeterResponseDto } from './meter-response.dto';
 import { WithdrawalPolicyDto } from './withdrawal-policy.dto';
@@ -30,8 +32,15 @@ export class ServicePlanResponseDto extends DocumentTermsResponseDto {
   marginPercent?: string;
   /** Admins only (internal). */
   marginFixed?: string;
-  /** Final net period price (base price plus margins) for the plan's own base price. */
-  customerPrice!: number;
+  /**
+   * Final net period price (base price plus margins) for the plan's own base price, in `currency`. Customers get it in
+   * their billing currency (explicit price, else derived from EUR); `null` with `priceUnavailable`.
+   */
+  customerPrice!: number | null;
+  /** ISO 4217 code of `customerPrice` and the meter prices (EUR for admins: the canonical catalog currency). */
+  currency?: string;
+  /** No price in `currency` (no explicit price and no exchange rate): the plan cannot be ordered right now. */
+  priceUnavailable?: boolean;
   providerConfigDefaults!: Record<string, unknown>;
   orderingHighlights!: ServicePlanOrderingHighlight[];
   /** When true, customers may override region/location in POST /subscriptions requestedConfig if the schema allows. */
@@ -53,8 +62,16 @@ export class ServicePlanResponseDto extends DocumentTermsResponseDto {
   /** Terms applied to this plan's invoices (plan override, else global default). */
   effectiveDocumentTerms!: EffectiveDocumentTermsResponseDto;
   withdrawalPolicy!: WithdrawalPolicyDto;
-  meters!: AttachedMeterResponseDto[];
+  /** Customers: unit prices in `currency` (`CustomerPricedAttachedMeterDto`). */
+  meters!: Array<AttachedMeterResponseDto | CustomerPricedAttachedMeterDto>;
   isActive!: boolean;
   createdAt!: Date;
   updatedAt!: Date;
+  /** Admins only (internal): explicit customer prices per period (net) in currencies other than EUR. */
+  prices?: CatalogPriceDto[];
+  /**
+   * Admins only (internal): effective customer price per relevant currency (explicit or derived from
+   * `customerPrice` at today's ECB rate; `null` without rate).
+   */
+  currencyPrices?: CatalogCurrencyPriceDto[];
 }

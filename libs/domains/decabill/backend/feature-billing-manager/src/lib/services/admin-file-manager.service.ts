@@ -583,8 +583,14 @@ export class AdminFileManagerService {
       );
     }
 
-    // Dunning notices and collection case files: listed from the signed registry (every file is registered there).
-    for (const scope of [FileStorageScope.customerDunning, FileStorageScope.customerCollections]) {
+    // Dunning notices, collection case files and spooled accounting / cost accounting exports: listed from the signed
+    // registry (every file is registered there).
+    for (const scope of [
+      FileStorageScope.customerDunning,
+      FileStorageScope.customerCollections,
+      FileStorageScope.accountingExports,
+      FileStorageScope.costCenterExports,
+    ]) {
       const registryRows: Array<{ storage_key: string; created_at: Date }> = await this.dataSource.query(
         `SELECT f.storage_key, f.created_at FROM billing_stored_files f
           WHERE f.tenant_id = $1 AND f.scope = $2 AND f.byte_size IS NOT NULL`,

@@ -24,6 +24,9 @@ import type {
   SendDunningNoticeResponse,
   UpdateDunningLevelsDto,
 } from '../types/dunning.types';
+import type { SpoolJob } from '../types/spooler.types';
+
+import { AdminSpoolerService } from './admin-spooler.service';
 
 function toParams(params: object): HttpParams {
   let httpParams = new HttpParams();
@@ -49,6 +52,7 @@ function toParams(params: object): HttpParams {
 })
 export class AdminDunningService {
   private readonly http = inject(HttpClient);
+  private readonly spooler = inject(AdminSpoolerService);
   private readonly environment = inject<Environment>(ENVIRONMENT);
 
   private get baseUrl(): string {
@@ -148,8 +152,11 @@ export class AdminDunningService {
     );
   }
 
+  /** Notice PDF, rendered by the spooler (the job and its file stay on the Spooler page). */
   downloadNoticePdf(noticeId: string): Observable<Blob> {
-    return this.http.get(`${this.baseUrl}/dunning/notices/${noticeId}/pdf`, { responseType: 'blob' });
+    return this.spooler.spoolAndDownload(
+      this.http.post<SpoolJob>(`${this.baseUrl}/dunning/notices/${noticeId}/pdf/spool`, {}),
+    );
   }
 
   // ── Collection ───────────────────────────────────────────────────────────
@@ -183,10 +190,10 @@ export class AdminDunningService {
     return this.http.post<CollectionCase>(`${this.baseUrl}/collection/cases/${caseId}/notes`, { note });
   }
 
+  /** Collection case file (PDF or JSON), prepared by the spooler (the job and its file stay on the Spooler page). */
   downloadCaseFile(caseId: string, kind: CollectionCaseFileKind = 'pdf'): Observable<Blob> {
-    return this.http.get(`${this.baseUrl}/collection/cases/${caseId}/file`, {
-      params: new HttpParams().set('kind', kind),
-      responseType: 'blob',
-    });
+    return this.spooler.spoolAndDownload(
+      this.http.post<SpoolJob>(`${this.baseUrl}/collection/cases/${caseId}/file/spool`, { kind }),
+    );
   }
 }

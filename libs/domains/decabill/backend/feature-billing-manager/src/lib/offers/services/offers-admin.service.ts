@@ -1,4 +1,5 @@
 import { UsersRepository } from '@forepath/identity/backend';
+import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
@@ -14,7 +15,9 @@ import { mapOfferToSearchDocument } from '../../search/billing-search-document.m
 import { BillingSearchIndexService } from '../../search/billing-search-index.service';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { BillingDocumentTermsConfigService } from '../../services/billing-document-terms-config.service';
+import { CustomerCurrencyService } from '../../services/customer-currency.service';
 import { InvoiceTaxContextService } from '../../services/invoice-tax-context.service';
+import { SubscriptionCurrencyPricingService } from '../../services/subscription-currency-pricing.service';
 import { TaxCalculationService } from '../../services/tax-calculation.service';
 import { DocumentDeliveryService, type SpooledDeliveryChannel } from '../../spooler/document-delivery.service';
 import { resolveCustomerNamesByUserId } from '../../utils/customer-display-name.util';
@@ -53,6 +56,7 @@ import {
   resolveOfferProjectTemplateLinePricing,
 } from '../utils/map-offer-line-items.util';
 import { offerCapabilityFlags, offerDeliveryFields, offerResponseFlags } from '../utils/offer-capabilities.util';
+import { assertOfferCurrencySupported } from '../utils/offer-currency.util';
 import { buildOfferDraftDocumentTerms, mapAdminOfferDocumentTerms } from '../utils/offer-document-terms.util';
 import { assertOfferRevocable } from '../utils/offer-mutability.util';
 import { assertOfferDeletable, assertOfferDraftEditable } from '../utils/offer-mutability.util';
@@ -89,6 +93,8 @@ export class OffersAdminService {
     @Optional() private readonly billingEmailPublisher?: BillingEmailPublisher,
     @Optional() private readonly offerResponseService?: OfferResponseService,
     @Optional() private readonly documentDelivery?: DocumentDeliveryService,
+    @Optional() private readonly customerCurrencyService?: CustomerCurrencyService,
+    @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
   ) {}
 
   async list(
@@ -165,6 +171,8 @@ export class OffersAdminService {
   }
 
   async archive(id: string, adminUserId?: string, dto?: ArchiveAdminOfferDto): Promise<AdminOfferDetailResponseDto> {
+    await this.assertStoredOfferCurrencySupported(id);
+
     return await this.offerArchiveService.archive(id, adminUserId, {
       notifyCustomer: dto?.notifyCustomer,
       notifyOnExpiry: dto?.notifyOnExpiry,
@@ -189,6 +197,8 @@ export class OffersAdminService {
     if (!this.documentDelivery) {
       throw new BadRequestException('Document delivery is not available');
     }
+
+    await this.assertStoredOfferCurrencySupported(id);
 
     const { job } = await this.documentDelivery.spoolOffer(id, channel, adminUserId);
 
@@ -374,6 +384,14 @@ export class OffersAdminService {
     lineEntities: Partial<OfferLineItemEntity>[];
     preparedLines: PreparedPlanOrderContext[];
   }> {
+    // Before any line is prepared: plan lines / open positions need the customer's billing currency.
+    assertOfferCurrencySupported(
+      dto.currency,
+      dto.billToOpenPositions,
+      dto.lineItems.map((line) => line.lineType),
+      await this.customerBillingCurrency(dto.userId),
+    );
+
     const taxContext = await this.invoiceTaxContextService.resolveForUser(dto.userId);
 
     await assertInventoryArticlesExist(
@@ -383,7 +401,8 @@ export class OffersAdminService {
         .map((line) => (line.payload as OfferArticleLineDto).inventoryArticleId),
     );
 
-    const builtLines = await Promise.all(dto.lineItems.map((line) => this.buildLine(dto.userId, line)));
+    const offerCurrency = normalizeCurrency(dto.currency);
+    const builtLines = await Promise.all(dto.lineItems.map((line) => this.buildLine(dto.userId, line, offerCurrency)));
     const totals = this.taxCalculationService.computeLines(
       builtLines.map((line) => line.taxInput),
       {
@@ -412,7 +431,7 @@ export class OffersAdminService {
       offerData: {
         userId: dto.userId,
         status: OfferStatus.DRAFT,
-        currency: dto.currency ?? 'EUR',
+        currency: normalizeCurrency(dto.currency),
         subtotalNet: totals.subtotalNet,
         taxTotal: totals.taxTotal,
         totalGross: totals.totalGross,
@@ -436,7 +455,11 @@ export class OffersAdminService {
     };
   }
 
-  private async buildLine(userId: string, line: OfferLineInputDto): Promise<BuiltOfferLine> {
+  private async buildLine(
+    userId: string,
+    line: OfferLineInputDto,
+    currency: string = DEFAULT_CURRENCY,
+  ): Promise<BuiltOfferLine> {
     switch (line.lineType) {
       case OfferLineType.STANDARD:
         return this.buildStandardLine(line.payload as OfferStandardLineDto);
@@ -445,7 +468,7 @@ export class OffersAdminService {
       case OfferLineType.PROJECT_TEMPLATE:
         return this.buildProjectTemplateLine(line.payload as OfferProjectTemplateLineDto);
       case OfferLineType.PLAN_TEMPLATE:
-        return await this.buildPlanTemplateLine(userId, line.payload as OfferPlanTemplateLineDto);
+        return await this.buildPlanTemplateLine(userId, line.payload as OfferPlanTemplateLineDto, currency);
       default:
         throw new BadRequestException(`Unsupported offer line type: ${line.lineType as string}`);
     }
@@ -495,7 +518,11 @@ export class OffersAdminService {
     };
   }
 
-  private async buildPlanTemplateLine(userId: string, payload: OfferPlanTemplateLineDto): Promise<BuiltOfferLine> {
+  private async buildPlanTemplateLine(
+    userId: string,
+    payload: OfferPlanTemplateLineDto,
+    currency: string = DEFAULT_CURRENCY,
+  ): Promise<BuiltOfferLine> {
     const prepared = await this.subscriptionOrderPreparationService.prepareForUser(
       userId,
       {
@@ -514,16 +541,23 @@ export class OffersAdminService {
       },
     );
     const taxCategory = resolvePlanTaxCategory(prepared.plan);
+    // Offers in the customer's (non-EUR) billing currency price the period in that currency (the subscription it
+    // creates bills this price); the pricing snapshot (previews, totals) is in the offer currency too.
+    const priced =
+      currency === DEFAULT_CURRENCY
+        ? null
+        : await this.subscriptionOrderPreparationService.priceInCurrency(prepared, userId, currency);
+    const periodUnitPriceNet = priced ? priced.periodUnitPriceNet : prepared.periodUnitPriceNet;
 
     return {
-      taxInput: mapOfferPlanTemplateLineToTaxInput(payload.description, prepared.periodUnitPriceNet, taxCategory),
+      taxInput: mapOfferPlanTemplateLineToTaxInput(payload.description, periodUnitPriceNet, taxCategory),
       prepared,
       entity: {
         lineType: OfferLineType.PLAN_TEMPLATE,
         description: payload.description,
         quantity: 1,
         unitLabel: prepared.unitLabel,
-        unitPriceNet: prepared.periodUnitPriceNet,
+        unitPriceNet: periodUnitPriceNet,
         taxCategory,
         scheduledAt: payload.scheduledAt ? new Date(payload.scheduledAt) : null,
         fulfillmentStatus: OfferFulfillmentStatus.PENDING,
@@ -534,7 +568,7 @@ export class OffersAdminService {
         preferredAlternatives: payload.preferredAlternatives ?? null,
         autoBackorder: payload.autoBackorder ?? false,
         promotionCode: payload.promotionCode?.trim() || null,
-        pricingSnapshot: prepared.pricingSnapshot,
+        pricingSnapshot: priced ? priced.pricingSnapshot : prepared.pricingSnapshot,
         planNameSnapshot: prepared.planName,
         availabilityCheckedAt: prepared.availabilityCheckedAt,
       },
@@ -601,6 +635,27 @@ export class OffersAdminService {
     if (!user) {
       throw new NotFoundException('User not found');
     }
+  }
+
+  /** The customer's billing currency (EUR without the currency service). */
+  private async customerBillingCurrency(userId: string): Promise<string> {
+    return normalizeCurrency(await this.customerCurrencyService?.resolve(userId));
+  }
+
+  /**
+   * Stored drafts (e.g. from before the currency check) must not be sent when a non-EUR offer has plan template lines
+   * or bills to open positions: both would book offer-currency amounts as EUR.
+   */
+  private async assertStoredOfferCurrencySupported(id: string): Promise<void> {
+    const offer = await this.offersRepository.findByIdOrThrow(id, true);
+    const lines = offer.lineItems ?? (await this.offerLineItemsRepository.findByOfferId(id));
+
+    assertOfferCurrencySupported(
+      offer.currency,
+      offer.billToOpenPositions,
+      lines.map((line) => line.lineType),
+      await this.customerBillingCurrency(offer.userId),
+    );
   }
 
   private assertHasLines(lineItems: OfferLineInputDto[]): void {

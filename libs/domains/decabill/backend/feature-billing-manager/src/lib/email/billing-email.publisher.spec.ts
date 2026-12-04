@@ -339,7 +339,7 @@ describe('BillingEmailPublisher', () => {
         currentPeriodEnd: new Date('2026-10-01'),
       } as never,
       'Pro Plan',
-      { billInAdvance: true },
+      { billInAdvance: true, addons: [{ name: 'Backup', periodPrice: 5.95 }, { name: 'Free' }] },
     );
 
     expect(emailDispatcher.publish).toHaveBeenCalledWith(
@@ -351,6 +351,7 @@ describe('BillingEmailPublisher', () => {
           subscriptionNumber: 'SUB-42',
           billInAdvance: true,
           periodEndDate: expect.any(String),
+          addons: [{ name: 'Backup', periodPrice: '5.95 EUR' }, { name: 'Free' }],
         }),
       }),
     );
@@ -442,6 +443,47 @@ describe('BillingEmailPublisher', () => {
             }),
           ],
         }),
+      }),
+    );
+  });
+
+  it('formats price changes and addon prices in the subscription currency with its decimals', async () => {
+    await publisher.publishPriceChangedConsolidated({
+      tenantId: 'tenant-a',
+      userId: 'user-1',
+      runDate: '2026-07-25',
+      withdrawalPeriodDays: 14,
+      changes: [
+        { productName: 'A', oldNet: 10, oldTax: 0, oldTotal: 10, newNet: 11, newTax: 0, newTotal: 11, currency: 'USD' },
+        {
+          productName: 'B',
+          oldNet: 1500,
+          oldTax: 0,
+          oldTotal: 1500,
+          newNet: 1600,
+          newTax: 0,
+          newTotal: 1600,
+          currency: 'JPY',
+        },
+      ],
+    });
+
+    const changes = (emailDispatcher.publish as jest.Mock).mock.calls[0][0].templateContext.changes;
+
+    expect(changes[0]).toMatchObject({ oldNet: '10.00 USD', newTotal: '11.00 USD' });
+    expect(changes[1]).toMatchObject({ oldNet: '1500 JPY', newTotal: '1600 JPY' });
+
+    (emailDispatcher.publish as jest.Mock).mockClear();
+
+    await publisher.publishSubscriptionCreated(
+      { userId: 'user-1', number: 'SUB-43', currency: 'CHF' } as never,
+      'Pro Plan',
+      { addons: [{ name: 'Backup', periodPrice: 5.5 }] },
+    );
+
+    expect(emailDispatcher.publish).toHaveBeenCalledWith(
+      expect.objectContaining({
+        templateContext: expect.objectContaining({ addons: [{ name: 'Backup', periodPrice: '5.50 CHF' }] }),
       }),
     );
   });

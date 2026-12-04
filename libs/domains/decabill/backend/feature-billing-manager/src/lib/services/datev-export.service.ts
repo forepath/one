@@ -9,6 +9,7 @@ import { JournalLinkType } from '../accounting/constants/accounting.constants';
 import { AccountingDatevLedgerService } from '../accounting/exports/accounting-datev-ledger.service';
 import { AccountingChartService } from '../accounting/services/accounting-chart.service';
 import { AccountingConfigService } from '../accounting/services/accounting-config.service';
+import { AccountingFxService } from '../accounting/services/accounting-fx.service';
 import { toBookingDate } from '../accounting/utils/accounting-date.util';
 import { DatevExportScope, DatevExportStatus } from '../constants/datev-export.constants';
 import type { DatevExportEntity } from '../entities/datev-export.entity';
@@ -24,7 +25,7 @@ import { SupplierProfilesRepository } from '../repositories/supplier-profiles.re
 import { buildDatevExportFileName, buildDatevStorageKey, formatDatevHeaderDate } from '../utils/datev-format.util';
 
 import { BillingTenantService } from './billing-tenant.service';
-import { DatevBookingMapperService } from './datev-booking-mapper.service';
+import { DatevBookingMapperService, type DatevRowCurrency } from './datev-booking-mapper.service';
 import { DatevCreditorAccountService } from './datev-creditor-account.service';
 import { DatevCreditorMapperService } from './datev-creditor-mapper.service';
 import { DatevDebtorAccountService } from './datev-debtor-account.service';
@@ -97,6 +98,7 @@ export class DatevExportService {
     @Optional() private readonly ledgerDatev?: AccountingDatevLedgerService,
     @Optional() private readonly accountingConfig?: AccountingConfigService,
     @Optional() private readonly accountingCharts?: AccountingChartService,
+    @Optional() private readonly fx?: AccountingFxService,
   ) {}
 
   async runExport(params: DatevExportRunParams): Promise<DatevExportEntity> {
@@ -338,9 +340,29 @@ export class DatevExportService {
     const bookingRows: string[][] = [];
     // Document date per legacy booking row: in ledger mode rows of documents before the accounting start stay.
     const legacyRowDates = new Map<string[], Date>();
+    // Legacy rows of foreign-currency documents without an exchange rate (fail the export if any is exported).
+    const missingRateRows = new Map<string[], string>();
+    const batchCurrency = this.batchCurrency();
+    let pendingMissingRate: string | null = null;
     const pushLegacy = (date: Date, row: string[]): void => {
       legacyRowDates.set(row, date);
       bookingRows.push(row);
+
+      if (pendingMissingRate) {
+        missingRateRows.set(row, pendingMissingRate);
+      }
+    };
+    /** Currency fields of a document's rows (rate at `rateDate`); remembers a missing rate for the rows that follow. */
+    const currencyFor = async (
+      currency: string | null | undefined,
+      rateDate: Date | string | null | undefined,
+      documentNumber: string,
+    ): Promise<DatevRowCurrency> => {
+      const resolved = await this.legacyRowCurrency(currency, rateDate, batchCurrency);
+
+      pendingMissingRate = resolved.missing ? `${documentNumber} (${resolved.missing})` : null;
+
+      return resolved.fields;
     };
     const debtorRows: string[][] = [];
     const creditorRows: string[][] = [];
@@ -410,6 +432,13 @@ export class DatevExportService {
           });
         }
 
+        // Issue date rate for the invoice and its cancellation (the void reverses the invoice at its own rate).
+        const rowCurrency = await currencyFor(
+          invoice.currency,
+          invoice.issuedAt ?? invoice.createdAt,
+          invoice.invoiceNumber ?? invoice.id,
+        );
+
         for (const line of invoice.lineItems ?? []) {
           if (isVoid) {
             pushLegacy(
@@ -423,6 +452,7 @@ export class DatevExportService {
                 tenantSlug: input.scope === DatevExportScope.UNIFIED ? invoiceTenantId : undefined,
                 voidedAt: invoice.voidedAt ?? new Date(),
                 documentLink,
+                ...rowCurrency,
               }),
             );
           } else {
@@ -436,6 +466,7 @@ export class DatevExportService {
                 scope: input.scope,
                 tenantSlug: input.scope === DatevExportScope.UNIFIED ? invoiceTenantId : undefined,
                 documentLink,
+                ...rowCurrency,
               }),
             );
           }
@@ -494,6 +525,12 @@ export class DatevExportService {
           });
         }
 
+        const rowCurrency = await currencyFor(
+          invoice.currency,
+          invoice.issueDate ?? invoice.issuedAt ?? invoice.createdAt,
+          invoice.invoiceNumber ?? invoice.id,
+        );
+
         for (const line of invoice.lineItems ?? []) {
           if (isVoid) {
             pushLegacy(
@@ -507,6 +544,7 @@ export class DatevExportService {
                 tenantSlug: input.scope === DatevExportScope.UNIFIED ? invoiceTenantId : undefined,
                 voidedAt: invoice.voidedAt ?? new Date(),
                 documentLink,
+                ...rowCurrency,
               }),
             );
           } else {
@@ -522,6 +560,7 @@ export class DatevExportService {
                 scope: input.scope,
                 tenantSlug: input.scope === DatevExportScope.UNIFIED ? invoiceTenantId : undefined,
                 documentLink,
+                ...rowCurrency,
               }),
             );
           }
@@ -595,6 +634,12 @@ export class DatevExportService {
         }
 
         const documentLink = creditPdf ? this.documentArchiveService.buildBeleglink(relativePath) : undefined;
+        // A partial credit reverses part of the invoice at the invoice's issue date rate.
+        const rowCurrency = await currencyFor(
+          invoice.currency,
+          invoice.issuedAt ?? invoice.createdAt,
+          credit.documentNumber,
+        );
 
         pushLegacy(
           credit.withdrawnAt,
@@ -606,8 +651,10 @@ export class DatevExportService {
             scope: input.scope,
             tenantSlug: input.scope === DatevExportScope.UNIFIED ? creditTenantId : undefined,
             documentLink,
+            ...rowCurrency,
           }),
         );
+        pendingMissingRate = null;
       });
     }
 
@@ -711,6 +758,15 @@ export class DatevExportService {
       accountLabels = await this.ledgerAccountLabels(ledger.rows);
     }
 
+    const withoutRate = [...new Set(bookingRows.map((row) => missingRateRows.get(row)).filter(Boolean))];
+
+    if (withoutRate.length > 0) {
+      // Never export a foreign-currency amount as if it were in the batch currency.
+      throw new Error(
+        `No exchange rate (${batchCurrency}) for document(s): ${withoutRate.join(', ')}. Enter a manual rate and run the export again.`,
+      );
+    }
+
     const batchLabel = `${input.periodStart.getUTCFullYear()}-${String(input.periodStart.getUTCMonth() + 1).padStart(2, '0')}`;
     const bookingCsv = this.extfCsvService.buildBookingBatchCsv({
       config: input.config,
@@ -719,7 +775,7 @@ export class DatevExportService {
       batchLabel,
       bookingRows,
       locked,
-      currency: this.accountingConfig?.isEnabled() ? this.accountingConfig.getConfig().functionalCurrency : 'EUR',
+      currency: batchCurrency,
     });
 
     zipEntries.unshift({
@@ -774,6 +830,40 @@ export class DatevExportService {
       debtorCount: debtorRows.length,
       includedTenantIds: input.includedTenantIds,
     };
+  }
+
+  /** Currency of the booking batch: the functional currency with accounting, EUR otherwise. */
+  private batchCurrency(): string {
+    return (
+      (this.accountingConfig?.isEnabled() ? this.accountingConfig.getConfig().functionalCurrency : 'EUR') || 'EUR'
+    ).toUpperCase();
+  }
+
+  /**
+   * Currency fields of the legacy rows of one document: none for documents in the batch currency; otherwise the rate
+   * at the document date (latest rate of at most 14 days before it). `missing` describes a missing rate.
+   */
+  private async legacyRowCurrency(
+    currency: string | null | undefined,
+    rateDate: Date | string | null | undefined,
+    batchCurrency: string,
+  ): Promise<{ fields: DatevRowCurrency; missing: string | null }> {
+    const cur = (currency || batchCurrency).trim().toUpperCase();
+
+    if (cur === batchCurrency) {
+      return { fields: { baseCurrency: batchCurrency }, missing: null };
+    }
+
+    const date = toBookingDate(rateDate ?? null);
+    const rate = this.fx ? await this.fx.findRate(cur, date, batchCurrency).catch(() => null) : null;
+
+    if (!rate) {
+      this.logger.warn(`DATEV export: no ${cur} rate (${batchCurrency}) on or before ${date}`);
+
+      return { fields: { baseCurrency: batchCurrency }, missing: `${cur}, ${date}` };
+    }
+
+    return { fields: { baseCurrency: batchCurrency, fx: { currency: cur, rate: rate.rate } }, missing: null };
   }
 
   /** Labels of the general-ledger accounts used in the rows (custom accounts must exist in DATEV too). */

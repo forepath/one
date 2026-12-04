@@ -24,6 +24,8 @@ import {
 
 import { SETTINGS_ADMIN_LABELS, type SettingsAdminLabels } from '../settings-labels';
 
+import { SETTINGS_ENUM_TYPEAHEAD_THRESHOLD, SettingsEnumTypeaheadComponent } from './settings-enum-typeahead.component';
+
 interface SettingsCategoryView {
   id: string;
   label: string;
@@ -63,6 +65,7 @@ const HEX_COLOR_PATTERN = /^#[0-9a-f]{6}$/i;
     FpcSpinnerComponent,
     FpcTabComponent,
     FpcTabGroupComponent,
+    SettingsEnumTypeaheadComponent,
   ],
   templateUrl: './settings-manager.component.html',
   styleUrl: './settings-manager.component.scss',
@@ -445,8 +448,21 @@ export class SettingsManagerComponent implements OnInit {
     return $localize`:@@featureSettings-inheritedUnset:Default: not set`;
   }
 
-  enumOptionLabel(option: string): string {
-    return option === '' ? $localize`:@@featureSettings-optionNone:(none)` : option;
+  enumOptionLabel(option: string, setting?: SettingStateView): string {
+    if (option === '') return $localize`:@@featureSettings-optionNone:(none)`;
+
+    const label = setting ? this.labels.settings[setting.key]?.optionLabel : undefined;
+
+    return label ? label(option) : option;
+  }
+
+  /** Long option lists (e.g. currencies) get a searchable typeahead instead of a select. */
+  usesTypeahead(setting: SettingStateView): boolean {
+    return (setting.options?.length ?? 0) > SETTINGS_ENUM_TYPEAHEAD_THRESHOLD;
+  }
+
+  optionLabelFn(setting: SettingStateView): ((option: string) => string) | null {
+    return this.labels.settings[setting.key]?.optionLabel ?? null;
   }
 
   secretPlaceholder(setting: SettingStateView): string {

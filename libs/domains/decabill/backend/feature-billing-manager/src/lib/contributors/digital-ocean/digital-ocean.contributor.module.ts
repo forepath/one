@@ -7,7 +7,11 @@ import type { RegisteredContributorNestModule } from '../../utils/contributor-ne
 import { createPowerStateSuspensionHooks } from '../../utils/server-suspension.utils';
 
 import { DigitalOceanCatalogService } from './digital-ocean-catalog.service';
-import { DIGITAL_OCEAN_PROVIDER_ID, DIGITAL_OCEAN_PROVIDER_METADATA } from './digital-ocean-provider.constants';
+import {
+  DIGITAL_OCEAN_CATALOG_CURRENCY,
+  DIGITAL_OCEAN_PROVIDER_ID,
+  DIGITAL_OCEAN_PROVIDER_METADATA,
+} from './digital-ocean-provider.constants';
 import { DigitaloceanProvisioningService } from './digitalocean-provisioning.service';
 
 export { DIGITAL_OCEAN_PROVIDER_ID };
@@ -52,6 +56,7 @@ export class DigitalOceanContributorModule implements OnModuleInit {
         }),
       getLocations: (providerDefaults) => this.catalogService.getLocations(providerDefaults),
       getServerTypes: (providerDefaults) => this.catalogService.getServerTypes(providerDefaults),
+      catalogCurrency: DIGITAL_OCEAN_CATALOG_CURRENCY,
     });
   }
 }

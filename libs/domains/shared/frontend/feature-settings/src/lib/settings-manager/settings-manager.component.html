@@ -126,20 +126,32 @@
                       </fpc-form-control>
                     }
                     @case ('enum') {
-                      <fpc-form-control
-                        controlType="select"
-                        size="sm"
-                        [controlId]="controlId(setting)"
-                        [ngModel]="draftValue(setting)"
-                        (ngModelChange)="setDraft(setting, $event)"
-                      >
-                        @if (!(setting.options ?? []).includes(draftValue(setting))) {
-                          <option [value]="draftValue(setting)">{{ enumOptionLabel(draftValue(setting)) }}</option>
-                        }
-                        @for (option of setting.options ?? []; track option) {
-                          <option [value]="option">{{ enumOptionLabel(option) }}</option>
-                        }
-                      </fpc-form-control>
+                      @if (usesTypeahead(setting)) {
+                        <shared-settings-enum-typeahead
+                          [inputId]="controlId(setting)"
+                          [options]="setting.options ?? []"
+                          [optionLabel]="optionLabelFn(setting)"
+                          [value]="draftValue(setting)"
+                          (valueChange)="setDraft(setting, $event)"
+                        />
+                      } @else {
+                        <fpc-form-control
+                          controlType="select"
+                          size="sm"
+                          [controlId]="controlId(setting)"
+                          [ngModel]="draftValue(setting)"
+                          (ngModelChange)="setDraft(setting, $event)"
+                        >
+                          @if (!(setting.options ?? []).includes(draftValue(setting))) {
+                            <option [value]="draftValue(setting)">
+                              {{ enumOptionLabel(draftValue(setting), setting) }}
+                            </option>
+                          }
+                          @for (option of setting.options ?? []; track option) {
+                            <option [value]="option">{{ enumOptionLabel(option, setting) }}</option>
+                          }
+                        </fpc-form-control>
+                      }
                     }
                     @case ('text') {
                       <fpc-form-control

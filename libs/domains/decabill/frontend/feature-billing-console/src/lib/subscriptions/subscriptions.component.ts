@@ -34,6 +34,7 @@ import {
   type ConfigChangeErrorCode,
   type ConfigChangeRequest,
   type CreateSubscriptionDto,
+  type CustomerCurrencyBlocker,
   type CustomerProfileDto,
   type OrderProvisioningOption,
   type PlanAddonOptionDto,
@@ -118,6 +119,7 @@ import {
   type BillingCountryOption,
 } from '../billing-country-options';
 import {
+  DEFAULT_BILLING_CURRENCY,
   formatBillingDate,
   formatBillingDateRange,
   formatBillingDateTime,
@@ -141,6 +143,12 @@ import {
   getVatIdValidationStatusLabel,
   resolveNamedLabel,
 } from '../billing-status-labels';
+import {
+  formatCustomerMeterPrice,
+  formatCustomerPrice,
+  priceUnavailableHint,
+  priceUnavailableLabel,
+} from '../customer-price.util';
 import { DeliveryPreferenceFieldComponent } from '../document-delivery/delivery-preference-field.component';
 import { DocumentTermsSummaryComponent } from '../document-terms/document-terms-summary.component';
 import { EinvoiceSettingsFieldsComponent } from '../einvoice/einvoice-settings-fields.component';
@@ -163,6 +171,7 @@ import {
   type PricingTotalsSummary,
 } from '../pricing-totals-summary/pricing-totals.util';
 import { buildPromotionAdjustedOrderPricing } from '../promotion-pricing-preview.util';
+import { BillingCurrencyFieldComponent } from '../shared/billing-currency-field.component';
 import {
   dbBulkSummary,
   dbCopyIdItem,
@@ -195,6 +204,9 @@ type ConfigChangeWizardStep = {
   label: string;
 };
 
+/** Usage meter of a subscription with the subscription currency (charges are in it). */
+type SubscriptionMeterRow = SubscriptionMeterSummary & { currency?: string };
+
 @Component({
   selector: 'framework-billing-subscriptions',
   standalone: true,
@@ -202,6 +214,7 @@ type ConfigChangeWizardStep = {
     DocumentTermsSummaryComponent,
     EinvoiceSettingsFieldsComponent,
     DeliveryPreferenceFieldComponent,
+    BillingCurrencyFieldComponent,
     FpcFormTextDirective,
     FpcStepStripComponent,
     FpcStepStripDirective,
@@ -352,7 +365,7 @@ export class SubscriptionsComponent implements OnInit {
   ];
 
   /** Usage meters (row detail): Meter · value · included / billable · charge. */
-  readonly meterColumns: FpcTableColumn<SubscriptionMeterSummary>[] = [
+  readonly meterColumns: FpcTableColumn<SubscriptionMeterRow>[] = [
     {
       id: 'meter',
       label: $localize`:@@featureAdminSubscriptions-colMeter:Meter`,
@@ -376,12 +389,12 @@ export class SubscriptionsComponent implements OnInit {
     {
       id: 'charge',
       label: $localize`:@@featureAdminSubscriptions-colCharge:Estimated charge`,
-      value: (meter) => this.formatMeterCharge(meter.estimatedChargeNet),
+      value: (meter) => this.formatMeterCharge(meter.estimatedChargeNet, meter.currency),
       align: 'end',
       priority: 1,
     },
   ];
-  readonly meterRowId = (meter: SubscriptionMeterSummary): string =>
+  readonly meterRowId = (meter: SubscriptionMeterRow): string =>
     `${meter.meterId}:${meter.attachmentType}:${meter.addonId ?? ''}`;
 
   /** Pending backorders: State · Order · price. */
@@ -790,6 +803,11 @@ export class SubscriptionsComponent implements OnInit {
   profileForm: CustomerProfileDto = {};
   /** Letters can be chosen as preferred delivery (tenant has a postal provider). */
   profilePostalAvailable = false;
+  /** Billing currency in the profile form (effective currency; changed via its own endpoint). */
+  profileCurrency = DEFAULT_BILLING_CURRENCY;
+  profileCurrencyInitial = DEFAULT_BILLING_CURRENCY;
+  profileCurrencyChangeable = true;
+  profileCurrencyBlockers: CustomerCurrencyBlocker[] = [];
 
   planNameByPlanId(plans: ServicePlanResponse[] | null, planId: string, apiPlanName?: string | null): string {
     const catalogName = plans?.find((p) => p.id === planId)?.name;
@@ -986,11 +1004,14 @@ export class SubscriptionsComponent implements OnInit {
       serverTypeId?.trim() && this.orderServerTypeOptions.length > 0
         ? (this.orderServerTypeOptions.find((st) => st.id === serverTypeId) ?? null)
         : null;
+
+    if (serverType?.priceUnavailable || (!serverType && plan.priceUnavailable)) return priceUnavailableLabel();
+
     const total = this.getPlanTotalPrice(plan, serverType);
 
     if (total === null) return '-';
 
-    return this.formatCurrencyAmount(total);
+    return this.formatCurrencyAmount(total, serverType?.currency ?? plan.currency);
   }
 
   formatServerTypeOptionLabel(st: ServerType): string {
@@ -1013,6 +1034,10 @@ export class SubscriptionsComponent implements OnInit {
       return baseLabel;
     }
 
+    if (st.priceUnavailable) {
+      return `${baseLabel} - ${priceUnavailableLabel()}`;
+    }
+
     const total = this.getPlanTotalPrice(plan, st);
 
     if (total === null) {
@@ -1021,11 +1046,31 @@ export class SubscriptionsComponent implements OnInit {
 
     const interval = getBillingIntervalLabel(plan.billingIntervalValue, plan.billingIntervalType);
 
-    return `${baseLabel} - ${this.formatCurrencyAmount(total)} / ${interval}`;
+    return `${baseLabel} - ${this.formatCurrencyAmount(total, st.currency ?? plan.currency)} / ${interval}`;
   }
 
-  formatCurrencyAmount(amount: number): string {
-    return formatBillingMoney(amount);
+  /** Money in the currency of its response (customer prices: the billing currency; EUR when missing). */
+  formatCurrencyAmount(amount: number | null | undefined, currency?: string | null): string {
+    return formatBillingMoney(amount, currency);
+  }
+
+  /** Currency of the order being configured: the preview's, else the selected plan's (customer currency). */
+  orderCurrency(): string | undefined {
+    return this.orderPricingPreview()?.currency ?? this.getCurrentOrderPlan()?.currency;
+  }
+
+  /** Addon period price on order forms (unavailable in the customer currency: a hint instead). */
+  formatOrderAddonPrice(addon: { periodPrice: number | null; currency?: string; priceUnavailable?: boolean }): string {
+    return formatCustomerPrice(addon.periodPrice, addon.currency, { unavailable: addon.priceUnavailable });
+  }
+
+  readonly priceUnavailableHint = priceUnavailableHint();
+
+  /** The order has no price in the customer's currency (plan, server type or a selected addon): cannot be placed. */
+  isOrderPriceUnavailable(): boolean {
+    return (
+      this.orderPricingPreview()?.priceUnavailable === true || this.getCurrentOrderPlan()?.priceUnavailable === true
+    );
   }
 
   orderPricingLeadingRows(): PricingTotalsLeadingRow[] {
@@ -1049,6 +1094,7 @@ export class SubscriptionsComponent implements OnInit {
       rows.push({
         label: addonLine.name,
         amount: addonLine.periodPrice,
+        unavailable: addonLine.unavailable === true,
         invalid: addonLine.invalid === true,
         invalidLabel: addonLine.invalid === true ? this.orderInvalidAddonLabel : undefined,
       });
@@ -1107,12 +1153,16 @@ export class SubscriptionsComponent implements OnInit {
     });
   }
 
-  formatEntryPeriodPrice(totalPrice: number | null | undefined, plan: ServicePlanResponse | null): string {
+  formatEntryPeriodPrice(
+    totalPrice: number | null | undefined,
+    plan: ServicePlanResponse | null,
+    currency?: string | null,
+  ): string {
     if (totalPrice == null || !Number.isFinite(totalPrice)) {
       return '-';
     }
 
-    const price = this.formatCurrencyAmount(totalPrice);
+    const price = this.formatCurrencyAmount(totalPrice, currency);
 
     if (!plan) {
       return price;
@@ -1128,13 +1178,23 @@ export class SubscriptionsComponent implements OnInit {
       sub.periodTotalPrice,
       plan ? { value: plan.billingIntervalValue, type: plan.billingIntervalType } : null,
       (sub.meters?.length ?? 0) > 0,
-      (amount) => this.formatCurrencyAmount(amount),
+      (amount) => this.formatCurrencyAmount(amount, sub.currency),
     );
   }
 
-  subscriptionMeters(sub: SubscriptionResponse): SubscriptionMeterSummary[] {
-    return sub.meters ?? [];
+  /** Usage meters of a subscription with its currency (cached: the row detail re-renders on every check). */
+  subscriptionMeters(sub: SubscriptionResponse): SubscriptionMeterRow[] {
+    let rows = this.meterRowsCache.get(sub);
+
+    if (!rows) {
+      rows = (sub.meters ?? []).map((meter) => ({ ...meter, currency: meter.currency ?? sub.currency }));
+      this.meterRowsCache.set(sub, rows);
+    }
+
+    return rows;
   }
+
+  private readonly meterRowsCache = new WeakMap<SubscriptionResponse, SubscriptionMeterRow[]>();
 
   subscriptionItems(sub: SubscriptionResponse): SubscriptionItemResponse[] {
     return sub.items ?? [];
@@ -1164,8 +1224,9 @@ export class SubscriptionsComponent implements OnInit {
     return this.subscriptionMeters(sub).length > 0;
   }
 
-  formatMeterCharge(amount: number): string {
-    return formatBillingMoney(amount);
+  /** Meter charges of a subscription, in the subscription currency (EUR when missing). */
+  formatMeterCharge(amount: number, currency?: string | null): string {
+    return formatBillingMoney(amount, currency);
   }
 
   formatMeterValue(meter: SubscriptionMeterSummary): string {
@@ -1199,15 +1260,17 @@ export class SubscriptionsComponent implements OnInit {
     return getMeterAggregatorLabel(aggregator);
   }
 
-  formatOrderMeterPrice(meter: { effectiveUnitPriceNet: number; unitLabel?: string | null }): string {
-    const price = formatBillingMoney(meter.effectiveUnitPriceNet, undefined, { unitPrice: true });
-    const unit = meter.unitLabel?.trim();
-
-    return unit ? `${price} / ${unit}` : price;
+  formatOrderMeterPrice(meter: {
+    effectiveUnitPriceNet: number | null;
+    unitLabel?: string | null;
+    currency?: string | null;
+    priceUnavailable?: boolean;
+  }): string {
+    return formatCustomerMeterPrice(meter);
   }
 
   formatBackorderPeriodPrice(bo: BackorderResponse, plans: ServicePlanResponse[] | null): string {
-    return this.formatEntryPeriodPrice(bo.periodTotalPrice, this.getSelectedPlan(plans, bo.planId));
+    return this.formatEntryPeriodPrice(bo.periodTotalPrice, this.getSelectedPlan(plans, bo.planId), bo.currency);
   }
 
   durationLabel(value: number, type: string): string {
@@ -2462,7 +2525,8 @@ export class SubscriptionsComponent implements OnInit {
       !this.orderPlanId?.trim() ||
       !this.areOrderAddonConfigsReady() ||
       !this.isOrderProvisioningReady() ||
-      !this.canSubmitOrderWithPromotion()
+      !this.canSubmitOrderWithPromotion() ||
+      this.isOrderPriceUnavailable()
     ) {
       return;
     }
@@ -3276,6 +3340,10 @@ export class SubscriptionsComponent implements OnInit {
           preferredDeliveryChannel: profile?.preferredDeliveryChannel ?? 'email',
         };
         this.profilePostalAvailable = profile?.postalDeliveryAvailable === true;
+        this.profileCurrency = profile?.effectiveCurrency || DEFAULT_BILLING_CURRENCY;
+        this.profileCurrencyInitial = this.profileCurrency;
+        this.profileCurrencyChangeable = profile?.currencyChangeable !== false;
+        this.profileCurrencyBlockers = profile?.currencyBlockers ?? [];
         this.cdr.markForCheck();
       });
   }
@@ -3284,9 +3352,15 @@ export class SubscriptionsComponent implements OnInit {
     if (!isEinvoiceEndpointValid(this.profileForm.einvoiceEndpoint)) return;
 
     // The e-invoice format stays an admin setting; customers maintain their reference and address.
-    this.customerProfileFacade.updateCustomerProfile(
-      withOptionalCountry({ ...this.profileForm, ...einvoiceSettingsPayload(this.profileForm) }),
-    );
+    // The billing currency is only sent when it was changed (and may change: nothing open).
+    const currencyChanged = this.profileCurrencyChangeable && this.profileCurrency !== this.profileCurrencyInitial;
+    const profile = withOptionalCountry({ ...this.profileForm, ...einvoiceSettingsPayload(this.profileForm) });
+
+    if (currencyChanged) {
+      this.customerProfileFacade.updateCustomerProfile(profile, this.profileCurrency);
+    } else {
+      this.customerProfileFacade.updateCustomerProfile(profile);
+    }
   }
 
   onSetupAutoBilling(): void {

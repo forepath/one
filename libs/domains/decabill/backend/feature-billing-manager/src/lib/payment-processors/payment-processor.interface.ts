@@ -51,7 +51,10 @@ export interface PaymentStatusUpdate {
   invoiceId: string;
   externalId: string;
   status: 'succeeded' | 'failed' | 'canceled' | 'pending';
+  /** Paid amount in major units of `currency`. */
   amountPaid?: number;
+  /** ISO 4217 currency of the processor payment (upper-case); must match the invoice currency to be applied. */
+  currency?: string;
   tenantId?: string;
   userId?: string;
   mode?: 'auto' | 'checkout';

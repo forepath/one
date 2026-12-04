@@ -121,6 +121,14 @@ export function decabillActionCenterPresenters(): ActionCenterPresenterSet {
         link: () => link(SETTINGS),
         actionLabel: setUp,
       },
+      'decabill.setup.accounting_currency': {
+        icon: 'currency-exchange',
+        title: $localize`:@@featureBillingActionCenter-setupAccountingCurrencyTitle:Use one ledger currency for the shared books`,
+        description: (group) =>
+          $localize`:@@featureBillingActionCenter-setupAccountingCurrencyDescription:Tenants sharing the books use different ledger currencies (${paramText(group.params, 'currencies')}:currencies:). Postings are paused until the ledger currency is the same for all of them.`,
+        link: () => link(SETTINGS),
+        actionLabel: setUp,
+      },
       'decabill.setup.datev': {
         icon: 'file-earmark-spreadsheet',
         title: $localize`:@@featureBillingActionCenter-setupDatevTitle:Configure the DATEV export`,
@@ -442,6 +450,22 @@ export function decabillActionCenterPresenters(): ActionCenterPresenterSet {
           $localize`:@@featureBillingActionCenter-lowStockMeta:${paramText(item.params, 'articleNumber')}:number:, on hand ${paramText(item.params, 'onHand')}:onHand: (reorder at ${paramText(item.params, 'reorderPoint')}:reorderPoint:)`,
         itemLink: (item) => link(['/administration/inventory/articles', item.id]),
       },
+      // --- cost accounting -----------------------------------------------------------------------------------------------
+      'decabill.cost_centers.no_default': {
+        icon: 'diagram-3',
+        title: $localize`:@@featureBillingActionCenter-costCentersNoDefaultTitle:Choose a default cost center`,
+        description: $localize`:@@featureBillingActionCenter-costCentersNoDefaultDescription:Bookings without an assignment stay unassigned until one cost center is the default.`,
+        link: () => link(['/administration/cost-centers']),
+      },
+      'decabill.cost_centers.unassigned': {
+        icon: 'question-circle',
+        title: $localize`:@@featureBillingActionCenter-costCentersUnassignedTitle:Bookings without cost center`,
+        description: $localize`:@@featureBillingActionCenter-costCentersUnassignedDescription:Recent documents booked without a cost center. Assign defaults, then rebuild the period.`,
+        link: () => link(['/administration/cost-centers/journal'], { costCenterId: 'unassigned' }),
+        itemTitle: (item) => paramText(item.params, 'documentNumber') || paramText(item.params, 'sourceType'),
+        itemMeta: (item, format) => money(item, format, 'amount'),
+        itemLink: () => link(['/administration/cost-centers/assignments']),
+      },
       // --- accounting ----------------------------------------------------------------------------------------------------
       'decabill.accounting.unbooked_documents': {
         icon: 'journal-x',
@@ -508,7 +532,7 @@ export function decabillActionCenterPresenters(): ActionCenterPresenterSet {
             `${format.date(paramText(item.params, 'periodStart'))} - ${format.date(paramText(item.params, 'periodEnd'))}`,
           ) ?? '',
         itemMeta: (item, format) =>
-          paramText(item.params, 'resultAmount') ? format.money(paramText(item.params, 'resultAmount'), 'EUR') : null,
+          paramText(item.params, 'resultAmount') ? money(item, format, 'resultAmount') : null,
       },
       // --- delivery (spooler, letters) ------------------------------------------------------------------------------
       'decabill.spooler.failed': {

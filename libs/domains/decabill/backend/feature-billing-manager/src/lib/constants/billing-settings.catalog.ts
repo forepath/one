@@ -1,4 +1,5 @@
 import { SettingDefinition } from '@forepath/shared/backend/util-settings-overrides';
+import { DEFAULT_CURRENCY, KNOWN_CURRENCY_CODES } from '@forepath/shared/shared/util-currency';
 
 import { DEFAULT_COLLECTION_PROVIDER } from '../dunning/constants/collection.constants';
 import {
@@ -44,6 +45,7 @@ export const BILLING_SETTINGS_CATEGORIES = [
   'links',
   'datev',
   'accounting',
+  'cost_centers',
   'price_recalc',
   'provisioning',
   'files',
@@ -60,7 +62,8 @@ const t = (category: BillingSettingsCategory, key: string, type: SettingDefiniti
   ({ key, category, type, scope: 'tenant', ...extra }) as SettingDefinition;
 const restart = { restartRequired: true } as const;
 const COUNTRY = { maxLength: 2, pattern: '^[A-Za-z]{2}$' } as const;
-const CURRENCY = { maxLength: 3, pattern: '^[A-Za-z]{3}$' } as const;
+/** Known ISO 4217 codes only (case-insensitive input, stored upper-case); EUR when not set. */
+const CURRENCY = { options: KNOWN_CURRENCY_CODES, defaultValue: DEFAULT_CURRENCY } as const;
 const UUID_PATTERN = '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$';
 const interval = (key: string, defaultValue: string): SettingDefinition =>
   g('background_jobs', key, 'duration', { defaultValue, ...restart });
@@ -95,6 +98,9 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   t('issuer', 'BILLING_ISSUER_CITY', 'string'),
   t('issuer', 'BILLING_ISSUER_COUNTRY', 'string', { ...COUNTRY, defaultValue: 'DE' }),
   t('issuer', 'BILLING_ISSUER_EMAIL', 'email'),
+  // Seller contact point (EN 16931 BT-41 / BT-42; mandatory for XRechnung, BR-DE-2/5/6).
+  t('issuer', 'BILLING_ISSUER_CONTACT_NAME', 'string', { maxLength: 120 }),
+  t('issuer', 'BILLING_ISSUER_CONTACT_PHONE', 'string', { maxLength: 40, pattern: '^\\+?[0-9 ()/.-]{3,40}$' }),
   t('issuer', 'BILLING_ISSUER_BANK', 'string'),
   t('issuer', 'BILLING_ISSUER_IBAN', 'string', { maxLength: 34 }),
   t('issuer', 'BILLING_ISSUER_BIC', 'string', { maxLength: 11 }),
@@ -105,7 +111,7 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   t('documents', 'BILLING_DEFAULT_DELIVERY_TERMS_PLACE', 'string'),
   t('documents', 'BILLING_DEFAULT_DELIVERY_TERMS_TEXT', 'text', { maxLength: 2000 }),
   t('documents', 'BILLING_EINVOICE_FORMAT', 'enum', { options: ['', ...EINVOICE_FORMAT_VALUES] }),
-  t('documents', 'BILLING_DEFAULT_CURRENCY', 'string', { ...CURRENCY, defaultValue: 'EUR' }),
+  t('documents', 'BILLING_DEFAULT_CURRENCY', 'enum', CURRENCY),
   t('documents', 'BILLING_DOCUMENT_LOGO', 'image', { maxLength: 65536 }),
   t('documents', 'BILLING_DOCUMENT_BRAND_COLOR', 'color', { maxLength: 7, defaultValue: DEFAULT_DOCUMENT_BRAND_COLOR }),
 
@@ -239,7 +245,7 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   t('accounting', 'BILLING_ACCOUNTING_VAT_BASIS', 'enum', { options: ['invoice', 'payment'], defaultValue: 'invoice' }),
   t('accounting', 'BILLING_ACCOUNTING_FISCAL_YEAR_START_MONTH', 'integer', { min: 1, max: 12 }),
   t('accounting', 'BILLING_ACCOUNTING_START_DATE', 'string', { maxLength: 10, pattern: '^\\d{4}-\\d{2}-\\d{2}$' }),
-  t('accounting', 'BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY', 'string', { ...CURRENCY, defaultValue: 'EUR' }),
+  t('accounting', 'BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY', 'enum', CURRENCY),
   t('accounting', 'BILLING_ACCOUNTING_TIMEZONE', 'timezone'),
   t('accounting', 'BILLING_ACCOUNTING_VAT_RETURN_PERIOD', 'enum', {
     options: ['month', 'quarter', 'year'],
@@ -260,6 +266,11 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   g('accounting', 'BILLING_ACCOUNTING_FX_CRON', 'cron', { defaultValue: '30 16 * * 1-5', ...restart }),
   g('accounting', 'BILLING_ACCOUNTING_PROCESSOR_SYNC_CRON', 'cron', { defaultValue: '15 * * * *', ...restart }),
   g('accounting', 'BILLING_ACCOUNTING_CATCH_UP_INTERVAL_MS', 'duration', { defaultValue: '900000', ...restart }),
+
+  // Cost accounting (internal controlling)
+  t('cost_centers', 'BILLING_COST_CENTER_ALLOCATION_AUTO_RUN', 'boolean', { defaultValue: 'false' }),
+  g('cost_centers', 'BILLING_COST_CENTER_ALLOCATION_CRON', 'cron', { defaultValue: '30 3 5 * *', ...restart }),
+  g('cost_centers', 'BILLING_COST_CENTER_CATCH_UP_INTERVAL_MS', 'duration', { defaultValue: '300000', ...restart }),
 
   // Automatic daily price recalculation
   g('price_recalc', 'BILLING_PRICE_RECALC_ENABLED', 'boolean', { defaultValue: 'true', ...restart }),

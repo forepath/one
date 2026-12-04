@@ -271,6 +271,17 @@
         </fpc-form-field>
       }
     </div>
+    @if (form.advantageType === 'fixed_amount_net') {
+      <div class="col-12">
+        <framework-catalog-currency-prices
+          targetType="promotion"
+          [idPrefix]="prefix + '-prices'"
+          [eurAmount]="form.advantageConfig.amountNet"
+          [rows]="currencyRows(prefix)"
+          (rowsChange)="setCurrencyRows(prefix, $event)"
+        />
+      </div>
+    }
     <div class="col-12">
       <fpc-form-field
         [forId]="prefix + '-plans'"

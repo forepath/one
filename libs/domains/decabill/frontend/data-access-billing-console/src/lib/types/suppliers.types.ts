@@ -89,6 +89,8 @@ export interface SupplierInvoiceLineItemDto {
   assetUsefulLifeMonths?: number | null;
   /** Stock article bought with this line. */
   inventoryArticleId?: string | null;
+  /** Cost accounting: explicit cost center overriding the supplier default. */
+  costCenterId?: string | null;
 }
 
 export interface CreateSupplierInvoiceDto {
@@ -137,6 +139,7 @@ export interface SupplierInvoiceLineItemResponse {
   capitalizeAsAsset?: boolean;
   assetUsefulLifeMonths?: number | null;
   inventoryArticleId?: string | null;
+  costCenterId?: string | null;
 }
 
 export interface AdminSupplierInvoiceListItem {
@@ -229,6 +232,10 @@ export interface SupplierExpenseSummaryResponse {
   paidCount: number;
   paidGross: number;
   draftCount: number;
+  /** ISO 4217 code of the amounts (functional currency). */
+  currency?: string;
+  /** Amounts left out (no exchange rate), per original currency. */
+  unconverted?: { currency: string; amount: number }[];
   series: SupplierExpenseSeriesPoint[];
   from: string;
   to: string;

@@ -1,3 +1,5 @@
+import { normalizeSettingValue } from '@forepath/shared/backend/util-settings-overrides';
+
 import { BILLING_SETTINGS, BILLING_SETTINGS_CATEGORIES } from './billing-settings.catalog';
 
 describe('BILLING_SETTINGS', () => {
@@ -48,6 +50,21 @@ describe('BILLING_SETTINGS', () => {
 
     for (const setting of BILLING_SETTINGS.filter((entry) => entry.category === 'background_jobs')) {
       expect(setting.scope).toBe('global');
+    }
+  });
+
+  it('restricts currency settings to known ISO 4217 codes with EUR as the default', () => {
+    for (const key of ['BILLING_DEFAULT_CURRENCY', 'BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY']) {
+      const definition = BILLING_SETTINGS.find((setting) => setting.key === key);
+
+      if (!definition) throw new Error(`${key} missing`);
+
+      expect(definition.type).toBe('enum');
+      expect(definition.defaultValue).toBe('EUR');
+      expect(normalizeSettingValue(definition, 'EUR')).toBe('EUR');
+      expect(normalizeSettingValue(definition, ' usd ')).toBe('USD');
+      expect(() => normalizeSettingValue(definition, 'XYZ')).toThrow();
+      expect(() => normalizeSettingValue(definition, 'XAU')).toThrow();
     }
   });
 });

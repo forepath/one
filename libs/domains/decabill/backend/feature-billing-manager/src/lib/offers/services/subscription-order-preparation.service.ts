@@ -1,4 +1,5 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 
 import type { CreateSubscriptionDto } from '../../dto/create-subscription.dto';
 import type { AddonEntity } from '../../entities/addon.entity';
@@ -14,6 +15,7 @@ import { PricingService } from '../../services/pricing.service';
 import { ProviderCatalogDispatchService } from '../../services/provider-catalog-dispatch.service';
 import { ProviderRegistryService } from '../../services/provider-registry.service';
 import { ProviderServerTypesService } from '../../services/provider-server-types.service';
+import { SubscriptionCurrencyPricingService } from '../../services/subscription-currency-pricing.service';
 import { TaxCalculationService } from '../../services/tax-calculation.service';
 import { assertAddonConfigsMatchSelection } from '../../utils/addon-config.utils';
 import { convertAddonPriceToPlanPeriod } from '../../utils/addon-pricing.util';
@@ -24,6 +26,7 @@ import {
   resolveOrderProvisioningSelection,
 } from '../../utils/cloud-init/plan-provisioning-options.utils';
 import { validateConfigSchema } from '../../utils/config-validation.utils';
+import { roundCurrencyAmount } from '../../utils/currency-amount.util';
 import { mergeOrderAddonIds, parsePlanAllowedAddonIds } from '../../utils/plan-addons.utils';
 import { resolvePlanTaxCategory } from '../../utils/plan-tax.utils';
 import { enrichPricingWithTax } from '../../utils/pricing-tax.utils';
@@ -54,6 +57,7 @@ import {
   BILLING_BASE_PRICE_CONFIG_KEY,
   resolvePeriodTotalPrice,
   resolveServerTypePriceMonthly,
+  resolveSubscriptionBillingBaseOverride,
 } from '../../utils/server-type-billing.utils';
 
 export interface PreparedPlanOrderResult {
@@ -105,7 +109,88 @@ export class SubscriptionOrderPreparationService {
     private readonly invoiceTaxContextService: InvoiceTaxContextService,
     private readonly providerCatalogDispatchService: ProviderCatalogDispatchService,
     private readonly providerRegistry: ProviderRegistryService,
+    @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
   ) {}
+
+  /**
+   * Pricing of a prepared plan order in another currency than EUR (offer plan lines in the offer currency): plan price
+   * per period from the subscription currency pricing (explicit plan price, else EUR at today's rate; a server type
+   * base is derived), addon prices in the currency, totals and tax in the currency. `basePrice` / margins stay the
+   * internal EUR figures. EUR: the prepared values unchanged.
+   *
+   * @throws CurrencyPriceUnavailableException (400) when a price needs an exchange rate and none exists.
+   */
+  async priceInCurrency(
+    prepared: PreparedPlanOrderContext,
+    userId: string,
+    currency: string,
+  ): Promise<{ pricingSnapshot: Record<string, unknown>; periodUnitPriceNet: number; periodTotalPrice: number }> {
+    const code = normalizeCurrency(currency);
+
+    if (code === DEFAULT_CURRENCY) {
+      return {
+        pricingSnapshot: prepared.pricingSnapshot,
+        periodUnitPriceNet: prepared.periodUnitPriceNet,
+        periodTotalPrice: prepared.periodTotalPrice,
+      };
+    }
+
+    if (!this.subscriptionCurrencyPricing) {
+      throw new BadRequestException(`Plan prices in ${code} are not available`);
+    }
+
+    const plan = prepared.plan;
+    const eurBase = await resolveSubscriptionBillingBaseOverride(
+      [{ configSnapshot: prepared.effectiveConfig, serviceType: plan.serviceType ?? undefined }],
+      this.providerServerTypesService,
+    );
+    const planNet = await this.subscriptionCurrencyPricing.planPeriodNet({ currency: code, plan, eurBase });
+    const addonLines: Array<{ addonId: string; name: string; periodPrice: number }> = [];
+
+    for (const addon of prepared.selectedAddons) {
+      addonLines.push({
+        addonId: addon.id,
+        name: addon.name,
+        periodPrice: await this.subscriptionCurrencyPricing.addonPeriodPrice(addon, plan, code),
+      });
+    }
+
+    const addonsTotal = roundCurrencyAmount(
+      addonLines.reduce((sum, line) => sum + line.periodPrice, 0),
+      code,
+    );
+    const grandTotal = roundCurrencyAmount(planNet + addonsTotal, code);
+    const taxContext = await this.invoiceTaxContextService.resolveForUser(userId);
+    const computeOptions = {
+      taxTreatment: taxContext.treatment,
+      forceChargeNonEuIssuerEuB2b: taxContext.forceChargeNonEuIssuerEuB2b,
+    };
+    const taxCategory = resolvePlanTaxCategory(plan);
+    const compute = (net: number) =>
+      this.taxCalculationService.computeLines(
+        [{ description: 'Subscription period', quantity: 1, unitPriceNet: net, taxCategory }],
+        computeOptions,
+      );
+    const totals = compute(grandTotal);
+
+    return {
+      pricingSnapshot: {
+        ...prepared.pricingSnapshot,
+        currency: code,
+        totalPrice: planNet,
+        addonLines,
+        addonsTotal,
+        grandTotal,
+        taxTotal: totals.taxTotal,
+        totalGross: totals.totalGross,
+        taxRate: totals.lines[0]?.taxRate ?? 0,
+        taxCategory,
+        periodUnitPriceNet: grandTotal,
+      },
+      periodUnitPriceNet: grandTotal,
+      periodTotalPrice: compute(planNet).totalGross,
+    };
+  }
 
   async prepareForUser(
     userId: string,

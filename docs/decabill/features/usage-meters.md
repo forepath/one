@@ -35,6 +35,8 @@ Each link stores `source` (`manual` | `module` | `provider`) and `required` (boo
 
 **Effective included usage:** `coalesce(link.included_usage, meter.default_included_usage)` — same inheritance as unit price; null link override falls back to the catalog default.
 
+**Other currencies:** unit prices are EUR. A meter (`POST /meters`, `POST /meters/{id}`) and an override with its own unit price (`POST .../meters` and `POST .../meters/{meterId}` on plans, service types and addons) take explicit unit prices per currency (`prices: [{ currency, amount }]`, up to two more decimals than the currency's minor units, at most 4). Other currencies are derived from the EUR unit price at the ECB rate of the day. An override's prices need its own `unitPriceNet` (400 otherwise) and are removed when the override is cleared or the link is detached; without an override the meter's prices apply. Responses: meters carry `prices` and `currencyPrices`, attached meters `attachmentId` and `prices`.
+
 The same catalog meter may be attached to a plan and to one or more addons. Each attachment keeps its own effective price and included allowance. Usage and invoice lines are **attachment-scoped**, not merged by `meterId`.
 
 ### Declared / required meters

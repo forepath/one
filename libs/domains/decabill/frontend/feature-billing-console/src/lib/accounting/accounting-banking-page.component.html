@@ -3,6 +3,16 @@
     <framework-accounting-tenant-switch fpcPageHeaderContext />
   </fpc-page-header>
   <framework-accounting-nav active="banking" />
+  @if (downloadError(); as message) {
+    <fpc-alert
+      [flush]="true"
+      variant="danger"
+      [message]="message"
+      dismissible
+      (closed)="downloadError.set(null)"
+      data-testid="download-error"
+    />
+  }
 
   @let kpis = $safeNavigationMigration(statistics().data?.kpis);
   <fpc-summary-bar [columns]="5">
@@ -35,9 +45,10 @@
       icon="wallet2"
       i18n-label="@@featureAccountingBanking-kpiBalance"
       label="Balance"
-      [value]="kpis ? money(kpis.balance) : '-'"
+      [value]="kpis ? money(kpis.balance, statisticsCurrency()) : '-'"
     />
   </fpc-summary-bar>
+  <framework-fx-notice [unconverted]="statistics().data?.unconverted" />
 
   @if (syncResult(); as result) {
     <fpc-alert
@@ -837,7 +848,7 @@
         label="Currency"
         [required]="true"
       >
-        <fpc-form-control controlId="faCurrency" [(ngModel)]="accountForm.currency" name="faCurrency" />
+        <framework-currency-select inputId="faCurrency" [(currency)]="accountForm.currency" />
       </fpc-form-field>
     </div>
     <div class="col-md-5">

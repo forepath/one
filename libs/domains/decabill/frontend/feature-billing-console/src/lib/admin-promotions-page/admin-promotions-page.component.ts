@@ -54,6 +54,12 @@ import {
   getPromotionRedemptionContextLabel,
   resolveNamedLabel,
 } from '../billing-status-labels';
+import {
+  CatalogCurrencyPricesComponent,
+  catalogPriceRows,
+  catalogPricesPayload,
+  type CatalogPriceRow,
+} from '../shared/catalog-currency-prices.component';
 import { dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
 import { activeState, redemptionState } from '../shared/table-states';
@@ -77,6 +83,7 @@ import { activeState, redemptionState } from '../shared/table-states';
     FpcEmptyStateComponent,
     FpcPageHeaderComponent,
     FpcTableCellDirective,
+    CatalogCurrencyPricesComponent,
   ],
   providers: [DatePipe],
   templateUrl: './admin-promotions-page.component.html',
@@ -247,6 +254,8 @@ export class AdminPromotionsPageComponent implements OnInit {
 
   createForm: CreateAdminPromotionDto = this.emptyForm();
   editForm: CreateAdminPromotionDto & { id: string } = { ...this.emptyForm(), id: '' };
+  createCurrencyPrices: CatalogPriceRow[] = [];
+  editCurrencyPrices: CatalogPriceRow[] = [];
   selectedPromotion: AdminPromotionResponse | null = null;
 
   readonly advantageTypes: PromotionAdvantageType[] = ['fixed_amount_net', 'free_days', 'free_billing_periods'];
@@ -275,6 +284,7 @@ export class AdminPromotionsPageComponent implements OnInit {
       destroyRef: this.destroyRef,
       onSuccess: () => {
         this.createForm = this.emptyForm();
+        this.createCurrencyPrices = [];
         this.paging.reload();
       },
     });
@@ -288,7 +298,21 @@ export class AdminPromotionsPageComponent implements OnInit {
 
   openCreateModal(): void {
     this.createForm = this.emptyForm();
+    this.createCurrencyPrices = [];
     showBillingModal(this.createModalOpen);
+  }
+
+  /** Explicit fixed amounts in other currencies being edited (create / edit form). */
+  currencyRows(prefix: string): CatalogPriceRow[] {
+    return prefix === 'edit' ? this.editCurrencyPrices : this.createCurrencyPrices;
+  }
+
+  setCurrencyRows(prefix: string, rows: CatalogPriceRow[]): void {
+    if (prefix === 'edit') {
+      this.editCurrencyPrices = rows;
+    } else {
+      this.createCurrencyPrices = rows;
+    }
   }
 
   openEditModal(promotion: AdminPromotionResponse): void {
@@ -307,6 +331,7 @@ export class AdminPromotionsPageComponent implements OnInit {
       applicablePlanIds: [...(promotion.applicablePlanIds ?? [])],
       subscriptionEligibility: promotion.subscriptionEligibility,
     };
+    this.editCurrencyPrices = catalogPriceRows(promotion.prices);
     this.onAdvantageTypeChange(this.editForm);
     showBillingModal(this.editModalOpen);
   }
@@ -320,13 +345,13 @@ export class AdminPromotionsPageComponent implements OnInit {
   }
 
   submitCreate(): void {
-    this.facade.createPromotion(this.buildDto(this.createForm));
+    this.facade.createPromotion(this.buildDto(this.createForm, this.createCurrencyPrices));
   }
 
   submitEdit(): void {
     const { id, ...dto } = this.editForm;
 
-    this.facade.updatePromotion(id, this.buildDto(dto));
+    this.facade.updatePromotion(id, this.buildDto(dto, this.editCurrencyPrices));
   }
 
   deactivate(promotion: AdminPromotionResponse): void {
@@ -436,7 +461,7 @@ export class AdminPromotionsPageComponent implements OnInit {
     return resolveNamedLabel(item.subscriptionNumber);
   }
 
-  private buildDto(form: CreateAdminPromotionDto): CreateAdminPromotionDto {
+  private buildDto(form: CreateAdminPromotionDto, currencyPrices: CatalogPriceRow[] = []): CreateAdminPromotionDto {
     const maxTotalRaw = form.maxTotalRedemptions as number | string | null | undefined;
     const maxTotal =
       maxTotalRaw === null || maxTotalRaw === undefined || maxTotalRaw === '' ? undefined : Number(maxTotalRaw);
@@ -451,6 +476,8 @@ export class AdminPromotionsPageComponent implements OnInit {
       maxTotalRedemptions: maxTotal != null && Number.isFinite(maxTotal) && maxTotal >= 1 ? maxTotal : undefined,
       advantageConfig: this.normalizeAdvantageConfig(form.advantageType, form.advantageConfig),
       applicablePlanIds: form.applicablePlanIds?.length ? form.applicablePlanIds : undefined,
+      // Fixed amounts only; other advantage types keep no currency amounts (the API removes them).
+      prices: form.advantageType === 'fixed_amount_net' ? catalogPricesPayload(currencyPrices) : undefined,
     };
   }
 

@@ -25,9 +25,9 @@ import {
   configChangePrimarySourceRef,
 } from '../utils/config-change-billing-source-ref.util';
 import { creditFromInvoiceSnapshot } from '../utils/credit-snapshot.util';
+import { minBillableAmount, openPositionCurrency, roundCurrencyAmount } from '../utils/currency-amount.util';
 import { invoiceCountsTowardOssLedger } from '../utils/oss-ledger.util';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
-import { roundMoney } from '../utils/promotion-advantage.util';
 
 import { BillingAuditLogService } from './billing-audit-log.service';
 import { BillingIssuerConfigService } from './billing-issuer-config.service';
@@ -57,8 +57,10 @@ export const CONFIG_CHANGE_ADJUSTMENT_KINDS = {
 /** Credit document reason for config-change credits, distinct from statutory withdrawal credits. */
 export const CONFIG_CHANGE_CREDIT_REASON = 'config_change';
 
-/** Floor below which an adjustment is not worth a ledger entry. */
-const MIN_BILLABLE_AMOUNT = 0.01;
+/** Amounts of a settlement are in the subscription currency (EUR unless ordered in another currency). */
+function settlementCurrency(params: { subscription: Pick<SubscriptionEntity, 'currency'> }): string | undefined {
+  return params.subscription.currency;
+}
 
 export interface ConfigChangeBillingParams {
   subscription: SubscriptionEntity;
@@ -186,10 +188,10 @@ export class SubscriptionConfigChangeBillingService {
     immediateAdjustmentNet: number,
   ): Promise<PeriodPriceChangeBillingOutcome> {
     const { subscription, changedAt } = params;
-    const elapsedNet = roundMoney(immediateAdjustmentNet);
+    const elapsedNet = roundCurrencyAmount(immediateAdjustmentNet, settlementCurrency(params));
     const gross = await this.computeGross(elapsedNet, params.plan, subscription.userId);
 
-    if (Math.abs(gross) < MIN_BILLABLE_AMOUNT) {
+    if (Math.abs(gross) < minBillableAmount(settlementCurrency(params))) {
       await this.resetPeriodAnchor(subscription, changedAt);
 
       return 'none';
@@ -209,7 +211,7 @@ export class SubscriptionConfigChangeBillingService {
     params: PeriodPriceChangeSettlementParams,
     immediateAdjustmentNet: number,
   ): Promise<PeriodPriceChangeBillingOutcome> {
-    const adjustmentNet = roundMoney(immediateAdjustmentNet);
+    const adjustmentNet = roundCurrencyAmount(immediateAdjustmentNet, settlementCurrency(params));
 
     if (adjustmentNet < 0) {
       const hasUnbilledPeriodCharge = await this.openPositionsRepository.hasUnbilledPeriodChargeForSubscription(
@@ -237,7 +239,7 @@ export class SubscriptionConfigChangeBillingService {
   ): Promise<PeriodPriceChangeBillingOutcome> {
     const gross = await this.computeGross(adjustmentNet, params.plan, params.subscription.userId);
 
-    if (Math.abs(gross) < MIN_BILLABLE_AMOUNT) {
+    if (Math.abs(gross) < minBillableAmount(settlementCurrency(params))) {
       return 'none';
     }
 
@@ -265,7 +267,7 @@ export class SubscriptionConfigChangeBillingService {
     const invoice = await this.invoicesRepository.findLatestBillableBySubscription(subscription.id);
 
     if (!invoice?.invoiceNumber) {
-      return await this.settleAdjustment(params, roundMoney(-creditNetRequested));
+      return await this.settleAdjustment(params, roundCurrencyAmount(-creditNetRequested, settlementCurrency(params)));
     }
 
     const existingCredit = await this.invoiceCreditDocumentsRepository.findBySourceRef(params.primarySourceRef);
@@ -276,7 +278,10 @@ export class SubscriptionConfigChangeBillingService {
       return 'credited';
     }
 
-    const retainedNet = roundMoney(creditNetRequested * (await this.resolvePromotionRetentionRatio(params)));
+    const retainedNet = roundCurrencyAmount(
+      creditNetRequested * (await this.resolvePromotionRetentionRatio(params)),
+      invoice.currency,
+    );
     const invoiceLines = await this.dataSource
       .getRepository(InvoiceLineItemEntity)
       .find({ where: { invoiceId: invoice.id } });
@@ -284,7 +289,7 @@ export class SubscriptionConfigChangeBillingService {
     const creditNet = snapshotCredit.net;
     const creditGross = snapshotCredit.gross;
 
-    if (creditGross < MIN_BILLABLE_AMOUNT) {
+    if (creditGross < minBillableAmount(invoice.currency)) {
       return 'none';
     }
 
@@ -344,7 +349,12 @@ export class SubscriptionConfigChangeBillingService {
     );
 
     if (this.ossThresholdService && invoice.issuedAt && invoiceCountsTowardOssLedger(invoice)) {
-      await this.ossThresholdService.reverseCrossBorderB2cNet({ netAmount: creditNet, at: new Date(invoice.issuedAt) });
+      await this.ossThresholdService.reverseCrossBorderB2cNet({
+        netAmount: creditNet,
+        currency: invoice.currency,
+        invoiceId: invoice.id,
+        at: new Date(invoice.issuedAt),
+      });
     }
 
     const { carriedGross } = await this.finalizePartialCreditSettlement(params, credit);
@@ -404,7 +414,8 @@ export class SubscriptionConfigChangeBillingService {
       return { appliedGross: 0, carriedGross: 0 };
     }
 
-    const carriedGross = roundMoney(Math.max(0, -Number(result.applied.document.balanceDue)));
+    const currency = result.applied.document.currency ?? settlementCurrency(params);
+    const carriedGross = roundCurrencyAmount(Math.max(0, -Number(result.applied.document.balanceDue)), currency);
 
     if (result.applied.becameSettled) {
       this.billingNotificationPublisher?.publishInvoice(
@@ -413,7 +424,7 @@ export class SubscriptionConfigChangeBillingService {
       );
     }
 
-    return { appliedGross: roundMoney(result.creditGross - carriedGross), carriedGross };
+    return { appliedGross: roundCurrencyAmount(result.creditGross - carriedGross, currency), carriedGross };
   }
 
   /**
@@ -441,6 +452,7 @@ export class SubscriptionConfigChangeBillingService {
       ],
       defaultTaxCategory: taxCategory,
       subscriptionChargeNet: currentPeriodNet,
+      ...openPositionCurrency(params.subscription.currency),
       ...(params.subscription.currentPeriodStart && params.subscription.currentPeriodEnd
         ? {
             chargePeriod: {
@@ -473,6 +485,7 @@ export class SubscriptionConfigChangeBillingService {
       adjustmentNet: adjustmentNet.toFixed(4),
       adjustmentKind,
       sourceRef,
+      ...openPositionCurrency(params.subscription.currency),
     });
   }
 
@@ -534,6 +547,7 @@ export class SubscriptionConfigChangeBillingService {
   private deriveOutcomeFromOpenPosition(position: {
     adjustmentNet?: string | null;
     adjustmentKind?: string | null;
+    currency?: string | null;
   }): PeriodPriceChangeBillingOutcome {
     const net = Number(position.adjustmentNet ?? 0);
 
@@ -541,7 +555,7 @@ export class SubscriptionConfigChangeBillingService {
       return 'credited';
     }
 
-    if (Math.abs(net) < MIN_BILLABLE_AMOUNT) {
+    if (Math.abs(net) < minBillableAmount(position.currency)) {
       return 'none';
     }
 

@@ -11,6 +11,7 @@ import {
   type AccountingStatement,
   type AccountingStatementKind,
   type AccountingStatementNode,
+  spoolJobErrorMessage,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
   FpcAlertComponent,
@@ -149,7 +150,6 @@ export class AccountingStatementsPageComponent implements OnInit {
   readonly exportsPanelTitle = $localize`:@@featureAccountingStatements-exports:Exports`;
   readonly asOfLabel = $localize`:@@featureAccountingStatements-asOf:As of`;
   readonly toLabel = $localize`:@@featureAccountingStatements-to:To`;
-  readonly money = accountingMoney;
   readonly exportKindLabel = exportKindLabel;
   readonly formatDate = (value: string | null | undefined): string => formatBillingDate(value ?? null);
 
@@ -183,6 +183,8 @@ export class AccountingStatementsPageComponent implements OnInit {
   readonly showAccounts = signal(false);
 
   readonly overview = toSignal(this.facade.overview$, { initialValue: emptyAccountingResource<AccountingOverview>() });
+  /** Functional currency of the books (statement amounts). */
+  readonly functionalCurrency = computed(() => this.overview().data?.functionalCurrency ?? null);
   readonly statement = toSignal(this.facade.statement$, {
     initialValue: emptyAccountingResource<AccountingStatement>(),
   });
@@ -216,6 +218,10 @@ export class AccountingStatementsPageComponent implements OnInit {
   });
   readonly downloading = signal<AccountingDownloadableExportKind | null>(null);
   readonly downloadError = signal<string | null>(null);
+
+  money(value: number | string | null | undefined): string {
+    return accountingMoney(value, this.functionalCurrency());
+  }
 
   ngOnInit(): void {
     this.capabilities.loadCapabilities();
@@ -326,9 +332,10 @@ export class AccountingStatementsPageComponent implements OnInit {
       );
 
       saveAccountingBlob(blob, this.exportFileName(kind));
-    } catch {
+    } catch (error) {
       this.downloadError.set(
-        $localize`:@@featureAccountingStatements-downloadFailed:The export could not be created. Check the period and try again.`,
+        spoolJobErrorMessage(error) ??
+          $localize`:@@featureAccountingStatements-downloadFailed:The export could not be created. Check the period and try again.`,
       );
     } finally {
       this.downloading.set(null);

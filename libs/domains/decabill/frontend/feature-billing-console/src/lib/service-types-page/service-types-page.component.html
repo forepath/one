@@ -619,6 +619,18 @@
             </fpc-button>
           }
         </div>
+        @if (serviceTypeMeterOverride.value().trim()) {
+          <div class="col-12">
+            <framework-catalog-currency-prices
+              targetType="service_type_meter"
+              [idPrefix]="mode + 'ServiceTypeMeterPrices' + attached.meterId"
+              [eurAmount]="serviceTypeMeterOverride.value()"
+              [rows]="overridePrices.get(mode, attached)"
+              (rowsChange)="overridePrices.set(mode, attached.meterId, $event)"
+              [disabled]="disabled === true || (mode === 'edit' && meterAttachLoading)"
+            />
+          </div>
+        }
       </div>
     } @empty {
       @if (mode === 'edit' && !meterAttachLoading) {

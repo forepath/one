@@ -24,6 +24,25 @@ export function requiredScopesForSpoolJob(job: Pick<SpoolJobEntity, 'kind' | 'do
       return ['inventory:admin'];
     case SpoolJobKind.PROJECT_TIME_REPORT:
       return ['projects:admin'];
+    case SpoolJobKind.INVOICE_DOCUMENT:
+      return ['invoices:admin'];
+    case SpoolJobKind.DUNNING_NOTICE:
+      return ['dunning:admin'];
+    case SpoolJobKind.COLLECTION_CASE_FILE:
+      return ['collection:admin'];
+    case SpoolJobKind.OFFER_DOCUMENT:
+      return ['offers:admin'];
+    case SpoolJobKind.SUPPLIER_INVOICE_DOCUMENT:
+      return ['supplier_invoices:admin'];
+    case SpoolJobKind.DATEV_EXPORT_DOWNLOAD:
+      return ['datev:admin'];
+    case SpoolJobKind.ACCOUNTING_EXPORT:
+    case SpoolJobKind.ACCOUNTING_VAT_RETURN:
+    case SpoolJobKind.ACCOUNTING_RECEIPT:
+    case SpoolJobKind.ACCOUNTING_IMPORT_FILE:
+      return ['accounting_audit:admin'];
+    case SpoolJobKind.COST_CENTER_JOURNAL:
+      return ['cost_centers:admin'];
     default:
       // Unknown kinds are never actionable by tokens (fail closed).
       return ['billing:admin', 'spooler:admin', '__unknown_spool_kind__:admin'];

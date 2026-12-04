@@ -86,6 +86,70 @@ describe('SubscriptionConfigChangeJobHandler', () => {
     configChangeBillingService.apply.mockResolvedValue('charged');
   });
 
+  it('provisions added addons of a non-EUR subscription at its frozen rate (EUR call unchanged)', async () => {
+    configChangesRepository.claimForProcessing.mockResolvedValue(
+      buildChange({ requestedPayload: { addAddonIds: ['addon-1'] } }),
+    );
+
+    await handler.processConfigChange('change-1');
+
+    expect(addonLifecycleService.provisionMidLife.mock.calls[0][0]).not.toHaveProperty('addonRate');
+
+    addonLifecycleService.provisionMidLife.mockClear();
+    subscriptionsRepository.findByIdOrThrow.mockResolvedValue({
+      id: 'sub-1',
+      number: 'SUB-1',
+      userId: 'user-1',
+      planId: 'plan-1',
+      currency: 'USD',
+      status: SubscriptionStatus.PENDING_CONFIG_CHANGE,
+    });
+    subscriptionItemsRepository.findBySubscription.mockResolvedValue([
+      {
+        id: 'item-1',
+        providerReference: 'server-1',
+        configSnapshot: {
+          serverType: 'cx11',
+          billingBasePrice: 5,
+          billingCurrencyPricing: { currency: 'USD', source: 'derived', rate: 1.1, rateDate: '2026-03-01' },
+        },
+        serviceType: { provider: 'hetzner', providerDefaults: {} },
+      },
+    ]);
+    configChangesRepository.claimForProcessing.mockResolvedValue(
+      buildChange({ requestedPayload: { addAddonIds: ['addon-1'] } }),
+    );
+
+    await handler.processConfigChange('change-1');
+
+    expect(addonLifecycleService.provisionMidLife).toHaveBeenCalledWith(expect.objectContaining({ addonRate: 1.1 }));
+
+    // Explicit-only basis: the rate frozen on the change at submit.
+    addonLifecycleService.provisionMidLife.mockClear();
+    subscriptionItemsRepository.findBySubscription.mockResolvedValue([
+      {
+        id: 'item-1',
+        providerReference: 'server-1',
+        configSnapshot: {
+          billingCurrencyPricing: { currency: 'USD', source: 'explicit', rate: null, rateDate: null, amount: 15 },
+        },
+        serviceType: { provider: 'hetzner', providerDefaults: {} },
+      },
+    ]);
+    configChangesRepository.claimForProcessing.mockResolvedValue(
+      buildChange({
+        requestedPayload: {
+          addAddonIds: ['addon-1'],
+          addonCurrencyRate: { currency: 'USD', rate: 1.17, rateDate: '2026-03-14' },
+        },
+      }),
+    );
+
+    await handler.processConfigChange('change-1');
+
+    expect(addonLifecycleService.provisionMidLife).toHaveBeenCalledWith(expect.objectContaining({ addonRate: 1.17 }));
+  });
+
   it('applies every requested step, settles billing, and reactivates the subscription', async () => {
     configChangesRepository.claimForProcessing.mockResolvedValue(buildChange());
 

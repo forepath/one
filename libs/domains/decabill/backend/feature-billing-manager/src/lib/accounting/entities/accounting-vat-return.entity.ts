@@ -40,8 +40,22 @@ export class AccountingVatReturnEntity {
   @Column({ type: 'jsonb', name: 'manual_values', default: () => "'{}'" })
   manualValues!: Record<string, number>;
 
+  /**
+   * Currency of the figures: the VAT currency of the accounting country (journal amounts are converted into it when
+   * the functional currency differs). `null` on returns computed before it was recorded = the functional currency.
+   */
+  @Column({ type: 'varchar', length: 3, nullable: true, name: 'currency' })
+  currency?: string | null;
+
   @Column({ type: 'decimal', precision: 14, scale: 2, nullable: true, name: 'result_amount' })
   resultAmount?: number | string | null;
+
+  /**
+   * Result in the functional currency (the liability as booked), only when `currency` differs from it: paying the full
+   * result books the difference to the payment's rate as an exchange difference.
+   */
+  @Column({ type: 'decimal', precision: 14, scale: 2, nullable: true, name: 'functional_result_amount' })
+  functionalResultAmount?: number | string | null;
 
   @Column({ type: 'timestamp', name: 'computed_at' })
   computedAt!: Date;

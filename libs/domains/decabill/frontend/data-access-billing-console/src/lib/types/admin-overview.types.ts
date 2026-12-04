@@ -49,6 +49,18 @@ export interface AdminOverviewSeriesPoint {
 
 export interface AdminOverviewTenant {
   tenantId: string;
+  /**
+   * ISO 4217 code of the money figures: the tenant's functional currency (`combined` of `all`: the viewer's
+   * functional currency).
+   */
+  currency?: string;
+  /** Amounts left out of the money figures (no exchange rate), per original currency. */
+  unconverted?: { currency: string; amount: number }[];
+  /**
+   * Only on `tenants` rows of `scope: 'all'`: `metrics.revenueInPeriod` in the viewer's functional currency (the
+   * currency of `combined`), for comparing tenants with different currencies.
+   */
+  revenueInViewerCurrency?: number;
   metrics: AdminOverviewMetrics;
   series: AdminOverviewSeriesPoint[];
 }

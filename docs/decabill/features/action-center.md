@@ -16,54 +16,57 @@ The bulb and the sidebar are shown to admins and managers in both console modes 
 
 ## To-dos
 
-| Area          | Type                                          | Condition                                                                                                         | Who    |
-| ------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------ |
-| Setup         | `decabill.setup.issuer`                       | `BILLING_ISSUER_NAME`, `_VAT_ID`, `_ADDRESS_LINE1`, `_POSTAL_CODE` or `_CITY` empty                               | admins |
-| Setup         | `decabill.setup.issuer_details`               | `BILLING_ISSUER_EMAIL`, `_IBAN` or `_BIC` empty                                                                   | admins |
-| Setup         | `decabill.setup.accounting`                   | `BILLING_ACCOUNTING_ENABLED=true`, but accounting prerequisites are missing                                       | admins |
-| Setup         | `decabill.setup.datev`                        | DATEV export enabled, but the tenant's DATEV configuration is incomplete                                          | admins |
-| Setup         | `decabill.setup.first_customer`               | The tenant has no customer profile of a regular user yet                                                          | all    |
-| Setup         | `platform.setup.email`                        | `SMTP_HOST` empty: no emails are sent                                                                             | admins |
-| Receivables   | `decabill.invoices.unsent`                    | Numbered, not void, not draft and not sent (issued with "notify customer" off)                                    | all    |
-| Receivables   | `decabill.invoices.credit_note_unsent`        | Voided numbered invoice whose credit note was not sent                                                            | all    |
-| Receivables   | `decabill.invoices.draft`                     | Draft invoices                                                                                                    | all    |
-| Receivables   | `decabill.invoices.overdue`                   | Status `overdue`                                                                                                  | all    |
-| Receivables   | `decabill.invoices.auto_payment_exhausted`    | Open invoices whose automatic collection gave up                                                                  | all    |
-| Receivables   | `decabill.letters.attention`                  | Letters the postal provider could not process (`action_required`) or deliver (`undeliverable`)                    | all    |
-| Receivables   | `decabill.dunning.due`                        | Active dunning cases whose next notice is due (proposals to release; customers excluded from dunning are skipped) | all    |
-| Receivables   | `decabill.dunning.ready_for_collection`       | Active dunning cases past the last level's deadline (plus grace days), ready for the collection handover          | all    |
-| Receivables   | `decabill.dunning.notices_unsent`             | Issued dunning notices not sent yet, while the case is open and the invoice unpaid                                | all    |
-| Receivables   | `decabill.collection.failed`                  | Collection cases the provider could not take (`failed`)                                                           | all    |
-| Receivables   | `decabill.collection.settled`                 | Open collection cases whose invoice was settled directly (paid, credited, written off, void): close them          | all    |
-| Offers        | `decabill.offers.draft`                       | Draft offers                                                                                                      | all    |
-| Offers        | `decabill.offers.unsent`                      | Finalized (`archived`), not sent, not expired                                                                     | all    |
-| Offers        | `decabill.offers.expiring`                    | Finalized and expiring within 7 days                                                                              | all    |
-| Offers        | `decabill.offers.fulfillment_failed`          | Positions of accepted offers whose automatic fulfillment failed                                                   | all    |
-| Payables      | `decabill.payables.draft`                     | Draft supplier invoices                                                                                           | all    |
-| Payables      | `decabill.payables.due`                       | Open supplier invoices due within 3 days or overdue                                                               | all    |
-| Payables      | `decabill.payables.missing_document`          | Issued supplier invoices without an uploaded original receipt                                                     | all    |
-| Payables      | `decabill.suppliers.incomplete`               | Supplier profiles without a name or postal address                                                                | all    |
-| Customers     | `decabill.customers.incomplete`               | Incomplete billing profiles of customers with business (live subscription or open document)                       | all    |
-| Customers     | `decabill.customers.vat_invalid`              | Customer or supplier VAT IDs that failed validation                                                               | all    |
-| Subscriptions | `decabill.subscriptions.provisioning_failed`  | Failed server provisioning of a live subscription                                                                 | all    |
-| Subscriptions | `decabill.subscriptions.addon_failed`         | Failed add-ons of a live subscription                                                                             | all    |
-| Subscriptions | `decabill.subscriptions.config_change_failed` | The latest configuration change of a live subscription failed                                                     | all    |
-| Subscriptions | `decabill.subscriptions.backorder_failed`     | Backorders that could not be fulfilled                                                                            | all    |
-| Subscriptions | `decabill.subscriptions.services_suspended`   | Suspended services (by an admin or by dunning) of subscriptions that are not canceled (info)                      | all    |
-| Inventory     | `decabill.inventory.withdrawal_pending`       | Withdrawal requests waiting for a decision                                                                        | all    |
-| Inventory     | `decabill.inventory.lending_overdue`          | Open lendings past their due date                                                                                 | all    |
-| Inventory     | `decabill.inventory.low_stock`                | Active articles at or below their reorder point                                                                   | all    |
-| Accounting    | `decabill.accounting.unbooked_documents`      | Issued / voided documents since the bookkeeping start date without a journal entry                                | all    |
-| Accounting    | `decabill.accounting.posting_issues`          | Unresolved posting issues                                                                                         | all    |
-| Accounting    | `decabill.accounting.bank_unmatched`          | Booked bank transactions without a match                                                                          | all    |
-| Accounting    | `decabill.accounting.bank_suggested`          | Booked bank transactions with a suggested match to confirm                                                        | all    |
-| Accounting    | `decabill.accounting.bank_import_failed`      | Failed bank imports of the last 30 days                                                                           | all    |
-| Accounting    | `decabill.accounting.vat_return_due`          | Draft VAT returns of finished periods (global-view tenants only, entity-wide)                                     | all    |
-| Accounting    | `decabill.datev.export_failed`                | DATEV runs of the last 30 days whose latest attempt failed                                                        | all    |
-| Platform      | `platform.updates.available`                  | A newer release or outdated instances (see [Application Updates](./application-updates.md))                       | all    |
-| Platform      | `platform.webhooks.failing`                   | Webhook endpoints with consecutive failures or disabled after them                                                | all    |
-| Platform      | `platform.email.delivery_failed`              | Emails of the last 7 days that finally failed                                                                     | all    |
-| Platform      | `decabill.spooler.failed`                     | Spool jobs (document sends and printouts) that failed for good and were not retried yet                           | all    |
+| Area            | Type                                          | Condition                                                                                                         | Who    |
+| --------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------ |
+| Setup           | `decabill.setup.issuer`                       | `BILLING_ISSUER_NAME`, `_VAT_ID`, `_ADDRESS_LINE1`, `_POSTAL_CODE` or `_CITY` empty                               | admins |
+| Setup           | `decabill.setup.issuer_details`               | `BILLING_ISSUER_EMAIL`, `_IBAN` or `_BIC` empty                                                                   | admins |
+| Setup           | `decabill.setup.accounting`                   | `BILLING_ACCOUNTING_ENABLED=true`, but accounting prerequisites are missing                                       | admins |
+| Setup           | `decabill.setup.accounting_currency`          | Tenants sharing the books use different `BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY` values (postings are blocked)    | admins |
+| Setup           | `decabill.setup.datev`                        | DATEV export enabled, but the tenant's DATEV configuration is incomplete                                          | admins |
+| Setup           | `decabill.setup.first_customer`               | The tenant has no customer profile of a regular user yet                                                          | all    |
+| Setup           | `platform.setup.email`                        | `SMTP_HOST` empty: no emails are sent                                                                             | admins |
+| Receivables     | `decabill.invoices.unsent`                    | Numbered, not void, not draft and not sent (issued with "notify customer" off)                                    | all    |
+| Receivables     | `decabill.invoices.credit_note_unsent`        | Voided numbered invoice whose credit note was not sent                                                            | all    |
+| Receivables     | `decabill.invoices.draft`                     | Draft invoices                                                                                                    | all    |
+| Receivables     | `decabill.invoices.overdue`                   | Status `overdue`                                                                                                  | all    |
+| Receivables     | `decabill.invoices.auto_payment_exhausted`    | Open invoices whose automatic collection gave up                                                                  | all    |
+| Receivables     | `decabill.letters.attention`                  | Letters the postal provider could not process (`action_required`) or deliver (`undeliverable`)                    | all    |
+| Receivables     | `decabill.dunning.due`                        | Active dunning cases whose next notice is due (proposals to release; customers excluded from dunning are skipped) | all    |
+| Receivables     | `decabill.dunning.ready_for_collection`       | Active dunning cases past the last level's deadline (plus grace days), ready for the collection handover          | all    |
+| Receivables     | `decabill.dunning.notices_unsent`             | Issued dunning notices not sent yet, while the case is open and the invoice unpaid                                | all    |
+| Receivables     | `decabill.collection.failed`                  | Collection cases the provider could not take (`failed`)                                                           | all    |
+| Receivables     | `decabill.collection.settled`                 | Open collection cases whose invoice was settled directly (paid, credited, written off, void): close them          | all    |
+| Offers          | `decabill.offers.draft`                       | Draft offers                                                                                                      | all    |
+| Offers          | `decabill.offers.unsent`                      | Finalized (`archived`), not sent, not expired                                                                     | all    |
+| Offers          | `decabill.offers.expiring`                    | Finalized and expiring within 7 days                                                                              | all    |
+| Offers          | `decabill.offers.fulfillment_failed`          | Positions of accepted offers whose automatic fulfillment failed                                                   | all    |
+| Payables        | `decabill.payables.draft`                     | Draft supplier invoices                                                                                           | all    |
+| Payables        | `decabill.payables.due`                       | Open supplier invoices due within 3 days or overdue                                                               | all    |
+| Payables        | `decabill.payables.missing_document`          | Issued supplier invoices without an uploaded original receipt                                                     | all    |
+| Payables        | `decabill.suppliers.incomplete`               | Supplier profiles without a name or postal address                                                                | all    |
+| Customers       | `decabill.customers.incomplete`               | Incomplete billing profiles of customers with business (live subscription or open document)                       | all    |
+| Customers       | `decabill.customers.vat_invalid`              | Customer or supplier VAT IDs that failed validation                                                               | all    |
+| Subscriptions   | `decabill.subscriptions.provisioning_failed`  | Failed server provisioning of a live subscription                                                                 | all    |
+| Subscriptions   | `decabill.subscriptions.addon_failed`         | Failed add-ons of a live subscription                                                                             | all    |
+| Subscriptions   | `decabill.subscriptions.config_change_failed` | The latest configuration change of a live subscription failed                                                     | all    |
+| Subscriptions   | `decabill.subscriptions.backorder_failed`     | Backorders that could not be fulfilled                                                                            | all    |
+| Subscriptions   | `decabill.subscriptions.services_suspended`   | Suspended services (by an admin or by dunning) of subscriptions that are not canceled (info)                      | all    |
+| Inventory       | `decabill.inventory.withdrawal_pending`       | Withdrawal requests waiting for a decision                                                                        | all    |
+| Inventory       | `decabill.inventory.lending_overdue`          | Open lendings past their due date                                                                                 | all    |
+| Inventory       | `decabill.inventory.low_stock`                | Active articles at or below their reorder point                                                                   | all    |
+| Cost accounting | `decabill.cost_centers.no_default`            | Cost centers exist but none is the default, so bookings without an assignment stay unassigned                     | all    |
+| Cost accounting | `decabill.cost_centers.unassigned`            | Documents of the last 90 days booked without a cost center (one item per document)                                | all    |
+| Accounting      | `decabill.accounting.unbooked_documents`      | Issued / voided documents since the bookkeeping start date without a journal entry                                | all    |
+| Accounting      | `decabill.accounting.posting_issues`          | Unresolved posting issues                                                                                         | all    |
+| Accounting      | `decabill.accounting.bank_unmatched`          | Booked bank transactions without a match                                                                          | all    |
+| Accounting      | `decabill.accounting.bank_suggested`          | Booked bank transactions with a suggested match to confirm                                                        | all    |
+| Accounting      | `decabill.accounting.bank_import_failed`      | Failed bank imports of the last 30 days                                                                           | all    |
+| Accounting      | `decabill.accounting.vat_return_due`          | Draft VAT returns of finished periods (global-view tenants only, entity-wide)                                     | all    |
+| Accounting      | `decabill.datev.export_failed`                | DATEV runs of the last 30 days whose latest attempt failed                                                        | all    |
+| Platform        | `platform.updates.available`                  | A newer release or outdated instances (see [Application Updates](./application-updates.md))                       | all    |
+| Platform        | `platform.webhooks.failing`                   | Webhook endpoints with consecutive failures or disabled after them                                                | all    |
+| Platform        | `platform.email.delivery_failed`              | Emails of the last 7 days that finally failed                                                                     | all    |
+| Platform        | `decabill.spooler.failed`                     | Spool jobs (document sends and printouts) that failed for good and were not retried yet                           | all    |
 
 "Who": **all** = admins and managers; **admins** = only admins, because the fix lives on the admin-only settings page.
 

@@ -79,6 +79,11 @@ export class EInvoiceUblService {
 
     cbc(doc, 'DocumentCurrencyCode', currency);
 
+    if (options.taxCurrency) {
+      // BT-6 VAT accounting currency, directly after BT-5.
+      cbc(doc, 'TaxCurrencyCode', options.taxCurrency.code);
+    }
+
     const buyerReference = buyer.buyerReference?.trim() || purchaseOrderReference.trim();
 
     cbc(doc, 'BuyerReference', buyerReference);
@@ -106,6 +111,8 @@ export class EInvoiceUblService {
       country: issuer.country,
       vatId: issuer.vatId,
       email: issuer.email,
+      contactName: issuer.contactName,
+      contactPhone: issuer.contactPhone,
       endpoint: this.endpoint(issuer.vatId, issuer.country, issuer.email),
       requireEndpoint: definition.requiresEndpoints,
     });
@@ -190,6 +197,13 @@ export class EInvoiceUblService {
       cbc(cat.ele(NS_CAC, 'cac:TaxScheme'), 'ID', 'VAT');
     }
 
+    if (options.taxCurrency) {
+      // BT-111: a second TaxTotal with only the VAT total in the VAT accounting currency (no subtotals).
+      cbc(doc.ele(NS_CAC, 'cac:TaxTotal'), 'TaxAmount', this.amount(options.taxCurrency.taxTotal), {
+        currencyID: options.taxCurrency.code,
+      });
+    }
+
     const totals = doc.ele(NS_CAC, 'cac:LegalMonetaryTotal');
     const dueCents = Math.round(Number(options.duePayableAmount) * 100);
     const grossCents = Math.round(Number(invoice.totalGross) * 100);
@@ -239,6 +253,8 @@ export class EInvoiceUblService {
       country: string;
       vatId?: string;
       email?: string;
+      contactName?: string;
+      contactPhone?: string;
       endpoint?: { scheme: string; id: string } | null;
       requireEndpoint: boolean;
     },
@@ -278,8 +294,21 @@ export class EInvoiceUblService {
 
     cbc(party.ele(NS_CAC, 'cac:PartyLegalEntity'), 'RegistrationName', p.name);
 
-    if (p.email) {
-      cbc(party.ele(NS_CAC, 'cac:Contact'), 'ElectronicMail', p.email);
+    // BG-6 seller contact: name (BT-41), telephone (BT-42), email (BT-43), in UBL element order.
+    if (p.contactName || p.contactPhone || p.email) {
+      const contact = party.ele(NS_CAC, 'cac:Contact');
+
+      if (p.contactName) {
+        cbc(contact, 'Name', p.contactName);
+      }
+
+      if (p.contactPhone) {
+        cbc(contact, 'Telephone', p.contactPhone);
+      }
+
+      if (p.email) {
+        cbc(contact, 'ElectronicMail', p.email);
+      }
     }
   }
 

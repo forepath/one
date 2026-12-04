@@ -132,6 +132,13 @@ export class CustomerProfileEntity {
   @Column({ type: 'varchar', length: 140, nullable: true, name: 'einvoice_endpoint' })
   einvoiceEndpoint?: string | null;
 
+  /**
+   * Billing currency of the customer (ISO 4217); null = tenant default (`BILLING_DEFAULT_CURRENCY`, EUR when unset).
+   * Resolve the effective currency with `CustomerCurrencyService.resolve`; changeable only while nothing is open.
+   */
+  @Column({ type: 'varchar', length: 3, nullable: true, name: 'billing_currency' })
+  billingCurrency?: string | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 

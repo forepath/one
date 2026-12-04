@@ -11,6 +11,7 @@ import {
   Req,
   StreamableFile,
   UseGuards,
+  HttpCode,
 } from '@nestjs/common';
 
 import { DatevExportScope } from '../constants/datev-export.constants';
@@ -22,6 +23,9 @@ import {
 import type { AdminDatevExportListItemDto } from '../dto/admin-datev-export.dto';
 import { DatevExportEnabledGuard } from '../guards/datev-export-enabled.guard';
 import { DatevExportAdminService } from '../services/datev-export-admin.service';
+import { SpoolViewTenantDto } from '../spooler/spool-download.dto';
+import { SpoolDownloadService } from '../spooler/spool-download.service';
+import { mapSpoolJob, type SpoolJobResponseDto } from '../spooler/spooler.dto';
 import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 
 @Controller('admin/billing/datev-exports')
@@ -29,7 +33,10 @@ import { getUserFromRequest, type RequestWithUser } from '../utils/billing-acces
 @RequireScopes('datev:admin')
 @UseGuards(DatevExportEnabledGuard)
 export class AdminDatevExportsController {
-  constructor(private readonly datevExportAdminService: DatevExportAdminService) {}
+  constructor(
+    private readonly datevExportAdminService: DatevExportAdminService,
+    private readonly spoolDownloads: SpoolDownloadService,
+  ) {}
 
   @Get()
   async listExports(
@@ -49,6 +56,20 @@ export class AdminDatevExportsController {
     @Query('viewTenantId') viewTenantId?: string,
   ): Promise<AdminDatevExportListItemDto> {
     return await this.datevExportAdminService.getExport(exportId, viewTenantId);
+  }
+
+  /** Spools the export ZIP (console); downloaded from the spooler once the job completed. */
+  @Post(':exportId/download/spool')
+  @RequireScopes('datev:admin', 'spooler:admin')
+  @HttpCode(202)
+  async spoolDownload(
+    @Param('exportId', ParseUUIDPipe) exportId: string,
+    @Body() dto: SpoolViewTenantDto,
+    @Req() req: RequestWithUser,
+  ): Promise<SpoolJobResponseDto> {
+    return mapSpoolJob(
+      await this.spoolDownloads.datevExport(exportId, dto.viewTenantId, getUserFromRequest(req).userId),
+    );
   }
 
   @Get(':exportId/download')

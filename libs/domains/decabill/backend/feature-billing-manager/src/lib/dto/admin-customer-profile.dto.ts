@@ -2,6 +2,7 @@ import { IsString, IsUUID, Length, Matches, MaxLength } from 'class-validator';
 
 import type { CustomerTrustLevel } from '../trust-score/trust-score.types';
 
+import type { CustomerCurrencyBlockerDto } from './customer-billing-currency.dto';
 import { CustomerProfileDto } from './customer-profile.dto';
 
 export class AdminOfferProfileCountsDto {
@@ -47,6 +48,10 @@ export class AdminCustomerProfileListItemDto {
   company?: string;
   email?: string;
   country?: string;
+  /** Stored billing currency; `null` = tenant default. */
+  billingCurrency?: string | null;
+  /** Currency the customer is billed in (stored value ?? tenant default ?? EUR). */
+  effectiveCurrency?: string;
   isComplete!: boolean;
   stripeCustomerId?: string;
   trustScore?: number | null;
@@ -72,6 +77,14 @@ export class AdminCustomerProfileDetailDto extends CustomerProfileDto {
   trustLevel?: CustomerTrustLevel | null;
   trustScoreUpdatedAt?: Date | null;
   offerCounts?: AdminOfferProfileCountsDto;
+  /** Stored billing currency; `null` = tenant default. Change it via `PUT …/:id/currency`. */
+  billingCurrency?: string | null;
+  /** Currency the customer is billed in (stored value ?? tenant default ?? EUR). */
+  effectiveCurrency?: string;
+  /** The billing currency can be changed now (nothing open). */
+  currencyChangeable?: boolean;
+  /** Open business that blocks a currency change (empty when changeable). */
+  currencyBlockers?: CustomerCurrencyBlockerDto[];
   customData!: Record<string, string>;
   createdAt!: Date;
   updatedAt!: Date;

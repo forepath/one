@@ -31,12 +31,25 @@ See [VAT and tax treatment](./vat-and-tax-treatment.md) for reverse-charge eligi
 
 `preferredDeliveryChannel` chooses how documents reach the customer: `email` (default) or `letter`, which additionally posts every emailed invoice, credit note, offer and dunning notice through the tenant's postal provider (the email is still sent). Customers and admins can set it; it is offered only while a postal provider is configured and needs a complete postal address. See [Postal delivery](./postal-delivery.md#customer-preference).
 
+## Billing currency
+
+Every customer is billed and priced in one **billing currency**: `billingCurrency` on the profile (`effectiveCurrency` in the responses). Every profile stores it: profiles that existed before multi-currency were set to EUR, new profiles get the tenant default `BILLING_DEFAULT_CURRENCY` (EUR when unset) at creation. Changing the tenant default therefore only affects new profiles (and the landing page default), never existing customers. Catalog prices in the portal, new subscriptions and their invoices use it (see [Portal prices in the customer currency](./service-types-and-plans.md#portal-prices-in-the-customer-currency)).
+
+It can only change while **nothing is open**: no subscription that has not ended, no unbilled open position, no issued invoice with a balance (or credit), no offer awaiting an answer or with unfulfilled accepted lines, no promotion credit left. Responses carry `currencyChangeable` and `currencyBlockers` (`[{ reason, count }]`, reasons `subscriptions`, `open_positions`, `invoices`, `offers`, `promotions`).
+
+- Customers: `PUT /customer-profile/currency` `{ "currency": "USD" }` (`null` stores the current tenant default).
+- Admins: `PUT /admin/billing/customer-profiles/{id}/currency`, same body and rule.
+- Unknown codes: 400; something open: 409 with `blockers`. The generic profile update never changes the currency (the field is rejected).
+
+The console profile forms (customer billing profile, admin customer edit) show a currency picker with the effective currency (EUR by default); while something is open it is disabled and lists what is still open. The admin customer list has an optional _Currency_ column.
+
 ## Self-Service
 
 | Method | Path                                     | Purpose                                                         |
 | ------ | ---------------------------------------- | --------------------------------------------------------------- |
 | GET    | `/customer-profile`                      | Retrieve current user's profile (includes pending offer counts) |
 | POST   | `/customer-profile`                      | Create or update profile                                        |
+| PUT    | `/customer-profile/currency`             | Change the billing currency (only while nothing is open)        |
 | POST   | `/customer-profile/auto-billing/setup`   | Start payment-method setup                                      |
 | POST   | `/customer-profile/auto-billing/enable`  | Enable auto-billing                                             |
 | POST   | `/customer-profile/auto-billing/disable` | Disable auto-billing                                            |

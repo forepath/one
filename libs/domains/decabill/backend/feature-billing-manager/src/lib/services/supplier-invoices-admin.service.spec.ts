@@ -75,6 +75,7 @@ describe('SupplierInvoicesAdminService', () => {
     { registerFromBuffer: jest.fn().mockResolvedValue({}) } as never,
     dataSource as never,
     documentSettlementService as never,
+    { functionalCurrency: () => 'EUR' } as never,
     postingPort as never,
   );
   const draftInvoice = {

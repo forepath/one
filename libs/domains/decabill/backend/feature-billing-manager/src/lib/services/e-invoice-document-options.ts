@@ -19,6 +19,18 @@ export interface EInvoiceDocumentOptions {
   paymentTermsDescription?: string;
   /** Free-text document note, embedded as invoice note (BG-1 / BT-22) without a subject code (BT-21 is optional). */
   note?: string | null;
+  /**
+   * VAT accounting currency (BT-6) and the invoice total VAT amount in it (BT-111); only set when it differs from the
+   * invoice currency (BT-5). Without it no BT-6/BT-111 is written (documents in the VAT currency stay unchanged).
+   */
+  taxCurrency?: EInvoiceTaxCurrency;
+}
+
+export interface EInvoiceTaxCurrency {
+  /** ISO 4217 VAT accounting currency (BT-6). */
+  code: string;
+  /** Invoice total VAT amount in `code` (BT-111), converted at the invoice date rate. */
+  taxTotal: number;
 }
 
 export const DEFAULT_INVOICE_DOCUMENT_OPTIONS: Omit<EInvoiceDocumentOptions, 'documentId' | 'issueDate'> = {

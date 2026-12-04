@@ -1,11 +1,16 @@
 import { TaxCategory } from '../constants/tax-category.constants';
-import type { ProviderServerTypesService } from '../services/provider-server-types.service';
+import {
+  ProviderPriceUnavailableException,
+  type ProviderServerTypesService,
+} from '../services/provider-server-types.service';
 import type { TaxCalculationService } from '../services/tax-calculation.service';
 
 import {
   BILLING_BASE_PRICE_CONFIG_KEY,
   buildBackorderRequestedConfigSnapshot,
   extractBillingBasePriceOverride,
+  ignoreProviderPriceUnavailable,
+  resolveLowestServerTypePriceMonthly,
   resolvePeriodTotalPrice,
   resolveServerTypePriceMonthly,
   resolveSubscriptionBillingBaseOverride,
@@ -40,6 +45,42 @@ describe('server-type-billing.utils', () => {
       await expect(resolveServerTypePriceMonthly(providerServerTypesService, 'hetzner', 'cpx11', {})).resolves.toBe(
         6.49,
       );
+    });
+
+    it('throws instead of using a foreign price when no exchange rate is available', async () => {
+      const providerServerTypesService = {
+        getServerTypes: jest
+          .fn()
+          .mockResolvedValue([
+            { id: 's-1vcpu-1gb', priceUnavailable: true, providerCurrency: 'USD', providerPriceMonthly: 6 },
+          ]),
+      } as unknown as ProviderServerTypesService;
+
+      await expect(
+        resolveServerTypePriceMonthly(providerServerTypesService, 'digital-ocean', 's-1vcpu-1gb', {}),
+      ).rejects.toBeInstanceOf(ProviderPriceUnavailableException);
+    });
+  });
+
+  describe('resolveLowestServerTypePriceMonthly', () => {
+    it('leaves out types whose price is unavailable', async () => {
+      const providerServerTypesService = {
+        getServerTypes: jest.fn().mockResolvedValue([
+          { id: 'a', priceUnavailable: true, providerPriceMonthly: 1 },
+          { id: 'b', priceMonthly: 7 },
+        ]),
+      } as unknown as ProviderServerTypesService;
+
+      await expect(resolveLowestServerTypePriceMonthly(providerServerTypesService, 'p', ['a', 'b'], {})).resolves.toBe(
+        7,
+      );
+    });
+  });
+
+  describe('ignoreProviderPriceUnavailable', () => {
+    it('swallows only the unavailable-price error', () => {
+      expect(ignoreProviderPriceUnavailable(new ProviderPriceUnavailableException('x', 'USD'))).toBeUndefined();
+      expect(() => ignoreProviderPriceUnavailable(new Error('boom'))).toThrow('boom');
     });
   });
 

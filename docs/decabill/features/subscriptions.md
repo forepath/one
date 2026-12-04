@@ -71,6 +71,18 @@ sequenceDiagram
     API-->>User: Subscription response
 ```
 
+### Subscription currency
+
+A subscription bills in the customer's **billing currency** at order time (`CustomerCurrencyService`: the billing profile currency, else `BILLING_DEFAULT_CURRENCY`, else EUR), stored as `currency` on the subscription. EUR subscriptions are priced exactly as before (EUR plan, addon and meter prices; nothing else is stored).
+
+For other currencies the order is priced like the customer price preview and the pricing basis is frozen on the subscription item (`billingCurrencyPricing` in the item config, together with the EUR server type base `billingBasePrice`):
+
+- **Plan**: the plan's explicit price in the currency when the plan has no server type price of its own, otherwise the EUR period price (base + margins, Hetzner EUR / DigitalOcean USD provider costs converted to EUR first) × the ECB rate of the order day. Later bills use the frozen rate, so daily FX noise never changes the price.
+- **Addons**: the explicit addon price or the EUR price at the order day's rate, frozen per addon in `unit_price_snapshot` with `currency`. Addons added later (configuration change) use the subscription's frozen basis: the explicit addon price, else the EUR price × the frozen rate of the subscription; a subscription priced only by explicit prices (no frozen rate) gets today's rate frozen on the change at submit (`requestedPayload.addonCurrencyRate`), so preview and provisioning always agree.
+- **Meters**: unit prices in the currency at billing time (explicit price of the meter or of its override row, else the EUR unit price at today's rate), rounded to the currency's minor units plus two.
+
+Without an exchange rate (and no explicit price) the order is rejected with 400 instead of billing EUR amounts as another currency. Open positions, adjustments, invoices, withdrawal refunds and price-change notices of the subscription use its currency; customers changing their billing currency later keep existing subscriptions in their currency.
+
 ### Request Body
 
 - **`planId`** (required) - UUID of the service plan

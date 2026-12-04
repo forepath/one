@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import { InventoryWithdrawalRequestsService } from '../../inventory/services/inventory-withdrawal-requests.service';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
@@ -7,9 +8,11 @@ import { ProjectPricingModel } from '../../projects/entities/project.enums';
 import { ProjectsAdminService } from '../../projects/services/projects-admin.service';
 import { OpenPositionsRepository } from '../../repositories/open-positions.repository';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
+import { CustomerCurrencyService } from '../../services/customer-currency.service';
 import { InvoiceIssuanceService } from '../../services/invoice-issuance.service';
 import { InvoiceService } from '../../services/invoice.service';
 import { SubscriptionService } from '../../services/subscription.service';
+import { openPositionCurrency } from '../../utils/currency-amount.util';
 import { documentTermsLayerFromFields } from '../../utils/document-terms.utils';
 import { OfferFulfillmentStatus } from '../constants/offer-fulfillment-status.constants';
 import { OfferLineType } from '../constants/offer-line-type.constants';
@@ -18,6 +21,7 @@ import type { OfferLineItemEntity } from '../entities/offer-line-item.entity';
 import type { OfferEntity } from '../entities/offer.entity';
 import { OfferLineItemsRepository } from '../repositories/offer-line-items.repository';
 import { OffersRepository } from '../repositories/offers.repository';
+import { offerCurrencyViolation } from '../utils/offer-currency.util';
 
 import { SubscriptionOrderPreparationService } from './subscription-order-preparation.service';
 
@@ -42,7 +46,13 @@ export class OfferFulfillmentService {
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
     private readonly auditLog: BillingAuditLogService,
     private readonly inventoryWithdrawalRequests: InventoryWithdrawalRequestsService,
+    @Optional() private readonly customerCurrencyService?: CustomerCurrencyService,
   ) {}
+
+  /** The customer's billing currency (EUR without the currency service). */
+  private async customerBillingCurrency(userId: string): Promise<string> {
+    return normalizeCurrency(await this.customerCurrencyService?.resolve(userId));
+  }
 
   async fulfillAcceptedOffer(offerId: string, options: FulfillAcceptedOfferOptions = {}): Promise<void> {
     const offer = await this.offersRepository.findByIdOrThrow(offerId, true);
@@ -141,6 +151,18 @@ export class OfferFulfillmentService {
         throw new Error('Plan template line is missing planId');
       }
 
+      // Subscriptions bill in the customer's billing currency: only an offer in that currency can create one.
+      const currencyViolation = offerCurrencyViolation(
+        offer.currency,
+        false,
+        [line.lineType],
+        await this.customerBillingCurrency(offer.userId),
+      );
+
+      if (currencyViolation) {
+        throw new Error(currencyViolation);
+      }
+
       const prepared = await this.subscriptionOrderPreparationService.prepareForUser(
         offer.userId,
         {
@@ -154,9 +176,13 @@ export class OfferFulfillmentService {
         },
         { throwOnUnavailable: !line.autoBackorder, lineDescription: line.description },
       );
+      const currency = normalizeCurrency(offer.currency);
+      // Non-EUR offers: the subscription bills the accepted offer line price in the offer currency (EUR subscriptions
+      // bill the catalog price, as before).
       const subscription = await this.subscriptionService.createSubscriptionFromPrepared(offer.userId, prepared, {
         promotionCode: line.promotionCode ?? undefined,
         autoBackorder: line.autoBackorder,
+        ...(currency !== DEFAULT_CURRENCY ? { currency, fixedPeriodNet: Number(line.unitPriceNet) } : {}),
       });
 
       await this.completeLine(offer, line, { resultSubscriptionId: subscription.id });
@@ -205,6 +231,18 @@ export class OfferFulfillmentService {
   ): Promise<void> {
     try {
       if (offer.billToOpenPositions && anchorSubscriptionId) {
+        // Open positions bill in the customer's billing currency: only an offer in that currency can use them.
+        const currencyViolation = offerCurrencyViolation(
+          offer.currency,
+          true,
+          [],
+          await this.customerBillingCurrency(offer.userId),
+        );
+
+        if (currencyViolation) {
+          throw new Error(currencyViolation);
+        }
+
         for (const line of lines) {
           await this.openPositionsRepository.createUniqueBySourceRef({
             subscriptionId: anchorSubscriptionId,
@@ -215,6 +253,7 @@ export class OfferFulfillmentService {
             adjustmentNet: Number(line.lineNet).toFixed(4),
             adjustmentKind: 'offer_standard_line',
             sourceRef: `offer:${offer.id}:line:${line.id}`,
+            ...openPositionCurrency(offer.currency),
           });
 
           await this.completeLine(offer, line, {});

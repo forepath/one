@@ -132,3 +132,167 @@ describe('OfferFulfillmentService standard lines invoice notification', () => {
     );
   });
 });
+
+describe('OfferFulfillmentService currency guard', () => {
+  const planLine = {
+    id: 'pl1',
+    offerId: 'o1',
+    lineType: OfferLineType.PLAN_TEMPLATE,
+    planId: 'plan-1',
+    description: 'Cloud',
+    fulfillmentStatus: OfferFulfillmentStatus.PENDING,
+    scheduledAt: null,
+  };
+  const standardLine = {
+    id: 'sl1',
+    offerId: 'o1',
+    lineType: OfferLineType.STANDARD,
+    description: 'Setup',
+    quantity: 1,
+    unitPriceNet: 100,
+    lineNet: 100,
+    fulfillmentStatus: OfferFulfillmentStatus.PENDING,
+    scheduledAt: null,
+  };
+  const lineItemsRepository = { update: jest.fn(), findByOfferId: jest.fn() };
+  const preparation = { prepareForUser: jest.fn() };
+  const subscriptionService = { createSubscriptionFromPrepared: jest.fn() };
+  const openPositionsRepository = { createUniqueBySourceRef: jest.fn() };
+  const invoiceService = { createDraft: jest.fn() };
+  const notifications = { publishOfferLineFulfilled: jest.fn(), publishOfferLineFulfillmentFailed: jest.fn() };
+
+  function build(offer: Record<string, unknown>, customerCurrency?: string) {
+    return new OfferFulfillmentService(
+      { findByIdOrThrow: jest.fn().mockResolvedValue(offer), update: jest.fn() } as never,
+      lineItemsRepository as never,
+      subscriptionService as never,
+      preparation as never,
+      {} as never,
+      invoiceService as never,
+      { issueDraft: jest.fn().mockResolvedValue({ id: 'i1' }) } as never,
+      openPositionsRepository as never,
+      notifications as never,
+      { log: jest.fn() } as never,
+      { raiseForOfferLines: jest.fn() } as never,
+      (customerCurrency ? { resolve: jest.fn().mockResolvedValue(customerCurrency) } : undefined) as never,
+    );
+  }
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+    preparation.prepareForUser.mockResolvedValue({});
+    subscriptionService.createSubscriptionFromPrepared.mockResolvedValue({ id: 'sub-1' });
+  });
+
+  it('fails a plan template line of a non-EUR offer without creating a subscription', async () => {
+    const service = build({
+      id: 'o1',
+      userId: 'u1',
+      currency: 'USD',
+      status: OfferStatus.ACCEPTED,
+      billToOpenPositions: false,
+      lineItems: [planLine],
+    });
+
+    await expect(service.fulfillAcceptedOffer('o1')).rejects.toThrow(/customer's billing currency \(EUR\)/);
+    expect(preparation.prepareForUser).not.toHaveBeenCalled();
+    expect(subscriptionService.createSubscriptionFromPrepared).not.toHaveBeenCalled();
+    expect(lineItemsRepository.update).toHaveBeenCalledWith(
+      'pl1',
+      expect.objectContaining({ fulfillmentStatus: OfferFulfillmentStatus.FAILED }),
+    );
+  });
+
+  it('never books non-EUR standard lines into (EUR) open positions', async () => {
+    const service = build({
+      id: 'o1',
+      userId: 'u1',
+      currency: 'CHF',
+      status: OfferStatus.ACCEPTED,
+      billToOpenPositions: true,
+      // The plan line was fulfilled before (e.g. created while the check did not exist).
+      lineItems: [
+        { ...planLine, fulfillmentStatus: OfferFulfillmentStatus.COMPLETED, resultSubscriptionId: 'sub-1' },
+        standardLine,
+      ],
+    });
+
+    await expect(service.fulfillAcceptedOffer('o1')).rejects.toThrow(/open positions/);
+    expect(openPositionsRepository.createUniqueBySourceRef).not.toHaveBeenCalled();
+    expect(invoiceService.createDraft).not.toHaveBeenCalled();
+    expect(lineItemsRepository.update).toHaveBeenCalledWith(
+      'sl1',
+      expect.objectContaining({ fulfillmentStatus: OfferFulfillmentStatus.FAILED }),
+    );
+  });
+
+  it('keeps EUR offers billing to open positions', async () => {
+    const service = build({
+      id: 'o1',
+      userId: 'u1',
+      currency: 'EUR',
+      status: OfferStatus.ACCEPTED,
+      billToOpenPositions: true,
+      lineItems: [planLine, standardLine],
+    });
+
+    await service.fulfillAcceptedOffer('o1');
+    expect(subscriptionService.createSubscriptionFromPrepared).toHaveBeenCalled();
+    expect(openPositionsRepository.createUniqueBySourceRef).toHaveBeenCalledWith(
+      expect.objectContaining({ subscriptionId: 'sub-1', adjustmentNet: '100.0000' }),
+    );
+  });
+
+  it('EUR offers create subscriptions without currency options (unchanged)', async () => {
+    const service = build(
+      { id: 'o1', userId: 'u1', currency: 'EUR', status: OfferStatus.ACCEPTED, lineItems: [planLine] },
+      'EUR',
+    );
+
+    await service.fulfillAcceptedOffer('o1');
+    expect(subscriptionService.createSubscriptionFromPrepared).toHaveBeenCalledWith(
+      'u1',
+      {},
+      { promotionCode: undefined, autoBackorder: undefined },
+    );
+  });
+
+  it('offers in the customer billing currency create the subscription in it at the offer line price', async () => {
+    const service = build(
+      {
+        id: 'o1',
+        userId: 'u1',
+        currency: 'USD',
+        status: OfferStatus.ACCEPTED,
+        billToOpenPositions: true,
+        lineItems: [{ ...planLine, unitPriceNet: '24.5000' }, standardLine],
+      },
+      'USD',
+    );
+
+    await service.fulfillAcceptedOffer('o1');
+    expect(subscriptionService.createSubscriptionFromPrepared).toHaveBeenCalledWith(
+      'u1',
+      {},
+      {
+        promotionCode: undefined,
+        autoBackorder: undefined,
+        currency: 'USD',
+        fixedPeriodNet: 24.5,
+      },
+    );
+    expect(openPositionsRepository.createUniqueBySourceRef).toHaveBeenCalledWith(
+      expect.objectContaining({ subscriptionId: 'sub-1', adjustmentNet: '100.0000', currency: 'USD' }),
+    );
+  });
+
+  it('rejects an EUR plan line for a customer billing in another currency', async () => {
+    const service = build(
+      { id: 'o1', userId: 'u1', currency: 'EUR', status: OfferStatus.ACCEPTED, lineItems: [planLine] },
+      'CHF',
+    );
+
+    await expect(service.fulfillAcceptedOffer('o1')).rejects.toThrow(/billing currency \(CHF\); this offer is in EUR/);
+    expect(subscriptionService.createSubscriptionFromPrepared).not.toHaveBeenCalled();
+  });
+});

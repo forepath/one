@@ -12,12 +12,14 @@ import {
   IsUUID,
   MaxLength,
   Min,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { SupplierDocumentSource } from '../constants/supplier-document-source.constants';
 import { TaxCategory } from '../constants/tax-category.constants';
+import { IsKnownCurrency } from '../utils/known-currency.validator';
 
 export class SupplierInvoiceLineItemDto {
   @IsString({ message: 'Description must be a string' })
@@ -63,6 +65,12 @@ export class SupplierInvoiceLineItemDto {
   @IsOptional()
   @IsUUID('4')
   inventoryArticleId?: string | null;
+
+  /** Cost accounting: explicit cost center overriding the supplier default (internal). */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsUUID('4')
+  costCenterId?: string | null;
 }
 
 /** Multipart sends lineItems as JSON text; nested @Type alone does not run after @Transform. */
@@ -113,7 +121,7 @@ export class CreateSupplierInvoiceDto {
   lineItems!: SupplierInvoiceLineItemDto[];
 
   @IsOptional()
-  @IsString({ message: 'Currency must be a string' })
+  @IsKnownCurrency()
   currency?: string;
 }
 
@@ -189,6 +197,7 @@ export class SupplierInvoiceLineItemResponseDto {
   capitalizeAsAsset?: boolean;
   assetUsefulLifeMonths?: number | null;
   inventoryArticleId?: string | null;
+  costCenterId?: string | null;
 }
 
 export class SupplierInvoiceDetailResponseDto {
@@ -257,6 +266,10 @@ export class SupplierExpenseStatisticsResponseDto {
   paidCount!: number;
   paidGross!: number;
   draftCount!: number;
+  /** ISO 4217 code of the amounts (functional currency: gross at the document date, open balances at today's rate). */
+  currency!: string;
+  /** Amounts left out of the figures (no exchange rate), per original currency. */
+  unconverted!: { currency: string; amount: number }[];
   series!: { period: string; totalGross: number }[];
   from!: string;
   to!: string;

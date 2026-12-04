@@ -16,8 +16,11 @@ import {
   type AccountingPage,
   type AccountingTaxCode,
   AdminAccountingService,
+  AdminCostCentersService,
   BillingCapabilitiesFacade,
+  type CostCenterListItem,
   billingTenantDisplayName,
+  spoolJobErrorMessage,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
   FpcAlertComponent,
@@ -51,6 +54,7 @@ import { catchError, combineLatest, firstValueFrom, map, of, switchMap } from 'r
 
 import { formatBillingDate, formatBillingDateRange } from '../billing-format';
 import { BILLING_MODAL_TRANSITION_MS, showBillingModal } from '../billing-modal';
+import { costCenterOptions$ } from '../cost-centers/cost-center-select.component';
 import { dbServerPaging } from '../shared/server-paging';
 import { ThemeService } from '../theme.service';
 
@@ -179,7 +183,8 @@ export class AccountingJournalPageComponent implements OnInit {
   readonly entryKindLabel = entryKindLabel;
   readonly sourceTypeLabel = sourceTypeLabel;
   readonly linkTypeLabel = linkTypeLabel;
-  readonly money = accountingMoney;
+  /** Functional currency of the books: totals, line debits / credits and statistics are in it. */
+  readonly functionalCurrency = toSignal(this.facade.functionalCurrency$, { initialValue: null as string | null });
   readonly formatDate = (value: string | null | undefined): string => formatBillingDate(value ?? null);
 
   // ---- Statistics lane ----
@@ -230,7 +235,7 @@ export class AccountingJournalPageComponent implements OnInit {
       'area',
       series.map((p) => accountingMonthLabel(p.bucket)),
       [{ name: this.volumeLabel, data: series.map((p) => accountingNumber(p.volume)) }],
-      { money: true },
+      { money: true, currency: this.functionalCurrency() },
     );
   });
   readonly resultChart = computed(() => {
@@ -243,7 +248,7 @@ export class AccountingJournalPageComponent implements OnInit {
         { name: this.revenueLabel, data: result.map((p) => accountingNumber(p.revenue)) },
         { name: this.expensesLabel, data: result.map((p) => accountingNumber(p.expenses)) },
       ],
-      { money: true, colors: ['var(--bs-success)', 'var(--bs-danger)'] },
+      { money: true, currency: this.functionalCurrency(), colors: ['var(--bs-success)', 'var(--bs-danger)'] },
     );
   });
   readonly sourceChart = computed(() => {
@@ -252,7 +257,7 @@ export class AccountingJournalPageComponent implements OnInit {
     return accountingDonutChart(
       bySource.map((s) => sourceTypeLabel(s.source)),
       bySource.map((s) => accountingNumber(s.volume)),
-      { money: true, dark: this.theme.isDarkMode() },
+      { money: true, currency: this.functionalCurrency(), dark: this.theme.isDarkMode() },
     );
   });
 
@@ -335,7 +340,8 @@ export class AccountingJournalPageComponent implements OnInit {
     {
       id: 'total',
       label: $localize`:@@featureAccountingJournal-colTotal:Amount`,
-      value: (row) => accountingMoney(row.total, row.currency),
+      // `total` is in the functional currency (`currency` is the document's): see the entry detail for the rate.
+      value: (row) => this.money(row.total),
       align: 'end',
       priority: 1,
     },
@@ -376,6 +382,17 @@ export class AccountingJournalPageComponent implements OnInit {
     return this.filterAccounts().filter((a) => a.isActive && (!chartId || a.chartId === chartId));
   });
   readonly activeTaxCodes = computed(() => (this.taxCodes().data ?? []).filter((t) => t.isActive));
+  private readonly costCenterService = inject(AdminCostCentersService);
+  /** Cost centers of the viewed tenant (line `costCenter` = number, DATEV KOST1); none in the aggregate view. */
+  readonly costCenterOptions = toSignal(
+    this.facade.viewTenantId$.pipe(
+      switchMap((tenant) =>
+        tenant === 'all' ? of([] as CostCenterListItem[]) : costCenterOptions$(this.costCenterService, tenant),
+      ),
+      map((items) => items.filter((c) => c.active).sort((a, b) => a.number.localeCompare(b.number))),
+    ),
+    { initialValue: [] as CostCenterListItem[] },
+  );
 
   // ---- Document link mode ----
 
@@ -454,8 +471,9 @@ export class AccountingJournalPageComponent implements OnInit {
       {
         key: 'total',
         label: $localize`:@@featureAccountingJournal-entryTotal:Amount`,
-        value: accountingMoney(entry.total, entry.currency),
+        value: this.money(entry.total),
       },
+      ...this.foreignCurrencyItems(entry),
       {
         key: 'tenant',
         label: $localize`:@@featureAccountingJournal-entryTenant:Tenant`,
@@ -464,6 +482,8 @@ export class AccountingJournalPageComponent implements OnInit {
     ];
   });
   readonly entryLines = computed(() => this.entry().data?.lines ?? []);
+  /** Some line carries an amount in another (document) currency: the lines table shows the original column. */
+  readonly hasOriginalAmounts = computed(() => this.entryLines().some((line) => this.lineOriginal(line) !== ''));
   readonly entryLinks = computed(() => this.entry().data?.links ?? []);
   readonly canReverse = computed(() => {
     const entry = this.entry().data;
@@ -591,10 +611,46 @@ export class AccountingJournalPageComponent implements OnInit {
     return account ? `${account.number} ${account.name}` : line.accountId;
   }
 
+  /** Functional-currency amount (journal totals, line debits / credits, KPIs, manual entry sums). */
+  money(value: number | string | null | undefined): string {
+    return accountingMoney(value, this.functionalCurrency());
+  }
+
   lineAmount(value: number | string | null | undefined): string {
     const n = accountingNumber(value);
 
-    return n === 0 ? '' : accountingMoney(n, this.entry().data?.currency);
+    return n === 0 ? '' : this.money(n);
+  }
+
+  /** Line amount in the document currency (signed: debit +, credit -) when it differs from the functional one. */
+  lineOriginal(line: AccountingJournalLine): string {
+    const currency = line.originalCurrency?.trim().toUpperCase();
+    const amount = accountingNumber(line.originalAmount);
+
+    if (!currency || amount === 0 || currency === this.functionalCurrency()) return '';
+
+    return accountingMoney(amount, currency);
+  }
+
+  private foreignCurrencyItems(entry: AccountingJournalEntry): FpcKeyValueItem[] {
+    const functional = this.functionalCurrency();
+    const currency = entry.currency?.trim().toUpperCase();
+
+    if (!currency || !functional || currency === functional) return [];
+
+    return [
+      {
+        key: 'documentCurrency',
+        label: $localize`:@@featureAccountingJournal-entryDocumentCurrency:Document currency`,
+        value: currency,
+      },
+      {
+        key: 'fxRate',
+        label: $localize`:@@featureAccountingJournal-entryFxRate:Exchange rate`,
+        value: `1 ${functional} = ${accountingNumber(entry.fxRate)} ${currency}`,
+        mono: true,
+      },
+    ];
   }
 
   lineTaxRate(line: AccountingJournalLine): string {
@@ -669,9 +725,10 @@ export class AccountingJournalPageComponent implements OnInit {
       );
 
       saveAccountingBlob(blob, link.label?.trim() || 'receipt');
-    } catch {
+    } catch (error) {
       this.downloadError.set(
-        $localize`:@@featureAccountingJournal-receiptDownloadFailed:The receipt could not be downloaded.`,
+        spoolJobErrorMessage(error) ??
+          $localize`:@@featureAccountingJournal-receiptDownloadFailed:The receipt could not be downloaded.`,
       );
     }
   }

@@ -23,7 +23,6 @@ import {
   AdminSupplierInvoicesService,
   AdminSupplierProfilesService,
   BillingCapabilitiesFacade,
-  InvoicesFacade,
   computeLineTotalsFromRate,
   fillPeriodSeriesPoints,
   rateForTaxCategory,
@@ -125,6 +124,7 @@ import {
   getUnavailableLabel,
   isBalanceIncreasingSettlement,
 } from '../billing-status-labels';
+import { CostCenterSelectComponent } from '../cost-centers/cost-center-select.component';
 import { DeliveryChoiceComponent, type DeliveryChoice } from '../document-delivery/delivery-choice.component';
 import { DocumentNoteFieldComponent } from '../document-note/document-note-field.component';
 import { DocumentNoteSummaryComponent } from '../document-note/document-note-summary.component';
@@ -180,6 +180,9 @@ import {
   DB_DL_ARCHIVE,
   DB_DL_DOWNLOAD,
 } from '../shared/data-list';
+import { billingDownloadErrorMessage } from '../shared/download-error';
+import { FxNoticeComponent } from '../shared/fx-notice.component';
+import { largestUnconvertedPerCurrency } from '../shared/fx-unconverted.util';
 import { invoiceSummaryItems, invoiceTaxItems } from '../shared/invoice-totals';
 import { dbServerPaging } from '../shared/server-paging';
 import { invoiceState } from '../shared/table-states';
@@ -262,6 +265,7 @@ type AdminBillingPerspective = 'customer' | 'supplier';
   standalone: true,
   imports: [
     DeliveryChoiceComponent,
+    FxNoticeComponent,
     FpcMoneyPipe,
     FpcDatePipe,
     DocumentTermsFieldsComponent,
@@ -280,6 +284,7 @@ type AdminBillingPerspective = 'customer' | 'supplier';
     BillingAdminSupplierSelectComponent,
     BillingAdminSupplierContractSelectComponent,
     InventoryArticleSelectComponent,
+    CostCenterSelectComponent,
     FpcAlertComponent,
     FpcBadgeComponent,
     FpcButtonComponent,
@@ -342,7 +347,6 @@ export class AdminBillingPageComponent implements OnInit {
   private readonly adminBillingService = inject(AdminBillingService);
   private readonly supplierInvoicesService = inject(AdminSupplierInvoicesService);
   private readonly supplierProfilesService = inject(AdminSupplierProfilesService);
-  private readonly invoicesFacade = inject(InvoicesFacade);
   private readonly capabilitiesFacade = inject(BillingCapabilitiesFacade);
   private readonly authFacade = inject(AuthenticationFacade);
   private readonly datePipe = inject(DatePipe);
@@ -698,7 +702,7 @@ export class AdminBillingPageComponent implements OnInit {
     {
       id: 'amount',
       label: $localize`:@@featureInvoices-colTotal:Total`,
-      value: (inv) => formatBillingMoney(Number(inv.totalGross ?? inv.balance ?? 0)),
+      value: (inv) => formatBillingMoney(Number(inv.totalGross ?? inv.balance ?? 0), inv.currency),
       align: 'end',
       priority: 2,
     },
@@ -938,28 +942,50 @@ export class AdminBillingPageComponent implements OnInit {
   readonly dunningChartTitle = $localize`:@@featureAdminBilling-chartDunningTitle:Dunning and collection`;
   readonly dunningLevelChartTitle = $localize`:@@featureAdminBilling-chartDunningLevelTitle:Open receivables by dunning level`;
 
-  readonly seriesChartOptions = computed(() => this.buildSeriesChart(this.statisticsSummary()?.series ?? []));
-  readonly expenseSeriesChartOptions = computed(() =>
-    this.buildSeriesChart(
-      this.supplierSummary()?.series ?? [],
+  readonly seriesChartOptions = computed(() => {
+    const summary = this.statisticsSummary();
+
+    return this.buildSeriesChart(summary?.series ?? [], undefined, summary?.currency);
+  });
+  readonly expenseSeriesChartOptions = computed(() => {
+    const summary = this.supplierSummary();
+
+    return this.buildSeriesChart(
+      summary?.series ?? [],
       $localize`:@@featureAdminBilling-chartExpensesSeries:Expenses`,
-    ),
-  );
-  readonly donutChartOptions = computed(() => this.buildDonutChart(this.statisticsByProduct()?.items ?? []));
-  readonly countryDonutChartOptions = computed(() =>
-    this.buildCountryDonutChart(this.statisticsByCountry()?.items ?? []),
-  );
+      summary?.currency,
+    );
+  });
+  readonly donutChartOptions = computed(() => {
+    const byProduct = this.statisticsByProduct();
+
+    return this.buildDonutChart(byProduct?.items ?? [], byProduct?.currency);
+  });
+  readonly countryDonutChartOptions = computed(() => {
+    const byCountry = this.statisticsByCountry();
+
+    return this.buildCountryDonutChart(byCountry?.items ?? [], byCountry?.currency);
+  });
   /** Dunning money flows over the period; null when nothing happened (all totals 0). */
   readonly dunningChartOptions = computed(() => {
     const dunning = this.statisticsDunning();
 
     if (!dunning?.totals || Object.values(dunning.totals).every((value) => !value)) return null;
 
-    return this.buildDunningSeriesChart(dunning.series);
+    return this.buildDunningSeriesChart(dunning.series, dunning.currency);
   });
   /** Today's open receivables per dunning state (snapshot; customer filter only). */
-  readonly dunningLevelChartOptions = computed(() =>
-    this.buildDunningLevelDonutChart(this.statisticsDunning()?.byLevel ?? []),
+  readonly dunningLevelChartOptions = computed(() => {
+    const dunning = this.statisticsDunning();
+
+    return this.buildDunningLevelDonutChart(dunning?.byLevel ?? [], dunning?.currency);
+  });
+  /**
+   * Amounts the statistics column left out for lack of an exchange rate. Turnover (summary, product and country share
+   * one list) and the dunning figures can contain the same invoices: per currency the largest amount.
+   */
+  readonly statisticsUnconverted = computed(() =>
+    largestUnconvertedPerCurrency(this.statisticsSummary()?.unconverted, this.statisticsDunning()?.unconverted),
   );
 
   createUserId = '';
@@ -973,6 +999,8 @@ export class AdminBillingPageComponent implements OnInit {
   createSupplierFile: File | null = null;
   createSupplierLineItems: SupplierInvoiceFormLineItem[] = [this.emptySupplierLineItem()];
   editSupplierInvoiceId = '';
+  /** Currency of the invoice being edited (draft totals are shown in it); new invoices are EUR. */
+  editDocumentCurrency: string | null = null;
   /** Scopes the contract typeahead in the edit modal. */
   editSupplierId = '';
   editSupplierLineItems: SupplierInvoiceFormLineItem[] = [this.emptySupplierLineItem()];
@@ -1119,21 +1147,28 @@ export class AdminBillingPageComponent implements OnInit {
     this.refreshTaxRates(userId || undefined);
   }
 
+  /** Currency of draft totals per line editor target (edit: the document currency; create: EUR). */
+  draftCurrency(target: string): string | null {
+    return target === 'edit' || target === 'editSupplier' ? this.editDocumentCurrency : null;
+  }
+
   openEditModal(invoice: AdminInvoiceListItem): void {
     this.editSupplierInvoiceId = '';
     this.editInvoiceId = invoice.id;
     this.refreshTaxRates(invoice.userId);
     this.adminBillingService.getManualInvoiceDetail(invoice.id).subscribe({
       next: (detail) => {
+        this.editDocumentCurrency = detail.currency ?? invoice.currency ?? null;
         this.editLineItems =
           detail.lineItems.length > 0
-            ? detail.lineItems.map((line) => ({
+            ? detail.lineItems.map((line, index) => ({
                 description: line.description,
                 quantity: line.quantity,
                 unitPriceNet: line.unitPriceNet,
                 taxCategory: line.taxCategory as 'standard' | 'reduced',
                 positionType: line.inventoryArticleId ? ('article' as const) : ('standard' as const),
                 inventoryArticleId: line.inventoryArticleId ?? null,
+                costCenterId: detail.lineCostCenterIds?.[index] ?? null,
               }))
             : [this.emptyLineItem()];
         this.editNote = detail.note ?? '';
@@ -1222,6 +1257,7 @@ export class AdminBillingPageComponent implements OnInit {
     this.supplierInvoicesService.getById(invoice.id).subscribe({
       next: (detail) => {
         this.editSupplierId = detail.supplierId || invoice.supplierId;
+        this.editDocumentCurrency = detail.currency ?? invoice.currency ?? null;
         this.editSupplierContractNumber = detail.contractNumber ?? '';
         this.editSupplierInvoiceNumber = detail.invoiceNumber ?? '';
         this.editSupplierIssueDate = detail.issueDate?.slice(0, 10) ?? '';
@@ -1468,7 +1504,12 @@ export class AdminBillingPageComponent implements OnInit {
 
   /** Accounting details set on a supplier line (keeps the expandable row open when editing). */
   hasSupplierLineAccounting(line: SupplierInvoiceFormLineItem): boolean {
-    return !!(line.ledgerAccountNumber?.trim() || line.capitalizeAsAsset || line.inventoryArticleId);
+    return !!(
+      line.ledgerAccountNumber?.trim() ||
+      line.capitalizeAsAsset ||
+      line.inventoryArticleId ||
+      line.costCenterId
+    );
   }
 
   supplierInvoiceDisplayTitle(invoice: AdminSupplierInvoiceListItem): string {
@@ -1689,31 +1730,28 @@ export class AdminBillingPageComponent implements OnInit {
   downloadInvoice(invoice: AdminInvoiceListItem): void {
     if (!invoice.canDownload) return;
 
-    const source = invoice.subscriptionId
-      ? this.invoicesFacade.downloadInvoicePdf(invoice.subscriptionId, invoice.id)
-      : this.adminBillingService.downloadInvoicePdf(invoice.id);
-
-    this.downloadPdfBlob(source, `${invoice.invoiceNumber ?? invoice.id}.pdf`);
+    this.downloadPdfBlob(
+      this.adminBillingService.downloadInvoicePdf(invoice.id),
+      `${invoice.invoiceNumber ?? invoice.id}.pdf`,
+    );
   }
 
   downloadVoidDocument(invoice: AdminInvoiceListItem): void {
     if (!invoice.canDownloadVoidDocument) return;
 
-    const source = invoice.subscriptionId
-      ? this.invoicesFacade.downloadVoidDocumentPdf(invoice.subscriptionId, invoice.id)
-      : this.adminBillingService.downloadVoidDocumentPdf(invoice.id);
-
-    this.downloadPdfBlob(source, `${invoice.voidDocumentNumber ?? `${invoice.invoiceNumber ?? invoice.id}-void`}.pdf`);
+    this.downloadPdfBlob(
+      this.adminBillingService.downloadVoidDocumentPdf(invoice.id),
+      `${invoice.voidDocumentNumber ?? `${invoice.invoiceNumber ?? invoice.id}-void`}.pdf`,
+    );
   }
 
   downloadTimeReport(invoice: AdminInvoiceListItem): void {
     if (!invoice.canDownloadTimeReport) return;
 
-    const source = invoice.subscriptionId
-      ? this.invoicesFacade.downloadTimeReportPdf(invoice.subscriptionId, invoice.id)
-      : this.adminBillingService.downloadTimeReportPdf(invoice.id);
-
-    this.downloadPdfBlob(source, `time-report-${invoice.invoiceNumber ?? invoice.id}.pdf`);
+    this.downloadPdfBlob(
+      this.adminBillingService.downloadTimeReportPdf(invoice.id),
+      `time-report-${invoice.invoiceNumber ?? invoice.id}.pdf`,
+    );
   }
 
   addLineItem(target: 'create' | 'edit' | 'createSupplier' | 'editSupplier'): void {
@@ -2137,6 +2175,7 @@ export class AdminBillingPageComponent implements OnInit {
       unitPriceNet: Number(item.unitPriceNet),
       taxCategory: item.taxCategory === 'custom' ? 'standard' : (item.taxCategory ?? 'standard'),
       ...inventoryPositionPayload(item),
+      ...(item.costCenterId ? { costCenterId: item.costCenterId } : {}),
     }));
   }
 
@@ -2156,14 +2195,16 @@ export class AdminBillingPageComponent implements OnInit {
     item: SupplierInvoiceFormLineItem,
   ): Pick<
     SupplierInvoiceLineItemDto,
-    'ledgerAccountNumber' | 'capitalizeAsAsset' | 'assetUsefulLifeMonths' | 'inventoryArticleId'
+    'ledgerAccountNumber' | 'capitalizeAsAsset' | 'assetUsefulLifeMonths' | 'inventoryArticleId' | 'costCenterId'
   > {
     const payload: Pick<
       SupplierInvoiceLineItemDto,
-      'ledgerAccountNumber' | 'capitalizeAsAsset' | 'assetUsefulLifeMonths' | 'inventoryArticleId'
+      'ledgerAccountNumber' | 'capitalizeAsAsset' | 'assetUsefulLifeMonths' | 'inventoryArticleId' | 'costCenterId'
     > = {};
 
     if (item.inventoryArticleId) payload.inventoryArticleId = item.inventoryArticleId;
+
+    if (item.costCenterId) payload.costCenterId = item.costCenterId;
 
     if (!this.accountingEnabled()) return payload;
 
@@ -2239,6 +2280,7 @@ export class AdminBillingPageComponent implements OnInit {
     capitalizeAsAsset?: boolean;
     assetUsefulLifeMonths?: number | null;
     inventoryArticleId?: string | null;
+    costCenterId?: string | null;
   }): SupplierInvoiceFormLineItem {
     const category = line.taxCategory === 'reduced' || line.taxCategory === 'custom' ? line.taxCategory : 'standard';
     const mapped: SupplierInvoiceFormLineItem = {
@@ -2252,6 +2294,7 @@ export class AdminBillingPageComponent implements OnInit {
         ? { capitalizeAsAsset: true, assetUsefulLifeMonths: line.assetUsefulLifeMonths ?? null }
         : {}),
       ...(line.inventoryArticleId ? { inventoryArticleId: line.inventoryArticleId } : {}),
+      ...(line.costCenterId ? { costCenterId: line.costCenterId } : {}),
     };
 
     mapped.accountingOpen = this.hasSupplierLineAccounting(mapped);
@@ -2474,6 +2517,7 @@ export class AdminBillingPageComponent implements OnInit {
   }
 
   private downloadPdfBlob(source: Observable<Blob>, filename: string): void {
+    this.downloadError.set(null);
     source.subscribe({
       next: (blob) => {
         const url = URL.createObjectURL(blob);
@@ -2484,10 +2528,14 @@ export class AdminBillingPageComponent implements OnInit {
         anchor.click();
         URL.revokeObjectURL(url);
       },
+      error: (error: unknown) => this.downloadError.set(billingDownloadErrorMessage(error)),
     });
   }
 
-  private buildSeriesChart(series: BillingStatisticsSeriesPoint[], seriesLabel?: string) {
+  /** Last failed document download (spool job error or HTTP error). */
+  readonly downloadError = signal<string | null>(null);
+
+  private buildSeriesChart(series: BillingStatisticsSeriesPoint[], seriesLabel?: string, currency?: string) {
     const filled = fillPeriodSeriesPoints(series, this.fromDate(), this.toDate(), this.groupBy(), (period) => ({
       period,
       totalGross: 0,
@@ -2508,7 +2556,7 @@ export class AdminBillingPageComponent implements OnInit {
       dataLabels: { enabled: false } as ApexDataLabels,
       // DB-17: thinned unrotated date ticks, compact currency ticks (`€25K`).
       xaxis: billingChartTimeAxis(filled.map((p) => this.formatChartPeriodLabel(p.period))) as ApexXAxis,
-      yaxis: fpcChartValueAxis((value) => formatBillingMoney(value, undefined, { compact: true })) as ApexYAxis,
+      yaxis: fpcChartValueAxis((value) => formatBillingMoney(value, currency, { compact: true })) as ApexYAxis,
       grid: FPC_CHART_GRID,
       responsive: BILLING_CHART_RESPONSIVE,
     };
@@ -2523,7 +2571,7 @@ export class AdminBillingPageComponent implements OnInit {
   }
 
   /** Four money series (interest, charges, recovered and written off by collection) in the turnover chart style. */
-  private buildDunningSeriesChart(series: BillingDunningStatisticsSeriesPoint[]) {
+  private buildDunningSeriesChart(series: BillingDunningStatisticsSeriesPoint[], currency?: string) {
     const filled = fillPeriodSeriesPoints(series, this.fromDate(), this.toDate(), this.groupBy(), (period) => ({
       period,
       interestCollected: 0,
@@ -2563,16 +2611,16 @@ export class AdminBillingPageComponent implements OnInit {
       fill: FPC_CHART_AREA_FILL as ApexFill,
       dataLabels: { enabled: false } as ApexDataLabels,
       xaxis: billingChartTimeAxis(filled.map((p) => this.formatChartPeriodLabel(p.period))) as ApexXAxis,
-      yaxis: fpcChartValueAxis((value) => formatBillingMoney(value, undefined, { compact: true })) as ApexYAxis,
+      yaxis: fpcChartValueAxis((value) => formatBillingMoney(value, currency, { compact: true })) as ApexYAxis,
       grid: FPC_CHART_GRID,
       legend: FPC_CHART_LEGEND_SCROLL as ApexLegend,
-      tooltip: { y: { formatter: (value: number) => formatBillingMoney(value) } } as ApexTooltip,
+      tooltip: { y: { formatter: (value: number) => formatBillingMoney(value, currency) } } as ApexTooltip,
       responsive: BILLING_CHART_RESPONSIVE,
     };
   }
 
   /** Open receivables per dunning state: amount slices, tooltip with amount and invoice count. */
-  private buildDunningLevelDonutChart(buckets: BillingDunningLevelBucket[]) {
+  private buildDunningLevelDonutChart(buckets: BillingDunningLevelBucket[], currency?: string) {
     const items = buckets.filter((bucket) => bucket.amount > 0 || bucket.count > 0);
 
     if (items.length === 0) return null;
@@ -2591,7 +2639,7 @@ export class AdminBillingPageComponent implements OnInit {
     };
     const tooltipValue = (index: number): string => {
       const bucket = items[index];
-      const amount = formatBillingMoney(bucket.amount);
+      const amount = formatBillingMoney(bucket.amount, currency);
 
       return bucket.count === 1
         ? $localize`:@@featureAdminBilling-dunningBucketTooltipOne:${amount}:amount: in 1 invoice`
@@ -2620,19 +2668,25 @@ export class AdminBillingPageComponent implements OnInit {
     };
   }
 
-  private buildDonutChart(items: { planName: string; totalGross: number }[]) {
-    return this.buildTurnoverDonutChart(items.map((i) => ({ label: i.planName, totalGross: i.totalGross })));
+  private buildDonutChart(items: { planName: string; totalGross: number }[], currency?: string) {
+    return this.buildTurnoverDonutChart(
+      items.map((i) => ({ label: i.planName, totalGross: i.totalGross })),
+      currency,
+    );
   }
 
-  private buildCountryDonutChart(items: { countryName: string; totalGross: number }[]) {
-    return this.buildTurnoverDonutChart(items.map((i) => ({ label: i.countryName, totalGross: i.totalGross })));
+  private buildCountryDonutChart(items: { countryName: string; totalGross: number }[], currency?: string) {
+    return this.buildTurnoverDonutChart(
+      items.map((i) => ({ label: i.countryName, totalGross: i.totalGross })),
+      currency,
+    );
   }
 
-  private buildTurnoverDonutChart(items: { label: string; totalGross: number }[]) {
+  private buildTurnoverDonutChart(items: { label: string; totalGross: number }[], currency?: string) {
     if (items.length === 0) return null;
 
     const series = items.map((i) => i.totalGross);
-    const formatEuro = (value: number): string => formatBillingMoney(value);
+    const formatAmount = (value: number): string => formatBillingMoney(value, currency);
 
     return {
       series: series as ApexNonAxisChartSeries,
@@ -2651,7 +2705,7 @@ export class AdminBillingPageComponent implements OnInit {
       tooltip: {
         ...FPC_CHART_SLICE_TOOLTIP,
         y: {
-          formatter: (value: number) => formatEuro(value),
+          formatter: (value: number) => formatAmount(value),
         },
       } as ApexTooltip,
     };

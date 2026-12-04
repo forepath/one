@@ -6,11 +6,32 @@ describe('BillingStatisticsQueryService', () => {
     countPaidInPeriod: jest.fn(),
     sumByPlanInPeriod: jest.fn(),
     sumByBuyerCountryInPeriod: jest.fn(),
+    findUnconvertedBilledInPeriod: jest.fn(),
   };
-  const service = new BillingStatisticsQueryService(invoicesRepository as never);
+  const fx = { functionalCurrency: jest.fn() };
+  const service = new BillingStatisticsQueryService(invoicesRepository as never, fx as never);
 
   beforeEach(() => {
     jest.resetAllMocks();
+    fx.functionalCurrency.mockReturnValue('CHF');
+    invoicesRepository.findUnconvertedBilledInPeriod.mockResolvedValue([]);
+  });
+
+  it('converts into the functional currency and reports amounts without a rate', async () => {
+    const from = new Date('2025-01-01');
+    const to = new Date('2025-01-31');
+
+    invoicesRepository.sumPaidGrossByPeriod.mockResolvedValue([{ period: '2025-01-01', totalGross: 90 }]);
+    invoicesRepository.countPaidInPeriod.mockResolvedValue(2);
+    invoicesRepository.findUnconvertedBilledInPeriod.mockResolvedValue([{ currency: 'USD', amount: 1200 }]);
+
+    const result = await service.getSummary({ from, to, groupBy: 'day', userId: 'user-1' });
+
+    expect(invoicesRepository.sumPaidGrossByPeriod).toHaveBeenCalledWith(from, to, 'day', 'CHF', 'user-1');
+    expect(invoicesRepository.findUnconvertedBilledInPeriod).toHaveBeenCalledWith(from, to, 'CHF', 'user-1');
+    expect(result.currency).toBe('CHF');
+    expect(result.totalGross).toBe(90);
+    expect(result.unconverted).toEqual([{ currency: 'USD', amount: 1200 }]);
   });
 
   it('getSummary returns series and totals', async () => {
@@ -50,6 +71,9 @@ describe('BillingStatisticsQueryService', () => {
 
     const result = await service.getByProduct({ from, to });
 
+    expect(invoicesRepository.sumByPlanInPeriod).toHaveBeenCalledWith(from, to, 'CHF', undefined);
+    expect(result.currency).toBe('CHF');
+    expect(result.unconverted).toEqual([]);
     expect(result.totalGross).toBe(400);
     expect(result.items[0].planName).toBe('Basic');
     expect(result.items[1]).toEqual({ planId: 'project:proj-1', planName: 'Client Project', totalGross: 150 });

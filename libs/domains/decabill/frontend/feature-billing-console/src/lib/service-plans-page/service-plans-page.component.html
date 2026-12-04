@@ -420,6 +420,15 @@
           }}</strong>
         }
       </div>
+      <div class="mb-3">
+        <framework-catalog-currency-prices
+          targetType="service_plan"
+          idPrefix="createPlanPrices"
+          [eurAmount]="getEstimatedPrice(createForm.basePrice, createForm.marginPercent, createForm.marginFixed)"
+          [(rows)]="createCurrencyPrices"
+          [disabled]="(creating$ | async) === true"
+        />
+      </div>
       @if (supportsCustomerProviderSelection(data.serviceTypes, createForm.serviceTypeId)) {
         <fpc-form-check
           class="mb-3"
@@ -1403,6 +1412,15 @@
           }}</strong>
         }
       </div>
+      <div class="mb-3">
+        <framework-catalog-currency-prices
+          targetType="service_plan"
+          idPrefix="editPlanPrices"
+          [eurAmount]="getEstimatedPrice(editForm.basePrice, editForm.marginPercent, editForm.marginFixed)"
+          [(rows)]="editCurrencyPrices"
+          [disabled]="(updating$ | async) === true"
+        />
+      </div>
       @if (editingPlan && supportsCustomerProviderSelection(data.serviceTypes, editingPlan.serviceTypeId)) {
         <fpc-form-check
           class="mb-3"
@@ -2205,6 +2223,18 @@
             </fpc-button>
           }
         </div>
+        @if (!attached.inherited && planMeterOverride.value().trim()) {
+          <div class="col-12">
+            <framework-catalog-currency-prices
+              targetType="service_plan_meter"
+              [idPrefix]="mode + 'PlanMeterPrices' + attached.meterId"
+              [eurAmount]="planMeterOverride.value()"
+              [rows]="overridePrices.get(mode, attached)"
+              (rowsChange)="overridePrices.set(mode, attached.meterId, $event)"
+              [disabled]="disabled === true || (mode === 'edit' && planMeterAttachLoading)"
+            />
+          </div>
+        }
       </div>
     } @empty {
       @if (mode === 'create' || !planMeterAttachLoading) {

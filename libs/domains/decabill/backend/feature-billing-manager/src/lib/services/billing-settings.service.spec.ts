@@ -193,4 +193,79 @@ describe('BillingSettingsService', () => {
       expect(resolveSettingValue('BILLING_TAX_RATE_STANDARD', 'acme')).toBe('20');
     });
   });
+
+  describe('functional currency of the shared books', () => {
+    const asOperator = <T>(fn: () => T): T => runWithTenantId('default', fn);
+    const booksCurrency = { assertSettingChange: jest.fn() };
+    let guarded: BillingSettingsService;
+
+    beforeEach(() => {
+      guarded = new BillingSettingsService(
+        repository as unknown as BillingSettingsOverridesRepository,
+        globalViews as unknown as TenantsGlobalViewsConfigService,
+        tenants as unknown as BillingTenantService,
+        booksCurrency as never,
+      );
+    });
+
+    it('validates writes and resets of BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY across tenants before storing', async () => {
+      booksCurrency.assertSettingChange.mockImplementationOnce(() => {
+        throw new BadRequestException('must be the same for all tenants sharing the books');
+      });
+
+      await expect(
+        asOperator(() => guarded.upsert('BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY', 'USD', 'tenant', 'acme')),
+      ).rejects.toThrow(/sharing the books/);
+      expect(rows).toEqual([]);
+      expect(booksCurrency.assertSettingChange).toHaveBeenCalledWith({
+        key: 'BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY',
+        level: 'tenant',
+        tenantId: 'acme',
+        value: 'USD',
+      });
+
+      await asOperator(() => guarded.upsert('BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY', 'CHF', 'global', undefined));
+      expect(booksCurrency.assertSettingChange).toHaveBeenLastCalledWith({
+        key: 'BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY',
+        level: 'global',
+        tenantId: undefined,
+        value: 'CHF',
+      });
+      expect(rows).toEqual([
+        { scopeKey: GLOBAL_SETTINGS_SCOPE, settingKey: 'BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY', value: 'CHF' },
+      ]);
+
+      await asOperator(() => guarded.reset('BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY', 'global', undefined));
+      expect(booksCurrency.assertSettingChange).toHaveBeenLastCalledWith({
+        key: 'BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY',
+        level: 'global',
+        tenantId: undefined,
+        value: null,
+      });
+    });
+
+    it('also checks the settings that bring tenants into the books (accounting on, issuer prerequisites)', async () => {
+      await asOperator(() => guarded.upsert('BILLING_ISSUER_NAME', 'Operator GmbH', 'global', undefined));
+      expect(booksCurrency.assertSettingChange).toHaveBeenLastCalledWith({
+        key: 'BILLING_ISSUER_NAME',
+        level: 'global',
+        tenantId: undefined,
+        value: 'Operator GmbH',
+      });
+
+      await asOperator(() => guarded.reset('BILLING_ISSUER_CITY', 'tenant', 'acme'));
+      expect(booksCurrency.assertSettingChange).toHaveBeenLastCalledWith({
+        key: 'BILLING_ISSUER_CITY',
+        level: 'tenant',
+        tenantId: 'acme',
+        value: null,
+      });
+    });
+
+    it('does not check settings that cannot change the books', async () => {
+      await asOperator(() => guarded.upsert('BILLING_ISSUER_EMAIL', 'billing@operator.example', 'global', undefined));
+
+      expect(booksCurrency.assertSettingChange).not.toHaveBeenCalled();
+    });
+  });
 });

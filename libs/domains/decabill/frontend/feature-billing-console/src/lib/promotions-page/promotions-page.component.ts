@@ -386,6 +386,8 @@ export class PromotionsPageComponent implements OnInit {
       redemptionContext: 'existing',
       subscriptionId: request.subscriptionId,
       benefitStartsAt: this.validationPreview()?.benefitStartsAt,
+      // The amount was validated in this currency; the API rejects the redemption when the subscription bills in another.
+      ...(this.validationPreview()?.currency ? { currency: this.validationPreview()?.currency } : {}),
     });
   }
 
@@ -428,8 +430,9 @@ export class PromotionsPageComponent implements OnInit {
     return item.redeemedAt;
   }
 
+  /** Prices of the selected subscription: in its currency (the validation's when given; EUR when missing). */
   formatCurrencyAmount(amount: number): string {
-    return formatBillingMoney(amount);
+    return formatBillingMoney(amount, this.validationPreview()?.currency ?? this.selectedSubscription()?.currency);
   }
 
   formatPeriodPrice(amount: number): string {

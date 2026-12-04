@@ -1,0 +1,113 @@
+<div
+  class="accounting-page border-top d-flex flex-column flex-grow-1 min-h-0"
+  data-testid="cost-center-statistics-page"
+>
+  <fpc-page-header [title]="pageTitle">
+    <framework-cost-centers-tenant-switch fpcPageHeaderContext />
+  </fpc-page-header>
+  <framework-cost-centers-nav active="statistics" />
+  <fpc-summary-bar [columns]="6" data-testid="cost-center-statistics-kpis">
+    <fpc-summary-card icon="graph-up-arrow" [label]="incomeLabel" [value]="money(kpis()?.income)" />
+    <fpc-summary-card icon="graph-down-arrow" [label]="expenseLabel" [value]="money(kpis()?.expense)" />
+    <fpc-summary-card
+      icon="calculator"
+      [label]="resultLabel"
+      [tone]="(kpis()?.result ?? 0) < 0 ? 'danger' : 'success'"
+      [value]="money(kpis()?.result)"
+    />
+    <fpc-summary-card icon="percent" [label]="marginLabel" [value]="percent(kpis()?.margin)" />
+    <fpc-summary-card
+      icon="question-circle"
+      [label]="unassignedShareLabel"
+      [tone]="(kpis()?.unassignedShare ?? 0) > 0 ? 'warning' : 'default'"
+      [value]="percent(kpis()?.unassignedShare)"
+    />
+    <fpc-summary-card
+      icon="speedometer"
+      [label]="utilisationLabel"
+      [tone]="(kpis()?.budgetUtilisation ?? 0) > 1 ? 'danger' : 'default'"
+      [value]="percent(kpis()?.budgetUtilisation)"
+    />
+  </fpc-summary-bar>
+  <framework-fx-notice [unconverted]="statistics().data?.unconverted" />
+
+  <fpc-list-toolbar
+    [open]="!filtersCollapsed()"
+    (openChange)="filtersCollapsed.set(!$event)"
+    [title]="filtersPanelTitle"
+    [activeCount]="activeFilterCount()"
+    (applied)="filterState.apply()"
+    (cleared)="onReset()"
+  >
+    <span fpcListToolbarLead class="small text-body-secondary text-truncate">{{ scopeLabel() }}</span>
+    <fpc-form-field forId="ccStatsFrom" i18n-label="@@featureCostCenters-from" label="From">
+      <fpc-form-control
+        controlId="ccStatsFrom"
+        inputType="date"
+        [ngModel]="filterState.draft().from"
+        (ngModelChange)="filterState.patch({ from: $event })"
+        name="ccStatsFrom"
+      />
+    </fpc-form-field>
+    <fpc-form-field forId="ccStatsTo" i18n-label="@@featureCostCenters-to" label="To">
+      <fpc-form-control
+        controlId="ccStatsTo"
+        inputType="date"
+        [ngModel]="filterState.draft().to"
+        (ngModelChange)="filterState.patch({ to: $event })"
+        name="ccStatsTo"
+      />
+    </fpc-form-field>
+    <fpc-form-field forId="ccStatsCenter" i18n-label="@@featureCostCenterJournal-costCenter" label="Cost center">
+      <fpc-form-control
+        controlType="select"
+        controlId="ccStatsCenter"
+        [ngModel]="filterState.draft().costCenterId"
+        (ngModelChange)="filterState.patch({ costCenterId: $event })"
+        name="ccStatsCenter"
+        data-testid="cost-center-statistics-center"
+      >
+        <option value="" i18n="@@featureCostCenterStatistics-allCenters">All cost centers</option>
+        <option [value]="unassigned">{{ unassignedLabel }}</option>
+        @for (center of centerOptions(); track center.id) {
+          <option [value]="center.id">{{ center.number }} {{ center.name }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+  </fpc-list-toolbar>
+
+  @if (statistics().error; as error) {
+    <fpc-alert [flush]="true" variant="danger" [message]="error" />
+  }
+
+  <div class="accounting-scroll">
+    <fpc-panel-grid [columns]="3" data-testid="cost-center-statistics-grid">
+      <fpc-panel [title]="monthlyTitle" [span]="2">
+        <framework-cost-center-chart [loading]="loading()" [chart]="monthlyChart()" />
+      </fpc-panel>
+      <fpc-panel [title]="sourceTitle">
+        <framework-cost-center-chart [loading]="loading()" [chart]="sourceChart()" />
+      </fpc-panel>
+
+      <fpc-panel [title]="resultTitle" [span]="2">
+        <framework-cost-center-chart [loading]="loading()" [chart]="resultChart()" />
+      </fpc-panel>
+      <fpc-panel [title]="originTitle">
+        <framework-cost-center-chart [loading]="loading()" [chart]="originChart()" />
+      </fpc-panel>
+
+      <fpc-panel [title]="byCenterTitle" [span]="aggregate() ? 2 : 3">
+        <framework-cost-center-chart [loading]="loading()" [chart]="byCenterChart()" />
+      </fpc-panel>
+      @if (aggregate()) {
+        <fpc-panel [title]="tenantTitle">
+          <framework-cost-center-chart [loading]="loading()" [chart]="tenantChart()" />
+        </fpc-panel>
+      }
+
+      <fpc-panel [title]="budgetTitle" [span]="3">
+        <framework-cost-center-chart [loading]="loading()" [chart]="budgetChart()" [emptyMessage]="noBudgets" />
+      </fpc-panel>
+    </fpc-panel-grid>
+  </div>
+</div>

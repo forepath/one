@@ -2,6 +2,12 @@ import { Route } from '@angular/router';
 import {
   AccountingFacade,
   accountingReducer,
+  CostCentersFacade,
+  costCentersReducer,
+  loadCostCenterResource$,
+  runCostCenterMutation$,
+  reloadCostCenterResources$,
+  reloadCostCentersOnTenantChange$,
   loadAccountingResource$,
   runAccountingMutation$,
   reloadAccountingResources$,
@@ -368,7 +374,14 @@ import { CONSOLE_MODE_HOME } from './container/console-mode';
 import { BillingConsoleContainerComponent } from './container/container.component';
 import { collectContributorNgrx, collectContributorRoutes } from './contributors/contributor-ui.registry';
 import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from './contributors/first-party-contributor-ui.modules';
+import { CostCenterAllocationsPageComponent } from './cost-centers/cost-center-allocations-page.component';
+import { CostCenterAssignmentsPageComponent } from './cost-centers/cost-center-assignments-page.component';
+import { CostCenterDetailPageComponent } from './cost-centers/cost-center-detail-page.component';
+import { CostCenterJournalPageComponent } from './cost-centers/cost-center-journal-page.component';
+import { CostCenterStatisticsPageComponent } from './cost-centers/cost-center-statistics-page.component';
+import { CostCentersPageComponent } from './cost-centers/cost-centers-page.component';
 import { AdminDunningPageComponent } from './dunning/admin-dunning-page.component';
+import { ExchangeRatesPageComponent } from './exchange-rates/exchange-rates-page.component';
 import { accountingEnabledGuard, accountingGlobalAccessGuard } from './guards/accounting-enabled.guard';
 import { billingAdminGuard } from './guards/billing-admin.guard';
 import { datevExportEnabledGuard } from './guards/datev-export-enabled.guard';
@@ -689,6 +702,60 @@ export const billingConsoleRoutes: Route[] = [
                 path: 'lendings',
                 component: InventoryLendingsPageComponent,
                 title: () => buildPageTitle($localize`:@@featureContainer-inventoryLendingsPage:Lendings`),
+              },
+            ],
+          },
+          {
+            path: 'exchange-rates',
+            component: ExchangeRatesPageComponent,
+            canActivate: [authGuard, billingAdminGuard],
+            title: () => buildPageTitle($localize`:@@featureContainer-exchangeRatesPage:Exchange rates`),
+          },
+          {
+            path: 'cost-centers',
+            canActivate: [authGuard, billingAdminGuard],
+            providers: [
+              CostCentersFacade,
+              provideState('costCenters', costCentersReducer),
+              provideEffects({
+                loadCostCenterResource$,
+                runCostCenterMutation$,
+                reloadCostCenterResources$,
+                reloadCostCentersOnTenantChange$,
+              }),
+            ],
+            children: [
+              {
+                path: '',
+                component: CostCentersPageComponent,
+                title: () => buildPageTitle($localize`:@@featureContainer-costCentersPage:Cost centers`),
+              },
+              {
+                path: 'journal',
+                component: CostCenterJournalPageComponent,
+                title: () => buildPageTitle($localize`:@@featureContainer-costCenterJournalPage:Cost center journal`),
+              },
+              {
+                path: 'statistics',
+                component: CostCenterStatisticsPageComponent,
+                title: () =>
+                  buildPageTitle($localize`:@@featureContainer-costCenterStatisticsPage:Cost accounting statistics`),
+              },
+              {
+                path: 'allocations',
+                component: CostCenterAllocationsPageComponent,
+                title: () => buildPageTitle($localize`:@@featureContainer-costCenterAllocationsPage:Allocations`),
+              },
+              {
+                path: 'assignments',
+                component: CostCenterAssignmentsPageComponent,
+                title: () =>
+                  buildPageTitle($localize`:@@featureContainer-costCenterAssignmentsPage:Cost center assignments`),
+              },
+              {
+                path: ':costCenterId',
+                component: CostCenterDetailPageComponent,
+                title: () => buildPageTitle($localize`:@@featureContainer-costCenterDetailPage:Cost center`),
               },
             ],
           },

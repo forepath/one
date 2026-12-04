@@ -227,6 +227,10 @@ export interface OfferStatisticsResponse {
   declinedCount: number;
   expiredCount: number;
   revokedCount: number;
+  /** ISO 4217 code of `pendingGross`/`acceptedGross` (functional currency). */
+  currency?: string;
+  /** Gross left out (no exchange rate), per original currency. */
+  unconverted?: { currency: string; amount: number }[];
   series: OfferStatisticsSeriesPoint[];
   from: string;
   to: string;

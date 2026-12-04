@@ -17,3 +17,16 @@ export const PRICE_RECALC_ADJUSTMENT_KINDS = {
 
 /** Credit document reason for price-recalc credits (DATEV exports all reasons by withdrawn_at). */
 export const PRICE_RECALC_CREDIT_REASON = 'price_recalc';
+
+/**
+ * Primary idempotency key of the daily currency price refresh of a subscription in a currency other than EUR (new
+ * exchange rate or explicit price); distinct from the provider price recalculation of the same day.
+ */
+export function currencyPriceRecalcPrimarySourceRef(runDate: string, subscriptionId: string): string {
+  return `price_recalc:currency:${runDate}:${subscriptionId}`;
+}
+
+/** Carry-forward credit key of the daily currency price refresh. */
+export function currencyPriceRecalcCarrySourceRef(runDate: string, subscriptionId: string): string {
+  return `price_recalc:currency:${runDate}:${subscriptionId}:carry`;
+}

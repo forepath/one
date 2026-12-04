@@ -1,4 +1,5 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { CONFIG_CHANGE_ERROR_CODES, throwConfigChangeBadRequest } from '../constants/config-change-error.constants';
 import type { ConfigChangeErrorCode } from '../constants/config-change-error.constants';
@@ -34,8 +35,8 @@ import { SubscriptionItemsRepository } from '../repositories/subscription-items.
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { isAddonCompatibleWithProvider } from '../utils/addon-compatibility.utils';
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
+import { roundCurrencyAmount } from '../utils/currency-amount.util';
 import { parsePlanAllowedAddonIds, parsePlanMandatoryAddonIds } from '../utils/plan-addons.utils';
-import { roundMoney } from '../utils/promotion-advantage.util';
 import { normalizeStoredProviderDefaults } from '../utils/provider-env-defaults.utils';
 import { resolveItemProvider } from '../utils/provider-selection.utils';
 import { assertServerTypeAllowed, normalizeAllowedServerTypes } from '../utils/provider-server-type.utils';
@@ -43,12 +44,14 @@ import {
   resolveServerTypePriceMonthly,
   resolveSubscriptionBillingBaseOverride,
 } from '../utils/server-type-billing.utils';
+import { extractSubscriptionCurrencyPricing } from '../utils/subscription-currency-pricing.util';
 
 import { AddonService } from './addon.service';
 import { PricingService } from './pricing.service';
 import { ProviderCatalogDispatchService } from './provider-catalog-dispatch.service';
 import { ProviderRegistryService } from './provider-registry.service';
 import { ProviderServerTypesService } from './provider-server-types.service';
+import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
 
 type ServerTypeDirection = 'none' | 'upgrade' | 'downgrade';
 
@@ -70,6 +73,8 @@ interface ResolvedConfigChange {
   addonsToAdd: AddonEntity[];
   addonsToRemove: SubscriptionAddonEntity[];
   addonConfigs?: Record<string, Record<string, string>>;
+  /** Rate frozen for the added addons (non-EUR subscriptions whose pricing basis has no rate); set by pricing. */
+  addonCurrencyRate?: SubscriptionConfigChangeRequestedPayload['addonCurrencyRate'];
 }
 
 /** Subscription addon states that still count as provisioned (or about to be) for billing. */
@@ -100,6 +105,7 @@ export class SubscriptionConfigChangeService {
     private readonly addonService: AddonService,
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
     private readonly billingEmailPublisher: BillingEmailPublisher,
+    @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
   ) {}
 
   async getEligibility(subscriptionId: string, userId: string): Promise<ConfigChangeEligibilityDto> {
@@ -527,24 +533,49 @@ export class SubscriptionConfigChangeService {
     context: ConfigChangeContext,
     resolved: ResolvedConfigChange,
   ): Promise<ConfigChangeAmountsDto> {
+    // All amounts are in the subscription currency (frozen addon prices, the plan price from its currency snapshot).
+    const currency = normalizeCurrency(context.subscription.currency);
     const currentInfraBaseNet = await resolveSubscriptionBillingBaseOverride(
       context.items,
       this.providerServerTypesService,
     );
-    const currentPlanNet = this.pricingService.calculate(context.plan, currentInfraBaseNet).totalPrice;
-    const newPlanNet = this.pricingService.calculate(
-      context.plan,
-      resolved.newInfraBaseNet ?? currentInfraBaseNet,
-    ).totalPrice;
+    const currentPlanNet = await this.planPeriodNet(context, currency, currentInfraBaseNet);
+    const newPlanNet = await this.planPeriodNet(context, currency, resolved.newInfraBaseNet ?? currentInfraBaseNet);
     const currentAddonsNet = context.activeAddons.reduce((sum, row) => sum + this.parseSnapshotPrice(row), 0);
-    const addedAddonsNet = resolved.addonsToAdd.reduce(
-      (sum, addon) => sum + convertAddonPriceToPlanPeriod(addon, context.plan),
-      0,
-    );
+    let addedAddonsNet = 0;
+    // Added addons use the subscription's frozen basis (explicit price, else EUR × frozen rate); without a frozen rate
+    // today's rate is frozen on the change, so provisioning prices them exactly as shown here.
+    const addonRate =
+      currency !== DEFAULT_CURRENCY && resolved.addonsToAdd.length > 0
+        ? await this.requireCurrencyPricing(currency).addonRateFor(
+            currency,
+            extractSubscriptionCurrencyPricing(context.items),
+          )
+        : null;
+
+    resolved.addonCurrencyRate = addonRate?.frozen
+      ? { currency, rate: addonRate.rate, rateDate: addonRate.rateDate }
+      : undefined;
+
+    for (const addon of resolved.addonsToAdd) {
+      addedAddonsNet +=
+        currency === DEFAULT_CURRENCY
+          ? convertAddonPriceToPlanPeriod(addon, context.plan)
+          : await this.requireCurrencyPricing(currency).addonPeriodPriceAtRate(
+              addon,
+              context.plan,
+              currency,
+              addonRate?.rate ?? null,
+            );
+    }
+
     const removedAddonsNet = resolved.addonsToRemove.reduce((sum, row) => sum + this.parseSnapshotPrice(row), 0);
-    const currentPeriodNet = roundMoney(currentPlanNet + currentAddonsNet);
-    const newPeriodNet = roundMoney(newPlanNet + currentAddonsNet + addedAddonsNet - removedAddonsNet);
-    const periodDeltaNet = roundMoney(newPeriodNet - currentPeriodNet);
+    const currentPeriodNet = roundCurrencyAmount(currentPlanNet + currentAddonsNet, currency);
+    const newPeriodNet = roundCurrencyAmount(
+      newPlanNet + currentAddonsNet + addedAddonsNet - removedAddonsNet,
+      currency,
+    );
+    const periodDeltaNet = roundCurrencyAmount(newPeriodNet - currentPeriodNet, currency);
     const remainingPeriodRatio = this.resolveRemainingPeriodRatio(context.subscription);
     const elapsedPeriodRatio = Math.min(1, Math.max(0, 1 - remainingPeriodRatio));
     const immediateAdjustmentNet = await this.resolveImmediateAdjustmentNet({
@@ -554,10 +585,11 @@ export class SubscriptionConfigChangeService {
       periodDeltaNet,
       remainingPeriodRatio,
       elapsedPeriodRatio,
+      currency,
     });
 
     return {
-      currency: process.env.BILLING_DEFAULT_CURRENCY ?? 'EUR',
+      currency,
       currentPeriodNet,
       newPeriodNet,
       periodDeltaNet,
@@ -577,8 +609,9 @@ export class SubscriptionConfigChangeService {
     periodDeltaNet: number;
     remainingPeriodRatio: number;
     elapsedPeriodRatio: number;
+    currency: string;
   }): Promise<number> {
-    const { plan, currentPeriodNet, periodDeltaNet, remainingPeriodRatio, elapsedPeriodRatio } = params;
+    const { plan, currentPeriodNet, periodDeltaNet, remainingPeriodRatio, elapsedPeriodRatio, currency } = params;
 
     if (plan.billInAdvance === true) {
       const hasUnbilledPeriodCharge = await this.openPositionsRepository.hasUnbilledPeriodChargeForSubscription(
@@ -587,14 +620,40 @@ export class SubscriptionConfigChangeService {
 
       if (hasUnbilledPeriodCharge) {
         // Pending period invoice will use the new price for the whole period; correct elapsed delta.
-        return roundMoney(-periodDeltaNet * elapsedPeriodRatio);
+        return roundCurrencyAmount(-periodDeltaNet * elapsedPeriodRatio, currency);
       }
 
-      return roundMoney(periodDeltaNet * remainingPeriodRatio);
+      return roundCurrencyAmount(periodDeltaNet * remainingPeriodRatio, currency);
     }
 
     // Arrear: lock elapsed usage at the old period price; remainder bills at the new price after anchor move.
-    return roundMoney(currentPeriodNet * elapsedPeriodRatio);
+    return roundCurrencyAmount(currentPeriodNet * elapsedPeriodRatio, currency);
+  }
+
+  /** Plan price per period (net) of the subscription in its currency for an EUR infrastructure base. */
+  private async planPeriodNet(
+    context: ConfigChangeContext,
+    currency: string,
+    eurBase: number | undefined,
+  ): Promise<number> {
+    if (currency === DEFAULT_CURRENCY) {
+      return this.pricingService.calculate(context.plan, eurBase).totalPrice;
+    }
+
+    return await this.requireCurrencyPricing(currency).planPeriodNet({
+      currency,
+      plan: context.plan,
+      eurBase,
+      snapshot: extractSubscriptionCurrencyPricing(context.items),
+    });
+  }
+
+  private requireCurrencyPricing(currency: string): SubscriptionCurrencyPricingService {
+    if (!this.subscriptionCurrencyPricing) {
+      throw new BadRequestException(`Subscription prices in ${currency} are not available`);
+    }
+
+    return this.subscriptionCurrencyPricing;
   }
 
   private buildDisclaimer(
@@ -677,6 +736,10 @@ export class SubscriptionConfigChangeService {
 
     if (resolved.addonConfigs && Object.keys(resolved.addonConfigs).length > 0) {
       payload.addonConfigs = resolved.addonConfigs;
+    }
+
+    if (resolved.addonCurrencyRate && resolved.addonsToAdd.length > 0) {
+      payload.addonCurrencyRate = resolved.addonCurrencyRate;
     }
 
     return payload;

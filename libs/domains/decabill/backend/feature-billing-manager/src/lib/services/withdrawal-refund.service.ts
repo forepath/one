@@ -1,3 +1,4 @@
+import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
@@ -20,9 +21,11 @@ import { ServicePlansRepository } from '../repositories/service-plans.repository
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { calculateProratedAmount } from '../utils/billing-proration.util';
 import { creditFromInvoiceSnapshot } from '../utils/credit-snapshot.util';
+import { minBillableAmount, roundCurrencyAmount } from '../utils/currency-amount.util';
 import { invoiceCountsTowardOssLedger } from '../utils/oss-ledger.util';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 import { resolveSubscriptionBillingBaseOverride } from '../utils/server-type-billing.utils';
+import { extractSubscriptionCurrencyPricing } from '../utils/subscription-currency-pricing.util';
 
 import { BillingAuditLogService } from './billing-audit-log.service';
 import { BillingIssuerConfigService } from './billing-issuer-config.service';
@@ -35,9 +38,8 @@ import { OssThresholdService } from './oss-threshold.service';
 import { PricingService } from './pricing.service';
 import { ProviderServerTypesService } from './provider-server-types.service';
 import { resolvePurchaseOrderReference } from './purchase-order-reference.util';
+import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
 import { TaxCalculationService } from './tax-calculation.service';
-
-const MIN_BILLABLE_AMOUNT = 0.01;
 
 export type PaymentRefundOutcome = 'not_applicable' | 'pending' | 'succeeded' | 'failed';
 
@@ -76,6 +78,7 @@ export class WithdrawalRefundService {
     @Optional() private readonly billingNotificationPublisher?: BillingNotificationPublisher,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
     @Optional() private readonly ossThresholdService?: OssThresholdService,
+    @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
   ) {}
 
   async estimateRefundGross(subscription: SubscriptionEntity): Promise<number | undefined> {
@@ -195,9 +198,12 @@ export class WithdrawalRefundService {
     let paymentRefundStatus: PaymentRefundOutcome = 'not_applicable';
     // Customer credit left after the credit note (negative balance) is paid back through the processor.
     const customerCredit = Math.max(0, -Number(settled.document.balanceDue));
-    const refundPaymentAmount = Math.round(Math.min(snapshotAmounts.refundGross, customerCredit) * 100) / 100;
+    const refundPaymentAmount = roundCurrencyAmount(
+      Math.min(snapshotAmounts.refundGross, customerCredit),
+      invoice.currency,
+    );
 
-    if (refundPaymentAmount >= MIN_BILLABLE_AMOUNT) {
+    if (refundPaymentAmount >= minBillableAmount(invoice.currency)) {
       paymentRefundStatus = await this.attemptPaymentRefund(invoice, refundPaymentAmount, withdrawnAt);
     }
 
@@ -242,7 +248,12 @@ export class WithdrawalRefundService {
   /** Credit notes reduce the OSS cross-border B2C total the invoice added. */
   private async reverseOssShare(invoice: InvoiceEntity, creditNet: number): Promise<void> {
     if (this.ossThresholdService && invoice.issuedAt && invoiceCountsTowardOssLedger(invoice)) {
-      await this.ossThresholdService.reverseCrossBorderB2cNet({ netAmount: creditNet, at: new Date(invoice.issuedAt) });
+      await this.ossThresholdService.reverseCrossBorderB2cNet({
+        netAmount: creditNet,
+        currency: invoice.currency,
+        invoiceId: invoice.id,
+        at: new Date(invoice.issuedAt),
+      });
     }
   }
 
@@ -269,20 +280,24 @@ export class WithdrawalRefundService {
     const plan = await this.servicePlansRepository.findByIdOrThrow(subscription.planId);
     const items = await this.subscriptionItemsRepository.findBySubscription(subscription.id);
     const basePriceOverride = await resolveSubscriptionBillingBaseOverride(items, this.providerServerTypesService);
-    const pricing = this.pricingService.calculate(plan, basePriceOverride);
-    const refundNet = calculateProratedAmount(
-      plan,
-      pricing.totalPrice,
-      withdrawnAt,
-      periodEnd,
-      this.billingScheduleService,
-    );
+    // The refund is in the subscription currency (the currency its period invoices are in).
+    const currency = normalizeCurrency(subscription.currency);
+    const periodPrice =
+      currency === DEFAULT_CURRENCY || !this.subscriptionCurrencyPricing
+        ? this.pricingService.calculate(plan, basePriceOverride).totalPrice
+        : await this.subscriptionCurrencyPricing.planPeriodNet({
+            currency,
+            plan,
+            eurBase: basePriceOverride,
+            snapshot: extractSubscriptionCurrencyPricing(items),
+          });
+    const refundNet = calculateProratedAmount(plan, periodPrice, withdrawnAt, periodEnd, this.billingScheduleService);
 
-    if (refundNet < MIN_BILLABLE_AMOUNT) {
+    if (refundNet < minBillableAmount(currency)) {
       return undefined;
     }
 
-    const roundedNet = Math.round(refundNet * 100) / 100;
+    const roundedNet = roundCurrencyAmount(refundNet, currency);
     const taxCategory = resolvePlanTaxCategory(plan);
     const taxContext = await this.invoiceTaxContextService.resolveForUser(subscription.userId);
     const totals = this.taxCalculationService.computeLines(

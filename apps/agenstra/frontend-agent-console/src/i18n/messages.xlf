@@ -9161,6 +9161,12 @@
       <trans-unit id="featureSettings-secretReplace" datatype="html">
         <source>Configured. Enter a new value to replace it</source>
         </trans-unit>
+      <trans-unit id="featureSettings-typeaheadNone" datatype="html">
+        <source>No matching values.</source>
+      </trans-unit>
+      <trans-unit id="featureSettings-typeaheadClear" datatype="html">
+        <source>Clear search</source>
+      </trans-unit>
       <trans-unit id="featureSettings-secretEnter" datatype="html">
         <source>Enter a value to override</source>
         </trans-unit>

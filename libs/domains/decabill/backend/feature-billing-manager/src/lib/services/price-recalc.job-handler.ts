@@ -119,6 +119,7 @@ export class PriceRecalcJobHandler {
             newNet: migration.newNet,
             newTax: migration.newTax,
             newTotal: migration.newTotal,
+            ...(migration.currency ? { currency: migration.currency } : {}),
           })),
         });
       } catch (error) {
@@ -141,6 +142,7 @@ export class PriceRecalcJobHandler {
               newNet: migration.newNet,
               newTax: migration.newTax,
               newTotal: migration.newTotal,
+              ...(migration.currency ? { currency: migration.currency } : {}),
             },
           );
         } catch (error) {

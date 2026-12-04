@@ -1,4 +1,5 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { AddonEntity } from '../entities/addon.entity';
@@ -21,6 +22,7 @@ import { getProvisioningCredentials } from '../utils/provider-env-defaults.utils
 import { AddonModuleRegistryService, type AddonLifecycleContext } from './addon-module-registry.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
 import { SshExecutorService } from './ssh-executor.service';
+import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
 
 const SSH_USER = 'root';
 const SSH_PORT = 22;
@@ -38,6 +40,11 @@ export interface AddonMidLifeProvisionParams {
   addonConfigs?: Record<string, Record<string, string>>;
   /** Skips the provider lookup when the caller already resolved the server address. */
   publicIp?: string;
+  /**
+   * Non-EUR subscriptions: the frozen rate the addons are priced at (explicit addon price first; null: explicit
+   * prices only). Omitted: today's pricing (order time).
+   */
+  addonRate?: number | null;
 }
 
 export interface AddonMidLifeDeprovisionParams {
@@ -62,23 +69,53 @@ export class AddonLifecycleService {
     private readonly addonsRepository: AddonsRepository,
     private readonly provisioningDispatchService: ProvisioningDispatchService,
     private readonly sshExecutor: SshExecutorService,
+    @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
   ) {}
 
+  /**
+   * Creates pending subscription addon rows with the addon price per plan period frozen in `unitPriceSnapshot`, in
+   * the subscription `currency` (default EUR: the EUR base price as before; other currencies: explicit addon price
+   * or the EUR price at today's rate).
+   */
   async createPendingSubscriptionAddons(params: {
     subscriptionId: string;
     addons: AddonEntity[];
     plan: Pick<ServicePlanEntity, 'billingIntervalType' | 'billingIntervalValue'>;
     addonConfigs?: Record<string, Record<string, string>>;
+    currency?: string | null;
+    /** Frozen rate for addons added later (see `AddonMidLifeProvisionParams.addonRate`). */
+    addonRate?: number | null;
   }): Promise<SubscriptionAddonEntity[]> {
     const { subscriptionId, addons, plan, addonConfigs } = params;
+    const currency = normalizeCurrency(params.currency);
 
     if (addons.length === 0) {
       return [];
     }
 
+    const periodPrices = new Map<string, number>();
+
+    for (const addon of addons) {
+      if (currency === DEFAULT_CURRENCY) {
+        periodPrices.set(addon.id, convertAddonPriceToPlanPeriod(addon, plan));
+        continue;
+      }
+
+      if (!this.subscriptionCurrencyPricing) {
+        throw new Error(`Addon prices in ${currency} are not available`);
+      }
+
+      periodPrices.set(
+        addon.id,
+        params.addonRate !== undefined
+          ? await this.subscriptionCurrencyPricing.addonPeriodPriceAtRate(addon, plan, currency, params.addonRate)
+          : await this.subscriptionCurrencyPricing.addonPeriodPrice(addon, plan, currency),
+      );
+    }
+
     return await this.subscriptionAddonsRepository.createMany(
       addons.map((addon) => {
-        const periodPrice = convertAddonPriceToPlanPeriod(addon, plan);
+        const periodPrice = periodPrices.get(addon.id) ?? 0;
         const fields = parseAddonConfigFields(addon.configSchema);
         const resolved =
           fields.length === 0
@@ -93,6 +130,7 @@ export class AddonLifecycleService {
           status: 'pending',
           configSnapshot: resolved,
           unitPriceSnapshot: String(periodPrice),
+          ...(currency !== DEFAULT_CURRENCY ? { currency } : {}),
           priceIntervalType: plan.billingIntervalType,
           priceIntervalValue: plan.billingIntervalValue,
           addonNameSnapshot: addon.name,
@@ -257,6 +295,8 @@ export class AddonLifecycleService {
       addons,
       plan: params.plan,
       addonConfigs: params.addonConfigs,
+      currency: params.subscription.currency,
+      ...(params.addonRate !== undefined ? { addonRate: params.addonRate } : {}),
     });
     const activated: SubscriptionAddonEntity[] = [];
 

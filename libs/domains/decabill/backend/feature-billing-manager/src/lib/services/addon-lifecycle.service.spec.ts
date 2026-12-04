@@ -83,6 +83,41 @@ describe('AddonLifecycleService', () => {
     ).toEqual(['#!/bin/bash']);
   });
 
+  it('prices rows of non-EUR subscriptions at a given frozen rate', async () => {
+    const pricing = {
+      addonPeriodPrice: jest.fn().mockResolvedValue(9),
+      addonPeriodPriceAtRate: jest.fn().mockResolvedValue(5.5),
+    };
+    const priced = new AddonLifecycleService(
+      subscriptionAddonsRepository as never,
+      addonModuleRegistry as never,
+      billingNotificationPublisher as never,
+      billingEmailPublisher as never,
+      addonsRepository as never,
+      provisioningService as never,
+      sshExecutor as never,
+      pricing as never,
+    );
+    const addon = { id: 'a-9', name: 'Backup', basePrice: '5' } as never;
+    const plan = { billingIntervalType: 'month', billingIntervalValue: 1 } as never;
+
+    subscriptionAddonsRepository.createMany.mockImplementation(async (rows: unknown[]) => rows);
+
+    await priced.createPendingSubscriptionAddons({
+      subscriptionId: 'sub-1',
+      plan,
+      addons: [addon],
+      currency: 'USD',
+      addonRate: 1.1,
+    });
+
+    expect(pricing.addonPeriodPriceAtRate).toHaveBeenCalledWith(addon, plan, 'USD', 1.1);
+    expect(pricing.addonPeriodPrice).not.toHaveBeenCalled();
+    expect(subscriptionAddonsRepository.createMany).toHaveBeenCalledWith([
+      expect.objectContaining({ unitPriceSnapshot: '5.5', currency: 'USD' }),
+    ]);
+  });
+
   it('creates pending rows with resolved config snapshots', async () => {
     subscriptionAddonsRepository.createMany.mockImplementation(async (rows: unknown[]) => rows);
 

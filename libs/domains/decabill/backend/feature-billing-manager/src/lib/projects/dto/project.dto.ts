@@ -18,6 +18,7 @@ import {
 import { IsOptionalNotifyFlag } from '../../dto/document-delivery.dto';
 import { IsOptionalDocumentNote } from '../../dto/document-note.dto';
 import { ManualInvoiceLineItemDto } from '../../dto/manual-invoice.dto';
+import { IsKnownCurrency } from '../../utils/known-currency.validator';
 import { ProjectPricingModel, ProjectStatus } from '../entities/project.enums';
 
 export class CreateAdminProjectDto {
@@ -43,8 +44,7 @@ export class CreateAdminProjectDto {
   hourlyRateNet!: number;
 
   @IsOptional()
-  @IsString()
-  @Length(3, 10)
+  @IsKnownCurrency()
   currency?: string;
 
   @IsOptional()
@@ -95,8 +95,7 @@ export class UpdateAdminProjectDto {
   hourlyRateNet?: number;
 
   @IsOptional()
-  @IsString()
-  @Length(3, 10)
+  @IsKnownCurrency()
   currency?: string;
 
   @IsOptional()

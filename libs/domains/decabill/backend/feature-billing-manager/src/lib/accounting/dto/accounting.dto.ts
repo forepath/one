@@ -19,6 +19,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 
+import { IsKnownCurrency } from '../../utils/known-currency.validator';
 import {
   AccountingAccountRole,
   AccountingAccountType,
@@ -460,7 +461,7 @@ export class ReverseEntryDto {
 }
 
 export class FxRateDto {
-  @Matches(/^[A-Z]{3}$/)
+  @IsKnownCurrency()
   currency!: string;
 
   @Matches(ISO_DATE)
@@ -532,7 +533,7 @@ export class FinancialAccountDto {
   @Matches(/^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/)
   bic?: string | null;
 
-  @Matches(/^[A-Z]{3}$/)
+  @IsKnownCurrency()
   currency!: string;
 
   @Matches(/^[0-9A-Za-z][0-9A-Za-z.-]{0,19}$/)
@@ -654,6 +655,11 @@ export class MatchTargetDto {
   @IsString()
   @MaxLength(255)
   description?: string;
+
+  /** Account targets: processor payout (its line on the processor account) cleared from cash in transit. */
+  @IsOptional()
+  @IsUUID('4')
+  payoutTransactionId?: string;
 }
 
 export class MatchBankTransactionDto {

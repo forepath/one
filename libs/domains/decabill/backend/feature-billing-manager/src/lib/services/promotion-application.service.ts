@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import { Injectable, Logger } from '@nestjs/common';
 
 import {
   PromotionAdvantageType,
@@ -37,6 +38,8 @@ export interface RedemptionUpdateRollback {
 
 @Injectable()
 export class PromotionApplicationService {
+  private readonly logger = new Logger(PromotionApplicationService.name);
+
   constructor(
     private readonly promotionRedemptionsRepository: PromotionRedemptionsRepository,
     private readonly invoicePromotionApplicationsRepository: InvoicePromotionApplicationsRepository,
@@ -49,6 +52,11 @@ export class PromotionApplicationService {
     defaultTaxCategory: TaxCategory;
     chargePeriod?: { start: Date; end: Date };
     subscriptionChargeNet?: number;
+    /**
+     * Currency of the charge lines (the invoice currency). Default: the subscription's currency. Fixed-amount credit
+     * is only used in the currency it was redeemed in (never converted).
+     */
+    currency?: string;
   }): Promise<PromotionApplicationResult & { redemptionUpdates: PromotionRedemptionUpdate[] }> {
     const rawSubtotalNet = roundMoney(
       params.chargeLines.reduce((sum, line) => sum + line.quantity * line.unitPriceNet, 0),
@@ -89,6 +97,18 @@ export class PromotionApplicationService {
 
       if (!subscriptionPlanId || !isPlanEligible(promotion, subscriptionPlanId)) {
         continue;
+      }
+
+      if (promotion.advantageType === PromotionAdvantageType.FIXED_AMOUNT_NET) {
+        const chargeCurrency = normalizeCurrency(params.currency ?? redemption.subscription?.currency);
+        const redemptionCurrency = normalizeCurrency(redemption.currency);
+
+        if (chargeCurrency !== redemptionCurrency) {
+          this.logger.warn(
+            `Promotion redemption ${redemption.id} holds credit in ${redemptionCurrency}; not applied to a charge in ${chargeCurrency}`,
+          );
+          continue;
+        }
       }
 
       const calculated = this.calculateSingleRedemption(

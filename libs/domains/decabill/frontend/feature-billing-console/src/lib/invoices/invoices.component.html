@@ -44,7 +44,7 @@
           @if (invoicesSummaryLoading$ | async) {
             <fpc-spinner size="sm" />
           } @else if (invoicesSummary$ | async; as summary) {
-            {{ summary.openOverdueTotal | fpcMoney }}
+            {{ summary.openOverdueTotal | fpcMoney: summary.currency }}
           } @else {
             <span class="text-body-secondary">-</span>
           }
@@ -66,13 +66,16 @@
           @if (invoicesSummaryLoading$ | async) {
             <fpc-spinner size="sm" />
           } @else if (invoicesSummary$ | async; as summary) {
-            {{ summary.unbilledTotal | fpcMoney }}
+            {{ summary.unbilledTotal | fpcMoney: summary.currency }}
           } @else {
             <span class="text-body-secondary">-</span>
           }
         </span>
       </fpc-summary-card>
     </fpc-summary-bar>
+    @if (invoicesSummary$ | async; as summary) {
+      <framework-fx-notice [unconverted]="summary.unconverted" />
+    }
 
     <!-- Summary first: it is the same for both tabs (user, 2026-10-29). -->
     <fpc-tab-group class="flex-shrink-0" [activeId]="mobilePanel()" (activeIdChange)="onMobilePanelTabChange($event)">
@@ -289,14 +292,14 @@
                   <tr>
                     <td class="text-break">{{ line.description }}</td>
                     <td class="text-end text-nowrap">{{ line.quantity | number: '1.0-2' }}</td>
-                    <td class="text-end text-nowrap">{{ line.unitPriceNet | fpcMoney }}</td>
-                    <td class="text-end text-nowrap">{{ line.lineNet | fpcMoney }}</td>
+                    <td class="text-end text-nowrap">{{ line.unitPriceNet | fpcMoney: detail.currency }}</td>
+                    <td class="text-end text-nowrap">{{ line.lineNet | fpcMoney: detail.currency }}</td>
                     <td class="text-end">
-                      <span class="text-nowrap">{{ line.lineTax | fpcMoney }}</span>
+                      <span class="text-nowrap">{{ line.lineTax | fpcMoney: detail.currency }}</span>
                       <br />
                       <small class="text-body-secondary">{{ line.taxRate | number: '1.0-1' }}%</small>
                     </td>
-                    <td class="text-end text-nowrap">{{ line.lineGross | fpcMoney }}</td>
+                    <td class="text-end text-nowrap">{{ line.lineGross | fpcMoney: detail.currency }}</td>
                   </tr>
                 }
               </tbody>

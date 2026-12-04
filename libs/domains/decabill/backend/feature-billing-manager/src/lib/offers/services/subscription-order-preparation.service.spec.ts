@@ -1,0 +1,95 @@
+import { TaxCalculationService } from '../../services/tax-calculation.service';
+import { TaxRateConfigService } from '../../services/tax-rate-config.service';
+
+import {
+  SubscriptionOrderPreparationService,
+  type PreparedPlanOrderContext,
+} from './subscription-order-preparation.service';
+
+describe('SubscriptionOrderPreparationService.priceInCurrency', () => {
+  const invoiceTaxContextService = {
+    resolveForUser: jest.fn().mockResolvedValue({
+      treatment: {
+        taxMode: 'domestic_vat',
+        taxCountryCode: 'DE',
+        chargeVat: true,
+        invoiceNote: '',
+        einvoiceTaxCategoryCode: 'S',
+        issuerIsInEu: true,
+      },
+      forceChargeNonEuIssuerEuB2b: false,
+    }),
+  };
+  const providerServerTypesService = { getServerTypes: jest.fn().mockResolvedValue([]) };
+  const subscriptionCurrencyPricing = { planPeriodNet: jest.fn(), addonPeriodPrice: jest.fn() };
+
+  function service(withCurrencyPricing = true) {
+    return new SubscriptionOrderPreparationService(
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      providerServerTypesService as never,
+      {} as never,
+      new TaxCalculationService(new TaxRateConfigService()),
+      invoiceTaxContextService as never,
+      {} as never,
+      {} as never,
+      (withCurrencyPricing ? subscriptionCurrencyPricing : undefined) as never,
+    );
+  }
+
+  const addon = { id: 'addon-1', name: 'Backup', basePrice: '5' };
+  const prepared = {
+    plan: { id: 'plan-1', taxCategory: 'standard', billingIntervalType: 'month', billingIntervalValue: 1 },
+    selectedAddons: [addon],
+    effectiveConfig: {},
+    periodUnitPriceNet: 18,
+    periodTotalPrice: 15.47,
+    pricingSnapshot: { basePrice: 10, marginPercent: 20, marginFixed: 1, totalPrice: 13, grandTotal: 18 },
+  } as unknown as PreparedPlanOrderContext;
+
+  beforeEach(() => jest.clearAllMocks());
+
+  it('keeps EUR unchanged without any currency pricing', async () => {
+    await expect(service().priceInCurrency(prepared, 'user-1', 'EUR')).resolves.toEqual({
+      pricingSnapshot: prepared.pricingSnapshot,
+      periodUnitPriceNet: 18,
+      periodTotalPrice: 15.47,
+    });
+    expect(subscriptionCurrencyPricing.planPeriodNet).not.toHaveBeenCalled();
+  });
+
+  it('prices plan, addons, totals and tax in the offer currency', async () => {
+    subscriptionCurrencyPricing.planPeriodNet.mockResolvedValue(14.3);
+    subscriptionCurrencyPricing.addonPeriodPrice.mockResolvedValue(5.5);
+
+    const result = await service().priceInCurrency(prepared, 'user-1', 'usd');
+
+    expect(subscriptionCurrencyPricing.planPeriodNet).toHaveBeenCalledWith(
+      expect.objectContaining({ currency: 'USD', plan: prepared.plan }),
+    );
+    expect(subscriptionCurrencyPricing.addonPeriodPrice).toHaveBeenCalledWith(addon, prepared.plan, 'USD');
+    expect(result.periodUnitPriceNet).toBe(19.8);
+    expect(result.periodTotalPrice).toBeCloseTo(17.02, 2);
+    expect(result.pricingSnapshot).toEqual(
+      expect.objectContaining({
+        currency: 'USD',
+        basePrice: 10,
+        totalPrice: 14.3,
+        addonLines: [{ addonId: 'addon-1', name: 'Backup', periodPrice: 5.5 }],
+        addonsTotal: 5.5,
+        grandTotal: 19.8,
+        taxRate: 19,
+        periodUnitPriceNet: 19.8,
+      }),
+    );
+    expect((result.pricingSnapshot as { totalGross: number }).totalGross).toBeCloseTo(23.56, 2);
+  });
+
+  it('refuses other currencies without the currency pricing service', async () => {
+    await expect(service(false).priceInCurrency(prepared, 'user-1', 'USD')).rejects.toThrow(/not available/);
+  });
+});

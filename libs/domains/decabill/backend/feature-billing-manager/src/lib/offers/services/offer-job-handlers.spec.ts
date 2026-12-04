@@ -74,13 +74,17 @@ describe('OfferStatisticsQueryService', () => {
   beforeEach(async () => {
     jest.clearAllMocks();
     offersRepository.countByStatus.mockResolvedValue(1);
-    offersRepository.sumGrossByStatus.mockResolvedValue(100);
+    offersRepository.sumGrossByStatus.mockImplementation(async (status: string) =>
+      status === 'accepted'
+        ? { total: 50, unconverted: [{ currency: 'USD', amount: 10 }] }
+        : { total: 100, unconverted: [{ currency: 'USD', amount: 5 }] },
+    );
     offersRepository.countByTimestampField.mockResolvedValue(2);
     offersRepository.countTransitionSeries.mockResolvedValue([{ period: '2026-01-01', count: 3 }]);
 
     const { OfferStatisticsQueryService } = await import('./offer-statistics-query.service');
 
-    service = new OfferStatisticsQueryService(offersRepository as never);
+    service = new OfferStatisticsQueryService(offersRepository as never, { functionalCurrency: () => 'CHF' } as never);
   });
 
   it('aggregates offer statistics for a date range', async () => {
@@ -91,6 +95,10 @@ describe('OfferStatisticsQueryService', () => {
     expect(result.draftCount).toBe(1);
     expect(result.pendingCount).toBe(1);
     expect(result.pendingGross).toBe(100);
+    expect(result.acceptedGross).toBe(50);
+    expect(result.currency).toBe('CHF');
+    expect(result.unconverted).toEqual([{ currency: 'USD', amount: 15 }]);
+    expect(offersRepository.sumGrossByStatus).toHaveBeenCalledWith('archived', 'CHF', undefined);
     expect(result.series).toEqual(
       expect.arrayContaining([
         expect.objectContaining({

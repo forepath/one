@@ -73,6 +73,9 @@ import type {
   AccountingCounterpartyType,
   CreateAccountingChartDto,
 } from '../types/accounting.types';
+import type { SpoolJob } from '../types/spooler.types';
+
+import { AdminSpoolerService } from './admin-spooler.service';
 
 type QueryValue = string | number | boolean | null | undefined;
 
@@ -93,6 +96,21 @@ function toParams(values: Record<string, QueryValue>): HttpParams {
   return params;
 }
 
+/** JSON body with the same values `toParams` would send (empty values left out). */
+function toBody(values: Record<string, QueryValue>): Record<string, string | number | boolean> {
+  const body: Record<string, string | number | boolean> = {};
+
+  for (const [key, value] of Object.entries(values)) {
+    if (value === null || value === undefined) continue;
+
+    const normalized = typeof value === 'string' ? value.trim() : value;
+
+    if (normalized !== '') body[key] = normalized;
+  }
+
+  return body;
+}
+
 /**
  * Admin accounting API (`/admin/billing/accounting`, scopes `accounting:read` / `accounting:admin`). Tenant-scoped
  * reads accept `viewTenantId` (another tenant or `all`, global views only); entity-wide functions need global access.
@@ -102,6 +120,7 @@ function toParams(values: Record<string, QueryValue>): HttpParams {
 })
 export class AdminAccountingService {
   private readonly http = inject(HttpClient);
+  private readonly spooler = inject(AdminSpoolerService);
   private readonly environment = inject<Environment>(ENVIRONMENT);
 
   private get baseUrl(): string {
@@ -316,11 +335,11 @@ export class AdminAccountingService {
     });
   }
 
+  /** Stored receipt, prepared by the spooler (the job and its file stay on the Spooler page). */
   downloadReceipt(storedFileId: string, viewTenantId?: AccountingViewTenant): Observable<Blob> {
-    return this.http.get(`${this.baseUrl}/receipts/${storedFileId}`, {
-      params: toParams({ viewTenantId }),
-      responseType: 'blob',
-    });
+    return this.spooler.spoolAndDownload(
+      this.http.post<SpoolJob>(`${this.baseUrl}/receipts/${storedFileId}/spool`, toBody({ viewTenantId })),
+    );
   }
 
   // ---- Reports ----
@@ -366,10 +385,9 @@ export class AdminAccountingService {
     range: AccountingDateRange,
     viewTenantId?: AccountingViewTenant,
   ): Observable<Blob> {
-    return this.http.get(`${this.baseUrl}/exports`, {
-      params: toParams({ kind, ...range, viewTenantId }),
-      responseType: 'blob',
-    });
+    return this.spooler.spoolAndDownload(
+      this.http.post<SpoolJob>(`${this.baseUrl}/exports/spool`, toBody({ kind, ...range, viewTenantId })),
+    );
   }
 
   // ---- VAT returns ----
@@ -392,8 +410,9 @@ export class AdminAccountingService {
     return this.http.get<AccountingVatReturn>(`${this.baseUrl}/vat-returns/${id}`);
   }
 
+  /** VAT return CSV, prepared by the spooler (the job and its file stay on the Spooler page). */
   downloadVatReturnCsv(id: string): Observable<Blob> {
-    return this.http.get(`${this.baseUrl}/vat-returns/${id}/csv`, { responseType: 'blob' });
+    return this.spooler.spoolAndDownload(this.http.post<SpoolJob>(`${this.baseUrl}/vat-returns/${id}/csv/spool`, {}));
   }
 
   computeVatReturn(dto: AccountingComputeVatReturnInput): Observable<AccountingVatReturn> {
@@ -471,8 +490,11 @@ export class AdminAccountingService {
     return this.http.get<AccountingBankImport>(`${this.baseUrl}/banking/imports/${id}`);
   }
 
+  /** Original bank file of an import, prepared by the spooler (the job and its file stay on the Spooler page). */
   downloadImportFile(id: string): Observable<Blob> {
-    return this.http.get(`${this.baseUrl}/banking/imports/${id}/file`, { responseType: 'blob' });
+    return this.spooler.spoolAndDownload(
+      this.http.post<SpoolJob>(`${this.baseUrl}/banking/imports/${id}/file/spool`, {}),
+    );
   }
 
   rollbackImport(id: string): Observable<AccountingBankImport> {

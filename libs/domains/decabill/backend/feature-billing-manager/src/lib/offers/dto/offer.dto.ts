@@ -23,6 +23,7 @@ import { IsOptionalNotifyFlag } from '../../dto/document-delivery.dto';
 import { IsOptionalDocumentNote } from '../../dto/document-note.dto';
 import { DocumentTermsInputDto, EffectiveDocumentTermsResponseDto } from '../../dto/document-terms.dto';
 import { ProjectPricingModel } from '../../projects/entities/project.enums';
+import { IsKnownCurrency } from '../../utils/known-currency.validator';
 import { OfferLineType } from '../constants/offer-line-type.constants';
 import { OfferStatus } from '../constants/offer-status.constants';
 
@@ -66,7 +67,7 @@ export class OfferProjectTemplateLineDto {
   hourlyRateNet!: number;
 
   @IsOptional()
-  @IsString()
+  @IsKnownCurrency()
   currency?: string;
 
   @IsOptional()
@@ -139,7 +140,7 @@ export class CreateAdminOfferDto extends DocumentTermsInputDto {
   userId!: string;
 
   @IsOptional()
-  @IsString()
+  @IsKnownCurrency()
   currency?: string;
 
   @IsOptional()
@@ -298,6 +299,10 @@ export class OfferStatisticsResponseDto {
   declinedCount!: number;
   expiredCount!: number;
   revokedCount!: number;
+  /** ISO 4217 code of `pendingGross` (today's rate) and `acceptedGross` (rate at acceptance): functional currency. */
+  currency!: string;
+  /** Gross left out of `pendingGross`/`acceptedGross` (no exchange rate), per original currency. */
+  unconverted!: { currency: string; amount: number }[];
   series!: { period: string; archivedCount: number; acceptedCount: number; declinedCount: number }[];
   from!: string;
   to!: string;

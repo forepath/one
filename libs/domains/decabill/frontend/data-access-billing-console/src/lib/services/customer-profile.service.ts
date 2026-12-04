@@ -38,6 +38,14 @@ export class CustomerProfileService {
     return this.http.post<CustomerProfileResponse>(`${this.apiUrl}/customer-profile`, profile);
   }
 
+  /**
+   * Change the billing currency of the current user (`null` = tenant default). Only while nothing is open: 409 with
+   * `blockers` otherwise.
+   */
+  updateCurrency(currency: string | null): Observable<CustomerProfileResponse> {
+    return this.http.put<CustomerProfileResponse>(`${this.apiUrl}/customer-profile/currency`, { currency });
+  }
+
   setupAutoBilling(): Observable<AutoBillingSetupResponse> {
     return this.http.post<AutoBillingSetupResponse>(`${this.apiUrl}/customer-profile/auto-billing/setup`, {});
   }

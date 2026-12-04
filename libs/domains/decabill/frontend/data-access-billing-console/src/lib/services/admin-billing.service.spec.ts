@@ -1,8 +1,9 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
 
 import { AdminBillingService } from './admin-billing.service';
+import { SpoolJobFailedError } from './admin-spooler.service';
 
 describe('AdminBillingService', () => {
   let service: AdminBillingService;
@@ -157,18 +158,25 @@ describe('AdminBillingService', () => {
     ]);
   });
 
-  it('downloads the e-invoice xml', (done) => {
+  it('spools the e-invoice xml', fakeAsync(() => {
     const blob = new Blob(['<Invoice/>']);
+    let res: Blob | undefined;
 
-    service.downloadInvoiceEinvoice('inv-1').subscribe((res) => {
-      expect(res).toEqual(blob);
-      done();
-    });
-    const req = httpMock.expectOne(`${apiUrl}/admin/billing/invoices/inv-1/einvoice`);
+    service.downloadInvoiceEinvoice('inv-1').subscribe((value) => (res = value));
 
-    expect(req.request.responseType).toBe('blob');
-    req.flush(blob);
-  });
+    const req = httpMock.expectOne(`${apiUrl}/admin/billing/invoices/inv-1/documents/spool`);
+
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ variant: 'einvoice' });
+    req.flush({ id: 'job-1', status: 'queued', hasFile: false });
+    tick(0);
+    httpMock
+      .expectOne(`${apiUrl}/admin/billing/spooler/jobs/job-1`)
+      .flush({ id: 'job-1', status: 'completed', hasFile: true });
+    httpMock.expectOne(`${apiUrl}/admin/billing/spooler/jobs/job-1/file`).flush(blob);
+
+    expect(res).toBe(blob);
+  }));
 
   it('lists audit logs', (done) => {
     service.listAuditLogs('inv-1', 20, 0).subscribe((res) => {
@@ -312,31 +320,65 @@ describe('AdminBillingService', () => {
     req.flush(null);
   });
 
-  it('downloads invoice pdf by ref', (done) => {
+  it('spools the invoice pdf by ref', fakeAsync(() => {
     const blob = new Blob(['pdf']);
+    let res: Blob | undefined;
 
-    service.downloadInvoicePdf('inv-manual-1').subscribe((res) => {
-      expect(res).toEqual(blob);
-      done();
-    });
-    const req = httpMock.expectOne(`${apiUrl}/admin/billing/invoices/inv-manual-1/pdf`);
+    service.downloadInvoicePdf('inv-manual-1').subscribe((value) => (res = value));
 
-    expect(req.request.responseType).toBe('blob');
-    req.flush(blob);
-  });
+    const req = httpMock.expectOne(`${apiUrl}/admin/billing/invoices/inv-manual-1/documents/spool`);
 
-  it('downloads void document pdf by ref', (done) => {
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ variant: 'invoice' });
+    req.flush({ id: 'job-1', status: 'queued', hasFile: false });
+    tick(0);
+    httpMock
+      .expectOne(`${apiUrl}/admin/billing/spooler/jobs/job-1`)
+      .flush({ id: 'job-1', status: 'completed', hasFile: true });
+    httpMock.expectOne(`${apiUrl}/admin/billing/spooler/jobs/job-1/file`).flush(blob);
+
+    expect(res).toBe(blob);
+  }));
+
+  it('spools the void document pdf by ref', fakeAsync(() => {
     const blob = new Blob(['void-pdf']);
+    let res: Blob | undefined;
 
-    service.downloadVoidDocumentPdf('inv-manual-1').subscribe((res) => {
-      expect(res).toEqual(blob);
-      done();
-    });
-    const req = httpMock.expectOne(`${apiUrl}/admin/billing/invoices/inv-manual-1/void-document/pdf`);
+    service.downloadVoidDocumentPdf('inv-manual-1').subscribe((value) => (res = value));
 
-    expect(req.request.responseType).toBe('blob');
-    req.flush(blob);
-  });
+    const req = httpMock.expectOne(`${apiUrl}/admin/billing/invoices/inv-manual-1/documents/spool`);
+
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ variant: 'void' });
+    req.flush({ id: 'job-1', status: 'queued', hasFile: false });
+    tick(0);
+    httpMock
+      .expectOne(`${apiUrl}/admin/billing/spooler/jobs/job-1`)
+      .flush({ id: 'job-1', status: 'completed', hasFile: true });
+    httpMock.expectOne(`${apiUrl}/admin/billing/spooler/jobs/job-1/file`).flush(blob);
+
+    expect(res).toBe(blob);
+  }));
+
+  it('spools the time report pdf of an invoice', fakeAsync(() => {
+    const blob = new Blob(['time-report']);
+    let res: Blob | undefined;
+
+    service.downloadTimeReportPdf('inv-manual-1').subscribe((value) => (res = value));
+
+    const req = httpMock.expectOne(`${apiUrl}/admin/billing/invoices/inv-manual-1/documents/spool`);
+
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ variant: 'time_report' });
+    req.flush({ id: 'job-1', status: 'queued', hasFile: false });
+    tick(0);
+    httpMock
+      .expectOne(`${apiUrl}/admin/billing/spooler/jobs/job-1`)
+      .flush({ id: 'job-1', status: 'completed', hasFile: true });
+    httpMock.expectOne(`${apiUrl}/admin/billing/spooler/jobs/job-1/file`).flush(blob);
+
+    expect(res).toBe(blob);
+  }));
 
   it('gets the admin overview with tenant and range params', (done) => {
     service
@@ -466,18 +508,41 @@ describe('AdminBillingService', () => {
     req.flush({ queued: true, scope: 'tenant', year: 2026, month: 1 });
   });
 
-  it('downloads datev export zip', (done) => {
+  it('spools the datev export zip', fakeAsync(() => {
     const blob = new Blob(['zip']);
+    let res: Blob | undefined;
 
-    service.downloadDatevExport('exp-1').subscribe((res) => {
-      expect(res).toEqual(blob);
-      done();
-    });
-    const req = httpMock.expectOne(`${apiUrl}/admin/billing/datev-exports/exp-1/download`);
+    service.downloadDatevExport('exp-1', ' all ').subscribe((value) => (res = value));
 
-    expect(req.request.responseType).toBe('blob');
-    req.flush(blob);
-  });
+    const req = httpMock.expectOne(`${apiUrl}/admin/billing/datev-exports/exp-1/download/spool`);
+
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ viewTenantId: 'all' });
+    req.flush({ id: 'job-1', status: 'queued', hasFile: false });
+    tick(0);
+    httpMock
+      .expectOne(`${apiUrl}/admin/billing/spooler/jobs/job-1`)
+      .flush({ id: 'job-1', status: 'completed', hasFile: true });
+    httpMock.expectOne(`${apiUrl}/admin/billing/spooler/jobs/job-1/file`).flush(blob);
+
+    expect(res).toBe(blob);
+  }));
+
+  it('surfaces a failed spool job as SpoolJobFailedError', fakeAsync(() => {
+    let error: unknown;
+
+    service.downloadInvoicePdf('inv-1').subscribe({ error: (err) => (error = err) });
+    httpMock
+      .expectOne(`${apiUrl}/admin/billing/invoices/inv-1/documents/spool`)
+      .flush({ id: 'job-1', status: 'queued', hasFile: false });
+    tick(0);
+    httpMock
+      .expectOne(`${apiUrl}/admin/billing/spooler/jobs/job-1`)
+      .flush({ id: 'job-1', status: 'failed', hasFile: false, error: 'Renderer unavailable' });
+
+    expect(error).toBeInstanceOf(SpoolJobFailedError);
+    expect((error as Error).message).toBe('Renderer unavailable');
+  }));
 
   describe('subscription meter entries', () => {
     const entry = {

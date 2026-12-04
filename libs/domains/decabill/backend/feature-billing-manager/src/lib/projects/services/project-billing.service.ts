@@ -2,7 +2,6 @@ import { BadRequestException, ConflictException, Injectable, Optional } from '@n
 import { DataSource } from 'typeorm';
 
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
-import { getMinCheckoutPaymentAmount } from '../../constants/payment-amount.constants';
 import { TaxCategory } from '../../constants/tax-category.constants';
 import { shouldNotify } from '../../dto/document-delivery.dto';
 import { BillingEmailPublisher } from '../../email/billing-email.publisher';
@@ -10,12 +9,14 @@ import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { SubscriptionsRepository } from '../../repositories/subscriptions.repository';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { CustomerProfilesService } from '../../services/customer-profiles.service';
+import { EurLimitService } from '../../services/eur-limit.service';
 import { InvoiceIssuanceService } from '../../services/invoice-issuance.service';
 import { InvoiceTaxContextService } from '../../services/invoice-tax-context.service';
 import { InvoiceService } from '../../services/invoice.service';
 import { TaxCalculationService } from '../../services/tax-calculation.service';
 import type { LineItemInput } from '../../services/tax-calculation.service';
 import { PreferredLetterService } from '../../spooler/preferred-letter.service';
+import { formatCurrencyAmount, minBillableAmount } from '../../utils/currency-amount.util';
 import { mapManualInvoiceLineItemsToInputs } from '../../utils/map-manual-invoice-line-items.util';
 import type { BillProjectTimeDto, BillProjectTimeResponseDto, ProjectUnbilledTimeBoundsDto } from '../dto/project.dto';
 import type { ProjectTimeEntryEntity } from '../entities/project-time-entry.entity';
@@ -35,7 +36,8 @@ import { formatProjectTimeReportRange } from '../utils/project-time-report-forma
 import { ProjectBoardSummaryService } from './project-board-summary.service';
 import { ProjectTimeReportService } from './project-time-report.service';
 
-const MIN_BILLABLE_AMOUNT = 0.01;
+/** Without the injected service (unit tests) limits compare unconverted amounts. */
+const UNCONVERTED_LIMITS = new EurLimitService();
 
 @Injectable()
 export class ProjectBillingService {
@@ -55,6 +57,7 @@ export class ProjectBillingService {
     private readonly projectBoardSummary: ProjectBoardSummaryService,
     private readonly projectTimeReportService: ProjectTimeReportService,
     @Optional() private readonly preferredLetter?: PreferredLetterService,
+    @Optional() private readonly eurLimits?: EurLimitService,
   ) {}
 
   async getUnbilledTimeBounds(projectId: string): Promise<ProjectUnbilledTimeBoundsDto> {
@@ -128,15 +131,20 @@ export class ProjectBillingService {
       taxTreatment: taxContext.treatment,
       forceChargeNonEuIssuerEuB2b: taxContext.forceChargeNonEuIssuerEuB2b,
     });
-    const minCheckoutPaymentAmount = getMinCheckoutPaymentAmount();
 
-    if (totals.subtotalNet < MIN_BILLABLE_AMOUNT) {
+    if (totals.subtotalNet < minBillableAmount(project.currency)) {
       throw new BadRequestException('Billable amount below minimum');
     }
 
-    if (totals.totalGross > 0 && totals.totalGross < minCheckoutPaymentAmount) {
+    // The minimum payable amount is in EUR: the project currency is compared at today's rate.
+    const limits = this.eurLimits ?? UNCONVERTED_LIMITS;
+
+    if (totals.totalGross > 0 && !(await limits.meetsMinCheckoutPayment(totals.totalGross, project.currency))) {
+      const minimum = await limits.minCheckoutPaymentIn(project.currency);
+      const currency = (project.currency ?? 'EUR').toUpperCase();
+
       throw new BadRequestException(
-        `Billable amount is below the minimum payment amount of ${minCheckoutPaymentAmount.toFixed(2)}`,
+        `Billable amount is below the minimum payment amount of ${formatCurrencyAmount(minimum, currency)}${currency === 'EUR' ? '' : ` ${currency}`}`,
       );
     }
 
@@ -310,7 +318,7 @@ function buildProjectTimeLineInput(
     };
   }
 
-  if (charge.amountNet < MIN_BILLABLE_AMOUNT) {
+  if (charge.amountNet < minBillableAmount(project.currency)) {
     return null;
   }
 

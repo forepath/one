@@ -23,6 +23,16 @@ describe('AdminOfferLineEditorComponent (article lines)', () => {
     component = TestBed.runInInjectionContext(() => new AdminOfferLineEditorComponent());
   });
 
+  it('allows plan templates for EUR offers only', () => {
+    expect(component.planTemplatesAllowed()).toBe(true);
+    component.currency = 'eur';
+    expect(component.planTemplatesAllowed()).toBe(true);
+    component.currency = undefined;
+    expect(component.planTemplatesAllowed()).toBe(true);
+    component.currency = 'USD';
+    expect(component.planTemplatesAllowed()).toBe(false);
+  });
+
   it('offers an Article line type', () => {
     expect(component.lineTypes).toContain('article');
     expect(component.lineTypeLabel('article')).toBe('Article');

@@ -130,6 +130,54 @@ describe('AccountingInventoryValuationService', () => {
       expect(movementPatch()).toEqual(expect.objectContaining({ unitCost: 7, totalCost: 70 }));
     });
 
+    it('converts a foreign-currency article purchase price at the movement date', async () => {
+      article = { id: 'art-1', averageCost: '5.0000', purchasePriceNet: '10.00', currency: 'USD' };
+
+      await book(movement());
+
+      expect(fx.convert).toHaveBeenCalledWith(1, 'USD', '2026-03-10', manager);
+      // 10 USD / 1.25 = 8: (10 × 5 + 10 × 8) / 20
+      expect(newAverage()).toBe(6.5);
+      expect(movementPatch()).toEqual(expect.objectContaining({ unitCost: 8, totalCost: 80 }));
+    });
+
+    it('converts the purchase price used as the first average (no average yet)', async () => {
+      article = { id: 'art-1', averageCost: null, purchasePriceNet: '2.50', currency: 'usd' };
+      stockAfter = 4;
+
+      await book(
+        movement({
+          type: InventoryMovementType.WITHDRAWAL,
+          reason: InventoryMovementReason.FULFILLMENT,
+          quantity: '2',
+        }),
+      );
+
+      expect(movementPatch()).toEqual({ unitCost: 2, totalCost: 4, supplierInvoiceId: null });
+    });
+
+    it('fails the booking without a rate, like the supplier invoice price', async () => {
+      article = { id: 'art-1', averageCost: '5.0000', purchasePriceNet: '10.00', currency: 'USD' };
+      fx.convert.mockRejectedValueOnce(new Error('No exchange rate for USD on or before 2026-03-10'));
+
+      await expect(book(movement())).rejects.toThrow('No exchange rate');
+      expect(movementRepo.update).not.toHaveBeenCalled();
+    });
+
+    it('does not look up a rate for the article price when the average is used', async () => {
+      article = { id: 'art-1', averageCost: '5.0000', purchasePriceNet: '10.00', currency: 'USD' };
+
+      await book(
+        movement({
+          type: InventoryMovementType.WITHDRAWAL,
+          reason: InventoryMovementReason.FULFILLMENT,
+          quantity: '1',
+        }),
+      );
+
+      expect(fx.convert).not.toHaveBeenCalled();
+    });
+
     it('takes the receipt price as the new average when the article had no stock', async () => {
       stockAfter = 10;
 

@@ -70,6 +70,13 @@ import { BILLING_MULTI_SELECT_LABELS } from '../billing-multi-select';
 import { getBillingIntervalLabel, resolveNamedLabel } from '../billing-status-labels';
 import { MonacoEditorWrapperComponent } from '../monaco-editor-wrapper/monaco-editor-wrapper.component';
 import { optionalNumberInputValue } from '../optional-number-input.util';
+import {
+  CatalogCurrencyPricesComponent,
+  catalogPriceRows,
+  catalogPricesPayload,
+  MeterOverridePriceRows,
+  type CatalogPriceRow,
+} from '../shared/catalog-currency-prices.component';
 import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
 import { activeState } from '../shared/table-states';
 
@@ -100,6 +107,8 @@ interface AddonForm {
   environmentVariableRows: EnvVariableFormRow[];
   moduleEnvFields: AddonConfigEnvVariableDefinition[];
   moduleDefaultValues: Record<string, string>;
+  /** Explicit base prices in other currencies. */
+  prices: CatalogPriceRow[];
 }
 
 const MIN_RANDOM_DEFAULT_LENGTH = 21;
@@ -127,6 +136,7 @@ const MIN_RANDOM_DEFAULT_LENGTH = 21;
     FpcModalFooterDirective,
     FpcEmptyStateComponent,
     FpcPageHeaderComponent,
+    CatalogCurrencyPricesComponent,
   ],
   templateUrl: './addons-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -245,6 +255,8 @@ export class AddonsPageComponent implements OnInit {
 
   createForm = this.defaultForm();
   editForm: AddonForm & { id: string } = { ...this.defaultForm(), id: '' };
+  /** Currency prices of the meter overrides being edited (per modal and meter). */
+  readonly overridePrices = new MeterOverridePriceRows();
   addonToDelete: AddonResponse | null = null;
   createAttachedMeters: AttachedMeterResponse[] = [];
   editAttachedMeters: AttachedMeterResponse[] = [];
@@ -279,6 +291,7 @@ export class AddonsPageComponent implements OnInit {
     this.createForm = this.defaultForm();
     this.metersFacade.loadMeters();
     this.createAttachedMeters = [];
+    this.overridePrices.reset('create');
     this.resetAddonMeterAttachForm('create');
     this.addonMeterAttachError = null;
     this.openModalWithMonacoLayout(this.createModalOpen);
@@ -304,6 +317,7 @@ export class AddonsPageComponent implements OnInit {
           deprovisionScriptTemplate: detail.deprovisionScriptTemplate ?? '',
           compatibleProviders: [...detail.compatibleProviders],
           basePrice: detail.basePrice ?? '',
+          prices: catalogPriceRows(detail.prices),
           priceIntervalType: detail.priceIntervalType ?? 'month',
           priceIntervalValue: detail.priceIntervalValue ?? 1,
           isActive: detail.isActive,
@@ -356,6 +370,7 @@ export class AddonsPageComponent implements OnInit {
       .subscribe({
         next: (meters) => {
           this.editAttachedMeters = meters;
+          this.overridePrices.reset('edit');
           this.addonMeterAttachLoading = false;
         },
         error: (error: unknown) => {
@@ -466,6 +481,7 @@ export class AddonsPageComponent implements OnInit {
                 Number.isFinite(includedOverride as number) && includedOverride != null
                   ? includedOverride
                   : item.defaultIncludedUsage,
+              prices: this.overridePrices.payload('create', item.meterId, override != null) ?? item.prices,
             }
           : item,
       );
@@ -481,6 +497,7 @@ export class AddonsPageComponent implements OnInit {
       .updateAddonMeter(this.editForm.id, meter.meterId, {
         unitPriceNet: trimmed ? Number(trimmed) : null,
         includedUsage: includedTrimmed ? Number(includedTrimmed) : null,
+        prices: this.overridePrices.payload('edit', meter.meterId, Boolean(trimmed)),
       })
       .pipe(take(1))
       .subscribe({
@@ -580,6 +597,10 @@ export class AddonsPageComponent implements OnInit {
                   meterId: meter.meterId,
                   unitPriceNet: meter.unitPriceNetOverride ?? undefined,
                   includedUsage: meter.includedUsageOverride ?? undefined,
+                  prices:
+                    meter.unitPriceNetOverride != null
+                      ? (this.overridePrices.payload('create', meter.meterId, true) ?? meter.prices)
+                      : undefined,
                 })
                 .pipe(catchError(() => of(null))),
             ),
@@ -816,6 +837,7 @@ export class AddonsPageComponent implements OnInit {
       priceIntervalType: price ? form.priceIntervalType : undefined,
       priceIntervalValue: price ? Math.max(1, Number(form.priceIntervalValue) || 1) : undefined,
       isActive: form.isActive,
+      prices: catalogPricesPayload(form.prices),
     };
 
     this.applyConfigPayload(dto, form);
@@ -840,6 +862,7 @@ export class AddonsPageComponent implements OnInit {
       priceIntervalType: createDto.priceIntervalType ?? null,
       priceIntervalValue: createDto.priceIntervalValue ?? null,
       isActive: createDto.isActive,
+      prices: createDto.prices,
     };
   }
 
@@ -940,6 +963,7 @@ export class AddonsPageComponent implements OnInit {
       deprovisionScriptTemplate: '',
       compatibleProviders: [],
       basePrice: '',
+      prices: [],
       priceIntervalType: 'month',
       priceIntervalValue: 1,
       isActive: true,

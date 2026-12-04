@@ -1,5 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { DataSource } from 'typeorm';
 
 import { DeliveryTermsCode } from '../constants/document-terms.constants';
 import { TaxCategory } from '../constants/tax-category.constants';
@@ -16,7 +17,11 @@ import { ServiceTypesRepository } from '../repositories/service-types.repository
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { AddonService } from '../services/addon.service';
 import { BillingDocumentTermsConfigService } from '../services/billing-document-terms-config.service';
+import { CatalogPriceViewsService } from '../services/catalog-price-views.service';
 import { CloudInitConfigService } from '../services/cloud-init-config.service';
+import { CurrencyPricingService } from '../services/currency-pricing.service';
+import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
+import { CustomerCurrencyService } from '../services/customer-currency.service';
 import { MeterService } from '../services/meter.service';
 import { PricingService } from '../services/pricing.service';
 import { ProviderRegistryService } from '../services/provider-registry.service';
@@ -127,6 +132,19 @@ describe('ServicePlansController', () => {
     notificationPublisherStub.publishServicePlanAllowedProvidersChanged.mockReset();
   });
 
+  const currencyPricingStub = { priceMany: jest.fn() };
+  const catalogPriceViewsStub = {
+    forTargets: jest.fn(async () => new Map()),
+    forTarget: jest.fn(async () => ({ prices: [], currencyPrices: [] })),
+    validateInput: jest.fn((_type: unknown, prices: unknown) => prices ?? []),
+    save: jest.fn(async () => undefined),
+    deleteForTargets: jest.fn(async () => undefined),
+  };
+  const customerCurrencyStub = {
+    resolve: jest.fn().mockResolvedValue('EUR'),
+    tenantDefaultCurrency: jest.fn(() => 'EUR'),
+  };
+
   function setupRepositoryMock(mock: Partial<jest.Mocked<ServicePlansRepository>>) {
     return Test.createTestingModule({
       controllers: [ServicePlansController],
@@ -156,6 +174,11 @@ describe('ServicePlansController', () => {
         { provide: PLAN_PRICE_MIGRATE_ENQUEUE, useValue: planPriceMigrateEnqueueStub },
         { provide: InventoryArticlesRepository, useValue: { findByIds: jest.fn().mockResolvedValue([]) } },
         PricingService,
+        CustomerCatalogPricingService,
+        { provide: DataSource, useValue: { query: jest.fn().mockResolvedValue([]) } },
+        { provide: CurrencyPricingService, useValue: currencyPricingStub },
+        { provide: CustomerCurrencyService, useValue: customerCurrencyStub },
+        { provide: CatalogPriceViewsService, useValue: catalogPriceViewsStub },
       ],
     }).compile();
   }
@@ -940,6 +963,190 @@ describe('ServicePlansController', () => {
     expect(deleteFn).toHaveBeenCalledWith(basePlanRow.id);
   });
 
+  describe('currency prices', () => {
+    const views = {
+      prices: [{ currency: 'USD', amount: 15 }],
+      currencyPrices: [
+        { currency: 'GBP', amount: 11.5, source: 'derived', rate: 0.85, rateDate: '2026-12-02' },
+        { currency: 'USD', amount: 15, source: 'explicit' },
+      ],
+    };
+
+    beforeEach(() => {
+      catalogPriceViewsStub.forTargets.mockReset();
+      catalogPriceViewsStub.forTargets.mockImplementation(async () => new Map([[basePlanRow.id, views]]));
+      catalogPriceViewsStub.forTarget.mockReset();
+      catalogPriceViewsStub.forTarget.mockResolvedValue({ prices: [], currencyPrices: [] });
+      catalogPriceViewsStub.validateInput.mockClear();
+      catalogPriceViewsStub.save.mockClear();
+      catalogPriceViewsStub.deleteForTargets.mockClear();
+    });
+
+    it('adds explicit and effective currency prices for admins only (customer price as EUR base)', async () => {
+      const moduleRef = await setupRepositoryMock({
+        findAll: jest.fn().mockResolvedValue([basePlanRow]),
+        findByIdOrThrow: jest.fn().mockResolvedValue(basePlanRow),
+        create: jest.fn(),
+        update: jest.fn(),
+        delete: jest.fn(),
+      });
+      const controller = moduleRef.get(ServicePlansController);
+      const admin = { user: { id: 'admin-1', roles: ['admin'] } } as never;
+      const customer = { user: { id: 'user-1', roles: ['user'] } } as never;
+      const [listed] = await controller.list(undefined, undefined, undefined, undefined, admin);
+
+      expect(listed).toEqual(expect.objectContaining(views));
+      expect(catalogPriceViewsStub.forTargets).toHaveBeenCalledWith('service_plan', [
+        { targetId: basePlanRow.id, eurAmount: 10 },
+      ]);
+
+      const forCustomer = await controller.get(basePlanRow.id, customer);
+
+      expect(forCustomer).not.toHaveProperty('prices');
+      expect(forCustomer).not.toHaveProperty('currencyPrices');
+    });
+
+    it('create validates the prices before the plan is stored and saves them afterwards', async () => {
+      const order: string[] = [];
+      const create = jest.fn(async (dto: Partial<ServicePlanEntity>) => {
+        order.push('create');
+
+        return { ...basePlanRow, ...dto };
+      });
+
+      catalogPriceViewsStub.validateInput.mockImplementationOnce((_type: unknown, prices: unknown) => {
+        order.push('validate');
+
+        return prices ?? [];
+      });
+      catalogPriceViewsStub.save.mockImplementationOnce(async () => {
+        order.push('save');
+      });
+
+      const moduleRef = await setupRepositoryMock({
+        findAll: jest.fn(),
+        findByIdOrThrow: jest.fn(),
+        create,
+        update: jest.fn(),
+        delete: jest.fn(),
+      });
+      const controller = moduleRef.get(ServicePlansController);
+      const prices = [{ currency: 'USD', amount: 15 }];
+
+      await controller.create({
+        serviceTypeId: basePlanRow.serviceTypeId,
+        name: 'Basic',
+        billingIntervalType: BillingIntervalType.MONTH,
+        billingIntervalValue: 1,
+        prices,
+      } as CreateServicePlanDto);
+
+      expect(order).toEqual(['validate', 'create', 'save']);
+      expect(catalogPriceViewsStub.save).toHaveBeenCalledWith('service_plan', basePlanRow.id, prices);
+    });
+
+    it('create rejects invalid prices without storing the plan', async () => {
+      const create = jest.fn();
+
+      catalogPriceViewsStub.validateInput.mockImplementationOnce(() => {
+        throw new BadRequestException('Unknown currency XXX');
+      });
+
+      const moduleRef = await setupRepositoryMock({
+        findAll: jest.fn(),
+        findByIdOrThrow: jest.fn(),
+        create,
+        update: jest.fn(),
+        delete: jest.fn(),
+      });
+      const controller = moduleRef.get(ServicePlansController);
+
+      await expect(
+        controller.create({
+          serviceTypeId: basePlanRow.serviceTypeId,
+          name: 'Basic',
+          billingIntervalType: BillingIntervalType.MONTH,
+          billingIntervalValue: 1,
+          prices: [{ currency: 'XXX', amount: 1 }],
+        } as CreateServicePlanDto),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(create).not.toHaveBeenCalled();
+    });
+
+    it('update with changed currency prices and migrateExistingSubscriptions enqueues a migration', async () => {
+      catalogPriceViewsStub.forTarget.mockResolvedValue({
+        prices: [{ currency: 'USD', amount: 12 }],
+        currencyPrices: [],
+      });
+
+      const moduleRef = await setupRepositoryMock({
+        findAll: jest.fn(),
+        findByIdOrThrow: jest.fn().mockResolvedValue(basePlanRow),
+        create: jest.fn(),
+        update: jest.fn().mockResolvedValue(basePlanRow),
+        delete: jest.fn(),
+      });
+      const controller = moduleRef.get(ServicePlansController);
+
+      await controller.update(basePlanRow.id, {
+        prices: [{ currency: 'USD', amount: 15 }],
+        migrateExistingSubscriptions: true,
+      } as UpdateServicePlanDto);
+
+      expect(catalogPriceViewsStub.save).toHaveBeenCalledWith('service_plan', basePlanRow.id, [
+        { currency: 'USD', amount: 15 },
+      ]);
+      expect(planPriceMigrateEnqueueStub.enqueueUnit).toHaveBeenCalledTimes(1);
+    });
+
+    it('update with unchanged currency prices does not migrate; omitted prices stay untouched', async () => {
+      catalogPriceViewsStub.forTarget.mockResolvedValue({
+        prices: [{ currency: 'USD', amount: 15 }],
+        currencyPrices: [],
+      });
+
+      const moduleRef = await setupRepositoryMock({
+        findAll: jest.fn(),
+        findByIdOrThrow: jest.fn().mockResolvedValue(basePlanRow),
+        create: jest.fn(),
+        update: jest.fn().mockResolvedValue(basePlanRow),
+        delete: jest.fn(),
+      });
+      const controller = moduleRef.get(ServicePlansController);
+
+      await controller.update(basePlanRow.id, {
+        prices: [{ currency: 'USD', amount: 15 }],
+        migrateExistingSubscriptions: true,
+      } as UpdateServicePlanDto);
+      expect(planPriceMigrateEnqueueStub.enqueueUnit).not.toHaveBeenCalled();
+
+      catalogPriceViewsStub.forTarget.mockClear();
+      await controller.update(basePlanRow.id, { name: 'Renamed' } as UpdateServicePlanDto);
+      expect(catalogPriceViewsStub.forTarget).not.toHaveBeenCalled();
+      expect(catalogPriceViewsStub.save).toHaveBeenLastCalledWith('service_plan', basePlanRow.id, undefined);
+    });
+
+    it('remove deletes the plan prices and the prices of its meter overrides', async () => {
+      const moduleRef = await setupRepositoryMock({
+        findAll: jest.fn(),
+        findByIdOrThrow: jest.fn().mockResolvedValue(basePlanRow),
+        create: jest.fn(),
+        update: jest.fn(),
+        delete: jest.fn().mockResolvedValue(undefined),
+      });
+      const controller = moduleRef.get(ServicePlansController);
+
+      (moduleRef.get(MeterService).listPlanMeters as jest.Mock).mockResolvedValueOnce([
+        { attachmentId: 'link-1', meterId: 'meter-1' },
+      ]);
+
+      await controller.remove(basePlanRow.id);
+
+      expect(catalogPriceViewsStub.deleteForTargets).toHaveBeenCalledWith('service_plan', [basePlanRow.id]);
+      expect(catalogPriceViewsStub.deleteForTargets).toHaveBeenCalledWith('service_plan_meter', ['link-1']);
+    });
+  });
+
   it('listOrderAddons filters by provider query param', async () => {
     const planWithAddons = {
       ...basePlanRow,
@@ -983,5 +1190,114 @@ describe('ServicePlansController', () => {
     expect(result).toHaveLength(1);
     expect(result[0].id).toBe('addon-2');
     expect(result[0].compatibleProviders).toEqual(['digital-ocean']);
+  });
+
+  describe('customer currency', () => {
+    const customer = { user: { id: 'user-1', roles: ['user'] } } as never;
+    const admin = { user: { id: 'admin-1', roles: ['admin'] } } as never;
+    const pricedRow = { ...basePlanRow, basePrice: '10', marginPercent: '20', marginFixed: '1' };
+
+    afterEach(() => {
+      customerCurrencyStub.resolve.mockResolvedValue('EUR');
+      currencyPricingStub.priceMany.mockReset();
+    });
+
+    async function controllerFor(row: unknown) {
+      const moduleRef = await setupRepositoryMock({
+        findAll: jest.fn().mockResolvedValue([row]),
+        findByIdOrThrow: jest.fn().mockResolvedValue(row),
+        create: jest.fn(),
+        update: jest.fn(),
+        delete: jest.fn(),
+      });
+
+      return moduleRef.get(ServicePlansController);
+    }
+
+    it('EUR customers get the unchanged EUR price without any currency pricing call', async () => {
+      const controller = await controllerFor(pricedRow);
+      const response = await controller.get(pricedRow.id, customer);
+
+      expect(response.customerPrice).toBe(13);
+      expect(response.currency).toBe('EUR');
+      expect(response).not.toHaveProperty('priceUnavailable');
+      expect(currencyPricingStub.priceMany).not.toHaveBeenCalled();
+    });
+
+    it('prices plans in the customer currency and flags missing prices', async () => {
+      customerCurrencyStub.resolve.mockResolvedValue('USD');
+      currencyPricingStub.priceMany.mockResolvedValueOnce([{ amount: 14.5, currency: 'USD', source: 'explicit' }]);
+
+      const controller = await controllerFor(pricedRow);
+      const [priced] = await controller.list(undefined, undefined, undefined, undefined, customer);
+
+      expect(customerCurrencyStub.resolve).toHaveBeenCalledWith('user-1');
+      expect(currencyPricingStub.priceMany).toHaveBeenCalledWith(
+        'service_plan',
+        [{ targetId: pricedRow.id, eurAmount: 13 }],
+        'USD',
+        { allowMissing: true },
+      );
+      expect(priced).toEqual(expect.objectContaining({ customerPrice: 14.5, currency: 'USD' }));
+
+      currencyPricingStub.priceMany.mockResolvedValueOnce([null]);
+
+      const missing = await controller.get(pricedRow.id, customer);
+
+      expect(missing).toEqual(
+        expect.objectContaining({ customerPrice: null, currency: 'USD', priceUnavailable: true }),
+      );
+    });
+
+    it('admins keep the canonical EUR prices', async () => {
+      customerCurrencyStub.resolve.mockResolvedValue('USD');
+
+      const controller = await controllerFor(pricedRow);
+      const response = await controller.get(pricedRow.id, admin);
+
+      expect(response).toEqual(expect.objectContaining({ customerPrice: 13, currency: 'EUR' }));
+      expect(currencyPricingStub.priceMany).not.toHaveBeenCalled();
+    });
+
+    it('prices order addons in the customer currency', async () => {
+      const planWithAddons = { ...basePlanRow, providerConfigDefaults: { allowedAddonIds: ['addon-1', 'addon-2'] } };
+
+      addonsRepositoryStub.findByIds.mockResolvedValue([
+        {
+          id: 'addon-1',
+          key: 'backup',
+          name: 'Backup',
+          isActive: true,
+          compatibleProviders: [],
+          implementationType: 'module',
+          basePrice: '5',
+          priceIntervalType: BillingIntervalType.MONTH,
+          priceIntervalValue: 1,
+        },
+        {
+          id: 'addon-2',
+          key: 'ipv4',
+          name: 'IPv4',
+          isActive: true,
+          compatibleProviders: [],
+          implementationType: 'module',
+          basePrice: '2',
+          priceIntervalType: BillingIntervalType.MONTH,
+          priceIntervalValue: 1,
+        },
+      ]);
+      customerCurrencyStub.resolve.mockResolvedValue('USD');
+      currencyPricingStub.priceMany.mockResolvedValueOnce([{ amount: 5.5, currency: 'USD', source: 'derived' }, null]);
+
+      const controller = await controllerFor(planWithAddons);
+      const result = await controller.listOrderAddons(planWithAddons.id, 'digital-ocean', customer);
+
+      expect(result.map((addon) => [addon.id, addon.basePrice, addon.periodPrice, addon.currency])).toEqual([
+        ['addon-1', '5.5', 5.5, 'USD'],
+        ['addon-2', null, null, 'USD'],
+      ]);
+      expect(result[1].priceUnavailable).toBe(true);
+      expect(result[0].priceUnavailable).toBeUndefined();
+    });
   });
 });

@@ -72,6 +72,73 @@ describe('EInvoiceUblService', () => {
     expect(xml).not.toContain('<!DOCTYPE');
   });
 
+  it('writes the seller contact as Name, Telephone, ElectronicMail (UBL order) when configured', () => {
+    const build = (seller: Record<string, unknown>) =>
+      service.build(
+        EINVOICE_FORMATS[EInvoiceFormat.UBL_EN16931],
+        invoice as never,
+        lines as never,
+        seller as never,
+        buyer as never,
+        'PO-1',
+        period,
+        options,
+      );
+    const supplier = (xml: string) =>
+      xml.match(/<cac:AccountingSupplierParty>[\s\S]*?<\/cac:AccountingSupplierParty>/)?.[0] ?? '';
+    const withContact = supplier(
+      build({
+        ...issuer,
+        email: 'billing@forepath.example',
+        contactName: 'Billing team',
+        contactPhone: '+49 30 123456',
+      }),
+    );
+
+    expect(withContact).toMatch(
+      /<cac:Contact>\s*<cbc:Name>Billing team<\/cbc:Name>\s*<cbc:Telephone>\+49 30 123456<\/cbc:Telephone>\s*<cbc:ElectronicMail>billing@forepath.example<\/cbc:ElectronicMail>\s*<\/cac:Contact>/,
+    );
+    // Email only: as before (contact with the email alone); no contact data at all: no Contact element.
+    expect(supplier(build({ ...issuer, email: 'billing@forepath.example' }))).toMatch(
+      /<cac:Contact>\s*<cbc:ElectronicMail>billing@forepath.example<\/cbc:ElectronicMail>\s*<\/cac:Contact>/,
+    );
+    expect(supplier(build(issuer))).not.toContain('<cac:Contact>');
+  });
+
+  it('adds TaxCurrencyCode after DocumentCurrencyCode and a VAT-only TaxTotal in that currency', () => {
+    const build = (extra: Record<string, unknown>) =>
+      service.build(
+        EINVOICE_FORMATS[EInvoiceFormat.PEPPOL_BIS_3],
+        {
+          ...invoice,
+          currency: 'USD',
+          taxTotal: 19,
+          totalGross: 119,
+          einvoiceTaxCategoryCode: 'S',
+          taxNote: null,
+        } as never,
+        [{ ...lines[0], taxRate: 19, lineTax: 19 }] as never,
+        issuer as never,
+        buyer as never,
+        'PO-1',
+        period,
+        { ...options, duePayableAmount: 119, ...extra },
+      );
+    const xml = build({ taxCurrency: { code: 'EUR', taxTotal: 17.27 } });
+
+    expect(xml).toMatch(
+      /<cbc:DocumentCurrencyCode>USD<\/cbc:DocumentCurrencyCode>\s*<cbc:TaxCurrencyCode>EUR<\/cbc:TaxCurrencyCode>/,
+    );
+    expect(xml).toMatch(
+      /<\/cac:TaxSubtotal>\s*<\/cac:TaxTotal>\s*<cac:TaxTotal>\s*<cbc:TaxAmount currencyID="EUR">17.27<\/cbc:TaxAmount>\s*<\/cac:TaxTotal>\s*<cac:LegalMonetaryTotal>/,
+    );
+
+    const plain = build({});
+
+    expect(plain).not.toContain('TaxCurrencyCode');
+    expect(plain.match(/<cac:TaxTotal>/g)).toHaveLength(1);
+  });
+
   it('uses the CreditNote document for credit notes and references the invoice', () => {
     const xml = service.build(
       EINVOICE_FORMATS[EInvoiceFormat.UBL_EN16931],

@@ -1,14 +1,29 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, LOCALE_ID, OnInit, PLATFORM_ID } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  effect,
+  inject,
+  LOCALE_ID,
+  OnInit,
+  PLATFORM_ID,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Meta, Title } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import type { PublicServicePlanOffering } from '@forepath/agenstra/frontend/data-access-portal';
-import { formatPublicOfferingPrice, ServicePlansFacade } from '@forepath/agenstra/frontend/data-access-portal';
 import {
+  formatPublicOfferingAmount,
+  formatPublicOfferingPrice,
+  ServicePlansFacade,
+  type PublicOfferingPriceDisplay,
+} from '@forepath/agenstra/frontend/data-access-portal';
+import {
+  LandingCurrencyService,
   SharedContactPersonComponent,
-  SharedLogoGridComponent,
   SharedHeroMascotComponent,
+  SharedLogoGridComponent,
   SharedMarkStackComponent,
   type SharedLogoGridLogo,
 } from '@forepath/shared/frontend/feature-landingpage';
@@ -77,6 +92,7 @@ export class PortalHomeComponent implements OnInit {
   private readonly environment = inject<EnvironmentWithLandingAndCommunication>(ENVIRONMENT);
   private readonly locale = inject(LOCALE_ID);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly landingCurrency = inject(LandingCurrencyService);
 
   readonly cheapestOffering = toSignal(this.servicePlansFacade.getCheapestServicePlanOffering$(), {
     initialValue: null,
@@ -94,11 +110,18 @@ export class PortalHomeComponent implements OnInit {
     ? `${this.environment.landing.urls.portal}/${this.locale}/subscriptions?order=true`
     : `${this.environment.landing.urls.portal}/subscriptions?order=true`;
 
-  ngOnInit(): void {
-    if (isPlatformBrowser(this.platformId)) {
-      this.servicePlansFacade.loadCheapestServicePlanOffering();
-    }
+  constructor() {
+    // Prices in the visitor's currency (none chosen: the tenant default); reloaded when the choice changes.
+    effect(() => {
+      const currency = this.landingCurrency.selected();
 
+      if (isPlatformBrowser(this.platformId)) {
+        this.servicePlansFacade.loadCheapestServicePlanOffering(undefined, currency ?? undefined);
+      }
+    });
+  }
+
+  ngOnInit(): void {
     const metaTitle = $localize`:@@featurePortalHome-metaTitle:One place to run, govern, and ship with agents :: Agenstra`;
     const metaDescription = $localize`:@@featurePortalHome-metaDescription:Run and govern coding agents at enterprise scale: sandboxed workspaces, ticket automation, in-browser coding, CI/CD pipelines, policy, and audit trails. Self-host Agenstra or run on Agenstra Cloud.`;
 
@@ -162,4 +185,9 @@ export class PortalHomeComponent implements OnInit {
   }
 
   formatPublicOfferingPrice = formatPublicOfferingPrice;
+
+  /** `€12.34` / `$12.34` / `CHF 12.34` in the page locale. */
+  formatPriceAmount(price: PublicOfferingPriceDisplay): string {
+    return formatPublicOfferingAmount(price.amount ?? 0, price.currency, this.locale);
+  }
 }

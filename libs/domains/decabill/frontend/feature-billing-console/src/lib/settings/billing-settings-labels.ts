@@ -1,5 +1,7 @@
 import type { SettingsAdminLabels } from '@forepath/shared/frontend/feature-settings';
 
+import { currencyOptionLabel } from '../shared/currency-options';
+
 /** Localized labels of the backend settings catalog (Administration → Settings). */
 export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
   categories: {
@@ -63,6 +65,11 @@ export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
       section: $localize`:@@featureBillingSettings-section-bookkeeping:Bookkeeping`,
       label: $localize`:@@featureBillingSettings-category-accounting:Accounting`,
     },
+    cost_centers: {
+      icon: 'diagram-3',
+      section: $localize`:@@featureBillingSettings-section-bookkeeping:Bookkeeping`,
+      label: $localize`:@@featureBillingSettings-category-cost_centers:Cost accounting`,
+    },
     price_recalc: {
       icon: 'arrow-repeat',
       section: $localize`:@@featureBillingSettings-section-operations:Operations`,
@@ -121,6 +128,14 @@ export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
       title: $localize`:@@featureBillingSettings-title-BILLING_ISSUER_EMAIL:Email`,
       description: $localize`:@@featureBillingSettings-description-BILLING_ISSUER_EMAIL:Contact address on documents.`,
     },
+    BILLING_ISSUER_CONTACT_NAME: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_ISSUER_CONTACT_NAME:Contact person`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_ISSUER_CONTACT_NAME:Seller contact on e-invoices (person or department); required for XRechnung.`,
+    },
+    BILLING_ISSUER_CONTACT_PHONE: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_ISSUER_CONTACT_PHONE:Contact phone`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_ISSUER_CONTACT_PHONE:Seller contact telephone on e-invoices; required for XRechnung.`,
+    },
     BILLING_ISSUER_BANK: {
       title: $localize`:@@featureBillingSettings-title-BILLING_ISSUER_BANK:Bank`,
       description: $localize`:@@featureBillingSettings-description-BILLING_ISSUER_BANK:Bank name for transfers.`,
@@ -154,8 +169,9 @@ export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
       description: $localize`:@@featureBillingSettings-description-BILLING_EINVOICE_FORMAT:Default format; empty derives it from the issuer country.`,
     },
     BILLING_DEFAULT_CURRENCY: {
-      title: $localize`:@@featureBillingSettings-title-BILLING_DEFAULT_CURRENCY:Currency`,
-      description: $localize`:@@featureBillingSettings-description-BILLING_DEFAULT_CURRENCY:Currency of new invoices (ISO code).`,
+      title: $localize`:@@featureBillingSettings-title-BILLING_DEFAULT_CURRENCY:Default customer currency`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_DEFAULT_CURRENCY:Default currency for new billing profiles and landing page prices (ISO code).`,
+      optionLabel: currencyOptionLabel,
     },
     BILLING_DOCUMENT_LOGO: {
       title: $localize`:@@featureBillingSettings-title-BILLING_DOCUMENT_LOGO:Document logo`,
@@ -555,7 +571,8 @@ export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
     },
     BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY: {
       title: $localize`:@@featureBillingSettings-title-BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY:Ledger currency`,
-      description: $localize`:@@featureBillingSettings-description-BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY:Currency of the ledger (ISO code).`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY:Currency of the ledger (ISO code). Tenants sharing the books must all use the same currency; VAT returns are converted into the VAT currency of the country when it differs.`,
+      optionLabel: currencyOptionLabel,
     },
     BILLING_ACCOUNTING_TIMEZONE: {
       title: $localize`:@@featureBillingSettings-title-BILLING_ACCOUNTING_TIMEZONE:Booking time zone`,
@@ -608,6 +625,18 @@ export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
     BILLING_ACCOUNTING_CATCH_UP_INTERVAL_MS: {
       title: $localize`:@@featureBillingSettings-title-BILLING_ACCOUNTING_CATCH_UP_INTERVAL_MS:Posting catch-up interval`,
       description: $localize`:@@featureBillingSettings-description-BILLING_ACCOUNTING_CATCH_UP_INTERVAL_MS:Backfill and retry of failed postings.`,
+    },
+    BILLING_COST_CENTER_ALLOCATION_AUTO_RUN: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_COST_CENTER_ALLOCATION_AUTO_RUN:Automatic allocations`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_COST_CENTER_ALLOCATION_AUTO_RUN:Books all active allocation keys for the previous month automatically.`,
+    },
+    BILLING_COST_CENTER_ALLOCATION_CRON: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_COST_CENTER_ALLOCATION_CRON:Automatic allocation schedule`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_COST_CENTER_ALLOCATION_CRON:When automatic allocations for the previous month run.`,
+    },
+    BILLING_COST_CENTER_CATCH_UP_INTERVAL_MS: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_COST_CENTER_CATCH_UP_INTERVAL_MS:Cost center booking interval`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_COST_CENTER_CATCH_UP_INTERVAL_MS:How often issued documents are booked onto cost centers.`,
     },
     BILLING_PRICE_RECALC_ENABLED: {
       title: $localize`:@@featureBillingSettings-title-BILLING_PRICE_RECALC_ENABLED:Daily price recalculation`,

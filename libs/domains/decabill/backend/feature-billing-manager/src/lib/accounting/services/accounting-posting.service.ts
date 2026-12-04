@@ -1,8 +1,9 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../../constants/settlement.constants';
 import { TaxMode } from '../../constants/tax-mode.constants';
+import { CostCenterResolverService } from '../../cost-centers/services/cost-center-resolver.service';
 import { DocumentSettlementEntity } from '../../entities/document-settlement.entity';
 import { InvoiceCreditDocumentEntity } from '../../entities/invoice-credit-document.entity';
 import { InvoiceLineItemEntity } from '../../entities/invoice-line-item.entity';
@@ -53,6 +54,8 @@ interface TaxGroup {
   tax: number;
   /** Revenue / expense account. */
   accountId: string;
+  /** Cost center number (journal line `cost_center`, DATEV KOST1). */
+  costCenter: string | null;
 }
 
 /** Signed line builder: positive = debit, negative = credit (functional currency). */
@@ -122,6 +125,7 @@ export class AccountingPostingService implements AccountingPostingPort {
     private readonly journal: AccountingJournalService,
     private readonly fx: AccountingFxService,
     private readonly assets: AccountingFixedAssetService,
+    @Optional() private readonly costCenters?: CostCenterResolverService,
   ) {}
 
   async onInvoiceIssued(manager: EntityManager, invoiceId: string): Promise<void> {
@@ -418,7 +422,16 @@ export class AccountingPostingService implements AccountingPostingPort {
     const chartId = await this.chartFor(date, manager);
     const tenantId = await this.customerTenant(manager, invoice.userId);
     const lines = await manager.getRepository(InvoiceLineItemEntity).find({ where: { invoiceId: invoice.id } });
-    const groups = await this.outputGroups(manager, chartId, invoice, lines);
+    const centers = this.costCenters
+      ? await this.costCenters.resolveInvoiceLines(
+          manager,
+          tenantId,
+          { projectId: invoice.projectId, subscriptionId: invoice.subscriptionId },
+          lines,
+          toBookingDate(invoice.issuedAt),
+        )
+      : null;
+    const groups = await this.outputGroups(manager, chartId, invoice, lines, centers);
     const conv = await this.fxFor(invoice.currency, toBookingDate(invoice.issuedAt), manager);
     const builder = new EntryBuilder();
     const party = this.customerParty(invoice);
@@ -429,6 +442,7 @@ export class AccountingPostingService implements AccountingPostingPort {
         ...this.taxLineExtra(invoice, group.taxCode, group.rate, 'base'),
         tenantId,
         serviceDate,
+        costCenter: group.costCenter,
       });
 
       if (group.taxCode.accountId && toCents(group.tax) !== 0) {
@@ -709,6 +723,9 @@ export class AccountingPostingService implements AccountingPostingPort {
     };
     const reverseCharge = this.supplierReverseChargeCode(invoice);
     const defaultExpense = await this.supplierExpenseAccount(manager, chartId, supplier, reverseCharge);
+    const centers = this.costCenters
+      ? await this.costCenters.resolveSupplierLines(manager, tenantId, supplier.id, lines, date)
+      : null;
 
     for (const line of lines) {
       const net = conv(Number(line.lineNet));
@@ -729,6 +746,7 @@ export class AccountingPostingService implements AccountingPostingPort {
           taxRole: 'base',
           tenantId,
           description: line.description,
+          costCenter: centers?.get(line.id)?.number ?? null,
         });
 
         if (taxCode.accountId && taxCode.reverseAccountId && toCents(rcTax) !== 0) {
@@ -757,6 +775,7 @@ export class AccountingPostingService implements AccountingPostingPort {
         taxRole: 'base',
         tenantId,
         description: line.description,
+        costCenter: centers?.get(line.id)?.number ?? null,
       });
 
       if (taxCode.accountId && toCents(Number(line.lineTax)) !== 0) {
@@ -1083,19 +1102,22 @@ export class AccountingPostingService implements AccountingPostingPort {
     chartId: string,
     invoice: InvoiceEntity,
     lines: InvoiceLineItemEntity[],
+    centers: Map<string, { number: string | null }> | null = null,
   ): Promise<TaxGroup[]> {
     const groups = new Map<string, TaxGroup>();
 
     for (const line of lines) {
       const rate = Number(line.taxRate);
       const taxCode = await this.outputTaxCode(manager, chartId, invoice.taxMode ?? null, rate);
-      const key = `${taxCode.id}:${rate}`;
+      const costCenter = centers?.get(line.id)?.number ?? null;
+      const key = `${taxCode.id}:${rate}:${costCenter ?? ''}`;
       const group = groups.get(key) ?? {
         taxCode,
         rate,
         net: 0,
         tax: 0,
         accountId: await this.revenueAccountFor(manager, chartId, taxCode),
+        costCenter,
       };
 
       group.net = fromCents(toCents(group.net) + toCents(Number(line.lineNet)));

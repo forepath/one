@@ -631,6 +631,22 @@ export class BillingConsoleContainerComponent implements OnInit {
       });
     }
 
+    items.push({
+      routerLink: ['/administration/cost-centers'],
+      activePaths: ['/administration/cost-centers'],
+      icon: 'bi-diagram-3',
+      title: $localize`:@@featureContainer-adminCostCentersTitle:Cost accounting`,
+      label: $localize`:@@featureContainer-adminCostCenters:Cost centers`,
+    });
+
+    items.push({
+      routerLink: ['/administration/exchange-rates'],
+      activePaths: ['/administration/exchange-rates'],
+      icon: 'bi-currency-exchange',
+      title: $localize`:@@featureContainer-adminExchangeRatesTitle:Exchange rates`,
+      label: $localize`:@@featureContainer-adminExchangeRates:Exchange rates`,
+    });
+
     if (this.accountingEnabled()) {
       items.push({
         routerLink: ['/administration/accounting'],
@@ -667,12 +683,14 @@ export class BillingConsoleContainerComponent implements OnInit {
       {
         key: 'finance',
         icon: 'bi-bank',
-        title: $localize`:@@featureContainer-navGroupFinanceTitle:Finance: billing, dunning, accounting and DATEV`,
+        title: $localize`:@@featureContainer-navGroupFinanceTitle:Finance: billing, dunning, accounting, cost centers and DATEV`,
         label: $localize`:@@featureContainer-navGroupFinance:Finance`,
         items: pick(
           '/administration/billing',
           '/administration/dunning',
           '/administration/accounting',
+          '/administration/cost-centers',
+          '/administration/exchange-rates',
           '/administration/datev-exports',
         ),
       },

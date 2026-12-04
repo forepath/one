@@ -26,6 +26,13 @@ describe('fpc formats', () => {
     expect(fpcFormatMoney(250, 'EUR', 'en-US', { unitPrice: true })).toBe('€250.00');
   });
 
+  it('uses the minor units of the currency', () => {
+    expect(fpcFormatMoney(1234.5, 'USD', 'en-US')).toBe('$1,234.50');
+    expect(fpcFormatMoney(1234.5, 'JPY', 'en-US')).toBe('¥1,235');
+    expect(norm(fpcFormatMoney(1.25, 'KWD', 'en-US'))).toBe('KWD 1.250');
+    expect(fpcFormatMoney(0.004, 'JPY', 'en-US', { unitPrice: true })).toBe('¥0.004');
+  });
+
   it('keeps up to 4 decimals only for tiny unit prices', () => {
     expect(fpcFormatMoney(0.004, 'EUR', 'en-US', { unitPrice: true })).toBe('€0.004');
     expect(fpcFormatMoney(0.004, 'EUR', 'en-US')).toBe('€0.00');

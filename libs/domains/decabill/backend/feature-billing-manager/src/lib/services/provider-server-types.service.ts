@@ -1,18 +1,119 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 
+import { AccountingFxService } from '../accounting/services/accounting-fx.service';
+import { isoToday } from '../accounting/utils/accounting-date.util';
 import { ServerTypeDto } from '../dto/server-type.dto';
 
 import { ProviderCatalogDispatchService } from './provider-catalog-dispatch.service';
 
+/** Currency of plans, subscriptions and every price derived from provider catalogs. */
+export const PROVIDER_PRICE_TARGET_CURRENCY = 'EUR';
+
+/**
+ * Thrown when a server type's catalog price is in another currency than EUR and no exchange rate is available.
+ * Callers that charge money (orders, config changes, recalculation) must not fall back to the foreign amount.
+ */
+export class ProviderPriceUnavailableException extends BadRequestException {
+  constructor(serverTypeId: string, currency: string) {
+    super(
+      `Price of server type ${serverTypeId} is in ${currency} and no exchange rate to ${PROVIDER_PRICE_TARGET_CURRENCY} is available; try again later`,
+    );
+  }
+}
+
 /**
  * Fetches server types with pricing from provisioning providers.
  * Used by the billing console to show server type dropdowns with price and to auto-set base price.
+ *
+ * Plans and subscriptions are EUR: catalogs in another currency (declared by the provider module, e.g. USD for
+ * DigitalOcean) are converted into EUR at today's rate (latest ECB/manual rate of at most 14 days). Without a rate the
+ * prices are left out and the type is marked `priceUnavailable` (never the foreign amount as EUR).
  */
 @Injectable()
 export class ProviderServerTypesService {
-  constructor(private readonly catalogDispatch: ProviderCatalogDispatchService) {}
+  private readonly logger = new Logger(ProviderServerTypesService.name);
+
+  constructor(
+    private readonly catalogDispatch: ProviderCatalogDispatchService,
+    @Optional() private readonly fx?: AccountingFxService,
+  ) {}
 
   async getServerTypes(providerId: string, providerDefaults?: Record<string, string>): Promise<ServerTypeDto[]> {
-    return this.catalogDispatch.getServerTypes(providerId, providerDefaults);
+    const types = await this.catalogDispatch.getServerTypes(providerId, providerDefaults);
+    const declared = this.declaredCurrency(providerId);
+    let rate: number | null | undefined;
+    const out: ServerTypeDto[] = [];
+
+    for (const type of types) {
+      const currency = (type.currency || declared).trim().toUpperCase();
+
+      if (currency === PROVIDER_PRICE_TARGET_CURRENCY) {
+        out.push(type);
+        continue;
+      }
+
+      if (type.priceMonthly == null && type.priceHourly == null) {
+        out.push({ ...type, currency: PROVIDER_PRICE_TARGET_CURRENCY });
+        continue;
+      }
+
+      if (rate === undefined) {
+        rate = await this.rateToTarget(currency);
+
+        if (rate === null) {
+          this.logger.warn(
+            `Provider ${providerId} prices are in ${currency} without an exchange rate to ${PROVIDER_PRICE_TARGET_CURRENCY}; prices unavailable`,
+          );
+        }
+      }
+
+      const { priceMonthly, priceHourly, ...rest } = type;
+      const original = {
+        providerCurrency: currency,
+        ...(priceMonthly != null ? { providerPriceMonthly: priceMonthly } : {}),
+        ...(priceHourly != null ? { providerPriceHourly: priceHourly } : {}),
+      };
+
+      if (rate === null) {
+        out.push({ ...rest, currency: PROVIDER_PRICE_TARGET_CURRENCY, ...original, priceUnavailable: true });
+        continue;
+      }
+
+      out.push({
+        ...rest,
+        ...(priceMonthly != null ? { priceMonthly: roundTo(priceMonthly / rate, 4) } : {}),
+        ...(priceHourly != null ? { priceHourly: roundTo(priceHourly / rate, 6) } : {}),
+        currency: PROVIDER_PRICE_TARGET_CURRENCY,
+        ...original,
+      });
+    }
+
+    return out;
   }
+
+  /** Whether the provider's catalog prices have to be converted into EUR (FX-dependent prices). */
+  isConvertedCatalog(providerId: string): boolean {
+    return this.declaredCurrency(providerId) !== PROVIDER_PRICE_TARGET_CURRENCY;
+  }
+
+  private declaredCurrency(providerId: string): string {
+    return this.catalogDispatch.catalogCurrency?.(providerId) ?? PROVIDER_PRICE_TARGET_CURRENCY;
+  }
+
+  /** Units of `currency` per 1 EUR today, or `null` without a rate. */
+  private async rateToTarget(currency: string): Promise<number | null> {
+    if (!this.fx) {
+      return null;
+    }
+
+    const found = await this.fx.findRate(currency, isoToday(), PROVIDER_PRICE_TARGET_CURRENCY);
+
+    return found && Number.isFinite(found.rate) && found.rate > 0 ? found.rate : null;
+  }
+}
+
+function roundTo(value: number, decimals: number): number {
+  const factor = 10 ** decimals;
+
+  return Math.round(value * factor) / factor;
 }

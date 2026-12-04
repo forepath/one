@@ -56,6 +56,8 @@ export class InvoiceAdminService {
     const userEmailById = new Map<string, string>();
     const customerNameById = await resolveCustomerNamesByUserId(this.customerProfilesRepository, userIds);
 
+    await this.invoiceService.primePaymentLimits(items);
+
     await Promise.all(
       userIds.map(async (userId) => {
         const user = await this.usersRepository.findByIdForTenant(userId);
@@ -422,6 +424,8 @@ export class InvoiceAdminService {
   }
 
   private async mapAdminItem(invoice: InvoiceEntity): Promise<AdminInvoiceListItemDto> {
+    await this.invoiceService.primePaymentLimits([invoice]);
+
     const base = this.invoiceService.mapToResponse(invoice, invoice.subscription?.number);
     const user = await this.usersRepository.findByIdForTenant(invoice.userId);
 

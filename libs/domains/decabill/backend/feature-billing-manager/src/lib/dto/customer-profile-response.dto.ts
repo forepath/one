@@ -2,6 +2,8 @@ import type { CustomerType } from '../constants/customer-type.constants';
 import type { CustomerDeliveryPreference } from '../constants/document-delivery.constants';
 import type { VatIdValidationSource, VatIdValidationStatus } from '../constants/vat-id-validation.constants';
 
+import type { CustomerCurrencyBlockerDto } from './customer-billing-currency.dto';
+
 export class CustomerProfileResponseDto {
   id!: string;
   userId!: string;
@@ -33,6 +35,14 @@ export class CustomerProfileResponseDto {
   autoBillingEnabled?: boolean;
   hasPaymentMethodOnFile?: boolean;
   supportsAutoPayment?: boolean;
+  /** Stored billing currency; `null` = tenant default. Change it only via `PUT /customer-profile/currency`. */
+  billingCurrency?: string | null;
+  /** Currency the customer is billed in (stored value ?? tenant `BILLING_DEFAULT_CURRENCY` ?? EUR). */
+  effectiveCurrency?: string;
+  /** The billing currency can be changed now (nothing open). */
+  currencyChangeable?: boolean;
+  /** Open business that blocks a currency change (empty when changeable). */
+  currencyBlockers?: CustomerCurrencyBlockerDto[];
   pendingOffersCount?: number;
   actionRequiredOffersCount?: number;
   createdAt!: Date;

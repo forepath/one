@@ -16,7 +16,7 @@
       You can't list this supplier's contracts. Type the contract number.
     </div>
   } @else if (selectedContract(); as contract) {
-    <fpc-badge variant="info" color="secondary" class="billing-admin-user-select__chip">
+    <fpc-badge variant="info" color="secondary" class="billing-admin-user-select__chip" [disabled]="disabled()">
       <span class="text-truncate">{{ contract.contractNumber }}</span>
       <button
         type="button"

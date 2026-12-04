@@ -50,7 +50,19 @@ export const loadServicePlans$ = createEffect(
               return of(loadServicePlansSuccess({ servicePlans }));
             }
 
-            return of(loadServicePlansBatch({ offset: BATCH_SIZE, accumulatedServicePlans: servicePlans }));
+            // Following batches keep the filters (service type, currency), not the paging of the first one.
+            const filters = {
+              ...(params?.serviceTypeId ? { serviceTypeId: params.serviceTypeId } : {}),
+              ...(params?.currency ? { currency: params.currency } : {}),
+            };
+
+            return of(
+              loadServicePlansBatch({
+                offset: BATCH_SIZE,
+                accumulatedServicePlans: servicePlans,
+                ...(Object.keys(filters).length > 0 ? { params: filters } : {}),
+              }),
+            );
           }),
           catchError((error) => of(loadServicePlansFailure({ error: normalizeError(error) }))),
         );
@@ -64,8 +76,8 @@ export const loadServicePlansBatch$ = createEffect(
   (actions$ = inject(Actions), offeringsService = inject(PublicServicePlanOfferingsService)) => {
     return actions$.pipe(
       ofType(loadServicePlansBatch),
-      switchMap(({ offset, accumulatedServicePlans }) => {
-        const batchParams = { limit: BATCH_SIZE, offset };
+      switchMap(({ offset, accumulatedServicePlans, params }) => {
+        const batchParams = { ...params, limit: BATCH_SIZE, offset };
 
         return offeringsService.listOfferings(batchParams).pipe(
           switchMap((servicePlans) => {
@@ -83,6 +95,7 @@ export const loadServicePlansBatch$ = createEffect(
               loadServicePlansBatch({
                 offset: offset + BATCH_SIZE,
                 accumulatedServicePlans: newAccumulated,
+                ...(params ? { params } : {}),
               }),
             );
           }),
@@ -98,8 +111,11 @@ export const loadCheapestServicePlanOffering$ = createEffect(
   (actions$ = inject(Actions), offeringsService = inject(PublicServicePlanOfferingsService)) => {
     return actions$.pipe(
       ofType(loadCheapestServicePlanOffering),
-      switchMap(({ serviceTypeId }) =>
-        offeringsService.getCheapestOffering(serviceTypeId).pipe(
+      switchMap(({ serviceTypeId, currency }) =>
+        (currency
+          ? offeringsService.getCheapestOffering(serviceTypeId, currency)
+          : offeringsService.getCheapestOffering(serviceTypeId)
+        ).pipe(
           map((offering) => loadCheapestServicePlanOfferingSuccess({ offering })),
           catchError((error) => of(loadCheapestServicePlanOfferingFailure({ error: normalizeError(error) }))),
         ),

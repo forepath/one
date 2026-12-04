@@ -64,6 +64,13 @@ export class AdminCustomerProfilesService {
     return this.http.post<CustomerProfileResponse>(`${this.apiUrl}/admin/billing/customer-profiles/${id}`, dto);
   }
 
+  /** Change the billing currency of a customer (`null` = tenant default); 409 with `blockers` while anything is open. */
+  updateCurrency(id: string, currency: string | null): Observable<AdminCustomerProfileDetail> {
+    return this.http.put<AdminCustomerProfileDetail>(`${this.apiUrl}/admin/billing/customer-profiles/${id}/currency`, {
+      currency,
+    });
+  }
+
   delete(id: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/admin/billing/customer-profiles/${id}`);
   }

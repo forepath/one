@@ -14,10 +14,26 @@ describe('AdminDatevExportsController', () => {
     downloadExport: jest.fn(),
     triggerExport: jest.fn(),
   };
-  const controller = new AdminDatevExportsController(adminService as never);
+  const spoolDownloads = { datevExport: jest.fn() };
+  const controller = new AdminDatevExportsController(adminService as never, spoolDownloads as never);
 
   beforeEach(() => {
     jest.resetAllMocks();
+  });
+
+  it('spools a download for the requested tenant view', async () => {
+    spoolDownloads.datevExport.mockResolvedValue({
+      id: 'job-1',
+      kind: 'export.datev_download',
+      status: 'queued',
+      createdAt: new Date(),
+    });
+
+    await controller.spoolDownload('11111111-1111-4111-8111-111111111111', { viewTenantId: 'acme' }, {
+      user: { id: 'u1' },
+    } as never);
+
+    expect(spoolDownloads.datevExport).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111', 'acme', 'u1');
   });
 
   it('has admin role guards on controller', () => {

@@ -1,13 +1,18 @@
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import type { PricingService } from '../services/pricing.service';
-import { ProviderServerTypesService } from '../services/provider-server-types.service';
+import {
+  ProviderPriceUnavailableException,
+  ProviderServerTypesService,
+} from '../services/provider-server-types.service';
 import type { TaxCalculationService } from '../services/tax-calculation.service';
 
 import { resolvePlanTaxCategory } from './plan-tax.utils';
 import { normalizeStoredProviderDefaults } from './provider-env-defaults.utils';
 
 /**
- * Resolves provider infrastructure monthly price for a server type id (slug/name).
+ * Resolves provider infrastructure monthly price (EUR) for a server type id (slug/name).
+ * Throws ProviderPriceUnavailableException when the catalog is in another currency and no exchange rate is available
+ * (never uses the foreign amount as EUR); `null` when the type or its price is unknown.
  */
 export async function resolveServerTypePriceMonthly(
   providerServerTypesService: ProviderServerTypesService,
@@ -20,6 +25,10 @@ export async function resolveServerTypePriceMonthly(
   const types = await providerServerTypesService.getServerTypes(providerId.trim(), providerDefaults);
   const match = types.find((st) => st.id === serverTypeId.trim());
 
+  if (match?.priceUnavailable) {
+    throw new ProviderPriceUnavailableException(match.id, match.providerCurrency ?? 'non-EUR');
+  }
+
   if (!match || match.priceMonthly == null || !Number.isFinite(match.priceMonthly)) {
     return null;
   }
@@ -28,7 +37,8 @@ export async function resolveServerTypePriceMonthly(
 }
 
 /**
- * Resolves the lowest monthly infrastructure price across allowed server types.
+ * Resolves the lowest monthly infrastructure price (EUR) across allowed server types. Types whose price is unavailable
+ * (no exchange rate) are left out.
  */
 export async function resolveLowestServerTypePriceMonthly(
   providerServerTypesService: ProviderServerTypesService,
@@ -45,7 +55,8 @@ export async function resolveLowestServerTypePriceMonthly(
   let lowest: number | null = null;
 
   for (const st of types) {
-    if (!allowed.has(st.id) || st.priceMonthly == null || !Number.isFinite(st.priceMonthly)) continue;
+    if (!allowed.has(st.id) || st.priceUnavailable || st.priceMonthly == null || !Number.isFinite(st.priceMonthly))
+      continue;
 
     if (lowest === null || st.priceMonthly < lowest) {
       lowest = st.priceMonthly;
@@ -53,6 +64,18 @@ export async function resolveLowestServerTypePriceMonthly(
   }
 
   return lowest;
+}
+
+/**
+ * `.catch` handler for display-only price lookups: a provider price without an exchange rate yields `undefined`
+ * (no price shown); every other error is rethrown.
+ */
+export function ignoreProviderPriceUnavailable(error: unknown): undefined {
+  if (error instanceof ProviderPriceUnavailableException) {
+    return undefined;
+  }
+
+  throw error;
 }
 
 export const BILLING_BASE_PRICE_CONFIG_KEY = 'billingBasePrice';

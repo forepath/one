@@ -23,6 +23,9 @@ const createMockQueryBuilder = () => ({
   getMany: jest.fn(),
   getOne: jest.fn(),
   getRawMany: jest.fn(),
+  getRawOne: jest.fn(),
+  setParameter: jest.fn().mockReturnThis(),
+  clone: jest.fn(),
 });
 
 describe('InvoicesRepository', () => {
@@ -351,7 +354,7 @@ describe('InvoicesRepository', () => {
       { planId: 'UNKNOWN', planName: 'Unknown', totalGross: '10' },
     ]);
 
-    const rows = await repository.sumByPlanInPeriod(new Date('2026-01-01'), new Date('2026-01-31'), 'user-1');
+    const rows = await repository.sumByPlanInPeriod(new Date('2026-01-01'), new Date('2026-01-31'), 'EUR', 'user-1');
 
     expect(rows).toEqual([
       { planId: 'plan-1', planName: 'Basic', totalGross: 120.5 },
@@ -367,12 +370,64 @@ describe('InvoicesRepository', () => {
       { countryCode: 'UNKNOWN', totalGross: '5' },
     ]);
 
-    const rows = await repository.sumByBuyerCountryInPeriod(new Date('2026-01-01'), new Date('2026-01-31'));
+    const rows = await repository.sumByBuyerCountryInPeriod(new Date('2026-01-01'), new Date('2026-01-31'), 'EUR');
 
     expect(rows).toEqual([
       { countryCode: 'DE', totalGross: 50 },
       { countryCode: 'UNKNOWN', totalGross: 5 },
     ]);
     expect(mockQueryBuilder.select).toHaveBeenCalled();
+  });
+
+  it('sums revenue converted at the issue date and drops periods without any rate', async () => {
+    mockQueryBuilder.getRawMany.mockResolvedValue([
+      { period: new Date('2026-01-01T00:00:00Z'), totalGross: '80.5' },
+      { period: new Date('2026-01-02T00:00:00Z'), totalGross: null },
+    ]);
+
+    const rows = await repository.sumPaidGrossByPeriod(new Date('2026-01-01'), new Date('2026-01-31'), 'day', 'chf');
+
+    expect(rows).toEqual([{ period: '2026-01-01', totalGross: 80.5 }]);
+    expect(mockQueryBuilder.setParameter).toHaveBeenCalledWith('fxTarget', 'CHF');
+    expect(mockQueryBuilder.addSelect).toHaveBeenCalledWith(
+      'SUM(billing_fx_convert(inv.total_gross, inv.currency, CAST(:fxTarget AS text), CAST(inv.issued_at AS date)))',
+      'totalGross',
+    );
+  });
+
+  it('lists billed gross without a rate per currency', async () => {
+    mockQueryBuilder.getRawMany.mockResolvedValue([
+      { currency: 'USD', amount: '1200' },
+      { currency: 'JPY', amount: '0' },
+    ]);
+
+    const rows = await repository.findUnconvertedBilledInPeriod(new Date('2026-01-01'), new Date('2026-01-31'), 'EUR');
+
+    expect(rows).toEqual([{ currency: 'USD', amount: 1200 }]);
+    expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith(expect.stringContaining('IS NULL'));
+  });
+
+  it('converts open balances at today and reports the ones without a rate', async () => {
+    const unconvertedQb = createMockQueryBuilder();
+
+    unconvertedQb.getRawMany.mockResolvedValue([{ currency: 'USD', amount: '40.5' }]);
+    mockQueryBuilder.clone.mockReturnValue(unconvertedQb);
+    mockQueryBuilder.getRawOne.mockResolvedValue({ count: '3', total: '150.25' });
+
+    const summary = await repository.findGlobalOpenOverdueSummary('EUR');
+
+    expect(summary).toEqual({
+      count: 3,
+      totalBalance: 150.25,
+      currency: 'EUR',
+      unconverted: [{ currency: 'USD', amount: 40.5 }],
+    });
+    expect(mockQueryBuilder.addSelect).toHaveBeenCalledWith(
+      'COALESCE(SUM(billing_fx_convert(inv.balance_due, inv.currency, CAST(:fxTarget AS text), CURRENT_DATE)), 0)',
+      'total',
+    );
+    expect(unconvertedQb.andWhere).toHaveBeenCalledWith(
+      'billing_fx_convert(inv.balance_due, inv.currency, CAST(:fxTarget AS text), CURRENT_DATE) IS NULL',
+    );
   });
 });

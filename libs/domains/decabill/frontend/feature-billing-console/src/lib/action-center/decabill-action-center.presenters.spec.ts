@@ -49,6 +49,15 @@ describe('decabillActionCenterPresenters', () => {
     );
   });
 
+  it('shows the VAT return result in the currency the item reports', () => {
+    const presenter = set.types['decabill.accounting.vat_return_due'];
+    const format = { money: jest.fn((value: string, currency: string) => `${currency} ${value}`) };
+    const item = (params: Record<string, string>) => ({ id: 'v', params, occurredAt: null, silencedBy: null });
+
+    expect(presenter.itemMeta?.(item({ resultAmount: '12.00', currency: 'CHF' }), format as never)).toBe('CHF 12.00');
+    expect(presenter.itemMeta?.(item({}), format as never)).toBeNull();
+  });
+
   it('deep-links records by number', () => {
     const presenter = set.types['decabill.invoices.unsent'];
     const item = { id: 'i', params: { number: 'R-1' }, occurredAt: null, silencedBy: null };

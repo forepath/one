@@ -5,6 +5,9 @@ import { HOST_PROVIDER_CONFIG_PROPERTIES } from '../shared/host-provider-config.
 
 export const DIGITAL_OCEAN_PROVIDER_ID = 'digital-ocean';
 
+/** Currency of the catalog prices returned by the provider API (`price_monthly`). */
+export const DIGITAL_OCEAN_CATALOG_CURRENCY = 'USD';
+
 export const DIGITAL_OCEAN_CONFIG_SCHEMA: Record<string, unknown> = {
   required: ['serverType', 'region', 'service'],
   basePriceFromField: 'serverType',

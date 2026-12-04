@@ -92,6 +92,7 @@ import {
   DB_DL_CREDIT_NOTE,
   DB_DL_TIME_REPORT,
 } from '../shared/data-list';
+import { FxNoticeComponent } from '../shared/fx-notice.component';
 import { invoiceSummaryItems, invoiceTaxItems } from '../shared/invoice-totals';
 import { dbPagerTotal, dbServerPaging, type DbPageQuery } from '../shared/server-paging';
 import { invoiceState } from '../shared/table-states';
@@ -112,6 +113,7 @@ type PaymentReturnFeedback = 'waiting' | 'confirmed' | 'canceled';
     DocumentNoteSummaryComponent,
     InvoiceDunningSummaryComponent,
     DunningBadgesComponent,
+    FxNoticeComponent,
     FpcAlertComponent,
     FpcBadgeComponent,
     FpcDataTableComponent,
@@ -499,6 +501,11 @@ export class InvoicesComponent implements OnInit {
   }
 
   isBelowMinimumPaymentAmount(inv: InvoiceResponse): boolean {
+    // The server compares in the minimum's currency (EUR) at today's rate; the local check is only a fallback.
+    if (typeof inv.belowMinimumPayment === 'boolean') {
+      return inv.belowMinimumPayment;
+    }
+
     const balance = Number(inv.balance ?? 0);
 
     return balance > 0 && balance < this.resolveMinCheckoutPaymentAmount();
@@ -506,7 +513,10 @@ export class InvoicesComponent implements OnInit {
 
   payButtonTitle(inv: InvoiceResponse): string {
     if (this.isBelowMinimumPaymentAmount(inv)) {
-      const min = formatBillingMoney(this.resolveMinCheckoutPaymentAmount());
+      const min = formatBillingMoney(
+        this.resolveMinCheckoutPaymentAmount(),
+        this.invoicesSummary()?.minCheckoutPaymentCurrency ?? 'EUR',
+      );
 
       return $localize`:@@featureInvoices-payBelowMinimumTitle:Payment is only available for amounts of ${min}:min: or more.`;
     }

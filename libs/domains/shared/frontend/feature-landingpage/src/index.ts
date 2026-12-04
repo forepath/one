@@ -10,3 +10,7 @@ export * from './lib/theme/landing-theme.service';
 export * from './lib/theme/landing-theme-toggle.component';
 export * from './lib/mark-stack/mark-stack.component';
 export * from './lib/hero-mascot/hero-mascot.component';
+export * from './lib/currency/landing-currency.service';
+export * from './lib/currency/landing-currency-toggle.component';
+export * from './lib/currency/landing-price';
+export * from './lib/currency/landing-price.pipe';

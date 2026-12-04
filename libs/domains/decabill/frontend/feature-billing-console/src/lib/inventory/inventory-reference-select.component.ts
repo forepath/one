@@ -98,6 +98,7 @@ const nonEmpty = (value: string | null | undefined): value is string => Boolean(
           color="secondary"
           class="billing-admin-user-select__chip"
           data-testid="inventory-reference-chip"
+          [disabled]="disabled()"
         >
           <i class="bi bi-{{ kindIcons[kind()] }} me-1" aria-hidden="true"></i>
           <span class="text-truncate"

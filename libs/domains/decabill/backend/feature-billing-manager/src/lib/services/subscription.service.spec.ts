@@ -361,6 +361,54 @@ describe('SubscriptionService', () => {
     expect(itemsRepository.updateProviderReference).toHaveBeenCalledWith('item-1', 'srv-1');
   });
 
+  it('orders in the customer billing currency with frozen currency pricing (EUR orders unchanged)', async () => {
+    plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
+      id: 'plan-billing',
+      serviceTypeId: null,
+      basePrice: '10',
+      billingIntervalType: BillingIntervalType.MONTH,
+      billingIntervalValue: 1,
+      billingDayOfMonth: undefined,
+    });
+    subscriptionsRepository.create = jest
+      .fn()
+      .mockResolvedValue({ id: 'sub-1', userId: 'user-1', planId: 'plan-billing' });
+    itemsRepository.create = jest.fn().mockResolvedValue({ id: 'item-1' });
+    itemsRepository.updateProvisioningStatus = jest.fn();
+
+    await service.createSubscription('user-1', 'plan-billing');
+
+    expect((subscriptionsRepository.create as jest.Mock).mock.calls[0][0]).not.toHaveProperty('currency');
+    expect(itemsRepository.create).toHaveBeenCalledWith(expect.objectContaining({ configSnapshot: {} }));
+
+    const snapshot = { currency: 'USD', source: 'derived', rate: 1.1, rateDate: '2026-12-01' };
+    const prepareOrderConfig = jest
+      .fn()
+      .mockResolvedValue({ configSnapshot: { billingCurrencyPricing: snapshot }, snapshot });
+    const withCurrency = service as unknown as Record<string, unknown>;
+
+    withCurrency['customerCurrencyService'] = { resolve: jest.fn().mockResolvedValue('USD') };
+    withCurrency['subscriptionCurrencyPricing'] = { prepareOrderConfig };
+
+    try {
+      (subscriptionsRepository.create as jest.Mock).mockClear();
+      (itemsRepository.create as jest.Mock).mockClear();
+
+      await service.createSubscription('user-1', 'plan-billing');
+
+      expect(prepareOrderConfig).toHaveBeenCalledWith(
+        expect.objectContaining({ currency: 'USD', configSnapshot: {}, addons: [], fixedPeriodNet: undefined }),
+      );
+      expect(subscriptionsRepository.create).toHaveBeenCalledWith(expect.objectContaining({ currency: 'USD' }));
+      expect(itemsRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ configSnapshot: { billingCurrencyPricing: snapshot } }),
+      );
+    } finally {
+      delete withCurrency['customerCurrencyService'];
+      delete withCurrency['subscriptionCurrencyPricing'];
+    }
+  });
+
   it('uses plan providerConfigDefaults when requestedConfig is not provided', async () => {
     (validateConfigSchema as jest.Mock).mockReturnValue([]);
 

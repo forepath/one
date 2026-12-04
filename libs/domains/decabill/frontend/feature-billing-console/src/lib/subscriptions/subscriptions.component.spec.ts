@@ -194,4 +194,22 @@ describe('SubscriptionsComponent (bulk actions)', () => {
     );
     expect(profileFacade['updateCustomerProfile'].mock.calls[0][0]).not.toHaveProperty('einvoiceFormat');
   });
+
+  it('profile: changes the billing currency only when it was changed and may change', () => {
+    const profileFacade = TestBed.inject(CustomerProfileFacade) as unknown as Record<string, jest.Mock>;
+
+    component.profileForm = { country: 'DE' };
+    component.profileCurrency = 'EUR';
+    component.profileCurrencyInitial = 'EUR';
+    component.onSubmitProfile();
+    expect(profileFacade['updateCustomerProfile'].mock.calls[0]).toHaveLength(1);
+
+    component.profileCurrency = 'USD';
+    component.onSubmitProfile();
+    expect(profileFacade['updateCustomerProfile'].mock.calls[1][1]).toBe('USD');
+
+    component.profileCurrencyChangeable = false;
+    component.onSubmitProfile();
+    expect(profileFacade['updateCustomerProfile'].mock.calls[2]).toHaveLength(1);
+  });
 });

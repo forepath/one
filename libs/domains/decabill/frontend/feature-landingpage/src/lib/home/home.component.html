@@ -594,8 +594,8 @@
                   Returns from the same journal
                 </p>
                 <p class="small text-muted mb-0" i18n="@@featureDecabillHome-solutionAdvantageBooksBenefit2Desc">
-                  VAT returns, balance sheet, and profit and loss come from the bookings behind your invoices, on
-                  accrual or cash basis.
+                  VAT returns, balance sheet, and profit and loss come from the bookings behind your invoices, and cost
+                  centers with budgets show which product line pays off.
                 </p>
               </div>
               <div class="col">
@@ -1047,10 +1047,16 @@
                 } @else {
                   @if (cheapestOffering(); as plan) {
                     @if (formatPublicOfferingPrice(plan); as price) {
-                      <div class="h2 fw-bold text-primary mb-0">
-                        {{ price.prefix }}€{{ price.amount | number: '1.2-2'
-                        }}<span class="fs-6 text-muted fw-normal">{{ billingIntervalSuffix(plan) }}</span>
-                      </div>
+                      @if (price.unavailable) {
+                        <div class="h2 fw-bold text-primary mb-0" i18n="@@featureDecabillCurrency-priceUnavailable">
+                          Not available in this currency
+                        </div>
+                      } @else {
+                        <div class="h2 fw-bold text-primary mb-0">
+                          {{ price.prefix }}{{ formatPriceAmount(price)
+                          }}<span class="fs-6 text-muted fw-normal">{{ billingIntervalSuffix(plan) }}</span>
+                        </div>
+                      }
                     }
                   } @else {
                     <div class="h2 fw-bold text-primary mb-0" i18n="@@featureDecabillHome-ecosystemCloudUnavailable">

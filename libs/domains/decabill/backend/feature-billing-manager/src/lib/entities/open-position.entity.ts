@@ -39,6 +39,10 @@ export class OpenPositionEntity {
   @Column({ type: 'varchar', length: 128, nullable: true, name: 'source_ref' })
   sourceRef?: string | null;
 
+  /** Currency of the open position (the subscription currency; ISO 4217, default EUR). */
+  @Column({ type: 'varchar', length: 3, name: 'currency', default: 'EUR' })
+  currency!: string;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 

@@ -64,4 +64,8 @@ export class SupplierInvoiceLineItemEntity {
   /** Stock article received with this line (moving-average valuation of the putaway). */
   @Column({ type: 'uuid', nullable: true, name: 'inventory_article_id' })
   inventoryArticleId?: string | null;
+
+  /** Explicit cost center overriding the supplier's default (internal controlling). */
+  @Column({ type: 'uuid', nullable: true, name: 'cost_center_id' })
+  costCenterId?: string | null;
 }

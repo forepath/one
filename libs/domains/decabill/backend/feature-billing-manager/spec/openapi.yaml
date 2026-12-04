@@ -36,6 +36,22 @@ security:
   - mutualTLS: []
   - certificateAssertion: []
 paths:
+  /public/exchange-rates:
+    get:
+      summary: Current exchange rates for marketing sites (unauthenticated)
+      description: |
+        EUR (rate 1) and every known currency with a current rate (latest on or before today, at most 14 days old; a
+        manual rate wins over the ECB rate of the same day). Landing pages convert their fixed EUR prices with it.
+        Public data only; cached for 15 minutes.
+      operationId: getPublicExchangeRates
+      security: []
+      responses:
+        '200':
+          description: Rates per 1 EUR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicExchangeRates'
   /public/service-plan-offerings:
     get:
       summary: List public service plan offerings (unauthenticated)
@@ -70,6 +86,7 @@ paths:
             type: string
             format: uuid
           description: Filter by service type ID
+        - $ref: '#/components/parameters/PublicOfferingCurrency'
       responses:
         '200':
           description: Array of public plan offerings (active plans only)
@@ -79,6 +96,12 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/PublicServicePlanOffering'
+        '400':
+          description: Unknown currency code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /public/service-plan-offerings/cheapest:
     get:
       summary: Get cheapest public service plan offering (unauthenticated)
@@ -95,13 +118,22 @@ paths:
             type: string
             format: uuid
           description: Optional filter — lowest price among active plans for this service type only
+        - $ref: '#/components/parameters/PublicOfferingCurrency'
       responses:
         '200':
-          description: Cheapest active plan offering
+          description: |
+            Cheapest active plan offering in the requested currency. Offerings without a price in the currency are
+            only returned when none has one (then flagged with `priceUnavailable`).
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/PublicServicePlanOffering'
+        '400':
+          description: Unknown currency code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '404':
           description: No active plan offerings (or none matching the filter)
           content:
@@ -3911,6 +3943,48 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /customer-profile/currency:
+    put:
+      summary: Change the billing currency of the customer
+      description: |
+        Sets the billing currency of the own billing profile (`null` returns to the tenant default
+        `BILLING_DEFAULT_CURRENCY`, EUR when unset). Only possible while nothing is open (subscriptions that have not
+        ended, unbilled open positions, invoices with a balance, pending or unfulfilled offers, promotion credit);
+        otherwise 409 with `blockers`. The generic profile update never changes the currency.
+      operationId: updateCustomerBillingCurrency
+      security:
+        - bearerAuth: [customer_profile:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCustomerBillingCurrencyDto'
+      responses:
+        '200':
+          description: Customer profile with the new currency
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerProfileResponse'
+        '400':
+          description: Unknown currency code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: No billing profile yet
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Something is still open
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerCurrencyChangeBlocked'
   /customer-profile/vat-id/revalidate:
     post:
       summary: Revalidate customer VAT ID via VIES
@@ -6013,6 +6087,51 @@ paths:
           description: Forbidden
         '404':
           description: Invoice not found
+  /admin/billing/invoices/{invoiceRefId}/documents/spool:
+    post:
+      tags: [Admin Billing]
+      summary: 'Spool an invoice document (background download, admin only)'
+      description: |
+        Creates a `print.invoice_document` spool job and returns it right away. `variant`: `invoice` (invoice PDF),
+        `void` (credit note PDF), `time_report` (time report PDF of a project invoice) or `einvoice` (e-invoice XML).
+        Once the job is `completed`, the file is downloaded from `GET /admin/billing/spooler/jobs/{id}/file` (the
+        console downloads it automatically; job and file stay on the Spooler page until retention removes them).
+        Used by the console; the `GET` download routes stay for API clients.
+      operationId: spoolAdminInvoiceDocument
+      security:
+        - bearerAuth: [invoices:admin, spooler:admin]
+      parameters:
+        - name: invoiceRefId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [variant]
+              additionalProperties: false
+              properties:
+                variant:
+                  type: string
+                  enum: [invoice, void, time_report, einvoice]
+      responses:
+        '202':
+          description: Spool job created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpoolJob'
+        '400':
+          description: Invalid request body, or the spooler is not available
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without `invoices:admin` and `spooler:admin`
+        '404':
+          description: Invoice not found
   /promotions/validate:
     post:
       tags: [Promotions]
@@ -6585,6 +6704,38 @@ paths:
               schema:
                 type: string
                 format: binary
+  /admin/billing/offers/{id}/pdf/spool:
+    post:
+      tags: [Admin Billing]
+      summary: 'Spool the offer PDF (background download, admin)'
+      description: |
+        Creates a `print.offer_document` spool job and returns it right away.
+        Once the job is `completed`, the file is downloaded from `GET /admin/billing/spooler/jobs/{id}/file` (the
+        console downloads it automatically; job and file stay on the Spooler page until retention removes them).
+        Used by the console; `GET …/pdf` stays the synchronous download for API clients.
+      operationId: spoolAdminOfferPdf
+      security:
+        - bearerAuth: [offers:admin, spooler:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '202':
+          description: Spool job created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpoolJob'
+        '400':
+          description: Invalid request, or the spooler is not available
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without `offers:admin` and `spooler:admin`
+        '404':
+          description: Offer not found
   /admin/billing/offers/{id}/audit-logs:
     get:
       tags: [Admin Billing]
@@ -6799,6 +6950,52 @@ paths:
                 $ref: '#/components/schemas/AdminCustomerProfileDetailResponse'
         '404':
           description: Custom data key not found
+  /admin/billing/customer-profiles/{id}/currency:
+    put:
+      tags: [Admin Billing]
+      summary: Change the billing currency of a customer (admin only)
+      description: |
+        Same rule as for customers: only while nothing is open (409 with `blockers` otherwise). `null` returns to the
+        tenant default (`BILLING_DEFAULT_CURRENCY`, EUR when unset).
+      operationId: updateAdminCustomerBillingCurrency
+      security:
+        - bearerAuth: [customer_profile:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCustomerBillingCurrencyDto'
+      responses:
+        '200':
+          description: Customer profile detail with the new currency
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCustomerProfileDetailResponse'
+        '400':
+          description: Unknown currency code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Customer profile not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Something is still open
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerCurrencyChangeBlocked'
   /admin/billing/customer-profiles/{id}/trust-score:
     get:
       tags: [Admin Billing]
@@ -7604,6 +7801,181 @@ paths:
           description: Unauthorized
         '403':
           description: Admin access required, or cross-tenant view not allowed for this tenant
+  /admin/billing/catalog-prices/preview:
+    get:
+      tags: [Admin Billing]
+      summary: Price of an EUR catalog amount in other currencies (admin editors)
+      description: >-
+        Effective price of `eurAmount` in the currencies in use by the request tenant (its default customer currency
+        and its customers' billing currencies) plus `currencies`: the explicit price of `targetId` when set, otherwise
+        derived from EUR at today's ECB rate (null without a rate). Never EUR. EUR-only tenants get an empty list.
+      operationId: previewCatalogPrices
+      security:
+        - bearerAuth: [catalog:admin]
+      parameters:
+        - name: targetType
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              [
+                service_plan,
+                addon,
+                meter,
+                service_plan_meter,
+                service_type_meter,
+                addon_meter,
+                promotion,
+              ]
+          description: Kind of price (decides the rounding; meter unit prices keep two more decimals)
+        - name: eurAmount
+          in: query
+          required: true
+          schema: { type: number, minimum: 0 }
+        - name: targetId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+          description: Item whose explicit prices win (omit for items not saved yet)
+        - name: currencies
+          in: query
+          required: false
+          schema: { type: string, example: 'USD,GBP' }
+          description: Comma-separated known ISO 4217 codes in addition to the currencies in use
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogPricePreviewResponse'
+        '400':
+          description: Invalid target type, amount or currency code
+        '401':
+          description: Unauthorized
+        '403':
+          description: Admin or manager access required
+  /admin/billing/exchange-rates/overview:
+    get:
+      tags: [Admin Billing]
+      summary: Exchange rate status of the request tenant (admin only, works without accounting)
+      description: >-
+        Functional currency of the request tenant, the currencies other than EUR used by its documents (invoices,
+        supplier invoices, offers, projects; plus a non-EUR functional currency) with the latest rate per 1 EUR of at
+        most 14 days before today, the date of the latest ECB rate and whether the tenant may change rates
+        (`canEdit`).
+      operationId: getExchangeRatesOverview
+      security:
+        - bearerAuth: [billing:admin]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExchangeRatesOverview'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Admin access required
+  /admin/billing/exchange-rates:
+    get:
+      tags: [Admin Billing]
+      summary: List exchange rates (ECB and manual; installation-wide) (admin only, works without accounting)
+      operationId: listExchangeRates
+      security:
+        - bearerAuth: [billing:admin]
+      parameters:
+        - name: currency
+          in: query
+          schema: { $ref: '#/components/schemas/CurrencyCode' }
+        - name: from
+          in: query
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          schema: { type: string, format: date }
+        - name: search
+          in: query
+          description: Free text matched against the currency code, the source (`ecb` / `manual`) and the date (e.g. `2026-12`)
+          schema: { type: string, maxLength: 100 }
+        - name: searchCodes
+          in: query
+          description: Comma-separated known currency codes the search also matches (the console sends the codes whose localized name contains the search term)
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 500, default: 50 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        '200':
+          description: Rates, newest first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAccountingFxRates'
+        '400':
+          description: Invalid filter
+        '401':
+          description: Unauthorized
+        '403':
+          description: Admin access required
+    post:
+      tags: [Admin Billing]
+      summary: Set a manual exchange rate (overrides the ECB rate of that date)
+      description: >-
+        Rates apply to every tenant, so only a tenant in `TENANTS_ALLOW_GLOBAL_VIEWS` may change them, or any tenant
+        when only one tenant is configured. Writes an audit log entry (`exchange_rate.set`).
+      operationId: setExchangeRate
+      security:
+        - bearerAuth: [billing:admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountingFxRateInput'
+      responses:
+        '201':
+          description: Stored rate
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountingFxRate'
+        '400':
+          description: Invalid currency, date or rate
+        '401':
+          description: Unauthorized
+        '403':
+          description: Admin access required, or the tenant may not change installation-wide rates
+  /admin/billing/exchange-rates/fetch:
+    post:
+      tags: [Admin Billing]
+      summary: Fetch ECB reference rates now
+      description: >-
+        Same rule as setting a rate (`TENANTS_ALLOW_GLOBAL_VIEWS` or a single configured tenant). The first fetch
+        (no ECB rate stored yet) reads the 90-day history feed. Returns 0 when `BILLING_ACCOUNTING_FX_SOURCE` is not
+        `ecb`.
+      operationId: fetchExchangeRates
+      security:
+        - bearerAuth: [billing:admin]
+      responses:
+        '201':
+          description: Number of rates stored
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [stored]
+                properties:
+                  stored: { type: integer }
+        '401':
+          description: Unauthorized
+        '403':
+          description: Admin access required, or the tenant may not change installation-wide rates
   /admin/billing/dunning/overview:
     get:
       tags: [Admin Billing]
@@ -7896,6 +8268,38 @@ paths:
           description: Not an admin / manager, or a PAT without the required scope
         '404':
           description: Dunning notice not found
+  /admin/billing/dunning/notices/{noticeId}/pdf/spool:
+    post:
+      tags: [Admin Billing]
+      summary: 'Spool a dunning notice PDF (background download, admin)'
+      description: |
+        Creates a `print.dunning_notice` spool job and returns it right away.
+        Once the job is `completed`, the file is downloaded from `GET /admin/billing/spooler/jobs/{id}/file` (the
+        console downloads it automatically; job and file stay on the Spooler page until retention removes them).
+        Used by the console; `GET …/pdf` stays the synchronous download for API clients.
+      operationId: spoolDunningNoticePdf
+      security:
+        - bearerAuth: [dunning:admin, spooler:admin]
+      parameters:
+        - name: noticeId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '202':
+          description: Spool job created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpoolJob'
+        '400':
+          description: Invalid request, or the spooler is not available
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without `dunning:admin` and `spooler:admin`
+        '404':
+          description: Dunning notice not found (checked when the job runs)
   /admin/billing/dunning/customers/{userId}/block:
     put:
       tags: [Admin Billing]
@@ -8385,6 +8789,48 @@ paths:
           description: Not an admin / manager, or a PAT without the required scope
         '404':
           description: Collection case or case file not found
+  /admin/billing/collection/cases/{caseId}/file/spool:
+    post:
+      tags: [Admin Billing]
+      summary: 'Spool the case file of a collection case (background download, admin)'
+      description: |
+        Creates a `print.collection_case_file` spool job and returns it right away. `kind`: `pdf` (default) or `json`,
+        as for `GET …/file`.
+        Once the job is `completed`, the file is downloaded from `GET /admin/billing/spooler/jobs/{id}/file` (the
+        console downloads it automatically; job and file stay on the Spooler page until retention removes them).
+        Used by the console; `GET …/file` stays the synchronous download for API clients.
+      operationId: spoolCollectionCaseFile
+      security:
+        - bearerAuth: [collection:admin, spooler:admin]
+      parameters:
+        - name: caseId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                kind: { type: string, enum: [pdf, json], default: pdf }
+      responses:
+        '202':
+          description: Spool job created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpoolJob'
+        '400':
+          description: Invalid request body, or the spooler is not available
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without `collection:admin` and `spooler:admin`
+        '404':
+          description: Collection case or case file not found (checked when the job runs)
   /admin/billing/spooler/jobs:
     get:
       tags: [Admin Billing]
@@ -8624,7 +9070,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/SettingStateView'
         '400':
-          description: Invalid value or setting not overridable per tenant
+          description: Invalid value or setting not overridable per tenant; also a write or reset of `BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY`, `BILLING_ACCOUNTING_ENABLED` or an issuer prerequisite (`BILLING_ISSUER_NAME`, `_ADDRESS_LINE1`, `_POSTAL_CODE`, `_CITY`, `_COUNTRY`) that would leave tenants sharing the books with different functional currencies (the message names the setting and the tenants per currency)
         '403':
           description: Admin access required or level / tenant not allowed
         '404':
@@ -8943,6 +9389,45 @@ paths:
                 format: binary
         '403':
           description: Export belongs to another tenant or unified access denied
+        '404':
+          description: Export not found, not completed, or feature disabled
+  /admin/billing/datev-exports/{exportId}/download/spool:
+    post:
+      tags: [Admin Billing]
+      summary: 'Spool a DATEV export ZIP (background download, admin only)'
+      description: |
+        Creates an `export.datev_download` spool job for a completed export and returns it right away. `viewTenantId`
+        selects another tenant's export (global views only).
+        Once the job is `completed`, the file is downloaded from `GET /admin/billing/spooler/jobs/{id}/file` (the
+        console downloads it automatically; job and file stay on the Spooler page until retention removes them).
+        Used by the console; `GET …/download` stays the synchronous download for API clients.
+      operationId: spoolAdminDatevExport
+      security:
+        - bearerAuth: [datev:admin, spooler:admin]
+      parameters:
+        - name: exportId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SpoolViewTenantDto'
+      responses:
+        '202':
+          description: Spool job created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpoolJob'
+        '400':
+          description: Invalid request body, or the spooler is not available
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without `datev:admin` and `spooler:admin`
         '404':
           description: Export not found, not completed, or feature disabled
   /projects:
@@ -10266,6 +10751,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SupplierInvoiceParsePreviewResponse'
+        '400':
+          description: >-
+            The e-invoice uses a currency (`currencyID`) that is not a known ISO 4217 code (see `CurrencyCode`);
+            the document cannot be imported. Without `currencyID` the preview uses EUR.
   /admin/billing/supplier-invoices/{id}:
     get:
       tags: [Admin Billing]
@@ -10444,6 +10933,38 @@ paths:
           content:
             application/pdf:
               schema: { type: string, format: binary }
+  /admin/billing/supplier-invoices/{id}/document/spool:
+    post:
+      tags: [Admin Billing]
+      summary: 'Spool the supplier invoice document (background download, admin only)'
+      description: |
+        Creates a `print.supplier_invoice_document` spool job and returns it right away.
+        Once the job is `completed`, the file is downloaded from `GET /admin/billing/spooler/jobs/{id}/file` (the
+        console downloads it automatically; job and file stay on the Spooler page until retention removes them).
+        Used by the console; `GET …/document` stays the synchronous download for API clients.
+      operationId: spoolAdminSupplierInvoiceDocument
+      security:
+        - bearerAuth: [supplier_invoices:admin, spooler:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '202':
+          description: Spool job created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpoolJob'
+        '400':
+          description: Invalid request, or the spooler is not available
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without `supplier_invoices:admin` and `spooler:admin`
+        '404':
+          description: Supplier invoice not found
   /admin/billing/supplier-invoices/{id}/audit-logs:
     get:
       tags: [Admin Billing]
@@ -12283,6 +12804,45 @@ paths:
           description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
         '404':
           description: Accounting disabled or receipt not found / outside the view tenant
+  /admin/billing/accounting/receipts/{storedFileId}/spool:
+    post:
+      tags: [Accounting]
+      summary: 'Spool a receipt download (background download, admin only)'
+      description: |
+        Creates a `print.accounting_receipt` spool job and returns it right away. `viewTenantId` as for
+        `GET …/receipts/{storedFileId}` (another tenant or `all` needs global views).
+        Once the job is `completed`, the file is downloaded from `GET /admin/billing/spooler/jobs/{id}/file` (the
+        console downloads it automatically; job and file stay on the Spooler page until retention removes them).
+        Used by the console; the `GET` route stays the synchronous download for API clients.
+      operationId: spoolAccountingReceipt
+      security:
+        - bearerAuth: [accounting_audit:admin, spooler:admin]
+      parameters:
+        - name: storedFileId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SpoolViewTenantDto'
+      responses:
+        '202':
+          description: Spool job created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpoolJob'
+        '400':
+          description: Invalid request body, or the spooler is not available
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without `accounting_audit:admin` and `spooler:admin`
+        '404':
+          description: Accounting disabled or receipt not found / outside the view tenant (checked when the job runs)
   /admin/billing/accounting/trial-balance:
     get:
       tags: [Accounting]
@@ -12410,6 +12970,55 @@ paths:
           description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
         '404':
           description: Accounting disabled
+  /admin/billing/accounting/exports/spool:
+    post:
+      tags: [Accounting]
+      summary: 'Spool a ledger export (journal / trial balance CSV, GDPdU, FEC, SAF-T, XAF) (admin only)'
+      description: |
+        Creates an `export.accounting` spool job for the same parameters as `GET /admin/billing/accounting/exports`
+        (sent as JSON body) and returns it right away. Statutory exports (`gdpdu`, `fec`, `saft`) need
+        `viewTenantId=all`. The scope is checked again when the job runs. The finished file is also archived in the
+        file explorer under `export/accounting` (signed registry, storage key `{tenant}/{year}/{timestamp}-{hash}-{name}`),
+        under the exported tenant or, for `all`, under the request tenant.
+        Once the job is `completed`, the file is downloaded from `GET /admin/billing/spooler/jobs/{id}/file` (the
+        console downloads it automatically; job and file stay on the Spooler page until retention removes them).
+        Used by the console; the `GET` route stays the synchronous download for API clients (not archived).
+      operationId: spoolAccountingExport
+      security:
+        - bearerAuth: [accounting_audit:admin, spooler:admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, from, to]
+              additionalProperties: false
+              properties:
+                kind:
+                  type: string
+                  enum: [journal_csv, trial_balance_csv, gdpdu, fec, saft, xaf]
+                from: { type: string, format: date }
+                to: { type: string, format: date }
+                viewTenantId:
+                  type: string
+                  maxLength: 64
+                  description: Accounting view scope (another tenant id or `all` needs TENANTS_ALLOW_GLOBAL_VIEWS)
+      responses:
+        '202':
+          description: Spool job created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpoolJob'
+        '400':
+          description: Invalid request body, or the spooler is not available
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without `accounting_audit:admin` and `spooler:admin`
+        '404':
+          description: Accounting disabled
   /admin/billing/accounting/vat-returns/definitions:
     get:
       tags: [Accounting]
@@ -12497,7 +13106,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/AccountingVatReturn'
         '400':
-          description: Invalid period for the definition
+          description: Invalid period for the definition, or (VAT currency different from the functional currency) exchange rates missing for posting / payment dates of the period; the message lists the dates
         '403':
           description: Request tenant not on TENANTS_ALLOW_GLOBAL_VIEWS
         '404':
@@ -12535,7 +13144,7 @@ paths:
         - $ref: '#/components/parameters/AccountingResourceId'
       responses:
         '200':
-          description: CSV (`box;label;amount`, semicolon-separated, UTF-8 with BOM)
+          description: CSV (`box;label;amount`, semicolon-separated, UTF-8 with BOM); returns in a VAT currency other than the functional currency add a trailing `currency` column to every row (`box;label;amount;currency`)
           content:
             text/csv:
               schema:
@@ -12543,6 +13152,36 @@ paths:
                 format: binary
         '403':
           description: Request tenant not on TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Accounting disabled or VAT return not found
+  /admin/billing/accounting/vat-returns/{id}/csv/spool:
+    post:
+      tags: [Accounting]
+      summary: 'Spool a VAT return CSV (background download, global views only)'
+      description: |
+        Creates an `export.accounting_vat_return` spool job and returns it right away. The finished CSV is also
+        archived in the file explorer under `export/accounting` of the request tenant.
+        Once the job is `completed`, the file is downloaded from `GET /admin/billing/spooler/jobs/{id}/file` (the
+        console downloads it automatically; job and file stay on the Spooler page until retention removes them).
+        Used by the console; `GET …/csv` stays the synchronous download for API clients (not archived).
+      operationId: spoolAccountingVatReturnCsv
+      security:
+        - bearerAuth: [accounting_audit:admin, spooler:admin]
+      parameters:
+        - $ref: '#/components/parameters/AccountingResourceId'
+      responses:
+        '202':
+          description: Spool job created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpoolJob'
+        '400':
+          description: Invalid request, or the spooler is not available
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without `accounting_audit:admin` and `spooler:admin`; or the request tenant is not on TENANTS_ALLOW_GLOBAL_VIEWS
         '404':
           description: Accounting disabled or VAT return not found
   /admin/billing/accounting/vat-returns/{id}/submit:
@@ -12863,6 +13502,35 @@ paths:
               schema:
                 type: string
                 format: binary
+        '404':
+          description: Accounting disabled or import / file not found
+  /admin/billing/accounting/banking/imports/{id}/file/spool:
+    post:
+      tags: [Accounting]
+      summary: 'Spool the original statement file (background download, admin only)'
+      description: |
+        Creates a `print.accounting_import_file` spool job and returns it right away.
+        Once the job is `completed`, the file is downloaded from `GET /admin/billing/spooler/jobs/{id}/file` (the
+        console downloads it automatically; job and file stay on the Spooler page until retention removes them).
+        Used by the console; `GET …/file` stays the synchronous download for API clients.
+      operationId: spoolAccountingBankImportFile
+      security:
+        - bearerAuth: [accounting_audit:admin, spooler:admin]
+      parameters:
+        - $ref: '#/components/parameters/AccountingResourceId'
+      responses:
+        '202':
+          description: Spool job created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpoolJob'
+        '400':
+          description: Invalid request, or the spooler is not available
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without `accounting_audit:admin` and `spooler:admin`
         '404':
           description: Accounting disabled or import / file not found
   /admin/billing/accounting/banking/imports/{id}/rollback:
@@ -13270,6 +13938,810 @@ paths:
           description: Accounting disabled or asset not found
         '400':
           description: Asset already disposed or disposal date before acquisition
+  /admin/billing/cost-centers:
+    get:
+      tags: [CostAccounting]
+      summary: List cost centers with figures of a range (admin only)
+      description: |
+        Own figures (`income`, `expense`, `result`) and roll-up totals including all sub cost centers (`totalIncome`,
+        `totalExpense`, `totalResult`) for [from, to] (default: January 1st of the current year until today), plus the
+        budget of the year of `to`. Ordered by tenant and number.
+      operationId: listCostCenters
+      security:
+        - bearerAuth: [cost_centers:admin]
+      parameters:
+        - $ref: '#/components/parameters/CostCenterViewTenantId'
+        - name: from
+          in: query
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          schema: { type: string, format: date }
+        - name: search
+          in: query
+          schema: { type: string, maxLength: 100 }
+          description: Number or name (case-insensitive)
+        - name: activeOnly
+          in: query
+          schema: { type: boolean }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CostCenterListItem'
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+    post:
+      tags: [CostAccounting]
+      summary: Create a cost center (admin only)
+      description: |
+        `isDefault: true` makes it the tenant default (the flag moves from the previous default). The parent must
+        belong to the same tenant.
+      operationId: createCostCenter
+      security:
+        - bearerAuth: [cost_centers:admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CostCenterFieldsDto'
+      responses:
+        '201':
+          description: Created cost center
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CostCenter'
+        '400':
+          description: Validation error, `viewTenantId=all`, invalid validity range or parent cycle
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Parent cost center not found
+        '409':
+          description: A cost center with this number already exists
+  /admin/billing/cost-centers/summary:
+    get:
+      tags: [CostAccounting]
+      summary: Header numbers of the cost center pages (admin only)
+      operationId: getCostCenterSummary
+      security:
+        - bearerAuth: [cost_centers:admin]
+      parameters:
+        - $ref: '#/components/parameters/CostCenterFrom'
+        - $ref: '#/components/parameters/CostCenterTo'
+        - $ref: '#/components/parameters/CostCenterViewTenantId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CostCenterSummary'
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+  /admin/billing/cost-centers/statistics:
+    get:
+      tags: [CostAccounting]
+      summary: Cost center KPIs, monthly series, breakdowns and plan vs. actual (admin only)
+      description: |
+        Budgets are prorated to the months of the range (partial months count as whole months); actuals include sub
+        cost centers. `byTenant` is only filled for `viewTenantId=all`.
+      operationId: getCostCenterStatistics
+      security:
+        - bearerAuth: [cost_centers:admin]
+      parameters:
+        - $ref: '#/components/parameters/CostCenterFrom'
+        - $ref: '#/components/parameters/CostCenterTo'
+        - $ref: '#/components/parameters/CostCenterViewTenantId'
+        - $ref: '#/components/parameters/CostCenterFilterId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CostCenterStatistics'
+        '400':
+          description: from after to
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Cost center not found in the view scope
+  /admin/billing/cost-centers/bookings:
+    get:
+      tags: [CostAccounting]
+      summary: Cost center journal (admin only)
+      description: Newest first; `total`, `income` and `expense` cover the whole filter, not only the page.
+      operationId: listCostCenterBookings
+      security:
+        - bearerAuth: [cost_centers:admin]
+      parameters:
+        - $ref: '#/components/parameters/CostCenterViewTenantId'
+        - $ref: '#/components/parameters/CostCenterFilterId'
+        - name: from
+          in: query
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          schema: { type: string, format: date }
+        - name: direction
+          in: query
+          schema: { $ref: '#/components/schemas/CostCenterDirection' }
+        - name: sourceType
+          in: query
+          schema: { $ref: '#/components/schemas/CostCenterSourceType' }
+        - name: origin
+          in: query
+          schema: { $ref: '#/components/schemas/CostCenterOrigin' }
+        - name: search
+          in: query
+          schema: { type: string, maxLength: 100 }
+          description: Description or document number
+        - $ref: '#/components/parameters/AccountingLimit'
+        - $ref: '#/components/parameters/AccountingOffset'
+      responses:
+        '200':
+          description: OK (default page size 50)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCostCenterBookings'
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Cost center not found in the view scope
+  /admin/billing/cost-centers/bookings/export:
+    get:
+      tags: [CostAccounting]
+      summary: Export the filtered cost center journal as CSV (admin only)
+      description: |
+        Semicolon separated, UTF-8 with BOM, oldest first, at most 50,000 rows, spreadsheet formula injection guard.
+        Columns `date;tenant;cost_center;cost_center_name;direction;amount;currency;source;document;description;origin`.
+        Same filters as the journal (`limit` / `offset` are ignored).
+      operationId: exportCostCenterBookings
+      security:
+        - bearerAuth: [cost_centers:admin]
+      parameters:
+        - $ref: '#/components/parameters/CostCenterViewTenantId'
+        - $ref: '#/components/parameters/CostCenterFilterId'
+        - name: from
+          in: query
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          schema: { type: string, format: date }
+        - name: direction
+          in: query
+          schema: { $ref: '#/components/schemas/CostCenterDirection' }
+        - name: sourceType
+          in: query
+          schema: { $ref: '#/components/schemas/CostCenterSourceType' }
+        - name: origin
+          in: query
+          schema: { $ref: '#/components/schemas/CostCenterOrigin' }
+        - name: search
+          in: query
+          schema: { type: string, maxLength: 100 }
+      responses:
+        '200':
+          description: CSV attachment `cost-center-journal-{from|all}-{to|all}.csv`
+          content:
+            text/csv:
+              schema:
+                type: string
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Cost center not found in the view scope
+  /admin/billing/cost-centers/bookings/export/spool:
+    post:
+      tags: [CostAccounting]
+      summary: 'Spool the filtered cost center journal as CSV (admin only)'
+      description: |
+        Creates an `export.cost_center_journal` spool job for the same filters as
+        `GET /admin/billing/cost-centers/bookings/export` (sent as JSON body; `limit` / `offset` are ignored) and
+        returns it right away. The finished CSV is also archived in the file explorer under `export/cost-centers`
+        (signed registry, storage key `{tenant}/{year}/{timestamp}-{hash}-{name}`), under the exported tenant or, for
+        `viewTenantId=all`, under the request tenant.
+        Once the job is `completed`, the file is downloaded from `GET /admin/billing/spooler/jobs/{id}/file` (the
+        console downloads it automatically; job and file stay on the Spooler page until retention removes them).
+        Used by the console; the `GET` route stays the synchronous download for API clients (not archived).
+      operationId: spoolCostCenterBookingsExport
+      security:
+        - bearerAuth: [cost_centers:admin, spooler:admin]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                viewTenantId:
+                  type: string
+                  maxLength: 64
+                  description: Cost accounting scope (another tenant id or `all` needs TENANTS_ALLOW_GLOBAL_VIEWS)
+                costCenterId:
+                  type: string
+                  description: Cost center UUID (sub cost centers included) or `unassigned`
+                from: { type: string, format: date }
+                to: { type: string, format: date }
+                direction: { $ref: '#/components/schemas/CostCenterDirection' }
+                sourceType:
+                  { $ref: '#/components/schemas/CostCenterSourceType' }
+                origin: { $ref: '#/components/schemas/CostCenterOrigin' }
+                search: { type: string, maxLength: 100 }
+                limit: { type: integer, description: Ignored }
+                offset: { type: integer, description: Ignored }
+      responses:
+        '202':
+          description: Spool job created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpoolJob'
+        '400':
+          description: Invalid request body, or the spooler is not available
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without `cost_centers:admin` and `spooler:admin`; or a cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Cost center not found in the view scope
+  /admin/billing/cost-centers/assignment-targets/coverage:
+    get:
+      tags: [CostAccounting]
+      summary: Default cost center coverage per master data type (admin only)
+      description: Per type (service plans, addons, projects, inventory articles, suppliers) the records of the tenant and how many have a default cost center. One tenant only (`all` is not accepted).
+      operationId: getCostCenterAssignmentCoverage
+      security:
+        - bearerAuth: [cost_centers:admin]
+      parameters:
+        - $ref: '#/components/parameters/CostCenterViewTenantId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [targetType, total, assigned]
+                  properties:
+                    targetType:
+                      $ref: '#/components/schemas/CostCenterAssignmentTarget'
+                    total: { type: integer }
+                    assigned: { type: integer }
+        '403':
+          description: Another tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+  /admin/billing/cost-centers/assignment-targets:
+    get:
+      tags: [CostAccounting]
+      summary: Master data of a type with its assigned default cost center (admin only)
+      description: One tenant only (`viewTenantId=all` is rejected).
+      operationId: listCostCenterAssignmentTargets
+      security:
+        - bearerAuth: [cost_centers:admin]
+      parameters:
+        - $ref: '#/components/parameters/CostCenterViewTenantId'
+        - name: targetType
+          in: query
+          required: true
+          schema: { $ref: '#/components/schemas/CostCenterAssignmentTarget' }
+        - name: search
+          in: query
+          schema: { type: string, maxLength: 100 }
+          description: Name (projects also customer email; articles also article number; suppliers also supplier number)
+        - name: costCenterId
+          in: query
+          schema: { type: string, format: uuid }
+          description: Only targets assigned to this cost center
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        - $ref: '#/components/parameters/AccountingOffset'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCostCenterAssignmentTargets'
+        '400':
+          description: Invalid targetType or `viewTenantId=all`
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+  /admin/billing/cost-centers/assignments:
+    post:
+      tags: [CostAccounting]
+      summary: Set or remove the default cost center of a service plan, addon, project, article or supplier (admin only)
+      operationId: setCostCenterAssignment
+      security:
+        - bearerAuth: [cost_centers:admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CostCenterAssignmentDto'
+      responses:
+        '200':
+          description: 'The assignment (`costCenterId: null` when removed)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CostCenterAssignment'
+        '400':
+          description: Validation error or `viewTenantId=all`
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Assignment target or cost center not found in the tenant
+  /admin/billing/cost-centers/reallocations:
+    post:
+      tags: [CostAccounting]
+      summary: Book a manual reallocation between two cost centers (admin only)
+      description: |
+        Books `-amount` on the source and `+amount` on the target (same direction and date, origin `manual`, ledger
+        currency). Grouped by the returned `groupId`.
+      operationId: createCostCenterReallocation
+      security:
+        - bearerAuth: [cost_centers:admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CostCenterReallocationDto'
+      responses:
+        '201':
+          description: Booked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CostCenterGroupResult'
+        '400':
+          description: Validation error, same source and target or `viewTenantId=all`
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Cost center not found in the tenant
+  /admin/billing/cost-centers/reallocations/{groupId}/reverse:
+    post:
+      tags: [CostAccounting]
+      summary: Reverse a manual reallocation (admin only)
+      description: Counter-bookings dated on the original date; returns the reversal's group id.
+      operationId: reverseCostCenterReallocation
+      security:
+        - bearerAuth: [cost_centers:admin]
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+          description: Group id of the reallocation
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CostCenterWriteDto'
+      responses:
+        '200':
+          description: Reversed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CostCenterGroupResult'
+        '400':
+          description: '`viewTenantId=all`'
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Reallocation not found or already reversed
+  /admin/billing/cost-centers/sync:
+    post:
+      tags: [CostAccounting]
+      summary: Book documents not yet in the cost center ledger now (admin only)
+      description: |
+        Runs the catch-up (normally done by the `cost-center-catch-up.coordinator` job) for the tenant. `result` is
+        null while a run is already in progress on this instance. Each run books up to 5,000 events per source.
+      operationId: syncCostCenterLedger
+      security:
+        - bearerAuth: [cost_centers:admin]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CostCenterWriteDto'
+      responses:
+        '200':
+          description: Counts of booked document events per source
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [result]
+                properties:
+                  result:
+                    oneOf:
+                      - $ref: '#/components/schemas/CostCenterCatchUpResult'
+                      - type: 'null'
+        '400':
+          description: '`viewTenantId=all`'
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+  /admin/billing/cost-centers/rebuild:
+    post:
+      tags: [CostAccounting]
+      summary: Re-resolve the automatic bookings of a period with the current defaults (admin only)
+      description: |
+        Removes the automatic bookings (invoice, credit_document, supplier_invoice, inventory_movement,
+        collection_commission, journal) of the tenant dated in [from, to] with their idempotency markers and books the
+        documents again. Reallocations and allocation runs are kept (allocation runs of the period may need to be
+        reversed and run again).
+      operationId: rebuildCostCenterLedger
+      security:
+        - bearerAuth: [cost_centers:admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CostCenterRebuildDto'
+      responses:
+        '200':
+          description: Removed bookings and the catch-up result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CostCenterRebuildResult'
+        '400':
+          description: Validation error or `viewTenantId=all`
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+  /admin/billing/cost-centers/allocation-keys:
+    get:
+      tags: [CostAccounting]
+      summary: List allocation keys (admin only)
+      operationId: listCostCenterAllocationKeys
+      security:
+        - bearerAuth: [cost_centers:admin]
+      parameters:
+        - $ref: '#/components/parameters/CostCenterViewTenantId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CostCenterAllocationKey'
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+    post:
+      tags: [CostAccounting]
+      summary: Create an allocation key (admin only)
+      description: |
+        One active key per sender; receivers unique and different from the sender; shares must add up to 100 %.
+      operationId: createCostCenterAllocationKey
+      security:
+        - bearerAuth: [cost_centers:admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CostCenterAllocationKeyDto'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CostCenterIdResult'
+        '400':
+          description: Validation error, shares not 100 %, duplicate receiver, sender as receiver, unknown cost center or `viewTenantId=all`
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '409':
+          description: The sender already has an active allocation key
+  /admin/billing/cost-centers/allocation-keys/{id}:
+    post:
+      tags: [CostAccounting]
+      summary: Update an allocation key (admin only)
+      operationId: updateCostCenterAllocationKey
+      security:
+        - bearerAuth: [cost_centers:admin]
+      parameters:
+        - $ref: '#/components/parameters/CostCenterResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CostCenterAllocationKeyDto'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CostCenterIdResult'
+        '400':
+          description: Validation error, shares not 100 %, duplicate receiver, sender as receiver, unknown cost center or `viewTenantId=all`
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Allocation key not found
+        '409':
+          description: The sender already has an active allocation key
+    delete:
+      tags: [CostAccounting]
+      summary: Delete an allocation key without runs (admin only)
+      operationId: deleteCostCenterAllocationKey
+      security:
+        - bearerAuth: [cost_centers:admin]
+      parameters:
+        - $ref: '#/components/parameters/CostCenterResourceId'
+        - $ref: '#/components/parameters/CostCenterViewTenantId'
+      responses:
+        '204':
+          description: Deleted
+        '400':
+          description: '`viewTenantId=all`'
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Allocation key not found
+        '409':
+          description: The allocation key has runs; deactivate it instead
+  /admin/billing/cost-centers/allocation-keys/{id}/preview:
+    post:
+      tags: [CostAccounting]
+      summary: Preview an allocation run for a period without booking (admin only)
+      description: |
+        Base = net expense bookings of the sender in the period, including allocations it received (step ladder) and
+        excluding its own outgoing allocations. `bookedRunId` is set when the period is already allocated.
+      operationId: previewCostCenterAllocation
+      security:
+        - bearerAuth: [cost_centers:admin]
+      parameters:
+        - $ref: '#/components/parameters/CostCenterResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CostCenterAllocationPeriodDto'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CostCenterAllocationPreview'
+        '400':
+          description: Invalid period or `viewTenantId=all`
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Allocation key not found
+  /admin/billing/cost-centers/allocation-keys/{id}/run:
+    post:
+      tags: [CostAccounting]
+      summary: Book an allocation run for a period (admin only)
+      description: |
+        Books `-base` on the sender and each receiver's share (expense, origin `allocation`) on the last day of the
+        period. One booked run per key and period.
+      operationId: runCostCenterAllocation
+      security:
+        - bearerAuth: [cost_centers:admin]
+      parameters:
+        - $ref: '#/components/parameters/CostCenterResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CostCenterAllocationPeriodDto'
+      responses:
+        '201':
+          description: Booked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CostCenterAllocationRunResult'
+        '400':
+          description: Invalid period, inactive key, nothing to allocate (no expenses in the period) or `viewTenantId=all`
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Allocation key not found
+        '409':
+          description: Already allocated for the period; reverse that run first
+  /admin/billing/cost-centers/allocation-runs:
+    get:
+      tags: [CostAccounting]
+      summary: List allocation runs (admin only)
+      operationId: listCostCenterAllocationRuns
+      security:
+        - bearerAuth: [cost_centers:admin]
+      parameters:
+        - $ref: '#/components/parameters/CostCenterViewTenantId'
+        - name: keyId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        - $ref: '#/components/parameters/AccountingOffset'
+      responses:
+        '200':
+          description: OK (newest period first)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCostCenterAllocationRuns'
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+  /admin/billing/cost-centers/allocation-runs/{id}/reverse:
+    post:
+      tags: [CostAccounting]
+      summary: Reverse an allocation run (admin only)
+      description: Counter-bookings on the last day of the run's period; the period can then be allocated again.
+      operationId: reverseCostCenterAllocationRun
+      security:
+        - bearerAuth: [cost_centers:admin]
+      parameters:
+        - $ref: '#/components/parameters/CostCenterResourceId'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CostCenterWriteDto'
+      responses:
+        '204':
+          description: Reversed
+        '400':
+          description: '`viewTenantId=all`'
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Allocation run not found
+        '409':
+          description: The allocation run is already reversed
+  /admin/billing/cost-centers/{id}:
+    get:
+      tags: [CostAccounting]
+      summary: Get a cost center with parent, sub cost centers, budgets and assignment counts (admin only)
+      operationId: getCostCenter
+      security:
+        - bearerAuth: [cost_centers:admin]
+      parameters:
+        - $ref: '#/components/parameters/CostCenterResourceId'
+        - $ref: '#/components/parameters/CostCenterViewTenantId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CostCenterDetail'
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Cost center not found in the view scope
+    post:
+      tags: [CostAccounting]
+      summary: Update a cost center (admin only)
+      description: |
+        Full update: omitted `description`, `parentId`, `responsible`, `validFrom` and `validTo` are cleared; omitted
+        `kind`, `isDefault` and `active` keep their values.
+      operationId: updateCostCenter
+      security:
+        - bearerAuth: [cost_centers:admin]
+      parameters:
+        - $ref: '#/components/parameters/CostCenterResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CostCenterFieldsDto'
+      responses:
+        '200':
+          description: Updated cost center
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CostCenter'
+        '400':
+          description: Validation error, `viewTenantId=all`, invalid validity range or parent cycle
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Cost center or parent not found
+        '409':
+          description: A cost center with this number already exists
+    delete:
+      tags: [CostAccounting]
+      summary: Delete an unused cost center (admin only)
+      operationId: deleteCostCenter
+      security:
+        - bearerAuth: [cost_centers:admin]
+      parameters:
+        - $ref: '#/components/parameters/CostCenterResourceId'
+        - $ref: '#/components/parameters/CostCenterViewTenantId'
+      responses:
+        '204':
+          description: Deleted
+        '400':
+          description: '`viewTenantId=all`'
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Cost center not found
+        '409':
+          description: In use (bookings, sub cost centers, allocation keys or document lines); deactivate it instead
+  /admin/billing/cost-centers/{id}/budgets/{year}:
+    put:
+      tags: [CostAccounting]
+      summary: Set the yearly budget of a cost center (admin only)
+      operationId: upsertCostCenterBudget
+      security:
+        - bearerAuth: [cost_centers:admin]
+      parameters:
+        - $ref: '#/components/parameters/CostCenterResourceId'
+        - $ref: '#/components/parameters/CostCenterBudgetYear'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CostCenterBudgetDto'
+      responses:
+        '200':
+          description: The cost center with its budgets
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CostCenterDetail'
+        '400':
+          description: Validation error, invalid year or `viewTenantId=all`
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Cost center not found
+    delete:
+      tags: [CostAccounting]
+      summary: Delete the yearly budget of a cost center (admin only)
+      operationId: deleteCostCenterBudget
+      security:
+        - bearerAuth: [cost_centers:admin]
+      parameters:
+        - $ref: '#/components/parameters/CostCenterResourceId'
+        - $ref: '#/components/parameters/CostCenterBudgetYear'
+        - $ref: '#/components/parameters/CostCenterViewTenantId'
+      responses:
+        '204':
+          description: Deleted (also when no budget existed)
+        '400':
+          description: Invalid year or `viewTenantId=all`
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Cost center not found
 components:
   securitySchemes:
     bearerAuth:
@@ -13303,6 +14775,17 @@ components:
         `MTLS_ASSERTION_MAX_LIFETIME`). Used by browsers and behind TLS-terminating proxies. Grants full admin
         access, like the static API key.
   parameters:
+    PublicOfferingCurrency:
+      in: query
+      name: currency
+      required: false
+      schema:
+        type: string
+        example: USD
+      description: |
+        ISO 4217 code of the prices (known codes only, case-insensitive). Default: the tenant default customer currency
+        (`BILLING_DEFAULT_CURRENCY`, EUR when unset). Prices are the explicit catalog prices in the currency, otherwise
+        the EUR price at the ECB rate; offerings without either are flagged with `priceUnavailable`.
     Limit:
       in: query
       name: limit
@@ -13480,6 +14963,58 @@ components:
         type: string
         format: uuid
       description: Accounting resource ID
+    CostCenterViewTenantId:
+      in: query
+      name: viewTenantId
+      required: false
+      schema:
+        type: string
+        maxLength: 64
+      description: |
+        Cost accounting scope. Defaults to the request tenant. Another tenant id (read and write) or `all` (read-only
+        aggregation across tenants) requires the request tenant on `TENANTS_ALLOW_GLOBAL_VIEWS`; otherwise 403.
+        Writes and the assignment target list reject `all` (400). Write routes with a body take it in the body.
+    CostCenterFrom:
+      in: query
+      name: from
+      required: true
+      schema:
+        type: string
+        format: date
+      description: Range start (YYYY-MM-DD, booking date)
+    CostCenterTo:
+      in: query
+      name: to
+      required: true
+      schema:
+        type: string
+        format: date
+      description: Range end (YYYY-MM-DD, inclusive)
+    CostCenterFilterId:
+      in: query
+      name: costCenterId
+      required: false
+      schema:
+        type: string
+        description: Cost center UUID or `unassigned`
+      description: Restrict to one cost center including its sub cost centers, or `unassigned` (bookings without cost center)
+    CostCenterResourceId:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: Cost center, allocation key or allocation run ID
+    CostCenterBudgetYear:
+      in: path
+      name: year
+      required: true
+      schema:
+        type: integer
+        minimum: 2000
+        maximum: 2100
+      description: Budget year
   schemas:
     ActionCenterView:
       type: object
@@ -14417,18 +15952,43 @@ components:
         priceMonthly:
           {
             type: number,
-            description: 'Provider price per month (e.g. EUR); admins only',
+            description: "Provider price per month in EUR (converted from the catalog currency at today's rate); missing when priceUnavailable; admins only",
           }
         priceHourly:
           {
             type: number,
-            description: 'Provider price per hour (e.g. EUR); admins only',
+            description: "Provider price per hour in EUR (converted from the catalog currency at today's rate); missing when priceUnavailable; admins only",
+          }
+        currency:
+          {
+            type: string,
+            description: 'ISO 4217 currency of priceMonthly, priceHourly and customerPrice (always EUR for admins); for customers the currency of customerPrice (their billing currency)',
+          }
+        providerCurrency:
+          {
+            type: string,
+            description: 'Original catalog currency when it is not EUR (e.g. USD for DigitalOcean); admins only',
+          }
+        providerPriceMonthly:
+          {
+            type: number,
+            description: 'Original monthly catalog price in providerCurrency; admins only',
+          }
+        providerPriceHourly:
+          {
+            type: number,
+            description: 'Original hourly catalog price in providerCurrency; admins only',
+          }
+        priceUnavailable:
+          {
+            type: boolean,
+            description: 'True when the catalog is not in EUR and no exchange rate (at most 14 days old) exists; prices and customerPrice are then missing',
           }
         description: { type: string }
         customerPrice:
           {
             type: number,
-            description: 'Final net period price of the requested plan (planId) on this server type',
+            description: 'Final net period price of the requested plan (planId) on this server type, in currency (customers - their billing currency, derived from EUR; missing with priceUnavailable when no rate exists)',
           }
     ProviderLocation:
       type: object
@@ -14701,6 +16261,28 @@ components:
       properties:
         message:
           type: string
+    PublicExchangeRates:
+      type: object
+      required: [base, defaultCurrency, rates]
+      properties:
+        base: { type: string, enum: [EUR] }
+        defaultCurrency:
+          type: string
+          description: Tenant default customer currency (`BILLING_DEFAULT_CURRENCY`, EUR when unset)
+        rates:
+          type: array
+          items:
+            type: object
+            required: [currency, rate, rateDate]
+            properties:
+              currency: { type: string, example: USD }
+              rate:
+                {
+                  type: number,
+                  description: Units of the currency per 1 EUR,
+                  example: 1.0827,
+                }
+              rateDate: { type: string, format: date }
     PublicServicePlanOffering:
       type: object
       required:
@@ -14749,12 +16331,20 @@ components:
         autoRecalculatePriceDaily:
           type: boolean
           description: When true, the package may have its price recalculated nightly from the provider catalog. Checkout UIs must disclose this and the statutory withdrawal restart on change.
+        currency:
+          type: string
+          description: ISO 4217 code of all prices (`?currency=`, else the tenant default customer currency, EUR when unset)
         totalPrice:
           type: number
-          description: Customer-facing net total price (same formula as internal pricing preview; margin breakdown not exposed)
+          nullable: true
+          description: Customer-facing net total price in `currency` (same formula as internal pricing preview; margin breakdown not exposed); null with `priceUnavailable`
         totalGross:
           type: number
-          description: Customer-facing gross total price (incl. VAT)
+          nullable: true
+          description: Customer-facing gross total price (incl. VAT) in `currency`; null with `priceUnavailable`
+        priceUnavailable:
+          type: boolean
+          description: No price in `currency` (no explicit price and no exchange rate); show the plan as not available
         taxRate:
           type: number
           description: Applied VAT rate in percent for this plan
@@ -14892,6 +16482,13 @@ components:
           $ref: '#/components/schemas/DeliveryTermsPlace'
         deliveryTermsText:
           $ref: '#/components/schemas/DeliveryTermsText'
+        prices:
+          type: array
+          description: >-
+            Explicit customer prices per billing period (net) in currencies other than EUR. Currencies without one are
+            derived from the EUR customer price at the ECB rate of the day.
+          items:
+            $ref: '#/components/schemas/CatalogPriceInput'
     UpdateServicePlanDto:
       type: object
       properties:
@@ -14956,6 +16553,13 @@ components:
           $ref: '#/components/schemas/DeliveryTermsPlace'
         deliveryTermsText:
           $ref: '#/components/schemas/DeliveryTermsText'
+        prices:
+          type: array
+          description: >-
+            Explicit customer prices per billing period (net) in currencies other than EUR; replaces all of them when
+            sent (omitted keeps them). Changing them with `migrateExistingSubscriptions` migrates subscriptions too.
+          items:
+            $ref: '#/components/schemas/CatalogPriceInput'
     ServicePlanResponse:
       type: object
       description: >
@@ -14964,7 +16568,17 @@ components:
       properties:
         customerPrice:
           type: number
-          description: Final net period price (base price plus margins) for the plan's own base price.
+          nullable: true
+          description: |
+            Final net period price (base price plus margins) for the plan's own base price, in `currency`. Customers
+            get it in their billing currency (explicit per-currency price, else derived from EUR at the ECB rate);
+            null with `priceUnavailable`.
+        currency:
+          type: string
+          description: ISO 4217 code of `customerPrice` and the meter unit prices (admins and the API key - EUR, the canonical catalog currency)
+        priceUnavailable:
+          type: boolean
+          description: No price in `currency` (no explicit price and no exchange rate); the plan cannot be ordered right now
         inventoryArticles:
           type: array
           nullable: true
@@ -15047,6 +16661,19 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AttachedMeterResponse'
+        prices:
+          type: array
+          description: Admins only - explicit customer prices per period (net) in currencies other than EUR
+          items:
+            $ref: '#/components/schemas/CatalogPrice'
+        currencyPrices:
+          type: array
+          description: >-
+            Admins only - effective customer price per relevant currency (explicit currencies plus the tenant's
+            currencies in use): explicit, or derived from the EUR `customerPrice` at today's ECB rate (null without a
+            rate). Empty for EUR-only tenants.
+          items:
+            $ref: '#/components/schemas/CatalogCurrencyPrice'
     AvailabilityCheckDto:
       type: object
       required: [serviceTypeId, region, serverType]
@@ -15272,7 +16899,10 @@ components:
           $ref: '#/components/schemas/WithdrawalResult'
         periodTotalPrice:
           type: number
-          description: Total gross price charged per billing period for this subscription
+          description: Total gross price charged per billing period for this subscription, in `currency`
+        currency:
+          type: string
+          description: ISO 4217 code the subscription bills in (snapshot of the customer currency at order time; EUR default)
         meters:
           type: array
           description: Plan- and addon-scoped meter summaries for the current billing period
@@ -15880,7 +17510,10 @@ components:
         retryAfter: { type: string, format: date-time, nullable: true }
         periodTotalPrice:
           type: number
-          description: Total gross price charged per billing period for this backorder
+          description: Total gross price charged per billing period for this backorder, in `currency`
+        currency:
+          type: string
+          description: ISO 4217 code the backorder will bill in (the customer's billing currency; EUR default)
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
     BackorderRetryDto:
@@ -15919,12 +17552,17 @@ components:
             properties:
               addonId: { type: string, format: uuid }
               name: { type: string }
-              periodPrice: { type: number }
+              periodPrice: { type: number, nullable: true }
               invalid:
                 {
                   type: boolean,
                   description: When true,
                   the addon is incompatible with the selected provider and excluded from totals,
+                }
+              unavailable:
+                {
+                  type: boolean,
+                  description: No price in the customer currency; excluded from totals (the preview has priceUnavailable),
                 }
         addonsTotal: { type: number, description: Sum of addon period prices }
         grandTotal:
@@ -15946,6 +17584,15 @@ components:
             enum: [standard, reduced],
             description: Plan VAT category used for this preview,
           }
+        currency:
+          type: string
+          description: |
+            ISO 4217 code of all amounts: the ordering customer's billing currency (explicit per-currency prices, else
+            derived from EUR at the ECB rate; a live server type price is always derived). EUR customers get the EUR
+            prices unchanged.
+        priceUnavailable:
+          type: boolean
+          description: The plan or a selected addon has no price in `currency` (left out of the totals); the order cannot be placed right now
     AddonResponse:
       type: object
       required:
@@ -15985,6 +17632,18 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AttachedMeterResponse'
+        prices:
+          type: array
+          description: Explicit base prices in currencies other than EUR (the EUR price is `basePrice`)
+          items:
+            $ref: '#/components/schemas/CatalogPrice'
+        currencyPrices:
+          type: array
+          description: >-
+            Effective base price per relevant currency (explicit or derived from `basePrice` at today's ECB rate, null
+            without a rate); empty without a base price or for EUR-only tenants
+          items:
+            $ref: '#/components/schemas/CatalogCurrencyPrice'
     PlanAddonOption:
       type: object
       required:
@@ -16008,7 +17667,16 @@ components:
         priceIntervalType:
           { type: string, enum: [hour, day, month, year], nullable: true }
         priceIntervalValue: { type: integer, nullable: true }
-        periodPrice: { type: number }
+        periodPrice:
+          type: number
+          nullable: true
+          description: Price for the plan's billing period in `currency` (`basePrice` is also in `currency`); null with `priceUnavailable`
+        currency:
+          type: string
+          description: ISO 4217 code of the prices (the customer's billing currency; EUR for admins)
+        priceUnavailable:
+          type: boolean
+          description: No price in `currency`; the addon cannot be ordered right now
         orderFields:
           type: array
           items:
@@ -16047,6 +17715,11 @@ components:
         priceIntervalType: { type: string, enum: [hour, day, month, year] }
         priceIntervalValue: { type: integer, minimum: 1 }
         isActive: { type: boolean }
+        prices:
+          type: array
+          description: Explicit base prices in currencies other than EUR (others are derived from `basePrice`)
+          items:
+            $ref: '#/components/schemas/CatalogPriceInput'
     UpdateAddonDto:
       type: object
       properties:
@@ -16066,6 +17739,11 @@ components:
           { type: string, enum: [hour, day, month, year], nullable: true }
         priceIntervalValue: { type: integer, nullable: true }
         isActive: { type: boolean }
+        prices:
+          type: array
+          description: Explicit base prices in currencies other than EUR; replaces all of them when sent (omitted keeps them)
+          items:
+            $ref: '#/components/schemas/CatalogPriceInput'
     TaxPreviewRequest:
       type: object
       properties:
@@ -16216,8 +17894,55 @@ components:
         autoBillingEnabled: { type: boolean }
         hasPaymentMethodOnFile: { type: boolean }
         supportsAutoPayment: { type: boolean }
+        billingCurrency:
+          type: string
+          nullable: true
+          description: |
+            Stored billing currency (ISO 4217); set on every profile (existing: EUR, new: the tenant default `BILLING_DEFAULT_CURRENCY` at creation). null only as a fallback to the tenant default.
+            Changed only via `PUT /customer-profile/currency` (admins: `PUT /admin/billing/customer-profiles/{id}/currency`).
+        effectiveCurrency:
+          type: string
+          description: Currency the customer is billed and priced in (stored value, else tenant default, else EUR)
+        currencyChangeable:
+          type: boolean
+          description: The billing currency can be changed now (nothing open). Not set on update responses of admins.
+        currencyBlockers:
+          type: array
+          description: Open business that keeps the currency fixed (empty when changeable)
+          items:
+            $ref: '#/components/schemas/CustomerCurrencyBlocker'
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
+    CustomerCurrencyBlocker:
+      type: object
+      required: [reason, count]
+      properties:
+        reason:
+          type: string
+          enum: [subscriptions, open_positions, invoices, offers, promotions]
+          description: |
+            subscriptions: not ended; open_positions: not billed yet; invoices: issued with a balance due (incl. credit);
+            offers: sent and awaiting an answer, or accepted with lines not fulfilled; promotions: active credit left
+        count: { type: integer }
+    UpdateCustomerBillingCurrencyDto:
+      type: object
+      properties:
+        currency:
+          type: string
+          nullable: true
+          example: USD
+          description: Known ISO 4217 code (case-insensitive); null or empty stores the current tenant default
+    CustomerCurrencyChangeBlocked:
+      type: object
+      required: [statusCode, message, blockers]
+      properties:
+        statusCode: { type: integer, example: 409 }
+        error: { type: string, example: Conflict }
+        message: { type: string }
+        blockers:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerCurrencyBlocker'
     AutoBillingSetupResponse:
       type: object
       required: [setupUrl]
@@ -16254,6 +17979,8 @@ components:
             nullable: true,
             description: Balance due; negative when the invoice carries a customer credit (overpayment / credit notes),
           }
+        currency:
+          { type: string, description: ISO 4217 code of balance and totalGross }
         paymentReference:
           {
             type: string,
@@ -16300,6 +18027,9 @@ components:
               ],
             nullable: true,
           }
+        belowMinimumPayment:
+          type: boolean
+          description: Open balance above zero but below `BILLING_MIN_CHECKOUT_PAYMENT_AMOUNT` (EUR; other invoice currencies compared at today's rate, unconverted without a rate). `canPay` is false then.
         dunningLevel:
           type: integer
           description: Highest dunning notice level issued (0 = none)
@@ -16391,6 +18121,9 @@ components:
               ],
             nullable: true,
           }
+        belowMinimumPayment:
+          type: boolean
+          description: Open balance above zero but below `BILLING_MIN_CHECKOUT_PAYMENT_AMOUNT` (EUR; other invoice currencies compared at today's rate, unconverted without a rate). `canPay` is false then.
     InvoiceLineItemResponse:
       type: object
       properties:
@@ -16433,7 +18166,14 @@ components:
         openOverdueTotal:
           type: number
           minimum: 0
-          description: Sum of balances due for those invoices
+          description: Sum of balances due for those invoices in `currency` (today's rate; balances without a rate are left out)
+        currency:
+          type: string
+          description: ISO 4217 code of `openOverdueTotal` and `unbilledTotal` (the tenant's functional currency)
+        unconverted:
+          type: array
+          description: Amounts left out of the totals (no exchange rate)
+          items: { $ref: '#/components/schemas/FxUnconvertedAmount' }
         billingDayOfMonth:
           type: integer
           minimum: 1
@@ -16442,11 +18182,14 @@ components:
         unbilledTotal:
           type: number
           minimum: 0
-          description: Total amount of unbilled open positions (to be invoiced on the next billing day)
+          description: Total amount of unbilled open positions (to be invoiced on the next billing day; EUR, shown in `currency` at today's rate)
         minCheckoutPaymentAmount:
           type: number
           exclusiveMinimum: 0
-          description: Minimum balance due required for Checkout or saved payment method charges
+          description: Minimum balance due required for Checkout or saved payment method charges, in `minCheckoutPaymentCurrency`
+        minCheckoutPaymentCurrency:
+          type: string
+          description: ISO 4217 code of `minCheckoutPaymentAmount` (always EUR; balances in other currencies are compared at today's rate)
         historyCount:
           type: integer
           minimum: 0
@@ -16457,6 +18200,7 @@ components:
         - billingDayOfMonth
         - unbilledTotal
         - minCheckoutPaymentAmount
+        - minCheckoutPaymentCurrency
     UsageSummary:
       type: object
       properties:
@@ -16540,6 +18284,18 @@ components:
         isActive: { type: boolean }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
+        prices:
+          type: array
+          description: Explicit default unit prices (net) in currencies other than EUR
+          items:
+            $ref: '#/components/schemas/CatalogPrice'
+        currencyPrices:
+          type: array
+          description: >-
+            Effective default unit price per relevant currency (explicit or derived from EUR at today's ECB rate, null
+            without a rate); empty for EUR-only tenants
+          items:
+            $ref: '#/components/schemas/CatalogCurrencyPrice'
     CreateMeterDto:
       type: object
       required: [key, name, aggregator, defaultUnitPriceNet]
@@ -16556,6 +18312,11 @@ components:
         defaultUnitPriceNet: { type: number }
         defaultIncludedUsage: { type: number, minimum: 0 }
         isActive: { type: boolean }
+        prices:
+          type: array
+          description: Explicit default unit prices (net) in currencies other than EUR (others are derived from EUR)
+          items:
+            $ref: '#/components/schemas/CatalogPriceInput'
     UpdateMeterDto:
       type: object
       properties:
@@ -16570,6 +18331,11 @@ components:
         defaultUnitPriceNet: { type: number }
         defaultIncludedUsage: { type: number, minimum: 0 }
         isActive: { type: boolean }
+        prices:
+          type: array
+          description: Explicit default unit prices (net) in currencies other than EUR; replaces all of them when sent
+          items:
+            $ref: '#/components/schemas/CatalogPriceInput'
     AttachMeterDto:
       type: object
       required: [meterId]
@@ -16577,11 +18343,25 @@ components:
         meterId: { type: string, format: uuid }
         unitPriceNet: { type: number, nullable: true }
         includedUsage: { type: number, nullable: true, minimum: 0 }
+        prices:
+          type: array
+          description: >-
+            Explicit unit prices (net) of this override in currencies other than EUR; only with an own `unitPriceNet`
+            (400 otherwise)
+          items:
+            $ref: '#/components/schemas/CatalogPriceInput'
     UpdateAttachedMeterDto:
       type: object
       properties:
         unitPriceNet: { type: number, nullable: true }
         includedUsage: { type: number, nullable: true, minimum: 0 }
+        prices:
+          type: array
+          description: >-
+            Explicit unit prices (net) of this override in currencies other than EUR; replaces all of them when sent.
+            Clearing `unitPriceNet` removes them (the meter's prices apply again).
+          items:
+            $ref: '#/components/schemas/CatalogPriceInput'
     AttachedMeterResponse:
       type: object
       required:
@@ -16599,6 +18379,17 @@ components:
           required,
         ]
       properties:
+        attachmentId:
+          type: string
+          format: uuid
+          description: Id of the link row (plan / service type / addon meter); target of the override's currency prices
+        prices:
+          type: array
+          description: >-
+            Explicit unit prices (net) of the override in currencies other than EUR (only with an own unit price;
+            without one the meter's prices apply)
+          items:
+            $ref: '#/components/schemas/CatalogPrice'
         meterId: { type: string, format: uuid }
         key: { type: string }
         name: { type: string }
@@ -16628,6 +18419,15 @@ components:
           description: |
             True when listed on a plan but sourced from the plan's service type
             (not a direct plan attachment).
+        currency:
+          type: string
+          description: |
+            Customer-facing plan / addon meter lists: ISO 4217 code of the unit prices (the customer's billing
+            currency; explicit per-currency prices of the meter or the override row, else derived from EUR). Without a
+            price in it the unit prices are null and `priceUnavailable` is set. Admin lists are EUR.
+        priceUnavailable:
+          type: boolean
+          description: No unit price in `currency`; the unit prices are null
     SubscriptionMeterSummary:
       type: object
       required:
@@ -16662,6 +18462,12 @@ components:
         aggregatedValue: { type: number }
         billableValue: { type: number, minimum: 0 }
         estimatedChargeNet: { type: number }
+        currency:
+          type: string
+          description: ISO 4217 code of effectiveUnitPriceNet and estimatedChargeNet (the subscription currency)
+        priceUnavailable:
+          type: boolean
+          description: No unit price in the subscription currency right now (no exchange rate); the amounts are 0
         entryCount: { type: integer }
         periodStart: { type: string, format: date-time, nullable: true }
         periodEnd: { type: string, format: date-time, nullable: true }
@@ -16739,20 +18545,209 @@ components:
       type: object
       properties:
         id: { type: string, format: uuid }
+    CurrencyCode:
+      type: string
+      description: >-
+        Known ISO 4217 currency code (active currencies; no funds, metals, SDR or test codes). Input is trimmed and
+        upper-cased first (`usd` is accepted as `USD`); any other code is rejected with 400. Where the currency is
+        optional, a missing value means EUR. Documents stored with other codes before this rule stay readable.
+      example: EUR
+      enum:
+        [
+          AED,
+          AFN,
+          ALL,
+          AMD,
+          ANG,
+          AOA,
+          ARS,
+          AUD,
+          AWG,
+          AZN,
+          BAM,
+          BBD,
+          BDT,
+          BGN,
+          BHD,
+          BIF,
+          BMD,
+          BND,
+          BOB,
+          BRL,
+          BSD,
+          BTN,
+          BWP,
+          BYN,
+          BZD,
+          CAD,
+          CDF,
+          CHF,
+          CLP,
+          CNY,
+          COP,
+          CRC,
+          CUP,
+          CVE,
+          CZK,
+          DJF,
+          DKK,
+          DOP,
+          DZD,
+          EGP,
+          ERN,
+          ETB,
+          EUR,
+          FJD,
+          FKP,
+          GBP,
+          GEL,
+          GHS,
+          GIP,
+          GMD,
+          GNF,
+          GTQ,
+          GYD,
+          HKD,
+          HNL,
+          HTG,
+          HUF,
+          IDR,
+          ILS,
+          INR,
+          IQD,
+          IRR,
+          ISK,
+          JMD,
+          JOD,
+          JPY,
+          KES,
+          KGS,
+          KHR,
+          KMF,
+          KPW,
+          KRW,
+          KWD,
+          KYD,
+          KZT,
+          LAK,
+          LBP,
+          LKR,
+          LRD,
+          LSL,
+          LYD,
+          MAD,
+          MDL,
+          MGA,
+          MKD,
+          MMK,
+          MNT,
+          MOP,
+          MRU,
+          MUR,
+          MVR,
+          MWK,
+          MXN,
+          MYR,
+          MZN,
+          NAD,
+          NGN,
+          NIO,
+          NOK,
+          NPR,
+          NZD,
+          OMR,
+          PAB,
+          PEN,
+          PGK,
+          PHP,
+          PKR,
+          PLN,
+          PYG,
+          QAR,
+          RON,
+          RSD,
+          RUB,
+          RWF,
+          SAR,
+          SBD,
+          SCR,
+          SDG,
+          SEK,
+          SGD,
+          SHP,
+          SLE,
+          SOS,
+          SRD,
+          SSP,
+          STN,
+          SVC,
+          SYP,
+          SZL,
+          THB,
+          TJS,
+          TMT,
+          TND,
+          TOP,
+          TRY,
+          TTD,
+          TWD,
+          TZS,
+          UAH,
+          UGX,
+          USD,
+          UYU,
+          UZS,
+          VES,
+          VND,
+          VUV,
+          WST,
+          XAF,
+          XCD,
+          XCG,
+          XOF,
+          XPF,
+          YER,
+          ZAR,
+          ZMW,
+          ZWG,
+        ]
+    FxUnconvertedAmount:
+      type: object
+      description: Amount left out of converted report figures because no exchange rate (at most 14 days old) exists for its date; amount in the original currency.
+      required: [currency, amount]
+      properties:
+        currency:
+          { type: string, description: ISO 4217 code of the original amount }
+        amount: { type: number }
     AdminBillingSummaryResponse:
       type: object
       properties:
         subscriptionsCount: { type: integer, minimum: 0 }
         activeSubscriptionsCount: { type: integer, minimum: 0 }
         openOverdueCount: { type: integer, minimum: 0 }
-        openOverdueTotal: { type: number, minimum: 0 }
-        unbilledTotal: { type: number, minimum: 0 }
+        openOverdueTotal:
+          type: number
+          minimum: 0
+          description: Open balance in `currency` (today's rate)
+        unbilledTotal:
+          type: number
+          minimum: 0
+          description: Unbilled usage (EUR) in `currency` (today's rate)
+        currency:
+          type: string
+          description: ISO 4217 code of the amounts (the tenant's functional currency)
+        unconverted:
+          type: array
+          description: Amounts left out of the totals (no exchange rate)
+          items: { $ref: '#/components/schemas/FxUnconvertedAmount' }
       required:
         - subscriptionsCount
         - activeSubscriptionsCount
         - openOverdueCount
         - openOverdueTotal
         - unbilledTotal
+        - currency
+        - unconverted
     SubscriptionsSummaryResponse:
       type: object
       description: Catalog counts for the current user (not limited to the loaded list page)
@@ -16889,11 +18884,40 @@ components:
           print.inventory_labels,
           print.inventory_movement,
           print.project_time_report,
+          print.invoice_document,
+          print.dunning_notice,
+          print.collection_case_file,
+          print.offer_document,
+          print.supplier_invoice_document,
+          export.datev_download,
+          export.accounting,
+          export.accounting_vat_return,
+          print.accounting_receipt,
+          print.accounting_import_file,
+          export.cost_center_journal,
         ]
       description: |
         `document.send`: send an invoice, credit note, offer or dunning notice to the customer (email or letter);
         `print.inventory_labels`: label / property sticker PDF; `print.inventory_movement`: inventory movement
-        document PDF; `print.project_time_report`: project time report PDF.
+        document PDF; `print.project_time_report`: project time report PDF; `print.invoice_document`: admin copy of
+        an invoice PDF, credit note, time report or e-invoice XML; `print.dunning_notice`: dunning notice PDF;
+        `print.collection_case_file`: collection case file (PDF or JSON); `print.offer_document`: offer PDF;
+        `print.supplier_invoice_document`: stored supplier invoice document; `export.datev_download`: stored DATEV
+        export ZIP; `export.accounting`: accounting export (journal / trial balance CSV, GDPdU, FEC, SAF-T, XAF);
+        `export.accounting_vat_return`: VAT return CSV; `print.accounting_receipt`: booking receipt;
+        `print.accounting_import_file`: original bank / processor statement file of an import;
+        `export.cost_center_journal`: cost center journal CSV. The `export.accounting`,
+        `export.accounting_vat_return` and `export.cost_center_journal` files are also archived in the file explorer
+        (`export/accounting`, `export/cost-centers`). Acting on a job needs `spooler:admin` plus the domain scope of
+        the route that created it.
+    SpoolViewTenantDto:
+      type: object
+      additionalProperties: false
+      properties:
+        viewTenantId:
+          type: string
+          maxLength: 64
+          description: Viewed tenant of a spooled download (another tenant needs TENANTS_ALLOW_GLOBAL_VIEWS)
     SpoolJobStatus:
       type: string
       enum: [queued, processing, completed, failed, cancelled]
@@ -18105,9 +20129,19 @@ components:
         expenseGross: { type: number }
     AdminOverviewTenant:
       type: object
-      required: [tenantId, metrics, series]
+      required: [tenantId, currency, unconverted, metrics, series]
       properties:
         tenantId: { type: string }
+        currency:
+          type: string
+          description: ISO 4217 code of the money figures (the tenant's functional currency). Open amounts convert at today's rate, revenue and expenses at their document dates.
+        unconverted:
+          type: array
+          description: Amounts left out of the money figures (no exchange rate)
+          items: { $ref: '#/components/schemas/FxUnconvertedAmount' }
+        revenueInViewerCurrency:
+          type: number
+          description: Only on `tenants` rows of `scope=all`; `metrics.revenueInPeriod` in the viewer's functional currency (the currency of `combined`), so tenants with different currencies can be compared.
         metrics:
           $ref: '#/components/schemas/AdminOverviewMetrics'
         series:
@@ -18128,9 +20162,14 @@ components:
             $ref: '#/components/schemas/AdminOverviewTenant'
         combined:
           type: object
-          description: Sum over `tenants`
-          required: [metrics, series]
+          description: Sum over `tenants`, in the viewer's (request tenant's) functional currency for `scope=all`
+          required: [currency, unconverted, metrics, series]
           properties:
+            currency:
+              { type: string, description: ISO 4217 code of the money figures }
+            unconverted:
+              type: array
+              items: { $ref: '#/components/schemas/FxUnconvertedAmount' }
             metrics:
               $ref: '#/components/schemas/AdminOverviewMetrics'
             series:
@@ -18146,6 +20185,13 @@ components:
             $ref: '#/components/schemas/BillingStatisticsSeriesPoint'
         totalGross: { type: number }
         paidCount: { type: integer }
+        currency:
+          type: string
+          description: ISO 4217 code of the amounts (functional currency; invoices converted at their issue date)
+        unconverted:
+          type: array
+          description: Gross left out (no exchange rate)
+          items: { $ref: '#/components/schemas/FxUnconvertedAmount' }
         from: { type: string, format: date }
         to: { type: string, format: date }
         groupBy: { type: string, enum: [day, month] }
@@ -18171,6 +20217,14 @@ components:
           items:
             $ref: '#/components/schemas/BillingStatisticsByProductItem'
         totalGross: { type: number }
+        currency:
+          {
+            type: string,
+            description: ISO 4217 code of the amounts (functional currency),
+          }
+        unconverted:
+          type: array
+          items: { $ref: '#/components/schemas/FxUnconvertedAmount' }
         from: { type: string, format: date }
         to: { type: string, format: date }
     BillingStatisticsByCountryItem:
@@ -18197,7 +20251,18 @@ components:
         collectionWrittenOff: { type: number }
     BillingStatisticsDunning:
       type: object
-      required: [series, totals, byLevel, levelCount, from, to, groupBy]
+      required:
+        [
+          series,
+          totals,
+          byLevel,
+          levelCount,
+          currency,
+          unconverted,
+          from,
+          to,
+          groupBy,
+        ]
       properties:
         series:
           type: array
@@ -18227,6 +20292,13 @@ components:
               count: { type: integer }
               amount: { type: number, description: Open principal }
         levelCount: { type: integer }
+        currency:
+          type: string
+          description: ISO 4217 code of every amount (functional currency; settlements at their date, open balances at today's rate)
+        unconverted:
+          type: array
+          description: Amounts left out (no exchange rate)
+          items: { $ref: '#/components/schemas/FxUnconvertedAmount' }
         from: { type: string, format: date }
         to: { type: string, format: date }
         groupBy: { type: string, enum: [day, month] }
@@ -18238,6 +20310,14 @@ components:
           items:
             $ref: '#/components/schemas/BillingStatisticsByCountryItem'
         totalGross: { type: number }
+        currency:
+          {
+            type: string,
+            description: ISO 4217 code of the amounts (functional currency),
+          }
+        unconverted:
+          type: array
+          items: { $ref: '#/components/schemas/FxUnconvertedAmount' }
         from: { type: string, format: date }
         to: { type: string, format: date }
     ManualInvoiceLineItemDto:
@@ -18253,6 +20333,13 @@ components:
         quantity: { type: number }
         unitPriceNet: { type: number }
         taxCategory: { type: string, enum: [standard, reduced] }
+        costCenterId:
+          type: string
+          format: uuid
+          nullable: true
+          description: |
+            Cost accounting (internal, never printed): explicit cost center of this line; overrides the defaults chain.
+            Must belong to the invoice's tenant (400 `Unknown cost center` otherwise).
     VoidInvoiceDto:
       type: object
       properties:
@@ -18274,7 +20361,7 @@ components:
           minItems: 1
           items:
             $ref: '#/components/schemas/ManualInvoiceLineItemDto'
-        currency: { type: string }
+        currency: { $ref: '#/components/schemas/CurrencyCode', default: EUR }
         note:
           $ref: '#/components/schemas/DocumentNote'
     UpdateManualInvoiceDto:
@@ -18345,6 +20432,10 @@ components:
                 type: boolean,
                 description: 'Voided and the credit note not sent yet',
               }
+            lineCostCenterIds:
+              type: array
+              description: Cost accounting (admin only) - explicit cost center per line item, in line order (null = defaults chain)
+              items: { type: string, format: uuid, nullable: true }
     AdminCustomerProfileListItem:
       type: object
       properties:
@@ -18357,6 +20448,13 @@ components:
         company: { type: string, nullable: true }
         email: { type: string, format: email, nullable: true }
         country: { type: string, nullable: true }
+        billingCurrency:
+          type: string
+          nullable: true
+          description: Stored billing currency; null = tenant default
+        effectiveCurrency:
+          type: string
+          description: Currency the customer is billed in (stored value, else tenant default, else EUR)
         isComplete: { type: boolean }
         stripeCustomerId: { type: string, nullable: true }
         trustScore: { type: integer, nullable: true }
@@ -18575,6 +20673,13 @@ components:
             nullable: true,
             description: Stock article bought with this line (booked to inventory; valuation of the putaway),
           }
+        costCenterId:
+          type: string
+          format: uuid
+          nullable: true
+          description: |
+            Cost accounting (internal): explicit cost center of this line, overriding the article / supplier default.
+            Must belong to the supplier's tenant (400 `Unknown cost center` otherwise).
     CreateSupplierInvoiceDto:
       type: object
       required: [supplierId, lineItems]
@@ -18589,7 +20694,7 @@ components:
           }
         issueDate: { type: string, format: date }
         dueDate: { type: string, format: date }
-        currency: { type: string, default: EUR }
+        currency: { $ref: '#/components/schemas/CurrencyCode', default: EUR }
         lineItems:
           type: array
           minItems: 1
@@ -18658,6 +20763,13 @@ components:
         capitalizeAsAsset: { type: boolean }
         assetUsefulLifeMonths: { type: integer, nullable: true }
         inventoryArticleId: { type: string, format: uuid, nullable: true }
+        costCenterId:
+          {
+            type: string,
+            format: uuid,
+            nullable: true,
+            description: Explicit cost center of the line (cost accounting; null = defaults chain),
+          }
     SupplierInvoiceDetailResponse:
       type: object
       properties:
@@ -18741,6 +20853,13 @@ components:
         paidCount: { type: integer }
         paidGross: { type: number }
         draftCount: { type: integer }
+        currency:
+          type: string
+          description: ISO 4217 code of the amounts (functional currency; gross at the document date, open balances at today's rate)
+        unconverted:
+          type: array
+          description: Amounts left out (no exchange rate)
+          items: { $ref: '#/components/schemas/FxUnconvertedAmount' }
         series:
           type: array
           items:
@@ -19045,7 +21164,7 @@ components:
             description: 'Required for capped / fixed; ignored for hourly',
           }
         targetHours: { type: number, nullable: true }
-        currency: { type: string }
+        currency: { $ref: '#/components/schemas/CurrencyCode', default: EUR }
     UpdateAdminProjectDto:
       type: object
       properties:
@@ -19066,7 +21185,7 @@ components:
             description: 'Required for capped / fixed; after the first bill it cannot drop below the billed amount',
           }
         targetHours: { type: number, nullable: true }
-        currency: { type: string }
+        currency: { $ref: '#/components/schemas/CurrencyCode' }
     BillProjectTimeResponse:
       type: object
       required: [invoiceId, billedMinutes, amountNet]
@@ -19369,16 +21488,31 @@ components:
         redemptionContext: { type: string, enum: [new, existing] }
         subscriptionId: { type: string, format: uuid }
         benefitStartsAt: { type: string, format: date-time }
+        currency:
+          type: string
+          description: >-
+            Optional - the `currency` of the validation response. 400 when the subscription is billed in another
+            currency (fixed-amount credit is bound to the currency it is redeemed in and never converted).
     PromotionValidationResponseDto:
       type: object
       properties:
         valid: { type: boolean }
-        message: { type: string }
+        message:
+          type: string
+          description: >-
+            Why the code is invalid; also set when a fixed amount has no price in the customer currency (no explicit
+            amount and no exchange rate)
         code: { type: string }
         promotionName: { type: string }
         advantageSummary: { type: string }
-        amountNet: { type: number }
-        currency: { type: string }
+        amountNet:
+          type: number
+          description: Fixed-amount promotions - the amount (net) in `currency` (explicit amount or derived from EUR)
+        currency:
+          type: string
+          description: >-
+            Fixed-amount promotions - currency the code would be redeemed in (the subscription's currency, else the
+            customer's billing currency; EUR by default)
         days: { type: integer }
         periods: { type: integer }
         benefitStartsAt: { type: string, format: date-time }
@@ -19407,7 +21541,7 @@ components:
         currency:
           {
             type: string,
-            description: Currency of `amountNet`; only for fixed-amount advantages,
+            description: "Currency of `amountNet` and `remainingMonetaryNet`; only for fixed-amount advantages. The currency the redemption was redeemed in (its subscription's; EUR for older redemptions); the credit is only used for charges in this currency",
           }
         days:
           {
@@ -19454,6 +21588,18 @@ components:
         redemptionCount: { type: integer }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
+        prices:
+          type: array
+          description: Fixed-amount promotions - explicit amounts (net) in currencies other than EUR
+          items:
+            $ref: '#/components/schemas/CatalogPrice'
+        currencyPrices:
+          type: array
+          description: >-
+            Fixed-amount promotions - effective amount per relevant currency (explicit or derived from EUR at today's
+            ECB rate, null without a rate); empty for other advantage types and EUR-only tenants
+          items:
+            $ref: '#/components/schemas/CatalogCurrencyPrice'
     PaginatedAdminPromotionsResponseDto:
       type: object
       properties:
@@ -19503,7 +21649,7 @@ components:
         name: { type: string }
         projectDescription: { type: string }
         hourlyRateNet: { type: number, minimum: 0 }
-        currency: { type: string }
+        currency: { $ref: '#/components/schemas/CurrencyCode', default: EUR }
         targetHours: { type: number }
         pricingModel: { $ref: '#/components/schemas/ProjectPricingModel' }
         priceLimitNet:
@@ -19518,7 +21664,7 @@ components:
       required: [userId, lineItems]
       properties:
         userId: { type: string, format: uuid }
-        currency: { type: string }
+        currency: { $ref: '#/components/schemas/CurrencyCode', default: EUR }
         expiresAt: { type: string, format: date-time }
         billToOpenPositions: { type: boolean }
         lineItems:
@@ -19712,6 +21858,13 @@ components:
         declinedCount: { type: integer }
         expiredCount: { type: integer }
         revokedCount: { type: integer }
+        currency:
+          type: string
+          description: ISO 4217 code of `pendingGross` (today's rate) and `acceptedGross` (rate at acceptance), the functional currency
+        unconverted:
+          type: array
+          description: Gross left out (no exchange rate)
+          items: { $ref: '#/components/schemas/FxUnconvertedAmount' }
         series:
           type: array
           items:
@@ -19813,6 +21966,14 @@ components:
           type: array
           items: { type: string, format: uuid }
         subscriptionEligibility: { type: string, enum: [new, existing, both] }
+        prices:
+          type: array
+          description: >-
+            Fixed-amount promotions only (400 for other advantage types) - explicit amounts (net) in currencies other
+            than EUR; replaces all of them when sent. Other currencies are derived from `advantageConfig.amountNet` at
+            the ECB rate of the redemption day. Switching to another advantage type removes them.
+          items:
+            $ref: '#/components/schemas/CatalogPriceInput'
     UpdateAdminPromotionDto:
       allOf:
         - $ref: '#/components/schemas/CreateAdminPromotionDto'
@@ -20130,7 +22291,7 @@ components:
         supplierArticleNumber: { type: string, nullable: true }
         purchasePriceNet: { type: number, nullable: true }
         salesPriceNet: { type: number, nullable: true }
-        currency: { type: string }
+        currency: { $ref: '#/components/schemas/CurrencyCode', default: EUR }
         taxCategory: { type: string, enum: [standard, reduced] }
         reorderPoint: { type: number, nullable: true }
         reorderQuantity: { type: number, nullable: true }
@@ -20670,7 +22831,12 @@ components:
         startDate:
           { type: string, format: date, description: Bookkeeping start }
         fiscalYearStartMonth: { type: integer, minimum: 1, maximum: 12 }
-        functionalCurrency: { type: string }
+        functionalCurrency:
+          type: string
+          description: Ledger currency; all tenants sharing the books use the same one (enforced on settings writes, postings are blocked while they differ)
+        vatCurrency:
+          type: string
+          description: Currency VAT returns are filed in (EUR for euro countries; CHF for CH/LI, GBP, NOK, ISK, CZK, DKK, HUF, PLN, RON, SEK; otherwise the functional currency). Journal amounts are converted into it when it differs from the functional currency.
         vatReturnPeriod: { type: string, enum: [month, quarter, year] }
         features:
           type: array
@@ -20970,7 +23136,7 @@ components:
       type: object
       required: [currency, rateDate, rate]
       properties:
-        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        currency: { $ref: '#/components/schemas/CurrencyCode' }
         rateDate: { type: string, format: date }
         rate:
           {
@@ -20986,6 +23152,104 @@ components:
           items:
             $ref: '#/components/schemas/AccountingFxRate'
         total: { type: integer }
+    CatalogPriceInput:
+      type: object
+      description: >-
+        Explicit price of a catalog item in a currency other than EUR (the EUR price stays on the item). Known ISO 4217
+        codes only (case-insensitive), not EUR, each currency once; amount at least 0 with at most the currency's
+        decimal places (meter unit prices two more, at most 4).
+      required: [currency, amount]
+      properties:
+        currency: { type: string, example: USD }
+        amount: { type: number, minimum: 0 }
+    CatalogPrice:
+      type: object
+      required: [currency, amount]
+      properties:
+        currency: { type: string, example: USD }
+        amount: { type: number }
+    CatalogCurrencyPrice:
+      type: object
+      description: >-
+        Effective price of an item in one currency: `explicit` (set by hand) or `derived` (EUR price times the ECB rate
+        of today, rounded to the currency's minor units). `amount` and `source` are null when the price would be
+        derived but no rate of at most 14 days exists.
+      required: [currency, amount, source]
+      properties:
+        currency: { type: string }
+        amount: { type: number, nullable: true }
+        source: { type: string, enum: [explicit, derived], nullable: true }
+        rate:
+          {
+            type: number,
+            description: 'Derived only: units of `currency` per 1 EUR',
+          }
+        rateDate:
+          {
+            type: string,
+            format: date,
+            description: 'Derived only: date of the rate',
+          }
+    CatalogPricePreviewResponse:
+      type: object
+      required: [eurAmount, items]
+      properties:
+        eurAmount: { type: number }
+        items:
+          type: array
+          description: Requested currencies plus the currencies in use by the tenant (never EUR), sorted by code
+          items:
+            $ref: '#/components/schemas/CatalogCurrencyPrice'
+    ExchangeRateCurrencyStatus:
+      type: object
+      required:
+        [currency, documentCount, rate, rateDate, source, hasCurrentRate]
+      properties:
+        currency: { type: string, description: ISO 4217 code }
+        documentCount:
+          type: integer
+          description: Invoices, supplier invoices, offers and projects of the tenant in this currency
+        rate:
+          type: number
+          nullable: true
+          description: Latest rate (units per 1 EUR) of at most 14 days before today
+        rateDate: { type: string, format: date, nullable: true }
+        source: { type: string, enum: [ecb, manual], nullable: true }
+        hasCurrentRate: { type: boolean }
+    ExchangeRatesOverview:
+      type: object
+      required:
+        [
+          functionalCurrency,
+          currencies,
+          missingCurrencies,
+          latestEcbRateDate,
+          canEdit,
+        ]
+      properties:
+        functionalCurrency:
+          {
+            type: string,
+            description: Functional currency of the request tenant,
+          }
+        currencies:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExchangeRateCurrencyStatus'
+        missingCurrencies:
+          type: array
+          items: { type: string }
+          description: Currencies of `currencies` without a current rate
+        latestEcbRateDate:
+          type: string
+          format: date
+          nullable: true
+          description: Date of the latest stored ECB rate (installation-wide)
+        canEdit:
+          type: boolean
+          description: >-
+            Whether the request tenant may set rates and fetch ECB rates (on `TENANTS_ALLOW_GLOBAL_VIEWS`, or only one
+            tenant configured)
     AccountingPostingIssue:
       type: object
       properties:
@@ -21060,7 +23324,12 @@ components:
             description: Invoice / supplier invoice whose open item this line opens or clears,
           }
         tenantId: { type: string, nullable: true }
-        costCenter: { type: string, nullable: true }
+        costCenter:
+          {
+            type: string,
+            nullable: true,
+            description: Cost center number (cost accounting; exported to DATEV as KOST1),
+          }
         description: { type: string, nullable: true }
         serviceDate: { type: string, format: date, nullable: true }
         euCountry: { type: string, nullable: true }
@@ -21169,7 +23438,12 @@ components:
             description: Amount is gross; the VAT line is split off automatically,
           }
         description: { type: string, maxLength: 255 }
-        costCenter: { type: string, maxLength: 32 }
+        costCenter:
+          {
+            type: string,
+            maxLength: 32,
+            description: Cost center number of the entry's tenant (DATEV KOST1); unknown numbers fall back to the tenant default cost center in the cost center ledger,
+          }
     AccountingManualEntryDto:
       type: object
       required: [documentDate, description, lines]
@@ -21308,8 +23582,22 @@ components:
         documentNumber: { type: string, nullable: true }
         documentDate: { type: string, format: date, nullable: true }
         dueDate: { type: string, format: date, nullable: true }
-        amount: { type: number }
-        open: { type: number }
+        amount:
+          {
+            type: number,
+            description: Document gross total in the document currency (currency),
+          }
+        currency:
+          {
+            type: string,
+            nullable: true,
+            description: ISO currency of amount (document currency); null when the document no longer exists,
+          }
+        open:
+          {
+            type: number,
+            description: Open balance from the books in the functional currency,
+          }
         daysOverdue: { type: integer }
         tenantId: { type: string, nullable: true }
     AccountingOpenItemsReport:
@@ -21324,6 +23612,9 @@ components:
           description: Open amount per aging bucket (current, 1-30, 31-60, 61-90, 90+)
           additionalProperties: { type: number }
         total: { type: number }
+        currency:
+          type: string
+          description: ISO currency of open, aging and total (accounting functional currency)
     AccountingStatementAccountAmount:
       type: object
       properties:
@@ -21427,6 +23718,12 @@ components:
           type: object
           additionalProperties: { type: number }
         resultAmount: { type: [string, number, 'null'] }
+        currency:
+          type: string
+          description: Currency of figures, details and result (the VAT currency). When it differs from the functional currency, every journal line was converted at its posting date (payment basis output at the payment date); returns computed before the currency was recorded report the functional currency.
+        functionalResultAmount:
+          type: [string, number, 'null']
+          description: Result in the functional currency (the liability as booked), only for returns converted into another VAT currency. Paying the full result books the difference to the payment at the payment date's rate to FX gain / loss.
         computedAt: { type: string, format: date-time }
         submittedAt: { type: string, format: date-time, nullable: true }
         submittedByUserId: { type: string, format: uuid, nullable: true }
@@ -21446,6 +23743,9 @@ components:
     AccountingVatReturnStatistics:
       type: object
       properties:
+        currency:
+          type: string
+          description: Current VAT currency; `payableTotal` adds only returns in this currency
         kpis:
           type: object
           properties:
@@ -21463,6 +23763,8 @@ components:
               period: { type: string, format: date }
               result: { type: number }
               status: { type: string, enum: [draft, submitted, paid] }
+              currency:
+                { type: string, description: Currency of the return's result }
     ComputeAccountingVatReturnDto:
       type: object
       required: [definitionKey, periodStart, periodEnd]
@@ -21529,7 +23831,7 @@ components:
           }
         accountNumber: { type: string, nullable: true, maxLength: 64 }
         bic: { type: string, nullable: true }
-        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        currency: { $ref: '#/components/schemas/CurrencyCode' }
         ledgerAccountNumber:
           { type: string, pattern: '^[0-9A-Za-z][0-9A-Za-z.-]{0,19}$' }
         processor:
@@ -21734,9 +24036,19 @@ components:
                 description: Share matched / booked / ignored (0..1),
               }
             unmatched: { type: integer }
-            balance: { type: number }
+            balance:
+              type: number
+              description: Sum of the accounts' last closing balances in `currency` (today's rate; balances without a rate are left out)
+        currency:
+          type: string
+          description: ISO 4217 code of `kpis.balance` and `flows` (the accounting functional currency)
+        unconverted:
+          type: array
+          description: Balances and flow volume (inflow plus outflow) left out of the figures (no exchange rate), per currency
+          items: { $ref: '#/components/schemas/FxUnconvertedAmount' }
         flows:
           type: array
+          description: Monthly booked inflow / outflow in `currency`, converted at each booking date
           items:
             type: object
             properties:
@@ -21784,6 +24096,11 @@ components:
         amount: { type: number }
         taxCode: { type: string, nullable: true }
         description: { type: string, nullable: true }
+        payoutTransactionId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Account targets only. Processor payout (its line on the processor account) this amount clears from cash in transit; when the payout is in another currency than the bank line, the transit line carries the payout's original amount and the exchange difference is booked to FX gain / loss (400 when it is not an open payout of the tenant)
     AccountingMatchSuggestion:
       type: object
       properties:
@@ -21984,3 +24301,706 @@ components:
         depreciation: { type: number }
         openingBookValue: { type: number }
         closingBookValue: { type: number }
+    CostCenterKind:
+      type: string
+      enum: [primary, auxiliary, overhead]
+      description: Primary (direct income / production), auxiliary (internal services) or overhead; descriptive only
+    CostCenterDirection:
+      type: string
+      enum: [income, expense]
+    CostCenterSourceType:
+      type: string
+      enum:
+        [
+          invoice,
+          credit_document,
+          supplier_invoice,
+          inventory_movement,
+          collection_commission,
+          journal,
+          reallocation,
+          allocation,
+        ]
+      description: |
+        Where a cost center booking comes from. `journal` = revenue / expense lines of accounting entries of source type
+        manual, bank_transaction, processor_transaction, fixed_asset or settlement (accounting enabled only).
+    CostCenterOrigin:
+      type: string
+      enum:
+        [
+          line,
+          project,
+          addon,
+          service_plan,
+          inventory_article,
+          supplier,
+          tenant_default,
+          unassigned,
+          document,
+          journal,
+          manual,
+          allocation,
+        ]
+      description: |
+        How the cost center was determined: defaults chain step (line, project, addon, service_plan,
+        inventory_article, supplier, tenant_default, unassigned), `document` (split along the invoice's booked cost
+        centers), `journal` (cost center number on the journal line), `manual` (reallocation) or `allocation`.
+    CostCenterAssignmentTarget:
+      type: string
+      enum: [service_plan, addon, project, inventory_article, supplier]
+    CostCenterWriteDto:
+      type: object
+      properties:
+        viewTenantId:
+          type: string
+          maxLength: 64
+          description: Tenant to write to (TENANTS_ALLOW_GLOBAL_VIEWS only; `all` is rejected)
+    CostCenterFieldsDto:
+      allOf:
+        - $ref: '#/components/schemas/CostCenterWriteDto'
+        - type: object
+          required: [number, name]
+          properties:
+            number:
+              type: string
+              pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$'
+              description: Unique per tenant; exported to DATEV as KOST1
+            name: { type: string, minLength: 1, maxLength: 120 }
+            description: { type: string, maxLength: 2000, nullable: true }
+            kind:
+              allOf:
+                - $ref: '#/components/schemas/CostCenterKind'
+              description: Default `primary` on create
+            parentId:
+              type: string
+              format: uuid
+              nullable: true
+              description: Parent cost center of the same tenant (no cycles)
+            responsible: { type: string, maxLength: 120, nullable: true }
+            isDefault:
+              type: boolean
+              description: Tenant default (end of the defaults chain); moves the flag from the previous default
+            active: { type: boolean, default: true }
+            validFrom: { type: string, format: date, nullable: true }
+            validTo: { type: string, format: date, nullable: true }
+    CostCenter:
+      type: object
+      required: [id, tenantId, number, name, kind, isDefault, active]
+      properties:
+        id: { type: string, format: uuid }
+        tenantId: { type: string }
+        number: { type: string }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        kind: { $ref: '#/components/schemas/CostCenterKind' }
+        parentId: { type: string, format: uuid, nullable: true }
+        responsible: { type: string, nullable: true }
+        isDefault: { type: boolean }
+        active: { type: boolean }
+        validFrom: { type: string, format: date, nullable: true }
+        validTo: { type: string, format: date, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    CostCenterListItem:
+      allOf:
+        - $ref: '#/components/schemas/CostCenter'
+        - type: object
+          properties:
+            income: { type: number, description: Own income of the range }
+            expense: { type: number, description: Own expense of the range }
+            result: { type: number }
+            totalIncome:
+              { type: number, description: Including all sub cost centers }
+            totalExpense:
+              { type: number, description: Including all sub cost centers }
+            totalResult:
+              { type: number, description: Including all sub cost centers }
+            budgetIncome:
+              {
+                type: number,
+                nullable: true,
+                description: Yearly budget of the year of the range end,
+              }
+            budgetExpense:
+              {
+                type: number,
+                nullable: true,
+                description: Yearly budget of the year of the range end,
+              }
+            assignmentCount: { type: integer }
+            bookingCount: { type: integer, description: Bookings in the range }
+    CostCenterRef:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string }
+        name: { type: string }
+    CostCenterBudget:
+      type: object
+      properties:
+        year: { type: integer }
+        incomeBudget:
+          { type: number, description: In the viewer's functional currency }
+        expenseBudget:
+          { type: number, description: In the viewer's functional currency }
+        enteredCurrency:
+          { type: string, description: Currency the budget was entered in }
+        enteredIncomeBudget: { type: number }
+        enteredExpenseBudget: { type: number }
+        note: { type: string, nullable: true }
+        updatedAt: { type: string, format: date-time }
+    CostCenterUnconvertedAmount:
+      type: object
+      description: Amount left out of converted figures because no exchange rate exists (in its own currency)
+      properties:
+        currency: { type: string }
+        amount: { type: number }
+    CostCenterDetail:
+      allOf:
+        - $ref: '#/components/schemas/CostCenter'
+        - type: object
+          properties:
+            parent:
+              oneOf:
+                - $ref: '#/components/schemas/CostCenterRef'
+                - type: 'null'
+            children:
+              type: array
+              items:
+                allOf:
+                  - $ref: '#/components/schemas/CostCenterRef'
+                  - type: object
+                    properties:
+                      active: { type: boolean }
+            budgets:
+              type: array
+              description: Newest year first
+              items:
+                $ref: '#/components/schemas/CostCenterBudget'
+            assignments:
+              type: array
+              description: Number of default assignments per target type
+              items:
+                type: object
+                properties:
+                  targetType:
+                    { $ref: '#/components/schemas/CostCenterAssignmentTarget' }
+                  count: { type: integer }
+            currency:
+              {
+                type: string,
+                description: Currency of the budget figures (viewer's functional currency),
+              }
+    CostCenterBudgetDto:
+      allOf:
+        - $ref: '#/components/schemas/CostCenterWriteDto'
+        - type: object
+          required: [incomeBudget, expenseBudget]
+          properties:
+            incomeBudget:
+              {
+                type: number,
+                minimum: 0,
+                maximum: 999999999999,
+                multipleOf: 0.01,
+              }
+            expenseBudget:
+              {
+                type: number,
+                minimum: 0,
+                maximum: 999999999999,
+                multipleOf: 0.01,
+              }
+            note: { type: string, maxLength: 500, nullable: true }
+    CostCenterSummary:
+      type: object
+      properties:
+        costCenters: { type: integer }
+        activeCostCenters: { type: integer }
+        hasDefault:
+          { type: boolean, description: A tenant default cost center exists }
+        activeAllocationKeys: { type: integer }
+        income: { type: number }
+        expense: { type: number }
+        result: { type: number }
+        unassignedBookings: { type: integer }
+        unassignedAmount:
+          {
+            type: number,
+            description: Sum of absolute amounts without cost center,
+          }
+        currency:
+          type: string
+          description: |
+            Currency of every amount: the viewer's functional currency. Bookings of tenants with another functional
+            currency are converted at their booking date.
+        tenantCurrency:
+          type: string
+          nullable: true
+          description: Ledger currency of the viewed tenant (reallocations are entered in it); null for all tenants
+        pendingConversion:
+          type: object
+          description: Foreign-currency documents not booked yet because no exchange rate of their date exists
+          properties:
+            documents: { type: integer }
+            currencies: { type: array, items: { type: string } }
+        unconverted:
+          type: array
+          description: Bookings left out of the figures (no rate into the viewer's currency), per currency
+          items: { $ref: '#/components/schemas/CostCenterUnconvertedAmount' }
+    CostCenterStatistics:
+      type: object
+      properties:
+        currency:
+          {
+            type: string,
+            description: Currency of every amount (viewer's functional currency),
+          }
+        unconverted:
+          type: array
+          description: Bookings left out of the figures (no exchange rate), per currency
+          items: { $ref: '#/components/schemas/CostCenterUnconvertedAmount' }
+        kpis:
+          type: object
+          properties:
+            income: { type: number }
+            expense: { type: number }
+            result: { type: number }
+            margin:
+              {
+                type: number,
+                nullable: true,
+                description: Result / income; null without income,
+              }
+            unassigned: { type: number }
+            unassignedShare:
+              {
+                type: number,
+                description: Unassigned share of income + expense (0 to 1),
+              }
+            costCenters:
+              {
+                type: integer,
+                description: Cost centers with bookings in the range,
+              }
+            budgetIncome: { type: number, description: Prorated to the range }
+            budgetExpense: { type: number, description: Prorated to the range }
+            budgetUtilisation:
+              {
+                type: number,
+                nullable: true,
+                description: Actual expense of budgeted cost centers / budgeted expense,
+              }
+        series:
+          type: array
+          items:
+            type: object
+            properties:
+              bucket: { type: string, description: Month (YYYY-MM) }
+              income: { type: number }
+              expense: { type: number }
+              result: { type: number }
+        byCostCenter:
+          type: array
+          items:
+            type: object
+            properties:
+              costCenterId:
+                {
+                  type: string,
+                  format: uuid,
+                  nullable: true,
+                  description: null = unassigned,
+                }
+              number: { type: string, nullable: true }
+              name: { type: string, nullable: true }
+              income: { type: number }
+              expense: { type: number }
+              result: { type: number }
+        bySource:
+          type: array
+          items:
+            type: object
+            properties:
+              sourceType: { $ref: '#/components/schemas/CostCenterSourceType' }
+              income: { type: number }
+              expense: { type: number }
+        byOrigin:
+          type: array
+          items:
+            type: object
+            properties:
+              origin: { $ref: '#/components/schemas/CostCenterOrigin' }
+              amount: { type: number, description: Sum of absolute amounts }
+              bookings: { type: integer }
+        byTenant:
+          type: array
+          description: Only for `viewTenantId=all`
+          items:
+            type: object
+            properties:
+              tenantId: { type: string }
+              income: { type: number }
+              expense: { type: number }
+        budget:
+          type: array
+          description: Plan vs. actual per budgeted cost center (actuals include sub cost centers)
+          items:
+            type: object
+            properties:
+              costCenterId: { type: string, format: uuid }
+              number: { type: string }
+              name: { type: string }
+              budgetIncome: { type: number }
+              budgetExpense: { type: number }
+              actualIncome: { type: number }
+              actualExpense: { type: number }
+    CostCenterBooking:
+      type: object
+      description: |
+        One cost center ledger row. `amount` is signed (cancellations, credit notes, reallocation sources and allocation
+        senders are negative) and net, in `currency`: the functional currency of the booking's tenant. Documents in
+        another currency are converted at the rate of their booking date (ECB reference rate, manual rate first);
+        `originalAmount`, `originalCurrency`, `fxRate` and `fxRateDate` keep the document values. A document without a
+        rate of its date stays unbooked until one exists.
+      properties:
+        id: { type: string, format: uuid }
+        tenantId: { type: string }
+        costCenterId:
+          {
+            type: string,
+            format: uuid,
+            nullable: true,
+            description: null = unassigned,
+          }
+        costCenterNumber: { type: string, nullable: true }
+        costCenterName: { type: string, nullable: true }
+        bookingDate: { type: string, format: date }
+        direction: { $ref: '#/components/schemas/CostCenterDirection' }
+        amount: { type: number }
+        currency: { type: string }
+        originalAmount: { type: number, nullable: true }
+        originalCurrency: { type: string, nullable: true }
+        fxRate:
+          {
+            type: number,
+            nullable: true,
+            description: Units of the document currency per 1 ledger currency,
+          }
+        fxRateDate: { type: string, format: date, nullable: true }
+        sourceType: { $ref: '#/components/schemas/CostCenterSourceType' }
+        sourceId: { type: string }
+        sourceLineId: { type: string, nullable: true }
+        sourceEvent:
+          {
+            type: string,
+            description: 'issued, voided, created, booked, posted or reversed',
+          }
+        origin: { $ref: '#/components/schemas/CostCenterOrigin' }
+        documentNumber: { type: string, nullable: true }
+        description: { type: string }
+        counterpartyType:
+          { type: string, enum: [customer, supplier], nullable: true }
+        counterpartyId: { type: string, nullable: true }
+        groupId:
+          {
+            type: string,
+            format: uuid,
+            nullable: true,
+            description: Reallocation / allocation run group,
+          }
+        allocationRunId: { type: string, format: uuid, nullable: true }
+        reversalOfGroupId: { type: string, format: uuid, nullable: true }
+        reversed: { type: boolean }
+        createdAt: { type: string, format: date-time }
+    PaginatedCostCenterBookings:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CostCenterBooking'
+        total: { type: integer }
+        income: { type: number, description: Income of the whole filter }
+        expense: { type: number, description: Expense of the whole filter }
+        currency:
+          {
+            type: string,
+            description: Currency of income / expense (viewer's functional currency),
+          }
+        tenantCurrency:
+          type: string
+          nullable: true
+          description: Ledger currency of the viewed tenant (reallocations are entered in it); null for all tenants
+        unconverted:
+          type: array
+          items: { $ref: '#/components/schemas/CostCenterUnconvertedAmount' }
+    PaginatedCostCenterAssignmentTargets:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              label: { type: string, nullable: true }
+              secondary:
+                {
+                  type: string,
+                  nullable: true,
+                  description: Customer email / article number / supplier number,
+                }
+              active:
+                type: boolean
+                description: |
+                  Whether the record is active (service plans, addons and inventory articles; projects and suppliers
+                  are always `true`)
+              costCenterId: { type: string, format: uuid, nullable: true }
+              costCenterNumber: { type: string, nullable: true }
+              costCenterName: { type: string, nullable: true }
+        total: { type: integer }
+        assigned:
+          type: integer
+          description: Records of the filter that have a default cost center assigned
+    CostCenterAssignmentDto:
+      allOf:
+        - $ref: '#/components/schemas/CostCenterWriteDto'
+        - type: object
+          required: [targetType, targetId, costCenterId]
+          properties:
+            targetType:
+              { $ref: '#/components/schemas/CostCenterAssignmentTarget' }
+            targetId: { type: string, format: uuid }
+            costCenterId:
+              type: string
+              format: uuid
+              nullable: true
+              description: null removes the assignment
+    CostCenterAssignment:
+      type: object
+      properties:
+        targetType: { $ref: '#/components/schemas/CostCenterAssignmentTarget' }
+        targetId: { type: string, format: uuid }
+        costCenterId: { type: string, format: uuid, nullable: true }
+    CostCenterReallocationDto:
+      allOf:
+        - $ref: '#/components/schemas/CostCenterWriteDto'
+        - type: object
+          required:
+            [
+              date,
+              fromCostCenterId,
+              toCostCenterId,
+              direction,
+              amount,
+              description,
+            ]
+          properties:
+            date: { type: string, format: date }
+            fromCostCenterId: { type: string, format: uuid }
+            toCostCenterId: { type: string, format: uuid }
+            direction: { $ref: '#/components/schemas/CostCenterDirection' }
+            amount:
+              {
+                type: number,
+                minimum: 0.01,
+                maximum: 999999999999,
+                multipleOf: 0.01,
+              }
+            description: { type: string, minLength: 1, maxLength: 255 }
+    CostCenterGroupResult:
+      type: object
+      required: [groupId]
+      properties:
+        groupId: { type: string, format: uuid }
+        currency:
+          {
+            type: string,
+            description: Ledger currency of the booked rows (reallocations),
+          }
+    CostCenterIdResult:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, format: uuid }
+    CostCenterCatchUpResult:
+      type: object
+      description: Document events booked per source in this run
+      properties:
+        invoicesIssued: { type: integer }
+        invoicesVoided: { type: integer }
+        creditDocuments: { type: integer }
+        supplierInvoicesIssued: { type: integer }
+        supplierInvoicesVoided: { type: integer }
+        inventoryMovements: { type: integer }
+        collectionCommissions: { type: integer }
+        journalEntries:
+          { type: integer, description: Always 0 without accounting }
+    CostCenterRebuildDto:
+      allOf:
+        - $ref: '#/components/schemas/CostCenterWriteDto'
+        - type: object
+          required: [from, to]
+          properties:
+            from: { type: string, format: date }
+            to: { type: string, format: date }
+    CostCenterRebuildResult:
+      type: object
+      properties:
+        removed: { type: integer, description: Automatic bookings removed }
+        result:
+          oneOf:
+            - $ref: '#/components/schemas/CostCenterCatchUpResult'
+            - type: 'null'
+          description: null when a catch-up was already running on this instance (the job books the period later)
+    CostCenterAllocationShareDto:
+      type: object
+      required: [costCenterId, percent]
+      properties:
+        costCenterId: { type: string, format: uuid }
+        percent:
+          { type: number, minimum: 0.0001, maximum: 100, multipleOf: 0.0001 }
+    CostCenterAllocationKeyDto:
+      allOf:
+        - $ref: '#/components/schemas/CostCenterWriteDto'
+        - type: object
+          required: [name, sourceCostCenterId, shares]
+          properties:
+            name: { type: string, minLength: 1, maxLength: 120 }
+            description: { type: string, maxLength: 500, nullable: true }
+            sourceCostCenterId:
+              { type: string, format: uuid, description: Sender }
+            shares:
+              type: array
+              minItems: 1
+              maxItems: 50
+              description: Receivers (unique, not the sender); percents must add up to 100
+              items:
+                $ref: '#/components/schemas/CostCenterAllocationShareDto'
+            active:
+              {
+                type: boolean,
+                default: true,
+                description: One active key per sender,
+              }
+    CostCenterAllocationKey:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        tenantId: { type: string }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        sourceCostCenterId: { type: string, format: uuid }
+        sourceNumber: { type: string }
+        sourceName: { type: string }
+        shares:
+          type: array
+          items:
+            type: object
+            properties:
+              costCenterId: { type: string, format: uuid }
+              percent: { type: number }
+              number: { type: string, nullable: true }
+              name: { type: string, nullable: true }
+        active: { type: boolean }
+        lastPeriod:
+          {
+            type: string,
+            nullable: true,
+            description: Latest booked period (YYYY-MM),
+          }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    CostCenterAllocationPeriodDto:
+      allOf:
+        - $ref: '#/components/schemas/CostCenterWriteDto'
+        - type: object
+          required: [period]
+          properties:
+            period:
+              {
+                type: string,
+                pattern: '^\d{4}-(0[1-9]|1[0-2])$',
+                example: 2026-11,
+              }
+    CostCenterAllocationPreview:
+      type: object
+      properties:
+        keyId: { type: string, format: uuid }
+        period: { type: string }
+        bookingDate:
+          { type: string, format: date, description: Last day of the period }
+        baseAmount:
+          {
+            type: number,
+            description: Net expenses of the sender in the period (step ladder),
+          }
+        currency: { type: string, description: Ledger currency of the tenant }
+        sourceCostCenterId: { type: string, format: uuid }
+        shares:
+          type: array
+          items:
+            type: object
+            properties:
+              costCenterId: { type: string, format: uuid }
+              number: { type: string }
+              name: { type: string }
+              percent: { type: number }
+              amount:
+                {
+                  type: number,
+                  description: Largest remainder in cents; shares add up to the base,
+                }
+        bookedRunId:
+          {
+            type: string,
+            format: uuid,
+            nullable: true,
+            description: Booked run of the period (if any),
+          }
+    CostCenterAllocationRunResult:
+      type: object
+      properties:
+        runId: { type: string, format: uuid }
+        baseAmount: { type: number }
+        currency: { type: string }
+    CostCenterAllocationRun:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        tenantId: { type: string }
+        keyId: { type: string, format: uuid }
+        keyName: { type: string }
+        period: { type: string, description: YYYY-MM }
+        baseAmount: { type: number }
+        currency:
+          {
+            type: string,
+            nullable: true,
+            description: Ledger currency of the run's tenant,
+          }
+        status: { type: string, enum: [booked, reversed] }
+        trigger: { type: string, enum: [manual, automatic] }
+        createdAt: { type: string, format: date-time }
+        reversedAt: { type: string, format: date-time, nullable: true }
+    PaginatedCostCenterAllocationRuns:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CostCenterAllocationRun'
+        total: { type: integer }
+        summary:
+          type: object
+          description: Key figures over every run of the viewed scope (independent of keyId and paging).
+          properties:
+            booked: { type: integer }
+            reversed: { type: integer }
+            automatic:
+              {
+                type: integer,
+                description: Booked runs started by the monthly automatic run,
+              }
+            lastPeriod: { type: string, nullable: true, example: '2026-11' }

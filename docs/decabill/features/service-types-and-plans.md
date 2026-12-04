@@ -72,6 +72,19 @@ API behavior:
 
 `GET /service-types/providers/{providerId}/server-types` returns server types with id, name, specs (cores, memory, disk), `priceMonthly`, and `priceHourly`. Requires the provider API token in the billing manager environment.
 
+### Provider catalog currency
+
+Each provider module declares the currency of its catalog prices (`catalogCurrency`; Hetzner `EUR`, DigitalOcean `USD`, missing means EUR). Plans, subscriptions and every price derived from a catalog are EUR, so catalog prices in another currency are converted into EUR at **today's** exchange rate (latest ECB or manual rate of at most 14 days, see [Accounting](./accounting.md)) before anything uses them: plan base prices, customer prices per server type, orders, configuration changes, invoices of subscriptions without a stored base price and the [nightly recalculation](./automatic-price-recalculation.md). The server-type response then carries `currency: EUR`, and admins also see `providerCurrency`, `providerPriceMonthly` and `providerPriceHourly` (the original catalog prices).
+
+Without a rate a foreign catalog price is never used as EUR:
+
+- The server-type list leaves `priceMonthly`, `priceHourly` and `customerPrice` out and sets `priceUnavailable: true`; public "from" prices skip those server types.
+- Orders and configuration changes that need such a price fail with 400 ("no exchange rate ... try again later").
+- The nightly recalculation skips the plan with a warning and keeps the last known EUR base price.
+- Subscriptions with a stored base price (`billingBasePrice`, all orders since base prices are snapshotted) keep billing from it; only legacy items without one need the live price.
+
+The ECB rates job runs as soon as an active service type uses a provider whose catalog is not in EUR.
+
 ### Geography Labels
 
 `GET /service-types/providers/{providerId}/locations` returns geography options with technical `id` (slug) and human-readable `name`. The billing console uses this for `location`/`region` enum dropdowns. Labels come from the provider API with static fallbacks; schema enums and stored config values remain technical slugs.
@@ -122,6 +135,18 @@ No dedicated webhook events are emitted for plan CRUD or for “non-provision fu
 - `allowCustomerProviderSelection` and `allowedProviders` when the service type has multiple interchangeable providers; plan allowlist must be a subset of the type’s `allowedProviders` (see [Customer provider selection](./customer-provider-selection.md))
 - Provider `configSchema.properties` may set `scope: "server"` or `scope: "product"` with optional `productServices` (`agenstra-controller`, `agenstra-manager`, `decabill-billing`) to control the plan editor. Server fields stay under **Provider default config**; product fields appear under **Product defaults** when required by selected customer options.
 
+### Prices in other currencies
+
+EUR is the canonical catalog currency: the customer price per period (base price plus margins) stays on the plan. For customers billed in another currency the price is either **explicit** (set by hand per currency) or **derived** from the EUR customer price at the ECB rate of the day, rounded to the currency's minor units. EUR-only tenants are unaffected.
+
+- `POST /service-plans` and `POST /service-plans/{id}` accept `prices: [{ currency, amount }]` (known ISO 4217 codes other than EUR, each once, amount at least 0 with the currency's decimals). Sending the list replaces all explicit prices of the plan; omitting it keeps them. Invalid prices fail with 400 before the plan is stored. With `migrateExistingSubscriptions`, a change of these prices migrates subscriptions like an EUR price change.
+- Admin responses carry `prices` (explicit) and `currencyPrices`: the effective price per relevant currency (explicit currencies plus the tenant's currencies in use, i.e. its default customer currency and its customers' billing currencies) with `source` `explicit` or `derived` (`rate`, `rateDate`), or `amount: null` when no rate exists. Customers do not get these fields.
+- Meter overrides of plans and service types take their own `prices` (see [Usage meters](./usage-meters.md)).
+- `GET /admin/billing/catalog-prices/preview?targetType=&eurAmount=&currencies=` returns what an EUR amount costs in those currencies (used by the console editors before saving).
+- Deleting a plan removes its explicit prices and those of its meter overrides.
+
+The console plan editor has a **Prices in other currencies** section: currency and amount per row, and a read-only hint with the derived price (today's ECB rate) for rows without an amount and for the currencies in use.
+
 ### Customer Geography Selection
 
 When `allowCustomerLocationSelection` is true **and** the merged provider schema defines `region` or `location` as a string with a non-empty enum, customers may pass geography in `POST /subscriptions` `requestedConfig`. Setting the flag without a supported schema returns 400.
@@ -150,6 +175,14 @@ Unauthenticated endpoints for external pricing pages:
 Tenant is selected via `X-Tenant` (defaults to `default`). No provider secrets or internal margins are exposed.
 
 When a plan has `allowCustomerServerTypeSelection` and multiple `allowedServerTypes`, each offering includes optional **`totalPriceFrom`** (lowest customer total across allowed types). **`totalPrice`** remains the total for the plan’s default server type. Cheapest-plan comparison uses `totalPriceFrom ?? totalPrice`.
+
+Both endpoints accept **`?currency=`** (known ISO 4217 code, case-insensitive; unknown codes: 400). Without it the prices are in the tenant default customer currency (`BILLING_DEFAULT_CURRENCY`, EUR when unset), so EUR tenants get exactly the former response plus `currency: "EUR"`. Prices are the explicit plan prices in that currency, otherwise the EUR price at the ECB rate; offerings without either have `totalPrice` / `totalGross` `null` and `priceUnavailable: true` (the cheapest endpoint prefers offerings with a price).
+
+The Decabill landing pages (home, pricing, cloud) show a **currency switch** next to the prices: the visitor's choice is stored in the browser (`localStorage`), a `?currency=` in the page URL wins (and is remembered), and without a choice the prices come in the tenant default. Prices without a rate show "Not available in this currency".
+
+### Portal prices in the customer currency
+
+Customers see catalog prices in their **billing currency** (see [Customer profiles: billing currency](./customer-profiles.md#billing-currency)): `GET /service-plans` (`customerPrice`, meter unit prices), `GET /service-plans/{id}/addons` (`basePrice`, `periodPrice`, meters), `GET /service-plans/{id}/meters`, server types with `planId` (`customerPrice`) and `POST /pricing/preview` carry `currency` and are priced like orders: explicit price in the currency, else derived from EUR (a live server-type price is always derived). Items without a price in the currency are flagged (`priceUnavailable`, preview addon lines `unavailable`, amounts `null`); the console shows "Not available in your currency" and does not let the customer order them. Subscriptions carry their own `currency` (`periodTotalPrice` in it). Admins, managers and the API key keep the canonical EUR prices on the catalog endpoints; the pricing preview always uses the ordering user's billing currency. EUR customers see exactly the former prices (no rate lookup).
 
 ## Availability and Pricing
 

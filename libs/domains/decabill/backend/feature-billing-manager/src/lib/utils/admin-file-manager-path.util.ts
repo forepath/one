@@ -22,6 +22,8 @@ const SEGMENT_TO_SCOPE: Readonly<Record<string, FileStorageScopeType>> = {
   [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.inventoryDocuments]]: FileStorageScope.inventoryDocuments,
   [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.accountingImports]]: FileStorageScope.accountingImports,
   [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.accountingReceipts]]: FileStorageScope.accountingReceipts,
+  [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.accountingExports]]: FileStorageScope.accountingExports,
+  [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.costCenterExports]]: FileStorageScope.costCenterExports,
 };
 
 /** Full scope path segments (e.g. customer/invoices). */
@@ -45,7 +47,7 @@ export const ADMIN_FILE_MANAGER_STRUCTURAL_CHILDREN: Readonly<Record<string, rea
   '': ADMIN_FILE_MANAGER_ROOT_FOLDERS,
   customer: ['invoices', 'offers', 'timesheets', 'dunning', 'collections'],
   supplier: ['invoices'],
-  export: ['datev'],
+  export: ['datev', 'accounting', 'cost-centers'],
   project: ['tickets'],
   'project/tickets': ['attachments'],
   inventory: ['documents'],

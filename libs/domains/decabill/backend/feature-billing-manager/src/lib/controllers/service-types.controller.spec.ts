@@ -6,6 +6,7 @@ import { ServiceTypeEntity } from '../entities/service-type.entity';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
+import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { MeterService } from '../services/meter.service';
 import { PricingService } from '../services/pricing.service';
 import { ProviderLocationsService } from '../services/provider-locations.service';
@@ -27,6 +28,7 @@ describe('ServiceTypesController', () => {
     attachServiceTypeMeter: jest.fn(),
     updateServiceTypeMeter: jest.fn(),
     detachServiceTypeMeter: jest.fn(),
+    deleteOverridePrices: jest.fn().mockResolvedValue(undefined),
   };
   const notificationPublisherStub = {
     publishServiceTypeAllowedProvidersChanged: jest.fn(),
@@ -59,7 +61,15 @@ describe('ServiceTypesController', () => {
       .fn()
       .mockResolvedValue({ id: 'plan-1', basePrice: '10', marginPercent: '20', marginFixed: '1' }),
   };
-  const pricingProviders = [{ provide: ServicePlansRepository, useValue: servicePlansRepositoryStub }, PricingService];
+  const customerCatalogPricingStub = {
+    currencyForRequest: jest.fn().mockResolvedValue('EUR'),
+    deriveAmount: jest.fn(),
+  };
+  const pricingProviders = [
+    { provide: ServicePlansRepository, useValue: servicePlansRepositoryStub },
+    PricingService,
+    { provide: CustomerCatalogPricingService, useValue: customerCatalogPricingStub },
+  ];
   const adminRequest = { user: { id: 'admin-1', roles: ['admin'] } } as never;
   const customerRequest = { user: { id: 'user-1', roles: ['user'] } } as never;
 
@@ -139,6 +149,93 @@ describe('ServiceTypesController', () => {
       );
 
       expect(forAdmin[0]).toEqual(expect.objectContaining({ priceMonthly: 10, priceHourly: 0.02, customerPrice: 13 }));
+      expect(customerCatalogPricingStub.deriveAmount).not.toHaveBeenCalled();
+    });
+
+    it('gives customers with another billing currency the plan price in that currency', async () => {
+      const serverTypesService = {
+        getServerTypes: jest.fn().mockResolvedValue([
+          { id: 'cax11', name: 'CAX11', cores: 2, memory: 4, disk: 40, priceMonthly: 10, currency: 'EUR' },
+          { id: 'cax21', name: 'CAX21', cores: 4, memory: 8, disk: 80, priceMonthly: 20, currency: 'EUR' },
+        ]),
+      };
+      const moduleRef = await Test.createTestingModule({
+        controllers: [ServiceTypesController],
+        providers: [
+          { provide: ServiceTypesRepository, useValue: {} },
+          { provide: ProviderRegistryService, useValue: providerRegistryStub },
+          { provide: ProviderServerTypesService, useValue: serverTypesService },
+          { provide: ProviderLocationsService, useValue: mockProviderLocations },
+          meterProvider,
+          notificationProvider,
+          ...pricingProviders,
+        ],
+      }).compile();
+      const controller = moduleRef.get(ServiceTypesController);
+
+      customerCatalogPricingStub.currencyForRequest.mockResolvedValueOnce('USD');
+      customerCatalogPricingStub.deriveAmount.mockResolvedValueOnce(14.3).mockResolvedValueOnce(null);
+
+      const result = await controller.getProviderServerTypes(
+        'hetzner',
+        undefined,
+        '6f9619ff-8b86-4011-b42d-00c04fc964ff',
+        customerRequest,
+      );
+
+      expect(customerCatalogPricingStub.deriveAmount).toHaveBeenNthCalledWith(1, 13, 'USD');
+      expect(result).toEqual([
+        { id: 'cax11', name: 'CAX11', cores: 2, memory: 4, disk: 40, currency: 'USD', customerPrice: 14.3 },
+        { id: 'cax21', name: 'CAX21', cores: 4, memory: 8, disk: 80, currency: 'USD', priceUnavailable: true },
+      ]);
+    });
+
+    it('hides original catalog prices from customers and gives no plan price when the price is unavailable', async () => {
+      const serverTypesService = {
+        getServerTypes: jest.fn().mockResolvedValue([
+          {
+            id: 's-1',
+            name: 'S-1',
+            cores: 1,
+            memory: 1,
+            disk: 25,
+            currency: 'EUR',
+            providerCurrency: 'USD',
+            providerPriceMonthly: 6,
+            priceUnavailable: true,
+          },
+        ]),
+      };
+      const moduleRef = await Test.createTestingModule({
+        controllers: [ServiceTypesController],
+        providers: [
+          { provide: ServiceTypesRepository, useValue: {} },
+          { provide: ProviderRegistryService, useValue: providerRegistryStub },
+          { provide: ProviderServerTypesService, useValue: serverTypesService },
+          { provide: ProviderLocationsService, useValue: mockProviderLocations },
+          meterProvider,
+          notificationProvider,
+          ...pricingProviders,
+        ],
+      }).compile();
+      const controller = moduleRef.get(ServiceTypesController);
+      const forCustomer = await controller.getProviderServerTypes(
+        'digital-ocean',
+        undefined,
+        '6f9619ff-8b86-4011-b42d-00c04fc964ff',
+        customerRequest,
+      );
+
+      expect(forCustomer).toEqual([
+        { id: 's-1', name: 'S-1', cores: 1, memory: 1, disk: 25, currency: 'EUR', priceUnavailable: true },
+      ]);
+
+      const forAdmin = await controller.getProviderServerTypes('digital-ocean', undefined, undefined, adminRequest);
+
+      expect(forAdmin[0]).toEqual(
+        expect.objectContaining({ providerCurrency: 'USD', providerPriceMonthly: 6, priceUnavailable: true }),
+      );
+      expect(forAdmin[0].priceMonthly).toBeUndefined();
     });
 
     it('should resolve credentials from service type when serviceTypeId query is set', async () => {
@@ -365,6 +462,30 @@ describe('ServiceTypesController', () => {
       await controller.remove(id);
 
       expect(deleteImpl).toHaveBeenCalledWith(id);
+    });
+
+    it('removes the currency prices of the meter overrides after the delete', async () => {
+      const links = [{ attachmentId: 'link-1', meterId: 'meter-1' }];
+
+      mockMeterService.listServiceTypeMeters.mockResolvedValueOnce(links);
+      mockMeterService.deleteOverridePrices.mockClear();
+
+      const controller = await build(jest.fn().mockResolvedValue(undefined));
+
+      await controller.remove(id);
+
+      expect(mockMeterService.deleteOverridePrices).toHaveBeenCalledWith('service_type_meter', links);
+    });
+
+    it('keeps the override prices when the delete is blocked', async () => {
+      const fkError = new QueryFailedError('DELETE', [], Object.assign(new Error('fk'), { code: '23503' }));
+
+      mockMeterService.deleteOverridePrices.mockClear();
+
+      const controller = await build(jest.fn().mockRejectedValue(fkError));
+
+      await expect(controller.remove(id)).rejects.toThrow(BadRequestException);
+      expect(mockMeterService.deleteOverridePrices).not.toHaveBeenCalled();
     });
 
     it('answers 400 instead of 500 when plans or subscriptions still reference it', async () => {

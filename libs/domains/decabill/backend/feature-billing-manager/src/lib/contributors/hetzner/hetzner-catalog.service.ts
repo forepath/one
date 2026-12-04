@@ -12,7 +12,7 @@ import { ProviderLocationDto } from '../../dto/provider-location.dto';
 import { ServerTypeDto } from '../../dto/server-type.dto';
 import { resolveProviderApiToken } from '../../utils/provider-env-defaults.utils';
 
-import { HETZNER_PROVIDER_ID } from './hetzner-provider.constants';
+import { HETZNER_CATALOG_CURRENCY, HETZNER_PROVIDER_ID } from './hetzner-provider.constants';
 
 const HETZNER_API_BASE = 'https://api.hetzner.cloud/v1';
 
@@ -103,6 +103,7 @@ export class HetznerCatalogService {
             disk: st.disk,
             priceMonthly: parseProviderPrice(priceFsn1?.price_monthly?.gross),
             priceHourly: parseProviderPrice(priceFsn1?.price_hourly?.gross),
+            currency: HETZNER_CATALOG_CURRENCY,
             description: st.description,
           };
         });

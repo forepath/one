@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource, EntityManager, In } from 'typeorm';
 
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../../constants/settlement.constants';
@@ -20,12 +20,33 @@ import { fromCents, toCents } from '../utils/accounting-money.util';
 import { AccountingChartService } from './accounting-chart.service';
 import { AccountingConfigService } from './accounting-config.service';
 import { AccountingFiscalYearService } from './accounting-fiscal-year.service';
-import { AccountingJournalService } from './accounting-journal.service';
+import { FX_CLEARING_ROLES, AccountingFxClearingService } from './accounting-fx-clearing.service';
+import { AccountingFxService } from './accounting-fx.service';
+import { AccountingJournalService, type JournalLineInput } from './accounting-journal.service';
 
 export type MatchTarget =
   /** `number`: the document number, for display (suggestions); matching goes by `id`. */
   | { type: 'invoice' | 'supplier_invoice'; id: string; amount: number; number?: string | null }
-  | { type: 'account'; accountNumber: string; amount: number; taxCode?: string | null; description?: string | null };
+  | {
+      type: 'account';
+      accountNumber: string;
+      amount: number;
+      taxCode?: string | null;
+      description?: string | null;
+      /**
+       * Processor payout (its line on the processor account) this amount clears from cash in transit. Used when the
+       * payout is in another currency than this line: the clearing line carries the payout's original amount, so the
+       * transit balance in that currency reaches zero and the exchange difference is booked.
+       */
+      payoutTransactionId?: string | null;
+    };
+
+/** A processor payout in cash in transit, in another currency than the bank line that receives it. */
+interface ForeignPayout {
+  id: string;
+  amount: number;
+  currency: string;
+}
 
 export interface MatchSuggestion {
   targets: MatchTarget[];
@@ -63,7 +84,70 @@ export class AccountingReconciliationService {
     private readonly journal: AccountingJournalService,
     private readonly charts: AccountingChartService,
     private readonly fiscalYears: AccountingFiscalYearService,
+    /** Converts account bookings of lines in another currency than the functional one. */
+    @Optional() private readonly fx?: AccountingFxService,
+    /** Books exchange residues of clearing accounts whose foreign balance a movement brought back to zero. */
+    @Optional() private readonly fxClearing?: AccountingFxClearingService,
   ) {}
+
+  /** Whether `currency` differs from the functional currency of the books. */
+  private isForeign(currency: string | null | undefined): boolean {
+    return (
+      (currency || 'EUR').trim().toUpperCase() !==
+      (this.config.getConfig().functionalCurrency || 'EUR').trim().toUpperCase()
+    );
+  }
+
+  /**
+   * Account bookings of a line in another currency than the functional one (e.g. a USD processor balance): every
+   * counter line is converted at the booking date's rate and keeps its original amount; the first (bank) line takes
+   * the converted sum so the entry balances. `null` for lines in the functional currency (booked as they are). Throws
+   * 400 without a rate, like any posting.
+   */
+  private async toFunctionalCurrency(
+    lines: JournalLineInput[],
+    currency: string,
+    date: string,
+    manager: EntityManager,
+  ): Promise<{ rate: number; lines: JournalLineInput[] } | null> {
+    const cur = (currency || 'EUR').trim().toUpperCase();
+
+    if (!this.fx || !this.isForeign(cur)) {
+      return null;
+    }
+
+    const { rate } = await this.fx.getRate(cur, date, manager);
+    const convert = (amount: number) => fromCents(Math.round(toCents(amount) / rate));
+    const [bank, ...counters] = lines;
+    const converted = counters.map((line): JournalLineInput => {
+      const debit = toCents(line.debit ?? 0);
+      const credit = toCents(line.credit ?? 0);
+      const original = fromCents(debit - credit);
+      const amount = convert(Math.abs(original));
+
+      return {
+        ...line,
+        ...(debit > 0 ? { debit: amount, credit: undefined } : { credit: amount, debit: undefined }),
+        originalAmount: original,
+        originalCurrency: cur,
+      };
+    });
+    const net = converted.reduce((sum, l) => sum + toCents(l.debit ?? 0) - toCents(l.credit ?? 0), 0);
+    const bankOriginal = fromCents(toCents(bank.debit ?? 0) - toCents(bank.credit ?? 0));
+
+    return {
+      rate,
+      lines: [
+        {
+          ...bank,
+          ...(net < 0 ? { debit: fromCents(-net), credit: undefined } : { credit: fromCents(net), debit: undefined }),
+          originalAmount: bankOriginal,
+          originalCurrency: cur,
+        },
+        ...converted,
+      ],
+    };
+  }
 
   /** Computes suggestions for unmatched transactions and applies unique high-confidence ones. */
   async suggestAndAutoMatch(transactionIds: string[]): Promise<{ suggested: number; matched: number }> {
@@ -219,8 +303,29 @@ export class AccountingReconciliationService {
       }
     }
 
-    // 4) Processor payouts arriving on the bank account → cash in transit / processor clearing.
-    if (incoming && /STRIPE|PAYPAL|MOLLIE|ADYEN/.test(text)) {
+    // 4) Processor payouts arriving on the bank account → cash in transit / processor clearing. A payout in another
+    //    currency (USD balance paid out to a EUR account) is matched to its own transit item.
+    const foreignPayout =
+      incoming && /STRIPE|PAYPAL|MOLLIE|ADYEN/.test(text) && this.fxClearing
+        ? await this.foreignPayoutFor(tx, text)
+        : null;
+
+    if (foreignPayout) {
+      out.push({
+        targets: [
+          {
+            type: 'account',
+            accountNumber: foreignPayout.transitNumber,
+            amount,
+            description: `Processor payout ${foreignPayout.payoutRef ?? ''}`.trim(),
+            payoutTransactionId: foreignPayout.id,
+          },
+        ],
+        score: foreignPayout.byReference ? 0.9 : 0.8,
+        reasons: ['payment processor payout', foreignPayout.byReference ? 'payout reference' : 'converted amount'],
+        label: `Payout ${foreignPayout.currency} ${Math.abs(foreignPayout.amount).toFixed(2)} → ${foreignPayout.transitNumber}`,
+      });
+    } else if (incoming && /STRIPE|PAYPAL|MOLLIE|ADYEN/.test(text)) {
       const clearing = await this.processorLedgerNumber(text);
 
       if (clearing) {
@@ -332,7 +437,11 @@ export class AccountingReconciliationService {
           );
         }
 
-        const lines = [];
+        const lines: JournalLineInput[] = [];
+        const foreignPayouts: Array<{ payout: ForeignPayout; lineIndex: number }> = [];
+        // Clearing accounts touched by the booking (processor balance, cash in transit): checked for FX residues.
+        const clearingNumbers: string[] =
+          account.kind === 'processor' || FX_CLEARING_ROLES.has(bankAccount.role ?? '') ? [bankAccount.number] : [];
         const sign = amount > 0 ? 1 : -1;
         // Only the account targets: document targets reach the bank account through their settlement postings.
         const directTotal = fromCents(directTargets.reduce((sum, t) => sum + toCents(Math.abs(t.amount)), 0));
@@ -348,6 +457,19 @@ export class AccountingReconciliationService {
 
           if (!counter || !counter.isActive) {
             throw new BadRequestException(`Account ${t.accountNumber} does not exist or is inactive`);
+          }
+
+          if (FX_CLEARING_ROLES.has(counter.role ?? '')) {
+            clearingNumbers.push(counter.number);
+          }
+
+          const payout = t.payoutTransactionId
+            ? await this.loadForeignPayout(manager, t.payoutTransactionId, tx.currency, tx.tenantId ?? null)
+            : null;
+
+          if (payout) {
+            foreignPayouts.push({ payout, lineIndex: lines.length });
+            clearingNumbers.push(counter.number);
           }
 
           const taxCode = t.taxCode ? await this.charts.findTaxCode(chartId, t.taxCode, manager) : null;
@@ -377,6 +499,18 @@ export class AccountingReconciliationService {
           }
         }
 
+        const fxBooking = await this.toFunctionalCurrency(lines, tx.currency, date, manager);
+        const postedLines = fxBooking?.lines ?? lines;
+
+        // The transit item of a foreign payout is cleared in the payout's currency (original amount of the payout).
+        for (const { payout, lineIndex } of foreignPayouts) {
+          postedLines[lineIndex] = {
+            ...postedLines[lineIndex],
+            originalAmount: payout.amount,
+            originalCurrency: payout.currency,
+          };
+        }
+
         const directKey = `bank_transaction:${tx.id}:direct`;
         const directCycles = await manager
           .getRepository(AccountingJournalEntryEntity)
@@ -398,14 +532,44 @@ export class AccountingReconciliationService {
             idempotencyKey: `${directKey}${cycleSuffix(directCycles)}`,
             tenantId: tx.tenantId,
             currency: tx.currency,
+            ...(fxBooking ? { fxRate: fxBooking.rate } : {}),
             createdByUserId: userId,
-            lines,
-            links: [{ linkType: JournalLinkType.BANK_TRANSACTION, targetId: tx.id, role: JournalLinkRole.SOURCE }],
+            lines: postedLines,
+            links: [
+              { linkType: JournalLinkType.BANK_TRANSACTION, targetId: tx.id, role: JournalLinkRole.SOURCE },
+              ...foreignPayouts.map(({ payout }) => ({
+                linkType: JournalLinkType.BANK_TRANSACTION,
+                targetId: payout.id,
+                role: JournalLinkRole.SETTLES,
+              })),
+            ],
           },
           manager,
         );
 
         journalEntryId = result.entry.id;
+
+        // Per foreign currency touched: the line's own (when converted) and each foreign payout's.
+        const clearingCurrencies = new Set<string>([
+          ...(fxBooking ? [tx.currency.toUpperCase()] : []),
+          ...foreignPayouts.map(({ payout }) => payout.currency),
+        ]);
+
+        if (this.fxClearing && clearingNumbers.length > 0) {
+          for (const currency of clearingCurrencies) {
+            await this.fxClearing.clearResidues(manager, {
+              chartId,
+              accountNumbers: [...new Set(clearingNumbers)],
+              currency,
+              date,
+              tenantId: tx.tenantId ?? null,
+              triggerEntryId: result.entry.id,
+              sourceType: JournalSourceType.BANK_TRANSACTION,
+              sourceId: tx.id,
+              documentNumber: (tx.bankReference ?? tx.endToEndId ?? '').slice(0, 64) || null,
+            });
+          }
+        }
       }
 
       await manager.getRepository(AccountingBankTransactionEntity).update(tx.id, {
@@ -477,6 +641,24 @@ export class AccountingReconciliationService {
           { reason: 'Bank reconciliation undone', createdByUserId: userId },
           manager,
         );
+
+        // Exchange differences the booking cleared go with it (the next zero balance clears again); a line in the
+        // functional currency can have cleared a foreign payout as well.
+        const residues: Array<{ id: string }> = this.fxClearing
+          ? await manager.query(
+              `SELECT id FROM billing_accounting_journal_entries
+                  WHERE idempotency_key LIKE $1 AND reversed_by_entry_id IS NULL`,
+              [`fx_residue:${tx.journalEntryId}:%`],
+            )
+          : [];
+
+        for (const residue of residues) {
+          await this.journal.reverse(
+            residue.id,
+            { reason: 'Bank reconciliation undone', createdByUserId: userId },
+            manager,
+          );
+        }
       }
 
       await manager.getRepository(AccountingBankTransactionEntity).update(tx.id, {
@@ -731,6 +913,103 @@ export class AccountingReconciliationService {
     }));
   }
 
+  /**
+   * The payout line (processor account) `id` when it is in another currency than the bank line: booked to cash in
+   * transit, same tenant, not yet cleared by another bank line. `null` for a payout in the bank line's currency (booked
+   * as before); 400 for anything that is not an open payout.
+   */
+  private async loadForeignPayout(
+    manager: EntityManager,
+    id: string,
+    bankCurrency: string,
+    tenantId: string | null,
+  ): Promise<ForeignPayout | null> {
+    const [row]: Array<{ id: string; amount: string; currency: string; cleared: boolean }> = await manager.query(
+      `SELECT bt.id, bt.amount::text AS amount, UPPER(bt.currency) AS currency,
+              EXISTS (SELECT 1 FROM billing_accounting_entry_links k
+                        JOIN billing_accounting_journal_entries e ON e.id = k.entry_id
+                       WHERE k.link_type = 'bank_transaction' AND k.target_id = bt.id::text AND k.role = 'settles'
+                         AND e.reversed_by_entry_id IS NULL AND e.reversal_of_entry_id IS NULL) AS cleared
+         FROM billing_accounting_bank_transactions bt
+         JOIN billing_accounting_financial_accounts fa ON fa.id = bt.financial_account_id AND fa.kind = 'processor'
+        WHERE bt.id = $1 AND bt.booking_text = 'payout' AND bt.amount < 0 AND bt.journal_entry_id IS NOT NULL
+          AND bt.tenant_id IS NOT DISTINCT FROM $2`,
+      [id, tenantId],
+    );
+
+    if (!row || row.cleared) {
+      throw new BadRequestException('The payout is not an open processor payout of this tenant');
+    }
+
+    return row.currency === (bankCurrency || 'EUR').trim().toUpperCase()
+      ? null
+      : { id: row.id, amount: Number(row.amount), currency: row.currency };
+  }
+
+  /**
+   * Open processor payout in another currency than `tx` that this incoming line most likely is: its payout id in the
+   * remittance, else the only one (30 days before the line) whose amount converted at the line's date is within 3 %.
+   */
+  private async foreignPayoutFor(
+    tx: AccountingBankTransactionEntity,
+    text: string,
+  ): Promise<{
+    id: string;
+    amount: number;
+    currency: string;
+    transitNumber: string;
+    payoutRef: string | null;
+    byReference: boolean;
+  } | null> {
+    const date = tx.valueDate ?? tx.bookingDate;
+    const rows: Array<{
+      id: string;
+      amount: string;
+      currency: string;
+      payout_ref: string | null;
+      converted: string | null;
+      transit_number: string | null;
+    }> = await this.dataSource.query(
+      `SELECT bt.id, bt.amount::text AS amount, UPPER(bt.currency) AS currency,
+              bt.details -> 0 -> 'processor' ->> 'payoutId' AS payout_ref,
+              billing_fx_convert(-bt.amount, bt.currency, $3, $2::date)::text AS converted,
+              (SELECT a.number FROM billing_accounting_journal_lines l
+                 JOIN billing_accounting_accounts a ON a.id = l.account_id
+                WHERE l.entry_id = bt.journal_entry_id AND l.debit > 0
+                ORDER BY l.line_no LIMIT 1) AS transit_number
+         FROM billing_accounting_bank_transactions bt
+         JOIN billing_accounting_financial_accounts fa ON fa.id = bt.financial_account_id AND fa.kind = 'processor'
+        WHERE bt.booking_text = 'payout' AND bt.amount < 0 AND bt.journal_entry_id IS NOT NULL
+          AND UPPER(bt.currency) <> $3 AND bt.tenant_id IS NOT DISTINCT FROM $1
+          AND bt.booking_date <= $2::date AND bt.booking_date >= $2::date - 30
+          AND NOT EXISTS (SELECT 1 FROM billing_accounting_entry_links k
+                            JOIN billing_accounting_journal_entries e ON e.id = k.entry_id
+                           WHERE k.link_type = 'bank_transaction' AND k.target_id = bt.id::text AND k.role = 'settles'
+                             AND e.reversed_by_entry_id IS NULL AND e.reversal_of_entry_id IS NULL)
+        ORDER BY bt.booking_date DESC
+        LIMIT 50`,
+      [tx.tenantId ?? null, date, (tx.currency || 'EUR').trim().toUpperCase()],
+    );
+    const open = rows.filter((r) => r.transit_number);
+    const byReference = open.filter((r) => r.payout_ref && text.includes(r.payout_ref.toUpperCase()));
+    const received = Math.abs(Number(tx.amount));
+    const byAmount = open.filter(
+      (r) => r.converted !== null && Math.abs(Number(r.converted) - received) <= received * 0.03,
+    );
+    const pick = byReference.length === 1 ? byReference[0] : byAmount.length === 1 ? byAmount[0] : null;
+
+    return pick
+      ? {
+          id: pick.id,
+          amount: Number(pick.amount),
+          currency: pick.currency,
+          transitNumber: pick.transit_number as string,
+          payoutRef: pick.payout_ref,
+          byReference: byReference.length === 1,
+        }
+      : null;
+  }
+
   private async processorLedgerNumber(text: string): Promise<string | null> {
     const processor = ['STRIPE', 'PAYPAL', 'MOLLIE', 'ADYEN'].find((p) => text.includes(p))?.toLowerCase();
     const account = processor
@@ -811,15 +1090,23 @@ export class AccountingReconciliationService {
       return [];
     }
 
-    return (await this.dataSource
-      .getRepository(AccountingBankTransactionEntity)
-      .createQueryBuilder('t')
-      .select('t.match_status', 'status')
-      .addSelect('COUNT(*)::int', 'count')
-      .addSelect('COALESCE(SUM(t.amount), 0)::float', 'amount')
-      .where({ financialAccountId: In(financialAccountIds) })
-      .groupBy('t.match_status')
-      .getRawMany()) as Array<{ status: string; count: number; amount: number }>;
+    return (
+      (await this.dataSource
+        .getRepository(AccountingBankTransactionEntity)
+        .createQueryBuilder('t')
+        .select('t.match_status', 'status')
+        .addSelect('COUNT(*)::int', 'count')
+        // In the functional currency at the booking date (accounts can hold other currencies); without a rate the
+        // transaction is left out of the amount (the count still includes it).
+        .addSelect(
+          'COALESCE(SUM(billing_fx_convert(t.amount, t.currency, :fxTarget, t.booking_date)), 0)::float',
+          'amount',
+        )
+        .where({ financialAccountId: In(financialAccountIds) })
+        .setParameter('fxTarget', (this.config.getConfig().functionalCurrency || 'EUR').toUpperCase())
+        .groupBy('t.match_status')
+        .getRawMany()) as Array<{ status: string; count: number; amount: number }>
+    );
   }
 
   /** Re-exported for the controller. */

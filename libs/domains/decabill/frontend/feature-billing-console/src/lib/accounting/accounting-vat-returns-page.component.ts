@@ -23,6 +23,7 @@ import {
   type AccountingVatReturnBox,
   type AccountingVatReturnDefinition,
   type AccountingVatStatistics,
+  spoolJobErrorMessage,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
   FpcAlertComponent,
@@ -133,6 +134,12 @@ export class AccountingVatReturnsPageComponent implements OnInit {
   readonly searchPlaceholder = $localize`:@@featureAccountingVat-search:Search VAT returns`;
 
   readonly overview = toSignal(this.facade.overview$, { initialValue: emptyAccountingResource<AccountingOverview>() });
+  /** Functional currency of the books (VAT returns are computed from the journal). */
+  readonly functionalCurrency = computed(() => this.overview().data?.functionalCurrency ?? null);
+  /** Currency VAT returns are filed in (journal amounts are converted into it when it differs). */
+  readonly vatCurrency = computed(() => this.overview().data?.vatCurrency ?? this.functionalCurrency());
+  /** Currency of the statistics (payable total, chart). */
+  readonly statisticsCurrency = computed(() => this.statistics().data?.currency ?? this.vatCurrency());
   readonly definitions = toSignal(this.facade.vatDefinitions$, {
     initialValue: emptyAccountingResource<AccountingVatReturnDefinition[]>(),
   });
@@ -205,7 +212,7 @@ export class AccountingVatReturnsPageComponent implements OnInit {
       'bar',
       series.map((p) => `${p.key} ${p.period}`),
       [{ name: $localize`:@@featureAccountingVat-seriesResult:Payable / refund`, data: series.map((p) => p.result) }],
-      { money: true },
+      { money: true, currency: this.statisticsCurrency() },
     );
   });
 
@@ -232,7 +239,7 @@ export class AccountingVatReturnsPageComponent implements OnInit {
     {
       id: 'result',
       label: $localize`:@@featureAccountingVat-colResult:Result`,
-      value: (row) => (row.resultAmount == null ? '-' : accountingMoney(row.resultAmount)),
+      value: (row) => (row.resultAmount == null ? '-' : this.money(row.resultAmount, row.currency)),
       align: 'end',
       priority: 2,
     },
@@ -372,13 +379,25 @@ export class AccountingVatReturnsPageComponent implements OnInit {
   detailValue(row: Record<string, unknown>, column: string): string {
     const value = row[column];
 
-    if (typeof value === 'number') return accountingMoney(value);
+    if (typeof value === 'number') return this.money(value);
 
     return value === null || value === undefined ? '' : String(value);
   }
 
-  money(value: number | string | null | undefined): string {
-    return accountingMoney(value);
+  /** Amount in `currency`, by default the currency of the shown return (else the VAT currency). */
+  money(value: number | string | null | undefined, currency?: string | null): string {
+    return accountingMoney(value, currency ?? this.vatReturn().data?.currency ?? this.vatCurrency());
+  }
+
+  /** Notice when the figures of `row` were converted from the functional currency into the VAT currency. */
+  conversionNotice(row: AccountingVatReturn): string | null {
+    const functional = this.functionalCurrency();
+
+    if (!row.currency || !functional || row.currency === functional) {
+      return null;
+    }
+
+    return $localize`:@@featureAccountingVat-convertedNotice:Figures are in ${row.currency}:vatCurrency:, the currency this return is filed in. The books are kept in ${functional}:functionalCurrency:; every amount was converted at its posting date (payment basis: at the payment date).`;
   }
 
   date(value: string | null | undefined): string {
@@ -453,9 +472,10 @@ export class AccountingVatReturnsPageComponent implements OnInit {
       const blob = await firstValueFrom(this.service.downloadVatReturnCsv(row.id));
 
       saveAccountingBlob(blob, `${row.definitionKey}_${row.periodStart}_${row.periodEnd}.csv`);
-    } catch {
+    } catch (error) {
       this.downloadError.set(
-        $localize`:@@featureAccountingVat-downloadFailed:The CSV could not be created. Please try again.`,
+        spoolJobErrorMessage(error) ??
+          $localize`:@@featureAccountingVat-downloadFailed:The CSV could not be created. Please try again.`,
       );
     }
   }

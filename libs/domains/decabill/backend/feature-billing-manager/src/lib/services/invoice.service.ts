@@ -1,3 +1,4 @@
+import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
@@ -5,7 +6,6 @@ import { ACCOUNTING_POSTING_PORT, type AccountingPostingPort } from '../accounti
 import { isAutoPaymentBlocking } from '../constants/auto-payment-status.constants';
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../constants/document-delivery.constants';
 import { InvoiceStatus, OPEN_OVERDUE_INVOICE_STATUSES } from '../constants/invoice-status.constants';
-import { getMinCheckoutPaymentAmount } from '../constants/payment-amount.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../constants/settlement.constants';
 import { TaxCategory } from '../constants/tax-category.constants';
 import { mapDocumentTermsToResponse } from '../dto/document-terms.dto';
@@ -40,6 +40,7 @@ import { BillingAuditLogService } from './billing-audit-log.service';
 import { BillingIssuerConfigService } from './billing-issuer-config.service';
 import { DocumentSettlementService } from './document-settlement.service';
 import { buildCreditNoteNumber } from './e-invoice-document-options';
+import { EurLimitService } from './eur-limit.service';
 import { InvoiceIssuanceService } from './invoice-issuance.service';
 import { InvoicePdfService } from './invoice-pdf.service';
 import { InvoiceTaxContextService } from './invoice-tax-context.service';
@@ -61,6 +62,9 @@ export interface CreateInvoiceDraftParams {
   /** Optional free-text document note (manual invoices, project bill-time); normalized before it is stored. */
   note?: string | null;
 }
+
+/** Without the injected service (unit tests) limits compare unconverted amounts. */
+const UNCONVERTED_LIMITS = new EurLimitService();
 
 @Injectable()
 export class InvoiceService {
@@ -90,6 +94,7 @@ export class InvoiceService {
     private readonly documentSettlementService: DocumentSettlementService,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
     @Optional() private readonly preferredLetter?: PreferredLetterService,
+    @Optional() private readonly eurLimits?: EurLimitService,
   ) {}
 
   async createAndIssue(params: CreateInvoiceDraftParams): Promise<{ invoiceRefId: string; invoiceNumber?: string }> {
@@ -117,7 +122,7 @@ export class InvoiceService {
       userId: params.userId,
       offerId: params.offerId,
       status: InvoiceStatus.DRAFT,
-      currency: params.currency ?? 'EUR',
+      currency: normalizeCurrency(params.currency),
       subtotalNet: totals.subtotalNet,
       taxTotal: totals.taxTotal,
       totalGross: totals.totalGross,
@@ -148,6 +153,7 @@ export class InvoiceService {
         lineTax: line.lineTax,
         lineGross: line.lineGross,
         inventoryArticleId: params.lineInputs[index]?.inventoryArticleId ?? null,
+        ...costAccountingLineFields(params.lineInputs[index]),
       })),
     );
 
@@ -341,6 +347,8 @@ export class InvoiceService {
     if (invoiceCountsTowardOssLedger(invoice) && Number(invoice.subtotalNet) > 0 && invoice.issuedAt) {
       await this.ossThresholdService.reverseCrossBorderB2cNet({
         netAmount: Number(invoice.subtotalNet),
+        currency: invoice.currency,
+        invoiceId: invoice.id,
         at: new Date(invoice.issuedAt),
       });
     }
@@ -396,6 +404,7 @@ export class InvoiceService {
   }
 
   private async buildDetailResponse(invoice: InvoiceEntity): Promise<InvoiceDetailResponseDto> {
+    await this.primePaymentLimits([invoice]);
     const lineItems = await this.invoiceLineItemsRepository.findByInvoiceId(invoice.id);
     const taxByKey = new Map<string, { taxCategory: TaxCategory; taxRate: number; taxAmount: number }>();
 
@@ -582,7 +591,7 @@ export class InvoiceService {
     const plan = subscription ? await this.servicePlansRepository.findById(subscription.planId) : null;
 
     try {
-      return this.invoicePdfService.buildStructuredXml(
+      return await this.invoicePdfService.buildStructuredXml(
         invoice,
         lineItems,
         this.billingIssuerConfig.getConfig(),
@@ -781,6 +790,15 @@ export class InvoiceService {
     return generated.storageKey;
   }
 
+  /**
+   * Loads today's exchange rates of the currencies of a page of invoices (one lookup per distinct non-EUR currency),
+   * so `canPay` / `belowMinimumPayment` of lists match the detail view and the payment check. Call before
+   * {@link mapToResponse} for lists.
+   */
+  async primePaymentLimits(invoices: ReadonlyArray<Pick<InvoiceEntity, 'currency'>>): Promise<void> {
+    await this.eurLimits?.prime(invoices.map((invoice) => invoice.currency));
+  }
+
   mapToResponse(invoice: InvoiceEntity, subscriptionNumber?: string): InvoiceResponseDto {
     return {
       id: invoice.id,
@@ -789,6 +807,7 @@ export class InvoiceService {
       status: invoice.status,
       balance: Number(invoice.balanceDue),
       totalGross: Number(invoice.totalGross),
+      currency: invoice.currency,
       subscriptionNumber,
       createdAt: invoice.createdAt,
       issuedAt: invoice.issuedAt ?? null,
@@ -815,11 +834,17 @@ export class InvoiceService {
     | 'canDownloadTimeReport'
     | 'voidDocumentNumber'
     | 'autoPaymentStatus'
+    | 'belowMinimumPayment'
   > {
-    const payable =
-      OPEN_OVERDUE_INVOICE_STATUSES.includes(invoice.status) &&
-      Number(invoice.balanceDue) >= getMinCheckoutPaymentAmount() &&
-      !isAutoPaymentBlocking(invoice.autoPaymentStatus);
+    const open = OPEN_OVERDUE_INVOICE_STATUSES.includes(invoice.status);
+    const balance = Number(invoice.balanceDue);
+    // EUR minimum: foreign currencies compare at today's cached rate (lists and details call primePaymentLimits
+    // first; without a rate the balance is compared unconverted, like the payment check).
+    const belowMinimum =
+      open &&
+      balance > 0 &&
+      !(this.eurLimits ?? UNCONVERTED_LIMITS).meetsMinCheckoutPaymentSync(balance, invoice.currency);
+    const payable = open && balance > 0 && !belowMinimum && !isAutoPaymentBlocking(invoice.autoPaymentStatus);
     const previewable = invoice.status !== InvoiceStatus.DRAFT;
     const voided = invoice.status === InvoiceStatus.VOID;
 
@@ -831,6 +856,20 @@ export class InvoiceService {
       canDownloadTimeReport: previewable && Boolean(invoice.projectId),
       voidDocumentNumber: voided && invoice.invoiceNumber ? buildCreditNoteNumber(invoice.invoiceNumber) : undefined,
       autoPaymentStatus: invoice.autoPaymentStatus,
+      belowMinimumPayment: belowMinimum,
     };
   }
+}
+
+/** Cost accounting fields of a line input (set only when present, so existing line payloads stay unchanged). */
+export function costAccountingLineFields(input: LineItemInput | undefined): {
+  servicePlanId?: string;
+  addonId?: string;
+  costCenterId?: string;
+} {
+  return {
+    ...(input?.servicePlanId ? { servicePlanId: input.servicePlanId } : {}),
+    ...(input?.addonId ? { addonId: input.addonId } : {}),
+    ...(input?.costCenterId ? { costCenterId: input.costCenterId } : {}),
+  };
 }

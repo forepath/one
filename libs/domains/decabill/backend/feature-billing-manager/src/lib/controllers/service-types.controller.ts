@@ -1,5 +1,6 @@
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
+import { DEFAULT_CURRENCY } from '@forepath/shared/shared/util-currency';
 import {
   BadRequestException,
   Body,
@@ -16,6 +17,7 @@ import {
   Req,
 } from '@nestjs/common';
 
+import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
 import { CreateServiceTypeDto } from '../dto/create-service-type.dto';
 import { AttachedMeterResponseDto } from '../dto/meter-response.dto';
 import { AttachMeterDto, UpdateAttachedMeterDto } from '../dto/meter.dto';
@@ -28,6 +30,7 @@ import { ServiceTypeEntity } from '../entities/service-type.entity';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
+import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { MeterService } from '../services/meter.service';
 import { PricingService } from '../services/pricing.service';
 import { ProviderLocationsService } from '../services/provider-locations.service';
@@ -62,6 +65,7 @@ export class ServiceTypesController {
     private readonly notificationPublisher: BillingNotificationPublisher,
     private readonly servicePlansRepository: ServicePlansRepository,
     private readonly pricingService: PricingService,
+    private readonly customerCatalogPricing: CustomerCatalogPricingService,
   ) {}
 
   /**
@@ -93,17 +97,57 @@ export class ServiceTypesController {
     // Tenant-scoped lookup: a foreign tenant's plan is "not found".
     const plan = planId ? await this.servicePlansRepository.findByIdOrThrow(planId) : null;
     const internal = canViewInternalPricing(req);
+    // Customers get `customerPrice` in their billing currency (derived from the EUR price; EUR unchanged).
+    const customerCurrency = internal ? null : await this.customerCatalogPricing.currencyForRequest(req);
+    const converted =
+      customerCurrency && customerCurrency !== DEFAULT_CURRENCY && plan
+        ? await Promise.all(
+            types.map((type) =>
+              type.priceMonthly != null && Number.isFinite(type.priceMonthly)
+                ? this.customerCatalogPricing.deriveAmount(
+                    this.pricingService.calculate(plan, type.priceMonthly).totalPrice,
+                    customerCurrency,
+                  )
+                : Promise.resolve(undefined),
+            ),
+          )
+        : null;
 
-    return types.map((type) => {
-      const customerPrice =
+    return types.map((type, index) => {
+      const eurCustomerPrice =
         plan && type.priceMonthly != null && Number.isFinite(type.priceMonthly)
           ? this.pricingService.calculate(plan, type.priceMonthly).totalPrice
           : undefined;
-      // Provider prices are purchase prices (internal): customers only get the final plan price.
-      const { priceMonthly, priceHourly, ...rest } = type;
+
+      if (converted && customerCurrency) {
+        const customerPrice = converted[index];
+        const {
+          priceMonthly: _priceMonthly,
+          priceHourly: _priceHourly,
+          providerCurrency: _providerCurrency,
+          providerPriceMonthly: _providerPriceMonthly,
+          providerPriceHourly: _providerPriceHourly,
+          ...rest
+        } = type;
+
+        // For customers `currency` is the currency of `customerPrice` (provider prices are internal).
+        return {
+          ...rest,
+          currency: customerCurrency,
+          ...(customerPrice !== undefined && customerPrice !== null ? { customerPrice } : {}),
+          ...(customerPrice === null ? { priceUnavailable: true } : {}),
+        };
+      }
+
+      const customerPrice = eurCustomerPrice;
+      // Provider prices are purchase prices (internal): customers only get the final plan price. Prices are EUR
+      // (converted from the catalog currency); without an exchange rate they are missing and `priceUnavailable` is set.
+      const { priceMonthly, priceHourly, providerCurrency, providerPriceMonthly, providerPriceHourly, ...rest } = type;
 
       return {
-        ...(internal ? { ...rest, priceMonthly, priceHourly } : rest),
+        ...(internal
+          ? { ...rest, priceMonthly, priceHourly, providerCurrency, providerPriceMonthly, providerPriceHourly }
+          : rest),
         ...(customerPrice !== undefined ? { customerPrice } : {}),
       };
     });
@@ -216,7 +260,13 @@ export class ServiceTypesController {
   ): Promise<AttachedMeterResponseDto> {
     await this.serviceTypesRepository.findByIdOrThrow(id);
 
-    return await this.meterService.attachServiceTypeMeter(id, dto.meterId, dto.unitPriceNet, dto.includedUsage);
+    return await this.meterService.attachServiceTypeMeter(
+      id,
+      dto.meterId,
+      dto.unitPriceNet,
+      dto.includedUsage,
+      dto.prices,
+    );
   }
 
   @RequireScopes('catalog:admin')
@@ -229,7 +279,7 @@ export class ServiceTypesController {
   ): Promise<AttachedMeterResponseDto> {
     await this.serviceTypesRepository.findByIdOrThrow(id);
 
-    return await this.meterService.updateServiceTypeMeter(id, meterId, dto.unitPriceNet, dto.includedUsage);
+    return await this.meterService.updateServiceTypeMeter(id, meterId, dto.unitPriceNet, dto.includedUsage, dto.prices);
   }
 
   @RequireScopes('catalog:admin')
@@ -313,6 +363,8 @@ export class ServiceTypesController {
   @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) {
+    const meterLinks = await this.meterService.listServiceTypeMeters(id);
+
     try {
       await this.serviceTypesRepository.delete(id);
     } catch (error: unknown) {
@@ -325,6 +377,9 @@ export class ServiceTypesController {
 
       throw error;
     }
+
+    // Currency prices of the meter overrides have no foreign key.
+    await this.meterService.deleteOverridePrices(CatalogPriceTargetType.SERVICE_TYPE_METER, meterLinks ?? []);
   }
 
   private resolveProvidersForPersist(dto: {

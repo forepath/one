@@ -25,6 +25,15 @@ Schedule (when enabled): cron `BILLING_PRICE_RECALC_CRON` (default `0 0 * * *`) 
 - Package total remains `base + base×(marginPercent/100) + marginFixed` via `PricingService`
 - **Addons are out of scope** (unit price snapshots unchanged)
 - Plans without a resolvable catalog price are skipped (logged)
+- Catalogs in another currency (DigitalOcean: USD) are converted into EUR at today's rate (see [Provider catalog currency](./service-types-and-plans.md#provider-catalog-currency)). Without a rate the plan is skipped with a warning and keeps its last EUR base price. Because the converted price moves with the exchange rate every day, such plans only change when the converted base price differs by **2 %** or more from the current one (`FX_CONVERTED_PRICE_RECALC_TOLERANCE`); EUR catalogs follow every change as before.
+
+## Subscriptions in other currencies
+
+Subscriptions in a currency other than EUR (see [Subscription currency](./subscriptions.md#subscription-currency)) are recalculated in their own currency:
+
+- Provider base changes and admin commercial plan updates are converted at the subscription's **frozen** rate (old and new period price in the subscription currency). A plan price migration (also enqueued for an edit of the plan's explicit currency prices, with the unchanged EUR pricing as previous pricing) applies an added, edited or removed explicit price to subscriptions in that currency.
+- The daily job also refreshes their currency basis (every tenant while `BILLING_PRICE_RECALC_ENABLED` is on, independent of `autoRecalculatePriceDaily`; EUR-only tenants do one query and nothing else). **Derived** prices move to today's ECB rate once it differs by **2 %** or more from the frozen rate (`FX_CONVERTED_PRICE_RECALC_TOLERANCE`; smaller moves are FX noise). **Explicit** prices follow an admin edit (or removal) of the plan's price in the currency. Negotiated offer prices are never refreshed. Without a rate nothing changes. A subscription without a frozen basis gets today's basis silently (no price change).
+- A refresh that changes the period price is settled, restarts the withdrawal period and is notified like any other price change (source refs `price_recalc:currency:{runDate}:{subscriptionId}`); smaller-than-one-minor-unit differences only update the basis.
 
 ## Subscription eligibility
 
@@ -70,7 +79,7 @@ No new mapper. Partial credit documents are included by `findWithdrawnInPeriod` 
 
 Email `correlationId` / event dedupe key: `price-recalc:{tenantId}:{userId}:{runDate}` (hashed to a UUID for `email_deliveries.event_id`).
 
-Emails list subscription number, product name, old/new net, tax, and total (VAT from customer profile tax treatment), plus a disclaimer with the configured withdrawal day count.
+Emails list subscription number, product name, old/new net, tax, and total (VAT from customer profile tax treatment) in the subscription currency with its decimals, plus a disclaimer with the configured withdrawal day count. The `subscription.price_changed` webhook carries the subscription `currency` (EUR by default).
 
 ## Admin commercial plan updates
 

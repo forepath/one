@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import { AccountingFxService } from '../accounting/services/accounting-fx.service';
 import type {
   BillingStatisticsByCountryDto,
   BillingStatisticsByProductDto,
@@ -9,9 +10,16 @@ import { InvoicesRepository } from '../repositories/invoices.repository';
 import { resolveCountryDisplayName } from '../utils/country-display-name.util';
 import { fillMeterHistoryPeriodSeries } from '../utils/meter-history-date.util';
 
+/**
+ * Turnover statistics of billed invoices. Every amount is in the tenant's functional currency, converted at each
+ * invoice's issue date; invoices without a rate are left out and listed in `unconverted`.
+ */
 @Injectable()
 export class BillingStatisticsQueryService {
-  constructor(private readonly invoicesRepository: InvoicesRepository) {}
+  constructor(
+    private readonly invoicesRepository: InvoicesRepository,
+    private readonly fx: AccountingFxService,
+  ) {}
 
   async getSummary(params: {
     from: Date;
@@ -19,9 +27,11 @@ export class BillingStatisticsQueryService {
     groupBy: 'day' | 'month';
     userId?: string;
   }): Promise<BillingStatisticsSummaryDto> {
-    const [sparseSeries, paidCount] = await Promise.all([
-      this.invoicesRepository.sumPaidGrossByPeriod(params.from, params.to, params.groupBy, params.userId),
+    const currency = this.fx.functionalCurrency();
+    const [sparseSeries, paidCount, unconverted] = await Promise.all([
+      this.invoicesRepository.sumPaidGrossByPeriod(params.from, params.to, params.groupBy, currency, params.userId),
       this.invoicesRepository.countPaidInPeriod(params.from, params.to, params.userId),
+      this.invoicesRepository.findUnconvertedBilledInPeriod(params.from, params.to, currency, params.userId),
     ]);
     const from = params.from.toISOString().slice(0, 10);
     const to = params.to.toISOString().slice(0, 10);
@@ -35,6 +45,8 @@ export class BillingStatisticsQueryService {
       series,
       totalGross: Math.round(totalGross * 100) / 100,
       paidCount,
+      currency,
+      unconverted,
       from,
       to,
       groupBy: params.groupBy,
@@ -42,19 +54,29 @@ export class BillingStatisticsQueryService {
   }
 
   async getByProduct(params: { from: Date; to: Date; userId?: string }): Promise<BillingStatisticsByProductDto> {
-    const items = await this.invoicesRepository.sumByPlanInPeriod(params.from, params.to, params.userId);
+    const currency = this.fx.functionalCurrency();
+    const [items, unconverted] = await Promise.all([
+      this.invoicesRepository.sumByPlanInPeriod(params.from, params.to, currency, params.userId),
+      this.invoicesRepository.findUnconvertedBilledInPeriod(params.from, params.to, currency, params.userId),
+    ]);
     const totalGross = items.reduce((sum, item) => sum + item.totalGross, 0);
 
     return {
       items,
       totalGross: Math.round(totalGross * 100) / 100,
+      currency,
+      unconverted,
       from: params.from.toISOString().slice(0, 10),
       to: params.to.toISOString().slice(0, 10),
     };
   }
 
   async getByCountry(params: { from: Date; to: Date; userId?: string }): Promise<BillingStatisticsByCountryDto> {
-    const rows = await this.invoicesRepository.sumByBuyerCountryInPeriod(params.from, params.to, params.userId);
+    const currency = this.fx.functionalCurrency();
+    const [rows, unconverted] = await Promise.all([
+      this.invoicesRepository.sumByBuyerCountryInPeriod(params.from, params.to, currency, params.userId),
+      this.invoicesRepository.findUnconvertedBilledInPeriod(params.from, params.to, currency, params.userId),
+    ]);
     const items = rows.map((row) => ({
       countryCode: row.countryCode,
       countryName:
@@ -66,6 +88,8 @@ export class BillingStatisticsQueryService {
     return {
       items,
       totalGross: Math.round(totalGross * 100) / 100,
+      currency,
+      unconverted,
       from: params.from.toISOString().slice(0, 10),
       to: params.to.toISOString().slice(0, 10),
     };

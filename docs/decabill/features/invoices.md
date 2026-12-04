@@ -6,6 +6,12 @@ Invoice issuance, ZUGFeRD PDF generation, open position accumulation, and paymen
 
 Decabill stores invoices in PostgreSQL with immutable issued states. PDFs follow ZUGFeRD conventions with EN 16931 XML embedded. Customers pay via Stripe Checkout or auto-billing when enabled; admins can create manual invoices and adjust payment status.
 
+### Currencies
+
+Every invoice has a `currency` (ISO 4217, returned on list and detail responses). Subscription and open-position invoices are in the **subscription currency** (the customer's billing currency when the subscription was ordered, EUR by default); manual invoices, invoices from offers and project invoices use the currency of their source. Wherever no currency is given, **EUR** is assumed, so existing EUR-only installations behave as before.
+
+New input accepts **known currencies only**: the active ISO 4217 codes (no funds, precious metals, SDR or test codes), shared by backend validation (`IsKnownCurrency`, trimmed and upper-cased, so `usd` works) and the console currency pickers (typeahead by code or name). This applies to manual invoices, supplier invoices, offers, projects, inventory articles, exchange rates, financial accounts and the currency settings (`BILLING_DEFAULT_CURRENCY`, `BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY`). Inbound e-invoices with an unknown `currencyID` are rejected; a missing `currencyID` means EUR. Documents stored earlier keep their code. Amounts are shown with the currency's own decimals (JPY none, KWD three). Reports, dashboards and accounting convert other currencies into the functional currency (see [Accounting: foreign currency](./accounting.md#foreign-currency)).
+
 ## Invoice Statuses
 
 | Status           | Description                                              |
@@ -52,7 +58,9 @@ Recurring and final subscription charges are recorded as **open positions** inst
 
 A scheduler runs on each user's **billing day** (stored on the user record; default is registration day of month capped at 28). On that day, one accumulated invoice per user is created containing all unbilled open positions as line items.
 
-If the resulting payable amount (invoice total gross after promotions and tax) is greater than zero but below **`BILLING_MIN_CHECKOUT_PAYMENT_AMOUNT`** (default `1.00`), the invoice is **not** created. Open positions stay unbilled and are reconsidered on the next billing day (or the next admin bill-now). Fully promotional zero-gross invoices are still issued.
+Open positions carry the currency of their subscription. A customer whose positions are in more than one currency (e.g. EUR subscriptions from before a billing currency change and newer USD ones) gets **one accumulated invoice per currency**; each is held or issued on its own, and a failure in one currency (e.g. no exchange rate for a usage price) does not hold the others back. Amounts are rounded to the currency's minor units, and the smallest billable amount is one unit of its smallest coin (EUR 0.01, JPY 1).
+
+If the resulting payable amount (invoice total gross after promotions and tax) is greater than zero but below **`BILLING_MIN_CHECKOUT_PAYMENT_AMOUNT`** (default `1.00`, EUR; other currencies compared at today's rate), the invoice is **not** created. Open positions stay unbilled and are reconsidered on the next billing day (or the next admin bill-now). Fully promotional zero-gross invoices are still issued.
 
 This is separate from the service plan's `billing_day_of_month`, which controls subscription period alignment.
 
@@ -184,6 +192,8 @@ Customer payment flow:
 3. Stripe webhook updates invoice to paid (idempotent); the invoices page then shows payment confirmed
 
 Checkout and saved-payment-method charges require a balance due of at least **`BILLING_MIN_CHECKOUT_PAYMENT_AMOUNT`** (default **1.00**). Below that, `canPay` is false, the pay button is disabled with an explanation, and the API rejects payment.
+
+The minimum is an EUR amount. Balances of invoices in another currency are compared at today's ECB / manual rate (the rejection names the minimum in the invoice currency); EUR invoices compare as before. Stripe payments must also reach Stripe's own minimum charge of the invoice currency (see [Payment Processing](./payment-processing.md#minimum-charge-amounts)). Without a rate the unconverted balance is compared and a warning is logged, so a missing rate never blocks a payment. The same rule applies to auto-billing and to project bill-time. Invoice responses carry `belowMinimumPayment` (the server-side result, lists load the rates of their currencies first so they agree with the detail view); `GET /invoices/summary` returns `minCheckoutPaymentAmount` with `minCheckoutPaymentCurrency` (`EUR`), and the console shows the minimum in that currency.
 
 For a dunned invoice the checkout charges the open principal plus the open dunning charges (default interest, flat fee, documented costs); automatic charges of a saved payment method stay at the invoice balance. See [Dunning and collection](./dunning.md#payments-and-booking).
 
