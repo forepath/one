@@ -16,7 +16,7 @@ import type {
   PaginatedAdminProjectsResponseDto,
   ProjectResponseDto,
   ProjectSummaryResponseDto,
-  ProjectTimeReportRequestDto,
+  ProjectEffortReportRequestDto,
   ProjectUnbilledTimeBoundsDto,
   UpdateAdminProjectDto,
 } from '../dto/project.dto';
@@ -26,7 +26,7 @@ import { ProjectsRepository } from '../repositories/projects.repository';
 import { PROJECT_PRICE_EPSILON, resolveProjectPricing } from '../utils/project-pricing.utils';
 
 import { ProjectBillingService } from './project-billing.service';
-import { ProjectTimeReportService } from './project-time-report.service';
+import { ProjectEffortReportService } from './project-effort-report.service';
 import { ProjectsService } from './projects.service';
 
 @Injectable()
@@ -36,7 +36,7 @@ export class ProjectsAdminService {
     private readonly projectsService: ProjectsService,
     private readonly usersRepository: UsersRepository,
     private readonly projectBillingService: ProjectBillingService,
-    private readonly projectTimeReportService: ProjectTimeReportService,
+    private readonly projectEffortReportService: ProjectEffortReportService,
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
     private readonly billingSearchIndexService: BillingSearchIndexService,
     @Optional() private readonly customerProfilesRepository?: CustomerProfilesRepository,
@@ -110,6 +110,8 @@ export class ProjectsAdminService {
       priceLimitNet: pricing.priceLimitNet,
       targetHours: dto.targetHours ?? null,
       currency: normalizeCurrency(dto.currency),
+      travelPricePerKmNet: dto.travelPricePerKmNet ?? null,
+      travelPricePerHourNet: dto.travelPricePerHourNet ?? null,
     });
 
     this.billingNotificationPublisher.publishProject('project.created', project);
@@ -152,6 +154,8 @@ export class ProjectsAdminService {
       throw new BadRequestException('Currency is locked after first bill');
     }
 
+    await this.assertTravelPricesChangeable(project, dto);
+
     const pricingChanged = dto.pricingModel !== undefined || dto.priceLimitNet !== undefined;
     const pricing = pricingChanged
       ? resolveProjectPricing(
@@ -178,6 +182,8 @@ export class ProjectsAdminService {
       priceLimitNet: pricing === undefined ? undefined : pricing.priceLimitNet,
       targetHours: dto.targetHours === undefined ? undefined : dto.targetHours,
       currency: dto.currency,
+      travelPricePerKmNet: dto.travelPricePerKmNet,
+      travelPricePerHourNet: dto.travelPricePerHourNet,
     });
 
     this.billingNotificationPublisher.publishProject('project.updated', updated);
@@ -197,9 +203,24 @@ export class ProjectsAdminService {
       throw new BadRequestException('Cannot delete project with unbilled time entries');
     }
 
+    if (typeof this.projectsRepository.countUnbilledTrips === 'function') {
+      if ((await this.projectsRepository.countUnbilledTrips(id)) > 0) {
+        throw new BadRequestException('Cannot delete project with unbilled trips');
+      }
+    }
+
     await this.projectsRepository.delete(id);
     this.billingNotificationPublisher.publishProject('project.deleted', project);
     this.billingSearchIndexService.scheduleDelete('projects', id);
+  }
+
+  /** Bills the unbilled effort (time entries and billable trips) of a range. */
+  async billEffort(
+    projectId: string,
+    adminUserId: string,
+    dto: BillProjectTimeDto,
+  ): Promise<BillProjectTimeResponseDto> {
+    return await this.projectBillingService.billUnbilledTime(projectId, adminUserId, dto);
   }
 
   async billTime(projectId: string, adminUserId: string, dto: BillProjectTimeDto): Promise<BillProjectTimeResponseDto> {
@@ -210,8 +231,28 @@ export class ProjectsAdminService {
     return await this.projectBillingService.getUnbilledTimeBounds(projectId);
   }
 
-  async generateTimeReport(projectId: string, dto: ProjectTimeReportRequestDto): Promise<Buffer> {
-    return await this.projectTimeReportService.generateLivePdf(projectId, dto);
+  async generateEffortReport(projectId: string, dto: ProjectEffortReportRequestDto): Promise<Buffer> {
+    return await this.projectEffortReportService.generateLivePdf(projectId, dto);
+  }
+
+  /** Like the hourly rate, the travel prices are locked once travel of the project was billed. */
+  private async assertTravelPricesChangeable(project: ProjectEntity, dto: UpdateAdminProjectDto): Promise<void> {
+    const changed = (next: number | null | undefined, current: number | string | null | undefined) =>
+      next !== undefined && (next === null ? current != null : current == null || Number(current) !== next);
+
+    if (
+      !changed(dto.travelPricePerKmNet, project.travelPricePerKmNet) &&
+      !changed(dto.travelPricePerHourNet, project.travelPricePerHourNet)
+    ) {
+      return;
+    }
+
+    if (
+      typeof this.projectsRepository.countBilledTrips === 'function' &&
+      (await this.projectsRepository.countBilledTrips(project.id)) > 0
+    ) {
+      throw new BadRequestException('Travel prices are locked after travel was billed');
+    }
   }
 
   /**

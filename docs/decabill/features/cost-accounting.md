@@ -12,7 +12,7 @@ The feature works with and without [Accounting](./accounting.md). It is availabl
 | -------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Cost center    | `billing_cost_centers`                                                       | Per tenant: `number` (unique per tenant), `name`, `description`, `kind`, optional `parentId`, `responsible`, `active`, validity (`validFrom` / `validTo`) |
 | Tenant default | `isDefault` on one cost center                                               | At most one per tenant; catches everything the defaults chain does not resolve (setting it on another cost center moves the flag)                         |
-| Assignment     | `billing_cost_center_assignments`                                            | Default cost center of a service plan, addon, project, inventory article or supplier                                                                      |
+| Assignment     | `billing_cost_center_assignments`                                            | Default cost center of a service plan, addon, project, inventory article, supplier or vehicle                                                             |
 | Budget         | `billing_cost_center_budgets`                                                | Yearly income and expense plan per cost center, with an optional note                                                                                     |
 | Booking        | `billing_cost_center_bookings`                                               | The cost center ledger: signed net amounts per cost center (`null` = unassigned), direction `income` / `expense`, source, origin and document reference   |
 | Source state   | `billing_cost_center_source_states`                                          | Idempotency marker per booked document event (every event is booked exactly once)                                                                         |
@@ -32,18 +32,19 @@ The feature works with and without [Accounting](./accounting.md). It is availabl
 
 The cost center of a booking is resolved **at booking time** with the first match of:
 
-| Step                 | Applies to                                                        | Origin              |
-| -------------------- | ----------------------------------------------------------------- | ------------------- |
-| 1. Explicit line     | `costCenterId` on a manual invoice line or supplier invoice line  | `line`              |
-| 2. Project           | Assignment of the invoice's project                               | `project`           |
-| 3. Addon             | Assignment of the billed addon (invoice lines)                    | `addon`             |
-| 4. Service plan      | Assignment of the billed service plan (line or subscription plan) | `service_plan`      |
-| 5. Inventory article | Assignment of the article of the line or stock movement           | `inventory_article` |
-| 6. Supplier          | Assignment of the supplier (supplier invoice lines)               | `supplier`          |
-| 7. Tenant default    | The tenant's default cost center                                  | `tenant_default`    |
-| 8. Unassigned        | No cost center (`costCenterId: null`)                             | `unassigned`        |
+| Step                 | Applies to                                                                                | Origin              |
+| -------------------- | ----------------------------------------------------------------------------------------- | ------------------- |
+| 1. Explicit line     | `costCenterId` on a manual invoice line, supplier invoice line or fuel entry              | `line`              |
+| Vehicle              | Default cost center of the vehicle of a supplier invoice line (`vehicleId`) or fuel entry | `vehicle`           |
+| 2. Project           | Assignment of the invoice's project                                                       | `project`           |
+| 3. Addon             | Assignment of the billed addon (invoice lines)                                            | `addon`             |
+| 4. Service plan      | Assignment of the billed service plan (line or subscription plan)                         | `service_plan`      |
+| 5. Inventory article | Assignment of the article of the line or stock movement                                   | `inventory_article` |
+| 6. Supplier          | Assignment of the supplier (supplier invoice lines)                                       | `supplier`          |
+| 7. Tenant default    | The tenant's default cost center                                                          | `tenant_default`    |
+| 8. Unassigned        | No cost center (`costCenterId: null`)                                                     | `unassigned`        |
 
-Customer invoices use steps 1 to 5 and 7; supplier invoices use 1, 5, 6 and 7; stock movements use 5 and 7. Invoice lines remember the billed service plan and addon, so accumulated invoices that span several subscriptions resolve each line separately.
+Customer invoices use steps 1 to 5 and 7; supplier invoices use 1, vehicle, 5, 6 and 7; [fleet](./vehicles.md) fuel entries use 1, vehicle and 7; stock movements use 5 and 7. Invoice lines remember the billed service plan and addon, so accumulated invoices that span several subscriptions resolve each line separately.
 
 Other origins: `document` (split along the invoice's booked cost centers), `journal` (cost center number on an accounting journal line), `manual` (reallocations) and `allocation` (allocation runs).
 
@@ -61,6 +62,7 @@ The cost center ledger is independent of the accounting journal: it is filled fr
 | `supplier_invoice`      | Issued / voided                | Expense per line (net) / reversal. With accounting enabled, **capitalized lines** (fixed assets) and **stock article lines** are left out (see below)                |
 | `inventory_movement`    | Withdrawal, return, correction | Valued withdrawals are cost of goods (expense); returns and corrections reduce it (mirrors the accounting valuation)                                                 |
 | `collection_commission` | Collection payout              | Commission as expense, split along the cost centers the underlying invoice was booked on                                                                             |
+| `vehicle_fuel`          | Fuel entry recorded / voided   | [Fleet](./vehicles.md) fuel / charging entries paid by cash, bank or owner: expense (net) / reversal at the same rate; fuel card entries book nothing                |
 | `journal`               | Accounting entry posted        | With accounting enabled only: revenue and expense lines of entries of source type `manual`, `bank_transaction`, `processor_transaction`, `fixed_asset`, `settlement` |
 | `reallocation`          | Manual reallocation            | See [Reallocations](#reallocations)                                                                                                                                  |
 | `allocation`            | Allocation run                 | See [Allocation keys](#allocation-keys)                                                                                                                              |
@@ -209,7 +211,8 @@ Base path `/api/admin/billing/cost-centers`, admin or manager role and PAT scope
 Document lines:
 
 - Manual invoices: `costCenterId` per line item (create, update, issue); the admin detail returns `lineCostCenterIds` (explicit cost center per line, in line order).
-- Supplier invoices: `costCenterId` per line item, returned on the line items of the detail.
+- Supplier invoices: `costCenterId` per line item, returned on the line items of the detail; optional `vehicleId` per line (the vehicle's cost center is the line default right after an explicit one).
+- [Fleet](./vehicles.md): `costCenterId` on vehicles (default, assignment target `vehicle`) and on fuel entries (explicit).
 
 Assignment targets: each item carries `active` (service plans, addons and inventory articles can be inactive; projects and suppliers are always `true`); the page carries `assigned`, the number of records of the filter with a default cost center (next to `total`).
 
@@ -229,6 +232,7 @@ The full request and response schemas are in the OpenAPI spec (tag `CostAccounti
 - [Accounting](./accounting.md) - journal lines, DATEV KOST1
 - [Supplier invoices](./supplier-invoices.md) - capitalization and stock article lines
 - [Inventory](./inventory.md) - cost of goods
+- [Vehicles and logbook](./vehicles.md) - vehicle cost centers and fuel entries
 - [Dunning and collection](./dunning.md) - collection commission
 - [Billing administration](./billing-administration.md) - manual invoices and DATEV export
 - [Multi-tenancy](./multi-tenancy.md) - `TENANTS_ALLOW_GLOBAL_VIEWS`

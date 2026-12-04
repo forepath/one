@@ -57,6 +57,14 @@ export class ProjectEntity {
   @Column({ type: 'varchar', length: 10, default: 'EUR' })
   currency!: string;
 
+  /** Billable travel: net price per kilometre of business trips on the project (null = not charged). */
+  @Column({ type: 'decimal', precision: 12, scale: 4, name: 'travel_price_per_km_net', nullable: true })
+  travelPricePerKmNet?: number | null;
+
+  /** Billable travel: net price per hour driven (null = not charged). */
+  @Column({ type: 'decimal', precision: 12, scale: 4, name: 'travel_price_per_hour_net', nullable: true })
+  travelPricePerHourNet?: number | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 

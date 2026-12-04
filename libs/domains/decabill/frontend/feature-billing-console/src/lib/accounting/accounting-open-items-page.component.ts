@@ -110,7 +110,8 @@ export class AccountingOpenItemsPageComponent implements OnInit {
   private readonly capabilities = inject(BillingCapabilitiesFacade);
   private readonly router = inject(Router);
 
-  readonly pageTitle = $localize`:@@featureAccountingOpenItems-title:Open items`;
+  /** Stable main title of the accounting section (the tabs name the page). */
+  readonly pageTitle = $localize`:@@featureAccountingOverview-title:Accounting`;
   readonly statisticsTitle = $localize`:@@featureAccountingOpenItems-statistics:Statistics`;
   readonly itemsTitle = $localize`:@@featureAccountingOpenItems-items:Items`;
   readonly customersLabel = $localize`:@@featureAccountingOpenItems-customers:Customers`;

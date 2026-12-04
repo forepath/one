@@ -259,6 +259,7 @@ const ROWS: AccountRow[] = [
     undefined,
     'EUR.A.sonst',
   ],
+  ['4530', '6530', 'Laufende Kfz-Betriebskosten', T.EXPENSE, 'PL.8', R.VEHICLE_COSTS, undefined, 'EUR.A.sonst'],
   ['2150', '6880', 'Aufwendungen aus Kursdifferenzen', T.EXPENSE, 'PL.8', R.FX_LOSS, undefined, 'EUR.A.sonst'],
   [
     '2310',

@@ -35,6 +35,7 @@ Decabill provides a complete set of capabilities for subscription billing, invoi
 - **Projects** Customer-assigned work tracking with admin CRUD and billable time
 - **Project Board** Live ticket board with swimlanes and WebSocket updates
 - **[Accounting](./accounting.md)** Double-entry books per national standard, bank / processor statement import and reconciliation, VAT returns, statements, assets, DATEV / GoBD / FEC / SAF-T exports
+- **[Vehicles and logbook](./vehicles.md)** Fleet master data, tax-compliant logbook with OpenStreetMap routes, GPX / telematics, billable project travel (bill effort), fuel and charging bookings, maintenance, licence checks and accident management with photos
 - **[Cost accounting](./cost-accounting.md)** Cost centers with hierarchy, defaults chain, budgets, reallocations and allocation keys; internal only, exported to DATEV as KOST1
 - **[Multi-currency](./multi-currency.md)** Customer billing currency, explicit or ECB-derived prices per currency, frozen subscription prices, per-currency invoices, converted reports, exchange rates and a landing currency switch (EUR by default)
 - **[E-invoice formats](./e-invoice-formats.md)** Factur-X profiles, XRechnung (CII/UBL), Peppol BIS 3.0 and UBL EN 16931 per issuer default or customer
@@ -139,7 +140,7 @@ Optional free-text notes on manual and project invoices, credit notes, and offer
 
 ### [Document branding](./document-branding.md)
 
-Logo and brand color on generated PDFs (invoices, credit notes, offers, time reports, inventory movement documents), set per tenant, for all tenants, or via environment.
+Logo and brand color on generated PDFs (invoices, credit notes, offers, effort reports, inventory movement documents), set per tenant, for all tenants, or via environment.
 
 ### [Invoices](./invoices.md)
 
@@ -183,7 +184,7 @@ Admin document sends and printouts run as tracked background jobs instead of ins
 
 **Key Capabilities**:
 
-- Document sends (email and letter, including dunning notices), inventory labels, inventory movement documents and project time reports
+- Document sends (email and letter, including dunning notices), inventory labels, inventory movement documents and project effort reports
 - 3 attempts with exponential backoff; retry failed and cancel queued jobs on the Spooler page
 - Files kept for download until `BILLING_SPOOLER_RETENTION_DAYS`; PAT scope `spooler:admin`
 
@@ -226,7 +227,7 @@ Internal controlling with cost centers (Kostenstellen): income and expenses of c
 
 **Key Capabilities**:
 
-- Defaults chain: explicit line, project, addon, service plan, inventory article, supplier, tenant default (resolved at booking time; rebuild re-resolves a period)
+- Defaults chain: explicit line, vehicle, project, addon, service plan, inventory article, supplier, tenant default (resolved at booking time; rebuild re-resolves a period)
 - Hierarchy with roll-up totals, yearly budgets (prorated in statistics), journal with CSV export and statistics
 - Manual reallocations and allocation keys (step ladder, monthly runs with preview, reversible, optional automatic run)
 - Tenant switch and read-only "All tenants" view (`TENANTS_ALLOW_GLOBAL_VIEWS`); never on customer documents; DATEV KOST1; PAT scope `cost_centers:admin`
@@ -377,15 +378,15 @@ Admin-managed Docker deployment templates for the `custom` service kind on provi
 
 ### [Projects](./projects.md)
 
-Customer-assigned project tracking with admin CRUD, time entries, KPI summaries, and bill-time invoicing.
+Customer-assigned project tracking with admin CRUD, time entries, KPI summaries, and bill-effort invoicing (time and project travel).
 
 **Key Capabilities**:
 
 - One project per assigned customer user (`userId`)
 - Admin CRUD under `/admin/billing/projects`
 - Customer read-only list and detail under `/projects`
-- `POST .../bill-time` issues invoice from unbilled time entries in a datetime range (independent of board lock)
-- `GET .../unbilled-time-bounds` returns default From/To for the bill-time modal
+- `POST .../bill-effort` issues invoice from unbilled time entries and billable business trips in a datetime range (independent of board lock; `bill-time` stays as alias)
+- `GET .../unbilled-effort-bounds` returns default From/To for the bill-effort modal (`unbilled-time-bounds` stays as alias)
 - KPI summary with tracked, unbilled, and billed amounts
 
 ### [Project Board](./project-board.md)

@@ -12,7 +12,7 @@
     />
   }
 
-  <!-- One data list: State · Project (link to the board) · facts · customer; ⋮ Edit / Delete; bulk Archive / Delete. -->
+  <!-- One data list: state, project (link to the board), facts, customer; row menu Edit / Delete; bulk Archive / Delete. -->
   <fpc-data-table
     class="flex-grow-1 min-h-0"
     [ariaLabel]="pageTitle"
@@ -76,6 +76,14 @@
     <span fpcDataTableEmpty>
       <fpc-empty-state icon="kanban" size="sm" message="No projects yet" i18n-message="@@featureAdminProjects-empty" />
     </span>
+    <ng-template fpcTableCell="rate" let-row>
+      <framework-vehicle-badge-row>
+        {{ pricing(row) }}
+        @if (priceLimit(row); as limit) {
+          <fpc-badge class="ms-1" tone="neutral" size="sm">{{ limit }}</fpc-badge>
+        }
+      </framework-vehicle-badge-row>
+    </ng-template>
     <ng-template fpcTableCell="customer" let-row
       ><span [attr.title]="customerTitle(row)">{{ customerLabel(row) }}</span></ng-template
     >
@@ -163,6 +171,46 @@
       step="0.25"
     />
   </fpc-form-field>
+  <div class="row g-2">
+    <div class="col-sm-6">
+      <fpc-form-field
+        forId="createProjectTravelPerKm"
+        i18n-label="@@featureAdminProjects-travelPricePerKmLabel"
+        label="Travel price per km (net)"
+        i18n-hint="@@featureAdminProjects-travelPricePerKmHint"
+        hint="Optional. Leave empty to not charge the distance."
+      >
+        <fpc-form-control
+          controlId="createProjectTravelPerKm"
+          inputType="number"
+          [(ngModel)]="createTravelPricePerKmInput"
+          name="createTravelPricePerKm"
+          min="0"
+          step="0.01"
+          data-testid="create-project-travel-price-km"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-sm-6">
+      <fpc-form-field
+        forId="createProjectTravelPerHour"
+        i18n-label="@@featureAdminProjects-travelPricePerHourLabel"
+        label="Travel price per hour (net)"
+        i18n-hint="@@featureAdminProjects-travelPricePerHourHint"
+        hint="Optional. Leave empty to not charge the driving time."
+      >
+        <fpc-form-control
+          controlId="createProjectTravelPerHour"
+          inputType="number"
+          [(ngModel)]="createTravelPricePerHourInput"
+          name="createTravelPricePerHour"
+          min="0"
+          step="0.01"
+          data-testid="create-project-travel-price-hour"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"
@@ -237,6 +285,49 @@
       step="0.25"
     />
   </fpc-form-field>
+  <div class="row g-2">
+    <div class="col-sm-6">
+      <fpc-form-field
+        forId="editProjectTravelPerKm"
+        i18n-label="@@featureAdminProjects-travelPricePerKmLabel"
+        label="Travel price per km (net)"
+        i18n-hint="@@featureAdminProjects-travelPricePerKmHint"
+        hint="Optional. Leave empty to not charge the distance."
+      >
+        <fpc-form-control
+          controlId="editProjectTravelPerKm"
+          inputType="number"
+          [(ngModel)]="editTravelPricePerKmInput"
+          name="editTravelPricePerKm"
+          min="0"
+          step="0.01"
+          data-testid="edit-project-travel-price-km"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-sm-6">
+      <fpc-form-field
+        forId="editProjectTravelPerHour"
+        i18n-label="@@featureAdminProjects-travelPricePerHourLabel"
+        label="Travel price per hour (net)"
+        i18n-hint="@@featureAdminProjects-travelPricePerHourHint"
+        hint="Optional. Leave empty to not charge the driving time."
+      >
+        <fpc-form-control
+          controlId="editProjectTravelPerHour"
+          inputType="number"
+          [(ngModel)]="editTravelPricePerHourInput"
+          name="editTravelPricePerHour"
+          min="0"
+          step="0.01"
+          data-testid="edit-project-travel-price-hour"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+  <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureAdminProjects-travelPricesLockedHint">
+    Travel prices cannot be changed after travel was billed.
+  </p>
   <fpc-form-field forId="editProjectStatus" i18n-label="@@featureAdminProjects-statusLabel" label="Status">
     <fpc-form-control
       controlType="select"

@@ -97,6 +97,14 @@ const TARGETS: Record<
     active: 'TRUE',
     search: ['t.company', 't.first_name', 't.last_name', 't.supplier_number'],
   },
+  [CostCenterAssignmentTarget.VEHICLE]: {
+    from: 'billing_vehicles t',
+    tenant: 't.tenant_id',
+    label: 't.license_plate',
+    secondary: "CONCAT_WS(' ', t.vehicle_number, t.make, t.model)",
+    active: "t.status <> 'disposed'",
+    search: ['t.license_plate', 't.vehicle_number', 't.make', 't.model', 't.vin'],
+  },
 };
 const MAX_EXPORT_ROWS = 50_000;
 

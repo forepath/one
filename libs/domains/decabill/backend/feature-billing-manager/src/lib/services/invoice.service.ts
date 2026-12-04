@@ -18,7 +18,7 @@ import { InvoiceEntity } from '../entities/invoice.entity';
 import { InventoryArticlesRepository } from '../inventory/repositories/inventory-articles.repository';
 import { assertInventoryArticlesExist } from '../inventory/utils/inventory-article-references.util';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
-import { ProjectTimeReportService } from '../projects/services/project-time-report.service';
+import { ProjectEffortReportService } from '../projects/services/project-effort-report.service';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { InvoiceLineItemsRepository } from '../repositories/invoice-line-items.repository';
 import { InvoicePromotionApplicationsRepository } from '../repositories/invoice-promotion-applications.repository';
@@ -81,7 +81,7 @@ export class InvoiceService {
     private readonly billingEmailPublisher: BillingEmailPublisher,
     private readonly billingIssuerConfig: BillingIssuerConfigService,
     private readonly auditLog: BillingAuditLogService,
-    private readonly projectTimeReportService: ProjectTimeReportService,
+    private readonly projectEffortReportService: ProjectEffortReportService,
     private readonly invoicePromotionApplicationsRepository: InvoicePromotionApplicationsRepository,
     private readonly promotionApplicationService: PromotionApplicationService,
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
@@ -508,28 +508,28 @@ export class InvoiceService {
     return await this.invoicePdfService.readPdf(storageKey);
   }
 
-  async getTimeReportPdfBufferForUser(invoiceId: string, userId: string): Promise<Buffer> {
+  async getEffortReportPdfBufferForUser(invoiceId: string, userId: string): Promise<Buffer> {
     const invoice = await this.invoicesRepository.findByIdForUser(invoiceId, userId);
 
     if (!invoice) {
       throw new NotFoundException('Invoice not found');
     }
 
-    return await this.getTimeReportPdfBuffer(invoiceId, invoice.subscriptionId);
+    return await this.getEffortReportPdfBuffer(invoiceId, invoice.subscriptionId);
   }
 
-  async getTimeReportPdfBuffer(invoiceId: string, subscriptionId?: string | null): Promise<Buffer> {
+  async getEffortReportPdfBuffer(invoiceId: string, subscriptionId?: string | null): Promise<Buffer> {
     const invoice = await this.findInvoiceForAccess(invoiceId, subscriptionId);
 
     if (invoice.status === InvoiceStatus.DRAFT) {
-      throw new BadRequestException('Draft invoices have no time report');
+      throw new BadRequestException('Draft invoices have no effort report');
     }
 
-    if (!invoice.timeReportStorageKey && !invoice.projectId) {
-      throw new BadRequestException('Time report is not available for this invoice');
+    if (!invoice.effortReportStorageKey && !invoice.projectId) {
+      throw new BadRequestException('Effort report is not available for this invoice');
     }
 
-    return await this.projectTimeReportService.getPdfBufferForInvoice(invoice);
+    return await this.projectEffortReportService.getPdfBufferForInvoice(invoice);
   }
 
   async getPdfBufferForUser(invoiceId: string, userId: string): Promise<Buffer> {
@@ -831,7 +831,7 @@ export class InvoiceService {
     | 'canDownload'
     | 'canPreview'
     | 'canDownloadVoidDocument'
-    | 'canDownloadTimeReport'
+    | 'canDownloadEffortReport'
     | 'voidDocumentNumber'
     | 'autoPaymentStatus'
     | 'belowMinimumPayment'
@@ -853,7 +853,7 @@ export class InvoiceService {
       canDownload: previewable,
       canPreview: previewable,
       canDownloadVoidDocument: voided && Boolean(invoice.invoiceNumber),
-      canDownloadTimeReport: previewable && Boolean(invoice.projectId),
+      canDownloadEffortReport: previewable && Boolean(invoice.projectId),
       voidDocumentNumber: voided && invoice.invoiceNumber ? buildCreditNoteNumber(invoice.invoiceNumber) : undefined,
       autoPaymentStatus: invoice.autoPaymentStatus,
       belowMinimumPayment: belowMinimum,

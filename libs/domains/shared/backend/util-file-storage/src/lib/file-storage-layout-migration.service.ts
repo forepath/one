@@ -78,11 +78,19 @@ export class FileStorageLayoutMigrationService {
           }
 
           if (normalized.endsWith('-time-report.pdf')) {
-            return { scope: FileStorageScope.customerTimesheets, key: normalized };
+            return { scope: FileStorageScope.customerEffortReports, key: normalized };
           }
 
           return { scope: FileStorageScope.customerInvoices, key: normalized };
         },
+      },
+      {
+        // Effort reports: `customer/timesheets` → `customer/effort-reports`, same keys (the keys are signed).
+        previousSegment: FILE_STORAGE_PREVIOUS_SCOPE_SEGMENTS.customerEffortReports,
+        classify: (relativeKey) => ({
+          scope: FileStorageScope.customerEffortReports,
+          key: relativeKey.replace(/\\/g, '/'),
+        }),
       },
       {
         previousSegment: FILE_STORAGE_PREVIOUS_SCOPE_SEGMENTS.supplierInvoices,

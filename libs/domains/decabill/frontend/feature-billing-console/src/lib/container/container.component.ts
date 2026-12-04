@@ -581,6 +581,13 @@ export class BillingConsoleContainerComponent implements OnInit {
         label: $localize`:@@featureContainer-adminInventory:Inventory`,
       },
       {
+        routerLink: ['/administration/vehicles'],
+        activePaths: ['/administration/vehicles'],
+        icon: 'bi-truck',
+        title: $localize`:@@featureVehiclesNavEntry-title:Fleet: vehicles, logbook, fuel, maintenance and accidents`,
+        label: $localize`:@@featureVehiclesNavEntry-label:Vehicles`,
+      },
+      {
         routerLink: ['/administration/billing'],
         activePaths: ['/administration/billing'],
         icon: 'bi-receipt-cutoff',
@@ -703,6 +710,7 @@ export class BillingConsoleContainerComponent implements OnInit {
           '/administration/projects',
           '/administration/supplier-profiles',
           '/administration/inventory',
+          '/administration/vehicles',
           '/administration/file-explorer',
           '/administration/spooler',
         ),

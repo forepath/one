@@ -17,20 +17,27 @@ import { ActivatedRoute, NavigationEnd, Router, RouterModule } from '@angular/ro
 import {
   AdminBillingService,
   AdminProjectsService,
+  AdminVehiclesService,
+  type VehicleTrip,
   BillingCapabilitiesFacade,
   ProjectBoardSocketFacade,
   ProjectTimeEntriesFacade,
   ProjectTimeEntriesService,
   ProjectsFacade,
+  ProjectsService,
   computeLineTotalsFromRate,
   rateForTaxCategory,
   type AdminProjectDetailResponse,
   type BillProjectTimeDto,
+  type BillProjectTimeResponse,
   type InventoryArticle,
   type ManualInvoiceLineItemDto,
+  type PaginatedProjectTripsResponse,
   type ProjectPricingModel,
+  type ProjectResponse,
   type ProjectSummaryResponse,
   type ProjectTimeEntryResponse,
+  type ProjectTripResponse,
   type SubscriptionResponse,
   type TaxPreviewRates,
 } from '@forepath/decabill/frontend/data-access-billing-console';
@@ -46,6 +53,7 @@ import {
   FpcFormCheckGroupComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
+  FpcFormSwitchComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
   FpcPageHeaderComponent,
@@ -79,10 +87,10 @@ import {
   EMPTY,
   take,
 } from 'rxjs';
-import type { Subscription } from 'rxjs';
+import type { Observable, Subscription } from 'rxjs';
 
 import { BillingAdminSubscriptionSelectComponent } from '../billing-admin-subscription-select/billing-admin-subscription-select.component';
-import { formatBillingClockRange, formatBillingMoney } from '../billing-format';
+import { billingLocale, formatBillingClockRange, formatBillingMoney } from '../billing-format';
 import { hideBillingModal, showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { isProjectTimeEntryBilled } from '../billing-status-labels';
 import { DeliveryChoiceComponent, type DeliveryChoice } from '../document-delivery/delivery-choice.component';
@@ -110,8 +118,17 @@ import {
   hasProjectTargetHours,
   type ProjectSummaryProgressBar,
 } from '../project-summary-progress.utils';
-import { dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT, DB_DL_DELETE } from '../shared/data-list';
+import {
+  dbBulkSummary,
+  dbCopyIdItem,
+  type DbBulkResult,
+  DB_DL_EDIT,
+  DB_DL_DELETE,
+  DB_DL_VOID,
+} from '../shared/data-list';
 import { timeEntryBillingState } from '../shared/table-states';
+import { VehicleTripFormComponent } from '../vehicles/vehicle-trip-form.component';
+import { VehicleVoidDialogComponent } from '../vehicles/vehicle-void-dialog.component';
 
 import { isProjectDetailTab, parseProjectDetailTab, type ProjectDetailTab } from './project-detail-tabs';
 
@@ -127,6 +144,8 @@ interface BillTimeFormLineItem extends ManualInvoiceLineItemDto {
   selector: 'framework-project-detail-page',
   standalone: true,
   imports: [
+    VehicleTripFormComponent,
+    VehicleVoidDialogComponent,
     DeliveryChoiceComponent,
     FpcFormTextDirective,
     FpcBadgeComponent,
@@ -156,6 +175,7 @@ interface BillTimeFormLineItem extends ManualInvoiceLineItemDto {
     FpcFormCheckGroupComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
+    FpcFormSwitchComponent,
     FpcItemCardComponent,
     FpcConfirmDialogComponent,
     FpcDataTableComponent,
@@ -176,12 +196,16 @@ export class ProjectDetailPageComponent implements OnInit {
   readonly editTimeModalOpen = signal(false);
   readonly deleteTimeModalOpen = signal(false);
   readonly billTimeModalOpen = signal(false);
-  readonly timeReportModalOpen = signal(false);
+  readonly effortReportModalOpen = signal(false);
+  /** Report of the work and travel of a range (time entries and business trips). */
+  readonly effortReportLabel = $localize`:@@featureProjectDetail-effortReport:Effort report`;
 
   protected readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly projectsFacade = inject(ProjectsFacade);
+  private readonly projectsService = inject(ProjectsService);
   private readonly adminProjectsService = inject(AdminProjectsService);
+  private readonly adminVehiclesService = inject(AdminVehiclesService);
   private readonly adminBillingService = inject(AdminBillingService);
   private readonly capabilitiesFacade = inject(BillingCapabilitiesFacade);
   /** Letters can be sent (postal provider configured for the tenant). */
@@ -191,26 +215,36 @@ export class ProjectDetailPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly isAdminView = signal(false);
-  readonly trackedTimeProgressAriaLabel = $localize`:@@featureProjectDetail-trackedTimeProgressAria:Tracked time progress`;
+  readonly trackedTimeProgressAriaLabel = $localize`:@@featureProjectDetail-trackedWorkProgressAria:Tracked work progress`;
   readonly backToProjectsLabel = $localize`:@@featureProjectDetail-backToProjects:Back to projects`;
 
   assigneeLabel(email: string): string {
     return $localize`:@@featureProjectDetail-assigneeTitle:Assignee: ${email}:email:`;
   }
 
-  readonly trackedTimeLabel = $localize`:@@featureProjectDetail-trackedTime:Tracked time`;
-  readonly unbilledTimeLabel = $localize`:@@featureProjectDetail-unbilledTime:Unbilled time`;
+  readonly trackedTimeLabel = $localize`:@@featureProjectDetail-trackedWork:Tracked work`;
+  readonly unbilledTimeLabel = $localize`:@@featureProjectDetail-unbilledWork:Unbilled work`;
   readonly openBillableLabel = $localize`:@@featureProjectDetail-openBillable:Open billable`;
   readonly openMilestonesLabel = $localize`:@@featureProjectDetail-openMilestones:Open milestones`;
   readonly completedMilestonesLabel = $localize`:@@featureProjectDetail-completedMilestones:Completed milestones`;
   readonly openTicketsLabel = $localize`:@@featureProjectDetail-openTickets:Open tickets`;
   readonly completedTicketsLabel = $localize`:@@featureProjectDetail-completedTickets:Completed tickets`;
+  readonly unbilledTravelLabel = $localize`:@@featureProjectDetail-unbilledTravel:Unbilled travel`;
+  readonly billEffortLabel = $localize`:@@featureProjectDetail-billEffort:Bill effort`;
+  readonly openLogbookLabel = $localize`:@@featureProjectDetail-openLogbook:Open in the logbook`;
+  readonly recordTripLabel = $localize`:@@featureProjectDetail-recordTrip:Record trip`;
+  readonly tripFormOpen = signal(false);
+  readonly tripFormTrip = signal<VehicleTrip | null>(null);
+  readonly tripsLabel = $localize`:@@featureProjectDetail-trips:Business trips`;
 
   readonly selectedProject$ = this.projectsFacade.selectedProject$;
   readonly summary$ = this.projectsFacade.summary$;
   readonly loadingDetail$ = this.projectsFacade.loadingDetail$;
   readonly loadingSummary$ = this.projectsFacade.loadingSummary$;
   readonly billing$ = this.projectsFacade.billing$;
+  readonly lastBillResult$ = this.projectsFacade.lastBillResult$;
+  /** Success message of the last bill effort run that the user closed (hidden until the next run). */
+  readonly dismissedBillResult = signal<BillProjectTimeResponse | null>(null);
   readonly error$ = this.projectsFacade.error$;
 
   readonly timeEntries$ = this.timeEntriesFacade.entries$;
@@ -306,6 +340,94 @@ export class ProjectDetailPageComponent implements OnInit {
     dbCopyIdItem(),
   ];
 
+  /** Admin: edit and void (unbilled trips only, like the logbook); everyone: copy the id. */
+  readonly tripRowMenu = (trip: ProjectTripResponse): FpcMenuItem[] => [
+    ...(this.isAdminView()
+      ? [
+          { id: 'edit', label: DB_DL_EDIT, icon: 'pencil' },
+          ...(trip.billedAt
+            ? []
+            : [{ id: 'void', label: DB_DL_VOID, icon: 'slash-circle', danger: true, dividerBefore: true }]),
+        ]
+      : []),
+    dbCopyIdItem(),
+  ];
+
+  readonly tripVoidTitle = $localize`:@@featureVehiclesTrips-voidTitle:Void trip`;
+  readonly tripVoidMessage = $localize`:@@featureVehiclesTrips-voidMessage:The trip stays in the logbook, marked void with the reason.`;
+  readonly tripVoidOpen = signal(false);
+  readonly tripVoiding = signal(false);
+  readonly tripVoidError = signal<string | null>(null);
+  private tripVoidTarget: ProjectTripResponse | null = null;
+
+  /** Business trips (travel) of the project: one server page (admin: fleet logbook, customer: read-only view). */
+  readonly trips = signal<ProjectTripResponse[]>([]);
+  readonly tripsTotal = signal(0);
+  readonly tripsLoading = signal(false);
+  readonly tripsError = signal<string | null>(null);
+  readonly tripsPage = signal(1);
+  readonly tripsPageSize = signal(25);
+  /** Project whose Travel tab is open (`null` on other tabs): the paging effect loads its current page. */
+  private readonly tripsProjectId = signal<string | null>(null);
+  private lastTripsProjectId: string | null = null;
+  private tripsRequest?: Subscription;
+  private readonly loadTripsPage = effect(() => {
+    const projectId = this.tripsProjectId();
+    const page = this.tripsPage();
+    const pageSize = this.tripsPageSize();
+
+    if (projectId) untracked(() => this.loadTrips(projectId, page, pageSize));
+  });
+
+  /** Trips (one server page): State (billed), date, vehicle, route, purpose, distance, duration. */
+  readonly tripColumns: FpcTableColumn<ProjectTripResponse>[] = [
+    {
+      id: 'billing',
+      label: $localize`:@@featureProjectDetail-colBilling:Billing`,
+      type: 'state',
+      state: (trip) => timeEntryBillingState(isProjectTimeEntryBilled(trip)),
+    },
+    {
+      id: 'date',
+      label: $localize`:@@featureProjectDetail-colDate:Date`,
+      value: (trip) => trip.startedAt,
+      required: true,
+      priority: 1,
+    },
+    {
+      id: 'vehicle',
+      label: $localize`:@@featureProjectDetail-colVehicle:Vehicle`,
+      value: (trip) => trip.licensePlate ?? '-',
+      priority: 1,
+    },
+    {
+      id: 'route',
+      label: $localize`:@@featureProjectDetail-colRoute:Route`,
+      value: (trip) => this.tripRoute(trip),
+      priority: 2,
+    },
+    {
+      id: 'purpose',
+      label: $localize`:@@featureProjectDetail-colPurpose:Purpose`,
+      value: (trip) => trip.purpose?.trim() || '-',
+      priority: 3,
+    },
+    {
+      id: 'distance',
+      label: $localize`:@@featureProjectDetail-colDistance:Distance`,
+      value: (trip) => this.formatKm(trip.distanceKm),
+      align: 'end',
+      priority: 1,
+    },
+    {
+      id: 'duration',
+      label: $localize`:@@featureProjectDetail-colDuration:Duration`,
+      value: (trip) => this.formatMinutes(trip.durationMinutes),
+      align: 'end',
+      priority: 2,
+    },
+  ];
+
   readonly activeTab = signal<ProjectDetailTab>('board');
   /**
    * Table | Lanes of the board tab, in the page header like the Agenstra tickets board. Same URL `view=` / storage
@@ -332,12 +454,12 @@ export class ProjectDetailPageComponent implements OnInit {
 
   billFormFrom = '';
   billFormTo = '';
-  timeReportFormFrom = '';
-  timeReportFormTo = '';
-  timeReportUnbilledOnly = false;
-  readonly timeReportSaving = signal(false);
-  readonly timeReportError = signal<string | null>(null);
-  readonly timeReportBoundsLoading = signal(false);
+  effortReportFormFrom = '';
+  effortReportFormTo = '';
+  effortReportUnbilledOnly = false;
+  readonly effortReportSaving = signal(false);
+  readonly effortReportError = signal<string | null>(null);
+  readonly effortReportBoundsLoading = signal(false);
   billSubscriptionId = '';
   /** Fixed-price projects: optional instalment (empty bills the remaining fixed price). */
   billAmountNet: number | null = null;
@@ -347,12 +469,20 @@ export class ProjectDetailPageComponent implements OnInit {
   billCustomLineItems: BillTimeFormLineItem[] = [];
   /** Document note printed on the project invoice. */
   billNote = '';
-  /** Email the project invoice (with time report) to the customer right away. */
+  /** Email the project invoice (with effort report) to the customer right away. */
   billNotifyCustomer = true;
   /** Bill time with a postal provider: email, letter or invoice not sent yet. */
   billDelivery: DeliveryChoice = 'email';
   readonly billBoundsLoading = signal(false);
   readonly billBoundsEntryCount = signal(0);
+  /** Unbilled billable trips of the default range (only reported when the project has a travel price). */
+  readonly billBoundsTripCount = signal(0);
+  /** The project charges travel (price per km and / or per hour): the travel switch is offered. */
+  readonly billHasTravelPrice = signal(false);
+  /** Bill the unbilled time entries of the range. */
+  billIncludeTime = true;
+  /** Bill the unbilled business trips of the range at the project's travel prices. */
+  billIncludeTravel = true;
   readonly billTimeSubscriptions = signal<SubscriptionResponse[]>([]);
   readonly billTimeSubscriptionsLoading = signal(false);
   readonly taxRates = signal<TaxPreviewRates>({ standard: 19, reduced: 7 });
@@ -425,6 +555,15 @@ export class ProjectDetailPageComponent implements OnInit {
         }
 
         this.timeProjectId.set(timeProjectId);
+
+        const tripsProjectId = tab === 'travel' ? projectId : null;
+
+        if (tripsProjectId && tripsProjectId !== this.lastTripsProjectId) {
+          this.lastTripsProjectId = tripsProjectId;
+          this.tripsPage.set(1);
+        }
+
+        this.tripsProjectId.set(tripsProjectId);
       });
 
     this.router.events
@@ -473,7 +612,9 @@ export class ProjectDetailPageComponent implements OnInit {
       case 'milestones':
         return $localize`:@@featureProjectDetail-tabMilestones:Milestones`;
       case 'time':
-        return $localize`:@@featureProjectDetail-tabTime:Time`;
+        return $localize`:@@featureProjectDetail-tabWork:Work`;
+      case 'travel':
+        return $localize`:@@featureProjectDetail-tabTravel:Travel`;
     }
   }
 
@@ -481,7 +622,7 @@ export class ProjectDetailPageComponent implements OnInit {
     if (!this.projectId || !this.isAdminView()) return;
 
     this.summary$.pipe(take(1)).subscribe((summary) => {
-      if (!this.hasUnbilledTime(summary)) return;
+      if (!this.hasUnbilledEffort(summary)) return;
 
       this.billRemainingPriceNet.set(summary?.remainingPriceNet ?? null);
       this.openBillTimeModalAfterSummaryCheck();
@@ -495,12 +636,14 @@ export class ProjectDetailPageComponent implements OnInit {
     this.resetBillTimeCustomFields();
     this.billBoundsLoading.set(true);
     this.billBoundsEntryCount.set(0);
+    this.billBoundsTripCount.set(0);
 
     this.selectedProject$.pipe(take(1)).subscribe((project) => {
       const userId = (project as AdminProjectDetailResponse | null)?.userId;
 
       this.billPricingModel.set(project?.pricingModel ?? 'hourly');
       this.billCurrency.set(project?.currency ?? 'EUR');
+      this.billHasTravelPrice.set(this.hasTravelPrice(project));
 
       if (userId) {
         this.loadBillTimeSubscriptions(userId);
@@ -510,9 +653,10 @@ export class ProjectDetailPageComponent implements OnInit {
       }
     });
 
-    this.adminProjectsService.getUnbilledTimeBounds(this.projectId).subscribe({
+    this.adminProjectsService.getUnbilledEffortBounds(this.projectId).subscribe({
       next: (bounds) => {
         this.billBoundsEntryCount.set(bounds.entryCount);
+        this.billBoundsTripCount.set(bounds.tripCount ?? 0);
 
         if (bounds.from && bounds.to) {
           this.billFormFrom = this.toDatetimeLocalValue(new Date(bounds.from));
@@ -532,68 +676,70 @@ export class ProjectDetailPageComponent implements OnInit {
     });
   }
 
-  openTimeReportModal(): void {
+  openEffortReportModal(): void {
     if (!this.projectId || !this.isAdminView()) return;
 
-    this.timeReportError.set(null);
-    this.timeReportUnbilledOnly = false;
-    this.timeReportBoundsLoading.set(true);
+    this.effortReportError.set(null);
+    this.effortReportUnbilledOnly = false;
+    this.effortReportBoundsLoading.set(true);
 
-    this.adminProjectsService.getUnbilledTimeBounds(this.projectId).subscribe({
+    this.adminProjectsService.getUnbilledEffortBounds(this.projectId).subscribe({
       next: (bounds) => {
         if (bounds.from && bounds.to) {
-          this.timeReportFormFrom = this.toDatetimeLocalValue(new Date(bounds.from));
-          this.timeReportFormTo = this.toDatetimeLocalValue(new Date(bounds.to));
+          this.effortReportFormFrom = this.toDatetimeLocalValue(new Date(bounds.from));
+          this.effortReportFormTo = this.toDatetimeLocalValue(new Date(bounds.to));
         } else {
-          this.timeReportFormFrom = '';
-          this.timeReportFormTo = '';
+          this.effortReportFormFrom = '';
+          this.effortReportFormTo = '';
         }
 
-        this.timeReportBoundsLoading.set(false);
-        showBillingModal(this.timeReportModalOpen);
+        this.effortReportBoundsLoading.set(false);
+        showBillingModal(this.effortReportModalOpen);
       },
       error: () => {
-        this.timeReportBoundsLoading.set(false);
+        this.effortReportBoundsLoading.set(false);
       },
     });
   }
 
-  submitTimeReport(): void {
-    if (!this.projectId || !this.isAdminView() || !this.isTimeReportFormValid() || this.timeReportSaving()) {
+  submitEffortReport(): void {
+    if (!this.projectId || !this.isAdminView() || !this.isEffortReportFormValid() || this.effortReportSaving()) {
       return;
     }
 
-    this.timeReportSaving.set(true);
-    this.timeReportError.set(null);
+    this.effortReportSaving.set(true);
+    this.effortReportError.set(null);
 
     this.adminProjectsService
-      .generateTimeReport(this.projectId, {
-        from: this.datetimeLocalToIso(this.timeReportFormFrom),
-        to: this.datetimeLocalToIso(this.timeReportFormTo),
-        unbilledOnly: this.timeReportUnbilledOnly,
+      .generateEffortReport(this.projectId, {
+        from: this.datetimeLocalToIso(this.effortReportFormFrom),
+        to: this.datetimeLocalToIso(this.effortReportFormTo),
+        unbilledOnly: this.effortReportUnbilledOnly,
       })
-      .pipe(finalize(() => this.timeReportSaving.set(false)))
+      .pipe(finalize(() => this.effortReportSaving.set(false)))
       .subscribe({
         next: (blob) => {
           const url = URL.createObjectURL(blob);
           const anchor = document.createElement('a');
 
           anchor.href = url;
-          anchor.download = `time-report-${this.projectId}.pdf`;
+          anchor.download = `effort-report-${this.projectId}.pdf`;
           anchor.click();
           URL.revokeObjectURL(url);
-          hideBillingModal(this.timeReportModalOpen);
+          hideBillingModal(this.effortReportModalOpen);
         },
         error: () => {
-          this.timeReportError.set('Failed to generate time report');
+          this.effortReportError.set(
+            $localize`:@@featureProjectDetail-effortReportFailed:The effort report could not be generated.`,
+          );
         },
       });
   }
 
-  isTimeReportFormValid(): boolean {
-    if (!this.timeReportFormFrom || !this.timeReportFormTo) return false;
+  isEffortReportFormValid(): boolean {
+    if (!this.effortReportFormFrom || !this.effortReportFormTo) return false;
 
-    return new Date(this.timeReportFormTo).getTime() > new Date(this.timeReportFormFrom).getTime();
+    return new Date(this.effortReportFormTo).getTime() > new Date(this.effortReportFormFrom).getTime();
   }
 
   submitBillTime(): void {
@@ -601,7 +747,7 @@ export class ProjectDetailPageComponent implements OnInit {
       !this.projectId ||
       !this.isAdminView() ||
       !this.isBillTimeFormValid() ||
-      this.billBoundsEntryCount() === 0 ||
+      !this.hasBillableSelection() ||
       !this.hasValidBillTimeCustomLineItems()
     ) {
       return;
@@ -612,7 +758,12 @@ export class ProjectDetailPageComponent implements OnInit {
       to: this.datetimeLocalToIso(this.billFormTo),
       subscriptionId: this.billSubscriptionId.trim() || undefined,
       notifyCustomer: this.billDeliveryChoice() === 'email',
+      includeTime: this.billIncludeTime,
     };
+
+    if (this.billHasTravelPrice()) {
+      dto.includeTravel = this.billIncludeTravel;
+    }
 
     if (this.billPricingModel() === 'fixed' && this.billAmountNet != null && Number(this.billAmountNet) > 0) {
       dto.amountNet = Number(this.billAmountNet);
@@ -634,7 +785,185 @@ export class ProjectDetailPageComponent implements OnInit {
       dto.note = note;
     }
 
+    this.dismissedBillResult.set(null);
     this.projectsFacade.billProjectTime(this.projectId, dto, this.billDeliveryChoice() === 'letter');
+  }
+
+  /** Something is selected to bill: time entries (when included) and / or trips (when included and charged). */
+  hasBillableSelection(): boolean {
+    const time = this.billIncludeTime ? this.billBoundsEntryCount() : 0;
+    const travel = this.billHasTravelPrice() && this.billIncludeTravel ? this.billBoundsTripCount() : 0;
+
+    return time + travel > 0;
+  }
+
+  billBoundsHint(): string {
+    const entries = this.billBoundsEntryCount();
+
+    if (!this.billHasTravelPrice()) {
+      return $localize`:@@featureProjectDetail-billEffortBoundsTimeHint:Unbilled time entries: ${entries}:entries:.`;
+    }
+
+    return $localize`:@@featureProjectDetail-billEffortBoundsHint:Unbilled time entries: ${entries}:entries:. Unbilled trips: ${this.billBoundsTripCount()}:trips:.`;
+  }
+
+  /** Success message of the last bill effort run: invoice, billed time and the billed travel. */
+  billResultMessage(result: BillProjectTimeResponse): string {
+    const currency = this.billCurrency();
+    const parts: string[] = [];
+
+    if (result.invoiceId) {
+      const invoice = result.invoiceNumber ?? result.invoiceId;
+
+      parts.push(
+        $localize`:@@featureProjectDetail-billEffortSuccess:Effort billed on invoice ${invoice}:invoice:, ${this.formatMinutes(result.billedMinutes)}:time: of time, total ${formatBillingMoney(result.amountNet, currency)}:amount: net.`,
+      );
+    } else {
+      parts.push(
+        $localize`:@@featureProjectDetail-billEffortCovered:Effort covered by the maximum or fixed price, no invoice was created.`,
+      );
+    }
+
+    if ((result.billedTripCount ?? 0) > 0) {
+      parts.push(
+        $localize`:@@featureProjectDetail-billEffortSuccessTravel:Travel: ${result.billedTripCount}:trips: trips, ${this.formatKm(result.travelKm ?? 0)}:distance:, ${this.formatMinutes(result.travelMinutes ?? 0)}:duration: driven, ${formatBillingMoney(result.travelAmountNet ?? 0, currency)}:amount: net.`,
+      );
+    }
+
+    return parts.join(' ');
+  }
+
+  /** Shows the success message of the last run until it is closed. */
+  visibleBillResult(result: BillProjectTimeResponse | null | undefined): BillProjectTimeResponse | null {
+    return result && result !== this.dismissedBillResult() ? result : null;
+  }
+
+  openTripsLogbook(): void {
+    if (!this.projectId || !this.isAdminView()) return;
+
+    void this.router.navigate(['/administration/vehicles/logbook'], { queryParams: { projectId: this.projectId } });
+  }
+
+  /** Records a business trip for this project, or opens one of its trips (full logbook entry) for editing. */
+  openTripForm(row: ProjectTripResponse | null): void {
+    if (!this.projectId || !this.isAdminView()) return;
+
+    if (!row) {
+      this.tripFormTrip.set(null);
+      this.tripFormOpen.set(true);
+
+      return;
+    }
+
+    this.adminVehiclesService.getTrip(row.id).subscribe({
+      next: (trip) => {
+        this.tripFormTrip.set(trip);
+        this.tripFormOpen.set(true);
+      },
+      error: () => this.tripsError.set($localize`:@@featureProjectDetail-tripLoadFailed:Failed to load the trip.`),
+    });
+  }
+
+  onTripRowAction(trip: ProjectTripResponse, action: string): void {
+    if (action === 'edit') this.openTripForm(trip);
+    else if (action === 'void') this.askVoidTrip(trip);
+  }
+
+  private askVoidTrip(trip: ProjectTripResponse): void {
+    if (!this.isAdminView() || trip.billedAt) return;
+
+    this.tripVoidTarget = trip;
+    this.tripVoidError.set(null);
+    this.tripVoidOpen.set(true);
+  }
+
+  /** Voids the trip in the logbook (it stays there with the reason) and leaves the project's travel. */
+  voidTrip(reason: string): void {
+    const target = this.tripVoidTarget;
+
+    if (!target) return;
+
+    this.tripVoiding.set(true);
+    this.tripVoidError.set(null);
+    this.adminVehiclesService
+      .voidTrip(target.id, reason)
+      .pipe(finalize(() => this.tripVoiding.set(false)))
+      .subscribe({
+        next: () => {
+          this.tripVoidOpen.set(false);
+          this.tripVoidTarget = null;
+          this.onTripSaved();
+        },
+        error: (error: unknown) => {
+          const message = (error as { error?: { message?: string | string[] } })?.error?.message;
+
+          this.tripVoidError.set(
+            (Array.isArray(message) ? message.join(', ') : message) ??
+              $localize`:@@featureProjectDetail-tripVoidFailed:The trip could not be voided.`,
+          );
+        },
+      });
+  }
+
+  /** A trip was recorded or changed: the list and the travel figures of the summary follow. */
+  onTripSaved(): void {
+    if (!this.projectId) return;
+
+    this.reloadTrips();
+    this.projectsFacade.loadProjectSummary(this.projectId);
+  }
+
+  /** Reloads the current page of the trips. */
+  reloadTrips(): void {
+    if (!this.projectId) return;
+
+    this.loadTrips(this.projectId, this.tripsPage(), this.tripsPageSize());
+  }
+
+  tripStart(trip: ProjectTripResponse): string {
+    return trip.startedAt;
+  }
+
+  tripRoute(trip: ProjectTripResponse): string {
+    const start = trip.startAddress?.trim();
+    const end = trip.endAddress?.trim();
+
+    if (!start || !end) return start || end || '-';
+
+    return `${start} \u2192 ${end}`;
+  }
+
+  formatKm(km: number | null | undefined): string {
+    const value = Number(km ?? 0);
+
+    return `${new Intl.NumberFormat(billingLocale(), { maximumFractionDigits: 1 }).format(Number.isFinite(value) ? value : 0)} km`;
+  }
+
+  hasTravelPrice(project: ProjectResponse | null | undefined): boolean {
+    return project?.travelPricePerKmNet != null || project?.travelPricePerHourNet != null;
+  }
+
+  /** The Travel summary card: the project charges travel or has trips. */
+  private loadTrips(projectId: string, page: number, pageSize: number): void {
+    const params = { limit: pageSize, offset: (page - 1) * pageSize };
+    const request$: Observable<PaginatedProjectTripsResponse> = this.isAdminView()
+      ? this.adminProjectsService.listTrips(projectId, params)
+      : this.projectsService.listTrips(projectId, params);
+
+    this.tripsRequest?.unsubscribe();
+    this.tripsLoading.set(true);
+    this.tripsError.set(null);
+    this.tripsRequest = request$.pipe(finalize(() => this.tripsLoading.set(false))).subscribe({
+      next: (response) => {
+        this.trips.set(response.items);
+        this.tripsTotal.set(response.total);
+      },
+      error: () => {
+        this.trips.set([]);
+        this.tripsTotal.set(0);
+        this.tripsError.set($localize`:@@featureProjectDetail-tripsLoadFailed:Failed to load the trips.`);
+      },
+    });
   }
 
   /** The delivery of the billed invoice: the radio choice with a postal provider, else the email checkbox. */
@@ -829,6 +1158,11 @@ export class ProjectDetailPageComponent implements OnInit {
     return !!summary && summary.unbilledMinutes > 0;
   }
 
+  /** Unbilled time or unbilled trips (trips are reported only when the project charges travel). */
+  hasUnbilledEffort(summary: ProjectSummaryResponse | null | undefined): boolean {
+    return this.hasUnbilledTime(summary) || (summary?.unbilledTripCount ?? 0) > 0;
+  }
+
   hasTargetHours(targetHours: number | null | undefined): boolean {
     return hasProjectTargetHours(targetHours);
   }
@@ -971,6 +1305,10 @@ export class ProjectDetailPageComponent implements OnInit {
         if (this.projectId && this.activeTab() === 'time') {
           this.reloadTimeEntries();
         }
+
+        if (this.projectId && this.activeTab() === 'travel') {
+          this.reloadTrips();
+        }
       },
     });
   }
@@ -982,11 +1320,11 @@ export class ProjectDetailPageComponent implements OnInit {
   }
 
   billFixedAmountHint(): string {
-    return $localize`:@@featureProjectDetail-billTimeAmountHint:Leave empty to bill the remaining fixed price (${this.formatRemainingPrice()}:amount:). Enter an amount to bill an instalment.`;
+    return $localize`:@@featureProjectDetail-billEffortAmountHint:Leave empty to bill the remaining fixed price (${this.formatRemainingPrice()}:amount:). Enter an amount to bill an instalment. Travel is billed on top.`;
   }
 
   billCappedHint(): string {
-    return $localize`:@@featureProjectDetail-billTimeCappedHint:Time is billed at the hourly rate up to the remaining maximum price (${this.formatRemainingPrice()}:amount:). Once it is used up, entries are marked as covered without an invoice.`;
+    return $localize`:@@featureProjectDetail-billEffortCappedHint:Time is billed at the hourly rate up to the remaining maximum price (${this.formatRemainingPrice()}:amount:). Once it is used up, entries are marked as covered without an invoice. Travel is billed on top.`;
   }
 
   private formatRemainingPrice(): string {
@@ -1000,6 +1338,8 @@ export class ProjectDetailPageComponent implements OnInit {
     this.billNote = '';
     this.billNotifyCustomer = true;
     this.billDelivery = 'email';
+    this.billIncludeTime = true;
+    this.billIncludeTravel = true;
     this.billTimeSubscriptions.set([]);
     this.billTimeSubscriptionsLoading.set(false);
     this.billTimeSubscriptionsRequest?.unsubscribe();

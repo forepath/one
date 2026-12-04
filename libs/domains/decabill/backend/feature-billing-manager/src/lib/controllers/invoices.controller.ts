@@ -251,8 +251,8 @@ export class InvoicesController {
   }
 
   @RequireScopes('invoices:read')
-  @Get('ref/:invoiceRefId/time-report/pdf')
-  async downloadTimeReportPdfByRef(
+  @Get('ref/:invoiceRefId/effort-report/pdf')
+  async downloadEffortReportPdfByRef(
     @Param('invoiceRefId', new ParseUUIDPipe({ version: '4' })) invoiceRefId: string,
     @Req() req?: RequestWithUser,
     @Res({ passthrough: true }) res?: Response,
@@ -269,8 +269,8 @@ export class InvoicesController {
       throw new NotFoundException('Invoice not found');
     }
 
-    const buffer = await this.invoiceService.getTimeReportPdfBufferForUser(invoiceRefId, userInfo.userId);
-    const filename = `time-report-${invoice.invoiceNumber ?? invoiceRefId}.pdf`;
+    const buffer = await this.invoiceService.getEffortReportPdfBufferForUser(invoiceRefId, userInfo.userId);
+    const filename = `effort-report-${invoice.invoiceNumber ?? invoiceRefId}.pdf`;
 
     res?.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
 
@@ -399,8 +399,8 @@ export class InvoicesController {
   }
 
   @RequireScopes('invoices:read')
-  @Get(':subscriptionId/ref/:invoiceRefId/time-report/pdf')
-  async downloadTimeReportPdf(
+  @Get(':subscriptionId/ref/:invoiceRefId/effort-report/pdf')
+  async downloadEffortReportPdf(
     @Param('subscriptionId', new ParseUUIDPipe({ version: '4' })) subscriptionId: string,
     @Param('invoiceRefId', new ParseUUIDPipe({ version: '4' })) invoiceRefId: string,
     @Req() req?: RequestWithUser,
@@ -424,8 +424,8 @@ export class InvoicesController {
       throw new NotFoundException('Invoice not found');
     }
 
-    const buffer = await this.invoiceService.getTimeReportPdfBuffer(invoiceRefId, subscriptionId);
-    const filename = `time-report-${invoice.invoiceNumber ?? invoiceRefId}.pdf`;
+    const buffer = await this.invoiceService.getEffortReportPdfBuffer(invoiceRefId, subscriptionId);
+    const filename = `effort-report-${invoice.invoiceNumber ?? invoiceRefId}.pdf`;
 
     res?.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
 

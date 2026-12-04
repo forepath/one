@@ -52,6 +52,7 @@
         "externalDependencies": ["monaco-editor"],
         "styles": [
           "node_modules/cookieconsent/build/cookieconsent.min.css",
+          "node_modules/leaflet/dist/leaflet.css",
           "apps/decabill/frontend-billing-console/src/styles.scss"
         ],
         "scripts": [
@@ -70,6 +71,7 @@
           "dayjs",
           "extend",
           "i18n-iso-countries",
+          "leaflet",
           "qrcode",
           "vscode-jsonrpc"
         ],

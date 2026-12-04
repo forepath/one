@@ -20,6 +20,7 @@ import { BillingDunningActionSource } from './billing-dunning.action-source';
 import { BillingOperationsActionSource } from './billing-operations.action-source';
 import { BillingPartnersActionSource } from './billing-partners.action-source';
 import { BillingSetupActionSource } from './billing-setup.action-source';
+import { BillingVehiclesActionSource } from './billing-vehicles.action-source';
 import { DECABILL_ACTION_TYPES } from './decabill-action-center.types';
 
 type Captured = { sql: string; params: unknown[] };
@@ -83,6 +84,7 @@ describe('Decabill action center sources', () => {
       new BillingDeliveryActionSource(runner as never),
       new BillingDunningActionSource(runner as never),
       new BillingCostCentersActionSource(runner as never),
+      new BillingVehiclesActionSource(runner as never),
       setupSource(runner, { accounting: true, datev: true, global: true }),
       new PlatformWebhooksActionSource(runner),
       new PlatformEmailDeliveryActionSource(runner),
@@ -117,6 +119,7 @@ describe('Decabill action center sources', () => {
       new BillingDeliveryActionSource(runner as never),
       new BillingDunningActionSource(runner as never),
       new BillingCostCentersActionSource(runner as never),
+      new BillingVehiclesActionSource(runner as never),
       setupSource(runner),
     ].flatMap((source) => source.types);
 

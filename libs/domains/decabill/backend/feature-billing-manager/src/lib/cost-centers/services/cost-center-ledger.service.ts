@@ -56,6 +56,9 @@ export interface CostCenterCatchUpResult {
   supplierInvoicesVoided: number;
   inventoryMovements: number;
   collectionCommissions: number;
+  /** Fleet fuel / charging entries booked / reversed. */
+  vehicleFuelEntries?: number;
+  vehicleFuelEntriesVoided?: number;
   journalEntries: number;
   /** Documents rebooked because their bookings were not converted to the functional currency yet. */
   reconverted?: number;
@@ -192,6 +195,29 @@ export class CostCenterLedgerService {
         [CostCenterSourceType.COLLECTION_COMMISSION, 'booked'],
         (m, id) => this.bookCollectionCommission(m, id),
       ),
+      vehicleFuelEntries: await this.each(
+        `SELECT f.id FROM billing_vehicle_fuel_entries f
+           WHERE f.payment_method <> 'supplier_invoice' AND f.supplier_invoice_id IS NULL AND f.amount_net <> 0
+             ${t ? 'AND f.tenant_id = $1' : ''}
+             AND NOT EXISTS (SELECT 1 FROM billing_cost_center_source_states s
+                             WHERE s.source_type = 'vehicle_fuel' AND s.source_id = f.id::text AND s.source_event = 'booked')
+           ORDER BY f.fueled_at LIMIT ${BATCH}`,
+        t,
+        [CostCenterSourceType.VEHICLE_FUEL, 'booked'],
+        (m, id) => this.bookVehicleFuel(m, id),
+      ),
+      vehicleFuelEntriesVoided: await this.each(
+        `SELECT f.id FROM billing_vehicle_fuel_entries f
+           WHERE f.voided_at IS NOT NULL ${t ? 'AND f.tenant_id = $1' : ''}
+             AND EXISTS (SELECT 1 FROM billing_cost_center_source_states s
+                         WHERE s.source_type = 'vehicle_fuel' AND s.source_id = f.id::text AND s.source_event = 'booked')
+             AND NOT EXISTS (SELECT 1 FROM billing_cost_center_source_states s
+                             WHERE s.source_type = 'vehicle_fuel' AND s.source_id = f.id::text AND s.source_event = 'voided')
+           ORDER BY f.voided_at LIMIT ${BATCH}`,
+        t,
+        [CostCenterSourceType.VEHICLE_FUEL, 'voided'],
+        (m, id) => this.bookVehicleFuelVoided(m, id),
+      ),
       journalEntries: accounting
         ? await this.each(
             `SELECT e.id FROM billing_accounting_journal_entries e
@@ -234,6 +260,9 @@ export class CostCenterLedgerService {
            WHERE c.invoice_id::text IN (SELECT source_id FROM billing_cost_center_source_states
              WHERE tenant_id = $1 AND source_type = 'invoice' AND source_event = 'issued'
                AND booking_date >= $2::date AND booking_date <= $3::date)))
+        OR (source_type = 'vehicle_fuel' AND source_id IN (SELECT source_id FROM billing_cost_center_source_states
+           WHERE tenant_id = $1 AND source_type = 'vehicle_fuel' AND source_event = 'booked'
+             AND booking_date >= $2::date AND booking_date <= $3::date))
         OR (source_type = 'collection_commission' AND source_id IN (SELECT e.id::text FROM billing_collection_case_events e
            JOIN billing_collection_cases cc ON cc.id = e.case_id
            WHERE cc.invoice_id::text IN (SELECT source_id FROM billing_cost_center_source_states
@@ -437,10 +466,11 @@ export class CostCenterLedgerService {
       line_net: string;
       cost_center_id: string | null;
       inventory_article_id: string | null;
+      vehicle_id: string | null;
       capitalize_as_asset: boolean;
     }> = (
       await manager.query(
-        `SELECT id, description, line_net, cost_center_id, inventory_article_id, capitalize_as_asset
+        `SELECT id, description, line_net, cost_center_id, inventory_article_id, vehicle_id, capitalize_as_asset
          FROM billing_supplier_invoice_line_items WHERE invoice_id = $1 ORDER BY position`,
         [invoiceId],
       )
@@ -454,7 +484,12 @@ export class CostCenterLedgerService {
       manager,
       invoice.tenant_id,
       invoice.supplier_id,
-      lines.map((l) => ({ id: l.id, costCenterId: l.cost_center_id, inventoryArticleId: l.inventory_article_id })),
+      lines.map((l) => ({
+        id: l.id,
+        costCenterId: l.cost_center_id,
+        inventoryArticleId: l.inventory_article_id,
+        vehicleId: l.vehicle_id,
+      })),
       date,
     );
 
@@ -556,6 +591,83 @@ export class CostCenterLedgerService {
                 description: `${sign > 0 ? 'Cost of goods' : 'Stock return'} ${article}`.trim().slice(0, 255),
               }),
             ],
+    };
+  }
+
+  /**
+   * Fleet fuel / charging entry paid without a supplier invoice: expense (net) of the vehicle's cost center (explicit
+   * entry cost center → vehicle default → tenant default), dated on the refuelling day.
+   */
+  async bookVehicleFuel(manager: EntityManager, entryId: string): Promise<SourceEvent | null> {
+    const [entry] = await manager.query(
+      `SELECT f.id, f.tenant_id, f.vehicle_id, f.entry_number, f.fueled_at, f.amount_net, f.currency, f.cost_center_id,
+              f.payment_method, f.supplier_invoice_id, f.energy_type, v.license_plate
+         FROM billing_vehicle_fuel_entries f JOIN billing_vehicles v ON v.id = f.vehicle_id WHERE f.id = $1`,
+      [entryId],
+    );
+
+    if (!entry || entry.payment_method === 'supplier_invoice' || entry.supplier_invoice_id) {
+      return null;
+    }
+
+    const date = toBookingDate(entry.fueled_at);
+    const center = await this.resolver.resolveVehicle(
+      manager,
+      entry.tenant_id,
+      entry.cost_center_id,
+      entry.vehicle_id,
+      date,
+    );
+    const amount = fromCents(toCents(entry.amount_net));
+
+    return {
+      tenantId: entry.tenant_id,
+      bookingDate: date,
+      rows:
+        toCents(amount) === 0
+          ? []
+          : [
+              this.row(center, {
+                tenantId: entry.tenant_id,
+                bookingDate: date,
+                direction: CostCenterDirection.EXPENSE,
+                amount,
+                currency: entry.currency,
+                sourceType: CostCenterSourceType.VEHICLE_FUEL,
+                sourceId: entry.id,
+                sourceEvent: 'booked',
+                documentNumber: entry.entry_number,
+                description: `Fuel ${entry.license_plate} (${entry.energy_type})`.slice(0, 255),
+              }),
+            ],
+    };
+  }
+
+  /** Voided fuel entry: the booking in reverse at its own rate, dated on the void date. */
+  async bookVehicleFuelVoided(manager: EntityManager, entryId: string): Promise<SourceEvent | null> {
+    const [entry] = await manager.query(
+      `SELECT id, tenant_id, voided_at FROM billing_vehicle_fuel_entries WHERE id = $1`,
+      [entryId],
+    );
+
+    if (!entry?.voided_at) {
+      return null;
+    }
+
+    const date = toBookingDate(entry.voided_at);
+    const booked = await this.bookingsOf(manager, CostCenterSourceType.VEHICLE_FUEL, entryId, 'booked');
+
+    return {
+      tenantId: entry.tenant_id,
+      bookingDate: date,
+      rows: booked.map((b) => ({
+        ...b,
+        bookingDate: date,
+        amount: -b.amount,
+        originalAmount: b.originalAmount === null || b.originalAmount === undefined ? null : -b.originalAmount,
+        sourceEvent: 'voided',
+        description: `Cancellation: ${b.description}`.slice(0, 255),
+      })),
     };
   }
 

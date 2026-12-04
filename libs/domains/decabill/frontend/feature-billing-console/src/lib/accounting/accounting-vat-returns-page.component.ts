@@ -129,7 +129,9 @@ export class AccountingVatReturnsPageComponent implements OnInit {
   private readonly capabilities = inject(BillingCapabilitiesFacade);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly pageTitle = $localize`:@@featureAccountingVat-title:VAT returns`;
+  /** Stable main title of the accounting section (the tabs name the page). */
+  readonly pageTitle = $localize`:@@featureAccountingOverview-title:Accounting`;
+  readonly tableTitle = $localize`:@@featureAccountingVat-title:VAT returns`;
   readonly chartTitle = $localize`:@@featureAccountingVat-chartTitle:Payable / refund per period`;
   readonly searchPlaceholder = $localize`:@@featureAccountingVat-search:Search VAT returns`;
 

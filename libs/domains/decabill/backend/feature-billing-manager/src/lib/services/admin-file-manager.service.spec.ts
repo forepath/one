@@ -88,6 +88,7 @@ describe('AdminFileManagerService', () => {
       'inventory',
       'project',
       'supplier',
+      'vehicles',
     ]);
     expect(result.viewTenantId).toBe('default');
   });
@@ -109,9 +110,9 @@ describe('AdminFileManagerService', () => {
     expect(result.entries.map((entry) => entry.name)).toEqual([
       'collections',
       'dunning',
+      'effort-reports',
       'invoices',
       'offers',
-      'timesheets',
     ]);
     expect(result.entries.every((entry) => entry.type === 'directory')).toBe(true);
   });
@@ -119,7 +120,7 @@ describe('AdminFileManagerService', () => {
   it('lists nested directories and files from DB keys', async () => {
     dataSource.query.mockImplementation(async (sql: string) => {
       if (sql.includes('FROM billing_invoices i')) {
-        return [{ pdf_storage_key: 'sub-1/inv-1.pdf', time_report_storage_key: null, created_at: new Date() }];
+        return [{ pdf_storage_key: 'sub-1/inv-1.pdf', effort_report_storage_key: null, created_at: new Date() }];
       }
 
       return [];
@@ -222,7 +223,7 @@ describe('AdminFileManagerService', () => {
   it('downloads file only when path is in allow-set', async () => {
     dataSource.query.mockImplementation(async (sql: string) => {
       if (sql.includes('FROM billing_invoices i')) {
-        return [{ pdf_storage_key: 'sub-1/inv-1.pdf', time_report_storage_key: null, created_at: new Date() }];
+        return [{ pdf_storage_key: 'sub-1/inv-1.pdf', effort_report_storage_key: null, created_at: new Date() }];
       }
 
       return [];
@@ -248,7 +249,7 @@ describe('AdminFileManagerService', () => {
   it('still downloads when stored signature verification fails', async () => {
     dataSource.query.mockImplementation(async (sql: string) => {
       if (sql.includes('FROM billing_invoices i')) {
-        return [{ pdf_storage_key: 'sub-1/inv-1.pdf', time_report_storage_key: null, created_at: new Date() }];
+        return [{ pdf_storage_key: 'sub-1/inv-1.pdf', effort_report_storage_key: null, created_at: new Date() }];
       }
 
       return [];
@@ -269,7 +270,7 @@ describe('AdminFileManagerService', () => {
   it('still downloads when signing is enabled but signature is still pending', async () => {
     dataSource.query.mockImplementation(async (sql: string) => {
       if (sql.includes('FROM billing_invoices i')) {
-        return [{ pdf_storage_key: 'sub-1/inv-1.pdf', time_report_storage_key: null, created_at: new Date() }];
+        return [{ pdf_storage_key: 'sub-1/inv-1.pdf', effort_report_storage_key: null, created_at: new Date() }];
       }
 
       return [];
@@ -289,8 +290,8 @@ describe('AdminFileManagerService', () => {
     dataSource.query.mockImplementation(async (sql: string) => {
       if (sql.includes('FROM billing_invoices i')) {
         return [
-          { pdf_storage_key: 'sub-1/a.pdf', time_report_storage_key: null, created_at: new Date() },
-          { pdf_storage_key: 'sub-1/b.pdf', time_report_storage_key: null, created_at: new Date() },
+          { pdf_storage_key: 'sub-1/a.pdf', effort_report_storage_key: null, created_at: new Date() },
+          { pdf_storage_key: 'sub-1/b.pdf', effort_report_storage_key: null, created_at: new Date() },
         ];
       }
 
@@ -310,8 +311,8 @@ describe('AdminFileManagerService', () => {
     dataSource.query.mockImplementation(async (sql: string) => {
       if (sql.includes('FROM billing_invoices i')) {
         return [
-          { pdf_storage_key: 'sub-1/a.pdf', time_report_storage_key: null, created_at: new Date() },
-          { pdf_storage_key: 'sub-1/b.pdf', time_report_storage_key: null, created_at: new Date() },
+          { pdf_storage_key: 'sub-1/a.pdf', effort_report_storage_key: null, created_at: new Date() },
+          { pdf_storage_key: 'sub-1/b.pdf', effort_report_storage_key: null, created_at: new Date() },
         ];
       }
 
@@ -335,7 +336,7 @@ describe('AdminFileManagerService', () => {
       if (sql.includes('FROM billing_invoices i')) {
         return Array.from({ length: 501 }, (_, index) => ({
           pdf_storage_key: `bulk/f-${index}.pdf`,
-          time_report_storage_key: null,
+          effort_report_storage_key: null,
           created_at: new Date(),
         }));
       }

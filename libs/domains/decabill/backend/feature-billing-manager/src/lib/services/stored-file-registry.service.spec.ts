@@ -1,7 +1,8 @@
 import { FileStorageScope } from '@forepath/shared/backend/util-file-storage';
 
 import { StoredFileEntity } from '../entities/stored-file.entity';
-import { deriveStoredFileLongSha } from '../utils/stored-file-hash.util';
+import { computeStoredFileContentHashes, deriveStoredFileLongSha } from '../utils/stored-file-hash.util';
+import { signStoredFileV1, verifyStoredFileV1 } from '../utils/stored-file-signature.util';
 
 import { StoredFileRegistryService } from './stored-file-registry.service';
 
@@ -185,5 +186,102 @@ describe('StoredFileRegistryService', () => {
 
     await expect(service.findByContentSha256('abc')).resolves.toEqual([row]);
     expect(find).toHaveBeenCalled();
+  });
+
+  describe('renameScope', () => {
+    const hashes = computeStoredFileContentHashes(Buffer.from('report'));
+    const signedRow = (id: string, scope: string, signWith = secret): StoredFileEntity => {
+      const row = Object.assign(new StoredFileEntity(), {
+        id,
+        tenantId: 'decabill',
+        scope,
+        storageKey: `sub/${id}-time-report.pdf`,
+        contentMd5: hashes.md5,
+        contentSha1: hashes.sha1,
+        contentSha256: hashes.sha256,
+        contentSha512: hashes.sha512,
+        byteSize: String(hashes.byteSize),
+      });
+
+      row.signature = signStoredFileV1(signWith, {
+        tenantId: row.tenantId,
+        scope,
+        storageKey: row.storageKey,
+        contentMd5: hashes.md5,
+        contentSha1: hashes.sha1,
+        contentSha256: hashes.sha256,
+        contentSha512: hashes.sha512,
+        byteSize: row.byteSize ?? '',
+        registryFileId: id,
+      });
+
+      return row;
+    };
+    const envelope = (row: StoredFileEntity, scope: string) => ({
+      tenantId: row.tenantId,
+      scope,
+      storageKey: row.storageKey,
+      contentMd5: hashes.md5,
+      contentSha1: hashes.sha1,
+      contentSha256: hashes.sha256,
+      contentSha512: hashes.sha512,
+      byteSize: row.byteSize ?? '',
+      registryFileId: row.id,
+    });
+
+    it('moves rows to the new scope and re-signs the ones that verify (digests unchanged)', async () => {
+      const good = signedRow('a', 'customerTimesheets');
+      const forged = signedRow('b', 'customerTimesheets', 'another-secret');
+      const unsigned = Object.assign(new StoredFileEntity(), {
+        id: 'c',
+        tenantId: 'decabill',
+        scope: 'customerTimesheets',
+        storageKey: 'sub/c.pdf',
+      });
+      const update = jest.fn().mockResolvedValue({ affected: 1 });
+      const { service, storedFiles } = createService({ find: jest.fn().mockResolvedValue([good, forged, unsigned]) });
+
+      Object.assign(storedFiles, { update });
+
+      const summary = await service.renameScope('customerTimesheets', 'customerEffortReports');
+
+      expect(summary).toEqual({ moved: 3, resigned: 1, unverified: 1, skipped: 0 });
+      // Conditional on the old scope: a second process does not move a row twice.
+      expect(update).toHaveBeenCalledWith(
+        { id: 'a', scope: 'customerTimesheets' },
+        expect.objectContaining({ scope: 'customerEffortReports' }),
+      );
+
+      const resigned = update.mock.calls.find(([where]) => where.id === 'a')[1];
+
+      expect(verifyStoredFileV1(secret, envelope(good, 'customerEffortReports'), resigned.signature)).toBe(true);
+      expect(resigned.signature).not.toBe(good.signature);
+      // A row that did not verify is not laundered: no new signature.
+      expect(update.mock.calls.find(([where]) => where.id === 'b')[1]).toEqual({ scope: 'customerEffortReports' });
+      expect(update.mock.calls.find(([where]) => where.id === 'c')[1]).toEqual({ scope: 'customerEffortReports' });
+    });
+
+    it('leaves signed rows in place without a signing secret and counts rows another process already moved', async () => {
+      const good = signedRow('a', 'customerTimesheets');
+      const unsigned = Object.assign(new StoredFileEntity(), {
+        id: 'c',
+        tenantId: 'decabill',
+        scope: 'customerTimesheets',
+        storageKey: 'sub/c.pdf',
+      });
+      const update = jest.fn().mockResolvedValue({ affected: 0 });
+      const { service, storedFiles } = createService({
+        find: jest.fn().mockResolvedValue([good, unsigned]),
+        getSecret: jest.fn().mockReturnValue(null),
+      });
+
+      Object.assign(storedFiles, { update });
+
+      const summary = await service.renameScope('customerTimesheets', 'customerEffortReports');
+
+      expect(summary).toEqual({ moved: 0, resigned: 0, unverified: 0, skipped: 1 });
+      expect(update).toHaveBeenCalledTimes(1);
+      expect(update).toHaveBeenCalledWith({ id: 'c', scope: 'customerTimesheets' }, { scope: 'customerEffortReports' });
+    });
   });
 });

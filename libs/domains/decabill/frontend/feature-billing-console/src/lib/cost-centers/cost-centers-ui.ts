@@ -41,6 +41,7 @@ export const COST_CENTER_SOURCE_TYPES: readonly CostCenterSourceType[] = [
   'supplier_invoice',
   'inventory_movement',
   'collection_commission',
+  'vehicle_fuel',
   'journal',
   'reallocation',
   'allocation',
@@ -52,6 +53,7 @@ export const COST_CENTER_ORIGINS: readonly CostCenterOrigin[] = [
   'service_plan',
   'inventory_article',
   'supplier',
+  'vehicle',
   'tenant_default',
   'unassigned',
   'document',
@@ -65,6 +67,7 @@ export const COST_CENTER_ASSIGNMENT_TARGETS: readonly CostCenterAssignmentTarget
   'project',
   'inventory_article',
   'supplier',
+  'vehicle',
 ];
 
 export function costCenterKindLabel(kind: CostCenterKind | string): string {
@@ -90,6 +93,7 @@ export function costCenterSourceLabel(source: CostCenterSourceType | string): st
     supplier_invoice: $localize`:@@featureCostCenters-sourceSupplierInvoice:Supplier invoice`,
     inventory_movement: $localize`:@@featureCostCenters-sourceInventory:Cost of goods`,
     collection_commission: $localize`:@@featureCostCenters-sourceCollection:Collection commission`,
+    vehicle_fuel: $localize`:@@featureCostCenters-sourceVehicleFuel:Fuel and charging`,
     journal: $localize`:@@featureCostCenters-sourceJournal:Accounting entry`,
     reallocation: $localize`:@@featureCostCenters-sourceReallocation:Reallocation`,
     allocation: $localize`:@@featureCostCenters-sourceAllocation:Allocation`,
@@ -106,6 +110,7 @@ export function costCenterOriginLabel(origin: CostCenterOrigin | string): string
     service_plan: $localize`:@@featureCostCenters-originServicePlan:Service plan`,
     inventory_article: $localize`:@@featureCostCenters-originArticle:Inventory article`,
     supplier: $localize`:@@featureCostCenters-originSupplier:Supplier`,
+    vehicle: $localize`:@@featureCostCenters-originVehicle:Vehicle`,
     tenant_default: $localize`:@@featureCostCenters-originDefault:Default cost center`,
     unassigned: $localize`:@@featureCostCenters-originUnassigned:Unassigned`,
     document: $localize`:@@featureCostCenters-originDocument:Split by invoice`,
@@ -124,6 +129,7 @@ export function costCenterTargetLabel(target: CostCenterAssignmentTarget | strin
     project: $localize`:@@featureCostCenters-targetProject:Projects`,
     inventory_article: $localize`:@@featureCostCenters-targetArticle:Inventory articles`,
     supplier: $localize`:@@featureCostCenters-targetSupplier:Suppliers`,
+    vehicle: $localize`:@@featureCostCenters-targetVehicle:Vehicles`,
   };
 
   return labels[target] ?? target;

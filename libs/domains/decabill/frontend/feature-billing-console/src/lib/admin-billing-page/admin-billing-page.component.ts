@@ -174,7 +174,7 @@ import {
   DB_DL_EINVOICE_XML,
   DB_DL_DOWNLOAD_PDF,
   DB_DL_VOID_PDF,
-  DB_DL_TIME_REPORT,
+  DB_DL_EFFORT_REPORT,
   DB_DL_VOID,
   DB_DL_HISTORY,
   DB_DL_ARCHIVE,
@@ -187,6 +187,8 @@ import { invoiceSummaryItems, invoiceTaxItems } from '../shared/invoice-totals';
 import { dbServerPaging } from '../shared/server-paging';
 import { invoiceState } from '../shared/table-states';
 import { ThemeService } from '../theme.service';
+import { VehicleLabelComponent } from '../vehicle-select/vehicle-select.component';
+import { VehicleSelectComponent } from '../vehicles/vehicle-select.component';
 
 const FILTERS_STORAGE_KEY = 'billing-console-admin-billing-filters';
 
@@ -232,6 +234,8 @@ interface InvoicePreviewLineItem {
   lineTax: number;
   taxRate: number;
   lineGross: number;
+  /** Supplier invoices: vehicle the cost belongs to. */
+  vehicleId?: string | null;
 }
 
 interface InvoicePreviewTaxBreakdown {
@@ -285,6 +289,8 @@ type AdminBillingPerspective = 'customer' | 'supplier';
     BillingAdminSupplierContractSelectComponent,
     InventoryArticleSelectComponent,
     CostCenterSelectComponent,
+    VehicleSelectComponent,
+    VehicleLabelComponent,
     FpcAlertComponent,
     FpcBadgeComponent,
     FpcButtonComponent,
@@ -846,8 +852,8 @@ export class AdminBillingPageComponent implements OnInit {
         menu.push({ id: 'download-void', label: DB_DL_VOID_PDF, icon: 'file-earmark-x' });
       }
 
-      if (inv.canDownloadTimeReport) {
-        menu.push({ id: 'download-time', label: DB_DL_TIME_REPORT, icon: 'file-earmark-text' });
+      if (inv.canDownloadEffortReport) {
+        menu.push({ id: 'download-time', label: DB_DL_EFFORT_REPORT, icon: 'file-earmark-text' });
       }
 
       if (this.canWriteOff(inv)) {
@@ -1508,7 +1514,8 @@ export class AdminBillingPageComponent implements OnInit {
       line.ledgerAccountNumber?.trim() ||
       line.capitalizeAsAsset ||
       line.inventoryArticleId ||
-      line.costCenterId
+      line.costCenterId ||
+      line.vehicleId
     );
   }
 
@@ -1745,12 +1752,12 @@ export class AdminBillingPageComponent implements OnInit {
     );
   }
 
-  downloadTimeReport(invoice: AdminInvoiceListItem): void {
-    if (!invoice.canDownloadTimeReport) return;
+  downloadEffortReport(invoice: AdminInvoiceListItem): void {
+    if (!invoice.canDownloadEffortReport) return;
 
     this.downloadPdfBlob(
-      this.adminBillingService.downloadTimeReportPdf(invoice.id),
-      `time-report-${invoice.invoiceNumber ?? invoice.id}.pdf`,
+      this.adminBillingService.downloadEffortReportPdf(invoice.id),
+      `effort-report-${invoice.invoiceNumber ?? invoice.id}.pdf`,
     );
   }
 
@@ -1831,7 +1838,7 @@ export class AdminBillingPageComponent implements OnInit {
     else if (action === 'download') this.downloadInvoice(inv);
     else if (action === 'download-einvoice') this.downloadEinvoice(inv);
     else if (action === 'download-void') this.downloadVoidDocument(inv);
-    else if (action === 'download-time') this.downloadTimeReport(inv);
+    else if (action === 'download-time') this.downloadEffortReport(inv);
     else if (action === 'history') this.openAuditHistory(inv);
     else if (action === 'dunning') this.openDunning(inv);
     else if (action === 'copy-id') fpcCopyText(inv.id);
@@ -2195,16 +2202,28 @@ export class AdminBillingPageComponent implements OnInit {
     item: SupplierInvoiceFormLineItem,
   ): Pick<
     SupplierInvoiceLineItemDto,
-    'ledgerAccountNumber' | 'capitalizeAsAsset' | 'assetUsefulLifeMonths' | 'inventoryArticleId' | 'costCenterId'
+    | 'ledgerAccountNumber'
+    | 'capitalizeAsAsset'
+    | 'assetUsefulLifeMonths'
+    | 'inventoryArticleId'
+    | 'costCenterId'
+    | 'vehicleId'
   > {
     const payload: Pick<
       SupplierInvoiceLineItemDto,
-      'ledgerAccountNumber' | 'capitalizeAsAsset' | 'assetUsefulLifeMonths' | 'inventoryArticleId' | 'costCenterId'
+      | 'ledgerAccountNumber'
+      | 'capitalizeAsAsset'
+      | 'assetUsefulLifeMonths'
+      | 'inventoryArticleId'
+      | 'costCenterId'
+      | 'vehicleId'
     > = {};
 
     if (item.inventoryArticleId) payload.inventoryArticleId = item.inventoryArticleId;
 
     if (item.costCenterId) payload.costCenterId = item.costCenterId;
+
+    if (item.vehicleId) payload.vehicleId = item.vehicleId;
 
     if (!this.accountingEnabled()) return payload;
 
@@ -2281,6 +2300,7 @@ export class AdminBillingPageComponent implements OnInit {
     assetUsefulLifeMonths?: number | null;
     inventoryArticleId?: string | null;
     costCenterId?: string | null;
+    vehicleId?: string | null;
   }): SupplierInvoiceFormLineItem {
     const category = line.taxCategory === 'reduced' || line.taxCategory === 'custom' ? line.taxCategory : 'standard';
     const mapped: SupplierInvoiceFormLineItem = {
@@ -2295,6 +2315,7 @@ export class AdminBillingPageComponent implements OnInit {
         : {}),
       ...(line.inventoryArticleId ? { inventoryArticleId: line.inventoryArticleId } : {}),
       ...(line.costCenterId ? { costCenterId: line.costCenterId } : {}),
+      ...(line.vehicleId ? { vehicleId: line.vehicleId } : {}),
     };
 
     mapped.accountingOpen = this.hasSupplierLineAccounting(mapped);
@@ -2760,6 +2781,7 @@ export class AdminBillingPageComponent implements OnInit {
         lineTax: line.lineTax,
         taxRate: line.taxRate,
         lineGross: line.lineGross,
+        vehicleId: line.vehicleId ?? null,
       })),
       taxBreakdown: this.buildTaxBreakdownFromLines(detail.lineItems),
       subtotalNet: detail.subtotalNet,

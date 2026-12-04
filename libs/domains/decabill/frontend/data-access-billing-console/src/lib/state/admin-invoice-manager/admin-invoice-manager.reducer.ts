@@ -116,7 +116,7 @@ function mapDetailToListItem(invoice: {
   canDownload?: boolean;
   canPreview?: boolean;
   canDownloadVoidDocument?: boolean;
-  canDownloadTimeReport?: boolean;
+  canDownloadEffortReport?: boolean;
   voidDocumentNumber?: string | null;
   sentAt?: string | null;
   voidDocumentSentAt?: string | null;
@@ -137,7 +137,7 @@ function mapDetailToListItem(invoice: {
     canDownload: invoice.canDownload ?? false,
     canPreview: invoice.canPreview ?? false,
     canDownloadVoidDocument: invoice.canDownloadVoidDocument,
-    canDownloadTimeReport: invoice.canDownloadTimeReport,
+    canDownloadEffortReport: invoice.canDownloadEffortReport,
     voidDocumentNumber: invoice.voidDocumentNumber ?? undefined,
     sentAt: invoice.sentAt ?? null,
     voidDocumentSentAt: invoice.voidDocumentSentAt ?? null,

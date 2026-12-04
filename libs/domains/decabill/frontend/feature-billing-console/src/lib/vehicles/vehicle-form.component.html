@@ -1,0 +1,418 @@
+<fpc-modal [(open)]="open" [title]="vehicle() ? editTitle : createTitle" size="xl" data-testid="vehicle-form-modal">
+  @if (mutationError(); as error) {
+    <fpc-alert variant="danger" [message]="error" />
+  }
+
+  <h3 class="vehicle-form-section mt-0" i18n="@@featureVehicles-sectionRegistration">Registration</h3>
+  <div class="row g-3 mb-3">
+    <div class="col-md-3">
+      <fpc-form-field forId="vehiclePlate" i18n-label="@@featureVehicles-plate" label="Licence plate" required>
+        <fpc-form-control
+          controlId="vehiclePlate"
+          name="vehiclePlate"
+          [maxLength]="20"
+          [(ngModel)]="form.licensePlate"
+          required
+          data-testid="vehicle-plate"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-md-5">
+      <fpc-form-field
+        forId="vehicleVin"
+        i18n-label="@@featureVehicles-vin"
+        label="VIN"
+        i18n-hint="@@featureVehicles-vinHint"
+        hint="Vehicle identification number (17 characters)."
+      >
+        <fpc-form-control
+          controlId="vehicleVin"
+          name="vehicleVin"
+          [maxLength]="32"
+          controlClass="font-monospace text-uppercase"
+          [(ngModel)]="form.vin"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-md-4">
+      <fpc-form-field
+        forId="vehicleFirstRegistration"
+        i18n-label="@@featureVehicles-firstRegistration"
+        label="First registration"
+      >
+        <fpc-form-control
+          controlId="vehicleFirstRegistration"
+          name="vehicleFirstRegistration"
+          inputType="date"
+          [(ngModel)]="form.firstRegistrationOn"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-md-3">
+      <fpc-form-field forId="vehicleType" i18n-label="@@featureVehicles-type" label="Vehicle type">
+        <fpc-form-control controlType="select" controlId="vehicleType" name="vehicleType" [(ngModel)]="form.type">
+          @for (type of types; track type) {
+            <option [value]="type">{{ typeLabel(type) }}</option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+    </div>
+    <div class="col-md-3">
+      <fpc-form-field
+        forId="vehicleCategory"
+        i18n-label="@@featureVehicles-category"
+        label="EU vehicle category"
+        i18n-hint="@@featureVehicles-categoryHint"
+        hint="For example M1 (cars), N1 (vans up to 3.5 t)."
+      >
+        <fpc-form-control
+          controlType="select"
+          controlId="vehicleCategory"
+          name="vehicleCategory"
+          [(ngModel)]="form.category"
+        >
+          <option value="" i18n="@@featureVehicles-categoryNone">Not set</option>
+          @for (category of categories; track category) {
+            <option [value]="category">{{ category }}</option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+    </div>
+    <div class="col-md-3">
+      <fpc-form-field forId="vehicleStatus" i18n-label="@@featureVehicles-status" label="Status">
+        <fpc-form-control controlType="select" controlId="vehicleStatus" name="vehicleStatus" [(ngModel)]="form.status">
+          @for (status of statuses; track status) {
+            <option [value]="status">{{ statusLabel(status) }}</option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+    </div>
+    <div class="col-md-3">
+      <fpc-form-field
+        forId="vehicleInitialKm"
+        i18n-label="@@featureVehicles-initialOdometer"
+        label="Odometer at takeover (km)"
+      >
+        <fpc-form-control
+          controlId="vehicleInitialKm"
+          name="vehicleInitialKm"
+          inputType="number"
+          min="0"
+          step="1"
+          [disabled]="!!vehicle()"
+          [(ngModel)]="form.initialOdometerKm"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+
+  <h3 class="vehicle-form-section" i18n="@@featureVehicles-sectionVehicle">Vehicle</h3>
+  <div class="row g-3 mb-3">
+    <div class="col-md-3">
+      <fpc-form-field forId="vehicleMake" i18n-label="@@featureVehicles-make" label="Make">
+        <fpc-form-control controlId="vehicleMake" name="vehicleMake" [maxLength]="64" [(ngModel)]="form.make" />
+      </fpc-form-field>
+    </div>
+    <div class="col-md-3">
+      <fpc-form-field forId="vehicleModel" i18n-label="@@featureVehicles-model" label="Model">
+        <fpc-form-control controlId="vehicleModel" name="vehicleModel" [maxLength]="64" [(ngModel)]="form.model" />
+      </fpc-form-field>
+    </div>
+    <div class="col-md-3">
+      <fpc-form-field forId="vehicleVariant" i18n-label="@@featureVehicles-variant" label="Variant">
+        <fpc-form-control
+          controlId="vehicleVariant"
+          name="vehicleVariant"
+          [maxLength]="128"
+          [(ngModel)]="form.variant"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-md-3">
+      <fpc-form-field forId="vehicleColor" i18n-label="@@featureVehicles-color" label="Colour">
+        <fpc-form-control controlId="vehicleColor" name="vehicleColor" [maxLength]="32" [(ngModel)]="form.color" />
+      </fpc-form-field>
+    </div>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-md-3">
+      <fpc-form-field forId="vehicleModelYear" i18n-label="@@featureVehicles-modelYear" label="Model year">
+        <fpc-form-control
+          controlId="vehicleModelYear"
+          name="vehicleModelYear"
+          inputType="number"
+          min="1900"
+          max="2100"
+          [(ngModel)]="form.modelYear"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-md-3">
+      <fpc-form-field forId="vehicleSeats" i18n-label="@@featureVehicles-seats" label="Seats">
+        <fpc-form-control
+          controlId="vehicleSeats"
+          name="vehicleSeats"
+          inputType="number"
+          min="0"
+          [(ngModel)]="form.seats"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-md-3">
+      <fpc-form-field forId="vehicleWeight" i18n-label="@@featureVehicles-grossWeight" label="Gross weight (kg)">
+        <fpc-form-control
+          controlId="vehicleWeight"
+          name="vehicleWeight"
+          inputType="number"
+          min="0"
+          [(ngModel)]="form.grossWeightKg"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-md-3">
+      <fpc-form-field forId="vehicleCo2" i18n-label="@@featureVehicles-co2" label="CO2 emissions (g/km)">
+        <fpc-form-control
+          controlId="vehicleCo2"
+          name="vehicleCo2"
+          inputType="number"
+          min="0"
+          [(ngModel)]="form.co2GKm"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-md-4">
+      <fpc-form-field forId="vehicleFuelType" i18n-label="@@featureVehicles-fuelType" label="Fuel / drive">
+        <fpc-form-control
+          controlType="select"
+          controlId="vehicleFuelType"
+          name="vehicleFuelType"
+          [(ngModel)]="form.fuelType"
+        >
+          @for (fuel of fuelTypes; track fuel) {
+            <option [value]="fuel">{{ fuelLabel(fuel) }}</option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+    </div>
+    @if (combustion) {
+      <div class="col-md-4">
+        <fpc-form-field forId="vehicleTank" i18n-label="@@featureVehicles-tank" label="Tank capacity (l)">
+          <fpc-form-control
+            controlId="vehicleTank"
+            name="vehicleTank"
+            inputType="number"
+            min="0"
+            step="0.1"
+            [(ngModel)]="form.tankCapacityL"
+          />
+        </fpc-form-field>
+      </div>
+    }
+    @if (chargeable) {
+      <div class="col-md-4">
+        <fpc-form-field forId="vehicleBattery" i18n-label="@@featureVehicles-battery" label="Battery capacity (kWh)">
+          <fpc-form-control
+            controlId="vehicleBattery"
+            name="vehicleBattery"
+            inputType="number"
+            min="0"
+            step="0.1"
+            [(ngModel)]="form.batteryCapacityKwh"
+          />
+        </fpc-form-field>
+      </div>
+    }
+  </div>
+
+  <h3 class="vehicle-form-section" i18n="@@featureVehicles-sectionOwnership">Ownership and costs</h3>
+  <div class="row g-3 mb-3">
+    <div class="col-md-4">
+      <fpc-form-field forId="vehicleOwnership" i18n-label="@@featureVehicles-ownership" label="Ownership">
+        <fpc-form-control
+          controlType="select"
+          controlId="vehicleOwnership"
+          name="vehicleOwnership"
+          [(ngModel)]="form.ownership"
+        >
+          @for (ownership of ownerships; track ownership) {
+            <option [value]="ownership">{{ ownershipLabel(ownership) }}</option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+    </div>
+    <div class="col-md-4">
+      <fpc-form-field forId="vehicleAcquired" i18n-label="@@featureVehicles-acquiredOn" label="Acquired on">
+        <fpc-form-control
+          controlId="vehicleAcquired"
+          name="vehicleAcquired"
+          inputType="date"
+          [(ngModel)]="form.acquiredOn"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-md-4">
+      <fpc-form-field forId="vehicleDisposed" i18n-label="@@featureVehicles-disposedOn" label="Disposed on">
+        <fpc-form-control
+          controlId="vehicleDisposed"
+          name="vehicleDisposed"
+          inputType="date"
+          [(ngModel)]="form.disposedOn"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-md-4">
+      <fpc-form-field
+        forId="vehicleListPrice"
+        i18n-label="@@featureVehicles-listPrice"
+        label="Gross list price"
+        i18n-hint="@@featureVehicles-listPriceHint"
+        hint="Domestic list price at first registration (basis of the 1 % method)."
+      >
+        <fpc-form-control
+          controlId="vehicleListPrice"
+          name="vehicleListPrice"
+          inputType="number"
+          min="0"
+          step="0.01"
+          [(ngModel)]="form.listPriceGross"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-md-4">
+      <fpc-form-field forId="vehicleCurrency" i18n-label="@@featureVehiclesFuel-currency" label="Currency">
+        <framework-currency-select inputId="vehicleCurrency" [(currency)]="form.currency" />
+      </fpc-form-field>
+    </div>
+    <div class="col-md-4">
+      <fpc-form-field
+        forId="vehicleExpenseAccount"
+        i18n-label="@@featureVehicles-expenseAccount"
+        label="Expense account"
+        i18n-hint="@@featureVehicles-expenseAccountHint"
+        hint="Empty: the default vehicle expense account."
+      >
+        <fpc-form-control
+          controlId="vehicleExpenseAccount"
+          name="vehicleExpenseAccount"
+          [maxLength]="16"
+          controlClass="font-monospace"
+          [(ngModel)]="form.expenseAccountNumber"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-md-4">
+      <fpc-form-field forId="vehicleCostCenter" i18n-label="@@featureVehiclesFuel-costCenter" label="Cost center">
+        <framework-cost-center-select
+          inputId="vehicleCostCenter"
+          [costCenterId]="form.costCenterId"
+          (costCenterIdChange)="form.costCenterId = $event"
+          [viewTenantId]="viewTenantId()"
+          [emptyLabel]="noCostCenterLabel"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-md-4">
+      <fpc-form-field forId="vehicleAsset" i18n-label="@@featureVehicles-fixedAsset" label="Fixed asset">
+        <framework-vehicle-record-select
+          kind="fixedAsset"
+          inputId="vehicleAsset"
+          [(recordId)]="form.fixedAssetId"
+          [label]="vehicle()?.fixedAssetNumber ?? null"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-md-4">
+      <fpc-form-field
+        forId="vehicleWarehouse"
+        i18n-label="@@featureVehicles-warehouse"
+        label="Inventory warehouse"
+        i18n-hint="@@featureVehicles-warehouseHint"
+        hint="Stock carried in the vehicle (service van)."
+      >
+        <framework-vehicle-record-select
+          kind="warehouse"
+          inputId="vehicleWarehouse"
+          [(recordId)]="form.inventoryWarehouseId"
+          [label]="vehicle()?.inventoryWarehouseCode ?? null"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+
+  <h3 class="vehicle-form-section" i18n="@@featureVehicles-sectionDriverInsurance">Driver and insurance</h3>
+  <div class="row g-3 mb-3">
+    <div class="col-md-6">
+      <fpc-form-field
+        forId="vehicleDriverUser"
+        i18n-label="@@featureVehicles-defaultDriverUser"
+        label="Default driver (user)"
+      >
+        <framework-billing-admin-user-select
+          inputId="vehicleDriverUser"
+          [(selectedUserId)]="form.defaultDriverUserId"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-md-6">
+      <fpc-form-field
+        forId="vehicleDriverName"
+        i18n-label="@@featureVehicles-defaultDriverName"
+        label="Default driver name"
+        i18n-hint="@@featureVehiclesTrip-driverNameHint"
+        hint="For drivers without a user account."
+      >
+        <fpc-form-control
+          controlId="vehicleDriverName"
+          name="vehicleDriverName"
+          [maxLength]="255"
+          [(ngModel)]="form.defaultDriverName"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-md-6">
+      <fpc-form-field forId="vehicleInsurer" i18n-label="@@featureVehicles-insurer" label="Insurer">
+        <fpc-form-control
+          controlId="vehicleInsurer"
+          name="vehicleInsurer"
+          [maxLength]="255"
+          [(ngModel)]="form.insurer"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-md-6">
+      <fpc-form-field forId="vehiclePolicy" i18n-label="@@featureVehicles-policy" label="Insurance policy number">
+        <fpc-form-control
+          controlId="vehiclePolicy"
+          name="vehiclePolicy"
+          [maxLength]="64"
+          [(ngModel)]="form.insurancePolicyNumber"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+  <fpc-form-field forId="vehicleNotes" i18n-label="@@featureVehiclesFuel-notes" label="Notes">
+    <fpc-form-control controlType="textarea" controlId="vehicleNotes" name="vehicleNotes" [(ngModel)]="form.notes" />
+  </fpc-form-field>
+
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="mutating() || !valid()"
+      [loading]="mutating()"
+      (clicked)="submit()"
+      data-testid="vehicle-save"
+      i18n="@@featureVehicles-save"
+      >Save</fpc-button
+    >
+  </div>
+</fpc-modal>

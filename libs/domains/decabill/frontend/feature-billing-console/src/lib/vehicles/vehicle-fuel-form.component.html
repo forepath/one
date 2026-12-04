@@ -1,0 +1,315 @@
+<fpc-modal [(open)]="open" [title]="editing ? entryTitle : createTitle" size="lg" data-testid="vehicle-fuel-form-modal">
+  @if (mutationError(); as error) {
+    <fpc-alert variant="danger" [message]="error" />
+  }
+
+  @if (entry(); as e) {
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      @if (e.voidedAt) {
+        <fpc-badge tone="neutral" icon="slash-circle" i18n="@@featureVehiclesFuel-voided">Voided</fpc-badge>
+      } @else if (e.booksExpense) {
+        <fpc-badge tone="success" icon="journal-check" i18n="@@featureVehiclesFuel-booksExpense"
+          >Books expense</fpc-badge
+        >
+      } @else {
+        <fpc-badge tone="info" icon="receipt" i18n="@@featureVehiclesFuel-coveredByInvoice"
+          >Covered by supplier invoice</fpc-badge
+        >
+      }
+      @if (e.fullTank) {
+        <fpc-badge tone="neutral" icon="fuel-pump" i18n="@@featureVehiclesFuel-fullTankBadge">Full</fpc-badge>
+      }
+    </div>
+    @if (e.voidedAt) {
+      <fpc-alert variant="secondary" [message]="e.voidReason" />
+    }
+    <fpc-key-value-list [items]="items(e)" [columns]="2" />
+
+    <div class="d-flex flex-column gap-3 mt-3">
+      @if (e.paymentMethod === 'supplier_invoice') {
+        <fpc-form-field
+          forId="vehicleFuelInvoice"
+          i18n-label="@@featureVehiclesFuel-supplierInvoice"
+          label="Supplier invoice (fuel card statement)"
+        >
+          <framework-vehicle-record-select
+            kind="supplierInvoice"
+            inputId="vehicleFuelInvoice"
+            [disabled]="readOnly() || !!e.voidedAt"
+            [(recordId)]="form.supplierInvoiceId"
+            [label]="e.supplierInvoiceNumber"
+          />
+        </fpc-form-field>
+      }
+      <fpc-form-field forId="vehicleFuelNotes" i18n-label="@@featureVehiclesFuel-notes" label="Notes">
+        <fpc-form-control
+          controlType="textarea"
+          controlId="vehicleFuelNotes"
+          name="vehicleFuelNotes"
+          [disabled]="readOnly()"
+          [(ngModel)]="form.notes"
+        />
+      </fpc-form-field>
+    </div>
+
+    <h3 class="h6 mt-3" i18n="@@featureVehiclesFuel-receipts">Receipts</h3>
+    <framework-vehicle-attachments ownerType="fuel_entry" [ownerId]="e.id" [readOnly]="readOnly()" />
+  } @else {
+    <div class="row g-3 mb-3">
+      <div class="col-sm-6">
+        <fpc-form-field forId="vehicleFuelVehicle" i18n-label="@@featureVehiclesTrip-vehicle" label="Vehicle" required>
+          <framework-vehicle-select
+            inputId="vehicleFuelVehicle"
+            [vehicleId]="form.vehicleId"
+            (vehicleIdChange)="onVehicleChange($event)"
+            [viewTenantId]="viewTenantId()"
+            required
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field forId="vehicleFuelDate" i18n-label="@@featureVehiclesFuel-date" label="Date" required>
+          <fpc-form-control
+            controlId="vehicleFuelDate"
+            name="vehicleFuelDate"
+            inputType="datetime-local"
+            [(ngModel)]="form.fueledAt"
+            required
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+    <div class="row g-3 mb-3">
+      <div class="col-sm-4">
+        <fpc-form-field forId="vehicleFuelKind" i18n-label="@@featureVehiclesFuel-kind" label="Kind">
+          <fpc-form-control
+            controlType="select"
+            controlId="vehicleFuelKind"
+            name="vehicleFuelKind"
+            [ngModel]="form.kind"
+            (ngModelChange)="onKindChange($event)"
+          >
+            @for (kind of kinds; track kind) {
+              <option [value]="kind">{{ kindLabel(kind) }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-4">
+        <fpc-form-field forId="vehicleFuelEnergy" i18n-label="@@featureVehiclesFuel-energy" label="Energy" required>
+          <fpc-form-control
+            controlType="select"
+            controlId="vehicleFuelEnergy"
+            name="vehicleFuelEnergy"
+            [ngModel]="form.energyType"
+            (ngModelChange)="onEnergyChange($event)"
+          >
+            @for (type of energyTypes; track type) {
+              <option [value]="type">{{ energyLabel(type) }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-4">
+        <fpc-form-field forId="vehicleFuelOdometer" i18n-label="@@featureVehiclesFuel-odometerKm" label="Odometer (km)">
+          <fpc-form-control
+            controlId="vehicleFuelOdometer"
+            name="vehicleFuelOdometer"
+            inputType="number"
+            min="0"
+            step="1"
+            [(ngModel)]="form.odometerKm"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+    <div class="row g-3 mb-3 align-items-end">
+      <div class="col-sm-4">
+        <fpc-form-field
+          forId="vehicleFuelQuantity"
+          i18n-label="@@featureVehiclesFuel-quantity"
+          label="Quantity"
+          required
+        >
+          <fpc-form-control
+            controlId="vehicleFuelQuantity"
+            name="vehicleFuelQuantity"
+            inputType="number"
+            min="0"
+            step="0.001"
+            [(ngModel)]="form.quantity"
+            required
+            data-testid="vehicle-fuel-quantity"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-4">
+        <fpc-form-field forId="vehicleFuelUnit" i18n-label="@@featureVehiclesFuel-unit" label="Unit">
+          <fpc-form-control
+            controlType="select"
+            controlId="vehicleFuelUnit"
+            name="vehicleFuelUnit"
+            [(ngModel)]="form.unit"
+          >
+            @for (unit of units; track unit) {
+              <option [value]="unit">{{ unitLabel(unit) }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-4">
+        <fpc-form-switch
+          switchId="vehicleFuelFullTank"
+          name="vehicleFuelFullTank"
+          [(ngModel)]="form.fullTank"
+          i18n-label="@@featureVehiclesFuel-fullTank"
+          label="Filled up / fully charged"
+        />
+      </div>
+    </div>
+    <div class="row g-3 mb-3">
+      <div class="col-sm-4">
+        <fpc-form-field
+          forId="vehicleFuelAmount"
+          i18n-label="@@featureVehiclesFuel-amount"
+          label="Amount (gross)"
+          required
+        >
+          <fpc-form-control
+            controlId="vehicleFuelAmount"
+            name="vehicleFuelAmount"
+            inputType="number"
+            min="0"
+            step="0.01"
+            [(ngModel)]="form.amountGross"
+            required
+            data-testid="vehicle-fuel-amount"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-4">
+        <fpc-form-field forId="vehicleFuelVat" i18n-label="@@featureVehiclesFuel-vatRate" label="Input VAT (%)">
+          <fpc-form-control
+            controlId="vehicleFuelVat"
+            name="vehicleFuelVat"
+            inputType="number"
+            min="0"
+            max="100"
+            step="0.1"
+            [(ngModel)]="form.vatRate"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-4">
+        <fpc-form-field forId="vehicleFuelCurrency" i18n-label="@@featureVehiclesFuel-currency" label="Currency">
+          <framework-currency-select inputId="vehicleFuelCurrency" [(currency)]="form.currency" />
+        </fpc-form-field>
+      </div>
+    </div>
+    <div class="row g-3 mb-3">
+      <div class="col-sm-6">
+        <fpc-form-field forId="vehicleFuelPayment" i18n-label="@@featureVehiclesFuel-payment" label="Payment">
+          <fpc-form-control
+            controlType="select"
+            controlId="vehicleFuelPayment"
+            name="vehicleFuelPayment"
+            [(ngModel)]="form.paymentMethod"
+          >
+            @for (method of paymentMethods; track method) {
+              <option [value]="method">{{ paymentLabel(method) }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        @if (form.paymentMethod === 'supplier_invoice') {
+          <fpc-form-field
+            forId="vehicleFuelNewInvoice"
+            i18n-label="@@featureVehiclesFuel-supplierInvoice"
+            label="Supplier invoice (fuel card statement)"
+            i18n-hint="@@featureVehiclesFuel-supplierInvoiceHint"
+            hint="Link it later when the statement arrives. The invoice books the cost."
+          >
+            <framework-vehicle-record-select
+              kind="supplierInvoice"
+              inputId="vehicleFuelNewInvoice"
+              [(recordId)]="form.supplierInvoiceId"
+            />
+          </fpc-form-field>
+        } @else {
+          <fpc-form-field
+            forId="vehicleFuelCostCenter"
+            i18n-label="@@featureVehiclesFuel-costCenter"
+            label="Cost center"
+          >
+            <framework-cost-center-select
+              inputId="vehicleFuelCostCenter"
+              [costCenterId]="form.costCenterId"
+              (costCenterIdChange)="form.costCenterId = $event"
+              [viewTenantId]="viewTenantId()"
+              [emptyLabel]="noCostCenterLabel"
+            />
+          </fpc-form-field>
+        }
+      </div>
+    </div>
+    <fpc-form-field forId="vehicleFuelStation" i18n-label="@@featureVehiclesFuel-station" label="Station">
+      <fpc-form-control
+        controlId="vehicleFuelStation"
+        name="vehicleFuelStation"
+        [maxLength]="255"
+        [(ngModel)]="form.station"
+      />
+    </fpc-form-field>
+    <fpc-form-field forId="vehicleFuelAddress" i18n-label="@@featureVehiclesFuel-address" label="Location">
+      <framework-vehicle-location-field inputId="vehicleFuelAddress" [(location)]="form.location" />
+    </fpc-form-field>
+    <div class="row g-3 mb-3">
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="vehicleFuelDriverUser"
+          i18n-label="@@featureVehiclesTrip-driverUser"
+          label="Driver (user)"
+        >
+          <framework-billing-admin-user-select inputId="vehicleFuelDriverUser" [(selectedUserId)]="form.driverUserId" />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field forId="vehicleFuelDriverName" i18n-label="@@featureVehiclesTrip-driverName" label="Driver name">
+          <fpc-form-control
+            controlId="vehicleFuelDriverName"
+            name="vehicleFuelDriverName"
+            [maxLength]="255"
+            [(ngModel)]="form.driverName"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+    <fpc-form-field forId="vehicleFuelNewNotes" i18n-label="@@featureVehiclesFuel-notes" label="Notes">
+      <fpc-form-control
+        controlType="textarea"
+        controlId="vehicleFuelNewNotes"
+        name="vehicleFuelNewNotes"
+        [(ngModel)]="form.notes"
+      />
+    </fpc-form-field>
+    <p class="small text-body-secondary mb-0" i18n="@@featureVehiclesFuel-immutableHint">
+      Fuel entries are bookings: once saved only notes and the supplier invoice can change. Void wrong entries with a
+      reason. Add receipts after saving.
+    </p>
+  }
+
+  @if (!readOnly() && !entry()?.voidedAt) {
+    <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+      <fpc-button
+        variant="primary"
+        [disabled]="mutating() || !valid()"
+        [loading]="mutating()"
+        (clicked)="submit()"
+        data-testid="vehicle-fuel-save"
+        i18n="@@featureVehicles-save"
+        >Save</fpc-button
+      >
+    </div>
+  }
+</fpc-modal>

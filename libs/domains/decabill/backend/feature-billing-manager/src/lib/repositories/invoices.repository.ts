@@ -224,13 +224,13 @@ export class InvoicesRepository {
   }
 
   /**
-   * True when the storage key matches an invoice PDF or time report for the current tenant.
+   * True when the storage key matches an invoice PDF or effort report for the current tenant.
    */
-  async existsAuthorizedByPdfOrTimeReportStorageKey(storageKey: string): Promise<boolean> {
+  async existsAuthorizedByPdfOrEffortReportStorageKey(storageKey: string): Promise<boolean> {
     const qb = this.repository
       .createQueryBuilder('inv')
       .innerJoin('users', 'user', 'user.id = inv.user_id')
-      .where('(inv.pdf_storage_key = :storageKey OR inv.time_report_storage_key = :storageKey)', { storageKey });
+      .where('(inv.pdf_storage_key = :storageKey OR inv.effort_report_storage_key = :storageKey)', { storageKey });
 
     applyUserTenantFilter(qb, 'user');
 

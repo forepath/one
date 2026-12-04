@@ -252,12 +252,12 @@ describe('InvoicesRepository', () => {
     });
   });
 
-  it('existsAuthorizedByPdfOrTimeReportStorageKey queries tenant-scoped storage keys', async () => {
+  it('existsAuthorizedByPdfOrEffortReportStorageKey queries tenant-scoped storage keys', async () => {
     mockQueryBuilder.getCount.mockResolvedValue(1);
 
-    await expect(repository.existsAuthorizedByPdfOrTimeReportStorageKey('sub/inv.pdf')).resolves.toBe(true);
+    await expect(repository.existsAuthorizedByPdfOrEffortReportStorageKey('sub/inv.pdf')).resolves.toBe(true);
     expect(mockQueryBuilder.where).toHaveBeenCalledWith(
-      '(inv.pdf_storage_key = :storageKey OR inv.time_report_storage_key = :storageKey)',
+      '(inv.pdf_storage_key = :storageKey OR inv.effort_report_storage_key = :storageKey)',
       { storageKey: 'sub/inv.pdf' },
     );
     expect(mockQueryBuilder.andWhere).toHaveBeenCalled();

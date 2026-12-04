@@ -61,9 +61,15 @@ describe('FpcContextMenuComponent', () => {
   it('closes on Escape and on an outside click', () => {
     open();
     const menu = host.querySelector('[data-testid="fpc-context-menu"]') as HTMLElement;
+    // Handled keys stay inside the menu: Bootstrap's document dropdown handler would throw on them.
+    const documentKeys: string[] = [];
+    const onDocumentKey = (event: KeyboardEvent): number => documentKeys.push(event.key);
 
+    document.addEventListener('keydown', onDocumentKey);
     menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    document.removeEventListener('keydown', onDocumentKey);
     expect(fixture.componentInstance.position()).toBeNull();
+    expect(documentKeys).toEqual([]);
 
     open();
     document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));

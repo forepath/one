@@ -51,7 +51,7 @@ Every stock change is a movement with its own document:
 
 Numbers follow `TENANTS_SHARED_NUMBERS` (see [Numbering](./numbering.md)) and are allocated inside the movement transaction, so a failed booking releases its number. Bookings lock the affected placements (`SELECT … FOR UPDATE` in id order), never let a quantity drop below zero and reject inactive targets.
 
-After commit the document PDF is rendered (same print style as time reports, with article and EAN barcodes, locations, remaining stock, signature lines) and archived under the File Explorer folder `inventory/documents/{putaways|transfers|withdrawals|lendings|lending-returns}/{year}/`. Documents of serial-tracked articles list the moved serial numbers (consecutive runs as ranges). Like invoices and offers, it is registered in `billing_stored_files`, signed with `BILLING_FILE_SIGNING_SECRET` and stamped with its Document ID. If rendering fails the movement still stands; downloading the document renders and archives it again.
+After commit the document PDF is rendered (same print style as effort reports, with article and EAN barcodes, locations, remaining stock, signature lines) and archived under the File Explorer folder `inventory/documents/{putaways|transfers|withdrawals|lendings|lending-returns}/{year}/`. Documents of serial-tracked articles list the moved serial numbers (consecutive runs as ranges). Like invoices and offers, it is registered in `billing_stored_files`, signed with `BILLING_FILE_SIGNING_SECRET` and stamped with its Document ID. If rendering fails the movement still stands; downloading the document renders and archives it again.
 
 ## Serial numbers
 

@@ -13,7 +13,7 @@ export class AppModule {}
 // Inject FileStorageService:
 await fileStorage.writeCustomerInvoiceFile(storageKey, buffer);
 await fileStorage.writeCustomerOfferFile(storageKey, buffer);
-await fileStorage.writeCustomerTimesheetFile(storageKey, buffer);
+await fileStorage.writeCustomerEffortReportFile(storageKey, buffer);
 await fileStorage.readDatevExportFile(storageKey);
 await fileStorage.writeFile(FileStorageScope.customerInvoices, storageKey, buffer);
 ```
@@ -24,15 +24,15 @@ await fileStorage.writeFile(FileStorageScope.customerInvoices, storageKey, buffe
 {scope-segment}/{storageKey}
 ```
 
-| Scope                 | Segment                | Example (local path / S3 key without prefix)                   |
-| --------------------- | ---------------------- | -------------------------------------------------------------- |
-| `customerInvoices`    | `customer/invoices`    | `customer/invoices/sub-1/inv-1.pdf`                            |
-| `customerOffers`      | `customer/offers`      | `customer/offers/{userId}/{offerId}.pdf`                       |
-| `customerTimesheets`  | `customer/timesheets`  | `customer/timesheets/.../id-time-report.pdf`                   |
-| `customerDunning`     | `customer/dunning`     | `customer/dunning/{userId}/{invoiceId}/{noticeNumber}.pdf`     |
-| `customerCollections` | `customer/collections` | `customer/collections/{userId}/{caseNumber}.pdf` (and `.json`) |
-| `supplierInvoices`    | `supplier/invoices`    | `supplier/invoices/{id}.pdf`                                   |
-| `datevExports`        | `export/datev`         | `export/datev/default/2026/01/export.zip`                      |
+| Scope                   | Segment                   | Example (local path / S3 key without prefix)                   |
+| ----------------------- | ------------------------- | -------------------------------------------------------------- |
+| `customerInvoices`      | `customer/invoices`       | `customer/invoices/sub-1/inv-1.pdf`                            |
+| `customerOffers`        | `customer/offers`         | `customer/offers/{userId}/{offerId}.pdf`                       |
+| `customerEffortReports` | `customer/effort-reports` | `customer/effort-reports/.../id-effort-report.pdf`             |
+| `customerDunning`       | `customer/dunning`        | `customer/dunning/{userId}/{invoiceId}/{noticeNumber}.pdf`     |
+| `customerCollections`   | `customer/collections`    | `customer/collections/{userId}/{caseNumber}.pdf` (and `.json`) |
+| `supplierInvoices`      | `supplier/invoices`       | `supplier/invoices/{id}.pdf`                                   |
+| `datevExports`          | `export/datev`            | `export/datev/default/2026/01/export.zip`                      |
 
 - **local:** `{FILE_STORAGE_ROOT}/{segment}/{storageKey}`
 - **s3:** `{FILE_STORAGE_S3_KEY_PREFIX?/}{segment}/{storageKey}` in `FILE_STORAGE_S3_BUCKET` (segment is the full nested path relative to `FILE_STORAGE_ROOT`)
@@ -46,8 +46,10 @@ await fileStorage.writeFile(FileStorageScope.customerInvoices, storageKey, buffe
 | `FILE_STORAGE_LEGACY_MIGRATION_ENABLED` | `true`                          | Startup copy from legacy Decabill env roots into previous segments |
 | `FILE_STORAGE_LAYOUT_MIGRATION_ENABLED` | `true`                          | Startup copy previous flat segments into customer/supplier/export  |
 | `FILE_STORAGE_LAYOUT_DUAL_READ_ENABLED` | `true`                          | Read fallback from previous segments when new path is missing      |
-| `BILLING_INVOICE_PDF_STORAGE_PATH`      | _(unset)_                       | **Deprecated.** Migration source for old invoices root             |
-| `BILLING_DATEV_EXPORT_STORAGE_PATH`     | _(unset)_                       | **Deprecated.** Migration source for old DATEV root                |
+
+Effort reports moved from `customer/timesheets` to `customer/effort-reports` (2026-12): the layout migration copies the previous folder with unchanged keys (never deletes), and reads fall back to `customer/timesheets`, then the pre-split `invoices` segment. Reports archived before keep their `{invoiceId}-time-report.pdf` keys, because the keys are part of the stored-file signatures; new ones are `{invoiceId}-effort-report.pdf`. The scope id was `customerTimesheets`; Decabill moves its stored-file registry rows to `customerEffortReports` at startup and re-signs the rows whose signature verifies (stored digests unchanged).
+| `BILLING_INVOICE_PDF_STORAGE_PATH` | _(unset)_ | **Deprecated.** Migration source for old invoices root |
+| `BILLING_DATEV_EXPORT_STORAGE_PATH` | _(unset)_ | **Deprecated.** Migration source for old DATEV root |
 
 ### S3-compatible provider (`FILE_STORAGE_PROVIDER=s3`)
 

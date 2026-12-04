@@ -111,7 +111,12 @@ class EntryBuilder {
  * posting issues for the catch-up job.
  */
 /** Roles added after charts were created: provisioned from the chart's template on first use. */
-const LATE_TEMPLATE_ROLES = new Set<R>([R.DEFAULT_INTEREST_INCOME, R.DUNNING_CHARGES_INCOME, R.COLLECTION_COSTS]);
+const LATE_TEMPLATE_ROLES = new Set<R>([
+  R.DEFAULT_INTEREST_INCOME,
+  R.DUNNING_CHARGES_INCOME,
+  R.COLLECTION_COSTS,
+  R.VEHICLE_COSTS,
+]);
 
 @Injectable()
 export class AccountingPostingService implements AccountingPostingPort {
@@ -389,6 +394,162 @@ export class AccountingPostingService implements AccountingPostingPort {
         ],
       });
     });
+  }
+
+  /**
+   * Fleet fuel / charging entry paid in cash, from the bank or privately: vehicle costs (net, cost center of the vehicle)
+   * + input VAT ↔ cash / bank / owner contributions. Entries covered by a supplier invoice book nothing here.
+   */
+  async onVehicleFuelEntryBooked(manager: EntityManager, entryId: string): Promise<void> {
+    await this.safely(manager, JournalSourceType.VEHICLE_FUEL, entryId, 'booked', async () => {
+      const rows: Array<{
+        entry_number: string;
+        tenant_id: string;
+        vehicle_id: string;
+        fueled_at: Date;
+        amount_gross: string;
+        amount_net: string;
+        vat_amount: string;
+        vat_rate: string;
+        currency: string;
+        payment_method: string;
+        supplier_invoice_id: string | null;
+        cost_center_id: string | null;
+        license_plate: string;
+        expense_account_number: string | null;
+      }> = await manager.query(
+        `SELECT f.entry_number, f.tenant_id, f.vehicle_id, f.fueled_at, f.amount_gross, f.amount_net, f.vat_amount,
+                f.vat_rate, f.currency, f.payment_method, f.supplier_invoice_id, f.cost_center_id,
+                v.license_plate, v.expense_account_number
+           FROM billing_vehicle_fuel_entries f JOIN billing_vehicles v ON v.id = f.vehicle_id
+          WHERE f.id = $1`,
+        [entryId],
+      );
+      const row = rows[0];
+
+      if (!row || row.payment_method === 'supplier_invoice' || row.supplier_invoice_id) {
+        return null;
+      }
+
+      const date = toBookingDate(row.fueled_at);
+
+      if (this.beforeStart(date)) {
+        return null;
+      }
+
+      const chartId = await this.chartFor(date, manager);
+      const conv = await this.fxFor(row.currency, date, manager);
+      const rate = Number(row.vat_rate);
+      const net = Number(row.amount_net);
+      const tax = Number(row.vat_amount);
+      const gross = Number(row.amount_gross);
+      const expense = await this.vehicleExpenseAccount(manager, chartId, row.expense_account_number);
+      const center = this.costCenters
+        ? await this.costCenters.resolveVehicle(manager, row.tenant_id, row.cost_center_id, row.vehicle_id, date)
+        : null;
+      const taxCode = await this.inputTaxCode(manager, chartId, rate);
+      const credit = await this.role(
+        manager,
+        chartId,
+        row.payment_method === 'cash' ? R.CASH : row.payment_method === 'owner' ? R.OWNER_CONTRIBUTIONS : R.BANK,
+      );
+      const builder = new EntryBuilder();
+      const description = `Fuel ${row.license_plate} ${row.entry_number}`;
+
+      builder.addFx(expense, conv, net, {
+        taxCodeId: taxCode.id,
+        taxRate: rate,
+        taxRole: 'base',
+        tenantId: row.tenant_id,
+        description,
+        costCenter: center?.number ?? null,
+      });
+
+      if (taxCode.accountId && toCents(tax) !== 0) {
+        builder.addFx(taxCode.accountId, conv, tax, {
+          taxCodeId: taxCode.id,
+          taxRate: rate,
+          taxRole: 'tax',
+          tenantId: row.tenant_id,
+        });
+      }
+
+      builder.addFx(credit, conv, -gross, { tenantId: row.tenant_id });
+
+      return this.entry({
+        documentDate: date,
+        documentNumber: row.entry_number,
+        description,
+        sourceType: JournalSourceType.VEHICLE_FUEL,
+        sourceId: entryId,
+        sourceEvent: 'booked',
+        tenantId: row.tenant_id,
+        currency: row.currency,
+        fxRate: conv.rate,
+        lines: await this.balance(manager, chartId, builder),
+        links: [
+          { linkType: JournalLinkType.VEHICLE_FUEL_ENTRY, targetId: entryId, role: JournalLinkRole.SOURCE },
+          { linkType: JournalLinkType.VEHICLE, targetId: row.vehicle_id, role: JournalLinkRole.RELATED },
+        ],
+      });
+    });
+  }
+
+  /** Voided fuel entry: reversal of its booking (dated on the void date). */
+  async onVehicleFuelEntryVoided(manager: EntityManager, entryId: string): Promise<void> {
+    await this.safely(manager, JournalSourceType.VEHICLE_FUEL, entryId, 'voided', async () => {
+      const rows: Array<{ entry_number: string; voided_at: Date | null }> = await manager.query(
+        `SELECT entry_number, voided_at FROM billing_vehicle_fuel_entries WHERE id = $1`,
+        [entryId],
+      );
+      const booked = await this.journal.findByKey(
+        AccountingJournalService.automaticKey(JournalSourceType.VEHICLE_FUEL, entryId, 'booked'),
+        manager,
+      );
+
+      if (!rows[0]?.voided_at || !booked) {
+        return null;
+      }
+
+      await this.journal.reverse(
+        booked.id,
+        {
+          documentDate: toBookingDate(rows[0].voided_at),
+          reason: `Fuel entry ${rows[0].entry_number} voided`,
+          idempotencyKey: AccountingJournalService.automaticKey(JournalSourceType.VEHICLE_FUEL, entryId, 'voided'),
+        },
+        manager,
+      );
+
+      return null;
+    });
+  }
+
+  /** Vehicle's account → tenant setting → vehicle costs role (chart template) → default expense. */
+  private async vehicleExpenseAccount(
+    manager: EntityManager,
+    chartId: string,
+    vehicleAccount: string | null,
+  ): Promise<string> {
+    for (const number of [vehicleAccount, process.env.BILLING_VEHICLE_FUEL_EXPENSE_ACCOUNT]) {
+      const value = number?.trim();
+
+      if (value) {
+        const account = await this.charts.findAccountByNumber(chartId, value, manager);
+
+        if (account?.isActive) {
+          return account.id;
+        }
+      }
+    }
+
+    const role = await this.charts.ensureTemplateRole(chartId, R.VEHICLE_COSTS, manager);
+
+    if (role?.isActive) {
+      return role.id;
+    }
+
+    return await this.role(manager, chartId, R.EXPENSE_DEFAULT);
   }
 
   /** Implemented by the inventory valuation extension (registered later in the module). */

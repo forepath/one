@@ -8,6 +8,12 @@ import {
   runCostCenterMutation$,
   reloadCostCenterResources$,
   reloadCostCentersOnTenantChange$,
+  VehiclesFacade,
+  vehiclesReducer,
+  loadVehicleResource$,
+  runVehicleMutation$,
+  reloadVehicleResources$,
+  reloadVehiclesOnTenantChange$,
   loadAccountingResource$,
   runAccountingMutation$,
   reloadAccountingResources$,
@@ -405,6 +411,10 @@ import { ServicePlansPageComponent } from './service-plans-page/service-plans-pa
 import { ServiceTypesPageComponent } from './service-types-page/service-types-page.component';
 import { BILLING_SETTINGS_LABELS } from './settings/billing-settings-labels';
 import { SubscriptionsComponent } from './subscriptions/subscriptions.component';
+import { VehicleDetailPageComponent } from './vehicles/vehicle-detail-page.component';
+import { VehiclesPageComponent } from './vehicles/vehicles-page.component';
+import { VehiclesSectionPageComponent } from './vehicles/vehicles-section-page.component';
+import { VehiclesStatisticsPageComponent } from './vehicles/vehicles-statistics-page.component';
 
 const contributorNgrx = collectContributorNgrx(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
 const contributorRoutes = collectContributorRoutes(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
@@ -634,6 +644,17 @@ export const billingConsoleRoutes: Route[] = [
               },
               {
                 path: ':projectId',
+                // Travel tab: trips are recorded with the fleet trip form (fleet state).
+                providers: [
+                  VehiclesFacade,
+                  provideState('vehicles', vehiclesReducer),
+                  provideEffects({
+                    loadVehicleResource$,
+                    runVehicleMutation$,
+                    reloadVehicleResources$,
+                    reloadVehiclesOnTenantChange$,
+                  }),
+                ],
                 children: [
                   { path: '', pathMatch: 'full', redirectTo: 'board' },
                   {
@@ -756,6 +777,67 @@ export const billingConsoleRoutes: Route[] = [
                 path: ':costCenterId',
                 component: CostCenterDetailPageComponent,
                 title: () => buildPageTitle($localize`:@@featureContainer-costCenterDetailPage:Cost center`),
+              },
+            ],
+          },
+          {
+            path: 'vehicles',
+            canActivate: [authGuard, billingAdminGuard],
+            providers: [
+              VehiclesFacade,
+              provideState('vehicles', vehiclesReducer),
+              provideEffects({
+                loadVehicleResource$,
+                runVehicleMutation$,
+                reloadVehicleResources$,
+                reloadVehiclesOnTenantChange$,
+              }),
+            ],
+            children: [
+              {
+                path: '',
+                component: VehiclesPageComponent,
+                title: () => buildPageTitle($localize`:@@featureVehiclesRoute-vehicles:Vehicles`),
+              },
+              {
+                path: 'logbook',
+                component: VehiclesSectionPageComponent,
+                data: { section: 'logbook' },
+                title: () => buildPageTitle($localize`:@@featureVehiclesRoute-logbook:Logbook`),
+              },
+              {
+                path: 'fuel',
+                component: VehiclesSectionPageComponent,
+                data: { section: 'fuel' },
+                title: () => buildPageTitle($localize`:@@featureVehiclesRoute-fuel:Fuel and charging`),
+              },
+              {
+                path: 'maintenance',
+                component: VehiclesSectionPageComponent,
+                data: { section: 'maintenance' },
+                title: () => buildPageTitle($localize`:@@featureVehiclesRoute-maintenance:Vehicle maintenance`),
+              },
+              {
+                path: 'drivers',
+                component: VehiclesSectionPageComponent,
+                data: { section: 'drivers' },
+                title: () => buildPageTitle($localize`:@@featureVehiclesRoute-drivers:Drivers`),
+              },
+              {
+                path: 'accidents',
+                component: VehiclesSectionPageComponent,
+                data: { section: 'accidents' },
+                title: () => buildPageTitle($localize`:@@featureVehiclesRoute-accidents:Accidents`),
+              },
+              {
+                path: 'statistics',
+                component: VehiclesStatisticsPageComponent,
+                title: () => buildPageTitle($localize`:@@featureVehiclesRoute-statistics:Fleet statistics`),
+              },
+              {
+                path: ':vehicleId',
+                component: VehicleDetailPageComponent,
+                title: () => buildPageTitle($localize`:@@featureVehiclesRoute-vehicle:Vehicle`),
               },
             ],
           },

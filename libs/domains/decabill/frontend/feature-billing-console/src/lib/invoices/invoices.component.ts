@@ -90,7 +90,7 @@ import {
   DB_DL_DOWNLOAD_PDF,
   DB_DL_EINVOICE_XML,
   DB_DL_CREDIT_NOTE,
-  DB_DL_TIME_REPORT,
+  DB_DL_EFFORT_REPORT,
 } from '../shared/data-list';
 import { FxNoticeComponent } from '../shared/fx-notice.component';
 import { invoiceSummaryItems, invoiceTaxItems } from '../shared/invoice-totals';
@@ -263,8 +263,8 @@ export class InvoicesComponent implements OnInit {
       menu.push({ id: 'download-void', label: DB_DL_CREDIT_NOTE, icon: 'file-earmark-x' });
     }
 
-    if (inv.canDownloadTimeReport) {
-      menu.push({ id: 'download-time', label: DB_DL_TIME_REPORT, icon: 'file-earmark-text' });
+    if (inv.canDownloadEffortReport) {
+      menu.push({ id: 'download-time', label: DB_DL_EFFORT_REPORT, icon: 'file-earmark-text' });
     }
 
     menu.push(dbCopyIdItem());
@@ -571,14 +571,14 @@ export class InvoicesComponent implements OnInit {
     );
   }
 
-  downloadTimeReport(subscriptionId: string | undefined, inv: InvoiceResponse): void {
-    if (!inv.canDownloadTimeReport) return;
+  downloadEffortReport(subscriptionId: string | undefined, inv: InvoiceResponse): void {
+    if (!inv.canDownloadEffortReport) return;
 
     const resolvedSubscriptionId = subscriptionId ?? inv.subscriptionId ?? undefined;
 
     this.downloadPdfBlob(
-      this.invoicesFacade.downloadTimeReportPdf(resolvedSubscriptionId, inv.id),
-      `time-report-${inv.invoiceNumber ?? inv.id}.pdf`,
+      this.invoicesFacade.downloadEffortReportPdf(resolvedSubscriptionId, inv.id),
+      `effort-report-${inv.invoiceNumber ?? inv.id}.pdf`,
     );
   }
 
@@ -606,7 +606,7 @@ export class InvoicesComponent implements OnInit {
     else if (action === 'download') this.downloadInvoice(undefined, inv);
     else if (action === 'download-einvoice') this.downloadEinvoice(inv);
     else if (action === 'download-void') this.downloadVoidDocument(undefined, inv);
-    else if (action === 'download-time') this.downloadTimeReport(undefined, inv);
+    else if (action === 'download-time') this.downloadEffortReport(undefined, inv);
     else if (action === 'copy-id') fpcCopyText(inv.id);
   }
 

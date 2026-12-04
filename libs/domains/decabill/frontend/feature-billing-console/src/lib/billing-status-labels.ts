@@ -9,7 +9,7 @@ import type {
 import type { FpcBadgeTone } from '@forepath/shared/frontend/ui-components';
 
 import { getCountryDisplayName } from './billing-country-options';
-import { formatBillingMoney } from './billing-format';
+import { billingLocale, formatBillingMoney } from './billing-format';
 import { getUnavailableLabel } from './named-label.util';
 
 export { getUnavailableLabel, resolveNamedLabel } from './named-label.util';
@@ -406,7 +406,8 @@ export function getProjectPricingModelLabel(model: ProjectPricingModel | null | 
 }
 
 /**
- * Project pricing cell (DB-03): hourly `€110.00 / h`, capped `€110.00 / h · max €5,000.00`, fixed `Fixed €5,000.00`.
+ * Project pricing cell (DB-03): hourly and capped `€110.00 / h`, fixed `Fixed €5,000.00`. The cap of a capped project
+ * is a separate badge next to it ({@link formatProjectPriceLimitBadge}).
  */
 export function formatProjectPricing(project: {
   pricingModel?: ProjectPricingModel | null;
@@ -417,13 +418,37 @@ export function formatProjectPricing(project: {
   const limit = formatBillingMoney(Number(project.priceLimitNet ?? 0) || 0, project.currency);
 
   switch (project.pricingModel) {
-    case 'capped':
-      return $localize`:@@featureProjects-pricingCappedCell:${formatProjectHourlyRate(project.hourlyRateNet, project.currency)}:rate: · max ${limit}:limit:`;
     case 'fixed':
       return $localize`:@@featureProjects-pricingFixedCell:Fixed ${limit}:limit:`;
     default:
       return formatProjectHourlyRate(project.hourlyRateNet, project.currency);
   }
+}
+
+/** Badge of a capped project's price limit (`Max €5,000.00`); `null` for the other pricing models. */
+export function formatProjectPriceLimitBadge(project: {
+  pricingModel?: ProjectPricingModel | null;
+  priceLimitNet?: number | null;
+  currency: string;
+}): string | null {
+  if (project.pricingModel !== 'capped') return null;
+
+  const limit = formatBillingMoney(Number(project.priceLimitNet ?? 0) || 0, project.currency);
+
+  return $localize`:@@featureProjects-pricingLimitBadge:Max ${limit}:limit:`;
+}
+
+/** Unbilled travel column: `120.5 km / 1h 15m` (as on the project summary card); `-` without travel prices. */
+export function formatProjectUnbilledTravel(project: {
+  unbilledTravelKm?: number | null;
+  unbilledTravelMinutes?: number | null;
+}): string {
+  if (project.unbilledTravelKm == null) return '-';
+
+  const km = Number(project.unbilledTravelKm);
+  const distance = `${new Intl.NumberFormat(billingLocale(), { maximumFractionDigits: 1 }).format(Number.isFinite(km) ? km : 0)} km`;
+
+  return `${distance} / ${formatProjectMinutes(project.unbilledTravelMinutes ?? 0)}`;
 }
 
 /** Project open billable amount (DB-03): the one money format (`€1,210.00`). */

@@ -12,7 +12,14 @@ describe('ProjectBillingService', () => {
     options: { type: 'sqlite' },
     transaction: jest.fn(async (callback: (manager: unknown) => Promise<unknown>) => callback({})),
   };
-  const projectsRepository = { findByIdOrThrow: jest.fn(), incrementBilledAmountNet: jest.fn() };
+  const projectsRepository = {
+    findByIdOrThrow: jest.fn(),
+    incrementBilledAmountNet: jest.fn(),
+    findUnbilledTripsInRangeForUpdate: jest.fn(),
+    markTripsBilled: jest.fn(),
+    unbilledTravelBounds: jest.fn(),
+  };
+  const notifications = { publish: jest.fn() };
   const timeEntriesRepository = {
     findUnbilledByProjectInRangeForUpdate: jest.fn(),
     findUnbilledTimeBounds: jest.fn(),
@@ -43,8 +50,8 @@ describe('ProjectBillingService', () => {
   };
   const auditLog = { log: jest.fn() };
   const projectBoardSummary = { emitSummaryChanged: jest.fn() };
-  const projectTimeReportService = {
-    generateAndStoreForBilling: jest.fn().mockResolvedValue('sub-1/inv-1-time-report.pdf'),
+  const projectEffortReportService = {
+    generateAndStoreForBilling: jest.fn().mockResolvedValue('sub-1/inv-1-effort-report.pdf'),
   };
   let service: ProjectBillingService;
   const project = {
@@ -60,8 +67,10 @@ describe('ProjectBillingService', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     dataSource.transaction.mockImplementation(async (callback) => callback({}));
-    projectTimeReportService.generateAndStoreForBilling.mockResolvedValue('sub-1/inv-1-time-report.pdf');
+    projectEffortReportService.generateAndStoreForBilling.mockResolvedValue('sub-1/inv-1-effort-report.pdf');
     timeEntriesRepository.markBilled.mockImplementation(async (_projectId: string, ids: string[]) => ids.length);
+    projectsRepository.findUnbilledTripsInRangeForUpdate.mockResolvedValue([]);
+    projectsRepository.markTripsBilled.mockImplementation(async (_projectId: string, trips: unknown[]) => trips.length);
     invoiceService.voidInvoice.mockResolvedValue({ id: 'inv-1', status: 'void' });
     invoiceTaxContextService.resolveForUser.mockResolvedValue({
       treatment: {
@@ -88,7 +97,10 @@ describe('ProjectBillingService', () => {
       invoiceTaxContextService as never,
       auditLog as never,
       projectBoardSummary as never,
-      projectTimeReportService as never,
+      projectEffortReportService as never,
+      undefined,
+      undefined,
+      notifications as never,
     );
   });
 
@@ -165,7 +177,7 @@ describe('ProjectBillingService', () => {
       id: 'inv-1',
       invoiceNumber: 'INV-1',
       pdfStorageKey: 'sub-1/inv-1.pdf',
-      timeReportStorageKey: 'sub-1/inv-1-time-report.pdf',
+      effortReportStorageKey: 'sub-1/inv-1-effort-report.pdf',
     });
 
     billingEmailPublisher.publishInvoiceIssued.mockResolvedValue(true);
@@ -179,19 +191,20 @@ describe('ProjectBillingService', () => {
     expect(billingEmailPublisher.publishInvoiceIssued).toHaveBeenCalledWith(
       expect.objectContaining({
         pdfStorageKey: 'sub-1/inv-1.pdf',
-        timeReportStorageKey: 'sub-1/inv-1-time-report.pdf',
+        effortReportStorageKey: 'sub-1/inv-1-effort-report.pdf',
       }),
       'sub-1/inv-1.pdf',
     );
-    expect(projectTimeReportService.generateAndStoreForBilling).toHaveBeenCalledWith(
+    expect(projectEffortReportService.generateAndStoreForBilling).toHaveBeenCalledWith(
       { id: 'inv-1', invoiceNumber: 'INV-1', pdfStorageKey: 'sub-1/inv-1.pdf' },
       project,
       expect.any(Array),
       expect.any(Date),
       expect.any(Date),
+      [],
     );
     expect(invoicesRepository.update).toHaveBeenCalledWith('inv-1', {
-      timeReportStorageKey: 'sub-1/inv-1-time-report.pdf',
+      effortReportStorageKey: 'sub-1/inv-1-effort-report.pdf',
     });
     expect(invoiceService.createDraft).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -227,7 +240,7 @@ describe('ProjectBillingService', () => {
       id: 'inv-1',
       invoiceNumber: 'INV-1',
       pdfStorageKey: 'sub-1/inv-1.pdf',
-      timeReportStorageKey: 'sub-1/inv-1-time-report.pdf',
+      effortReportStorageKey: 'sub-1/inv-1-effort-report.pdf',
     });
 
     await service.billUnbilledTime('p1', 'admin-1', { from, to, notifyCustomer: false });
@@ -260,7 +273,7 @@ describe('ProjectBillingService', () => {
       expect.objectContaining({ reason: 'concurrent_bill_abort' }),
       { skipNotification: true },
     );
-    expect(projectTimeReportService.generateAndStoreForBilling).not.toHaveBeenCalled();
+    expect(projectEffortReportService.generateAndStoreForBilling).not.toHaveBeenCalled();
     expect(invoicesRepository.update).not.toHaveBeenCalled();
     expect(billingEmailPublisher.publishInvoiceIssued).not.toHaveBeenCalled();
     expect(projectsRepository.incrementBilledAmountNet).not.toHaveBeenCalled();
@@ -282,7 +295,7 @@ describe('ProjectBillingService', () => {
       id: 'inv-1',
       invoiceNumber: 'INV-1',
       pdfStorageKey: 'sub-1/inv-1.pdf',
-      timeReportStorageKey: 'sub-1/inv-1-time-report.pdf',
+      effortReportStorageKey: 'sub-1/inv-1-effort-report.pdf',
     });
 
     const result = await service.billUnbilledTime('p1', 'admin-1', {
@@ -325,6 +338,7 @@ describe('ProjectBillingService', () => {
       from: new Date(from),
       to: new Date(to),
       entryCount: 2,
+      tripCount: 0,
     });
   });
 
@@ -342,7 +356,7 @@ describe('ProjectBillingService', () => {
         id: 'inv-1',
         invoiceNumber: 'INV-1',
         pdfStorageKey: 'sub-1/inv-1.pdf',
-        timeReportStorageKey: 'sub-1/inv-1-time-report.pdf',
+        effortReportStorageKey: 'sub-1/inv-1-effort-report.pdf',
       });
     };
 
@@ -514,6 +528,168 @@ describe('ProjectBillingService', () => {
         }),
       );
       expect(projectsRepository.incrementBilledAmountNet).not.toHaveBeenCalled();
+    });
+  });
+  describe('bill effort (travel)', () => {
+    const travelProject = { ...project, travelPricePerKmNet: 0.5, travelPricePerHourNet: 40 };
+    const trip = (id: string, km: number, minutes: number) => ({
+      id,
+      startedAt: new Date('2026-06-01T09:00:00Z'),
+      endedAt: new Date(new Date('2026-06-01T09:00:00Z').getTime() + minutes * 60_000),
+      distanceKm: km,
+      durationMinutes: minutes,
+      startAddress: 'Office',
+      endAddress: 'Customer',
+      purpose: 'Installation',
+      businessPartner: 'ACME',
+      licensePlate: 'M-AB 123',
+      billedAt: null,
+    });
+    const issueMocks = (): void => {
+      customerProfilesService.getByUserId.mockResolvedValue({ id: 'profile' });
+      customerProfilesService.isProfileComplete.mockReturnValue(true);
+      invoiceService.createDraft.mockResolvedValue({ id: 'draft-1' });
+      invoiceIssuanceService.issueDraft.mockResolvedValue({
+        id: 'inv-1',
+        invoiceNumber: 'INV-1',
+        pdfStorageKey: 'sub-1/inv-1.pdf',
+      });
+      invoicesRepository.update.mockResolvedValue({
+        id: 'inv-1',
+        invoiceNumber: 'INV-1',
+        pdfStorageKey: 'sub-1/inv-1.pdf',
+        effortReportStorageKey: 'sub-1/inv-1-effort-report.pdf',
+      });
+    };
+
+    it('bills distance and driving time as separate lines next to the time line', async () => {
+      projectsRepository.findByIdOrThrow.mockResolvedValue(travelProject);
+      issueMocks();
+      timeEntriesRepository.findUnbilledByProjectInRangeForUpdate.mockResolvedValue([
+        { id: 'e1', durationMinutes: 60 },
+      ]);
+      projectsRepository.findUnbilledTripsInRangeForUpdate.mockResolvedValue([trip('t1', 100, 90), trip('t2', 20, 30)]);
+
+      const result = await service.billUnbilledTime('p1', 'admin-1', { from, to });
+
+      expect(invoiceService.createDraft).toHaveBeenCalledWith(
+        expect.objectContaining({
+          lineInputs: [
+            expect.objectContaining({ quantity: 1, unitPriceNet: 100 }),
+            expect.objectContaining({ quantity: 120, unitPriceNet: 0.5 }),
+            expect.objectContaining({ quantity: 2, unitPriceNet: 40 }),
+          ],
+        }),
+      );
+      // 100 (time) + 60 (120 km) + 80 (2 h driven)
+      expect(result).toEqual(
+        expect.objectContaining({
+          amountNet: 240,
+          billedTripCount: 2,
+          travelKm: 120,
+          travelMinutes: 120,
+          travelAmountNet: 140,
+        }),
+      );
+      expect(projectsRepository.markTripsBilled).toHaveBeenCalledWith(
+        'p1',
+        [
+          { id: 't1', amountNet: 110 },
+          { id: 't2', amountNet: 30 },
+        ],
+        'inv-1',
+        expect.any(Date),
+        0.5,
+        40,
+      );
+      // Travel is not part of the time amount (cap / fixed price bookkeeping).
+      expect(projectsRepository.incrementBilledAmountNet).toHaveBeenCalledWith('p1', 100);
+      expect(notifications.publish).toHaveBeenCalledWith(
+        'project.effort_billed',
+        expect.objectContaining({ projectId: 'p1', travelAmountNet: 140 }),
+        'u1',
+      );
+    });
+
+    it('bills travel only (no time entries) without touching the fixed price', async () => {
+      projectsRepository.findByIdOrThrow.mockResolvedValue({
+        ...travelProject,
+        travelPricePerHourNet: null,
+        pricingModel: ProjectPricingModel.FIXED,
+        priceLimitNet: 5000,
+        billedAmountNet: 0,
+      });
+      issueMocks();
+      timeEntriesRepository.findUnbilledByProjectInRangeForUpdate.mockResolvedValue([]);
+      projectsRepository.findUnbilledTripsInRangeForUpdate.mockResolvedValue([trip('t1', 40, 45)]);
+
+      const result = await service.billUnbilledTime('p1', 'admin-1', { from, to });
+
+      expect(invoiceService.createDraft).toHaveBeenCalledWith(
+        expect.objectContaining({ lineInputs: [expect.objectContaining({ quantity: 40, unitPriceNet: 0.5 })] }),
+      );
+      expect(result.amountNet).toBe(20);
+      expect(projectsRepository.incrementBilledAmountNet).not.toHaveBeenCalled();
+    });
+
+    it('skips trips when travel is excluded or the project charges no travel', async () => {
+      projectsRepository.findByIdOrThrow.mockResolvedValue(travelProject);
+      issueMocks();
+      timeEntriesRepository.findUnbilledByProjectInRangeForUpdate.mockResolvedValue([
+        { id: 'e1', durationMinutes: 60 },
+      ]);
+
+      await service.billUnbilledTime('p1', 'admin-1', { from, to, includeTravel: false });
+
+      expect(projectsRepository.findUnbilledTripsInRangeForUpdate).not.toHaveBeenCalled();
+
+      projectsRepository.findByIdOrThrow.mockResolvedValue(project);
+      await service.billUnbilledTime('p1', 'admin-1', { from, to });
+
+      expect(projectsRepository.findUnbilledTripsInRangeForUpdate).not.toHaveBeenCalled();
+    });
+
+    it('rejects when neither time entries nor trips are in range', async () => {
+      projectsRepository.findByIdOrThrow.mockResolvedValue(travelProject);
+      customerProfilesService.getByUserId.mockResolvedValue({ id: 'profile' });
+      customerProfilesService.isProfileComplete.mockReturnValue(true);
+      timeEntriesRepository.findUnbilledByProjectInRangeForUpdate.mockResolvedValue([]);
+
+      await expect(service.billUnbilledTime('p1', 'admin-1', { from, to })).rejects.toThrow(
+        'No unbilled time entries or trips in range',
+      );
+    });
+
+    it('voids the invoice when trips were billed concurrently', async () => {
+      projectsRepository.findByIdOrThrow.mockResolvedValue(travelProject);
+      issueMocks();
+      timeEntriesRepository.findUnbilledByProjectInRangeForUpdate.mockResolvedValue([]);
+      projectsRepository.findUnbilledTripsInRangeForUpdate.mockResolvedValue([trip('t1', 40, 45)]);
+      projectsRepository.markTripsBilled.mockResolvedValue(0);
+
+      await expect(service.billUnbilledTime('p1', 'admin-1', { from, to })).rejects.toThrow(ConflictException);
+      expect(invoiceService.voidInvoice).toHaveBeenCalled();
+    });
+
+    it('extends the default range to unbilled trips', async () => {
+      projectsRepository.findByIdOrThrow.mockResolvedValue(travelProject);
+      timeEntriesRepository.findUnbilledTimeBounds.mockResolvedValue({
+        from: new Date(from),
+        to: new Date(to),
+        entryCount: 1,
+      });
+      projectsRepository.unbilledTravelBounds.mockResolvedValue({
+        from: new Date('2026-05-30T07:00:00Z'),
+        to: new Date('2026-06-02T18:00:00Z'),
+        count: 3,
+      });
+
+      await expect(service.getUnbilledTimeBounds('p1')).resolves.toEqual({
+        from: new Date('2026-05-30T07:00:00Z'),
+        to: new Date('2026-06-02T18:00:00Z'),
+        entryCount: 1,
+        tripCount: 3,
+      });
     });
   });
 });

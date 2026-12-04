@@ -348,6 +348,15 @@ export * from './lib/state/cost-centers/cost-centers.facade';
 export * from './lib/state/cost-centers/cost-centers.reducer';
 export * from './lib/state/cost-centers/cost-centers.selectors';
 
+// Fleet management (admin)
+export * from './lib/types/vehicles.types';
+export * from './lib/services/admin-vehicles.service';
+export * from './lib/state/vehicles/vehicles.actions';
+export * from './lib/state/vehicles/vehicles.effects';
+export * from './lib/state/vehicles/vehicles.facade';
+export * from './lib/state/vehicles/vehicles.reducer';
+export * from './lib/state/vehicles/vehicles.selectors';
+
 // Exchange rates (admin, without accounting)
 export * from './lib/types/exchange-rates.types';
 export * from './lib/services/admin-exchange-rates.service';

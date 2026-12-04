@@ -5,7 +5,7 @@ import { isUUID, validate } from 'class-validator';
 import { PrintInventoryLabelsDto } from '../../inventory/dto/inventory.dto';
 import { InventoryLabelsService } from '../../inventory/services/inventory-labels.service';
 import { InventoryMovementsService } from '../../inventory/services/inventory-movements.service';
-import { ProjectTimeReportRequestDto } from '../../projects/dto/project.dto';
+import { ProjectEffortReportRequestDto } from '../../projects/dto/project.dto';
 import { ProjectsAdminService } from '../../projects/services/projects-admin.service';
 import type { SpoolJobEntity } from '../entities/spool-job.entity';
 import { SpoolPermanentError, type SpoolKindHandler, type SpoolRunResult } from '../spool-kind-handler.interface';
@@ -67,10 +67,10 @@ export class InventoryMovementSpoolHandler implements SpoolKindHandler {
   }
 }
 
-/** `print.project_time_report`: time report of a project for a period. */
+/** `print.project_effort_report`: effort report (work and travel) of a project for a period. */
 @Injectable()
-export class ProjectTimeReportSpoolHandler implements SpoolKindHandler {
-  readonly kind = SpoolJobKind.PROJECT_TIME_REPORT;
+export class ProjectEffortReportSpoolHandler implements SpoolKindHandler {
+  readonly kind = SpoolJobKind.PROJECT_EFFORT_REPORT;
 
   constructor(private readonly projectsAdminService: ProjectsAdminService) {}
 
@@ -81,11 +81,11 @@ export class ProjectTimeReportSpoolHandler implements SpoolKindHandler {
       throw new SpoolPermanentError('Invalid printout job input');
     }
 
-    const dto = await readValidated(ProjectTimeReportRequestDto, job.payload['request']);
-    const buffer = await this.projectsAdminService.generateTimeReport(projectId, dto);
+    const dto = await readValidated(ProjectEffortReportRequestDto, job.payload['request']);
+    const buffer = await this.projectsAdminService.generateEffortReport(projectId, dto);
 
     return {
-      output: { content: Buffer.from(buffer), fileName: `time-report-${projectId}.pdf`, contentType: PDF },
+      output: { content: Buffer.from(buffer), fileName: `effort-report-${projectId}.pdf`, contentType: PDF },
     };
   }
 }

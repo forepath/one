@@ -45,6 +45,7 @@ describe('decabillActionCenterPresenters', () => {
         'subscriptions',
         'inventory',
         'accounting',
+        'fleet',
       ]),
     );
   });
@@ -107,6 +108,26 @@ describe('decabillActionCenterPresenters', () => {
     ).toEqual({
       commands: ['/administration/subscriptions', 's-1', 'services', 'i-1', 'details'],
       queryParams: undefined,
+    });
+  });
+
+  it('deep-links fleet items into the vehicles section', () => {
+    const item = (params: Record<string, string>, id = 'x') => ({ id, params, occurredAt: null, silencedBy: null });
+
+    expect(
+      set.types['decabill.vehicles.maintenance_overdue'].itemLink?.(item({ vehicleId: 'v-1' }), {} as never),
+    ).toEqual({ commands: ['/administration/vehicles', 'maintenance'], queryParams: { vehicleId: 'v-1' } });
+    expect(set.types['decabill.vehicles.licence_check_due'].link?.({} as never)).toEqual({
+      commands: ['/administration/vehicles', 'drivers'],
+      queryParams: undefined,
+    });
+    expect(set.types['decabill.vehicles.trips_incomplete'].link?.({} as never)).toEqual({
+      commands: ['/administration/vehicles', 'logbook'],
+      queryParams: { status: 'incomplete' },
+    });
+    expect(set.types['decabill.vehicles.accidents_open'].itemLink?.(item({}, 'acc-1'), {} as never)).toEqual({
+      commands: ['/administration/vehicles', 'accidents'],
+      queryParams: { accidentId: 'acc-1' },
     });
   });
 });

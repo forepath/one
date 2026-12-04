@@ -10,7 +10,9 @@ import {
 import {
   formatProjectHourlyRate,
   formatProjectOpenBillableAmount,
+  formatProjectPriceLimitBadge,
   formatProjectPricing,
+  formatProjectUnbilledTravel,
   formatSubscriptionPriceCell,
   getBillingIntervalDurationLabel,
   getBillingIntervalTypeLabel,
@@ -98,10 +100,22 @@ describe('interval and plural labels (DB-04 / DB-08 b / DB-27)', () => {
     expect(formatProjectPricing({ hourlyRateNet: 110, currency: 'EUR' })).toBe('€110.00 / h');
     expect(
       formatProjectPricing({ pricingModel: 'capped', hourlyRateNet: 110, priceLimitNet: 5000, currency: 'EUR' }),
-    ).toBe('€110.00 / h · max €5,000.00');
+    ).toBe('€110.00 / h');
+    expect(formatProjectPriceLimitBadge({ pricingModel: 'capped', priceLimitNet: 5000, currency: 'EUR' })).toBe(
+      'Max €5,000.00',
+    );
+    expect(formatProjectPriceLimitBadge({ pricingModel: 'hourly', priceLimitNet: 5000, currency: 'EUR' })).toBeNull();
     expect(
       formatProjectPricing({ pricingModel: 'fixed', hourlyRateNet: 0, priceLimitNet: 5000, currency: 'EUR' }),
     ).toBe('Fixed €5,000.00');
+  });
+
+  it('formats unbilled travel as distance and driving time, - without travel prices', () => {
+    expect(formatProjectUnbilledTravel({ unbilledTravelKm: 120.54, unbilledTravelMinutes: 75 })).toBe(
+      '120.5 km / 1h 15m',
+    );
+    expect(formatProjectUnbilledTravel({ unbilledTravelKm: 0, unbilledTravelMinutes: 0 })).toBe('0 km / 0m');
+    expect(formatProjectUnbilledTravel({ unbilledTravelKm: null, unbilledTravelMinutes: null })).toBe('-');
   });
 });
 

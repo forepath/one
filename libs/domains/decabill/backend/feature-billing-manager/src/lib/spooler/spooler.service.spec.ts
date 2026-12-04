@@ -80,7 +80,7 @@ describe('SpoolerService', () => {
     await expect(
       inTenant(() =>
         service.create({
-          kind: SpoolJobKind.PROJECT_TIME_REPORT,
+          kind: SpoolJobKind.PROJECT_EFFORT_REPORT,
           outputTarget: SpoolOutputTarget.DOWNLOAD,
           title: 'x',
           payload: {},

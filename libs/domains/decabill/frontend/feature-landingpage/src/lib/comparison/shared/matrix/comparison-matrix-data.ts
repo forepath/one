@@ -59,7 +59,7 @@ export const COMPARISON_MATRIX_ROW_LABELS: readonly ComparisonMatrixRowLabel[] =
     question: $localize`:@@featureDecabillComparison-matrixQ13:Can we integrate ordering, subscriptions, invoices, and admin flows via documented APIs, not screen-scraping?`,
   },
   {
-    dimension: $localize`:@@featureDecabillComparison-matrixDim14:Offers, projects, and time billing`,
+    dimension: $localize`:@@featureDecabillComparison-matrixDim14:Offers, projects, time and travel billing`,
     question: $localize`:@@featureDecabillComparison-matrixQ14:Can an accepted quote become the subscription, project, and invoice it describes, with time billed hourly, capped, or at a fixed price?`,
   },
 ];
@@ -79,7 +79,7 @@ const DECABILL_TOOLTIPS: readonly string[] = [
   $localize`:@@featureDecabillComparison-decabillT11:Stripe Checkout and webhook integration combined with pluggable payment providers so operators can keep their own PSP relationships.`,
   $localize`:@@featureDecabillComparison-decabillT12:Supports any OIDC or SAML identity provider plus built-in users and API-key based automation for agency and enterprise setups.`,
   $localize`:@@featureDecabillComparison-decabillT13:OpenAPI-described REST API for customers, subscriptions, invoices, and admin workflows enables deep integration without scraping UIs.`,
-  $localize`:@@featureDecabillComparison-decabillT14:Numbered offers customers accept online turn into subscriptions, projects, and invoices. Projects track tickets and time with hourly, capped, or fixed pricing.`,
+  $localize`:@@featureDecabillComparison-decabillT14:Numbered offers customers accept online turn into subscriptions, projects, and invoices. Projects track tickets and time with hourly, capped, or fixed pricing, and bill business trips from the tax-compliant vehicle logbook per kilometre and hour driven.`,
 ];
 const COMPETITOR_SCORES: Record<ComparisonSlug, readonly MatrixStrength[]> = {
   whmcs: [

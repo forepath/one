@@ -76,7 +76,8 @@ export class CostCenterStatisticsPageComponent implements OnInit {
   private readonly facade = inject(CostCentersFacade);
   private readonly theme = inject(ThemeService);
 
-  readonly pageTitle = $localize`:@@featureCostCenterStatistics-title:Cost accounting statistics`;
+  /** Stable main title of the cost accounting section (the tabs name the page). */
+  readonly pageTitle = $localize`:@@featureCostCenters-title:Cost accounting`;
   readonly filtersPanelTitle = $localize`:@@featureCostCenterStatistics-filters:Filters`;
   readonly incomeLabel = $localize`:@@featureCostCenterStatistics-kpiIncome:Income`;
   readonly expenseLabel = $localize`:@@featureCostCenterStatistics-kpiExpense:Expense`;

@@ -96,10 +96,10 @@ export class InvoicesService {
     return this.http.get(url, { responseType: 'blob' });
   }
 
-  downloadTimeReportPdf(subscriptionId: string | undefined, invoiceRefId: string): Observable<Blob> {
+  downloadEffortReportPdf(subscriptionId: string | undefined, invoiceRefId: string): Observable<Blob> {
     const url = subscriptionId
-      ? `${this.apiUrl}/invoices/${subscriptionId}/ref/${invoiceRefId}/time-report/pdf`
-      : `${this.apiUrl}/invoices/ref/${invoiceRefId}/time-report/pdf`;
+      ? `${this.apiUrl}/invoices/${subscriptionId}/ref/${invoiceRefId}/effort-report/pdf`
+      : `${this.apiUrl}/invoices/ref/${invoiceRefId}/effort-report/pdf`;
 
     return this.http.get(url, { responseType: 'blob' });
   }

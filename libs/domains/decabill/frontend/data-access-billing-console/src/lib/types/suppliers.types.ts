@@ -91,6 +91,8 @@ export interface SupplierInvoiceLineItemDto {
   inventoryArticleId?: string | null;
   /** Cost accounting: explicit cost center overriding the supplier default. */
   costCenterId?: string | null;
+  /** Fleet: vehicle the cost belongs to (fuel card, repair, leasing); its cost center is the line default. */
+  vehicleId?: string | null;
 }
 
 export interface CreateSupplierInvoiceDto {
@@ -140,6 +142,7 @@ export interface SupplierInvoiceLineItemResponse {
   assetUsefulLifeMonths?: number | null;
   inventoryArticleId?: string | null;
   costCenterId?: string | null;
+  vehicleId?: string | null;
 }
 
 export interface AdminSupplierInvoiceListItem {

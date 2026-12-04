@@ -163,18 +163,18 @@ Read-only admin browser for managed storage files (invoice PDFs, supplier docume
 
 Projects are managed under `/admin/billing/projects`. Admins assign each project to a customer user, track time, and bill unbilled hours to an invoice.
 
-| Method | Path                                                       | Purpose                                     |
-| ------ | ---------------------------------------------------------- | ------------------------------------------- |
-| GET    | `/admin/billing/projects`                                  | Paginated list (`search`, `userId` filters) |
-| POST   | `/admin/billing/projects`                                  | Create project                              |
-| POST   | `/admin/billing/projects/{projectId}`                      | Update project                              |
-| DELETE | `/admin/billing/projects/{projectId}`                      | Delete (no unbilled time)                   |
-| GET    | `/admin/billing/projects/{projectId}/unbilled-time-bounds` | Default bill-time range                     |
-| POST   | `/admin/billing/projects/{projectId}/bill-time`            | Issue invoice from unbilled time in range   |
+| Method | Path                                                         | Purpose                                              |
+| ------ | ------------------------------------------------------------ | ---------------------------------------------------- |
+| GET    | `/admin/billing/projects`                                    | Paginated list (`search`, `userId` filters)          |
+| POST   | `/admin/billing/projects`                                    | Create project                                       |
+| POST   | `/admin/billing/projects/{projectId}`                        | Update project                                       |
+| DELETE | `/admin/billing/projects/{projectId}`                        | Delete (no unbilled time or trips)                   |
+| GET    | `/admin/billing/projects/{projectId}/unbilled-effort-bounds` | Default bill-effort range                            |
+| POST   | `/admin/billing/projects/{projectId}/bill-effort`            | Issue invoice from unbilled time and travel in range |
 
 **Frontend:** `/administration/projects`
 
-See **[Projects](./projects.md)** for assignment rules, KPIs, and bill-time preconditions.
+`unbilled-time-bounds` and `bill-time` remain as aliases. See **[Projects](./projects.md)** for assignment rules, KPIs, and bill-effort preconditions.
 
 ## Webhook Notifications
 
@@ -202,7 +202,7 @@ See **[Webhooks](./webhooks.md)** for payload envelope, signing, and event types
 - **[Supplier profiles](./supplier-profiles.md)** Admin supplier profile CRUD (AP)
 - **[Supplier invoices](./supplier-invoices.md)** Admin supplier expense invoices (AP)
 - **[Customer trust score](./customer-trust-score.md)** Admin-only traffic-light ranking inside customer profiles
-- **[Projects](./projects.md)** Admin project CRUD and bill-time (`/administration/projects`)
+- **[Projects](./projects.md)** Admin project CRUD and bill-effort (`/administration/projects`)
 - **[Webhooks](./webhooks.md)** Tenant-scoped outbound notification endpoints (`/webhooks`)
 - **[Service types and plans](./service-types-and-plans.md)** Catalog administration in the billing console
 - **[Authentication](./authentication.md)** Shared identity user manager (`/users`)

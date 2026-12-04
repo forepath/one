@@ -55,6 +55,12 @@ export const DECABILL_ACTION_TYPES = {
   // cost accounting
   costCentersNoDefault: 'decabill.cost_centers.no_default',
   costCentersUnassigned: 'decabill.cost_centers.unassigned',
+  // fleet (vehicles, logbook)
+  vehicleMaintenanceOverdue: 'decabill.vehicles.maintenance_overdue',
+  vehicleMaintenanceDue: 'decabill.vehicles.maintenance_due',
+  vehicleLicenceChecksDue: 'decabill.vehicles.licence_check_due',
+  vehicleTripsIncomplete: 'decabill.vehicles.trips_incomplete',
+  vehicleAccidentsOpen: 'decabill.vehicles.accidents_open',
   // delivery (spooler, postal letters)
   spoolJobsFailed: 'decabill.spooler.failed',
   lettersAttention: 'decabill.letters.attention',

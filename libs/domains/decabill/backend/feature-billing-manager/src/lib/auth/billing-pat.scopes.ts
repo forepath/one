@@ -43,9 +43,9 @@ export const BILLING_PAT_SCOPES = [
   // Collection handover (admin-only; transfers debtor data to an agency): hand over, payouts, close, case files
   'collection:admin',
   // Spooler (background printouts and sends): list jobs, download their files, retry and cancel; also required in
-  // addition to the domain scope to spool printouts (labels, inventory documents, time reports)
+  // addition to the domain scope to spool printouts (labels, inventory documents, effort reports)
   'spooler:admin',
-  // Projects; admin: project management, time reports, billing time
+  // Projects; admin: project management, effort reports, billing time
   'projects:read',
   'projects:admin',
   // Project milestones / time entries / tickets / ticket attachments; writes (except comments) are admin-only
@@ -74,6 +74,12 @@ export const BILLING_PAT_SCOPES = [
   'accounting:admin',
   // Cost accounting (internal controlling): cost centers, assignments, budgets, journal, allocations, statistics
   'cost_centers:admin',
+  // Fleet: vehicles, fuel / charging, maintenance, licence checks, accidents and their files, statistics
+  'vehicles:admin',
+  // Fleet logbook: trips, revisions, tracks, GPX import, telematics ingest, logbook PDF, geocoding (also for
+  // telematics tokens that need nothing else); read = business trips of the caller's own projects (customers)
+  'vehicle_trips:read',
+  'vehicle_trips:admin',
   // WebSockets (connect + subscribe). Events stay capped by the domain scopes above (see billing-websocket.scopes.ts).
   'websocket:billing:read',
   'websocket:projects:read',

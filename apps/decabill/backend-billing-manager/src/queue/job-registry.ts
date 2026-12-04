@@ -61,6 +61,7 @@ export const BillingJobName = {
   ACCOUNTING_PROCESSOR_SYNC_COORDINATOR: 'accounting-processor-sync.coordinator',
   COST_CENTER_CATCH_UP_COORDINATOR: 'cost-center-catch-up.coordinator',
   COST_CENTER_ALLOCATION_COORDINATOR: 'cost-center-allocation.coordinator',
+  VEHICLE_REMINDERS_COORDINATOR: 'vehicle-reminders.coordinator',
   SEARCH_REINDEX_COORDINATOR: 'search-reindex.coordinator',
   SEARCH_REINDEX_UNIT: 'search-reindex.unit',
   SEARCH_INDEX_SYNC_UNIT: 'search-index-sync.unit',
@@ -246,6 +247,13 @@ export function getBillingRepeatableJobs(): BillingRepeatableJobDefinition[] {
       name: BillingJobName.COST_CENTER_ALLOCATION_COORDINATOR,
       coordinatorJobId: buildCoordinatorJobId('cost-center-allocation'),
       pattern: envCronOrDefault('BILLING_COST_CENTER_ALLOCATION_CRON', '30 3 5 * *'),
+      tz: process.env.BILLING_ACCOUNTING_TIMEZONE ?? 'Europe/Berlin',
+    },
+    {
+      // Fleet: maintenance / inspection and licence check reminders (webhooks), recorded position retention.
+      name: BillingJobName.VEHICLE_REMINDERS_COORDINATOR,
+      coordinatorJobId: buildCoordinatorJobId('vehicle-reminders'),
+      pattern: envCronOrDefault('BILLING_VEHICLE_REMINDERS_CRON', '15 6 * * *'),
       tz: process.env.BILLING_ACCOUNTING_TIMEZONE ?? 'Europe/Berlin',
     },
     {

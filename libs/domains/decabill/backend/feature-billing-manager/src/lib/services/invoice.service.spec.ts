@@ -65,7 +65,7 @@ describe('InvoiceService', () => {
   const auditLog = {
     log: jest.fn(),
   };
-  const projectTimeReportService = {
+  const projectEffortReportService = {
     getPdfBufferForInvoice: jest.fn(),
   };
   const invoicePromotionApplicationsRepository = {
@@ -135,7 +135,7 @@ describe('InvoiceService', () => {
     billingEmailPublisher as never,
     billingIssuerConfig as never,
     auditLog as never,
-    projectTimeReportService as never,
+    projectEffortReportService as never,
     invoicePromotionApplicationsRepository as never,
     promotionApplicationService as never,
     billingNotificationPublisher as never,
@@ -624,7 +624,7 @@ describe('InvoiceService', () => {
       expect(response.canDownload).toBe(true);
     });
 
-    it('allows time report download for issued project invoices without stored report key', () => {
+    it('allows effort report download for issued project invoices without stored report key', () => {
       const response = service.mapToResponse({
         id: 'inv-1',
         subscriptionId,
@@ -634,10 +634,10 @@ describe('InvoiceService', () => {
         createdAt: new Date(),
       } as InvoiceEntity);
 
-      expect(response.canDownloadTimeReport).toBe(true);
+      expect(response.canDownloadEffortReport).toBe(true);
     });
 
-    it('does not allow time report download for non-project invoices', () => {
+    it('does not allow effort report download for non-project invoices', () => {
       const response = service.mapToResponse({
         id: 'inv-1',
         subscriptionId,
@@ -646,7 +646,7 @@ describe('InvoiceService', () => {
         createdAt: new Date(),
       } as InvoiceEntity);
 
-      expect(response.canDownloadTimeReport).toBe(false);
+      expect(response.canDownloadEffortReport).toBe(false);
     });
   });
 
@@ -763,20 +763,20 @@ describe('InvoiceService', () => {
     });
   });
 
-  describe('getTimeReportPdfBuffer', () => {
-    it('delegates to project time report service', async () => {
-      const buffer = Buffer.from('time-report');
+  describe('getEffortReportPdfBuffer', () => {
+    it('delegates to project effort report service', async () => {
+      const buffer = Buffer.from('effort-report');
 
       invoicesRepository.findByIdAndSubscriptionId.mockResolvedValue({
         id: 'inv-1',
         subscriptionId,
         status: InvoiceStatus.ISSUED,
         projectId: 'p1',
-        timeReportStorageKey: 'sub-1/inv-1-time-report.pdf',
+        effortReportStorageKey: 'sub-1/inv-1-effort-report.pdf',
       });
-      projectTimeReportService.getPdfBufferForInvoice.mockResolvedValue(buffer);
+      projectEffortReportService.getPdfBufferForInvoice.mockResolvedValue(buffer);
 
-      await expect(service.getTimeReportPdfBuffer('inv-1', subscriptionId)).resolves.toBe(buffer);
+      await expect(service.getEffortReportPdfBuffer('inv-1', subscriptionId)).resolves.toBe(buffer);
     });
 
     it('throws when invoice is draft', async () => {
@@ -786,7 +786,9 @@ describe('InvoiceService', () => {
         status: InvoiceStatus.DRAFT,
       });
 
-      await expect(service.getTimeReportPdfBuffer('inv-1', subscriptionId)).rejects.toBeInstanceOf(BadRequestException);
+      await expect(service.getEffortReportPdfBuffer('inv-1', subscriptionId)).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
     });
   });
 

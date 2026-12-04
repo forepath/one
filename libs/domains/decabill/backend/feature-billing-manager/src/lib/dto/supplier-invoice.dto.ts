@@ -71,6 +71,12 @@ export class SupplierInvoiceLineItemDto {
   @ValidateIf((_, value) => value !== null)
   @IsUUID('4')
   costCenterId?: string | null;
+
+  /** Fleet: vehicle the cost belongs to (fuel card, repair, leasing …); its cost center is the line default. */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsUUID('4')
+  vehicleId?: string | null;
 }
 
 /** Multipart sends lineItems as JSON text; nested @Type alone does not run after @Transform. */
@@ -198,6 +204,7 @@ export class SupplierInvoiceLineItemResponseDto {
   assetUsefulLifeMonths?: number | null;
   inventoryArticleId?: string | null;
   costCenterId?: string | null;
+  vehicleId?: string | null;
 }
 
 export class SupplierInvoiceDetailResponseDto {

@@ -146,6 +146,7 @@ Dunning and collection payloads carry identifiers and amounts only, never addres
 ### Projects
 
 - `project.created`, `project.updated`, `project.deleted`
+- `project.effort_billed` (bill effort: invoice, time and travel amounts; see [Projects](./projects.md#bill-effort))
 
 ### Project milestones
 
@@ -166,6 +167,20 @@ Ticket payloads include metadata only; full ticket body content is not included 
 **Subtasks:** Subtasks are tickets with a `parentId`. Adding a subtask publishes `ticket.created` (with `parentId`). Removing a subtask publishes `ticket.deleted`. Reparenting publishes `ticket.updated`. The parent ticket does not receive a separate event when children change.
 
 **Comments:** Adding a comment publishes `ticket.comment.created`. There is no comment update/delete API, so no corresponding webhook events.
+
+### Fleet
+
+Scoped to the written tenant, internal data (see [Vehicles and logbook](./vehicles.md#webhooks)):
+
+- `vehicle.created`, `vehicle.updated`, `vehicle.deleted`
+- `vehicle.trip.created`, `vehicle.trip.updated`, `vehicle.trip.voided`
+- `vehicle.fuel_entry.created`, `vehicle.fuel_entry.voided`
+- `vehicle.maintenance.due`, `vehicle.maintenance.overdue`, `vehicle.maintenance.completed`
+- `vehicle.licence_check.created`, `vehicle.licence_check.due`
+- `vehicle.accident.created`, `vehicle.accident.updated`, `vehicle.accident.deleted`
+- `vehicle.attachment.created`, `vehicle.attachment.deleted`
+
+Due and overdue events are sent once per due date by the daily job `vehicle-reminders.coordinator` (`BILLING_VEHICLE_REMINDERS_CRON`, default `15 6 * * *` in `BILLING_ACCOUNTING_TIMEZONE`).
 
 ### Search index
 

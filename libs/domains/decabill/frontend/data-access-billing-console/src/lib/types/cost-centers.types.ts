@@ -8,6 +8,7 @@ export type CostCenterSourceType =
   | 'supplier_invoice'
   | 'inventory_movement'
   | 'collection_commission'
+  | 'vehicle_fuel'
   | 'journal'
   | 'reallocation'
   | 'allocation';
@@ -18,13 +19,20 @@ export type CostCenterOrigin =
   | 'service_plan'
   | 'inventory_article'
   | 'supplier'
+  | 'vehicle'
   | 'tenant_default'
   | 'unassigned'
   | 'document'
   | 'journal'
   | 'manual'
   | 'allocation';
-export type CostCenterAssignmentTarget = 'service_plan' | 'addon' | 'project' | 'inventory_article' | 'supplier';
+export type CostCenterAssignmentTarget =
+  | 'service_plan'
+  | 'addon'
+  | 'project'
+  | 'inventory_article'
+  | 'supplier'
+  | 'vehicle';
 
 /** Pseudo id for bookings without cost center (filters). */
 export const COST_CENTER_UNASSIGNED = 'unassigned';

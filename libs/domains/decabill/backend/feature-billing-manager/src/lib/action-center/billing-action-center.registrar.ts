@@ -19,6 +19,7 @@ import { BillingDunningActionSource } from './billing-dunning.action-source';
 import { BillingOperationsActionSource } from './billing-operations.action-source';
 import { BillingPartnersActionSource } from './billing-partners.action-source';
 import { BillingSetupActionSource } from './billing-setup.action-source';
+import { BillingVehiclesActionSource } from './billing-vehicles.action-source';
 
 /**
  * Wires Decabill into the shared action center: registers the billing sources (plus the shared platform sources for
@@ -42,6 +43,7 @@ export class BillingActionCenterRegistrar implements OnModuleInit, OnModuleDestr
     private readonly delivery: BillingDeliveryActionSource,
     private readonly dunning: BillingDunningActionSource,
     @Optional() private readonly costCenters?: BillingCostCentersActionSource,
+    @Optional() private readonly vehicles?: BillingVehiclesActionSource,
   ) {}
 
   onModuleInit(): void {
@@ -58,6 +60,7 @@ export class BillingActionCenterRegistrar implements OnModuleInit, OnModuleDestr
       this.delivery,
       this.dunning,
       ...(this.costCenters ? [this.costCenters] : []),
+      ...(this.vehicles ? [this.vehicles] : []),
       new PlatformUpdatesActionSource(() => this.updatesQuery.getStatusSummary()),
       new PlatformWebhooksActionSource(this.dataSource),
       // SMTP settings are tenant settings on the admin-only settings page.

@@ -261,7 +261,8 @@ export class AccountingBankingPageComponent implements OnInit {
   private readonly theme = inject(ThemeService);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly pageTitle = $localize`:@@featureAccountingBanking-title:Banking`;
+  /** Stable main title of the accounting section (the tabs name the page). */
+  readonly pageTitle = $localize`:@@featureAccountingOverview-title:Accounting`;
   readonly filtersTitle = $localize`:@@featureAccountingBanking-filters:Filters`;
   readonly supplierInvoiceLabel = sourceTypeLabel('supplier_invoice');
   readonly mappingHint = $localize`:@@featureAccountingBanking-mappingHint:delimiter, decimalSeparator, dateFormat (e.g. DD.MM.YYYY), encoding, hasHeader and columns (bookingDate, amount or debit/credit, counterpartyName, remittance …).`;

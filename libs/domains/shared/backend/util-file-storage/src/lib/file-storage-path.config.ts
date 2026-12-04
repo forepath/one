@@ -40,7 +40,7 @@ export function resolvePreviousSegmentRoot(segment: string, env: NodeJS.ProcessE
  * local-root consolidation. Prefer layout migrator for segment renames.
  */
 export function resolveLegacyScopeRoot(scope: FileStorageScope, env: NodeJS.ProcessEnv = process.env): string {
-  if (scope === Scopes.customerInvoices || scope === Scopes.customerOffers || scope === Scopes.customerTimesheets) {
+  if (scope === Scopes.customerInvoices || scope === Scopes.customerOffers || scope === Scopes.customerEffortReports) {
     return (
       env.BILLING_INVOICE_PDF_STORAGE_PATH?.trim() ||
       path.join(process.cwd(), 'data', FILE_STORAGE_PREVIOUS_SCOPE_SEGMENTS.invoices)

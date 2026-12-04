@@ -215,8 +215,8 @@
         <target state="translated">Können wir Bestellung, Abonnements, Rechnungen und Admin-Flows über dokumentierte APIs integrieren, nicht per Screen-Scraping?</target>
       </trans-unit>
       <trans-unit id="featureDecabillComparison-matrixDim14" datatype="html">
-        <source>Offers, projects, and time billing</source>
-        <target state="translated">Angebote, Projekte und Zeitabrechnung</target>
+        <source>Offers, projects, time and travel billing</source>
+        <target state="translated">Angebote, Projekte, Zeit- und Fahrtkostenabrechnung</target>
       </trans-unit>
       <trans-unit id="featureDecabillComparison-matrixQ14" datatype="html">
         <source>Can an accepted quote become the subscription, project, and invoice it describes, with time billed hourly, capped, or at a fixed price?</source>
@@ -275,8 +275,8 @@
         <target state="translated">OpenAPI-beschriebene REST-API für Kunden, Abonnements, Rechnungen und Admin-Workflows ermöglicht tiefe Integration ohne UI-Scraping.</target>
       </trans-unit>
       <trans-unit id="featureDecabillComparison-decabillT14" datatype="html">
-        <source>Numbered offers customers accept online turn into subscriptions, projects, and invoices. Projects track tickets and time with hourly, capped, or fixed pricing.</source>
-        <target state="translated">Nummerierte Angebote, die Kunden online annehmen, werden zu Abonnements, Projekten und Rechnungen. Projekte erfassen Tickets und Zeiten und rechnen nach Stunden, mit Preisobergrenze oder zum Festpreis ab.</target>
+        <source>Numbered offers customers accept online turn into subscriptions, projects, and invoices. Projects track tickets and time with hourly, capped, or fixed pricing, and bill business trips from the tax-compliant vehicle logbook per kilometre and hour driven.</source>
+        <target state="translated">Nummerierte Angebote, die Kunden online annehmen, werden zu Abonnements, Projekten und Rechnungen. Projekte erfassen Tickets und Zeiten und rechnen nach Stunden, mit Preisobergrenze oder zum Festpreis ab, Dienstfahrten aus dem steuerkonformen Fahrtenbuch nach Kilometern und Fahrzeit.</target>
       </trans-unit>
       <trans-unit id="featureDecabillComparison-whmcsT1" datatype="html">
         <source>Optimized for classic hosting, domains, and add-ons. SaaS and project or service billing require custom products and workflows rather than a unified model.</source>
@@ -1079,8 +1079,8 @@
         <target state="translated"> Alles nach dem Verkauf in einem Backoffice </target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-backOfficeLead" datatype="html">
-        <source> Selling is only half the work. Decabill runs offers, projects, stock, letters, and supplier bills on the same records, so nothing is re-typed between tools. </source>
-        <target state="translated"> Verkaufen ist nur die halbe Arbeit. Decabill führt Angebote, Projekte, Lager, Briefe und Lieferantenrechnungen auf denselben Daten, damit nichts zwischen Tools abgetippt wird. </target>
+        <source> Selling is only half the work. Decabill runs offers, projects, stock, vehicles, letters, and supplier bills on the same records, so nothing is re-typed between tools. </source>
+        <target state="translated"> Verkaufen ist nur die halbe Arbeit. Decabill führt Angebote, Projekte, Lager, Fahrzeuge, Briefe und Lieferantenrechnungen auf denselben Daten, damit nichts zwischen Tools abgetippt wird. </target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-backOfficeTile1Title" datatype="html">
         <source>Offers customers accept</source>
@@ -1095,8 +1095,8 @@
         <target state="translated"> Projekte mit Preisobergrenze </target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-backOfficeTile2Desc" datatype="html">
-        <source> Track milestones, tickets, and time on a live board and bill hourly, up to a cap, or at a fixed price </source>
-        <target state="translated"> Erfassen Sie Meilensteine, Tickets und Zeiten auf einem Live-Board und rechnen Sie nach Stunden, bis zu einer Obergrenze oder zum Festpreis ab </target>
+        <source> Track milestones, tickets, time, and logbook trips on a live board and bill hourly, up to a cap, or at a fixed price, with travel per kilometre and hour driven </source>
+        <target state="translated"> Erfassen Sie Meilensteine, Tickets, Zeiten und Fahrten aus dem Fahrtenbuch auf einem Live-Board und rechnen Sie nach Stunden, bis zu einer Obergrenze oder zum Festpreis ab, Fahrten nach Kilometern und Fahrzeit </target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-backOfficeTile3Title" datatype="html">
         <source> Letters without a print room </source>
@@ -1127,8 +1127,8 @@
         <target state="translated">Dokumente in Ihrer Marke</target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-backOfficeTile6Desc" datatype="html">
-        <source> Your logo and brand color on invoices, offers, time reports, and inventory documents </source>
-        <target state="translated"> Ihr Logo und Ihre Markenfarbe auf Rechnungen, Angeboten, Zeitnachweisen und Lagerbelegen </target>
+        <source> Your logo and brand color on invoices, offers, effort reports, and inventory documents </source>
+        <target state="translated"> Ihr Logo und Ihre Markenfarbe auf Rechnungen, Angeboten, Aufwandsberichten und Lagerbelegen </target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-complianceTitle" datatype="html">
         <source>Compliance by design</source>

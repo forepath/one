@@ -48,7 +48,7 @@ describe('FileStorageLayoutMigrationService', () => {
     );
     expect(
       await fs.promises.readFile(
-        path.join(storageRoot, 'customer', 'timesheets', 'sub-1', 'inv-time-report.pdf'),
+        path.join(storageRoot, 'customer', 'effort-reports', 'sub-1', 'inv-time-report.pdf'),
         'utf8',
       ),
     ).toBe('ts');
@@ -59,6 +59,32 @@ describe('FileStorageLayoutMigrationService', () => {
     expect(await fs.promises.readFile(path.join(storageRoot, 'export', 'datev', 'default', 'e.zip'), 'utf8')).toBe(
       'zip',
     );
+  });
+
+  it('moves effort reports from customer/timesheets to customer/effort-reports with unchanged keys', async () => {
+    const storageRoot = path.join(tempRoot, 'data');
+    const previous = path.join(storageRoot, 'customer', 'timesheets', 'manual', 'user-1');
+
+    await fs.promises.mkdir(previous, { recursive: true });
+    await fs.promises.writeFile(path.join(previous, 'inv-1-time-report.pdf'), Buffer.from('report'));
+
+    process.env = {
+      ...originalEnv,
+      FILE_STORAGE_ROOT: storageRoot,
+      FILE_STORAGE_PROVIDER: 'local',
+      FILE_STORAGE_LAYOUT_MIGRATION_ENABLED: 'true',
+    };
+
+    await new FileStorageLayoutMigrationService().migrateLayout(process.env);
+
+    expect(
+      await fs.promises.readFile(
+        path.join(storageRoot, 'customer', 'effort-reports', 'manual', 'user-1', 'inv-1-time-report.pdf'),
+        'utf8',
+      ),
+    ).toBe('report');
+    // Copy only: the previous file stays (read fallback, nothing is deleted).
+    expect(fs.existsSync(path.join(previous, 'inv-1-time-report.pdf'))).toBe(true);
   });
 
   it('is idempotent when destination already exists', async () => {

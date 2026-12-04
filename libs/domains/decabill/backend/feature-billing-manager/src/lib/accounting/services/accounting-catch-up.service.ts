@@ -27,6 +27,9 @@ export interface CatchUpResult {
   supplierInvoicesIssued: number;
   supplierInvoicesVoided: number;
   openingItems: number;
+  /** Fleet fuel / charging entries booked / reversed (optional for older result consumers). */
+  vehicleFuelEntries?: number;
+  vehicleFuelEntriesVoided?: number;
   retriedIssues: number;
 }
 
@@ -119,6 +122,24 @@ export class AccountingCatchUpService {
            ORDER BY s.occurred_at, s.created_at LIMIT ${BATCH}`,
           [start, tz],
           (m, id) => this.posting.onSettlementApplied(m, id),
+        ),
+        vehicleFuelEntries: await this.each(
+          `SELECT f.id FROM billing_vehicle_fuel_entries f
+           WHERE f.payment_method <> 'supplier_invoice' AND f.supplier_invoice_id IS NULL AND f.amount_gross <> 0
+             AND ((f.fueled_at AT TIME ZONE 'UTC') AT TIME ZONE $2)::date >= $1::date
+             AND NOT EXISTS (SELECT 1 FROM billing_accounting_journal_entries e WHERE e.idempotency_key = 'vehicle_fuel:' || f.id || ':booked')
+           ORDER BY f.fueled_at LIMIT ${BATCH}`,
+          [start, tz],
+          (m, id) => this.posting.onVehicleFuelEntryBooked(m, id),
+        ),
+        vehicleFuelEntriesVoided: await this.each(
+          `SELECT f.id FROM billing_vehicle_fuel_entries f
+           WHERE f.voided_at IS NOT NULL AND ((f.voided_at AT TIME ZONE 'UTC') AT TIME ZONE $2)::date >= $1::date
+             AND EXISTS (SELECT 1 FROM billing_accounting_journal_entries e WHERE e.idempotency_key = 'vehicle_fuel:' || f.id || ':booked')
+             AND NOT EXISTS (SELECT 1 FROM billing_accounting_journal_entries e WHERE e.idempotency_key = 'vehicle_fuel:' || f.id || ':voided')
+           ORDER BY f.voided_at LIMIT ${BATCH}`,
+          [start, tz],
+          (m, id) => this.posting.onVehicleFuelEntryVoided(m, id),
         ),
         retriedIssues: await this.retryOpenIssues(),
       };
@@ -359,6 +380,10 @@ export class AccountingCatchUpService {
         return (m, id) => this.posting.onInventoryMovementBooked(m, id);
       case 'collection_event:commission':
         return (m, id) => this.posting.onCollectionCommission(m, id);
+      case 'vehicle_fuel:booked':
+        return (m, id) => this.posting.onVehicleFuelEntryBooked(m, id);
+      case 'vehicle_fuel:voided':
+        return (m, id) => this.posting.onVehicleFuelEntryVoided(m, id);
       default:
         // Settlement events carry the settlement type as event name.
         return sourceType === 'settlement' ? (m, id) => this.posting.onSettlementApplied(m, id) : null;

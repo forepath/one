@@ -122,7 +122,9 @@ export class AccountingAssetsPageComponent implements OnInit {
   /** Functional currency of the books (asset values are booked in it). */
   readonly functionalCurrency = toSignal(this.facade.functionalCurrency$, { initialValue: null as string | null });
 
-  readonly pageTitle = $localize`:@@featureAccountingAssets-title:Fixed assets`;
+  /** Stable main title of the accounting section (the tabs name the page). */
+  readonly pageTitle = $localize`:@@featureAccountingOverview-title:Accounting`;
+  readonly tableTitle = $localize`:@@featureAccountingAssets-title:Fixed assets`;
   readonly filtersTitle = $localize`:@@featureAccountingAssets-filters:Filters`;
   readonly searchPlaceholder = $localize`:@@featureAccountingAssets-search:Search assets`;
   readonly createLabel = $localize`:@@featureAccountingAssets-create:Create asset`;

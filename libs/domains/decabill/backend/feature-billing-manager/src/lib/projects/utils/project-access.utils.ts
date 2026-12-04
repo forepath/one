@@ -12,7 +12,8 @@ export type ProjectAdminScope =
   | 'tickets:admin'
   | 'milestones:admin'
   | 'time_entries:admin'
-  | 'attachments:admin';
+  | 'attachments:admin'
+  | 'vehicle_trips:admin';
 
 /**
  * Owners always pass. Admins pass for other users' projects: interactive sessions unconditionally,

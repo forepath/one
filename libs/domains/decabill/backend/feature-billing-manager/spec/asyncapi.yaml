@@ -923,6 +923,21 @@ components:
           doneTicketCount: { type: integer }
           milestoneCount: { type: integer }
           openMilestoneCount: { type: integer }
+          totalTravelKm:
+            {
+              type: number,
+              description: Distance of the project's business trips (vehicle logbook),
+            }
+          totalTravelMinutes: { type: integer }
+          unbilledTravelKm: { type: number }
+          unbilledTravelMinutes: { type: integer }
+          unbilledTripCount: { type: integer }
+          openTravelAmountNet:
+            {
+              type: number,
+              description: 'Unbilled travel at the travel prices; included in `openBillableAmountNet`',
+            }
+          billedTravelAmountNet: { type: number }
     Error:
       name: Error
       contentType: application/json

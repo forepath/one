@@ -1,0 +1,331 @@
+<fpc-modal [(open)]="open" [title]="editing ? editTitle : createTitle" size="lg" data-testid="vehicle-trip-form-modal">
+  @if (mutationError(); as error) {
+    <fpc-alert variant="danger" [message]="error" />
+  }
+  @if (billed) {
+    <fpc-alert
+      variant="info"
+      i18n-message="@@featureVehiclesTrip-billedHint"
+      message="This trip is billed: times, odometer, trip type and project can no longer change."
+    />
+  }
+  @if (locked) {
+    <fpc-alert
+      variant="warning"
+      i18n-message="@@featureVehiclesTrip-lockedHint"
+      message="The edit window of this trip has ended. Corrections need a reason and are kept in the revision history."
+    />
+  }
+
+  <div class="row g-3 mb-3">
+    <div class="col-sm-6">
+      <fpc-form-field forId="vehicleTripVehicle" i18n-label="@@featureVehiclesTrip-vehicle" label="Vehicle" required>
+        @if (editing) {
+          <div class="form-control-plaintext font-monospace">{{ trip()?.licensePlate }}</div>
+        } @else {
+          <framework-vehicle-select
+            inputId="vehicleTripVehicle"
+            [(vehicleId)]="form.vehicleId"
+            [viewTenantId]="viewTenantId()"
+            required
+            data-testid="vehicle-trip-vehicle"
+          />
+        }
+      </fpc-form-field>
+    </div>
+    <div class="col-sm-6">
+      <fpc-form-field forId="vehicleTripType" i18n-label="@@featureVehiclesTrip-type" label="Trip type" required>
+        <fpc-form-control
+          controlType="select"
+          controlId="vehicleTripType"
+          name="vehicleTripType"
+          [disabled]="billed"
+          [(ngModel)]="form.tripType"
+          data-testid="vehicle-trip-type"
+        >
+          @for (type of types; track type) {
+            <option [value]="type">{{ typeLabel(type) }}</option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-sm-6">
+      <fpc-form-field forId="vehicleTripStart" i18n-label="@@featureVehiclesTrip-startedAt" label="Start" required>
+        <fpc-form-control
+          controlId="vehicleTripStart"
+          name="vehicleTripStart"
+          inputType="datetime-local"
+          [disabled]="billed"
+          [(ngModel)]="form.startedAt"
+          required
+          data-testid="vehicle-trip-started-at"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-sm-6">
+      <fpc-form-field forId="vehicleTripEnd" i18n-label="@@featureVehiclesTrip-endedAt" label="End" required>
+        <fpc-form-control
+          controlId="vehicleTripEnd"
+          name="vehicleTripEnd"
+          inputType="datetime-local"
+          [disabled]="billed"
+          [(ngModel)]="form.endedAt"
+          required
+          data-testid="vehicle-trip-ended-at"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-sm-4">
+      <fpc-form-field
+        forId="vehicleTripStartKm"
+        i18n-label="@@featureVehiclesTrip-startKm"
+        label="Odometer at start (km)"
+        i18n-hint="@@featureVehiclesTrip-startKmHint"
+        hint="Empty: the vehicle's current reading."
+      >
+        <fpc-form-control
+          controlId="vehicleTripStartKm"
+          name="vehicleTripStartKm"
+          inputType="number"
+          min="0"
+          step="1"
+          [disabled]="billed"
+          [(ngModel)]="form.startOdometerKm"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-sm-4">
+      <fpc-form-field
+        forId="vehicleTripEndKm"
+        i18n-label="@@featureVehiclesTrip-endKm"
+        label="Odometer at end (km)"
+        required
+      >
+        <fpc-form-control
+          controlId="vehicleTripEndKm"
+          name="vehicleTripEndKm"
+          inputType="number"
+          min="0"
+          step="1"
+          [disabled]="billed"
+          [(ngModel)]="form.endOdometerKm"
+          required
+          data-testid="vehicle-trip-end-km"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-sm-4">
+      <fpc-form-field i18n-label="@@featureVehiclesTrip-distance" label="Distance">
+        <div class="form-control-plaintext" [class.text-danger]="(distance ?? 0) < 0">
+          {{ distance === null ? '-' : distance + ' km' }}
+        </div>
+      </fpc-form-field>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-sm-6">
+      <fpc-form-field forId="vehicleTripDriverUser" i18n-label="@@featureVehiclesTrip-driverUser" label="Driver (user)">
+        <framework-billing-admin-user-select inputId="vehicleTripDriverUser" [(selectedUserId)]="form.driverUserId" />
+      </fpc-form-field>
+    </div>
+    <div class="col-sm-6">
+      <fpc-form-field
+        forId="vehicleTripDriverName"
+        i18n-label="@@featureVehiclesTrip-driverName"
+        label="Driver name"
+        i18n-hint="@@featureVehiclesTrip-driverNameHint"
+        hint="For drivers without a user account."
+      >
+        <fpc-form-control
+          controlId="vehicleTripDriverName"
+          name="vehicleTripDriverName"
+          [maxLength]="255"
+          [(ngModel)]="form.driverName"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+
+  @if (isPrivate) {
+    <p class="small text-body-secondary" i18n="@@featureVehiclesTrip-privateHint">
+      Private trips are recorded with date, time and kilometres only: no locations, purpose or project.
+    </p>
+  } @else {
+    <fpc-form-field
+      forId="vehicleTripStartAddress"
+      i18n-label="@@featureVehiclesTrip-startAddress"
+      label="Start address"
+    >
+      <framework-vehicle-location-field inputId="vehicleTripStartAddress" [(location)]="form.start" />
+    </fpc-form-field>
+
+    @for (waypoint of form.waypoints; track $index; let i = $index) {
+      <fpc-form-field [forId]="'vehicleTripWaypoint' + i" i18n-label="@@featureVehiclesTrip-waypoint" label="Waypoint">
+        <div class="d-flex gap-2 align-items-start">
+          <framework-vehicle-location-field
+            class="flex-grow-1 min-w-0"
+            [inputId]="'vehicleTripWaypoint' + i"
+            [location]="waypoint"
+            (locationChange)="setWaypoint(i, $event)"
+          />
+          <fpc-button
+            variant="secondary"
+            iconOnly
+            [title]="removeWaypointLabel"
+            [ariaLabel]="removeWaypointLabel"
+            (clicked)="removeWaypoint(i)"
+          >
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </fpc-button>
+        </div>
+      </fpc-form-field>
+    }
+    <div class="mb-3">
+      <fpc-button variant="secondary" size="sm" (clicked)="addWaypoint()" data-testid="vehicle-trip-add-waypoint">
+        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i
+        ><span i18n="@@featureVehiclesTrip-addWaypoint">Add waypoint</span>
+      </fpc-button>
+    </div>
+
+    <fpc-form-field
+      forId="vehicleTripEndAddress"
+      i18n-label="@@featureVehiclesTrip-endAddress"
+      label="Destination"
+      [required]="isBusiness"
+    >
+      <framework-vehicle-location-field inputId="vehicleTripEndAddress" [(location)]="form.end" />
+    </fpc-form-field>
+
+    <fpc-form-field
+      forId="vehicleTripRoute"
+      i18n-label="@@featureVehiclesTrip-route"
+      label="Route"
+      i18n-hint="@@featureVehiclesTrip-routeHint"
+      hint="Detours and their reason, if the route differs from the direct one."
+    >
+      <fpc-form-control
+        controlId="vehicleTripRoute"
+        name="vehicleTripRoute"
+        [maxLength]="4000"
+        [(ngModel)]="form.route"
+      />
+    </fpc-form-field>
+
+    @if (isBusiness) {
+      <div class="row g-3 mb-3">
+        <div class="col-sm-6">
+          <fpc-form-field
+            forId="vehicleTripPurpose"
+            i18n-label="@@featureVehiclesTrip-purpose"
+            label="Purpose"
+            required
+          >
+            <fpc-form-control
+              controlId="vehicleTripPurpose"
+              name="vehicleTripPurpose"
+              [maxLength]="512"
+              [(ngModel)]="form.purpose"
+              data-testid="vehicle-trip-purpose"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-sm-6">
+          <fpc-form-field
+            forId="vehicleTripPartner"
+            i18n-label="@@featureVehiclesTrip-partner"
+            label="Business partner visited"
+            required
+          >
+            <fpc-form-control
+              controlId="vehicleTripPartner"
+              name="vehicleTripPartner"
+              [maxLength]="255"
+              [(ngModel)]="form.businessPartner"
+              data-testid="vehicle-trip-partner"
+            />
+          </fpc-form-field>
+        </div>
+      </div>
+      <div class="row g-3 mb-3 align-items-end">
+        <div class="col-sm-8">
+          <fpc-form-field
+            forId="vehicleTripProject"
+            i18n-label="@@featureVehiclesTrip-project"
+            label="Project"
+            i18n-hint="@@featureVehiclesTrip-projectHint"
+            hint="The project the travel is billed on."
+          >
+            <framework-vehicle-record-select
+              kind="project"
+              inputId="vehicleTripProject"
+              [disabled]="billed"
+              [(recordId)]="form.projectId"
+              [label]="trip()?.projectName ?? projectName()"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-sm-4">
+          <fpc-form-switch
+            switchId="vehicleTripBillable"
+            name="vehicleTripBillable"
+            [disabled]="billed || !form.projectId"
+            [(ngModel)]="form.billable"
+            i18n-label="@@featureVehiclesTrip-billable"
+            label="Bill travel"
+          />
+        </div>
+      </div>
+      @if (missingBusinessFields) {
+        <p class="small text-warning-emphasis" i18n="@@featureVehiclesTrip-incompleteHint">
+          Business trips need destination, purpose and business partner. Without them the trip stays incomplete.
+        </p>
+      }
+    }
+  }
+
+  <fpc-form-field forId="vehicleTripNotes" i18n-label="@@featureVehiclesTrip-notes" label="Notes">
+    <fpc-form-control
+      controlType="textarea"
+      controlId="vehicleTripNotes"
+      name="vehicleTripNotes"
+      [(ngModel)]="form.notes"
+    />
+  </fpc-form-field>
+
+  @if (locked) {
+    <fpc-form-field
+      forId="vehicleTripReason"
+      i18n-label="@@featureVehiclesTrip-reason"
+      label="Reason for the correction"
+      required
+    >
+      <fpc-form-control
+        controlId="vehicleTripReason"
+        name="vehicleTripReason"
+        [maxLength]="512"
+        [(ngModel)]="form.reason"
+        required
+        data-testid="vehicle-trip-reason"
+      />
+    </fpc-form-field>
+  }
+
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="mutating() || !valid()"
+      [loading]="mutating()"
+      (clicked)="submit()"
+      data-testid="vehicle-trip-save"
+      i18n="@@featureVehicles-save"
+      >Save</fpc-button
+    >
+  </div>
+</fpc-modal>

@@ -44,13 +44,15 @@ export class FileStorageService {
         throw error;
       }
 
-      const fallback = this.resolveDualReadFallback(scope, storageKey);
-
-      if (!fallback) {
-        throw error;
+      for (const fallback of this.resolveDualReadFallbacks(scope, storageKey)) {
+        try {
+          return await provider.readFile(fallback.root, fallback.storageKey);
+        } catch {
+          // Try the next previous location.
+        }
       }
 
-      return await provider.readFile(fallback.root, fallback.storageKey);
+      throw error;
     }
   }
 
@@ -66,13 +68,13 @@ export class FileStorageService {
       return false;
     }
 
-    const fallback = this.resolveDualReadFallback(scope, storageKey);
-
-    if (!fallback) {
-      return false;
+    for (const fallback of this.resolveDualReadFallbacks(scope, storageKey)) {
+      if (await provider.fileExists(fallback.root, fallback.storageKey)) {
+        return true;
+      }
     }
 
-    return await provider.fileExists(fallback.root, fallback.storageKey);
+    return false;
   }
 
   async writeCustomerInvoiceFile(storageKey: string, content: Buffer): Promise<void> {
@@ -99,16 +101,16 @@ export class FileStorageService {
     return await this.fileExists(FileStorageScope.customerOffers, storageKey);
   }
 
-  async writeCustomerTimesheetFile(storageKey: string, content: Buffer): Promise<void> {
-    await this.writeFile(FileStorageScope.customerTimesheets, storageKey, content);
+  async writeCustomerEffortReportFile(storageKey: string, content: Buffer): Promise<void> {
+    await this.writeFile(FileStorageScope.customerEffortReports, storageKey, content);
   }
 
-  async readCustomerTimesheetFile(storageKey: string): Promise<Buffer> {
-    return await this.readFile(FileStorageScope.customerTimesheets, storageKey);
+  async readCustomerEffortReportFile(storageKey: string): Promise<Buffer> {
+    return await this.readFile(FileStorageScope.customerEffortReports, storageKey);
   }
 
-  async customerTimesheetFileExists(storageKey: string): Promise<boolean> {
-    return await this.fileExists(FileStorageScope.customerTimesheets, storageKey);
+  async customerEffortReportFileExists(storageKey: string): Promise<boolean> {
+    return await this.fileExists(FileStorageScope.customerEffortReports, storageKey);
   }
 
   /** @deprecated Use writeCustomerInvoiceFile */
@@ -190,13 +192,29 @@ export class FileStorageService {
     return await this.readFile(FileStorageScope.inventoryDocuments, storageKey);
   }
 
+  /** Previous locations of a file, newest layout first. */
+  private resolveDualReadFallbacks(
+    scope: FileStorageScopeType,
+    storageKey: string,
+  ): { root: string; storageKey: string }[] {
+    if (scope === FileStorageScope.customerEffortReports) {
+      return [
+        { root: resolvePreviousSegmentRoot(FILE_STORAGE_PREVIOUS_SCOPE_SEGMENTS.customerEffortReports), storageKey },
+        { root: resolvePreviousSegmentRoot(FILE_STORAGE_PREVIOUS_SCOPE_SEGMENTS.invoices), storageKey },
+      ];
+    }
+
+    const fallback = this.resolveDualReadFallback(scope, storageKey);
+
+    return fallback ? [fallback] : [];
+  }
+
   private resolveDualReadFallback(
     scope: FileStorageScopeType,
     storageKey: string,
   ): { root: string; storageKey: string } | null {
     switch (scope) {
       case FileStorageScope.customerInvoices:
-      case FileStorageScope.customerTimesheets:
         return {
           root: resolvePreviousSegmentRoot(FILE_STORAGE_PREVIOUS_SCOPE_SEGMENTS.invoices),
           storageKey,

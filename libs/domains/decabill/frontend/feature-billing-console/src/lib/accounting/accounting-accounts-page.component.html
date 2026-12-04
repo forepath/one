@@ -68,7 +68,7 @@
     @case ('accounts') {
       <fpc-data-table
         class="flex-grow-1 min-h-0"
-        [ariaLabel]="pageTitle"
+        [ariaLabel]="tableTitle"
         [columns]="accountColumns"
         [rows]="accounts().data ?? []"
         paging="client"
@@ -130,7 +130,7 @@
     @case ('tax-codes') {
       <fpc-data-table
         class="flex-grow-1 min-h-0"
-        [ariaLabel]="pageTitle"
+        [ariaLabel]="tableTitle"
         [columns]="taxCodeColumns"
         [rows]="taxCodes().data ?? []"
         paging="client"

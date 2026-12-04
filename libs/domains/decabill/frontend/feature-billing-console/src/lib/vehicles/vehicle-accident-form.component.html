@@ -1,0 +1,723 @@
+<fpc-modal
+  [(open)]="open"
+  [title]="editing ? editTitle + (current() ? ' ' + current()!.accidentNumber : '') : createTitle"
+  size="xl"
+  data-testid="vehicle-accident-form-modal"
+>
+  @if (mutationError(); as error) {
+    <fpc-alert variant="danger" [message]="error" />
+  }
+  @if (downloadError(); as error) {
+    <fpc-alert variant="danger" [message]="error" dismissible (closed)="downloadError.set(null)" />
+  }
+
+  @if (loading()) {
+    <fpc-empty-state size="sm" loading />
+  } @else if (loadError(); as error) {
+    <fpc-alert variant="danger" [message]="error" />
+  } @else {
+    @if (current(); as a) {
+      <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+        <fpc-badge [tone]="statusState(a.status).tone" [icon]="statusState(a.status).icon ?? null">{{
+          statusState(a.status).label
+        }}</fpc-badge>
+        @if (a.injuries) {
+          <fpc-badge tone="danger" icon="bandaid" i18n="@@featureVehiclesAccident-injuriesBadge">Injuries</fpc-badge>
+        }
+        @if (a.tripSequence !== null) {
+          <fpc-badge tone="neutral" icon="journal-text"
+            ><span i18n="@@featureVehiclesAccident-tripBadge">Logbook entry</span>&nbsp;{{ a.tripSequence }}</fpc-badge
+          >
+        }
+      </div>
+    }
+
+    <h3 class="vehicle-accident-section" i18n="@@featureVehiclesAccident-sectionBasics">Accident</h3>
+    <div class="row g-3 mb-3">
+      <div class="col-md-4">
+        <fpc-form-field
+          forId="vehicleAccidentVehicle"
+          i18n-label="@@featureVehiclesTrip-vehicle"
+          label="Vehicle"
+          required
+        >
+          <framework-vehicle-select
+            inputId="vehicleAccidentVehicle"
+            [(vehicleId)]="form.vehicleId"
+            [viewTenantId]="viewTenantId()"
+            [disabled]="readOnly()"
+            required
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field
+          forId="vehicleAccidentDate"
+          i18n-label="@@featureVehiclesAccident-occurredAt"
+          label="Date and time"
+          required
+        >
+          <fpc-form-control
+            controlId="vehicleAccidentDate"
+            name="vehicleAccidentDate"
+            inputType="datetime-local"
+            [disabled]="readOnly()"
+            [(ngModel)]="form.occurredAt"
+            required
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field forId="vehicleAccidentStatus" i18n-label="@@featureVehiclesAccident-status" label="Status">
+          <fpc-form-control
+            controlType="select"
+            controlId="vehicleAccidentStatus"
+            name="vehicleAccidentStatus"
+            [disabled]="readOnly()"
+            [(ngModel)]="form.status"
+            data-testid="vehicle-accident-status"
+          >
+            @for (status of statuses; track status) {
+              <option [value]="status">{{ statusLabel(status) }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+    </div>
+    <fpc-form-field forId="vehicleAccidentLocation" i18n-label="@@featureVehiclesAccident-location" label="Location">
+      <framework-vehicle-location-field
+        inputId="vehicleAccidentLocation"
+        [disabled]="readOnly()"
+        [(location)]="form.location"
+      />
+    </fpc-form-field>
+    <div class="row g-3 mb-3">
+      <div class="col-md-4">
+        <fpc-form-field
+          forId="vehicleAccidentDriverUser"
+          i18n-label="@@featureVehiclesTrip-driverUser"
+          label="Driver (user)"
+        >
+          <framework-billing-admin-user-select
+            inputId="vehicleAccidentDriverUser"
+            [disabled]="readOnly()"
+            [(selectedUserId)]="form.driverUserId"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field
+          forId="vehicleAccidentDriverName"
+          i18n-label="@@featureVehiclesTrip-driverName"
+          label="Driver name"
+        >
+          <fpc-form-control
+            controlId="vehicleAccidentDriverName"
+            name="vehicleAccidentDriverName"
+            [maxLength]="255"
+            [disabled]="readOnly()"
+            [(ngModel)]="form.driverName"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field
+          forId="vehicleAccidentOdometer"
+          i18n-label="@@featureVehiclesFuel-odometerKm"
+          label="Odometer (km)"
+        >
+          <fpc-form-control
+            controlId="vehicleAccidentOdometer"
+            name="vehicleAccidentOdometer"
+            inputType="number"
+            min="0"
+            [disabled]="readOnly()"
+            [(ngModel)]="form.odometerKm"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+    <fpc-form-field
+      forId="vehicleAccidentDescription"
+      i18n-label="@@featureVehiclesAccident-description"
+      label="What happened"
+      required
+    >
+      <fpc-form-control
+        controlType="textarea"
+        controlId="vehicleAccidentDescription"
+        name="vehicleAccidentDescription"
+        [disabled]="readOnly()"
+        [(ngModel)]="form.description"
+        required
+        data-testid="vehicle-accident-description"
+      />
+    </fpc-form-field>
+    <div class="row g-3 mb-3">
+      <div class="col-md-8">
+        <fpc-form-field
+          forId="vehicleAccidentCircumstances"
+          i18n-label="@@featureVehiclesAccident-circumstances"
+          label="Circumstances"
+          i18n-hint="@@featureVehiclesAccident-circumstancesHint"
+          hint="Course of events, right of way, speed, manoeuvres."
+        >
+          <fpc-form-control
+            controlType="textarea"
+            controlId="vehicleAccidentCircumstances"
+            name="vehicleAccidentCircumstances"
+            [disabled]="readOnly()"
+            [(ngModel)]="form.circumstances"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field
+          forId="vehicleAccidentConditions"
+          i18n-label="@@featureVehiclesAccident-conditions"
+          label="Road and weather conditions"
+        >
+          <fpc-form-control
+            controlId="vehicleAccidentConditions"
+            name="vehicleAccidentConditions"
+            [maxLength]="255"
+            [disabled]="readOnly()"
+            [(ngModel)]="form.conditions"
+          />
+        </fpc-form-field>
+        <fpc-form-field forId="vehicleAccidentFault" i18n-label="@@featureVehiclesAccident-fault" label="Fault">
+          <fpc-form-control
+            controlType="select"
+            controlId="vehicleAccidentFault"
+            name="vehicleAccidentFault"
+            [disabled]="readOnly()"
+            [(ngModel)]="form.fault"
+          >
+            @for (fault of faults; track fault) {
+              <option [value]="fault">{{ faultLabel(fault) }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+    </div>
+
+    <h3 class="vehicle-accident-section" i18n="@@featureVehiclesAccident-sectionPoliceInjuries">Police and injuries</h3>
+    <div class="row g-3 mb-3">
+      <div class="col-md-4">
+        <fpc-form-switch
+          switchId="vehicleAccidentInjuries"
+          name="vehicleAccidentInjuries"
+          [disabled]="readOnly()"
+          [(ngModel)]="form.injuries"
+          i18n-label="@@featureVehiclesAccident-injuries"
+          label="Persons injured"
+        />
+      </div>
+      <div class="col-md-4">
+        <fpc-form-switch
+          switchId="vehicleAccidentPolice"
+          name="vehicleAccidentPolice"
+          [disabled]="readOnly()"
+          [(ngModel)]="form.policeInvolved"
+          i18n-label="@@featureVehiclesAccident-police"
+          label="Police recorded the accident"
+        />
+      </div>
+      <div class="col-md-4">
+        <fpc-form-switch
+          switchId="vehicleAccidentDrivable"
+          name="vehicleAccidentDrivable"
+          [disabled]="readOnly()"
+          [(ngModel)]="form.vehicleDrivable"
+          i18n-label="@@featureVehiclesAccident-drivable"
+          label="Vehicle still drivable"
+        />
+      </div>
+    </div>
+    @if (form.injuries) {
+      <fpc-form-field
+        forId="vehicleAccidentInjuriesText"
+        i18n-label="@@featureVehiclesAccident-injuriesDescription"
+        label="Injuries"
+      >
+        <fpc-form-control
+          controlType="textarea"
+          controlId="vehicleAccidentInjuriesText"
+          name="vehicleAccidentInjuriesText"
+          [disabled]="readOnly()"
+          [(ngModel)]="form.injuriesDescription"
+        />
+      </fpc-form-field>
+    }
+    @if (form.policeInvolved) {
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <fpc-form-field
+            forId="vehicleAccidentPoliceNumber"
+            i18n-label="@@featureVehiclesAccident-policeNumber"
+            label="Police report number"
+          >
+            <fpc-form-control
+              controlId="vehicleAccidentPoliceNumber"
+              name="vehicleAccidentPoliceNumber"
+              [maxLength]="64"
+              [disabled]="readOnly()"
+              [(ngModel)]="form.policeReportNumber"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-md-6">
+          <fpc-form-field
+            forId="vehicleAccidentPoliceStation"
+            i18n-label="@@featureVehiclesAccident-policeStation"
+            label="Police station"
+          >
+            <fpc-form-control
+              controlId="vehicleAccidentPoliceStation"
+              name="vehicleAccidentPoliceStation"
+              [maxLength]="255"
+              [disabled]="readOnly()"
+              [(ngModel)]="form.policeStation"
+            />
+          </fpc-form-field>
+        </div>
+      </div>
+    }
+
+    <h3 class="vehicle-accident-section" i18n="@@featureVehiclesAccident-sectionParties">Other parties</h3>
+    <div class="d-flex flex-column gap-3">
+      @for (party of form.otherParties; track $index; let i = $index) {
+        <div class="border rounded p-2" data-testid="vehicle-accident-party">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small fw-semibold">{{ partyLabel }} {{ i + 1 }}</span>
+            @if (!readOnly()) {
+              <button
+                type="button"
+                class="btn btn-sm btn-link p-0 text-danger"
+                [title]="removeLabel"
+                [attr.aria-label]="removeLabel"
+                (click)="removeParty(i)"
+              >
+                <i class="bi bi-trash" aria-hidden="true"></i>
+              </button>
+            }
+          </div>
+          <div class="row g-2">
+            <div class="col-md-4">
+              <fpc-form-field
+                [forId]="'vehicleAccidentPartyName' + i"
+                i18n-label="@@featureVehiclesAccident-partyName"
+                label="Name"
+              >
+                <fpc-form-control
+                  [controlId]="'vehicleAccidentPartyName' + i"
+                  [name]="'vehicleAccidentPartyName' + i"
+                  [maxLength]="255"
+                  [disabled]="readOnly()"
+                  [(ngModel)]="party.name"
+                />
+              </fpc-form-field>
+            </div>
+            <div class="col-md-4">
+              <fpc-form-field
+                [forId]="'vehicleAccidentPartyPhone' + i"
+                i18n-label="@@featureVehiclesAccident-phone"
+                label="Phone"
+              >
+                <fpc-form-control
+                  [controlId]="'vehicleAccidentPartyPhone' + i"
+                  [name]="'vehicleAccidentPartyPhone' + i"
+                  [maxLength]="64"
+                  [disabled]="readOnly()"
+                  [(ngModel)]="party.phone"
+                />
+              </fpc-form-field>
+            </div>
+            <div class="col-md-4">
+              <fpc-form-field
+                [forId]="'vehicleAccidentPartyEmail' + i"
+                i18n-label="@@featureVehiclesAccident-email"
+                label="Email"
+              >
+                <fpc-form-control
+                  [controlId]="'vehicleAccidentPartyEmail' + i"
+                  [name]="'vehicleAccidentPartyEmail' + i"
+                  inputType="email"
+                  [disabled]="readOnly()"
+                  [(ngModel)]="party.email"
+                />
+              </fpc-form-field>
+            </div>
+            <div class="col-12">
+              <fpc-form-field
+                [forId]="'vehicleAccidentPartyAddress' + i"
+                i18n-label="@@featureVehiclesAccident-address"
+                label="Address"
+              >
+                <fpc-form-control
+                  [controlId]="'vehicleAccidentPartyAddress' + i"
+                  [name]="'vehicleAccidentPartyAddress' + i"
+                  [maxLength]="512"
+                  [disabled]="readOnly()"
+                  [(ngModel)]="party.address"
+                />
+              </fpc-form-field>
+            </div>
+            <div class="col-md-4">
+              <fpc-form-field
+                [forId]="'vehicleAccidentPartyPlate' + i"
+                i18n-label="@@featureVehiclesAccident-plate"
+                label="Licence plate"
+              >
+                <fpc-form-control
+                  [controlId]="'vehicleAccidentPartyPlate' + i"
+                  [name]="'vehicleAccidentPartyPlate' + i"
+                  [maxLength]="20"
+                  [disabled]="readOnly()"
+                  [(ngModel)]="party.licensePlate"
+                />
+              </fpc-form-field>
+            </div>
+            <div class="col-md-8">
+              <fpc-form-field
+                [forId]="'vehicleAccidentPartyVehicle' + i"
+                i18n-label="@@featureVehiclesAccident-partyVehicle"
+                label="Vehicle (make, model)"
+              >
+                <fpc-form-control
+                  [controlId]="'vehicleAccidentPartyVehicle' + i"
+                  [name]="'vehicleAccidentPartyVehicle' + i"
+                  [maxLength]="128"
+                  [disabled]="readOnly()"
+                  [(ngModel)]="party.vehicle"
+                />
+              </fpc-form-field>
+            </div>
+            <div class="col-md-4">
+              <fpc-form-field
+                [forId]="'vehicleAccidentPartyInsurer' + i"
+                i18n-label="@@featureVehiclesAccident-insurer"
+                label="Insurer"
+              >
+                <fpc-form-control
+                  [controlId]="'vehicleAccidentPartyInsurer' + i"
+                  [name]="'vehicleAccidentPartyInsurer' + i"
+                  [maxLength]="255"
+                  [disabled]="readOnly()"
+                  [(ngModel)]="party.insurer"
+                />
+              </fpc-form-field>
+            </div>
+            <div class="col-md-4">
+              <fpc-form-field
+                [forId]="'vehicleAccidentPartyPolicy' + i"
+                i18n-label="@@featureVehiclesAccident-policy"
+                label="Policy number"
+              >
+                <fpc-form-control
+                  [controlId]="'vehicleAccidentPartyPolicy' + i"
+                  [name]="'vehicleAccidentPartyPolicy' + i"
+                  [maxLength]="64"
+                  [disabled]="readOnly()"
+                  [(ngModel)]="party.policyNumber"
+                />
+              </fpc-form-field>
+            </div>
+            <div class="col-md-4">
+              <fpc-form-field
+                [forId]="'vehicleAccidentPartyGreenCard' + i"
+                i18n-label="@@featureVehiclesAccident-greenCard"
+                label="Green card number"
+              >
+                <fpc-form-control
+                  [controlId]="'vehicleAccidentPartyGreenCard' + i"
+                  [name]="'vehicleAccidentPartyGreenCard' + i"
+                  [maxLength]="64"
+                  [disabled]="readOnly()"
+                  [(ngModel)]="party.greenCardNumber"
+                />
+              </fpc-form-field>
+            </div>
+            <div class="col-12">
+              <fpc-form-field
+                [forId]="'vehicleAccidentPartyDamage' + i"
+                i18n-label="@@featureVehiclesAccident-partyDamage"
+                label="Damage to their vehicle"
+              >
+                <fpc-form-control
+                  [controlId]="'vehicleAccidentPartyDamage' + i"
+                  [name]="'vehicleAccidentPartyDamage' + i"
+                  [maxLength]="2000"
+                  [disabled]="readOnly()"
+                  [(ngModel)]="party.damage"
+                />
+              </fpc-form-field>
+            </div>
+          </div>
+        </div>
+      } @empty {
+        <p class="small text-body-secondary mb-0" i18n="@@featureVehiclesAccident-noParties">
+          No other parties involved.
+        </p>
+      }
+      @if (!readOnly()) {
+        <fpc-button
+          class="align-self-start"
+          variant="secondary"
+          size="sm"
+          (clicked)="addParty()"
+          data-testid="vehicle-accident-add-party"
+        >
+          <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ addPartyLabel }}
+        </fpc-button>
+      }
+    </div>
+
+    <h3 class="vehicle-accident-section" i18n="@@featureVehiclesAccident-sectionWitnesses">Witnesses</h3>
+    <div class="d-flex flex-column gap-3">
+      @for (witness of form.witnesses; track $index; let i = $index) {
+        <div class="row g-2 align-items-end" data-testid="vehicle-accident-witness">
+          <div class="col-md-4">
+            <fpc-form-field
+              [forId]="'vehicleAccidentWitnessName' + i"
+              i18n-label="@@featureVehiclesAccident-partyName"
+              label="Name"
+            >
+              <fpc-form-control
+                [controlId]="'vehicleAccidentWitnessName' + i"
+                [name]="'vehicleAccidentWitnessName' + i"
+                [maxLength]="255"
+                [disabled]="readOnly()"
+                [(ngModel)]="witness.name"
+              />
+            </fpc-form-field>
+          </div>
+          <div class="col-md-4">
+            <fpc-form-field
+              [forId]="'vehicleAccidentWitnessAddress' + i"
+              i18n-label="@@featureVehiclesAccident-address"
+              label="Address"
+            >
+              <fpc-form-control
+                [controlId]="'vehicleAccidentWitnessAddress' + i"
+                [name]="'vehicleAccidentWitnessAddress' + i"
+                [maxLength]="512"
+                [disabled]="readOnly()"
+                [(ngModel)]="witness.address"
+              />
+            </fpc-form-field>
+          </div>
+          <div class="col-md-3">
+            <fpc-form-field
+              [forId]="'vehicleAccidentWitnessPhone' + i"
+              i18n-label="@@featureVehiclesAccident-phone"
+              label="Phone"
+            >
+              <fpc-form-control
+                [controlId]="'vehicleAccidentWitnessPhone' + i"
+                [name]="'vehicleAccidentWitnessPhone' + i"
+                [maxLength]="64"
+                [disabled]="readOnly()"
+                [(ngModel)]="witness.phone"
+              />
+            </fpc-form-field>
+          </div>
+          <div class="col-md-1 text-end pb-3">
+            @if (!readOnly()) {
+              <button
+                type="button"
+                class="btn btn-sm btn-link p-0 text-danger"
+                [title]="removeLabel"
+                [attr.aria-label]="removeLabel"
+                (click)="removeWitness(i)"
+              >
+                <i class="bi bi-trash" aria-hidden="true"></i>
+              </button>
+            }
+          </div>
+        </div>
+      } @empty {
+        <p class="small text-body-secondary mb-0" i18n="@@featureVehiclesAccident-noWitnesses">
+          No witnesses recorded.
+        </p>
+      }
+      @if (!readOnly()) {
+        <fpc-button
+          class="align-self-start"
+          variant="secondary"
+          size="sm"
+          (clicked)="addWitness()"
+          data-testid="vehicle-accident-add-witness"
+        >
+          <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ addWitnessLabel }}
+        </fpc-button>
+      }
+    </div>
+
+    <h3 class="vehicle-accident-section" i18n="@@featureVehiclesAccident-sectionDamage">Damage and costs</h3>
+    <fpc-form-field
+      forId="vehicleAccidentDamage"
+      i18n-label="@@featureVehiclesAccident-damage"
+      label="Damage to the own vehicle"
+    >
+      <fpc-form-control
+        controlType="textarea"
+        controlId="vehicleAccidentDamage"
+        name="vehicleAccidentDamage"
+        [disabled]="readOnly()"
+        [(ngModel)]="form.damageDescription"
+      />
+    </fpc-form-field>
+    <div class="row g-3 mb-3">
+      <div class="col-md-3">
+        <fpc-form-field
+          forId="vehicleAccidentEstimated"
+          i18n-label="@@featureVehiclesAccident-estimated"
+          label="Estimated damage"
+        >
+          <fpc-form-control
+            controlId="vehicleAccidentEstimated"
+            name="vehicleAccidentEstimated"
+            inputType="number"
+            min="0"
+            step="0.01"
+            [disabled]="readOnly()"
+            [(ngModel)]="form.estimatedDamage"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-3">
+        <fpc-form-field forId="vehicleAccidentRepair" i18n-label="@@featureVehiclesAccident-repair" label="Repair cost">
+          <fpc-form-control
+            controlId="vehicleAccidentRepair"
+            name="vehicleAccidentRepair"
+            inputType="number"
+            min="0"
+            step="0.01"
+            [disabled]="readOnly()"
+            [(ngModel)]="form.repairCost"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-3">
+        <fpc-form-field
+          forId="vehicleAccidentReimbursement"
+          i18n-label="@@featureVehiclesAccident-reimbursement"
+          label="Insurance reimbursement"
+        >
+          <fpc-form-control
+            controlId="vehicleAccidentReimbursement"
+            name="vehicleAccidentReimbursement"
+            inputType="number"
+            min="0"
+            step="0.01"
+            [disabled]="readOnly()"
+            [(ngModel)]="form.insuranceReimbursement"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-3">
+        <fpc-form-field
+          forId="vehicleAccidentDeductible"
+          i18n-label="@@featureVehiclesAccident-deductible"
+          label="Deductible"
+        >
+          <fpc-form-control
+            controlId="vehicleAccidentDeductible"
+            name="vehicleAccidentDeductible"
+            inputType="number"
+            min="0"
+            step="0.01"
+            [disabled]="readOnly()"
+            [(ngModel)]="form.deductible"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+    <div class="row g-3 mb-3">
+      <div class="col-md-3">
+        <fpc-form-field forId="vehicleAccidentCurrency" i18n-label="@@featureVehiclesFuel-currency" label="Currency">
+          <framework-currency-select
+            inputId="vehicleAccidentCurrency"
+            [disabled]="readOnly()"
+            [(currency)]="form.currency"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-3">
+        <fpc-form-field i18n-label="@@featureVehiclesAccident-netCost" label="Own cost">
+          <div class="form-control-plaintext">{{ netCost }}</div>
+        </fpc-form-field>
+      </div>
+      <div class="col-md-3">
+        <fpc-form-field
+          forId="vehicleAccidentInsurer"
+          i18n-label="@@featureVehiclesAccident-ownInsurer"
+          label="Own insurer"
+        >
+          <fpc-form-control
+            controlId="vehicleAccidentInsurer"
+            name="vehicleAccidentInsurer"
+            [maxLength]="255"
+            [disabled]="readOnly()"
+            [(ngModel)]="form.insurer"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-3">
+        <fpc-form-field forId="vehicleAccidentClaim" i18n-label="@@featureVehiclesAccident-claim" label="Claim number">
+          <fpc-form-control
+            controlId="vehicleAccidentClaim"
+            name="vehicleAccidentClaim"
+            [maxLength]="64"
+            [disabled]="readOnly()"
+            [(ngModel)]="form.insuranceClaimNumber"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+    <fpc-form-field forId="vehicleAccidentNotes" i18n-label="@@featureVehiclesFuel-notes" label="Notes">
+      <fpc-form-control
+        controlType="textarea"
+        controlId="vehicleAccidentNotes"
+        name="vehicleAccidentNotes"
+        [disabled]="readOnly()"
+        [(ngModel)]="form.notes"
+      />
+    </fpc-form-field>
+
+    <h3 class="vehicle-accident-section" i18n="@@featureVehiclesAccident-sectionPhotos">Photos and documents</h3>
+    @if (current(); as a) {
+      <framework-vehicle-attachments ownerType="accident" [ownerId]="a.id" [readOnly]="readOnly()" />
+    } @else {
+      <p class="small text-body-secondary" i18n="@@featureVehiclesAccident-photosAfterSave">
+        Add photos and documents after saving the report.
+      </p>
+    }
+  }
+
+  <div *fpcModalFooter class="d-flex flex-wrap justify-content-end gap-2">
+    @if (current()) {
+      <fpc-button
+        variant="secondary"
+        [disabled]="downloading()"
+        [loading]="downloading()"
+        (clicked)="downloadReport()"
+        data-testid="vehicle-accident-report"
+      >
+        <i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>{{ reportLabel }}
+      </fpc-button>
+    }
+    @if (!readOnly()) {
+      <fpc-button
+        variant="primary"
+        [disabled]="mutating() || !valid()"
+        [loading]="mutating()"
+        (clicked)="submit()"
+        data-testid="vehicle-accident-save"
+        i18n="@@featureVehicles-save"
+        >Save</fpc-button
+      >
+    }
+  </div>
+</fpc-modal>

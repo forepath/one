@@ -196,7 +196,12 @@ function startSSRServer(): Promise<void> {
     }
 
     const configUrl = getConfigUrl();
-    const env: NodeJS.ProcessEnv = { ...process.env, PORT: ssrPort.toString() };
+    const env: NodeJS.ProcessEnv = {
+      // Map tiles of the fleet pages (OpenStreetMap by default); an explicit environment value wins.
+      CSP_IMG_SRC_EXTRA: 'https://tile.openstreetmap.org',
+      ...process.env,
+      PORT: ssrPort.toString(),
+    };
 
     if (configUrl) {
       env.CONFIG = configUrl;

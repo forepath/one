@@ -157,7 +157,9 @@ export class AccountingAccountsPageComponent implements OnInit {
   /** Functional currency of the books (trial balance and ledger amounts). */
   readonly functionalCurrency = toSignal(this.facade.functionalCurrency$, { initialValue: null as string | null });
 
-  readonly pageTitle = $localize`:@@featureAccountingAccounts-title:Accounts`;
+  /** Stable main title of the accounting section (the tabs name the page). */
+  readonly pageTitle = $localize`:@@featureAccountingOverview-title:Accounting`;
+  readonly tableTitle = $localize`:@@featureAccountingAccounts-title:Accounts`;
   readonly accountTypes = ACCOUNTING_ACCOUNT_TYPES;
   readonly taxCodeKinds = ACCOUNTING_TAX_CODE_KINDS;
 

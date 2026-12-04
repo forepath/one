@@ -15,7 +15,7 @@
     />
   } @else {
     <!-- Coverage of every record type: stays the same when the record type tab changes. -->
-    <fpc-summary-bar [columns]="5" data-testid="cost-center-assignments-summary">
+    <fpc-summary-bar [columns]="6" data-testid="cost-center-assignments-summary">
       @for (card of coverageCards(); track card.targetType) {
         <fpc-summary-card [icon]="card.icon" [label]="card.label" [value]="card.value" [tone]="card.tone" />
       }
@@ -30,7 +30,7 @@
     }
     <fpc-data-table
       class="flex-grow-1 min-h-0"
-      [ariaLabel]="pageTitle"
+      [ariaLabel]="tableTitle"
       [columns]="columns()"
       [rows]="items().data?.items ?? []"
       paging="server"

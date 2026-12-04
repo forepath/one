@@ -20,7 +20,7 @@ describe('BillingEmailPublisher', () => {
     totalGross: 10,
     currency: 'EUR',
     dueDate: new Date('2026-08-01'),
-    timeReportStorageKey: null as string | null,
+    effortReportStorageKey: null as string | null,
   };
 
   beforeEach(() => {
@@ -147,14 +147,14 @@ describe('BillingEmailPublisher', () => {
     expect(emailDispatcher.publish).not.toHaveBeenCalled();
   });
 
-  it('includes time report attachment when present', async () => {
-    await publisher.publishInvoiceIssued({ ...invoice, timeReportStorageKey: 'time-key' } as never, 'pdf-key');
+  it('includes the effort report attachment when present', async () => {
+    await publisher.publishInvoiceIssued({ ...invoice, effortReportStorageKey: 'time-key' } as never, 'pdf-key');
 
     expect(emailDispatcher.publish).toHaveBeenCalledWith(
       expect.objectContaining({
         attachments: [
           { storageKey: 'pdf-key', filename: 'INV-1.pdf' },
-          { storageKey: 'time-key', filename: 'time-report-INV-1.pdf' },
+          { storageKey: 'time-key', filename: 'effort-report-INV-1.pdf' },
         ],
       }),
     );

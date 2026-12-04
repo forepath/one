@@ -35,7 +35,7 @@ The letter PDF consists of:
 
 1. **Cover page** (unless `BILLING_POSTAL_COVER_PAGE=false`): the document logo (when configured, see [Document branding](./document-branding.md)), the recipient address placed exactly in the envelope window (with a return-address line above it, except for providers that print their own postage and sender block there, such as Pingen), the document type, number and date, a short note ("Please find the invoice … enclosed.") and a footer with the issuer's name, VAT ID and email. The brand color is used for the document title only.
 2. **The stored document**, unchanged (embedded e-invoice data included).
-3. **Attachments**: the time report of a project invoice.
+3. **Attachments**: the effort report of a project invoice.
 
 The window position follows `BILLING_POSTAL_ADDRESS_POSITION`:
 

@@ -96,7 +96,8 @@ function percentValue(value: number | string): number {
 export class CostCenterAllocationsPageComponent implements OnInit {
   private readonly facade = inject(CostCentersFacade);
 
-  readonly pageTitle = $localize`:@@featureCostCenterAllocations-title:Allocations`;
+  /** Stable main title of the cost accounting section (the tabs name the page). */
+  readonly pageTitle = $localize`:@@featureCostCenters-title:Cost accounting`;
   readonly searchCostCenterLabel = $localize`:@@featureCostCenterAssignments-typeahead:Search cost center`;
   readonly keysTitle = $localize`:@@featureCostCenterAllocations-keys:Allocation keys`;
   readonly runsTitle = $localize`:@@featureCostCenterAllocations-runs:Runs`;

@@ -1,0 +1,191 @@
+@if (mutationError(); as error) {
+  @if (!formOpen() && !voidOpen() && !importOpen() && !detailOpen()) {
+    <fpc-alert [flush]="true" variant="danger" [message]="error" />
+  }
+}
+
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="tableTitle"
+  [columns]="columns()"
+  [rows]="trips().data?.items ?? []"
+  [clientSort]="false"
+  paging="server"
+  [total]="trips().data?.total ?? 0"
+  [(page)]="paging.page"
+  [(pageSize)]="paging.pageSize"
+  [(query)]="paging.search"
+  [searchPlaceholder]="searchPlaceholder"
+  persistKey="decabill-vehicle-trips"
+  showFilterButton
+  [(filtersOpen)]="filtersOpen"
+  [filtersActive]="activeFilterCount()"
+  (filtersApplied)="applyFilters()"
+  (filtersCleared)="clearFilters()"
+  [loading]="trips().loading"
+  refreshable
+  (refresh)="paging.reload()"
+  [error]="trips().error"
+  [rowMenu]="rowMenu"
+  (rowAction)="onRowAction($event.row, $event.item.id)"
+  (rowActivate)="openDetail($event)"
+  emptyIcon="journal-text"
+  data-testid="vehicle-trips-table"
+>
+  @if (!readOnly()) {
+    <fpc-button
+      fpcDataTableToolbar
+      variant="primary"
+      iconOnly
+      [disabled]="mutating()"
+      [title]="createLabel"
+      [ariaLabel]="createLabel"
+      (clicked)="openCreate()"
+      data-testid="vehicle-trips-create"
+    >
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    </fpc-button>
+  }
+  @if (!readOnly()) {
+    <fpc-button
+      fpcDataTableToolbar
+      variant="secondary"
+      iconOnly
+      [disabled]="mutating()"
+      [title]="importLabel"
+      [ariaLabel]="importLabel"
+      (clicked)="importOpen.set(true)"
+      data-testid="vehicle-trips-import"
+    >
+      <i class="bi bi-upload" aria-hidden="true"></i>
+    </fpc-button>
+  }
+
+  @if (!vehicleId()) {
+    <fpc-form-field
+      fpcDataTableFilters
+      forId="vehicleTripsFilterVehicle"
+      i18n-label="@@featureVehiclesTrip-vehicle"
+      label="Vehicle"
+    >
+      <framework-vehicle-select
+        inputId="vehicleTripsFilterVehicle"
+        [(vehicleId)]="draft.vehicleId"
+        [viewTenantId]="viewTenantId()"
+      />
+    </fpc-form-field>
+  }
+  <fpc-form-field
+    fpcDataTableFilters
+    forId="vehicleTripsFilterType"
+    i18n-label="@@featureVehiclesTrip-type"
+    label="Trip type"
+  >
+    <fpc-form-control
+      controlType="select"
+      controlId="vehicleTripsFilterType"
+      name="vehicleTripsFilterType"
+      [(ngModel)]="draft.tripType"
+    >
+      <option value="" i18n="@@featureVehiclesTrips-allTypes">All trip types</option>
+      @for (type of types; track type) {
+        <option [value]="type">{{ typeLabel(type) }}</option>
+      }
+    </fpc-form-control>
+  </fpc-form-field>
+  <fpc-form-field
+    fpcDataTableFilters
+    forId="vehicleTripsFilterStatus"
+    i18n-label="@@featureVehiclesTrips-colStatus"
+    label="Status"
+  >
+    <fpc-form-control
+      controlType="select"
+      controlId="vehicleTripsFilterStatus"
+      name="vehicleTripsFilterStatus"
+      [(ngModel)]="draft.tripStatus"
+    >
+      <option value="" i18n="@@featureVehiclesTrips-allStatuses">All statuses</option>
+      @for (status of statuses; track status) {
+        <option [value]="status">{{ statusLabel(status) }}</option>
+      }
+    </fpc-form-control>
+  </fpc-form-field>
+  <fpc-form-field fpcDataTableFilters forId="vehicleTripsFilterFrom" i18n-label="@@featureVehicles-from" label="From">
+    <fpc-form-control
+      controlId="vehicleTripsFilterFrom"
+      name="vehicleTripsFilterFrom"
+      inputType="date"
+      [(ngModel)]="draft.from"
+    />
+  </fpc-form-field>
+  <fpc-form-field fpcDataTableFilters forId="vehicleTripsFilterTo" i18n-label="@@featureVehicles-to" label="To">
+    <fpc-form-control
+      controlId="vehicleTripsFilterTo"
+      name="vehicleTripsFilterTo"
+      inputType="date"
+      [(ngModel)]="draft.to"
+    />
+  </fpc-form-field>
+  <fpc-form-switch
+    fpcDataTableFilters
+    switchId="vehicleTripsFilterUnbilled"
+    name="vehicleTripsFilterUnbilled"
+    [(ngModel)]="draft.unbilledOnly"
+    i18n-label="@@featureVehiclesTrips-unbilledOnly"
+    label="Unbilled travel only"
+  />
+
+  <ng-template fpcTableCell="type" let-row>
+    <fpc-badge [tone]="typeBadge(row.tripType).tone" [icon]="typeBadge(row.tripType).icon ?? null" size="sm">{{
+      typeBadge(row.tripType).label
+    }}</fpc-badge>
+  </ng-template>
+
+  <ng-template fpcTableCell="flags" let-row>
+    <framework-vehicle-badge-row>
+      @if (row.odometerGapKm) {
+        <fpc-badge
+          tone="warning"
+          icon="exclamation-triangle"
+          size="sm"
+          [label]="gapLabel + ' ' + km(row.odometerGapKm)"
+          >{{ gapLabel }}</fpc-badge
+        >
+      }
+      @if (row.locked) {
+        <fpc-badge tone="neutral" icon="lock" size="sm" iconOnly [label]="lockedLabel" />
+      }
+      @if (row.billedAt || row.invoiceId) {
+        <fpc-badge tone="success" icon="receipt" size="sm" iconOnly [label]="billedLabel" />
+      }
+    </framework-vehicle-badge-row>
+  </ng-template>
+
+  <span fpcDataTableEmpty>
+    <fpc-empty-state
+      size="sm"
+      icon="journal-text"
+      i18n-message="@@featureVehiclesTrips-empty"
+      message="No trips yet. Record a trip or import a GPX track."
+    />
+  </span>
+</fpc-data-table>
+
+<framework-vehicle-trip-form [(open)]="formOpen" [trip]="formTrip()" [vehicleId]="vehicleId()" />
+<framework-vehicle-trip-detail
+  [(open)]="detailOpen"
+  [tripId]="detailId()"
+  [readOnly]="readOnly()"
+  (edit)="editFromDetail($event)"
+  (voidTrip)="voidFromDetail($event)"
+/>
+<framework-vehicle-gpx-import [(open)]="importOpen" [vehicleId]="vehicleId()" />
+<framework-vehicle-void-dialog
+  [(open)]="voidOpen"
+  [title]="voidTitle"
+  [message]="voidMessage"
+  [busy]="mutating()"
+  [error]="mutationError()"
+  (confirmed)="runVoid($event)"
+/>

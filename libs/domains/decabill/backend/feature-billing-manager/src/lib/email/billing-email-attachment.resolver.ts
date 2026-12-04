@@ -5,7 +5,7 @@ import { Injectable, Optional } from '@nestjs/common';
 import { CollectionCasesRepository, DunningNoticesRepository } from '../dunning/repositories/dunning.repositories';
 import { OffersRepository } from '../offers/repositories/offers.repository';
 import { OfferPdfService } from '../offers/services/offer-pdf.service';
-import { ProjectTimeReportPdfService } from '../projects/services/project-time-report-pdf.service';
+import { ProjectEffortReportPdfService } from '../projects/services/project-effort-report-pdf.service';
 import { InvoiceCreditDocumentsRepository } from '../repositories/invoice-credit-documents.repository';
 import { InvoiceVoidDocumentsRepository } from '../repositories/invoice-void-documents.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
@@ -15,7 +15,7 @@ type AttachmentSource = 'invoice' | 'offer' | 'dunning_notice' | 'collection_cas
 
 /**
  * Resolves email PDF attachments only after verifying the storage key belongs to
- * a tenant-scoped invoice, void, or credit document (or its time report), to a tenant-scoped, non-draft offer, to a
+ * a tenant-scoped invoice, void, or credit document (or its effort report), to a tenant-scoped, non-draft offer, to a
  * dunning notice or to a collection case file (each read from its own storage area).
  * Offer PDFs live in their own storage area and are read from there.
  */
@@ -23,7 +23,7 @@ type AttachmentSource = 'invoice' | 'offer' | 'dunning_notice' | 'collection_cas
 export class BillingEmailAttachmentResolver implements EmailAttachmentResolver {
   constructor(
     private readonly invoicePdfService: InvoicePdfService,
-    private readonly timeReportPdfService: ProjectTimeReportPdfService,
+    private readonly effortReportPdfService: ProjectEffortReportPdfService,
     private readonly invoicesRepository: InvoicesRepository,
     private readonly voidDocumentsRepository: InvoiceVoidDocumentsRepository,
     private readonly creditDocumentsRepository: InvoiceCreditDocumentsRepository,
@@ -65,15 +65,16 @@ export class BillingEmailAttachmentResolver implements EmailAttachmentResolver {
       return await this.offerPdfService.readPdf(ref.storageKey);
     }
 
-    if (ref.filename.startsWith('time-report-')) {
-      return await this.timeReportPdfService.readPdf(ref.storageKey);
+    // `time-report-` = emails queued before the rename to effort reports.
+    if (ref.filename.startsWith('effort-report-') || ref.filename.startsWith('time-report-')) {
+      return await this.effortReportPdfService.readPdf(ref.storageKey);
     }
 
     return await this.invoicePdfService.readPdf(ref.storageKey);
   }
 
   private async resolveAuthorizedSource(storageKey: string): Promise<AttachmentSource | null> {
-    if (await this.invoicesRepository.existsAuthorizedByPdfOrTimeReportStorageKey(storageKey)) {
+    if (await this.invoicesRepository.existsAuthorizedByPdfOrEffortReportStorageKey(storageKey)) {
       return 'invoice';
     }
 

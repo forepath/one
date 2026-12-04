@@ -4,11 +4,11 @@ describe('BillingEmailAttachmentResolver', () => {
   const invoicePdfService = {
     readPdf: jest.fn(),
   };
-  const timeReportPdfService = {
+  const effortReportPdfService = {
     readPdf: jest.fn(),
   };
   const invoicesRepository = {
-    existsAuthorizedByPdfOrTimeReportStorageKey: jest.fn(),
+    existsAuthorizedByPdfOrEffortReportStorageKey: jest.fn(),
   };
   const voidDocumentsRepository = {
     existsAuthorizedByPdfStorageKey: jest.fn(),
@@ -18,7 +18,7 @@ describe('BillingEmailAttachmentResolver', () => {
   };
   const resolver = new BillingEmailAttachmentResolver(
     invoicePdfService as never,
-    timeReportPdfService as never,
+    effortReportPdfService as never,
     invoicesRepository as never,
     voidDocumentsRepository as never,
     creditDocumentsRepository as never,
@@ -26,7 +26,7 @@ describe('BillingEmailAttachmentResolver', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    invoicesRepository.existsAuthorizedByPdfOrTimeReportStorageKey.mockResolvedValue(false);
+    invoicesRepository.existsAuthorizedByPdfOrEffortReportStorageKey.mockResolvedValue(false);
     voidDocumentsRepository.existsAuthorizedByPdfStorageKey.mockResolvedValue(false);
     creditDocumentsRepository.existsAuthorizedByPdfStorageKey.mockResolvedValue(false);
   });
@@ -34,26 +34,41 @@ describe('BillingEmailAttachmentResolver', () => {
   it('resolves invoice pdf attachments after tenant authorization', async () => {
     const content = Buffer.from('invoice');
 
-    invoicesRepository.existsAuthorizedByPdfOrTimeReportStorageKey.mockResolvedValue(true);
+    invoicesRepository.existsAuthorizedByPdfOrEffortReportStorageKey.mockResolvedValue(true);
     invoicePdfService.readPdf.mockResolvedValue(content);
 
     const result = await resolver.resolve([{ storageKey: 'inv/key.pdf', filename: 'INV-1.pdf' }]);
 
-    expect(invoicesRepository.existsAuthorizedByPdfOrTimeReportStorageKey).toHaveBeenCalledWith('inv/key.pdf');
+    expect(invoicesRepository.existsAuthorizedByPdfOrEffortReportStorageKey).toHaveBeenCalledWith('inv/key.pdf');
     expect(invoicePdfService.readPdf).toHaveBeenCalledWith('inv/key.pdf');
-    expect(timeReportPdfService.readPdf).not.toHaveBeenCalled();
+    expect(effortReportPdfService.readPdf).not.toHaveBeenCalled();
     expect(result).toEqual([{ filename: 'INV-1.pdf', content }]);
   });
 
-  it('resolves time report attachments via ProjectTimeReportPdfService', async () => {
+  it('resolves effort report attachments via ProjectEffortReportPdfService', async () => {
+    const content = Buffer.from('effort');
+
+    invoicesRepository.existsAuthorizedByPdfOrEffortReportStorageKey.mockResolvedValue(true);
+    effortReportPdfService.readPdf.mockResolvedValue(content);
+
+    const result = await resolver.resolve([
+      { storageKey: 'sub/inv-effort-report.pdf', filename: 'effort-report-INV-2.pdf' },
+    ]);
+
+    expect(effortReportPdfService.readPdf).toHaveBeenCalledWith('sub/inv-effort-report.pdf');
+    expect(invoicePdfService.readPdf).not.toHaveBeenCalled();
+    expect(result).toEqual([{ filename: 'effort-report-INV-2.pdf', content }]);
+  });
+
+  it('still resolves time report attachments of emails queued before the rename', async () => {
     const content = Buffer.from('time');
 
-    invoicesRepository.existsAuthorizedByPdfOrTimeReportStorageKey.mockResolvedValue(true);
-    timeReportPdfService.readPdf.mockResolvedValue(content);
+    invoicesRepository.existsAuthorizedByPdfOrEffortReportStorageKey.mockResolvedValue(true);
+    effortReportPdfService.readPdf.mockResolvedValue(content);
 
     const result = await resolver.resolve([{ storageKey: 'time/key.pdf', filename: 'time-report-INV-1.pdf' }]);
 
-    expect(timeReportPdfService.readPdf).toHaveBeenCalledWith('time/key.pdf');
+    expect(effortReportPdfService.readPdf).toHaveBeenCalledWith('time/key.pdf');
     expect(invoicePdfService.readPdf).not.toHaveBeenCalled();
     expect(result).toEqual([{ filename: 'time-report-INV-1.pdf', content }]);
   });
@@ -84,13 +99,13 @@ describe('BillingEmailAttachmentResolver', () => {
     );
 
     expect(invoicePdfService.readPdf).not.toHaveBeenCalled();
-    expect(timeReportPdfService.readPdf).not.toHaveBeenCalled();
+    expect(effortReportPdfService.readPdf).not.toHaveBeenCalled();
   });
 
   it('resolves mixed attachment lists in order', async () => {
-    invoicesRepository.existsAuthorizedByPdfOrTimeReportStorageKey.mockResolvedValue(true);
+    invoicesRepository.existsAuthorizedByPdfOrEffortReportStorageKey.mockResolvedValue(true);
     invoicePdfService.readPdf.mockResolvedValue(Buffer.from('inv'));
-    timeReportPdfService.readPdf.mockResolvedValue(Buffer.from('time'));
+    effortReportPdfService.readPdf.mockResolvedValue(Buffer.from('time'));
 
     const result = await resolver.resolve([
       { storageKey: 'a.pdf', filename: 'INV-1.pdf' },
@@ -108,7 +123,7 @@ describe('BillingEmailAttachmentResolver', () => {
     const offerPdfService = { readPdf: jest.fn() };
     const withOffers = new BillingEmailAttachmentResolver(
       invoicePdfService as never,
-      timeReportPdfService as never,
+      effortReportPdfService as never,
       invoicesRepository as never,
       voidDocumentsRepository as never,
       creditDocumentsRepository as never,

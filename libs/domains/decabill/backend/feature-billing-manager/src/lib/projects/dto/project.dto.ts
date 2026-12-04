@@ -1,6 +1,7 @@
 import { Type } from 'class-transformer';
 import {
   IsArray,
+  IsBoolean,
   IsDateString,
   IsEnum,
   IsNumber,
@@ -67,6 +68,24 @@ export class CreateAdminProjectDto {
   @Min(0.01)
   @Max(99_999_999)
   priceLimitNet?: number | null;
+
+  /** Billable travel: net price per kilometre (`null` = travel distance is not charged). */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 4 })
+  @Min(0)
+  @Max(99_999_999)
+  travelPricePerKmNet?: number | null;
+
+  /** Billable travel: net price per hour driven (`null` = driving time is not charged). */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 4 })
+  @Min(0)
+  @Max(99_999_999)
+  travelPricePerHourNet?: number | null;
 }
 
 export class UpdateAdminProjectDto {
@@ -118,6 +137,24 @@ export class UpdateAdminProjectDto {
   @Min(0.01)
   @Max(99_999_999)
   priceLimitNet?: number | null;
+
+  /** Billable travel: net price per kilometre (`null` = travel distance is not charged). */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 4 })
+  @Min(0)
+  @Max(99_999_999)
+  travelPricePerKmNet?: number | null;
+
+  /** Billable travel: net price per hour driven (`null` = driving time is not charged). */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 4 })
+  @Min(0)
+  @Max(99_999_999)
+  travelPricePerHourNet?: number | null;
 }
 
 export class ProjectResponseDto {
@@ -132,6 +169,10 @@ export class ProjectResponseDto {
   priceLimitNet!: number | null;
   targetHours?: number | null;
   currency!: string;
+  /** Net price per kilometre of billable business trips; null = not charged. */
+  travelPricePerKmNet!: number | null;
+  /** Net price per hour driven; null = not charged. */
+  travelPricePerHourNet!: number | null;
   createdAt!: Date;
   updatedAt!: Date;
 }
@@ -139,6 +180,9 @@ export class ProjectResponseDto {
 export class ProjectListItemDto extends ProjectResponseDto {
   unbilledMinutes!: number;
   openBillableAmountNet!: number;
+  /** Unbilled billable trips (distance / driving time); null when the project charges no travel. */
+  unbilledTravelKm!: number | null;
+  unbilledTravelMinutes!: number | null;
 }
 
 export class AdminProjectListItemDto extends ProjectListItemDto {
@@ -179,6 +223,15 @@ export class ProjectSummaryResponseDto {
   doneTicketCount!: number;
   milestoneCount!: number;
   openMilestoneCount!: number;
+  /** Business trips on the project (vehicle logbook): distance and driving time, all / unbilled. */
+  totalTravelKm?: number;
+  totalTravelMinutes?: number;
+  unbilledTravelKm?: number;
+  unbilledTravelMinutes?: number;
+  unbilledTripCount?: number;
+  /** Unbilled travel at the project's travel prices (also included in `openBillableAmountNet`). */
+  openTravelAmountNet?: number;
+  billedTravelAmountNet?: number;
 }
 
 export class BillProjectTimeResponseDto {
@@ -187,6 +240,11 @@ export class BillProjectTimeResponseDto {
   invoiceNumber?: string;
   billedMinutes!: number;
   amountNet!: number;
+  /** Billed business trips (bill effort). */
+  billedTripCount?: number;
+  travelKm?: number;
+  travelMinutes?: number;
+  travelAmountNet?: number;
 }
 
 export class BillProjectTimeDto {
@@ -217,12 +275,22 @@ export class BillProjectTimeDto {
   @IsOptionalDocumentNote()
   note?: string | null;
 
-  /** Email the invoice (with time report) to the customer right away. Default `true`; `false` bills silently. */
+  /** Email the invoice (with effort report) to the customer right away. Default `true`; `false` bills silently. */
   @IsOptionalNotifyFlag()
   notifyCustomer?: boolean;
+
+  /** Bill the unbilled time entries of the range (default `true`). */
+  @IsOptional()
+  @IsBoolean()
+  includeTime?: boolean;
+
+  /** Bill the unbilled business trips of the range at the project's travel prices (default `true`). */
+  @IsOptional()
+  @IsBoolean()
+  includeTravel?: boolean;
 }
 
-export class ProjectTimeReportRequestDto {
+export class ProjectEffortReportRequestDto {
   @IsDateString()
   from!: string;
 
@@ -238,4 +306,6 @@ export class ProjectUnbilledTimeBoundsDto {
   from?: Date | null;
   to?: Date | null;
   entryCount!: number;
+  /** Unbilled billable trips (only when the project has a travel price); `from` / `to` cover them too. */
+  tripCount?: number;
 }

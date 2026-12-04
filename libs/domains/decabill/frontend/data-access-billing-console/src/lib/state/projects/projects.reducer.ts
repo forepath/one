@@ -4,6 +4,7 @@ import { BILLING_LIST_PAGE_SIZE, billingPageWindow } from '../../constants/list-
 import type {
   AdminProjectDetailResponse,
   AdminProjectListItem,
+  BillProjectTimeResponse,
   ProjectListItem,
   ProjectResponse,
   ProjectSummaryResponse,
@@ -59,6 +60,8 @@ export interface ProjectsState {
   updating: boolean;
   deleting: boolean;
   billing: boolean;
+  /** Result of the last successful bill effort run (time and travel billed), shown as success message. */
+  lastBillResult: BillProjectTimeResponse | null;
   error: string | null;
   /** Replace-page paging of the customer list: server total, 1-based page and its size. */
   total: number;
@@ -87,6 +90,7 @@ export const initialProjectsState: ProjectsState = {
   updating: false,
   deleting: false,
   billing: false,
+  lastBillResult: null,
   error: null,
   total: 0,
   page: 1,
@@ -177,6 +181,7 @@ export const projectsReducer = createReducer(
   on(loadProjectDetail, loadAdminProjectDetail, (state) => ({
     ...state,
     loadingDetail: true,
+    lastBillResult: null,
     error: null,
   })),
   on(loadProjectDetailSuccess, (state, { project }) => ({
@@ -226,8 +231,8 @@ export const projectsReducer = createReducer(
     selectedProject: state.selectedProject?.id === projectId ? null : state.selectedProject,
   })),
   on(deleteAdminProjectFailure, (state, { error }) => ({ ...state, deleting: false, error })),
-  on(billProjectTime, (state) => ({ ...state, billing: true, error: null })),
-  on(billProjectTimeSuccess, (state) => ({ ...state, billing: false })),
+  on(billProjectTime, (state) => ({ ...state, billing: true, lastBillResult: null, error: null })),
+  on(billProjectTimeSuccess, (state, { result }) => ({ ...state, billing: false, lastBillResult: result })),
   on(billProjectTimeFailure, (state, { error }) => ({ ...state, billing: false, error })),
   on(clearProjectsError, (state) => ({ ...state, error: null })),
 );

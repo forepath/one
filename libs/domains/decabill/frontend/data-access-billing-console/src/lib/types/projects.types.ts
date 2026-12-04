@@ -17,6 +17,10 @@ export interface ProjectResponse {
   /** Maximum price (`capped`) or fixed price (`fixed`), net; null for `hourly`. */
   priceLimitNet: number | null;
   targetHours?: number | null;
+  /** Billable travel: net price per kilometre (`null` = distance is not charged). */
+  travelPricePerKmNet?: number | null;
+  /** Billable travel: net price per hour driven (`null` = driving time is not charged). */
+  travelPricePerHourNet?: number | null;
   currency: string;
   createdAt: string;
   updatedAt: string;
@@ -25,6 +29,9 @@ export interface ProjectResponse {
 export interface ProjectListItem extends ProjectResponse {
   unbilledMinutes: number;
   openBillableAmountNet: number;
+  /** Unbilled billable trips; null when the project charges no travel. */
+  unbilledTravelKm?: number | null;
+  unbilledTravelMinutes?: number | null;
 }
 
 export interface PaginatedProjectsResponse {
@@ -65,6 +72,14 @@ export interface ProjectSummaryResponse {
   doneTicketCount: number;
   milestoneCount: number;
   openMilestoneCount: number;
+  totalTravelKm?: number;
+  totalTravelMinutes?: number;
+  unbilledTravelKm?: number;
+  unbilledTravelMinutes?: number;
+  unbilledTripCount?: number;
+  /** Unbilled travel at the project's travel prices (also included in `openBillableAmountNet`). */
+  openTravelAmountNet?: number;
+  billedTravelAmountNet?: number;
 }
 
 export interface AdminProjectDetailResponse extends AdminProjectListItem {
@@ -80,6 +95,9 @@ export interface CreateAdminProjectDto {
   pricingModel?: ProjectPricingModel;
   priceLimitNet?: number | null;
   targetHours?: number | null;
+  /** Locked after travel was billed. */
+  travelPricePerKmNet?: number | null;
+  travelPricePerHourNet?: number | null;
   currency?: string;
 }
 
@@ -92,6 +110,9 @@ export interface UpdateAdminProjectDto {
   pricingModel?: ProjectPricingModel;
   priceLimitNet?: number | null;
   targetHours?: number | null;
+  /** Locked after travel was billed. */
+  travelPricePerKmNet?: number | null;
+  travelPricePerHourNet?: number | null;
   currency?: string;
 }
 
@@ -101,6 +122,10 @@ export interface BillProjectTimeResponse {
   invoiceNumber?: string;
   billedMinutes: number;
   amountNet: number;
+  billedTripCount?: number;
+  travelKm?: number;
+  travelMinutes?: number;
+  travelAmountNet?: number;
 }
 
 export interface BillProjectTimeDto {
@@ -112,11 +137,15 @@ export interface BillProjectTimeDto {
   lineItems?: ManualInvoiceLineItemDto[];
   /** Optional document note printed on the project invoice. */
   note?: string | null;
-  /** Email the invoice (with time report) right away (server default `true`). */
+  /** Email the invoice (with effort report) right away (server default `true`). */
   notifyCustomer?: boolean;
+  /** Bill the unbilled time entries of the range (server default `true`). */
+  includeTime?: boolean;
+  /** Bill the unbilled business trips of the range at the project's travel prices (server default `true`). */
+  includeTravel?: boolean;
 }
 
-export interface ProjectTimeReportRequestDto {
+export interface ProjectEffortReportRequestDto {
   from: string;
   to: string;
   unbilledOnly?: boolean;
@@ -126,6 +155,41 @@ export interface ProjectUnbilledTimeBoundsResponse {
   from?: string | null;
   to?: string | null;
   entryCount: number;
+  /** Unbilled billable trips (only when the project has a travel price); `from` / `to` cover them too. */
+  tripCount?: number;
+}
+
+/** Business trip of a project (customer view: no driver, no GPS track). */
+export interface ProjectTripResponse {
+  id: string;
+  startedAt: string;
+  endedAt: string;
+  durationMinutes: number;
+  distanceKm: number;
+  startAddress: string | null;
+  endAddress: string | null;
+  purpose: string | null;
+  licensePlate: string | null;
+  billedAt: string | null;
+  invoiceId: string | null;
+}
+
+/** Business trip of a project in the admin logbook (subset of the admin vehicle trip response). */
+export interface AdminProjectTripResponse extends ProjectTripResponse {
+  vehicleId: string;
+  sequence: number;
+  status: string;
+  driverName: string | null;
+  billable: boolean;
+  invoiceNumber: string | null;
+  billedAmountNet: number | null;
+}
+
+export interface PaginatedProjectTripsResponse<T extends ProjectTripResponse = ProjectTripResponse> {
+  items: T[];
+  total: number;
+  limit: number;
+  offset: number;
 }
 
 export interface AdminProjectsListParams extends ListParams {

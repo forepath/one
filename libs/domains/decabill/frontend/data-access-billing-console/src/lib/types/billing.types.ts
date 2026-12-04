@@ -1301,7 +1301,7 @@ export interface InvoiceResponse {
   canDownload: boolean;
   canPreview: boolean;
   canDownloadVoidDocument?: boolean;
-  canDownloadTimeReport?: boolean;
+  canDownloadEffortReport?: boolean;
   voidDocumentNumber?: string | null;
   autoPaymentStatus?: string | null;
   /** Open balance above zero but below the minimum payable amount (EUR; other currencies at today's rate). */
@@ -1359,7 +1359,7 @@ export interface InvoiceDetailResponse {
   canDownload: boolean;
   canPreview: boolean;
   canDownloadVoidDocument?: boolean;
-  canDownloadTimeReport?: boolean;
+  canDownloadEffortReport?: boolean;
   voidDocumentNumber?: string | null;
   /** Open balance above zero but below the minimum payable amount (EUR; other currencies at today's rate). */
   belowMinimumPayment?: boolean;

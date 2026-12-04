@@ -115,7 +115,7 @@ export class SpoolExportArchiveService {
   }
 }
 
-/** `print.invoice_document`: invoice PDF, credit note, time report or e-invoice XML (same sources as the GET routes). */
+/** `print.invoice_document`: invoice PDF, credit note, effort report or e-invoice XML (same sources as the GET routes). */
 @Injectable()
 export class InvoiceDocumentSpoolHandler implements SpoolKindHandler {
   readonly kind = SpoolJobKind.INVOICE_DOCUMENT;
@@ -145,13 +145,13 @@ export class InvoiceDocumentSpoolHandler implements SpoolKindHandler {
             contentType: PDF,
           },
         };
-      case 'time_report':
+      case 'effort_report':
         return {
           output: {
             content: await permanentOnMissing(
-              this.invoiceService.getTimeReportPdfBuffer(invoiceId, invoice.subscriptionId),
+              this.invoiceService.getEffortReportPdfBuffer(invoiceId, invoice.subscriptionId),
             ),
-            fileName: safeFileName(`time-report-${number}.pdf`),
+            fileName: safeFileName(`effort-report-${number}.pdf`),
             contentType: PDF,
           },
         };

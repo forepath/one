@@ -26,6 +26,7 @@ export type AccountingSourceType =
   | 'processor_transaction'
   | 'inventory_movement'
   | 'fixed_asset'
+  | 'vehicle_fuel'
   | 'vat_return'
   | 'fiscal_year'
   | 'manual'
@@ -47,7 +48,10 @@ export type AccountingLinkType =
   | 'subscription'
   | 'stored_file'
   | 'vat_return'
-  | 'journal_entry';
+  | 'journal_entry'
+  | 'vehicle'
+  | 'vehicle_fuel_entry'
+  | 'vehicle_accident';
 export type AccountingLinkRole = 'source' | 'receipt' | 'settles' | 'related';
 export type AccountingTaxCodeKind = 'output' | 'input' | 'reverse_charge' | 'exempt';
 export type AccountingCounterpartyType = 'customer' | 'supplier';

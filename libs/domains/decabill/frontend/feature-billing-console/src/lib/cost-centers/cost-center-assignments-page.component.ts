@@ -46,6 +46,7 @@ const TARGET_ICONS: Record<CostCenterAssignmentTarget, string> = {
   project: 'kanban',
   inventory_article: 'box-seam',
   supplier: 'truck',
+  vehicle: 'car-front',
 };
 
 @Component({
@@ -78,7 +79,9 @@ export class CostCenterAssignmentsPageComponent implements OnInit {
   private readonly facade = inject(CostCentersFacade);
   private readonly route = inject(ActivatedRoute);
 
-  readonly pageTitle = $localize`:@@featureCostCenterAssignments-title:Assignments`;
+  /** Stable main title of the cost accounting section (the tabs name the page). */
+  readonly pageTitle = $localize`:@@featureCostCenters-title:Cost accounting`;
+  readonly tableTitle = $localize`:@@featureCostCenterAssignments-title:Assignments`;
   readonly searchPlaceholder = $localize`:@@featureCostCenterAssignments-search:Search`;
   readonly noneLabel = $localize`:@@featureCostCenterAssignments-typeahead:Search cost center`;
   readonly targets = COST_CENTER_ASSIGNMENT_TARGETS;

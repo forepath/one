@@ -56,6 +56,11 @@ The bulb and the sidebar are shown to admins and managers in both console modes 
 | Inventory       | `decabill.inventory.low_stock`                | Active articles at or below their reorder point                                                                   | all    |
 | Cost accounting | `decabill.cost_centers.no_default`            | Cost centers exist but none is the default, so bookings without an assignment stay unassigned                     | all    |
 | Cost accounting | `decabill.cost_centers.unassigned`            | Documents of the last 90 days booked without a cost center (one item per document)                                | all    |
+| Fleet           | `decabill.vehicles.maintenance_overdue`       | Active maintenance items of non-disposed vehicles past their due date or odometer reading                         | all    |
+| Fleet           | `decabill.vehicles.maintenance_due`           | Active maintenance items within their lead days / km                                                              | all    |
+| Fleet           | `decabill.vehicles.licence_check_due`         | Drivers whose latest licence check is due within 14 days, overdue, or not `valid`                                 | all    |
+| Fleet           | `decabill.vehicles.trips_incomplete`          | Logbook entries missing mandatory fields (`incomplete`, e.g. imported)                                            | all    |
+| Fleet           | `decabill.vehicles.accidents_open`            | Accidents not `closed` (info)                                                                                     | all    |
 | Accounting      | `decabill.accounting.unbooked_documents`      | Issued / voided documents since the bookkeeping start date without a journal entry                                | all    |
 | Accounting      | `decabill.accounting.posting_issues`          | Unresolved posting issues                                                                                         | all    |
 | Accounting      | `decabill.accounting.bank_unmatched`          | Booked bank transactions without a match                                                                          | all    |

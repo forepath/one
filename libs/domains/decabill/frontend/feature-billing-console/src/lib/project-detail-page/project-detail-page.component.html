@@ -64,8 +64,19 @@
   @if (error$ | async; as err) {
     <fpc-alert flush variant="danger" [message]="err" />
   }
+  @if (isAdminView() && visibleBillResult(lastBillResult$ | async); as billResult) {
+    <fpc-alert
+      flush
+      variant="success"
+      [message]="billResultMessage(billResult)"
+      [dismissible]="true"
+      (closed)="dismissedBillResult.set(billResult)"
+      data-testid="project-bill-effort-result"
+    />
+  }
 
-  <fpc-summary-bar [columns]="5">
+  <!-- Unbilled travel always sits next to unbilled time (like the project lists). -->
+  <fpc-summary-bar [columns]="6">
     <fpc-summary-card icon="clock" [label]="trackedTimeLabel">
       <span fpcSummaryCardValue>
         @if (loadingSummary$ | async) {
@@ -110,6 +121,20 @@
           <fpc-spinner size="sm" />
         } @else if (summary$ | async; as summary) {
           {{ formatMinutes(summary.unbilledMinutes) }}
+        } @else {
+          <span class="text-body-secondary">-</span>
+        }
+      </span>
+    </fpc-summary-card>
+    <fpc-summary-card icon="car-front" [label]="unbilledTravelLabel" data-testid="project-travel-summary">
+      <span fpcSummaryCardValue>
+        @if (loadingSummary$ | async) {
+          <fpc-spinner size="sm" />
+        } @else if (summary$ | async; as summary) {
+          {{ formatKm(summary.unbilledTravelKm) }}
+          <span class="text-body-secondary customer-billing__summary-out-of">
+            / {{ formatMinutes(summary.unbilledTravelMinutes ?? 0) }}
+          </span>
         } @else {
           <span class="text-body-secondary">-</span>
         }
@@ -226,7 +251,7 @@
               data-testid="time-entries-bulk-result"
             />
           }
-          <!-- Table: State (billed) · Entry · date · time · duration; ⋮ Edit / Delete; bulk Delete. -->
+          <!-- Table: state (billed), entry, date, time, duration; row menu Edit / Delete; bulk Delete. -->
           <fpc-data-table
             class="flex-grow-1 min-h-0"
             [ariaLabel]="timeEntriesLabel"
@@ -252,35 +277,8 @@
           >
             @if (isAdminView()) {
               <ng-container ngProjectAs="[fpcDataTableToolbar]">
-                <fpc-button
-                  variant="dark"
-                  iconOnly
-                  (clicked)="openBillTimeModal()"
-                  [disabled]="
-                    (billing$ | async) === true ||
-                    billBoundsLoading() ||
-                    (loadingSummary$ | async) === true ||
-                    !hasUnbilledTime(summary$ | async)
-                  "
-                  i18n-title="@@featureProjectDetail-billTime"
-                  title="Bill unbilled time"
-                  i18n-ariaLabel="@@featureProjectDetail-billTime"
-                  ariaLabel="Bill unbilled time"
-                >
-                  <i class="bi bi-cash-coin" aria-hidden="true"></i>
-                </fpc-button>
-                <fpc-button
-                  variant="dark"
-                  iconOnly
-                  (clicked)="openTimeReportModal()"
-                  [disabled]="timeReportSaving() || timeReportBoundsLoading()"
-                  i18n-title="@@featureProjectDetail-timeReport"
-                  title="Time report"
-                  i18n-ariaLabel="@@featureProjectDetail-timeReport"
-                  ariaLabel="Time report"
-                >
-                  <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
-                </fpc-button>
+                <ng-container *ngTemplateOutlet="billEffortButton"></ng-container>
+                <ng-container *ngTemplateOutlet="effortReportButton"></ng-container>
                 <fpc-button
                   variant="primary"
                   iconOnly
@@ -319,6 +317,87 @@
             <ng-template fpcTableCell="date" let-row>{{ timeEntryStart(row) | fpcDate }}</ng-template>
           </fpc-data-table>
         </div>
+      }
+    </fpc-tab>
+    <fpc-tab id="travel" [label]="tabLabel('travel')">
+      @if (projectId) {
+        <div class="section__content-wrapper d-flex flex-column h-100">
+          <!-- Table: State (billed), date, vehicle, route, purpose, distance, duration; read-only (trips live in the logbook). -->
+          <fpc-data-table
+            class="flex-grow-1 min-h-0"
+            [ariaLabel]="tripsLabel"
+            [columns]="tripColumns"
+            [rows]="trips()"
+            paging="server"
+            [total]="tripsTotal()"
+            [(page)]="tripsPage"
+            [(pageSize)]="tripsPageSize"
+            persistKey="decabill-project-trips"
+            [loading]="tripsLoading()"
+            refreshable
+            (refresh)="reloadTrips()"
+            [error]="tripsError()"
+            [rowMenu]="tripRowMenu"
+            (rowAction)="onTripRowAction($event.row, $event.item.id)"
+            (rowActivate)="isAdminView() ? openTripForm($event) : null"
+            emptyIcon="car-front"
+            data-testid="project-trips"
+          >
+            @if (isAdminView()) {
+              <ng-container ngProjectAs="[fpcDataTableToolbar]">
+                <ng-container *ngTemplateOutlet="billEffortButton"></ng-container>
+                <ng-container *ngTemplateOutlet="effortReportButton"></ng-container>
+                <fpc-button
+                  variant="dark"
+                  iconOnly
+                  (clicked)="openTripsLogbook()"
+                  [title]="openLogbookLabel"
+                  [ariaLabel]="openLogbookLabel"
+                  data-testid="project-trips-logbook"
+                >
+                  <i class="bi bi-journal-text" aria-hidden="true"></i>
+                </fpc-button>
+                <fpc-button
+                  variant="primary"
+                  iconOnly
+                  (clicked)="openTripForm(null)"
+                  [title]="recordTripLabel"
+                  [ariaLabel]="recordTripLabel"
+                  data-testid="project-trip-create"
+                >
+                  <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                </fpc-button>
+              </ng-container>
+            }
+            <span fpcDataTableEmpty>
+              <fpc-empty-state
+                icon="car-front"
+                size="sm"
+                message="No business trips yet"
+                i18n-message="@@featureProjectDetail-tripsEmpty"
+              />
+            </span>
+            <ng-template fpcTableCell="date" let-row>{{ tripStart(row) | fpcDate }}</ng-template>
+          </fpc-data-table>
+        </div>
+        @if (isAdminView()) {
+          <!-- Business trips of this project, recorded with the fleet trip form (logbook rules apply). -->
+          <framework-vehicle-trip-form
+            [(open)]="tripFormOpen"
+            [trip]="tripFormTrip()"
+            [projectId]="projectId"
+            [projectName]="(selectedProject$ | async)?.name ?? null"
+            (saved)="onTripSaved()"
+          />
+          <framework-vehicle-void-dialog
+            [(open)]="tripVoidOpen"
+            [title]="tripVoidTitle"
+            [message]="tripVoidMessage"
+            [busy]="tripVoiding()"
+            [error]="tripVoidError()"
+            (confirmed)="voidTrip($event)"
+          />
+        }
       }
     </fpc-tab>
   </fpc-tab-group>
@@ -409,12 +488,41 @@
   }
 </fpc-confirm-dialog>
 
-<fpc-modal
-  [(open)]="billTimeModalOpen"
-  size="lg"
-  i18n-title="@@featureProjectDetail-billTimeTitle"
-  title="Bill unbilled time"
->
+<!-- Effort report (work and travel of the range), in the Work and Travel toolbars. -->
+<ng-template #effortReportButton>
+  <fpc-button
+    variant="dark"
+    iconOnly
+    (clicked)="openEffortReportModal()"
+    [disabled]="effortReportSaving() || effortReportBoundsLoading()"
+    [title]="effortReportLabel"
+    [ariaLabel]="effortReportLabel"
+    data-testid="project-effort-report"
+  >
+    <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+  </fpc-button>
+</ng-template>
+
+<ng-template #billEffortButton>
+  <fpc-button
+    variant="dark"
+    iconOnly
+    (clicked)="openBillTimeModal()"
+    [disabled]="
+      (billing$ | async) === true ||
+      billBoundsLoading() ||
+      (loadingSummary$ | async) === true ||
+      !hasUnbilledEffort(summary$ | async)
+    "
+    [title]="billEffortLabel"
+    [ariaLabel]="billEffortLabel"
+    data-testid="project-bill-effort"
+  >
+    <i class="bi bi-cash-coin" aria-hidden="true"></i>
+  </fpc-button>
+</ng-template>
+
+<fpc-modal [(open)]="billTimeModalOpen" size="lg" [title]="billEffortLabel">
   @if (billBoundsLoading()) {
     <div class="d-flex justify-content-center py-3">
       <fpc-spinner
@@ -443,12 +551,31 @@
         required
       />
     </fpc-form-field>
-    <p class="form-text mb-3" i18n="@@featureProjectDetail-billTimeRangeHint">
-      Only entries fully within the range are included.
+    <p class="form-text mb-3" i18n="@@featureProjectDetail-billEffortRangeHint">
+      Only time entries and trips fully within the range are included.
     </p>
-    @if (billBoundsEntryCount() === 0) {
-      <p class="text-body-secondary small mb-3" i18n="@@featureProjectDetail-billTimeNoUnbilled">
-        No unbilled time entries to bill.
+    <p class="text-body-secondary small mb-3" data-testid="project-bill-effort-bounds">{{ billBoundsHint() }}</p>
+    <fpc-form-switch
+      switchId="billEffortIncludeTime"
+      name="billEffortIncludeTime"
+      [(ngModel)]="billIncludeTime"
+      i18n-label="@@featureProjectDetail-billEffortIncludeTime"
+      label="Include time"
+      data-testid="project-bill-include-time"
+    />
+    @if (billHasTravelPrice()) {
+      <fpc-form-switch
+        switchId="billEffortIncludeTravel"
+        name="billEffortIncludeTravel"
+        [(ngModel)]="billIncludeTravel"
+        i18n-label="@@featureProjectDetail-billEffortIncludeTravel"
+        label="Include travel"
+        data-testid="project-bill-include-travel"
+      />
+    }
+    @if (!hasBillableSelection()) {
+      <p class="text-body-secondary small mt-2 mb-3" i18n="@@featureProjectDetail-billEffortNothing">
+        Nothing to bill: no unbilled time entries or trips are selected.
       </p>
     }
     @if (billPricingModel() === 'fixed') {
@@ -487,8 +614,8 @@
       />
     </fpc-form-field>
     <h6 class="mb-2" i18n="@@featureProjectDetail-billTimeAdditionalLines">Additional line items (optional)</h6>
-    <p class="form-text fpc-form-text--wrap" i18n="@@featureProjectDetail-billTimeAdditionalLinesHint">
-      Unbilled time is billed as the first invoice line. Add extra lines here if needed.
+    <p class="form-text fpc-form-text--wrap" i18n="@@featureProjectDetail-billEffortAdditionalLinesHint">
+      Unbilled work and travel are billed as the first invoice lines. Add extra lines here if needed.
     </p>
     @for (line of billCustomLineItems; track $index; let i = $index) {
       <ng-container
@@ -539,7 +666,7 @@
       [disabled]="
         (billing$ | async) === true ||
         billBoundsLoading() ||
-        billBoundsEntryCount() === 0 ||
+        !hasBillableSelection() ||
         !isBillTimeFormValid() ||
         !hasValidBillTimeCustomLineItems()
       "
@@ -550,61 +677,61 @@
   </div>
 </fpc-modal>
 
-<fpc-modal [(open)]="timeReportModalOpen" i18n-title="@@featureProjectDetail-timeReportTitle" title="Time report">
-  @if (timeReportBoundsLoading()) {
+<fpc-modal [(open)]="effortReportModalOpen" [title]="effortReportLabel">
+  @if (effortReportBoundsLoading()) {
     <div class="d-flex justify-content-center py-3">
       <fpc-spinner
         variant="primary"
         size="sm"
-        i18n-label="@@featureProjectDetail-timeReportLoading"
+        i18n-label="@@featureProjectDetail-effortReportLoading"
         label="Loading range..."
       />
     </div>
   } @else {
     <fpc-form-field
-      forId="timeReportFrom"
-      i18n-label="@@featureProjectDetail-timeReportFromLabel"
+      forId="effortReportFrom"
+      i18n-label="@@featureProjectDetail-effortReportFromLabel"
       label="From"
       required
     >
       <fpc-form-control
-        controlId="timeReportFrom"
+        controlId="effortReportFrom"
         inputType="datetime-local"
-        [(ngModel)]="timeReportFormFrom"
-        name="timeReportFrom"
+        [(ngModel)]="effortReportFormFrom"
+        name="effortReportFrom"
         required
       />
     </fpc-form-field>
-    <fpc-form-field forId="timeReportTo" i18n-label="@@featureProjectDetail-timeReportToLabel" label="To" required>
+    <fpc-form-field forId="effortReportTo" i18n-label="@@featureProjectDetail-effortReportToLabel" label="To" required>
       <fpc-form-control
-        controlId="timeReportTo"
+        controlId="effortReportTo"
         inputType="datetime-local"
-        [(ngModel)]="timeReportFormTo"
-        name="timeReportTo"
+        [(ngModel)]="effortReportFormTo"
+        name="effortReportTo"
         required
       />
     </fpc-form-field>
-    <p class="form-text mb-3" i18n="@@featureProjectDetail-timeReportRangeHint">
-      Only entries fully within the range are included.
+    <p class="form-text mb-3" i18n="@@featureProjectDetail-effortReportRangeHint">
+      Work and trips fully within the range are included.
     </p>
     <fpc-form-check
       class="mb-0"
-      checkId="timeReportUnbilledOnly"
-      [(ngModel)]="timeReportUnbilledOnly"
-      name="timeReportUnbilledOnly"
-      i18n-label="@@featureProjectDetail-timeReportUnbilledOnly"
+      checkId="effortReportUnbilledOnly"
+      [(ngModel)]="effortReportUnbilledOnly"
+      name="effortReportUnbilledOnly"
+      i18n-label="@@featureProjectDetail-effortReportUnbilledOnly"
       label="Only include unbilled positions"
     />
-    @if (timeReportError(); as err) {
+    @if (effortReportError(); as err) {
       <fpc-alert class="mt-3" variant="danger" [message]="err" />
     }
   }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"
-      (clicked)="submitTimeReport()"
-      [disabled]="timeReportSaving() || timeReportBoundsLoading() || !isTimeReportFormValid()"
-      i18n="@@featureProjectDetail-timeReportDownload"
+      (clicked)="submitEffortReport()"
+      [disabled]="effortReportSaving() || effortReportBoundsLoading() || !isEffortReportFormValid()"
+      i18n="@@featureProjectDetail-effortReportDownload"
     >
       Download
     </fpc-button>

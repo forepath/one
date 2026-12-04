@@ -234,7 +234,7 @@
         <source> Save </source>
         <target>Speichern</target>
       </trans-unit>
-      <trans-unit id="featureProjectDetail-timeReportDownload" datatype="html">
+      <trans-unit id="featureProjectDetail-effortReportDownload" datatype="html">
         <source> Download </source>
         <target>Herunterladen</target>
       </trans-unit>
@@ -4814,13 +4814,13 @@
         <source>Locked</source>
         <target>Gesperrt</target>
       </trans-unit>
-      <trans-unit id="featureProjectDetail-trackedTime" datatype="html">
-        <source>Tracked time</source>
-        <target>Erfasste Zeit</target>
+      <trans-unit id="featureProjectDetail-trackedWork" datatype="html">
+        <source>Tracked work</source>
+        <target>Erfasste Arbeit</target>
       </trans-unit>
-      <trans-unit id="featureProjectDetail-unbilledTime" datatype="html">
-        <source>Unbilled time</source>
-        <target>Nicht abgerechnete Zeit</target>
+      <trans-unit id="featureProjectDetail-unbilledWork" datatype="html">
+        <source>Unbilled work</source>
+        <target>Nicht abgerechnete Arbeit</target>
       </trans-unit>
       <trans-unit id="featureProjectDetail-openBillable" datatype="html">
         <source>Open billable</source>
@@ -4858,13 +4858,17 @@
         <source>Add</source>
         <target>Hinzufügen</target>
       </trans-unit>
-      <trans-unit id="featureProjectDetail-billTime" datatype="html">
-        <source>Bill unbilled time</source>
-        <target>Nicht abgerechnete Zeit abrechnen</target>
+      <trans-unit id="featureProjectDetail-effortReport" datatype="html">
+        <source>Effort report</source>
+        <target>Aufwandsbericht</target>
       </trans-unit>
-      <trans-unit id="featureProjectDetail-timeReport" datatype="html">
-        <source>Time report</source>
-        <target>Zeitbericht</target>
+      <trans-unit id="featureProjectDetail-effortReportRangeHint" datatype="html">
+        <source>Work and trips fully within the range are included.</source>
+        <target>Arbeit und Fahrten, die vollständig im Zeitraum liegen, werden berücksichtigt.</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-effortReportFailed" datatype="html">
+        <source>The effort report could not be generated.</source>
+        <target>Der Aufwandsbericht konnte nicht erstellt werden.</target>
       </trans-unit>
       <trans-unit id="featureProjectDetail-timeEntriesEmpty" datatype="html">
         <source>No time entries yet</source>
@@ -4902,10 +4906,6 @@
         <source> Delete this time entry (<x id="INTERPOLATION" equiv-text="{{ formatMinutes(entry.durationMinutes) }}"/>)? This cannot be undone. </source>
         <target>Diesen Zeiteintrag (<x id="INTERPOLATION" equiv-text="{{ formatMinutes(entry.durationMinutes) }}"/>) löschen? Diese Aktion kann nicht rückgängig gemacht werden.</target>
       </trans-unit>
-      <trans-unit id="featureProjectDetail-billTimeTitle" datatype="html">
-        <source>Bill unbilled time</source>
-        <target>Nicht abgerechnete Zeit abrechnen</target>
-      </trans-unit>
       <trans-unit id="featureProjectDetail-billTimeLoading" datatype="html">
         <source>Loading range...</source>
         <target>Zeitraum wird geladen...</target>
@@ -4918,14 +4918,6 @@
         <source>To</source>
         <target>Bis</target>
       </trans-unit>
-      <trans-unit id="featureProjectDetail-billTimeRangeHint" datatype="html">
-        <source> Only entries fully within the range are included. </source>
-        <target>Nur Einträge vollständig im Zeitraum werden berücksichtigt.</target>
-      </trans-unit>
-      <trans-unit id="featureProjectDetail-billTimeNoUnbilled" datatype="html">
-        <source> No unbilled time entries to bill. </source>
-        <target>Keine nicht abgerechneten Zeiteinträge zum Abrechnen.</target>
-      </trans-unit>
       <trans-unit id="featureProjectDetail-billTimeSubscription" datatype="html">
         <source>Subscription (optional)</source>
         <target>Abonnement (optional)</target>
@@ -4934,37 +4926,25 @@
         <source>Additional line items (optional)</source>
         <target>Zusätzliche Rechnungspositionen (optional)</target>
       </trans-unit>
-      <trans-unit id="featureProjectDetail-billTimeAdditionalLinesHint" datatype="html">
-        <source> Unbilled time is billed as the first invoice line. Add extra lines here if needed. </source>
-        <target>Nicht abgerechnete Zeit wird als erste Rechnungsposition abgerechnet. Fügen Sie hier bei Bedarf weitere Positionen hinzu.</target>
-      </trans-unit>
-      <trans-unit id="featureProjectDetail-timeReportTitle" datatype="html">
-        <source>Time report</source>
-        <target>Zeitbericht</target>
-      </trans-unit>
-      <trans-unit id="featureProjectDetail-timeReportLoading" datatype="html">
+      <trans-unit id="featureProjectDetail-effortReportLoading" datatype="html">
         <source>Loading range...</source>
         <target>Zeitraum wird geladen...</target>
       </trans-unit>
-      <trans-unit id="featureProjectDetail-timeReportFromLabel" datatype="html">
+      <trans-unit id="featureProjectDetail-effortReportFromLabel" datatype="html">
         <source>From</source>
         <target>Von</target>
       </trans-unit>
-      <trans-unit id="featureProjectDetail-timeReportToLabel" datatype="html">
+      <trans-unit id="featureProjectDetail-effortReportToLabel" datatype="html">
         <source>To</source>
         <target>Bis</target>
       </trans-unit>
-      <trans-unit id="featureProjectDetail-timeReportRangeHint" datatype="html">
-        <source> Only entries fully within the range are included. </source>
-        <target>Nur Einträge vollständig im Zeitraum werden berücksichtigt.</target>
-      </trans-unit>
-      <trans-unit id="featureProjectDetail-timeReportUnbilledOnly" datatype="html">
+      <trans-unit id="featureProjectDetail-effortReportUnbilledOnly" datatype="html">
         <source>Only include unbilled positions</source>
         <target>Nur nicht abgerechnete Positionen einbeziehen</target>
       </trans-unit>
-      <trans-unit id="featureProjectDetail-trackedTimeProgressAria" datatype="html">
-        <source>Tracked time progress</source>
-        <target>Fortschritt der erfassten Zeit</target>
+      <trans-unit id="featureProjectDetail-trackedWorkProgressAria" datatype="html">
+        <source>Tracked work progress</source>
+        <target>Fortschritt der erfassten Arbeit</target>
       </trans-unit>
       <trans-unit id="featureProjectDetail-tabBoard" datatype="html">
         <source>Board</source>
@@ -4973,10 +4953,6 @@
       <trans-unit id="featureProjectDetail-tabMilestones" datatype="html">
         <source>Milestones</source>
         <target>Meilensteine</target>
-      </trans-unit>
-      <trans-unit id="featureProjectDetail-tabTime" datatype="html">
-        <source>Time</source>
-        <target>Zeit</target>
       </trans-unit>
       <trans-unit id="featureProjectMilestoneSelect-clearSelectionAria" datatype="html">
         <source>Clear selected milestone</source>
@@ -7402,9 +7378,9 @@
         <source>Tracked hours are billed at the hourly rate until this total is reached.</source>
         <target>Erfasste Stunden werden zum Stundensatz abgerechnet, bis diese Summe erreicht ist.</target>
       </trans-unit>
-      <trans-unit id="featureProjects-pricingCappedCell" datatype="html">
-        <source><x id="rate" equiv-text="formatProjectHourlyRate(project.hourlyRateNet, project.currency)"/> · max <x id="limit" equiv-text="limit"/></source>
-        <target><x id="rate" equiv-text="formatProjectHourlyRate(project.hourlyRateNet, project.currency)"/> · max. <x id="limit" equiv-text="limit"/></target>
+      <trans-unit id="featureProjects-pricingLimitBadge" datatype="html">
+        <source>Max <x id="limit" equiv-text="limit"/></source>
+        <target>Max. <x id="limit" equiv-text="limit"/></target>
       </trans-unit>
       <trans-unit id="featureProjects-pricingFixedCell" datatype="html">
         <source>Fixed <x id="limit" equiv-text="limit"/></source>
@@ -7422,17 +7398,13 @@
         <source>Remaining of maximum price</source>
         <target>Verbleibend vom Höchstpreis</target>
       </trans-unit>
-      <trans-unit id="featureProjectDetail-billTimeAmountHint" datatype="html">
-        <source>Leave empty to bill the remaining fixed price (<x id="amount" equiv-text="this.formatRemainingPrice()"/>). Enter an amount to bill an instalment.</source>
-        <target>Leer lassen, um den verbleibenden Festpreis (<x id="amount" equiv-text="this.formatRemainingPrice()"/>) abzurechnen. Einen Betrag eingeben, um eine Rate abzurechnen.</target>
+      <trans-unit id="featureProjects-colUnbilledWork" datatype="html">
+        <source>Unbilled work</source>
+        <target>Nicht abgerechnete Arbeit</target>
       </trans-unit>
-      <trans-unit id="featureProjectDetail-billTimeCappedHint" datatype="html">
-        <source>Time is billed at the hourly rate up to the remaining maximum price (<x id="amount" equiv-text="this.formatRemainingPrice()"/>). Once it is used up, entries are marked as covered without an invoice.</source>
-        <target>Zeit wird zum Stundensatz bis zum verbleibenden Höchstpreis (<x id="amount" equiv-text="this.formatRemainingPrice()"/>) abgerechnet. Ist er ausgeschöpft, werden Einträge ohne Rechnung als abgegolten markiert.</target>
-      </trans-unit>
-      <trans-unit id="featureProjects-colUnbilledTime" datatype="html">
-        <source>Unbilled time</source>
-        <target>Nicht abgerechnete Zeit</target>
+      <trans-unit id="featureProjects-colUnbilledTravel" datatype="html">
+        <source>Unbilled travel</source>
+        <target>Nicht abgerechnete Fahrten</target>
       </trans-unit>
       <trans-unit id="featureProjects-colOpenAmount" datatype="html">
         <source>Open amount</source>
@@ -8586,9 +8558,9 @@
         <source>Download PDF</source>
         <target>PDF herunterladen</target>
       </trans-unit>
-      <trans-unit id="featureDataList-timeReport" datatype="html">
-        <source>Time report</source>
-        <target>Zeitbericht</target>
+      <trans-unit id="featureDataList-effortReport" datatype="html">
+        <source>Effort report</source>
+        <target>Aufwandsbericht</target>
       </trans-unit>
       <trans-unit id="featureDataList-voidPdf" datatype="html">
         <source>Void PDF</source>
@@ -11622,10 +11594,6 @@
         <source>Customer / supplier number or account no.</source>
         <target>Kunden-/Lieferantennummer oder Kontonr.</target>
       </trans-unit>
-      <trans-unit id="featureAccountingBanking-title" datatype="html">
-        <source>Banking</source>
-        <target>Bank</target>
-      </trans-unit>
       <trans-unit id="featureAccountingBanking-filters" datatype="html">
         <source>Filters</source>
         <target>Filter</target>
@@ -12086,10 +12054,6 @@
         <source>Book</source>
         <target>Buchen</target>
       </trans-unit>
-      <trans-unit id="featureAccountingJournal-title" datatype="html">
-        <source>Journal</source>
-        <target>Journal</target>
-      </trans-unit>
       <trans-unit id="featureAccountingJournal-statistics" datatype="html">
         <source>Statistics</source>
         <target>Statistik</target>
@@ -12285,10 +12249,6 @@
       <trans-unit id="featureAccountingOpenItems-notDue" datatype="html">
         <source>Not due</source>
         <target>Nicht fällig</target>
-      </trans-unit>
-      <trans-unit id="featureAccountingOpenItems-title" datatype="html">
-        <source>Open items</source>
-        <target>Offene Posten</target>
       </trans-unit>
       <trans-unit id="featureAccountingOpenItems-statistics" datatype="html">
         <source>Statistics</source>
@@ -12861,10 +12821,6 @@
       <trans-unit id="featureAccountingStatements-exportsHint" datatype="html">
         <source> Exports cover the period above. Statutory formats always include every tenant. </source>
         <target> Exporte umfassen den oben gewählten Zeitraum. Gesetzliche Formate enthalten immer alle Mandanten. </target>
-      </trans-unit>
-      <trans-unit id="featureAccountingStatements-title" datatype="html">
-        <source>Statements and exports</source>
-        <target>Abschlüsse und Exporte</target>
       </trans-unit>
       <trans-unit id="featureAccountingStatements-statement" datatype="html">
         <source>Statement</source>
@@ -13723,8 +13679,8 @@
         <target>Andernfalls können Sie die Gutschrift später über die Rechnung senden.</target>
       </trans-unit>
       <trans-unit id="featureAdminBilling-sendInvoiceMessage" datatype="html">
-        <source> The invoice is emailed to the customer with its PDF attached (and the time report of a project invoice). </source>
-        <target>Die Rechnung wird dem Kunden mit dem PDF im Anhang per E-Mail gesendet (bei Projektrechnungen zusätzlich mit dem Zeitnachweis).</target>
+        <source> The invoice is emailed to the customer with its PDF attached (and the effort report of a project invoice). </source>
+        <target>Die Rechnung wird dem Kunden mit dem PDF im Anhang per E-Mail gesendet (bei Projektrechnungen zusätzlich mit dem Aufwandsbericht).</target>
       </trans-unit>
       <trans-unit id="featureAdminBilling-sendCreditNoteMessage" datatype="html">
         <source> The credit note of this voided invoice is emailed to the customer with its PDF attached. </source>
@@ -15327,8 +15283,8 @@
         <target>Dokumentlogo</target>
       </trans-unit>
       <trans-unit id="featureBillingSettings-description-BILLING_DOCUMENT_LOGO" datatype="html">
-        <source>Printed at the top of invoices, credit notes, offers, time reports and inventory documents (PNG, JPEG, WebP or SVG, up to about 48 KB). Remove it to print no logo at this level.</source>
-        <target>Wird oben auf Rechnungen, Gutschriften, Angeboten, Zeitnachweisen und Lagerbelegen gedruckt (PNG, JPEG, WebP oder SVG, bis etwa 48 KB). Entfernen, damit auf dieser Ebene kein Logo gedruckt wird.</target>
+        <source>Printed at the top of invoices, credit notes, offers, effort reports and inventory documents (PNG, JPEG, WebP or SVG, up to about 48 KB). Remove it to print no logo at this level.</source>
+        <target>Wird oben auf Rechnungen, Gutschriften, Angeboten, Aufwandsberichten und Lagerbelegen gedruckt (PNG, JPEG, WebP oder SVG, bis etwa 48 KB). Entfernen, damit auf dieser Ebene kein Logo gedruckt wird.</target>
       </trans-unit>
       <trans-unit id="featureBillingSettings-title-BILLING_DOCUMENT_BRAND_COLOR" datatype="html">
         <source>Document brand color</source>
@@ -16318,9 +16274,9 @@
         <source>Inventory document</source>
         <target>Lagerbeleg</target>
       </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindTimeReport" datatype="html">
-        <source>Time report</source>
-        <target>Zeitnachweis</target>
+      <trans-unit id="featureAdminSpooler-kindEffortReport" datatype="html">
+        <source>Effort report</source>
+        <target>Aufwandsbericht</target>
       </trans-unit>
       <trans-unit id="featureAdminSpooler-targetDownload" datatype="html">
         <source>Download</source>
@@ -17870,10 +17826,6 @@
         <source>No overdue invoices.</source>
         <target>Keine überfälligen Rechnungen.</target>
       </trans-unit>
-      <trans-unit id="featureCostCenterAllocations-title" datatype="html">
-        <source>Allocations</source>
-        <target>Umlagen</target>
-      </trans-unit>
       <trans-unit id="featureCostCenterAllocations-keys" datatype="html">
         <source>Allocation keys</source>
         <target>Umlageschlüssel</target>
@@ -18189,10 +18141,6 @@
       <trans-unit id="featureCostCenterSelect-automatic" datatype="html">
         <source>Automatic (defaults)</source>
         <target>Automatisch (Standards)</target>
-      </trans-unit>
-      <trans-unit id="featureCostCenterStatistics-title" datatype="html">
-        <source>Cost accounting statistics</source>
-        <target>Statistiken der Kostenrechnung</target>
       </trans-unit>
       <trans-unit id="featureCostCenterStatistics-filters" datatype="html">
         <source>Filters</source>
@@ -19241,6 +19189,2658 @@
       <trans-unit id="featureCatalogPrices-badgeNoRate" datatype="html">
         <source><x id="currency" equiv-text="price.currency"/> no exchange rate</source>
         <target><x id="currency" equiv-text="price.currency"/> ohne Wechselkurs</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-travelPricePerKmLabel" datatype="html">
+        <source>Travel price per km (net)</source>
+        <target>Fahrtpreis pro km (netto)</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-travelPricePerKmHint" datatype="html">
+        <source>Optional. Leave empty to not charge the distance.</source>
+        <target>Optional. Leer lassen, um die Strecke nicht zu berechnen.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-travelPricePerHourLabel" datatype="html">
+        <source>Travel price per hour (net)</source>
+        <target>Fahrtpreis pro Stunde (netto)</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-travelPricePerHourHint" datatype="html">
+        <source>Optional. Leave empty to not charge the driving time.</source>
+        <target>Optional. Leer lassen, um die Fahrzeit nicht zu berechnen.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-travelPricesLockedHint" datatype="html">
+        <source>Travel prices cannot be changed after travel was billed.</source>
+        <target>Fahrtpreise können nicht mehr geändert werden, nachdem Fahrten abgerechnet wurden.</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-unbilledTravel" datatype="html">
+        <source>Unbilled travel</source>
+        <target>Nicht abgerechnete Fahrten</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-billEffort" datatype="html">
+        <source>Bill effort</source>
+        <target>Aufwand abrechnen</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-openLogbook" datatype="html">
+        <source>Open in the logbook</source>
+        <target>Im Fahrtenbuch öffnen</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-trips" datatype="html">
+        <source>Business trips</source>
+        <target>Dienstfahrten</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-colVehicle" datatype="html">
+        <source>Vehicle</source>
+        <target>Fahrzeug</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-colRoute" datatype="html">
+        <source>Route</source>
+        <target>Strecke</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-colPurpose" datatype="html">
+        <source>Purpose</source>
+        <target>Zweck</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-colDistance" datatype="html">
+        <source>Distance</source>
+        <target>Entfernung</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-tabTravel" datatype="html">
+        <source>Travel</source>
+        <target>Fahrten</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-billEffortBoundsTimeHint" datatype="html">
+        <source>Unbilled time entries: <x id="entries" equiv-text="entries"/>.</source>
+        <target>Nicht abgerechnete Zeiteinträge: <x id="entries" equiv-text="entries"/>.</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-billEffortBoundsHint" datatype="html">
+        <source>Unbilled time entries: <x id="entries" equiv-text="entries"/>. Unbilled trips: <x id="trips" equiv-text="this.billBoundsTripCount()"/>.</source>
+        <target>Nicht abgerechnete Zeiteinträge: <x id="entries" equiv-text="entries"/>. Nicht abgerechnete Fahrten: <x id="trips" equiv-text="this.billBoundsTripCount()"/>.</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-billEffortSuccess" datatype="html">
+        <source>Effort billed on invoice <x id="invoice" equiv-text="invoice"/>, <x id="time" equiv-text="this.formatMinutes(result.billedMinutes)"/> of time, total <x id="amount" equiv-text="formatBillingMoney(result.amountNet, currency)"/> net.</source>
+        <target>Aufwand mit Rechnung <x id="invoice" equiv-text="invoice"/> abgerechnet: <x id="time" equiv-text="this.formatMinutes(result.billedMinutes)"/> Zeit, gesamt <x id="amount" equiv-text="formatBillingMoney(result.amountNet, currency)"/> netto.</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-billEffortCovered" datatype="html">
+        <source>Effort covered by the maximum or fixed price, no invoice was created.</source>
+        <target>Aufwand durch den Höchst- oder Festpreis abgedeckt, es wurde keine Rechnung erstellt.</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-billEffortSuccessTravel" datatype="html">
+        <source>Travel: <x id="trips" equiv-text="result.billedTripCount"/> trips, <x id="distance" equiv-text="this.formatKm(result.travelKm ?? 0)"/>, <x id="duration" equiv-text="this.formatMinutes(result.travelMinutes ?? 0)"/> driven, <x id="amount" equiv-text="formatBillingMoney(result.travelAmountNet ?? 0, currency)"/> net.</source>
+        <target>Fahrten: <x id="trips" equiv-text="result.billedTripCount"/> Fahrten, <x id="distance" equiv-text="this.formatKm(result.travelKm ?? 0)"/>, <x id="duration" equiv-text="this.formatMinutes(result.travelMinutes ?? 0)"/> Fahrzeit, <x id="amount" equiv-text="formatBillingMoney(result.travelAmountNet ?? 0, currency)"/> netto.</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-tripsLoadFailed" datatype="html">
+        <source>Failed to load the trips.</source>
+        <target>Die Fahrten konnten nicht geladen werden.</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-billEffortAmountHint" datatype="html">
+        <source>Leave empty to bill the remaining fixed price (<x id="amount" equiv-text="this.formatRemainingPrice()"/>). Enter an amount to bill an instalment. Travel is billed on top.</source>
+        <target>Leer lassen, um den verbleibenden Festpreis (<x id="amount" equiv-text="this.formatRemainingPrice()"/>) abzurechnen. Einen Betrag eingeben, um eine Rate abzurechnen. Fahrten werden zusätzlich abgerechnet.</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-billEffortCappedHint" datatype="html">
+        <source>Time is billed at the hourly rate up to the remaining maximum price (<x id="amount" equiv-text="this.formatRemainingPrice()"/>). Once it is used up, entries are marked as covered without an invoice. Travel is billed on top.</source>
+        <target>Zeit wird zum Stundensatz bis zum verbleibenden Höchstpreis (<x id="amount" equiv-text="this.formatRemainingPrice()"/>) abgerechnet. Ist er ausgeschöpft, werden Einträge ohne Rechnung als abgegolten markiert. Fahrten werden zusätzlich abgerechnet.</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-tripsEmpty" datatype="html">
+        <source>No business trips yet</source>
+        <target>Noch keine Dienstfahrten</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-billEffortRangeHint" datatype="html">
+        <source>Only time entries and trips fully within the range are included.</source>
+        <target>Nur Zeiteinträge und Fahrten, die vollständig im Zeitraum liegen, werden berücksichtigt.</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-billEffortIncludeTime" datatype="html">
+        <source>Include time</source>
+        <target>Zeit einbeziehen</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-billEffortIncludeTravel" datatype="html">
+        <source>Include travel</source>
+        <target>Fahrten einbeziehen</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-billEffortNothing" datatype="html">
+        <source>Nothing to bill: no unbilled time entries or trips are selected.</source>
+        <target>Nichts abzurechnen: Es sind keine nicht abgerechneten Zeiteinträge oder Fahrten ausgewählt.</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-billEffortAdditionalLinesHint" datatype="html">
+        <source>Unbilled work and travel are billed as the first invoice lines. Add extra lines here if needed.</source>
+        <target>Nicht abgerechnete Arbeit und Fahrten werden als erste Rechnungspositionen abgerechnet. Fügen Sie hier bei Bedarf weitere Positionen hinzu.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminSupplierInvoices-lineVehicle" datatype="html">
+        <source>Vehicle (optional)</source>
+        <target>Fahrzeug (optional)</target>
+      </trans-unit>
+      <trans-unit id="featureAdminSupplierInvoices-lineVehicleHint" datatype="html">
+        <source>Fleet costs such as fuel, repairs or leasing. The vehicle's cost center is the line default.</source>
+        <target>Fuhrparkkosten wie Kraftstoff, Reparaturen oder Leasing. Die Kostenstelle des Fahrzeugs ist der Standard der Position.</target>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-sourceVehicleFuel" datatype="html">
+        <source>Fuel and charging</source>
+        <target>Kraftstoff und Laden</target>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-originVehicle" datatype="html">
+        <source>Vehicle</source>
+        <target>Fahrzeug</target>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-targetVehicle" datatype="html">
+        <source>Vehicles</source>
+        <target>Fahrzeuge</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-category-fleet" datatype="html">
+        <source>Fleet</source>
+        <target>Fuhrpark</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_VEHICLE_TRIP_EDIT_DAYS" datatype="html">
+        <source>Logbook: edit window (days)</source>
+        <target>Fahrtenbuch: Bearbeitungsfrist (Tage)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_VEHICLE_TRIP_EDIT_DAYS" datatype="html">
+        <source>Days after recording during which a trip may still be edited; afterwards it is locked (corrections only as a documented revision).</source>
+        <target>Tage nach der Erfassung, in denen eine Fahrt noch bearbeitet werden kann; danach ist sie gesperrt (Korrekturen nur als dokumentierte Revision).</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_VEHICLE_POSITION_RETENTION_DAYS" datatype="html">
+        <source>GPS positions: retention (days)</source>
+        <target>GPS-Positionen: Aufbewahrung (Tage)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_VEHICLE_POSITION_RETENTION_DAYS" datatype="html">
+        <source>Telematics positions that belong to no trip are deleted after this many days (data minimisation). 0 keeps them.</source>
+        <target>Telematik-Positionen, die zu keiner Fahrt gehören, werden nach dieser Anzahl Tage gelöscht (Datenminimierung). 0 behält sie.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_VEHICLE_LICENCE_CHECK_INTERVAL_MONTHS" datatype="html">
+        <source>Driving licence check: interval (months)</source>
+        <target>Führerscheinkontrolle: Intervall (Monate)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_VEHICLE_LICENCE_CHECK_INTERVAL_MONTHS" datatype="html">
+        <source>Default interval until the next driving licence check of a driver.</source>
+        <target>Standardintervall bis zur nächsten Führerscheinkontrolle eines Fahrers.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_VEHICLE_FUEL_EXPENSE_ACCOUNT" datatype="html">
+        <source>Fuel expense account</source>
+        <target>Aufwandskonto Kraftstoff</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_VEHICLE_FUEL_EXPENSE_ACCOUNT" datatype="html">
+        <source>Expense account for fuel and charging entries of vehicles without an account of their own. Empty uses the vehicle costs account of the chart of accounts.</source>
+        <target>Aufwandskonto für Tank- und Ladevorgänge von Fahrzeugen ohne eigenes Konto. Leer verwendet das Kfz-Kostenkonto des Kontenrahmens.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_VEHICLE_ATTACHMENT_MAX_BYTES" datatype="html">
+        <source>Vehicle attachments: maximum size</source>
+        <target>Fahrzeuganhänge: maximale Größe</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_VEHICLE_ATTACHMENT_MAX_BYTES" datatype="html">
+        <source>Largest file in bytes for vehicle documents, receipts and accident photos.</source>
+        <target>Größte Datei in Bytes für Fahrzeugdokumente, Belege und Unfallfotos.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_GEOCODING_ENABLED" datatype="html">
+        <source>Address search (geocoding)</source>
+        <target>Adresssuche (Geocoding)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_GEOCODING_ENABLED" datatype="html">
+        <source>Look up addresses of trips through a Nominatim server (OpenStreetMap). Off: coordinates are picked on the map.</source>
+        <target>Adressen von Fahrten über einen Nominatim-Server (OpenStreetMap) suchen. Aus: Koordinaten werden auf der Karte gewählt.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_GEOCODING_URL" datatype="html">
+        <source>Geocoding server URL</source>
+        <target>URL des Geocoding-Servers</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_GEOCODING_URL" datatype="html">
+        <source>Base URL of a Nominatim server (HTTPS). Empty uses the public OpenStreetMap server.</source>
+        <target>Basis-URL eines Nominatim-Servers (HTTPS). Leer verwendet den öffentlichen OpenStreetMap-Server.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_GEOCODING_USER_AGENT" datatype="html">
+        <source>Geocoding user agent</source>
+        <target>User-Agent für Geocoding</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_GEOCODING_USER_AGENT" datatype="html">
+        <source>Identifying user agent sent to the geocoding server (required by the usage policy of the public server).</source>
+        <target>Identifizierender User-Agent, der an den Geocoding-Server gesendet wird (von der Nutzungsrichtlinie des öffentlichen Servers verlangt).</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_GEOCODING_EMAIL" datatype="html">
+        <source>Geocoding contact email</source>
+        <target>Kontakt-E-Mail für Geocoding</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_GEOCODING_EMAIL" datatype="html">
+        <source>Contact address sent to the geocoding server for heavy use.</source>
+        <target>Kontaktadresse, die bei intensiver Nutzung an den Geocoding-Server gesendet wird.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_MAP_TILE_URL" datatype="html">
+        <source>Map tile URL</source>
+        <target>URL der Kartenkacheln</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_MAP_TILE_URL" datatype="html">
+        <source>HTTPS template of the map tiles with the zoom, x and y placeholders of the tile provider. Empty uses OpenStreetMap.</source>
+        <target>HTTPS-Vorlage der Kartenkacheln mit den Platzhaltern für Zoom, x und y des Kachelanbieters. Leer verwendet OpenStreetMap.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_MAP_ATTRIBUTION" datatype="html">
+        <source>Map attribution</source>
+        <target>Kartenquellenangabe</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_MAP_ATTRIBUTION" datatype="html">
+        <source>Copyright notice shown on the maps (required by the tile provider).</source>
+        <target>Urheberrechtshinweis auf den Karten (vom Kachelanbieter verlangt).</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_VEHICLE_REMINDERS_CRON" datatype="html">
+        <source>Fleet reminders: schedule</source>
+        <target>Fuhrpark-Erinnerungen: Zeitplan</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_VEHICLE_REMINDERS_CRON" datatype="html">
+        <source>Cron schedule of the daily check for due maintenance, licence checks and incomplete trips.</source>
+        <target>Cron-Zeitplan der täglichen Prüfung auf fällige Wartungen, Führerscheinkontrollen und unvollständige Fahrten.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-licenceResultInvalid" datatype="html">
+        <source>Licence invalid</source>
+        <target>Führerschein ungültig</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-licenceResultExpired" datatype="html">
+        <source>Licence expired</source>
+        <target>Führerschein abgelaufen</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-licenceResultSuspended" datatype="html">
+        <source>Licence suspended</source>
+        <target>Führerschein entzogen</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-accidentReported" datatype="html">
+        <source>Reported</source>
+        <target>Gemeldet</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-accidentClaimFiled" datatype="html">
+        <source>Claim filed</source>
+        <target>Schaden gemeldet</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-accidentInRepair" datatype="html">
+        <source>In repair</source>
+        <target>In Reparatur</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-accidentSettled" datatype="html">
+        <source>Settled</source>
+        <target>Reguliert</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-maintenanceDueOn" datatype="html">
+        <source>due <x id="date" equiv-text="format.date(paramText(item.params, 'dueOn'))"/></source>
+        <target>fällig am <x id="date" equiv-text="format.date(paramText(item.params, 'dueOn'))"/></target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-maintenanceDueKm" datatype="html">
+        <source>due at <x id="km" equiv-text="paramText(item.params, 'dueKm')"/> km</source>
+        <target>fällig bei <x id="km" equiv-text="paramText(item.params, 'dueKm')"/> km</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-categoryFleet" datatype="html">
+        <source>Fleet</source>
+        <target>Fuhrpark</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-vehicleMaintenanceOverdueTitle" datatype="html">
+        <source>Vehicle maintenance overdue</source>
+        <target>Fahrzeugwartung überfällig</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-vehicleMaintenanceOverdueDescription" datatype="html">
+        <source>Inspections, services or other maintenance passed their due date or mileage. Schedule them and record them when done.</source>
+        <target>Hauptuntersuchungen, Inspektionen oder andere Wartungen haben ihr Fälligkeitsdatum oder ihren Kilometerstand überschritten. Planen Sie sie ein und erfassen Sie sie nach der Erledigung.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-vehicleMaintenanceDueTitle" datatype="html">
+        <source>Vehicle maintenance due soon</source>
+        <target>Fahrzeugwartung bald fällig</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-vehicleMaintenanceDueDescription" datatype="html">
+        <source>Maintenance within its lead time. Plan the appointment in time.</source>
+        <target>Wartungen innerhalb ihrer Vorlaufzeit. Planen Sie den Termin rechtzeitig.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-vehicleLicenceCheckTitle" datatype="html">
+        <source>Driving licence checks due</source>
+        <target>Führerscheinkontrollen fällig</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-vehicleLicenceCheckDescription" datatype="html">
+        <source>Drivers whose periodic licence check is due or whose last check failed. Check the licence and record the result.</source>
+        <target>Fahrer, deren regelmäßige Führerscheinkontrolle fällig ist oder deren letzte Kontrolle fehlgeschlagen ist. Prüfen Sie den Führerschein und erfassen Sie das Ergebnis.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-licenceCheckDueOn" datatype="html">
+        <source>due <x id="date" equiv-text="format.date(paramText(item.params, 'dueOn'))"/></source>
+        <target>fällig am <x id="date" equiv-text="format.date(paramText(item.params, 'dueOn'))"/></target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-vehicleTripsIncompleteTitle" datatype="html">
+        <source>Incomplete logbook entries</source>
+        <target>Unvollständige Fahrtenbucheinträge</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-vehicleTripsIncompleteDescription" datatype="html">
+        <source>Trips without purpose, destination or other mandatory details. Complete them within the edit window, otherwise the logbook is not accepted by the tax office.</source>
+        <target>Fahrten ohne Zweck, Ziel oder andere Pflichtangaben. Vervollständigen Sie sie innerhalb der Bearbeitungsfrist, sonst wird das Fahrtenbuch vom Finanzamt nicht anerkannt.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-vehicleTripSequence" datatype="html">
+        <source>Trip <x id="sequence" equiv-text="paramText(item.params, 'sequence')"/></source>
+        <target>Fahrt <x id="sequence" equiv-text="paramText(item.params, 'sequence')"/></target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-vehicleAccidentsOpenTitle" datatype="html">
+        <source>Open accidents</source>
+        <target>Offene Unfälle</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-vehicleAccidentsOpenDescription" datatype="html">
+        <source>Accidents whose claim or repair is not finished yet. Follow up with the insurer and the workshop.</source>
+        <target>Unfälle, deren Schadenregulierung oder Reparatur noch nicht abgeschlossen ist. Klären Sie den Stand mit Versicherung und Werkstatt.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminSpooler-kindVehicleLogbook" datatype="html">
+        <source>Logbook</source>
+        <target>Fahrtenbuch</target>
+      </trans-unit>
+      <trans-unit id="featureAdminSpooler-kindVehicleAccidentReport" datatype="html">
+        <source>Accident report</source>
+        <target>Unfallbericht</target>
+      </trans-unit>
+      <trans-unit id="featureAdminSpooler-kindVehicleAttachment" datatype="html">
+        <source>Vehicle document</source>
+        <target>Fahrzeugdokument</target>
+      </trans-unit>
+      <trans-unit id="featureAccounting-sourceVehicleFuel" datatype="html">
+        <source>Fuel and charging</source>
+        <target>Kraftstoff und Laden</target>
+      </trans-unit>
+      <trans-unit id="featureAccounting-linkVehicle" datatype="html">
+        <source>Vehicle</source>
+        <target>Fahrzeug</target>
+      </trans-unit>
+      <trans-unit id="featureAccounting-linkVehicleFuelEntry" datatype="html">
+        <source>Fuel entry</source>
+        <target>Tankvorgang</target>
+      </trans-unit>
+      <trans-unit id="featureAccounting-linkVehicleAccident" datatype="html">
+        <source>Accident</source>
+        <target>Unfall</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-schedule" datatype="html">
+        <source>Schedule</source>
+        <target>Wartungsplan</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-history" datatype="html">
+        <source>History</source>
+        <target>Historie</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-search" datatype="html">
+        <source>Search vehicle or title</source>
+        <target>Fahrzeug oder Titel suchen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-createItem" datatype="html">
+        <source>New maintenance item</source>
+        <target>Neuer Wartungspunkt</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-createRecord" datatype="html">
+        <source>Record maintenance</source>
+        <target>Wartung erfassen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-markDone" datatype="html">
+        <source>Mark done</source>
+        <target>Als erledigt markieren</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-inactive" datatype="html">
+        <source>Inactive</source>
+        <target>Inaktiv</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-deleteItemMessage" datatype="html">
+        <source>The schedule item is removed; performed maintenance stays in the history.</source>
+        <target>Der Wartungspunkt wird entfernt; durchgeführte Wartungen bleiben in der Historie.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-deleteRecordMessage" datatype="html">
+        <source>The record and its files are removed.</source>
+        <target>Der Eintrag und seine Dateien werden entfernt.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-colState" datatype="html">
+        <source>Due</source>
+        <target>Fällig</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-colTitle" datatype="html">
+        <source>Maintenance</source>
+        <target>Wartung</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-colVehicle" datatype="html">
+        <source>Vehicle</source>
+        <target>Fahrzeug</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-colKind" datatype="html">
+        <source>Kind</source>
+        <target>Art</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-colNext" datatype="html">
+        <source>Next due</source>
+        <target>Nächste Fälligkeit</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-colRemaining" datatype="html">
+        <source>Remaining</source>
+        <target>Verbleibend</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-colInterval" datatype="html">
+        <source>Interval</source>
+        <target>Intervall</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-colLast" datatype="html">
+        <source>Last done</source>
+        <target>Zuletzt erledigt</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-colDate" datatype="html">
+        <source>Performed</source>
+        <target>Durchgeführt</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-colResult" datatype="html">
+        <source>Result</source>
+        <target>Ergebnis</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-colOdometer" datatype="html">
+        <source>Odometer</source>
+        <target>Kilometerstand</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-colWorkshop" datatype="html">
+        <source>Workshop</source>
+        <target>Werkstatt</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-colCost" datatype="html">
+        <source>Cost (net)</source>
+        <target>Kosten (netto)</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-daysOverdue" datatype="html">
+        <source><x id="days" equiv-text="Math.abs(row.remainingDays)"/> days overdue</source>
+        <target><x id="days" equiv-text="Math.abs(row.remainingDays)"/> Tage überfällig</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-daysLeft" datatype="html">
+        <source><x id="days" equiv-text="row.remainingDays"/> days</source>
+        <target><x id="days" equiv-text="row.remainingDays"/> Tage</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-everyMonths" datatype="html">
+        <source><x id="months" equiv-text="row.intervalMonths"/> months</source>
+        <target><x id="months" equiv-text="row.intervalMonths"/> Monate</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-create" datatype="html">
+        <source>Report accident</source>
+        <target>Unfall melden</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-edit" datatype="html">
+        <source>Accident</source>
+        <target>Unfall</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-addParty" datatype="html">
+        <source>Add other party</source>
+        <target>Weiteren Beteiligten hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-addWitness" datatype="html">
+        <source>Add witness</source>
+        <target>Zeugen hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-remove" datatype="html">
+        <source>Remove</source>
+        <target>Entfernen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-report" datatype="html">
+        <source>Accident report (PDF)</source>
+        <target>Schadenmeldung (PDF)</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-party" datatype="html">
+        <source>Other party</source>
+        <target>Unfallgegner</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-witness" datatype="html">
+        <source>Witness</source>
+        <target>Zeuge</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesSummary-vehicles" datatype="html">
+        <source>Active vehicles</source>
+        <target>Aktive Fahrzeuge</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesSummary-km" datatype="html">
+        <source>Kilometres this month</source>
+        <target>Kilometer in diesem Monat</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesSummary-maintenance" datatype="html">
+        <source>Maintenance due / overdue</source>
+        <target>Wartung fällig / überfällig</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesSummary-incomplete" datatype="html">
+        <source>Incomplete trips</source>
+        <target>Unvollständige Fahrten</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesSummary-drivers" datatype="html">
+        <source>Licence checks due</source>
+        <target>Fällige Führerscheinkontrollen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesSummary-accidents" datatype="html">
+        <source>Open accidents</source>
+        <target>Offene Unfälle</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMap-aria" datatype="html">
+        <source>Map</source>
+        <target>Karte</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMap-pickHint" datatype="html">
+        <source>Click on the map to set the position.</source>
+        <target>Klicken Sie auf die Karte, um die Position festzulegen.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccidents-title" datatype="html">
+        <source>Accidents</source>
+        <target>Unfälle</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccidents-search" datatype="html">
+        <source>Search number, location, driver or claim</source>
+        <target>Nummer, Ort, Fahrer oder Schadennummer suchen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-injuriesBadge" datatype="html">
+        <source>Injuries</source>
+        <target>Verletzte</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccidents-policeBadge" datatype="html">
+        <source>Police</source>
+        <target>Polizei</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccidents-notDrivable" datatype="html">
+        <source>Not drivable</source>
+        <target>Nicht fahrbereit</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccidents-deleteMessage" datatype="html">
+        <source>The accident report and its photos are deleted.</source>
+        <target>Die Schadenmeldung und ihre Fotos werden gelöscht.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccidents-colStatus" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccidents-colDate" datatype="html">
+        <source>Date</source>
+        <target>Datum</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccidents-colNumber" datatype="html">
+        <source>Number</source>
+        <target>Nummer</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccidents-colVehicle" datatype="html">
+        <source>Vehicle</source>
+        <target>Fahrzeug</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccidents-colLocation" datatype="html">
+        <source>Location</source>
+        <target>Unfallort</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccidents-colDriver" datatype="html">
+        <source>Driver</source>
+        <target>Fahrer</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccidents-colFault" datatype="html">
+        <source>Fault</source>
+        <target>Verschulden</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccidents-colCost" datatype="html">
+        <source>Own cost</source>
+        <target>Eigene Kosten</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccidents-colFlags" datatype="html">
+        <source>Notes</source>
+        <target>Hinweise</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccidents-advance" datatype="html">
+        <source>Move to</source>
+        <target>Weiter zu</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrips-allStatuses" datatype="html">
+        <source>All statuses</source>
+        <target>Alle Status</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-vehicle" datatype="html">
+        <source>Vehicle</source>
+        <target>Fahrzeug</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-status" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccidents-openOnly" datatype="html">
+        <source>Open accidents only</source>
+        <target>Nur offene Unfälle</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccidents-empty" datatype="html">
+        <source>No accidents recorded.</source>
+        <target>Keine Unfälle erfasst.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccidents-deleteTitle" datatype="html">
+        <source>Delete accident?</source>
+        <target>Unfall löschen?</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFiles-file" datatype="html">
+        <source>Photo or PDF</source>
+        <target>Foto oder PDF</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFiles-caption" datatype="html">
+        <source>Caption (optional)</source>
+        <target>Beschriftung (optional)</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFiles-upload" datatype="html">
+        <source>Upload</source>
+        <target>Hochladen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFiles-empty" datatype="html">
+        <source>No photos or documents yet.</source>
+        <target>Noch keine Fotos oder Dokumente.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFiles-deleteTitle" datatype="html">
+        <source>Delete file?</source>
+        <target>Datei löschen?</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-title" datatype="html">
+        <source>Drivers</source>
+        <target>Fahrer</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-search" datatype="html">
+        <source>Search driver</source>
+        <target>Fahrer suchen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-recordCheck" datatype="html">
+        <source>Record licence check</source>
+        <target>Führerscheinkontrolle erfassen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-noChecks" datatype="html">
+        <source>No licence checks recorded yet.</source>
+        <target>Noch keine Führerscheinkontrollen erfasst.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-colState" datatype="html">
+        <source>Licence check</source>
+        <target>Führerscheinkontrolle</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-colName" datatype="html">
+        <source>Driver</source>
+        <target>Fahrer</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-colLast" datatype="html">
+        <source>Last check</source>
+        <target>Letzte Kontrolle</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-colNext" datatype="html">
+        <source>Next check due</source>
+        <target>Nächste Kontrolle fällig</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-colClasses" datatype="html">
+        <source>Licence classes</source>
+        <target>Führerscheinklassen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-colExpires" datatype="html">
+        <source>Licence valid until</source>
+        <target>Führerschein gültig bis</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-colTrips" datatype="html">
+        <source>Trips</source>
+        <target>Fahrten</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-checkedOn" datatype="html">
+        <source>Checked on</source>
+        <target>Kontrolliert am</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-result" datatype="html">
+        <source>Result</source>
+        <target>Ergebnis</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-method" datatype="html">
+        <source>Method</source>
+        <target>Methode</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-classes" datatype="html">
+        <source>Licence classes</source>
+        <target>Führerscheinklassen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-nextCheck" datatype="html">
+        <source>Next check due</source>
+        <target>Nächste Kontrolle fällig</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-empty" datatype="html">
+        <source>No drivers yet. Drivers appear with their first trip or licence check.</source>
+        <target>Noch keine Fahrer. Fahrer erscheinen mit ihrer ersten Fahrt oder Führerscheinkontrolle.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-deleteTitle" datatype="html">
+        <source>Delete licence check?</source>
+        <target>Führerscheinkontrolle löschen?</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesVoid-confirm" datatype="html">
+        <source>Void</source>
+        <target>Stornieren</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesVoid-reason" datatype="html">
+        <source>Reason</source>
+        <target>Grund</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-create" datatype="html">
+        <source>New vehicle</source>
+        <target>Neues Fahrzeug</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-edit" datatype="html">
+        <source>Edit vehicle</source>
+        <target>Fahrzeug bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-costCenterNone" datatype="html">
+        <source>No cost center (search to choose)</source>
+        <target>Keine Kostenstelle (zum Auswählen suchen)</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesRecordSelect-clear" datatype="html">
+        <source>Clear selection</source>
+        <target>Auswahl entfernen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesRecordSelect-project" datatype="html">
+        <source>Search project</source>
+        <target>Projekt suchen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesRecordSelect-supplierInvoice" datatype="html">
+        <source>Search supplier invoice</source>
+        <target>Lieferantenrechnung suchen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesRecordSelect-fixedAsset" datatype="html">
+        <source>Search fixed asset</source>
+        <target>Anlagegut suchen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesRecordSelect-warehouse" datatype="html">
+        <source>Search warehouse</source>
+        <target>Lager suchen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesRecordSelect-none" datatype="html">
+        <source>No matches.</source>
+        <target>Keine Treffer.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-voided" datatype="html">
+        <source>Voided</source>
+        <target>Storniert</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-booksExpense" datatype="html">
+        <source>Books expense</source>
+        <target>Bucht Aufwand</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-coveredByInvoice" datatype="html">
+        <source>Covered by supplier invoice</source>
+        <target>Über Lieferantenrechnung abgerechnet</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-title" datatype="html">
+        <source>Fuel and charging</source>
+        <target>Tanken und Laden</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-search" datatype="html">
+        <source>Search entry, station or driver</source>
+        <target>Eintrag, Tankstelle oder Fahrer suchen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-create" datatype="html">
+        <source>Record refuelling or charging</source>
+        <target>Tankvorgang oder Ladevorgang erfassen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-voidTitle" datatype="html">
+        <source>Void fuel entry</source>
+        <target>Tankeintrag stornieren</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-voidMessage" datatype="html">
+        <source>The entry stays on record, marked void with the reason; its booking is reversed.</source>
+        <target>Der Eintrag bleibt erhalten und wird mit dem Grund als storniert markiert; seine Buchung wird storniert.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-colState" datatype="html">
+        <source>Booking</source>
+        <target>Buchung</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-colDate" datatype="html">
+        <source>Date</source>
+        <target>Datum</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-colVehicle" datatype="html">
+        <source>Vehicle</source>
+        <target>Fahrzeug</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-colKind" datatype="html">
+        <source>Kind</source>
+        <target>Art</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-colQuantity" datatype="html">
+        <source>Quantity</source>
+        <target>Menge</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-colAmount" datatype="html">
+        <source>Amount (gross)</source>
+        <target>Betrag (brutto)</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-colOdometer" datatype="html">
+        <source>Odometer</source>
+        <target>Kilometerstand</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-colConsumption" datatype="html">
+        <source>Per 100 km</source>
+        <target>Pro 100 km</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-colPayment" datatype="html">
+        <source>Payment</source>
+        <target>Zahlung</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-colStation" datatype="html">
+        <source>Station</source>
+        <target>Tankstelle</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-colNumber" datatype="html">
+        <source>Entry</source>
+        <target>Eintrag</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-from" datatype="html">
+        <source>From</source>
+        <target>Von</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-to" datatype="html">
+        <source>To</source>
+        <target>Bis</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-empty" datatype="html">
+        <source>No refuelling or charging recorded yet.</source>
+        <target>Noch keine Tankvorgänge oder Ladevorgänge erfasst.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-create" datatype="html">
+        <source>New trip</source>
+        <target>Neue Fahrt</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-edit" datatype="html">
+        <source>Edit trip</source>
+        <target>Fahrt bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-removeWaypoint" datatype="html">
+        <source>Remove waypoint</source>
+        <target>Zwischenziel entfernen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrips-title" datatype="html">
+        <source>Logbook</source>
+        <target>Fahrtenbuch</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrips-search" datatype="html">
+        <source>Search address, purpose, partner or driver</source>
+        <target>Adresse, Zweck, Geschäftspartner oder Fahrer suchen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrips-create" datatype="html">
+        <source>New trip</source>
+        <target>Neue Fahrt</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrips-import" datatype="html">
+        <source>Import GPX track</source>
+        <target>GPX-Track importieren</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrips-voidTitle" datatype="html">
+        <source>Void trip</source>
+        <target>Fahrt stornieren</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrips-voidMessage" datatype="html">
+        <source>The trip stays in the logbook, marked void with the reason.</source>
+        <target>Die Fahrt bleibt im Fahrtenbuch und wird mit dem Grund als storniert markiert.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-gap" datatype="html">
+        <source>Odometer gap</source>
+        <target>Kilometerlücke</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-locked" datatype="html">
+        <source>Locked</source>
+        <target>Gesperrt</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-billed" datatype="html">
+        <source>Billed</source>
+        <target>Abgerechnet</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrips-colStatus" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrips-colTime" datatype="html">
+        <source>Time</source>
+        <target>Zeit</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrips-colVehicle" datatype="html">
+        <source>Vehicle</source>
+        <target>Fahrzeug</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrips-colType" datatype="html">
+        <source>Type</source>
+        <target>Art</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrips-colDistance" datatype="html">
+        <source>Distance</source>
+        <target>Strecke</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrips-colRoute" datatype="html">
+        <source>Route</source>
+        <target>Route</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrips-colPurpose" datatype="html">
+        <source>Purpose / partner</source>
+        <target>Zweck / Geschäftspartner</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrips-colDriver" datatype="html">
+        <source>Driver</source>
+        <target>Fahrer</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrips-colProject" datatype="html">
+        <source>Project</source>
+        <target>Projekt</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrips-colOdometer" datatype="html">
+        <source>Odometer</source>
+        <target>Kilometerstand</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrips-colFlags" datatype="html">
+        <source>Notes</source>
+        <target>Hinweise</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-editItem" datatype="html">
+        <source>Edit maintenance item</source>
+        <target>Wartungspunkt bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-save" datatype="html">
+        <source>Save</source>
+        <target>Speichern</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-kind" datatype="html">
+        <source>Kind</source>
+        <target>Art</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-itemTitle" datatype="html">
+        <source>Title</source>
+        <target>Titel</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-intervalMonths" datatype="html">
+        <source>Interval (months)</source>
+        <target>Intervall (Monate)</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-intervalKm" datatype="html">
+        <source>Interval (km)</source>
+        <target>Intervall (km)</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-nextDueOn" datatype="html">
+        <source>Next due on</source>
+        <target>Nächste Fälligkeit am</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-nextDueKm" datatype="html">
+        <source>Next due at (km)</source>
+        <target>Nächste Fälligkeit bei (km)</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-leadDays" datatype="html">
+        <source>Remind days before</source>
+        <target>Erinnerung Tage vorher</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-leadKm" datatype="html">
+        <source>Remind km before</source>
+        <target>Erinnerung km vorher</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-notes" datatype="html">
+        <source>Notes</source>
+        <target>Notizen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-active" datatype="html">
+        <source>Active (reminders and due state)</source>
+        <target>Aktiv (Erinnerungen und Fälligkeit)</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-driverUser" datatype="html">
+        <source>Driver (user)</source>
+        <target>Fahrer (Benutzer)</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-driverName" datatype="html">
+        <source>Driver name</source>
+        <target>Name des Fahrers</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-licenceNumber" datatype="html">
+        <source>Licence number</source>
+        <target>Führerscheinnummer</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-classesHint" datatype="html">
+        <source>For example B, BE, C1</source>
+        <target>Zum Beispiel B, BE, C1</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-country" datatype="html">
+        <source>Issuing country</source>
+        <target>Ausstellungsland</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-countryHint" datatype="html">
+        <source>ISO code, e.g. DE</source>
+        <target>ISO-Code, z. B. DE</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-expires" datatype="html">
+        <source>Licence valid until</source>
+        <target>Führerschein gültig bis</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-nextCheckHint" datatype="html">
+        <source>Empty: from the configured check interval.</source>
+        <target>Leer: nach dem eingestellten Kontrollintervall.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesNav-aria" datatype="html">
+        <source>Fleet sections</source>
+        <target>Bereiche des Fuhrparks</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesNav-overview" datatype="html">
+        <source>Vehicles</source>
+        <target>Fahrzeuge</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesNav-logbook" datatype="html">
+        <source>Logbook</source>
+        <target>Fahrtenbuch</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesNav-fuel" datatype="html">
+        <source>Fuel and charging</source>
+        <target>Tanken und Laden</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesNav-maintenance" datatype="html">
+        <source>Maintenance</source>
+        <target>Wartung</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesNav-drivers" datatype="html">
+        <source>Drivers</source>
+        <target>Fahrer</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesNav-accidents" datatype="html">
+        <source>Accidents</source>
+        <target>Unfälle</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesNav-statistics" datatype="html">
+        <source>Statistics</source>
+        <target>Statistik</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-back" datatype="html">
+        <source>Back to vehicles</source>
+        <target>Zurück zu den Fahrzeugen</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-details" datatype="html">
+        <source>Details</source>
+        <target>Details</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-map" datatype="html">
+        <source>Latest trips</source>
+        <target>Letzte Fahrten</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-recordOdometer" datatype="html">
+        <source>Record odometer reading</source>
+        <target>Kilometerstand erfassen</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-logbookPdf" datatype="html">
+        <source>Logbook (PDF)</source>
+        <target>Fahrtenbuch (PDF)</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-flagMaintenanceDue" datatype="html">
+        <source>Maintenance due</source>
+        <target>Wartung fällig</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-flagMaintenanceOverdue" datatype="html">
+        <source>Maintenance overdue</source>
+        <target>Wartung überfällig</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-flagOpenAccidents" datatype="html">
+        <source>Open accident</source>
+        <target>Offener Unfall</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-flagIncompleteTrips" datatype="html">
+        <source>Incomplete trips</source>
+        <target>Unvollständige Fahrten</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-vinInvalid" datatype="html">
+        <source>No North American check digit (informational)</source>
+        <target>Keine nordamerikanische Prüfziffer (nur zur Information)</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-number" datatype="html">
+        <source>Vehicle number</source>
+        <target>Fahrzeugnummer</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-plate" datatype="html">
+        <source>Licence plate</source>
+        <target>Kennzeichen</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-vin" datatype="html">
+        <source>VIN</source>
+        <target>FIN</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-type" datatype="html">
+        <source>Vehicle type</source>
+        <target>Fahrzeugart</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-model" datatype="html">
+        <source>Make and model</source>
+        <target>Marke und Modell</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fuelType" datatype="html">
+        <source>Fuel / drive</source>
+        <target>Kraftstoff / Antrieb</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-firstRegistration" datatype="html">
+        <source>First registration</source>
+        <target>Erstzulassung</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-odometer" datatype="html">
+        <source>Odometer</source>
+        <target>Kilometerstand</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-ownership" datatype="html">
+        <source>Ownership</source>
+        <target>Besitzverhältnis</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-listPrice" datatype="html">
+        <source>Gross list price</source>
+        <target>Bruttolistenpreis</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-defaultDriver" datatype="html">
+        <source>Default driver</source>
+        <target>Standardfahrer</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-costCenter" datatype="html">
+        <source>Cost center</source>
+        <target>Kostenstelle</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fixedAsset" datatype="html">
+        <source>Fixed asset</source>
+        <target>Anlagegut</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-warehouse" datatype="html">
+        <source>Inventory warehouse</source>
+        <target>Lager</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-insurer" datatype="html">
+        <source>Insurer</source>
+        <target>Versicherer</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-expenseAccount" datatype="html">
+        <source>Expense account</source>
+        <target>Aufwandskonto</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-colTenant" datatype="html">
+        <source>Tenant</source>
+        <target>Mandant</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-tabDetails" datatype="html">
+        <source>Details</source>
+        <target>Details</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-tabLogbook" datatype="html">
+        <source>Logbook</source>
+        <target>Fahrtenbuch</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-tabFuel" datatype="html">
+        <source>Fuel and charging</source>
+        <target>Tanken und Laden</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-tabMaintenance" datatype="html">
+        <source>Maintenance</source>
+        <target>Wartung</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-tabAccidents" datatype="html">
+        <source>Accidents</source>
+        <target>Unfälle</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-tabFiles" datatype="html">
+        <source>Files</source>
+        <target>Dateien</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-entry" datatype="html">
+        <source>Fuel entry</source>
+        <target>Tankeintrag</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-costCenterDefault" datatype="html">
+        <source>Vehicle's cost center</source>
+        <target>Kostenstelle des Fahrzeugs</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-number" datatype="html">
+        <source>Entry</source>
+        <target>Eintrag</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-vehicle" datatype="html">
+        <source>Vehicle</source>
+        <target>Fahrzeug</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-date" datatype="html">
+        <source>Date</source>
+        <target>Datum</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-quantity" datatype="html">
+        <source>Quantity</source>
+        <target>Menge</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-amount" datatype="html">
+        <source>Amount (gross)</source>
+        <target>Betrag (brutto)</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-odometer" datatype="html">
+        <source>Odometer</source>
+        <target>Kilometerstand</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-consumption" datatype="html">
+        <source>Consumption per 100 km</source>
+        <target>Verbrauch pro 100 km</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-payment" datatype="html">
+        <source>Payment</source>
+        <target>Zahlung</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-station" datatype="html">
+        <source>Station</source>
+        <target>Tankstelle</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-driver" datatype="html">
+        <source>Driver</source>
+        <target>Fahrer</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-markDoneTitle" datatype="html">
+        <source>Mark maintenance done</source>
+        <target>Wartung als erledigt markieren</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-performedOn" datatype="html">
+        <source>Performed on</source>
+        <target>Durchgeführt am</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-workshop" datatype="html">
+        <source>Workshop / inspector</source>
+        <target>Werkstatt / Prüfer</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-costNet" datatype="html">
+        <source>Cost (net)</source>
+        <target>Kosten (netto)</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-supplierInvoice" datatype="html">
+        <source>Supplier invoice</source>
+        <target>Lieferantenrechnung</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-reports" datatype="html">
+        <source>Reports and photos</source>
+        <target>Berichte und Fotos</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-odometerKm" datatype="html">
+        <source>Odometer (km)</source>
+        <target>Kilometerstand (km)</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-result" datatype="html">
+        <source>Result</source>
+        <target>Ergebnis</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-currency" datatype="html">
+        <source>Currency</source>
+        <target>Währung</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-supplierInvoiceHint" datatype="html">
+        <source>The workshop invoice books the cost.</source>
+        <target>Die Werkstattrechnung bucht die Kosten.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-nextDueOverride" datatype="html">
+        <source>Next due on (optional)</source>
+        <target>Nächste Fälligkeit am (optional)</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-nextDueOverrideHint" datatype="html">
+        <source>Empty: from the interval.</source>
+        <target>Leer: nach dem Intervall.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesSelect-placeholder" datatype="html">
+        <source>Search licence plate</source>
+        <target>Kennzeichen suchen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesSelect-clear" datatype="html">
+        <source>Clear vehicle</source>
+        <target>Fahrzeug entfernen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesSelect-none" datatype="html">
+        <source>No vehicles found.</source>
+        <target>Keine Fahrzeuge gefunden.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesLocation-placeholder" datatype="html">
+        <source>Address or place</source>
+        <target>Adresse oder Ort</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesLocation-search" datatype="html">
+        <source>Search address</source>
+        <target>Adresse suchen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesLocation-map" datatype="html">
+        <source>Pick on the map</source>
+        <target>Auf der Karte wählen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesLocation-results" datatype="html">
+        <source>Search results</source>
+        <target>Suchergebnisse</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesLocation-lat" datatype="html">
+        <source>Latitude</source>
+        <target>Breitengrad</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesLocation-lon" datatype="html">
+        <source>Longitude</source>
+        <target>Längengrad</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesLocation-clearCoordinates" datatype="html">
+        <source>Remove coordinates</source>
+        <target>Koordinaten entfernen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesLocation-searchFailed" datatype="html">
+        <source>The address search is not available right now.</source>
+        <target>Die Adresssuche ist gerade nicht verfügbar.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesLocation-noResults" datatype="html">
+        <source>No places found.</source>
+        <target>Keine Orte gefunden.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesLocation-coordinates" datatype="html">
+        <source>Coordinates</source>
+        <target>Koordinaten</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-title" datatype="html">
+        <source>Trip</source>
+        <target>Fahrt</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-revisions" datatype="html">
+        <source>Revision history</source>
+        <target>Änderungshistorie</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-missing" datatype="html">
+        <source>Missing for the logbook</source>
+        <target>Fehlt für das Fahrtenbuch</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-afterLock" datatype="html">
+        <source>After lock</source>
+        <target>Nach Sperre</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-attachTrack" datatype="html">
+        <source>Attach GPX track</source>
+        <target>GPX-Track anhängen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-vehicle" datatype="html">
+        <source>Vehicle</source>
+        <target>Fahrzeug</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-period" datatype="html">
+        <source>Time</source>
+        <target>Zeit</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-duration" datatype="html">
+        <source>Duration</source>
+        <target>Dauer</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-odometer" datatype="html">
+        <source>Odometer</source>
+        <target>Kilometerstand</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-distance" datatype="html">
+        <source>Distance</source>
+        <target>Strecke</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-trackDistance" datatype="html">
+        <source>GPS track</source>
+        <target>GPS-Track</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-driver" datatype="html">
+        <source>Driver</source>
+        <target>Fahrer</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-start" datatype="html">
+        <source>Start address</source>
+        <target>Startadresse</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-waypoint" datatype="html">
+        <source>Waypoint</source>
+        <target>Zwischenziel</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-end" datatype="html">
+        <source>Destination</source>
+        <target>Ziel</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-route" datatype="html">
+        <source>Route</source>
+        <target>Route</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-purpose" datatype="html">
+        <source>Purpose</source>
+        <target>Zweck</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-partner" datatype="html">
+        <source>Business partner</source>
+        <target>Geschäftspartner</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-project" datatype="html">
+        <source>Project</source>
+        <target>Projekt</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-billable" datatype="html">
+        <source>Travel is billed</source>
+        <target>Fahrtkosten werden abgerechnet</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-notBillable" datatype="html">
+        <source>Travel is not billed</source>
+        <target>Fahrtkosten werden nicht abgerechnet</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-invoice" datatype="html">
+        <source>Invoice</source>
+        <target>Rechnung</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-source" datatype="html">
+        <source>Recorded by</source>
+        <target>Erfasst über</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-sequence" datatype="html">
+        <source>Entry number</source>
+        <target>Laufende Nummer</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-editableUntil" datatype="html">
+        <source>Editable until</source>
+        <target>Bearbeitbar bis</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-notes" datatype="html">
+        <source>Notes</source>
+        <target>Notizen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesGpx-title" datatype="html">
+        <source>Import GPX track</source>
+        <target>GPX-Track importieren</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesGpx-hint" datatype="html">
+        <source>The trip takes start, end, positions and distance from the GPX track. Classify it afterwards if trip type, purpose or business partner are still missing.</source>
+        <target>Die Fahrt übernimmt Beginn, Ende, Positionen und Strecke aus dem GPX-Track. Ordnen Sie sie anschließend zu, falls Fahrtart, Zweck oder Geschäftspartner noch fehlen.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesGpx-typeLater" datatype="html">
+        <source>Classify later</source>
+        <target>Später zuordnen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesGpx-submit" datatype="html">
+        <source>Import</source>
+        <target>Importieren</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesGpx-file" datatype="html">
+        <source>GPX file</source>
+        <target>GPX-Datei</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-type" datatype="html">
+        <source>Trip type</source>
+        <target>Fahrtart</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-startKm" datatype="html">
+        <source>Odometer at start (km)</source>
+        <target>Kilometerstand bei Fahrtbeginn (km)</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-endKm" datatype="html">
+        <source>Odometer at end (km)</source>
+        <target>Kilometerstand bei Fahrtende (km)</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-purpose" datatype="html">
+        <source>Purpose</source>
+        <target>Zweck</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-partner" datatype="html">
+        <source>Business partner visited</source>
+        <target>Besuchter Geschäftspartner</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-project" datatype="html">
+        <source>Project</source>
+        <target>Projekt</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-filters" datatype="html">
+        <source>Filters</source>
+        <target>Filter</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-kpis" datatype="html">
+        <source>Key figures</source>
+        <target>Kennzahlen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-chartDistance" datatype="html">
+        <source>Kilometres per month</source>
+        <target>Kilometer pro Monat</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-chartCost" datatype="html">
+        <source>Costs per month</source>
+        <target>Kosten pro Monat</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-chartTripTypes" datatype="html">
+        <source>Kilometres by trip type</source>
+        <target>Kilometer nach Fahrtart</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-byVehicle" datatype="html">
+        <source>Per vehicle</source>
+        <target>Pro Fahrzeug</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-byTenant" datatype="html">
+        <source>Per tenant</source>
+        <target>Pro Mandant</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-noData" datatype="html">
+        <source>No trips or costs in the selected period.</source>
+        <target>Keine Fahrten oder Kosten im gewählten Zeitraum.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-distance" datatype="html">
+        <source>Distance</source>
+        <target>Strecke</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-trips" datatype="html">
+        <source>Trips</source>
+        <target>Fahrten</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-business" datatype="html">
+        <source>Business</source>
+        <target>Dienstlich</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-private" datatype="html">
+        <source>Private</source>
+        <target>Privat</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-privateShare" datatype="html">
+        <source>Private share</source>
+        <target>Privatanteil</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-commute" datatype="html">
+        <source>Home to work</source>
+        <target>Wohnung–Arbeitsstätte</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-totalCost" datatype="html">
+        <source>Total costs (net)</source>
+        <target>Gesamtkosten (netto)</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-fuelCost" datatype="html">
+        <source>Fuel and charging</source>
+        <target>Tanken und Laden</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-supplierCost" datatype="html">
+        <source>Supplier invoices</source>
+        <target>Lieferantenrechnungen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-costPerKm" datatype="html">
+        <source>Cost per km</source>
+        <target>Kosten pro km</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-energy" datatype="html">
+        <source>Energy</source>
+        <target>Energie</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-billedTravel" datatype="html">
+        <source>Travel billed (net)</source>
+        <target>Abgerechnete Fahrtkosten (netto)</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-accidents" datatype="html">
+        <source>Accidents</source>
+        <target>Unfälle</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-accidentCost" datatype="html">
+        <source>Own cost</source>
+        <target>Eigene Kosten</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-colVehicle" datatype="html">
+        <source>Vehicle</source>
+        <target>Fahrzeug</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-colDistance" datatype="html">
+        <source>Distance</source>
+        <target>Strecke</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-colPrivate" datatype="html">
+        <source>Private share</source>
+        <target>Privatanteil</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-colCost" datatype="html">
+        <source>Costs (net)</source>
+        <target>Kosten (netto)</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-colCostPerKm" datatype="html">
+        <source>Per km</source>
+        <target>Pro km</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-colTenant" datatype="html">
+        <source>Tenant</source>
+        <target>Mandant</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-colVehicles" datatype="html">
+        <source>Vehicles</source>
+        <target>Fahrzeuge</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-typeCar" datatype="html">
+        <source>Car</source>
+        <target>Pkw</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-typeVan" datatype="html">
+        <source>Van</source>
+        <target>Transporter</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-typeLorry" datatype="html">
+        <source>Lorry</source>
+        <target>Lkw</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-typeTractorUnit" datatype="html">
+        <source>Tractor unit</source>
+        <target>Sattelzugmaschine</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-typeBus" datatype="html">
+        <source>Bus</source>
+        <target>Bus</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-typeMotorcycle" datatype="html">
+        <source>Motorcycle</source>
+        <target>Motorrad</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-typeTrailer" datatype="html">
+        <source>Trailer</source>
+        <target>Anhänger</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-typeAgricultural" datatype="html">
+        <source>Agricultural vehicle</source>
+        <target>Land- oder forstwirtschaftliches Fahrzeug</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-typeSpecial" datatype="html">
+        <source>Special purpose vehicle</source>
+        <target>Sonderfahrzeug</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-typeOther" datatype="html">
+        <source>Other</source>
+        <target>Sonstige</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fuelPetrol" datatype="html">
+        <source>Petrol</source>
+        <target>Benzin</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fuelDiesel" datatype="html">
+        <source>Diesel</source>
+        <target>Diesel</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fuelElectric" datatype="html">
+        <source>Electric</source>
+        <target>Elektro</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fuelHybridPetrol" datatype="html">
+        <source>Hybrid (petrol)</source>
+        <target>Hybrid (Benzin)</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fuelHybridDiesel" datatype="html">
+        <source>Hybrid (diesel)</source>
+        <target>Hybrid (Diesel)</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fuelPlugInHybrid" datatype="html">
+        <source>Plug-in hybrid</source>
+        <target>Plug-in-Hybrid</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fuelLpg" datatype="html">
+        <source>LPG</source>
+        <target>Autogas (LPG)</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fuelCng" datatype="html">
+        <source>CNG</source>
+        <target>Erdgas (CNG)</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fuelLng" datatype="html">
+        <source>LNG</source>
+        <target>Flüssigerdgas (LNG)</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fuelHydrogen" datatype="html">
+        <source>Hydrogen</source>
+        <target>Wasserstoff</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fuelNone" datatype="html">
+        <source>None</source>
+        <target>Ohne</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fuelOther" datatype="html">
+        <source>Other</source>
+        <target>Sonstige</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-ownershipOwned" datatype="html">
+        <source>Owned</source>
+        <target>Eigentum</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-ownershipLeased" datatype="html">
+        <source>Leased</source>
+        <target>Leasing</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-ownershipFinanced" datatype="html">
+        <source>Financed</source>
+        <target>Finanziert</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-ownershipRented" datatype="html">
+        <source>Rented</source>
+        <target>Gemietet</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-ownershipPrivate" datatype="html">
+        <source>Private vehicle (mileage allowance)</source>
+        <target>Privatfahrzeug (Kilometerpauschale)</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-statusActive" datatype="html">
+        <source>Active</source>
+        <target>Aktiv</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-statusWorkshop" datatype="html">
+        <source>In the workshop</source>
+        <target>In der Werkstatt</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-statusInactive" datatype="html">
+        <source>Inactive</source>
+        <target>Inaktiv</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-statusDisposed" datatype="html">
+        <source>Disposed</source>
+        <target>Ausgeschieden</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-tripBusiness" datatype="html">
+        <source>Business trip</source>
+        <target>Dienstfahrt</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-tripPrivate" datatype="html">
+        <source>Private trip</source>
+        <target>Privatfahrt</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-tripCommute" datatype="html">
+        <source>Home to work</source>
+        <target>Fahrt Wohnung–Arbeitsstätte</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-tripComplete" datatype="html">
+        <source>Complete</source>
+        <target>Vollständig</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-tripIncomplete" datatype="html">
+        <source>Incomplete</source>
+        <target>Unvollständig</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-tripVoided" datatype="html">
+        <source>Voided</source>
+        <target>Storniert</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-sourceManual" datatype="html">
+        <source>Manual</source>
+        <target>Manuell</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-sourceGpx" datatype="html">
+        <source>GPX import</source>
+        <target>GPX-Import</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-sourceTelematics" datatype="html">
+        <source>Telematics</source>
+        <target>Telematik</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fieldTripType" datatype="html">
+        <source>Trip type</source>
+        <target>Fahrtart</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fieldStartedAt" datatype="html">
+        <source>Start</source>
+        <target>Beginn</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fieldEndedAt" datatype="html">
+        <source>End</source>
+        <target>Ende</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fieldStartOdometer" datatype="html">
+        <source>Start odometer</source>
+        <target>Kilometerstand bei Beginn</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fieldEndOdometer" datatype="html">
+        <source>End odometer</source>
+        <target>Kilometerstand bei Ende</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fieldDriver" datatype="html">
+        <source>Driver</source>
+        <target>Fahrer</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fieldStartAddress" datatype="html">
+        <source>Start address</source>
+        <target>Startadresse</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fieldEndAddress" datatype="html">
+        <source>Destination</source>
+        <target>Ziel</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fieldWaypoints" datatype="html">
+        <source>Waypoints</source>
+        <target>Zwischenziele</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fieldRoute" datatype="html">
+        <source>Route</source>
+        <target>Route</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fieldPurpose" datatype="html">
+        <source>Purpose</source>
+        <target>Zweck</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fieldBusinessPartner" datatype="html">
+        <source>Business partner</source>
+        <target>Geschäftspartner</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fieldNotes" datatype="html">
+        <source>Notes</source>
+        <target>Notizen</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fieldProject" datatype="html">
+        <source>Project</source>
+        <target>Projekt</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fieldBillable" datatype="html">
+        <source>Billable</source>
+        <target>Abrechenbar</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-fieldVehicle" datatype="html">
+        <source>Vehicle</source>
+        <target>Fahrzeug</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-kindFuel" datatype="html">
+        <source>Refuelling</source>
+        <target>Tankvorgang</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-kindCharging" datatype="html">
+        <source>Charging</source>
+        <target>Ladevorgang</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-energyElectricity" datatype="html">
+        <source>Electricity</source>
+        <target>Strom</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-energyAdblue" datatype="html">
+        <source>AdBlue</source>
+        <target>AdBlue</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-payCash" datatype="html">
+        <source>Cash</source>
+        <target>Bar (Kasse)</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-payBank" datatype="html">
+        <source>Company account / card</source>
+        <target>Firmenkonto / Firmenkarte</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-payOwner" datatype="html">
+        <source>Paid privately (owner contribution)</source>
+        <target>Privat bezahlt (Einlage)</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-paySupplierInvoice" datatype="html">
+        <source>Supplier invoice (fuel card)</source>
+        <target>Lieferantenrechnung (Tankkarte)</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-mkGeneralInspection" datatype="html">
+        <source>General inspection</source>
+        <target>Hauptuntersuchung</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-mkEmissions" datatype="html">
+        <source>Emissions test</source>
+        <target>Abgasuntersuchung</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-mkSafety" datatype="html">
+        <source>Safety inspection</source>
+        <target>Sicherheitsprüfung</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-mkService" datatype="html">
+        <source>Service</source>
+        <target>Inspektion</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-mkOil" datatype="html">
+        <source>Oil change</source>
+        <target>Ölwechsel</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-mkTyres" datatype="html">
+        <source>Tyres</source>
+        <target>Reifen</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-mkBrakes" datatype="html">
+        <source>Brakes</source>
+        <target>Bremsen</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-mkTachograph" datatype="html">
+        <source>Tachograph inspection</source>
+        <target>Fahrtenschreiberprüfung</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-mkAccidentPrevention" datatype="html">
+        <source>Accident prevention inspection (UVV)</source>
+        <target>UVV-Prüfung</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-mkFirstAid" datatype="html">
+        <source>First aid kit</source>
+        <target>Verbandkasten</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-resultDone" datatype="html">
+        <source>Done</source>
+        <target>Erledigt</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-resultPassed" datatype="html">
+        <source>Passed</source>
+        <target>Bestanden</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-resultMinor" datatype="html">
+        <source>Minor defects</source>
+        <target>Geringe Mängel</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-resultMajor" datatype="html">
+        <source>Major defects</source>
+        <target>Erhebliche Mängel</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-resultDangerous" datatype="html">
+        <source>Dangerous defects</source>
+        <target>Gefährliche Mängel</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-resultFailed" datatype="html">
+        <source>Failed</source>
+        <target>Nicht bestanden</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-dueOk" datatype="html">
+        <source>OK</source>
+        <target>In Ordnung</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-dueDue" datatype="html">
+        <source>Due soon</source>
+        <target>Bald fällig</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-dueOverdue" datatype="html">
+        <source>Overdue</source>
+        <target>Überfällig</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-licenceValid" datatype="html">
+        <source>Valid</source>
+        <target>Gültig</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-licenceInvalid" datatype="html">
+        <source>Invalid</source>
+        <target>Ungültig</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-licenceExpired" datatype="html">
+        <source>Expired</source>
+        <target>Abgelaufen</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-licenceSuspended" datatype="html">
+        <source>Suspended</source>
+        <target>Entzogen</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-methodVisual" datatype="html">
+        <source>Visual inspection</source>
+        <target>Sichtprüfung</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-methodElectronic" datatype="html">
+        <source>Electronic check</source>
+        <target>Elektronische Prüfung</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-checkOk" datatype="html">
+        <source>Checked</source>
+        <target>Kontrolliert</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-checkDue" datatype="html">
+        <source>Check due soon</source>
+        <target>Kontrolle bald fällig</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-checkOverdue" datatype="html">
+        <source>Check overdue</source>
+        <target>Kontrolle überfällig</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-checkInvalid" datatype="html">
+        <source>Licence invalid</source>
+        <target>Führerschein ungültig</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-checkNever" datatype="html">
+        <source>Never checked</source>
+        <target>Nie kontrolliert</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-accReported" datatype="html">
+        <source>Reported</source>
+        <target>Gemeldet</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-accClaimFiled" datatype="html">
+        <source>Claim filed</source>
+        <target>Schaden gemeldet</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-accInRepair" datatype="html">
+        <source>In repair</source>
+        <target>In Reparatur</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-accSettled" datatype="html">
+        <source>Settled</source>
+        <target>Reguliert</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-accClosed" datatype="html">
+        <source>Closed</source>
+        <target>Abgeschlossen</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-faultOwn" datatype="html">
+        <source>Own fault</source>
+        <target>Eigenverschulden</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-faultOther" datatype="html">
+        <source>Other party at fault</source>
+        <target>Verschulden des Unfallgegners</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-faultShared" datatype="html">
+        <source>Shared fault</source>
+        <target>Teilschuld</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-faultUnknown" datatype="html">
+        <source>Not yet known</source>
+        <target>Noch unbekannt</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-chartCost" datatype="html">
+        <source>Costs (net)</source>
+        <target>Kosten (netto)</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-title" datatype="html">
+        <source>Fleet</source>
+        <target>Fuhrpark</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-tableTitle" datatype="html">
+        <source>Vehicles</source>
+        <target>Fahrzeuge</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-search" datatype="html">
+        <source>Search plate, number, VIN, make or model</source>
+        <target>Kennzeichen, Nummer, FIN, Marke oder Modell suchen</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-deleteMessage" datatype="html">
+        <source>Only vehicles without trips, fuel entries and accidents can be deleted; set others to disposed.</source>
+        <target>Nur Fahrzeuge ohne Fahrten, Tankeinträge und Unfälle können gelöscht werden; setzen Sie andere auf ausgeschieden.</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-colStatus" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-colVehicle" datatype="html">
+        <source>Vehicle</source>
+        <target>Fahrzeug</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-colType" datatype="html">
+        <source>Type</source>
+        <target>Art</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-colFuel" datatype="html">
+        <source>Fuel / drive</source>
+        <target>Kraftstoff / Antrieb</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-colOdometer" datatype="html">
+        <source>Odometer</source>
+        <target>Kilometerstand</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-colDriver" datatype="html">
+        <source>Default driver</source>
+        <target>Standardfahrer</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-colCostCenter" datatype="html">
+        <source>Cost center</source>
+        <target>Kostenstelle</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-colOwnership" datatype="html">
+        <source>Ownership</source>
+        <target>Besitzverhältnis</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-colAttention" datatype="html">
+        <source>Attention</source>
+        <target>Handlungsbedarf</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-fullTankBadge" datatype="html">
+        <source>Full</source>
+        <target>Voll</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-receipts" datatype="html">
+        <source>Receipts</source>
+        <target>Belege</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-immutableHint" datatype="html">
+        <source>Fuel entries are bookings: once saved only notes and the supplier invoice can change. Void wrong entries with a reason. Add receipts after saving.</source>
+        <target>Tankeinträge sind Buchungen: Nach dem Speichern lassen sich nur Notizen und die Lieferantenrechnung ändern. Stornieren Sie falsche Einträge mit Grund. Belege fügen Sie nach dem Speichern hinzu.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-supplierInvoice" datatype="html">
+        <source>Supplier invoice (fuel card statement)</source>
+        <target>Lieferantenrechnung (Tankkartenabrechnung)</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-kind" datatype="html">
+        <source>Kind</source>
+        <target>Art</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-energy" datatype="html">
+        <source>Energy</source>
+        <target>Energieträger</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-unit" datatype="html">
+        <source>Unit</source>
+        <target>Einheit</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-fullTank" datatype="html">
+        <source>Filled up / fully charged</source>
+        <target>Vollgetankt / voll geladen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-vatRate" datatype="html">
+        <source>Input VAT (%)</source>
+        <target>Vorsteuer (%)</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-supplierInvoiceHint" datatype="html">
+        <source>Link it later when the statement arrives. The invoice books the cost.</source>
+        <target>Verknüpfen Sie sie später, wenn die Abrechnung eintrifft. Die Rechnung bucht die Kosten.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-address" datatype="html">
+        <source>Location</source>
+        <target>Ort</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-noRevisions" datatype="html">
+        <source>No corrections yet.</source>
+        <target>Noch keine Korrekturen.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-colRevision" datatype="html">
+        <source>Revision</source>
+        <target>Version</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-colChangedAt" datatype="html">
+        <source>Changed</source>
+        <target>Geändert</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-colFields" datatype="html">
+        <source>Fields</source>
+        <target>Felder</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-colReason" datatype="html">
+        <source>Reason</source>
+        <target>Grund</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-void" datatype="html">
+        <source>Void</source>
+        <target>Stornieren</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-edit" datatype="html">
+        <source>Edit</source>
+        <target>Bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-noMap" datatype="html">
+        <source>No positions recorded for this trip.</source>
+        <target>Für diese Fahrt sind keine Positionen erfasst.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrips-allTypes" datatype="html">
+        <source>All trip types</source>
+        <target>Alle Fahrtarten</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrips-unbilledOnly" datatype="html">
+        <source>Unbilled travel only</source>
+        <target>Nur nicht abgerechnete Fahrtkosten</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrips-empty" datatype="html">
+        <source>No trips yet. Record a trip or import a GPX track.</source>
+        <target>Noch keine Fahrten. Erfassen Sie eine Fahrt oder importieren Sie einen GPX-Track.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-tripBadge" datatype="html">
+        <source>Logbook entry</source>
+        <target>Fahrtenbucheintrag</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-sectionBasics" datatype="html">
+        <source>Accident</source>
+        <target>Unfall</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-sectionPoliceInjuries" datatype="html">
+        <source>Police and injuries</source>
+        <target>Polizei und Verletzte</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-sectionParties" datatype="html">
+        <source>Other parties</source>
+        <target>Unfallgegner</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-noParties" datatype="html">
+        <source>No other parties involved.</source>
+        <target>Keine weiteren Beteiligten.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-sectionWitnesses" datatype="html">
+        <source>Witnesses</source>
+        <target>Zeugen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-noWitnesses" datatype="html">
+        <source>No witnesses recorded.</source>
+        <target>Keine Zeugen erfasst.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-sectionDamage" datatype="html">
+        <source>Damage and costs</source>
+        <target>Schaden und Kosten</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-sectionPhotos" datatype="html">
+        <source>Photos and documents</source>
+        <target>Fotos und Dokumente</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-photosAfterSave" datatype="html">
+        <source>Add photos and documents after saving the report.</source>
+        <target>Fügen Sie Fotos und Dokumente nach dem Speichern der Schadenmeldung hinzu.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-occurredAt" datatype="html">
+        <source>Date and time</source>
+        <target>Datum und Uhrzeit</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-location" datatype="html">
+        <source>Location</source>
+        <target>Unfallort</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-description" datatype="html">
+        <source>What happened</source>
+        <target>Was ist passiert</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-circumstances" datatype="html">
+        <source>Circumstances</source>
+        <target>Unfallhergang</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-circumstancesHint" datatype="html">
+        <source>Course of events, right of way, speed, manoeuvres.</source>
+        <target>Ablauf, Vorfahrt, Geschwindigkeit, Fahrmanöver.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-conditions" datatype="html">
+        <source>Road and weather conditions</source>
+        <target>Straßen- und Wetterverhältnisse</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-fault" datatype="html">
+        <source>Fault</source>
+        <target>Verschulden</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-injuries" datatype="html">
+        <source>Persons injured</source>
+        <target>Personen verletzt</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-police" datatype="html">
+        <source>Police recorded the accident</source>
+        <target>Polizei hat den Unfall aufgenommen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-drivable" datatype="html">
+        <source>Vehicle still drivable</source>
+        <target>Fahrzeug noch fahrbereit</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-injuriesDescription" datatype="html">
+        <source>Injuries</source>
+        <target>Verletzungen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-policeNumber" datatype="html">
+        <source>Police report number</source>
+        <target>Aktenzeichen der Polizei</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-policeStation" datatype="html">
+        <source>Police station</source>
+        <target>Polizeidienststelle</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-partyName" datatype="html">
+        <source>Name</source>
+        <target>Name</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-phone" datatype="html">
+        <source>Phone</source>
+        <target>Telefon</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-email" datatype="html">
+        <source>Email</source>
+        <target>E-Mail</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-address" datatype="html">
+        <source>Address</source>
+        <target>Adresse</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-plate" datatype="html">
+        <source>Licence plate</source>
+        <target>Kennzeichen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-partyVehicle" datatype="html">
+        <source>Vehicle (make, model)</source>
+        <target>Fahrzeug (Marke, Modell)</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-insurer" datatype="html">
+        <source>Insurer</source>
+        <target>Versicherer</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-policy" datatype="html">
+        <source>Policy number</source>
+        <target>Versicherungsnummer</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-greenCard" datatype="html">
+        <source>Green card number</source>
+        <target>Nummer der Grünen Karte</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-partyDamage" datatype="html">
+        <source>Damage to their vehicle</source>
+        <target>Schaden an deren Fahrzeug</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-damage" datatype="html">
+        <source>Damage to the own vehicle</source>
+        <target>Schaden am eigenen Fahrzeug</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-estimated" datatype="html">
+        <source>Estimated damage</source>
+        <target>Geschätzter Schaden</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-repair" datatype="html">
+        <source>Repair cost</source>
+        <target>Reparaturkosten</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-reimbursement" datatype="html">
+        <source>Insurance reimbursement</source>
+        <target>Versicherungserstattung</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-deductible" datatype="html">
+        <source>Deductible</source>
+        <target>Selbstbeteiligung</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-netCost" datatype="html">
+        <source>Own cost</source>
+        <target>Eigene Kosten</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-ownInsurer" datatype="html">
+        <source>Own insurer</source>
+        <target>Eigener Versicherer</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-claim" datatype="html">
+        <source>Claim number</source>
+        <target>Schadennummer</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-sectionRegistration" datatype="html">
+        <source>Registration</source>
+        <target>Zulassung</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-categoryNone" datatype="html">
+        <source>Not set</source>
+        <target>Nicht festgelegt</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-sectionVehicle" datatype="html">
+        <source>Vehicle</source>
+        <target>Fahrzeug</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-sectionOwnership" datatype="html">
+        <source>Ownership and costs</source>
+        <target>Besitz und Kosten</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-sectionDriverInsurance" datatype="html">
+        <source>Driver and insurance</source>
+        <target>Fahrer und Versicherung</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-vinHint" datatype="html">
+        <source>Vehicle identification number (17 characters).</source>
+        <target>Fahrzeug-Identifizierungsnummer (17 Zeichen).</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-category" datatype="html">
+        <source>EU vehicle category</source>
+        <target>EU-Fahrzeugklasse</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-categoryHint" datatype="html">
+        <source>For example M1 (cars), N1 (vans up to 3.5 t).</source>
+        <target>Zum Beispiel M1 (Pkw), N1 (Transporter bis 3,5 t).</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-status" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-initialOdometer" datatype="html">
+        <source>Odometer at takeover (km)</source>
+        <target>Kilometerstand bei Übernahme (km)</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-make" datatype="html">
+        <source>Make</source>
+        <target>Marke</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-model" datatype="html">
+        <source>Model</source>
+        <target>Modell</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-variant" datatype="html">
+        <source>Variant</source>
+        <target>Ausführung</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-color" datatype="html">
+        <source>Colour</source>
+        <target>Farbe</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-modelYear" datatype="html">
+        <source>Model year</source>
+        <target>Modelljahr</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-seats" datatype="html">
+        <source>Seats</source>
+        <target>Sitzplätze</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-grossWeight" datatype="html">
+        <source>Gross weight (kg)</source>
+        <target>Zulässiges Gesamtgewicht (kg)</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-co2" datatype="html">
+        <source>CO2 emissions (g/km)</source>
+        <target>CO2-Emissionen (g/km)</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-tank" datatype="html">
+        <source>Tank capacity (l)</source>
+        <target>Tankvolumen (l)</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-battery" datatype="html">
+        <source>Battery capacity (kWh)</source>
+        <target>Batteriekapazität (kWh)</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-acquiredOn" datatype="html">
+        <source>Acquired on</source>
+        <target>Angeschafft am</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-disposedOn" datatype="html">
+        <source>Disposed on</source>
+        <target>Ausgeschieden am</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-listPriceHint" datatype="html">
+        <source>Domestic list price at first registration (basis of the 1 % method).</source>
+        <target>Inländischer Listenpreis zum Zeitpunkt der Erstzulassung (Grundlage der 1-%-Regelung).</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-expenseAccountHint" datatype="html">
+        <source>Empty: the default vehicle expense account.</source>
+        <target>Leer: das Standard-Aufwandskonto für Fahrzeuge.</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-warehouseHint" datatype="html">
+        <source>Stock carried in the vehicle (service van).</source>
+        <target>Im Fahrzeug mitgeführter Bestand (Servicefahrzeug).</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-defaultDriverUser" datatype="html">
+        <source>Default driver (user)</source>
+        <target>Standardfahrer (Benutzer)</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-defaultDriverName" datatype="html">
+        <source>Default driver name</source>
+        <target>Name des Standardfahrers</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-driverNameHint" datatype="html">
+        <source>For drivers without a user account.</source>
+        <target>Für Fahrer ohne Benutzerkonto.</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-policy" datatype="html">
+        <source>Insurance policy number</source>
+        <target>Versicherungsscheinnummer</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-dueOnly" datatype="html">
+        <source>Due and overdue only</source>
+        <target>Nur fällige und überfällige</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-emptyItems" datatype="html">
+        <source>No maintenance scheduled. Add the general inspection, services and other recurring checks.</source>
+        <target>Keine Wartung geplant. Legen Sie die Hauptuntersuchung, Inspektionen und andere wiederkehrende Prüfungen an.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-emptyRecords" datatype="html">
+        <source>No maintenance recorded yet.</source>
+        <target>Noch keine Wartung erfasst.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-deleteTitle" datatype="html">
+        <source>Delete maintenance entry?</source>
+        <target>Wartungseintrag löschen?</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-noTrips" datatype="html">
+        <source>No trips yet.</source>
+        <target>Noch keine Fahrten.</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-odometerHint" datatype="html">
+        <source>For example at a handover or inspection. Only a higher reading than the current one can be recorded.</source>
+        <target>Zum Beispiel bei einer Übergabe oder Prüfung. Es kann nur ein höherer Stand als der aktuelle erfasst werden.</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-logbookHint" datatype="html">
+        <source>The logbook of a calendar year with every trip, correction and void, as kept for the tax office.</source>
+        <target>Das Fahrtenbuch eines Kalenderjahres mit jeder Fahrt, Korrektur und Stornierung, wie es für das Finanzamt geführt wird.</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-download" datatype="html">
+        <source>Download</source>
+        <target>Herunterladen</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-readAt" datatype="html">
+        <source>Read at</source>
+        <target>Abgelesen am</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-year" datatype="html">
+        <source>Year</source>
+        <target>Jahr</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-allTypes" datatype="html">
+        <source>All vehicle types</source>
+        <target>Alle Fahrzeugarten</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-empty" datatype="html">
+        <source>No vehicles yet. Add the first vehicle of the fleet.</source>
+        <target>Noch keine Fahrzeuge. Legen Sie das erste Fahrzeug des Fuhrparks an.</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-deleteTitle" datatype="html">
+        <source>Delete vehicle?</source>
+        <target>Fahrzeug löschen?</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-privateHint" datatype="html">
+        <source>Private trips are recorded with date, time and kilometres only: no locations, purpose or project.</source>
+        <target>Privatfahrten werden nur mit Datum, Uhrzeit und Kilometern erfasst: ohne Orte, Zweck oder Projekt.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-addWaypoint" datatype="html">
+        <source>Add waypoint</source>
+        <target>Zwischenziel hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-incompleteHint" datatype="html">
+        <source>Business trips need destination, purpose and business partner. Without them the trip stays incomplete.</source>
+        <target>Dienstfahrten benötigen Ziel, Zweck und Geschäftspartner. Ohne diese Angaben bleibt die Fahrt unvollständig.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-billedHint" datatype="html">
+        <source>This trip is billed: times, odometer, trip type and project can no longer change.</source>
+        <target>Diese Fahrt ist abgerechnet: Zeiten, Kilometerstände, Fahrtart und Projekt können nicht mehr geändert werden.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-lockedHint" datatype="html">
+        <source>The edit window of this trip has ended. Corrections need a reason and are kept in the revision history.</source>
+        <target>Die Bearbeitungsfrist dieser Fahrt ist abgelaufen. Korrekturen benötigen einen Grund und werden in der Änderungshistorie festgehalten.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-startedAt" datatype="html">
+        <source>Start</source>
+        <target>Beginn</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-endedAt" datatype="html">
+        <source>End</source>
+        <target>Ende</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-startKmHint" datatype="html">
+        <source>Empty: the vehicle's current reading.</source>
+        <target>Leer: der aktuelle Kilometerstand des Fahrzeugs.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-distance" datatype="html">
+        <source>Distance</source>
+        <target>Strecke</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-startAddress" datatype="html">
+        <source>Start address</source>
+        <target>Startadresse</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-waypoint" datatype="html">
+        <source>Waypoint</source>
+        <target>Zwischenziel</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-endAddress" datatype="html">
+        <source>Destination</source>
+        <target>Ziel</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-route" datatype="html">
+        <source>Route</source>
+        <target>Route</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-routeHint" datatype="html">
+        <source>Detours and their reason, if the route differs from the direct one.</source>
+        <target>Umwege und deren Grund, falls die Route von der direkten abweicht.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-projectHint" datatype="html">
+        <source>The project the travel is billed on.</source>
+        <target>Das Projekt, auf das die Fahrtkosten abgerechnet werden.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-billable" datatype="html">
+        <source>Bill travel</source>
+        <target>Fahrtkosten abrechnen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-notes" datatype="html">
+        <source>Notes</source>
+        <target>Notizen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-reason" datatype="html">
+        <source>Reason for the correction</source>
+        <target>Grund der Korrektur</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesNavEntry-title" datatype="html">
+        <source>Fleet: vehicles, logbook, fuel, maintenance and accidents</source>
+        <target>Fuhrpark: Fahrzeuge, Fahrtenbuch, Tanken, Wartung und Unfälle</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesNavEntry-label" datatype="html">
+        <source>Vehicles</source>
+        <target>Fahrzeuge</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesRoute-vehicles" datatype="html">
+        <source>Vehicles</source>
+        <target>Fahrzeuge</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesRoute-logbook" datatype="html">
+        <source>Logbook</source>
+        <target>Fahrtenbuch</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesRoute-fuel" datatype="html">
+        <source>Fuel and charging</source>
+        <target>Tanken und Laden</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesRoute-maintenance" datatype="html">
+        <source>Vehicle maintenance</source>
+        <target>Fahrzeugwartung</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesRoute-drivers" datatype="html">
+        <source>Drivers</source>
+        <target>Fahrer</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesRoute-accidents" datatype="html">
+        <source>Accidents</source>
+        <target>Unfälle</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesRoute-statistics" datatype="html">
+        <source>Fleet statistics</source>
+        <target>Fuhrparkstatistik</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesRoute-vehicle" datatype="html">
+        <source>Vehicle</source>
+        <target>Fahrzeug</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-targetTime" datatype="html">
+        <source>Target: <x id="PH" equiv-text="formatted"/></source>
+        <target>Ziel: <x id="PH" equiv-text="formatted"/></target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-historyTitle" datatype="html">
+        <source>Licence check history</source>
+        <target>Verlauf der Führerscheinkontrollen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-historySearch" datatype="html">
+        <source>Search licence classes or number</source>
+        <target>Führerscheinklassen oder -nummer suchen</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-summaryOverdue" datatype="html">
+        <source>Overdue</source>
+        <target>Überfällig</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-summaryDue" datatype="html">
+        <source>Due soon</source>
+        <target>Bald fällig</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-summaryOdometer" datatype="html">
+        <source>Odometer</source>
+        <target>Kilometerstand</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-maintenanceUpToDate" datatype="html">
+        <source>Up to date</source>
+        <target>Aktuell</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-noOpenAccidents" datatype="html">
+        <source>None open</source>
+        <target>Keine offenen</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-logbookComplete" datatype="html">
+        <source>Complete</source>
+        <target>Vollständig</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-rowMaintenance" datatype="html">
+        <source>Maintenance</source>
+        <target>Wartung</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-rowAccidents" datatype="html">
+        <source>Accidents</source>
+        <target>Unfälle</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-rowLogbook" datatype="html">
+        <source>Logbook</source>
+        <target>Fahrtenbuch</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-overdueCount" datatype="html">
+        <source><x id="count" equiv-text="count"/> overdue</source>
+        <target><x id="count" equiv-text="count"/> überfällig</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-dueCount" datatype="html">
+        <source><x id="count" equiv-text="count"/> due soon</source>
+        <target><x id="count" equiv-text="count"/> bald fällig</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-openCount" datatype="html">
+        <source><x id="count" equiv-text="count"/> open</source>
+        <target><x id="count" equiv-text="count"/> offen</target>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-incompleteCount" datatype="html">
+        <source><x id="count" equiv-text="count"/> incomplete</source>
+        <target><x id="count" equiv-text="count"/> unvollständig</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-recordTrip" datatype="html">
+        <source>Record trip</source>
+        <target>Fahrt erfassen</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-tripLoadFailed" datatype="html">
+        <source>Failed to load the trip.</source>
+        <target>Die Fahrt konnte nicht geladen werden.</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-tabWork" datatype="html">
+        <source>Work</source>
+        <target>Arbeit</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-tripVoidFailed" datatype="html">
+        <source>The trip could not be voided.</source>
+        <target>Die Fahrt konnte nicht storniert werden.</target>
       </trans-unit>
     </body>
   </file>
