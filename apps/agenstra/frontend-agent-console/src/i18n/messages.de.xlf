@@ -6830,6 +6830,38 @@
         <source>Failed to start MCP authentication</source>
         <target>MCP-Authentifizierung konnte nicht gestartet werden</target>
       </trans-unit>
+      <trans-unit id="featureAgentConfig-mcpAuthApplying" datatype="html">
+        <source>Applying the configuration. Authentication is available once it is done.</source>
+        <target>Die Konfiguration wird angewendet. Die Authentifizierung ist verfügbar, sobald dies abgeschlossen ist.</target>
+      </trans-unit>
+      <trans-unit id="featureAgentConfig-mcpAuthPasteDenied" datatype="html">
+        <source>The sign-in was not completed: <x id="detail" equiv-text="parsed.detail ?? &apos;&apos;"/></source>
+        <target>Die Anmeldung wurde nicht abgeschlossen: <x id="detail" equiv-text="parsed.detail ?? &apos;&apos;"/></target>
+      </trans-unit>
+      <trans-unit id="featureAgentConfig-mcpAuthPasteEmpty" datatype="html">
+        <source>Paste the address of the page the sign-in ended on.</source>
+        <target>Fügen Sie die Adresse der Seite ein, auf der die Anmeldung endete.</target>
+      </trans-unit>
+      <trans-unit id="featureAgentConfig-mcpAuthPasteFailed" datatype="html">
+        <source>Failed to complete MCP authentication</source>
+        <target>MCP-Authentifizierung konnte nicht abgeschlossen werden</target>
+      </trans-unit>
+      <trans-unit id="featureAgentConfig-mcpAuthPasteHint" datatype="html">
+        <source>Did the sign-in end on a page that could not be loaded? Paste the full address of that page to complete the authentication.</source>
+        <target>Endete die Anmeldung auf einer Seite, die nicht geladen werden konnte? Fügen Sie die vollständige Adresse dieser Seite ein, um die Authentifizierung abzuschließen.</target>
+      </trans-unit>
+      <trans-unit id="featureAgentConfig-mcpAuthPasteMissing" datatype="html">
+        <source>This address contains no authorization response. Copy the full address from the address bar of that page.</source>
+        <target>Diese Adresse enthält keine Autorisierungsantwort. Kopieren Sie die vollständige Adresse aus der Adressleiste dieser Seite.</target>
+      </trans-unit>
+      <trans-unit id="featureAgentConfig-mcpAuthPastePlaceholder" datatype="html">
+        <source>Address of the page the sign-in ended on</source>
+        <target>Adresse der Seite, auf der die Anmeldung endete</target>
+      </trans-unit>
+      <trans-unit id="featureAgentConfig-mcpAuthPasteSubmit" datatype="html">
+        <source>Complete authentication</source>
+        <target>Authentifizierung abschließen</target>
+      </trans-unit>
       <trans-unit id="featureAgentConfig-mcpSeedFailed" datatype="html">
         <source>Could not seed this MCP server from the registry catalog</source>
         <target>Dieser MCP-Server konnte nicht aus dem Registry-Katalog vorbefüllt werden</target>

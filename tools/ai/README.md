@@ -103,6 +103,7 @@ See the repository root `.agenstra/` for an example context (rules, commands, sk
 ## MCP server
 
 Local stdio MCP for agents (no CI job). Launch via `nx run ai:mcp` or `node tools/ai/mcp-run.cjs`.
+Built on `@modelcontextprotocol/server` v2 with `serveStdio`: speaks MCP 2026-07-28 (stateless, `server/discover`) and the 2025-era revisions (`initialize` handshake, 2024-11-05 to 2025-11-25).
 
 | Tool              | Purpose                                           |
 | ----------------- | ------------------------------------------------- |

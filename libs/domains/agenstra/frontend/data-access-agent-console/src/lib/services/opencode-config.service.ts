@@ -29,7 +29,16 @@ export interface OpencodeConfigDto {
   platformPolicy?: EffectivePlatformSecurityPolicy;
   /** Egress guard status (environment layer only). */
   egress?: AgentEgressStatusDto;
+  /** Whether the latest configuration reached the Environment's worker (environment layer only). */
+  sync?: OpencodeConfigSyncSummaryDto | null;
   updatedAt?: string;
+}
+
+/** Durable sync state of an Environment's effective OpenCode configuration. */
+export interface OpencodeConfigSyncSummaryDto {
+  syncStatus: 'pending' | 'synced' | 'failed';
+  lastError?: string | null;
+  lastSyncedAt?: string | null;
 }
 
 /** Egress guard (web traffic filtering) status of an environment. */
@@ -145,6 +154,13 @@ export interface OpencodeMcpStatusListDto {
 export interface OpencodeMcpAuthStartDto {
   authorizationUrl: string;
   oauthState?: string;
+}
+
+/** Authorization response copied from the browser; `state` (and `iss`) must belong to the started flow. */
+export interface OpencodeMcpAuthCallbackPayload {
+  code: string;
+  state: string;
+  iss?: string;
 }
 
 export interface OpencodeProviderDto {
@@ -304,11 +320,11 @@ export class OpencodeConfigService {
     clientId: string,
     agentId: string,
     name: string,
-    code: string,
+    response: OpencodeMcpAuthCallbackPayload,
   ): Observable<OpencodeMcpServerStatusDto> {
     return this.http.post<OpencodeMcpServerStatusDto>(
       `${this.apiUrl}/clients/${clientId}/agents/${agentId}/opencode/mcp/${encodeURIComponent(name)}/auth/callback`,
-      { code },
+      response,
     );
   }
 

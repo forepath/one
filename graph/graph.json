@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-02T22:14:44.861Z",
+  "generatedAt": "2026-12-03T09:07:29.943Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -3115,11 +3115,11 @@
       }
     },
     {
-      "id": "package:@modelcontextprotocol/sdk",
+      "id": "package:@modelcontextprotocol/server",
       "type": "package",
       "attrs": {
-        "name": "@modelcontextprotocol/sdk",
-        "version": "1.18.2"
+        "name": "@modelcontextprotocol/server",
+        "version": "2.4.0"
       }
     },
     {
@@ -6415,6 +6415,15 @@
       }
     },
     {
+      "id": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/entities/mcp-oauth-pending-flow.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/entities/mcp-oauth-pending-flow.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-backend-feature-agent-controller"
+      }
+    },
+    {
       "id": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/entities/opencode-config-sync-target.entity.ts",
       "type": "entity",
       "attrs": {
@@ -7472,6 +7481,15 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/knowledge-tree.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-backend-feature-agent-controller"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/mcp-oauth-pending-flow.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/mcp-oauth-pending-flow.service.ts",
         "languageOrKind": "ts",
         "projectName": "agenstra-backend-feature-agent-controller"
       }
@@ -22060,7 +22078,7 @@
         "method": "POST",
         "pathOrChannel": "/clients/{id}/agents/{agentId}/opencode/mcp/{name}/auth/callback",
         "operationId": "completeClientAgentOpencodeMcpAuth",
-        "summary": "Complete MCP OAuth with authorization code",
+        "summary": "Complete MCP OAuth with a pasted authorization response",
         "specKind": "openapi"
       }
     },
@@ -46377,7 +46395,7 @@
     },
     {
       "from": "project:agenstra-agent-context-mcp",
-      "to": "package:@modelcontextprotocol/sdk",
+      "to": "package:@modelcontextprotocol/server",
       "type": "depends_on"
     },
     {
@@ -46537,7 +46555,7 @@
     },
     {
       "from": "project:shared-mcp-devkit",
-      "to": "package:@modelcontextprotocol/sdk",
+      "to": "package:@modelcontextprotocol/server",
       "type": "depends_on"
     },
     {
@@ -48172,6 +48190,11 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/entities/mcp-oauth-pending-flow.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
       "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/entities/opencode-config-sync-target.entity.ts",
       "type": "contains"
     },
@@ -48758,6 +48781,11 @@
     {
       "from": "project:agenstra-backend-feature-agent-controller",
       "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/knowledge-tree.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/mcp-oauth-pending-flow.service.ts",
       "type": "contains"
     },
     {
@@ -84726,6 +84754,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/controllers/client-opencode-config.controller.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/mcp-oauth-pending-flow.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/controllers/client-opencode-layer-files.controller.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/opencode-layer-files.service.ts",
       "type": "injects"
@@ -84963,6 +84996,11 @@
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/controllers/mcp-oauth-callback.controller.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/client-agent-opencode-config-proxy.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/controllers/mcp-oauth-callback.controller.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/mcp-oauth-pending-flow.service.ts",
       "type": "injects"
     },
     {
@@ -93388,6 +93426,11 @@
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/modules/clients.module.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/client-agent-opencode-config-proxy.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/modules/clients.module.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/mcp-oauth-pending-flow.service.ts",
       "type": "provides"
     },
     {

@@ -91,7 +91,8 @@ nx generate @forepath/code:lib --domain=payments --scope=frontend --type=feature
 
 ### mcp
 
-Creates a new MCP (Model Context Protocol) server project at `apps/<domain>/mcp-<name>`.
+Creates a new MCP (Model Context Protocol) server project at `apps/<domain>/mcp-<name>`. The scaffold uses
+`@modelcontextprotocol/server` v2 (`registerTool` + `serveStdio`), so it serves MCP 2026-07-28 and 2025-era clients.
 
 - **name** (required) – Server/project name
 - **domain** (default: `shared`) – Product domain folder and Nx project prefix
@@ -112,6 +113,7 @@ nx generate @forepath/code:init
 ## MCP server
 
 Local stdio MCP for agents (no CI job). Launch via `nx run code:mcp` or `node tools/code/mcp-run.cjs`.
+Built on `@modelcontextprotocol/server` v2 with `serveStdio`: speaks MCP 2026-07-28 (stateless, `server/discover`) and the 2025-era revisions (`initialize` handshake, 2024-11-05 to 2025-11-25).
 
 | Tool                    | Purpose                                                                                         |
 | ----------------------- | ----------------------------------------------------------------------------------------------- |

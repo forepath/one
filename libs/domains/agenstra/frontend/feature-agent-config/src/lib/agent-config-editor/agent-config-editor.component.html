@@ -1409,6 +1409,30 @@
                         mcpRuntimeStatusLabel($safeNavigationMigration(mcpRuntimeStatusFor(key)?.status))
                       }}</span>
                     </div>
+                    @if (mcpConfigApplying() && !mcpAuthConnected(key)) {
+                      <span class="small text-secondary text-end">{{ mcpAuthApplyingLabel }}</span>
+                    }
+                    @if (mcpAuthPasteKey() === key && !mcpAuthConnected(key)) {
+                      <span class="small text-secondary">{{ mcpAuthPasteHint }}</span>
+                      <div class="d-flex gap-2 align-items-start">
+                        <fpc-form-control
+                          class="flex-grow-1"
+                          [controlId]="'agentConfigMcpAuthPaste-' + key"
+                          [ngModel]="mcpAuthPasteValue()"
+                          (ngModelChange)="mcpAuthPasteValue.set($event)"
+                          [disabled]="mcpAuthPasteBusy()"
+                          [placeholder]="mcpAuthPastePlaceholder"
+                          [ariaLabel]="mcpAuthPastePlaceholder"
+                        />
+                        <fpc-button
+                          variant="secondary"
+                          [loading]="mcpAuthPasteBusy()"
+                          [disabled]="mcpAuthPasteBusy() || !mcpAuthPasteValue().trim()"
+                          (clicked)="completeMcpAuthWithPastedResponse(key)"
+                          >{{ mcpAuthPasteSubmitLabel }}</fpc-button
+                        >
+                      </div>
+                    }
                   </div>
                 </agenstra-agent-config-settings-row>
               }

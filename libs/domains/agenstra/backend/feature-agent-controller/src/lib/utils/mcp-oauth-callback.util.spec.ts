@@ -1,6 +1,10 @@
 import {
   buildMcpOAuthCallbackUrl,
+  hashMcpOAuthState,
+  McpOAuthFlowError,
+  mcpOAuthIssuerMatches,
   readMcpOAuthCallbackSecret,
+  resolveMcpOAuthExpectedFlow,
   resolveMcpOAuthPublicBaseUrl,
   signMcpOAuthCallback,
   verifyMcpOAuthCallback,
@@ -99,5 +103,64 @@ describe('mcp-oauth-callback.util', () => {
         MCP_OAUTH_PUBLIC_BASE_URL: 'http://controller.example:3100',
       }),
     ).toBe('http://controller.example:3100');
+  });
+});
+
+describe('MCP OAuth flow binding (state + RFC 9207 iss)', () => {
+  const authorizationUrl = 'https://auth.example.com/tenant/oauth2/authorize?client_id=c&state=s-123&code_challenge=x';
+
+  it('derives state and issuer origin from the authorization URL', () => {
+    expect(resolveMcpOAuthExpectedFlow(authorizationUrl, 's-123')).toEqual({
+      state: 's-123',
+      issuerOrigin: 'https://auth.example.com',
+    });
+    expect(resolveMcpOAuthExpectedFlow(authorizationUrl)).toEqual({
+      state: 's-123',
+      issuerOrigin: 'https://auth.example.com',
+    });
+    expect(resolveMcpOAuthExpectedFlow('https://auth.example.com:8443/authorize', 'only-reported')).toEqual({
+      state: 'only-reported',
+      issuerOrigin: 'https://auth.example.com:8443',
+    });
+  });
+
+  it.each([
+    ['not a url', 's', /invalid MCP authorization URL/],
+    ['javascript:alert(1)', 's', /unsupported MCP authorization URL/],
+    ['https://user:pw@auth.example.com/authorize?state=s', 's', /unsupported MCP authorization URL/],
+    [authorizationUrl, 'other-state', /does not match/],
+    ['https://auth.example.com/authorize', undefined, /did not return an OAuth state/],
+    ['https://auth.example.com/authorize', '   ', /did not return an OAuth state/],
+    ['https://auth.example.com/authorize', 'x'.repeat(2049), /oversized/],
+  ])('rejects %s / %s', (url, state, message) => {
+    expect(() => resolveMcpOAuthExpectedFlow(url, state)).toThrow(McpOAuthFlowError);
+    expect(() => resolveMcpOAuthExpectedFlow(url, state)).toThrow(message);
+  });
+
+  it('hashes state with SHA-256', () => {
+    expect(hashMcpOAuthState('abc')).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+  });
+
+  it.each([
+    ['https://auth.example.com', true],
+    ['https://auth.example.com/tenant/v2.0', true],
+    ['https://auth.example.com/', true],
+    ['https://evil.example.com', false],
+    ['https://auth.example.com.evil.com', false],
+    ['http://auth.example.com', false],
+    ['https://auth.example.com:444', false],
+    ['https://auth.example.com/?x=1', false],
+    ['https://auth.example.com/#f', false],
+    ['https://u:p@auth.example.com', false],
+    ['', false],
+    ['auth.example.com', false],
+    ['ftp://auth.example.com', false],
+  ])('iss %s matches https://auth.example.com: %s', (iss, expected) => {
+    expect(mcpOAuthIssuerMatches(iss, 'https://auth.example.com')).toBe(expected);
+  });
+
+  it('accepts a local http issuer only for an http authorization endpoint', () => {
+    expect(mcpOAuthIssuerMatches('http://localhost:8080/realms/x', 'http://localhost:8080')).toBe(true);
+    expect(mcpOAuthIssuerMatches('http://localhost:8080/realms/x', 'https://localhost:8080')).toBe(false);
   });
 });

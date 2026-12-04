@@ -120,6 +120,7 @@ import {
   isTabVisible as computeTabVisible,
   sectionVisible as computeSectionVisible,
 } from './lock-visibility.util';
+import { parseMcpAuthorizationResponse } from './mcp-authorization-response.util';
 import {
   draftEgressPolicy,
   draftMessageFilterRules,
@@ -385,6 +386,22 @@ export class AgentConfigEditorComponent implements OnInit {
   readonly mcpRuntimeStatusError = signal<string | null>(null);
   readonly mcpAuthBusyKey = signal<string | null>(null);
   readonly mcpAuthError = signal<string | null>(null);
+  /** Whether the saved configuration reached the Environment's worker (`sync` of the Environment GET/PUT). */
+  readonly configSyncStatus = signal<'pending' | 'synced' | 'failed' | null>(null);
+  /**
+   * MCP authorization runs against the configuration applied on the worker: locked while it is saved or applied
+   * (the backend refuses it with 409 meanwhile).
+   */
+  readonly mcpConfigApplying = computed(() => this.saving() || this.configSyncStatus() === 'pending');
+  /** MCP server whose authorization was started here (offers pasting the authorization response). */
+  readonly mcpAuthPasteKey = signal<string | null>(null);
+  readonly mcpAuthPasteValue = signal('');
+  readonly mcpAuthPasteBusy = signal(false);
+  readonly mcpAuthApplyingLabel = $localize`:@@featureAgentConfig-mcpAuthApplying:Applying the configuration. Authentication is available once it is done.`;
+  readonly mcpAuthPasteHint = $localize`:@@featureAgentConfig-mcpAuthPasteHint:Did the sign-in end on a page that could not be loaded? Paste the full address of that page to complete the authentication.`;
+  readonly mcpAuthPastePlaceholder = $localize`:@@featureAgentConfig-mcpAuthPastePlaceholder:Address of the page the sign-in ended on`;
+  readonly mcpAuthPasteSubmitLabel = $localize`:@@featureAgentConfig-mcpAuthPasteSubmit:Complete authentication`;
+  private configSyncPollHandle: number | null = null;
   readonly showMcpRuntimeAuth = computed(() => this.layer() === 'agent');
   private readonly mcpServerCatalogCache = signal(new Map<string, OpencodeBuiltinMcpServer>());
   /** MCP registry rows loaded on demand (config references + typeahead picks). */
@@ -669,6 +686,7 @@ export class AgentConfigEditorComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.destroyRef.onDestroy(() => this.stopConfigSyncPoll());
     this.reload();
   }
 
@@ -1880,7 +1898,7 @@ export class AgentConfigEditorComponent implements OnInit {
   }
 
   mcpAuthButtonDisabled(configKey: string): boolean {
-    return this.mcpAuthBusyKey() === configKey || this.mcpAuthConnected(configKey);
+    return this.mcpAuthBusyKey() === configKey || this.mcpAuthConnected(configKey) || this.mcpConfigApplying();
   }
 
   mcpAuthConnected(configKey: string): boolean {
@@ -1892,6 +1910,10 @@ export class AgentConfigEditorComponent implements OnInit {
   }
 
   mcpAuthButtonTitle(configKey: string): string {
+    if (!this.mcpAuthConnected(configKey) && this.mcpConfigApplying()) {
+      return this.mcpAuthApplyingLabel;
+    }
+
     return this.mcpAuthConnected(configKey)
       ? $localize`:@@featureAgentConfig-mcpAuthConnected:Connected, no authentication needed`
       : $localize`:@@featureAgentConfig-mcpAuthStart:Authenticate`;
@@ -1960,6 +1982,8 @@ export class AgentConfigEditorComponent implements OnInit {
       .subscribe({
         next: (started) => {
           this.mcpAuthBusyKey.set(null);
+          this.mcpAuthPasteKey.set(configKey);
+          this.mcpAuthPasteValue.set('');
 
           if (started.authorizationUrl && typeof window !== 'undefined') {
             window.open(started.authorizationUrl, '_blank', 'noopener,noreferrer');
@@ -1976,6 +2000,121 @@ export class AgentConfigEditorComponent implements OnInit {
           this.mcpAuthBusyKey.set(null);
         },
       });
+  }
+
+  /**
+   * Completes an authorization whose redirect could not reach Agenstra (e.g. the callback address is not reachable
+   * from this browser): the user pastes the address the sign-in ended on; the backend checks it against the started
+   * flow (state, issuer) exactly like the redirect.
+   */
+  completeMcpAuthWithPastedResponse(configKey: string): void {
+    const clientId = this.clientId();
+    const agentId = this.agentId();
+
+    if (!this.showMcpRuntimeAuth() || !clientId || !agentId || this.mcpAuthPasteBusy()) {
+      return;
+    }
+
+    const parsed = parseMcpAuthorizationResponse(this.mcpAuthPasteValue());
+
+    if (!parsed.ok) {
+      this.mcpAuthError.set(
+        parsed.reason === 'denied'
+          ? $localize`:@@featureAgentConfig-mcpAuthPasteDenied:The sign-in was not completed: ${parsed.detail ?? ''}:detail:`
+          : parsed.reason === 'empty'
+            ? $localize`:@@featureAgentConfig-mcpAuthPasteEmpty:Paste the address of the page the sign-in ended on.`
+            : $localize`:@@featureAgentConfig-mcpAuthPasteMissing:This address contains no authorization response. Copy the full address from the address bar of that page.`,
+      );
+
+      return;
+    }
+
+    this.mcpAuthPasteBusy.set(true);
+    this.mcpAuthError.set(null);
+
+    this.opencodeConfigService
+      .completeAgentMcpAuth(clientId, agentId, configKey, {
+        code: parsed.code,
+        state: parsed.state,
+        ...(parsed.iss ? { iss: parsed.iss } : {}),
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (status) => {
+          this.mcpAuthPasteBusy.set(false);
+          this.mcpAuthPasteKey.set(null);
+          this.mcpAuthPasteValue.set('');
+
+          if (status?.name) {
+            this.mcpRuntimeStatuses.update((current) => ({ ...current, [status.name]: status }));
+          }
+
+          this.refreshMcpRuntimeStatuses();
+        },
+        error: (err: { message?: string; error?: { message?: string } }) => {
+          this.mcpAuthPasteBusy.set(false);
+          this.mcpAuthError.set(
+            err.error?.message ??
+              err.message ??
+              $localize`:@@featureAgentConfig-mcpAuthPasteFailed:Failed to complete MCP authentication`,
+          );
+        },
+      });
+  }
+
+  /** While the configuration is being applied, check its sync state until it is done (then refresh MCP statuses). */
+  private pollConfigSyncWhilePending(): void {
+    this.stopConfigSyncPoll();
+
+    const clientId = this.clientId();
+    const agentId = this.agentId();
+
+    if (
+      this.configSyncStatus() !== 'pending' ||
+      !this.showMcpRuntimeAuth() ||
+      !clientId ||
+      !agentId ||
+      typeof window === 'undefined'
+    ) {
+      return;
+    }
+
+    let attempts = 0;
+
+    this.configSyncPollHandle = window.setInterval(() => {
+      attempts += 1;
+
+      if (attempts > 60) {
+        this.stopConfigSyncPoll();
+
+        return;
+      }
+
+      this.opencodeConfigService
+        .getAgent(clientId, agentId)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (dto) => {
+            const status = dto.sync?.syncStatus ?? null;
+
+            this.configSyncStatus.set(status);
+
+            if (status !== 'pending') {
+              this.stopConfigSyncPoll();
+              this.refreshMcpRuntimeStatuses();
+            }
+          },
+          error: () => undefined,
+        });
+    }, 3000);
+  }
+
+  private stopConfigSyncPoll(): void {
+    if (this.configSyncPollHandle !== null && typeof window !== 'undefined') {
+      window.clearInterval(this.configSyncPollHandle);
+    }
+
+    this.configSyncPollHandle = null;
   }
 
   private pollMcpRuntimeStatusAfterAuth(configKey: string): void {
@@ -3696,6 +3835,7 @@ export class AgentConfigEditorComponent implements OnInit {
     this.secretKeys.set(dto.secretKeys ?? []);
     this.platformPolicy.set(dto.platformPolicy ?? null);
     this.egressStatus.set(dto.egress ?? null);
+    this.configSyncStatus.set(dto.sync?.syncStatus ?? null);
     this.secretDrafts.set({});
     this.clearSecretKeys.set(new Set());
     this.mcpAllowDenyRemovalStash.set(new Map());
@@ -3713,6 +3853,7 @@ export class AgentConfigEditorComponent implements OnInit {
     // when allow/deny lists change and again on save; backend also enforces on PUT.
     this.seedInheritedAllowDenyDisablesOnLoad();
     this.refreshMcpRuntimeStatuses();
+    this.pollConfigSyncWhilePending();
   }
 
   /** Additive-only hydrate: force `{ disabled: true }` on prohibited inherited map keys. */

@@ -4,6 +4,8 @@ Platform-managed MCP server (stdio) shipped in the worker image (`ghcr.io/forepa
 `/opt/agenstra/mcp/agenstra-context-mcp.cjs`. OpenCode starts it as the `agenstra` MCP server; the agent-manager
 registers it during OpenCode config sync.
 
+Built on `@modelcontextprotocol/server` v2 with `serveStdio`: speaks MCP 2026-07-28 (stateless, `server/discover`) and the 2025-era revisions (`initialize` handshake, 2024-11-05 to 2025-11-25). OpenCode connects with the 2025-era handshake; tool schemas are advertised unchanged.
+
 Prompts only carry hints and a context ticket; this server reads tickets / knowledge / plans (of the agent's own environment) from the agent-manager context API
 (`/api/agent-context/*`). See [Agent Context MCP](../../../docs/agenstra/ai-agents/context-mcp.md).
 

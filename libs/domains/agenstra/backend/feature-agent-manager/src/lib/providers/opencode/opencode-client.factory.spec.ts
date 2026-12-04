@@ -126,6 +126,20 @@ describe('OpenCodeClientFactory.ensureInstanceReady', () => {
     expect(fetchMock).toHaveBeenCalledTimes(5);
   });
 
+  it('bootstraps the new instance after a config reload instead of trusting the cached check', async () => {
+    const agents = { findById: jest.fn().mockResolvedValue({ id: 'a1', opencodeServerPassword: 'pw' }) };
+    const docker = { resolveContainerHttpBaseUrl: jest.fn().mockResolvedValue('http://worker:4096') };
+    const reloading = new OpenCodeClientFactory(agents as never, docker as never);
+
+    fetchMock.mockResolvedValue(response(200));
+    await expect(reloading.ensureInstanceReady('a1', 'c1')).resolves.toBe(true);
+
+    reloading.reloadInstance('a1', 'c1');
+    await expect(reloading.ensureInstanceReady('a1', 'c1')).resolves.toBe(true);
+
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(['http://worker:4096/mcp', 'http://worker:4096/mcp']);
+  });
+
   it('warms the instance up as soon as the server is healthy', async () => {
     const docker = { resolveContainerHttpBaseUrl: jest.fn().mockResolvedValue('http://worker:4096') };
     const healthy = new OpenCodeClientFactory({ findById: jest.fn() } as never, docker as never);

@@ -1,6 +1,6 @@
 import type { EffectivePlatformSecurityPolicy } from '@forepath/agenstra/shared/util-opencode-config';
 import { AuthenticationType } from '@forepath/identity/backend';
-import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import axios, { AxiosError, AxiosRequestConfig } from 'axios';
 
 import {
@@ -85,12 +85,21 @@ export class ClientAgentOpencodeConfigProxyService {
           throw new NotFoundException(errorMessage);
         }
 
+        // The agent-manager is busy applying the environment configuration (retry later).
+        if (response.status === 409) {
+          throw new ConflictException(errorMessage);
+        }
+
         throw new BadRequestException(errorMessage);
       }
 
       return response.data;
     } catch (error) {
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (
+        error instanceof BadRequestException ||
+        error instanceof NotFoundException ||
+        error instanceof ConflictException
+      ) {
         throw error;
       }
 

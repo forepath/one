@@ -76,6 +76,7 @@ import { KnowledgeNodeEmbeddingEntity } from '../entities/knowledge-node-embeddi
 import { KnowledgeNodeEntity } from '../entities/knowledge-node.entity';
 import { KnowledgePageActivityEntity } from '../entities/knowledge-page-activity.entity';
 import { KnowledgeRelationEntity } from '../entities/knowledge-relation.entity';
+import { McpOAuthPendingFlowEntity } from '../entities/mcp-oauth-pending-flow.entity';
 import { OpencodeConfigSyncTargetEntity } from '../entities/opencode-config-sync-target.entity';
 import { OpencodeLayerFileSyncTargetEntity } from '../entities/opencode-layer-file-sync-target.entity';
 import { OpencodeLayerFileEntity } from '../entities/opencode-layer-file.entity';
@@ -166,6 +167,7 @@ import { KnowledgeEmbeddingIndexService } from '../services/embeddings/knowledge
 import { LocalEmbeddingProvider } from '../services/embeddings/local-embedding.provider';
 import { KnowledgeBoardRealtimeService } from '../services/knowledge-board-realtime.service';
 import { KnowledgeTreeService } from '../services/knowledge-tree.service';
+import { McpOAuthPendingFlowService } from '../services/mcp-oauth-pending-flow.service';
 import { OpenAiClientToolTurnsService } from '../services/openai-client-tool-turns.service';
 import { OpenAiCompatibleService } from '../services/openai-compatible.service';
 import { OpenAiTurnRelayStore } from '../services/openai-turn-relay.store';
@@ -236,6 +238,7 @@ import { StatisticsModule } from './statistics.module';
       ClientOpencodeConfigEntity,
       OpencodeProviderEntity,
       OpencodeMcpServerEntity,
+      McpOAuthPendingFlowEntity,
       OpencodeLayerFileEntity,
       OpencodeLayerFileSyncTargetEntity,
       OpencodeConfigSyncTargetEntity,
@@ -346,6 +349,7 @@ import { StatisticsModule } from './statistics.module';
     ControllerVncTicketService,
     ClientWorkspaceConfigurationOverridesProxyService,
     ClientAgentOpencodeConfigProxyService,
+    McpOAuthPendingFlowService,
     ClientAgentGraphProxyService,
     WorkspaceGraphSnapshotsRepository,
     WorkspaceGraphChangeNotifierService,

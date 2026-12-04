@@ -1576,7 +1576,9 @@ paths:
       summary: Start interactive MCP OAuth for a server
       description: >
         Proxies OpenCode `POST /mcp/{name}/auth`. When `redirectUri` is set, patches the worker
-        MCP oauth.redirectUri first so the IdP returns to the Agenstra public callback.
+        MCP oauth.redirectUri first so the IdP returns to the Agenstra public callback, and waits until
+        OpenCode reloaded its instances with that config. Runs after a config sync or MCP authorization
+        of the same agent that is still in progress.
       operationId: startAgentOpencodeMcpAuth
       parameters:
         - in: path
@@ -1611,6 +1613,10 @@ paths:
           description: Agent not running or MCP OAuth unsupported
         '404':
           description: Agent or MCP server not found
+        '409':
+          description: >
+            The agent's configuration is being applied (config sync or another MCP authorization still
+            running longer than OPENCODE_AGENT_OPERATION_WAIT_MS); retry later
     delete:
       summary: Remove MCP OAuth credentials
       operationId: removeAgentOpencodeMcpAuth
@@ -1642,6 +1648,10 @@ paths:
           description: Agent not running
         '404':
           description: Agent or MCP server not found
+        '409':
+          description: >
+            The agent's configuration is being applied (config sync or another MCP authorization still
+            running longer than OPENCODE_AGENT_OPERATION_WAIT_MS); retry later
   /agents/{id}/opencode/mcp/{name}/auth/callback:
     post:
       summary: Complete MCP OAuth with authorization code
@@ -1680,6 +1690,10 @@ paths:
           description: Invalid code or OAuth failed
         '404':
           description: Agent or MCP server not found
+        '409':
+          description: >
+            The agent's configuration is being applied (config sync or another MCP authorization still
+            running longer than OPENCODE_AGENT_OPERATION_WAIT_MS); retry later
   /egress/events:
     get:
       summary: List egress guard decision events (ingestion feed)

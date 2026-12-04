@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util';
+
 import {
   applySecretsPatch,
   assertNoCredentialKeysInConfig,
@@ -25,7 +27,14 @@ import {
   type JsonObject,
 } from '@forepath/agenstra/shared/util-opencode-config';
 import { mcpServerConfigKey } from '@forepath/agenstra/shared/util-opencode-mcp-servers';
-import { BadRequestException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  Optional,
+} from '@nestjs/common';
 
 import {
   AgentOpencodeConfigResponseDto,
@@ -63,11 +72,27 @@ import {
   withAgentEnvironmentLock,
 } from '../../utils/agent-environment-baseline.utils';
 import { isolationRuntimeArgs, isolationRuntimeOptions } from '../../utils/container-isolation.utils';
+import { KeyedFifoQueue } from '../../utils/keyed-fifo-queue.utils';
+import {
+  OPENCODE_SYNC_QUEUE_WAIT_MS,
+  OpencodeAgentBusyError,
+  readOpencodeAgentOperationWaitMs,
+  readOpencodeConfigReloadTimeoutMs,
+} from '../../utils/opencode-agent-operations.utils';
 
 import { OpenCodeClientFactory } from './opencode-client.factory';
+import { watchOpencodeGlobalDisposed } from './opencode-global-reload';
 import type { OpenCodeAgentInfo } from './opencode-sdk.types';
 
 const NETWORK_CA_CERT_RELATIVE_PATH = '.agenstra/extra-ca.pem';
+
+interface GlobalConfigPatchResult {
+  ok: boolean;
+  status: number;
+  statusText: string;
+  /** Response body of a failed PATCH. */
+  bodyText: string;
+}
 
 /** Carries the progress tracker of a container recreation triggered during config sync. */
 interface ConfigSyncProgressRef {
@@ -262,6 +287,12 @@ function formatOpenCodeError(error: unknown): string {
 export class OpenCodeConfigSyncService {
   private readonly logger = new Logger(OpenCodeConfigSyncService.name);
   private configSyncedBroadcaster?: (agentId: string) => void;
+  /**
+   * Config syncs and MCP authorization calls of one agent run one after another: both change the worker's OpenCode
+   * config, and each change reloads OpenCode's instances. Overlapping, a call reaches an instance that is being
+   * disposed (it then runs with the old config or hangs). In-process: one agent-manager owns an agent's worker.
+   */
+  private readonly agentOperations = new KeyedFifoQueue(() => new OpencodeAgentBusyError());
 
   constructor(
     private readonly agentsRepository: AgentsRepository,
@@ -376,7 +407,20 @@ export class OpenCodeConfigSyncService {
     const progressRef: ConfigSyncProgressRef = {};
 
     try {
-      const result = await this.syncEffectiveInternal(agentId, effective, parentSecrets, progressRef, platformPolicy);
+      let result: OpencodeSyncEffectiveResult;
+
+      try {
+        result = await this.agentOperations.run(agentId, OPENCODE_SYNC_QUEUE_WAIT_MS, () =>
+          this.syncEffectiveInternal(agentId, effective, parentSecrets, progressRef, platformPolicy),
+        );
+      } catch (error) {
+        if (!(error instanceof OpencodeAgentBusyError)) {
+          throw error;
+        }
+
+        // Stays pending on the controller and is retried.
+        result = { ok: false, defer: true, error: error.message };
+      }
 
       if (result.ok) {
         progressRef.tracker?.complete();
@@ -533,23 +577,13 @@ export class OpenCodeConfigSyncService {
           ? (currentGlobal['mcp'] as JsonObject)
           : null;
       const reconciledWire = applyMcpRemovalTombstones(wireConfig, currentMcp);
-      const { baseUrl, authorization } = await this.clientFactory.resolveConnection(agentId, containerId);
-      const response = await fetch(`${baseUrl.replace(/\/$/, '')}/global/config`, {
-        method: 'PATCH',
-        headers: {
-          Authorization: authorization,
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(reconciledWire),
-      });
+      const patched = await this.patchGlobalConfig(agentId, containerId, reconciledWire, currentGlobal);
 
-      if (!response.ok) {
-        const bodyText = await response.text().catch(() => '');
-        let message = bodyText || response.statusText || `HTTP ${response.status}`;
+      if (!patched.ok) {
+        let message = patched.bodyText || patched.statusText || `HTTP ${patched.status}`;
 
         try {
-          const parsed = JSON.parse(bodyText) as unknown;
+          const parsed = JSON.parse(patched.bodyText) as unknown;
 
           message = formatOpenCodeError(parsed);
         } catch {
@@ -955,31 +989,34 @@ mv -fT -- "$tmp" ${JSON.stringify(filePath)}`,
    * Starts MCP OAuth (`POST /mcp/{name}/auth`). Returns a browser authorization URL.
    * When `redirectUri` is provided, patches OpenCode MCP oauth.redirectUri first so the IdP
    * returns to the controller public callback (not 127.0.0.1:19876 inside Docker).
+   * Waits for a running config sync of the agent (409 when that takes too long).
    */
   async startMcpAuth(agentId: string, name: string, redirectUri?: string): Promise<OpencodeMcpAuthStartResponseDto> {
-    const { containerId } = await this.requireRunningAgent(agentId);
+    return await this.runAgentOperation(agentId, async () => {
+      const { containerId } = await this.requireRunningAgent(agentId);
 
-    if (redirectUri?.trim()) {
-      await this.patchMcpOAuthRedirectUri(agentId, containerId, name, redirectUri.trim());
-    }
+      if (redirectUri?.trim()) {
+        await this.patchMcpOAuthRedirectUri(agentId, containerId, name, redirectUri.trim());
+      }
 
-    const encoded = encodeURIComponent(name);
-    const data = await this.fetchOpenCodeJson<{ authorizationUrl?: string; oauthState?: string }>(
-      agentId,
-      containerId,
-      `/mcp/${encoded}/auth`,
-      { method: 'POST' },
-    );
-    const authorizationUrl = typeof data.authorizationUrl === 'string' ? data.authorizationUrl.trim() : '';
+      const encoded = encodeURIComponent(name);
+      const data = await this.fetchOpenCodeJson<{ authorizationUrl?: string; oauthState?: string }>(
+        agentId,
+        containerId,
+        `/mcp/${encoded}/auth`,
+        { method: 'POST' },
+      );
+      const authorizationUrl = typeof data.authorizationUrl === 'string' ? data.authorizationUrl.trim() : '';
 
-    if (!authorizationUrl) {
-      throw new BadRequestException('OpenCode did not return an MCP authorization URL');
-    }
+      if (!authorizationUrl) {
+        throw new BadRequestException('OpenCode did not return an MCP authorization URL');
+      }
 
-    return {
-      authorizationUrl,
-      oauthState: typeof data.oauthState === 'string' ? data.oauthState : undefined,
-    };
+      return {
+        authorizationUrl,
+        oauthState: typeof data.oauthState === 'string' ? data.oauthState : undefined,
+      };
+    });
   }
 
   /**
@@ -1015,45 +1052,132 @@ mv -fT -- "$tmp" ${JSON.stringify(filePath)}`,
     entry['oauth'] = oauth;
     mcp[name] = entry;
 
-    await this.fetchOpenCodeJson(agentId, containerId, '/global/config', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mcp }),
-    });
+    // Waits for OpenCode's instance reload: `POST /mcp/{name}/auth` must not reach the old instance, which still has
+    // the default redirect URI (127.0.0.1:19876) and is being disposed.
+    const patched = await this.patchGlobalConfig(agentId, containerId, { mcp }, current);
+
+    if (!patched.ok) {
+      throw new BadRequestException(
+        `OpenCode MCP request failed (${patched.status}): ${patched.bodyText || patched.statusText}`,
+      );
+    }
   }
 
   /**
    * Completes MCP OAuth with the authorization code (`POST /mcp/{name}/auth/callback`).
    */
   async completeMcpAuth(agentId: string, name: string, code: string): Promise<OpencodeMcpServerStatusDto> {
-    const { containerId } = await this.requireRunningAgent(agentId);
-    const encoded = encodeURIComponent(name);
-    const data = await this.fetchOpenCodeJson<Record<string, unknown>>(
-      agentId,
-      containerId,
-      `/mcp/${encoded}/auth/callback`,
-      {
-        method: 'POST',
-        body: JSON.stringify({ code }),
-        headers: { 'Content-Type': 'application/json' },
-      },
-    );
+    return await this.runAgentOperation(agentId, async () => {
+      const { containerId } = await this.requireRunningAgent(agentId);
+      const encoded = encodeURIComponent(name);
+      const data = await this.fetchOpenCodeJson<Record<string, unknown>>(
+        agentId,
+        containerId,
+        `/mcp/${encoded}/auth/callback`,
+        {
+          method: 'POST',
+          body: JSON.stringify({ code }),
+          headers: { 'Content-Type': 'application/json' },
+        },
+      );
 
-    return this.mapSingleMcpStatus(name, data);
+      return this.mapSingleMcpStatus(name, data);
+    });
   }
 
   /**
    * Removes stored MCP OAuth credentials (`DELETE /mcp/{name}/auth`).
    */
   async removeMcpAuth(agentId: string, name: string): Promise<{ success: true }> {
-    const { containerId } = await this.requireRunningAgent(agentId);
-    const encoded = encodeURIComponent(name);
+    return await this.runAgentOperation(agentId, async () => {
+      const { containerId } = await this.requireRunningAgent(agentId);
+      const encoded = encodeURIComponent(name);
 
-    await this.fetchOpenCodeJson<unknown>(agentId, containerId, `/mcp/${encoded}/auth`, {
-      method: 'DELETE',
+      await this.fetchOpenCodeJson<unknown>(agentId, containerId, `/mcp/${encoded}/auth`, {
+        method: 'DELETE',
+      });
+
+      return { success: true as const };
     });
+  }
 
-    return { success: true };
+  /**
+   * Runs an MCP authorization call after earlier config syncs / authorization calls of the agent (see
+   * {@link agentOperations}); refuses with 409 when they take longer than `OPENCODE_AGENT_OPERATION_WAIT_MS`.
+   */
+  private async runAgentOperation<T>(agentId: string, operation: () => Promise<T>): Promise<T> {
+    const waitMs = readOpencodeAgentOperationWaitMs();
+
+    try {
+      return await this.agentOperations.run(agentId, waitMs, operation);
+    } catch (error) {
+      if (error instanceof OpencodeAgentBusyError) {
+        throw new ConflictException(error.message);
+      }
+
+      throw error;
+    }
+  }
+
+  /**
+   * `PATCH /global/config`, then, when the config really changed, wait until OpenCode disposed its instances: it
+   * answers the PATCH first and disposes them in the background, and until then requests still reach the old
+   * instance with the old config. The new instance is bootstrapped right away (not awaited).
+   */
+  private async patchGlobalConfig(
+    agentId: string,
+    containerId: string,
+    body: unknown,
+    before: unknown,
+  ): Promise<GlobalConfigPatchResult> {
+    const { baseUrl, authorization } = await this.clientFactory.resolveConnection(agentId, containerId);
+    const client = await this.clientFactory.getClient(agentId, containerId).catch(() => null);
+    // Subscribe before the PATCH so the disposal event cannot be missed.
+    const watch = client ? await watchOpencodeGlobalDisposed(client).catch(() => null) : null;
+
+    try {
+      const response = await fetch(`${baseUrl.replace(/\/$/, '')}/global/config`, {
+        method: 'PATCH',
+        headers: {
+          Authorization: authorization,
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+      });
+
+      if (!response.ok) {
+        const bodyText = await response.text().catch(() => '');
+
+        return { ok: false, status: response.status, statusText: response.statusText, bodyText };
+      }
+
+      await response.body?.cancel().catch(() => undefined);
+
+      // OpenCode only reloads when the stored config changed (an identical PATCH keeps the instances).
+      const after = await this.fetchOpenCodeJson<unknown>(agentId, containerId, '/global/config', {
+        method: 'GET',
+      }).catch(() => undefined);
+      const applied: GlobalConfigPatchResult = { ok: true, status: response.status, statusText: '', bodyText: '' };
+
+      if (after !== undefined && isDeepStrictEqual(after, before)) {
+        return applied;
+      }
+
+      const timeoutMs = readOpencodeConfigReloadTimeoutMs();
+
+      if (!watch) {
+        this.logger.warn(`OpenCode event stream of agent ${agentId} unavailable; not waiting for the config reload`);
+      } else if (!(await watch.waitForDisposed(timeoutMs))) {
+        this.logger.warn(`OpenCode did not reload the instances of agent ${agentId} within ${timeoutMs} ms`);
+      }
+
+      this.clientFactory.reloadInstance(agentId, containerId);
+
+      return applied;
+    } finally {
+      watch?.close();
+    }
   }
 
   private async requireRunningAgent(agentId: string): Promise<{ containerId: string }> {

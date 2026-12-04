@@ -6,7 +6,7 @@
   "main": "./src/index.js",
   "types": "./src/index.d.ts",
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.18.2",
+    "@modelcontextprotocol/server": "2.4.0",
     "@nx/devkit": "23.3.2",
     "tslib": "2.8.1",
     "@nx/nest": "23.3.2",

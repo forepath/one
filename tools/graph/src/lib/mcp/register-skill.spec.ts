@@ -63,10 +63,11 @@ Body
     const prompts: Array<{ name: string; description: string; handler: () => Promise<unknown> }> = [];
     const resources: Array<{ name: string; uri: string; handler: () => Promise<unknown> }> = [];
     const server = {
-      prompt: (name: string, description: string, handler: () => Promise<unknown>) => {
-        prompts.push({ name, description, handler });
+      registerPrompt: (name: string, config: { description: string }, handler: () => Promise<unknown>) => {
+        prompts.push({ name, description: config.description, handler });
       },
-      resource: (name: string, uri: string, handler: () => Promise<unknown>) => {
+      registerResource: (name: string, uri: string, config: { mimeType?: string }, handler: () => Promise<unknown>) => {
+        expect(config.mimeType).toBe('text/markdown');
         resources.push({ name, uri, handler });
       },
     };
