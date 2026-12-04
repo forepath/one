@@ -17,6 +17,7 @@ export const selectProjectsCreating = createSelector(selectProjectsState, (s) =>
 export const selectProjectsUpdating = createSelector(selectProjectsState, (s) => s.updating);
 export const selectProjectsDeleting = createSelector(selectProjectsState, (s) => s.deleting);
 export const selectProjectsBilling = createSelector(selectProjectsState, (s) => s.billing);
+export const selectProjectsLastBillResult = createSelector(selectProjectsState, (s) => s.lastBillResult);
 export const selectProjectsError = createSelector(selectProjectsState, (s) => s.error);
 export const selectProjectsTotal = createSelector(selectProjectsState, (s) => s.total);
 export const selectProjectsPage = createSelector(selectProjectsState, (s) => s.page);

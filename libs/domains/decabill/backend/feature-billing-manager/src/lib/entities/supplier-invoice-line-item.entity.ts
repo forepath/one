@@ -68,4 +68,8 @@ export class SupplierInvoiceLineItemEntity {
   /** Explicit cost center overriding the supplier's default (internal controlling). */
   @Column({ type: 'uuid', nullable: true, name: 'cost_center_id' })
   costCenterId?: string | null;
+
+  /** Vehicle the cost belongs to (fleet cost statistics; vehicle cost center default). */
+  @Column({ type: 'uuid', nullable: true, name: 'vehicle_id' })
+  vehicleId?: string | null;
 }

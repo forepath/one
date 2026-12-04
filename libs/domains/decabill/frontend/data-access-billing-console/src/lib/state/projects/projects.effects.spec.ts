@@ -72,7 +72,7 @@ describe('ProjectsEffects', () => {
       create: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
-      billTime: jest.fn(),
+      billEffort: jest.fn(),
     } as never;
     TestBed.configureTestingModule({
       providers: [
@@ -140,7 +140,7 @@ describe('ProjectsEffects', () => {
     const result = { invoiceId: 'inv-1', billedMinutes: 60, amountNet: 110 };
 
     actions$ = of(billProjectTime({ projectId: 'p-1', dto }));
-    adminService.billTime.mockReturnValue(of(result));
+    adminService.billEffort.mockReturnValue(of(result));
 
     const emissions: unknown[] = [];
 
@@ -148,7 +148,7 @@ describe('ProjectsEffects', () => {
       emissions.push(action);
 
       if (emissions.length === 2) {
-        expect(adminService.billTime).toHaveBeenCalledWith('p-1', dto);
+        expect(adminService.billEffort).toHaveBeenCalledWith('p-1', dto);
         expect(emissions).toEqual([
           billProjectTimeSuccess({ projectId: 'p-1', result }),
           loadProjectSummary({ projectId: 'p-1' }),
@@ -163,7 +163,7 @@ describe('ProjectsEffects', () => {
     const result = { invoiceId: 'inv-1', billedMinutes: 60, amountNet: 110 };
 
     actions$ = of(billProjectTime({ projectId: 'p-1', dto, sendLetter: true }));
-    adminService.billTime.mockReturnValue(of(result));
+    adminService.billEffort.mockReturnValue(of(result));
     billingService.sendInvoiceLetter.mockReturnValue(of({ id: 'inv-1' } as never));
 
     const emissions: unknown[] = [];
@@ -171,7 +171,7 @@ describe('ProjectsEffects', () => {
     billProjectTime$(actions$, adminService, billingService).subscribe({
       next: (action) => emissions.push(action),
       complete: () => {
-        expect(adminService.billTime).toHaveBeenCalledWith('p-1', { ...dto, notifyCustomer: false });
+        expect(adminService.billEffort).toHaveBeenCalledWith('p-1', { ...dto, notifyCustomer: false });
         expect(billingService.sendInvoiceLetter).toHaveBeenCalledWith('inv-1');
         expect(emissions).toEqual([
           billProjectTimeSuccess({ projectId: 'p-1', result }),
@@ -182,12 +182,12 @@ describe('ProjectsEffects', () => {
     });
   });
 
-  it('billProjectTime reports a failed letter after the invoice was issued', (done) => {
+  it('billProjectEffort reports a failed letter after the invoice was issued', (done) => {
     const dto = { from: '2026-06-01T08:00:00.000Z', to: '2026-06-01T17:00:00.000Z' };
     const result = { invoiceId: 'inv-1', billedMinutes: 60, amountNet: 110 };
 
     actions$ = of(billProjectTime({ projectId: 'p-1', dto, sendLetter: true }));
-    adminService.billTime.mockReturnValue(of(result));
+    adminService.billEffort.mockReturnValue(of(result));
     billingService.sendInvoiceLetter.mockReturnValue(throwError(() => new Error('no postal address')));
 
     const emissions: unknown[] = [];
@@ -212,7 +212,7 @@ describe('ProjectsEffects', () => {
     };
 
     actions$ = of(billProjectTime({ projectId: 'p-1', dto }));
-    adminService.billTime.mockReturnValue(throwError(() => new Error('bill failed')));
+    adminService.billEffort.mockReturnValue(throwError(() => new Error('bill failed')));
 
     billProjectTime$(actions$, adminService, billingService).subscribe((action) => {
       expect(action).toEqual(billProjectTimeFailure({ error: 'bill failed' }));

@@ -122,6 +122,24 @@ const SOURCES: Partial<Record<AccountingReferenceType, ReferenceSource>> = {
     number: 'd.entry_number::text',
     tenant: 'd.tenant_id',
   },
+  vehicle: {
+    from: 'billing_vehicles d',
+    label: `CONCAT(d.license_plate, ' (' || d.vehicle_number || ')')`,
+    number: 'd.vehicle_number',
+    tenant: 'd.tenant_id',
+  },
+  vehicle_fuel_entry: {
+    from: 'billing_vehicle_fuel_entries d',
+    label: 'd.entry_number',
+    number: 'd.entry_number',
+    tenant: 'd.tenant_id',
+  },
+  vehicle_accident: {
+    from: 'billing_vehicle_accidents d',
+    label: 'd.accident_number',
+    number: 'd.accident_number',
+    tenant: 'd.tenant_id',
+  },
   customer: {
     from: 'users d LEFT JOIN billing_customer_profiles c ON c.user_id = d.id',
     label: `CONCAT(COALESCE(${PERSON('c')}, d.email), ' (' || c.customer_number || ')')`,

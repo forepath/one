@@ -557,8 +557,8 @@ export class AdminBillingController {
   }
 
   @RequireScopes('invoices:admin')
-  @Get('invoices/:invoiceRefId/time-report/pdf')
-  async downloadTimeReportPdf(
+  @Get('invoices/:invoiceRefId/effort-report/pdf')
+  async downloadEffortReportPdf(
     @Param('invoiceRefId', new ParseUUIDPipe({ version: '4' })) invoiceRefId: string,
     @Res({ passthrough: true }) res?: Response,
   ): Promise<StreamableFile> {
@@ -568,8 +568,8 @@ export class AdminBillingController {
       throw new NotFoundException('Invoice not found');
     }
 
-    const buffer = await this.invoiceService.getTimeReportPdfBuffer(invoiceRefId, invoice.subscriptionId);
-    const filename = `time-report-${invoice.invoiceNumber ?? invoiceRefId}.pdf`;
+    const buffer = await this.invoiceService.getEffortReportPdfBuffer(invoiceRefId, invoice.subscriptionId);
+    const filename = `effort-report-${invoice.invoiceNumber ?? invoiceRefId}.pdf`;
 
     res?.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
 

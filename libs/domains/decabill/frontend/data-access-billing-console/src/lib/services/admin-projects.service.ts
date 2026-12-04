@@ -6,14 +6,16 @@ import { Observable } from 'rxjs';
 
 import type {
   AdminProjectDetailResponse,
+  AdminProjectTripResponse,
   AdminProjectsListParams,
   BillProjectTimeDto,
   BillProjectTimeResponse,
   CreateAdminProjectDto,
   PaginatedAdminProjectsResponse,
+  PaginatedProjectTripsResponse,
   ProjectResponse,
   ProjectUnbilledTimeBoundsResponse,
-  ProjectTimeReportRequestDto,
+  ProjectEffortReportRequestDto,
   UpdateAdminProjectDto,
 } from '../types/projects.types';
 import type { SpoolJob } from '../types/spooler.types';
@@ -64,20 +66,44 @@ export class AdminProjectsService {
     return this.http.delete<void>(`${this.apiUrl}/admin/billing/projects/${projectId}`);
   }
 
-  billTime(projectId: string, dto: BillProjectTimeDto): Observable<BillProjectTimeResponse> {
-    return this.http.post<BillProjectTimeResponse>(`${this.apiUrl}/admin/billing/projects/${projectId}/bill-time`, dto);
-  }
-
-  getUnbilledTimeBounds(projectId: string): Observable<ProjectUnbilledTimeBoundsResponse> {
-    return this.http.get<ProjectUnbilledTimeBoundsResponse>(
-      `${this.apiUrl}/admin/billing/projects/${projectId}/unbilled-time-bounds`,
+  /** Bill effort: unbilled time entries and billable business trips of the range on one invoice. */
+  billEffort(projectId: string, dto: BillProjectTimeDto): Observable<BillProjectTimeResponse> {
+    return this.http.post<BillProjectTimeResponse>(
+      `${this.apiUrl}/admin/billing/projects/${projectId}/bill-effort`,
+      dto,
     );
   }
 
-  /** Time report PDF, rendered by the spooler (the job and its file stay on the Spooler page). */
-  generateTimeReport(projectId: string, dto: ProjectTimeReportRequestDto): Observable<Blob> {
+  /** Default range of the bill effort modal (unbilled time entries and billable trips). */
+  getUnbilledEffortBounds(projectId: string): Observable<ProjectUnbilledTimeBoundsResponse> {
+    return this.http.get<ProjectUnbilledTimeBoundsResponse>(
+      `${this.apiUrl}/admin/billing/projects/${projectId}/unbilled-effort-bounds`,
+    );
+  }
+
+  /** Business trips of the project in the fleet logbook (full admin detail). */
+  listTrips(
+    projectId: string,
+    params?: { limit?: number; offset?: number; search?: string },
+  ): Observable<PaginatedProjectTripsResponse<AdminProjectTripResponse>> {
+    let httpParams = new HttpParams().set('projectId', projectId).set('tripStatus', 'active');
+
+    if (params?.limit != null) httpParams = httpParams.set('limit', String(params.limit));
+
+    if (params?.offset != null) httpParams = httpParams.set('offset', String(params.offset));
+
+    if (params?.search?.trim()) httpParams = httpParams.set('search', params.search.trim());
+
+    return this.http.get<PaginatedProjectTripsResponse<AdminProjectTripResponse>>(
+      `${this.apiUrl}/admin/billing/vehicle-trips`,
+      { params: httpParams },
+    );
+  }
+
+  /** Effort report PDF, rendered by the spooler (the job and its file stay on the Spooler page). */
+  generateEffortReport(projectId: string, dto: ProjectEffortReportRequestDto): Observable<Blob> {
     return this.spooler.spoolAndDownload(
-      this.http.post<SpoolJob>(`${this.apiUrl}/admin/billing/projects/${projectId}/time-report/spool`, dto),
+      this.http.post<SpoolJob>(`${this.apiUrl}/admin/billing/projects/${projectId}/effort-report/spool`, dto),
     );
   }
 }

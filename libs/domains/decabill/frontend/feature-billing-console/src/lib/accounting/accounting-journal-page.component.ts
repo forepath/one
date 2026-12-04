@@ -159,7 +159,8 @@ export class AccountingJournalPageComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly theme = inject(ThemeService);
 
-  readonly pageTitle = $localize`:@@featureAccountingJournal-title:Journal`;
+  /** Stable main title of the accounting section (the tabs name the page). */
+  readonly pageTitle = $localize`:@@featureAccountingOverview-title:Accounting`;
   readonly statisticsTitle = $localize`:@@featureAccountingJournal-statistics:Statistics`;
   readonly journalTitle = $localize`:@@featureAccountingJournal-journal:Bookings`;
   readonly filtersPanelTitle = $localize`:@@featureAccountingJournal-filters:Filters`;

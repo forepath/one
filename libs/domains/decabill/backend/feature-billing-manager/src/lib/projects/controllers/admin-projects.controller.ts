@@ -28,7 +28,7 @@ import { getUserFromRequest } from '../../utils/billing-access.utils';
 import {
   BillProjectTimeDto,
   CreateAdminProjectDto,
-  ProjectTimeReportRequestDto,
+  ProjectEffortReportRequestDto,
   UpdateAdminProjectDto,
   type BillProjectTimeResponseDto,
   type PaginatedAdminProjectsResponseDto,
@@ -84,6 +84,16 @@ export class AdminProjectsController {
     return await this.projectsAdminService.update(id, dto);
   }
 
+  /** Default range of the bill effort modal (unbilled time entries and billable trips). */
+  @RequireScopes('projects:admin')
+  @Get(':id/unbilled-effort-bounds')
+  async unbilledEffortBounds(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+  ): Promise<ProjectUnbilledTimeBoundsDto> {
+    return await this.projectsAdminService.getUnbilledTimeBounds(id);
+  }
+
+  /** Former name of `unbilled-effort-bounds` (kept for API compatibility). */
   @RequireScopes('projects:admin')
   @Get(':id/unbilled-time-bounds')
   async unbilledTimeBounds(
@@ -92,36 +102,54 @@ export class AdminProjectsController {
     return await this.projectsAdminService.getUnbilledTimeBounds(id);
   }
 
-  /** Spools the time report PDF (console); the file is downloaded from the spooler once the job completed. */
+  /** Spools the effort report PDF (console); the file is downloaded from the spooler once the job completed. */
   @RequireScopes('projects:admin', 'spooler:admin')
-  @Post(':id/time-report/spool')
+  @Post(':id/effort-report/spool')
   @HttpCode(202)
-  async spoolTimeReport(
+  async spoolEffortReport(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
-    @Body() dto: ProjectTimeReportRequestDto,
+    @Body() dto: ProjectEffortReportRequestDto,
     @Req() req: RequestWithUser,
   ): Promise<SpoolJobResponseDto> {
     if (!this.printouts) {
       throw new BadRequestException('The spooler is not available');
     }
 
-    return mapSpoolJob(await this.printouts.spoolProjectTimeReport(id, dto, getUserFromRequest(req).userId));
+    return mapSpoolJob(await this.printouts.spoolProjectEffortReport(id, dto, getUserFromRequest(req).userId));
   }
 
   @RequireScopes('projects:admin')
-  @Post(':id/time-report')
-  async generateTimeReport(
+  @Post(':id/effort-report')
+  async generateEffortReport(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
-    @Body() dto: ProjectTimeReportRequestDto,
+    @Body() dto: ProjectEffortReportRequestDto,
     @Res({ passthrough: true }) res: Response,
   ): Promise<StreamableFile> {
-    const buffer = await this.projectsAdminService.generateTimeReport(id, dto);
+    const buffer = await this.projectsAdminService.generateEffortReport(id, dto);
 
-    res.setHeader('Content-Disposition', `attachment; filename="time-report-${id}.pdf"`);
+    res.setHeader('Content-Disposition', `attachment; filename="effort-report-${id}.pdf"`);
 
     return new StreamableFile(buffer, { type: 'application/pdf' });
   }
 
+  /** Bill effort: unbilled time entries and billable business trips of the range on one invoice. */
+  @RequireScopes('projects:admin')
+  @Post(':id/bill-effort')
+  async billEffort(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Body() dto: BillProjectTimeDto,
+    @Req() req: RequestWithUser,
+  ): Promise<BillProjectTimeResponseDto> {
+    const userInfo = getUserFromRequest(req);
+
+    if (!userInfo.userId) {
+      throw new BadRequestException('User not authenticated');
+    }
+
+    return await this.projectsAdminService.billEffort(id, userInfo.userId, dto);
+  }
+
+  /** Former name of `bill-effort` (kept for API compatibility; bills travel too unless `includeTravel: false`). */
   @RequireScopes('projects:admin')
   @Post(':id/bill-time')
   async billTime(

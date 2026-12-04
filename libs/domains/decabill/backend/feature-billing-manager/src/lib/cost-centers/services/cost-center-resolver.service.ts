@@ -26,13 +26,14 @@ export interface SupplierLineRef {
   id: string;
   costCenterId?: string | null;
   inventoryArticleId?: string | null;
+  vehicleId?: string | null;
 }
 
 const UNASSIGNED: ResolvedCostCenter = { costCenterId: null, number: null, origin: CostCenterOrigin.UNASSIGNED };
 
 /**
- * Defaults chain of the cost accounting: explicit line value → project → addon → service plan → inventory article →
- * supplier → tenant default → unassigned. Default assignments only count while their cost center is active and valid
+ * Defaults chain of the cost accounting: explicit line value → project → addon → service plan → vehicle (supplier
+ * lines, fuel entries) → inventory article → supplier → tenant default → unassigned. Default assignments only count while their cost center is active and valid
  * on the booking date; an explicit line value always wins (it was chosen deliberately). Used by the cost center
  * ledger and by the accounting postings (journal line `cost_center`, DATEV KOST1), so both agree.
  */
@@ -229,6 +230,10 @@ export class CostCenterResolverService {
         await firstMatch([
           [CostCenterOrigin.LINE, () => this.byId(manager, tenantId, line.costCenterId)],
           [
+            CostCenterOrigin.VEHICLE,
+            () => this.assignment(manager, tenantId, CostCenterAssignmentTarget.VEHICLE, line.vehicleId, date),
+          ],
+          [
             CostCenterOrigin.INVENTORY_ARTICLE,
             () =>
               this.assignment(
@@ -259,6 +264,24 @@ export class CostCenterResolverService {
       [
         CostCenterOrigin.INVENTORY_ARTICLE,
         () => this.assignment(manager, tenantId, CostCenterAssignmentTarget.INVENTORY_ARTICLE, articleId, date),
+      ],
+      [CostCenterOrigin.TENANT_DEFAULT, () => this.tenantDefault(manager, tenantId, date)],
+    ]);
+  }
+
+  /** Vehicle fuel / charging entries: explicit cost center → vehicle default → tenant default. */
+  async resolveVehicle(
+    manager: EntityManager,
+    tenantId: string,
+    costCenterId: string | null | undefined,
+    vehicleId: string | null | undefined,
+    date: string,
+  ): Promise<ResolvedCostCenter> {
+    return await firstMatch([
+      [CostCenterOrigin.LINE, () => this.byId(manager, tenantId, costCenterId)],
+      [
+        CostCenterOrigin.VEHICLE,
+        () => this.assignment(manager, tenantId, CostCenterAssignmentTarget.VEHICLE, vehicleId, date),
       ],
       [CostCenterOrigin.TENANT_DEFAULT, () => this.tenantDefault(manager, tenantId, date)],
     ]);

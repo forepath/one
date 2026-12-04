@@ -79,7 +79,7 @@ These mechanisms are related in workflow but **not connected in code** today:
 
 `POST /admin/billing/projects/{projectId}/bill-time` bills unbilled time entries **within the requested datetime range** regardless of ticket or milestone lock. The billing console loads default **From**/**To** values from `GET .../unbilled-time-bounds` before submit. After bill-time, billed time entries are immutable, that is the **billing freeze**, not ticket lock.
 
-See [Projects. Bill Time](./projects.md#bill-time) for invoicing preconditions and results.
+See [Projects. Bill effort](./projects.md#bill-effort) for invoicing preconditions and results.
 
 ### Enforcement status
 

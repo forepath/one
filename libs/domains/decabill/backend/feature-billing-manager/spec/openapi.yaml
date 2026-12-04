@@ -4273,10 +4273,10 @@ paths:
           description: Unauthorized
         '404':
           description: Invoice not found
-  /invoices/ref/{invoiceRefId}/time-report/pdf:
+  /invoices/ref/{invoiceRefId}/effort-report/pdf:
     get:
-      summary: Download time report PDF by reference (no subscription)
-      operationId: downloadInvoiceTimeReportPdfByRef
+      summary: Download effort report PDF by reference (no subscription)
+      operationId: downloadInvoiceEffortReportPdfByRef
       security:
         - bearerAuth: [invoices:read]
       parameters:
@@ -4288,14 +4288,14 @@ paths:
             format: uuid
       responses:
         '200':
-          description: Time report PDF for project invoices
+          description: Effort report PDF for project invoices
           content:
             application/pdf:
               schema:
                 type: string
                 format: binary
         '400':
-          description: Time report not available
+          description: Effort report not available
         '401':
           description: Unauthorized
         '404':
@@ -4521,10 +4521,10 @@ paths:
           description: Unauthorized
         '404':
           description: Invoice not found
-  /invoices/{subscriptionId}/ref/{invoiceRefId}/time-report/pdf:
+  /invoices/{subscriptionId}/ref/{invoiceRefId}/effort-report/pdf:
     get:
-      summary: Download time report PDF
-      operationId: downloadInvoiceTimeReportPdf
+      summary: Download effort report PDF
+      operationId: downloadInvoiceEffortReportPdf
       security:
         - bearerAuth: [invoices:read]
       parameters:
@@ -4537,14 +4537,14 @@ paths:
             format: uuid
       responses:
         '200':
-          description: Time report PDF for project invoices
+          description: Effort report PDF for project invoices
           content:
             application/pdf:
               schema:
                 type: string
                 format: binary
         '400':
-          description: Time report not available
+          description: Effort report not available
         '401':
           description: Unauthorized
         '404':
@@ -6059,11 +6059,11 @@ paths:
           description: Forbidden
         '404':
           description: Invoice not found
-  /admin/billing/invoices/{invoiceRefId}/time-report/pdf:
+  /admin/billing/invoices/{invoiceRefId}/effort-report/pdf:
     get:
       tags: [Admin Billing]
-      summary: Download stored time report PDF (admin only)
-      operationId: downloadAdminInvoiceTimeReportPdf
+      summary: Download stored effort report PDF (admin only)
+      operationId: downloadAdminInvoiceEffortReportPdf
       security:
         - bearerAuth: [invoices:admin]
       parameters:
@@ -6073,14 +6073,14 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         '200':
-          description: Time report PDF for project invoices
+          description: Effort report PDF for project invoices
           content:
             application/pdf:
               schema:
                 type: string
                 format: binary
         '400':
-          description: Time report not available
+          description: Effort report not available
         '401':
           description: Unauthorized
         '403':
@@ -6093,7 +6093,7 @@ paths:
       summary: 'Spool an invoice document (background download, admin only)'
       description: |
         Creates a `print.invoice_document` spool job and returns it right away. `variant`: `invoice` (invoice PDF),
-        `void` (credit note PDF), `time_report` (time report PDF of a project invoice) or `einvoice` (e-invoice XML).
+        `void` (credit note PDF), `effort_report` (effort report PDF of a project invoice) or `einvoice` (e-invoice XML).
         Once the job is `completed`, the file is downloaded from `GET /admin/billing/spooler/jobs/{id}/file` (the
         console downloads it automatically; job and file stay on the Spooler page until retention removes them).
         Used by the console; the `GET` download routes stay for API clients.
@@ -6116,7 +6116,7 @@ paths:
               properties:
                 variant:
                   type: string
-                  enum: [invoice, void, time_report, einvoice]
+                  enum: [invoice, void, effort_report, einvoice]
       responses:
         '202':
           description: Spool job created
@@ -7179,7 +7179,7 @@ paths:
       tags: [Admin Billing]
       summary: Email an invoice that was issued without notification (admin only)
       description: |
-        Spools the email (invoice PDF, plus the time report for project invoices). The invoice counts as sent right
+        Spools the email (invoice PDF, plus the effort report for project invoices). The invoice counts as sent right
         away (`sentAt` set, `sentVia: email`, a second send is refused); the spool job emails it in the background.
         When the job fails for good or is cancelled, the invoice is released again (`sentAt` null) and can be sent
         another way. The response carries `spoolJobId` (see `/admin/billing/spooler/jobs`). 400 when the invoice is
@@ -7244,7 +7244,7 @@ paths:
       tags: [Admin Billing]
       summary: Send an invoice issued without notification as a physical letter (admin only)
       description: |
-        Spools the invoice (plus the time report for project invoices) as a letter through the tenant's postal
+        Spools the invoice (plus the effort report for project invoices) as a letter through the tenant's postal
         provider (`BILLING_DEFAULT_POSTAL_PROVIDER`, see `GET /admin/billing/capabilities` → `postalDelivery`).
         Same claim rules as `POST …/send`: the invoice counts as sent right away (`sentVia: letter`) and is released
         again when the spool job fails for good or is cancelled, or when the provider later reports the letter as
@@ -9494,6 +9494,36 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProjectSummaryResponse'
+  /projects/{projectId}/trips:
+    get:
+      tags: [Projects]
+      summary: List the business trips (travel) of a project
+      description: |
+        Read-only for the assigned customer and admins: date, times, distance, start, destination, purpose and licence
+        plate of the project's business trips, newest first. Never the driver or a recorded track. Projects of other
+        tenants are not found.
+      operationId: listProjectTrips
+      security:
+        - bearerAuth: [vehicle_trips:read]
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 10 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        '200':
+          description: Paginated trips
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProjectTrips'
+        '403':
+          description: Not the project's customer (or an admin / manager)
+        '404':
+          description: Project not found
   /admin/billing/projects:
     get:
       tags: [Admin Billing]
@@ -9573,7 +9603,7 @@ paths:
                 $ref: '#/components/schemas/ProjectResponse'
     delete:
       tags: [Admin Billing]
-      summary: Delete project when no unbilled time entries
+      summary: Delete project when no unbilled time entries and no unbilled trips
       operationId: deleteAdminProject
       security:
         - bearerAuth: [projects:admin]
@@ -9598,10 +9628,34 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProjectSummaryResponse'
+  /admin/billing/projects/{projectId}/unbilled-effort-bounds:
+    get:
+      tags: [Admin Billing]
+      summary: Unbilled effort range (time entries and billable trips) for bill-effort defaults
+      description: |
+        Range covering the unbilled time entries and, when the project has a travel price, its unbilled billable
+        business trips (`tripCount`).
+      operationId: getProjectUnbilledEffortBounds
+      security:
+        - bearerAuth: [projects:admin]
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+      responses:
+        '200':
+          description: Oldest unbilled start and newest unbilled end
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectUnbilledTimeBounds'
+        '404':
+          description: Project not found
   /admin/billing/projects/{projectId}/unbilled-time-bounds:
     get:
       tags: [Admin Billing]
       summary: Unbilled time entry range for bill-time defaults
+      description: |
+        Former name of `GET /admin/billing/projects/{projectId}/unbilled-effort-bounds`, kept as an alias for API
+        clients (same response, including `tripCount`).
       operationId: getProjectUnbilledTimeBounds
       security:
         - bearerAuth: [projects:admin]
@@ -9614,10 +9668,48 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProjectUnbilledTimeBounds'
+  /admin/billing/projects/{projectId}/bill-effort:
+    post:
+      tags: [Admin Billing]
+      summary: Bill unbilled project time and travel in range to one invoice
+      description: |
+        Bills the unbilled time entries (`includeTime`, default `true`) and the unbilled billable business trips fully
+        inside the range (`includeTravel`, default `true`). Travel becomes the lines _Travel distance_ (km x price per
+        km) and _Travel time_ (hours driven x price per hour), each only when its price is set and its quantity is
+        positive. Travel is charged on top of capped and fixed prices and never consumes them. A run with travel only
+        is allowed. The attached report is the effort report (time entries plus a travel section). Sends the webhook
+        `project.effort_billed`.
+      operationId: billProjectEffort
+      security:
+        - bearerAuth: [projects:admin]
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BillProjectTimeRequest'
+      responses:
+        '200':
+          description: Billing result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BillProjectTimeResponse'
+        '400':
+          description: Validation error, incomplete customer profile, or no billable effort in the range
+        '404':
+          description: Project not found
+        '409':
+          description: Time entries or trips were billed concurrently
   /admin/billing/projects/{projectId}/bill-time:
     post:
       tags: [Admin Billing]
       summary: Bill unbilled project time in range to invoice
+      description: |
+        Former name of `POST /admin/billing/projects/{projectId}/bill-effort`, kept as an alias for API clients. It
+        bills travel too unless `includeTravel: false` is sent; projects without travel prices behave as before.
       operationId: billProjectTime
       security:
         - bearerAuth: [projects:admin]
@@ -9636,11 +9728,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BillProjectTimeResponse'
-  /admin/billing/projects/{projectId}/time-report:
+  /admin/billing/projects/{projectId}/effort-report:
     post:
       tags: [Admin Billing]
-      summary: Generate live time report PDF (admin only)
-      operationId: generateProjectTimeReport
+      summary: Generate live effort report PDF (admin only)
+      operationId: generateProjectEffortReport
       security:
         - bearerAuth: [projects:admin]
       parameters:
@@ -9650,25 +9742,25 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ProjectTimeReportRequest'
+              $ref: '#/components/schemas/ProjectEffortReportRequest'
       responses:
         '200':
-          description: Time report PDF
+          description: Effort report PDF
           content:
             application/pdf:
               schema:
                 type: string
                 format: binary
-  /admin/billing/projects/{projectId}/time-report/spool:
+  /admin/billing/projects/{projectId}/effort-report/spool:
     post:
       tags: [Admin Billing]
-      summary: Spool a time report PDF (background printout, admin only)
+      summary: Spool a effort report PDF (background printout, admin only)
       description: |
-        Creates a `print.project_time_report` spool job for the same request body as
-        `POST /admin/billing/projects/{projectId}/time-report` and returns it right away; once it is `completed`, the
-        PDF is downloaded from `GET /admin/billing/spooler/jobs/{id}/file`. Used by the console; `POST …/time-report`
+        Creates a `print.project_effort_report` spool job for the same request body as
+        `POST /admin/billing/projects/{projectId}/effort-report` and returns it right away; once it is `completed`, the
+        PDF is downloaded from `GET /admin/billing/spooler/jobs/{id}/file`. Used by the console; `POST …/effort-report`
         stays the synchronous download for API clients.
-      operationId: spoolProjectTimeReport
+      operationId: spoolProjectEffortReport
       security:
         - bearerAuth: [projects:admin, spooler:admin]
       parameters:
@@ -9678,7 +9770,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ProjectTimeReportRequest'
+              $ref: '#/components/schemas/ProjectEffortReportRequest'
       responses:
         '202':
           description: Spool job created
@@ -14742,6 +14834,1599 @@ paths:
           description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
         '404':
           description: Cost center not found
+  /admin/billing/vehicles:
+    get:
+      tags: [Fleet]
+      summary: List vehicles (admin / manager)
+      description: |
+        Ordered by licence plate, disposed vehicles last. `viewTenantId=all` lists the vehicles of every tenant
+        (read-only).
+      operationId: listVehicles
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleViewTenantId'
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 500, default: 50 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: search
+          in: query
+          schema: { type: string, maxLength: 200 }
+          description: Licence plate (also without separators), vehicle number, VIN, make, model or default driver
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/VehicleStatus' }
+        - name: type
+          in: query
+          schema: { $ref: '#/components/schemas/VehicleType' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedVehicles'
+        '400':
+          description: Invalid query
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+    post:
+      tags: [Fleet]
+      summary: Create a vehicle (admin / manager)
+      description: |
+        Assigns the next `VEH-{nnnnnn}` number (`TENANTS_SHARED_NUMBERS` decides the pool). The licence plate is
+        stored upper case with single spaces; the VIN is validated against ISO 3779 (`vinCheckDigitValid` reports the
+        North American check digit, informational). Sends the webhook `vehicle.created`.
+      operationId: createVehicle
+      security:
+        - bearerAuth: [vehicles:admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateVehicleDto'
+      responses:
+        '201':
+          description: Created vehicle
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+        '400':
+          description: |
+            Validation error, `viewTenantId=all`, invalid licence plate or VIN, unknown cost center, fixed asset,
+            inventory warehouse or user
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '409':
+          description: A vehicle with this VIN already exists
+  /admin/billing/vehicles/summary:
+    get:
+      tags: [Fleet]
+      summary: Counters of the fleet summary bar (admin / manager)
+      operationId: getVehicleSummary
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleViewTenantId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleSummary'
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+  /admin/billing/vehicles/statistics:
+    get:
+      tags: [Fleet]
+      summary: Fleet KPIs, monthly series and breakdowns (admin / manager)
+      description: |
+        Distance per trip type and the private share (basis of the private use under the logbook method), trips and
+        driving time, costs (fuel entries that book themselves plus supplier invoice lines of the vehicles), cost per
+        km, energy per unit and average consumption, billed travel and accidents. Amounts are converted into the
+        viewer's functional currency at the document date; amounts without a rate are left out and listed in
+        `unconverted`. `byTenant` is only filled for `viewTenantId=all`. The range is limited to ten years.
+      operationId: getVehicleStatistics
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleViewTenantId'
+        - name: from
+          in: query
+          required: true
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          required: true
+          schema: { type: string, format: date }
+        - name: vehicleId
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleStatistics'
+        '400':
+          description: Invalid range (from after to, longer than ten years)
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Vehicle not found in the view scope
+  /admin/billing/vehicles/{id}:
+    get:
+      tags: [Fleet]
+      summary: Get a vehicle (admin / manager)
+      operationId: getVehicle
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+        - $ref: '#/components/parameters/VehicleViewTenantId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Vehicle not found in the view scope
+    post:
+      tags: [Fleet]
+      summary: Update a vehicle (admin / manager)
+      description: |
+        Partial update: omitted fields keep their values, `null` clears nullable fields. `initialOdometerKm` is locked
+        once the logbook has entries. Sends the webhook `vehicle.updated`.
+      operationId: updateVehicle
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateVehicleDto'
+      responses:
+        '201':
+          description: Updated vehicle
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+        '400':
+          description: |
+            Validation error, `viewTenantId=all`, invalid licence plate or VIN, locked initial odometer reading, unknown
+            cost center, fixed asset, inventory warehouse or user
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Vehicle not found
+        '409':
+          description: A vehicle with this VIN already exists
+    delete:
+      tags: [Fleet]
+      summary: Delete an unused vehicle (admin / manager)
+      operationId: deleteVehicle
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+        - $ref: '#/components/parameters/VehicleViewTenantId'
+      responses:
+        '204':
+          description: Deleted (webhook `vehicle.deleted`)
+        '400':
+          description: '`viewTenantId=all`'
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Vehicle not found
+        '409':
+          description: |
+            The vehicle has logbook entries, fuel entries, accidents or supplier invoice lines; set it to `disposed` or
+            `inactive` instead
+  /admin/billing/vehicles/{id}/odometer:
+    post:
+      tags: [Fleet]
+      summary: Record a manual odometer reading (admin / manager)
+      description: For example at a handover. Only readings above the current reading are accepted.
+      operationId: recordVehicleOdometer
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleOdometerReadingDto'
+      responses:
+        '201':
+          description: The vehicle with its new reading
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+        '400':
+          description: Validation error, `viewTenantId=all` or a reading below the current one
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Vehicle not found
+  /admin/billing/vehicles/{id}/logbook:
+    get:
+      tags: [Fleet]
+      summary: Download the yearly logbook PDF (admin / manager)
+      description: |
+        One document per vehicle and calendar year (local time of `BILLING_ACCOUNTING_TIMEZONE`): all entries, voided
+        ones with their reason, corrected ones marked `*`, totals per trip type with the private share. Direct
+        download for API clients (not archived); the console uses `POST …/logbook/spool`.
+      operationId: downloadVehicleLogbook
+      security:
+        - bearerAuth: [vehicle_trips:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+        - $ref: '#/components/parameters/VehicleViewTenantId'
+        - name: year
+          in: query
+          required: true
+          schema: { type: integer, minimum: 2000, maximum: 2100 }
+      responses:
+        '200':
+          description: Logbook PDF (attachment)
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Invalid year
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Vehicle not found in the view scope
+  /admin/billing/vehicles/{id}/logbook/spool:
+    post:
+      tags: [Fleet]
+      summary: Spool the yearly logbook PDF (admin / manager)
+      description: |
+        Creates a `print.vehicle_logbook` spool job and returns it right away. The finished PDF is archived in the
+        file explorer under `vehicles/reports` of the vehicle's tenant. Once the job is `completed`, the file is
+        downloaded from `GET /admin/billing/spooler/jobs/{id}/file`.
+      operationId: spoolVehicleLogbook
+      security:
+        - bearerAuth: [vehicle_trips:admin, spooler:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleLogbookRequestDto'
+      responses:
+        '202':
+          description: Spool job created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpoolJob'
+        '400':
+          description: Invalid request body, or the spooler is not available
+        '401':
+          description: Unauthorized
+        '403':
+          description: |
+            Not an admin / manager, or a PAT without `vehicle_trips:admin` and `spooler:admin`; or a cross-tenant view
+            without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Vehicle not found in the view scope
+  /admin/billing/vehicles/fuel-entries:
+    get:
+      tags: [Fleet]
+      summary: List fuel and charging entries (admin / manager)
+      description: Newest first.
+      operationId: listVehicleFuelEntries
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleViewTenantId'
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 500, default: 50 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: search
+          in: query
+          schema: { type: string, maxLength: 200 }
+        - name: vehicleId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: from
+          in: query
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedVehicleFuelEntries'
+        '400':
+          description: Invalid query
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+    post:
+      tags: [Fleet]
+      summary: Record a fuel or charging entry (admin / manager)
+      description: |
+        Assigns `FUE-{year}-{nnnnn}`; net and VAT are derived from the gross amount and VAT rate. Entries paid by
+        `cash`, `bank` or `owner` book themselves: cost center expense of source `vehicle_fuel` (explicit cost center,
+        else the vehicle's, else the tenant default) and, with `BILLING_ACCOUNTING_ENABLED`, a journal entry vehicle
+        costs + input VAT to cash / bank / owner contributions. `supplier_invoice` entries book nothing (the supplier
+        invoice does). Sends the webhook `vehicle.fuel_entry.created`.
+      operationId: createVehicleFuelEntry
+      security:
+        - bearerAuth: [vehicles:admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateVehicleFuelEntryDto'
+      responses:
+        '201':
+          description: Created entry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleFuelEntry'
+        '400':
+          description: |
+            Validation error, `viewTenantId=all`, future date, unit or kind not fitting the energy type, unknown cost
+            center, supplier invoice or user
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Vehicle not found
+  /admin/billing/vehicles/fuel-entries/{id}:
+    get:
+      tags: [Fleet]
+      summary: Get a fuel or charging entry (admin / manager)
+      operationId: getVehicleFuelEntry
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+        - $ref: '#/components/parameters/VehicleViewTenantId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleFuelEntry'
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Fuel entry not found in the view scope
+    post:
+      tags: [Fleet]
+      summary: Update the notes or covering supplier invoice of a fuel entry (admin / manager)
+      description: |
+        Entries are immutable expense documents; void and record them again to change anything else. The supplier
+        invoice can only be set on entries paid by `supplier_invoice` (fuel card).
+      operationId: updateVehicleFuelEntry
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateVehicleFuelEntryDto'
+      responses:
+        '201':
+          description: Updated entry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleFuelEntry'
+        '400':
+          description: Validation error, `viewTenantId=all` or unknown supplier invoice
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Fuel entry not found
+  /admin/billing/vehicles/fuel-entries/{id}/void:
+    post:
+      tags: [Fleet]
+      summary: Void a fuel or charging entry (admin / manager)
+      description: |
+        Keeps the entry with its reason and reverses its bookings (cost center ledger at the same rate, journal
+        reversal entry). Sends the webhook `vehicle.fuel_entry.voided`.
+      operationId: voidVehicleFuelEntry
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VoidVehicleEntryDto'
+      responses:
+        '201':
+          description: Voided entry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleFuelEntry'
+        '400':
+          description: Validation error or `viewTenantId=all`
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Fuel entry not found
+        '409':
+          description: The fuel entry is already voided
+  /admin/billing/vehicles/maintenance/items:
+    get:
+      tags: [Fleet]
+      summary: List maintenance and inspection items with their due state (admin / manager)
+      operationId: listVehicleMaintenanceItems
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleViewTenantId'
+        - name: vehicleId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: dueOnly
+          in: query
+          schema: { type: boolean }
+          description: Only items that are due (within their lead time) or overdue
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 500, default: 50 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: search
+          in: query
+          schema: { type: string, maxLength: 200 }
+          description: Title, licence plate or vehicle number
+      responses:
+        '200':
+          description: Page of items, overdue first, then due, then by due date
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedVehicleMaintenanceItems'
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+    post:
+      tags: [Fleet]
+      summary: Create a maintenance item (admin / manager)
+      operationId: createVehicleMaintenanceItem
+      security:
+        - bearerAuth: [vehicles:admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateVehicleMaintenanceItemDto'
+      responses:
+        '201':
+          description: Created item
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleMaintenanceItem'
+        '400':
+          description: Validation error, `viewTenantId=all`, or neither a due date, a due reading nor an interval
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Vehicle not found
+  /admin/billing/vehicles/maintenance/items/{id}:
+    post:
+      tags: [Fleet]
+      summary: Update a maintenance item (admin / manager)
+      operationId: updateVehicleMaintenanceItem
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateVehicleMaintenanceItemDto'
+      responses:
+        '201':
+          description: Updated item
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleMaintenanceItem'
+        '400':
+          description: Validation error or `viewTenantId=all`
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Maintenance item not found
+    delete:
+      tags: [Fleet]
+      summary: Delete a maintenance item (admin / manager)
+      operationId: deleteVehicleMaintenanceItem
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+        - $ref: '#/components/parameters/VehicleViewTenantId'
+      responses:
+        '204':
+          description: Deleted
+        '400':
+          description: '`viewTenantId=all`'
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Maintenance item not found
+  /admin/billing/vehicles/maintenance/items/{id}/complete:
+    post:
+      tags: [Fleet]
+      summary: Record performed work for a maintenance item (admin / manager)
+      description: |
+        Stores a maintenance record (workshop, result, cost, supplier invoice) and moves the next due date and reading
+        on by the interval (or to `nextDueOn` when given). Vehicle, kind and title come from the item. Sends the
+        webhook `vehicle.maintenance.completed`.
+      operationId: completeVehicleMaintenanceItem
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateVehicleMaintenanceRecordDto'
+      responses:
+        '201':
+          description: Created record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleMaintenanceRecord'
+        '400':
+          description: Validation error, `viewTenantId=all` or unknown supplier invoice
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Maintenance item not found
+  /admin/billing/vehicles/maintenance/records:
+    get:
+      tags: [Fleet]
+      summary: List performed maintenance (admin / manager)
+      description: Newest first. Costs are informational; the supplier invoices book them.
+      operationId: listVehicleMaintenanceRecords
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleViewTenantId'
+        - name: vehicleId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 500, default: 50 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: search
+          in: query
+          schema: { type: string, maxLength: 200 }
+          description: Title, workshop, licence plate or supplier invoice number
+      responses:
+        '200':
+          description: Page of records
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedVehicleMaintenanceRecords'
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+    post:
+      tags: [Fleet]
+      summary: Record performed maintenance without an item (admin / manager)
+      operationId: createVehicleMaintenanceRecord
+      security:
+        - bearerAuth: [vehicles:admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateVehicleMaintenanceRecordDto'
+      responses:
+        '201':
+          description: Created record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleMaintenanceRecord'
+        '400':
+          description: |
+            Validation error, `viewTenantId=all`, missing `vehicleId`, `kind` or `title`, unknown supplier invoice
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Vehicle not found
+  /admin/billing/vehicles/maintenance/records/{id}:
+    delete:
+      tags: [Fleet]
+      summary: Delete a maintenance record (admin / manager)
+      operationId: deleteVehicleMaintenanceRecord
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+        - $ref: '#/components/parameters/VehicleViewTenantId'
+      responses:
+        '204':
+          description: Deleted
+        '400':
+          description: '`viewTenantId=all`'
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Maintenance record not found
+  /admin/billing/vehicles/drivers:
+    get:
+      tags: [Fleet]
+      summary: List drivers with their licence check state (admin / manager)
+      description: |
+        Every driver with a licence check, an assigned vehicle or a trip in the last 12 months. `checkState`: `ok`,
+        `due` (14 days ahead), `overdue`, `invalid` or `never_checked`.
+      operationId: listVehicleDrivers
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleViewTenantId'
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 500, default: 50 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: search
+          in: query
+          schema: { type: string, maxLength: 200 }
+          description: Driver name or licence classes
+        - name: checkState
+          in: query
+          schema:
+            {
+              type: string,
+              enum: [ok, due, overdue, invalid, never_checked, attention],
+            }
+          description: State of the latest check; `attention` = every state except `ok`
+      responses:
+        '200':
+          description: Page of drivers, invalid / overdue / due / never checked first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedVehicleDrivers'
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+  /admin/billing/vehicles/licence-checks:
+    get:
+      tags: [Fleet]
+      summary: List driver licence checks (admin / manager)
+      operationId: listVehicleLicenceChecks
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleViewTenantId'
+        - name: driverKey
+          in: query
+          schema: { type: string, maxLength: 300 }
+          description: Only the checks of one driver (`driverKey` of `GET /admin/billing/vehicles/drivers`)
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 500, default: 50 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: search
+          in: query
+          schema: { type: string, maxLength: 200 }
+          description: Driver name, licence classes or licence number
+      responses:
+        '200':
+          description: Page of checks, newest first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedVehicleLicenceChecks'
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+    post:
+      tags: [Fleet]
+      summary: Record a driver licence check (admin / manager)
+      description: |
+        `nextCheckDue` defaults to `checkedOn` plus `BILLING_VEHICLE_LICENCE_CHECK_INTERVAL_MONTHS` (default 6), or the
+        licence expiry if that comes first. Sends the webhook `vehicle.licence_check.created`.
+      operationId: createVehicleLicenceCheck
+      security:
+        - bearerAuth: [vehicles:admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateVehicleLicenceCheckDto'
+      responses:
+        '201':
+          description: Created check
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleLicenceCheck'
+        '400':
+          description: Validation error, `viewTenantId=all`, no driver, check date in the future or unknown user
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+  /admin/billing/vehicles/licence-checks/{id}:
+    delete:
+      tags: [Fleet]
+      summary: Delete a driver licence check (admin / manager)
+      operationId: deleteVehicleLicenceCheck
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+        - $ref: '#/components/parameters/VehicleViewTenantId'
+      responses:
+        '204':
+          description: Deleted
+        '400':
+          description: '`viewTenantId=all`'
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Licence check not found
+  /admin/billing/vehicles/accidents:
+    get:
+      tags: [Fleet]
+      summary: List accidents (admin / manager)
+      description: Newest first.
+      operationId: listVehicleAccidents
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleViewTenantId'
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 500, default: 50 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: search
+          in: query
+          schema: { type: string, maxLength: 200 }
+        - name: vehicleId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: accidentStatus
+          in: query
+          schema: { $ref: '#/components/schemas/VehicleAccidentStatus' }
+        - name: openOnly
+          in: query
+          schema: { type: boolean }
+          description: Only accidents that are not `closed`
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedVehicleAccidents'
+        '400':
+          description: Invalid query
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+    post:
+      tags: [Fleet]
+      summary: Record an accident (admin / manager)
+      description: |
+        Assigns `ACC-{year}-{nnnnn}`. Modelled on the European Accident Statement. Sends the webhook
+        `vehicle.accident.created`.
+      operationId: createVehicleAccident
+      security:
+        - bearerAuth: [vehicles:admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateVehicleAccidentDto'
+      responses:
+        '201':
+          description: Created accident
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleAccident'
+        '400':
+          description: Validation error, `viewTenantId=all`, future date, unknown trip of the vehicle or unknown user
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Vehicle not found
+  /admin/billing/vehicles/accidents/{id}:
+    get:
+      tags: [Fleet]
+      summary: Get an accident with its attachments (admin / manager)
+      operationId: getVehicleAccident
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+        - $ref: '#/components/parameters/VehicleViewTenantId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleAccident'
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Accident not found in the view scope
+    post:
+      tags: [Fleet]
+      summary: Update an accident (admin / manager)
+      description: Partial update. Sends the webhook `vehicle.accident.updated`.
+      operationId: updateVehicleAccident
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateVehicleAccidentDto'
+      responses:
+        '201':
+          description: Updated accident
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleAccident'
+        '400':
+          description: Validation error, `viewTenantId=all`, future date, unknown trip of the vehicle or unknown user
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Accident or vehicle not found
+    delete:
+      tags: [Fleet]
+      summary: Delete an accident without files (admin / manager)
+      operationId: deleteVehicleAccident
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+        - $ref: '#/components/parameters/VehicleViewTenantId'
+      responses:
+        '204':
+          description: Deleted (webhook `vehicle.accident.deleted`)
+        '400':
+          description: '`viewTenantId=all`'
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Accident not found
+        '409':
+          description: The accident has photos or documents; close it instead
+  /admin/billing/vehicles/accidents/{id}/report:
+    get:
+      tags: [Fleet]
+      summary: Download the accident report PDF (admin / manager)
+      description: |
+        All fields, the embedded photos (up to 12) and signature lines. Direct download for API clients (not
+        archived); the console uses `POST …/report/spool`.
+      operationId: downloadVehicleAccidentReport
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+        - $ref: '#/components/parameters/VehicleViewTenantId'
+      responses:
+        '200':
+          description: Accident report PDF (attachment)
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Accident not found in the view scope
+  /admin/billing/vehicles/accidents/{id}/report/spool:
+    post:
+      tags: [Fleet]
+      summary: Spool the accident report PDF (admin / manager)
+      description: |
+        Creates a `print.vehicle_accident_report` spool job and returns it right away. The finished PDF is archived in
+        the file explorer under `vehicles/reports` of the accident's tenant. Once the job is `completed`, the file is
+        downloaded from `GET /admin/billing/spooler/jobs/{id}/file`.
+      operationId: spoolVehicleAccidentReport
+      security:
+        - bearerAuth: [vehicles:admin, spooler:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleTenantBodyDto'
+      responses:
+        '202':
+          description: Spool job created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpoolJob'
+        '400':
+          description: Invalid request body, or the spooler is not available
+        '401':
+          description: Unauthorized
+        '403':
+          description: |
+            Not an admin / manager, or a PAT without `vehicles:admin` and `spooler:admin`; or a cross-tenant view without
+            TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Accident not found in the view scope
+  /admin/billing/vehicles/attachments/{ownerType}/{ownerId}:
+    get:
+      tags: [Fleet]
+      summary: List the photos and documents of a fleet record (admin / manager)
+      operationId: listVehicleAttachments
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleAttachmentOwnerType'
+        - $ref: '#/components/parameters/VehicleAttachmentOwnerId'
+        - $ref: '#/components/parameters/VehicleViewTenantId'
+      responses:
+        '200':
+          description: Oldest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VehicleAttachment'
+        '400':
+          description: Unknown owner type
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Record not found in the view scope
+    post:
+      tags: [Fleet]
+      summary: Upload a photo or document to a fleet record (admin / manager)
+      description: |
+        Multipart field `file`, optional `caption` and `viewTenantId` (also accepted as query parameter). JPEG, PNG,
+        WebP, HEIC / HEIF images and PDF documents, detected from the content (not the client's MIME type), at most
+        `BILLING_VEHICLE_ATTACHMENT_MAX_BYTES` (default 20 MB) each and 100 files per record. Stored in the signed file
+        registry under `vehicles/documents`. Sends the webhook `vehicle.attachment.created`.
+      operationId: uploadVehicleAttachment
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleAttachmentOwnerType'
+        - $ref: '#/components/parameters/VehicleAttachmentOwnerId'
+        - $ref: '#/components/parameters/VehicleViewTenantId'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+                caption: { type: string, maxLength: 255, nullable: true }
+                viewTenantId: { type: string, maxLength: 64 }
+      responses:
+        '201':
+          description: Uploaded attachment
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleAttachment'
+        '400':
+          description: |
+            No file, unsupported file type, more than 100 files on the record, unknown owner type or `viewTenantId=all`
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Record not found
+        '413':
+          description: The file exceeds the maximum attachment size
+  /admin/billing/vehicles/attachments/{id}/spool:
+    post:
+      tags: [Fleet]
+      summary: Spool a stored fleet photo or document (admin / manager)
+      description: |
+        Creates a `print.vehicle_attachment` spool job and returns it right away (the file already lives in the file
+        explorer under `vehicles/documents`). Once the job is `completed`, the file is downloaded from
+        `GET /admin/billing/spooler/jobs/{id}/file`.
+      operationId: spoolVehicleAttachment
+      security:
+        - bearerAuth: [vehicles:admin, spooler:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleTenantBodyDto'
+      responses:
+        '202':
+          description: Spool job created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpoolJob'
+        '400':
+          description: Invalid request body, or the spooler is not available
+        '401':
+          description: Unauthorized
+        '403':
+          description: |
+            Not an admin / manager, or a PAT without `vehicles:admin` and `spooler:admin`; or a cross-tenant view without
+            TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Attachment not found in the view scope
+  /admin/billing/vehicles/attachments/{id}/preview:
+    get:
+      tags: [Fleet]
+      summary: Preview a fleet photo in the console (admin / manager)
+      description: |
+        In-app image preview (JPEG, PNG, WebP only; documents are not previewed), so it does not go through the
+        spooler. Served with the detected content type, `Content-Disposition: attachment`,
+        `X-Content-Type-Options: nosniff` and `Cache-Control: private, max-age=300`.
+      operationId: previewVehicleAttachment
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+        - $ref: '#/components/parameters/VehicleViewTenantId'
+      responses:
+        '200':
+          description: Image bytes
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Attachment not found in the view scope
+        '415':
+          description: The attachment is not a JPEG, PNG or WebP photo
+  /admin/billing/vehicles/attachments/{id}/download:
+    get:
+      tags: [Fleet]
+      summary: Download a stored fleet photo or document (admin / manager)
+      description: |
+        Always an attachment (`Content-Disposition: attachment`) with the detected content type and
+        `X-Content-Type-Options: nosniff`. Direct download for API clients; the console uses `POST …/spool`.
+      operationId: downloadVehicleAttachment
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+        - $ref: '#/components/parameters/VehicleViewTenantId'
+      responses:
+        '200':
+          description: File bytes
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Attachment not found in the view scope
+  /admin/billing/vehicles/attachments/{id}:
+    delete:
+      tags: [Fleet]
+      summary: Delete a fleet photo or document (admin / manager)
+      operationId: deleteVehicleAttachment
+      security:
+        - bearerAuth: [vehicles:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+        - $ref: '#/components/parameters/VehicleViewTenantId'
+      responses:
+        '204':
+          description: Deleted (webhook `vehicle.attachment.deleted`)
+        '400':
+          description: '`viewTenantId=all`'
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Attachment not found
+  /admin/billing/vehicles/geo/config:
+    get:
+      tags: [Fleet]
+      summary: Map configuration of the console (admin / manager)
+      description: Tile URL and attribution (`BILLING_MAP_TILE_URL`, `BILLING_MAP_ATTRIBUTION`) and whether geocoding is enabled.
+      operationId: getVehicleMapConfig
+      security:
+        - bearerAuth: [vehicle_trips:admin]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleMapConfig'
+  /admin/billing/vehicles/geo/search:
+    get:
+      tags: [Fleet]
+      summary: Search an address (proxied Nominatim, admin / manager)
+      description: |
+        Proxied to `BILLING_GEOCODING_URL` following the Nominatim usage policy: one request per second per instance,
+        identifying `BILLING_GEOCODING_USER_AGENT` (and optional `BILLING_GEOCODING_EMAIL`), answers cached for 30
+        days. Only on explicit request (no autocomplete).
+      operationId: searchVehicleGeocode
+      security:
+        - bearerAuth: [vehicle_trips:admin]
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string, minLength: 3, maxLength: 300 }
+        - name: lang
+          in: query
+          schema: { type: string, pattern: '^[a-z]{2}(-[A-Z]{2})?$' }
+          description: Preferred result language (e.g. `de` or `de-DE`)
+      responses:
+        '200':
+          description: Matches (may be empty)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GeocodeResult'
+        '400':
+          description: Fewer than three characters or invalid language
+        '503':
+          description: Geocoding is disabled (`BILLING_GEOCODING_ENABLED=false`) or the service is not reachable
+  /admin/billing/vehicles/geo/reverse:
+    get:
+      tags: [Fleet]
+      summary: Reverse geocode coordinates (proxied Nominatim, admin / manager)
+      operationId: reverseVehicleGeocode
+      security:
+        - bearerAuth: [vehicle_trips:admin]
+      parameters:
+        - name: lat
+          in: query
+          required: true
+          schema: { type: number, minimum: -90, maximum: 90 }
+        - name: lon
+          in: query
+          required: true
+          schema: { type: number, minimum: -180, maximum: 180 }
+        - name: lang
+          in: query
+          schema: { type: string, pattern: '^[a-z]{2}(-[A-Z]{2})?$' }
+      responses:
+        '200':
+          description: The nearest address, or `null` when none was found
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/GeocodeResult'
+                  - type: 'null'
+        '400':
+          description: Invalid coordinates or language
+        '503':
+          description: Geocoding is disabled (`BILLING_GEOCODING_ENABLED=false`) or the service is not reachable
+  /admin/billing/vehicle-trips:
+    get:
+      tags: [Fleet]
+      summary: List logbook entries (admin / manager)
+      description: Newest first. Voided entries are included unless filtered by `tripStatus`.
+      operationId: listVehicleTrips
+      security:
+        - bearerAuth: [vehicle_trips:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleViewTenantId'
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 500, default: 50 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: search
+          in: query
+          schema: { type: string, maxLength: 200 }
+          description: Purpose, business partner, locations, driver, notes or licence plate (case-insensitive)
+        - name: vehicleId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: projectId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: tripType
+          in: query
+          schema: { $ref: '#/components/schemas/VehicleTripType' }
+        - name: tripStatus
+          in: query
+          schema: { type: string, enum: [complete, incomplete, voided, active] }
+          description: '`active` = complete and incomplete (everything except voided entries)'
+        - name: from
+          in: query
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          schema: { type: string, format: date }
+        - name: unbilledOnly
+          in: query
+          schema: { type: boolean }
+          description: Only complete, billable business trips that are not billed yet
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedVehicleTrips'
+        '400':
+          description: Invalid query
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+    post:
+      tags: [Fleet]
+      summary: Record a logbook entry (admin / manager)
+      description: |
+        Takes the next `sequence` of the vehicle. `startOdometerKm` defaults to the vehicle's current reading. Times
+        and odometer ranges of a vehicle's trips must not overlap. Business trips need destination, purpose, business
+        partner and driver; private and commute trips only times, odometer and driver. Private trips store no
+        locations, purpose, project or track (saving a trip as private deletes the positions of its period). Entries
+        missing mandatory fields are `incomplete` (`missingFields`). Sends the webhook `vehicle.trip.created`.
+      operationId: createVehicleTrip
+      security:
+        - bearerAuth: [vehicle_trips:admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateVehicleTripDto'
+      responses:
+        '201':
+          description: Created entry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleTrip'
+        '400':
+          description: |
+            Validation error, `viewTenantId=all`, end before start or in the future, end reading below start reading,
+            project on a non-business trip, locations on a private trip, unknown project or user
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Vehicle not found
+        '409':
+          description: Times or odometer range overlap another entry of the vehicle (named in the message)
+  /admin/billing/vehicle-trips/import-gpx:
+    post:
+      tags: [Fleet]
+      summary: Create a logbook entry from a GPX track (admin / manager)
+      description: |
+        Multipart field `file` (GPX 1.0 / 1.1, at most 10 MB and 50,000 points, parsed without DTD or entities) plus
+        the form fields below. Times and coordinates come from the track; the end reading defaults to the start
+        reading plus the track length. The entry stays `incomplete` until classified.
+      operationId: importVehicleTripGpx
+      security:
+        - bearerAuth: [vehicle_trips:admin]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, vehicleId]
+              properties:
+                file: { type: string, format: binary }
+                vehicleId: { type: string, format: uuid }
+                tripType: { $ref: '#/components/schemas/VehicleTripType' }
+                startOdometerKm: { type: integer, minimum: 0, maximum: 9999999 }
+                endOdometerKm: { type: integer, minimum: 0, maximum: 9999999 }
+                purpose: { type: string, maxLength: 512, nullable: true }
+                businessPartner:
+                  { type: string, maxLength: 255, nullable: true }
+                projectId: { type: string, format: uuid, nullable: true }
+                driverUserId: { type: string, format: uuid, nullable: true }
+                driverName: { type: string, maxLength: 255, nullable: true }
+                viewTenantId: { type: string, maxLength: 64 }
+      responses:
+        '201':
+          description: Created entry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleTrip'
+        '400':
+          description: |
+            No file, invalid GPX (root element, fewer than two timed track points, more than 50,000 points), validation
+            error or `viewTenantId=all`
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Vehicle not found
+        '409':
+          description: The track overlaps another entry of the vehicle
+  /admin/billing/vehicle-trips/{id}:
+    get:
+      tags: [Fleet]
+      summary: Get a logbook entry (admin / manager)
+      operationId: getVehicleTrip
+      security:
+        - bearerAuth: [vehicle_trips:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+        - $ref: '#/components/parameters/VehicleViewTenantId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleTrip'
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Trip not found in the view scope
+    post:
+      tags: [Fleet]
+      summary: Update a logbook entry (admin / manager)
+      description: |
+        Partial update. Inside the edit window (`editableUntil`, `BILLING_VEHICLE_TRIP_EDIT_DAYS` after recording)
+        entries change freely; afterwards a change is a documented correction and needs a `reason`. Every change keeps
+        the previous state as an append-only revision. Times, odometer readings, trip type, project and `billable` are
+        frozen once the trip is billed. Sends the webhook `vehicle.trip.updated`.
+      operationId: updateVehicleTrip
+      security:
+        - bearerAuth: [vehicle_trips:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateVehicleTripDto'
+      responses:
+        '201':
+          description: Updated entry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleTrip'
+        '400':
+          description: |
+            Validation error, `viewTenantId=all`, missing `reason` after the edit window, end before start or in the
+            future, end reading below start reading, project on a non-business trip, unknown project or user
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Trip not found
+        '409':
+          description: Overlap with another entry, a voided entry, or a billing field of a billed trip
+  /admin/billing/vehicle-trips/{id}/void:
+    post:
+      tags: [Fleet]
+      summary: Void a logbook entry (admin / manager)
+      description: |
+        Entries are never deleted: a voided entry stays in the logbook with its reason (sequence without gaps).
+        Sends the webhook `vehicle.trip.voided`.
+      operationId: voidVehicleTrip
+      security:
+        - bearerAuth: [vehicle_trips:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VoidVehicleEntryDto'
+      responses:
+        '201':
+          description: Voided entry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleTrip'
+        '400':
+          description: Validation error or `viewTenantId=all`
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Trip not found
+        '409':
+          description: The trip is already voided or billed
+  /admin/billing/vehicle-trips/{id}/revisions:
+    get:
+      tags: [Fleet]
+      summary: Change history of a logbook entry (admin / manager)
+      description: Append-only revisions with the state before each change, the changed fields, who changed it and why.
+      operationId: listVehicleTripRevisions
+      security:
+        - bearerAuth: [vehicle_trips:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+        - $ref: '#/components/parameters/VehicleViewTenantId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VehicleTripRevision'
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Trip not found in the view scope
+  /admin/billing/vehicle-trips/{id}/track:
+    get:
+      tags: [Fleet]
+      summary: Recorded track of a logbook entry (admin / manager)
+      description: Points may be thinned out for display (`simplified`). Private trips have no track.
+      operationId: getVehicleTripTrack
+      security:
+        - bearerAuth: [vehicle_trips:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+        - $ref: '#/components/parameters/VehicleViewTenantId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleTrack'
+        '403':
+          description: Cross-tenant view without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Trip not found in the view scope
+    post:
+      tags: [Fleet]
+      summary: Attach a GPX track to a logbook entry (admin / manager)
+      description: |
+        Multipart field `file` (GPX 1.0 / 1.1, at most 10 MB and 50,000 points) and optional `viewTenantId`. The
+        track must cover the trip period; private trips store no track.
+      operationId: attachVehicleTripTrack
+      security:
+        - bearerAuth: [vehicle_trips:admin]
+      parameters:
+        - $ref: '#/components/parameters/VehicleResourceId'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+                viewTenantId: { type: string, maxLength: 64 }
+      responses:
+        '201':
+          description: The entry with its track
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleTrip'
+        '400':
+          description: |
+            No file, invalid GPX, track not covering the trip period, private trip or `viewTenantId=all`
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Trip not found
+        '409':
+          description: The trip is voided
+  /admin/billing/vehicle-telematics/positions:
+    post:
+      tags: [Fleet]
+      summary: Ingest telematics positions of a vehicle (admin / manager)
+      description: |
+        Up to 5,000 positions per call. The vehicle is identified by `vehicleId`, `vin` or `licensePlate` (matched
+        without separators). Duplicates by timestamp are ignored. Positions inside a trip belong to it; positions
+        inside a private trip are dropped. Reported odometer readings raise the vehicle's reading. A token with only
+        `vehicle_trips:admin` is enough.
+      operationId: ingestVehicleTelematicsPositions
+      security:
+        - bearerAuth: [vehicle_trips:admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleTelematicsPositionsDto'
+      responses:
+        '201':
+          description: Ingest result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleTelematicsPositionsResult'
+        '400':
+          description: |
+            Validation error, `viewTenantId=all`, no vehicle identifier, or an ambiguous licence plate (identify by id
+            or VIN)
+        '403':
+          description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
+        '404':
+          description: Vehicle not found
 components:
   securitySchemes:
     bearerAuth:
@@ -15015,6 +16700,41 @@ components:
         minimum: 2000
         maximum: 2100
       description: Budget year
+    VehicleViewTenantId:
+      in: query
+      name: viewTenantId
+      required: false
+      schema:
+        type: string
+        maxLength: 64
+      description: |
+        Fleet scope. Defaults to the request tenant. Another tenant id (read and write, writes run in that tenant's
+        context) or `all` (read-only aggregate across tenants) requires the request tenant on
+        `TENANTS_ALLOW_GLOBAL_VIEWS`; otherwise 403. Writes reject `all` (400). Write routes with a body take it in the
+        body.
+    VehicleResourceId:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: Vehicle, trip, fuel entry, maintenance item / record, licence check, accident or attachment ID
+    VehicleAttachmentOwnerType:
+      in: path
+      name: ownerType
+      required: true
+      schema:
+        $ref: '#/components/schemas/VehicleAttachmentOwner'
+      description: Kind of fleet record the files belong to
+    VehicleAttachmentOwnerId:
+      in: path
+      name: ownerId
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: ID of the vehicle, accident, fuel entry or maintenance record
   schemas:
     ActionCenterView:
       type: object
@@ -18010,7 +19730,7 @@ components:
         canDownload: { type: boolean }
         canPreview: { type: boolean }
         canDownloadVoidDocument: { type: boolean, nullable: true }
-        canDownloadTimeReport: { type: boolean, nullable: true }
+        canDownloadEffortReport: { type: boolean, nullable: true }
         voidDocumentNumber: { type: string, nullable: true }
         autoPaymentStatus:
           {
@@ -18104,7 +19824,7 @@ components:
         canDownload: { type: boolean }
         canPreview: { type: boolean }
         canDownloadVoidDocument: { type: boolean, nullable: true }
-        canDownloadTimeReport: { type: boolean, nullable: true }
+        canDownloadEffortReport: { type: boolean, nullable: true }
         voidDocumentNumber: { type: string, nullable: true }
         autoPaymentStatus:
           {
@@ -18883,7 +20603,7 @@ components:
           document.send,
           print.inventory_labels,
           print.inventory_movement,
-          print.project_time_report,
+          print.project_effort_report,
           print.invoice_document,
           print.dunning_notice,
           print.collection_case_file,
@@ -18895,21 +20615,26 @@ components:
           print.accounting_receipt,
           print.accounting_import_file,
           export.cost_center_journal,
+          print.vehicle_logbook,
+          print.vehicle_accident_report,
+          print.vehicle_attachment,
         ]
       description: |
         `document.send`: send an invoice, credit note, offer or dunning notice to the customer (email or letter);
         `print.inventory_labels`: label / property sticker PDF; `print.inventory_movement`: inventory movement
-        document PDF; `print.project_time_report`: project time report PDF; `print.invoice_document`: admin copy of
-        an invoice PDF, credit note, time report or e-invoice XML; `print.dunning_notice`: dunning notice PDF;
+        document PDF; `print.project_effort_report`: project effort report PDF; `print.invoice_document`: admin copy of
+        an invoice PDF, credit note, effort report or e-invoice XML; `print.dunning_notice`: dunning notice PDF;
         `print.collection_case_file`: collection case file (PDF or JSON); `print.offer_document`: offer PDF;
         `print.supplier_invoice_document`: stored supplier invoice document; `export.datev_download`: stored DATEV
         export ZIP; `export.accounting`: accounting export (journal / trial balance CSV, GDPdU, FEC, SAF-T, XAF);
         `export.accounting_vat_return`: VAT return CSV; `print.accounting_receipt`: booking receipt;
         `print.accounting_import_file`: original bank / processor statement file of an import;
-        `export.cost_center_journal`: cost center journal CSV. The `export.accounting`,
-        `export.accounting_vat_return` and `export.cost_center_journal` files are also archived in the file explorer
-        (`export/accounting`, `export/cost-centers`). Acting on a job needs `spooler:admin` plus the domain scope of
-        the route that created it.
+        `export.cost_center_journal`: cost center journal CSV; `print.vehicle_logbook`: yearly vehicle logbook PDF;
+        `print.vehicle_accident_report`: vehicle accident report PDF; `print.vehicle_attachment`: stored fleet photo /
+        document. The `export.accounting`, `export.accounting_vat_return` and `export.cost_center_journal` files are
+        also archived in the file explorer (`export/accounting`, `export/cost-centers`), the logbook and accident
+        report PDFs under `vehicles/reports` (fleet files already live under `vehicles/documents`). Acting on a job
+        needs `spooler:admin` plus the domain scope of the route that created it.
     SpoolViewTenantDto:
       type: object
       additionalProperties: false
@@ -20680,6 +22405,14 @@ components:
           description: |
             Cost accounting (internal): explicit cost center of this line, overriding the article / supplier default.
             Must belong to the supplier's tenant (400 `Unknown cost center` otherwise).
+        vehicleId:
+          type: string
+          format: uuid
+          nullable: true
+          description: |
+            Fleet: vehicle the cost belongs to (fuel card, repair, leasing). Its cost center is the line default right
+            after an explicit `costCenterId`; fleet statistics count the line as vehicle cost. Must belong to the
+            supplier invoice's tenant (400 `Unknown vehicle` otherwise).
     CreateSupplierInvoiceDto:
       type: object
       required: [supplierId, lineItems]
@@ -20769,6 +22502,13 @@ components:
             format: uuid,
             nullable: true,
             description: Explicit cost center of the line (cost accounting; null = defaults chain),
+          }
+        vehicleId:
+          {
+            type: string,
+            format: uuid,
+            nullable: true,
+            description: Vehicle the line belongs to (fleet; null = none),
           }
     SupplierInvoiceDetailResponse:
       type: object
@@ -21067,16 +22807,44 @@ components:
           }
         targetHours: { type: number, nullable: true }
         currency: { type: string }
+        travelPricePerKmNet:
+          {
+            type: number,
+            nullable: true,
+            description: 'Net price per kilometre of billable business trips; null = not charged',
+          }
+        travelPricePerHourNet:
+          {
+            type: number,
+            nullable: true,
+            description: 'Net price per hour driven; null = not charged',
+          }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
     ProjectListItem:
       allOf:
         - $ref: '#/components/schemas/ProjectResponse'
         - type: object
-          required: [unbilledMinutes, openBillableAmountNet]
+          required:
+            [
+              unbilledMinutes,
+              openBillableAmountNet,
+              unbilledTravelKm,
+              unbilledTravelMinutes,
+            ]
           properties:
             unbilledMinutes: { type: integer, minimum: 0 }
             openBillableAmountNet: { type: number, minimum: 0 }
+            unbilledTravelKm:
+              type: number
+              nullable: true
+              minimum: 0
+              description: Distance of unbilled billable trips; null when the project charges no travel.
+            unbilledTravelMinutes:
+              type: integer
+              nullable: true
+              minimum: 0
+              description: Driving time of unbilled billable trips; null when the project charges no travel.
     PaginatedProjectsResponse:
       type: object
       required: [items, total, limit, offset]
@@ -21140,6 +22908,29 @@ components:
         doneTicketCount: { type: integer }
         milestoneCount: { type: integer }
         openMilestoneCount: { type: integer }
+        totalTravelKm:
+          {
+            type: number,
+            description: Distance of the project's business trips (vehicle logbook),
+          }
+        totalTravelMinutes:
+          {
+            type: integer,
+            description: Driving time of the project's business trips,
+          }
+        unbilledTravelKm: { type: number }
+        unbilledTravelMinutes: { type: integer }
+        unbilledTripCount: { type: integer }
+        openTravelAmountNet:
+          {
+            type: number,
+            description: 'Unbilled travel at the travel prices; also included in `openBillableAmountNet`',
+          }
+        billedTravelAmountNet:
+          {
+            type: number,
+            description: 'Billed travel lines; not part of `billedAmountNet` (time only)',
+          }
     AdminProjectDetailResponse:
       allOf:
         - $ref: '#/components/schemas/AdminProjectListItem'
@@ -21165,6 +22956,22 @@ components:
           }
         targetHours: { type: number, nullable: true }
         currency: { $ref: '#/components/schemas/CurrencyCode', default: EUR }
+        travelPricePerKmNet:
+          {
+            type: number,
+            nullable: true,
+            minimum: 0,
+            maximum: 99999999,
+            description: 'Billable travel: net price per kilometre (max. 4 decimals); null = distance not charged',
+          }
+        travelPricePerHourNet:
+          {
+            type: number,
+            nullable: true,
+            minimum: 0,
+            maximum: 99999999,
+            description: 'Billable travel: net price per hour driven (max. 4 decimals); null = driving time not charged',
+          }
     UpdateAdminProjectDto:
       type: object
       properties:
@@ -21186,6 +22993,22 @@ components:
           }
         targetHours: { type: number, nullable: true }
         currency: { $ref: '#/components/schemas/CurrencyCode' }
+        travelPricePerKmNet:
+          {
+            type: number,
+            nullable: true,
+            minimum: 0,
+            maximum: 99999999,
+            description: 'Net price per kilometre (max. 4 decimals); locked once travel of the project was billed',
+          }
+        travelPricePerHourNet:
+          {
+            type: number,
+            nullable: true,
+            minimum: 0,
+            maximum: 99999999,
+            description: 'Net price per hour driven (max. 4 decimals); locked once travel of the project was billed',
+          }
     BillProjectTimeResponse:
       type: object
       required: [invoiceId, billedMinutes, amountNet]
@@ -21200,6 +23023,15 @@ components:
         invoiceNumber: { type: string }
         billedMinutes: { type: integer }
         amountNet: { type: number }
+        billedTripCount:
+          { type: integer, description: Billed business trips (bill effort) }
+        travelKm: { type: number }
+        travelMinutes: { type: integer }
+        travelAmountNet:
+          {
+            type: number,
+            description: 'Travel lines (net); included in `amountNet`',
+          }
     BillProjectTimeRequest:
       type: object
       required: [from, to]
@@ -21222,7 +23054,17 @@ components:
         notifyCustomer:
           type: boolean
           default: true
-          description: Email the invoice (with time report) right away; `false` bills silently.
+          description: Email the invoice (with effort report) right away; `false` bills silently.
+        includeTime:
+          type: boolean
+          default: true
+          description: Bill the unbilled time entries of the range.
+        includeTravel:
+          type: boolean
+          default: true
+          description: |
+            Bill the unbilled billable business trips fully inside the range at the project's travel prices (lines
+            _Travel distance_ and _Travel time_, charged on top of capped / fixed prices).
     ProjectUnbilledTimeBounds:
       type: object
       required: [entryCount]
@@ -21230,7 +23072,12 @@ components:
         from: { type: string, format: date-time, nullable: true }
         to: { type: string, format: date-time, nullable: true }
         entryCount: { type: integer, minimum: 0 }
-    ProjectTimeReportRequest:
+        tripCount:
+          type: integer
+          minimum: 0
+          description: |
+            Unbilled billable business trips (only when the project has a travel price); `from` / `to` cover them too.
+    ProjectEffortReportRequest:
       type: object
       required: [from, to]
       properties:
@@ -22643,7 +24490,10 @@ components:
       description: Account class (statement placement, normal balance, year-end closing); statistical accounts are excluded from statements
     AccountingAccountRole:
       type: string
-      description: System role used by posting rules (unique per chart)
+      description: |
+        System role used by posting rules (unique per chart). `vehicle_costs` (running vehicle costs of fleet fuel
+        entries) is optional: only charts with a national standard account provide it (DE SKR03 4530 / SKR04 6530);
+        other charts fall back to `expense_default`.
       enum:
         [
           receivables,
@@ -22676,6 +24526,7 @@ components:
           expense_reverse_charge_third_country,
           payment_fees,
           bad_debt,
+          vehicle_costs,
           inventory,
           cost_of_goods_sold,
           fixed_assets,
@@ -22728,6 +24579,7 @@ components:
           fiscal_year,
           manual,
           opening_balance,
+          vehicle_fuel,
         ]
     AccountingJournalLinkType:
       type: string
@@ -22750,6 +24602,9 @@ components:
           stored_file,
           vat_return,
           journal_entry,
+          vehicle,
+          vehicle_fuel_entry,
+          vehicle_accident,
         ]
     AccountingJournalLinkRole:
       type: string
@@ -24317,12 +26172,14 @@ components:
           supplier_invoice,
           inventory_movement,
           collection_commission,
+          vehicle_fuel,
           journal,
           reallocation,
           allocation,
         ]
       description: |
-        Where a cost center booking comes from. `journal` = revenue / expense lines of accounting entries of source type
+        Where a cost center booking comes from. `vehicle_fuel` = fleet fuel / charging entries not covered by a
+        supplier invoice (expense). `journal` = revenue / expense lines of accounting entries of source type
         manual, bank_transaction, processor_transaction, fixed_asset or settlement (accounting enabled only).
     CostCenterOrigin:
       type: string
@@ -24334,6 +26191,7 @@ components:
           service_plan,
           inventory_article,
           supplier,
+          vehicle,
           tenant_default,
           unassigned,
           document,
@@ -24343,11 +26201,11 @@ components:
         ]
       description: |
         How the cost center was determined: defaults chain step (line, project, addon, service_plan,
-        inventory_article, supplier, tenant_default, unassigned), `document` (split along the invoice's booked cost
+        inventory_article, supplier, vehicle, tenant_default, unassigned), `document` (split along the invoice's booked cost
         centers), `journal` (cost center number on the journal line), `manual` (reallocation) or `allocation`.
     CostCenterAssignmentTarget:
       type: string
-      enum: [service_plan, addon, project, inventory_article, supplier]
+      enum: [service_plan, addon, project, inventory_article, supplier, vehicle]
     CostCenterWriteDto:
       type: object
       properties:
@@ -25004,3 +26862,1259 @@ components:
                 description: Booked runs started by the monthly automatic run,
               }
             lastPeriod: { type: string, nullable: true, example: '2026-11' }
+    VehicleType:
+      type: string
+      enum:
+        [
+          car,
+          van,
+          lorry,
+          tractor_unit,
+          bus,
+          motorcycle,
+          trailer,
+          agricultural,
+          special,
+          other,
+        ]
+    VehicleCategory:
+      type: string
+      description: EU vehicle category (Regulation (EU) 2018/858, 168/2013, 167/2013)
+      enum:
+        [
+          M1,
+          M2,
+          M3,
+          N1,
+          N2,
+          N3,
+          O1,
+          O2,
+          O3,
+          O4,
+          L1e,
+          L2e,
+          L3e,
+          L4e,
+          L5e,
+          L6e,
+          L7e,
+          T,
+          C,
+          R,
+          S,
+        ]
+    VehicleFuelType:
+      type: string
+      enum:
+        [
+          petrol,
+          diesel,
+          electric,
+          hybrid_petrol,
+          hybrid_diesel,
+          plug_in_hybrid,
+          lpg,
+          cng,
+          lng,
+          hydrogen,
+          none,
+          other,
+        ]
+    VehicleOwnership:
+      type: string
+      enum: [owned, leased, financed, rented, private]
+      description: '`private` = employee / owner vehicle used for business'
+    VehicleStatus:
+      type: string
+      enum: [active, workshop, inactive, disposed]
+    VehicleTripType:
+      type: string
+      enum: [business, private, commute]
+      description: German tax logbook classes (business, private, home to first place of work)
+    VehicleTripStatus:
+      type: string
+      enum: [complete, incomplete, voided]
+      description: |
+        `complete`: all mandatory logbook fields present; `incomplete`: mandatory fields missing (e.g. imported);
+        `voided`: cancelled entry that stays in the logbook with its reason.
+    VehicleTripSource:
+      type: string
+      enum: [manual, gpx, telematics]
+    VehicleFuelKind:
+      type: string
+      enum: [fuel, charging]
+      description: '`charging` entries are electricity, `fuel` entries any other energy type'
+    VehicleEnergyType:
+      type: string
+      enum:
+        [petrol, diesel, electricity, lpg, cng, lng, hydrogen, adblue, other]
+    VehicleEnergyUnit:
+      type: string
+      enum: [l, kwh, kg]
+      description: |
+        Litres for petrol, diesel and AdBlue; kWh for electricity; kg for CNG, LNG and hydrogen; l or kg for LPG.
+    VehicleFuelPaymentMethod:
+      type: string
+      enum: [cash, bank, owner, supplier_invoice]
+      description: |
+        `cash` / `bank` / `owner` (paid privately, owner contribution): the entry books vehicle costs + input VAT
+        against that account. `supplier_invoice` (fuel card statement): the supplier invoice books the cost; the entry
+        books nothing.
+    VehicleMaintenanceKind:
+      type: string
+      enum:
+        [
+          general_inspection,
+          emissions_test,
+          safety_inspection,
+          service,
+          oil_change,
+          tyres,
+          brakes,
+          tachograph,
+          accident_prevention,
+          first_aid_kit,
+          other,
+        ]
+    VehicleMaintenanceResult:
+      type: string
+      enum:
+        [passed, minor_defects, major_defects, dangerous_defects, failed, done]
+    VehicleLicenceCheckMethod:
+      type: string
+      enum: [visual, electronic]
+    VehicleLicenceCheckResult:
+      type: string
+      enum: [valid, invalid, expired, suspended]
+    VehicleAccidentStatus:
+      type: string
+      enum: [reported, claim_filed, in_repair, settled, closed]
+    VehicleAccidentFault:
+      type: string
+      enum: [own, other, shared, unknown]
+    VehicleAttachmentOwner:
+      type: string
+      enum: [vehicle, accident, fuel_entry, maintenance_record]
+    VehicleTenantBodyDto:
+      type: object
+      properties:
+        viewTenantId:
+          type: string
+          maxLength: 64
+          description: Tenant to write to / view (TENANTS_ALLOW_GLOBAL_VIEWS only; writes reject `all`)
+    VehicleFieldsDto:
+      allOf:
+        - $ref: '#/components/schemas/VehicleTenantBodyDto'
+        - type: object
+          properties:
+            vin:
+              type: string
+              maxLength: 32
+              nullable: true
+              description: ISO 3779 (17 characters, digits and letters without I, O, Q); unique per tenant
+            type: { $ref: '#/components/schemas/VehicleType' }
+            category:
+              allOf:
+                - $ref: '#/components/schemas/VehicleCategory'
+              nullable: true
+            make: { type: string, maxLength: 64, nullable: true }
+            model: { type: string, maxLength: 64, nullable: true }
+            variant: { type: string, maxLength: 128, nullable: true }
+            color: { type: string, maxLength: 32, nullable: true }
+            modelYear:
+              { type: integer, minimum: 1900, maximum: 2100, nullable: true }
+            firstRegistrationOn: { type: string, format: date, nullable: true }
+            fuelType: { $ref: '#/components/schemas/VehicleFuelType' }
+            tankCapacityL:
+              { type: number, minimum: 0, maximum: 100000, nullable: true }
+            batteryCapacityKwh:
+              { type: number, minimum: 0, maximum: 10000, nullable: true }
+            seats: { type: integer, minimum: 0, maximum: 200, nullable: true }
+            grossWeightKg:
+              { type: integer, minimum: 0, maximum: 100000, nullable: true }
+            co2GKm: { type: integer, minimum: 0, maximum: 2000, nullable: true }
+            listPriceGross:
+              type: number
+              minimum: 0
+              maximum: 99999999
+              nullable: true
+              description: Gross list price at first registration (basis of the German 1 % method)
+            currency: { $ref: '#/components/schemas/CurrencyCode' }
+            ownership: { $ref: '#/components/schemas/VehicleOwnership' }
+            acquiredOn: { type: string, format: date, nullable: true }
+            disposedOn: { type: string, format: date, nullable: true }
+            status: { $ref: '#/components/schemas/VehicleStatus' }
+            initialOdometerKm:
+              type: integer
+              minimum: 0
+              maximum: 9999999
+              description: Start reading; locked once the logbook has entries
+            defaultDriverUserId: { type: string, format: uuid, nullable: true }
+            defaultDriverName: { type: string, maxLength: 255, nullable: true }
+            fixedAssetId:
+              type: string
+              format: uuid
+              nullable: true
+              description: Register entry in the accounting fixed assets
+            inventoryWarehouseId:
+              type: string
+              format: uuid
+              nullable: true
+              description: Inventory warehouse holding the vehicle stock (service van)
+            insurer: { type: string, maxLength: 255, nullable: true }
+            insurancePolicyNumber:
+              { type: string, maxLength: 64, nullable: true }
+            expenseAccountNumber:
+              type: string
+              pattern: '^[A-Za-z0-9._-]{1,16}$'
+              nullable: true
+              description: |
+                Expense account of the vehicle's fuel entries (accounting); else `BILLING_VEHICLE_FUEL_EXPENSE_ACCOUNT`,
+                else the chart role `vehicle_costs`, else the default expense account
+            costCenterId:
+              type: string
+              format: uuid
+              nullable: true
+              description: Default cost center of the vehicle (cost accounting assignment target `vehicle`)
+            notes: { type: string, maxLength: 10000, nullable: true }
+    CreateVehicleDto:
+      allOf:
+        - $ref: '#/components/schemas/VehicleFieldsDto'
+        - type: object
+          required: [licensePlate]
+          properties:
+            licensePlate:
+              type: string
+              minLength: 1
+              maxLength: 20
+              description: Stored upper case with single spaces (letters incl. diacritics, digits, space, dash, dot)
+    UpdateVehicleDto:
+      allOf:
+        - $ref: '#/components/schemas/VehicleFieldsDto'
+        - type: object
+          properties:
+            licensePlate: { type: string, minLength: 1, maxLength: 20 }
+    Vehicle:
+      type: object
+      required:
+        [
+          id,
+          tenantId,
+          vehicleNumber,
+          licensePlate,
+          type,
+          fuelType,
+          ownership,
+          status,
+          odometerKm,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        tenantId: { type: string }
+        vehicleNumber: { type: string, example: VEH-000001 }
+        licensePlate: { type: string, example: M-AB 1234 }
+        vin: { type: string, nullable: true }
+        vinCheckDigitValid:
+          type: boolean
+          nullable: true
+          description: North American check digit (position 9) valid; informational, null without VIN
+        type: { $ref: '#/components/schemas/VehicleType' }
+        category: { type: string, nullable: true }
+        make: { type: string, nullable: true }
+        model: { type: string, nullable: true }
+        variant: { type: string, nullable: true }
+        color: { type: string, nullable: true }
+        modelYear: { type: integer, nullable: true }
+        firstRegistrationOn: { type: string, format: date, nullable: true }
+        fuelType: { $ref: '#/components/schemas/VehicleFuelType' }
+        tankCapacityL: { type: number, nullable: true }
+        batteryCapacityKwh: { type: number, nullable: true }
+        seats: { type: integer, nullable: true }
+        grossWeightKg: { type: integer, nullable: true }
+        co2GKm: { type: integer, nullable: true }
+        listPriceGross: { type: number, nullable: true }
+        currency: { type: string }
+        ownership: { $ref: '#/components/schemas/VehicleOwnership' }
+        acquiredOn: { type: string, format: date, nullable: true }
+        disposedOn: { type: string, format: date, nullable: true }
+        status: { $ref: '#/components/schemas/VehicleStatus' }
+        initialOdometerKm: { type: integer }
+        odometerKm:
+          type: integer
+          description: Highest known reading (trips, fuel, maintenance, accidents, telematics, manual readings)
+        odometerReadAt: { type: string, format: date-time, nullable: true }
+        defaultDriverUserId: { type: string, format: uuid, nullable: true }
+        defaultDriverName: { type: string, nullable: true }
+        fixedAssetId: { type: string, format: uuid, nullable: true }
+        fixedAssetNumber: { type: string, nullable: true }
+        inventoryWarehouseId: { type: string, format: uuid, nullable: true }
+        inventoryWarehouseCode: { type: string, nullable: true }
+        insurer: { type: string, nullable: true }
+        insurancePolicyNumber: { type: string, nullable: true }
+        expenseAccountNumber: { type: string, nullable: true }
+        costCenterId: { type: string, format: uuid, nullable: true }
+        costCenterNumber: { type: string, nullable: true }
+        notes: { type: string, nullable: true }
+        dueMaintenanceCount:
+          {
+            type: integer,
+            description: Maintenance items due within their lead time,
+          }
+        overdueMaintenanceCount: { type: integer }
+        openAccidentCount: { type: integer }
+        incompleteTripCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    PaginatedVehicleMaintenanceItems:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/VehicleMaintenanceItem' }
+        total: { type: integer }
+        limit: { type: integer }
+        offset: { type: integer }
+    PaginatedVehicleMaintenanceRecords:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/VehicleMaintenanceRecord' }
+        total: { type: integer }
+        limit: { type: integer }
+        offset: { type: integer }
+    PaginatedVehicleDrivers:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/VehicleDriver' }
+        total: { type: integer }
+        limit: { type: integer }
+        offset: { type: integer }
+    PaginatedVehicleLicenceChecks:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/VehicleLicenceCheck' }
+        total: { type: integer }
+        limit: { type: integer }
+        offset: { type: integer }
+    PaginatedVehicles:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Vehicle' }
+        total: { type: integer }
+        limit: { type: integer }
+        offset: { type: integer }
+    VehicleOdometerReadingDto:
+      allOf:
+        - $ref: '#/components/schemas/VehicleTenantBodyDto'
+        - type: object
+          required: [odometerKm]
+          properties:
+            odometerKm: { type: integer, minimum: 0, maximum: 9999999 }
+            readAt:
+              { type: string, format: date-time, description: Defaults to now }
+    VehicleLogbookRequestDto:
+      allOf:
+        - $ref: '#/components/schemas/VehicleTenantBodyDto'
+        - type: object
+          required: [year]
+          properties:
+            year:
+              {
+                type: integer,
+                minimum: 2000,
+                maximum: 2100,
+                description: Calendar year of the logbook,
+              }
+    VehicleTripWaypoint:
+      type: object
+      properties:
+        address: { type: string, maxLength: 512, nullable: true }
+        lat: { type: number, minimum: -90, maximum: 90, nullable: true }
+        lon: { type: number, minimum: -180, maximum: 180, nullable: true }
+    VehicleTripFieldsDto:
+      allOf:
+        - $ref: '#/components/schemas/VehicleTenantBodyDto'
+        - type: object
+          properties:
+            tripType: { $ref: '#/components/schemas/VehicleTripType' }
+            startedAt: { type: string, format: date-time }
+            endedAt:
+              {
+                type: string,
+                format: date-time,
+                description: 'After `startedAt`; not in the future',
+              }
+            startOdometerKm: { type: integer, minimum: 0, maximum: 9999999 }
+            endOdometerKm:
+              type: integer
+              minimum: 0
+              maximum: 9999999
+              description: Not below `startOdometerKm`
+            driverUserId: { type: string, format: uuid, nullable: true }
+            driverName: { type: string, maxLength: 255, nullable: true }
+            startAddress: { type: string, maxLength: 512, nullable: true }
+            startLat:
+              { type: number, minimum: -90, maximum: 90, nullable: true }
+            startLon:
+              { type: number, minimum: -180, maximum: 180, nullable: true }
+            endAddress:
+              type: string
+              maxLength: 512
+              nullable: true
+              description: Destination (mandatory for business trips)
+            endLat: { type: number, minimum: -90, maximum: 90, nullable: true }
+            endLon:
+              { type: number, minimum: -180, maximum: 180, nullable: true }
+            waypoints:
+              type: array
+              maxItems: 25
+              nullable: true
+              items: { $ref: '#/components/schemas/VehicleTripWaypoint' }
+            route: { type: string, maxLength: 4000, nullable: true }
+            purpose:
+              type: string
+              maxLength: 512
+              nullable: true
+              description: Mandatory for business trips
+            businessPartner:
+              type: string
+              maxLength: 255
+              nullable: true
+              description: Mandatory for business trips
+            notes: { type: string, maxLength: 10000, nullable: true }
+            projectId:
+              type: string
+              format: uuid
+              nullable: true
+              description: Business trips only; the project the travel is billed on
+            billable:
+              type: boolean
+              description: Bill the trip as project travel (bill effort)
+    CreateVehicleTripDto:
+      allOf:
+        - $ref: '#/components/schemas/VehicleTripFieldsDto'
+        - type: object
+          required: [vehicleId, startedAt, endedAt, endOdometerKm]
+          properties:
+            vehicleId: { type: string, format: uuid }
+            startOdometerKm:
+              type: integer
+              minimum: 0
+              maximum: 9999999
+              description: Defaults to the vehicle's current odometer reading
+    UpdateVehicleTripDto:
+      allOf:
+        - $ref: '#/components/schemas/VehicleTripFieldsDto'
+        - type: object
+          properties:
+            reason:
+              type: string
+              maxLength: 512
+              nullable: true
+              description: Mandatory after the edit window closed (documented correction)
+    VoidVehicleEntryDto:
+      allOf:
+        - $ref: '#/components/schemas/VehicleTenantBodyDto'
+        - type: object
+          required: [reason]
+          properties:
+            reason: { type: string, minLength: 3, maxLength: 512 }
+    VehicleTrip:
+      type: object
+      required:
+        [
+          id,
+          tenantId,
+          vehicleId,
+          sequence,
+          tripType,
+          status,
+          source,
+          startedAt,
+          endedAt,
+          startOdometerKm,
+          endOdometerKm,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        tenantId: { type: string }
+        vehicleId: { type: string, format: uuid }
+        vehicleNumber: { type: string, nullable: true }
+        licensePlate: { type: string, nullable: true }
+        sequence:
+          {
+            type: integer,
+            description: Number of the entry in the vehicle's logbook (without gaps),
+          }
+        tripType: { $ref: '#/components/schemas/VehicleTripType' }
+        status: { $ref: '#/components/schemas/VehicleTripStatus' }
+        source: { $ref: '#/components/schemas/VehicleTripSource' }
+        driverUserId: { type: string, format: uuid, nullable: true }
+        driverName: { type: string, nullable: true }
+        startedAt: { type: string, format: date-time }
+        endedAt: { type: string, format: date-time }
+        durationMinutes: { type: integer }
+        startOdometerKm: { type: integer }
+        endOdometerKm: { type: integer }
+        distanceKm: { type: number }
+        startAddress: { type: string, nullable: true }
+        startLat: { type: number, nullable: true }
+        startLon: { type: number, nullable: true }
+        endAddress: { type: string, nullable: true }
+        endLat: { type: number, nullable: true }
+        endLon: { type: number, nullable: true }
+        waypoints:
+          type: array
+          items: { $ref: '#/components/schemas/VehicleTripWaypoint' }
+        route: { type: string, nullable: true }
+        purpose: { type: string, nullable: true }
+        businessPartner: { type: string, nullable: true }
+        notes: { type: string, nullable: true }
+        projectId: { type: string, format: uuid, nullable: true }
+        projectName: { type: string, nullable: true }
+        billable: { type: boolean }
+        invoiceId: { type: string, format: uuid, nullable: true }
+        invoiceNumber: { type: string, nullable: true }
+        billedAt: { type: string, format: date-time, nullable: true }
+        billedAmountNet:
+          {
+            type: number,
+            nullable: true,
+            description: Travel amount billed for the trip,
+          }
+        trackDistanceKm: { type: number, nullable: true }
+        trackPointCount: { type: integer }
+        revision: { type: integer }
+        editableUntil:
+          type: string
+          format: date-time
+          description: End of the edit window; later changes need a `reason`
+        locked: { type: boolean, description: The edit window has closed }
+        voidedAt: { type: string, format: date-time, nullable: true }
+        voidReason: { type: string, nullable: true }
+        missingFields:
+          type: array
+          items: { type: string }
+          description: Missing mandatory logbook fields (`incomplete` trips)
+        odometerGapKm:
+          type: number
+          nullable: true
+          description: Gap to the previous trip of the vehicle (`0` = seamless, `null` = first trip)
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    PaginatedVehicleTrips:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/VehicleTrip' }
+        total: { type: integer }
+        limit: { type: integer }
+        offset: { type: integer }
+    VehicleTripRevision:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        revision: { type: integer }
+        changedFields:
+          type: array
+          items: { type: string }
+        reason: { type: string, nullable: true }
+        afterLock:
+          {
+            type: boolean,
+            description: Changed after the edit window (documented correction),
+          }
+        changedByUserId: { type: string, format: uuid, nullable: true }
+        changedAt: { type: string, format: date-time }
+        snapshot:
+          type: object
+          additionalProperties: true
+          description: State of the entry before the change
+    VehicleTrack:
+      type: object
+      properties:
+        tripId: { type: string, format: uuid }
+        points:
+          type: array
+          items:
+            type: object
+            properties:
+              lat: { type: number }
+              lon: { type: number }
+              recordedAt: { type: string, format: date-time }
+              speedKmh: { type: number, nullable: true }
+        simplified:
+          { type: boolean, description: Points were thinned out for display }
+        totalPoints: { type: integer }
+        distanceKm: { type: number, nullable: true }
+    ProjectTrip:
+      type: object
+      description: Customer view of a business trip on their project (no driver, no track)
+      properties:
+        id: { type: string, format: uuid }
+        startedAt: { type: string, format: date-time }
+        endedAt: { type: string, format: date-time }
+        durationMinutes: { type: integer }
+        distanceKm: { type: number }
+        startAddress: { type: string, nullable: true }
+        endAddress: { type: string, nullable: true }
+        purpose: { type: string, nullable: true }
+        licensePlate: { type: string, nullable: true }
+        billedAt: { type: string, format: date-time, nullable: true }
+        invoiceId: { type: string, format: uuid, nullable: true }
+    PaginatedProjectTrips:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/ProjectTrip' }
+        total: { type: integer }
+        limit: { type: integer }
+        offset: { type: integer }
+    VehiclePositionInput:
+      type: object
+      required: [recordedAt, lat, lon]
+      properties:
+        recordedAt: { type: string, format: date-time }
+        lat: { type: number, minimum: -90, maximum: 90 }
+        lon: { type: number, minimum: -180, maximum: 180 }
+        speedKmh: { type: number, minimum: 0, maximum: 500, nullable: true }
+        heading: { type: integer, minimum: 0, maximum: 359, nullable: true }
+        odometerKm:
+          { type: number, minimum: 0, maximum: 9999999, nullable: true }
+    VehicleTelematicsPositionsDto:
+      allOf:
+        - $ref: '#/components/schemas/VehicleTenantBodyDto'
+        - type: object
+          required: [positions]
+          description: Identify the vehicle by `vehicleId`, `vin` or `licensePlate` (at least one)
+          properties:
+            vehicleId: { type: string, format: uuid }
+            vin: { type: string, maxLength: 32 }
+            licensePlate:
+              {
+                type: string,
+                maxLength: 20,
+                description: Matched without separators,
+              }
+            positions:
+              type: array
+              maxItems: 5000
+              items: { $ref: '#/components/schemas/VehiclePositionInput' }
+    VehicleTelematicsPositionsResult:
+      type: object
+      properties:
+        vehicleId: { type: string, format: uuid }
+        accepted: { type: integer }
+        ignored:
+          {
+            type: integer,
+            description: Duplicates by timestamp and positions inside private trips,
+          }
+    CreateVehicleFuelEntryDto:
+      allOf:
+        - $ref: '#/components/schemas/VehicleTenantBodyDto'
+        - type: object
+          required:
+            [vehicleId, energyType, fueledAt, quantity, unit, amountGross]
+          properties:
+            vehicleId: { type: string, format: uuid }
+            kind: { $ref: '#/components/schemas/VehicleFuelKind' }
+            energyType: { $ref: '#/components/schemas/VehicleEnergyType' }
+            fueledAt:
+              {
+                type: string,
+                format: date-time,
+                description: Not in the future,
+              }
+            quantity:
+              {
+                type: number,
+                minimum: 0.001,
+                maximum: 100000,
+                description: Max. 3 decimals,
+              }
+            unit: { $ref: '#/components/schemas/VehicleEnergyUnit' }
+            odometerKm:
+              { type: integer, minimum: 0, maximum: 9999999, nullable: true }
+            fullTank:
+              {
+                type: boolean,
+                description: Full refuel (basis of the consumption),
+              }
+            amountGross: { type: number, minimum: 0, maximum: 1000000 }
+            vatRate:
+              type: number
+              minimum: 0
+              maximum: 50
+              description: Input VAT rate in percent (0 for receipts without deductible VAT)
+            currency: { $ref: '#/components/schemas/CurrencyCode' }
+            paymentMethod:
+              { $ref: '#/components/schemas/VehicleFuelPaymentMethod' }
+            station: { type: string, maxLength: 255, nullable: true }
+            address: { type: string, maxLength: 512, nullable: true }
+            lat: { type: number, minimum: -90, maximum: 90, nullable: true }
+            lon: { type: number, minimum: -180, maximum: 180, nullable: true }
+            driverUserId: { type: string, format: uuid, nullable: true }
+            driverName: { type: string, maxLength: 255, nullable: true }
+            costCenterId:
+              type: string
+              format: uuid
+              nullable: true
+              description: Explicit cost center (else the vehicle's, else the tenant default)
+            supplierInvoiceId:
+              type: string
+              format: uuid
+              nullable: true
+              description: Supplier invoice covering the entry (fuel card); the entry then books nothing itself
+            notes: { type: string, maxLength: 10000, nullable: true }
+    UpdateVehicleFuelEntryDto:
+      allOf:
+        - $ref: '#/components/schemas/VehicleTenantBodyDto'
+        - type: object
+          properties:
+            notes: { type: string, maxLength: 10000, nullable: true }
+            supplierInvoiceId:
+              type: string
+              format: uuid
+              nullable: true
+              description: Entries paid by `supplier_invoice` only; link the statement once it arrives
+    VehicleFuelEntry:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        tenantId: { type: string }
+        vehicleId: { type: string, format: uuid }
+        licensePlate: { type: string, nullable: true }
+        entryNumber: { type: string, example: FUE-2026-00001 }
+        kind: { $ref: '#/components/schemas/VehicleFuelKind' }
+        energyType: { $ref: '#/components/schemas/VehicleEnergyType' }
+        fueledAt: { type: string, format: date-time }
+        quantity: { type: number }
+        unit: { $ref: '#/components/schemas/VehicleEnergyUnit' }
+        odometerKm: { type: integer, nullable: true }
+        fullTank: { type: boolean }
+        amountGross: { type: number }
+        vatRate: { type: number }
+        amountNet: { type: number }
+        vatAmount: { type: number }
+        currency: { type: string }
+        paymentMethod: { $ref: '#/components/schemas/VehicleFuelPaymentMethod' }
+        station: { type: string, nullable: true }
+        address: { type: string, nullable: true }
+        lat: { type: number, nullable: true }
+        lon: { type: number, nullable: true }
+        driverUserId: { type: string, format: uuid, nullable: true }
+        driverName: { type: string, nullable: true }
+        costCenterId: { type: string, format: uuid, nullable: true }
+        supplierInvoiceId: { type: string, format: uuid, nullable: true }
+        supplierInvoiceNumber: { type: string, nullable: true }
+        booksExpense:
+          type: boolean
+          description: The entry books its own expense (not covered by a supplier invoice, not voided)
+        consumptionPer100Km:
+          type: number
+          nullable: true
+          description: Consumption since the previous full refuel of the same unit (per 100 km), when computable
+        notes: { type: string, nullable: true }
+        voidedAt: { type: string, format: date-time, nullable: true }
+        voidReason: { type: string, nullable: true }
+        attachmentCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+    PaginatedVehicleFuelEntries:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/VehicleFuelEntry' }
+        total: { type: integer }
+        limit: { type: integer }
+        offset: { type: integer }
+    VehicleMaintenanceItemFieldsDto:
+      allOf:
+        - $ref: '#/components/schemas/VehicleTenantBodyDto'
+        - type: object
+          properties:
+            kind: { $ref: '#/components/schemas/VehicleMaintenanceKind' }
+            title: { type: string, minLength: 1, maxLength: 255 }
+            intervalMonths:
+              { type: integer, minimum: 1, maximum: 240, nullable: true }
+            intervalKm:
+              { type: integer, minimum: 1, maximum: 1000000, nullable: true }
+            nextDueOn: { type: string, format: date, nullable: true }
+            nextDueKm:
+              { type: integer, minimum: 0, maximum: 9999999, nullable: true }
+            leadDays:
+              {
+                type: integer,
+                minimum: 0,
+                maximum: 365,
+                description: Due this many days ahead,
+              }
+            leadKm:
+              {
+                type: integer,
+                minimum: 0,
+                maximum: 100000,
+                description: Due this many km ahead,
+              }
+            active: { type: boolean }
+            notes: { type: string, maxLength: 10000, nullable: true }
+    CreateVehicleMaintenanceItemDto:
+      allOf:
+        - $ref: '#/components/schemas/VehicleMaintenanceItemFieldsDto'
+        - type: object
+          required: [vehicleId, kind, title]
+          description: Needs a due date, a due reading or an interval
+          properties:
+            vehicleId: { type: string, format: uuid }
+    UpdateVehicleMaintenanceItemDto:
+      $ref: '#/components/schemas/VehicleMaintenanceItemFieldsDto'
+    VehicleMaintenanceItem:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        tenantId: { type: string }
+        vehicleId: { type: string, format: uuid }
+        licensePlate: { type: string, nullable: true }
+        kind: { $ref: '#/components/schemas/VehicleMaintenanceKind' }
+        title: { type: string }
+        intervalMonths: { type: integer, nullable: true }
+        intervalKm: { type: integer, nullable: true }
+        nextDueOn: { type: string, format: date, nullable: true }
+        nextDueKm: { type: integer, nullable: true }
+        leadDays: { type: integer }
+        leadKm: { type: integer }
+        lastDoneOn: { type: string, format: date, nullable: true }
+        lastDoneKm: { type: integer, nullable: true }
+        active: { type: boolean }
+        dueState:
+          type: string
+          enum: [ok, due, overdue]
+          description: '`due` = within the lead time, `overdue` = past the due date or reading'
+        remainingDays: { type: integer, nullable: true }
+        remainingKm: { type: integer, nullable: true }
+        notes: { type: string, nullable: true }
+    CreateVehicleMaintenanceRecordDto:
+      allOf:
+        - $ref: '#/components/schemas/VehicleTenantBodyDto'
+        - type: object
+          required: [performedOn]
+          description: |
+            Without an item (`POST …/maintenance/records`) `vehicleId`, `kind` and `title` are required; for
+            `POST …/maintenance/items/{id}/complete` they come from the item.
+          properties:
+            vehicleId: { type: string, format: uuid }
+            kind: { $ref: '#/components/schemas/VehicleMaintenanceKind' }
+            title: { type: string, minLength: 1, maxLength: 255 }
+            performedOn: { type: string, format: date }
+            odometerKm:
+              { type: integer, minimum: 0, maximum: 9999999, nullable: true }
+            workshop: { type: string, maxLength: 255, nullable: true }
+            result:
+              allOf:
+                - $ref: '#/components/schemas/VehicleMaintenanceResult'
+              nullable: true
+            costNet:
+              type: number
+              minimum: 0
+              maximum: 10000000
+              nullable: true
+              description: Informational; the supplier invoice books the cost
+            currency: { $ref: '#/components/schemas/CurrencyCode' }
+            supplierInvoiceId: { type: string, format: uuid, nullable: true }
+            nextDueOn:
+              type: string
+              format: date
+              nullable: true
+              description: Next due date override (else the interval decides)
+            notes: { type: string, maxLength: 10000, nullable: true }
+    VehicleMaintenanceRecord:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        tenantId: { type: string }
+        vehicleId: { type: string, format: uuid }
+        licensePlate: { type: string, nullable: true }
+        itemId: { type: string, format: uuid, nullable: true }
+        kind: { $ref: '#/components/schemas/VehicleMaintenanceKind' }
+        title: { type: string }
+        performedOn: { type: string, format: date }
+        odometerKm: { type: integer, nullable: true }
+        workshop: { type: string, nullable: true }
+        result: { type: string, nullable: true }
+        costNet: { type: number, nullable: true }
+        currency: { type: string }
+        supplierInvoiceId: { type: string, format: uuid, nullable: true }
+        supplierInvoiceNumber: { type: string, nullable: true }
+        notes: { type: string, nullable: true }
+        attachmentCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+    CreateVehicleLicenceCheckDto:
+      allOf:
+        - $ref: '#/components/schemas/VehicleTenantBodyDto'
+        - type: object
+          required: [checkedOn]
+          description: Needs `driverUserId` or `driverName`
+          properties:
+            driverUserId: { type: string, format: uuid, nullable: true }
+            driverName: { type: string, maxLength: 255, nullable: true }
+            licenceNumber: { type: string, maxLength: 64, nullable: true }
+            licenceClasses: { type: string, maxLength: 64, nullable: true }
+            issuingCountry:
+              { type: string, pattern: '^[A-Z]{2}$', nullable: true }
+            licenceExpiresOn: { type: string, format: date, nullable: true }
+            checkedOn:
+              { type: string, format: date, description: Not in the future }
+            method: { $ref: '#/components/schemas/VehicleLicenceCheckMethod' }
+            result: { $ref: '#/components/schemas/VehicleLicenceCheckResult' }
+            nextCheckDue:
+              type: string
+              format: date
+              nullable: true
+              description: Defaults to `checkedOn` + `BILLING_VEHICLE_LICENCE_CHECK_INTERVAL_MONTHS`
+            notes: { type: string, maxLength: 10000, nullable: true }
+    VehicleLicenceCheck:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        tenantId: { type: string }
+        driverUserId: { type: string, format: uuid, nullable: true }
+        driverName: { type: string }
+        driverKey: { type: string }
+        licenceNumber: { type: string, nullable: true }
+        licenceClasses: { type: string, nullable: true }
+        issuingCountry: { type: string, nullable: true }
+        licenceExpiresOn: { type: string, format: date, nullable: true }
+        checkedOn: { type: string, format: date }
+        method: { $ref: '#/components/schemas/VehicleLicenceCheckMethod' }
+        result: { $ref: '#/components/schemas/VehicleLicenceCheckResult' }
+        nextCheckDue: { type: string, format: date }
+        checkedByUserId: { type: string, format: uuid, nullable: true }
+        notes: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+    VehicleDriver:
+      type: object
+      properties:
+        tenantId:
+          { type: string, description: Driver keys are unique per tenant }
+        driverKey: { type: string }
+        driverUserId: { type: string, format: uuid, nullable: true }
+        driverName: { type: string }
+        lastCheckedOn: { type: string, format: date, nullable: true }
+        lastResult: { type: string, nullable: true }
+        nextCheckDue: { type: string, format: date, nullable: true }
+        licenceExpiresOn: { type: string, format: date, nullable: true }
+        licenceClasses: { type: string, nullable: true }
+        checkState:
+          type: string
+          enum: [ok, due, overdue, invalid, never_checked]
+        tripCount: { type: integer }
+    VehicleAccidentParty:
+      type: object
+      properties:
+        name: { type: string, maxLength: 255, nullable: true }
+        address: { type: string, maxLength: 512, nullable: true }
+        phone: { type: string, maxLength: 64, nullable: true }
+        email: { type: string, format: email, maxLength: 255, nullable: true }
+        licensePlate: { type: string, maxLength: 20, nullable: true }
+        vehicle: { type: string, maxLength: 128, nullable: true }
+        insurer: { type: string, maxLength: 255, nullable: true }
+        policyNumber: { type: string, maxLength: 64, nullable: true }
+        greenCardNumber: { type: string, maxLength: 64, nullable: true }
+        damage: { type: string, maxLength: 2000, nullable: true }
+    VehicleAccidentWitness:
+      type: object
+      properties:
+        name: { type: string, maxLength: 255, nullable: true }
+        address: { type: string, maxLength: 512, nullable: true }
+        phone: { type: string, maxLength: 64, nullable: true }
+    VehicleAccidentFieldsDto:
+      allOf:
+        - $ref: '#/components/schemas/VehicleTenantBodyDto'
+        - type: object
+          properties:
+            address: { type: string, maxLength: 512, nullable: true }
+            lat: { type: number, minimum: -90, maximum: 90, nullable: true }
+            lon: { type: number, minimum: -180, maximum: 180, nullable: true }
+            driverUserId: { type: string, format: uuid, nullable: true }
+            driverName: { type: string, maxLength: 255, nullable: true }
+            tripId:
+              {
+                type: string,
+                format: uuid,
+                nullable: true,
+                description: A trip of the same vehicle,
+              }
+            status: { $ref: '#/components/schemas/VehicleAccidentStatus' }
+            fault: { $ref: '#/components/schemas/VehicleAccidentFault' }
+            circumstances: { type: string, maxLength: 10000, nullable: true }
+            conditions: { type: string, maxLength: 255, nullable: true }
+            odometerKm:
+              { type: integer, minimum: 0, maximum: 9999999, nullable: true }
+            injuries: { type: boolean }
+            injuriesDescription:
+              { type: string, maxLength: 10000, nullable: true }
+            policeInvolved: { type: boolean }
+            policeReportNumber: { type: string, maxLength: 64, nullable: true }
+            policeStation: { type: string, maxLength: 255, nullable: true }
+            vehicleDrivable: { type: boolean }
+            otherParties:
+              type: array
+              maxItems: 20
+              items: { $ref: '#/components/schemas/VehicleAccidentParty' }
+            witnesses:
+              type: array
+              maxItems: 20
+              items: { $ref: '#/components/schemas/VehicleAccidentWitness' }
+            damageDescription:
+              { type: string, maxLength: 10000, nullable: true }
+            estimatedDamage:
+              { type: number, minimum: 0, maximum: 99999999, nullable: true }
+            repairCost:
+              { type: number, minimum: 0, maximum: 99999999, nullable: true }
+            insuranceReimbursement:
+              { type: number, minimum: 0, maximum: 99999999, nullable: true }
+            deductible:
+              { type: number, minimum: 0, maximum: 99999999, nullable: true }
+            currency: { $ref: '#/components/schemas/CurrencyCode' }
+            insurer: { type: string, maxLength: 255, nullable: true }
+            insuranceClaimNumber:
+              { type: string, maxLength: 64, nullable: true }
+            notes: { type: string, maxLength: 10000, nullable: true }
+    CreateVehicleAccidentDto:
+      allOf:
+        - $ref: '#/components/schemas/VehicleAccidentFieldsDto'
+        - type: object
+          required: [vehicleId, occurredAt, description]
+          properties:
+            vehicleId: { type: string, format: uuid }
+            occurredAt:
+              {
+                type: string,
+                format: date-time,
+                description: Not in the future,
+              }
+            description: { type: string, minLength: 1, maxLength: 10000 }
+    UpdateVehicleAccidentDto:
+      allOf:
+        - $ref: '#/components/schemas/VehicleAccidentFieldsDto'
+        - type: object
+          properties:
+            vehicleId: { type: string, format: uuid }
+            occurredAt: { type: string, format: date-time }
+            description: { type: string, minLength: 1, maxLength: 10000 }
+    VehicleAttachment:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        ownerType: { $ref: '#/components/schemas/VehicleAttachmentOwner' }
+        ownerId: { type: string, format: uuid }
+        fileName: { type: string, description: Sanitized file name }
+        contentType:
+          { type: string, description: Type detected from the content }
+        byteSize: { type: integer }
+        caption: { type: string, nullable: true }
+        isImage: { type: boolean }
+        createdAt: { type: string, format: date-time }
+    VehicleAccident:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        tenantId: { type: string }
+        vehicleId: { type: string, format: uuid }
+        licensePlate: { type: string, nullable: true }
+        accidentNumber: { type: string, example: ACC-2026-00001 }
+        occurredAt: { type: string, format: date-time }
+        address: { type: string, nullable: true }
+        lat: { type: number, nullable: true }
+        lon: { type: number, nullable: true }
+        driverUserId: { type: string, format: uuid, nullable: true }
+        driverName: { type: string, nullable: true }
+        tripId: { type: string, format: uuid, nullable: true }
+        tripSequence: { type: integer, nullable: true }
+        status: { $ref: '#/components/schemas/VehicleAccidentStatus' }
+        fault: { $ref: '#/components/schemas/VehicleAccidentFault' }
+        description: { type: string }
+        circumstances: { type: string, nullable: true }
+        conditions: { type: string, nullable: true }
+        odometerKm: { type: integer, nullable: true }
+        injuries: { type: boolean }
+        injuriesDescription: { type: string, nullable: true }
+        policeInvolved: { type: boolean }
+        policeReportNumber: { type: string, nullable: true }
+        policeStation: { type: string, nullable: true }
+        vehicleDrivable: { type: boolean }
+        otherParties:
+          type: array
+          items: { $ref: '#/components/schemas/VehicleAccidentParty' }
+        witnesses:
+          type: array
+          items: { $ref: '#/components/schemas/VehicleAccidentWitness' }
+        damageDescription: { type: string, nullable: true }
+        estimatedDamage: { type: number, nullable: true }
+        repairCost: { type: number, nullable: true }
+        insuranceReimbursement: { type: number, nullable: true }
+        deductible: { type: number, nullable: true }
+        netCost:
+          type: number
+          nullable: true
+          description: Repair cost minus insurance reimbursement (own cost of the accident)
+        currency: { type: string }
+        insurer: { type: string, nullable: true }
+        insuranceClaimNumber: { type: string, nullable: true }
+        closedAt: { type: string, format: date-time, nullable: true }
+        notes: { type: string, nullable: true }
+        attachments:
+          type: array
+          items: { $ref: '#/components/schemas/VehicleAttachment' }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    PaginatedVehicleAccidents:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/VehicleAccident' }
+        total: { type: integer }
+        limit: { type: integer }
+        offset: { type: integer }
+    VehicleSummary:
+      type: object
+      properties:
+        vehicles: { type: integer }
+        active: { type: integer }
+        inWorkshop: { type: integer }
+        maintenanceDue: { type: integer }
+        maintenanceOverdue: { type: integer }
+        openAccidents: { type: integer }
+        incompleteTrips: { type: integer }
+        driversCheckDue: { type: integer }
+        kmThisMonth:
+          { type: number, description: Kilometres driven in the current month }
+        unbilledTravelTrips: { type: integer }
+    VehicleStatistics:
+      type: object
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        currency:
+          { type: string, description: Functional currency of the viewer }
+        kpis:
+          type: object
+          properties:
+            distanceKm: { type: number }
+            businessKm: { type: number }
+            privateKm: { type: number }
+            commuteKm: { type: number }
+            privateSharePercent:
+              type: number
+              nullable: true
+              description: Private share of the distance (basis of the private use under the logbook method)
+            trips: { type: integer }
+            drivingMinutes: { type: integer }
+            fuelCostNet:
+              { type: number, description: Fuel entries that book themselves }
+            supplierCostNet:
+              {
+                type: number,
+                description: Supplier invoice lines of the vehicles,
+              }
+            totalCostNet: { type: number }
+            costPerKm: { type: number, nullable: true }
+            energyQuantity:
+              type: object
+              additionalProperties: { type: number }
+              description: Quantity per unit (`l`, `kwh`, `kg`)
+            averageConsumption:
+              type: object
+              additionalProperties: { type: number, nullable: true }
+              description: Average consumption per 100 km per unit
+            billedTravelNet: { type: number }
+            accidents: { type: integer }
+            accidentNetCost: { type: number }
+        series:
+          type: array
+          items:
+            type: object
+            properties:
+              month: { type: string, example: '2026-11' }
+              distanceKm: { type: number }
+              businessKm: { type: number }
+              privateKm: { type: number }
+              costNet: { type: number }
+        byVehicle:
+          type: array
+          items:
+            type: object
+            properties:
+              vehicleId: { type: string, format: uuid }
+              licensePlate: { type: string }
+              tenantId: { type: string }
+              distanceKm: { type: number }
+              privateSharePercent: { type: number, nullable: true }
+              costNet: { type: number }
+              costPerKm: { type: number, nullable: true }
+        byTripType:
+          type: array
+          items:
+            type: object
+            properties:
+              tripType: { $ref: '#/components/schemas/VehicleTripType' }
+              distanceKm: { type: number }
+              trips: { type: integer }
+        byTenant:
+          type: array
+          description: Only for `viewTenantId=all`
+          items:
+            type: object
+            properties:
+              tenantId: { type: string }
+              distanceKm: { type: number }
+              costNet: { type: number }
+              vehicles: { type: integer }
+        unconverted:
+          type: array
+          description: Amounts left out of the totals because no exchange rate was available (per currency)
+          items:
+            type: object
+            properties:
+              currency: { type: string }
+              amount: { type: number }
+    GeocodeResult:
+      type: object
+      required: [label, lat, lon]
+      properties:
+        label: { type: string }
+        lat: { type: number }
+        lon: { type: number }
+        type: { type: string, nullable: true }
+    VehicleMapConfig:
+      type: object
+      properties:
+        tileUrl:
+          {
+            type: string,
+            example: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+          }
+        attribution: { type: string }
+        maxZoom: { type: integer }
+        geocodingEnabled: { type: boolean }

@@ -45,10 +45,10 @@ sequenceDiagram
         Billing-->>Admin: 409 duplicate invoice voided automatically
     end
     Billing->>Billing: incrementBilledAmountNet(projectId, time line net)
-    Billing->>Billing: generateAndStore time report PDF
-    Billing->>Invoice: update timeReportStorageKey
+    Billing->>Billing: generateAndStore effort report PDF
+    Billing->>Invoice: update effortReportStorageKey
     opt notifyCustomer (default true)
-        Billing->>Email: notifyInvoiceIssued(invoice + time report)
+        Billing->>Email: notifyInvoiceIssued(invoice + effort report)
         Billing->>Invoice: update sentAt
     end
     Billing->>Audit: log project.bill_time

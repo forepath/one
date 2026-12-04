@@ -3,7 +3,7 @@ import { instanceToPlain } from 'class-transformer';
 
 import type { PrintInventoryLabelsDto } from '../inventory/dto/inventory.dto';
 import { InventoryMovementsRepository } from '../inventory/repositories/inventory-movements.repository';
-import type { ProjectTimeReportRequestDto } from '../projects/dto/project.dto';
+import type { ProjectEffortReportRequestDto } from '../projects/dto/project.dto';
 import { ProjectsRepository } from '../projects/repositories/projects.repository';
 
 import type { SpoolJobEntity } from './entities/spool-job.entity';
@@ -46,17 +46,17 @@ export class SpoolPrintoutService {
     });
   }
 
-  async spoolProjectTimeReport(
+  async spoolProjectEffortReport(
     projectId: string,
-    dto: ProjectTimeReportRequestDto,
+    dto: ProjectEffortReportRequestDto,
     adminUserId?: string,
   ): Promise<SpoolJobEntity> {
     const project = await this.projectsRepository.findByIdOrThrow(projectId);
 
     return await this.spooler.create({
-      kind: SpoolJobKind.PROJECT_TIME_REPORT,
+      kind: SpoolJobKind.PROJECT_EFFORT_REPORT,
       outputTarget: SpoolOutputTarget.DOWNLOAD,
-      title: `Time report ${project.name} (${dto.from.slice(0, 10)} to ${dto.to.slice(0, 10)})`,
+      title: `Effort report ${project.name} (${dto.from.slice(0, 10)} to ${dto.to.slice(0, 10)})`,
       payload: { projectId, request: instanceToPlain(dto) },
       createdByUserId: adminUserId ?? null,
     });

@@ -40,7 +40,7 @@ const KIND_LABELS: Record<SpoolJobKind, string> = {
   'document.send': $localize`:@@featureAdminSpooler-kindDocumentSend:Document send`,
   'print.inventory_labels': $localize`:@@featureAdminSpooler-kindLabels:Labels`,
   'print.inventory_movement': $localize`:@@featureAdminSpooler-kindMovement:Inventory document`,
-  'print.project_time_report': $localize`:@@featureAdminSpooler-kindTimeReport:Time report`,
+  'print.project_effort_report': $localize`:@@featureAdminSpooler-kindEffortReport:Effort report`,
   'print.invoice_document': $localize`:@@featureAdminSpooler-kindInvoiceDocument:Invoice document`,
   'print.dunning_notice': $localize`:@@featureAdminSpooler-kindDunningNotice:Dunning notice`,
   'print.collection_case_file': $localize`:@@featureAdminSpooler-kindCollectionCaseFile:Collection case file`,
@@ -48,6 +48,9 @@ const KIND_LABELS: Record<SpoolJobKind, string> = {
   'print.supplier_invoice_document': $localize`:@@featureAdminSpooler-kindSupplierInvoiceDocument:Supplier invoice document`,
   'print.accounting_receipt': $localize`:@@featureAdminSpooler-kindAccountingReceipt:Accounting receipt`,
   'print.accounting_import_file': $localize`:@@featureAdminSpooler-kindAccountingImportFile:Bank import file`,
+  'print.vehicle_logbook': $localize`:@@featureAdminSpooler-kindVehicleLogbook:Logbook`,
+  'print.vehicle_accident_report': $localize`:@@featureAdminSpooler-kindVehicleAccidentReport:Accident report`,
+  'print.vehicle_attachment': $localize`:@@featureAdminSpooler-kindVehicleAttachment:Vehicle document`,
   'export.datev_download': $localize`:@@featureAdminSpooler-kindDatevDownload:DATEV export`,
   'export.accounting': $localize`:@@featureAdminSpooler-kindAccountingExport:Accounting export`,
   'export.accounting_vat_return': $localize`:@@featureAdminSpooler-kindAccountingVatReturn:VAT return export`,
@@ -79,7 +82,7 @@ const STATUS_STATES: Record<SpoolJobStatus, FpcTableState> = {
 };
 
 /**
- * Spooler (Administration): admin printouts and exports (documents, labels, time reports, accounting and DATEV
+ * Spooler (Administration): admin printouts and exports (documents, labels, effort reports, accounting and DATEV
  * exports) and document sends (email, letter) that run as background jobs. Files of finished printouts can be
  * downloaded again until the retention period ends; failed jobs can be retried, queued ones cancelled (a cancelled
  * send leaves the document unsent).

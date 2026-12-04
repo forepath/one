@@ -7,6 +7,7 @@ import {
   BackorderRetryJobHandler,
   BillingTenantService,
   CostCenterAllocationService,
+  VehicleRemindersService,
   CostCenterLedgerService,
   type AdminBillNowCoordinatorPayload,
   DatevExportConfigService,
@@ -55,7 +56,7 @@ import {
   type WebhookDeliverJobPayload,
 } from '@forepath/shared/backend';
 import { InjectQueue, Processor, WorkerHost } from '@nestjs/bullmq';
-import { Logger } from '@nestjs/common';
+import { Logger, Optional } from '@nestjs/common';
 import { Job, Queue } from 'bullmq';
 
 import { BILLING_QUEUE_NAME, BillingJobName } from '../job-registry';
@@ -109,6 +110,7 @@ export class BillingJobsProcessor extends WorkerHost {
     private readonly dunning: DunningService,
     private readonly costCenterLedger: CostCenterLedgerService,
     private readonly costCenterAllocation: CostCenterAllocationService,
+    @Optional() private readonly vehicleReminders?: VehicleRemindersService,
   ) {
     super();
   }
@@ -155,6 +157,12 @@ export class BillingJobsProcessor extends WorkerHost {
         await this.forEachConfiguredTenant(async (tenantId) => {
           await this.costCenterLedger.catchUp(tenantId);
           await this.costCenterAllocation.autoRun(tenantId);
+        });
+        break;
+      case BillingJobName.VEHICLE_REMINDERS_COORDINATOR:
+        // Per tenant (tenant settings apply): maintenance / licence check webhooks, position retention.
+        await this.forEachConfiguredTenant(async (tenantId) => {
+          await this.vehicleReminders?.run(tenantId);
         });
         break;
       case BillingJobName.ACCOUNTING_FX_RATES_COORDINATOR:

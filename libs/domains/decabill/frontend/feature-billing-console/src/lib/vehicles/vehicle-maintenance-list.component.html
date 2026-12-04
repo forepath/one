@@ -1,0 +1,181 @@
+@if (mutationError(); as error) {
+  @if (!itemFormOpen() && !recordFormOpen() && !confirmDeleteOpen()) {
+    <fpc-alert [flush]="true" variant="danger" [message]="error" />
+  }
+}
+
+@if (vehicleId()) {
+  <!-- Maintenance state of the vehicle: stays the same when the schedule / history tab changes, and keeps the detail
+       tab row and this tab row apart. -->
+  <fpc-summary-bar [columns]="3" data-testid="vehicle-maintenance-summary">
+    <fpc-summary-card
+      icon="exclamation-octagon"
+      [label]="overdueLabel"
+      [tone]="(vehicle()?.overdueMaintenanceCount ?? 0) > 0 ? 'danger' : 'default'"
+      [value]="count(vehicle()?.overdueMaintenanceCount)"
+    />
+    <fpc-summary-card
+      icon="wrench"
+      [label]="dueSoonLabel"
+      [tone]="(vehicle()?.dueMaintenanceCount ?? 0) > 0 ? 'warning' : 'default'"
+      [value]="count(vehicle()?.dueMaintenanceCount)"
+    />
+    <fpc-summary-card icon="speedometer2" [label]="odometerLabel" [value]="odometer()" />
+  </fpc-summary-bar>
+}
+<fpc-tab-group class="flex-shrink-0" [activeId]="view()" (activeIdChange)="setView($event)">
+  <fpc-tab
+    id="schedule"
+    icon="calendar-check"
+    [label]="scheduleTitle"
+    data-testid="vehicle-maintenance-view-schedule"
+  />
+  <fpc-tab id="history" icon="clock-history" [label]="historyTitle" data-testid="vehicle-maintenance-view-history" />
+</fpc-tab-group>
+
+@if (view() === 'schedule') {
+  <fpc-data-table
+    class="flex-grow-1 min-h-0"
+    [ariaLabel]="scheduleTitle"
+    [columns]="itemColumns()"
+    [rows]="items().data?.items ?? []"
+    [clientSort]="false"
+    paging="server"
+    [total]="items().data?.total ?? 0"
+    [(page)]="itemPaging.page"
+    [(pageSize)]="itemPaging.pageSize"
+    [(query)]="itemPaging.search"
+    [searchPlaceholder]="searchPlaceholder"
+    persistKey="decabill-vehicle-maintenance-items"
+    showFilterButton
+    [(filtersOpen)]="filtersOpen"
+    [filtersActive]="dueOnly() ? 1 : 0"
+    (filtersApplied)="applyFilters()"
+    (filtersCleared)="clearFilters()"
+    [loading]="items().loading"
+    refreshable
+    (refresh)="itemPaging.reload()"
+    [error]="items().error"
+    [rowMenu]="itemMenu"
+    (rowAction)="onItemAction($event.row, $event.item.id)"
+    (rowActivate)="readOnly() ? null : openItemForm($event)"
+    emptyIcon="wrench"
+    data-testid="vehicle-maintenance-items-table"
+  >
+    @if (!readOnly()) {
+      <fpc-button
+        fpcDataTableToolbar
+        variant="primary"
+        iconOnly
+        [disabled]="mutating()"
+        [title]="createItemLabel"
+        [ariaLabel]="createItemLabel"
+        (clicked)="openItemForm()"
+        data-testid="vehicle-maintenance-item-create"
+      >
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      </fpc-button>
+    }
+    <fpc-form-switch
+      fpcDataTableFilters
+      switchId="vehicleMaintenanceDueOnly"
+      name="vehicleMaintenanceDueOnly"
+      [(ngModel)]="dueOnlyDraft"
+      i18n-label="@@featureVehiclesMaintenance-dueOnly"
+      label="Due and overdue only"
+    />
+
+    <ng-template fpcTableCell="title" let-row>
+      <span class="d-inline-flex align-items-center gap-2 min-w-0">
+        <span class="text-truncate">{{ row.title }}</span>
+        @if (!row.active) {
+          <fpc-badge tone="neutral" size="sm">{{ inactiveLabel }}</fpc-badge>
+        }
+      </span>
+    </ng-template>
+
+    <span fpcDataTableEmpty>
+      <fpc-empty-state
+        size="sm"
+        icon="wrench"
+        i18n-message="@@featureVehiclesMaintenance-emptyItems"
+        message="No maintenance scheduled. Add the general inspection, services and other recurring checks."
+      />
+    </span>
+  </fpc-data-table>
+} @else {
+  <fpc-data-table
+    class="flex-grow-1 min-h-0"
+    [ariaLabel]="historyTitle"
+    [columns]="recordColumns()"
+    [rows]="records().data?.items ?? []"
+    [clientSort]="false"
+    paging="server"
+    [total]="records().data?.total ?? 0"
+    [(page)]="recordPaging.page"
+    [(pageSize)]="recordPaging.pageSize"
+    [(query)]="recordPaging.search"
+    [searchPlaceholder]="searchPlaceholder"
+    persistKey="decabill-vehicle-maintenance-records"
+    [loading]="records().loading"
+    refreshable
+    (refresh)="recordPaging.reload()"
+    [error]="records().error"
+    [rowMenu]="recordMenu"
+    (rowAction)="onRecordAction($event.row, $event.item.id)"
+    (rowActivate)="openRecordForm(null, $event)"
+    emptyIcon="clock-history"
+    data-testid="vehicle-maintenance-records-table"
+  >
+    @if (!readOnly()) {
+      <fpc-button
+        fpcDataTableToolbar
+        variant="primary"
+        iconOnly
+        [disabled]="mutating()"
+        [title]="createRecordLabel"
+        [ariaLabel]="createRecordLabel"
+        (clicked)="openRecordForm(null)"
+        data-testid="vehicle-maintenance-record-create"
+      >
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      </fpc-button>
+    }
+
+    <ng-template fpcTableCell="result" let-row>
+      @if (resultBadge(row.result); as badge) {
+        <fpc-badge [tone]="badge.tone" size="sm">{{ badge.label }}</fpc-badge>
+      } @else {
+        -
+      }
+    </ng-template>
+
+    <span fpcDataTableEmpty>
+      <fpc-empty-state
+        size="sm"
+        icon="clock-history"
+        i18n-message="@@featureVehiclesMaintenance-emptyRecords"
+        message="No maintenance recorded yet."
+      />
+    </span>
+  </fpc-data-table>
+}
+
+<framework-vehicle-maintenance-item-form [(open)]="itemFormOpen" [item]="itemFormItem()" [vehicleId]="vehicleId()" />
+<framework-vehicle-maintenance-record-form
+  [(open)]="recordFormOpen"
+  [item]="recordFormItem()"
+  [record]="recordFormRecord()"
+  [vehicleId]="vehicleId()"
+  [readOnly]="readOnly()"
+/>
+<fpc-confirm-dialog
+  [(open)]="confirmDeleteOpen"
+  i18n-title="@@featureVehiclesMaintenance-deleteTitle"
+  title="Delete maintenance entry?"
+  [message]="mutationError() ?? (deleteTarget()?.kind === 'item' ? deleteItemMessage : deleteRecordMessage)"
+  [confirmLabel]="deleteLabel"
+  danger
+  [busy]="mutating()"
+  (confirmed)="runDelete()"
+/>

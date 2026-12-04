@@ -186,6 +186,7 @@ export function sourceTypeLabel(source: string): string {
     processor_transaction: $localize`:@@featureAccounting-sourceProcessorTransaction:Processor transaction`,
     inventory_movement: $localize`:@@featureAccounting-sourceInventoryMovement:Inventory movement`,
     fixed_asset: $localize`:@@featureAccounting-sourceFixedAsset:Fixed asset`,
+    vehicle_fuel: $localize`:@@featureAccounting-sourceVehicleFuel:Fuel and charging`,
     vat_return: $localize`:@@featureAccounting-sourceVatReturn:VAT return`,
     fiscal_year: $localize`:@@featureAccounting-sourceFiscalYear:Fiscal year`,
     manual: $localize`:@@featureAccounting-sourceManual:Manual`,
@@ -205,6 +206,7 @@ export const ACCOUNTING_SOURCE_TYPES: readonly string[] = [
   'processor_transaction',
   'inventory_movement',
   'fixed_asset',
+  'vehicle_fuel',
   'vat_return',
   'fiscal_year',
   'manual',
@@ -220,6 +222,9 @@ export function linkTypeLabel(type: AccountingLinkType | string): string {
     payment_attempt: $localize`:@@featureAccounting-linkPaymentAttempt:Payment attempt`,
     payment_refund: $localize`:@@featureAccounting-linkPaymentRefund:Refund`,
     journal_entry: $localize`:@@featureAccounting-linkJournalEntry:Journal entry`,
+    vehicle: $localize`:@@featureAccounting-linkVehicle:Vehicle`,
+    vehicle_fuel_entry: $localize`:@@featureAccounting-linkVehicleFuelEntry:Fuel entry`,
+    vehicle_accident: $localize`:@@featureAccounting-linkVehicleAccident:Accident`,
   };
 
   return labels[type] ?? sourceTypeLabel(type);
@@ -242,6 +247,9 @@ export const ACCOUNTING_LINK_TYPES: readonly AccountingLinkType[] = [
   'subscription',
   'vat_return',
   'journal_entry',
+  'vehicle',
+  'vehicle_fuel_entry',
+  'vehicle_accident',
 ];
 
 export function matchStatusLabel(status: AccountingBankMatchStatus | string): string {

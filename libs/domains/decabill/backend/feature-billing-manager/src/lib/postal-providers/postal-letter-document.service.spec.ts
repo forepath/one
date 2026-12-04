@@ -43,7 +43,7 @@ describe('PostalLetterDocumentService', () => {
 
   it('prepends the cover page and keeps the document pages', async () => {
     const result = await service.build({
-      documents: [await pdfWithPages(2, 'invoice'), await pdfWithPages(1, 'time report')],
+      documents: [await pdfWithPages(2, 'invoice'), await pdfWithPages(1, 'effort report')],
       recipient,
       issuer,
       documentTitle: 'Invoice',
@@ -61,7 +61,7 @@ describe('PostalLetterDocumentService', () => {
 
   it('starts every part on a new sheet in duplex', async () => {
     const result = await service.build({
-      documents: [await pdfWithPages(1, 'invoice'), await pdfWithPages(1, 'time report')],
+      documents: [await pdfWithPages(1, 'invoice'), await pdfWithPages(1, 'effort report')],
       recipient,
       issuer,
       documentTitle: 'Invoice',
@@ -71,7 +71,7 @@ describe('PostalLetterDocumentService', () => {
       duplex: true,
     });
 
-    // cover + blank back, invoice + blank back, time report
+    // cover + blank back, invoice + blank back, effort report
     expect(result.pageCount).toBe(5);
   });
 

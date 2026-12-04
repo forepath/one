@@ -38,7 +38,7 @@ describe('admin-file-manager-path.util', () => {
   it('resolves known nested scope segments', () => {
     expect(resolveScopeFromSegment('customer/invoices')).toBe('customerInvoices');
     expect(resolveScopeFromSegment('customer/offers')).toBe('customerOffers');
-    expect(resolveScopeFromSegment('customer/timesheets')).toBe('customerTimesheets');
+    expect(resolveScopeFromSegment('customer/effort-reports')).toBe('customerEffortReports');
     expect(resolveScopeFromSegment('supplier/invoices')).toBe('supplierInvoices');
     expect(resolveScopeFromSegment('export/datev')).toBe('datevExports');
     expect(resolveScopeFromSegment('unknown')).toBeNull();
@@ -62,11 +62,13 @@ describe('admin-file-manager-path.util', () => {
       'project',
       'inventory',
       'accounting',
+      'vehicles',
     ]);
+    expect(structuralChildrenForPath(['vehicles'], AdminFileManagerView.TENANT)).toEqual(['documents', 'reports']);
     expect(structuralChildrenForPath(['customer'], AdminFileManagerView.TENANT)).toEqual([
       'invoices',
       'offers',
-      'timesheets',
+      'effort-reports',
       'dunning',
       'collections',
     ]);
@@ -92,7 +94,7 @@ describe('admin-file-manager-path.util', () => {
     expect(structuralChildrenForPath(['acme', 'customer'], AdminFileManagerView.UNIFIED)).toEqual([
       'invoices',
       'offers',
-      'timesheets',
+      'effort-reports',
       'dunning',
       'collections',
     ]);

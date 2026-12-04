@@ -185,7 +185,7 @@ export const billProjectTime$ = createEffect(
     actions$.pipe(
       ofType(billProjectTime),
       switchMap(({ projectId, dto, sendLetter }) =>
-        service.billTime(projectId, sendLetter ? { ...dto, notifyCustomer: false } : dto).pipe(
+        service.billEffort(projectId, sendLetter ? { ...dto, notifyCustomer: false } : dto).pipe(
           switchMap((result) => {
             const done = of(billProjectTimeSuccess({ projectId, result }), loadProjectSummary({ projectId }));
 

@@ -1,0 +1,125 @@
+<fpc-modal [(open)]="open" [title]="title" size="xl" data-testid="vehicle-trip-detail-modal">
+  @if (loading()) {
+    <fpc-empty-state size="sm" loading />
+  } @else if (error(); as message) {
+    <fpc-alert variant="danger" [message]="message" />
+  } @else if (current(); as t) {
+    <div class="d-flex flex-wrap gap-2 mb-3" data-testid="vehicle-trip-badges">
+      <fpc-badge [tone]="typeBadge(t.tripType).tone" [icon]="typeBadge(t.tripType).icon ?? null">{{
+        typeBadge(t.tripType).label
+      }}</fpc-badge>
+      <fpc-badge [tone]="statusState(t.status).tone" [icon]="statusState(t.status).icon ?? null">{{
+        statusState(t.status).label
+      }}</fpc-badge>
+      @if (t.odometerGapKm !== null && t.odometerGapKm !== 0) {
+        <fpc-badge tone="warning" icon="exclamation-triangle" data-testid="vehicle-trip-gap"
+          >{{ gapLabel }} {{ km(t.odometerGapKm) }}</fpc-badge
+        >
+      }
+      @if (t.locked) {
+        <fpc-badge tone="neutral" icon="lock">{{ lockedLabel }}</fpc-badge>
+      }
+      @if (billed()) {
+        <fpc-badge tone="success" icon="receipt">{{ billedLabel }}</fpc-badge>
+      }
+    </div>
+
+    @if (t.voidedAt) {
+      <fpc-alert variant="secondary" [heading]="statusState('voided').label" [message]="t.voidReason" />
+    }
+    @if (missing()) {
+      <fpc-alert variant="warning" [heading]="missingLabel" [message]="missing()" />
+    }
+    @if (mutationError(); as message) {
+      @if (mutationKind() === 'attachTrack') {
+        <fpc-alert variant="danger" [message]="message" />
+      }
+    }
+
+    <div class="row g-3">
+      <div class="col-lg-6">
+        @if (hasMap()) {
+          <framework-vehicle-map height="20rem" [markers]="markers()" [track]="trackPoints()" [route]="route()" />
+        } @else {
+          <fpc-empty-state
+            size="sm"
+            icon="map"
+            i18n-message="@@featureVehiclesTripDetail-noMap"
+            message="No positions recorded for this trip."
+          />
+        }
+      </div>
+      <div class="col-lg-6">
+        <fpc-key-value-list [items]="items()" [columns]="1" />
+      </div>
+    </div>
+
+    <h3 class="h6 mt-4">{{ revisionsTitle }}</h3>
+    @if (revisionsLoading() && revisions().length === 0) {
+      <fpc-empty-state size="sm" loading />
+    } @else if (revisions().length === 0) {
+      <p class="small text-body-secondary" i18n="@@featureVehiclesTripDetail-noRevisions">No corrections yet.</p>
+    } @else {
+      <div class="table-responsive">
+        <table class="table table-sm small mb-0" data-testid="vehicle-trip-revisions">
+          <thead>
+            <tr>
+              <th i18n="@@featureVehiclesTripDetail-colRevision">Revision</th>
+              <th i18n="@@featureVehiclesTripDetail-colChangedAt">Changed</th>
+              <th i18n="@@featureVehiclesTripDetail-colFields">Fields</th>
+              <th i18n="@@featureVehiclesTripDetail-colReason">Reason</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (revision of revisions(); track revision.id) {
+              <tr>
+                <td class="font-monospace">{{ revision.revision }}</td>
+                <td class="text-nowrap">{{ dateTime(revision.changedAt) }}</td>
+                <td>{{ revisionFields(revision) }}</td>
+                <td>
+                  {{ revision.reason ?? '-' }}
+                  @if (revision.afterLock) {
+                    <fpc-badge tone="warning" size="sm" class="ms-1">{{ afterLockLabel }}</fpc-badge>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    @if (!readOnly() && !t.voidedAt) {
+      <input
+        #trackInput
+        type="file"
+        class="d-none"
+        accept=".gpx,application/gpx+xml"
+        (change)="onTrackSelected($event)"
+      />
+      <div *fpcModalFooter class="d-flex flex-wrap justify-content-end gap-2">
+        <fpc-button
+          variant="secondary"
+          [disabled]="mutating()"
+          [loading]="mutating() && mutationKind() === 'attachTrack'"
+          (clicked)="pickTrack()"
+          data-testid="vehicle-trip-attach-track"
+        >
+          <i class="bi bi-geo me-1" aria-hidden="true"></i>{{ attachTrackLabel }}
+        </fpc-button>
+        <fpc-button
+          variant="danger"
+          [disabled]="mutating()"
+          (clicked)="voidTrip.emit(t)"
+          data-testid="vehicle-trip-void"
+        >
+          <i class="bi bi-slash-circle me-1" aria-hidden="true"></i
+          ><span i18n="@@featureVehiclesTripDetail-void">Void</span>
+        </fpc-button>
+        <fpc-button variant="primary" [disabled]="mutating()" (clicked)="edit.emit(t)" data-testid="vehicle-trip-edit">
+          <i class="bi bi-pencil me-1" aria-hidden="true"></i><span i18n="@@featureVehiclesTripDetail-edit">Edit</span>
+        </fpc-button>
+      </div>
+    }
+  }
+</fpc-modal>

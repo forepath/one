@@ -1,7 +1,7 @@
 <div class="projects-container border-top d-flex flex-column flex-grow-1 min-h-0">
   <fpc-page-header [title]="pageTitle" />
 
-  <!-- One data list: State · Project (link to the board) · rate · unbilled time · open amount; server paging. -->
+  <!-- One data list: state, project (link to the board), pricing (cap as badge), unbilled time and travel, open amount; server paging. -->
   <fpc-data-table
     class="flex-grow-1 min-h-0"
     [ariaLabel]="pageTitle"
@@ -27,5 +27,13 @@
     <span fpcDataTableEmpty>
       <fpc-empty-state icon="kanban" size="sm" message="No projects yet" i18n-message="@@featureProjects-empty" />
     </span>
+    <ng-template fpcTableCell="rate" let-row>
+      <framework-vehicle-badge-row>
+        {{ pricing(row) }}
+        @if (priceLimit(row); as limit) {
+          <fpc-badge class="ms-1" tone="neutral" size="sm">{{ limit }}</fpc-badge>
+        }
+      </framework-vehicle-badge-row>
+    </ng-template>
   </fpc-data-table>
 </div>

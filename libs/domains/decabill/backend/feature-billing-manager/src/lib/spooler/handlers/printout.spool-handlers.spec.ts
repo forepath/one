@@ -4,7 +4,7 @@ import { SpoolPermanentError } from '../spool-kind-handler.interface';
 import {
   InventoryLabelsSpoolHandler,
   InventoryMovementSpoolHandler,
-  ProjectTimeReportSpoolHandler,
+  ProjectEffortReportSpoolHandler,
 } from './printout.spool-handlers';
 
 const UUID = '3f6c2a1e-4b7d-4c9a-8e2f-1a2b3c4d5e6f';
@@ -39,13 +39,13 @@ describe('printout spool handlers', () => {
     await expect(handler.run(job({ movementId: '../x' }))).rejects.toBeInstanceOf(SpoolPermanentError);
   });
 
-  it('renders the time report for the period', async () => {
-    const projects = { generateTimeReport: jest.fn(async () => Buffer.from('%PDF')) };
-    const handler = new ProjectTimeReportSpoolHandler(projects as never);
+  it('renders the effort report for the period', async () => {
+    const projects = { generateEffortReport: jest.fn(async () => Buffer.from('%PDF')) };
+    const handler = new ProjectEffortReportSpoolHandler(projects as never);
 
     await handler.run(job({ projectId: UUID, request: { from: '2026-11-01', to: '2026-11-30', unbilledOnly: true } }));
 
-    expect(projects.generateTimeReport).toHaveBeenCalledWith(
+    expect(projects.generateEffortReport).toHaveBeenCalledWith(
       UUID,
       expect.objectContaining({ from: '2026-11-01', to: '2026-11-30', unbilledOnly: true }),
     );

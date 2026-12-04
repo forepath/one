@@ -21,7 +21,7 @@ import { SpoolerService } from './spooler.service';
 const VARIANT_TITLES: Record<InvoiceDocumentVariant, string> = {
   invoice: 'Invoice',
   void: 'Credit note',
-  time_report: 'Time report',
+  effort_report: 'Effort report',
   einvoice: 'E-invoice',
 };
 

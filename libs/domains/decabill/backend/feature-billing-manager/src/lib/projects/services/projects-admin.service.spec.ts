@@ -26,7 +26,7 @@ describe('ProjectsAdminService', () => {
     billUnbilledTime: jest.fn(),
     getUnbilledTimeBounds: jest.fn(),
   };
-  const projectTimeReportService = {
+  const projectEffortReportService = {
     generateLivePdf: jest.fn(),
   };
   const billingNotificationPublisher = {
@@ -42,7 +42,7 @@ describe('ProjectsAdminService', () => {
       projectsService as never,
       usersRepository as never,
       projectBillingService as never,
-      projectTimeReportService as never,
+      projectEffortReportService as never,
       billingNotificationPublisher as never,
       billingSearchIndexService as never,
     );
@@ -197,7 +197,7 @@ describe('ProjectsAdminService', () => {
     expect(bounds.entryCount).toBe(2);
   });
 
-  it('generateTimeReport delegates to time report service', async () => {
+  it('generateEffortReport delegates to effort report service', async () => {
     const dto = {
       from: '2026-06-01T08:00:00.000Z',
       to: '2026-06-01T17:00:00.000Z',
@@ -205,10 +205,10 @@ describe('ProjectsAdminService', () => {
     };
     const buffer = Buffer.from('pdf');
 
-    projectTimeReportService.generateLivePdf.mockResolvedValue(buffer);
+    projectEffortReportService.generateLivePdf.mockResolvedValue(buffer);
 
-    await expect(service.generateTimeReport('p1', dto)).resolves.toBe(buffer);
-    expect(projectTimeReportService.generateLivePdf).toHaveBeenCalledWith('p1', dto);
+    await expect(service.generateEffortReport('p1', dto)).resolves.toBe(buffer);
+    expect(projectEffortReportService.generateLivePdf).toHaveBeenCalledWith('p1', dto);
   });
 
   describe('pricing models', () => {

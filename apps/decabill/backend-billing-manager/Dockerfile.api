@@ -73,7 +73,7 @@ COPY --chown=${APP_UID}:${APP_GID} . /app
 RUN mkdir -p \
       /data/customer/invoices \
       /data/customer/offers \
-      /data/customer/timesheets \
+      /data/customer/effort-reports \
       /data/supplier/invoices \
       /data/export/datev \
       /data/invoices \
@@ -88,7 +88,7 @@ RUN printf '%s\n' \
     'mkdir -p \' \
     '  "${storage_root}/customer/invoices" \' \
     '  "${storage_root}/customer/offers" \' \
-    '  "${storage_root}/customer/timesheets" \' \
+    '  "${storage_root}/customer/effort-reports" \' \
     '  "${storage_root}/supplier/invoices" \' \
     '  "${storage_root}/export/datev" \' \
     '  "${storage_root}/invoices"' \

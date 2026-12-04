@@ -1,0 +1,263 @@
+<div class="accounting-page border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="vehicle-detail-page">
+  <fpc-page-header [title]="current()?.licensePlate ?? ''">
+    <a
+      fpcPageHeaderTitle
+      routerLink="/administration/vehicles"
+      class="btn btn-sm btn-link text-body-secondary order-first px-1"
+      [title]="backLabel"
+      [attr.aria-label]="backLabel"
+      data-testid="vehicle-back"
+    >
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>
+    </a>
+    @if (current(); as v) {
+      <fpc-badge
+        fpcPageHeaderContext
+        size="sm"
+        [tone]="statusBadge(v.status).tone"
+        [icon]="statusBadge(v.status).icon ?? null"
+        >{{ statusBadge(v.status).label }}</fpc-badge
+      >
+    }
+    @if (current()?.make || current()?.model) {
+      <fpc-badge fpcPageHeaderContext color="light" size="sm" data-testid="vehicle-make-model">{{
+        makeModel()
+      }}</fpc-badge>
+    }
+    <framework-vehicles-tenant-switch fpcPageHeaderContext />
+    @if (current() && !readOnly()) {
+      <div fpcPageHeaderActions class="d-flex gap-2">
+        <fpc-button
+          variant="secondary"
+          size="sm"
+          iconOnly
+          [title]="odometerLabel"
+          [ariaLabel]="odometerLabel"
+          (clicked)="openOdometer()"
+          data-testid="vehicle-record-odometer"
+        >
+          <i class="bi bi-speedometer2" aria-hidden="true"></i>
+        </fpc-button>
+        <fpc-button
+          variant="secondary"
+          size="sm"
+          iconOnly
+          [title]="logbookLabel"
+          [ariaLabel]="logbookLabel"
+          (clicked)="openLogbook()"
+          data-testid="vehicle-logbook-pdf"
+        >
+          <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+        </fpc-button>
+        <fpc-button
+          variant="primary"
+          size="sm"
+          iconOnly
+          [title]="editLabel"
+          [ariaLabel]="editLabel"
+          (clicked)="formOpen.set(true)"
+          data-testid="vehicle-edit"
+        >
+          <i class="bi bi-pencil" aria-hidden="true"></i>
+        </fpc-button>
+      </div>
+    } @else if (current()) {
+      <div fpcPageHeaderActions class="d-flex gap-2">
+        <fpc-button
+          variant="secondary"
+          size="sm"
+          iconOnly
+          [title]="logbookLabel"
+          [ariaLabel]="logbookLabel"
+          (clicked)="openLogbook()"
+        >
+          <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+        </fpc-button>
+      </div>
+    }
+  </fpc-page-header>
+  <framework-vehicles-nav active="overview" />
+  <framework-vehicles-summary />
+
+  @if (error(); as message) {
+    <fpc-alert [flush]="true" variant="danger" [message]="message" />
+  }
+
+  @if (loading()) {
+    <fpc-empty-state size="sm" loading />
+  } @else if (current(); as v) {
+    <fpc-tab-group class="flex-shrink-0" [activeId]="activeTab()" (activeIdChange)="onTabChange($event)">
+      @for (tab of tabs; track tab) {
+        <fpc-tab [id]="tab" [label]="tabLabel(tab)" [icon]="tabIcon(tab)" />
+      }
+    </fpc-tab-group>
+
+    @switch (activeTab()) {
+      @case ('details') {
+        <div class="accounting-scroll">
+          <fpc-panel-grid [columns]="3">
+            <fpc-panel [title]="detailsTitle">
+              <fpc-key-value-list [items]="items()" [columns]="1" data-testid="vehicle-details">
+                <ng-template fpcKeyValue="maintenanceState">
+                  @if (v.overdueMaintenanceCount > 0) {
+                    <fpc-badge tone="danger" icon="wrench" size="sm">{{
+                      overdueCount(v.overdueMaintenanceCount)
+                    }}</fpc-badge>
+                  } @else if (v.dueMaintenanceCount > 0) {
+                    <fpc-badge tone="warning" icon="wrench" size="sm">{{ dueCount(v.dueMaintenanceCount) }}</fpc-badge>
+                  } @else {
+                    <fpc-badge tone="success" icon="check2" size="sm">{{ upToDateLabel }}</fpc-badge>
+                  }
+                </ng-template>
+                <ng-template fpcKeyValue="accidentState">
+                  @if (v.openAccidentCount > 0) {
+                    <fpc-badge tone="danger" icon="cone-striped" size="sm">{{
+                      openCount(v.openAccidentCount)
+                    }}</fpc-badge>
+                  } @else {
+                    <fpc-badge tone="success" icon="check2" size="sm">{{ noOpenAccidentsLabel }}</fpc-badge>
+                  }
+                </ng-template>
+                <ng-template fpcKeyValue="logbookState">
+                  @if (v.incompleteTripCount > 0) {
+                    <fpc-badge tone="warning" icon="exclamation-triangle" size="sm">{{
+                      incompleteCount(v.incompleteTripCount)
+                    }}</fpc-badge>
+                  } @else {
+                    <fpc-badge tone="success" icon="check2" size="sm">{{ logbookCompleteLabel }}</fpc-badge>
+                  }
+                </ng-template>
+              </fpc-key-value-list>
+            </fpc-panel>
+            <fpc-panel [title]="mapTitle" [span]="2">
+              <framework-vehicle-map height="22rem" [markers]="tripMarkers()" [route]="latestRoute()" />
+              @if (trips().length === 0) {
+                <p class="small text-body-secondary mt-2 mb-0" i18n="@@featureVehicleDetail-noTrips">No trips yet.</p>
+              } @else {
+                <ul class="list-group list-group-flush small mt-2">
+                  @for (trip of trips().slice(0, 8); track trip.id) {
+                    <li class="list-group-item d-flex align-items-center gap-2 px-0">
+                      <fpc-badge
+                        size="sm"
+                        [tone]="typeBadge(trip.tripType).tone"
+                        [icon]="typeBadge(trip.tripType).icon ?? null"
+                        >{{ typeBadge(trip.tripType).label }}</fpc-badge
+                      >
+                      <span class="text-nowrap">{{ period(trip) }}</span>
+                      <span class="text-truncate text-body-secondary flex-grow-1">
+                        @if (trip.tripType !== 'private') {
+                          {{ trip.endAddress ?? trip.purpose ?? '' }}
+                        }
+                      </span>
+                      <span class="text-nowrap">{{ km(trip.distanceKm, 1) }}</span>
+                    </li>
+                  }
+                </ul>
+              }
+            </fpc-panel>
+          </fpc-panel-grid>
+        </div>
+      }
+      @case ('logbook') {
+        <framework-vehicle-trips-list [vehicleId]="v.id" />
+      }
+      @case ('fuel') {
+        <framework-vehicle-fuel-list [vehicleId]="v.id" />
+      }
+      @case ('maintenance') {
+        <framework-vehicle-maintenance-list [vehicleId]="v.id" />
+      }
+      @case ('accidents') {
+        <framework-vehicle-accidents-list [vehicleId]="v.id" />
+      }
+      @case ('files') {
+        <div class="accounting-scroll p-3">
+          <framework-vehicle-attachments ownerType="vehicle" [ownerId]="v.id" [readOnly]="readOnly()" />
+        </div>
+      }
+    }
+  }
+</div>
+
+<framework-vehicle-form [(open)]="formOpen" [vehicle]="current()" />
+
+<fpc-modal [(open)]="odometerOpen" [title]="odometerLabel" data-testid="vehicle-odometer-modal">
+  @if (mutationError(); as error) {
+    <fpc-alert variant="danger" [message]="error" />
+  }
+  <p class="small text-body-secondary" i18n="@@featureVehicleDetail-odometerHint">
+    For example at a handover or inspection. Only a higher reading than the current one can be recorded.
+  </p>
+  <div class="row g-3">
+    <div class="col-sm-6">
+      <fpc-form-field
+        forId="vehicleOdometerKm"
+        i18n-label="@@featureVehiclesFuel-odometerKm"
+        label="Odometer (km)"
+        required
+      >
+        <fpc-form-control
+          controlId="vehicleOdometerKm"
+          name="vehicleOdometerKm"
+          inputType="number"
+          min="0"
+          step="1"
+          [(ngModel)]="odometerKm"
+          required
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-sm-6">
+      <fpc-form-field forId="vehicleOdometerAt" i18n-label="@@featureVehicleDetail-readAt" label="Read at">
+        <fpc-form-control
+          controlId="vehicleOdometerAt"
+          name="vehicleOdometerAt"
+          inputType="datetime-local"
+          [(ngModel)]="odometerAt"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="mutating() || !odometerValid()"
+      [loading]="mutating()"
+      (clicked)="submitOdometer()"
+      data-testid="vehicle-odometer-save"
+      i18n="@@featureVehicles-save"
+      >Save</fpc-button
+    >
+  </div>
+</fpc-modal>
+
+<fpc-modal [(open)]="logbookOpen" [title]="logbookLabel" data-testid="vehicle-logbook-modal">
+  @if (downloadError(); as error) {
+    <fpc-alert variant="danger" [message]="error" />
+  }
+  <p class="small text-body-secondary" i18n="@@featureVehicleDetail-logbookHint">
+    The logbook of a calendar year with every trip, correction and void, as kept for the tax office.
+  </p>
+  <fpc-form-field forId="vehicleLogbookYear" i18n-label="@@featureVehicleDetail-year" label="Year" required>
+    <fpc-form-control
+      controlId="vehicleLogbookYear"
+      name="vehicleLogbookYear"
+      inputType="number"
+      min="2000"
+      max="2100"
+      [(ngModel)]="logbookYear"
+      required
+    />
+  </fpc-form-field>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="downloading() || !logbookYear"
+      [loading]="downloading()"
+      (clicked)="downloadLogbook()"
+      data-testid="vehicle-logbook-download"
+    >
+      <i class="bi bi-download me-1" aria-hidden="true"></i><span i18n="@@featureVehicleDetail-download">Download</span>
+    </fpc-button>
+  </div>
+</fpc-modal>

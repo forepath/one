@@ -61,6 +61,27 @@ describe('FileStorageService', () => {
     );
   });
 
+  it('effort reports live in customer/effort-reports and fall back to customer/timesheets, then invoices', async () => {
+    process.env = { ...process.env, FILE_STORAGE_LAYOUT_DUAL_READ_ENABLED: 'true' };
+    const reads: string[] = [];
+
+    (provider.readFile as jest.Mock).mockImplementation(async (root: string) => {
+      reads.push(root);
+
+      if (!root.endsWith(pathJoin('customer', 'timesheets'))) throw new Error('missing');
+
+      return Buffer.from('old');
+    });
+    (provider.fileExists as jest.Mock).mockImplementation(async (root: string) => root.endsWith('invoices'));
+
+    await expect(service.readCustomerEffortReportFile('sub/inv-time-report.pdf')).resolves.toEqual(Buffer.from('old'));
+    expect(reads[0]).toContain(pathJoin('customer', 'effort-reports'));
+    expect(await service.customerEffortReportFileExists('sub/inv-time-report.pdf')).toBe(true);
+
+    (provider.readFile as jest.Mock).mockRejectedValue(new Error('missing'));
+    await expect(service.readCustomerEffortReportFile('sub/x.pdf')).rejects.toThrow('missing');
+  });
+
   it('writeFile uses explicit scope', async () => {
     await service.writeFile(FileStorageScope.datevExports, 'k.zip', Buffer.from('z'));
 

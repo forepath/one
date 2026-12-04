@@ -53,6 +53,40 @@ describe('ProjectsService', () => {
     expect(result.total).toBe(1);
     expect(result.items[0]?.unbilledMinutes).toBe(90);
     expect(result.items[0]?.openBillableAmountNet).toBe(150);
+    // No travel prices: travel is not charged, the list shows no unbilled travel.
+    expect(result.items[0]?.unbilledTravelKm).toBeNull();
+    expect(result.items[0]?.unbilledTravelMinutes).toBeNull();
+  });
+
+  it('list items carry the unbilled travel of projects that charge travel (and its value in the open amount)', async () => {
+    const project = {
+      id: 'p2',
+      userId: 'user-1',
+      name: 'Travel project',
+      status: 'active',
+      hourlyRateNet: 100,
+      travelPricePerKmNet: 0.5,
+      travelPricePerHourNet: null,
+      currency: 'EUR',
+    };
+    const travelTotals = jest.fn().mockResolvedValue({
+      totalKm: 300,
+      totalMinutes: 240,
+      unbilledKm: 120.5,
+      unbilledMinutes: 75,
+      unbilledTrips: 2,
+    });
+
+    Object.assign(projectsRepository, { travelTotals });
+    projectsRepository.findAllByUser.mockResolvedValue({ items: [project], total: 1 });
+    timeEntriesRepository.sumDurationMinutes.mockResolvedValue(60);
+
+    const [item] = (await service.listForUser('user-1', 10, 0)).items;
+
+    expect(travelTotals).toHaveBeenCalledWith('p2');
+    expect(item).toEqual(expect.objectContaining({ unbilledTravelKm: 120.5, unbilledTravelMinutes: 75 }));
+    expect(item?.openBillableAmountNet).toBe(160.25);
+    delete (projectsRepository as Record<string, unknown>)['travelTotals'];
   });
 
   it('getByIdForUser denies other users', async () => {

@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 
 import { hydrateEntitiesBySearchIds } from '../../search/billing-search-hydrate.util';
 import { applyBillingSearchIlike } from '../../search/billing-search-ilike.util';
@@ -8,6 +8,50 @@ import { BillingSearchIndexService } from '../../search/billing-search-index.ser
 import { applyProjectTenantFilter, getRequiredTenantId } from '../../utils/tenant-query.utils';
 import { ProjectEntity } from '../entities/project.entity';
 import { ProjectStatus } from '../entities/project.enums';
+
+export interface ProjectTravelTotals {
+  totalKm: number;
+  totalMinutes: number;
+  unbilledKm: number;
+  unbilledMinutes: number;
+  unbilledTrips: number;
+  billedTrips: number;
+  billedAmountNet: number;
+}
+
+/** A business trip as billed / reported on a project (no driver, no track). */
+export interface ProjectTravelTripRow {
+  id: string;
+  startedAt: Date;
+  endedAt: Date;
+  distanceKm: number;
+  durationMinutes: number;
+  startAddress: string | null;
+  endAddress: string | null;
+  purpose: string | null;
+  businessPartner: string | null;
+  licensePlate: string | null;
+  billedAt: Date | null;
+}
+
+function mapTravelRow(row: Record<string, unknown>): ProjectTravelTripRow {
+  const startedAt = new Date(row['started_at'] as Date);
+  const endedAt = new Date(row['ended_at'] as Date);
+
+  return {
+    id: row['id'] as string,
+    startedAt,
+    endedAt,
+    distanceKm: Number(row['end_odometer_km']) - Number(row['start_odometer_km']),
+    durationMinutes: Math.max(0, Math.round((endedAt.getTime() - startedAt.getTime()) / 60_000)),
+    startAddress: (row['start_address'] as string) ?? null,
+    endAddress: (row['end_address'] as string) ?? null,
+    purpose: (row['purpose'] as string) ?? null,
+    businessPartner: (row['business_partner'] as string) ?? null,
+    licensePlate: (row['license_plate'] as string) ?? null,
+    billedAt: (row['billed_at'] as Date) ?? null,
+  };
+}
 
 @Injectable()
 export class ProjectsRepository {
@@ -172,6 +216,145 @@ export class ProjectsRepository {
     Object.assign(entity, dto);
 
     return await this.repository.save(entity);
+  }
+
+  /** Business trips of the project (vehicle logbook): distance / driving time, all and unbilled. */
+  async travelTotals(projectId: string): Promise<ProjectTravelTotals> {
+    const [row] = await this.repository.manager.query(
+      `SELECT COALESCE(SUM(end_odometer_km - start_odometer_km), 0)::int AS total_km,
+              COALESCE(SUM(EXTRACT(EPOCH FROM (ended_at - started_at)) / 60), 0)::int AS total_minutes,
+              COALESCE(SUM(end_odometer_km - start_odometer_km) FILTER (WHERE billed_at IS NULL AND billable), 0)::int AS unbilled_km,
+              COALESCE(SUM(EXTRACT(EPOCH FROM (ended_at - started_at)) / 60) FILTER (WHERE billed_at IS NULL AND billable), 0)::int AS unbilled_minutes,
+              COUNT(*) FILTER (WHERE billed_at IS NULL AND billable)::int AS unbilled_trips,
+              COUNT(*) FILTER (WHERE billed_at IS NOT NULL)::int AS billed_trips,
+              COALESCE(SUM(billed_amount_net), 0) AS billed_amount
+         FROM billing_vehicle_trips
+        WHERE project_id = $1 AND trip_type = 'business' AND status = 'complete'`,
+      [projectId],
+    );
+
+    return {
+      totalKm: row?.total_km ?? 0,
+      totalMinutes: row?.total_minutes ?? 0,
+      unbilledKm: row?.unbilled_km ?? 0,
+      unbilledMinutes: row?.unbilled_minutes ?? 0,
+      unbilledTrips: row?.unbilled_trips ?? 0,
+      billedTrips: row?.billed_trips ?? 0,
+      billedAmountNet: Number(row?.billed_amount ?? 0),
+    };
+  }
+
+  /** Unbilled billable business trips of the project (default range of the bill effort modal). */
+  async unbilledTravelBounds(projectId: string): Promise<{ from: Date | null; to: Date | null; count: number }> {
+    const [row] = await this.repository.manager.query(
+      `SELECT MIN(started_at) AS from, MAX(ended_at) AS to, COUNT(*)::int AS count FROM billing_vehicle_trips
+        WHERE project_id = $1 AND trip_type = 'business' AND status = 'complete' AND billable AND billed_at IS NULL`,
+      [projectId],
+    );
+
+    return { from: row?.from ?? null, to: row?.to ?? null, count: row?.count ?? 0 };
+  }
+
+  /** Unbilled billable trips fully inside [from, to], locked (`FOR UPDATE`) in the given transaction. */
+  async findUnbilledTripsInRangeForUpdate(
+    projectId: string,
+    from: Date,
+    to: Date,
+    manager: EntityManager,
+  ): Promise<ProjectTravelTripRow[]> {
+    const rows: Array<Record<string, unknown>> = await manager.query(
+      `SELECT t.id, t.started_at, t.ended_at, t.start_odometer_km, t.end_odometer_km, t.start_address, t.end_address,
+              t.purpose, t.business_partner, t.billed_at, v.license_plate
+         FROM billing_vehicle_trips t JOIN billing_vehicles v ON v.id = t.vehicle_id
+        WHERE t.project_id = $1 AND t.trip_type = 'business' AND t.status = 'complete' AND t.billable
+          AND t.billed_at IS NULL AND t.started_at >= $2 AND t.ended_at <= $3
+        ORDER BY t.started_at
+        FOR UPDATE OF t`,
+      [projectId, from, to],
+    );
+
+    return rows.map(mapTravelRow);
+  }
+
+  /** Business trips of the project in a range (live effort report). */
+  async findTripsInRange(
+    projectId: string,
+    from: Date,
+    to: Date,
+    unbilledOnly: boolean,
+  ): Promise<ProjectTravelTripRow[]> {
+    const rows: Array<Record<string, unknown>> = await this.repository.manager.query(
+      `SELECT t.id, t.started_at, t.ended_at, t.start_odometer_km, t.end_odometer_km, t.start_address, t.end_address,
+              t.purpose, t.business_partner, t.billed_at, v.license_plate
+         FROM billing_vehicle_trips t JOIN billing_vehicles v ON v.id = t.vehicle_id
+        WHERE t.project_id = $1 AND t.trip_type = 'business' AND t.status = 'complete'
+          AND t.started_at >= $2 AND t.ended_at <= $3 ${unbilledOnly ? 'AND t.billed_at IS NULL AND t.billable' : ''}
+        ORDER BY t.started_at`,
+      [projectId, from, to],
+    );
+
+    return rows.map(mapTravelRow);
+  }
+
+  async findTripsByInvoiceId(invoiceId: string): Promise<ProjectTravelTripRow[]> {
+    const rows: Array<Record<string, unknown>> = await this.repository.manager.query(
+      `SELECT t.id, t.started_at, t.ended_at, t.start_odometer_km, t.end_odometer_km, t.start_address, t.end_address,
+              t.purpose, t.business_partner, t.billed_at, v.license_plate
+         FROM billing_vehicle_trips t JOIN billing_vehicles v ON v.id = t.vehicle_id
+        WHERE t.invoice_id = $1 ORDER BY t.started_at`,
+      [invoiceId],
+    );
+
+    return rows.map(mapTravelRow);
+  }
+
+  /**
+   * Marks trips billed with the applied travel prices and their amount (only still unbilled ones; returns the number
+   * marked so concurrent billing is detected).
+   */
+  async markTripsBilled(
+    projectId: string,
+    trips: Array<{ id: string; amountNet: number }>,
+    invoiceId: string | null,
+    billedAt: Date,
+    kmRateNet: number | null,
+    hourRateNet: number | null,
+  ): Promise<number> {
+    let marked = 0;
+
+    for (const trip of trips) {
+      const result = await this.repository.manager.query(
+        `UPDATE billing_vehicle_trips
+            SET invoice_id = $3, billed_at = $4, billed_km_rate_net = $5, billed_hour_rate_net = $6,
+                billed_amount_net = $7, updated_at = now()
+          WHERE id = $1 AND project_id = $2 AND billed_at IS NULL`,
+        [trip.id, projectId, invoiceId, billedAt, kmRateNet, hourRateNet, trip.amountNet.toFixed(2)],
+      );
+
+      marked += Array.isArray(result) && typeof result[1] === 'number' ? result[1] : 0;
+    }
+
+    return marked;
+  }
+
+  async countBilledTrips(projectId: string): Promise<number> {
+    const [row] = await this.repository.manager.query(
+      `SELECT COUNT(*)::int AS count FROM billing_vehicle_trips WHERE project_id = $1 AND billed_at IS NOT NULL`,
+      [projectId],
+    );
+
+    return row?.count ?? 0;
+  }
+
+  /** Unbilled billable trips (block deleting the project, like unbilled time). */
+  async countUnbilledTrips(projectId: string): Promise<number> {
+    const [row] = await this.repository.manager.query(
+      `SELECT COUNT(*)::int AS count FROM billing_vehicle_trips
+        WHERE project_id = $1 AND trip_type = 'business' AND status <> 'voided' AND billable AND billed_at IS NULL`,
+      [projectId],
+    );
+
+    return row?.count ?? 0;
   }
 
   /** Atomically adds `amountNet` to the project's billed time amount (call inside the bill-time lock). */

@@ -3,10 +3,12 @@ import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import {
   AdminBillingService,
   AdminProjectsService,
+  AdminVehiclesService,
   ProjectBoardSocketFacade,
   ProjectTimeEntriesFacade,
   ProjectTimeEntriesService,
   ProjectsFacade,
+  ProjectsService,
   type ProjectTimeEntryResponse,
   BillingCapabilitiesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
@@ -82,7 +84,9 @@ describe('ProjectDetailPageComponent (time entries bulk Delete)', () => {
         { provide: ProjectTimeEntriesService, useValue: stub(service) },
         { provide: ProjectTimeEntriesFacade, useValue: timeFacade },
         { provide: ProjectsFacade, useValue: stub() },
+        { provide: ProjectsService, useValue: stub() },
         { provide: AdminProjectsService, useValue: stub() },
+        { provide: AdminVehiclesService, useValue: stub() },
         { provide: AdminBillingService, useValue: stub() },
         { provide: ProjectBoardSocketFacade, useValue: stub() },
       ],
@@ -164,6 +168,7 @@ describe('ProjectDetailPageComponent (time entries bulk Delete)', () => {
       'pr1',
       expect.objectContaining({
         notifyCustomer: true,
+        includeTime: true,
         lineItems: [
           { description: 'Switch', quantity: 1, unitPriceNet: 80, taxCategory: 'reduced', inventoryArticleId: 'art-1' },
         ],
@@ -200,5 +205,57 @@ describe('ProjectDetailPageComponent (time entries bulk Delete)', () => {
       expect.objectContaining({ notifyCustomer: false }),
       true,
     );
+  });
+
+  it('bill effort: bills trips without time entries and sends the switches when travel is charged', () => {
+    const projectsFacade = TestBed.inject(ProjectsFacade) as unknown as Record<string, jest.Mock>;
+
+    component.billFormFrom = '2026-10-01T08:00';
+    component.billFormTo = '2026-10-31T18:00';
+    component.billBoundsEntryCount.set(0);
+    component.billBoundsTripCount.set(3);
+
+    // Without a travel price the trips are not billable: nothing to bill.
+    expect(component.hasBillableSelection()).toBe(false);
+
+    component.billHasTravelPrice.set(true);
+    expect(component.hasBillableSelection()).toBe(true);
+
+    component.billIncludeTravel = false;
+    expect(component.hasBillableSelection()).toBe(false);
+
+    component.billIncludeTravel = true;
+    component.billIncludeTime = false;
+    component.submitBillTime();
+    expect(projectsFacade['billProjectTime']).toHaveBeenLastCalledWith(
+      'pr1',
+      expect.objectContaining({ includeTime: false, includeTravel: true }),
+      false,
+    );
+  });
+
+  it('describes the billed travel in the success message', () => {
+    const message = component.billResultMessage({
+      invoiceId: 'inv-1',
+      invoiceNumber: 'INV-1',
+      billedMinutes: 90,
+      amountNet: 250,
+      billedTripCount: 2,
+      travelKm: 120.5,
+      travelMinutes: 75,
+      travelAmountNet: 80,
+    });
+
+    expect(message).toContain('INV-1');
+    expect(message).toContain('1h 30m');
+    expect(message).toContain('km');
+    expect(message).toContain('1h 15m');
+  });
+
+  it('labels the Travel tab and formats the trip route', () => {
+    expect(component.tabLabel('travel')).toBe('Travel');
+    expect(component.tripRoute({ startAddress: 'A', endAddress: 'B' } as never)).toBe('A \u2192 B');
+    expect(component.tripRoute({ startAddress: null, endAddress: null } as never)).toBe('-');
+    expect(component.tripRoute({ startAddress: null, endAddress: 'B' } as never)).toBe('B');
   });
 });

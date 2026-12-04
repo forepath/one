@@ -24,7 +24,7 @@ export class BillingEmailPublisher {
     private readonly usersRepository: UsersRepository,
   ) {}
 
-  /** Emails the issued invoice (PDF + time report); resolves `false` when no mail was queued. */
+  /** Emails the issued invoice (PDF + effort report); resolves `false` when no mail was queued. */
   async publishInvoiceIssued(invoice: InvoiceEntity, pdfStorageKey: string): Promise<boolean> {
     if (!invoice.invoiceNumber) {
       this.logger.debug(`Invoice ${invoice.id} has no invoice number, skipping invoice email`);
@@ -44,10 +44,10 @@ export class BillingEmailPublisher {
     const dueDateLabel = this.formatDueDate(invoice.dueDate);
     const attachments: EmailAttachmentRef[] = [{ storageKey: pdfStorageKey, filename: `${invoice.invoiceNumber}.pdf` }];
 
-    if (invoice.timeReportStorageKey) {
+    if (invoice.effortReportStorageKey) {
       attachments.push({
-        storageKey: invoice.timeReportStorageKey,
-        filename: `time-report-${invoice.invoiceNumber}.pdf`,
+        storageKey: invoice.effortReportStorageKey,
+        filename: `effort-report-${invoice.invoiceNumber}.pdf`,
       });
     }
 

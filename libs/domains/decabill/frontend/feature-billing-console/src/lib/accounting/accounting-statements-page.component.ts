@@ -145,7 +145,8 @@ export class AccountingStatementsPageComponent implements OnInit {
   private readonly capabilities = inject(BillingCapabilitiesFacade);
   private readonly service = inject(AdminAccountingService);
 
-  readonly pageTitle = $localize`:@@featureAccountingStatements-title:Statements and exports`;
+  /** Stable main title of the accounting section (the tabs name the page). */
+  readonly pageTitle = $localize`:@@featureAccountingOverview-title:Accounting`;
   readonly statementPanelTitle = $localize`:@@featureAccountingStatements-statement:Statement`;
   readonly exportsPanelTitle = $localize`:@@featureAccountingStatements-exports:Exports`;
   readonly asOfLabel = $localize`:@@featureAccountingStatements-asOf:As of`;

@@ -13,15 +13,30 @@ import { ProjectPricingModel, ProjectStatus, ProjectTicketStatus } from '../enti
 import { ProjectMilestonesRepository } from '../repositories/project-milestones.repository';
 import { ProjectTicketsRepository } from '../repositories/project-tickets.repository';
 import { ProjectTimeEntriesRepository } from '../repositories/project-time-entries.repository';
-import { ProjectsRepository } from '../repositories/projects.repository';
+import { ProjectsRepository, type ProjectTravelTotals } from '../repositories/projects.repository';
 import { ensureProjectReadable } from '../utils/project-access.utils';
 import { computeMilestoneProgressPercent, isMilestoneComplete } from '../utils/project-milestone-progress.utils';
 import {
   computeProjectOpenBillableAmountNet,
   computeProjectRemainingPriceNet,
+  computeProjectTravelChargeNet,
   isPriceLimitedPricingModel,
   toProjectPricingTerms,
 } from '../utils/project-pricing.utils';
+
+const EMPTY_TRAVEL: ProjectTravelTotals = {
+  totalKm: 0,
+  totalMinutes: 0,
+  unbilledKm: 0,
+  unbilledMinutes: 0,
+  unbilledTrips: 0,
+  billedTrips: 0,
+  billedAmountNet: 0,
+};
+
+function roundAmount(value: number): number {
+  return Math.round(value * 10_000) / 10_000;
+}
 
 @Injectable()
 export class ProjectsService {
@@ -74,12 +89,14 @@ export class ProjectsService {
   }
 
   async buildSummary(project: ProjectEntity): Promise<ProjectSummaryResponseDto> {
-    const [totalTrackedMinutes, unbilledMinutes, milestones, tickets] = await Promise.all([
+    const [totalTrackedMinutes, unbilledMinutes, milestones, tickets, travel] = await Promise.all([
       this.timeEntriesRepository.sumDurationMinutes(project.id),
       this.timeEntriesRepository.sumDurationMinutes(project.id, false),
       this.milestonesRepository.findAllByProject(project.id),
       this.ticketsRepository.findAllByProject(project.id),
+      this.travelTotals(project.id),
     ]);
+    const openTravelAmountNet = computeProjectTravelChargeNet(project, travel.unbilledKm, travel.unbilledMinutes);
     const billedMinutes = totalTrackedMinutes - unbilledMinutes;
     const pricingTerms = toProjectPricingTerms(project);
     const openBillableAmountNet = computeProjectOpenBillableAmountNet(pricingTerms, unbilledMinutes);
@@ -115,14 +132,31 @@ export class ProjectsService {
       projectId: project.id,
       totalTrackedMinutes,
       unbilledMinutes,
-      openBillableAmountNet,
+      openBillableAmountNet: roundAmount(openBillableAmountNet + openTravelAmountNet),
       billedAmountNet,
       remainingPriceNet: computeProjectRemainingPriceNet(pricingTerms),
       openTicketCount,
       doneTicketCount,
       milestoneCount: milestones.length,
       openMilestoneCount,
+      totalTravelKm: travel.totalKm,
+      totalTravelMinutes: travel.totalMinutes,
+      unbilledTravelKm: travel.unbilledKm,
+      unbilledTravelMinutes: travel.unbilledMinutes,
+      unbilledTripCount: travel.unbilledTrips,
+      openTravelAmountNet,
+      billedTravelAmountNet: travel.billedAmountNet,
     };
+  }
+
+  /** Travel totals; projects without the fleet tables (unit tests with partial mocks) report none. */
+  private async travelTotals(projectId: string): Promise<ProjectTravelTotals> {
+    const totals =
+      typeof this.projectsRepository.travelTotals === 'function'
+        ? await this.projectsRepository.travelTotals(projectId)
+        : undefined;
+
+    return totals ?? EMPTY_TRAVEL;
   }
 
   mapResponse(project: ProjectEntity): ProjectResponseDto {
@@ -137,6 +171,8 @@ export class ProjectsService {
       priceLimitNet: project.priceLimitNet != null ? Number(project.priceLimitNet) : null,
       targetHours: project.targetHours != null ? Number(project.targetHours) : null,
       currency: project.currency,
+      travelPricePerKmNet: project.travelPricePerKmNet != null ? Number(project.travelPricePerKmNet) : null,
+      travelPricePerHourNet: project.travelPricePerHourNet != null ? Number(project.travelPricePerHourNet) : null,
       createdAt: project.createdAt,
       updatedAt: project.updatedAt,
     };
@@ -144,12 +180,18 @@ export class ProjectsService {
 
   async mapListItem(project: ProjectEntity): Promise<ProjectListItemDto> {
     const unbilledMinutes = await this.timeEntriesRepository.sumDurationMinutes(project.id, false);
-    const openBillableAmountNet = computeProjectOpenBillableAmountNet(toProjectPricingTerms(project), unbilledMinutes);
+    const chargesTravel = project.travelPricePerKmNet != null || project.travelPricePerHourNet != null;
+    const travel = chargesTravel ? await this.travelTotals(project.id) : EMPTY_TRAVEL;
+    const openBillableAmountNet =
+      computeProjectOpenBillableAmountNet(toProjectPricingTerms(project), unbilledMinutes) +
+      computeProjectTravelChargeNet(project, travel.unbilledKm, travel.unbilledMinutes);
 
     return {
       ...this.mapResponse(project),
       unbilledMinutes,
-      openBillableAmountNet,
+      openBillableAmountNet: roundAmount(openBillableAmountNet),
+      unbilledTravelKm: chargesTravel ? travel.unbilledKm : null,
+      unbilledTravelMinutes: chargesTravel ? travel.unbilledMinutes : null,
     };
   }
 }

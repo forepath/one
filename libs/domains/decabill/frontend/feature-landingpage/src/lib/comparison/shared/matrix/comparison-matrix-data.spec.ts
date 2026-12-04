@@ -26,7 +26,7 @@ describe('buildComparisonMatrixRows', () => {
   it('scores the offers and projects capability per competitor', () => {
     const last = (slug: ComparisonSlug) => buildComparisonMatrixRows(slug).at(-1);
 
-    expect(last('whmcs')?.dimension).toBe('Offers, projects, and time billing');
+    expect(last('whmcs')?.dimension).toBe('Offers, projects, time and travel billing');
     expect(SLUGS.map((slug) => last(slug)?.competitor)).toEqual(['partial', 'partial', 'partial', 'partial', 'weak']);
   });
 });

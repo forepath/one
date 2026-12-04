@@ -79,6 +79,10 @@ Stored under the `supplierInvoices` file-storage scope (`supplier/invoices` unde
 
 Line items use standard/reduced tax categories. Tax is computed from the **supplier country** and issuer configuration (same engine as AR invoices, inverted for AP expense accounts in DATEV). Snapshots are stored on the invoice at issue time.
 
+## Vehicle costs
+
+Each line item takes an optional `vehicleId` (fuel card statement, repair, leasing; `null` = none), returned on the line items of the detail. The vehicle must belong to the invoice's tenant (`400 Unknown vehicle`). In the [cost accounting defaults chain](./cost-accounting.md#defaults-chain), the vehicle's cost center comes right after an explicit line cost center, and the fleet statistics count the line as vehicle cost. Fuel entries paid by `supplier_invoice` can reference the covering invoice. See [Vehicles and logbook](./vehicles.md#bookkeeping-and-controlling).
+
 ## DATEV Export
 
 Issued (and voided) supplier invoices are included in monthly DATEV Buchungsstapel exports alongside AR invoices. Bookings use **AP polarity** (haben on creditor account, expense account on soll). Creditor numbers are resolved per supplier via [Supplier profiles](./supplier-profiles.md).
@@ -97,3 +101,4 @@ Payloads include invoice id, supplier id, invoice number, status, and amounts â€
 - [Numbering](./numbering.md)
 - [Webhooks](./webhooks.md)
 - [Billing Administration](./billing-administration.md)
+- [Vehicles and logbook](./vehicles.md)

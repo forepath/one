@@ -126,7 +126,7 @@ function formatQuantity(value: number | string | null | undefined, unit: string)
 /**
  * Renders, archives and signs movement documents. Files land in the File Explorer under
  * `inventory/documents/{putaways|transfers|withdrawals|lendings|lending-returns}` and are registered in `billing_stored_files` (signed and
- * stamped with a Document ID when `BILLING_FILE_SIGNING_SECRET` is set), like invoices, offers and time reports.
+ * stamped with a Document ID when `BILLING_FILE_SIGNING_SECRET` is set), like invoices, offers and effort reports.
  */
 @Injectable()
 export class InventoryMovementPdfService {

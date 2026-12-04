@@ -27,6 +27,8 @@ export enum CostCenterSourceType {
   SUPPLIER_INVOICE = 'supplier_invoice',
   INVENTORY_MOVEMENT = 'inventory_movement',
   COLLECTION_COMMISSION = 'collection_commission',
+  /** Vehicle fuel / charging entries not covered by a supplier invoice. */
+  VEHICLE_FUEL = 'vehicle_fuel',
   /** P&L lines of accounting entries without a document of their own (manual, bank, processor fees, depreciation …). */
   JOURNAL = 'journal',
   REALLOCATION = 'reallocation',
@@ -42,6 +44,7 @@ export const COST_CENTER_AUTOMATIC_SOURCE_TYPES: readonly CostCenterSourceType[]
   CostCenterSourceType.SUPPLIER_INVOICE,
   CostCenterSourceType.INVENTORY_MOVEMENT,
   CostCenterSourceType.COLLECTION_COMMISSION,
+  CostCenterSourceType.VEHICLE_FUEL,
   CostCenterSourceType.JOURNAL,
 ];
 
@@ -53,6 +56,8 @@ export enum CostCenterOrigin {
   SERVICE_PLAN = 'service_plan',
   INVENTORY_ARTICLE = 'inventory_article',
   SUPPLIER = 'supplier',
+  /** Default cost center of the vehicle (supplier invoice lines and fuel entries of a vehicle). */
+  VEHICLE = 'vehicle',
   TENANT_DEFAULT = 'tenant_default',
   UNASSIGNED = 'unassigned',
   /** Split along the cost centers of the underlying invoice (credit notes, collection commission). */
@@ -72,6 +77,7 @@ export enum CostCenterAssignmentTarget {
   PROJECT = 'project',
   INVENTORY_ARTICLE = 'inventory_article',
   SUPPLIER = 'supplier',
+  VEHICLE = 'vehicle',
 }
 
 export const COST_CENTER_ASSIGNMENT_TARGETS = Object.values(CostCenterAssignmentTarget);

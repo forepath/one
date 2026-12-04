@@ -91,7 +91,9 @@ export class CostCenterJournalPageComponent implements OnInit {
   private readonly service = inject(AdminCostCentersService);
   private readonly route = inject(ActivatedRoute);
 
-  readonly pageTitle = $localize`:@@featureCostCenterJournal-title:Cost center journal`;
+  /** Stable main title of the cost accounting section (the tabs name the page). */
+  readonly pageTitle = $localize`:@@featureCostCenters-title:Cost accounting`;
+  readonly tableTitle = $localize`:@@featureCostCenterJournal-title:Cost center journal`;
   readonly searchCostCenterLabel = $localize`:@@featureCostCenterAssignments-typeahead:Search cost center`;
   readonly searchPlaceholder = $localize`:@@featureCostCenterJournal-search:Search description or document`;
   readonly reallocateLabel = $localize`:@@featureCostCenterJournal-reallocate:Reallocate`;

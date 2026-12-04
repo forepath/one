@@ -1,4 +1,9 @@
-import { AccountingAccountRole, AccountingAccountType, TaxCodeKind } from '../constants/accounting.constants';
+import {
+  AccountingAccountRole,
+  AccountingAccountType,
+  OPTIONAL_ACCOUNT_ROLES,
+  TaxCodeKind,
+} from '../constants/accounting.constants';
 import { AccountingVatReturnService } from '../services/accounting-vat-return.service';
 
 import type {
@@ -47,7 +52,9 @@ function profileOf(template: ChartTemplate): AccountingCountryProfile {
 function requiredRoles(template: ChartTemplate): AccountingAccountRole[] {
   const nonEu = template.country !== null && NON_EU_COUNTRIES.has(template.country);
 
-  return Object.values(AccountingAccountRole).filter((role) => !(nonEu && EU_ONLY_ROLES.has(role)));
+  return Object.values(AccountingAccountRole).filter(
+    (role) => !(nonEu && EU_ONLY_ROLES.has(role)) && !OPTIONAL_ACCOUNT_ROLES.has(role),
+  );
 }
 
 function formulaRefs(formula: string): string[] {

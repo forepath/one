@@ -31,6 +31,7 @@ const ACCOUNTING = ['/administration/accounting'];
 const DUNNING_PROPOSALS = ['/administration/dunning', 'proposals'];
 const DUNNING_CASES = ['/administration/dunning', 'cases'];
 const DUNNING_COLLECTION = ['/administration/dunning', 'collection'];
+const VEHICLES = '/administration/vehicles';
 /** Search a customer invoice by number on the billing page. */
 const invoiceLink = (item: ActionCenterItem) =>
   paramText(item.params, 'number') ? link(INVOICES, { 'inv-q': paramText(item.params, 'number') }) : link(INVOICES);
@@ -83,6 +84,51 @@ const dunningCaseItem: Pick<ActionCenterPresenter, 'itemTitle' | 'itemMeta'> = {
   itemMeta: (item, format) => joinParts(paramText(item.params, 'customer'), money(item, format, 'balanceDue')),
 };
 
+/** Licence check results other than `valid` (the check is due anyway). */
+function licenceResultLabel(result: string): string | null {
+  switch (result) {
+    case 'invalid':
+      return $localize`:@@featureBillingActionCenter-licenceResultInvalid:Licence invalid`;
+    case 'expired':
+      return $localize`:@@featureBillingActionCenter-licenceResultExpired:Licence expired`;
+    case 'suspended':
+      return $localize`:@@featureBillingActionCenter-licenceResultSuspended:Licence suspended`;
+    default:
+      return null;
+  }
+}
+
+function accidentStatusLabel(status: string): string | null {
+  switch (status) {
+    case 'reported':
+      return $localize`:@@featureBillingActionCenter-accidentReported:Reported`;
+    case 'claim_filed':
+      return $localize`:@@featureBillingActionCenter-accidentClaimFiled:Claim filed`;
+    case 'in_repair':
+      return $localize`:@@featureBillingActionCenter-accidentInRepair:In repair`;
+    case 'settled':
+      return $localize`:@@featureBillingActionCenter-accidentSettled:Settled`;
+    default:
+      return status || null;
+  }
+}
+
+/** Maintenance item: licence plate as title, the task and when / at which odometer reading it is due as meta. */
+const maintenanceItem: Pick<ActionCenterPresenter, 'itemTitle' | 'itemMeta' | 'itemLink'> = {
+  itemTitle: (item) => paramText(item.params, 'licensePlate'),
+  itemMeta: (item, format) =>
+    joinParts(
+      paramText(item.params, 'title') || paramText(item.params, 'kind'),
+      paramText(item.params, 'dueOn')
+        ? $localize`:@@featureBillingActionCenter-maintenanceDueOn:due ${format.date(paramText(item.params, 'dueOn'))}:date:`
+        : null,
+      paramText(item.params, 'dueKm')
+        ? $localize`:@@featureBillingActionCenter-maintenanceDueKm:due at ${paramText(item.params, 'dueKm')}:km: km`
+        : null,
+    ),
+  itemLink: (item) => link([VEHICLES, 'maintenance'], { vehicleId: paramText(item.params, 'vehicleId') || undefined }),
+};
+
 /** Presenters of the Decabill item types (see `DECABILL_ACTION_TYPES` in the billing manager). */
 export function decabillActionCenterPresenters(): ActionCenterPresenterSet {
   const setUp = $localize`:@@featureActionCenter-setUp:Set up`;
@@ -96,6 +142,7 @@ export function decabillActionCenterPresenters(): ActionCenterPresenterSet {
       subscriptions: $localize`:@@featureBillingActionCenter-categorySubscriptions:Subscriptions`,
       inventory: $localize`:@@featureBillingActionCenter-categoryInventory:Inventory`,
       accounting: $localize`:@@featureBillingActionCenter-categoryAccounting:Accounting`,
+      fleet: $localize`:@@featureBillingActionCenter-categoryFleet:Fleet`,
     },
     types: {
       // --- setup ---------------------------------------------------------------------------------------------------
@@ -565,6 +612,65 @@ export function decabillActionCenterPresenters(): ActionCenterPresenterSet {
             : paramText(item.params, 'number')
               ? link(INVOICES, { 'inv-q': paramText(item.params, 'number').replace(/-CN$/, '') })
               : link(INVOICES),
+      },
+      // --- fleet (vehicles, logbook) -----------------------------------------------------------------------------------
+      'decabill.vehicles.maintenance_overdue': {
+        icon: 'wrench-adjustable',
+        title: $localize`:@@featureBillingActionCenter-vehicleMaintenanceOverdueTitle:Vehicle maintenance overdue`,
+        description: $localize`:@@featureBillingActionCenter-vehicleMaintenanceOverdueDescription:Inspections, services or other maintenance passed their due date or mileage. Schedule them and record them when done.`,
+        link: () => link([VEHICLES, 'maintenance']),
+        ...maintenanceItem,
+      },
+      'decabill.vehicles.maintenance_due': {
+        icon: 'wrench',
+        title: $localize`:@@featureBillingActionCenter-vehicleMaintenanceDueTitle:Vehicle maintenance due soon`,
+        description: $localize`:@@featureBillingActionCenter-vehicleMaintenanceDueDescription:Maintenance within its lead time. Plan the appointment in time.`,
+        link: () => link([VEHICLES, 'maintenance']),
+        ...maintenanceItem,
+      },
+      'decabill.vehicles.licence_check_due': {
+        icon: 'person-vcard',
+        title: $localize`:@@featureBillingActionCenter-vehicleLicenceCheckTitle:Driving licence checks due`,
+        description: $localize`:@@featureBillingActionCenter-vehicleLicenceCheckDescription:Drivers whose periodic licence check is due or whose last check failed. Check the licence and record the result.`,
+        link: () => link([VEHICLES, 'drivers']),
+        itemTitle: (item) => paramText(item.params, 'driverName'),
+        itemMeta: (item, format) =>
+          joinParts(
+            licenceResultLabel(paramText(item.params, 'result')),
+            paramText(item.params, 'dueOn')
+              ? $localize`:@@featureBillingActionCenter-licenceCheckDueOn:due ${format.date(paramText(item.params, 'dueOn'))}:date:`
+              : null,
+          ),
+        itemLink: () => link([VEHICLES, 'drivers']),
+      },
+      'decabill.vehicles.trips_incomplete': {
+        icon: 'journal-x',
+        title: $localize`:@@featureBillingActionCenter-vehicleTripsIncompleteTitle:Incomplete logbook entries`,
+        description: $localize`:@@featureBillingActionCenter-vehicleTripsIncompleteDescription:Trips without purpose, destination or other mandatory details. Complete them within the edit window, otherwise the logbook is not accepted by the tax office.`,
+        link: () => link([VEHICLES, 'logbook'], { status: 'incomplete' }),
+        itemTitle: (item) => paramText(item.params, 'licensePlate'),
+        itemMeta: (item, format) =>
+          joinParts(
+            paramText(item.params, 'sequence')
+              ? $localize`:@@featureBillingActionCenter-vehicleTripSequence:Trip ${paramText(item.params, 'sequence')}:sequence:`
+              : null,
+            format.date(item.occurredAt),
+          ),
+        itemLink: (item) =>
+          link([VEHICLES, 'logbook'], {
+            status: 'incomplete',
+            vehicleId: paramText(item.params, 'vehicleId') || undefined,
+          }),
+      },
+      'decabill.vehicles.accidents_open': {
+        icon: 'car-front',
+        title: $localize`:@@featureBillingActionCenter-vehicleAccidentsOpenTitle:Open accidents`,
+        description: $localize`:@@featureBillingActionCenter-vehicleAccidentsOpenDescription:Accidents whose claim or repair is not finished yet. Follow up with the insurer and the workshop.`,
+        link: () => link([VEHICLES, 'accidents']),
+        itemTitle: (item) => paramText(item.params, 'accidentNumber'),
+        itemMeta: (item) =>
+          joinParts(paramText(item.params, 'licensePlate'), accidentStatusLabel(paramText(item.params, 'status'))),
+        itemLink: (item) => link([VEHICLES, 'accidents'], { accidentId: item.id }),
       },
       'decabill.datev.export_failed': {
         icon: 'cloud-slash',

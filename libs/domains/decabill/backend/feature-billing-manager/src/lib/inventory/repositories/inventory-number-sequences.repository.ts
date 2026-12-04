@@ -19,6 +19,13 @@ export class InventoryNumberSequencesRepository {
     return { number: `ART-${String(value).padStart(6, '0')}`, numberScope: scopeKey };
   }
 
+  /** `{prefix}-{nnnnnn}` without yearly reset (vehicle numbers `VEH-`); shares the inventory counter table. */
+  async nextPrefixedNumber(prefix: string, manager?: EntityManager): Promise<{ number: string; numberScope: string }> {
+    const { value, scopeKey } = await this.next(prefix, 0, manager);
+
+    return { number: `${prefix}-${String(value).padStart(6, '0')}`, numberScope: scopeKey };
+  }
+
   /**
    * `{prefix}-{year}-{nnnnn}` for a movement document. Pass the movement transaction's manager so a rolled back
    * movement releases its number (no gaps from failed movements).

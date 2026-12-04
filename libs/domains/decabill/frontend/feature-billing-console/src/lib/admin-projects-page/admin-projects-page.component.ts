@@ -26,6 +26,7 @@ import {
   FpcButtonComponent,
   FpcConfirmDialogComponent,
   fpcCopyText,
+  FpcBadgeComponent,
   FpcDataTableComponent,
   FpcEmptyStateComponent,
   FpcModalComponent,
@@ -33,6 +34,7 @@ import {
   FpcFormControlComponent,
   FpcFormFieldComponent,
   FpcPageHeaderComponent,
+  FpcTableCellDirective,
   fpcRunBulk,
   type FpcMenuItem,
   type FpcTableColumn,
@@ -42,7 +44,13 @@ import { firstValueFrom } from 'rxjs';
 
 import { BillingAdminUserSelectComponent } from '../billing-admin-user-select/billing-admin-user-select.component';
 import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
-import { formatProjectMinutes, formatProjectOpenBillableAmount, formatProjectPricing } from '../billing-status-labels';
+import {
+  formatProjectMinutes,
+  formatProjectOpenBillableAmount,
+  formatProjectPriceLimitBadge,
+  formatProjectPricing,
+  formatProjectUnbilledTravel,
+} from '../billing-status-labels';
 import { getCustomerLabel, getCustomerSecondaryLabel, type CustomerLabelSource } from '../named-label.util';
 import { numberInputValue, requiredNumberInput } from '../optional-number-input.util';
 import {
@@ -55,6 +63,7 @@ import {
 } from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
 import { projectState } from '../shared/table-states';
+import { VehicleBadgeRowComponent } from '../vehicles/vehicle-badge-row.component';
 
 @Component({
   selector: 'framework-admin-projects-page',
@@ -65,6 +74,7 @@ import { projectState } from '../shared/table-states';
     RouterModule,
     BillingAdminUserSelectComponent,
     FpcAlertComponent,
+    FpcBadgeComponent,
     FpcButtonComponent,
     FpcConfirmDialogComponent,
     FpcDataTableComponent,
@@ -74,6 +84,8 @@ import { projectState } from '../shared/table-states';
     FpcFormFieldComponent,
     FpcEmptyStateComponent,
     FpcPageHeaderComponent,
+    FpcTableCellDirective,
+    VehicleBadgeRowComponent,
   ],
   providers: [DecimalPipe],
   templateUrl: './admin-projects-page.component.html',
@@ -140,8 +152,15 @@ export class AdminProjectsPageComponent implements OnInit {
     },
     {
       id: 'unbilled',
-      label: $localize`:@@featureProjects-colUnbilledTime:Unbilled time`,
+      label: $localize`:@@featureProjects-colUnbilledWork:Unbilled work`,
       value: (project) => formatProjectMinutes(project.unbilledMinutes),
+      align: 'end',
+      priority: 2,
+    },
+    {
+      id: 'unbilledTravel',
+      label: $localize`:@@featureProjects-colUnbilledTravel:Unbilled travel`,
+      value: (project) => formatProjectUnbilledTravel(project),
       align: 'end',
       priority: 2,
     },
@@ -153,6 +172,10 @@ export class AdminProjectsPageComponent implements OnInit {
       priority: 3,
     },
   ];
+
+  /** Pricing column: the rate as text, a capped project's limit as a badge next to it (no joined text). */
+  readonly pricing = (project: AdminProjectListItem): string => formatProjectPricing(project);
+  readonly priceLimit = (project: AdminProjectListItem): string | null => formatProjectPriceLimitBadge(project);
 
   readonly deleteLabel = DB_DL_DELETE;
   readonly archiveLabel = $localize`:@@featureAdminProjects-archiveSelected:Archive`;
@@ -191,6 +214,11 @@ export class AdminProjectsPageComponent implements OnInit {
   editForm: UpdateAdminProjectDto & { id: string } = { id: '', name: '', hourlyRateNet: 0, pricingModel: 'hourly' };
   editTargetHoursInput: number | null = null;
   createTargetHoursInput: number | null = null;
+  /** Travel prices (empty = not charged); locked by the server once travel was billed. */
+  createTravelPricePerKmInput: number | null = null;
+  createTravelPricePerHourInput: number | null = null;
+  editTravelPricePerKmInput: number | null = null;
+  editTravelPricePerHourInput: number | null = null;
   projectToDelete: AdminProjectListItem | null = null;
 
   customerLabel(row: CustomerLabelSource): string {
@@ -246,6 +274,8 @@ export class AdminProjectsPageComponent implements OnInit {
   openCreateModal(): void {
     this.createForm = this.emptyCreateForm();
     this.createTargetHoursInput = null;
+    this.createTravelPricePerKmInput = null;
+    this.createTravelPricePerHourInput = null;
     showBillingModal(this.createModalOpen);
     queueMicrotask(() => this.createUserSelect?.reset());
   }
@@ -265,6 +295,8 @@ export class AdminProjectsPageComponent implements OnInit {
           ...(isKnownCurrency(normalizeCurrency(full.currency)) ? { currency: normalizeCurrency(full.currency) } : {}),
         };
         this.editTargetHoursInput = full.targetHours ?? null;
+        this.editTravelPricePerKmInput = full.travelPricePerKmNet ?? null;
+        this.editTravelPricePerHourInput = full.travelPricePerHourNet ?? null;
         showBillingModal(this.editModalOpen);
       },
     });
@@ -289,6 +321,17 @@ export class AdminProjectsPageComponent implements OnInit {
       payload.targetHours = targetHours;
     }
 
+    const travelPricePerKmNet = this.normalizeTravelPriceInput(this.createTravelPricePerKmInput);
+    const travelPricePerHourNet = this.normalizeTravelPriceInput(this.createTravelPricePerHourInput);
+
+    if (travelPricePerKmNet != null) {
+      payload.travelPricePerKmNet = travelPricePerKmNet;
+    }
+
+    if (travelPricePerHourNet != null) {
+      payload.travelPricePerHourNet = travelPricePerHourNet;
+    }
+
     this.facade.createAdminProject(payload);
   }
 
@@ -302,6 +345,8 @@ export class AdminProjectsPageComponent implements OnInit {
       ...(dto.hourlyRateNet != null ? { hourlyRateNet: requiredNumberInput(dto.hourlyRateNet) } : {}),
       ...this.normalizePricing(this.editForm),
       targetHours: this.normalizeTargetHoursInput(this.editTargetHoursInput),
+      travelPricePerKmNet: this.normalizeTravelPriceInput(this.editTravelPricePerKmInput),
+      travelPricePerHourNet: this.normalizeTravelPriceInput(this.editTravelPricePerHourInput),
     });
   }
 
@@ -352,6 +397,13 @@ export class AdminProjectsPageComponent implements OnInit {
     return hours != null && hours > 0 ? hours : null;
   }
 
+  /** Number inputs report strings; an empty or negative value means travel is not charged (`null`). */
+  private normalizeTravelPriceInput(value: number | string | null | undefined): number | null {
+    const price = numberInputValue(value);
+
+    return price != null && price >= 0 ? price : null;
+  }
+
   private registerModalCloseWatchers(): void {
     const reload = (): void => this.paging.reload();
 
@@ -363,6 +415,8 @@ export class AdminProjectsPageComponent implements OnInit {
       onSuccess: () => {
         this.createForm = this.emptyCreateForm();
         this.createTargetHoursInput = null;
+        this.createTravelPricePerKmInput = null;
+        this.createTravelPricePerHourInput = null;
         reload();
       },
     });

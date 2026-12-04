@@ -246,6 +246,25 @@ Cost centers for internal controlling (see [Cost accounting](../features/cost-ac
 | `BILLING_COST_CENTER_ALLOCATION_CRON`      | Schedule of the automatic allocation job (`BILLING_ACCOUNTING_TIMEZONE`, default `Europe/Berlin`); restart needed | `30 3 5 * *` |
 | `BILLING_COST_CENTER_CATCH_UP_INTERVAL_MS` | Interval of the catch-up job booking documents onto cost centers (ms); restart needed                             | `300000`     |
 
+### Fleet
+
+Vehicles, logbook, maps and geocoding (see [Vehicles and logbook](../features/vehicles.md#settings)). Console settings category **Fleet**; works without accounting, cost centers and geocoding.
+
+| Variable                                        | Description                                                                                                                             | Default                                          |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `BILLING_VEHICLE_TRIP_EDIT_DAYS`                | Tenant setting: days a logbook entry stays freely editable; later changes need a reason (`0` to `365`)                                  | `7`                                              |
+| `BILLING_VEHICLE_POSITION_RETENTION_DAYS`       | Tenant setting: days positions without a trip are kept (`0` keeps them)                                                                 | `30`                                             |
+| `BILLING_VEHICLE_LICENCE_CHECK_INTERVAL_MONTHS` | Tenant setting: months until the next driver licence check (`1` to `60`)                                                                | `6`                                              |
+| `BILLING_VEHICLE_FUEL_EXPENSE_ACCOUNT`          | Tenant setting: expense account of fuel entries without a vehicle account (else role `vehicle_costs`, else the default expense account) | –                                                |
+| `BILLING_VEHICLE_ATTACHMENT_MAX_BYTES`          | Maximum size of a fleet photo or document (bytes, up to 40 MB)                                                                          | `20971520`                                       |
+| `BILLING_GEOCODING_ENABLED`                     | Address search and reverse lookup through the backend proxy; `false` = pick locations on the map                                        | `true`                                           |
+| `BILLING_GEOCODING_URL`                         | Nominatim server (HTTPS); point it to a self-hosted instance                                                                            | `https://nominatim.openstreetmap.org`            |
+| `BILLING_GEOCODING_USER_AGENT`                  | Identifying User-Agent sent to the geocoding server (usage policy)                                                                      | `Decabill-Fleet/1.0 (self-hosted)`               |
+| `BILLING_GEOCODING_EMAIL`                       | Optional contact email sent with geocoding requests                                                                                     | –                                                |
+| `BILLING_MAP_TILE_URL`                          | Map tile URL template (HTTPS); allow its host in the console's `CSP_IMG_SRC_EXTRA`                                                      | `https://tile.openstreetmap.org/{z}/{x}/{y}.png` |
+| `BILLING_MAP_ATTRIBUTION`                       | Attribution shown on the maps                                                                                                           | `© OpenStreetMap contributors`                  |
+| `BILLING_VEHICLE_REMINDERS_CRON`                | Schedule of the daily due / overdue job `vehicle-reminders.coordinator` (`BILLING_ACCOUNTING_TIMEZONE`); restart needed                 | `15 6 * * *`                                     |
+
 ### Stripe and Payment Processors
 
 | Variable                                       | Description                                                                                                                                                                                    |
@@ -415,18 +434,18 @@ See **[Background Jobs](./background-jobs.md)** for queue roles and job names.
 
 ### Content Security Policy (Express)
 
-| Variable                | Description                                                               |
-| ----------------------- | ------------------------------------------------------------------------- |
-| `CSP_ENFORCE`           | Enforcing CSP when `true`; report-only otherwise (see DR-003)             |
-| `CSP_CONNECT_SRC_EXTRA` | Extra `connect-src` origins (billing console often needs billing API URL) |
-| `CSP_SCRIPT_SRC_EXTRA`  | Extra `script-src` origins                                                |
-| `CSP_STYLE_SRC_EXTRA`   | Extra `style-src` origins                                                 |
-| `CSP_IMG_SRC_EXTRA`     | Extra `img-src` origins                                                   |
-| `CSP_FONT_SRC_EXTRA`    | Extra `font-src` origins                                                  |
-| `CSP_WORKER_SRC_EXTRA`  | Extra `worker-src` origins                                                |
-| `CSP_DEFAULT_SRC_EXTRA` | Extra `default-src` origins                                               |
-| `CSP_BASE_URI_EXTRA`    | Extra `base-uri` origins                                                  |
-| `CSP_FRAME_ANCESTORS`   | Full override for `frame-ancestors`                                       |
+| Variable                | Description                                                                                                                                                                              |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CSP_ENFORCE`           | Enforcing CSP when `true`; report-only otherwise (see DR-003)                                                                                                                            |
+| `CSP_CONNECT_SRC_EXTRA` | Extra `connect-src` origins (billing console often needs billing API URL)                                                                                                                |
+| `CSP_SCRIPT_SRC_EXTRA`  | Extra `script-src` origins                                                                                                                                                               |
+| `CSP_STYLE_SRC_EXTRA`   | Extra `style-src` origins                                                                                                                                                                |
+| `CSP_IMG_SRC_EXTRA`     | Extra `img-src` origins; the compose default allows the map tiles of the fleet pages (`https://tile.openstreetmap.org`); set your tile host when `BILLING_MAP_TILE_URL` points elsewhere |
+| `CSP_FONT_SRC_EXTRA`    | Extra `font-src` origins                                                                                                                                                                 |
+| `CSP_WORKER_SRC_EXTRA`  | Extra `worker-src` origins                                                                                                                                                               |
+| `CSP_DEFAULT_SRC_EXTRA` | Extra `default-src` origins                                                                                                                                                              |
+| `CSP_BASE_URI_EXTRA`    | Extra `base-uri` origins                                                                                                                                                                 |
+| `CSP_FRAME_ANCESTORS`   | Full override for `frame-ancestors`                                                                                                                                                      |
 
 Default `connect-src` allows `'self'`, `https:`, and `wss:`. In production, plain `http:` / `ws:` require explicit origins via `CSP_CONNECT_SRC_EXTRA`.
 

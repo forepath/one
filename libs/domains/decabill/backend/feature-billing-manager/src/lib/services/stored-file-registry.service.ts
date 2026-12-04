@@ -323,6 +323,85 @@ export class StoredFileRegistryService {
     });
   }
 
+  /**
+   * Moves the registry rows of a renamed scope id to the new id. The scope is part of the signature envelope: a row
+   * whose signature verifies against its stored digests is re-signed for the new scope (the digests stay, so a
+   * changed file is still detected); a row that does not verify keeps its signature and keeps failing verification;
+   * unsigned rows are signed by the backfill. Without a signing secret, signed rows are left in place (they could
+   * not be re-signed). Idempotent and safe when several processes run it at the same time.
+   */
+  async renameScope(
+    from: string,
+    to: string,
+  ): Promise<{ moved: number; resigned: number; unverified: number; skipped: number }> {
+    const rows = await this.storedFiles.find({ where: { scope: from } });
+    const secret = this.signingConfig.getSecret();
+    const summary = { moved: 0, resigned: 0, unverified: 0, skipped: 0 };
+
+    for (const row of rows) {
+      if (row.signature && !secret) {
+        summary.skipped += 1;
+        continue;
+      }
+
+      const update: Partial<StoredFileEntity> = { scope: to };
+      const verified = Boolean(secret && row.signature && this.verifiesStoredDigests(secret, row));
+
+      if (verified) {
+        const renamed = Object.assign(new StoredFileEntity(), row, { scope: to });
+
+        this.applySignature(renamed);
+        Object.assign(update, {
+          signature: renamed.signature,
+          signatureAlg: renamed.signatureAlg,
+          signatureVersion: renamed.signatureVersion,
+          signedAt: renamed.signedAt,
+        });
+      }
+
+      try {
+        const result = await this.storedFiles.update({ id: row.id, scope: from }, update);
+
+        if (!result.affected) continue;
+
+        summary.moved += 1;
+
+        if (verified) summary.resigned += 1;
+        else if (row.signature) summary.unverified += 1;
+      } catch (error) {
+        summary.skipped += 1;
+        this.logger.warn(
+          `Stored file scope rename failed for ${from}/${row.storageKey}: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
+    }
+
+    return summary;
+  }
+
+  /** The row's signature matches its stored digests (no file read). */
+  private verifiesStoredDigests(secret: string, row: StoredFileEntity): boolean {
+    if (!row.signature || !row.contentMd5 || !row.contentSha1 || !row.contentSha256 || !row.contentSha512) {
+      return false;
+    }
+
+    return verifyStoredFileV1(
+      secret,
+      {
+        tenantId: row.tenantId,
+        scope: row.scope,
+        storageKey: row.storageKey,
+        contentMd5: row.contentMd5,
+        contentSha1: row.contentSha1,
+        contentSha256: row.contentSha256,
+        contentSha512: row.contentSha512,
+        byteSize: row.byteSize ?? '',
+        registryFileId: row.id,
+      },
+      row.signature,
+    );
+  }
+
   private applySignature(row: StoredFileEntity): void {
     const secret = this.signingConfig.getSecret();
 

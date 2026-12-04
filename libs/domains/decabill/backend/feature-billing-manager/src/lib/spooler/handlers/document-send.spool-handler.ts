@@ -13,7 +13,7 @@ import { OffersRepository } from '../../offers/repositories/offers.repository';
 import { OfferArchiveService } from '../../offers/services/offer-archive.service';
 import { OfferPdfService } from '../../offers/services/offer-pdf.service';
 import { PostalLetterService } from '../../postal-providers/postal-letter.service';
-import { ProjectTimeReportService } from '../../projects/services/project-time-report.service';
+import { ProjectEffortReportService } from '../../projects/services/project-effort-report.service';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { PostalLettersRepository } from '../../repositories/postal-letters.repository';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
@@ -53,7 +53,7 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
     private readonly offersRepository: OffersRepository,
     private readonly invoiceService: InvoiceService,
     private readonly invoicePdfService: InvoicePdfService,
-    private readonly projectTimeReportService: ProjectTimeReportService,
+    private readonly projectEffortReportService: ProjectEffortReportService,
     private readonly offerArchiveService: OfferArchiveService,
     private readonly offerPdfService: OfferPdfService,
     private readonly billingEmailPublisher: BillingEmailPublisher,
@@ -264,8 +264,8 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
     const fresh = await this.invoicesRepository.findByIdOrThrow(invoice.id);
     const pdfs = [await this.invoicePdfService.readPdf(storageKey)];
 
-    if (fresh.timeReportStorageKey) {
-      pdfs.push(await this.projectTimeReportService.getPdfBufferForInvoice(fresh));
+    if (fresh.effortReportStorageKey) {
+      pdfs.push(await this.projectEffortReportService.getPdfBufferForInvoice(fresh));
     }
 
     return {

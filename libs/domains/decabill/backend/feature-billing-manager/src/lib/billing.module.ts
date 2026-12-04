@@ -83,6 +83,7 @@ import { BillingDunningActionSource } from './action-center/billing-dunning.acti
 import { BillingOperationsActionSource } from './action-center/billing-operations.action-source';
 import { BillingPartnersActionSource } from './action-center/billing-partners.action-source';
 import { BillingSetupActionSource } from './action-center/billing-setup.action-source';
+import { BillingVehiclesActionSource } from './action-center/billing-vehicles.action-source';
 import { PAYMENT_PROCESSOR_INIT } from './constants/payment-processor-init.token';
 import { POSTAL_PROVIDER_INIT } from './constants/postal-provider-init.token';
 import { AgenstraControllerContributorModule } from './contributors/agenstra-controller/agenstra-controller.contributor.module';
@@ -323,13 +324,13 @@ import { ProjectsRepository } from './projects/repositories/projects.repository'
 import { ProjectBillingService } from './projects/services/project-billing.service';
 import { ProjectBoardRealtimeService } from './projects/services/project-board-realtime.service';
 import { ProjectBoardSummaryService } from './projects/services/project-board-summary.service';
+import { ProjectEffortReportPdfTemplateService } from './projects/services/project-effort-report-pdf-template.service';
+import { ProjectEffortReportPdfService } from './projects/services/project-effort-report-pdf.service';
+import { ProjectEffortReportService } from './projects/services/project-effort-report.service';
 import { ProjectMilestonesService } from './projects/services/project-milestones.service';
 import { ProjectTicketAttachmentsService } from './projects/services/project-ticket-attachments.service';
 import { ProjectTicketsService } from './projects/services/project-tickets.service';
 import { ProjectTimeEntriesService } from './projects/services/project-time-entries.service';
-import { ProjectTimeReportPdfTemplateService } from './projects/services/project-time-report-pdf-template.service';
-import { ProjectTimeReportPdfService } from './projects/services/project-time-report-pdf.service';
-import { ProjectTimeReportService } from './projects/services/project-time-report.service';
 import { ProjectsAdminService } from './projects/services/projects-admin.service';
 import { ProjectsService } from './projects/services/projects.service';
 import { AdminBillNowEnqueueAdapter } from './queue/admin-bill-now-enqueue.adapter';
@@ -490,6 +491,7 @@ import { PublicWithdrawalService } from './services/public-withdrawal.service';
 import { ServicePlanPriceRecalcService } from './services/service-plan-price-recalc.service';
 import { ServiceSuspensionService } from './services/service-suspension.service';
 import { StoredFileRegistryService } from './services/stored-file-registry.service';
+import { StoredFileScopeRenameService } from './services/stored-file-scope-rename.service';
 import { StoredFileSigningConfigService } from './services/stored-file-signing-config.service';
 import { StoredFilesBackfillJobHandler } from './services/stored-files-backfill.job-handler';
 import { SubscriptionBillingJobHandler } from './services/subscription-billing.job-handler';
@@ -532,7 +534,7 @@ import { DOWNLOAD_SPOOL_HANDLERS, SpoolExportArchiveService } from './spooler/ha
 import {
   InventoryLabelsSpoolHandler,
   InventoryMovementSpoolHandler,
-  ProjectTimeReportSpoolHandler,
+  ProjectEffortReportSpoolHandler,
 } from './spooler/handlers/printout.spool-handlers';
 import { PreferredLetterService } from './spooler/preferred-letter.service';
 import { SpoolDownloadService } from './spooler/spool-download.service';
@@ -547,6 +549,32 @@ import { InternalBillingTrustScoreProvider } from './trust-score/internal-billin
 import { TrustScoreProviderRegistry } from './trust-score/trust-score-provider.registry';
 import { resolveContributorNestImports } from './utils/contributor-nest-registration';
 import type { RegisteredContributorNestModule } from './utils/contributor-nest.types';
+import {
+  AdminVehicleAccidentsController,
+  AdminVehicleFuelController,
+  AdminVehicleGeoController,
+  AdminVehicleMaintenanceController,
+  AdminVehiclesController,
+  AdminVehicleTelematicsController,
+  AdminVehicleTripsController,
+} from './vehicles/controllers/admin-vehicles.controllers';
+import { ProjectTripsController } from './vehicles/controllers/project-trips.controller';
+import { VEHICLE_ENTITIES } from './vehicles/entities';
+import { VehicleAccidentsService } from './vehicles/services/vehicle-accidents.service';
+import { VehicleDocumentsPdfService } from './vehicles/services/vehicle-documents-pdf.service';
+import { VehicleFuelService } from './vehicles/services/vehicle-fuel.service';
+import { VehicleGeocodingService } from './vehicles/services/vehicle-geocoding.service';
+import { VehicleMaintenanceService } from './vehicles/services/vehicle-maintenance.service';
+import { VehicleRemindersService } from './vehicles/services/vehicle-reminders.service';
+import {
+  VEHICLE_SPOOL_HANDLERS,
+  VehicleAccidentReportSpoolHandler,
+  VehicleAttachmentSpoolHandler,
+  VehicleLogbookSpoolHandler,
+} from './vehicles/services/vehicle-spool.handlers';
+import { VehicleStatisticsService } from './vehicles/services/vehicle-statistics.service';
+import { VehicleTripsService } from './vehicles/services/vehicle-trips.service';
+import { VehiclesService } from './vehicles/services/vehicles.service';
 
 @Module({
   imports: [
@@ -658,6 +686,7 @@ import type { RegisteredContributorNestModule } from './utils/contributor-nest.t
       CostCenterSourceStateEntity,
       CostCenterAllocationKeyEntity,
       CostCenterAllocationRunEntity,
+      ...VEHICLE_ENTITIES,
       CatalogPriceEntity,
       SupplierInvoiceLineItemEntity,
       SupplierNumberSequenceEntity,
@@ -682,6 +711,15 @@ import type { RegisteredContributorNestModule } from './utils/contributor-nest.t
     AdminAccountingBankingController,
     AdminAccountingAssetsController,
     AdminCostCentersController,
+    // Fleet: sub-resource controllers before AdminVehiclesController (static paths before its `:id` routes).
+    AdminVehicleFuelController,
+    AdminVehicleMaintenanceController,
+    AdminVehicleAccidentsController,
+    AdminVehicleGeoController,
+    AdminVehiclesController,
+    AdminVehicleTripsController,
+    AdminVehicleTelematicsController,
+    ProjectTripsController,
     ServiceTypesController,
     CloudInitConfigsController,
     AddonsController,
@@ -745,6 +783,16 @@ import type { RegisteredContributorNestModule } from './utils/contributor-nest.t
     CostCenterLedgerService,
     CostCenterAllocationService,
     CostCentersAdminService,
+    VehiclesService,
+    VehicleTripsService,
+    VehicleFuelService,
+    VehicleMaintenanceService,
+    VehicleAccidentsService,
+    VehicleGeocodingService,
+    VehicleStatisticsService,
+    VehicleDocumentsPdfService,
+    VehicleRemindersService,
+    ...VEHICLE_SPOOL_HANDLERS,
     BackorderService,
     BackorderRetryJobHandler,
     BillingScheduleService,
@@ -823,6 +871,7 @@ import type { RegisteredContributorNestModule } from './utils/contributor-nest.t
     ExchangeRatesService,
     StoredFileSigningConfigService,
     StoredFileRegistryService,
+    StoredFileScopeRenameService,
     StoredFilesBackfillJobHandler,
     BillingStatisticsQueryService,
     InvoiceAdminService,
@@ -1014,7 +1063,7 @@ import type { RegisteredContributorNestModule } from './utils/contributor-nest.t
     DocumentSendSpoolHandler,
     InventoryLabelsSpoolHandler,
     InventoryMovementSpoolHandler,
-    ProjectTimeReportSpoolHandler,
+    ProjectEffortReportSpoolHandler,
     {
       provide: SPOOLER_INIT,
       useFactory: (
@@ -1022,10 +1071,22 @@ import type { RegisteredContributorNestModule } from './utils/contributor-nest.t
         documentSend: DocumentSendSpoolHandler,
         labels: InventoryLabelsSpoolHandler,
         movement: InventoryMovementSpoolHandler,
-        timeReport: ProjectTimeReportSpoolHandler,
+        effortReport: ProjectEffortReportSpoolHandler,
+        logbook: VehicleLogbookSpoolHandler,
+        accidentReport: VehicleAccidentReportSpoolHandler,
+        vehicleAttachment: VehicleAttachmentSpoolHandler,
         ...downloads: SpoolKindHandler[]
       ) => {
-        for (const handler of [documentSend, labels, movement, timeReport, ...downloads]) {
+        for (const handler of [
+          documentSend,
+          labels,
+          movement,
+          effortReport,
+          logbook,
+          accidentReport,
+          vehicleAttachment,
+          ...downloads,
+        ]) {
           spooler.registerHandler(handler);
         }
 
@@ -1036,7 +1097,10 @@ import type { RegisteredContributorNestModule } from './utils/contributor-nest.t
         DocumentSendSpoolHandler,
         InventoryLabelsSpoolHandler,
         InventoryMovementSpoolHandler,
-        ProjectTimeReportSpoolHandler,
+        ProjectEffortReportSpoolHandler,
+        VehicleLogbookSpoolHandler,
+        VehicleAccidentReportSpoolHandler,
+        VehicleAttachmentSpoolHandler,
         ...DOWNLOAD_SPOOL_HANDLERS,
       ],
     },
@@ -1101,9 +1165,9 @@ import type { RegisteredContributorNestModule } from './utils/contributor-nest.t
     ProjectTicketAttachmentsService,
     ProjectTimeEntriesService,
     ProjectBillingService,
-    ProjectTimeReportService,
-    ProjectTimeReportPdfService,
-    ProjectTimeReportPdfTemplateService,
+    ProjectEffortReportService,
+    ProjectEffortReportPdfService,
+    ProjectEffortReportPdfTemplateService,
     ProjectBoardRealtimeService,
     BillingMeterRealtimeService,
     ProjectBoardSummaryService,
@@ -1197,6 +1261,7 @@ import type { RegisteredContributorNestModule } from './utils/contributor-nest.t
     BillingDunningActionSource,
     BillingSetupActionSource,
     BillingCostCentersActionSource,
+    BillingVehiclesActionSource,
     BillingActionCenterRegistrar,
     TenantUserGuard,
     {
@@ -1205,6 +1270,7 @@ import type { RegisteredContributorNestModule } from './utils/contributor-nest.t
     },
   ],
   exports: [
+    VehicleRemindersService,
     CostCenterLedgerService,
     CostCenterAllocationService,
     DunningService,

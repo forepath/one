@@ -140,7 +140,9 @@ describe('projectsReducer', () => {
     );
 
     expect(billing.billing).toBe(true);
+    expect(billing.lastBillResult).toBeNull();
     expect(done.billing).toBe(false);
+    expect(done.lastBillResult).toEqual({ invoiceId: 'i-1', billedMinutes: 30, amountNet: 50 });
   });
 
   it('replaces the page on a page load (customer and admin lists)', () => {

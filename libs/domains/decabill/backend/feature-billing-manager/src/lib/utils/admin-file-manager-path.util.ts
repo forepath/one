@@ -13,7 +13,7 @@ import {
 const SEGMENT_TO_SCOPE: Readonly<Record<string, FileStorageScopeType>> = {
   [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.customerInvoices]]: FileStorageScope.customerInvoices,
   [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.customerOffers]]: FileStorageScope.customerOffers,
-  [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.customerTimesheets]]: FileStorageScope.customerTimesheets,
+  [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.customerEffortReports]]: FileStorageScope.customerEffortReports,
   [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.customerDunning]]: FileStorageScope.customerDunning,
   [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.customerCollections]]: FileStorageScope.customerCollections,
   [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.supplierInvoices]]: FileStorageScope.supplierInvoices,
@@ -24,6 +24,8 @@ const SEGMENT_TO_SCOPE: Readonly<Record<string, FileStorageScopeType>> = {
   [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.accountingReceipts]]: FileStorageScope.accountingReceipts,
   [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.accountingExports]]: FileStorageScope.accountingExports,
   [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.costCenterExports]]: FileStorageScope.costCenterExports,
+  [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.vehicleDocuments]]: FileStorageScope.vehicleDocuments,
+  [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.vehicleReports]]: FileStorageScope.vehicleReports,
 };
 
 /** Full scope path segments (e.g. customer/invoices). */
@@ -37,6 +39,7 @@ export const ADMIN_FILE_MANAGER_ROOT_FOLDERS = [
   'project',
   'inventory',
   'accounting',
+  'vehicles',
 ] as const;
 
 /**
@@ -45,13 +48,14 @@ export const ADMIN_FILE_MANAGER_ROOT_FOLDERS = [
  */
 export const ADMIN_FILE_MANAGER_STRUCTURAL_CHILDREN: Readonly<Record<string, readonly string[]>> = {
   '': ADMIN_FILE_MANAGER_ROOT_FOLDERS,
-  customer: ['invoices', 'offers', 'timesheets', 'dunning', 'collections'],
+  customer: ['invoices', 'offers', 'effort-reports', 'dunning', 'collections'],
   supplier: ['invoices'],
   export: ['datev', 'accounting', 'cost-centers'],
   project: ['tickets'],
   'project/tickets': ['attachments'],
   inventory: ['documents'],
   accounting: ['imports', 'receipts'],
+  vehicles: ['documents', 'reports'],
   // Movement documents by type (storage keys `{type folder}/{year}/{number}.pdf`).
   'inventory/documents': ['putaways', 'transfers', 'withdrawals', 'lendings', 'lending-returns'],
 };

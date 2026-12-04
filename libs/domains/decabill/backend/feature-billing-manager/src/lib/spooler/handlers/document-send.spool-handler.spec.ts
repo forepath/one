@@ -14,7 +14,7 @@ describe('DocumentSendSpoolHandler', () => {
     status: InvoiceStatus.ISSUED,
     sentAt: claimedAt,
     issuedAt: new Date('2026-11-24T00:00:00Z'),
-    timeReportStorageKey: null,
+    effortReportStorageKey: null,
     ...patch,
   });
   const job = (payload: Record<string, unknown>, documentType = 'invoice'): SpoolJobEntity =>
@@ -35,7 +35,7 @@ describe('DocumentSendSpoolHandler', () => {
     assertCreditNoteSendable: jest.fn(),
   };
   const invoicePdfService = { readPdf: jest.fn(async () => Buffer.from('%PDF')) };
-  const projectTimeReportService = { getPdfBufferForInvoice: jest.fn(async () => Buffer.from('%PDF-TR')) };
+  const projectEffortReportService = { getPdfBufferForInvoice: jest.fn(async () => Buffer.from('%PDF-TR')) };
   const offerArchiveService = {
     getStoredPdfKey: jest.fn(async () => 'offer.pdf'),
     assertOfferSendable: jest.fn(),
@@ -60,7 +60,7 @@ describe('DocumentSendSpoolHandler', () => {
     offersRepository as never,
     invoiceService as never,
     invoicePdfService as never,
-    projectTimeReportService as never,
+    projectEffortReportService as never,
     offerArchiveService as never,
     offerPdfService as never,
     billingEmailPublisher as never,
@@ -101,8 +101,8 @@ describe('DocumentSendSpoolHandler', () => {
     expect(billingEmailPublisher.publishInvoiceIssued).not.toHaveBeenCalled();
   });
 
-  it('submits the invoice and its time report as one letter', async () => {
-    invoicesRepository.findByIdOrThrow.mockResolvedValue(invoice({ timeReportStorageKey: 'tr.pdf' }));
+  it('submits the invoice and its effort report as one letter', async () => {
+    invoicesRepository.findByIdOrThrow.mockResolvedValue(invoice({ effortReportStorageKey: 'tr.pdf' }));
 
     await expect(handler.run(job({ channel: 'letter' }))).resolves.toEqual({ payload: { externalLetterId: 'ext-1' } });
 

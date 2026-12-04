@@ -342,22 +342,22 @@ export class AdminFileManagerService {
     const refs: StoredFileRef[] = [];
     const invoiceSegment = FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.customerInvoices];
     const offerSegment = FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.customerOffers];
-    const timesheetSegment = FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.customerTimesheets];
+    const effortReportSegment = FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.customerEffortReports];
     const supplierSegment = FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.supplierInvoices];
     const datevSegment = FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.datevExports];
     const ticketAttachmentSegment = FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.projectTicketAttachments];
     const inventorySegment = FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.inventoryDocuments];
     const invoiceRows: Array<{
       pdf_storage_key: string | null;
-      time_report_storage_key: string | null;
+      effort_report_storage_key: string | null;
       created_at: Date;
     }> = await this.dataSource.query(
       `
-      SELECT i.pdf_storage_key, i.time_report_storage_key, i.created_at
+      SELECT i.pdf_storage_key, i.effort_report_storage_key, i.created_at
       FROM billing_invoices i
       INNER JOIN users u ON u.id = i.user_id
       WHERE u.tenant_id = $1
-        AND (i.pdf_storage_key IS NOT NULL OR i.time_report_storage_key IS NOT NULL)
+        AND (i.pdf_storage_key IS NOT NULL OR i.effort_report_storage_key IS NOT NULL)
       `,
       [tenantId],
     );
@@ -376,14 +376,14 @@ export class AdminFileManagerService {
         );
       }
 
-      if (row.time_report_storage_key) {
+      if (row.effort_report_storage_key) {
         refs.push(
           this.toRef(
             tenantId,
             unifiedLayout,
-            timesheetSegment,
-            FileStorageScope.customerTimesheets,
-            row.time_report_storage_key,
+            effortReportSegment,
+            FileStorageScope.customerEffortReports,
+            row.effort_report_storage_key,
             row.created_at,
           ),
         );
@@ -590,6 +590,8 @@ export class AdminFileManagerService {
       FileStorageScope.customerCollections,
       FileStorageScope.accountingExports,
       FileStorageScope.costCenterExports,
+      FileStorageScope.vehicleDocuments,
+      FileStorageScope.vehicleReports,
     ]) {
       const registryRows: Array<{ storage_key: string; created_at: Date }> = await this.dataSource.query(
         `SELECT f.storage_key, f.created_at FROM billing_stored_files f

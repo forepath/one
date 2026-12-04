@@ -827,7 +827,7 @@
       </p>
     } @else if (pendingAction() === 'send') {
       <p class="mb-0" i18n="@@featureAdminBilling-sendInvoiceMessage">
-        The invoice is emailed to the customer with its PDF attached (and the time report of a project invoice).
+        The invoice is emailed to the customer with its PDF attached (and the effort report of a project invoice).
       </p>
     } @else {
       <p class="mb-0" i18n="@@featureAdminBilling-sendCreditNoteMessage">
@@ -978,7 +978,16 @@
             <tbody>
               @for (line of detail.lineItems; track $index) {
                 <tr>
-                  <td class="text-break">{{ line.description }}</td>
+                  <td class="text-break">
+                    {{ line.description }}
+                    @if (line.vehicleId) {
+                      <br />
+                      <small class="text-body-secondary" data-testid="invoice-line-vehicle">
+                        <i class="bi bi-car-front me-1" aria-hidden="true"></i
+                        ><framework-vehicle-label [vehicleId]="line.vehicleId" />
+                      </small>
+                    }
+                  </td>
                   <td class="text-end text-nowrap">{{ line.quantity | number: '1.0-2' }}</td>
                   <td class="text-end text-nowrap">{{ line.unitPriceNet | fpcMoney: detail.currency }}</td>
                   <td class="text-end text-nowrap">{{ line.lineNet | fpcMoney: detail.currency }}</td>
@@ -1755,6 +1764,19 @@
                   [inputId]="prefix + 'LineCostCenter' + i"
                   [(costCenterId)]="line.costCenterId"
                   data-testid="supplier-line-cost-center"
+                />
+              </fpc-form-field>
+              <fpc-form-field
+                [forId]="prefix + 'LineVehicle' + i"
+                i18n-label="@@featureAdminSupplierInvoices-lineVehicle"
+                label="Vehicle (optional)"
+                i18n-hint="@@featureAdminSupplierInvoices-lineVehicleHint"
+                hint="Fleet costs such as fuel, repairs or leasing. The vehicle's cost center is the line default."
+              >
+                <framework-vehicle-select
+                  [inputId]="prefix + 'LineVehicle' + i"
+                  [(vehicleId)]="line.vehicleId"
+                  data-testid="supplier-line-vehicle"
                 />
               </fpc-form-field>
               @if (accountingEnabled()) {

@@ -60,7 +60,7 @@ import type { MarkDocumentSentDto, SpoolJob } from '../types/spooler.types';
 import { AdminSpoolerService } from './admin-spooler.service';
 
 /** Document variants the console spools for an invoice (`POST …/documents/spool`). */
-type InvoiceSpoolDocumentVariant = 'invoice' | 'void' | 'time_report' | 'einvoice';
+type InvoiceSpoolDocumentVariant = 'invoice' | 'void' | 'effort_report' | 'einvoice';
 
 @Injectable({
   providedIn: 'root',
@@ -361,9 +361,9 @@ export class AdminBillingService {
     return this.spoolInvoiceDocument(invoiceRefId, 'void');
   }
 
-  /** Time report PDF of an invoice, rendered by the spooler (the job and its file stay on the Spooler page). */
-  downloadTimeReportPdf(invoiceRefId: string): Observable<Blob> {
-    return this.spoolInvoiceDocument(invoiceRefId, 'time_report');
+  /** Effort report PDF of an invoice, rendered by the spooler (the job and its file stay on the Spooler page). */
+  downloadEffortReportPdf(invoiceRefId: string): Observable<Blob> {
+    return this.spoolInvoiceDocument(invoiceRefId, 'effort_report');
   }
 
   private spoolInvoiceDocument(invoiceRefId: string, variant: InvoiceSpoolDocumentVariant): Observable<Blob> {

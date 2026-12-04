@@ -136,7 +136,7 @@ An unsent invoice or credit note can be delivered on one of three channels:
 
 | Channel  | Invoice endpoint                    | Credit note endpoint                            | What happens                                                                                                                                                |
 | -------- | ----------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `email`  | `POST …/{invoiceRefId}/send`        | `POST …/{invoiceRefId}/send-credit-note`        | Spooled: the PDF is emailed (project invoices with the time report attached)                                                                                |
+| `email`  | `POST …/{invoiceRefId}/send`        | `POST …/{invoiceRefId}/send-credit-note`        | Spooled: the PDF is emailed (project invoices with the effort report attached)                                                                              |
 | `letter` | `POST …/{invoiceRefId}/send-letter` | `POST …/{invoiceRefId}/send-credit-note-letter` | Spooled: the PDF is printed and posted by the tenant's postal provider (see [Postal delivery](./postal-delivery.md)); PAT scope `letters:admin` in addition |
 | `manual` | `POST …/{invoiceRefId}/mark-sent`   | `POST …/{invoiceRefId}/mark-credit-note-sent`   | Nothing is sent: records that the document went out another way (printed and posted by hand, handed over); optional body `{ "sentAt": "<ISO date>" }`       |
 

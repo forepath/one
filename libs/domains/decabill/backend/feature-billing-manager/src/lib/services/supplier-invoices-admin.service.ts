@@ -706,10 +706,12 @@ export class SupplierInvoicesAdminService {
       assetUsefulLifeMonths?: number | null;
       inventoryArticleId?: string | null;
       costCenterId?: string | null;
+      vehicleId?: string | null;
     }>,
     tenantId?: string,
   ): Promise<void> {
     await this.assertCostCenters(tenantId, inputs?.map((input) => input.costCenterId) ?? []);
+    await this.assertVehicles(tenantId, inputs?.map((input) => input.vehicleId) ?? []);
     await this.supplierInvoiceLineItemsRepository.createMany(
       lines.map((line, index) => ({
         ledgerAccountNumber: inputs?.[index]?.ledgerAccountNumber?.trim() || null,
@@ -717,6 +719,7 @@ export class SupplierInvoicesAdminService {
         assetUsefulLifeMonths: inputs?.[index]?.assetUsefulLifeMonths ?? null,
         inventoryArticleId: inputs?.[index]?.inventoryArticleId ?? null,
         costCenterId: inputs?.[index]?.costCenterId ?? null,
+        vehicleId: inputs?.[index]?.vehicleId ?? null,
         invoiceId,
         position: index,
         description: line.description,
@@ -802,6 +805,7 @@ export class SupplierInvoicesAdminService {
       assetUsefulLifeMonths: line.assetUsefulLifeMonths ?? null,
       inventoryArticleId: line.inventoryArticleId ?? null,
       costCenterId: line.costCenterId ?? null,
+      vehicleId: line.vehicleId ?? null,
     };
   }
 
@@ -820,6 +824,24 @@ export class SupplierInvoicesAdminService {
 
     if (found.length !== unique.length) {
       throw new BadRequestException('Unknown cost center');
+    }
+  }
+
+  /** Line vehicles must belong to the supplier's tenant. */
+  private async assertVehicles(tenantId: string | undefined, ids: Array<string | null | undefined>): Promise<void> {
+    const unique = [...new Set(ids.filter((id): id is string => !!id))];
+
+    if (unique.length === 0) {
+      return;
+    }
+
+    const found: Array<{ id: string }> = await this.dataSource.query(
+      `SELECT id FROM billing_vehicles WHERE tenant_id = $1 AND id = ANY($2::uuid[])`,
+      [tenantId ?? getRequiredTenantId(), unique],
+    );
+
+    if (found.length !== unique.length) {
+      throw new BadRequestException('Unknown vehicle');
     }
   }
 }

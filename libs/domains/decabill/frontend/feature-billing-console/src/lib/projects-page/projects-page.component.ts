@@ -4,23 +4,39 @@ import { Router } from '@angular/router';
 import { ProjectsFacade, type ProjectListItem } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
   fpcCopyText,
+  FpcBadgeComponent,
   FpcDataTableComponent,
   FpcEmptyStateComponent,
   FpcPageHeaderComponent,
+  FpcTableCellDirective,
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
 
-import { formatProjectMinutes, formatProjectOpenBillableAmount, formatProjectPricing } from '../billing-status-labels';
+import {
+  formatProjectMinutes,
+  formatProjectOpenBillableAmount,
+  formatProjectPriceLimitBadge,
+  formatProjectPricing,
+  formatProjectUnbilledTravel,
+} from '../billing-status-labels';
 import { dbCopyIdItem, dbOpenItem } from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
 import { projectState } from '../shared/table-states';
+import { VehicleBadgeRowComponent } from '../vehicles/vehicle-badge-row.component';
 
-/** Customer projects: one server-paged table (State · Project · rate · unbilled time · open amount). */
+/** Customer projects: one server-paged table (state, project, pricing, unbilled time and travel, open amount). */
 @Component({
   selector: 'framework-projects-page',
   standalone: true,
-  imports: [FpcDataTableComponent, FpcEmptyStateComponent, FpcPageHeaderComponent],
+  imports: [
+    FpcBadgeComponent,
+    FpcDataTableComponent,
+    FpcEmptyStateComponent,
+    FpcPageHeaderComponent,
+    FpcTableCellDirective,
+    VehicleBadgeRowComponent,
+  ],
   templateUrl: './projects-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./projects-page.component.scss'],
@@ -63,10 +79,17 @@ export class ProjectsPageComponent {
     },
     {
       id: 'unbilled',
-      label: $localize`:@@featureProjects-colUnbilledTime:Unbilled time`,
+      label: $localize`:@@featureProjects-colUnbilledWork:Unbilled work`,
       value: (project) => formatProjectMinutes(project.unbilledMinutes),
       align: 'end',
       priority: 1,
+    },
+    {
+      id: 'unbilledTravel',
+      label: $localize`:@@featureProjects-colUnbilledTravel:Unbilled travel`,
+      value: (project) => formatProjectUnbilledTravel(project),
+      align: 'end',
+      priority: 2,
     },
     {
       id: 'open',
@@ -76,6 +99,10 @@ export class ProjectsPageComponent {
       priority: 2,
     },
   ];
+
+  /** Pricing column: the rate as text, a capped project's limit as a badge next to it (no joined text). */
+  readonly pricing = (project: ProjectListItem): string => formatProjectPricing(project);
+  readonly priceLimit = (project: ProjectListItem): string | null => formatProjectPriceLimitBadge(project);
 
   readonly projectLink = (project: ProjectListItem): string => `/projects/${encodeURIComponent(project.id)}/board`;
   readonly rowMenu = (): FpcMenuItem[] => [dbOpenItem(), dbCopyIdItem()];

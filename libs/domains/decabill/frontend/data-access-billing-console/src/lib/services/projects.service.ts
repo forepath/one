@@ -6,6 +6,7 @@ import { Observable } from 'rxjs';
 
 import type { ListParams } from '../types/billing.types';
 import type {
+  PaginatedProjectTripsResponse,
   PaginatedProjectsResponse,
   ProjectResponse,
   ProjectSummaryResponse,
@@ -45,5 +46,18 @@ export class ProjectsService {
 
   getSummary(projectId: string): Observable<ProjectSummaryResponse> {
     return this.http.get<ProjectSummaryResponse>(`${this.apiUrl}/projects/${projectId}/summary`);
+  }
+
+  /** Business trips (travel) of the project, read-only (no driver, no GPS track). */
+  listTrips(projectId: string, params?: ListParams): Observable<PaginatedProjectTripsResponse> {
+    let httpParams = new HttpParams();
+
+    if (params?.limit != null) httpParams = httpParams.set('limit', String(params.limit));
+
+    if (params?.offset != null) httpParams = httpParams.set('offset', String(params.offset));
+
+    return this.http.get<PaginatedProjectTripsResponse>(`${this.apiUrl}/projects/${projectId}/trips`, {
+      params: httpParams,
+    });
   }
 }

@@ -145,3 +145,26 @@ export function resolveProjectPricing(
 
   return { pricingModel: model, priceLimitNet: limit };
 }
+
+/**
+ * Billable travel of business trips: kilometres × price per km plus hours driven × price per hour. Either price may be
+ * unset (not charged); travel is charged on top of capped / fixed prices (expenses as incurred).
+ */
+export function computeProjectTravelChargeNet(
+  project: { travelPricePerKmNet?: number | string | null; travelPricePerHourNet?: number | string | null },
+  km: number,
+  minutes: number,
+): number {
+  const kmRate = project.travelPricePerKmNet != null ? Number(project.travelPricePerKmNet) : 0;
+  const hourRate = project.travelPricePerHourNet != null ? Number(project.travelPricePerHourNet) : 0;
+
+  return Math.round((km * kmRate + (minutes / 60) * hourRate) * 100) / 100;
+}
+
+/** Whether the project charges travel at all. */
+export function projectChargesTravel(project: {
+  travelPricePerKmNet?: number | string | null;
+  travelPricePerHourNet?: number | string | null;
+}): boolean {
+  return project.travelPricePerKmNet != null || project.travelPricePerHourNet != null;
+}

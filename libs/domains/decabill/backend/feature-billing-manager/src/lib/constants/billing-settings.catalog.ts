@@ -46,6 +46,7 @@ export const BILLING_SETTINGS_CATEGORIES = [
   'datev',
   'accounting',
   'cost_centers',
+  'fleet',
   'price_recalc',
   'provisioning',
   'files',
@@ -271,6 +272,24 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   t('cost_centers', 'BILLING_COST_CENTER_ALLOCATION_AUTO_RUN', 'boolean', { defaultValue: 'false' }),
   g('cost_centers', 'BILLING_COST_CENTER_ALLOCATION_CRON', 'cron', { defaultValue: '30 3 5 * *', ...restart }),
   g('cost_centers', 'BILLING_COST_CENTER_CATCH_UP_INTERVAL_MS', 'duration', { defaultValue: '300000', ...restart }),
+
+  // Fleet (vehicles, logbook, maps)
+  t('fleet', 'BILLING_VEHICLE_TRIP_EDIT_DAYS', 'integer', { min: 0, max: 365, defaultValue: '7' }),
+  t('fleet', 'BILLING_VEHICLE_POSITION_RETENTION_DAYS', 'integer', { min: 0, max: 3650, defaultValue: '30' }),
+  t('fleet', 'BILLING_VEHICLE_LICENCE_CHECK_INTERVAL_MONTHS', 'integer', { min: 1, max: 60, defaultValue: '6' }),
+  t('fleet', 'BILLING_VEHICLE_FUEL_EXPENSE_ACCOUNT', 'string', { maxLength: 16, pattern: '^[A-Za-z0-9._-]{1,16}$' }),
+  g('fleet', 'BILLING_VEHICLE_ATTACHMENT_MAX_BYTES', 'integer', {
+    min: 1024,
+    max: 41943040,
+    defaultValue: '20971520',
+  }),
+  g('fleet', 'BILLING_GEOCODING_ENABLED', 'boolean', { defaultValue: 'true' }),
+  g('fleet', 'BILLING_GEOCODING_URL', 'url', { httpsOnly: true }),
+  g('fleet', 'BILLING_GEOCODING_USER_AGENT', 'string', { maxLength: 200 }),
+  g('fleet', 'BILLING_GEOCODING_EMAIL', 'string', { maxLength: 254 }),
+  g('fleet', 'BILLING_MAP_TILE_URL', 'string', { maxLength: 300, pattern: '^https://[^\\s"\'<>]+$' }),
+  g('fleet', 'BILLING_MAP_ATTRIBUTION', 'string', { maxLength: 300 }),
+  g('fleet', 'BILLING_VEHICLE_REMINDERS_CRON', 'cron', { defaultValue: '15 6 * * *', ...restart }),
 
   // Automatic daily price recalculation
   g('price_recalc', 'BILLING_PRICE_RECALC_ENABLED', 'boolean', { defaultValue: 'true', ...restart }),

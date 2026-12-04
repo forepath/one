@@ -360,16 +360,16 @@ describe('AdminBillingService', () => {
     expect(res).toBe(blob);
   }));
 
-  it('spools the time report pdf of an invoice', fakeAsync(() => {
-    const blob = new Blob(['time-report']);
+  it('spools the effort report pdf of an invoice', fakeAsync(() => {
+    const blob = new Blob(['effort-report']);
     let res: Blob | undefined;
 
-    service.downloadTimeReportPdf('inv-manual-1').subscribe((value) => (res = value));
+    service.downloadEffortReportPdf('inv-manual-1').subscribe((value) => (res = value));
 
     const req = httpMock.expectOne(`${apiUrl}/admin/billing/invoices/inv-manual-1/documents/spool`);
 
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ variant: 'time_report' });
+    expect(req.request.body).toEqual({ variant: 'effort_report' });
     req.flush({ id: 'job-1', status: 'queued', hasFile: false });
     tick(0);
     httpMock

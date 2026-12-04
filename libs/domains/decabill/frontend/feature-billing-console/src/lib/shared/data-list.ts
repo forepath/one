@@ -30,7 +30,7 @@ export const DB_DL_DOWNLOAD = $localize`:@@featureDataList-download:Download`;
 export const DB_DL_DOWNLOAD_PDF = $localize`:@@featureDataList-downloadPdf:Download PDF`;
 /** Structured e-invoice (XRechnung / Peppol / CII XML) next to the PDF. */
 export const DB_DL_EINVOICE_XML = $localize`:@@featureDataList-einvoiceXml:E-invoice (XML)`;
-export const DB_DL_TIME_REPORT = $localize`:@@featureDataList-timeReport:Time report`;
+export const DB_DL_EFFORT_REPORT = $localize`:@@featureDataList-effortReport:Effort report`;
 export const DB_DL_VOID_PDF = $localize`:@@featureDataList-voidPdf:Void PDF`;
 export const DB_DL_CREDIT_NOTE = $localize`:@@featureDataList-creditNote:Credit note`;
 export const DB_DL_ARCHIVE = $localize`:@@featureDataList-archive:Archive`;

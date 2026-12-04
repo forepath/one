@@ -9,9 +9,9 @@ export enum SpoolJobKind {
   INVENTORY_LABELS = 'print.inventory_labels',
   /** Inventory movement document (putaway, transfer, withdrawal, lending) PDF. */
   INVENTORY_MOVEMENT = 'print.inventory_movement',
-  /** Project time report PDF for a period. */
-  PROJECT_TIME_REPORT = 'print.project_time_report',
-  /** Admin copy of an invoice document: invoice PDF, credit note (void document), time report or e-invoice XML. */
+  /** Project effort report PDF for a period. */
+  PROJECT_EFFORT_REPORT = 'print.project_effort_report',
+  /** Admin copy of an invoice document: invoice PDF, credit note (void document), effort report or e-invoice XML. */
   INVOICE_DOCUMENT = 'print.invoice_document',
   /** Dunning notice PDF. */
   DUNNING_NOTICE = 'print.dunning_notice',
@@ -33,6 +33,12 @@ export enum SpoolJobKind {
   ACCOUNTING_IMPORT_FILE = 'print.accounting_import_file',
   /** Cost center journal CSV; archived in the file explorer. */
   COST_CENTER_JOURNAL = 'export.cost_center_journal',
+  /** Yearly vehicle logbook PDF; archived in the file explorer (`vehicles/reports`). */
+  VEHICLE_LOGBOOK = 'print.vehicle_logbook',
+  /** Vehicle accident report PDF; archived in the file explorer (`vehicles/reports`). */
+  VEHICLE_ACCIDENT_REPORT = 'print.vehicle_accident_report',
+  /** Stored fleet photo / document (accident photos, receipts, workshop reports). */
+  VEHICLE_ATTACHMENT = 'print.vehicle_attachment',
 }
 
 export const SPOOL_JOB_KINDS = Object.values(SpoolJobKind);

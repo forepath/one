@@ -107,6 +107,8 @@ describe('AccountingCatchUpService', () => {
       supplierInvoicesIssued: 1,
       supplierInvoicesVoided: 1,
       settlements: 2,
+      vehicleFuelEntries: 0,
+      vehicleFuelEntriesVoided: 0,
       retriedIssues: 0,
     });
     expect(posting.onInvoiceIssued.mock.calls).toEqual([
@@ -129,7 +131,7 @@ describe('AccountingCatchUpService', () => {
       .map((c) => ({ sql: String(c[0]), params: c[1] }))
       .filter((q) => !q.sql.includes('billing_accounting_posting_issues'));
 
-    expect(selects).toHaveLength(6);
+    expect(selects).toHaveLength(8);
 
     for (const { sql, params } of selects) {
       // Start date plus the accounting timezone: documents are compared by their local booking date.

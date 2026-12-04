@@ -60,7 +60,6 @@ export function fpcClampMenuPosition(
         [attr.aria-label]="ariaLabel()"
         [style.left.px]="placed().x"
         [style.top.px]="placed().y"
-        (keydown)="onKeydown($event)"
         data-testid="fpc-context-menu"
       >
         @for (item of items(); track item.id; let first = $first) {
@@ -117,7 +116,20 @@ export class FpcContextMenuComponent {
   });
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.portal.dispose());
+    const view = inject(DOCUMENT).defaultView;
+    // Keys of the open menu are taken in the window capture phase: Bootstrap's dropdown data API listens on the
+    // document (capture) for `.dropdown-menu` and throws for a menu without a `data-bs-toggle` (Escape / arrows).
+    const onKey = (event: KeyboardEvent): void => {
+      const element = this.menu()?.nativeElement;
+
+      if (element?.contains(event.target as Node)) this.onKeydown(event);
+    };
+
+    view?.addEventListener('keydown', onKey, true);
+    inject(DestroyRef).onDestroy(() => {
+      view?.removeEventListener('keydown', onKey, true);
+      this.portal.dispose();
+    });
     afterRenderEffect(() => {
       const element = this.menu()?.nativeElement;
 
@@ -159,6 +171,9 @@ export class FpcContextMenuComponent {
   protected onKeydown(event: KeyboardEvent): void {
     const buttons = this.buttons();
     const index = buttons.indexOf(event.target as HTMLButtonElement);
+
+    // Handled keys stop here (see the constructor): nothing below the window sees them.
+    if (['ArrowDown', 'ArrowUp', 'Home', 'End', 'Escape', 'Tab'].includes(event.key)) event.stopPropagation();
 
     switch (event.key) {
       case 'ArrowDown':

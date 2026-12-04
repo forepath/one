@@ -25,6 +25,7 @@ import {
   selectCustomerProjects,
   selectProjectSummary,
   selectProjectsBilling,
+  selectProjectsLastBillResult,
   selectProjectsCatalogSummary,
   selectProjectsCatalogSummaryLoading,
   selectProjectsCreating,
@@ -58,6 +59,8 @@ export class ProjectsFacade {
   readonly updating$ = this.store.select(selectProjectsUpdating);
   readonly deleting$ = this.store.select(selectProjectsDeleting);
   readonly billing$ = this.store.select(selectProjectsBilling);
+  /** Result of the last successful bill effort run (null until billed, reset when another project loads). */
+  readonly lastBillResult$ = this.store.select(selectProjectsLastBillResult);
   readonly error$ = this.store.select(selectProjectsError);
   readonly total$ = this.store.select(selectProjectsTotal);
   readonly page$ = this.store.select(selectProjectsPage);

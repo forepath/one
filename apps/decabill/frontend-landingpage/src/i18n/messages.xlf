@@ -162,7 +162,7 @@
         <source>Can we integrate ordering, subscriptions, invoices, and admin flows via documented APIs, not screen-scraping?</source>
         </trans-unit>
       <trans-unit id="featureDecabillComparison-matrixDim14" datatype="html">
-        <source>Offers, projects, and time billing</source>
+        <source>Offers, projects, time and travel billing</source>
         </trans-unit>
       <trans-unit id="featureDecabillComparison-matrixQ14" datatype="html">
         <source>Can an accepted quote become the subscription, project, and invoice it describes, with time billed hourly, capped, or at a fixed price?</source>
@@ -207,7 +207,7 @@
         <source>OpenAPI-described REST API for customers, subscriptions, invoices, and admin workflows enables deep integration without scraping UIs.</source>
         </trans-unit>
       <trans-unit id="featureDecabillComparison-decabillT14" datatype="html">
-        <source>Numbered offers customers accept online turn into subscriptions, projects, and invoices. Projects track tickets and time with hourly, capped, or fixed pricing.</source>
+        <source>Numbered offers customers accept online turn into subscriptions, projects, and invoices. Projects track tickets and time with hourly, capped, or fixed pricing, and bill business trips from the tax-compliant vehicle logbook per kilometre and hour driven.</source>
         </trans-unit>
       <trans-unit id="featureDecabillComparison-whmcsT1" datatype="html">
         <source>Optimized for classic hosting, domains, and add-ons. SaaS and project or service billing require custom products and workflows rather than a unified model.</source>
@@ -828,7 +828,7 @@
         <source> Everything after the sale, in one back office </source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-backOfficeLead" datatype="html">
-        <source> Selling is only half the work. Decabill runs offers, projects, stock, letters, and supplier bills on the same records, so nothing is re-typed between tools. </source>
+        <source> Selling is only half the work. Decabill runs offers, projects, stock, vehicles, letters, and supplier bills on the same records, so nothing is re-typed between tools. </source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-backOfficeTile1Title" datatype="html">
         <source>Offers customers accept</source>
@@ -840,7 +840,7 @@
         <source> Projects with a price cap </source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-backOfficeTile2Desc" datatype="html">
-        <source> Track milestones, tickets, and time on a live board and bill hourly, up to a cap, or at a fixed price </source>
+        <source> Track milestones, tickets, time, and logbook trips on a live board and bill hourly, up to a cap, or at a fixed price, with travel per kilometre and hour driven </source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-backOfficeTile3Title" datatype="html">
         <source> Letters without a print room </source>
@@ -864,7 +864,7 @@
         <source>Documents in your brand</source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-backOfficeTile6Desc" datatype="html">
-        <source> Your logo and brand color on invoices, offers, time reports, and inventory documents </source>
+        <source> Your logo and brand color on invoices, offers, effort reports, and inventory documents </source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-complianceTitle" datatype="html">
         <source>Compliance by design</source>

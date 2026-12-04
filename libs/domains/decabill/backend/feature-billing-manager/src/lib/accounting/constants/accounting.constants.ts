@@ -61,6 +61,8 @@ export enum AccountingAccountRole {
   DUNNING_CHARGES_INCOME = 'dunning_charges_income',
   /** Commission retained by collection agencies. */
   COLLECTION_COSTS = 'collection_costs',
+  /** Running vehicle costs (fuel, charging) of fleet fuel entries without a supplier invoice. */
+  VEHICLE_COSTS = 'vehicle_costs',
   INVENTORY = 'inventory',
   COST_OF_GOODS_SOLD = 'cost_of_goods_sold',
   FIXED_ASSETS = 'fixed_assets',
@@ -81,6 +83,14 @@ export enum AccountingAccountRole {
   OPENING_BALANCE_RECEIVABLES = 'opening_balance_receivables',
   OPENING_BALANCE_PAYABLES = 'opening_balance_payables',
 }
+
+/**
+ * Roles a chart template may leave out: postings fall back to another account when the chart has none (vehicle costs →
+ * the default expense account). Templates provide them only where a national standard account exists (DE SKR03/04).
+ */
+export const OPTIONAL_ACCOUNT_ROLES: ReadonlySet<AccountingAccountRole> = new Set([
+  AccountingAccountRole.VEHICLE_COSTS,
+]);
 
 export enum AccountingMethod {
   /** Double entry with balance sheet and P&L (HGB Bilanz, PCG, IFRS …). */
@@ -135,6 +145,8 @@ export enum JournalSourceType {
   OPENING_BALANCE = 'opening_balance',
   /** Collection case events (agency commission on payouts). */
   COLLECTION_EVENT = 'collection_event',
+  /** Fleet fuel / charging entries paid in cash, by bank or privately (not covered by a supplier invoice). */
+  VEHICLE_FUEL = 'vehicle_fuel',
 }
 
 export enum JournalLinkType {
@@ -155,6 +167,9 @@ export enum JournalLinkType {
   STORED_FILE = 'stored_file',
   VAT_RETURN = 'vat_return',
   JOURNAL_ENTRY = 'journal_entry',
+  VEHICLE = 'vehicle',
+  VEHICLE_FUEL_ENTRY = 'vehicle_fuel_entry',
+  VEHICLE_ACCIDENT = 'vehicle_accident',
 }
 
 export const JOURNAL_LINK_TYPES = Object.values(JournalLinkType);

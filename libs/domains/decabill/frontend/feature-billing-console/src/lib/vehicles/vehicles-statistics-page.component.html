@@ -1,0 +1,100 @@
+<div class="accounting-page border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="vehicles-statistics-page">
+  <fpc-page-header [title]="pageTitle">
+    <framework-vehicles-tenant-switch fpcPageHeaderContext />
+  </fpc-page-header>
+  <framework-vehicles-nav active="statistics" />
+  <framework-vehicles-summary />
+  <framework-fx-notice [unconverted]="statistics().data?.unconverted" />
+
+  <fpc-list-toolbar
+    [open]="!filtersCollapsed()"
+    (openChange)="filtersCollapsed.set(!$event)"
+    [title]="filtersPanelTitle"
+    [activeCount]="activeFilterCount()"
+    (applied)="filterState.apply()"
+    (cleared)="onReset()"
+  >
+    <span fpcListToolbarLead class="small text-body-secondary text-truncate">{{ scopeLabel() }}</span>
+    <fpc-form-field forId="vehiclesStatsFrom" i18n-label="@@featureVehicles-from" label="From">
+      <fpc-form-control
+        controlId="vehiclesStatsFrom"
+        inputType="date"
+        [ngModel]="filterState.draft().from"
+        (ngModelChange)="filterState.patch({ from: $event })"
+        name="vehiclesStatsFrom"
+      />
+    </fpc-form-field>
+    <fpc-form-field forId="vehiclesStatsTo" i18n-label="@@featureVehicles-to" label="To">
+      <fpc-form-control
+        controlId="vehiclesStatsTo"
+        inputType="date"
+        [ngModel]="filterState.draft().to"
+        (ngModelChange)="filterState.patch({ to: $event })"
+        name="vehiclesStatsTo"
+      />
+    </fpc-form-field>
+    <fpc-form-field forId="vehiclesStatsVehicle" i18n-label="@@featureVehiclesTrip-vehicle" label="Vehicle">
+      <framework-vehicle-select
+        inputId="vehiclesStatsVehicle"
+        [vehicleId]="filterState.draft().vehicleId || null"
+        (vehicleIdChange)="filterState.patch({ vehicleId: $event ?? '' })"
+        [viewTenantId]="viewTenantId()"
+      />
+    </fpc-form-field>
+  </fpc-list-toolbar>
+
+  @if (statistics().error; as error) {
+    <fpc-alert [flush]="true" variant="danger" [message]="error" />
+  }
+
+  <div class="accounting-scroll">
+    <fpc-panel-grid [columns]="3" data-testid="vehicles-statistics-grid">
+      <fpc-panel [title]="kpiTitle">
+        <fpc-key-value-list [items]="kpiItems()" [columns]="1" />
+      </fpc-panel>
+      <fpc-panel [title]="distanceTitle" [span]="2">
+        <framework-cost-center-chart [loading]="loading()" [chart]="distanceChart()" [emptyMessage]="noDataLabel" />
+      </fpc-panel>
+
+      <fpc-panel [title]="tripTypeTitle">
+        <framework-cost-center-chart [loading]="loading()" [chart]="tripTypeChart()" [emptyMessage]="noDataLabel" />
+      </fpc-panel>
+      <fpc-panel [title]="costTitle" [span]="2">
+        <framework-cost-center-chart [loading]="loading()" [chart]="costChart()" [emptyMessage]="noDataLabel" />
+      </fpc-panel>
+
+      <fpc-panel [title]="byVehicleTitle" [span]="aggregate() ? 2 : 3">
+        <fpc-data-table
+          [ariaLabel]="byVehicleTitle"
+          [columns]="byVehicleColumns"
+          [rows]="byVehicleRows()"
+          [searchable]="false"
+          [loading]="loading()"
+          nested
+          emptyIcon="truck"
+          (rowActivate)="openVehicle($event)"
+          persistKey="decabill-vehicles-statistics-by-vehicle"
+          data-testid="vehicles-statistics-by-vehicle"
+        >
+          <span fpcDataTableEmpty>{{ noDataLabel }}</span>
+        </fpc-data-table>
+      </fpc-panel>
+      @if (aggregate()) {
+        <fpc-panel [title]="byTenantTitle">
+          <fpc-data-table
+            [ariaLabel]="byTenantTitle"
+            [columns]="byTenantColumns"
+            [rows]="byTenantRows()"
+            [searchable]="false"
+            [loading]="loading()"
+            nested
+            emptyIcon="buildings"
+            persistKey="decabill-vehicles-statistics-by-tenant"
+          >
+            <span fpcDataTableEmpty>{{ noDataLabel }}</span>
+          </fpc-data-table>
+        </fpc-panel>
+      }
+    </fpc-panel-grid>
+  </div>
+</div>

@@ -5,6 +5,7 @@ import { DeliverableDocumentType, DocumentDeliveryChannel } from '../../constant
 import { TaxCategory } from '../../constants/tax-category.constants';
 import { shouldNotify } from '../../dto/document-delivery.dto';
 import { BillingEmailPublisher } from '../../email/billing-email.publisher';
+import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { SubscriptionsRepository } from '../../repositories/subscriptions.repository';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
@@ -23,18 +24,19 @@ import type { ProjectTimeEntryEntity } from '../entities/project-time-entry.enti
 import type { ProjectEntity } from '../entities/project.entity';
 import { ProjectPricingModel } from '../entities/project.enums';
 import { ProjectTimeEntriesRepository } from '../repositories/project-time-entries.repository';
-import { ProjectsRepository } from '../repositories/projects.repository';
+import { ProjectsRepository, type ProjectTravelTripRow } from '../repositories/projects.repository';
 import { withProjectBillTimeLock } from '../utils/project-bill-time-lock.util';
 import { resolveProjectBillTimeRange } from '../utils/project-bill-time-range.utils';
+import { formatProjectEffortReportRange } from '../utils/project-effort-report-format.util';
 import {
   computeProjectTimeCharge,
+  projectChargesTravel,
   toProjectPricingTerms,
   type ProjectTimeCharge,
 } from '../utils/project-pricing.utils';
-import { formatProjectTimeReportRange } from '../utils/project-time-report-format.util';
 
 import { ProjectBoardSummaryService } from './project-board-summary.service';
-import { ProjectTimeReportService } from './project-time-report.service';
+import { ProjectEffortReportService } from './project-effort-report.service';
 
 /** Without the injected service (unit tests) limits compare unconverted amounts. */
 const UNCONVERTED_LIMITS = new EurLimitService();
@@ -55,20 +57,27 @@ export class ProjectBillingService {
     private readonly invoiceTaxContextService: InvoiceTaxContextService,
     private readonly auditLog: BillingAuditLogService,
     private readonly projectBoardSummary: ProjectBoardSummaryService,
-    private readonly projectTimeReportService: ProjectTimeReportService,
+    private readonly projectEffortReportService: ProjectEffortReportService,
     @Optional() private readonly preferredLetter?: PreferredLetterService,
     @Optional() private readonly eurLimits?: EurLimitService,
+    @Optional() private readonly notifications?: BillingNotificationPublisher,
   ) {}
 
   async getUnbilledTimeBounds(projectId: string): Promise<ProjectUnbilledTimeBoundsDto> {
-    await this.projectsRepository.findByIdOrThrow(projectId);
-
+    const project = await this.projectsRepository.findByIdOrThrow(projectId);
     const bounds = await this.timeEntriesRepository.findUnbilledTimeBounds(projectId);
+    const travel =
+      projectChargesTravel(project) && typeof this.projectsRepository.unbilledTravelBounds === 'function'
+        ? await this.projectsRepository.unbilledTravelBounds(projectId)
+        : { from: null, to: null, count: 0 };
+    const min = (a?: Date | null, b?: Date | null) => (!a ? (b ?? null) : !b ? a : a < b ? a : b);
+    const max = (a?: Date | null, b?: Date | null) => (!a ? (b ?? null) : !b ? a : a > b ? a : b);
 
     return {
-      from: bounds.from,
-      to: bounds.to,
+      from: min(bounds.from, travel.from),
+      to: max(bounds.to, travel.to),
       entryCount: bounds.entryCount,
+      tripCount: travel.count,
     };
   }
 
@@ -108,24 +117,43 @@ export class ProjectBillingService {
   ): Promise<BillProjectTimeResponseDto> {
     // Re-read inside the lock: the billed amount drives the cap / fixed-price remainder.
     const lockedProject = await this.projectsRepository.findByIdOrThrow(projectId);
-    const entries = await this.dataSource.transaction((manager) =>
-      this.timeEntriesRepository.findUnbilledByProjectInRangeForUpdate(projectId, from, to, manager),
-    );
+    const includeTime = dto.includeTime !== false;
+    // Travel is billed only when the project charges it (price per km and / or per hour driven).
+    const includeTravel =
+      dto.includeTravel !== false &&
+      projectChargesTravel(lockedProject) &&
+      typeof this.projectsRepository.findUnbilledTripsInRangeForUpdate === 'function';
+    const { entries, trips } = await this.dataSource.transaction(async (manager) => ({
+      entries: includeTime
+        ? await this.timeEntriesRepository.findUnbilledByProjectInRangeForUpdate(projectId, from, to, manager)
+        : [],
+      trips: includeTravel
+        ? await this.projectsRepository.findUnbilledTripsInRangeForUpdate(projectId, from, to, manager)
+        : [],
+    }));
 
-    if (entries.length === 0) {
-      throw new BadRequestException('No unbilled time entries in range');
+    if (entries.length === 0 && trips.length === 0) {
+      throw new BadRequestException(
+        includeTravel ? 'No unbilled time entries or trips in range' : 'No unbilled time entries in range',
+      );
     }
 
     const billedMinutes = entries.reduce((sum, e) => sum + e.durationMinutes, 0);
     const charge = computeProjectTimeCharge(toProjectPricingTerms(lockedProject), billedMinutes, dto.amountNet);
     const customLineInputs = mapManualInvoiceLineItemsToInputs(dto.lineItems ?? []);
-    const timeLine = buildProjectTimeLineInput(lockedProject, charge, billedMinutes, from, to);
+    const timeLine =
+      entries.length > 0 ? buildProjectTimeLineInput(lockedProject, charge, billedMinutes, from, to) : null;
+    const travel = buildProjectTravelLines(lockedProject, trips, from, to);
 
-    if (!timeLine && customLineInputs.length === 0) {
+    if (!timeLine && customLineInputs.length === 0 && travel.lines.length === 0) {
+      if (entries.length === 0) {
+        throw new BadRequestException('No billable effort in range');
+      }
+
       return await this.coverEntriesByExhaustedPriceLimit(lockedProject, adminUserId, entries, billedMinutes, from, to);
     }
 
-    const lineInputs = [...(timeLine ? [timeLine] : []), ...customLineInputs];
+    const lineInputs = [...(timeLine ? [timeLine] : []), ...travel.lines, ...customLineInputs];
     const taxContext = await this.invoiceTaxContextService.resolveForUser(project.userId);
     const totals = this.taxCalculationService.computeLines(lineInputs, {
       taxTreatment: taxContext.treatment,
@@ -164,8 +192,19 @@ export class ProjectBillingService {
       issued.id,
       billedAt,
     );
+    const markedTrips =
+      trips.length > 0
+        ? await this.projectsRepository.markTripsBilled(
+            projectId,
+            travel.perTrip,
+            issued.id,
+            billedAt,
+            travel.kmRateNet,
+            travel.hourRateNet,
+          )
+        : 0;
 
-    if (markedCount !== entries.length) {
+    if (markedCount !== entries.length || markedTrips !== trips.length) {
       await this.invoiceService.voidInvoice(
         issued.id,
         issued.subscriptionId,
@@ -175,35 +214,42 @@ export class ProjectBillingService {
       );
 
       throw new ConflictException(
-        'Time entries were billed concurrently; the duplicate invoice was voided automatically',
+        'Time entries or trips were billed concurrently; the duplicate invoice was voided automatically',
       );
     }
 
     const timeAmountNet = timeLine ? Number(totals.lines[0]?.lineNet ?? 0) : 0;
+    const travelAmountNet = totals.lines
+      .slice(timeLine ? 1 : 0, (timeLine ? 1 : 0) + travel.lines.length)
+      .reduce((sum, line) => sum + Number(line.lineNet ?? 0), 0);
 
     if (timeAmountNet > 0) {
       await this.projectsRepository.incrementBilledAmountNet(projectId, timeAmountNet);
     }
 
-    const timeReportStorageKey = await this.projectTimeReportService.generateAndStoreForBilling(
+    const effortReportStorageKey = await this.projectEffortReportService.generateAndStoreForBilling(
       issued,
       project,
       entries,
       from,
       to,
+      trips,
     );
-    const issuedWithTimeReport = await this.invoicesRepository.update(issued.id, { timeReportStorageKey });
+    const issuedWithEffortReport = await this.invoicesRepository.update(issued.id, { effortReportStorageKey });
 
-    if (!issuedWithTimeReport.pdfStorageKey) {
+    if (!issuedWithEffortReport.pdfStorageKey) {
       throw new BadRequestException('Issued invoice is missing PDF storage key');
     }
 
-    // One email with the invoice and its time report, unless the admin bills silently (send later from the invoice).
+    // One email with the invoice and its effort report, unless the admin bills silently (send later from the invoice).
     const notifyCustomer = shouldNotify(dto.notifyCustomer);
 
     if (
       notifyCustomer &&
-      (await this.billingEmailPublisher.publishInvoiceIssued(issuedWithTimeReport, issuedWithTimeReport.pdfStorageKey))
+      (await this.billingEmailPublisher.publishInvoiceIssued(
+        issuedWithEffortReport,
+        issuedWithEffortReport.pdfStorageKey,
+      ))
     ) {
       await this.invoicesRepository.update(issued.id, { sentAt: new Date(), sentVia: DocumentDeliveryChannel.EMAIL });
     }
@@ -222,7 +268,7 @@ export class ProjectBillingService {
     await this.auditLog.log({
       process: 'project.bill_time',
       level: 'info',
-      message: 'Admin billed project time',
+      message: trips.length > 0 ? 'Admin billed project effort (time and travel)' : 'Admin billed project time',
       invoiceId: issued.id,
       userId: project.userId,
       context: {
@@ -238,17 +284,44 @@ export class ProjectBillingService {
         subscriptionId: dto.subscriptionId,
         customLineItemCount: customLineInputs.length,
         notifyCustomer,
+        billedTripCount: trips.length,
+        travelKm: travel.km,
+        travelMinutes: travel.minutes,
+        travelAmountNet,
       },
     });
 
     await this.projectBoardSummary.emitSummaryChanged(project);
 
-    return {
+    const result = {
       invoiceId: issued.id,
       invoiceNumber: issued.invoiceNumber,
       billedMinutes,
       amountNet: totals.subtotalNet,
+      billedTripCount: trips.length,
+      travelKm: travel.km,
+      travelMinutes: travel.minutes,
+      travelAmountNet: Math.round(travelAmountNet * 100) / 100,
     };
+
+    try {
+      this.notifications?.publish(
+        'project.effort_billed',
+        {
+          projectId,
+          ...result,
+          timeAmountNet,
+          currency: project.currency,
+          from: from.toISOString(),
+          to: to.toISOString(),
+        },
+        project.userId,
+      );
+    } catch {
+      // Webhooks are best effort.
+    }
+
+    return result;
   }
 
   /**
@@ -305,7 +378,7 @@ function buildProjectTimeLineInput(
   from: Date,
   to: Date,
 ): LineItemInput | null {
-  const label = `${project.name} (${formatProjectTimeReportRange(from, to)})`;
+  const label = `${project.name} (${formatProjectEffortReportRange(from, to)})`;
   const hours = billedMinutes / 60;
   const model = project.pricingModel ?? ProjectPricingModel.HOURLY;
 
@@ -330,5 +403,64 @@ function buildProjectTimeLineInput(
     quantity: 1,
     unitPriceNet: charge.amountNet,
     taxCategory: TaxCategory.STANDARD,
+  };
+}
+
+export interface ProjectTravelBilling {
+  lines: LineItemInput[];
+  perTrip: Array<{ id: string; amountNet: number }>;
+  km: number;
+  minutes: number;
+  kmRateNet: number | null;
+  hourRateNet: number | null;
+}
+
+/**
+ * Travel lines of a bill effort run: kilometres × price per km and hours driven × price per hour (each only when the
+ * price is set and the quantity is positive). Charged on top of capped / fixed prices. Each trip keeps its share.
+ */
+export function buildProjectTravelLines(
+  project: ProjectEntity,
+  trips: ProjectTravelTripRow[],
+  from: Date,
+  to: Date,
+): ProjectTravelBilling {
+  const kmRateNet = project.travelPricePerKmNet != null ? Number(project.travelPricePerKmNet) : null;
+  const hourRateNet = project.travelPricePerHourNet != null ? Number(project.travelPricePerHourNet) : null;
+  const km = trips.reduce((sum, trip) => sum + trip.distanceKm, 0);
+  const minutes = trips.reduce((sum, trip) => sum + trip.durationMinutes, 0);
+  const label = `${project.name} (${formatProjectEffortReportRange(from, to)})`;
+  const count = `${trips.length} trip${trips.length === 1 ? '' : 's'}`;
+  const lines: LineItemInput[] = [];
+
+  if (trips.length > 0 && kmRateNet !== null && km > 0) {
+    lines.push({
+      description: `Travel distance ${label}: ${count}, km`,
+      quantity: km,
+      unitPriceNet: kmRateNet,
+      taxCategory: TaxCategory.STANDARD,
+    });
+  }
+
+  if (trips.length > 0 && hourRateNet !== null && minutes > 0) {
+    lines.push({
+      description: `Travel time ${label}: ${count}, hours driven`,
+      quantity: Math.round((minutes / 60) * 10_000) / 10_000,
+      unitPriceNet: hourRateNet,
+      taxCategory: TaxCategory.STANDARD,
+    });
+  }
+
+  return {
+    lines,
+    perTrip: trips.map((trip) => ({
+      id: trip.id,
+      amountNet:
+        Math.round((trip.distanceKm * (kmRateNet ?? 0) + (trip.durationMinutes / 60) * (hourRateNet ?? 0)) * 100) / 100,
+    })),
+    km,
+    minutes,
+    kmRateNet,
+    hourRateNet,
   };
 }

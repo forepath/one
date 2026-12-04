@@ -15,7 +15,7 @@ import { resolveCountryDisplayName } from '../utils/country-display-name.util';
 import type { PostalLetterRecipient } from './postal-provider.interface';
 
 export interface BuildPostalLetterParams {
-  /** The document first, then attachments printed with it (e.g. the time report of a project invoice). */
+  /** The document first, then attachments printed with it (e.g. the effort report of a project invoice). */
   documents: Buffer[];
   recipient: PostalLetterRecipient;
   issuer: BillingIssuerConfig;
