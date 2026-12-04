@@ -1,6 +1,9 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../constants/document-delivery.constants';
+import { OPEN_OVERDUE_INVOICE_STATUSES } from '../constants/invoice-status.constants';
+import type { DunningNoticeEntity } from '../dunning/entities/dunning-notice.entity';
+import { DunningNoticesRepository } from '../dunning/repositories/dunning.repositories';
 import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import type { OfferEntity } from '../offers/entities/offer.entity';
@@ -38,6 +41,7 @@ const TITLES: Record<DeliverableDocumentType, string> = {
   [DeliverableDocumentType.INVOICE]: 'Invoice',
   [DeliverableDocumentType.CREDIT_NOTE]: 'Credit note',
   [DeliverableDocumentType.OFFER]: 'Offer',
+  [DeliverableDocumentType.DUNNING_NOTICE]: 'Dunning notice',
 };
 
 /**
@@ -56,6 +60,7 @@ export class DocumentDeliveryService {
     private readonly offerArchiveService: OfferArchiveService,
     private readonly billingEmailPublisher: BillingEmailPublisher,
     private readonly postalLetterService: PostalLetterService,
+    private readonly dunningNoticesRepository: DunningNoticesRepository,
   ) {}
 
   async spoolInvoice(
@@ -121,6 +126,44 @@ export class DocumentDeliveryService {
     return { offer: await this.offersRepository.findByIdOrThrow(offerId), job };
   }
 
+  async spoolDunningNotice(
+    noticeId: string,
+    channel: SpooledDeliveryChannel,
+    adminUserId?: string,
+  ): Promise<{ notice: DunningNoticeEntity; job: SpoolJobEntity }> {
+    const notice = await this.dunningNoticesRepository.findById(noticeId);
+
+    if (!notice) {
+      throw new NotFoundException('Dunning notice not found');
+    }
+
+    await this.assertDunningNoticeSendable(notice);
+    await this.assertChannelReady(channel, notice.userId);
+
+    const job = await this.claimAndSpool({
+      documentType: DeliverableDocumentType.DUNNING_NOTICE,
+      documentId: notice.id,
+      documentNumber: notice.number,
+      channel,
+      adminUserId,
+    });
+
+    return { notice: (await this.dunningNoticesRepository.findById(noticeId)) ?? notice, job };
+  }
+
+  /** A notice is sent once, and only while its invoice is still open (a paid invoice needs no reminder). */
+  async assertDunningNoticeSendable(notice: DunningNoticeEntity): Promise<void> {
+    if (notice.sentAt) {
+      throw new BadRequestException('Dunning notice has already been sent');
+    }
+
+    const invoice = await this.invoicesRepository.findByIdOrThrow(notice.invoiceId);
+
+    if (!OPEN_OVERDUE_INVOICE_STATUSES.includes(invoice.status) || Number(invoice.balanceDue) <= 0.005) {
+      throw new BadRequestException('The invoice has been settled; the notice is no longer sent');
+    }
+  }
+
   /**
    * Claims a document for a (new) delivery; resolves `false` when it was sent meanwhile. Used when a failed send job
    * is retried.
@@ -138,6 +181,8 @@ export class DocumentDeliveryService {
         return await this.invoicesRepository.claimDelivery(documentId, 'voidDocumentSentAt', at, channel);
       case DeliverableDocumentType.OFFER:
         return await this.offersRepository.claimSent(documentId, at, channel);
+      case DeliverableDocumentType.DUNNING_NOTICE:
+        return await this.dunningNoticesRepository.claimDelivery(documentId, at, channel);
     }
   }
 
@@ -150,6 +195,8 @@ export class DocumentDeliveryService {
         return await this.invoicesRepository.releaseDelivery(documentId, 'voidDocumentSentAt', at);
       case DeliverableDocumentType.OFFER:
         return await this.offersRepository.releaseSent(documentId, at);
+      case DeliverableDocumentType.DUNNING_NOTICE:
+        return await this.dunningNoticesRepository.releaseDelivery(documentId, at);
     }
   }
 

@@ -3,7 +3,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import type { ProvisioningCredentials } from '../utils/provider-env-defaults.utils';
 import type { ServerInfo } from '../utils/provisioning.utils';
 
-import type { ProviderChangeServerTypeOptions } from './provider-module-registry.service';
+import type { ProviderChangeServerTypeOptions, ProviderSuspensionState } from './provider-module-registry.service';
 import { ProviderModuleRegistryService } from './provider-module-registry.service';
 
 const DIGITALOCEAN_PUBLIC_IP_POLL_INTERVAL_MS = 2000;
@@ -133,6 +133,34 @@ export class ProvisioningDispatchService {
     const restartServer = this.requireHook(provider, 'restartServer');
 
     await restartServer(serverId, credentials);
+  }
+
+  /** Whether the provider can suspend services itself (otherwise a suspension only blocks customer actions). */
+  supportsSuspension(provider: string): boolean {
+    const module = this.providerModuleRegistry.get(provider?.trim());
+
+    return typeof module?.suspendServer === 'function' && typeof module?.unsuspendServer === 'function';
+  }
+
+  async suspendServer(
+    provider: string,
+    serverId: string,
+    credentials?: ProvisioningCredentials,
+  ): Promise<ProviderSuspensionState> {
+    const suspendServer = this.requireHook(provider, 'suspendServer');
+
+    return (await suspendServer(serverId, credentials)) ?? {};
+  }
+
+  async unsuspendServer(
+    provider: string,
+    serverId: string,
+    state: ProviderSuspensionState,
+    credentials?: ProvisioningCredentials,
+  ): Promise<void> {
+    const unsuspendServer = this.requireHook(provider, 'unsuspendServer');
+
+    await unsuspendServer(serverId, state, credentials);
   }
 
   async changeServerType(

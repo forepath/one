@@ -127,13 +127,13 @@ export class InvoicePdfTemplateService {
     };
   }
 
-  private resolveBranding(withLogo: boolean): BillingDocumentBranding {
+  resolveBranding(withLogo: boolean): BillingDocumentBranding {
     const branding = this.brandingConfig?.getBranding() ?? DEFAULT_DOCUMENT_BRANDING;
 
     return withLogo ? branding : { accentColor: branding.accentColor };
   }
 
-  private buildIssuerAddress(issuer: BillingIssuerConfig): InvoicePdfAddressView {
+  buildIssuerAddress(issuer: BillingIssuerConfig): InvoicePdfAddressView {
     const countryLine = resolveCountryDisplayName(issuer.country);
     const lines = [
       `${issuer.addressLine1}`,
@@ -150,7 +150,7 @@ export class InvoicePdfTemplateService {
     };
   }
 
-  private buildBuyerAddress(buyer: CustomerProfileEntity, invoice?: InvoiceEntity): InvoicePdfAddressView {
+  buildBuyerAddress(buyer: CustomerProfileEntity, invoice?: InvoiceEntity): InvoicePdfAddressView {
     const name =
       buyer.company?.trim() || [buyer.firstName, buyer.lastName].filter(Boolean).join(' ').trim() || 'Customer';
     const lines: string[] = [];
@@ -183,7 +183,7 @@ export class InvoicePdfTemplateService {
     };
   }
 
-  private buildPaymentDetails(issuer: BillingIssuerConfig): InvoicePdfPaymentDetailsView | undefined {
+  buildPaymentDetails(issuer: BillingIssuerConfig): InvoicePdfPaymentDetailsView | undefined {
     const bank = issuer.bank?.trim();
     const iban = issuer.iban?.trim();
     const bic = issuer.bic?.trim();

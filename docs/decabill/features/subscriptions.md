@@ -45,6 +45,7 @@ Capacity was unavailable at order time or provisioning failed with `autoBackorde
 1. Authenticated user in the current tenant
 2. Complete customer billing profile (name, email, address, city, country)
 3. Active service plan selected
+4. No dunning order block: with `DUNNING_ORDER_BLOCK_THRESHOLD` set, customers with an invoice at that dunning level or higher (or in collection) get 403 on `POST /subscriptions`, configuration changes and offer acceptance until the invoice is settled; admin flows are not affected (see [Dunning and collection](./dunning.md#order-block-and-service-suspension))
 
 ### Order Flow
 
@@ -98,6 +99,8 @@ See **[CloudInit Configs](./cloud-init-configs.md)**.
 
 - `POST /subscriptions/{subscriptionId}/cancel` - Schedule cancellation at period end or immediately per plan rules. Advance-billed plans (`billInAdvance`) always defer to period end. Emits `subscription.cancel_scheduled` (not final `subscription.canceled`).
 - `POST /subscriptions/{subscriptionId}/resume` - Reverse a pending cancel before `effective_at`
+
+While any service of the subscription is [suspended](./service-details.md#suspension), customers cannot resume a scheduled cancellation or change its configuration (403); admins can. Cancelling and withdrawing stay possible (contract rights).
 
 ### Admin instant cancel
 
@@ -175,6 +178,10 @@ Each item tracks:
 
 Start, stop, and restart actions are available for provisioned items. See [Dashboard and Server Control](./dashboard-and-server-control.md).
 
+### Suspension
+
+Admins can suspend a deployed item (`POST /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/suspend` / `unsuspend`, `subscriptions:admin`), and dunning suspends the items of customers whose invoices reach `DUNNING_SUSPENSION_THRESHOLD`. Servers are powered off and every customer action is rejected; items carry `suspended`, `suspendedAt` and `suspensionCause` (`payment` or `administrative`). See [Service details](./service-details.md#suspension).
+
 ### Automated stack updates
 
 The **subscription-item-update** scheduler refreshes bundled agenstra-controller and agenstra-manager Docker stacks on a schedule. **Custom CloudInit subscription items are excluded** from this job; see [CloudInit Configs](./cloud-init-configs.md#automated-image-updates).
@@ -225,7 +232,7 @@ Active subscriptions can change server type and addons without switching plans. 
 
 `SubscriptionResponse` embeds `items[]` and `meters[]`. Optional item `displayName` overrides the default service label without changing `SUB-*`.
 
-Admin twins for item detail, display-name, server-info, power actions, and meter history live under `/admin/billing/subscriptions/...` (`ADMIN` + `subscriptions:admin`; meter history `usage:admin`). See [Service details](./service-details.md) and [Billing administration](./billing-administration.md).
+Admin twins for item detail, display-name, server-info, power actions, suspend / unsuspend, and meter history live under `/admin/billing/subscriptions/...` (`ADMIN` + `subscriptions:admin`; meter history `usage:admin`). See [Service details](./service-details.md) and [Billing administration](./billing-administration.md).
 
 See [Billing Manager OpenAPI](/spec/billing-manager/openapi.yaml) for schemas.
 
@@ -236,6 +243,7 @@ See [Billing Manager OpenAPI](/spec/billing-manager/openapi.yaml) for schemas.
 - **[Service details](./service-details.md)** Service page, rename, meter charts, realtime
 - **[Subscription Config Change](./subscription-config-change.md)** Mid-life server type and addon changes
 - **[Invoices](./invoices.md)** Open positions and billing-day accumulation
+- **[Dunning and collection](./dunning.md)** Order block and service suspension for overdue invoices
 - **[Backorders](./backorders.md)** Capacity retry queue
 - **[Server Provisioning](./server-provisioning.md)** Cloud-init and bundled stacks
 - **[Dashboard and Server Control](./dashboard-and-server-control.md)** Overview and power actions

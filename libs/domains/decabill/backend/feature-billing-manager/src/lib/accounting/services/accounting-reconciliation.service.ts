@@ -38,6 +38,11 @@ interface OpenDoc {
   id: string;
   number: string | null;
   balance: number;
+  /**
+   * Other amounts that settle the document exactly: the balance plus open dunning charges and the latest dunning
+   * notice's total (the payment's excess over the balance books the charges).
+   */
+  dueAmounts?: number[];
   party: string;
   reference: string | null;
   currency: string;
@@ -141,7 +146,7 @@ export class AccountingReconciliationService {
       }
 
       if (score > 0) {
-        const exact = toCents(doc.balance) === toCents(abs);
+        const exact = matchesDue(doc, abs);
 
         if (!exact) {
           score -= 0.15;
@@ -174,7 +179,7 @@ export class AccountingReconciliationService {
       }
 
       const partyDocs = docs.filter((d) => d.party === rule.targetId);
-      const exact = partyDocs.filter((d) => toCents(d.balance) === toCents(abs));
+      const exact = partyDocs.filter((d) => matchesDue(d, abs));
 
       if (exact.length === 1) {
         out.push({
@@ -201,8 +206,7 @@ export class AccountingReconciliationService {
     if (out.length === 0 && tx.counterpartyName) {
       const name = this.normalizeName(tx.counterpartyName);
       const candidates = docs.filter(
-        (d) =>
-          toCents(d.balance) === toCents(abs) && d.name && this.nameSimilarity(name, this.normalizeName(d.name)) >= 0.8,
+        (d) => matchesDue(d, abs) && d.name && this.nameSimilarity(name, this.normalizeName(d.name)) >= 0.8,
       );
 
       if (candidates.length === 1) {
@@ -669,25 +673,39 @@ export class AccountingReconciliationService {
   private async openCustomerDocs(currency: string, tenantId: string | null): Promise<OpenDoc[]> {
     const rows: Array<Record<string, string | null>> = await this.dataSource.query(
       `SELECT i.id, i.invoice_number AS number, i.balance_due AS balance, i.user_id AS party, i.payment_reference AS reference,
-              i.currency, COALESCE(NULLIF(cp.company, ''), TRIM(CONCAT(cp.first_name, ' ', cp.last_name))) AS name
+              i.currency, COALESCE(NULLIF(cp.company, ''), TRIM(CONCAT(cp.first_name, ' ', cp.last_name))) AS name,
+              CASE WHEN dc.id IS NULL OR dc.charges_waived_at IS NOT NULL THEN 0
+                   ELSE GREATEST(0, dc.interest_accrued + dc.fees_total - dc.charges_collected - dc.charges_waived) END AS charges,
+              (SELECT n.total_due FROM billing_dunning_notices n WHERE n.case_id = dc.id ORDER BY n.level DESC LIMIT 1) AS notice_due
        FROM billing_invoices i
        JOIN users u ON u.id = i.user_id
        LEFT JOIN billing_customer_profiles cp ON cp.user_id = i.user_id
+       LEFT JOIN billing_dunning_cases dc ON dc.invoice_id = i.id AND dc.status <> 'closed'
        WHERE i.status IN ('issued', 'overdue', 'partially_paid') AND i.balance_due > 0 AND i.currency = $1
          AND ($2::varchar IS NULL OR u.tenant_id = $2)
        ORDER BY i.issued_at DESC LIMIT 5000`,
       [currency, tenantId],
     );
 
-    return rows.map((r) => ({
-      id: r['id']!,
-      number: r['number'],
-      balance: Number(r['balance']),
-      party: r['party']!,
-      reference: r['reference'],
-      currency: r['currency']!,
-      name: r['name'],
-    }));
+    return rows.map((r) => {
+      const balance = Number(r['balance']);
+      const charges = Number(r['charges'] ?? 0);
+      const noticeDue = r['notice_due'] !== null && r['notice_due'] !== undefined ? Number(r['notice_due']) : null;
+
+      return {
+        id: r['id']!,
+        number: r['number'],
+        balance,
+        dueAmounts: [
+          ...(charges > 0.005 ? [Math.round((balance + charges) * 100) / 100] : []),
+          ...(noticeDue !== null && noticeDue > balance ? [noticeDue] : []),
+        ],
+        party: r['party']!,
+        reference: r['reference'],
+        currency: r['currency']!,
+        name: r['name'],
+      };
+    });
   }
 
   private async openSupplierDocs(currency: string, tenantId: string | null): Promise<OpenDoc[]> {
@@ -806,4 +824,9 @@ export class AccountingReconciliationService {
 
   /** Re-exported for the controller. */
   counterpartyTypes = CounterpartyType;
+}
+
+/** Exact amount match against the open balance or another amount that settles the document (dunning). */
+function matchesDue(doc: OpenDoc, amount: number): boolean {
+  return [doc.balance, ...(doc.dueAmounts ?? [])].some((due) => toCents(due) === toCents(amount));
 }

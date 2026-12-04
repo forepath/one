@@ -67,6 +67,7 @@ describe('SubscriptionItemServerService', () => {
   const cloudInitConfigsRepository = {
     findById: jest.fn(),
   };
+  const serviceSuspension = { assertItemNotSuspended: jest.fn().mockResolvedValue(undefined) };
   const service = new SubscriptionItemServerService(
     subscriptionService as never,
     subscriptionsRepository as never,
@@ -82,6 +83,7 @@ describe('SubscriptionItemServerService', () => {
     integratedStackRegistry as never,
     cloudInitModuleRegistry as never,
     cloudInitConfigsRepository as never,
+    serviceSuspension as never,
   );
 
   beforeEach(() => {

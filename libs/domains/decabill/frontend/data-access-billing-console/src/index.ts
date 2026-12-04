@@ -11,6 +11,7 @@ export * from './lib/types/offers.types';
 export * from './lib/types/document-terms.types';
 export * from './lib/types/admin-overview.types';
 export * from './lib/types/spooler.types';
+export * from './lib/types/dunning.types';
 
 // Utils
 export * from './lib/constants/list-paging.constants';
@@ -340,3 +341,6 @@ export * from './lib/state/accounting/accounting.selectors';
 
 // Admin Spooler
 export * from './lib/services/admin-spooler.service';
+
+// Admin Dunning
+export * from './lib/services/admin-dunning.service';

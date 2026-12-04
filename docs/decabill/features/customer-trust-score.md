@@ -13,7 +13,7 @@ Customer self-service routes do **not** expose trust score data.
 
 ## How scoring works
 
-Each billing profile starts at a base score and then gains or loses points from trust factors derived from subscriptions, invoices, payment attempts, auto-billing readiness, withdrawals, and backorders.
+Each billing profile starts at a base score and then gains or loses points from trust factors derived from subscriptions, invoices, payment attempts, auto-billing readiness, dunning and collection, withdrawals, and backorders.
 
 | Threshold | Level  |
 | --------- | ------ |
@@ -31,20 +31,22 @@ The source of truth for weights and caps is `trust-score.constants.ts` in the bi
 
 ## Implemented factors
 
-| Factor id                     | Points              | Rule                                                                |
-| ----------------------------- | ------------------- | ------------------------------------------------------------------- |
-| `base_score`                  | `+100`              | Neutral baseline for every customer                                 |
-| `profile_complete`            | `+10`               | Billing profile passes Decabill completeness checks                 |
-| `active_or_past_subscription` | `+15`               | Customer has at least one active or past subscription               |
-| `multi_period_tenure`         | `+20`               | Customer has at least two billed subscription invoices              |
-| `on_time_payments`            | `+5` each, cap `5`  | Successful payment attempts completed on or before invoice due date |
-| `auto_billing_ready`          | `+10`               | Auto-billing enabled and reusable payment method on file            |
-| `no_withdrawal`               | `+10`               | Subscription history exists and no withdrawal is recorded           |
-| `overdue_invoices`            | `-15` each, cap `5` | Customer currently has open or overdue invoices                     |
-| `failed_payments`             | `-10` each, cap `5` | Failed payment attempts are recorded                                |
-| `auto_payment_exhausted`      | `-20`               | At least one invoice reached `auto_payment_status = exhausted`      |
-| `product_withdrawal`          | `-25`               | A subscription withdrawal was initiated or completed                |
-| `backorder_failures`          | `-5` each, cap `3`  | Failed backorder attempts are recorded                              |
+| Factor id                     | Points                  | Rule                                                                                                                            |
+| ----------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `base_score`                  | `+100`                  | Neutral baseline for every customer                                                                                             |
+| `profile_complete`            | `+10`                   | Billing profile passes Decabill completeness checks                                                                             |
+| `active_or_past_subscription` | `+15`                   | Customer has at least one active or past subscription                                                                           |
+| `multi_period_tenure`         | `+20`                   | Customer has at least two billed subscription invoices                                                                          |
+| `on_time_payments`            | `+5` each, cap `5`      | Successful payment attempts completed on or before invoice due date                                                             |
+| `auto_billing_ready`          | `+10`                   | Auto-billing enabled and reusable payment method on file                                                                        |
+| `no_withdrawal`               | `+10`                   | Subscription history exists and no withdrawal is recorded                                                                       |
+| `overdue_invoices`            | `-15` each, cap `5`     | Customer currently has open or overdue invoices                                                                                 |
+| `dunning_level`               | `-5` per level, cap `3` | Highest dunning level of the customer's open (active or paused) dunning cases on overdue invoices (see [Dunning](./dunning.md)) |
+| `collection_cases`            | `-30` each, cap `2`     | Invoices of the customer ever handed over to collection                                                                         |
+| `failed_payments`             | `-10` each, cap `5`     | Failed payment attempts are recorded                                                                                            |
+| `auto_payment_exhausted`      | `-20`                   | At least one invoice reached `auto_payment_status = exhausted`                                                                  |
+| `product_withdrawal`          | `-25`                   | A subscription withdrawal was initiated or completed                                                                            |
+| `backorder_failures`          | `-5` each, cap `3`      | Failed backorder attempts are recorded                                                                                          |
 
 ## Persistence model
 

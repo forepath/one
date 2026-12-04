@@ -14,6 +14,8 @@ export interface AccountingPostingPort {
   onSupplierInvoiceIssued(manager: EntityManager, supplierInvoiceId: string): Promise<void>;
   onSupplierInvoiceVoided(manager: EntityManager, supplierInvoiceId: string): Promise<void>;
   onInventoryMovementBooked(manager: EntityManager, movementId: string): Promise<void>;
+  /** Collection agency commission retained from a payout (optional: older adapters may not implement it). */
+  onCollectionCommission?(manager: EntityManager, eventId: string): Promise<void>;
 }
 
 export const ACCOUNTING_POSTING_PORT = Symbol('ACCOUNTING_POSTING_PORT');

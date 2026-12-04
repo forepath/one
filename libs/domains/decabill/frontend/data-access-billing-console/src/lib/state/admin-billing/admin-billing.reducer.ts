@@ -5,6 +5,7 @@ import type {
   AdminBillingSummaryResponse,
   AdminInvoiceListItem,
   BillingAuditLogResponse,
+  BillingDunningStatistics,
   BillingStatisticsByCountry,
   BillingStatisticsByProduct,
   BillingStatisticsSummary,
@@ -35,6 +36,9 @@ import {
   loadAdminStatisticsByCountry,
   loadAdminStatisticsByCountryFailure,
   loadAdminStatisticsByCountrySuccess,
+  loadAdminStatisticsDunning,
+  loadAdminStatisticsDunningFailure,
+  loadAdminStatisticsDunningSuccess,
   loadAdminStatisticsByProduct,
   loadAdminStatisticsByProductFailure,
   loadAdminStatisticsByProductSuccess,
@@ -64,6 +68,8 @@ export interface AdminBillingState {
   statisticsByProductLoading: boolean;
   statisticsByCountry: BillingStatisticsByCountry | null;
   statisticsByCountryLoading: boolean;
+  statisticsDunning: BillingDunningStatistics | null;
+  statisticsDunningLoading: boolean;
   statisticsError: string | null;
   auditLogsByInvoice: Record<string, BillingAuditLogResponse[]>;
   auditLogsTotalByInvoice: Record<string, number>;
@@ -92,6 +98,8 @@ export const initialAdminBillingState: AdminBillingState = {
   statisticsByProductLoading: false,
   statisticsByCountry: null,
   statisticsByCountryLoading: false,
+  statisticsDunning: null,
+  statisticsDunningLoading: false,
   statisticsError: null,
   auditLogsByInvoice: {},
   auditLogsTotalByInvoice: {},
@@ -226,6 +234,21 @@ export const adminBillingReducer = createReducer(
   on(loadAdminStatisticsByCountryFailure, (state, { error }) => ({
     ...state,
     statisticsByCountryLoading: false,
+    statisticsError: error,
+  })),
+  on(loadAdminStatisticsDunning, (state) => ({
+    ...state,
+    statisticsDunningLoading: true,
+    statisticsError: null,
+  })),
+  on(loadAdminStatisticsDunningSuccess, (state, { dunning }) => ({
+    ...state,
+    statisticsDunning: dunning,
+    statisticsDunningLoading: false,
+  })),
+  on(loadAdminStatisticsDunningFailure, (state, { error }) => ({
+    ...state,
+    statisticsDunningLoading: false,
     statisticsError: error,
   })),
   on(loadAdminAuditLogs, (state) => ({

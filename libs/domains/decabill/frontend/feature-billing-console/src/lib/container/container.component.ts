@@ -588,6 +588,13 @@ export class BillingConsoleContainerComponent implements OnInit {
         label: $localize`:@@featureContainer-adminBilling:Billing`,
       },
       {
+        routerLink: ['/administration/dunning'],
+        activePaths: ['/administration/dunning'],
+        icon: 'bi-envelope-exclamation',
+        title: $localize`:@@featureContainer-adminDunningTitle:Dunning: reminders and collection`,
+        label: $localize`:@@featureContainer-adminDunning:Dunning`,
+      },
+      {
         routerLink: ['/administration/file-explorer'],
         activePaths: ['/administration/file-explorer'],
         icon: 'bi-folder2-open',
@@ -660,9 +667,14 @@ export class BillingConsoleContainerComponent implements OnInit {
       {
         key: 'finance',
         icon: 'bi-bank',
-        title: $localize`:@@featureContainer-navGroupFinanceTitle:Finance: billing, accounting and DATEV`,
+        title: $localize`:@@featureContainer-navGroupFinanceTitle:Finance: billing, dunning, accounting and DATEV`,
         label: $localize`:@@featureContainer-navGroupFinance:Finance`,
-        items: pick('/administration/billing', '/administration/accounting', '/administration/datev-exports'),
+        items: pick(
+          '/administration/billing',
+          '/administration/dunning',
+          '/administration/accounting',
+          '/administration/datev-exports',
+        ),
       },
       {
         key: 'operations',

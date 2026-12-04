@@ -178,6 +178,19 @@ export class InvoicesRepository {
     return await qb.getOne();
   }
 
+  /** Invoices of a customer (current tenant) that were handed over to collection at some point. */
+  async countWithCollectionByUserId(userId: string): Promise<number> {
+    const qb = this.repository
+      .createQueryBuilder('inv')
+      .innerJoin('users', 'user', 'user.id = inv.user_id')
+      .where('inv.user_id = :userId', { userId })
+      .andWhere('inv.collection_case_id IS NOT NULL');
+
+    applyUserTenantFilter(qb, 'user');
+
+    return await qb.getCount();
+  }
+
   async findById(id: string): Promise<InvoiceEntity | null> {
     return await this.repository
       .createQueryBuilder('inv')

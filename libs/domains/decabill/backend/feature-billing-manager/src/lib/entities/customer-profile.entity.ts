@@ -89,6 +89,10 @@ export class CustomerProfileEntity {
   @Column({ type: 'varchar', length: 16, name: 'preferred_delivery_channel', default: 'email' })
   preferredDeliveryChannel!: CustomerDeliveryPreference;
 
+  /** Excluded from dunning (no cases, notices or collection handover for this customer's invoices). */
+  @Column({ type: 'boolean', name: 'dunning_blocked', default: false })
+  dunningBlocked!: boolean;
+
   @Column({ type: 'varchar', length: 255, nullable: true, name: 'stripe_customer_id' })
   stripeCustomerId?: string;
 

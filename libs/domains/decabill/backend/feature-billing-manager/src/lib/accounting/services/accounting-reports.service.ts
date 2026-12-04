@@ -379,7 +379,16 @@ export class AccountingReportsService {
        JOIN billing_accounting_accounts a ON a.id = l.account_id
        WHERE e.posting_date >= $1 AND e.posting_date <= $2 ${tenantSql}
          AND e.source_type NOT IN ('invoice', 'supplier_invoice', 'opening_balance', 'credit_document')
-         AND NOT EXISTS (SELECT 1 FROM billing_accounting_journal_lines x WHERE x.entry_id = e.id AND x.open_item_id IS NOT NULL)
+         AND (
+           NOT EXISTS (SELECT 1 FROM billing_accounting_journal_lines x WHERE x.entry_id = e.id AND x.open_item_id IS NOT NULL)
+           -- Dunning charges are income when collected: their P&L lines count directly (the receivable line nets the
+           -- overpayment and is excluded by the account filter below).
+           OR (
+             e.source_type = 'settlement'
+             AND e.source_event IN ('default_interest', 'dunning_charge', 'interest_reversal', 'dunning_charge_reversal')
+           )
+         )
+         AND l.open_item_id IS NULL
          AND (a.type IN ('revenue', 'expense') OR a.external_codes ? 'cashBasis')
        GROUP BY l.account_id`,
       params,

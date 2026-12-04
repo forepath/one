@@ -72,7 +72,8 @@ import {
   DB_DL_CONSOLE,
 } from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
-import { provisioningState } from '../shared/table-states';
+import { suspendedServiceMessage } from '../shared/service-suspension';
+import { provisioningState, suspendedState } from '../shared/table-states';
 
 @Component({
   selector: 'framework-billing-overview',
@@ -260,8 +261,12 @@ export class OverviewComponent implements OnInit {
         id: 'ssh',
         label: DB_DL_SSH_KEY,
         icon: 'key',
-        title: item.sshAccessGranted ? this.sshAccessGrantedButtonTitle : this.sshAccessButtonTitle,
-        disabled: item.sshAccessGranted,
+        title: item.suspended
+          ? suspendedServiceMessage(item.suspensionCause)
+          : item.sshAccessGranted
+            ? this.sshAccessGrantedButtonTitle
+            : this.sshAccessButtonTitle,
+        disabled: item.sshAccessGranted || item.suspended === true,
         dividerBefore: true,
       });
 
@@ -448,6 +453,8 @@ export class OverviewComponent implements OnInit {
       const link = this.instanceLink(item);
 
       if (link) void this.router.navigateByUrl(link);
+    } else if (item.suspended && action !== 'copy-id' && action !== 'console') {
+      return;
     } else if (action === 'start') this.serverInfoFacade.startServer(item.subscription.id, item.itemId);
     else if (action === 'stop') this.serverInfoFacade.stopServer(item.subscription.id, item.itemId);
     else if (action === 'restart') this.serverInfoFacade.restartServer(item.subscription.id, item.itemId);
@@ -486,10 +493,15 @@ export class OverviewComponent implements OnInit {
 
     if (!item.itemId || !this.isInstanceReady(item) || !info || this.isServerStatusTransitional(info)) return false;
 
+    // Suspended services reject every customer action.
+    if (item.suspended) return false;
+
     return action === 'start' ? this.isServerStartable(info) : this.isServerOnline(info);
   }
 
   private instanceState(item: SubscriptionWithServerInfo): FpcTableState {
+    if (item.suspended) return { ...suspendedState(), label: suspendedServiceMessage(item.suspensionCause) };
+
     if (this.isProvisioningPending(item) || this.isProvisioningFailed(item) || !item.serverInfo) {
       return provisioningState(item.provisioningStatus);
     }

@@ -1,0 +1,9 @@
+{{#> email-layout}}
+<h1 class="email-title">{{levelName}}</h1>
+<p>Dear {{recipientName}},</p>
+<p>We have not yet received full payment for invoice <strong>{{invoiceNumber}}</strong>.</p>
+<p>Amount due: <strong>{{amountLabel}}</strong>{{#if chargesLabel}} (including {{chargesLabel}} of charges){{/if}}</p>
+<p>Please pay by <strong>{{deadlineLabel}}</strong>.</p>
+<p>The notice {{noticeNumber}} is attached to this email. You can also view it and pay from your billing account.</p>
+<p>If you have already paid in the meantime, please disregard this message.</p>
+{{/email-layout}}

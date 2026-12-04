@@ -12114,7 +12114,7 @@
         <source>Sales</source>
         </trans-unit>
       <trans-unit id="featureContainer-navGroupFinanceTitle" datatype="html">
-        <source>Finance: billing, accounting and DATEV</source>
+        <source>Finance: billing, dunning, accounting and DATEV</source>
         </trans-unit>
       <trans-unit id="featureContainer-navGroupFinance" datatype="html">
         <source>Finance</source>
@@ -12397,6 +12397,975 @@
       </trans-unit>
       <trans-unit id="featureDeliveryPreference-unavailable" datatype="html">
         <source>Letters are currently not available; documents are only emailed.</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-addNote" datatype="html">
+        <source>Add note</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-caseFileJson" datatype="html">
+        <source>Case file (JSON)</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-caseFilePdf" datatype="html">
+        <source>Case file (PDF)</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-casesEmpty" datatype="html">
+        <source>No dunning cases in this view</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-closeCase" datatype="html">
+        <source>Close case</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-colAgency" datatype="html">
+        <source>Agency</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-colCase" datatype="html">
+        <source>Case</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-colCharges" datatype="html">
+        <source>Open charges</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-colClaim" datatype="html">
+        <source>Claim</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-colCustomer" datatype="html">
+        <source>Customer</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-colDueOn" datatype="html">
+        <source>Due on</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-colHandedOver" datatype="html">
+        <source>Handed over</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-colInvoice" datatype="html">
+        <source>Invoice</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-colLevel" datatype="html">
+        <source>Level</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-colNextAction" datatype="html">
+        <source>Next action</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-colNextStep" datatype="html">
+        <source>Next step</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-colPrincipal" datatype="html">
+        <source>Open amount</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-colRecovered" datatype="html">
+        <source>Recovered</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-colStatus" datatype="html">
+        <source>Status</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-collectionCase" datatype="html">
+        <source>Collection case</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-collectionEmpty" datatype="html">
+        <source>No collection cases in this view</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-collectionMissing" datatype="html">
+        <source>No collection provider is configured. Set the collection agency in the settings before handing invoices over.</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-details" datatype="html">
+        <source>Notices and details</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-handOver" datatype="html">
+        <source>Hand over to collection</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-issue" datatype="html">
+        <source>Issue next notice</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-kpiActive" datatype="html">
+        <source>Active cases</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-kpiCollectionFailed" datatype="html">
+        <source>Collection cases failed</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-kpiInCollection" datatype="html">
+        <source>In collection</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-kpiPaused" datatype="html">
+        <source>Paused</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-kpiProposals" datatype="html">
+        <source>Proposals due</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-off" datatype="html">
+        <source>Dunning is switched off: overdue invoices are only flagged. Choose a dunning mode in the settings to start.</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-openInvoice" datatype="html">
+        <source>Open in invoices</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-pause" datatype="html">
+        <source>Pause</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-proposalsEmpty" datatype="html">
+        <source>No notices are due right now</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-recordPayout" datatype="html">
+        <source>Record payout</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-release" datatype="html">
+        <source>Release notices</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-releaseIntro" datatype="html">
+        <source>Issues the next notice for <x id="INTERPOLATION" equiv-text="{{ releaseTargets().length }}"/> selected invoices. Each notice includes the default interest accrued so far and the documented costs of its level; the first notice is always free of charge.</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-releaseTitle" datatype="html">
+        <source>Release notices</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-released" datatype="html">
+        <source><x id="count" equiv-text="issued"/> notices issued.</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-releasedPartly" datatype="html">
+        <source><x id="count" equiv-text="issued"/> notices issued, <x id="failed" equiv-text="failed.length"/> failed (<x id="errors" equiv-text="errors"/>).</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-resumed" datatype="html">
+        <source>Dunning resumed.</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-retried" datatype="html">
+        <source>The case was submitted again.</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-searchCases" datatype="html">
+        <source>Search dunning cases</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-searchCasesTitle" datatype="html">
+        <source>Invoice number, customer name, company or email</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-searchCollection" datatype="html">
+        <source>Search collection cases</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-searchCollectionTitle" datatype="html">
+        <source>Case or invoice number, customer, agency or the agency&apos;s case reference</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-searchProposals" datatype="html">
+        <source>Search proposals</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-sectionsAria" datatype="html">
+        <source>Dunning sections</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-stepHandover" datatype="html">
+        <source>Collection handover</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-tabCases" datatype="html">
+        <source>Cases</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-tabCollection" datatype="html">
+        <source>Collection</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-tabLevels" datatype="html">
+        <source>Levels</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-tabProposals" datatype="html">
+        <source>Proposals</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-title" datatype="html">
+        <source>Dunning</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-viewAll" datatype="html">
+        <source>All</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-viewOpen" datatype="html">
+        <source>Open</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-waive" datatype="html">
+        <source>Waive charges</source>
+      </trans-unit>
+      <trans-unit id="featureAdminInvoices-colDunning" datatype="html">
+        <source>Dunning</source>
+      </trans-unit>
+      <trans-unit id="featureAdminInvoices-dunningMenu" datatype="html">
+        <source>Dunning</source>
+      </trans-unit>
+      <trans-unit id="featureAdminSubscriptions-suspendedAdmin" datatype="html">
+        <source>Suspended by an admin</source>
+      </trans-unit>
+      <trans-unit id="featureAdminSubscriptions-suspendedPayment" datatype="html">
+        <source>Suspended because of overdue invoices</source>
+      </trans-unit>
+      <trans-unit id="featureBilling-serviceSuspended" datatype="html">
+        <source>Suspended</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-collectionFailedDescription" datatype="html">
+        <source>The collection provider could not take these cases. Retry the submission or close the case.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-collectionFailedTitle" datatype="html">
+        <source>Collection handovers failed</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-collectionSettledDescription" datatype="html">
+        <source>The invoice was settled outside the agency (for example paid directly). Inform the agency and close the case.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-collectionSettledTitle" datatype="html">
+        <source>Collection cases to close</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-dunningDueAction" datatype="html">
+        <source>Review proposals</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-dunningDueDescription" datatype="html">
+        <source>Overdue invoices whose next payment reminder or dunning notice is due. Review and release them on the Dunning page.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-dunningDueTitle" datatype="html">
+        <source>Dunning notices to release</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-dunningNoticesUnsentDescription" datatype="html">
+        <source>Issued without sending. Email them, send them as letters or mark them as sent.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-dunningNoticesUnsentTitle" datatype="html">
+        <source>Dunning notices not sent yet</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-dunningReadyForCollectionDescription" datatype="html">
+        <source>The deadline of the last dunning notice has passed. Hand these invoices over to collection or pause their dunning.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-dunningReadyForCollectionTitle" datatype="html">
+        <source>Ready for collection</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesSuspendedDescription" datatype="html">
+        <source>Customers cannot use or change these services. Lift the suspension once the reason is resolved; suspensions because of overdue invoices end automatically after payment.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesSuspendedTitle" datatype="html">
+        <source>Suspended services</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-suspendedByAdmin" datatype="html">
+        <source>Suspended by an admin</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-suspendedByDunning" datatype="html">
+        <source>Overdue invoices</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-category-collection" datatype="html">
+        <source>Collection</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-category-dunning" datatype="html">
+        <source>Dunning</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_DEFAULT_COLLECTION_PROVIDER" datatype="html">
+        <source>manual: a case file (PDF and JSON) for any collection agency; payouts and outcomes are recorded by admins. Other values select an integrated provider.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-COLLECTION_AGENCY_EMAIL" datatype="html">
+        <source>Case files of new handovers are emailed to this address (manual provider). Leave empty to download them yourself.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-COLLECTION_AGENCY_NAME" datatype="html">
+        <source>Name of the agency you work with (manual provider); shown to customers once an invoice was handed over.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-COLLECTION_HANDOVER_GRACE_DAYS" datatype="html">
+        <source>Days after the deadline of the last notice before an invoice is ready for collection.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-COLLECTION_MODE" datatype="html">
+        <source>manual lists invoices whose last notice deadline has passed for admins to hand over; automatic hands them over to the collection provider by itself.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-DUNNING_FLAT_FEE_BUSINESS" datatype="html">
+        <source>Charges business customers the statutory flat fee of 40 EUR once per overdue invoice (§ 288 (5) BGB, EU Late Payment Directive). Never charged to consumers.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-DUNNING_INTEREST_FIXED_RATE_PERCENT" datatype="html">
+        <source>Annual rate for the rule fixed. Only valid if it is agreed in your contract or terms.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-DUNNING_INTEREST_RULE" datatype="html">
+        <source>de_bgb_288: statutory default interest in Germany (base rate plus 5 points for consumers, plus 9 points for businesses, § 288 BGB); eu_late_payment: EU Late Payment Directive (reference rate plus 8 points, businesses only); fixed: a rate agreed in your terms; off: no interest. Interest is charged from default and booked when it is paid.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-DUNNING_MIN_AMOUNT" datatype="html">
+        <source>Invoices with a lower open amount are not dunned (0 = all).</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-DUNNING_MODE" datatype="html">
+        <source>off only flags overdue invoices; proposal lists due notices for admins to release (Administration, Dunning); automatic issues and sends them by email. Levels are set on the Dunning page.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-DUNNING_ORDER_BLOCK_THRESHOLD" datatype="html">
+        <source>Customers cannot order while an invoice of theirs has reached this level: off, a dunning level from 1 to 9, or collection (an invoice was handed over).</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-DUNNING_REFERENCE_RATE_OVERRIDE_PERCENT" datatype="html">
+        <source>Base or reference rate to use instead of the built-in table (for a new half-year before an update). May be negative.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-DUNNING_REFERENCE_RATE_OVERRIDE_VALID_FROM" datatype="html">
+        <source>Start of the half-year the override applies to: a 1 January or 1 July date (YYYY-01-01 or YYYY-07-01).</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-DUNNING_SCHEDULER_BATCH_SIZE" datatype="html">
+        <source>Items processed per run.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-DUNNING_SCHEDULER_INTERVAL" datatype="html">
+        <source>How often the dunning run checks for due notices and handovers (e.g. 3600000 or 1h).</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-DUNNING_SUSPENSION_THRESHOLD" datatype="html">
+        <source>Services of the customer are suspended (powered off, all customer actions blocked) once an invoice reaches this level: off, a dunning level from 1 to 9, or collection. They are restored automatically after payment.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_DEFAULT_COLLECTION_PROVIDER" datatype="html">
+        <source>Collection provider</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-COLLECTION_AGENCY_EMAIL" datatype="html">
+        <source>Collection agency email</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-COLLECTION_AGENCY_NAME" datatype="html">
+        <source>Collection agency</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-COLLECTION_HANDOVER_GRACE_DAYS" datatype="html">
+        <source>Handover grace period (days)</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-COLLECTION_MODE" datatype="html">
+        <source>Collection handover</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-DUNNING_FLAT_FEE_BUSINESS" datatype="html">
+        <source>Flat fee for businesses</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-DUNNING_INTEREST_FIXED_RATE_PERCENT" datatype="html">
+        <source>Agreed interest rate (%)</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-DUNNING_INTEREST_RULE" datatype="html">
+        <source>Default interest</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-DUNNING_MIN_AMOUNT" datatype="html">
+        <source>Minimum open amount</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-DUNNING_MODE" datatype="html">
+        <source>Dunning mode</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-DUNNING_ORDER_BLOCK_THRESHOLD" datatype="html">
+        <source>Block new orders from</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-DUNNING_REFERENCE_RATE_OVERRIDE_PERCENT" datatype="html">
+        <source>Reference rate override (%)</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-DUNNING_REFERENCE_RATE_OVERRIDE_VALID_FROM" datatype="html">
+        <source>Reference rate override valid from</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-DUNNING_SCHEDULER_BATCH_SIZE" datatype="html">
+        <source>Dunning: batch size</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-DUNNING_SCHEDULER_INTERVAL" datatype="html">
+        <source>Dunning: interval</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-DUNNING_SUSPENSION_THRESHOLD" datatype="html">
+        <source>Suspend services from</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-addNote" datatype="html">
+        <source>Add note</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-agency" datatype="html">
+        <source>Agency</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-amountRequired" datatype="html">
+        <source>Enter the amount collected.</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-back" datatype="html">
+        <source>Back</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-charges" datatype="html">
+        <source>Dunning charges</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-close" datatype="html">
+        <source>Close case</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-closeIntro" datatype="html">
+        <source>Closing ends the case. Partially recovered and uncollectible write the open remainder off; withdrawn pauses dunning while the invoice stays open; recovered requires the invoice to be settled.</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-closeSubmit" datatype="html">
+        <source>Close case</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-closed" datatype="html">
+        <source>The case was closed.</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-commission" datatype="html">
+        <source>Commission</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-customer" datatype="html">
+        <source>Customer</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-eventCommission" datatype="html">
+        <source>Commission</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-externalId" datatype="html">
+        <source>Agency reference</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-fileJson" datatype="html">
+        <source>Case file (JSON)</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-filePdf" datatype="html">
+        <source>Case file (PDF)</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-handedOver" datatype="html">
+        <source>Handed over</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-history" datatype="html">
+        <source>History</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-invoice" datatype="html">
+        <source>Invoice</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-noEvents" datatype="html">
+        <source>No events yet.</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-note" datatype="html">
+        <source>Note</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-noteAdded" datatype="html">
+        <source>Note added.</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-noteSubmit" datatype="html">
+        <source>Add note</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-outcome" datatype="html">
+        <source>Outcome</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-payoutAmount" datatype="html">
+        <source>Amount collected</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-payoutCommission" datatype="html">
+        <source>Commission kept by the agency</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-payoutDate" datatype="html">
+        <source>Date</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-payoutIntro" datatype="html">
+        <source>Record what the agency collected. The amount settles the invoice and its dunning charges; the commission the agency kept is booked as an expense.</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-payoutRecorded" datatype="html">
+        <source>Payout recorded.</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-payoutReference" datatype="html">
+        <source>Reference</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-payoutSubmit" datatype="html">
+        <source>Record payout</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-principal" datatype="html">
+        <source>Claim</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-provider" datatype="html">
+        <source>Provider</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-recordPayout" datatype="html">
+        <source>Record payout</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-recovered" datatype="html">
+        <source>Recovered</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-retried" datatype="html">
+        <source>The case was submitted again.</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-retry" datatype="html">
+        <source>Retry submission</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-sentToAgency" datatype="html">
+        <source>Sent to the agency</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-statusReason" datatype="html">
+        <source>Status note</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-title" datatype="html">
+        <source>Collection case</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-titleWithNumber" datatype="html">
+        <source>Collection case <x id="number" equiv-text="number"/></source>
+      </trans-unit>
+      <trans-unit id="featureContainer-adminDunning" datatype="html">
+        <source>Dunning</source>
+      </trans-unit>
+      <trans-unit id="featureContainer-adminDunningPage" datatype="html">
+        <source>Dunning</source>
+      </trans-unit>
+      <trans-unit id="featureContainer-adminDunningTitle" datatype="html">
+        <source>Dunning: reminders and collection</source>
+      </trans-unit>
+      <trans-unit id="featureDataList-suspend" datatype="html">
+        <source>Suspend</source>
+      </trans-unit>
+      <trans-unit id="featureDataList-unsuspend" datatype="html">
+        <source>Lift suspension</source>
+      </trans-unit>
+      <trans-unit id="featureDunning-collectionClosed" datatype="html">
+        <source>Closed</source>
+      </trans-unit>
+      <trans-unit id="featureDunning-collectionFailed" datatype="html">
+        <source>Failed</source>
+      </trans-unit>
+      <trans-unit id="featureDunning-collectionPending" datatype="html">
+        <source>Pending</source>
+      </trans-unit>
+      <trans-unit id="featureDunning-collectionSubmitted" datatype="html">
+        <source>Submitted</source>
+      </trans-unit>
+      <trans-unit id="featureDunning-eventCaseFileSent" datatype="html">
+        <source>Case file sent</source>
+      </trans-unit>
+      <trans-unit id="featureDunning-eventClosed" datatype="html">
+        <source>Closed</source>
+      </trans-unit>
+      <trans-unit id="featureDunning-eventDirectPayment" datatype="html">
+        <source>Paid directly</source>
+      </trans-unit>
+      <trans-unit id="featureDunning-eventHandover" datatype="html">
+        <source>Handed over</source>
+      </trans-unit>
+      <trans-unit id="featureDunning-eventNote" datatype="html">
+        <source>Note</source>
+      </trans-unit>
+      <trans-unit id="featureDunning-eventPayout" datatype="html">
+        <source>Payout</source>
+      </trans-unit>
+      <trans-unit id="featureDunning-eventStatus" datatype="html">
+        <source>Status update</source>
+      </trans-unit>
+      <trans-unit id="featureDunning-eventSubmissionFailed" datatype="html">
+        <source>Submission failed</source>
+      </trans-unit>
+      <trans-unit id="featureDunning-eventSubmitted" datatype="html">
+        <source>Submitted to the provider</source>
+      </trans-unit>
+      <trans-unit id="featureDunning-interestBgb" datatype="html">
+        <source>Statutory (§ 288 BGB)</source>
+      </trans-unit>
+      <trans-unit id="featureDunning-interestEu" datatype="html">
+        <source>EU Late Payment Directive (businesses)</source>
+      </trans-unit>
+      <trans-unit id="featureDunning-interestFixed" datatype="html">
+        <source>Agreed fixed rate</source>
+      </trans-unit>
+      <trans-unit id="featureDunning-interestOff" datatype="html">
+        <source>No default interest</source>
+      </trans-unit>
+      <trans-unit id="featureDunning-levelLabel" datatype="html">
+        <source>Level <x id="level" equiv-text="level ?? 0"/></source>
+      </trans-unit>
+      <trans-unit id="featureDunning-outcomePartiallyRecovered" datatype="html">
+        <source>Partially recovered</source>
+      </trans-unit>
+      <trans-unit id="featureDunning-outcomeRecovered" datatype="html">
+        <source>Recovered</source>
+      </trans-unit>
+      <trans-unit id="featureDunning-outcomeUncollectible" datatype="html">
+        <source>Uncollectible</source>
+      </trans-unit>
+      <trans-unit id="featureDunning-outcomeWithdrawn" datatype="html">
+        <source>Withdrawn</source>
+      </trans-unit>
+      <trans-unit id="featureDunning-statusActive" datatype="html">
+        <source>In dunning</source>
+      </trans-unit>
+      <trans-unit id="featureDunning-statusClosed" datatype="html">
+        <source>Closed</source>
+      </trans-unit>
+      <trans-unit id="featureDunning-statusInCollection" datatype="html">
+        <source>In collection</source>
+      </trans-unit>
+      <trans-unit id="featureDunning-statusPaused" datatype="html">
+        <source>Paused</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-add" datatype="html">
+        <source>Add level</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-closing" datatype="html">
+        <source>Closing text</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-closingHint" datatype="html">
+        <source>Printed below the amounts.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-cost" datatype="html">
+        <source>Costs</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-costFirstHint" datatype="html">
+        <source>The first reminder never carries costs.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-costHint" datatype="html">
+        <source>Only documented material and postage costs, at most 5.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-days" datatype="html">
+        <source>After (days)</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-daysFirstHint" datatype="html">
+        <source>Days after the invoice due date.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-daysNextHint" datatype="html">
+        <source>Days after the deadline of the previous notice.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-deadline" datatype="html">
+        <source>Pay within (days)</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-deadlineHint" datatype="html">
+        <source>Deadline printed on the notice.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-defaultsActive" datatype="html">
+        <source>The built-in levels apply (payment reminder, dunning notice, final notice). Saving below makes them your own levels.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-errorCost" datatype="html">
+        <source>The cost reimbursement of level <x id="level" equiv-text="number"/> must be between 0 and <x id="max" equiv-text="DUNNING_COST_REIMBURSEMENT_MAX"/> with at most two decimals.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-errorDays" datatype="html">
+        <source>The days of level <x id="level" equiv-text="number"/> must be whole numbers between 1 and <x id="max" equiv-text="DUNNING_DAYS_MAX"/>.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-errorName" datatype="html">
+        <source>Level <x id="level" equiv-text="number"/> needs a name.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-intro" datatype="html">
+        <source>Dunning does not charge fixed fees. The first level is a free payment reminder; later levels may pass on the material and postage costs a notice actually causes (at most 5 per notice, documented). Default interest and the flat fee for business customers are set in the dunning settings and added automatically.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-introHint" datatype="html">
+        <source>Printed above the amounts.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-levelTitle" datatype="html">
+        <source>Level <x id="INTERPOLATION" equiv-text="{{ index + 1 }}"/></source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-name" datatype="html">
+        <source>Name</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-remove" datatype="html">
+        <source>Remove level</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-reset" datatype="html">
+        <source>Reset to defaults</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-resetDone" datatype="html">
+        <source>The built-in levels apply again.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-resetMessage" datatype="html">
+        <source>Your own levels are deleted and the three built-in levels apply again. Notices already issued are not changed.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-resetTitle" datatype="html">
+        <source>Reset to the built-in levels?</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-save" datatype="html">
+        <source>Save levels</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-saved" datatype="html">
+        <source>Dunning levels saved.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-back" datatype="html">
+        <source>Back</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-customerBlockedHint" datatype="html">
+        <source>This customer is excluded from dunning: no new cases are opened and open cases do not advance.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-customerExcluded" datatype="html">
+        <source>The customer is excluded from dunning.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-customerIncluded" datatype="html">
+        <source>The customer is included in dunning again.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-excludeCustomer" datatype="html">
+        <source>Exclude customer from dunning</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-excludeIntro" datatype="html">
+        <source>Excluded customers get no new dunning cases, and their open cases do not advance (no further notices, no collection handover). Use it for customers with an individual payment arrangement.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-handedOver" datatype="html">
+        <source>The invoice was handed over to collection.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-handover" datatype="html">
+        <source>Hand over to collection</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-handoverIntro" datatype="html">
+        <source>The claim and the customer&apos;s data are transferred to the collection provider. No further notices are issued; payments arriving later are recorded on the collection case.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-handoverSubmit" datatype="html">
+        <source>Hand over</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-includeCustomer" datatype="html">
+        <source>Include customer in dunning again</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-includeIntro" datatype="html">
+        <source>The customer is included in dunning again: overdue invoices get new cases and open cases advance as scheduled.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-issue" datatype="html">
+        <source>Issue next notice</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-issueIntro" datatype="html">
+        <source>Issues the next notice now, even if it is not due yet. The first notice never carries costs; later notices include the documented costs of their level and the default interest accrued so far.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-issueNotAllowed" datatype="html">
+        <source>No further notice can be issued for this invoice (paused, in collection, closed or all levels issued).</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-issueSubmit" datatype="html">
+        <source>Issue notice</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-issued" datatype="html">
+        <source>Notice issued; it is being emailed.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-issuedLetter" datatype="html">
+        <source>Notice issued; it is being sent as a letter.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-issuedUnsent" datatype="html">
+        <source>Notice issued without sending. Send it or mark it as sent below.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-markSentDate" datatype="html">
+        <source>Sent on</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-markSentIntro" datatype="html">
+        <source>Records that you delivered <x id="INTERPOLATION" equiv-text="{{ markSentNotice()?.number }}"/> yourself (for example by hand or by your own post).</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-markSentSubmit" datatype="html">
+        <source>Mark as sent</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-markedSent" datatype="html">
+        <source>The notice was marked as sent.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-noDunning" datatype="html">
+        <source>This invoice is not in dunning.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-pause" datatype="html">
+        <source>Pause</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-pauseIntro" datatype="html">
+        <source>While paused, no notices are issued and the invoice is not handed over (for example during a dispute or an agreed payment plan). Default interest keeps accruing.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-pauseReason" datatype="html">
+        <source>Reason</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-pauseSubmit" datatype="html">
+        <source>Pause dunning</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-pauseUntil" datatype="html">
+        <source>Paused until</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-pauseUntilHint" datatype="html">
+        <source>Leave empty to pause until you resume it.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-paused" datatype="html">
+        <source>Dunning paused.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-resume" datatype="html">
+        <source>Resume</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-resumed" datatype="html">
+        <source>Dunning resumed.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-sentEmail" datatype="html">
+        <source>The notice is being emailed; follow it on the Spooler page.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-sentLetter" datatype="html">
+        <source>The notice is being sent as a letter; follow it on the Spooler page.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-title" datatype="html">
+        <source>Dunning</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-titleWithInvoice" datatype="html">
+        <source>Dunning of <x id="invoice" equiv-text="this.invoiceLabel()"/></source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-waive" datatype="html">
+        <source>Waive charges</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-waiveIntro" datatype="html">
+        <source>Waives all open dunning charges (default interest, costs and the flat fee) of this invoice. Charges already paid stay booked. The invoice amount itself remains due.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-waiveNote" datatype="html">
+        <source>Note</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-waiveSubmit" datatype="html">
+        <source>Waive charges</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-waived" datatype="html">
+        <source>Open charges waived.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-amountDue" datatype="html">
+        <source>Amount due</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-chargesHint" datatype="html">
+        <source>Charges are default interest on the overdue amount and, from the second notice on, documented material and postage costs. Business customers may also be charged the statutory flat fee for late payment.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-colActions" datatype="html">
+        <source>Actions</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-colCharges" datatype="html">
+        <source>Charges</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-colDate" datatype="html">
+        <source>Date</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-colDeadline" datatype="html">
+        <source>Pay by</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-colNotice" datatype="html">
+        <source>Notice</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-colSent" datatype="html">
+        <source>Sent</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-colTotalDue" datatype="html">
+        <source>Total due</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-collected" datatype="html">
+        <source>Charges paid</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-collection" datatype="html">
+        <source>This invoice was handed over for collection on <x id="date" equiv-text="date"/> (case <x id="caseNumber" equiv-text="collection.caseNumber"/>).</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-collectionAgency" datatype="html">
+        <source>This invoice was handed over to <x id="agency" equiv-text="agency"/> for collection on <x id="date" equiv-text="date"/> (case <x id="caseNumber" equiv-text="collection.caseNumber"/>).</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-collectionClosed" datatype="html">
+        <source><x id="base" equiv-text="base"/> The case is closed: <x id="outcome" equiv-text="outcome"/>.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-collectionCustomer" datatype="html">
+        <source><x id="base" equiv-text="base"/> Please settle the claim with the collection agency.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-collectionStatus" datatype="html">
+        <source><x id="base" equiv-text="base"/> Status: <x id="status" equiv-text="status"/>.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-customerBlocked" datatype="html">
+        <source>Customer excluded from dunning</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-customerHint" datatype="html">
+        <source>Please pay the amount due by the deadline of the latest notice. Paying online settles the invoice and any open charges at once.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-defaultSince" datatype="html">
+        <source>In default since</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-download" datatype="html">
+        <source>Download notice</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-fees" datatype="html">
+        <source>Costs and fees</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-interest" datatype="html">
+        <source>Default interest</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-interestRule" datatype="html">
+        <source>Interest rule</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-markSent" datatype="html">
+        <source>Mark as sent</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-nextHandover" datatype="html">
+        <source>Collection handover from</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-nextNotice" datatype="html">
+        <source>Next notice due</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-notSent" datatype="html">
+        <source>Not sent</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-open" datatype="html">
+        <source>Open charges</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-pausedOpenEnded" datatype="html">
+        <source>Resumed manually</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-pausedUntil" datatype="html">
+        <source>Paused until</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-principal" datatype="html">
+        <source>Open invoice amount</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-sendEmail" datatype="html">
+        <source>Send by email</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-sendLetter" datatype="html">
+        <source>Send as a letter</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-servicesSuspendedAt" datatype="html">
+        <source>Services suspended on</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-title" datatype="html">
+        <source>Payment reminders</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-viaEmail" datatype="html">
+        <source>Email</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-viaLetter" datatype="html">
+        <source>Letter</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-viaManual" datatype="html">
+        <source>Manual</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-waived" datatype="html">
+        <source>Charges waived</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-waivedAt" datatype="html">
+        <source>Charges waived on</source>
+      </trans-unit>
+      <trans-unit id="featureDunningSummary-yes" datatype="html">
+        <source>Yes</source>
+      </trans-unit>
+      <trans-unit id="featureInvoices-colDunning" datatype="html">
+        <source>Reminders</source>
+      </trans-unit>
+      <trans-unit id="featureServiceDetail-notPoweredOff" datatype="html">
+        <source>Still powered on</source>
+      </trans-unit>
+      <trans-unit id="featureServiceDetail-notPoweredOffTitle" datatype="html">
+        <source>The provider cannot power this service off; only customer actions are blocked.</source>
+      </trans-unit>
+      <trans-unit id="featureServiceDetail-suspendIntro" datatype="html">
+        <source>The server is powered off where the provider supports it, and the customer cannot use, change or cancel the service until you lift the suspension. Admins keep full access.</source>
+      </trans-unit>
+      <trans-unit id="featureServiceDetail-suspendReason" datatype="html">
+        <source>Internal reason</source>
+      </trans-unit>
+      <trans-unit id="featureServiceDetail-suspendReasonHint" datatype="html">
+        <source>Only visible to admins; the customer is asked to contact support.</source>
+      </trans-unit>
+      <trans-unit id="featureServiceDetail-suspendTitle" datatype="html">
+        <source>Suspend service</source>
+      </trans-unit>
+      <trans-unit id="featureServiceDetail-suspendedBadge" datatype="html">
+        <source>Suspended</source>
+      </trans-unit>
+      <trans-unit id="featureServiceDetail-suspendedByAdmin" datatype="html">
+        <source>Suspended by an admin.</source>
+      </trans-unit>
+      <trans-unit id="featureServiceDetail-suspendedByDunning" datatype="html">
+        <source>Suspended because of overdue invoices; lifted automatically after payment.</source>
+      </trans-unit>
+      <trans-unit id="featureServices-suspendedAdministrative" datatype="html">
+        <source>This service is suspended. Please contact support.</source>
+      </trans-unit>
+      <trans-unit id="featureServices-suspendedPayment" datatype="html">
+        <source>This service is suspended because of overdue invoices. It is restored automatically once they are paid.</source>
+      </trans-unit>
+      <trans-unit id="featureBilling-settlementDefaultInterest" datatype="html">
+        <source>Default interest collected</source>
+      </trans-unit>
+      <trans-unit id="featureBilling-settlementDunningCharge" datatype="html">
+        <source>Dunning charges collected</source>
+      </trans-unit>
+      <trans-unit id="featureBilling-settlementInterestReversal" datatype="html">
+        <source>Default interest taken back</source>
+      </trans-unit>
+      <trans-unit id="featureBilling-settlementDunningChargeReversal" datatype="html">
+        <source>Dunning charges taken back</source>
+      </trans-unit>
+      <trans-unit id="featureBilling-settlementSourceDunning" datatype="html">
+        <source>Dunning</source>
+      </trans-unit>
+      <trans-unit id="featureBilling-settlementSourceCollection" datatype="html">
+        <source>Collection agency</source>
+      </trans-unit>
+      <trans-unit id="featureAdminBilling-chartDunningCharges" datatype="html">
+        <source>Dunning charges collected</source>
+      </trans-unit>
+      <trans-unit id="featureAdminBilling-chartDunningInterest" datatype="html">
+        <source>Default interest collected</source>
+      </trans-unit>
+      <trans-unit id="featureAdminBilling-chartDunningLevelTitle" datatype="html">
+        <source>Open receivables by dunning level</source>
+      </trans-unit>
+      <trans-unit id="featureAdminBilling-chartDunningRecovered" datatype="html">
+        <source>Recovered by collection</source>
+      </trans-unit>
+      <trans-unit id="featureAdminBilling-chartDunningTitle" datatype="html">
+        <source>Dunning and collection</source>
+      </trans-unit>
+      <trans-unit id="featureAdminBilling-chartDunningWrittenOff" datatype="html">
+        <source>Written off after collection</source>
+      </trans-unit>
+      <trans-unit id="featureAdminBilling-dunningBucketInCollection" datatype="html">
+        <source>In collection</source>
+      </trans-unit>
+      <trans-unit id="featureAdminBilling-dunningBucketLevel" datatype="html">
+        <source>Level <x id="level" equiv-text="bucket.level ?? 0"/></source>
+      </trans-unit>
+      <trans-unit id="featureAdminBilling-dunningBucketOverdue" datatype="html">
+        <source>Overdue (no notice)</source>
+      </trans-unit>
+      <trans-unit id="featureAdminBilling-dunningBucketPaused" datatype="html">
+        <source>Paused</source>
+      </trans-unit>
+      <trans-unit id="featureAdminBilling-dunningBucketTooltip" datatype="html">
+        <source><x id="amount" equiv-text="amount"/> in <x id="count" equiv-text="bucket.count"/> invoices</source>
+      </trans-unit>
+      <trans-unit id="featureAdminBilling-dunningBucketTooltipOne" datatype="html">
+        <source><x id="amount" equiv-text="amount"/> in 1 invoice</source>
+      </trans-unit>
+      <trans-unit id="featureAdminBilling-dunningLevelSnapshot" datatype="html">
+        <source>Today&apos;s open amounts; the period filter does not apply.</source>
+      </trans-unit>
+      <trans-unit id="featureAdminBilling-noDunningData" datatype="html">
+        <source>No dunning activity in the selected period.</source>
+      </trans-unit>
+      <trans-unit id="featureAdminBilling-noDunningLevelData" datatype="html">
+        <source>No overdue invoices.</source>
       </trans-unit>
     </body>
   </file>

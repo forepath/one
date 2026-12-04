@@ -1,0 +1,256 @@
+<div class="admin-dunning border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="admin-dunning-page">
+  <fpc-page-header [title]="pageTitle" />
+
+  @if (overviewError(); as message) {
+    <fpc-alert [flush]="true" variant="danger" [message]="message" />
+  }
+  @if (dunningOff()) {
+    <fpc-alert
+      [flush]="true"
+      variant="info"
+      i18n-message="@@featureAdminDunning-off"
+      message="Dunning is switched off: overdue invoices are only flagged. Choose a dunning mode in the settings to start."
+      data-testid="dunning-off"
+    />
+  }
+  @if (notice(); as result) {
+    <fpc-alert
+      [flush]="true"
+      [variant]="result.tone"
+      [message]="result.message"
+      [dismissible]="true"
+      (closed)="notice.set(null)"
+      data-testid="dunning-notice"
+    />
+  }
+
+  <fpc-summary-bar [columns]="5" data-testid="dunning-counters">
+    <fpc-summary-card
+      icon="inbox"
+      i18n-label="@@featureAdminDunning-kpiProposals"
+      label="Proposals due"
+      [tone]="(counts()?.due ?? 0) > 0 ? 'warning' : 'default'"
+      [value]="countValue(counts()?.due)"
+    />
+    <fpc-summary-card
+      icon="envelope-exclamation"
+      i18n-label="@@featureAdminDunning-kpiActive"
+      label="Active cases"
+      [value]="countValue(counts()?.active)"
+    />
+    <fpc-summary-card
+      icon="pause-circle"
+      i18n-label="@@featureAdminDunning-kpiPaused"
+      label="Paused"
+      [value]="countValue(counts()?.paused)"
+    />
+    <fpc-summary-card
+      icon="briefcase"
+      i18n-label="@@featureAdminDunning-kpiInCollection"
+      label="In collection"
+      [value]="countValue(counts()?.inCollection)"
+    />
+    <fpc-summary-card
+      icon="x-octagon"
+      i18n-label="@@featureAdminDunning-kpiCollectionFailed"
+      label="Collection cases failed"
+      [tone]="(counts()?.collectionFailed ?? 0) > 0 ? 'danger' : 'default'"
+      [value]="countValue(counts()?.collectionFailed)"
+    />
+  </fpc-summary-bar>
+
+  <fpc-tab-group
+    class="flex-shrink-0"
+    [activeId]="section()"
+    (activeIdChange)="onSectionChange($event)"
+    i18n-ariaLabel="@@featureAdminDunning-sectionsAria"
+    ariaLabel="Dunning sections"
+    data-testid="dunning-nav"
+  >
+    <fpc-tab id="proposals" icon="inbox" [label]="proposalsLabel" />
+    <fpc-tab id="cases" icon="envelope-exclamation" [label]="casesLabel" />
+    <fpc-tab id="collection" icon="briefcase" [label]="collectionLabel" />
+    <fpc-tab id="levels" icon="list-ol" i18n-label="@@featureAdminDunning-tabLevels" label="Levels" />
+  </fpc-tab-group>
+
+  @switch (section()) {
+    @case ('proposals') {
+      <fpc-data-table
+        class="flex-grow-1 min-h-0"
+        [ariaLabel]="proposalsLabel"
+        [columns]="proposalColumns"
+        [rows]="proposals()"
+        [rowId]="proposalRowId"
+        paging="server"
+        [total]="proposalsTotal()"
+        [(page)]="proposalPaging.page"
+        [(pageSize)]="proposalPaging.pageSize"
+        persistKey="decabill-dunning-proposals"
+        [(query)]="proposalPaging.search"
+        [searchPlaceholder]="proposalSearchPlaceholder"
+        [searchTitle]="caseSearchTitle"
+        [loading]="proposalsLoading()"
+        refreshable
+        (refresh)="proposalPaging.reload()"
+        [error]="proposalsError()"
+        selectable
+        [(selected)]="selectedProposals"
+        [rowLink]="invoiceLink"
+        [rowMenu]="proposalMenu"
+        (rowAction)="onCaseAction($event.row, $event.item.id)"
+        emptyIcon="inbox"
+        data-testid="dunning-proposals"
+      >
+        <fpc-button
+          fpcDataTableBatch
+          variant="primary"
+          [disabled]="releaseTargets().length === 0"
+          (clicked)="openRelease()"
+          [ariaLabel]="releaseLabel"
+          [title]="releaseLabel"
+          data-testid="dunning-release"
+        >
+          <i class="bi bi-send me-1" aria-hidden="true"></i>
+          <span>{{ releaseLabel }}</span>
+        </fpc-button>
+        <span fpcDataTableEmpty>
+          <fpc-empty-state
+            icon="inbox"
+            size="sm"
+            i18n-message="@@featureAdminDunning-proposalsEmpty"
+            message="No notices are due right now"
+          />
+        </span>
+        <ng-template fpcTableCell="dueOn" let-row>{{ formatDate(row.nextActionOn) }}</ng-template>
+      </fpc-data-table>
+    }
+    @case ('cases') {
+      <fpc-data-table
+        class="flex-grow-1 min-h-0"
+        [ariaLabel]="casesLabel"
+        [columns]="caseColumns"
+        [rows]="cases()"
+        [rowId]="proposalRowId"
+        paging="server"
+        [total]="casesTotal()"
+        [(page)]="casePaging.page"
+        [(pageSize)]="casePaging.pageSize"
+        persistKey="decabill-dunning-cases"
+        [(query)]="casePaging.search"
+        [searchPlaceholder]="caseSearchPlaceholder"
+        [searchTitle]="caseSearchTitle"
+        [views]="caseViews"
+        [activeViewId]="caseView()"
+        (viewSelect)="onCaseViewSelect($event)"
+        [loading]="casesLoading()"
+        refreshable
+        (refresh)="casePaging.reload()"
+        [error]="casesError()"
+        [rowMenu]="caseMenu"
+        (rowAction)="onCaseAction($event.row, $event.item.id)"
+        (rowActivate)="onCaseActivate($event)"
+        emptyIcon="envelope-check"
+        data-testid="dunning-cases"
+      >
+        <span fpcDataTableEmpty>
+          <fpc-empty-state
+            icon="envelope-check"
+            size="sm"
+            i18n-message="@@featureAdminDunning-casesEmpty"
+            message="No dunning cases in this view"
+          />
+        </span>
+        <ng-template fpcTableCell="nextAction" let-row>{{
+          formatDate(row.nextActionOn ?? row.pausedUntil)
+        }}</ng-template>
+      </fpc-data-table>
+    }
+    @case ('collection') {
+      @if (collectionAvailability(); as availability) {
+        @if (!availability.available) {
+          <fpc-alert
+            [flush]="true"
+            variant="warning"
+            i18n-message="@@featureAdminDunning-collectionMissing"
+            message="No collection provider is configured. Set the collection agency in the settings before handing invoices over."
+          />
+        }
+      }
+      <fpc-data-table
+        class="flex-grow-1 min-h-0"
+        [ariaLabel]="collectionLabel"
+        [columns]="collectionColumns"
+        [rows]="collectionCases()"
+        paging="server"
+        [total]="collectionTotal()"
+        [(page)]="collectionPaging.page"
+        [(pageSize)]="collectionPaging.pageSize"
+        persistKey="decabill-dunning-collection"
+        [(query)]="collectionPaging.search"
+        [searchPlaceholder]="collectionSearchPlaceholder"
+        [searchTitle]="collectionSearchTitle"
+        [views]="collectionViews"
+        [activeViewId]="collectionView()"
+        (viewSelect)="onCollectionViewSelect($event)"
+        [loading]="collectionLoading()"
+        refreshable
+        (refresh)="collectionPaging.reload()"
+        [error]="collectionError()"
+        [rowMenu]="collectionMenu"
+        (rowAction)="onCollectionAction($event.row, $event.item.id)"
+        (rowActivate)="onCollectionAction($event, 'open')"
+        emptyIcon="briefcase"
+        data-testid="dunning-collection"
+      >
+        <span fpcDataTableEmpty>
+          <fpc-empty-state
+            icon="briefcase"
+            size="sm"
+            i18n-message="@@featureAdminDunning-collectionEmpty"
+            message="No collection cases in this view"
+          />
+        </span>
+        <ng-template fpcTableCell="handedOver" let-row>{{ formatDate(row.handedOverAt) }}</ng-template>
+      </fpc-data-table>
+    }
+    @case ('levels') {
+      <div class="flex-grow-1 min-h-0 overflow-auto">
+        <framework-dunning-levels-editor (saved)="onLevelsSaved()" />
+      </div>
+    }
+  }
+</div>
+
+<fpc-modal
+  [(open)]="releaseOpen"
+  i18n-title="@@featureAdminDunning-releaseTitle"
+  title="Release notices"
+  data-testid="dunning-release-modal"
+>
+  <p i18n="@@featureAdminDunning-releaseIntro">
+    Issues the next notice for {{ releaseTargets().length }} selected invoices. Each notice includes the default
+    interest accrued so far and the documented costs of its level; the first notice is always free of charge.
+  </p>
+  <framework-delivery-choice idPrefix="dunningReleaseChannel" [allowNone]="true" [(value)]="releaseChannel" />
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button variant="primary" [loading]="releasing()" (clicked)="release()" data-testid="dunning-release-submit">
+      <span>{{ releaseLabel }}</span>
+    </fpc-button>
+  </div>
+</fpc-modal>
+
+<framework-admin-invoice-dunning-modal
+  [(open)]="dunningModalOpen"
+  [invoiceId]="dunningModalInvoiceId()"
+  [invoiceLabel]="dunningModalLabel()"
+  [userId]="dunningModalUserId()"
+  [startWith]="dunningModalStart()"
+  (changed)="onDunningChanged()"
+/>
+
+<framework-collection-case-modal
+  [(open)]="collectionModalOpen"
+  [caseId]="collectionModalCaseId()"
+  [startWith]="collectionModalStart()"
+  (changed)="onCollectionChanged()"
+/>

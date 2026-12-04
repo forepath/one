@@ -550,4 +550,39 @@ describe('AdminBillingService', () => {
       req.flush(null);
     });
   });
+
+  it('suspends and unsuspends a subscription item', () => {
+    service.suspendAdminSubscriptionItem('sub-1', 'item-1', { reason: 'Abuse report' }).subscribe();
+    service.unsuspendAdminSubscriptionItem('sub-1', 'item-1').subscribe();
+
+    const suspend = httpMock.expectOne(`${apiUrl}/admin/billing/subscriptions/sub-1/items/item-1/actions/suspend`);
+
+    expect(suspend.request.method).toBe('POST');
+    expect(suspend.request.body).toEqual({ reason: 'Abuse report' });
+    suspend.flush({ itemId: 'item-1', suspended: true, providerApplied: true });
+
+    const unsuspend = httpMock.expectOne(`${apiUrl}/admin/billing/subscriptions/sub-1/items/item-1/actions/unsuspend`);
+
+    expect(unsuspend.request.method).toBe('POST');
+    unsuspend.flush({ itemId: 'item-1', suspended: false, providerApplied: true });
+  });
+
+  it('gets the dunning statistics with period, grouping and customer filter', () => {
+    service.getStatisticsDunning({ from: '2024-01-01', to: '2024-01-31', groupBy: 'month', userId: 'u-1' }).subscribe();
+
+    const req = httpMock.expectOne((r) => r.url === `${apiUrl}/admin/billing/statistics/dunning`);
+
+    expect(req.request.params.get('from')).toBe('2024-01-01');
+    expect(req.request.params.get('groupBy')).toBe('month');
+    expect(req.request.params.get('userId')).toBe('u-1');
+    req.flush({
+      series: [],
+      totals: {},
+      byLevel: [],
+      levelCount: 3,
+      from: '2024-01-01',
+      to: '2024-01-31',
+      groupBy: 'month',
+    });
+  });
 });

@@ -8,6 +8,7 @@ import type {
   AdminInvoiceListItem,
   AdminOpenOverdueListParams,
   BillingAuditLogResponse,
+  BillingDunningStatistics,
   BillingStatisticsByCountry,
   BillingStatisticsByProduct,
   BillingStatisticsSummary,
@@ -107,6 +108,19 @@ export const loadAdminStatisticsByCountrySuccess = createAction(
 );
 export const loadAdminStatisticsByCountryFailure = createAction(
   '[AdminBilling] Load Statistics By Country Failure',
+  props<{ error: string }>(),
+);
+
+export const loadAdminStatisticsDunning = createAction(
+  '[AdminBilling] Load Statistics Dunning',
+  props<{ params: AdminBillingStatisticsParams }>(),
+);
+export const loadAdminStatisticsDunningSuccess = createAction(
+  '[AdminBilling] Load Statistics Dunning Success',
+  props<{ dunning: BillingDunningStatistics }>(),
+);
+export const loadAdminStatisticsDunningFailure = createAction(
+  '[AdminBilling] Load Statistics Dunning Failure',
   props<{ error: string }>(),
 );
 

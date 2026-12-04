@@ -253,6 +253,60 @@ export class AccountingChartService {
     return roles.get(role) ?? null;
   }
 
+  /**
+   * Charts created before a role existed (e.g. the dunning roles) get the role's account from their template on first
+   * use: an existing account with the template number takes the role (when it has none), otherwise the template account
+   * is created. Charts without a template or with the number taken by another role stay as they are (posting issue).
+   */
+  async ensureTemplateRole(
+    chartId: string,
+    role: AccountingAccountRole,
+    manager?: EntityManager,
+  ): Promise<AccountingAccountEntity | null> {
+    const assigned = await this.getAccountByRole(chartId, role, manager);
+
+    if (assigned) {
+      return assigned;
+    }
+
+    const chart = await this.getChart(chartId, manager);
+    const templateAccount = chart.templateKey
+      ? CHART_TEMPLATES[chart.templateKey]?.accounts.find((account) => account.role === role)
+      : undefined;
+
+    if (!templateAccount) {
+      return null;
+    }
+
+    const repo = (manager ?? this.dataSource.manager).getRepository(AccountingAccountEntity);
+    const existing = await this.findAccountByNumber(chartId, templateAccount.number, manager);
+    let account: AccountingAccountEntity | null = null;
+
+    if (existing && !existing.role) {
+      await repo.update(existing.id, { role });
+      account = { ...existing, role };
+    } else if (!existing) {
+      account = await repo.save(
+        repo.create({
+          chartId,
+          number: templateAccount.number,
+          name: templateAccount.name,
+          type: templateAccount.type,
+          role,
+          statementPosition: templateAccount.statementPosition ?? null,
+          isAutomatic: false,
+          defaultTaxCodeId: null,
+          isTemplate: true,
+          externalCodes: templateAccount.externalCodes ?? null,
+        }),
+      );
+    }
+
+    this.roleCache.delete(chartId);
+
+    return account;
+  }
+
   async requireAccountByRole(
     chartId: string,
     role: AccountingAccountRole,

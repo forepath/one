@@ -5,6 +5,7 @@ import type {
   ProvisioningServiceKind,
   ProvisioningStatus,
   ServerInfoResponse,
+  ServiceSuspensionCause,
 } from '../../types/billing.types';
 
 export const loadOverviewServerInfo = createAction('[Subscription Server Info] Load Overview Server Info');
@@ -24,6 +25,8 @@ export const loadOverviewServerInfoSuccess = createAction(
     serviceTypeNameBySubscriptionId?: Record<string, string>;
     /** Customer-defined display name per subscription id for the tracked item. */
     displayNameBySubscriptionId?: Record<string, string | null>;
+    /** Suspension cause per subscription id for the tracked item (null: not suspended). */
+    suspensionCauseBySubscriptionId?: Record<string, ServiceSuspensionCause | null>;
   }>(),
 );
 

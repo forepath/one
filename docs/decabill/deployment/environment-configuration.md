@@ -8,7 +8,7 @@ Most settings below (everything except infrastructure, cryptography, authenticat
 
 Resolution, most specific first:
 
-1. **Tenant** override: applies to that tenant only. Available for settings read per request or job (issuer, document terms and branding, tax, withdrawal, minimum payable amount, email / SMTP, postal delivery, DATEV accounts and numbers, accounting ledger parameters).
+1. **Tenant** override: applies to that tenant only. Available for settings read per request or job (issuer, document terms and branding, tax, withdrawal, minimum payable amount, email / SMTP, postal delivery, dunning and collection, DATEV accounts and numbers, accounting ledger parameters).
 2. **All tenants** override: applies to every tenant without its own value.
 3. The **environment variable** (as documented below), then the built-in default.
 
@@ -235,24 +235,25 @@ Double-entry bookkeeping, bank / processor statement import, VAT returns and sta
 
 ### Stripe and Payment Processors
 
-| Variable                                       | Description                                                                                                                                                             |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BILLING_DEFAULT_PAYMENT_PROCESSOR`            | Default processor (default `stripe`)                                                                                                                                    |
-| `BILLING_MIN_CHECKOUT_PAYMENT_AMOUNT`          | Minimum invoice balance for Checkout / PM charges (default `1`). Billing-day and bill-now also hold open positions below this payable total until the next billing day. |
-| `STRIPE_SECRET_KEY`                            | Stripe secret API key                                                                                                                                                   |
-| `STRIPE_WEBHOOK_SECRET`                        | Stripe webhook signing secret                                                                                                                                           |
-| `STRIPE_CHECKOUT_SUCCESS_URL`                  | Redirect after successful checkout                                                                                                                                      |
-| `STRIPE_CHECKOUT_CANCEL_URL`                   | Redirect after cancelled checkout                                                                                                                                       |
-| `INVOICE_AUTO_PAYMENT_SCHEDULER_INTERVAL`      | Auto-pay coordinator interval ms (default 60000)                                                                                                                        |
-| `BILLING_AUTO_PAYMENT_RETRY_DELAY_1_MS`        | Delay after 1st auto-pay failure (default 1 day)                                                                                                                        |
-| `BILLING_AUTO_PAYMENT_RETRY_DELAY_2_MS`        | Delay after 2nd auto-pay failure (default 3 days)                                                                                                                       |
-| `BILLING_AUTO_PAYMENT_PENDING_SAFETY_DELAY_MS` | Safety delay for pending/SCA off-session charges and incomplete-profile deferral (default 15 minutes)                                                                   |
-| `DYNAMIC_PAYMENT_PROCESSORS`                   | Comma-separated extra payment processor packages                                                                                                                        |
-| `DYNAMIC_BILLING_PROVIDER_METADATA`            | Extra billing provider metadata packages                                                                                                                                |
-| `DYNAMIC_POSTAL_PROVIDERS`                     | Comma-separated extra postal provider packages (optional; see [Postal delivery](../features/postal-delivery.md))                                                        |
-| `DYNAMIC_PROVIDERS_FAIL_FAST`                  | Abort startup if critical dynamic provider fails                                                                                                                        |
-| `DYNAMIC_PROVIDER_PLUGIN_PATH`                 | Plugin root (e.g. `/var/lib/forepath/provider-plugins`)                                                                                                                 |
-| `DYNAMIC_PROVIDER_PLUGIN_INSTALL`              | `npm install` targets at container startup                                                                                                                              |
+| Variable                                       | Description                                                                                                                                                                                    |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BILLING_DEFAULT_PAYMENT_PROCESSOR`            | Default processor (default `stripe`)                                                                                                                                                           |
+| `BILLING_MIN_CHECKOUT_PAYMENT_AMOUNT`          | Minimum invoice balance for Checkout / PM charges (default `1`). Billing-day and bill-now also hold open positions below this payable total until the next billing day.                        |
+| `STRIPE_SECRET_KEY`                            | Stripe secret API key                                                                                                                                                                          |
+| `STRIPE_WEBHOOK_SECRET`                        | Stripe webhook signing secret                                                                                                                                                                  |
+| `STRIPE_CHECKOUT_SUCCESS_URL`                  | Redirect after successful checkout                                                                                                                                                             |
+| `STRIPE_CHECKOUT_CANCEL_URL`                   | Redirect after cancelled checkout                                                                                                                                                              |
+| `INVOICE_AUTO_PAYMENT_SCHEDULER_INTERVAL`      | Auto-pay coordinator interval ms (default 60000)                                                                                                                                               |
+| `BILLING_AUTO_PAYMENT_RETRY_DELAY_1_MS`        | Delay after 1st auto-pay failure (default 1 day)                                                                                                                                               |
+| `BILLING_AUTO_PAYMENT_RETRY_DELAY_2_MS`        | Delay after 2nd auto-pay failure (default 3 days)                                                                                                                                              |
+| `BILLING_AUTO_PAYMENT_PENDING_SAFETY_DELAY_MS` | Safety delay for pending/SCA off-session charges and incomplete-profile deferral (default 15 minutes)                                                                                          |
+| `DYNAMIC_PAYMENT_PROCESSORS`                   | Comma-separated extra payment processor packages                                                                                                                                               |
+| `DYNAMIC_BILLING_PROVIDER_METADATA`            | Extra billing provider metadata packages                                                                                                                                                       |
+| `DYNAMIC_POSTAL_PROVIDERS`                     | Comma-separated extra postal provider packages (optional; see [Postal delivery](../features/postal-delivery.md))                                                                               |
+| `DYNAMIC_COLLECTION_PROVIDERS`                 | Comma-separated extra collection provider packages (optional; the `manual` provider is built in; see [Dynamic provider plugins](../features/dynamic-provider-plugins.md#collection-providers)) |
+| `DYNAMIC_PROVIDERS_FAIL_FAST`                  | Abort startup if critical dynamic provider fails                                                                                                                                               |
+| `DYNAMIC_PROVIDER_PLUGIN_PATH`                 | Plugin root (e.g. `/var/lib/forepath/provider-plugins`)                                                                                                                                        |
+| `DYNAMIC_PROVIDER_PLUGIN_INSTALL`              | `npm install` targets at container startup                                                                                                                                                     |
 
 ### Email (SMTP)
 
@@ -293,7 +294,35 @@ Sending invoices, credit notes and offers as physical letters. All variables are
 | `PINGEN_PRINT_MODE`               | `simplex` or `duplex`                                                                                               | `simplex`    |
 | `PINGEN_PRINT_SPECTRUM`           | `color` or `grayscale`                                                                                              | `grayscale`  |
 
-Letters are available in a tenant once `PINGEN_CLIENT_ID`, `PINGEN_CLIENT_SECRET` and a valid `PINGEN_ORGANISATION_ID` are set (for the default provider `pingen`).
+Letters are available in a tenant once `PINGEN_CLIENT_ID`, `PINGEN_CLIENT_SECRET` and a valid `PINGEN_ORGANISATION_ID` are set (for the default provider `pingen`). Dunning notices can be sent as letters as well.
+
+### Dunning
+
+Dunning notices, default interest, order block and service suspension for overdue invoices. All variables are tenant settings (console category **Dunning**); the dunning levels themselves are edited under **Administration → Dunning → Levels**. See [Dunning and collection](../features/dunning.md).
+
+| Variable                                     | Description                                                                                                                                                             | Default    |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `DUNNING_MODE`                               | `off` (no new cases), `proposal` (due notices are proposed for admins to release) or `automatic` (the job issues and emails them)                                       | `proposal` |
+| `DUNNING_MIN_AMOUNT`                         | Invoices with a smaller open balance get no dunning case                                                                                                                | `0`        |
+| `DUNNING_INTEREST_RULE`                      | `off`, `de_bgb_288` (base rate + 5 / + 9 percentage points for consumers / businesses), `eu_late_payment` (ECB reference rate + 8 pp, business debtors only) or `fixed` | `off`      |
+| `DUNNING_INTEREST_FIXED_RATE_PERCENT`        | Agreed annual rate for `fixed` (`0` to `100`)                                                                                                                           | empty      |
+| `DUNNING_REFERENCE_RATE_OVERRIDE_PERCENT`    | Newer base / reference rate than the built-in table (`-10` to `50`)                                                                                                     | empty      |
+| `DUNNING_REFERENCE_RATE_OVERRIDE_VALID_FROM` | Start of the override (`YYYY-01-01` or `YYYY-07-01`)                                                                                                                    | empty      |
+| `DUNNING_FLAT_FEE_BUSINESS`                  | Charge the 40 EUR flat fee to business debtors in default (EUR invoices, once per invoice)                                                                              | `false`    |
+| `DUNNING_ORDER_BLOCK_THRESHOLD`              | `off`, a level `1` to `9` or `collection`: customers with an invoice at that level or higher (or in collection) cannot order, accept offers or change configurations    | `off`      |
+| `DUNNING_SUSPENSION_THRESHOLD`               | `off`, a level `1` to `9` or `collection`: reaching it suspends the customer's deployed services (lifted automatically when the dunning clears)                         | `off`      |
+
+### Collection
+
+Handing invoices that stay unpaid over to a collection agency. All variables are tenant settings (console category **Collection**). See [Dunning and collection](../features/dunning.md#collection-handover).
+
+| Variable                              | Description                                                                                                     | Default  |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------- |
+| `COLLECTION_MODE`                     | `manual` (invoices are listed as ready, admins hand them over) or `automatic` (the dunning job hands them over) | `manual` |
+| `COLLECTION_HANDOVER_GRACE_DAYS`      | Days after the last notice's deadline before an invoice is ready for collection (`0` to `365`)                  | `0`      |
+| `BILLING_DEFAULT_COLLECTION_PROVIDER` | Collection provider type (built-in: `manual`; more via `DYNAMIC_COLLECTION_PROVIDERS`)                          | `manual` |
+| `COLLECTION_AGENCY_NAME`              | Agency name shown on the case and in the case file email                                                        | empty    |
+| `COLLECTION_AGENCY_EMAIL`             | The manual provider emails the case file (PDF and JSON) here; without it, admins download the case file         | empty    |
 
 ### Provisioning and DNS
 
@@ -336,6 +365,8 @@ These variables control repeatable **coordinator** intervals in milliseconds:
 | `BACKORDER_RETRY_BATCH_SIZE`               | `100`      | Backorder batch size                                                      |
 | `INVOICE_OVERDUE_SCHEDULER_INTERVAL`       | `86400000` | Invoice overdue coordinator                                               |
 | `INVOICE_OVERDUE_SCHEDULER_BATCH_SIZE`     | `100`      | Overdue batch size                                                        |
+| `DUNNING_SCHEDULER_INTERVAL`               | `3600000`  | Dunning coordinator (cases, notices, interest, handover, suspensions)     |
+| `DUNNING_SCHEDULER_BATCH_SIZE`             | `100`      | Dunning coordinator page size (invoices per query)                        |
 | `OPEN_POSITION_INVOICE_SCHEDULER_INTERVAL` | `86400000` | Open position invoicing                                                   |
 | `SUBSCRIPTION_UPDATE_SCHEDULER_INTERVAL`   | `86400000` | Subscription item updates                                                 |
 | `SPOOLER_COORDINATOR_INTERVAL`             | `60000`    | Spooler: re-enqueue lost / stuck jobs, purge finished jobs past retention |

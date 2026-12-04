@@ -88,7 +88,7 @@ Base path: `/admin/billing/offers` — scope `offers:admin`.
 
 ## Customer API
 
-Base path: `/offers` — scopes `offers:read`; accept/decline also require `offers:write`.
+Base path: `/offers` — scopes `offers:read`; accept/decline also require `offers:write`. Accepting is refused (403) while the tenant's dunning order block applies to the customer (see [Dunning and collection](./dunning.md#order-block-and-service-suspension)); admins can still record an acceptance.
 
 - `GET /summary` — pending and history counts
 - `GET /pending`, `GET /history` — full lists with optional `?search=`

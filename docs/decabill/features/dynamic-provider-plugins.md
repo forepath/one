@@ -10,15 +10,16 @@ This page covers **Decabill billing manager** registries only.
 
 ## Registries
 
-| Env var                             | Criticality | Registers                                                                                                                                                                                                                                    |
-| ----------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DYNAMIC_PAYMENT_PROCESSORS`        | critical    | Payment processor implementations                                                                                                                                                                                                            |
-| `DYNAMIC_BILLING_PROVIDER_METADATA` | optional    | Admin UI provider metadata (`providerMetadata` export)                                                                                                                                                                                       |
-| `DYNAMIC_BILLING_PROVIDER_MODULES`  | optional    | Runtime provider modules (`collectMeters`, optional `provision` / lifecycle / catalog hooks, `jobs`, `migrations`, optional `nestModule`) — distinct from metadata-only plugins                                                              |
-| `DYNAMIC_ADDON_MODULES`             | optional    | Addon lifecycle modules (`provision` / `teardown` / optional `collectMeters`, `configFields`, `meters`, `serviceTabs`, `jobs`, `migrations`, `nestModule`)                                                                                   |
-| `DYNAMIC_INTEGRATED_STACK_MODULES`  | optional    | Integrated stack modules (`buildUserData` / `buildUpdateCommand` / `serviceTabs` / `jobs` / `migrations` / optional `nestModule`)                                                                                                            |
-| `DYNAMIC_CLOUD_INIT_MODULES`        | optional    | CloudInit config code modules keyed by template `key` (`serviceTabs`, `jobs`, `migrations`, optional `nestModule`)                                                                                                                           |
-| `DYNAMIC_POSTAL_PROVIDERS`          | optional    | Postal providers (`PostalProvider`: `sendLetter`, webhook signature and event mapping) next to the built-in Pingen; selected per tenant with `BILLING_DEFAULT_POSTAL_PROVIDER`, see [Postal delivery](./postal-delivery.md#custom-providers) |
+| Env var                             | Criticality | Registers                                                                                                                                                                                                                                                                                  |
+| ----------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `DYNAMIC_PAYMENT_PROCESSORS`        | critical    | Payment processor implementations                                                                                                                                                                                                                                                          |
+| `DYNAMIC_BILLING_PROVIDER_METADATA` | optional    | Admin UI provider metadata (`providerMetadata` export)                                                                                                                                                                                                                                     |
+| `DYNAMIC_BILLING_PROVIDER_MODULES`  | optional    | Runtime provider modules (`collectMeters`, optional `provision` / lifecycle / catalog hooks, `jobs`, `migrations`, optional `nestModule`) — distinct from metadata-only plugins                                                                                                            |
+| `DYNAMIC_ADDON_MODULES`             | optional    | Addon lifecycle modules (`provision` / `teardown` / optional `collectMeters`, `configFields`, `meters`, `serviceTabs`, `jobs`, `migrations`, `nestModule`)                                                                                                                                 |
+| `DYNAMIC_INTEGRATED_STACK_MODULES`  | optional    | Integrated stack modules (`buildUserData` / `buildUpdateCommand` / `serviceTabs` / `jobs` / `migrations` / optional `nestModule`)                                                                                                                                                          |
+| `DYNAMIC_CLOUD_INIT_MODULES`        | optional    | CloudInit config code modules keyed by template `key` (`serviceTabs`, `jobs`, `migrations`, optional `nestModule`)                                                                                                                                                                         |
+| `DYNAMIC_POSTAL_PROVIDERS`          | optional    | Postal providers (`PostalProvider`: `sendLetter`, webhook signature and event mapping) next to the built-in Pingen; selected per tenant with `BILLING_DEFAULT_POSTAL_PROVIDER`, see [Postal delivery](./postal-delivery.md#custom-providers)                                               |
+| `DYNAMIC_COLLECTION_PROVIDERS`      | optional    | Collection agency providers (`CollectionProvider`: `submitCase`, optional withdraw / direct payment, webhook signature and event mapping) next to the built-in `manual`; selected per tenant with `BILLING_DEFAULT_COLLECTION_PROVIDER`, see [Collection Providers](#collection-providers) |
 
 Provider metadata capability flags (all **fail closed** when omitted, treated as `false`):
 
@@ -59,6 +60,8 @@ Plugin **entity classes** are not injected into TypeORM `forRoot` (frozen before
 Addon, integrated-stack, CloudInit, and **provider** **code** packages may also export a Nest `@Module` class as **`nestModule`**, plus **`contributorKey`** (or an env alias such as `acme-ops=@pkg`). The API and worker load those classes **before** `NestFactory.create` (`AppModule.register` / `BillingModule.withContributors`) so controllers and `@WebSocketGateway()` providers register like first-party code.
 
 First-party **provisioning providers** (Hetzner, DigitalOcean) and **integrated stacks** (Agenstra Controller, Agenstra Manager, Decabill Billing) are contributor Nest modules. Providers register metadata and runtime hooks at `onModuleInit`; stacks register `IntegratedStackModule` with **`buildUserData`**. `ProvisioningDispatchService` and `CloudInitDispatchService` resolve registered modules by id/key at runtime; missing hooks fail closed. Operator `DYNAMIC_BILLING_PROVIDER_MODULES` / `DYNAMIC_INTEGRATED_STACK_MODULES` packages can ship full products the same way (`createProvider` with hooks, optional `nestModule`).
+
+**Suspension hooks.** Provider modules may implement `suspendServer(serverId, credentials)`, which returns a JSON-serializable, secret-free `ProviderSuspensionState` (for servers `{ wasRunning, previousStatus }`), and `unsuspendServer(serverId, state, credentials)`, which restores it. Both are needed: providers without them get Decabill-only suspensions (customer actions blocked, nothing changes at the provider). `createPowerStateSuspensionHooks({ getServerInfo, stopServer, startServer })` from `@forepath/decabill/backend` builds the power-off / restore pair the built-in Hetzner and DigitalOcean modules use. See [Service details](./service-details.md#suspension).
 
 **Fail closed path allowlist** (normalized, no leading slash). Only these prefixes are accepted, with `{sourceKey}` matching the contributor key slug:
 
@@ -178,6 +181,18 @@ Postal providers implement the `PostalProvider` interface (exported from `@forep
 
 Built-in: `pingen` via `PingenPostalProvider`. See [Postal delivery](./postal-delivery.md).
 
+## Collection Providers
+
+Collection providers (agencies with an API) implement the `CollectionProvider` interface (exported from `@forepath/decabill/backend`) and are registered with `CollectionProviderFactory` at module bootstrap (`DYNAMIC_COLLECTION_PROVIDERS`, optional: a load error never blocks startup):
+
+- Expose a unique `getType()` (lower case, `[a-z0-9_-]`, also the webhook path segment) matching `BILLING_DEFAULT_COLLECTION_PROVIDER`, and a `getDisplayName()`
+- `isConfigured()` and every other call read their settings per call inside the tenant context, so each tenant can use its own agency account
+- `submitCase()` receives the case data, the case file (PDF and JSON export with their storage keys) and a per-case `idempotencyKey` (retries must not create a second case), and returns the provider's case id (`externalId`) and optionally the agency name; throw `CollectionProviderError` with `retryable` to tell transient failures from rejections (the case is marked `failed` with the reason and can be retried)
+- Optional: `withdrawCase()` (used when an admin closes the case as `withdrawn`) and `reportDirectPayment()` (the debtor paid the creditor directly)
+- Webhooks arrive at `POST /api/webhooks/collection/{type}` (public, raw body up to 256 KB): `extractWebhookCaseId()` resolves the case (and its tenant) from the unverified body, `verifyWebhookSignature()` checks the signature from the header named by `getWebhookSignatureHeader()` (default `x-signature`) with that tenant's secret, `parseWebhookEvents()` maps the verified body onto case events (`payout` with `amount` and `commission`, `status`, `closed` with `outcome`), each with a unique `eventId` for idempotency. Unknown cases are acknowledged without effect; a wrong signature is answered with 401
+
+Built-in: `manual` via `ManualCollectionProvider` (case file for any agency, optionally emailed to `COLLECTION_AGENCY_EMAIL`; payouts and outcomes are recorded by admins). See [Dunning and collection](./dunning.md#collection-handover).
+
 ## Billing Provider Metadata
 
 `DYNAMIC_BILLING_PROVIDER_METADATA` adds entries to `GET /service-types/providers` for admin UI dropdowns and config schema rendering without implementing full provisioning in the same package.
@@ -239,6 +254,7 @@ See [Docker Deployment](../deployment/docker-deployment.md).
 ## Related documentation
 
 - **[Payment Processing](./payment-processing.md)** Stripe built-in processor
+- **[Postal delivery](./postal-delivery.md)** and **[Dunning and collection](./dunning.md)** Postal and collection providers
 - **[Service Types and Plans](./service-types-and-plans.md)** Provider registry consumption
 - **[Environment Configuration](../deployment/environment-configuration.md)** `DYNAMIC_*` reference
 - **[Backend Billing Manager](../applications/backend-billing-manager.md)** Compose and env

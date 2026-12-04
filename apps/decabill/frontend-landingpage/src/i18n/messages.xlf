@@ -180,7 +180,7 @@
         <source>Dedicated customer console for subscriptions, invoices, payment state, and hosting lifecycle in one view.</source>
         </trans-unit>
       <trans-unit id="featureDecabillComparison-decabillT5" datatype="html">
-        <source>Admin overview, action center, open and overdue views, bill-now, and manual invoice lifecycle designed for operators and finance.</source>
+        <source>Admin overview, action center, open and overdue views, dunning with collection handover, bill-now, and manual invoice lifecycle designed for operators and finance.</source>
         </trans-unit>
       <trans-unit id="featureDecabillComparison-decabillT6" datatype="html">
         <source>Emits Factur-X / ZUGFeRD PDFs with embedded EN 16931 XML, plus XRechnung, Peppol BIS 3.0, and UBL per customer, so invoices align with German and EU e-invoicing mandates.</source>
@@ -684,7 +684,7 @@
         <source> Reconciliation you can explain </source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-solutionAdvantageComplianceBenefit2Desc" datatype="html">
-        <source> Payment events tie back to issued invoices so open balances do not linger as mystery line items. </source>
+        <source> Payment events tie back to issued invoices, and unpaid ones move through dunning with statutory default interest, so open balances do not linger as mystery line items. </source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-solutionAdvantageComplianceBenefit3Title" datatype="html">
         <source> Audit-ready archive </source>
@@ -738,7 +738,7 @@
         <source> Decisions without fire drills </source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-solutionAdvantageOperationsBenefit3Desc" datatype="html">
-        <source> The action center lists unsent documents, overdue invoices, and bookings to reconcile, so your team clears exceptions before month-end turns messy. </source>
+        <source> The action center lists unsent documents, overdue invoices, reminders due, and bookings to reconcile, so your team clears exceptions before month-end turns messy. </source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-solutionAdvantageScaleHeadline" datatype="html">
         <source> Room to add brands without rebuilding billing </source>
@@ -846,7 +846,7 @@
         <source> Letters without a print room </source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-backOfficeTile3Desc" datatype="html">
-        <source> Send invoices, credit notes, and offers as physical letters, tracked with retries in the spooler </source>
+        <source> Send invoices, credit notes, offers, and payment reminders as physical letters, tracked with retries in the spooler </source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-backOfficeTile4Title" datatype="html">
         <source> Stock that follows the paperwork </source>
@@ -1008,10 +1008,10 @@
         <source>Billing for agencies and digital products</source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-metaDescription" datatype="html">
-        <source>Decabill helps agencies and digital product teams bill services, projects, SaaS subscriptions, and hosting. Offers, e-invoicing, payments, accounting, and customer self-service in one multi-tenant platform.</source>
+        <source>Decabill helps agencies and digital product teams bill services, projects, SaaS subscriptions, and hosting. Offers, e-invoicing, payments, dunning, accounting, and customer self-service in one multi-tenant platform.</source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-metaKeywords" datatype="html">
-        <source>Decabill, agency billing, digital products, SaaS billing, hosting billing, multi-tenant, NestJS, invoicing, Stripe, ZUGFeRD, XRechnung, accounting, DATEV</source>
+        <source>Decabill, agency billing, digital products, SaaS billing, hosting billing, multi-tenant, NestJS, invoicing, Stripe, ZUGFeRD, XRechnung, dunning, accounting, DATEV</source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-planPriceMonth" datatype="html">
         <source>/ month</source>

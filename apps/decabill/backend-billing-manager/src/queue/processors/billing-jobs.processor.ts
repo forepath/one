@@ -9,6 +9,7 @@ import {
   type AdminBillNowCoordinatorPayload,
   DatevExportConfigService,
   DatevExportJobHandler,
+  DunningService,
   DatevExportScope,
   InvoiceAutoPaymentJobHandler,
   InvoiceOverdueJobHandler,
@@ -103,6 +104,7 @@ export class BillingJobsProcessor extends WorkerHost {
     private readonly accountingProcessorSync: AccountingProcessorSyncService,
     private readonly accountingConfig: AccountingConfigService,
     private readonly spooler: SpoolerService,
+    private readonly dunning: DunningService,
   ) {
     super();
   }
@@ -192,6 +194,14 @@ export class BillingJobsProcessor extends WorkerHost {
         break;
       case BillingJobName.SPOOLER_COORDINATOR:
         await this.spooler.coordinate();
+        break;
+      case BillingJobName.DUNNING_COORDINATOR:
+        await this.runDunningCoordinator();
+        break;
+      case BillingJobName.DUNNING_UNIT:
+        await this.runWithJobTenant(job, job.data as TenantScopedPayload, () =>
+          this.dunning.syncInvoice((job.data as { invoiceId: string }).invoiceId),
+        );
         break;
       case BillingJobName.SPOOLER_UNIT:
         await this.runWithJobTenant(job, job.data as TenantScopedPayload, () =>
@@ -490,6 +500,35 @@ export class BillingJobsProcessor extends WorkerHost {
         offset += ids.length;
 
         if (ids.length < this.invoiceOverdue.batchSizeLimit) {
+          break;
+        }
+      }
+    });
+  }
+
+  /** Hourly: every invoice with dunning relevance gets a unit job (cases, notices, handover, suspensions). */
+  private async runDunningCoordinator(): Promise<void> {
+    const batchSize = parseInt(process.env.DUNNING_SCHEDULER_BATCH_SIZE ?? '100', 10);
+
+    await this.forEachConfiguredTenant(async (tenantId) => {
+      let offset = 0;
+
+      while (true) {
+        const ids = await this.dunning.findInvoiceIdsForSync(batchSize, offset);
+
+        for (const invoiceId of ids) {
+          await this.enqueueBillingUnitJob({
+            queue: this.billingQueue,
+            jobName: BillingJobName.DUNNING_UNIT,
+            payload: { invoiceId, tenantId },
+            jobIdNamespace: 'dunning:invoice',
+            jobIdParts: [tenantId, invoiceId],
+          });
+        }
+
+        offset += ids.length;
+
+        if (ids.length < batchSize) {
           break;
         }
       }

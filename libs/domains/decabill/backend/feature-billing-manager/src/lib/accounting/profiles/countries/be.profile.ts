@@ -102,6 +102,9 @@ const ROWS: TemplateRow[] = [
   ['613500', 'Logiciels et licences (abonnements)', T.EXPENSE, 'PL.61'],
   ['630200', 'Dotations aux amortissements sur immobilisations corporelles', T.EXPENSE, 'PL.630', R.DEPRECIATION],
   ['642000', 'Moins-values sur réalisation de créances commerciales', T.EXPENSE, 'PL.640', R.BAD_DEBT],
+  ['751500', 'Intérêts de retard', T.REVENUE, 'PL.75', R.DEFAULT_INTEREST_INCOME],
+  ['743500', 'Indemnités de recouvrement et frais de rappel', T.REVENUE, 'PL.74', R.DUNNING_CHARGES_INCOME],
+  ['613300', 'Frais de recouvrement de créances', T.EXPENSE, 'PL.61', R.COLLECTION_COSTS],
   // 649 is reserved for operating charges capitalised as restructuring costs; rounding goes to 643/8 (divers)
   ['643000', 'Charges d’exploitation diverses – écarts d’arrondi', T.EXPENSE, 'PL.640', R.ROUNDING],
   ['653000', 'Escomptes accordés', T.EXPENSE, 'PL.65', R.CASH_DISCOUNTS_GRANTED],

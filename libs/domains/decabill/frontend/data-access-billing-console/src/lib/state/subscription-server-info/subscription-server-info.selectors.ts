@@ -4,6 +4,7 @@ import type {
   ProvisioningServiceKind,
   ProvisioningStatus,
   ServerInfoResponse,
+  ServiceSuspensionCause,
   SubscriptionResponse,
 } from '../../types/billing.types';
 import { isLiveAccessibleSubscriptionStatus } from '../../utils/service-display-label.util';
@@ -24,6 +25,9 @@ export interface SubscriptionWithServerInfo {
   serviceTypeName?: string;
   /** Customer-defined display name for the tracked item. */
   displayName?: string | null;
+  /** Suspended services reject every customer action. */
+  suspended?: boolean;
+  suspensionCause?: ServiceSuspensionCause | null;
 }
 
 const selectSubscriptionServerInfoState = createFeatureSelector<SubscriptionServerInfoState>('subscriptionServerInfo');
@@ -63,6 +67,18 @@ export const selectDisplayNameBySubscriptionId = createSelector(
   (state) => state.displayNameBySubscriptionId,
 );
 
+export const selectSuspensionCauseBySubscriptionId = createSelector(
+  selectSubscriptionServerInfoState,
+  (state) => state.suspensionCauseBySubscriptionId ?? {},
+);
+
+/** Display name and suspension of the tracked items (one input of the 8-selector overview projection). */
+const selectTrackedItemLabelsBySubscriptionId = createSelector(
+  selectDisplayNameBySubscriptionId,
+  selectSuspensionCauseBySubscriptionId,
+  (displayNames, suspensionCauses) => ({ displayNames, suspensionCauses }),
+);
+
 export const selectOverviewServerInfoLoading = createSelector(
   selectSubscriptionServerInfoState,
   (state) => state.loading,
@@ -94,7 +110,7 @@ export const selectSubscriptionsWithServerInfo = createSelector(
   selectProvisioningStatusBySubscriptionId,
   selectSshAccessGrantedBySubscriptionId,
   selectServiceTypeNameBySubscriptionId,
-  selectDisplayNameBySubscriptionId,
+  selectTrackedItemLabelsBySubscriptionId,
   (
     subscriptions,
     serverInfoBySubscriptionId,
@@ -103,7 +119,7 @@ export const selectSubscriptionsWithServerInfo = createSelector(
     provisioningStatusBySubscriptionId,
     sshAccessGrantedBySubscriptionId,
     serviceTypeNameBySubscriptionId,
-    displayNameBySubscriptionId,
+    trackedItemLabels,
   ): SubscriptionWithServerInfo[] =>
     subscriptions
       .filter((sub) => isLiveAccessibleSubscriptionStatus(sub.status) && activeItemIdBySubscriptionId[sub.id] != null)
@@ -115,6 +131,8 @@ export const selectSubscriptionsWithServerInfo = createSelector(
         provisioningStatus: provisioningStatusBySubscriptionId[subscription.id] ?? 'active',
         sshAccessGranted: sshAccessGrantedBySubscriptionId[subscription.id] === true,
         serviceTypeName: serviceTypeNameBySubscriptionId[subscription.id],
-        displayName: displayNameBySubscriptionId[subscription.id],
+        displayName: trackedItemLabels.displayNames[subscription.id],
+        suspended: !!trackedItemLabels.suspensionCauses[subscription.id],
+        suspensionCause: trackedItemLabels.suspensionCauses[subscription.id] ?? null,
       })),
 );

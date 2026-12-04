@@ -12,6 +12,7 @@ import type {
   InvoiceResponse,
   InvoicesSummaryResponse,
 } from '../types/billing.types';
+import type { InvoiceDunning } from '../types/dunning.types';
 
 @Injectable({
   providedIn: 'root',
@@ -101,6 +102,18 @@ export class InvoicesService {
       : `${this.apiUrl}/invoices/ref/${invoiceRefId}/time-report/pdf`;
 
     return this.http.get(url, { responseType: 'blob' });
+  }
+
+  /** Read-only dunning state of the caller's invoice: level, charges, notices and collection handover. */
+  getInvoiceDunning(invoiceRefId: string): Observable<InvoiceDunning> {
+    return this.http.get<InvoiceDunning>(`${this.apiUrl}/invoices/ref/${invoiceRefId}/dunning`);
+  }
+
+  /** PDF of one of the invoice's dunning notices (payment reminder / dunning letter). */
+  downloadDunningNoticePdf(invoiceRefId: string, noticeId: string): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/invoices/ref/${invoiceRefId}/dunning-notices/${noticeId}/pdf`, {
+      responseType: 'blob',
+    });
   }
 
   initiatePayment(subscriptionId: string | undefined, invoiceRefId: string): Observable<InitiatePaymentResponse> {

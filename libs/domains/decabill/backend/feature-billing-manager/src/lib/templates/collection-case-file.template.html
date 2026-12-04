@@ -1,0 +1,17 @@
+{{#> email-layout}}
+<h1 class="email-title">New collection case</h1>
+{{#if recipientName}}
+<p>Dear {{recipientName}} team,</p>
+{{else}}
+<p>Hello,</p>
+{{/if}}
+<p>
+  We hand over the claim from invoice <strong>{{invoiceNumber}}</strong> as collection case
+  <strong>{{caseNumber}}</strong>.
+</p>
+<p>Claim: <strong>{{amountLabel}}</strong></p>
+<p>
+  The case file (summary, invoice and all dunning notices) and its machine-readable data are attached. Please refer to
+  the case number in all correspondence.
+</p>
+{{/email-layout}}

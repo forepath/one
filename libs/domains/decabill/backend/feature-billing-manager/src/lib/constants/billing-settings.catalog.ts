@@ -1,5 +1,13 @@
 import { SettingDefinition } from '@forepath/shared/backend/util-settings-overrides';
 
+import { DEFAULT_COLLECTION_PROVIDER } from '../dunning/constants/collection.constants';
+import {
+  COLLECTION_MODES,
+  DUNNING_INTEREST_RULES,
+  DUNNING_MODES,
+  DUNNING_THRESHOLD_PATTERN,
+} from '../dunning/constants/dunning.constants';
+
 import { DEFAULT_DOCUMENT_BRAND_COLOR } from './document-branding.constants';
 import { EINVOICE_FORMAT_VALUES } from './e-invoice-format.constants';
 import { DEFAULT_POSTAL_PROVIDER } from './postal-letter.constants';
@@ -31,6 +39,8 @@ export const BILLING_SETTINGS_CATEGORIES = [
   'payments',
   'email',
   'postal',
+  'dunning',
+  'collection',
   'links',
   'datev',
   'accounting',
@@ -149,6 +159,38 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   t('postal', 'PINGEN_PRINT_MODE', 'enum', { options: PINGEN_PRINT_MODES, defaultValue: 'simplex' }),
   t('postal', 'PINGEN_PRINT_SPECTRUM', 'enum', { options: PINGEN_PRINT_SPECTRUMS, defaultValue: 'grayscale' }),
 
+  // Dunning (levels themselves: Administration → Dunning)
+  t('dunning', 'DUNNING_MODE', 'enum', { options: DUNNING_MODES, defaultValue: 'proposal' }),
+  t('dunning', 'DUNNING_MIN_AMOUNT', 'number', { min: 0, defaultValue: '0' }),
+  t('dunning', 'DUNNING_INTEREST_RULE', 'enum', { options: DUNNING_INTEREST_RULES, defaultValue: 'off' }),
+  t('dunning', 'DUNNING_INTEREST_FIXED_RATE_PERCENT', 'number', { min: 0, max: 100 }),
+  t('dunning', 'DUNNING_REFERENCE_RATE_OVERRIDE_PERCENT', 'number', { min: -10, max: 50 }),
+  t('dunning', 'DUNNING_REFERENCE_RATE_OVERRIDE_VALID_FROM', 'string', {
+    maxLength: 10,
+    pattern: '^\\d{4}-(01|07)-01$',
+  }),
+  t('dunning', 'DUNNING_FLAT_FEE_BUSINESS', 'boolean', { defaultValue: 'false' }),
+  t('dunning', 'DUNNING_ORDER_BLOCK_THRESHOLD', 'string', {
+    maxLength: 10,
+    pattern: DUNNING_THRESHOLD_PATTERN,
+    defaultValue: 'off',
+  }),
+  t('dunning', 'DUNNING_SUSPENSION_THRESHOLD', 'string', {
+    maxLength: 10,
+    pattern: DUNNING_THRESHOLD_PATTERN,
+    defaultValue: 'off',
+  }),
+
+  // Collection handover
+  t('collection', 'COLLECTION_MODE', 'enum', { options: COLLECTION_MODES, defaultValue: 'manual' }),
+  t('collection', 'COLLECTION_HANDOVER_GRACE_DAYS', 'integer', { min: 0, max: 365, defaultValue: '0' }),
+  t('collection', 'BILLING_DEFAULT_COLLECTION_PROVIDER', 'string', {
+    maxLength: 64,
+    defaultValue: DEFAULT_COLLECTION_PROVIDER,
+  }),
+  t('collection', 'COLLECTION_AGENCY_NAME', 'string', { maxLength: 255 }),
+  t('collection', 'COLLECTION_AGENCY_EMAIL', 'email'),
+
   // Console links (Stripe returns, email links)
   g('links', 'BILLING_FRONTEND_URL', 'url'),
   g('links', 'TENANT_FRONTEND_URLS', 'list', { maxLength: 8192 }),
@@ -259,6 +301,8 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   batch('BACKORDER_RETRY_BATCH_SIZE'),
   interval('INVOICE_OVERDUE_SCHEDULER_INTERVAL', '86400000'),
   batch('INVOICE_OVERDUE_SCHEDULER_BATCH_SIZE'),
+  interval('DUNNING_SCHEDULER_INTERVAL', '3600000'),
+  batch('DUNNING_SCHEDULER_BATCH_SIZE'),
   interval('INVOICE_AUTO_PAYMENT_SCHEDULER_INTERVAL', '60000'),
   batch('INVOICE_AUTO_PAYMENT_SCHEDULER_BATCH_SIZE'),
   interval('OPEN_POSITION_INVOICE_SCHEDULER_INTERVAL', '86400000'),

@@ -14,6 +14,8 @@ const SEGMENT_TO_SCOPE: Readonly<Record<string, FileStorageScopeType>> = {
   [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.customerInvoices]]: FileStorageScope.customerInvoices,
   [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.customerOffers]]: FileStorageScope.customerOffers,
   [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.customerTimesheets]]: FileStorageScope.customerTimesheets,
+  [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.customerDunning]]: FileStorageScope.customerDunning,
+  [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.customerCollections]]: FileStorageScope.customerCollections,
   [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.supplierInvoices]]: FileStorageScope.supplierInvoices,
   [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.datevExports]]: FileStorageScope.datevExports,
   [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.projectTicketAttachments]]: FileStorageScope.projectTicketAttachments,
@@ -41,7 +43,7 @@ export const ADMIN_FILE_MANAGER_ROOT_FOLDERS = [
  */
 export const ADMIN_FILE_MANAGER_STRUCTURAL_CHILDREN: Readonly<Record<string, readonly string[]>> = {
   '': ADMIN_FILE_MANAGER_ROOT_FOLDERS,
-  customer: ['invoices', 'offers', 'timesheets'],
+  customer: ['invoices', 'offers', 'timesheets', 'dunning', 'collections'],
   supplier: ['invoices'],
   export: ['datev'],
   project: ['tickets'],
@@ -149,6 +151,8 @@ export function guessContentType(fileName: string): string | undefined {
   if (lower.endsWith('.csv')) return 'text/csv';
 
   if (lower.endsWith('.xml')) return 'application/xml';
+
+  if (lower.endsWith('.json')) return 'application/json';
 
   if (lower.endsWith('.png')) return 'image/png';
 

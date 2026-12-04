@@ -1,10 +1,10 @@
 # Postal delivery
 
-Invoices, credit notes and offers can be sent to the customer as physical letters. Decabill builds a print-ready PDF and hands it to a postal provider, which prints, envelopes and posts it. The built-in provider is [Pingen](https://www.pingen.com); further providers can be added as plugins.
+Invoices, credit notes, offers and dunning notices can be sent to the customer as physical letters. Decabill builds a print-ready PDF and hands it to a postal provider, which prints, envelopes and posts it. The built-in provider is [Pingen](https://www.pingen.com); further providers can be added as plugins.
 
 ## Overview
 
-- **Send as letter** is a third delivery channel next to email and **mark as sent** (sent outside Decabill). It applies to documents that were finalized without notification and are not sent yet: invoices, credit notes of voided invoices and archived offers. See [Invoices](./invoices.md#finalize-and-send) and [Offers](./offers.md#finalize-and-send).
+- **Send as letter** is a third delivery channel next to email and **mark as sent** (sent outside Decabill). It applies to documents that were finalized without notification and are not sent yet: invoices, credit notes of voided invoices, archived offers and dunning notices issued without sending. See [Invoices](./invoices.md#finalize-and-send), [Offers](./offers.md#finalize-and-send) and [Dunning and collection](./dunning.md).
 - Letters are sent through the [Spooler](./spooler.md): the document counts as sent (`sentVia: letter`) as soon as the request returns, and the spool job submits the letter in the background.
 - The provider reports the letter's progress through signed webhooks. A letter the provider cannot process releases the document again; letters that need attention appear in the [Action Center](./action-center.md).
 - Everything is configured per tenant (console **Administration → Settings → Postal delivery**), so each tenant can use its own provider account.
@@ -18,15 +18,16 @@ Checked before the document is claimed (400, nothing sent):
 - Postal delivery configured for the tenant (see [Pingen setup](#pingen-setup))
 - Complete issuer (`BILLING_ISSUER_*`): name and address are the return address
 - The customer's billing profile has a complete postal address: company and / or first and last name, address line 1, postal code, city and a two-letter country code (address line 2 is optional)
-- The document can be sent: finalized, not sent yet, offers not past their expiry date
+- The document can be sent: finalized, not sent yet, offers not past their expiry date, dunning notices only while their invoice is still open (a notice whose invoice was settled in the meantime is refused, also when the spool job runs)
 
-Letters cost money, so personal access tokens need the scope `letters:admin` in addition to `invoices:admin` / `offers:admin` for the send-letter endpoints:
+Letters cost money, so personal access tokens need the scope `letters:admin` in addition to `invoices:admin` / `offers:admin` / `dunning:admin` for the send-letter endpoints:
 
 | Endpoint                                                              | Scopes                            |
 | --------------------------------------------------------------------- | --------------------------------- |
 | `POST /admin/billing/invoices/{invoiceRefId}/send-letter`             | `invoices:admin`, `letters:admin` |
 | `POST /admin/billing/invoices/{invoiceRefId}/send-credit-note-letter` | `invoices:admin`, `letters:admin` |
 | `POST /admin/billing/offers/{id}/send-letter`                         | `offers:admin`, `letters:admin`   |
+| `POST /admin/billing/dunning/notices/{noticeId}/send-letter`          | `dunning:admin`, `letters:admin`  |
 
 ## The letter
 
@@ -64,7 +65,7 @@ Each submitted letter is recorded (`billing_postal_letters`) with the provider's
 | `undeliverable`   | Returned or could not be delivered                                  | Stays sent; listed in the action center                                                  |
 | `cancelled`       | Cancelled at the provider                                           | Released: shows as unsent again                                                          |
 
-A release only applies while the document is still claimed by this letter: if it was sent another way in the meantime, the letter does not touch it. Every status change is written to the document's audit log (`postal_letter.status`, level `warn` for `action_required` and `undeliverable`); the submission is logged as `postal_letter.submit` and the send as `invoice.send_letter`, `invoice.void_document_send_letter` or `offer.send_letter`.
+A release only applies while the document is still claimed by this letter: if it was sent another way in the meantime, the letter does not touch it. Every status change is written to the document's audit log (`postal_letter.status`, level `warn` for `action_required` and `undeliverable`); the submission is logged as `postal_letter.submit` and the send as `invoice.send_letter`, `invoice.void_document_send_letter`, `offer.send_letter` or `invoice.dunning_notice_send_letter`.
 
 **Submission failures.** Network errors, timeouts, rate limits and provider errors (HTTP 5xx) are retried by the spooler (3 attempts). A rejection by the provider (for example invalid credentials or a document the provider refuses) fails the spool job right away with the provider's reason; the document is released. Fix the cause and retry the job on the Spooler page, or send the document another way.
 
@@ -102,7 +103,7 @@ Because the endpoint is shared, several tenants can point their Pingen webhooks 
 
 Every billing profile has a **Preferred delivery** (`preferredDeliveryChannel`): `email` (default) or `letter` ("Email and letter by post"). Customers set it in their own billing profile, admins in **Customer profiles**. The choice is only offered while the tenant has a configured postal provider (`postalDeliveryAvailable` on the profile response, `postalDelivery.available` in the billing capabilities for admins); choosing `letter` is refused otherwise, and it needs a complete postal address (also on every later save while it is chosen). A preference set earlier stays visible when the provider is removed later, and documents are then only emailed.
 
-With `letter`, every document that Decabill emails to the customer is **also** posted: invoices on issue (manual, automatic billing, bill-now, accepted offers, project time), credit notes on void, offers on archive, and the email sends from the row menus. The email is still sent. The letter is a supplementary spool job (`… by letter (customer preference)`):
+With `letter`, every document that Decabill emails to the customer is **also** posted: invoices on issue (manual, automatic billing, bill-now, accepted offers, project time), credit notes on void, offers on archive, dunning notices (issued automatically or released by an admin), and the email sends from the row menus. The email is still sent. The letter is a supplementary spool job (`… by letter (customer preference)`):
 
 - It never takes over the document's sent state, which belongs to the email; a letter the provider cannot process or deliver does not make the document unsent, but is listed in the action center.
 - Documents finalized without notification ("Don't send yet") get no letter either; an explicit **As a letter** send stays a letter-only delivery.
@@ -112,7 +113,7 @@ With `letter`, every document that Decabill emails to the customer is **also** p
 ## In the console
 
 - **Administration → Settings → Postal delivery** holds the provider settings of the tenant (secrets are write-only).
-- As soon as the default provider is configured, every send dialog (invoice, credit note, offer) offers **By email** or **As a letter**, and the finalizing dialogs (issue, void, archive offer, bill project time) additionally offer **Don't send yet**. Without a provider the dialogs look as before (email only).
+- As soon as the default provider is configured, every send dialog (invoice, credit note, offer, dunning notice) offers **By email** or **As a letter**, and the finalizing dialogs (issue, void, archive offer, bill project time) additionally offer **Don't send yet**. Without a provider the dialogs look as before (email only).
 - **Mark as sent** in the row menus of invoices and offers records a delivery made outside Decabill (date of sending, not in the future and not before the document was finalized); nothing is sent.
 - Letters run through the [Spooler](./spooler.md); failed jobs and letters the provider could not process or deliver show up in the [action center](./action-center.md).
 
@@ -123,6 +124,7 @@ Further providers are loaded from packages listed in `DYNAMIC_POSTAL_PROVIDERS` 
 ## Related documentation
 
 - **[Invoices](./invoices.md)** and **[Offers](./offers.md)** Delivery channels
+- **[Dunning and collection](./dunning.md)** Dunning notices sent as letters
 - **[Spooler](./spooler.md)** Background sends, retry and cancel
 - **[Action Center](./action-center.md)** Letters that need attention
 - **[Environment Configuration](../deployment/environment-configuration.md#postal-delivery)** All postal settings

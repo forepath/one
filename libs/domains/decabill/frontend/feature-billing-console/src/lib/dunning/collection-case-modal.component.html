@@ -1,0 +1,237 @@
+<fpc-modal [(open)]="open" size="lg" [title]="title()" data-testid="collection-case-modal">
+  @if (error(); as message) {
+    <fpc-alert variant="danger" [message]="message" [dismissible]="true" (closed)="error.set(null)" />
+  }
+  @if (success(); as message) {
+    <fpc-alert variant="success" [message]="message" [dismissible]="true" (closed)="success.set(null)" />
+  }
+
+  @if (loading() && !detail()) {
+    <fpc-empty-state size="sm" loading />
+  } @else if (detail(); as current) {
+    @switch (form()) {
+      @case ('payout') {
+        <p class="text-body-secondary" i18n="@@featureCollectionCase-payoutIntro">
+          Record what the agency collected. The amount settles the invoice and its dunning charges; the commission the
+          agency kept is booked as an expense.
+        </p>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <fpc-form-field
+              forId="collectionPayoutAmount"
+              i18n-label="@@featureCollectionCase-payoutAmount"
+              label="Amount collected"
+              required
+            >
+              <fpc-form-control
+                controlId="collectionPayoutAmount"
+                inputType="number"
+                min="0.01"
+                step="0.01"
+                [(ngModel)]="payoutAmount"
+                name="collectionPayoutAmount"
+              />
+            </fpc-form-field>
+          </div>
+          <div class="col-md-6">
+            <fpc-form-field
+              forId="collectionPayoutCommission"
+              i18n-label="@@featureCollectionCase-payoutCommission"
+              label="Commission kept by the agency"
+            >
+              <fpc-form-control
+                controlId="collectionPayoutCommission"
+                inputType="number"
+                min="0"
+                step="0.01"
+                [(ngModel)]="payoutCommission"
+                name="collectionPayoutCommission"
+              />
+            </fpc-form-field>
+          </div>
+          <div class="col-md-6">
+            <fpc-form-field forId="collectionPayoutDate" i18n-label="@@featureCollectionCase-payoutDate" label="Date">
+              <fpc-form-control
+                controlId="collectionPayoutDate"
+                inputType="date"
+                [max]="today"
+                [(ngModel)]="payoutDate"
+                name="collectionPayoutDate"
+              />
+            </fpc-form-field>
+          </div>
+          <div class="col-md-6">
+            <fpc-form-field
+              forId="collectionPayoutReference"
+              i18n-label="@@featureCollectionCase-payoutReference"
+              label="Reference"
+            >
+              <fpc-form-control
+                controlId="collectionPayoutReference"
+                maxLength="255"
+                [(ngModel)]="payoutReference"
+                name="collectionPayoutReference"
+              />
+            </fpc-form-field>
+          </div>
+        </div>
+        <fpc-form-field forId="collectionPayoutNote" i18n-label="@@featureCollectionCase-note" label="Note">
+          <fpc-form-control
+            controlId="collectionPayoutNote"
+            controlType="textarea"
+            [rows]="2"
+            [maxLength]="noteMaxLength"
+            [(ngModel)]="payoutNote"
+            name="collectionPayoutNote"
+          />
+        </fpc-form-field>
+      }
+      @case ('close') {
+        <p class="text-body-secondary" i18n="@@featureCollectionCase-closeIntro">
+          Closing ends the case. Partially recovered and uncollectible write the open remainder off; withdrawn pauses
+          dunning while the invoice stays open; recovered requires the invoice to be settled.
+        </p>
+        <fpc-form-field forId="collectionCloseOutcome" i18n-label="@@featureCollectionCase-outcome" label="Outcome">
+          <fpc-form-control
+            controlType="select"
+            controlId="collectionCloseOutcome"
+            [(ngModel)]="closeOutcome"
+            name="collectionCloseOutcome"
+          >
+            @for (outcome of outcomes; track outcome) {
+              <option [value]="outcome">{{ outcomeLabel(outcome) }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+        <fpc-form-field forId="collectionCloseNote" i18n-label="@@featureCollectionCase-note" label="Note">
+          <fpc-form-control
+            controlId="collectionCloseNote"
+            controlType="textarea"
+            [rows]="2"
+            [maxLength]="noteMaxLength"
+            [(ngModel)]="closeNote"
+            name="collectionCloseNote"
+          />
+        </fpc-form-field>
+      }
+      @case ('note') {
+        <fpc-form-field forId="collectionNoteText" i18n-label="@@featureCollectionCase-note" label="Note" required>
+          <fpc-form-control
+            controlId="collectionNoteText"
+            controlType="textarea"
+            [rows]="3"
+            [maxLength]="noteMaxLength"
+            [(ngModel)]="noteText"
+            name="collectionNoteText"
+          />
+        </fpc-form-field>
+      }
+      @default {
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+          <fpc-badge [tone]="statusTone(current.status)">{{ statusLabel(current.status) }}</fpc-badge>
+          @if (current.hasCaseFile) {
+            <span class="ms-auto d-inline-flex gap-2">
+              <fpc-button
+                variant="outline-secondary"
+                size="sm"
+                (clicked)="download('pdf')"
+                data-testid="collection-file-pdf"
+              >
+                <i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>
+                <span i18n="@@featureCollectionCase-filePdf">Case file (PDF)</span>
+              </fpc-button>
+              <fpc-button
+                variant="outline-secondary"
+                size="sm"
+                (clicked)="download('json')"
+                data-testid="collection-file-json"
+              >
+                <i class="bi bi-filetype-json me-1" aria-hidden="true"></i>
+                <span i18n="@@featureCollectionCase-fileJson">Case file (JSON)</span>
+              </fpc-button>
+            </span>
+          }
+        </div>
+        <fpc-key-value-list [items]="items()" [columns]="2" />
+        <h6 class="mt-4 mb-2" i18n="@@featureCollectionCase-history">History</h6>
+        @if (events().length === 0) {
+          <p class="small text-body-secondary mb-0" i18n="@@featureCollectionCase-noEvents">No events yet.</p>
+        } @else {
+          <ul class="list-unstyled mb-0 d-flex flex-column gap-2" data-testid="collection-case-events">
+            @for (event of events(); track event.id) {
+              <li class="border-start border-3 ps-2">
+                <div class="d-flex flex-wrap gap-2">
+                  <span class="fw-medium">{{ eventLabel(event.type) }}</span>
+                  <span class="text-body-secondary small">{{ event.occurredAt | fpcDate: 'datetime' }}</span>
+                  @if (event.amount !== null) {
+                    <span class="ms-auto">{{ event.amount | fpcMoney: current.currency }}</span>
+                  }
+                </div>
+                @if (event.commission) {
+                  <div class="small text-body-secondary">
+                    <span i18n="@@featureCollectionCase-eventCommission">Commission</span>
+                    {{ event.commission | fpcMoney: current.currency }}
+                  </div>
+                }
+                @if (event.note) {
+                  <div class="small">{{ event.note }}</div>
+                }
+                @if (event.externalRef) {
+                  <div class="small text-body-secondary font-monospace">{{ event.externalRef }}</div>
+                }
+              </li>
+            }
+          </ul>
+        }
+      }
+    }
+  }
+
+  <div *fpcModalFooter class="d-flex flex-wrap justify-content-end gap-2">
+    @if (form(); as current) {
+      <fpc-button variant="outline-secondary" [disabled]="busy()" (clicked)="showForm(null)">
+        <span i18n="@@featureCollectionCase-back">Back</span>
+      </fpc-button>
+      <fpc-button
+        [variant]="current === 'close' ? 'warning' : 'primary'"
+        [loading]="busy()"
+        [disabled]="current === 'note' && !noteText.trim()"
+        (clicked)="submit()"
+        data-testid="collection-case-submit"
+      >
+        @switch (current) {
+          @case ('payout') {
+            <span i18n="@@featureCollectionCase-payoutSubmit">Record payout</span>
+          }
+          @case ('close') {
+            <span i18n="@@featureCollectionCase-closeSubmit">Close case</span>
+          }
+          @case ('note') {
+            <span i18n="@@featureCollectionCase-noteSubmit">Add note</span>
+          }
+        }
+      </fpc-button>
+    } @else if (detail()) {
+      <fpc-button variant="outline-secondary" [disabled]="busy()" (clicked)="showForm('note')">
+        <i class="bi bi-chat-left-text me-1" aria-hidden="true"></i>
+        <span i18n="@@featureCollectionCase-addNote">Add note</span>
+      </fpc-button>
+      @if (canRetry()) {
+        <fpc-button variant="outline-secondary" [loading]="busy()" (clicked)="retry()">
+          <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>
+          <span i18n="@@featureCollectionCase-retry">Retry submission</span>
+        </fpc-button>
+      }
+      @if (!isClosed()) {
+        <fpc-button variant="outline-warning" [disabled]="busy()" (clicked)="showForm('close')">
+          <i class="bi bi-check2-square me-1" aria-hidden="true"></i>
+          <span i18n="@@featureCollectionCase-close">Close case</span>
+        </fpc-button>
+        <fpc-button variant="primary" [disabled]="busy()" (clicked)="showForm('payout')">
+          <i class="bi bi-cash-coin me-1" aria-hidden="true"></i>
+          <span i18n="@@featureCollectionCase-recordPayout">Record payout</span>
+        </fpc-button>
+      }
+    }
+  </div>
+</fpc-modal>

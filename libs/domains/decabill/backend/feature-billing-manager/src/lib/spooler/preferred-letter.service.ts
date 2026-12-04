@@ -22,6 +22,7 @@ const TITLES: Record<DeliverableDocumentType, string> = {
   [DeliverableDocumentType.INVOICE]: 'Invoice',
   [DeliverableDocumentType.CREDIT_NOTE]: 'Credit note',
   [DeliverableDocumentType.OFFER]: 'Offer',
+  [DeliverableDocumentType.DUNNING_NOTICE]: 'Dunning notice',
 };
 
 /**
@@ -106,9 +107,15 @@ export class PreferredLetterService {
       message,
       ...(params.documentType === DeliverableDocumentType.OFFER
         ? { offerId: params.documentId }
-        : { invoiceId: params.documentId }),
+        : params.documentType === DeliverableDocumentType.DUNNING_NOTICE
+          ? {}
+          : { invoiceId: params.documentId }),
       userId: params.userId,
-      context: { documentType: params.documentType, adminUserId: params.adminUserId ?? null },
+      context: {
+        documentType: params.documentType,
+        documentId: params.documentId,
+        adminUserId: params.adminUserId ?? null,
+      },
     });
   }
 }

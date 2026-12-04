@@ -6,7 +6,7 @@ Admin-triggered document sends and printouts run as tracked background jobs (Bul
 
 | Kind                        | Triggered by                                                                                       | Output                                                    |
 | --------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `document.send`             | Sending an unsent invoice, credit note or offer by email or as a letter (admin send actions)       | Email to the customer, or a letter at the postal provider |
+| `document.send`             | Sending an unsent invoice, credit note, offer or dunning notice by email or as a letter            | Email to the customer, or a letter at the postal provider |
 | `print.inventory_labels`    | Printing inventory labels / property stickers in the console                                       | PDF kept for download                                     |
 | `print.inventory_movement`  | Downloading an inventory movement document (putaway, transfer, withdrawal, lending) in the console | PDF kept for download                                     |
 | `print.project_time_report` | Generating a project time report in the console                                                    | PDF kept for download                                     |
@@ -14,30 +14,32 @@ Admin-triggered document sends and printouts run as tracked background jobs (Bul
 Not spooled:
 
 - **Customer downloads** (invoice, credit note and offer PDFs in the customer's account) stay instant.
-- **Emails sent while finalizing** (issuing, voiding, archiving or billing project time with "notify customer" on) and automatic emails (billing run, offer acceptance) are sent as before.
+- **Emails sent while finalizing** (issuing, voiding, archiving or billing project time with "notify customer" on) and automatic emails (billing run, offer acceptance) are sent as before. Dunning notices are the exception: issued notices are always emailed through a `document.send` job, also when the dunning job issues them automatically.
 - **Mark as sent** records a manual delivery right away; nothing is sent.
 
 The synchronous printout endpoints stay available for API clients: `POST /admin/billing/inventory/labels`, `GET /admin/billing/inventory/movements/{id}/pdf` and `POST /admin/billing/projects/{projectId}/time-report` still return the PDF in the response.
 
 ## Spooling endpoints
 
-| Endpoint                                                              | Scope                               | Response                  |
-| --------------------------------------------------------------------- | ----------------------------------- | ------------------------- |
-| `POST /admin/billing/invoices/{invoiceRefId}/send`                    | `invoices:admin`                    | Invoice with `spoolJobId` |
-| `POST /admin/billing/invoices/{invoiceRefId}/send-credit-note`        | `invoices:admin`                    | Invoice with `spoolJobId` |
-| `POST /admin/billing/invoices/{invoiceRefId}/send-letter`             | `invoices:admin` + `letters:admin`  | Invoice with `spoolJobId` |
-| `POST /admin/billing/invoices/{invoiceRefId}/send-credit-note-letter` | `invoices:admin` + `letters:admin`  | Invoice with `spoolJobId` |
-| `POST /admin/billing/offers/{id}/send`                                | `offers:admin`                      | Offer with `spoolJobId`   |
-| `POST /admin/billing/offers/{id}/send-letter`                         | `offers:admin` + `letters:admin`    | Offer with `spoolJobId`   |
-| `POST /admin/billing/inventory/labels/spool`                          | `inventory:admin` + `spooler:admin` | `202` spool job           |
-| `POST /admin/billing/inventory/movements/{id}/pdf/spool`              | `inventory:admin` + `spooler:admin` | `202` spool job           |
-| `POST /admin/billing/projects/{projectId}/time-report/spool`          | `projects:admin` + `spooler:admin`  | `202` spool job           |
+| Endpoint                                                              | Scope                               | Response                   |
+| --------------------------------------------------------------------- | ----------------------------------- | -------------------------- |
+| `POST /admin/billing/invoices/{invoiceRefId}/send`                    | `invoices:admin`                    | Invoice with `spoolJobId`  |
+| `POST /admin/billing/invoices/{invoiceRefId}/send-credit-note`        | `invoices:admin`                    | Invoice with `spoolJobId`  |
+| `POST /admin/billing/invoices/{invoiceRefId}/send-letter`             | `invoices:admin` + `letters:admin`  | Invoice with `spoolJobId`  |
+| `POST /admin/billing/invoices/{invoiceRefId}/send-credit-note-letter` | `invoices:admin` + `letters:admin`  | Invoice with `spoolJobId`  |
+| `POST /admin/billing/offers/{id}/send`                                | `offers:admin`                      | Offer with `spoolJobId`    |
+| `POST /admin/billing/offers/{id}/send-letter`                         | `offers:admin` + `letters:admin`    | Offer with `spoolJobId`    |
+| `POST /admin/billing/dunning/notices/{noticeId}/send`                 | `dunning:admin`                     | `{ noticeId, spoolJobId }` |
+| `POST /admin/billing/dunning/notices/{noticeId}/send-letter`          | `dunning:admin` + `letters:admin`   | `{ noticeId, spoolJobId }` |
+| `POST /admin/billing/inventory/labels/spool`                          | `inventory:admin` + `spooler:admin` | `202` spool job            |
+| `POST /admin/billing/inventory/movements/{id}/pdf/spool`              | `inventory:admin` + `spooler:admin` | `202` spool job            |
+| `POST /admin/billing/projects/{projectId}/time-report/spool`          | `projects:admin` + `spooler:admin`  | `202` spool job            |
 
 The request checks what it can before a job is created (the document can be sent on this channel, the movement or project exists in the tenant); the label content itself (nothing to print, too many labels, missing company name) is checked by the job, which then fails with that reason.
 
 ### Document sends
 
-A send claims the document when the request runs: `sentAt` and `sentVia` (credit note: `voidDocumentSentAt` / `voidDocumentSentVia`) are set atomically, so the document counts as sent immediately, a second send on any channel is refused and concurrent requests send once. The job then emails the document or submits the letter, but only while the document is still claimed by it. When the job fails for good or is cancelled, the claim is released: the document shows as unsent again (with its to-do in the [Action Center](./action-center.md)) and can be sent another way. See [Invoices](./invoices.md#finalize-and-send), [Offers](./offers.md#finalize-and-send) and [Postal delivery](./postal-delivery.md).
+A send claims the document when the request runs: `sentAt` and `sentVia` (credit note: `voidDocumentSentAt` / `voidDocumentSentVia`) are set atomically, so the document counts as sent immediately, a second send on any channel is refused and concurrent requests send once. The job then emails the document or submits the letter, but only while the document is still claimed by it. When the job fails for good or is cancelled, the claim is released: the document shows as unsent again (with its to-do in the [Action Center](./action-center.md)) and can be sent another way. A dunning notice is only sent while its invoice is still open: if the invoice was settled while the job waited, the job fails permanently and the customer gets no reminder. See [Invoices](./invoices.md#finalize-and-send), [Offers](./offers.md#finalize-and-send), [Dunning and collection](./dunning.md) and [Postal delivery](./postal-delivery.md).
 
 ## Job lifecycle
 
@@ -74,19 +76,19 @@ Failed jobs appear in the action center as `decabill.spooler.failed` (Platform) 
 
 ## API
 
-Base path `/admin/billing/spooler/jobs`, admins and managers, PAT scope `spooler:admin`:
+Base path `/admin/billing/spooler/jobs`, admins and managers, PAT scope `spooler:admin`. Downloading, retrying or cancelling a job with a token additionally needs the scopes of the job's domain: `invoices:admin`, `offers:admin` or `dunning:admin` for document sends (plus `letters:admin` for letters), `inventory:admin` for inventory printouts, `projects:admin` for time reports:
 
-| Endpoint            | Description                                                                                                 |
-| ------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `GET /`             | List (`status`, `kind`, `documentType`, `documentId`, `limit` 1 to 100, default 25, `offset`) with `counts` |
-| `GET /{id}`         | One job                                                                                                     |
-| `GET /{id}/file`    | File of a completed printout (404 when there is none or it was removed)                                     |
-| `POST /{id}/retry`  | Retry a failed job                                                                                          |
-| `POST /{id}/cancel` | Cancel a queued job                                                                                         |
+| Endpoint            | Description                                                                                                                                                       |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /`             | List (`status`, `kind`, `documentType` (`invoice`, `credit_note`, `offer`, `dunning_notice`), `documentId`, `limit` 1 to 100, default 25, `offset`) with `counts` |
+| `GET /{id}`         | One job                                                                                                                                                           |
+| `GET /{id}/file`    | File of a completed printout (404 when there is none or it was removed)                                                                                           |
+| `POST /{id}/retry`  | Retry a failed job                                                                                                                                                |
+| `POST /{id}/cancel` | Cancel a queued job                                                                                                                                               |
 
 Job fields: `id`, `kind`, `status`, `outputTarget` (`download`, `email`, `postal`), `title`, `documentType`, `documentId`, `attempts`, `error`, `hasFile`, `fileName`, `fileSize`, `externalLetterId` (letters), `canRetry`, `canCancel`, `createdByUserId`, `createdAt`, `startedAt`, `finishedAt`.
 
-Audit log entries: `spool_job.complete`, `spool_job.fail`, `spool_job.retry`, `spool_job.cancel` (with the invoice or offer reference for document sends).
+Audit log entries: `spool_job.complete`, `spool_job.fail`, `spool_job.retry`, `spool_job.cancel` (with the invoice or offer reference for document sends; dunning notice sends reference their invoice).
 
 Full schemas: [Billing Manager OpenAPI](/spec/billing-manager/openapi.yaml).
 
@@ -94,6 +96,7 @@ Full schemas: [Billing Manager OpenAPI](/spec/billing-manager/openapi.yaml).
 
 - **[Invoices](./invoices.md)** and **[Offers](./offers.md)** Sending documents
 - **[Postal delivery](./postal-delivery.md)** Letters through a postal provider
+- **[Dunning and collection](./dunning.md)** Sending dunning notices
 - **[Inventory](./inventory.md)** Labels and movement documents
 - **[Projects](./projects.md)** Time reports
 - **[Action Center](./action-center.md)** Failed spool jobs

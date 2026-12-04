@@ -11,6 +11,7 @@ import type {
   ProvisioningServiceKind,
   ProvisioningStatus,
   ServerInfoResponse,
+  ServiceSuspensionCause,
   SubscriptionItemResponse,
   SubscriptionResponse,
 } from '../../types/billing.types';
@@ -75,6 +76,7 @@ export function loadOverviewServerInfoEffect(
             sshAccessGrantedBySubscriptionId: {},
             serviceTypeNameBySubscriptionId: {},
             displayNameBySubscriptionId: {},
+            suspensionCauseBySubscriptionId: {},
           }),
         );
       }
@@ -92,6 +94,7 @@ export function loadOverviewServerInfoEffect(
           const sshAccessGrantedBySubscriptionId: Record<string, boolean> = {};
           const serviceTypeNameBySubscriptionId: Record<string, string> = {};
           const displayNameBySubscriptionId: Record<string, string | null> = {};
+          const suspensionCauseBySubscriptionId: Record<string, ServiceSuspensionCause | null> = {};
 
           results.forEach(({ sub, items }) => {
             const tracked = pickTrackedSubscriptionItem(items);
@@ -113,6 +116,10 @@ export function loadOverviewServerInfoEffect(
               displayNameBySubscriptionId[sub.id] = tracked.displayName;
             }
 
+            suspensionCauseBySubscriptionId[sub.id] = tracked.suspended
+              ? (tracked.suspensionCause ?? 'administrative')
+              : null;
+
             if (tracked.provisioningStatus === 'active') {
               toFetch.push({ subscriptionId: sub.id, itemId: tracked.id });
             }
@@ -128,6 +135,7 @@ export function loadOverviewServerInfoEffect(
                 sshAccessGrantedBySubscriptionId,
                 serviceTypeNameBySubscriptionId,
                 displayNameBySubscriptionId,
+                suspensionCauseBySubscriptionId,
               }),
             );
           }
@@ -154,6 +162,7 @@ export function loadOverviewServerInfoEffect(
                 sshAccessGrantedBySubscriptionId,
                 serviceTypeNameBySubscriptionId,
                 displayNameBySubscriptionId,
+                suspensionCauseBySubscriptionId,
               });
             }),
           );

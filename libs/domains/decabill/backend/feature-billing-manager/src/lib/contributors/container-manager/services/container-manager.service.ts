@@ -1,6 +1,6 @@
 import { isIP } from 'node:net';
 
-import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 
 import { ProvisioningStatus, type SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
 import { BillingNotificationPublisher } from '../../../notifications/billing-notification.publisher';
@@ -11,6 +11,7 @@ import { SubscriptionAddonsRepository } from '../../../repositories/subscription
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../../../repositories/subscriptions.repository';
 import { AddonModuleRegistryService } from '../../../services/addon-module-registry.service';
+import { SUSPENDED_SERVICE_MESSAGE } from '../../../services/service-suspension.service';
 import { SshExecutorService } from '../../../services/ssh-executor.service';
 import {
   mergeHostNetworkingIntoTopology,
@@ -415,6 +416,11 @@ export class ContainerManagerService {
 
     if (!item || item.provisioningStatus !== ProvisioningStatus.ACTIVE || !item.providerReference?.trim()) {
       throw new NotFoundException(`Subscription item ${itemId} not found`);
+    }
+
+    // Suspended services are powered off and closed to customers; admins keep access.
+    if (item.suspendedAt && !options?.asAdmin) {
+      throw new ForbiddenException(SUSPENDED_SERVICE_MESSAGE);
     }
 
     return item;

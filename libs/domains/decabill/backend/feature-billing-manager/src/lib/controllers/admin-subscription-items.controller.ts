@@ -7,7 +7,10 @@ import {
   SubscriptionItemResponseDto,
   SubscriptionSshAccessKeyResponseDto,
 } from '../dto/subscription-item-response.dto';
+import { ServiceSuspensionResponseDto, SuspendServiceDto } from '../dto/suspend-service.dto';
 import { UpdateSubscriptionItemDisplayNameDto } from '../dto/update-subscription-item-display-name.dto';
+import { ServiceSuspensionSource } from '../entities/subscription-item.entity';
+import { ServiceSuspensionService } from '../services/service-suspension.service';
 import { SubscriptionItemServerService } from '../services/subscription-item-server.service';
 import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 import { toServerInfoResponse } from '../utils/subscription-item-response.utils';
@@ -15,7 +18,10 @@ import { toServerInfoResponse } from '../utils/subscription-item-response.utils'
 @Controller('admin/billing/subscriptions/:subscriptionId/items')
 @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)
 export class AdminSubscriptionItemsController {
-  constructor(private readonly subscriptionItemServerService: SubscriptionItemServerService) {}
+  constructor(
+    private readonly subscriptionItemServerService: SubscriptionItemServerService,
+    private readonly serviceSuspension: ServiceSuspensionService,
+  ) {}
 
   @Get(':itemId')
   @RequireScopes('subscriptions:admin')
@@ -139,5 +145,53 @@ export class AdminSubscriptionItemsController {
     await this.subscriptionItemServerService.restartServerAsAdmin(subscriptionId, itemId, userInfo.userId);
 
     return { success: true };
+  }
+
+  /**
+   * Suspends a deployed service (independent of dunning, e.g. abuse): servers are powered off, every customer action
+   * is rejected until an admin lifts the suspension. Admin suspensions are never lifted automatically.
+   */
+  @Post(':itemId/actions/suspend')
+  @RequireScopes('subscriptions:admin')
+  async suspend(
+    @Param('subscriptionId', new ParseUUIDPipe({ version: '4' })) subscriptionId: string,
+    @Param('itemId', new ParseUUIDPipe({ version: '4' })) itemId: string,
+    @Body() dto: SuspendServiceDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<ServiceSuspensionResponseDto> {
+    const userInfo = getUserFromRequest(req ?? ({} as RequestWithUser));
+
+    if (!userInfo.userId) {
+      throw new BadRequestException('User not authenticated');
+    }
+
+    ensureAdmin(userInfo);
+
+    return await this.serviceSuspension.suspend({
+      subscriptionId,
+      itemId,
+      source: ServiceSuspensionSource.ADMIN,
+      reason: dto?.reason ?? null,
+      actorUserId: userInfo.userId,
+    });
+  }
+
+  /** Lifts any suspension (admin or dunning) and restores the server's original power state. */
+  @Post(':itemId/actions/unsuspend')
+  @RequireScopes('subscriptions:admin')
+  async unsuspend(
+    @Param('subscriptionId', new ParseUUIDPipe({ version: '4' })) subscriptionId: string,
+    @Param('itemId', new ParseUUIDPipe({ version: '4' })) itemId: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<ServiceSuspensionResponseDto> {
+    const userInfo = getUserFromRequest(req ?? ({} as RequestWithUser));
+
+    if (!userInfo.userId) {
+      throw new BadRequestException('User not authenticated');
+    }
+
+    ensureAdmin(userInfo);
+
+    return await this.serviceSuspension.unsuspend({ subscriptionId, itemId, actorUserId: userInfo.userId });
   }
 }

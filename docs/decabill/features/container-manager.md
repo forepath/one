@@ -73,6 +73,7 @@ The Container Manager tab loads logs when a container is selected and refreshes 
 - Customer routes require subscription ownership; missing ownership returns 404 (no existence leak)
 - Access requires the same live subscription statuses as service details (`active`, `pending_cancel`, `pending_withdrawal`, `pending_instant_cancel`, `pending_config_change`, `pending_backorder`) and an active provisioned item
 - Admin routes require ADMIN + `subscriptions:admin`; ownership is not required
+- Customer routes return 403 while the service is [suspended](./service-details.md#suspension); admin routes stay available. The `collect-stats` job skips suspended services
 - Endpoints 404 when Container Manager is not active on the subscription
 - Collection failures use a generic message (`Unable to collect container information`); details stay in server logs only
 - SSH private keys remain server-side; Container Manager responses never include them

@@ -83,6 +83,7 @@ export class BillingDeliveryActionSource implements ActionCenterSource {
               CASE l.document_type
                 WHEN 'invoice' THEN (SELECT i.sent_at FROM billing_invoices i WHERE i.id = l.document_id)
                 WHEN 'credit_note' THEN (SELECT i.void_document_sent_at FROM billing_invoices i WHERE i.id = l.document_id)
+                WHEN 'dunning_notice' THEN (SELECT n.sent_at FROM billing_dunning_notices n WHERE n.id = l.document_id)
                 ELSE (SELECT o.sent_at FROM billing_offers o WHERE o.id = l.document_id)
               END
             ) IS NOT DISTINCT FROM (CASE WHEN l.status = 'action_required' THEN NULL ELSE l.claimed_at END)

@@ -16,6 +16,11 @@ export const VatIdValidationJobName = {
 
 export { PlanPriceMigrateJobName } from './plan-price-migrate.payload';
 
+export const DunningJobName = {
+  COORDINATOR: 'dunning.coordinator',
+  UNIT: 'dunning.unit',
+} as const;
+
 export const SpoolerJobName = {
   COORDINATOR: 'spooler.coordinator',
   UNIT: 'spooler.unit',

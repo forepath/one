@@ -42,6 +42,7 @@ import {
   type ServicePlanResponse,
   type ServiceTypeResponse,
   type ServerType,
+  type ServiceSuspensionCause,
   type SubscriptionResponse,
   type SubscriptionItemResponse,
   type SubscriptionMeterSummary,
@@ -173,6 +174,7 @@ import {
   DB_DL_RETRY,
 } from '../shared/data-list';
 import { dbPagerTotal, dbServerPaging } from '../shared/server-paging';
+import { suspendedServiceMessage } from '../shared/service-suspension';
 import { backorderState, provisioningState, subscriptionState } from '../shared/table-states';
 
 type CustomerPlansMobilePanel = 'subscriptions' | 'backorders';
@@ -413,20 +415,50 @@ export class SubscriptionsComponent implements OnInit {
   readonly resumableSelection = computed(() => {
     const ids = new Set(this.selectedSubscriptions());
 
-    return this.subscriptions().filter((sub) => ids.has(sub.id) && sub.status === 'pending_cancel');
+    return this.subscriptions().filter(
+      (sub) => ids.has(sub.id) && sub.status === 'pending_cancel' && !this.suspensionCauses()[sub.id],
+    );
   });
 
-  readonly subscriptionMenu = (sub: SubscriptionResponse): FpcMenuItem[] => [
-    ...(this.canModifyConfiguration(sub) ? [{ id: 'modify', label: DB_DL_CHANGE_PLAN, icon: 'arrow-down-up' }] : []),
-    ...(sub.status === 'pending_cancel' ? [{ id: 'resume', label: DB_DL_RESUME, icon: 'arrow-counterclockwise' }] : []),
-    ...(sub.withdrawalEligibility?.canWithdraw
-      ? [{ id: 'withdraw', label: DB_DL_WITHDRAW, icon: 'box-arrow-left', danger: true, dividerBefore: true }]
-      : []),
-    ...(sub.status === 'active'
-      ? [{ id: 'cancel', label: DB_DL_CANCEL_SUBSCRIPTION, icon: 'x-circle', danger: true }]
-      : []),
-    dbCopyIdItem(),
-  ];
+  /** Suspension cause per subscription (tracked service); suspended services reject every customer action. */
+  readonly suspensionCauses = toSignal(this.serverInfoFacade.getSuspensionCauseBySubscriptionId$(), {
+    initialValue: {} as Record<string, ServiceSuspensionCause | null>,
+  });
+
+  readonly subscriptionMenu = (sub: SubscriptionResponse): FpcMenuItem[] => {
+    const cause = this.suspensionCauses()[sub.id] ?? null;
+    // Suspended: modify and resume stay visible but disabled, with the reason as tooltip. Cancel and withdraw remain
+    // available (contract rights of the customer).
+    const locked = cause ? { disabled: true, title: suspendedServiceMessage(cause) } : {};
+
+    return [
+      ...(this.canModifyConfiguration(sub)
+        ? [{ id: 'modify', label: DB_DL_CHANGE_PLAN, icon: 'arrow-down-up', ...locked }]
+        : []),
+      ...(sub.status === 'pending_cancel'
+        ? [{ id: 'resume', label: DB_DL_RESUME, icon: 'arrow-counterclockwise', ...locked }]
+        : []),
+      ...(sub.withdrawalEligibility?.canWithdraw
+        ? [
+            {
+              id: 'withdraw',
+              label: DB_DL_WITHDRAW,
+              icon: 'box-arrow-left',
+              danger: true,
+              dividerBefore: true,
+            },
+          ]
+        : []),
+      ...(sub.status === 'active'
+        ? [{ id: 'cancel', label: DB_DL_CANCEL_SUBSCRIPTION, icon: 'x-circle', danger: true }]
+        : []),
+      dbCopyIdItem(),
+    ];
+  };
+
+  isSubscriptionSuspended(sub: SubscriptionResponse): boolean {
+    return !!this.suspensionCauses()[sub.id];
+  }
 
   readonly backorderMenu = (): FpcMenuItem[] => [
     { id: 'retry', label: DB_DL_RETRY, icon: 'arrow-repeat' },
@@ -847,6 +879,8 @@ export class SubscriptionsComponent implements OnInit {
   }
 
   onSubscriptionAction(sub: SubscriptionResponse, action: string): void {
+    if ((action === 'modify' || action === 'resume') && this.isSubscriptionSuspended(sub)) return;
+
     if (action === 'modify') this.openModifyConfigModal(sub);
     else if (action === 'resume') this.openResumeConfirm(sub);
     else if (action === 'withdraw') this.openWithdrawConfirm(sub);

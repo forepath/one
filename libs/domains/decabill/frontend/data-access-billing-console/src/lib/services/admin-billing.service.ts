@@ -12,6 +12,7 @@ import type {
   AdminBillingSummaryResponse,
   AdminOpenOverdueListParams,
   AdminSubscriptionsListParams,
+  BillingDunningStatistics,
   BillingStatisticsByCountry,
   BillingStatisticsByProduct,
   BillingStatisticsSummary,
@@ -28,10 +29,12 @@ import type {
   AdminInvoiceListItem,
   AdminSubscriptionListItem,
   ServerInfoResponse,
+  ServiceSuspensionResponse,
   SubscriptionItemDetailResponse,
   SubscriptionItemResponse,
   SubscriptionResponse,
   SubscriptionSshAccessKeyResponse,
+  SuspendServiceDto,
   UpdateManualInvoiceDto,
   VoidInvoiceDto,
   CreateUsageMeterEntryDto,
@@ -245,6 +248,23 @@ export class AdminBillingService {
     if (params.userId) httpParams = httpParams.set('userId', params.userId);
 
     return this.http.get<BillingStatisticsByCountry>(`${this.apiUrl}/admin/billing/statistics/by-country`, {
+      params: httpParams,
+    });
+  }
+
+  /** Dunning and collection flows over the period plus today's open receivables by dunning level. */
+  getStatisticsDunning(params: AdminBillingStatisticsParams): Observable<BillingDunningStatistics> {
+    let httpParams = new HttpParams();
+
+    if (params.from) httpParams = httpParams.set('from', params.from);
+
+    if (params.to) httpParams = httpParams.set('to', params.to);
+
+    if (params.groupBy) httpParams = httpParams.set('groupBy', params.groupBy);
+
+    if (params.userId) httpParams = httpParams.set('userId', params.userId);
+
+    return this.http.get<BillingDunningStatistics>(`${this.apiUrl}/admin/billing/statistics/dunning`, {
       params: httpParams,
     });
   }
@@ -555,6 +575,29 @@ export class AdminBillingService {
   restartAdminSubscriptionItemServer(subscriptionId: string, itemId: string): Observable<{ success: boolean }> {
     return this.http.post<{ success: boolean }>(
       `${this.apiUrl}/admin/billing/subscriptions/${subscriptionId}/items/${itemId}/actions/restart`,
+      {},
+    );
+  }
+
+  /**
+   * Suspends a deployed service (independent of dunning, e.g. abuse): the server is powered off where the provider
+   * supports it and every customer action is rejected until an admin lifts the suspension.
+   */
+  suspendAdminSubscriptionItem(
+    subscriptionId: string,
+    itemId: string,
+    dto: SuspendServiceDto = {},
+  ): Observable<ServiceSuspensionResponse> {
+    return this.http.post<ServiceSuspensionResponse>(
+      `${this.apiUrl}/admin/billing/subscriptions/${subscriptionId}/items/${itemId}/actions/suspend`,
+      dto,
+    );
+  }
+
+  /** Lifts any suspension (admin or dunning) and restores the server's original power state. */
+  unsuspendAdminSubscriptionItem(subscriptionId: string, itemId: string): Observable<ServiceSuspensionResponse> {
+    return this.http.post<ServiceSuspensionResponse>(
+      `${this.apiUrl}/admin/billing/subscriptions/${subscriptionId}/items/${itemId}/actions/unsuspend`,
       {},
     );
   }

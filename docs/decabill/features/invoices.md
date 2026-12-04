@@ -19,22 +19,26 @@ Decabill stores invoices in PostgreSQL with immutable issued states. PDFs follow
 | `written_off`    | Remaining balance written off as uncollectible           |
 | `void`           | Voided; void document PDF available                      |
 
+Dunning does not change the status: a dunned invoice stays `overdue` (or `partially_paid`) while its dunning case runs. Invoice responses carry the dunning state next to it: `dunningLevel` (highest notice level issued, `0` = none) and `dunningStatus` (`active`, `paused`, `in_collection`, `closed`, or `null` without dunning). Admin list items add `collectionCaseId` (open or last collection case). See [Dunning and collection](./dunning.md).
+
 **Immutability:** Only `draft` invoices can be edited or deleted. Issued invoices can be voided while nothing was paid, credited or written off; otherwise settle the balance instead.
 
 ## Settlements
 
 Balance due and status are derived from the invoice total and its **settlements** (`billing_document_settlements`, also used for supplier invoices):
 
-| Settlement                                   | Effect on the balance | Created by                                                                                                                                                 |
-| -------------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `payment`                                    | −                     | Stripe webhook / auto charge (real amount and event time), admin _mark paid_ (optional partial `amount`, `paidAt`), bank reconciliation, processor sync    |
-| `payment_reversal`                           | +                     | Admin _mark unpaid_ (reverses all cash received; credits stay applied — an invoice settled only by credit notes has no cash to reverse), undone bank match |
-| `credit`                                     | −                     | Partial credit notes (withdrawal, configuration change, price recalculation)                                                                               |
-| `refund`                                     | +                     | Processor refund of a customer credit, admin _refund_ (`POST /admin/billing/invoices/:id/refund`)                                                          |
-| `write_off`                                  | −                     | Admin _write off_ (`POST /admin/billing/invoices/:id/write-off`)                                                                                           |
-| `credit_transfer_in` / `credit_transfer_out` | − / +                 | Customer credit (negative balance) automatically applied to the customer's next invoice at issuance                                                        |
+| Settlement                                      | Effect on the balance | Created by                                                                                                                                                 |
+| ----------------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `payment`                                       | −                     | Stripe webhook / auto charge (real amount and event time), admin _mark paid_ (optional partial `amount`, `paidAt`), bank reconciliation, processor sync    |
+| `payment_reversal`                              | +                     | Admin _mark unpaid_ (reverses all cash received; credits stay applied — an invoice settled only by credit notes has no cash to reverse), undone bank match |
+| `credit`                                        | −                     | Partial credit notes (withdrawal, configuration change, price recalculation)                                                                               |
+| `refund`                                        | +                     | Processor refund of a customer credit, admin _refund_ (`POST /admin/billing/invoices/:id/refund`)                                                          |
+| `write_off`                                     | −                     | Admin _write off_ (`POST /admin/billing/invoices/:id/write-off`)                                                                                           |
+| `credit_transfer_in` / `credit_transfer_out`    | − / +                 | Customer credit (negative balance) automatically applied to the customer's next invoice at issuance                                                        |
+| `default_interest` / `dunning_charge`           | +                     | Part of a payment on a dunned invoice that exceeded the open principal and settled default interest / the flat fee and documented costs (source `dunning`) |
+| `interest_reversal` / `dunning_charge_reversal` | −                     | Takes collected charges back when the payment that paid them is reversed, refunded or its credit moved (source `dunning`)                                  |
 
-A credit that exceeds the open balance leaves the **customer credit** on the invoice (negative balance) — it is applied to the next invoice or refunded; there is no negative carry-forward revenue line, so revenue and VAT are reduced exactly once. Credit notes keep the tax of the credited invoice (`credit_tax`, `tax_rate`) and never exceed the invoiced net. Settlements are idempotent per source (a webhook and the synchronous auto-charge of the same payment are recorded once) and run under a row lock in the same transaction as the booking. History: `GET /admin/billing/invoices/:id/settlements`.
+A credit that exceeds the open balance leaves the **customer credit** on the invoice (negative balance) — it is applied to the next invoice or refunded; there is no negative carry-forward revenue line, so revenue and VAT are reduced exactly once. Credit notes keep the tax of the credited invoice (`credit_tax`, `tax_rate`) and never exceed the invoiced net. Payouts recorded for a collection case are `payment` settlements with source `collection`; their excess settles the dunning charges the same way (see [Dunning and collection](./dunning.md#payments-and-booking)). Settlements are idempotent per source (a webhook and the synchronous auto-charge of the same payment are recorded once) and run under a row lock in the same transaction as the booking. History: `GET /admin/billing/invoices/:id/settlements`.
 
 ## Payment reference
 
@@ -92,6 +96,8 @@ Invoices are addressed by stable `invoiceRefId`:
 - `GET /invoices/ref/{invoiceRefId}/pdf` - Download ZUGFeRD PDF
 - `GET /invoices/ref/{invoiceRefId}/void-document/pdf` - Void document PDF when voided
 - `POST /invoices/ref/{invoiceRefId}/pay` - Initiate Stripe Checkout
+- `GET /invoices/ref/{invoiceRefId}/dunning` - Dunning level, charges, amount due, issued notices and the collection agency once handed over
+- `GET /invoices/ref/{invoiceRefId}/dunning-notices/{noticeId}/pdf` - Download a dunning notice
 
 Subscription-scoped paths mirror the same operations under `/invoices/{subscriptionId}/ref/{invoiceRefId}`.
 
@@ -110,6 +116,7 @@ Admin routes under `/admin/billing/invoices`:
 - Audit logs per invoice
 - PDF and void document download
 - Send an invoice or credit note that was finalized without notification: by email, as a physical letter, or mark it as sent outside Decabill (see below)
+- Dunning (notices, pause, resume, waive charges) and collection handover per invoice: `GET …/{invoiceRefId}/dunning`, `POST …/{invoiceRefId}/dunning/*`, `POST …/{invoiceRefId}/collection/handover` (scopes `dunning:admin` / `collection:admin`, see [Dunning and collection](./dunning.md))
 
 ### Finalize and send
 
@@ -178,6 +185,8 @@ Customer payment flow:
 
 Checkout and saved-payment-method charges require a balance due of at least **`BILLING_MIN_CHECKOUT_PAYMENT_AMOUNT`** (default **1.00**). Below that, `canPay` is false, the pay button is disabled with an explanation, and the API rejects payment.
 
+For a dunned invoice the checkout charges the open principal plus the open dunning charges (default interest, flat fee, documented costs); automatic charges of a saved payment method stay at the invoice balance. See [Dunning and collection](./dunning.md#payments-and-booking).
+
 See [Payment Processing](./payment-processing.md) and [Auto-Billing](./auto-billing.md). When auto-billing is **in progress** or **retrying** for an invoice, `canPay` is false until the attempt settles, retries are exhausted, or auto-billing is disabled (scheduled alone does not block).
 
 ## Project Time Billing
@@ -202,10 +211,10 @@ See **[Projects](./projects.md)** for KPIs, reassignment rules, and minimum bill
 
 ## API Endpoints Summary
 
-| Audience | Key paths                                                                                                                                                                  |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Customer | `/invoices/summary`, `/invoices/open-overdue`, `/invoices/history`, `/invoices/ref/{invoiceRefId}`, `/invoices/ref/{invoiceRefId}/pdf`, `/invoices/ref/{invoiceRefId}/pay` |
-| Admin    | `/admin/billing/invoices`, `/admin/billing/invoices/manual`, `/admin/billing/invoices/{invoiceRefId}/issue`, `/admin/billing/bill-now`                                     |
+| Audience | Key paths                                                                                                                                                                                                                                           |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Customer | `/invoices/summary`, `/invoices/open-overdue`, `/invoices/history`, `/invoices/ref/{invoiceRefId}`, `/invoices/ref/{invoiceRefId}/pdf`, `/invoices/ref/{invoiceRefId}/pay`, `/invoices/ref/{invoiceRefId}/dunning`                                  |
+| Admin    | `/admin/billing/invoices`, `/admin/billing/invoices/manual`, `/admin/billing/invoices/{invoiceRefId}/issue`, `/admin/billing/bill-now`, `/admin/billing/invoices/{invoiceRefId}/dunning`, `/admin/billing/dunning/*`, `/admin/billing/collection/*` |
 
 Full schemas: [Billing Manager OpenAPI](/spec/billing-manager/openapi.yaml).
 
@@ -217,6 +226,7 @@ Full schemas: [Billing Manager OpenAPI](/spec/billing-manager/openapi.yaml).
 - **[Projects](./projects.md)** Bill-time from tracked hours
 - **[Postal delivery](./postal-delivery.md)** Sending invoices and credit notes as physical letters
 - **[Spooler](./spooler.md)** Background sends and printouts, retry and cancel
+- **[Dunning and collection](./dunning.md)** Dunning notices, default interest and collection handover for overdue invoices
 - **[Subscriptions](./subscriptions.md)** Source of open positions
 - **[Multi-tenancy](./multi-tenancy.md)** Tenant-scoped invoice data
 

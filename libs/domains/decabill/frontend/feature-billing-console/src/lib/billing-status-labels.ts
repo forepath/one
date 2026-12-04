@@ -175,6 +175,14 @@ export function getInvoiceSettlementTypeLabel(type: string | null | undefined): 
       return $localize`:@@featureBilling-settlementCreditTransferIn:Customer credit applied`;
     case 'credit_transfer_out':
       return $localize`:@@featureBilling-settlementCreditTransferOut:Customer credit moved`;
+    case 'default_interest':
+      return $localize`:@@featureBilling-settlementDefaultInterest:Default interest collected`;
+    case 'dunning_charge':
+      return $localize`:@@featureBilling-settlementDunningCharge:Dunning charges collected`;
+    case 'interest_reversal':
+      return $localize`:@@featureBilling-settlementInterestReversal:Default interest taken back`;
+    case 'dunning_charge_reversal':
+      return $localize`:@@featureBilling-settlementDunningChargeReversal:Dunning charges taken back`;
     default:
       return type ?? getUnavailableLabel();
   }
@@ -182,7 +190,13 @@ export function getInvoiceSettlementTypeLabel(type: string | null | undefined): 
 
 /** Settlements that raise the open balance again (shown with a leading plus). */
 export function isBalanceIncreasingSettlement(type: string | null | undefined): boolean {
-  return type === 'payment_reversal' || type === 'refund' || type === 'credit_transfer_out';
+  return (
+    type === 'payment_reversal' ||
+    type === 'refund' ||
+    type === 'credit_transfer_out' ||
+    type === 'default_interest' ||
+    type === 'dunning_charge'
+  );
 }
 
 export function getInvoiceSettlementSourceLabel(source: string | null | undefined): string {
@@ -204,6 +218,10 @@ export function getInvoiceSettlementSourceLabel(source: string | null | undefine
       return $localize`:@@featureBilling-settlementSourcePromotional:Promotion`;
     case 'migration':
       return $localize`:@@featureBilling-settlementSourceMigration:Migration`;
+    case 'dunning':
+      return $localize`:@@featureBilling-settlementSourceDunning:Dunning`;
+    case 'collection':
+      return $localize`:@@featureBilling-settlementSourceCollection:Collection agency`;
     default:
       return source ?? getUnavailableLabel();
   }

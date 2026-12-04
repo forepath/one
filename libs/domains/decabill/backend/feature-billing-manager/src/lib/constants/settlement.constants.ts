@@ -25,7 +25,29 @@ export enum SettlementType {
   CREDIT_TRANSFER_IN = 'credit_transfer_in',
   /** Customer credit of this document moved to another document. */
   CREDIT_TRANSFER_OUT = 'credit_transfer_out',
+  /**
+   * Part of a payment on a dunned invoice that exceeded the principal and settled default interest (booked as interest
+   * income, VAT-free). Raises the balance by the amount the payment over-reduced it.
+   */
+  DEFAULT_INTEREST = 'default_interest',
+  /** Like `default_interest` for the flat fee / documented dunning costs (booked as other income, VAT-free). */
+  DUNNING_CHARGE = 'dunning_charge',
+  /** Takes back collected default interest when the payment that paid it is reversed or refunded. */
+  INTEREST_REVERSAL = 'interest_reversal',
+  /** Takes back collected dunning charges when the payment that paid them is reversed or refunded. */
+  DUNNING_CHARGE_REVERSAL = 'dunning_charge_reversal',
 }
+
+/** Settlement kinds that collect dunning charges (not part of the invoice principal). */
+export const DUNNING_CHARGE_SETTLEMENT_TYPES: SettlementType[] = [
+  SettlementType.DEFAULT_INTEREST,
+  SettlementType.DUNNING_CHARGE,
+];
+
+export const DUNNING_CHARGE_REVERSAL_SETTLEMENT_TYPES: SettlementType[] = [
+  SettlementType.INTEREST_REVERSAL,
+  SettlementType.DUNNING_CHARGE_REVERSAL,
+];
 
 export const BALANCE_REDUCING_SETTLEMENT_TYPES: SettlementType[] = [
   SettlementType.PAYMENT,
@@ -33,12 +55,16 @@ export const BALANCE_REDUCING_SETTLEMENT_TYPES: SettlementType[] = [
   SettlementType.WRITE_OFF,
   SettlementType.DISCOUNT,
   SettlementType.CREDIT_TRANSFER_IN,
+  SettlementType.INTEREST_REVERSAL,
+  SettlementType.DUNNING_CHARGE_REVERSAL,
 ];
 
 export const BALANCE_INCREASING_SETTLEMENT_TYPES: SettlementType[] = [
   SettlementType.PAYMENT_REVERSAL,
   SettlementType.REFUND,
   SettlementType.CREDIT_TRANSFER_OUT,
+  SettlementType.DEFAULT_INTEREST,
+  SettlementType.DUNNING_CHARGE,
 ];
 
 /** Where a settlement came from. */
@@ -52,4 +78,8 @@ export enum SettlementSource {
   CUSTOMER_CREDIT = 'customer_credit',
   PROMOTIONAL = 'promotional',
   MIGRATION = 'migration',
+  /** Dunning charges allocated from an overpaying payment. */
+  DUNNING = 'dunning',
+  /** Recovered by a collection agency (payout recorded by an admin or reported by the provider). */
+  COLLECTION = 'collection',
 }

@@ -48,6 +48,8 @@ export class AdminInvoiceListItemDto extends InvoiceResponseDto {
   canSendCreditNote?: boolean;
   /** Set on send responses: the spool job delivering the document (Spooler page). */
   spoolJobId?: string;
+  /** Open (or last) collection case of the invoice. */
+  collectionCaseId?: string | null;
 }
 
 export class PaginatedAdminInvoicesResponseDto {

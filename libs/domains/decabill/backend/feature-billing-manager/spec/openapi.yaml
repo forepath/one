@@ -4251,6 +4251,59 @@ paths:
           description: Invoice not payable
         '401':
           description: Unauthorized
+  /invoices/ref/{invoiceRefId}/dunning:
+    get:
+      summary: Dunning state of an own invoice
+      description: |
+        Dunning level, charges (default interest, flat fee, documented costs; collected, waived, open), the amount
+        due, the issued notices and, once handed over, the collection agency of an invoice owned by the authenticated
+        user. Read-only; the admin-only fields of `InvoiceDunning` are omitted. See the Dunning and collection feature
+        documentation.
+      operationId: getInvoiceDunningByRef
+      security:
+        - bearerAuth: [invoices:read]
+      parameters:
+        - name: invoiceRefId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Dunning state of the invoice (level 0 and no notices when the invoice was never dunned)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceDunning'
+        '401':
+          description: Unauthorized
+        '404':
+          description: Invoice not found (or not owned by the user)
+  /invoices/ref/{invoiceRefId}/dunning-notices/{noticeId}/pdf:
+    get:
+      summary: Download a dunning notice PDF of an own invoice
+      description: The notice must belong to the invoice, and the invoice to the authenticated user.
+      operationId: downloadInvoiceDunningNoticePdfByRef
+      security:
+        - bearerAuth: [invoices:read]
+      parameters:
+        - name: invoiceRefId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: noticeId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Dunning notice PDF (`{number}.pdf`, e.g. `DUN-2026-00001.pdf`)
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        '401':
+          description: Unauthorized
+        '404':
+          description: Invoice or dunning notice not found
   /invoices/{subscriptionId}:
     get:
       summary: List invoices
@@ -4676,6 +4729,50 @@ paths:
           description: Invalid webhook signature (or no signing key configured for the letter's tenant)
         '404':
           description: Unknown postal provider
+  /webhooks/collection/{provider}:
+    post:
+      summary: Collection provider webhook (case progress)
+      description: |
+        Payouts, status changes and outcomes of collection cases reported by a collection provider with an API
+        (loaded through `DYNAMIC_COLLECTION_PROVIDERS`; the built-in `manual` provider has no webhooks). Public:
+        authenticity is the provider's signature over the raw request body, verified with the secret of the tenant
+        the referenced case belongs to (the case and its tenant are resolved from the provider's case id, not from
+        `X-Tenant`). The signature header is provider specific (default `x-signature`). Each provider event is
+        applied once (payouts become `collection` payments on the invoice, the commission is booked as collection
+        costs; closings close the case with the reported outcome). Events for unknown cases are acknowledged
+        without effect. Body limit 256 KB.
+      operationId: collectionProviderWebhook
+      security: []
+      parameters:
+        - name: provider
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-z0-9_-]{1,64}$' }
+          description: Collection provider type
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+              description: Provider event as sent by the provider
+      responses:
+        '200':
+          description: Webhook received (processed or ignored)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [received]
+                properties:
+                  received: { type: boolean, const: true }
+        '400':
+          description: Empty or oversized body
+        '401':
+          description: Invalid webhook signature
+        '404':
+          description: Unknown collection provider (or a provider without webhook support)
   /usage/summary/{subscriptionId}:
     get:
       summary: Usage summary
@@ -5226,6 +5323,87 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ServerActionResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/suspend:
+    post:
+      tags: [Admin Billing]
+      summary: Suspend a deployed service (admin)
+      description: |
+        Requires ADMIN or MANAGER role. PAT callers need `subscriptions:admin`. Suspends the service independent of
+        dunning (e.g. abuse): servers are powered off through the provider's `suspendServer` hook (Hetzner,
+        DigitalOcean; the original power state is remembered) and every customer action on the service and its
+        subscription is rejected with 403 until an admin lifts the suspension. Admins keep full access. Admin
+        suspensions are never lifted automatically; suspending a service already suspended by dunning takes it over
+        (`source` becomes `admin`, the service stays off). Providers without the hooks only block customer actions
+        (`providerApplied: false`). The reason is internal (customers only see `suspensionCause: administrative`).
+        400 when the service is not deployed, already suspended by an admin, or the provider could not power it off.
+      operationId: adminSuspendSubscriptionItem
+      security:
+        - bearerAuth: [subscriptions:admin]
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuspendServiceDto'
+      responses:
+        '200':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceSuspensionResponse'
+        '400':
+          description: Not deployed, already suspended, or the provider could not suspend the service
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Subscription or item not found
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/unsuspend:
+    post:
+      tags: [Admin Billing]
+      summary: Lift the suspension of a service (admin)
+      description: |
+        Requires ADMIN or MANAGER role. PAT callers need `subscriptions:admin`. Lifts any suspension (admin or
+        dunning) and restores the server's original power state through the provider's `unsuspendServer` hook
+        (only powered on again when it was running before, and only while the subscription is live). The dunning
+        case that suspended the service does not suspend it again. 400 when the service is not suspended or the
+        provider could not restore it.
+      operationId: adminUnsuspendSubscriptionItem
+      security:
+        - bearerAuth: [subscriptions:admin]
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Suspension lifted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceSuspensionResponse'
+        '400':
+          description: Not suspended, or the provider could not restore the service
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Subscription or item not found
   /admin/billing/subscriptions/{subscriptionId}/meters:
     get:
       tags: [Admin Billing]
@@ -7246,6 +7424,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BillingStatisticsByCountry'
+  /admin/billing/statistics/dunning:
+    get:
+      tags: [Admin Billing]
+      summary: Dunning and collection statistics (admin only)
+      description: >-
+        Charges collected (default interest, dunning charges; net of charges taken back) and collection outcomes
+        (recovered, written off) per period bucket, plus today's open receivables by dunning state (snapshot, independent
+        of the period; respects `userId`).
+      operationId: getAdminBillingStatisticsDunning
+      security:
+        - bearerAuth: [billing:admin]
+      parameters:
+        - name: from
+          in: query
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          schema: { type: string, format: date }
+        - name: groupBy
+          in: query
+          schema: { type: string, enum: [day, month], default: day }
+        - name: userId
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Dunning statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BillingStatisticsDunning'
+        '400':
+          description: Invalid userId or date range
   /admin/billing/document-terms/defaults:
     get:
       tags: [Admin Billing]
@@ -7393,6 +7604,787 @@ paths:
           description: Unauthorized
         '403':
           description: Admin access required, or cross-tenant view not allowed for this tenant
+  /admin/billing/dunning/overview:
+    get:
+      tags: [Admin Billing]
+      summary: Dunning setup of the tenant (admin)
+      description: |
+        The tenant's dunning and collection settings at a glance (mode, minimum amount, interest rule, flat fee,
+        order block and suspension thresholds, collection mode and grace days, whether a collection provider is
+        available) plus the effective levels. The settings themselves are tenant settings (categories `dunning` and
+        `collection`).
+      operationId: getDunningOverview
+      security:
+        - bearerAuth: [dunning:admin]
+      responses:
+        '200':
+          description: Dunning overview
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DunningOverview'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+  /admin/billing/dunning/levels:
+    get:
+      tags: [Admin Billing]
+      summary: Dunning levels of the tenant (admin)
+      description: "The tenant's levels, or the three built-in levels (`defaults: true`) while the tenant has none."
+      operationId: getDunningLevels
+      security:
+        - bearerAuth: [dunning:admin]
+      responses:
+        '200':
+          description: Effective dunning levels
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DunningLevels'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+    put:
+      tags: [Admin Billing]
+      summary: Replace the dunning levels of the tenant (admin)
+      description: |
+        Replaces all levels (1 to 9; array order = level). Level 1 can never carry a cost reimbursement (the notice
+        that puts the customer in default is not recoverable). Notices already issued keep their frozen texts and
+        amounts.
+      operationId: replaceDunningLevels
+      security:
+        - bearerAuth: [dunning:admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDunningLevelsDto'
+      responses:
+        '200':
+          description: Saved levels
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DunningLevels'
+        '400':
+          description: Invalid levels (count, days, cost reimbursement on level 1, text lengths)
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+    delete:
+      tags: [Admin Billing]
+      summary: Reset the dunning levels to the built-in defaults (admin)
+      operationId: resetDunningLevels
+      security:
+        - bearerAuth: [dunning:admin]
+      responses:
+        '200':
+          description: 'Built-in levels (`defaults: true`)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DunningLevels'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+  /admin/billing/dunning/cases:
+    get:
+      tags: [Admin Billing]
+      summary: List dunning cases of the tenant (admin)
+      description: |
+        `view=due` (default) lists the proposals: active cases whose next step (`notice` or `handover`) is due.
+        `active`, `paused`, `in_collection` and `closed` filter by case status; `all` lists every case. `counts`
+        holds the number of cases per status plus `due`.
+      operationId: listDunningCases
+      security:
+        - bearerAuth: [dunning:admin]
+      parameters:
+        - name: view
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [due, active, paused, in_collection, closed, all]
+            default: due
+        - name: userId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+          description: Cases of one customer
+        - name: search
+          in: query
+          required: false
+          schema: { type: string, maxLength: 200 }
+          description: Case-insensitive substring of the invoice number or the customer's company, name or email
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        '200':
+          description: Dunning cases
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDunningCases'
+        '400':
+          description: Invalid filter
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+  /admin/billing/dunning/release:
+    post:
+      tags: [Admin Billing]
+      summary: Release dunning proposals (admin)
+      description: |
+        Issues the next notice of every listed invoice (proposal mode) and emails it (`channel: email`, default) or
+        issues it without sending (`channel: none`; send it as a letter afterwards with
+        `POST /admin/billing/dunning/notices/{noticeId}/send-letter`). Each invoice is handled on its own: failures
+        are reported per invoice in `results[].error` and do not stop the others.
+      operationId: releaseDunningProposals
+      security:
+        - bearerAuth: [dunning:admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReleaseDunningProposalsDto'
+      responses:
+        '200':
+          description: Result per invoice
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReleaseDunningProposalsResponse'
+        '400':
+          description: Invalid request
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+  /admin/billing/dunning/notices/{noticeId}/send:
+    post:
+      tags: [Admin Billing]
+      summary: Email an issued dunning notice (admin)
+      description: |
+        Spools an issued notice that was not sent yet as an email to the customer (PDF attached). The notice counts
+        as sent right away and is released again when the spool job fails for good or is cancelled.
+      operationId: sendDunningNotice
+      security:
+        - bearerAuth: [dunning:admin]
+      parameters:
+        - name: noticeId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Notice spooled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DunningNoticeSpoolResponse'
+        '400':
+          description: Already sent, or no billing email address
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Dunning notice not found
+  /admin/billing/dunning/notices/{noticeId}/send-letter:
+    post:
+      tags: [Admin Billing]
+      summary: Send an issued dunning notice as a physical letter (admin)
+      description: |
+        Spools the notice as a letter through the tenant's postal provider (`BILLING_DEFAULT_POSTAL_PROVIDER`, see
+        `GET /admin/billing/capabilities` → `postalDelivery`), with the same claim rules as
+        `POST /admin/billing/invoices/{invoiceRefId}/send-letter` (`sentVia: letter`). Letters cost money, so tokens
+        need `letters:admin` in addition to `dunning:admin`. 400 when the notice was already sent, postal delivery
+        is not configured, the issuer is incomplete, or the customer has no complete postal address.
+      operationId: sendDunningNoticeLetter
+      security:
+        - bearerAuth: [dunning:admin, letters:admin]
+      parameters:
+        - name: noticeId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Letter spooled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DunningNoticeSpoolResponse'
+        '400':
+          description: Notice not sendable, postal delivery not configured, or no complete postal address
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without `dunning:admin` and `letters:admin`
+        '404':
+          description: Dunning notice not found
+  /admin/billing/dunning/notices/{noticeId}/mark-sent:
+    post:
+      tags: [Admin Billing]
+      summary: Mark an issued dunning notice as sent outside Decabill (admin)
+      description: |
+        Records that the notice was sent another way (`sentVia: manual`, `sentAt` as given, default now). `sentAt`
+        must not be in the future and not before the notice date. 400 when the notice was already sent.
+      operationId: markDunningNoticeSent
+      security:
+        - bearerAuth: [dunning:admin]
+      parameters:
+        - name: noticeId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarkDunningNoticeSentDto'
+      responses:
+        '200':
+          description: Notice marked as sent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DunningNotice'
+        '400':
+          description: Already sent, or invalid `sentAt`
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Dunning notice not found
+  /admin/billing/dunning/notices/{noticeId}/pdf:
+    get:
+      tags: [Admin Billing]
+      summary: Download a dunning notice PDF (admin)
+      operationId: downloadDunningNoticePdf
+      security:
+        - bearerAuth: [dunning:admin]
+      parameters:
+        - name: noticeId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Dunning notice PDF (`{number}.pdf`)
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Dunning notice not found
+  /admin/billing/dunning/customers/{userId}/block:
+    put:
+      tags: [Admin Billing]
+      summary: Exclude a customer from dunning (admin)
+      description: |
+        `blocked: true` excludes the customer from dunning: no new cases and no further steps for open ones (no
+        notices, no collection handover). `blocked: false` includes them again. Stored on the customer profile
+        (`dunningBlocked`).
+      operationId: setCustomerDunningBlock
+      security:
+        - bearerAuth: [dunning:admin]
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetCustomerDunningBlockDto'
+      responses:
+        '200':
+          description: New block state
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [userId, dunningBlocked]
+                properties:
+                  userId: { type: string, format: uuid }
+                  dunningBlocked: { type: boolean }
+        '400':
+          description: Invalid request
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Customer profile not found
+  /admin/billing/invoices/{invoiceRefId}/dunning:
+    get:
+      tags: [Admin Billing]
+      summary: Dunning state of an invoice (admin)
+      description: |
+        Level, charges, amount due, notices (with `canSend`), the collection case and the admin fields of
+        `InvoiceDunning` (case id, next step and date, pause, interest rule, buyer type, waiver, suspension, available
+        actions).
+      operationId: getAdminInvoiceDunning
+      security:
+        - bearerAuth: [dunning:admin]
+      parameters:
+        - name: invoiceRefId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Dunning state of the invoice
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceDunning'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Invoice not found
+  /admin/billing/invoices/{invoiceRefId}/dunning/notices:
+    post:
+      tags: [Admin Billing]
+      summary: Issue the next dunning notice of an invoice (admin)
+      description: |
+        Issues the next level's notice now (also before it is due) and emails it (`channel: email`, default), or
+        issues it without sending (`channel: none`; send it as a letter afterwards with
+        `POST /admin/billing/dunning/notices/{noticeId}/send-letter`). 400 when the invoice has no dunning case yet,
+        the case is paused, in collection or closed, the invoice is settled, or all levels were issued.
+      operationId: issueDunningNotice
+      security:
+        - bearerAuth: [dunning:admin]
+      parameters:
+        - name: invoiceRefId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueDunningNoticeDto'
+      responses:
+        '200':
+          description: Dunning state of the invoice after issuing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceDunning'
+        '400':
+          description: No notice can be issued
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Invoice not found
+  /admin/billing/invoices/{invoiceRefId}/dunning/pause:
+    post:
+      tags: [Admin Billing]
+      summary: Pause dunning of an invoice (admin)
+      description: |
+        Pauses an active case (e.g. dispute, payment plan), optionally until a date (resumes automatically then) and
+        with a reason. A paused case issues nothing. 400 when the case is not active or `until` is not in the future.
+      operationId: pauseInvoiceDunning
+      security:
+        - bearerAuth: [dunning:admin]
+      parameters:
+        - name: invoiceRefId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PauseDunningDto'
+      responses:
+        '200':
+          description: Dunning state of the invoice
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceDunning'
+        '400':
+          description: Case not active, or invalid `until`
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Invoice or dunning case not found
+  /admin/billing/invoices/{invoiceRefId}/dunning/resume:
+    post:
+      tags: [Admin Billing]
+      summary: Resume paused dunning of an invoice (admin)
+      operationId: resumeInvoiceDunning
+      security:
+        - bearerAuth: [dunning:admin]
+      parameters:
+        - name: invoiceRefId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Dunning state of the invoice
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceDunning'
+        '400':
+          description: Dunning is not paused
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Invoice or dunning case not found
+  /admin/billing/invoices/{invoiceRefId}/dunning/waive:
+    post:
+      tags: [Admin Billing]
+      summary: Waive the dunning charges of an invoice (admin)
+      description: |
+        Drops the open charges (interest, flat fee, documented costs) and stops further interest accrual. Charges
+        already collected stay booked. Nothing is reversed in accounting (charges are only booked when received).
+        400 when the charges were already waived.
+      operationId: waiveInvoiceDunningCharges
+      security:
+        - bearerAuth: [dunning:admin]
+      parameters:
+        - name: invoiceRefId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WaiveDunningChargesDto'
+      responses:
+        '200':
+          description: Dunning state of the invoice
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceDunning'
+        '400':
+          description: Charges already waived
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Invoice or dunning case not found
+  /admin/billing/invoices/{invoiceRefId}/collection/handover:
+    post:
+      tags: [Admin Billing]
+      summary: Hand an invoice over to collection (admin)
+      description: |
+        Creates a collection case (`COL-{year}-{nnnnn}`) with the open principal and charges, marks the dunning case
+        `in_collection` (no further notices) and submits it to the tenant's collection provider
+        (`BILLING_DEFAULT_COLLECTION_PROVIDER`; built-in `manual`: case file PDF + JSON, emailed to
+        `COLLECTION_AGENCY_EMAIL` when set). A failed submission leaves the case `failed` (retry with
+        `POST /admin/billing/collection/cases/{caseId}/retry`). Handing over transfers debtor data to an agency,
+        hence the separate scope. 400 when no provider is configured, the invoice is not in active or paused
+        dunning, no notice deadline has passed yet, or the invoice is settled; 409 when it is already in collection.
+      operationId: handOverInvoiceToCollection
+      security:
+        - bearerAuth: [collection:admin]
+      parameters:
+        - name: invoiceRefId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Created collection case
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CollectionCase'
+        '400':
+          description: Invoice cannot be handed over, or no collection provider configured
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Invoice not found
+        '409':
+          description: Invoice already in collection
+  /admin/billing/collection/cases:
+    get:
+      tags: [Admin Billing]
+      summary: List collection cases of the tenant (admin)
+      description: |
+        `view=open` (default) lists `pending`, `submitted` and `failed` cases; the other views filter by status
+        (`all`: every case). `counts` holds the cases per status, `availability` whether a collection provider is
+        configured for the tenant.
+      operationId: listCollectionCases
+      security:
+        - bearerAuth: [collection:admin]
+      parameters:
+        - name: view
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [open, pending, submitted, failed, closed, all]
+            default: open
+        - name: search
+          in: query
+          required: false
+          schema: { type: string, maxLength: 200 }
+          description: >-
+            Case-insensitive substring of the case number, invoice number, the customer's company, name or email, the
+            agency name or the provider's case id
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        '200':
+          description: Collection cases
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCollectionCases'
+        '400':
+          description: Invalid filter
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+  /admin/billing/collection/cases/{caseId}:
+    get:
+      tags: [Admin Billing]
+      summary: Get a collection case with its events (admin)
+      operationId: getCollectionCase
+      security:
+        - bearerAuth: [collection:admin]
+      parameters:
+        - name: caseId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Collection case
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CollectionCase'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Collection case not found
+  /admin/billing/collection/cases/{caseId}/retry:
+    post:
+      tags: [Admin Billing]
+      summary: Submit a collection case again (admin)
+      description: Submits a `pending` or `failed` case to the provider again (idempotent per case at the provider).
+      operationId: retryCollectionCase
+      security:
+        - bearerAuth: [collection:admin]
+      parameters:
+        - name: caseId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Collection case
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CollectionCase'
+        '400':
+          description: Only pending or failed cases can be submitted again
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Collection case not found
+  /admin/billing/collection/cases/{caseId}/payouts:
+    post:
+      tags: [Admin Billing]
+      summary: Record a collection payout (admin)
+      description: |
+        Records what the agency collected from the debtor (`amount`, gross, applied to the invoice as a payment with
+        source `collection`; its excess over the principal settles the dunning charges) and the commission it kept
+        (`commission`, booked as collection costs). A `reference` makes recording idempotent. When the invoice is
+        settled, the case closes as `recovered`. 400 when the case is closed, the commission exceeds the amount, or
+        the date is in the future or before the handover.
+      operationId: recordCollectionPayout
+      security:
+        - bearerAuth: [collection:admin]
+      parameters:
+        - name: caseId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecordCollectionPayoutDto'
+      responses:
+        '200':
+          description: Collection case
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CollectionCase'
+        '400':
+          description: Invalid payout, or case closed
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Collection case not found
+  /admin/billing/collection/cases/{caseId}/close:
+    post:
+      tags: [Admin Billing]
+      summary: Close a collection case (admin)
+      description: |
+        `recovered` requires a settled invoice; `partially_recovered` and `uncollectible` write the remaining
+        balance off (bad debt); `withdrawn` withdraws the case (at the provider when supported) and pauses dunning
+        while the invoice stays open. 400 when the case is already closed, the provider could not withdraw it, or
+        `recovered` is chosen for an open invoice.
+      operationId: closeCollectionCase
+      security:
+        - bearerAuth: [collection:admin]
+      parameters:
+        - name: caseId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CloseCollectionCaseDto'
+      responses:
+        '200':
+          description: Closed collection case
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CollectionCase'
+        '400':
+          description: Case cannot be closed with this outcome
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Collection case not found
+  /admin/billing/collection/cases/{caseId}/notes:
+    post:
+      tags: [Admin Billing]
+      summary: Add a note to a collection case (admin)
+      operationId: addCollectionCaseNote
+      security:
+        - bearerAuth: [collection:admin]
+      parameters:
+        - name: caseId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CollectionCaseNoteDto'
+      responses:
+        '200':
+          description: Collection case
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CollectionCase'
+        '400':
+          description: A note is required
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Collection case not found
+  /admin/billing/collection/cases/{caseId}/file:
+    get:
+      tags: [Admin Billing]
+      summary: Download the case file of a collection case (admin)
+      description: |
+        `kind=pdf` (default): summary (creditor, debtor, claim, dunning history, payments) followed by the invoice
+        and every notice; `kind=json`: the same data as JSON export. Stored in the signed file archive
+        (`customer/collections`). 404 when the case file was not created yet.
+      operationId: downloadCollectionCaseFile
+      security:
+        - bearerAuth: [collection:admin]
+      parameters:
+        - name: caseId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: kind
+          in: query
+          required: false
+          schema: { type: string, enum: [pdf, json], default: pdf }
+      responses:
+        '200':
+          description: Case file
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+            application/json:
+              schema: { type: string, format: binary }
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Collection case or case file not found
   /admin/billing/spooler/jobs:
     get:
       tags: [Admin Billing]
@@ -7418,13 +8410,17 @@ paths:
         - name: documentType
           in: query
           required: false
-          schema: { type: string, enum: [invoice, credit_note, offer] }
+          schema:
+            {
+              type: string,
+              enum: [invoice, credit_note, offer, dunning_notice],
+            }
           description: Jobs of one customer document type (document sends)
         - name: documentId
           in: query
           required: false
           schema: { type: string, format: uuid }
-          description: Invoice id (invoices and credit notes) or offer id
+          description: Invoice id (invoices and credit notes), offer id or dunning notice id
         - name: limit
           in: query
           required: false
@@ -14533,6 +15529,15 @@ components:
             type: boolean,
             description: True when a live cloud provider reference exists for this item. The reference value itself is never returned.,
           }
+        suspended:
+          type: boolean
+          description: Suspended services reject every customer action with 403 (admins keep full access)
+        suspendedAt: { type: string, format: date-time, nullable: true }
+        suspensionCause:
+          type: string
+          enum: [payment, administrative]
+          nullable: true
+          description: '`payment` (suspended by dunning) or `administrative` (suspended by an admin); null when not suspended'
     SubscriptionItemDetailResponse:
       allOf:
         - $ref: '#/components/schemas/SubscriptionItemResponse'
@@ -14555,6 +15560,38 @@ components:
             containerManager:
               $ref: '#/components/schemas/ContainerManagerSummary'
               description: Present when Container Manager is active on the subscription
+            suspension:
+              $ref: '#/components/schemas/AdminSuspensionDetails'
+              description: Admin detail only (`GET /admin/billing/subscriptions/{subscriptionId}/items/{itemId}`)
+    SuspendServiceDto:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 500
+          description: Internal reason (admins only; customers only see that the service is suspended)
+    ServiceSuspensionResponse:
+      type: object
+      required: [itemId, suspended, providerApplied]
+      properties:
+        itemId: { type: string, format: uuid }
+        suspended: { type: boolean }
+        providerApplied:
+          type: boolean
+          description: Whether the provider powered the service off / on (false when the provider has no suspension hooks, or nothing changed)
+    AdminSuspensionDetails:
+      type: object
+      required: [suspensionSource, suspensionReason, suspensionSupported]
+      properties:
+        suspensionSource:
+          type: string
+          enum: [admin, dunning]
+          nullable: true
+          description: "`admin` (never lifted automatically) or `dunning` (lifted when the customer's dunning clears)"
+        suspensionReason: { type: string, nullable: true }
+        suspensionSupported:
+          type: boolean
+          description: Whether the provider can power the service off / on for a suspension
     ServiceDetailTab:
       type: object
       required: [id, label, order, moduleKey, source]
@@ -15263,6 +16300,14 @@ components:
               ],
             nullable: true,
           }
+        dunningLevel:
+          type: integer
+          description: Highest dunning notice level issued (0 = none)
+        dunningStatus:
+          allOf:
+            - $ref: '#/components/schemas/DunningStatus'
+          nullable: true
+          description: Dunning case status; null when the invoice was never dunned
     InvoiceDetailResponse:
       type: object
       properties:
@@ -15846,7 +16891,7 @@ components:
           print.project_time_report,
         ]
       description: |
-        `document.send`: send an invoice, credit note or offer to the customer (email or letter);
+        `document.send`: send an invoice, credit note, offer or dunning notice to the customer (email or letter);
         `print.inventory_labels`: label / property sticker PDF; `print.inventory_movement`: inventory movement
         document PDF; `print.project_time_report`: project time report PDF.
     SpoolJobStatus:
@@ -15895,14 +16940,14 @@ components:
           }
         documentType:
           type: string
-          enum: [invoice, credit_note, offer]
+          enum: [invoice, credit_note, offer, dunning_notice]
           nullable: true
           description: Document of a `document.send` job; null for printouts
         documentId:
           type: string
           format: uuid
           nullable: true
-          description: Invoice id (invoices and credit notes) or offer id; null for printouts
+          description: Invoice id (invoices and credit notes), offer id or dunning notice id; null for printouts
         attempts:
           {
             type: integer,
@@ -15946,6 +16991,674 @@ components:
           type: object
           additionalProperties: { type: integer }
           description: Jobs per status in the request tenant (all jobs, not only the filtered page)
+    DunningLevel:
+      type: object
+      required:
+        [
+          level,
+          name,
+          daysAfterPrevious,
+          paymentDeadlineDays,
+          costReimbursement,
+          introText,
+          closingText,
+        ]
+      properties:
+        level: { type: integer, minimum: 1, maximum: 9 }
+        name:
+          {
+            type: string,
+            maxLength: 100,
+            description: Notice title (e.g. Payment reminder),
+          }
+        daysAfterPrevious:
+          type: integer
+          minimum: 1
+          maximum: 365
+          description: Level 1 is due this many days after the invoice due date, later levels after the previous notice's payment deadline
+        paymentDeadlineDays:
+          {
+            type: integer,
+            minimum: 1,
+            maximum: 365,
+            description: Payment deadline printed on the notice (days after issue),
+          }
+        costReimbursement:
+          type: number
+          minimum: 0
+          maximum: 5
+          description: Documented material / postage costs charged with this notice (always 0 on level 1)
+        introText: { type: string, nullable: true, maxLength: 2000 }
+        closingText: { type: string, nullable: true, maxLength: 2000 }
+    DunningLevels:
+      type: object
+      required: [defaults, levels]
+      properties:
+        defaults:
+          type: boolean
+          description: True while the tenant has no levels of its own (the three built-in levels apply)
+        levels:
+          type: array
+          items:
+            $ref: '#/components/schemas/DunningLevel'
+    DunningLevelInputDto:
+      type: object
+      required: [name, daysAfterPrevious, paymentDeadlineDays]
+      properties:
+        name: { type: string, maxLength: 100 }
+        daysAfterPrevious: { type: integer, minimum: 1, maximum: 365 }
+        paymentDeadlineDays: { type: integer, minimum: 1, maximum: 365 }
+        costReimbursement:
+          type: number
+          minimum: 0
+          maximum: 5
+          default: 0
+          description: At most 2 decimals; must be 0 on level 1
+        introText: { type: string, nullable: true, maxLength: 2000 }
+        closingText: { type: string, nullable: true, maxLength: 2000 }
+    UpdateDunningLevelsDto:
+      type: object
+      required: [levels]
+      properties:
+        levels:
+          type: array
+          minItems: 1
+          maxItems: 9
+          description: All levels of the tenant in order (index 0 = level 1)
+          items:
+            $ref: '#/components/schemas/DunningLevelInputDto'
+    DunningThreshold:
+      type: string
+      pattern: '^(off|[1-9]|collection)$'
+      description: |
+        `off`, a dunning level (`1` to `9`: the customer has an invoice at that level or higher) or `collection` (an
+        invoice of the customer is in collection).
+    CollectionAvailability:
+      type: object
+      required: [available, provider, providerName]
+      properties:
+        available:
+          {
+            type: boolean,
+            description: Whether the tenant's collection provider is registered and configured,
+          }
+        provider:
+          {
+            type: string,
+            description: 'Provider type (`BILLING_DEFAULT_COLLECTION_PROVIDER`, default `manual`)',
+          }
+        providerName: { type: string, nullable: true }
+    DunningOverview:
+      type: object
+      required:
+        [
+          mode,
+          minAmount,
+          interestRule,
+          flatFeeBusiness,
+          orderBlockThreshold,
+          suspensionThreshold,
+          collection,
+          levels,
+        ]
+      properties:
+        mode:
+          {
+            type: string,
+            enum: [off, proposal, automatic],
+            description: '`DUNNING_MODE`',
+          }
+        minAmount: { type: number, description: '`DUNNING_MIN_AMOUNT`' }
+        interestRule:
+          {
+            type: string,
+            enum: [off, de_bgb_288, eu_late_payment, fixed],
+            description: '`DUNNING_INTEREST_RULE`',
+          }
+        flatFeeBusiness:
+          { type: boolean, description: '`DUNNING_FLAT_FEE_BUSINESS`' }
+        orderBlockThreshold:
+          allOf:
+            - $ref: '#/components/schemas/DunningThreshold'
+          description: '`DUNNING_ORDER_BLOCK_THRESHOLD`'
+        suspensionThreshold:
+          allOf:
+            - $ref: '#/components/schemas/DunningThreshold'
+          description: '`DUNNING_SUSPENSION_THRESHOLD`'
+        collection:
+          allOf:
+            - $ref: '#/components/schemas/CollectionAvailability'
+            - type: object
+              required: [mode, graceDays]
+              properties:
+                mode:
+                  {
+                    type: string,
+                    enum: [manual, automatic],
+                    description: '`COLLECTION_MODE`',
+                  }
+                graceDays:
+                  {
+                    type: integer,
+                    description: '`COLLECTION_HANDOVER_GRACE_DAYS`',
+                  }
+        levels:
+          $ref: '#/components/schemas/DunningLevels'
+    DunningStatus:
+      type: string
+      enum: [active, paused, in_collection, closed]
+      description: |
+        `active`: overdue and tracked, notices are issued when due; `paused`: paused by an admin; `in_collection`:
+        handed over to a collection provider (no further notices); `closed`: settled, written off, voided or
+        withdrawn. The invoice status is not changed by dunning.
+    DunningNotice:
+      type: object
+      required:
+        [
+          id,
+          number,
+          level,
+          levelName,
+          noticeDate,
+          deadline,
+          currency,
+          principalDue,
+          interestAmount,
+          feesAmount,
+          flatFeeAmount,
+          chargesOpen,
+          totalDue,
+          sentAt,
+          sentVia,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string, description: '`DUN-{year}-{nnnnn}`' }
+        level: { type: integer }
+        levelName: { type: string }
+        noticeDate: { type: string, format: date }
+        deadline:
+          {
+            type: string,
+            format: date,
+            description: Payment deadline printed on the notice,
+          }
+        currency: { type: string }
+        principalDue:
+          {
+            type: number,
+            description: Open invoice amount when the notice was issued,
+          }
+        interestAmount:
+          {
+            type: number,
+            description: Default interest accrued until the notice date,
+          }
+        feesAmount:
+          { type: number, description: Documented dunning costs charged so far }
+        flatFeeAmount:
+          {
+            type: number,
+            description: Flat fee for business debtors (0 or 40 EUR),
+          }
+        chargesOpen:
+          { type: number, description: Charges not paid or waived yet }
+        totalDue: { type: number, description: Principal plus open charges }
+        sentAt: { type: string, format: date-time, nullable: true }
+        sentVia:
+          allOf:
+            - $ref: '#/components/schemas/DocumentDeliveryChannel'
+          nullable: true
+          description: How the notice was sent; null while unsent
+        canSend:
+          type: boolean
+          description: 'Admin only: issued and not sent yet (send, send-letter and mark-sent apply)'
+    DunningCharges:
+      type: object
+      required: [interest, fees, collected, waived, open]
+      properties:
+        interest: { type: number, description: Default interest accrued }
+        fees:
+          { type: number, description: Flat fee and documented costs charged }
+        collected:
+          {
+            type: number,
+            description: Charges paid (settlements `default_interest` / `dunning_charge`),
+          }
+        waived: { type: number }
+        open: { type: number }
+    InvoiceDunning:
+      type: object
+      required:
+        [
+          invoiceId,
+          invoiceNumber,
+          status,
+          level,
+          currency,
+          principalDue,
+          charges,
+          amountDue,
+          defaultSince,
+          notices,
+          collection,
+        ]
+      properties:
+        invoiceId: { type: string, format: uuid }
+        invoiceNumber: { type: string, nullable: true }
+        status:
+          allOf:
+            - $ref: '#/components/schemas/DunningStatus'
+          nullable: true
+          description: Null when the invoice has no dunning case
+        level:
+          { type: integer, description: Highest notice level issued (0 = none) }
+        currency: { type: string }
+        principalDue: { type: number, description: Open invoice amount }
+        charges:
+          $ref: '#/components/schemas/DunningCharges'
+        amountDue: { type: number, description: Principal plus open charges }
+        defaultSince:
+          type: string
+          format: date
+          nullable: true
+          description: First day of default (day after the first notice's payment deadline); interest accrues from here
+        notices:
+          type: array
+          items:
+            $ref: '#/components/schemas/DunningNotice'
+        collection:
+          type: object
+          nullable: true
+          required: [caseNumber, status, outcome, agencyName, handedOverAt]
+          properties:
+            caseNumber: { type: string }
+            status: { $ref: '#/components/schemas/CollectionCaseStatus' }
+            outcome:
+              allOf:
+                - $ref: '#/components/schemas/CollectionCaseOutcome'
+              nullable: true
+            agencyName: { type: string, nullable: true }
+            handedOverAt: { type: string, format: date-time }
+        caseId: { type: string, format: uuid, description: Admin only }
+        nextActionOn:
+          {
+            type: string,
+            format: date,
+            nullable: true,
+            description: 'Admin only: when the next step is due',
+          }
+        nextStep:
+          type: string
+          enum: [notice, handover]
+          nullable: true
+          description: 'Admin only: next notice or the collection handover'
+        pausedUntil:
+          {
+            type: string,
+            format: date,
+            nullable: true,
+            description: Admin only,
+          }
+        pauseReason: { type: string, nullable: true, description: Admin only }
+        interestRule:
+          type: string
+          nullable: true
+          description: 'Admin only: interest rule frozen on the case when the default started'
+        customerType:
+          type: string
+          nullable: true
+          description: 'Admin only: buyer type used for interest and the flat fee (consumer or business)'
+        chargesWaivedAt:
+          {
+            type: string,
+            format: date-time,
+            nullable: true,
+            description: Admin only,
+          }
+        servicesSuspendedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: "Admin only: when this case suspended the customer's services"
+        collectionCaseId:
+          {
+            type: string,
+            format: uuid,
+            nullable: true,
+            description: Admin only,
+          }
+        customerDunningBlocked:
+          {
+            type: boolean,
+            description: 'Admin only: the customer is excluded from dunning',
+          }
+        actions:
+          type: object
+          description: Admin only
+          required: [canIssueNotice, canPause, canResume, canWaive, canHandOver]
+          properties:
+            canIssueNotice: { type: boolean }
+            canPause: { type: boolean }
+            canResume: { type: boolean }
+            canWaive: { type: boolean }
+            canHandOver: { type: boolean }
+    DunningCaseListItem:
+      type: object
+      required:
+        [
+          caseId,
+          invoiceId,
+          invoiceNumber,
+          userId,
+          customerName,
+          status,
+          level,
+          levelCount,
+          nextActionOn,
+          nextStep,
+          due,
+          dueDate,
+          currency,
+          principalDue,
+          chargesOpen,
+          pausedUntil,
+          collectionCaseId,
+          updatedAt,
+        ]
+      properties:
+        caseId: { type: string, format: uuid }
+        invoiceId: { type: string, format: uuid }
+        invoiceNumber: { type: string, nullable: true }
+        userId: { type: string, format: uuid }
+        customerName: { type: string, nullable: true }
+        status: { $ref: '#/components/schemas/DunningStatus' }
+        level:
+          { type: integer, description: Highest notice level issued (0 = none) }
+        levelCount:
+          { type: integer, description: Number of levels of the tenant }
+        nextActionOn: { type: string, format: date, nullable: true }
+        nextStep: { type: string, enum: [notice, handover], nullable: true }
+        due: { type: boolean, description: The next step is due (a proposal) }
+        dueDate:
+          {
+            type: string,
+            format: date,
+            nullable: true,
+            description: Invoice due date,
+          }
+        currency: { type: string }
+        principalDue: { type: number }
+        chargesOpen: { type: number }
+        pausedUntil: { type: string, format: date, nullable: true }
+        collectionCaseId: { type: string, format: uuid, nullable: true }
+        updatedAt: { type: string, format: date-time }
+    PaginatedDunningCases:
+      type: object
+      required: [items, total, limit, offset, counts]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DunningCaseListItem'
+        total: { type: integer }
+        limit: { type: integer }
+        offset: { type: integer }
+        counts:
+          type: object
+          additionalProperties: { type: integer }
+          description: Cases per status plus `due` (proposals) in the request tenant
+    IssueDunningNoticeDto:
+      type: object
+      properties:
+        channel:
+          type: string
+          enum: [email, none]
+          default: email
+          description: '`none` issues without sending; letters go through `send-letter` (scope `letters:admin`)'
+        expectedLevel:
+          type: integer
+          minimum: 1
+          maximum: 9
+          description: Level the caller expects to issue (current level + 1); a repeated submit is refused with 409
+    ReleaseDunningProposalsDto:
+      type: object
+      required: [invoiceIds]
+      properties:
+        invoiceIds:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items: { type: string, format: uuid }
+        channel:
+          type: string
+          enum: [email, none]
+          default: email
+    ReleaseDunningProposalsResponse:
+      type: object
+      required: [results]
+      properties:
+        results:
+          type: array
+          items:
+            type: object
+            required: [invoiceId]
+            properties:
+              invoiceId: { type: string, format: uuid }
+              noticeId:
+                {
+                  type: string,
+                  format: uuid,
+                  description: Set when a notice was issued,
+                }
+              noticeNumber: { type: string }
+              error:
+                {
+                  type: string,
+                  description: Set when no notice could be issued for this invoice,
+                }
+    MarkDunningNoticeSentDto:
+      type: object
+      properties:
+        sentAt:
+          type: string
+          format: date-time
+          description: When the notice was sent (ISO 8601; default now). Not in the future and not before the notice date.
+    DunningNoticeSpoolResponse:
+      type: object
+      required: [noticeId, spoolJobId]
+      properties:
+        noticeId: { type: string, format: uuid }
+        spoolJobId:
+          {
+            type: string,
+            format: uuid,
+            description: The spool job delivering the notice (Spooler page),
+          }
+    PauseDunningDto:
+      type: object
+      properties:
+        until:
+          type: string
+          format: date
+          description: Resume automatically on this date (YYYY-MM-DD, in the future); omitted = until resumed by hand
+        reason: { type: string, maxLength: 500 }
+    WaiveDunningChargesDto:
+      type: object
+      properties:
+        note: { type: string, maxLength: 500 }
+    SetCustomerDunningBlockDto:
+      type: object
+      required: [blocked]
+      properties:
+        blocked:
+          {
+            type: boolean,
+            description: True excludes the customer from dunning,
+          }
+    CollectionCaseStatus:
+      type: string
+      enum: [pending, submitted, failed, closed]
+      description: |
+        `pending`: created, being submitted; `submitted`: with the agency; `failed`: the provider could not take it
+        (see `statusReason`; retry or close); `closed`: finished (see `outcome`).
+    CollectionCaseOutcome:
+      type: string
+      enum: [recovered, partially_recovered, uncollectible, withdrawn]
+    CollectionCaseEvent:
+      type: object
+      required: [id, type, amount, commission, occurredAt, note, externalRef]
+      properties:
+        id: { type: string, format: uuid }
+        type:
+          type: string
+          enum:
+            [
+              handover,
+              submitted,
+              submission_failed,
+              case_file_sent,
+              payout,
+              status,
+              note,
+              direct_payment,
+              closed,
+            ]
+        amount: { type: number, nullable: true }
+        commission: { type: number, nullable: true }
+        occurredAt: { type: string, format: date-time }
+        note: { type: string, nullable: true }
+        externalRef:
+          {
+            type: string,
+            nullable: true,
+            description: Payout reference or provider event id,
+          }
+    CollectionCase:
+      type: object
+      required:
+        [
+          id,
+          number,
+          invoiceId,
+          invoiceNumber,
+          userId,
+          customerName,
+          provider,
+          externalId,
+          status,
+          outcome,
+          statusReason,
+          currency,
+          principalAmount,
+          chargesAmount,
+          recoveredAmount,
+          commissionAmount,
+          agencyName,
+          agencyEmail,
+          sentToAgencyAt,
+          handedOverAt,
+          closedAt,
+          hasCaseFile,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string, description: '`COL-{year}-{nnnnn}`' }
+        invoiceId: { type: string, format: uuid }
+        invoiceNumber: { type: string, nullable: true }
+        userId: { type: string, format: uuid }
+        customerName: { type: string, nullable: true }
+        provider:
+          {
+            type: string,
+            description: Collection provider type (built-in `manual`),
+          }
+        externalId:
+          {
+            type: string,
+            nullable: true,
+            description: The provider's case id (null for `manual`),
+          }
+        status: { $ref: '#/components/schemas/CollectionCaseStatus' }
+        outcome:
+          allOf:
+            - $ref: '#/components/schemas/CollectionCaseOutcome'
+          nullable: true
+        statusReason: { type: string, nullable: true }
+        currency: { type: string }
+        principalAmount:
+          { type: number, description: Open principal at handover }
+        chargesAmount:
+          { type: number, description: Open dunning charges at handover }
+        recoveredAmount:
+          { type: number, description: Collected by the agency so far (gross) }
+        commissionAmount:
+          {
+            type: number,
+            description: Commission retained by the agency so far,
+          }
+        agencyName: { type: string, nullable: true }
+        agencyEmail: { type: string, nullable: true }
+        sentToAgencyAt: { type: string, format: date-time, nullable: true }
+        handedOverAt: { type: string, format: date-time }
+        closedAt: { type: string, format: date-time, nullable: true }
+        hasCaseFile: { type: boolean }
+        events:
+          type: array
+          description: Only on the case detail and action responses
+          items:
+            $ref: '#/components/schemas/CollectionCaseEvent'
+    PaginatedCollectionCases:
+      type: object
+      required: [items, total, limit, offset, counts, availability]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CollectionCase'
+        total: { type: integer }
+        limit: { type: integer }
+        offset: { type: integer }
+        counts:
+          type: object
+          additionalProperties: { type: integer }
+          description: Cases per status in the request tenant
+        availability:
+          $ref: '#/components/schemas/CollectionAvailability'
+    RecordCollectionPayoutDto:
+      type: object
+      required: [amount]
+      properties:
+        amount:
+          type: number
+          minimum: 0.01
+          maximum: 99999999
+          description: Collected from the debtor (gross, applied to the invoice; at most 2 decimals)
+        commission:
+          type: number
+          minimum: 0
+          maximum: 99999999
+          description: Commission the agency kept (at most the amount; at most 2 decimals)
+        occurredAt:
+          type: string
+          format: date-time
+          description: Defaults to now; not in the future and not before the handover
+        reference:
+          type: string
+          maxLength: 255
+          description: Payout reference; recording the same reference twice has no effect
+        note: { type: string, maxLength: 500 }
+    CloseCollectionCaseDto:
+      type: object
+      required: [outcome]
+      properties:
+        outcome: { $ref: '#/components/schemas/CollectionCaseOutcome' }
+        note: { type: string, maxLength: 500 }
+    CollectionCaseNoteDto:
+      type: object
+      required: [note]
+      properties:
+        note: { type: string, maxLength: 500 }
     EInvoiceFormat:
       type: string
       enum:
@@ -16170,6 +17883,13 @@ components:
                 format: uuid,
                 description: 'Only on send / send-letter responses: the spool job delivering the document',
               }
+            collectionCaseId:
+              {
+                type: string,
+                format: uuid,
+                nullable: true,
+                description: 'Open (or last) collection case of the invoice',
+              }
     PaginatedAdminInvoicesResponse:
       type: object
       properties:
@@ -16261,8 +17981,12 @@ components:
               discount,
               credit_transfer_in,
               credit_transfer_out,
+              default_interest,
+              dunning_charge,
+              interest_reversal,
+              dunning_charge_reversal,
             ]
-          description: payment / credit / write_off / discount / credit_transfer_in reduce the balance due; payment_reversal / refund / credit_transfer_out raise it
+          description: payment / credit / write_off / discount / credit_transfer_in reduce the balance due; payment_reversal / refund / credit_transfer_out raise it; default_interest / dunning_charge are the part of a payment on a dunned invoice that exceeded the principal and settled the dunning charges (they raise the balance by what the payment over-reduced it; booked as VAT-free income)
         amount: { type: number, description: Always positive }
         currency: { type: string }
         occurredAt: { type: string, format: date-time }
@@ -16279,7 +18003,10 @@ components:
               customer_credit,
               promotional,
               migration,
+              dunning,
+              collection,
             ]
+          description: '`dunning` = dunning charges allocated from an overpaying payment; `collection` = recovered by a collection agency (payout)'
         processor: { type: string, nullable: true }
         externalId: { type: string, nullable: true }
         creditDocumentId: { type: string, format: uuid, nullable: true }
@@ -16452,6 +18179,57 @@ components:
         countryCode: { type: string }
         countryName: { type: string }
         totalGross: { type: number }
+    BillingStatisticsDunningSeriesPoint:
+      type: object
+      required:
+        [
+          period,
+          interestCollected,
+          chargesCollected,
+          collectionRecovered,
+          collectionWrittenOff,
+        ]
+      properties:
+        period: { type: string, format: date }
+        interestCollected: { type: number }
+        chargesCollected: { type: number }
+        collectionRecovered: { type: number }
+        collectionWrittenOff: { type: number }
+    BillingStatisticsDunning:
+      type: object
+      required: [series, totals, byLevel, levelCount, from, to, groupBy]
+      properties:
+        series:
+          type: array
+          items:
+            { $ref: '#/components/schemas/BillingStatisticsDunningSeriesPoint' }
+        totals:
+          type: object
+          properties:
+            interestCollected: { type: number }
+            chargesCollected: { type: number }
+            collectionRecovered: { type: number }
+            collectionWrittenOff: { type: number }
+        byLevel:
+          type: array
+          items:
+            type: object
+            required: [key, level, count, amount]
+            properties:
+              key:
+                { type: string, enum: [overdue, level, paused, in_collection] }
+              level:
+                {
+                  type: integer,
+                  nullable: true,
+                  description: Set for `level` buckets,
+                }
+              count: { type: integer }
+              amount: { type: number, description: Open principal }
+        levelCount: { type: integer }
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        groupBy: { type: string, enum: [day, month] }
     BillingStatisticsByCountry:
       type: object
       properties:

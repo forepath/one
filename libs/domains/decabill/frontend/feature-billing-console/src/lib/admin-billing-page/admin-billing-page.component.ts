@@ -34,6 +34,8 @@ import {
   type InventoryArticle,
   type InvoiceSettlementResponse,
   type BillingStatisticsSeriesPoint,
+  type BillingDunningLevelBucket,
+  type BillingDunningStatisticsSeriesPoint,
   type ManualInvoiceDetailResponse,
   type ManualInvoiceLineItemDto,
   type SubscriptionResponse,
@@ -135,6 +137,8 @@ import {
   isDocumentTermsFormValid,
   type DocumentTermsFormModel,
 } from '../document-terms/document-terms.util';
+import { AdminInvoiceDunningModalComponent } from '../dunning/admin-invoice-dunning-modal.component';
+import { DunningBadgesComponent } from '../dunning/dunning-badges.component';
 import { InventoryArticleSelectComponent } from '../inventory/inventory-article-select.component';
 import {
   applyInventoryArticlePrefill,
@@ -303,6 +307,8 @@ type AdminBillingPerspective = 'customer' | 'supplier';
     FpcTabComponent,
     FpcTabGroupComponent,
     PricingTotalsSummaryComponent,
+    AdminInvoiceDunningModalComponent,
+    DunningBadgesComponent,
   ],
   providers: [DatePipe],
   templateUrl: './admin-billing-page.component.html',
@@ -582,6 +588,8 @@ export class AdminBillingPageComponent implements OnInit {
   readonly statisticsByProductLoading$ = this.adminBillingFacade.statisticsByProductLoading$;
   readonly statisticsByCountry$ = this.adminBillingFacade.statisticsByCountry$;
   readonly statisticsByCountryLoading$ = this.adminBillingFacade.statisticsByCountryLoading$;
+  readonly statisticsDunning$ = this.adminBillingFacade.statisticsDunning$;
+  readonly statisticsDunningLoading$ = this.adminBillingFacade.statisticsDunningLoading$;
   readonly statisticsError$ = this.adminBillingFacade.statisticsError$;
   readonly auditLogsByInvoice$ = this.adminBillingFacade.auditLogsByInvoice$;
   readonly auditLogsLoading$ = this.adminBillingFacade.auditLogsLoading$;
@@ -618,6 +626,7 @@ export class AdminBillingPageComponent implements OnInit {
   readonly statisticsSummary = toSignal(this.statisticsSummary$, { initialValue: null });
   readonly statisticsByProduct = toSignal(this.statisticsByProduct$, { initialValue: null });
   readonly statisticsByCountry = toSignal(this.statisticsByCountry$, { initialValue: null });
+  readonly statisticsDunning = toSignal(this.statisticsDunning$, { initialValue: null });
   readonly auditLogsByInvoice = toSignal(this.auditLogsByInvoice$, {
     initialValue: {} as Record<string, BillingAuditLogResponse[]>,
   });
@@ -697,6 +706,16 @@ export class AdminBillingPageComponent implements OnInit {
       id: 'created',
       label: $localize`:@@featureInvoices-colCreated:Created`,
       value: (inv) => this.formatDate(inv.createdAt),
+      priority: 2,
+    },
+    {
+      id: 'dunning',
+      label: $localize`:@@featureAdminInvoices-colDunning:Dunning`,
+      // Fits the level and status badges side by side (e.g. "Stufe 9" + "Im Mahnverfahren"); the narrow lane scrolls
+      // sideways instead of clipping the second badge.
+      width: '14rem',
+      // Sorts by level; the cell shows level and status badges.
+      value: (inv) => (inv.dunningStatus ? (inv.dunningLevel ?? 0) : ''),
       priority: 2,
     },
   ];
@@ -840,13 +859,26 @@ export class AdminBillingPageComponent implements OnInit {
           dividerBefore: !this.canWriteOff(inv),
         });
 
-      menu.push({ id: 'history', label: DB_DL_HISTORY, icon: 'clock-history', dividerBefore: true });
+      if (this.hasDunning(inv)) {
+        menu.push({ id: 'dunning', label: this.dunningMenuLabel, icon: 'envelope-exclamation', dividerBefore: true });
+      }
+
+      menu.push({
+        id: 'history',
+        label: DB_DL_HISTORY,
+        icon: 'clock-history',
+        dividerBefore: !this.hasDunning(inv),
+      });
     }
 
     menu.push(dbCopyIdItem());
 
     return menu;
   };
+
+  readonly dunningMenuLabel = $localize`:@@featureAdminInvoices-dunningMenu:Dunning`;
+  readonly dunningModalOpen = signal(false);
+  readonly dunningInvoice = signal<AdminInvoiceListItem | null>(null);
 
   readonly supplierInvoiceMenu = (inv: AdminSupplierInvoiceListItem): FpcMenuItem[] => {
     const menu: FpcMenuItem[] = [];
@@ -903,6 +935,8 @@ export class AdminBillingPageComponent implements OnInit {
   readonly expensesChartTitle = $localize`:@@featureAdminBilling-chartExpensesTitle:Expenses over time`;
   readonly productChartTitle = $localize`:@@featureAdminBilling-chartProductTitle:Turnover by product`;
   readonly countryChartTitle = $localize`:@@featureAdminBilling-chartCountryTitle:Turnover by country`;
+  readonly dunningChartTitle = $localize`:@@featureAdminBilling-chartDunningTitle:Dunning and collection`;
+  readonly dunningLevelChartTitle = $localize`:@@featureAdminBilling-chartDunningLevelTitle:Open receivables by dunning level`;
 
   readonly seriesChartOptions = computed(() => this.buildSeriesChart(this.statisticsSummary()?.series ?? []));
   readonly expenseSeriesChartOptions = computed(() =>
@@ -914,6 +948,18 @@ export class AdminBillingPageComponent implements OnInit {
   readonly donutChartOptions = computed(() => this.buildDonutChart(this.statisticsByProduct()?.items ?? []));
   readonly countryDonutChartOptions = computed(() =>
     this.buildCountryDonutChart(this.statisticsByCountry()?.items ?? []),
+  );
+  /** Dunning money flows over the period; null when nothing happened (all totals 0). */
+  readonly dunningChartOptions = computed(() => {
+    const dunning = this.statisticsDunning();
+
+    if (!dunning?.totals || Object.values(dunning.totals).every((value) => !value)) return null;
+
+    return this.buildDunningSeriesChart(dunning.series);
+  });
+  /** Today's open receivables per dunning state (snapshot; customer filter only). */
+  readonly dunningLevelChartOptions = computed(() =>
+    this.buildDunningLevelDonutChart(this.statisticsDunning()?.byLevel ?? []),
   );
 
   createUserId = '';
@@ -1749,7 +1795,18 @@ export class AdminBillingPageComponent implements OnInit {
     else if (action === 'download-void') this.downloadVoidDocument(inv);
     else if (action === 'download-time') this.downloadTimeReport(inv);
     else if (action === 'history') this.openAuditHistory(inv);
+    else if (action === 'dunning') this.openDunning(inv);
     else if (action === 'copy-id') fpcCopyText(inv.id);
+  }
+
+  /** Invoices with a dunning case, or overdue ones (a first notice can be issued early). */
+  hasDunning(inv: AdminInvoiceListItem): boolean {
+    return !!inv.dunningStatus || inv.status === 'overdue';
+  }
+
+  openDunning(inv: AdminInvoiceListItem): void {
+    this.dunningInvoice.set(inv);
+    showBillingModal(this.dunningModalOpen);
   }
 
   onSupplierInvoiceAction(inv: AdminSupplierInvoiceListItem, action: string): void {
@@ -1944,6 +2001,7 @@ export class AdminBillingPageComponent implements OnInit {
     this.adminBillingFacade.loadStatisticsSummary(params);
     this.adminBillingFacade.loadStatisticsByProduct(params);
     this.adminBillingFacade.loadStatisticsByCountry(params);
+    this.adminBillingFacade.loadStatisticsDunning(params);
   }
 
   private setDefaultDates(force = true): void {
@@ -2462,6 +2520,104 @@ export class AdminBillingPageComponent implements OnInit {
     const format = this.groupBy() === 'month' ? 'MMM y' : 'MMM d';
 
     return this.datePipe.transform(`${period}T12:00:00.000Z`, format, 'UTC') ?? period;
+  }
+
+  /** Four money series (interest, charges, recovered and written off by collection) in the turnover chart style. */
+  private buildDunningSeriesChart(series: BillingDunningStatisticsSeriesPoint[]) {
+    const filled = fillPeriodSeriesPoints(series, this.fromDate(), this.toDate(), this.groupBy(), (period) => ({
+      period,
+      interestCollected: 0,
+      chargesCollected: 0,
+      collectionRecovered: 0,
+      collectionWrittenOff: 0,
+    }));
+
+    if (filled.length === 0) {
+      return null;
+    }
+
+    const lines: Array<{ name: string; value: (point: BillingDunningStatisticsSeriesPoint) => number }> = [
+      {
+        name: $localize`:@@featureAdminBilling-chartDunningInterest:Default interest collected`,
+        value: (p) => p.interestCollected,
+      },
+      {
+        name: $localize`:@@featureAdminBilling-chartDunningCharges:Dunning charges collected`,
+        value: (p) => p.chargesCollected,
+      },
+      {
+        name: $localize`:@@featureAdminBilling-chartDunningRecovered:Recovered by collection`,
+        value: (p) => p.collectionRecovered,
+      },
+      {
+        name: $localize`:@@featureAdminBilling-chartDunningWrittenOff:Written off after collection`,
+        value: (p) => p.collectionWrittenOff,
+      },
+    ];
+
+    return {
+      series: lines.map((line) => ({ name: line.name, data: filled.map(line.value) })) as ApexAxisChartSeries,
+      chart: fpcChart('area', 240) as ApexChart,
+      colors: fpcChartCategorical(lines.length, this.themeService.isDarkMode()),
+      stroke: FPC_CHART_LINE_STROKE as ApexStroke,
+      fill: FPC_CHART_AREA_FILL as ApexFill,
+      dataLabels: { enabled: false } as ApexDataLabels,
+      xaxis: billingChartTimeAxis(filled.map((p) => this.formatChartPeriodLabel(p.period))) as ApexXAxis,
+      yaxis: fpcChartValueAxis((value) => formatBillingMoney(value, undefined, { compact: true })) as ApexYAxis,
+      grid: FPC_CHART_GRID,
+      legend: FPC_CHART_LEGEND_SCROLL as ApexLegend,
+      tooltip: { y: { formatter: (value: number) => formatBillingMoney(value) } } as ApexTooltip,
+      responsive: BILLING_CHART_RESPONSIVE,
+    };
+  }
+
+  /** Open receivables per dunning state: amount slices, tooltip with amount and invoice count. */
+  private buildDunningLevelDonutChart(buckets: BillingDunningLevelBucket[]) {
+    const items = buckets.filter((bucket) => bucket.amount > 0 || bucket.count > 0);
+
+    if (items.length === 0) return null;
+
+    const label = (bucket: BillingDunningLevelBucket): string => {
+      switch (bucket.key) {
+        case 'overdue':
+          return $localize`:@@featureAdminBilling-dunningBucketOverdue:Overdue (no notice)`;
+        case 'paused':
+          return $localize`:@@featureAdminBilling-dunningBucketPaused:Paused`;
+        case 'in_collection':
+          return $localize`:@@featureAdminBilling-dunningBucketInCollection:In collection`;
+        default:
+          return $localize`:@@featureAdminBilling-dunningBucketLevel:Level ${bucket.level ?? 0}:level:`;
+      }
+    };
+    const tooltipValue = (index: number): string => {
+      const bucket = items[index];
+      const amount = formatBillingMoney(bucket.amount);
+
+      return bucket.count === 1
+        ? $localize`:@@featureAdminBilling-dunningBucketTooltipOne:${amount}:amount: in 1 invoice`
+        : $localize`:@@featureAdminBilling-dunningBucketTooltip:${amount}:amount: in ${bucket.count}:count: invoices`;
+    };
+
+    return {
+      series: items.map((bucket) => bucket.amount) as ApexNonAxisChartSeries,
+      chart: fpcChart('donut', 240) as ApexChart,
+      labels: items.map(label),
+      colors: fpcChartCategorical(items.length, this.themeService.isDarkMode()),
+      dataLabels: {
+        ...FPC_CHART_SLICE_LABELS,
+        enabled: true,
+        formatter: (percent: number) => `${percent.toFixed(1)}%`,
+        style: { ...FPC_CHART_SLICE_LABELS.style, fontSize: '10px' },
+      } as ApexDataLabels,
+      legend: FPC_CHART_LEGEND_SCROLL as ApexLegend,
+      responsive: BILLING_CHART_RESPONSIVE,
+      tooltip: {
+        ...FPC_CHART_SLICE_TOOLTIP,
+        y: {
+          formatter: (_value: number, options: { seriesIndex: number }) => tooltipValue(options.seriesIndex),
+        },
+      } as ApexTooltip,
+    };
   }
 
   private buildDonutChart(items: { planName: string; totalGross: number }[]) {

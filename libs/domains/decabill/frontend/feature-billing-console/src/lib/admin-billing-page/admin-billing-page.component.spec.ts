@@ -61,7 +61,31 @@ describe('AdminBillingPageComponent (bulk actions)', () => {
   beforeEach(() => {
     billingService = { markPaid: jest.fn(), voidInvoice: jest.fn(), deleteManualInvoice: jest.fn() };
     supplierService = { markPaid: jest.fn(), delete: jest.fn(), listAuditLogs: jest.fn() };
-    billingFacade = stub({ loadAuditLogs: jest.fn(), auditLogsTotalByInvoice$: of({ i1: 60 }) });
+    billingFacade = stub({
+      loadAuditLogs: jest.fn(),
+      auditLogsTotalByInvoice$: of({ i1: 60 }),
+      statisticsDunning$: of({
+        series: [
+          {
+            period: '2026-11-01',
+            interestCollected: 2,
+            chargesCollected: 1,
+            collectionRecovered: 0,
+            collectionWrittenOff: 0,
+          },
+        ],
+        totals: { interestCollected: 2, chargesCollected: 1, collectionRecovered: 0, collectionWrittenOff: 0 },
+        byLevel: [
+          { key: 'overdue', level: null, count: 2, amount: 100 },
+          { key: 'level', level: 2, count: 1, amount: 50 },
+          { key: 'in_collection', level: null, count: 0, amount: 0 },
+        ],
+        levelCount: 3,
+        from: '2026-11-01',
+        to: '2026-11-30',
+        groupBy: 'month',
+      }),
+    });
     TestBed.configureTestingModule({
       providers: [
         DatePipe,
@@ -609,5 +633,30 @@ describe('AdminBillingPageComponent (bulk actions)', () => {
         accountingOpen: true,
       }),
     );
+  });
+
+  it("statistics: dunning flows as four series and today's open amounts per dunning level", () => {
+    component.fromDate.set('2026-11-01');
+    component.toDate.set('2026-11-30');
+    component.groupBy.set('month');
+
+    const series = component.dunningChartOptions()?.series as Array<{ name: string }>;
+
+    expect(series.map((line) => line.name)).toEqual([
+      'Default interest collected',
+      'Dunning charges collected',
+      'Recovered by collection',
+      'Written off after collection',
+    ]);
+
+    const donut = component.dunningLevelChartOptions();
+
+    expect(donut?.labels).toEqual(['Overdue (no notice)', 'Level 2']);
+    expect(donut?.series).toEqual([100, 50]);
+    expect(
+      (donut?.tooltip as { y: { formatter: (v: number, o: { seriesIndex: number }) => string } }).y.formatter(50, {
+        seriesIndex: 1,
+      }),
+    ).toContain('in 1 invoice');
   });
 });

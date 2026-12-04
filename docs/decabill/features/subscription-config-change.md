@@ -13,6 +13,8 @@ Only subscriptions with `status === active` may start a config change. Blocked:
 
 - `pending_cancel`, `pending_withdrawal`, `pending_backorder`, `canceled`
 - Another in-flight `pending_config_change`
+- A [suspended](./service-details.md#suspension) service on the subscription (403 for customers)
+- The tenant's dunning order block applies to the customer (`DUNNING_ORDER_BLOCK_THRESHOLD`, 403; see [Dunning and collection](./dunning.md#order-block-and-service-suspension))
 
 The subscription moves to `pending_config_change` while the async worker applies the request, then returns to `active` (success or failure).
 

@@ -175,6 +175,9 @@ describe('BillingStatusGateway', () => {
           service: 'agenstra-controller' as const,
           sshAccessGranted: true,
           hasProviderReference: true,
+          suspended: false,
+          suspendedAt: null,
+          suspensionCause: null,
         },
       ]);
       itemServerService.getServerInfo.mockResolvedValue({
@@ -237,6 +240,9 @@ describe('BillingStatusGateway', () => {
           service: 'agenstra-controller' as const,
           sshAccessGranted: false,
           hasProviderReference: true,
+          suspended: false,
+          suspendedAt: null,
+          suspensionCause: null,
         },
       ]);
       itemServerService.getServerInfo.mockResolvedValue({
@@ -293,6 +299,9 @@ describe('BillingStatusGateway', () => {
           service: 'agenstra-controller' as const,
           sshAccessGranted: false,
           hasProviderReference: true,
+          suspended: false,
+          suspendedAt: null,
+          suspensionCause: null,
         },
       ]);
       itemServerService.getServerInfo.mockResolvedValue({

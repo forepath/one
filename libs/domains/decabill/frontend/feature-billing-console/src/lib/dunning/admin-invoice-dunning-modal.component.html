@@ -1,0 +1,226 @@
+<fpc-modal [(open)]="open" size="lg" [title]="title()" data-testid="admin-invoice-dunning-modal">
+  @if (error(); as message) {
+    <fpc-alert variant="danger" [message]="message" [dismissible]="true" (closed)="error.set(null)" />
+  }
+  @if (success(); as message) {
+    <fpc-alert variant="success" [message]="message" [dismissible]="true" (closed)="success.set(null)" />
+  }
+
+  @if (loading() && !dunning()) {
+    <fpc-empty-state size="sm" loading />
+  } @else if (dunning(); as view) {
+    @switch (form()) {
+      @case ('issue') {
+        <p class="text-body-secondary" i18n="@@featureDunningModal-issueIntro">
+          Issues the next notice now, even if it is not due yet. The first notice never carries costs; later notices
+          include the documented costs of their level and the default interest accrued so far.
+        </p>
+        <framework-delivery-choice
+          idPrefix="dunningIssueChannel"
+          [postalAvailable]="postalAvailable()"
+          [allowNone]="true"
+          [(value)]="issueChannel"
+        />
+        @if (!actions()?.canIssueNotice) {
+          <fpc-alert
+            variant="warning"
+            i18n-message="@@featureDunningModal-issueNotAllowed"
+            message="No further notice can be issued for this invoice (paused, in collection, closed or all levels issued)."
+          />
+        }
+      }
+      @case ('pause') {
+        <p class="text-body-secondary" i18n="@@featureDunningModal-pauseIntro">
+          While paused, no notices are issued and the invoice is not handed over (for example during a dispute or an
+          agreed payment plan). Default interest keeps accruing.
+        </p>
+        <fpc-form-field
+          forId="dunningPauseUntil"
+          i18n-label="@@featureDunningModal-pauseUntil"
+          label="Paused until"
+          i18n-hint="@@featureDunningModal-pauseUntilHint"
+          hint="Leave empty to pause until you resume it."
+        >
+          <fpc-form-control
+            controlId="dunningPauseUntil"
+            inputType="date"
+            [min]="today"
+            [(ngModel)]="pauseUntil"
+            name="dunningPauseUntil"
+          />
+        </fpc-form-field>
+        <fpc-form-field forId="dunningPauseReason" i18n-label="@@featureDunningModal-pauseReason" label="Reason">
+          <fpc-form-control
+            controlId="dunningPauseReason"
+            controlType="textarea"
+            [rows]="2"
+            [maxLength]="noteMaxLength"
+            [(ngModel)]="pauseReason"
+            name="dunningPauseReason"
+          />
+        </fpc-form-field>
+      }
+      @case ('waive') {
+        <p class="text-body-secondary" i18n="@@featureDunningModal-waiveIntro">
+          Waives all open dunning charges (default interest, costs and the flat fee) of this invoice. Charges already
+          paid stay booked. The invoice amount itself remains due.
+        </p>
+        <fpc-form-field forId="dunningWaiveNote" i18n-label="@@featureDunningModal-waiveNote" label="Note">
+          <fpc-form-control
+            controlId="dunningWaiveNote"
+            controlType="textarea"
+            [rows]="2"
+            [maxLength]="noteMaxLength"
+            [(ngModel)]="waiveNote"
+            name="dunningWaiveNote"
+          />
+        </fpc-form-field>
+      }
+      @case ('handover') {
+        <fpc-alert
+          variant="warning"
+          i18n-message="@@featureDunningModal-handoverIntro"
+          message="The claim and the customer's data are transferred to the collection provider. No further notices are issued; payments arriving later are recorded on the collection case."
+        />
+      }
+      @case ('mark-sent') {
+        <p class="text-body-secondary" i18n="@@featureDunningModal-markSentIntro">
+          Records that you delivered {{ markSentNotice()?.number }} yourself (for example by hand or by your own post).
+        </p>
+        <fpc-form-field forId="dunningMarkSentDate" i18n-label="@@featureDunningModal-markSentDate" label="Sent on">
+          <fpc-form-control
+            controlId="dunningMarkSentDate"
+            inputType="date"
+            [max]="today"
+            [(ngModel)]="markSentDate"
+            name="dunningMarkSentDate"
+          />
+        </fpc-form-field>
+      }
+      @case ('customer-block') {
+        @if (customerBlocked()) {
+          <p class="text-body-secondary" i18n="@@featureDunningModal-includeIntro">
+            The customer is included in dunning again: overdue invoices get new cases and open cases advance as
+            scheduled.
+          </p>
+        } @else {
+          <p class="text-body-secondary" i18n="@@featureDunningModal-excludeIntro">
+            Excluded customers get no new dunning cases, and their open cases do not advance (no further notices, no
+            collection handover). Use it for customers with an individual payment arrangement.
+          </p>
+        }
+      }
+      @default {
+        @if (customerBlocked()) {
+          <fpc-alert
+            variant="info"
+            i18n-message="@@featureDunningModal-customerBlockedHint"
+            message="This customer is excluded from dunning: no new cases are opened and open cases do not advance."
+            data-testid="dunning-customer-blocked"
+          />
+        }
+        @if (hasDunning()) {
+          <framework-invoice-dunning-summary
+            [dunning]="view"
+            [admin]="true"
+            [postalAvailable]="postalAvailable()"
+            [busy]="busy()"
+            (noticeAction)="onNoticeAction($event)"
+          />
+        } @else {
+          <fpc-empty-state
+            size="sm"
+            icon="envelope-check"
+            i18n-message="@@featureDunningModal-noDunning"
+            message="This invoice is not in dunning."
+          />
+        }
+      }
+    }
+  }
+
+  <div *fpcModalFooter class="d-flex flex-wrap justify-content-end gap-2">
+    @if (form(); as current) {
+      <fpc-button variant="outline-secondary" [disabled]="busy()" (clicked)="showForm(null)">
+        <span i18n="@@featureDunningModal-back">Back</span>
+      </fpc-button>
+      <fpc-button
+        [variant]="current === 'handover' || current === 'waive' ? 'warning' : 'primary'"
+        [loading]="busy()"
+        [disabled]="current === 'issue' && !actions()?.canIssueNotice"
+        (clicked)="submit()"
+        data-testid="dunning-modal-submit"
+      >
+        @switch (current) {
+          @case ('issue') {
+            <span i18n="@@featureDunningModal-issueSubmit">Issue notice</span>
+          }
+          @case ('pause') {
+            <span i18n="@@featureDunningModal-pauseSubmit">Pause dunning</span>
+          }
+          @case ('waive') {
+            <span i18n="@@featureDunningModal-waiveSubmit">Waive charges</span>
+          }
+          @case ('handover') {
+            <span i18n="@@featureDunningModal-handoverSubmit">Hand over</span>
+          }
+          @case ('mark-sent') {
+            <span i18n="@@featureDunningModal-markSentSubmit">Mark as sent</span>
+          }
+          @case ('customer-block') {
+            <span>{{ customerBlocked() ? includeCustomerLabel : excludeCustomerLabel }}</span>
+          }
+        }
+      </fpc-button>
+    } @else {
+      @if (canToggleCustomerBlock()) {
+        <fpc-button
+          variant="outline-secondary"
+          [disabled]="busy()"
+          (clicked)="showForm('customer-block')"
+          data-testid="dunning-customer-block"
+        >
+          <i
+            class="bi me-1"
+            [class.bi-person-check]="customerBlocked()"
+            [class.bi-person-slash]="!customerBlocked()"
+            aria-hidden="true"
+          ></i>
+          <span>{{ customerBlocked() ? includeCustomerLabel : excludeCustomerLabel }}</span>
+        </fpc-button>
+      }
+      @if (actions(); as allowed) {
+        @if (allowed.canHandOver) {
+          <fpc-button variant="outline-warning" [disabled]="busy()" (clicked)="showForm('handover')">
+            <i class="bi bi-briefcase me-1" aria-hidden="true"></i>
+            <span i18n="@@featureDunningModal-handover">Hand over to collection</span>
+          </fpc-button>
+        }
+        @if (allowed.canWaive) {
+          <fpc-button variant="outline-secondary" [disabled]="busy()" (clicked)="showForm('waive')">
+            <i class="bi bi-eraser me-1" aria-hidden="true"></i>
+            <span i18n="@@featureDunningModal-waive">Waive charges</span>
+          </fpc-button>
+        }
+        @if (allowed.canResume) {
+          <fpc-button variant="outline-secondary" [loading]="busy()" (clicked)="resume()">
+            <i class="bi bi-play-circle me-1" aria-hidden="true"></i>
+            <span i18n="@@featureDunningModal-resume">Resume</span>
+          </fpc-button>
+        }
+        @if (allowed.canPause) {
+          <fpc-button variant="outline-secondary" [disabled]="busy()" (clicked)="showForm('pause')">
+            <i class="bi bi-pause-circle me-1" aria-hidden="true"></i>
+            <span i18n="@@featureDunningModal-pause">Pause</span>
+          </fpc-button>
+        }
+        @if (allowed.canIssueNotice) {
+          <fpc-button variant="primary" [disabled]="busy()" (clicked)="showForm('issue')">
+            <i class="bi bi-envelope-exclamation me-1" aria-hidden="true"></i>
+            <span i18n="@@featureDunningModal-issue">Issue next notice</span>
+          </fpc-button>
+        }
+      }
+    }
+  </div>
+</fpc-modal>

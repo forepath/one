@@ -83,6 +83,7 @@ describe('PostalLetterService', () => {
     getConfig: jest.fn(() => ({ name: 'Issuer', addressLine1: 'Weg 1', postalCode: '1', city: 'X', country: 'DE' })),
   };
   const auditLog = { log: jest.fn() };
+  const dunningNoticesRepository = { claimDelivery: jest.fn(), releaseDelivery: jest.fn() };
   const service = new PostalLetterService(
     providers as never,
     documents as never,
@@ -92,6 +93,7 @@ describe('PostalLetterService', () => {
     offersRepository as never,
     issuerConfig as never,
     auditLog as never,
+    dunningNoticesRepository as never,
   );
   const claimedAt = new Date('2026-11-25T09:00:00Z');
   const letter = (status: PostalLetterStatus, documentType = DeliverableDocumentType.INVOICE): PostalLetterEntity =>

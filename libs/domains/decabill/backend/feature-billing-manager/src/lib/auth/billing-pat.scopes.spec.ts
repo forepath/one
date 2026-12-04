@@ -26,6 +26,8 @@ describe('BILLING_PAT_SCOPES', () => {
     'offers:write',
     'offers:admin',
     'letters:admin',
+    'dunning:admin',
+    'collection:admin',
     'spooler:admin',
     'projects:read',
     'projects:admin',

@@ -1,6 +1,7 @@
 import {
   AdminBillNowJobName,
   DatevExportJobName,
+  DunningJobName,
   SpoolerJobName,
   VatIdValidationJobName,
 } from '@forepath/decabill/backend';
@@ -69,6 +70,8 @@ export const BillingJobName = {
   OFFER_FULFILLMENT_UNIT: 'offer-fulfillment.unit',
   SPOOLER_COORDINATOR: SpoolerJobName.COORDINATOR,
   SPOOLER_UNIT: SpoolerJobName.UNIT,
+  DUNNING_COORDINATOR: DunningJobName.COORDINATOR,
+  DUNNING_UNIT: DunningJobName.UNIT,
 } as const;
 
 export type BillingJobName = (typeof BillingJobName)[keyof typeof BillingJobName];
@@ -177,6 +180,11 @@ export function getBillingRepeatableJobs(): BillingRepeatableJobDefinition[] {
       name: BillingJobName.INVOICE_OVERDUE_COORDINATOR,
       coordinatorJobId: buildCoordinatorJobId('invoice-overdue'),
       everyMs: parseIntervalMs('INVOICE_OVERDUE_SCHEDULER_INTERVAL', 86_400_000),
+    },
+    {
+      name: BillingJobName.DUNNING_COORDINATOR,
+      coordinatorJobId: buildCoordinatorJobId('dunning'),
+      everyMs: parseIntervalMs('DUNNING_SCHEDULER_INTERVAL', 3_600_000),
     },
     {
       name: BillingJobName.OPEN_POSITION_INVOICE_COORDINATOR,

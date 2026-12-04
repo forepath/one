@@ -135,6 +135,36 @@ export class InternalBillingTrustScoreProvider implements TrustScoreProvider {
       });
     }
 
+    const highestDunningLevel = openOverdueInvoices
+      .filter((invoice) => invoice.dunningStatus === 'active' || invoice.dunningStatus === 'paused')
+      .reduce((max, invoice) => Math.max(max, Number(invoice.dunningLevel ?? 0)), 0);
+    const dunningLevelApplied = Math.min(highestDunningLevel, CUSTOMER_TRUST_SCORE_FACTOR_CONFIG.dunningLevel.cap);
+
+    if (dunningLevelApplied > 0) {
+      factors.push({
+        id: CUSTOMER_TRUST_SCORE_FACTOR_CONFIG.dunningLevel.id,
+        label: 'Dunning in progress',
+        description: `An open invoice of the customer has reached dunning level ${highestDunningLevel}.`,
+        points: dunningLevelApplied * CUSTOMER_TRUST_SCORE_FACTOR_CONFIG.dunningLevel.points,
+        source: this.id,
+        metadata: { level: highestDunningLevel, appliedLevel: dunningLevelApplied },
+      });
+    }
+
+    const collectionCount = await this.invoicesRepository.countWithCollectionByUserId(userId);
+    const collectionApplied = Math.min(collectionCount, CUSTOMER_TRUST_SCORE_FACTOR_CONFIG.collectionCases.cap);
+
+    if (collectionApplied > 0) {
+      factors.push({
+        id: CUSTOMER_TRUST_SCORE_FACTOR_CONFIG.collectionCases.id,
+        label: 'Handed over to collection',
+        description: `${collectionCount} invoice${collectionCount === 1 ? ' was' : 's were'} handed over to a collection agency.`,
+        points: collectionApplied * CUSTOMER_TRUST_SCORE_FACTOR_CONFIG.collectionCases.points,
+        source: this.id,
+        metadata: { count: collectionCount, appliedCount: collectionApplied },
+      });
+    }
+
     const failedPaymentsApplied = Math.min(failedPaymentCount, CUSTOMER_TRUST_SCORE_FACTOR_CONFIG.failedPayments.cap);
 
     if (failedPaymentsApplied > 0) {

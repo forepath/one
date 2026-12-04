@@ -24,13 +24,15 @@ await fileStorage.writeFile(FileStorageScope.customerInvoices, storageKey, buffe
 {scope-segment}/{storageKey}
 ```
 
-| Scope                | Segment               | Example (local path / S3 key without prefix) |
-| -------------------- | --------------------- | -------------------------------------------- |
-| `customerInvoices`   | `customer/invoices`   | `customer/invoices/sub-1/inv-1.pdf`          |
-| `customerOffers`     | `customer/offers`     | `customer/offers/{userId}/{offerId}.pdf`     |
-| `customerTimesheets` | `customer/timesheets` | `customer/timesheets/.../id-time-report.pdf` |
-| `supplierInvoices`   | `supplier/invoices`   | `supplier/invoices/{id}.pdf`                 |
-| `datevExports`       | `export/datev`        | `export/datev/default/2026/01/export.zip`    |
+| Scope                 | Segment                | Example (local path / S3 key without prefix)                   |
+| --------------------- | ---------------------- | -------------------------------------------------------------- |
+| `customerInvoices`    | `customer/invoices`    | `customer/invoices/sub-1/inv-1.pdf`                            |
+| `customerOffers`      | `customer/offers`      | `customer/offers/{userId}/{offerId}.pdf`                       |
+| `customerTimesheets`  | `customer/timesheets`  | `customer/timesheets/.../id-time-report.pdf`                   |
+| `customerDunning`     | `customer/dunning`     | `customer/dunning/{userId}/{invoiceId}/{noticeNumber}.pdf`     |
+| `customerCollections` | `customer/collections` | `customer/collections/{userId}/{caseNumber}.pdf` (and `.json`) |
+| `supplierInvoices`    | `supplier/invoices`    | `supplier/invoices/{id}.pdf`                                   |
+| `datevExports`        | `export/datev`         | `export/datev/default/2026/01/export.zip`                      |
 
 - **local:** `{FILE_STORAGE_ROOT}/{segment}/{storageKey}`
 - **s3:** `{FILE_STORAGE_S3_KEY_PREFIX?/}{segment}/{storageKey}` in `FILE_STORAGE_S3_BUCKET` (segment is the full nested path relative to `FILE_STORAGE_ROOT`)

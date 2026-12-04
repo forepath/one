@@ -55,6 +55,12 @@ export enum AccountingAccountRole {
   EXPENSE_REVERSE_CHARGE_THIRD_COUNTRY = 'expense_reverse_charge_third_country',
   PAYMENT_FEES = 'payment_fees',
   BAD_DEBT = 'bad_debt',
+  /** Default interest received on overdue invoices (VAT-free). */
+  DEFAULT_INTEREST_INCOME = 'default_interest_income',
+  /** Dunning flat fee / documented dunning costs received (VAT-free damages). */
+  DUNNING_CHARGES_INCOME = 'dunning_charges_income',
+  /** Commission retained by collection agencies. */
+  COLLECTION_COSTS = 'collection_costs',
   INVENTORY = 'inventory',
   COST_OF_GOODS_SOLD = 'cost_of_goods_sold',
   FIXED_ASSETS = 'fixed_assets',
@@ -127,6 +133,8 @@ export enum JournalSourceType {
   FISCAL_YEAR = 'fiscal_year',
   MANUAL = 'manual',
   OPENING_BALANCE = 'opening_balance',
+  /** Collection case events (agency commission on payouts). */
+  COLLECTION_EVENT = 'collection_event',
 }
 
 export enum JournalLinkType {

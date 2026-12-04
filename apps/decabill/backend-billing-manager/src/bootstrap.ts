@@ -87,6 +87,11 @@ export async function bootstrap(): Promise<void> {
     next();
   });
 
+  // Collection provider webhooks (plugins): the signature covers the raw body.
+  app.use('/api/webhooks/collection', express.raw({ type: () => true, limit: '256kb' }), (req, _res, next) => {
+    (req as express.Request & { rawBody?: Buffer }).rawBody = req.body as Buffer;
+    next();
+  });
   // Postal provider webhooks (Pingen posts application/vnd.api+json): the signature covers the raw body.
   app.use('/api/webhooks/postal', express.raw({ type: () => true, limit: '256kb' }), (req, _res, next) => {
     (req as express.Request & { rawBody?: Buffer }).rawBody = req.body as Buffer;

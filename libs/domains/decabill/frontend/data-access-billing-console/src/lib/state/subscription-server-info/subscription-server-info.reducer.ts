@@ -1,6 +1,11 @@
 import { createReducer, on } from '@ngrx/store';
 
-import type { ProvisioningServiceKind, ProvisioningStatus, ServerInfoResponse } from '../../types/billing.types';
+import type {
+  ProvisioningServiceKind,
+  ProvisioningStatus,
+  ServerInfoResponse,
+  ServiceSuspensionCause,
+} from '../../types/billing.types';
 import { billingOptimisticOnlineStatus } from '../../utils/server-info-provider.utils';
 
 import {
@@ -45,6 +50,8 @@ export interface SubscriptionServerInfoState {
   serviceTypeNameBySubscriptionId: Record<string, string>;
   /** Customer-defined display name for the tracked item. */
   displayNameBySubscriptionId: Record<string, string | null>;
+  /** Suspension cause of the tracked item (null: not suspended; customer actions are blocked while suspended). */
+  suspensionCauseBySubscriptionId: Record<string, ServiceSuspensionCause | null>;
   loading: boolean;
   error: string | null;
   actionInProgress: Record<string, ServerActionType>;
@@ -60,6 +67,7 @@ export const initialSubscriptionServerInfoState: SubscriptionServerInfoState = {
   sshAccessGrantedBySubscriptionId: {},
   serviceTypeNameBySubscriptionId: {},
   displayNameBySubscriptionId: {},
+  suspensionCauseBySubscriptionId: {},
   loading: false,
   error: null,
   actionInProgress: {},
@@ -101,6 +109,7 @@ export const subscriptionServerInfoReducer = createReducer(
         sshAccessGrantedBySubscriptionId,
         serviceTypeNameBySubscriptionId,
         displayNameBySubscriptionId,
+        suspensionCauseBySubscriptionId,
       },
     ) => ({
       ...state,
@@ -111,6 +120,7 @@ export const subscriptionServerInfoReducer = createReducer(
       sshAccessGrantedBySubscriptionId: sshAccessGrantedBySubscriptionId ?? {},
       serviceTypeNameBySubscriptionId: serviceTypeNameBySubscriptionId ?? {},
       displayNameBySubscriptionId: displayNameBySubscriptionId ?? {},
+      suspensionCauseBySubscriptionId: suspensionCauseBySubscriptionId ?? {},
       loading: false,
       error: null,
     }),

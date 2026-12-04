@@ -29,6 +29,7 @@ describe('DocumentDeliveryService', () => {
   const offerArchiveService = { assertOfferSendable: jest.fn() };
   const billingEmailPublisher = { hasRecipient: jest.fn() };
   const postalLetterService = { prepare: jest.fn() };
+  const dunningNoticesRepository = { findById: jest.fn(), claimDelivery: jest.fn(), releaseDelivery: jest.fn() };
   const service = new DocumentDeliveryService(
     spooler as never,
     invoicesRepository as never,
@@ -37,6 +38,7 @@ describe('DocumentDeliveryService', () => {
     offerArchiveService as never,
     billingEmailPublisher as never,
     postalLetterService as never,
+    dunningNoticesRepository as never,
   );
 
   beforeEach(() => {

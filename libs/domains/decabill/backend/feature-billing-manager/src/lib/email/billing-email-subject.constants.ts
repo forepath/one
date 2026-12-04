@@ -35,6 +35,8 @@ export const BILLING_EMAIL_SUBJECTS: EmailSubjectRegistry = {
   'addon-provision-failed': (ctx) => `Addon provisioning failed: ${asString(ctx.addonName)}`,
   'addon-teardown-failed': (ctx) => `Addon teardown failed: ${asString(ctx.addonName)}`,
   'ssh-access-granted': (ctx) => `SSH access key revealed: ${asString(ctx.planName)}`,
+  'dunning-notice': (ctx) => `${asString(ctx.levelName)} for invoice ${asString(ctx.invoiceNumber)}`,
+  'collection-case-file': (ctx) => `Collection case ${asString(ctx.caseNumber)}`,
 };
 
 export const BILLING_EMAIL_EVENTS = [
@@ -64,6 +66,8 @@ export const BILLING_EMAIL_EVENTS = [
   'addon.deactivated',
   'addon.provision_failed',
   'addon.teardown_failed',
+  'dunning_notice.issued',
+  'collection_case.submitted',
 ] as const;
 
 export type BillingEmailEventType = (typeof BILLING_EMAIL_EVENTS)[number];

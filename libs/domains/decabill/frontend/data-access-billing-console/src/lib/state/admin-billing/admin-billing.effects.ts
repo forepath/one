@@ -32,6 +32,9 @@ import {
   loadAdminStatisticsByCountry,
   loadAdminStatisticsByCountryFailure,
   loadAdminStatisticsByCountrySuccess,
+  loadAdminStatisticsDunning,
+  loadAdminStatisticsDunningFailure,
+  loadAdminStatisticsDunningSuccess,
   loadAdminStatisticsSummary,
   loadAdminStatisticsSummaryFailure,
   loadAdminStatisticsSummarySuccess,
@@ -174,6 +177,20 @@ export const loadAdminStatisticsByCountry$ = createEffect(
         service.getStatisticsByCountry(params).pipe(
           map((byCountry) => loadAdminStatisticsByCountrySuccess({ byCountry })),
           catchError((error) => of(loadAdminStatisticsByCountryFailure({ error: normalizeError(error) }))),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+
+export const loadAdminStatisticsDunning$ = createEffect(
+  (actions$ = inject(Actions), service = inject(AdminBillingService)) =>
+    actions$.pipe(
+      ofType(loadAdminStatisticsDunning),
+      switchMap(({ params }) =>
+        service.getStatisticsDunning(params).pipe(
+          map((dunning) => loadAdminStatisticsDunningSuccess({ dunning })),
+          catchError((error) => of(loadAdminStatisticsDunningFailure({ error: normalizeError(error) }))),
         ),
       ),
     ),

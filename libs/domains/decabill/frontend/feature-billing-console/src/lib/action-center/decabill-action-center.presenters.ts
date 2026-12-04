@@ -28,6 +28,9 @@ const INVOICES = ['/administration/billing'];
 const OFFERS = ['/administration/offers'];
 const SETTINGS = ['/administration/settings'];
 const ACCOUNTING = ['/administration/accounting'];
+const DUNNING_PROPOSALS = ['/administration/dunning', 'proposals'];
+const DUNNING_CASES = ['/administration/dunning', 'cases'];
+const DUNNING_COLLECTION = ['/administration/dunning', 'collection'];
 /** Search a customer invoice by number on the billing page. */
 const invoiceLink = (item: ActionCenterItem) =>
   paramText(item.params, 'number') ? link(INVOICES, { 'inv-q': paramText(item.params, 'number') }) : link(INVOICES);
@@ -62,6 +65,22 @@ const bankItem: Pick<ActionCenterPresenter, 'itemTitle' | 'itemMeta'> = {
     ) ?? '',
   itemMeta: (item, format) =>
     joinParts(format.date(paramText(item.params, 'bookingDate')), paramText(item.params, 'remittance')),
+};
+/** Invoice search link by an explicit param (dunning items carry the invoice number as `invoiceNumber`). */
+const invoiceNumberLink = (item: ActionCenterItem, key: string) =>
+  paramText(item.params, key) ? link(INVOICES, { 'inv-q': paramText(item.params, key) }) : link(INVOICES);
+/** Collection case on the Dunning page: the list searched by case number, the case detail opened. */
+const collectionCaseLink = (item: ActionCenterItem) =>
+  link(DUNNING_COLLECTION, {
+    ...(paramText(item.params, 'number') ? { 'col-q': paramText(item.params, 'number') } : {}),
+    ...(paramText(item.params, 'caseId') ? { case: paramText(item.params, 'caseId') } : {}),
+  });
+/** A dunning list of the Dunning page searched by invoice number (`prop-q` proposals, `case-q` cases). */
+const dunningListLink = (commands: readonly unknown[], key: 'prop-q' | 'case-q') => (item: ActionCenterItem) =>
+  paramText(item.params, 'number') ? link(commands, { [key]: paramText(item.params, 'number') }) : link(commands);
+const dunningCaseItem: Pick<ActionCenterPresenter, 'itemTitle' | 'itemMeta'> = {
+  itemTitle: (item) => paramText(item.params, 'number') || paramText(item.params, 'customer'),
+  itemMeta: (item, format) => joinParts(paramText(item.params, 'customer'), money(item, format, 'balanceDue')),
 };
 
 /** Presenters of the Decabill item types (see `DECABILL_ACTION_TYPES` in the billing manager). */
@@ -277,6 +296,51 @@ export function decabillActionCenterPresenters(): ActionCenterPresenterSet {
         itemLink: (item) =>
           link(['/administration/supplier-profiles'], { q: paramText(item.params, 'number') || undefined }),
       },
+      // --- dunning and collection ---------------------------------------------------------------------------------------
+      'decabill.dunning.due': {
+        icon: 'envelope-exclamation',
+        title: $localize`:@@featureBillingActionCenter-dunningDueTitle:Dunning notices to release`,
+        description: $localize`:@@featureBillingActionCenter-dunningDueDescription:Overdue invoices whose next payment reminder or dunning notice is due. Review and release them on the Dunning page.`,
+        link: () => link(DUNNING_PROPOSALS),
+        actionLabel: $localize`:@@featureBillingActionCenter-dunningDueAction:Review proposals`,
+        ...dunningCaseItem,
+        itemLink: dunningListLink(DUNNING_PROPOSALS, 'prop-q'),
+      },
+      'decabill.dunning.ready_for_collection': {
+        icon: 'briefcase',
+        title: $localize`:@@featureBillingActionCenter-dunningReadyForCollectionTitle:Ready for collection`,
+        description: $localize`:@@featureBillingActionCenter-dunningReadyForCollectionDescription:The deadline of the last dunning notice has passed. Hand these invoices over to collection or pause their dunning.`,
+        link: () => link(DUNNING_CASES),
+        ...dunningCaseItem,
+        itemLink: dunningListLink(DUNNING_CASES, 'case-q'),
+      },
+      'decabill.dunning.notices_unsent': {
+        icon: 'envelope-slash',
+        title: $localize`:@@featureBillingActionCenter-dunningNoticesUnsentTitle:Dunning notices not sent yet`,
+        description: $localize`:@@featureBillingActionCenter-dunningNoticesUnsentDescription:Issued without sending. Email them, send them as letters or mark them as sent.`,
+        link: () => link(DUNNING_CASES),
+        itemTitle: (item) => paramText(item.params, 'number'),
+        itemMeta: (item) => joinParts(paramText(item.params, 'levelName'), paramText(item.params, 'invoiceNumber')),
+        itemLink: (item) => invoiceNumberLink(item, 'invoiceNumber'),
+      },
+      'decabill.collection.failed': {
+        icon: 'exclamation-octagon',
+        title: $localize`:@@featureBillingActionCenter-collectionFailedTitle:Collection handovers failed`,
+        description: $localize`:@@featureBillingActionCenter-collectionFailedDescription:The collection provider could not take these cases. Retry the submission or close the case.`,
+        link: () => link(DUNNING_COLLECTION),
+        itemTitle: (item) => paramText(item.params, 'number'),
+        itemMeta: (item) => paramText(item.params, 'reason') || null,
+        itemLink: collectionCaseLink,
+      },
+      'decabill.collection.settled': {
+        icon: 'check2-square',
+        title: $localize`:@@featureBillingActionCenter-collectionSettledTitle:Collection cases to close`,
+        description: $localize`:@@featureBillingActionCenter-collectionSettledDescription:The invoice was settled outside the agency (for example paid directly). Inform the agency and close the case.`,
+        link: () => link(DUNNING_COLLECTION),
+        itemTitle: (item) => paramText(item.params, 'number'),
+        itemMeta: (item) => paramText(item.params, 'invoiceNumber') || null,
+        itemLink: collectionCaseLink,
+      },
       // --- subscriptions ------------------------------------------------------------------------------------------------
       'decabill.subscriptions.provisioning_failed': {
         icon: 'hdd-network',
@@ -316,6 +380,31 @@ export function decabillActionCenterPresenters(): ActionCenterPresenterSet {
         link: () => link(['/administration/subscriptions']),
         itemTitle: (item) => joinParts(paramText(item.params, 'customer'), paramText(item.params, 'plan')) ?? '',
         itemMeta: (item) => paramText(item.params, 'error') || null,
+      },
+      'decabill.subscriptions.services_suspended': {
+        icon: 'pause-circle',
+        title: $localize`:@@featureBillingActionCenter-servicesSuspendedTitle:Suspended services`,
+        description: $localize`:@@featureBillingActionCenter-servicesSuspendedDescription:Customers cannot use or change these services. Lift the suspension once the reason is resolved; suspensions because of overdue invoices end automatically after payment.`,
+        link: () => link(['/administration/subscriptions']),
+        itemTitle: (item) => paramText(item.params, 'label') || paramText(item.params, 'customer'),
+        itemMeta: (item) =>
+          joinParts(
+            paramText(item.params, 'customer'),
+            paramText(item.params, 'source') === 'dunning'
+              ? $localize`:@@featureBillingActionCenter-suspendedByDunning:Overdue invoices`
+              : $localize`:@@featureBillingActionCenter-suspendedByAdmin:Suspended by an admin`,
+            paramText(item.params, 'reason'),
+          ),
+        itemLink: (item) =>
+          paramText(item.params, 'subscriptionId') && paramText(item.params, 'itemId')
+            ? link([
+                '/administration/subscriptions',
+                paramText(item.params, 'subscriptionId'),
+                'services',
+                paramText(item.params, 'itemId'),
+                'details',
+              ])
+            : link(['/administration/subscriptions']),
       },
       // --- inventory -----------------------------------------------------------------------------------------------------
       'decabill.inventory.withdrawal_pending': {

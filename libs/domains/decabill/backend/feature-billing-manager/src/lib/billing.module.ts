@@ -76,6 +76,7 @@ import { BillingActionCenterGateway } from './action-center/billing-action-cente
 import { BillingActionCenterRegistrar } from './action-center/billing-action-center.registrar';
 import { BillingDeliveryActionSource } from './action-center/billing-delivery.action-source';
 import { BillingDocumentsActionSource } from './action-center/billing-documents.action-source';
+import { BillingDunningActionSource } from './action-center/billing-dunning.action-source';
 import { BillingOperationsActionSource } from './action-center/billing-operations.action-source';
 import { BillingPartnersActionSource } from './action-center/billing-partners.action-source';
 import { BillingSetupActionSource } from './action-center/billing-setup.action-source';
@@ -121,6 +122,39 @@ import { ServiceTypesController } from './controllers/service-types.controller';
 import { SubscriptionItemsController } from './controllers/subscription-items.controller';
 import { SubscriptionsController } from './controllers/subscriptions.controller';
 import { UsageController } from './controllers/usage.controller';
+import { COLLECTION_PROVIDER_INIT } from './dunning/collection-providers/collection-provider-init.token';
+import { CollectionProviderFactory } from './dunning/collection-providers/collection-provider.factory';
+import type { CollectionProvider } from './dunning/collection-providers/collection-provider.interface';
+import { ManualCollectionProvider } from './dunning/collection-providers/providers/manual-collection.provider';
+import { AdminCollectionController } from './dunning/controllers/admin-collection.controller';
+import { AdminDunningController } from './dunning/controllers/admin-dunning.controller';
+import { CollectionWebhookController } from './dunning/controllers/collection-webhook.controller';
+import { DunningCustomerController } from './dunning/controllers/dunning-customer.controller';
+import { DUNNING_ENQUEUE } from './dunning/dunning-enqueue.token';
+import { CollectionCaseEventEntity } from './dunning/entities/collection-case-event.entity';
+import { CollectionCaseEntity } from './dunning/entities/collection-case.entity';
+import { DunningCaseEntity } from './dunning/entities/dunning-case.entity';
+import { DunningLevelEntity } from './dunning/entities/dunning-level.entity';
+import { DunningNoticeEntity } from './dunning/entities/dunning-notice.entity';
+import {
+  CollectionCasesRepository,
+  DunningCasesRepository,
+  DunningLevelsRepository,
+  DunningNoticesRepository,
+  DunningNumberSequencesRepository,
+} from './dunning/repositories/dunning.repositories';
+import { CollectionService } from './dunning/services/collection.service';
+import { DunningAmountDueService } from './dunning/services/dunning-amount-due.service';
+import { DunningCaseStore } from './dunning/services/dunning-case-store.service';
+import { DunningChargesService } from './dunning/services/dunning-charges.service';
+import { DunningConfigService } from './dunning/services/dunning-config.service';
+import { DunningDocumentsService } from './dunning/services/dunning-documents.service';
+import { DunningLevelsService } from './dunning/services/dunning-levels.service';
+import { DunningOrderGateService } from './dunning/services/dunning-order-gate.service';
+import { DunningSettlementListener } from './dunning/services/dunning-settlement.listener';
+import { DunningStatisticsService } from './dunning/services/dunning-statistics.service';
+import { DunningViewService } from './dunning/services/dunning-view.service';
+import { DunningService } from './dunning/services/dunning.service';
 import { BillingEmailAttachmentResolver } from './email/billing-email-attachment.resolver';
 import { BillingEmailPublisher } from './email/billing-email.publisher';
 import { AddonMeterEntity } from './entities/addon-meter.entity';
@@ -283,6 +317,7 @@ import { AdminBillNowEnqueueAdapter } from './queue/admin-bill-now-enqueue.adapt
 import { ADMIN_BILL_NOW_ENQUEUE } from './queue/admin-bill-now-enqueue.token';
 import { DatevExportEnqueueAdapter } from './queue/datev-export-enqueue.adapter';
 import { DATEV_EXPORT_ENQUEUE } from './queue/datev-export-enqueue.token';
+import { DunningEnqueueAdapter } from './queue/dunning-enqueue.adapter';
 import { PlanPriceMigrateEnqueueAdapter } from './queue/plan-price-migrate-enqueue.adapter';
 import { PLAN_PRICE_MIGRATE_ENQUEUE } from './queue/plan-price-migrate-enqueue.token';
 import { SpoolerEnqueueAdapter } from './queue/spooler-enqueue.adapter';
@@ -400,6 +435,7 @@ import { InvoiceOverdueJobHandler } from './services/invoice-overdue.job-handler
 import { InvoicePdfHtmlRendererService } from './services/invoice-pdf-html-renderer.service';
 import { InvoicePdfTemplateService } from './services/invoice-pdf-template.service';
 import { InvoicePdfService } from './services/invoice-pdf.service';
+import { INVOICE_SETTLEMENT_LISTENER } from './services/invoice-settlement-listener.port';
 import { InvoiceTaxContextService } from './services/invoice-tax-context.service';
 import { InvoiceService } from './services/invoice.service';
 import { ManualInvoiceService } from './services/manual-invoice.service';
@@ -425,6 +461,7 @@ import { ProviderServerTypesService } from './services/provider-server-types.ser
 import { ProvisioningDispatchService } from './services/provisioning-dispatch.service';
 import { PublicWithdrawalService } from './services/public-withdrawal.service';
 import { ServicePlanPriceRecalcService } from './services/service-plan-price-recalc.service';
+import { ServiceSuspensionService } from './services/service-suspension.service';
 import { StoredFileRegistryService } from './services/stored-file-registry.service';
 import { StoredFileSigningConfigService } from './services/stored-file-signing-config.service';
 import { StoredFilesBackfillJobHandler } from './services/stored-files-backfill.job-handler';
@@ -528,6 +565,11 @@ import type { RegisteredContributorNestModule } from './utils/contributor-nest.t
       PaymentWebhookEventEntity,
       PostalLetterEntity,
       SpoolJobEntity,
+      DunningLevelEntity,
+      DunningCaseEntity,
+      DunningNoticeEntity,
+      CollectionCaseEntity,
+      CollectionCaseEventEntity,
       SpoolJobOutputEntity,
       BillingAuditLogEntity,
       OpenPositionEntity,
@@ -638,6 +680,10 @@ import type { RegisteredContributorNestModule } from './utils/contributor-nest.t
     AdminActionCenterController,
     PaymentsWebhookController,
     PostalWebhookController,
+    CollectionWebhookController,
+    AdminDunningController,
+    AdminCollectionController,
+    DunningCustomerController,
     AdminSpoolerController,
     AdminUsageController,
     UsageController,
@@ -847,6 +893,56 @@ import type { RegisteredContributorNestModule } from './utils/contributor-nest.t
     SpoolJobsRepository,
     SpoolerService,
     SpoolerEnqueueAdapter,
+    DunningEnqueueAdapter,
+    {
+      provide: DUNNING_ENQUEUE,
+      useExisting: DunningEnqueueAdapter,
+    },
+    DunningConfigService,
+    DunningLevelsRepository,
+    DunningCasesRepository,
+    DunningNoticesRepository,
+    CollectionCasesRepository,
+    DunningNumberSequencesRepository,
+    DunningLevelsService,
+    DunningChargesService,
+    DunningCaseStore,
+    DunningDocumentsService,
+    DunningService,
+    DunningViewService,
+    DunningStatisticsService,
+    DunningAmountDueService,
+    DunningOrderGateService,
+    DunningSettlementListener,
+    {
+      provide: INVOICE_SETTLEMENT_LISTENER,
+      useExisting: DunningSettlementListener,
+    },
+    ServiceSuspensionService,
+    CollectionProviderFactory,
+    ManualCollectionProvider,
+    CollectionService,
+    {
+      provide: COLLECTION_PROVIDER_INIT,
+      useFactory: async (
+        factory: CollectionProviderFactory,
+        manual: ManualCollectionProvider,
+        dynamicLoader: DynamicProviderLoaderService,
+      ) => {
+        factory.registerProvider(manual);
+
+        await registerDynamicProviders<CollectionProvider>({
+          envKey: 'DYNAMIC_COLLECTION_PROVIDERS',
+          criticality: 'optional',
+          register: (provider) => factory.registerProvider(provider),
+          dynamicLoader,
+          loggerContext: 'CollectionProviderFactory',
+        });
+
+        return true;
+      },
+      inject: [CollectionProviderFactory, ManualCollectionProvider, DynamicProviderLoaderService],
+    },
     {
       provide: SPOOLER_ENQUEUE,
       useExisting: SpoolerEnqueueAdapter,
@@ -1035,6 +1131,7 @@ import type { RegisteredContributorNestModule } from './utils/contributor-nest.t
     BillingPartnersActionSource,
     BillingOperationsActionSource,
     BillingDeliveryActionSource,
+    BillingDunningActionSource,
     BillingSetupActionSource,
     BillingActionCenterRegistrar,
     TenantUserGuard,
@@ -1044,6 +1141,10 @@ import type { RegisteredContributorNestModule } from './utils/contributor-nest.t
     },
   ],
   exports: [
+    DunningService,
+    DunningConfigService,
+    CollectionService,
+    ServiceSuspensionService,
     AccountingCatchUpService,
     AccountingFxService,
     AccountingProcessorSyncService,

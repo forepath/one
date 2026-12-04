@@ -1,6 +1,6 @@
 # Service details
 
-Customer and admin views for a provisioned subscription item (cloud service instance), including live status, displayable server metadata, optional rename, usage-meter history charts, and contributor-registered tabs from addons, integrated stacks, and CloudInit configs (for example Container Manager).
+Customer and admin views for a provisioned subscription item (cloud service instance), including live status, displayable server metadata, optional rename, suspension, usage-meter history charts, and contributor-registered tabs from addons, integrated stacks, and CloudInit configs (for example Container Manager).
 
 ## Routes
 
@@ -51,6 +51,41 @@ Customer: `GET /subscriptions/{subscriptionId}/items/{itemId}` returns the item 
 Detail-eligible only when the parent subscription is still live (`active`, `pending_cancel`, `pending_config_change`, or `pending_backorder`), `provisioningStatus === active`, and a live provider reference exists (`hasProviderReference` on list payloads; the reference value is never returned).
 
 Admin twins live under `/admin/billing/subscriptions/{subscriptionId}/items/...` (`subscriptions:admin`) and do not require subscription ownership.
+
+Item payloads (list and detail) carry `suspended`, `suspendedAt` and `suspensionCause` (see [Suspension](#suspension)); the admin detail adds `suspension` with `suspensionSource`, `suspensionReason` and `suspensionSupported`.
+
+## Suspension
+
+Admins can suspend a deployed service, independent of dunning (for example for abuse), and [dunning](./dunning.md#order-block-and-service-suspension) suspends the services of customers whose invoices reach `DUNNING_SUSPENSION_THRESHOLD`. A suspended service is powered off and closed to the customer; admins keep full access.
+
+### API
+
+| Endpoint                                                                              | Body                                                   | Scope                 |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------ | --------------------- |
+| `POST /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/suspend`   | `{ "reason"?: string }` (max 500 characters, internal) | `subscriptions:admin` |
+| `POST /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/unsuspend` | none                                                   | `subscriptions:admin` |
+
+Both return `{ itemId, suspended, providerApplied }`; `providerApplied` is `false` when nothing changed at the provider. Only deployed items (`provisioningStatus: active`) of live subscriptions can be suspended; suspending an item that is already suspended by an admin is refused (400). Suspending a service that dunning suspended turns it into an admin suspension (it stays off and is no longer lifted automatically). Unsuspend lifts any suspension, also on subscriptions that are no longer live (then without calling the provider).
+
+### Provider hooks
+
+The provider's optional `suspendServer` / `unsuspendServer` hooks do the work at the provider (see [Dynamic provider plugins](./dynamic-provider-plugins.md)). The built-in Hetzner and DigitalOcean providers power the server off on suspend and remember whether it was running (`suspension_state`); on unsuspend they power it on again only if it was running before, so a server the customer had stopped stays stopped. If the provider call fails, the suspension (or unsuspension) is refused with the provider's error and nothing changes. Providers without the hooks get a Decabill-only suspension: customer actions are blocked, the service keeps running (`suspensionSupported: false` on the admin detail).
+
+### What a suspension blocks
+
+- Customers see the service as suspended with its cause: `suspensionCause` is `payment` (dunning) or `administrative` (admin); the admin's reason text is never shown to them.
+- Every customer service action is rejected with 403 ("This service is suspended. Please contact support."): power actions (start, stop, restart), rename, revealing the SSH key, Container Manager, and on the whole subscription resuming a scheduled cancellation and configuration changes. Cancelling and withdrawing stay possible: they are contract rights (cancellation button, statutory withdrawal), not service actions.
+- Admins keep full access through the admin routes (power, rename, Container Manager, cancel).
+- Background jobs that reach the server over SSH (integrated stack updates, Container Manager collection) skip suspended services.
+
+### Sources and lifting
+
+| Source    | Set by                                                           | Lifted                                                                                                                       |
+| --------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `admin`   | An admin (`actions/suspend`)                                     | Only by an admin (`actions/unsuspend`)                                                                                       |
+| `dunning` | The dunning job once an invoice reaches the suspension threshold | Automatically once no open dunning case of the customer reaches the threshold (paid, written off, withdrawn), or by an admin |
+
+Suspended services are listed in the action center (`decabill.subscriptions.services_suspended`). Webhook events `subscription.service.suspended` / `subscription.service.unsuspended`; audit log processes `subscription.service.suspend` / `subscription.service.unsuspend`.
 
 ## Tabs and extension registry
 
@@ -112,11 +147,13 @@ Container Manager uses REST polling today; an optional future push on room `subs
 | -------------------------------------------------------- | ---------------------------------- |
 | `subscription.service.renamed`                           | Display name set or cleared        |
 | `subscription.service.started` / `stopped` / `restarted` | Power actions                      |
+| `subscription.service.suspended` / `unsuspended`         | Suspension set or lifted           |
 | `subscription.service.removed`                           | Item deprovisioned during teardown |
 
 ## Related
 
 - [Subscriptions](./subscriptions.md)
+- [Dunning and collection](./dunning.md)
 - [Addons](./addons.md)
 - [Container Manager](./container-manager.md)
 - [Usage meters](./usage-meters.md)

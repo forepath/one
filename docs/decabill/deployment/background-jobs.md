@@ -44,6 +44,7 @@ Registered by the scheduler from `getBillingRepeatableJobs()`:
 | `subscription-provisioning.coordinator`   | `PROVISIONING_SCHEDULER_INTERVAL`               | 30s              |
 | `subscription-config-change.coordinator`  | `CONFIG_CHANGE_SCHEDULER_INTERVAL`              | 30s              |
 | `invoice-overdue.coordinator`             | `INVOICE_OVERDUE_SCHEDULER_INTERVAL`            | 24h              |
+| `dunning.coordinator`                     | `DUNNING_SCHEDULER_INTERVAL`                    | 1h               |
 | `invoice-auto-payment.coordinator`        | `INVOICE_AUTO_PAYMENT_SCHEDULER_INTERVAL`       | 60s              |
 | `open-position-invoice.coordinator`       | `OPEN_POSITION_INVOICE_SCHEDULER_INTERVAL`      | 24h              |
 | `renewal-reminder.coordinator`            | `REMINDER_SCHEDULER_INTERVAL`                   | 1h               |
@@ -77,6 +78,7 @@ Coordinators fan out unit jobs such as:
 - `subscription-provisioning.unit`
 - `subscription-config-change.unit`
 - `invoice-overdue.unit`
+- `dunning.unit`: one invoice (`dunning:invoice.{tenantId}.{invoiceId}`): opens or closes its dunning case, refreshes the accrued interest, issues due notices (automatic mode), hands it over to collection (automatic collection mode) and applies or lifts service suspensions. The coordinator enqueues every invoice with dunning relevance per tenant (pages of `DUNNING_SCHEDULER_BATCH_SIZE`); payments on dunned invoices enqueue the invoice right away (see [Dunning and collection](../features/dunning.md))
 - `invoice-auto-payment.unit`
 - `open-position-invoice.unit`
 - `renewal-reminder.unit`

@@ -65,6 +65,8 @@ describe('adminBillingSelectors', () => {
       to: '2024-01-31',
     },
     statisticsByCountryLoading: true,
+    statisticsDunning: null,
+    statisticsDunningLoading: true,
     statisticsError: 'stats err',
     auditLogsByInvoice: { 'inv-1': [] },
     auditLogsTotalByInvoice: { 'inv-1': 0 },

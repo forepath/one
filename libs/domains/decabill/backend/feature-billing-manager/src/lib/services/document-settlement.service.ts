@@ -9,6 +9,8 @@ import { InvoiceEntity } from '../entities/invoice.entity';
 import { SupplierInvoiceEntity } from '../entities/supplier-invoice.entity';
 import { deriveSettlementState, roundMoney } from '../utils/settlement-state.util';
 
+import { INVOICE_SETTLEMENT_LISTENER, type InvoiceSettlementListener } from './invoice-settlement-listener.port';
+
 export interface ApplySettlementInput {
   documentType: SettlementDocumentType;
   documentId: string;
@@ -62,6 +64,7 @@ export class DocumentSettlementService {
   constructor(
     private readonly dataSource: DataSource,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
+    @Optional() @Inject(INVOICE_SETTLEMENT_LISTENER) private readonly listener?: InvoiceSettlementListener,
   ) {}
 
   /** Applies a settlement (own transaction unless a manager is passed). */
@@ -204,7 +207,11 @@ export class DocumentSettlementService {
     return rows.map((r) => ({ currency: r.currency, amount: roundMoney(Number(r.amount)) }));
   }
 
-  private async applyInManager(input: ApplySettlementInput, manager: EntityManager): Promise<ApplySettlementResult> {
+  private async applyInManager(
+    input: ApplySettlementInput,
+    manager: EntityManager,
+    options: { notify?: boolean } = {},
+  ): Promise<ApplySettlementResult> {
     if (!Number.isFinite(input.amount) || input.amount <= 0) {
       throw new BadRequestException('Settlement amount must be positive');
     }
@@ -262,6 +269,22 @@ export class DocumentSettlementService {
 
     await this.refreshState(input.documentType, document, manager);
     await this.postingPort?.onSettlementApplied(manager, settlement.id);
+
+    if (this.listener && options.notify !== false && input.documentType === SettlementDocumentType.INVOICE) {
+      await this.listener.afterInvoiceSettlement({
+        manager,
+        settlement,
+        invoice: document as InvoiceEntity,
+        apply: async (followUp) => await this.applyInManager(followUp, manager, { notify: false }),
+      });
+
+      // Follow-up settlements refreshed their own copy of the row: hand the caller the current state.
+      const fresh = await manager.getRepository(InvoiceEntity).findOne({ where: { id: document.id } });
+
+      if (fresh) {
+        Object.assign(document, fresh);
+      }
+    }
 
     return {
       settlement,

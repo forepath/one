@@ -18,6 +18,7 @@ import {
   loadAdminBillingSummary,
   loadAdminOpenOverdue,
   loadAdminStatisticsByCountry,
+  loadAdminStatisticsDunning,
   loadAdminStatisticsByProduct,
   loadAdminStatisticsSummary,
 } from './admin-billing.actions';
@@ -37,6 +38,8 @@ import {
   selectAdminOpenOverdueTotal,
   selectAdminStatisticsByCountry,
   selectAdminStatisticsByCountryLoading,
+  selectAdminStatisticsDunning,
+  selectAdminStatisticsDunningLoading,
   selectAdminStatisticsByProduct,
   selectAdminStatisticsByProductLoading,
   selectAdminStatisticsError,
@@ -73,6 +76,8 @@ export class AdminBillingFacade {
   readonly statisticsByProductLoading$ = this.store.select(selectAdminStatisticsByProductLoading);
   readonly statisticsByCountry$ = this.store.select(selectAdminStatisticsByCountry);
   readonly statisticsByCountryLoading$ = this.store.select(selectAdminStatisticsByCountryLoading);
+  readonly statisticsDunning$ = this.store.select(selectAdminStatisticsDunning);
+  readonly statisticsDunningLoading$ = this.store.select(selectAdminStatisticsDunningLoading);
   readonly statisticsError$ = this.store.select(selectAdminStatisticsError);
 
   readonly auditLogsByInvoice$ = this.store.select(selectAdminAuditLogsByInvoice);
@@ -114,6 +119,10 @@ export class AdminBillingFacade {
 
   loadStatisticsByCountry(params: AdminBillingStatisticsParams): void {
     this.store.dispatch(loadAdminStatisticsByCountry({ params }));
+  }
+
+  loadStatisticsDunning(params: AdminBillingStatisticsParams): void {
+    this.store.dispatch(loadAdminStatisticsDunning({ params }));
   }
 
   /** One page of an invoice's audit log (replace-page; 1-based page, 25 by default). */

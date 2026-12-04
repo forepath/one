@@ -4,6 +4,7 @@ import { Module, type OnModuleInit } from '@nestjs/common';
 import { ProviderModuleRegistryService } from '../../services/provider-module-registry.service';
 import { ProviderRegistryService } from '../../services/provider-registry.service';
 import type { RegisteredContributorNestModule } from '../../utils/contributor-nest.types';
+import { createPowerStateSuspensionHooks } from '../../utils/server-suspension.utils';
 
 import { HetznerAvailabilityService } from './hetzner-availability.service';
 import { HetznerCatalogService } from './hetzner-catalog.service';
@@ -39,6 +40,12 @@ export class HetznerContributorModule implements OnModuleInit {
       startServer: (serverId, credentials) => this.provisioningService.startServer(serverId, credentials?.apiToken),
       stopServer: (serverId, credentials) => this.provisioningService.stopServer(serverId, credentials?.apiToken),
       restartServer: (serverId, credentials) => this.provisioningService.restartServer(serverId, credentials?.apiToken),
+      ...createPowerStateSuspensionHooks({
+        getServerInfo: (serverId, credentials) =>
+          this.provisioningService.getServerInfo(serverId, credentials?.apiToken),
+        stopServer: (serverId, credentials) => this.provisioningService.stopServer(serverId, credentials?.apiToken),
+        startServer: (serverId, credentials) => this.provisioningService.startServer(serverId, credentials?.apiToken),
+      }),
       changeServerType: (serverId, serverType, options) =>
         this.provisioningService.changeServerType(serverId, serverType, {
           upgradeDisk: false,

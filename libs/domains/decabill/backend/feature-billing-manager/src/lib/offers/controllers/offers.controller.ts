@@ -12,6 +12,7 @@ import {
   StreamableFile,
 } from '@nestjs/common';
 
+import { DunningOrderGateService } from '../../dunning/services/dunning-order-gate.service';
 import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import type {
   CustomerOfferDetailResponseDto,
@@ -32,7 +33,10 @@ function customerOffersWindow(limit?: number, offset?: number): { limit: number;
 
 @Controller('offers')
 export class OffersController {
-  constructor(private readonly offersCustomerService: OffersCustomerService) {}
+  constructor(
+    private readonly offersCustomerService: OffersCustomerService,
+    private readonly dunningOrderGate: DunningOrderGateService,
+  ) {}
 
   @Get('summary')
   @RequireScopes('offers:read')
@@ -130,6 +134,9 @@ export class OffersController {
     if (!user.userId) {
       throw new BadRequestException('User not authenticated');
     }
+
+    // Accepting creates orders; blocked while the tenant's dunning order block applies (admins can record answers).
+    await this.dunningOrderGate.assertCustomerMayOrder(user.userId);
 
     return await this.offersCustomerService.accept(user.userId, offerRefId);
   }

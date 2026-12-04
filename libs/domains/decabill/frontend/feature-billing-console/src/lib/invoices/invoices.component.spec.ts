@@ -2,7 +2,11 @@ import { DatePipe } from '@angular/common';
 import { ApplicationRef, ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
-import { InvoicesFacade, SubscriptionsFacade } from '@forepath/decabill/frontend/data-access-billing-console';
+import {
+  InvoicesFacade,
+  InvoicesService,
+  SubscriptionsFacade,
+} from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthenticationFacade } from '@forepath/identity/frontend';
 import { of, throwError } from 'rxjs';
 
@@ -33,6 +37,7 @@ function stub(overrides: Record<string, unknown> = {}): Record<string, unknown> 
 
 describe('InvoicesComponent (bulk Download PDFs)', () => {
   let facade: Record<string, unknown>;
+  let invoicesService: Record<string, jest.Mock>;
   let component: InvoicesComponent;
 
   beforeEach(() => {
@@ -47,6 +52,12 @@ describe('InvoicesComponent (bulk Download PDFs)', () => {
       ),
       downloadInvoicePdf: jest.fn(),
     });
+    invoicesService = {
+      getInvoiceDunning: jest.fn(() =>
+        of({ invoiceId: 'i2', level: 2, status: 'active', notices: [{ id: 'n1', number: 'M-1' }] }),
+      ),
+      downloadDunningNoticePdf: jest.fn(() => of(new Blob(['%PDF']))),
+    };
     TestBed.configureTestingModule({
       providers: [
         DatePipe,
@@ -54,6 +65,7 @@ describe('InvoicesComponent (bulk Download PDFs)', () => {
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({}) } } },
         { provide: Router, useValue: { navigate: jest.fn(() => Promise.resolve(true)) } },
         { provide: InvoicesFacade, useValue: facade },
+        { provide: InvoicesService, useValue: invoicesService },
         { provide: SubscriptionsFacade, useValue: stub() },
         { provide: AuthenticationFacade, useValue: stub({ users$: of([]) }) },
       ],
@@ -124,5 +136,23 @@ describe('InvoicesComponent (bulk Download PDFs)', () => {
     expect(facade['downloadEinvoiceXml']).toHaveBeenCalledTimes(1);
     expect(click).toHaveBeenCalledTimes(1);
     click.mockRestore();
+  });
+
+  it('loads the dunning of a dunned invoice in the preview and downloads its notices', () => {
+    component.openPreview(undefined, { id: 'i1', status: 'issued', canDownload: true } as never);
+    expect(invoicesService['getInvoiceDunning']).not.toHaveBeenCalled();
+    expect(component.previewDunning()).toBeNull();
+
+    component.openPreview(undefined, {
+      id: 'i2',
+      status: 'overdue',
+      dunningLevel: 2,
+      dunningStatus: 'active',
+    } as never);
+    expect(invoicesService['getInvoiceDunning']).toHaveBeenCalledWith('i2');
+    expect(component.previewDunning()?.level).toBe(2);
+
+    component.onPreviewNoticeAction({ notice: { id: 'n1', number: 'M-1' } as never, action: 'download' });
+    expect(invoicesService['downloadDunningNoticePdf']).toHaveBeenCalledWith('i2', 'n1');
   });
 });

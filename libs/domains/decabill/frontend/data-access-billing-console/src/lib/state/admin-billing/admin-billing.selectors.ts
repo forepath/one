@@ -43,6 +43,11 @@ export const selectAdminStatisticsByCountry = createSelector(
   selectAdminBillingState,
   (state) => state.statisticsByCountry,
 );
+export const selectAdminStatisticsDunning = createSelector(selectAdminBillingState, (state) => state.statisticsDunning);
+export const selectAdminStatisticsDunningLoading = createSelector(
+  selectAdminBillingState,
+  (state) => state.statisticsDunningLoading,
+);
 export const selectAdminStatisticsByCountryLoading = createSelector(
   selectAdminBillingState,
   (state) => state.statisticsByCountryLoading,
