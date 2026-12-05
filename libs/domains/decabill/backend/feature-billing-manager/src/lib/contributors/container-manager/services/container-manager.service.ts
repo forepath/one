@@ -96,9 +96,14 @@ export class ContainerManagerService {
     }
 
     await this.sshExecutor.waitUntilReachable(host, SSH_PORT, { timeoutMs: DEFAULT_SSH_TIMEOUT_MS });
-    const listRaw = await this.execDockerJson(host, privateKey, `docker ps -a --format '{{json .}}'`);
+    const listRaw = await this.execDockerJson(item.id, host, privateKey, `docker ps -a --format '{{json .}}'`);
     const containersMeta = this.parseNdjson(listRaw);
-    const statsRaw = await this.execDockerJson(host, privateKey, `docker stats --no-stream --format '{{json .}}'`);
+    const statsRaw = await this.execDockerJson(
+      item.id,
+      host,
+      privateKey,
+      `docker stats --no-stream --format '{{json .}}'`,
+    );
     const statsByName = new Map<string, Record<string, unknown>>();
 
     for (const row of this.parseNdjson(statsRaw)) {
@@ -172,6 +177,7 @@ export class ContainerManagerService {
       await this.sshExecutor.waitUntilReachable(host, SSH_PORT, { timeoutMs: DEFAULT_SSH_TIMEOUT_MS });
       // Merge stderr into stdout so container stderr lines are included in one stream.
       const raw = await this.execDockerJson(
+        item.id,
         host,
         privateKey,
         `docker logs --timestamps --tail ${tail} ${safeContainerId} 2>&1`,
@@ -214,7 +220,7 @@ export class ContainerManagerService {
 
     try {
       await this.sshExecutor.waitUntilReachable(host, SSH_PORT, { timeoutMs: DEFAULT_SSH_TIMEOUT_MS });
-      const listRaw = await this.execDockerJson(host, privateKey, `docker network ls --format '{{json .}}'`);
+      const listRaw = await this.execDockerJson(item.id, host, privateKey, `docker network ls --format '{{json .}}'`);
       const networksMeta = this.parseNdjson(listRaw);
       const networks: ContainerManagerNetworkDto[] = [];
 
@@ -229,7 +235,12 @@ export class ContainerManagerService {
         let inspectRaw: string;
 
         try {
-          inspectRaw = await this.execDockerJson(host, privateKey, `docker network inspect ${this.shellQuote(name)}`);
+          inspectRaw = await this.execDockerJson(
+            item.id,
+            host,
+            privateKey,
+            `docker network inspect ${this.shellQuote(name)}`,
+          );
         } catch (inspectError: unknown) {
           // Skip networks with unsafe names rather than aborting the whole collection.
           const inspectMessage = inspectError instanceof Error ? inspectError.message : String(inspectError);
@@ -330,7 +341,7 @@ export class ContainerManagerService {
       let topologyEdges = edges;
 
       try {
-        hostInterfaces = parseIpAddrJson(await this.execHostJson(host, privateKey, 'ip -j addr'));
+        hostInterfaces = parseIpAddrJson(await this.execHostJson(item.id, host, privateKey, 'ip -j addr'));
       } catch (addrError: unknown) {
         const addrMessage = addrError instanceof Error ? addrError.message : String(addrError);
 
@@ -342,9 +353,9 @@ export class ContainerManagerService {
         let routeRaw = '';
 
         try {
-          routeRaw = await this.execHostJson(host, privateKey, 'ip -4 -j route');
+          routeRaw = await this.execHostJson(item.id, host, privateKey, 'ip -4 -j route');
         } catch {
-          routeRaw = await this.execHostJson(host, privateKey, 'ip -j route');
+          routeRaw = await this.execHostJson(item.id, host, privateKey, 'ip -j route');
         }
 
         hostRoutes = parseIpRouteJson(routeRaw);
@@ -482,9 +493,10 @@ export class ContainerManagerService {
     return { lines, truncated };
   }
 
-  private async execDockerJson(host: string, privateKey: string, command: string): Promise<string> {
+  private async execDockerJson(itemId: string, host: string, privateKey: string, command: string): Promise<string> {
     const result = await this.sshExecutor.exec(host, SSH_PORT, SSH_USER, privateKey, command, {
       commandTimeoutMs: DEFAULT_SSH_TIMEOUT_MS,
+      subscriptionItemId: itemId,
     });
 
     if (result.code !== 0) {
@@ -496,9 +508,10 @@ export class ContainerManagerService {
   }
 
   /** Read-only host commands (`ip -j …`); same SSH timeout/quoting rules as Docker JSON exec. */
-  private async execHostJson(host: string, privateKey: string, command: string): Promise<string> {
+  private async execHostJson(itemId: string, host: string, privateKey: string, command: string): Promise<string> {
     const result = await this.sshExecutor.exec(host, SSH_PORT, SSH_USER, privateKey, command, {
       commandTimeoutMs: DEFAULT_SSH_TIMEOUT_MS,
+      subscriptionItemId: itemId,
     });
 
     if (result.code !== 0) {

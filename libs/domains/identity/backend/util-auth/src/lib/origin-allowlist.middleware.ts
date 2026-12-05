@@ -1,32 +1,15 @@
 import { recordSharedCounter } from '@forepath/shared/backend/util-otel/metrics';
+import {
+  isProductionLikeEnvironment,
+  isUnsafeHttpMethod,
+  parseOriginAllowlist,
+} from '@forepath/shared/backend/util-security';
 import { ForbiddenException, Logger } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
 
 import { getAuthenticationMethod } from './authentication-method';
 import { isBullBoardRequestPath } from './bull-board-request-path';
 import { isOtelMetricsRequestPath } from './otel-metrics-request-path';
-
-/**
- * Comma-separated allowlist parsing (trim, lowercase, drop empties).
- * Intentionally matches {@link parseAllowedHosts} in `@forepath/shared/shared/util-network-address`;
- * duplicated here because this library is compiled with `rootDir` scoped to this package only.
- */
-function parseCorsOriginAllowlist(raw: string | undefined): string[] {
-  if (!raw?.trim()) {
-    return [];
-  }
-
-  return raw
-    .split(',')
-    .map((value) => value.trim().toLowerCase())
-    .filter((value) => value.length > 0);
-}
-
-function isUnsafeMethod(method: string | undefined): boolean {
-  const m = String(method || '').toUpperCase();
-
-  return m === 'POST' || m === 'PUT' || m === 'PATCH' || m === 'DELETE';
-}
 
 /**
  * SAML Assertion Consumer Service: the IdP's auto-submitted form POST is cross-site by design (Origin is the IdP or
@@ -53,11 +36,12 @@ function isSamlAssertionConsumerServicePost(req: Request, requestPath: string): 
 }
 
 /**
- * In production, always enforce. Outside production, enforce only when `CORS_ORIGIN` is set so local
- * dev can run with open CORS (`*`) without listing origins twice.
+ * In production-like runs (anything but an explicit `NODE_ENV=development` / `test`, including an unset `NODE_ENV`),
+ * always enforce. In development / test, enforce only when `CORS_ORIGIN` is set so local dev can run without listing
+ * origins twice.
  */
 function isOriginAllowlistEnforced(): boolean {
-  if (process.env.NODE_ENV === 'production') {
+  if (isProductionLikeEnvironment()) {
     return true;
   }
 
@@ -69,8 +53,9 @@ function isOriginAllowlistEnforced(): boolean {
  *
  * Notes:
  * - Only checks when the browser sends an `Origin` header (non-browser clients often do not).
- * - Only applies to unsafe methods; OPTIONS is ignored.
- * - Allowlist is derived from `CORS_ORIGIN` (comma-separated), parsed with the same rules as other allowlists.
+ * - Only applies to unsafe methods (everything except GET / HEAD / OPTIONS).
+ * - Allowlist is derived from `CORS_ORIGIN` (comma-separated), parsed with the shared `parseOriginAllowlist`
+ *   (trimmed, lowercased, trailing slashes removed).
  * - Literal `*` in `CORS_ORIGIN` allows any origin for this check.
  */
 export function createOriginAllowlistMiddleware(
@@ -95,7 +80,7 @@ export function createOriginAllowlistMiddleware(
       return;
     }
 
-    if (!isUnsafeMethod(req.method)) {
+    if (!isUnsafeHttpMethod(req.method)) {
       next();
 
       return;
@@ -109,7 +94,7 @@ export function createOriginAllowlistMiddleware(
       return;
     }
 
-    const allowlist = parseCorsOriginAllowlist(process.env.CORS_ORIGIN);
+    const allowlist = parseOriginAllowlist(process.env.CORS_ORIGIN);
 
     if (allowlist.includes('*')) {
       next();
@@ -117,7 +102,7 @@ export function createOriginAllowlistMiddleware(
       return;
     }
 
-    const normalizedOrigin = originHeader.trim().toLowerCase();
+    const normalizedOrigin = originHeader.trim().toLowerCase().replace(/\/+$/, '');
 
     if (allowlist.length === 0) {
       logger.warn(`Rejecting request with Origin=${originHeader} because CORS_ORIGIN is not configured`);

@@ -6,17 +6,19 @@ import express, { type Express, type NextFunction, type Request, type Response }
 
 import { resolveLocalizedBrowserDistFolder } from './localized-browser-dist';
 import { registerOtelMetrics } from './otel-metrics';
+import { createPlainTextErrorHandler, isValidHostHeader } from './plain-error-handler';
 import {
   sendHtmlStringWithRuntimeConfig,
   transformCachedFileWithRuntimeConfig,
   warmRuntimeConfigCache,
 } from './runtime-config-html';
 import { registerRuntimeConfigEndpoint } from './runtime-config-route';
-import { createSecurityHeadersMiddleware } from './security-headers';
+import { type CspThirdPartySources, createSecurityHeadersMiddleware } from './security-headers';
 import { buildSsrAllowedHosts } from './ssr-allowed-hosts';
 import {
   createMemoryStaticMiddleware,
   getStaticCacheControlHeader,
+  isHtmlStaticPath,
   warmStaticMemoryCache,
   type StaticMemoryCacheStats,
 } from './static-memory-cache';
@@ -33,6 +35,8 @@ export interface CreateSsrExpressAppOptions {
    * OTEL kill switch (`OTEL_ENABLED=true` + `OTEL_USERNAME`/`OTEL_PASSWORD`).
    */
   otelApplicationId?: string;
+  /** Third parties the app embeds (Turnstile, Google Tag Manager, …) for the CSP. */
+  cspThirdPartySources?: CspThirdPartySources;
 }
 
 export const DEFAULT_FRONTEND_OTEL_APPLICATION_ID = 'frontend-server';
@@ -49,7 +53,8 @@ export interface SsrExpressAppHandle {
  * HTML responses (prerender + SSR) inline warm `CONFIG` for client bootstrap.
  */
 export function createSsrExpressApp(options: CreateSsrExpressAppOptions): SsrExpressAppHandle {
-  const { apexDomains, bootstrap, serverDistFolder, shouldBypassStatic, otelApplicationId } = options;
+  const { apexDomains, bootstrap, serverDistFolder, shouldBypassStatic, otelApplicationId, cspThirdPartySources } =
+    options;
   const browserDistFolder = resolveLocalizedBrowserDistFolder(serverDistFolder);
   const indexHtml = join(serverDistFolder, 'index.server.html');
   const app = express();
@@ -58,9 +63,11 @@ export function createSsrExpressApp(options: CreateSsrExpressAppOptions): SsrExp
     index: 'index.html',
     transformCachedFile: transformCachedFileWithRuntimeConfig,
   });
+  // HTML (incl. directory index) is never served from disk: it needs runtime CONFIG and the per-response CSP nonce,
+  // so disk-only HTML (STATIC_MEMORY_CACHE=false) falls through to SSR.
   const diskStaticMiddleware = express.static(browserDistFolder, {
     maxAge: 0,
-    index: 'index.html',
+    index: false,
     setHeaders(res, filePath) {
       // Override serve-static defaults so HTML/stable URLs revalidate and hashed assets stay immutable.
       res.setHeader('Cache-Control', getStaticCacheControlHeader(filePath));
@@ -70,9 +77,10 @@ export function createSsrExpressApp(options: CreateSsrExpressAppOptions): SsrExp
     allowedHosts: buildSsrAllowedHosts(apexDomains),
   });
 
+  app.disable('x-powered-by');
   // First: the metrics scrape route (Basic auth) must win over static cache, SSR and its allowed-hosts check.
   registerOtelMetrics(app, { applicationId: otelApplicationId ?? DEFAULT_FRONTEND_OTEL_APPLICATION_ID });
-  app.use(createSecurityHeadersMiddleware());
+  app.use(createSecurityHeadersMiddleware(undefined, { thirdPartySources: cspThirdPartySources }));
   registerRuntimeConfigEndpoint(app);
 
   app.get('**', (req: Request, res: Response, next: NextFunction) => {
@@ -85,7 +93,7 @@ export function createSsrExpressApp(options: CreateSsrExpressAppOptions): SsrExp
 
   // Disk fallback when STATIC_MEMORY_CACHE=false or a file was not warmed.
   app.get('**', (req: Request, res: Response, next: NextFunction) => {
-    if (shouldBypassStatic?.(req.path)) {
+    if (shouldBypassStatic?.(req.path) || isHtmlStaticPath(req.path)) {
       return next();
     }
 
@@ -94,6 +102,13 @@ export function createSsrExpressApp(options: CreateSsrExpressAppOptions): SsrExp
 
   app.get('**', (req: Request, res: Response, next: NextFunction) => {
     const { protocol, originalUrl, baseUrl, headers } = req;
+
+    // A malformed Host would make the render URL invalid: answer 400 instead of a render error.
+    if (!isValidHostHeader(headers.host)) {
+      res.status(400).type('text/plain').send('Bad Request');
+
+      return;
+    }
 
     commonEngine
       .render({
@@ -106,6 +121,9 @@ export function createSsrExpressApp(options: CreateSsrExpressAppOptions): SsrExp
       .then((html: string) => sendHtmlStringWithRuntimeConfig(res, `ssr:${originalUrl}.html`, html, Date.now(), req))
       .catch((err: unknown) => next(err));
   });
+
+  // Plain-text errors without stack traces in every environment.
+  app.use(createPlainTextErrorHandler());
 
   return {
     app,

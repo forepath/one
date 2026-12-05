@@ -404,10 +404,11 @@ export class GitHubDeploymentProvider implements DeploymentPipelineProvider {
     maxBytes: number,
   ): Promise<DeploymentRunLogs> {
     const ctx = this.ctx(connection, 'load job logs');
-    // GitHub answers with a redirect to a signed download URL; fetch drops `Authorization` on cross-origin redirects.
+    // GitHub answers with a redirect to a signed download URL: followed explicitly (each hop SSRF-checked, credentials
+    // dropped on cross-origin hops).
     const res = await deploymentFetch(
       `${this.apiBase(connection)}${this.repoPath(repository)}/actions/jobs/${this.runId(jobId, 'Job id')}/logs`,
-      { headers: await this.headers(connection) },
+      { headers: await this.headers(connection), followRedirects: true },
       ctx,
     );
 

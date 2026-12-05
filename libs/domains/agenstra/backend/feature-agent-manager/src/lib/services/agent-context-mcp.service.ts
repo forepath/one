@@ -15,6 +15,7 @@ import { OpenCodeClientFactory } from '../providers/opencode/opencode-client.fac
 import { AgentsRepository } from '../repositories/agents.repository';
 import {
   agentContextTokensEqual,
+  assertAgentContextTokenSecretConfiguration,
   deriveAgentContextToken,
   resolveAgentContextTokenSecret,
 } from '../utils/agent-context-token.utils';
@@ -41,7 +42,14 @@ export class AgentContextMcpService {
     private readonly agentsRepository: AgentsRepository,
     private readonly dockerService: DockerService,
     private readonly clientFactory: OpenCodeClientFactory,
-  ) {}
+  ) {
+    // Fails startup on a weak production secret; warns when only the development fallback exists.
+    const warning = assertAgentContextTokenSecretConfiguration();
+
+    if (warning) {
+      this.logger.warn(warning);
+    }
+  }
 
   /** Manager base URL as seen from workers (no trailing slash), or `null` when disabled. */
   managerApiUrl(): string | null {

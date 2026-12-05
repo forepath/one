@@ -1,3 +1,4 @@
+export * from './lib/app-session';
 export * from './lib/auth-environment';
 export * from './lib/auth-environment.test-fixtures';
 export * from './lib/auth-header.utils';

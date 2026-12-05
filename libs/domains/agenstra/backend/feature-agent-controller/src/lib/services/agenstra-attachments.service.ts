@@ -31,7 +31,10 @@ export interface AttachmentContextReference {
   downloadUrl: string;
 }
 
-const MAX_ATTACHMENT_BYTES = Number.parseInt(process.env.AGENSTRA_ATTACHMENT_MAX_BYTES || `${25 * 1024 * 1024}`, 10);
+export const MAX_ATTACHMENT_BYTES = Number.parseInt(
+  process.env.AGENSTRA_ATTACHMENT_MAX_BYTES || `${25 * 1024 * 1024}`,
+  10,
+);
 
 @Injectable()
 export class AgenstraAttachmentsService {

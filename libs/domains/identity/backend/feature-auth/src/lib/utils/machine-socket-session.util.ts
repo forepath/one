@@ -33,6 +33,26 @@ export interface MachineSocketSessionOptions {
   logger?: { warn(message: string): void };
 }
 
+/**
+ * Live session checks of interactive sockets, registered by `SocketAuthService` for the user info it returns.
+ * Kept outside `SocketUserInfo` so the (serializable) socket data never carries functions.
+ */
+const interactiveSessionChecks = new WeakMap<SocketUserInfo, () => Promise<boolean>>();
+
+/**
+ * Registers the periodic re-check of an interactive socket (`users` / `saml` session JWT): user still exists and is
+ * not locked, token version unchanged, `jti` not revoked and the `sid` session not revoked. It runs independently of
+ * the access token's own expiry (sockets authenticate at the handshake; clients reconnect with a fresh token).
+ */
+export function registerInteractiveSocketSessionCheck(
+  userInfo: SocketUserInfo,
+  check: () => Promise<boolean>,
+): SocketUserInfo {
+  interactiveSessionChecks.set(userInfo, check);
+
+  return userInfo;
+}
+
 export function resolveMachineSocketRevalidateIntervalMs(): number {
   const raw = parseInt(process.env.SOCKET_MACHINE_SESSION_REVALIDATE_MS || '', 10);
 
@@ -51,8 +71,9 @@ function sameScopes(a: readonly string[] | undefined, b: readonly string[] | und
 }
 
 /**
- * Enforce machine-token (PAT / app access token) rules on an authenticated socket; no-op for interactive and
- * API-key sockets. HTTP checks the token on every request, so machine sockets get the same guarantees:
+ * Enforce machine-token (PAT / app access token) rules on an authenticated socket. Interactive sockets get the
+ * periodic session re-check registered with {@link registerInteractiveSocketSessionCheck}; API-key / certificate
+ * sockets are left alone. HTTP checks the token on every request, so machine sockets get the same guarantees:
  *
  * - every inbound event must be permitted by `inboundEvents` (rejected events never reach a handler)
  * - every inbound event re-validates the session first (revoked PAT / app grant, scope change, lock, demotion)
@@ -66,6 +87,8 @@ export function attachMachineSocketSession(
   options: MachineSocketSessionOptions,
 ): void {
   if (!isMachineSocketUser(userInfo)) {
+    attachInteractiveSocketSession(socket, userInfo, options);
+
     return;
   }
 
@@ -167,6 +190,80 @@ export function attachMachineSocketSession(
   socket.on('disconnect', () => {
     closed = true;
     clearTimer();
+  });
+
+  schedule();
+}
+
+/**
+ * Interactive sockets: periodic re-check (same interval as machine sockets) of the session registered by
+ * `SocketAuthService`; the socket is closed when the user is locked or deleted, the token version changed, the token
+ * was revoked or the refresh session ended (logout, logout everywhere, password change, reuse detection).
+ * The access token's `exp` is deliberately not enforced here: a socket authenticates once at the handshake and the
+ * consoles reconnect with a fresh token, so closing sockets every 15 minutes would only cause reconnect churn.
+ */
+function attachInteractiveSocketSession(
+  socket: MachineSessionSocket,
+  userInfo: SocketUserInfo,
+  options: MachineSocketSessionOptions,
+): void {
+  const check = interactiveSessionChecks.get(userInfo);
+
+  if (!check || userInfo.isApiKeyAuth) {
+    return;
+  }
+
+  const intervalMs = options.revalidateIntervalMs ?? resolveMachineSocketRevalidateIntervalMs();
+  let closed = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const terminate = () => {
+    if (closed) {
+      return;
+    }
+
+    closed = true;
+    options.logger?.warn(`Closing socket ${socket.id}: session no longer valid`);
+
+    try {
+      socket.emit('error', { message: MACHINE_SOCKET_SESSION_INVALID_MESSAGE });
+    } finally {
+      socket.disconnect(true);
+    }
+  };
+  const schedule = () => {
+    if (closed) {
+      return;
+    }
+
+    timer = setTimeout(() => {
+      timer = undefined;
+      // A failing lookup (database unavailable) is not a verdict on the session: keep the socket, retry next time.
+      void check()
+        .catch(() => true)
+        .then((valid) => {
+          if (closed) {
+            return;
+          }
+
+          if (!valid) {
+            terminate();
+
+            return;
+          }
+
+          schedule();
+        });
+    }, intervalMs);
+    (timer as { unref?: () => void }).unref?.();
+  };
+
+  socket.on('disconnect', () => {
+    closed = true;
+
+    if (timer) {
+      clearTimeout(timer);
+      timer = undefined;
+    }
   });
 
   schedule();

@@ -1569,7 +1569,11 @@ components:
         properties:
           sessionId:
             type: string
-            description: Optional session ID (will be generated if not provided)
+            pattern: '^[A-Za-z0-9_-]{1,256}$'
+            description: >
+              Optional session ID (generated if not provided). Scoped to this socket: it only identifies the terminal
+              within the connection that created it, so other connections cannot address or replace it. Invalid IDs
+              are answered with an `error` event (`INVALID_PAYLOAD`).
           shell:
             type: string
             description: Optional shell override. When omitted, OpenCode uses `config.shell` or its preferred shell.

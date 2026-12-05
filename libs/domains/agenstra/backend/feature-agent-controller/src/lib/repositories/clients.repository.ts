@@ -114,6 +114,16 @@ export class ClientsRepository {
   }
 
   /**
+   * Find the endpoint of every client (to detect agent-managers that host several workspaces).
+   * @returns Array of client ids with their endpoint
+   */
+  async findAllEndpoints(): Promise<{ id: string; endpoint: string }[]> {
+    const rows = await this.repository.find({ select: { id: true, endpoint: true } });
+
+    return rows.map((r) => ({ id: r.id, endpoint: r.endpoint }));
+  }
+
+  /**
    * Find all clients with minimal fields for statistics mirror sync.
    * @returns Array of client sync data
    */

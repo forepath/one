@@ -81,6 +81,62 @@ describe('UsersAuthGuard', () => {
     await expect(guard.canActivate(createExecutionContext(request))).rejects.toThrow('Session is no longer valid.');
   });
 
+  describe('refresh session (sid) check', () => {
+    const userSessionService = { assertSessionActive: jest.fn() };
+    const activeUser = {
+      id: 'user-1',
+      email: 'a@b.com',
+      role: UserRole.USER,
+      tenantId: 'default',
+      lockedAt: null,
+      tokenVersion: 1,
+    };
+
+    beforeEach(() => {
+      guard = new UsersAuthGuard(
+        jwtService as unknown as JwtService,
+        reflector as unknown as Reflector,
+        usersRepository as unknown as UsersRepository,
+        revokedUserTokensRepository as unknown as RevokedUserTokensRepository,
+        { assertPatJwtActive: jest.fn() } as never,
+        appAuthorizationService as never,
+        userSessionService as never,
+      );
+      usersRepository.findById.mockResolvedValue(activeUser as never);
+    });
+
+    it('accepts an access token whose session is active and exposes the sid', async () => {
+      const request: Record<string, unknown> = { headers: { authorization: 'Bearer valid.jwt.token' } };
+
+      jwtService.verifyAsync.mockResolvedValue({ sub: 'user-1', roles: [UserRole.USER], tv: 1, sid: 'sid-1' });
+      userSessionService.assertSessionActive.mockResolvedValue(undefined);
+
+      await expect(guard.canActivate(createExecutionContext(request))).resolves.toBe(true);
+      expect(userSessionService.assertSessionActive).toHaveBeenCalledWith('sid-1', 'user-1');
+      expect(request['user']).toEqual(expect.objectContaining({ sid: 'sid-1' }));
+    });
+
+    it('rejects an access token whose session was revoked (logout)', async () => {
+      const request = { headers: { authorization: 'Bearer valid.jwt.token' } };
+
+      jwtService.verifyAsync.mockResolvedValue({ sub: 'user-1', roles: [UserRole.USER], tv: 1, sid: 'sid-1' });
+      userSessionService.assertSessionActive.mockRejectedValue(
+        new UnauthorizedException('Session is no longer valid.'),
+      );
+
+      await expect(guard.canActivate(createExecutionContext(request))).rejects.toThrow('Session is no longer valid.');
+    });
+
+    it('skips the check for tokens without sid', async () => {
+      const request = { headers: { authorization: 'Bearer valid.jwt.token' } };
+
+      jwtService.verifyAsync.mockResolvedValue({ sub: 'user-1', roles: [UserRole.USER], tv: 1 });
+
+      await expect(guard.canActivate(createExecutionContext(request))).resolves.toBe(true);
+      expect(userSessionService.assertSessionActive).not.toHaveBeenCalled();
+    });
+  });
+
   it('rejects when token version does not match user token version', async () => {
     const request = { headers: { authorization: 'Bearer valid.jwt.token' } };
 

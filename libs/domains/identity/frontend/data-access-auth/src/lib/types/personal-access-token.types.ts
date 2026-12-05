@@ -19,9 +19,17 @@ export interface CreatePersonalAccessTokenDto {
   name: string;
   scopes: string[];
   expiresAt?: string;
+  /** Step-up: the account password (password accounts). */
+  currentPassword?: string;
+  /** Step-up: the second-factor code when login 2FA is enrolled. */
+  code?: string;
 }
 
 export interface UpdatePersonalAccessTokenDto {
   name: string;
   scopes: string[];
+  /** Step-up when the update adds scopes (users mode): the account password. */
+  currentPassword?: string;
+  /** Step-up when the update adds scopes: the second-factor code when login 2FA is enrolled. */
+  code?: string;
 }

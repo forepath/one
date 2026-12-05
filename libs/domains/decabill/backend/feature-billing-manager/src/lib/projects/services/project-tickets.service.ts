@@ -1,4 +1,4 @@
-import { UsersRepository } from '@forepath/identity/backend';
+import { isAdministrativeRole, UsersRepository } from '@forepath/identity/backend';
 import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
@@ -83,7 +83,7 @@ export class ProjectTicketsService {
       projectId,
     );
 
-    return Promise.all(rows.map((row) => this.mapTicket(row, descMap, attachmentMap)));
+    return Promise.all(rows.map((row) => this.mapTicket(row, descMap, attachmentMap, userInfo)));
   }
 
   async findOne(
@@ -107,10 +107,10 @@ export class ProjectTicketsService {
       all.map((row) => row.id),
       projectId,
     );
-    const dto = await this.mapTicket(ticket, descMap, attachmentMap);
+    const dto = await this.mapTicket(ticket, descMap, attachmentMap, userInfo);
 
     if (includeDescendants) {
-      dto.children = await this.buildChildTicketDtos(ticket.id, all, descMap, attachmentMap);
+      dto.children = await this.buildChildTicketDtos(ticket.id, all, descMap, attachmentMap, userInfo);
     }
 
     return dto;
@@ -171,7 +171,11 @@ export class ProjectTicketsService {
 
     this.billingNotificationPublisher.publishTicket('ticket.created', project.userId, mapped);
     this.billingSearchIndexService.scheduleUpsert('tickets', mapTicketToSearchDocument(saved, getRequiredTenantId()));
-    this.projectBoardRealtime.emitToProject(projectId, PROJECTS_BOARD_EVENTS.ticketUpsert, mapped);
+    this.projectBoardRealtime.emitToProject(
+      projectId,
+      PROJECTS_BOARD_EVENTS.ticketUpsert,
+      await this.toRoomTicket(mapped),
+    );
     await this.projectBoardSummary.emitSummaryChanged(project);
 
     return mapped;
@@ -216,7 +220,11 @@ export class ProjectTicketsService {
         'tickets',
         mapTicketToSearchDocument({ ...ticket, locked: true }, getRequiredTenantId()),
       );
-      this.projectBoardRealtime.emitToProject(projectId, PROJECTS_BOARD_EVENTS.ticketUpsert, mapped);
+      this.projectBoardRealtime.emitToProject(
+        projectId,
+        PROJECTS_BOARD_EVENTS.ticketUpsert,
+        await this.toRoomTicket(mapped),
+      );
       await this.projectBoardSummary.emitSummaryChanged(project);
 
       return mapped;
@@ -259,7 +267,11 @@ export class ProjectTicketsService {
       'tickets',
       mapTicketToSearchDocument(refreshed, getRequiredTenantId()),
     );
-    this.projectBoardRealtime.emitToProject(projectId, PROJECTS_BOARD_EVENTS.ticketUpsert, mapped);
+    this.projectBoardRealtime.emitToProject(
+      projectId,
+      PROJECTS_BOARD_EVENTS.ticketUpsert,
+      await this.toRoomTicket(mapped),
+    );
     await this.projectBoardSummary.emitSummaryChanged(project);
 
     return mapped;
@@ -309,7 +321,7 @@ export class ProjectTicketsService {
 
     const comments = await this.commentsRepository.findAllByTicket(ticketId);
 
-    return Promise.all(comments.map((c) => this.mapComment(c)));
+    return Promise.all(comments.map((c) => this.mapComment(c, userInfo)));
   }
 
   async addComment(
@@ -347,10 +359,15 @@ export class ProjectTicketsService {
       payload: { commentId: comment.id },
     });
 
-    const mapped = await this.mapComment(comment);
+    const mapped = await this.mapComment(comment, userInfo);
 
     this.billingNotificationPublisher.publishTicketComment(project.userId, projectId, mapped);
-    this.projectBoardRealtime.emitToProject(projectId, PROJECTS_BOARD_EVENTS.ticketCommentCreated, mapped);
+    // The project room mixes the customer and staff: the broadcast never carries a staff author's email.
+    this.projectBoardRealtime.emitToProject(
+      projectId,
+      PROJECTS_BOARD_EVENTS.ticketCommentCreated,
+      await this.mapComment(comment, null),
+    );
 
     const activityRows = await this.activitiesRepository.findAllByTicket(ticketId, 1, 0);
 
@@ -401,6 +418,7 @@ export class ProjectTicketsService {
     all: ProjectTicketEntity[],
     descMap: Map<string, { open: number; done: number }>,
     attachmentMap: Map<string, ProjectTicketAttachmentResponseDto[]>,
+    viewer: UserInfoFromRequest | null,
   ): Promise<ProjectTicketResponseDto[]> {
     const byParent = new Map<string | null, ProjectTicketEntity[]>();
 
@@ -419,7 +437,7 @@ export class ProjectTicketsService {
       const out: ProjectTicketResponseDto[] = [];
 
       for (const k of kids) {
-        const d = await this.mapTicket(k, descMap, attachmentMap);
+        const d = await this.mapTicket(k, descMap, attachmentMap, viewer);
 
         d.children = await build(k.id);
         out.push(d);
@@ -431,10 +449,16 @@ export class ProjectTicketsService {
     return build(parentTicketId);
   }
 
+  /**
+   * Creator email follows the comment rule ({@link mapComment}): admins / managers, the static API key and the creator
+   * themself see it; other viewers (customers reading staff-created tickets) do not. `viewer = null` (project room
+   * broadcast) carries the email only for customer creators.
+   */
   private async mapTicket(
     row: ProjectTicketEntity,
     descMap: Map<string, { open: number; done: number }>,
-    attachmentMap?: Map<string, ProjectTicketAttachmentResponseDto[]>,
+    attachmentMap: Map<string, ProjectTicketAttachmentResponseDto[]> | undefined,
+    viewer: UserInfoFromRequest | null,
   ): Promise<ProjectTicketResponseDto> {
     const own = countMarkdownCheckboxTasks(row.content);
     const children = descMap.get(row.id) ?? { open: 0, done: 0 };
@@ -443,8 +467,12 @@ export class ProjectTicketsService {
 
     if (row.createdByUserId) {
       const user = await this.usersRepository.findByIdForTenant(row.createdByUserId);
+      const creatorIsStaff = isAdministrativeRole(user?.role);
+      const canSeeEmail = viewer
+        ? viewer.isApiKeyAuth || isAdministrativeRole(viewer.userRole) || viewer.userId === row.createdByUserId
+        : !creatorIsStaff;
 
-      createdByEmail = user?.email;
+      createdByEmail = canSeeEmail ? user?.email : undefined;
     }
 
     return {
@@ -474,14 +502,44 @@ export class ProjectTicketsService {
     };
   }
 
-  private async mapComment(comment: { id: string; ticketId: string; userId: string; body: string; createdAt: Date }) {
+  /** Copy of a ticket for the project room (customers and staff alike): drops the email of staff creators. */
+  private async toRoomTicket(ticket: ProjectTicketResponseDto): Promise<ProjectTicketResponseDto> {
+    if (!ticket.createdByEmail || !ticket.createdByUserId) {
+      return ticket;
+    }
+
+    const creator = await this.usersRepository.findByIdForTenant(ticket.createdByUserId);
+
+    if (!isAdministrativeRole(creator?.role)) {
+      return ticket;
+    }
+
+    const { createdByEmail: _staffEmail, ...rest } = ticket;
+
+    return rest;
+  }
+
+  /**
+   * Comment author email: only for admins / managers (and the static API key) and for the author themself. Other
+   * viewers (the customer reading a staff reply) get `authorIsStaff` and show a support label instead. `viewer = null`
+   * (project room broadcast to customer and staff alike) carries the email only for customer authors.
+   */
+  private async mapComment(
+    comment: { id: string; ticketId: string; userId: string; body: string; createdAt: Date },
+    viewer: UserInfoFromRequest | null,
+  ): Promise<ProjectTicketCommentResponseDto> {
     const user = await this.usersRepository.findByIdForTenant(comment.userId);
+    const authorIsStaff = isAdministrativeRole(user?.role);
+    const canSeeEmail = viewer
+      ? viewer.isApiKeyAuth || isAdministrativeRole(viewer.userRole) || viewer.userId === comment.userId
+      : !authorIsStaff;
 
     return {
       id: comment.id,
       ticketId: comment.ticketId,
       userId: comment.userId,
-      userEmail: user?.email,
+      ...(canSeeEmail && user?.email ? { userEmail: user.email } : {}),
+      authorIsStaff,
       body: comment.body,
       createdAt: comment.createdAt,
     };

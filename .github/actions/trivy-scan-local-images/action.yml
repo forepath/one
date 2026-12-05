@@ -27,7 +27,7 @@ runs:
       run: |
         chmod +x tools/ci/trivy-scan-local-images.sh
         tools/ci/trivy-scan-local-images.sh
-        if [ -f "trivy-results-${{ inputs.sarif-category }}.sarif" ]; then
+        if [ -f "${TRIVY_SARIF_FILE}" ]; then
           echo "sarif_exists=true" >> "$GITHUB_OUTPUT"
         else
           echo "sarif_exists=false" >> "$GITHUB_OUTPUT"
@@ -37,14 +37,14 @@ runs:
       id: upload-sarif
       if: inputs.upload-github-security == 'true' && steps.scan.outputs.sarif_exists == 'true'
       continue-on-error: true
-      uses: github/codeql-action/upload-sarif@v4
+      uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
       with:
         sarif_file: trivy-results-${{ inputs.sarif-category }}.sarif
         category: ${{ inputs.sarif-category }}
 
     - name: Upload SARIF artifact (fallback)
       if: inputs.upload-github-security == 'true' && steps.scan.outputs.sarif_exists == 'true' && steps.upload-sarif.outcome == 'failure'
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: trivy-sarif-${{ inputs.sarif-category }}
         path: trivy-results-${{ inputs.sarif-category }}.sarif

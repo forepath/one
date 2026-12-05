@@ -1,3 +1,4 @@
+import { isProductionLikeEnvironment } from '@forepath/shared/backend/util-security';
 import { ValidateInResponseTo } from '@node-saml/node-saml';
 
 const NAMEID_FORMAT_PERSISTENT = 'urn:oasis:names:tc:SAML:2.0:nameid-format:persistent';
@@ -15,7 +16,7 @@ export interface SamlServiceProviderConfig {
   idpSsoUrl: string;
   /** IdP signing certificates (PEM). */
   idpCerts: string[];
-  /** Expected `Issuer` of responses/assertions (IdP entity id); recommended. */
+  /** Expected `Issuer` of responses/assertions (IdP entity id); required in production-like environments. */
   idpIssuer?: string;
   /** SP entity id: AuthnRequest issuer and required assertion audience. */
   spEntityId: string;
@@ -131,13 +132,21 @@ export function readSamlServiceProviderConfig(env: NodeJS.ProcessEnv = process.e
     throw new Error('SAML_WANT_ASSERTIONS_SIGNED and SAML_WANT_RESPONSE_SIGNED must not both be false');
   }
 
+  const idpIssuer = env.SAML_IDP_ISSUER?.trim() || undefined;
+
+  // Without issuer pinning any IdP trusted by the certificate list could answer; explicit env objects (tests, tools)
+  // inherit the process' NODE_ENV unless they set their own.
+  if (!idpIssuer && isProductionLikeEnvironment({ ...process.env, ...env } as NodeJS.ProcessEnv)) {
+    throw new Error('SAML_IDP_ISSUER must be set in production (the IdP entity id, as in its metadata)');
+  }
+
   const skew = parseInt(env.SAML_CLOCK_SKEW_MS ?? '0', 10);
   const nameIdFormat = env.SAML_NAMEID_FORMAT?.trim();
 
   return {
     idpSsoUrl,
     idpCerts,
-    idpIssuer: env.SAML_IDP_ISSUER?.trim() || undefined,
+    idpIssuer,
     spEntityId,
     acsUrl,
     frontendCallbackUrl,

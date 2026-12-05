@@ -57,8 +57,31 @@ export class PublicWithdrawalRequestsRepository {
     });
   }
 
-  async markCodeVerified(id: string, verifiedAt: Date): Promise<void> {
-    await this.repository.update(id, { codeVerifiedAt: verifiedAt });
+  /** Successful code check: marks the code verified and stores the hash of the (new) confirmation token. */
+  async markCodeVerified(id: string, verifiedAt: Date, confirmationTokenHash: string): Promise<void> {
+    await this.repository.update(id, { codeVerifiedAt: verifiedAt, confirmationTokenHash });
+  }
+
+  /**
+   * Counts a wrong confirmation code atomically and returns the new count. At `maxAttempts` the request is expired
+   * (code and token unusable; the customer has to start a new request).
+   */
+  async registerFailedCodeAttempt(id: string, now: Date, maxAttempts: number): Promise<number> {
+    const result = await this.repository
+      .createQueryBuilder()
+      .update(PublicWithdrawalRequestEntity)
+      .set({ failedCodeAttempts: () => 'failed_code_attempts + 1' })
+      .where('id = :id', { id })
+      .returning(['failedCodeAttempts'])
+      .execute();
+    const rows = Array.isArray(result.raw) ? (result.raw as Array<Record<string, unknown>>) : [];
+    const attempts = Number(rows[0]?.['failed_code_attempts'] ?? rows[0]?.['failedCodeAttempts'] ?? maxAttempts);
+
+    if (attempts >= maxAttempts) {
+      await this.repository.update(id, { expiresAt: now, confirmationTokenHash: null });
+    }
+
+    return attempts;
   }
 
   async markConfirmed(id: string, confirmedAt: Date): Promise<void> {

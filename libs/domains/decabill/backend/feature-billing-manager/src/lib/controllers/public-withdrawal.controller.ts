@@ -1,5 +1,6 @@
 import { Public } from '@forepath/identity/backend';
 import { Body, Controller, Get, Post, ServiceUnavailableException } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 
 import { ConfirmPublicWithdrawalDto } from '../dto/confirm-public-withdrawal.dto';
 import type { PublicWithdrawalAddresseeDto } from '../dto/public-withdrawal-response.dto';
@@ -7,8 +8,15 @@ import { RequestPublicWithdrawalDto } from '../dto/request-public-withdrawal.dto
 import { VerifyPublicWithdrawalCodeDto } from '../dto/verify-public-withdrawal-code.dto';
 import { PublicWithdrawalService } from '../services/public-withdrawal.service';
 
+/**
+ * Unauthenticated: stricter per-client limit than the app default (matching attempts, emailed codes and code guesses;
+ * the code itself is additionally limited per request).
+ */
+export const PUBLIC_WITHDRAWAL_THROTTLE = { default: { limit: 10, ttl: 60_000 } };
+
 @Controller('public/withdrawal')
 @Public()
+@Throttle(PUBLIC_WITHDRAWAL_THROTTLE)
 export class PublicWithdrawalController {
   constructor(private readonly publicWithdrawalService: PublicWithdrawalService) {}
 

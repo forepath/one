@@ -316,6 +316,7 @@ describe('SubscriptionService', () => {
 
   it('creates subscription with schedule', async () => {
     plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
+      isActive: true,
       id: 'plan-1',
       serviceTypeId: 'stype-1',
       billingIntervalType: BillingIntervalType.DAY,
@@ -363,6 +364,7 @@ describe('SubscriptionService', () => {
 
   it('orders in the customer billing currency with frozen currency pricing (EUR orders unchanged)', async () => {
     plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
+      isActive: true,
       id: 'plan-billing',
       serviceTypeId: null,
       basePrice: '10',
@@ -413,6 +415,7 @@ describe('SubscriptionService', () => {
     (validateConfigSchema as jest.Mock).mockReturnValue([]);
 
     plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
+      isActive: true,
       id: 'plan-1',
       serviceTypeId: 'stype-1',
       billingIntervalType: BillingIntervalType.DAY,
@@ -502,6 +505,7 @@ describe('SubscriptionService', () => {
 
   it('calls manager cloud-init builder when service is manager', async () => {
     plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
+      isActive: true,
       id: 'plan-1',
       serviceTypeId: 'stype-1',
       billingIntervalType: BillingIntervalType.DAY,
@@ -552,6 +556,7 @@ describe('SubscriptionService', () => {
 
   it('provisions a bare server without CloudInit config when the plan has no provisioning process', async () => {
     plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
+      isActive: true,
       id: 'plan-1',
       serviceTypeId: 'stype-1',
       billingIntervalType: BillingIntervalType.DAY,
@@ -615,6 +620,7 @@ describe('SubscriptionService', () => {
 
   it('rejects a no-provisioning order on plans that do not offer it', async () => {
     plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
+      isActive: true,
       id: 'plan-1',
       serviceTypeId: 'stype-1',
       billingIntervalType: BillingIntervalType.DAY,
@@ -645,6 +651,7 @@ describe('SubscriptionService', () => {
     (cloudInitConfigService.findByIdForProvisioning as jest.Mock).mockResolvedValue(customTemplate);
     (cloudInitConfigService.resolveEnvironmentVariables as jest.Mock).mockReturnValue({ API_KEY: 'resolved' });
     plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
+      isActive: true,
       id: 'plan-1',
       serviceTypeId: 'stype-1',
       billingIntervalType: BillingIntervalType.DAY,
@@ -692,6 +699,7 @@ describe('SubscriptionService', () => {
     (cloudInitConfigService.findByIdForProvisioning as jest.Mock).mockResolvedValue(customTemplate);
     (cloudInitConfigService.resolveEnvironmentVariables as jest.Mock).mockReturnValue({ API_KEY: 'resolved' });
     plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
+      isActive: true,
       id: 'plan-1',
       serviceTypeId: 'stype-1',
       billingIntervalType: BillingIntervalType.DAY,
@@ -732,6 +740,7 @@ describe('SubscriptionService', () => {
 
   it('orders legacy manager-only plans using requested service without provisioningOptionKey', async () => {
     plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
+      isActive: true,
       id: 'plan-1',
       serviceTypeId: 'stype-1',
       billingIntervalType: BillingIntervalType.DAY,
@@ -765,6 +774,7 @@ describe('SubscriptionService', () => {
 
   it('rejects invalid provisioning selections', async () => {
     plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
+      isActive: true,
       id: 'plan-1',
       serviceTypeId: 'stype-1',
       billingIntervalType: BillingIntervalType.DAY,
@@ -790,6 +800,7 @@ describe('SubscriptionService', () => {
 
   it('creates backorder when availability fails and autoBackorder is enabled', async () => {
     plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
+      isActive: true,
       id: 'plan-1',
       serviceTypeId: 'stype-1',
       billingIntervalType: BillingIntervalType.DAY,
@@ -836,6 +847,7 @@ describe('SubscriptionService', () => {
     (validateConfigSchema as jest.Mock).mockReturnValue([]);
 
     plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
+      isActive: true,
       id: 'plan-1',
       serviceTypeId: 'stype-1',
       billingIntervalType: BillingIntervalType.DAY,
@@ -873,6 +885,7 @@ describe('SubscriptionService', () => {
 
   it('rolls back the subscription and item when provisioning fails and no server was created', async () => {
     plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
+      isActive: true,
       id: 'plan-1',
       serviceTypeId: 'stype-1',
       billingIntervalType: BillingIntervalType.DAY,
@@ -907,6 +920,7 @@ describe('SubscriptionService', () => {
 
   it('keeps the records and does not backorder when a server was created before the failure', async () => {
     plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
+      isActive: true,
       id: 'plan-1',
       serviceTypeId: 'stype-1',
       billingIntervalType: BillingIntervalType.DAY,
@@ -938,6 +952,7 @@ describe('SubscriptionService', () => {
 
   it('provisions when provider is digital-ocean', async () => {
     plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
+      isActive: true,
       id: 'plan-1',
       serviceTypeId: 'stype-1',
       billingIntervalType: BillingIntervalType.DAY,
@@ -987,6 +1002,7 @@ describe('SubscriptionService', () => {
 
   it('creates Cloudflare DNS for digital-ocean when public IP appears after polling', async () => {
     plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
+      isActive: true,
       id: 'plan-1',
       serviceTypeId: 'stype-1',
       billingIntervalType: BillingIntervalType.DAY,
@@ -1025,6 +1041,7 @@ describe('SubscriptionService', () => {
   it('strips customer region override when allowCustomerLocationSelection is false', async () => {
     (validateConfigSchema as jest.Mock).mockReturnValue([]);
     plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
+      isActive: true,
       id: 'plan-1',
       serviceTypeId: 'stype-1',
       billingIntervalType: BillingIntervalType.DAY,
@@ -1069,6 +1086,7 @@ describe('SubscriptionService', () => {
   it('applies customer region override when allowCustomerLocationSelection is true', async () => {
     (validateConfigSchema as jest.Mock).mockReturnValue([]);
     plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
+      isActive: true,
       id: 'plan-1',
       serviceTypeId: 'stype-1',
       billingIntervalType: BillingIntervalType.DAY,
@@ -1120,6 +1138,7 @@ describe('SubscriptionService', () => {
     };
 
     plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
+      isActive: true,
       id: 'plan-1',
       serviceTypeId: 'stype-1',
       billingIntervalType: BillingIntervalType.DAY,
@@ -1206,6 +1225,7 @@ describe('SubscriptionService', () => {
       status: SubscriptionStatus.ACTIVE,
     });
     plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
+      isActive: true,
       id: 'plan-1',
       cancelAtPeriodEnd: true,
       billInAdvance: false,
@@ -1423,6 +1443,7 @@ describe('SubscriptionService', () => {
       });
       expect(sshExecutor.exec).toHaveBeenCalledWith('1.2.3.4', 22, 'root', expect.any(String), 'true', {
         commandTimeoutMs: 15_000,
+        subscriptionItemId: 'item-1',
       });
       expect(itemsRepository.updateProvisioningStatus).toHaveBeenCalledWith('item-1', 'active');
     });

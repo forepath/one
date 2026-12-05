@@ -1,4 +1,5 @@
 import { readKeyValueClientDriver } from '@forepath/shared/backend/util-redis-cache';
+import { isDevelopmentLikeEnvironment } from '@forepath/shared/backend/util-security';
 import type { QueueOptions } from 'bullmq';
 
 export interface RedisConnectionConfig {
@@ -66,14 +67,18 @@ export interface BullBoardAuthConfig {
   password: string;
 }
 
-/** Defaults: username `admin`; password must be set via env (compose uses `bullmq` locally). */
+/**
+ * Bull Board HTTP Basic credentials. The password must always be set via env (compose uses `bullmq` locally); the
+ * username defaults to `admin` only in development / test runs. Production-like runs (including an unset `NODE_ENV`)
+ * have no default credentials at all.
+ */
 export function readBullBoardAuthConfig(env: NodeJS.ProcessEnv = process.env): BullBoardAuthConfig {
   return {
-    username: env.QUEUE_BULL_BOARD_USERNAME?.trim() || 'admin',
+    username: env.QUEUE_BULL_BOARD_USERNAME?.trim() || (isDevelopmentLikeEnvironment(env) ? 'admin' : ''),
     password: env.QUEUE_BULL_BOARD_PASSWORD?.trim() ?? '',
   };
 }
 
 export function isBullBoardAuthConfigured(config: BullBoardAuthConfig = readBullBoardAuthConfig()): boolean {
-  return config.password.length > 0;
+  return config.username.length > 0 && config.password.length > 0;
 }

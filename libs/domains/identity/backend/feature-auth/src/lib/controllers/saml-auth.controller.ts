@@ -23,6 +23,7 @@ import { SamlTokenExchangeDto } from '../dto/auth/saml-token-exchange.dto';
 import { type AuthenticatedUsersRequestUser, UsersAuthGuard } from '../guards/users-auth.guard';
 import { SamlAuthService } from '../saml/saml-auth.service';
 import { AuthService } from '../services/auth.service';
+import { applySessionTransport, clearRefreshCookie } from '../utils/session-transport.util';
 
 interface RequestWithUser extends Request {
   user?: AuthenticatedUsersRequestUser;
@@ -84,8 +85,10 @@ export class SamlAuthController {
   @Post('saml/token')
   @HttpCode(HttpStatus.OK)
   @Header('Cache-Control', 'no-store')
-  async token(@Body() dto: SamlTokenExchangeDto): Promise<{ access_token: string }> {
-    return this.samlAuthService.exchangeCode(dto.code, dto.codeVerifier);
+  async token(@Body() dto: SamlTokenExchangeDto, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    const { session, ...body } = await this.samlAuthService.exchangeCode(dto.code, dto.codeVerifier);
+
+    return applySessionTransport(req, res, session, body);
   }
 
   @Public()
@@ -100,7 +103,7 @@ export class SamlAuthController {
   @UseGuards(UsersAuthGuard)
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async logout(@Body() dto: LogoutDto, @Req() req: RequestWithUser) {
+  async logout(@Body() dto: LogoutDto, @Req() req: RequestWithUser, @Res({ passthrough: true }) res: Response) {
     const user = req.user;
 
     if (!user?.id) {
@@ -109,8 +112,10 @@ export class SamlAuthController {
 
     await this.authService.logout(user.id, {
       invalidateAllSessions: dto.invalidateAllSessions === true,
+      sessionId: user.sid,
       jti: user.jti,
       tokenExpiresAt: user.exp ? new Date(user.exp * 1000) : undefined,
     });
+    clearRefreshCookie(req, res);
   }
 }

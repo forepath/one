@@ -103,9 +103,10 @@ When `CONFIG` is set, the frontend server also supports hardening variables docu
 
 Billing console and docs Express servers support CSP variables:
 
-- `CSP_ENFORCE` - Enforce CSP when `true`; otherwise report-only
-- `CSP_CONNECT_SRC_EXTRA` - Extra `connect-src` origins (required in production for plain HTTP APIs)
-- `CSP_SCRIPT_SRC_EXTRA`, `CSP_STYLE_SRC_EXTRA`, `CSP_IMG_SRC_EXTRA`, `CSP_FONT_SRC_EXTRA`, `CSP_WORKER_SRC_EXTRA`
+- `CSP_ENFORCE` - CSP is enforced by default; `false` sends report-only
+- `CSP_ALLOW_UNSAFE_EVAL` - `true` adds `'unsafe-eval'` to `script-src` (default off)
+- `CSP_CONNECT_SRC_EXTRA` - Extra `connect-src` origins; required for API origins that are not in the runtime `CONFIG` (there is no blanket `https:` any more)
+- `CSP_SCRIPT_SRC_EXTRA`, `CSP_STYLE_SRC_EXTRA`, `CSP_IMG_SRC_EXTRA`, `CSP_FONT_SRC_EXTRA`, `CSP_WORKER_SRC_EXTRA`, `CSP_FRAME_SRC_EXTRA`
 - `CSP_FRAME_ANCESTORS` - Optional full override for `frame-ancestors`
 
 ## Building Containers

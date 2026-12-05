@@ -41,7 +41,7 @@ sequenceDiagram
 
 ### Typical Steps
 
-1. **Parse (optional):** `POST /admin/billing/supplier-invoices/parse-document` with multipart field `document` (PDF or EN16931 XML). Returns preview line items and warnings; nothing is persisted.
+1. **Parse (optional):** `POST /admin/billing/supplier-invoices/parse-document` with multipart field `document` (PDF or EN16931 XML). Returns preview line items and warnings; nothing is persisted. Documents are limited to 15 MiB (upload and parser; larger ones get `413` / `400`). In PDFs at most 20 embedded files are checked, only unfiltered or FlateDecode streams are decoded and each is inflated to at most 5 MiB (decompression bomb guard); other streams are skipped with a warning.
 2. **Create draft:** `POST /admin/billing/supplier-invoices` with supplier id, line items, optional dates, and optional `document` upload.
 3. **Update draft:** `POST /admin/billing/supplier-invoices/{id}` — draft only; optional new document upload.
 4. **Issue:** `POST /admin/billing/supplier-invoices/{id}/issue` — assigns invoice number, requires issue/due dates (on draft or in body). Generates PDF when no uploaded document exists.

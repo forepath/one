@@ -1,12 +1,22 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { SearchIndex, SearchIndexEntry } from '@forepath/shared/frontend/util-docs-parser';
+import { escapeRegExp } from '@forepath/shared/shared/util-security';
 import { catchError, Observable, of, shareReplay } from 'rxjs';
 
 export interface SearchResult {
   entry: SearchIndexEntry;
   score: number;
   highlights: string[];
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 /**
@@ -134,12 +144,20 @@ export class DocsSearchService {
   }
 
   /**
-   * Highlight search term in text
+   * Highlight search term in text. The result is bound via [innerHTML], so the index text is HTML-escaped first and
+   * the user's term is matched literally (escaped for the RegExp) against the escaped text.
    */
   private highlightTerm(text: string, term: string): string {
-    const regex = new RegExp(`(${term})`, 'gi');
+    const escapedText = escapeHtml(text);
+    const escapedTerm = escapeHtml(term);
 
-    return text.replace(regex, '<mark>$1</mark>');
+    if (!escapedTerm) {
+      return escapedText;
+    }
+
+    const regex = new RegExp(`(${escapeRegExp(escapedTerm)})`, 'gi');
+
+    return escapedText.replace(regex, '<mark>$1</mark>');
   }
 
   /**

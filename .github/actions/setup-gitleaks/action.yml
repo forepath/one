@@ -1,0 +1,66 @@
+name: Set up gitleaks
+description: >
+  Install a pinned gitleaks release from GitHub Releases, verify it against the release checksums, cache it and put it
+  on PATH. Uses the binary instead of gitleaks/gitleaks-action, which requires a license for organization repositories.
+
+inputs:
+  version:
+    description: gitleaks version to install (without the leading v)
+    required: false
+    default: '8.30.1'
+
+runs:
+  using: composite
+  steps:
+    - name: Resolve gitleaks release asset
+      id: asset
+      shell: bash
+      env:
+        GITLEAKS_VERSION: ${{ inputs.version }}
+      run: |
+        case "${RUNNER_OS}-${RUNNER_ARCH}" in
+          Linux-X64) platform=linux_x64 ;;
+          Linux-ARM64) platform=linux_arm64 ;;
+          *) echo "::error::No gitleaks release asset for ${RUNNER_OS}-${RUNNER_ARCH}"; exit 1 ;;
+        esac
+        echo "tarball=gitleaks_${GITLEAKS_VERSION}_${platform}.tar.gz" >> "$GITHUB_OUTPUT"
+        echo "dir=${HOME}/.local/bin/gitleaks-bin" >> "$GITHUB_OUTPUT"
+
+    - name: Restore gitleaks binary from cache
+      id: cache
+      uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      with:
+        path: ${{ steps.asset.outputs.dir }}
+        key: gitleaks-release-${{ inputs.version }}-${{ runner.os }}-${{ runner.arch }}
+
+    - name: Download and verify gitleaks
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        GITLEAKS_VERSION: ${{ inputs.version }}
+        GITLEAKS_TARBALL: ${{ steps.asset.outputs.tarball }}
+        GITLEAKS_DIR: ${{ steps.asset.outputs.dir }}
+      run: |
+        set -euo pipefail
+        base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+        work="$(mktemp -d)"
+        curl -fsSL --retry 3 -o "${work}/${GITLEAKS_TARBALL}" "${base}/${GITLEAKS_TARBALL}"
+        curl -fsSL --retry 3 -o "${work}/checksums.txt" "${base}/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+        (cd "${work}" && grep " ${GITLEAKS_TARBALL}\$" checksums.txt | sha256sum -c -)
+        mkdir -p "${GITLEAKS_DIR}"
+        tar -xzf "${work}/${GITLEAKS_TARBALL}" -C "${GITLEAKS_DIR}" gitleaks
+        rm -rf "${work}"
+        "${GITLEAKS_DIR}/gitleaks" version
+
+    - name: Save gitleaks binary to cache
+      if: steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      with:
+        path: ${{ steps.asset.outputs.dir }}
+        key: gitleaks-release-${{ inputs.version }}-${{ runner.os }}-${{ runner.arch }}
+
+    - name: Add gitleaks to PATH
+      shell: bash
+      env:
+        GITLEAKS_DIR: ${{ steps.asset.outputs.dir }}
+      run: echo "${GITLEAKS_DIR}" >> "$GITHUB_PATH" # zizmor: ignore[github-env] -- checksum-verified tool directory from this action

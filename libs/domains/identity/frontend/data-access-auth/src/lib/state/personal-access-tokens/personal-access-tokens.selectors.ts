@@ -35,6 +35,11 @@ export const selectPersonalAccessTokenScopesError = createSelector(
   (state) => state.scopesError,
 );
 
+export const selectPersonalAccessTokenStepUpRequired = createSelector(
+  selectPersonalAccessTokensState,
+  (state) => state.stepUpRequired,
+);
+
 export const selectLastCreatedPersonalAccessTokenPlaintext = createSelector(
   selectPersonalAccessTokensState,
   (state) => state.lastCreatedPlaintext,

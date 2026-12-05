@@ -6,6 +6,7 @@ import { JwtService } from '@nestjs/jwt';
 import { createTestPki } from '../../../../util-auth/src/lib/mtls/testing/mtls-test-pki';
 import { RevokedUserTokensRepository } from '../repositories/revoked-user-tokens.repository';
 import { UsersRepository } from '../repositories/users.repository';
+import { attachMachineSocketSession, type MachineSessionSocket } from '../utils/machine-socket-session.util';
 
 import { SocketAuthService } from './socket-auth.service';
 
@@ -113,6 +114,104 @@ describe('SocketAuthService', () => {
         userRole: UserRole.USER,
       }),
     );
+  });
+
+  describe('interactive session (sid) checks', () => {
+    const userSessionService = { isSessionActive: jest.fn() };
+    let sessionService: SocketAuthService;
+
+    beforeEach(() => {
+      sessionService = new SocketAuthService(
+        null,
+        jwtService as unknown as JwtService,
+        usersRepository as unknown as UsersRepository,
+        revokedUserTokensRepository as unknown as RevokedUserTokensRepository,
+        null,
+        null,
+        null,
+        userSessionService as never,
+      );
+      jwtService.verifyAsync.mockResolvedValue({
+        sub: 'user-1',
+        email: 'a@b.com',
+        roles: [UserRole.USER],
+        tv: 0,
+        sid: 'sid-1',
+      });
+      usersRepository.findById.mockResolvedValue({
+        id: 'user-1',
+        tenantId: 'default',
+        lockedAt: null,
+        tokenVersion: 0,
+      } as never);
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('rejects the handshake when the refresh session was revoked', async () => {
+      userSessionService.isSessionActive.mockResolvedValue(false);
+
+      await expect(sessionService.validateAndGetUser('Bearer valid.jwt.token')).resolves.toBeNull();
+      expect(userSessionService.isSessionActive).toHaveBeenCalledWith('sid-1', 'user-1');
+    });
+
+    it('closes the socket on the periodic re-check once the session ends (logout elsewhere)', async () => {
+      userSessionService.isSessionActive.mockResolvedValue(true);
+
+      const userInfo = await sessionService.validateAndGetUser('Bearer valid.jwt.token');
+
+      expect(userInfo).toEqual(expect.objectContaining({ userId: 'user-1' }));
+
+      jest.useFakeTimers();
+
+      const socket = {
+        id: 'socket-1',
+        use: jest.fn(),
+        on: jest.fn(),
+        emit: jest.fn(),
+        disconnect: jest.fn(),
+      } satisfies MachineSessionSocket;
+
+      attachMachineSocketSession(socket, userInfo!, {
+        inboundEvents: {},
+        revalidate: jest.fn(),
+        revalidateIntervalMs: 10_000,
+      });
+
+      await jest.advanceTimersByTimeAsync(10_000);
+      expect(socket.disconnect).not.toHaveBeenCalled();
+
+      userSessionService.isSessionActive.mockResolvedValue(false);
+      await jest.advanceTimersByTimeAsync(10_000);
+      expect(socket.disconnect).toHaveBeenCalledWith(true);
+    });
+
+    it('closes the socket when the account gets locked', async () => {
+      userSessionService.isSessionActive.mockResolvedValue(true);
+
+      const userInfo = await sessionService.validateAndGetUser('Bearer valid.jwt.token');
+
+      jest.useFakeTimers();
+
+      const socket = { id: 's', use: jest.fn(), on: jest.fn(), emit: jest.fn(), disconnect: jest.fn() };
+
+      attachMachineSocketSession(socket, userInfo!, {
+        inboundEvents: {},
+        revalidate: jest.fn(),
+        revalidateIntervalMs: 10_000,
+      });
+      usersRepository.findById.mockResolvedValue({
+        id: 'user-1',
+        tenantId: 'default',
+        lockedAt: new Date(),
+        tokenVersion: 0,
+      } as never);
+      await jest.advanceTimersByTimeAsync(10_000);
+
+      expect(socket.disconnect).toHaveBeenCalledWith(true);
+    });
   });
 
   it('rejects oidc-mode PAT JWTs on sockets not opened to machine tokens, before OIDC validation', async () => {

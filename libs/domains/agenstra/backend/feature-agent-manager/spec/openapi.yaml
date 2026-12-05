@@ -4833,7 +4833,13 @@ components:
             `empty` runs `git init` with no remote. When `empty`, do not send `gitRepositoryUrl`.
         gitRepositoryUrl:
           type: [string, 'null']
-          description: Git repository URL to clone when creating the agent (required for clone mode unless GIT_REPOSITORY_URL is set on the instance)
+          maxLength: 2048
+          description: >
+            Git repository URL to clone when creating the agent (required for clone mode unless GIT_REPOSITORY_URL is set
+            on the instance). Accepted forms: `https://host/path`, `ssh://[user@]host[:port]/path` or `user@host:path`,
+            without embedded passwords / tokens, whitespace or option-like hosts / paths (400 otherwise). The manager's
+            workspace Git credentials are only used when scheme, host and port equal those of GIT_REPOSITORY_URL;
+            other repositories are cloned without credentials.
         egressPolicy:
           $ref: '#/components/schemas/EffectiveEgressPolicy'
           description: |
@@ -5360,7 +5366,9 @@ components:
       properties:
         name:
           type: string
-          description: Branch name (will be prefixed with conventional commit prefix if useConventionalPrefix is true)
+          maxLength: 255
+          pattern: '^[A-Za-z0-9_][A-Za-z0-9/_-]*$'
+          description: Branch name (will be prefixed with conventional commit prefix if useConventionalPrefix is true). Leading and trailing whitespace is trimmed; must not start with - or /
         useConventionalPrefix:
           type: boolean
           description: Whether to use conventional commit prefix (feat/, fix/, chore/, etc.)
@@ -5370,14 +5378,20 @@ components:
           description: Conventional commit type (only used if useConventionalPrefix is true)
         baseBranch:
           type: string
-          description: Base branch to create from (defaults to current branch)
+          maxLength: 255
+          pattern: '^(?![-./])(?!.*\.\.)(?!.*//)(?!.*/\.)[A-Za-z0-9/_.-]+(?<![/.])$'
+          description: >
+            Base branch / ref to create from (defaults to HEAD). Must be a safe Git ref: letters, digits, `/ _ . -`,
+            not starting with `-` or `.`, no `..` (400 otherwise).
     RebaseDto:
       type: object
       required: [branch]
       properties:
         branch:
           type: string
-          description: Branch name to rebase onto
+          maxLength: 255
+          pattern: '^(?![-./])(?!.*\.\.)(?!.*//)(?!.*/\.)[A-Za-z0-9/_.-]+(?<![/.])$'
+          description: Branch / ref to rebase onto (safe Git ref, 400 otherwise)
     ResolveConflictDto:
       type: object
       required: [path, strategy]

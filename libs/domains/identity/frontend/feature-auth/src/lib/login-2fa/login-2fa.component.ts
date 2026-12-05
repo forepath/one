@@ -8,7 +8,7 @@ import {
   AuthenticationFacade,
   IDENTITY_AUTH_ENVIRONMENT,
   loginSuccess,
-  PENDING_LOGIN_PASSWORD_STORAGE_KEY,
+  pendingLoginPassword,
 } from '@forepath/identity/frontend';
 import {
   FpcAlertComponent,
@@ -83,9 +83,8 @@ export class IdentityLogin2faComponent implements OnInit {
     this.authFacade.clearError();
     this.authFacade.clearSuccessMessage();
 
-    const password = sessionStorage.getItem(PENDING_LOGIN_PASSWORD_STORAGE_KEY) ?? '';
-
-    this.missingPassword = !password;
+    // The password of the pending sign-in lives in memory only: after a reload the user signs in again.
+    this.missingPassword = !pendingLoginPassword.get();
 
     const codePattern = this.isTotpMethod ? /^\d{6}$/ : /^[A-Z0-9]{6}$/;
 
@@ -99,7 +98,7 @@ export class IdentityLogin2faComponent implements OnInit {
         take(1),
         takeUntilDestroyed(this.destroyRef),
         tap(() => {
-          sessionStorage.removeItem(PENDING_LOGIN_PASSWORD_STORAGE_KEY);
+          pendingLoginPassword.clear();
         }),
       )
       .subscribe();
@@ -116,7 +115,7 @@ export class IdentityLogin2faComponent implements OnInit {
       return;
     }
 
-    const password = sessionStorage.getItem(PENDING_LOGIN_PASSWORD_STORAGE_KEY) ?? '';
+    const password = pendingLoginPassword.get() ?? '';
     let code = String(this.form.get('code')?.value ?? '');
 
     if (!this.isTotpMethod) {
@@ -127,7 +126,7 @@ export class IdentityLogin2faComponent implements OnInit {
   }
 
   onCancel(): void {
-    sessionStorage.removeItem(PENDING_LOGIN_PASSWORD_STORAGE_KEY);
+    pendingLoginPassword.clear();
     this.authFacade.clearError();
     void this.router.navigate(['/login']);
   }

@@ -10,6 +10,7 @@ import {
   selectPersonalAccessTokensLoading,
   selectPersonalAccessTokensRevoking,
   selectPersonalAccessTokensSaving,
+  selectPersonalAccessTokenStepUpRequired,
 } from './personal-access-tokens.selectors';
 
 describe('personalAccessTokens selectors', () => {
@@ -35,6 +36,7 @@ describe('personalAccessTokens selectors', () => {
     scopesLoading: true,
     scopesError: 'scopes boom',
     lastCreatedPlaintext: 'fp_pat_secret',
+    stepUpRequired: true,
   };
   const project = <T>(selector: (root: { personalAccessTokens: PersonalAccessTokensState }) => T): T =>
     selector({ personalAccessTokens: state });
@@ -52,5 +54,9 @@ describe('personalAccessTokens selectors', () => {
     expect(project(selectPersonalAccessTokenScopesLoading)).toBe(true);
     expect(project(selectPersonalAccessTokenScopesError)).toBe('scopes boom');
     expect(project(selectLastCreatedPersonalAccessTokenPlaintext)).toBe('fp_pat_secret');
+  });
+
+  it('selects the step-up flag', () => {
+    expect(project(selectPersonalAccessTokenStepUpRequired)).toBe(true);
   });
 });

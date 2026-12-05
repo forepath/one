@@ -165,8 +165,9 @@ Common problems and their solutions in Decabill.
 
 **Solutions**:
 
-- Add API origin to `CSP_CONNECT_SRC_EXTRA`
-- In production, HTTPS API URLs must be listed explicitly (scheme keywords alone are insufficient for plain HTTP)
+- Put the API URL into the runtime `CONFIG` (its origins are allowed automatically) or add the API origin to `CSP_CONNECT_SRC_EXTRA`
+- `connect-src` has no blanket `https:` / `wss:`: every API, WebSocket and identity provider origin the browser calls must come from `CONFIG` or `CSP_CONNECT_SRC_EXTRA`
+- Inline script errors (`script-src`): only nonce-tagged scripts of the served HTML run; third-party tag hosts go into `CSP_SCRIPT_SRC_EXTRA`
 - Test with `CSP_ENFORCE=false` temporarily to confirm CSP is the cause
 
 ## Provisioning Issues

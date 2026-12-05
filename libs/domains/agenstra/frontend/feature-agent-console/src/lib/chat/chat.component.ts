@@ -236,6 +236,11 @@ import {
 } from './chat-plan-labels';
 import { type ChatEnvironmentRailRow, chatEnvironmentRailRows, chatRailPageQuery } from './chat-rail-paging';
 import { buildMergedChatDisplayThread, type ChatDisplayThreadItem } from './chat-thread-display';
+import {
+  clientCredentialsReentryMissing,
+  clientCredentialsReentryRequired,
+  type EditingClientOriginal,
+} from './client-credentials-reentry';
 
 // Type declaration for marked library
 interface Marked {
@@ -1871,6 +1876,15 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
     mtlsCertificate: undefined,
     mtlsPrivateKey: undefined,
   });
+  /** Workspace as loaded when the edit modal opened (credential re-entry and shared-manager warning). */
+  readonly editingClientOriginal = signal<EditingClientOriginal | null>(null);
+  /** True when the endpoint, authentication type or OIDC issuer changed (credentials must be entered again). */
+  readonly editingClientCredentialsRequired = computed(() =>
+    clientCredentialsReentryRequired(this.editingClientOriginal(), this.editingClient()),
+  );
+  readonly editingClientCredentialsMissing = computed(() =>
+    clientCredentialsReentryMissing(this.editingClientOriginal(), this.editingClient()),
+  );
   readonly editingAgentId = signal<string | null>(null);
   readonly editingAgent = signal<Partial<UpdateAgentDto>>({
     name: '',
@@ -4738,6 +4752,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
   cancelUpdateClient(): void {
     hideAgentModal(this.updateClientModalOpen);
     this.editingClientId.set(null);
+    this.editingClientOriginal.set(null);
     this.editingClient.set({
       name: '',
       description: '',
@@ -5419,6 +5434,11 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
   onEditClientClick(client: ClientResponseDto): void {
     // Pre-fill form with current client values
     this.editingClientId.set(client.id);
+    this.editingClientOriginal.set({
+      endpoint: client.endpoint,
+      authenticationType: client.authenticationType,
+      sharedManagerWorkspaceCount: client.sharedManagerWorkspaceCount,
+    });
     this.editingClient.set({
       name: client.name,
       description: client.description,
@@ -5490,7 +5510,13 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
     const clientId = this.editingClientId();
     const clientData = this.editingClient();
 
-    if (!clientId || !clientData.name || !clientData.endpoint || !clientData.authenticationType) {
+    if (
+      !clientId ||
+      !clientData.name ||
+      !clientData.endpoint ||
+      !clientData.authenticationType ||
+      this.editingClientCredentialsMissing()
+    ) {
       return;
     }
 

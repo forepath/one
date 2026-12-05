@@ -20,7 +20,7 @@ An override takes precedence over the environment variable. Resetting removes th
 - `ACTION_CENTER_WEBSOCKET_NAMESPACE` - Action center namespace (default: `socket/action-center`); timing see below
 - `STATUS_PROVISIONING_POLL_INTERVAL_MS` - Fast `socket/status` poll interval while environment create / update operations are running (default: `3000`, clamped to 1000–30000)
 - `WEBSOCKET_CORS_ORIGIN` - Socket.IO CORS origins (comma-separated). Falls back to `CORS_ORIGIN`, then `*` when unset.
-- `NODE_ENV` - Environment mode (`development` or `production`)
+- `NODE_ENV` - Environment mode (`development` or `production`; the container images set `production`, the local compose files override it with `${NODE_ENV:-development}`). Security relaxations (development encryption key, private / plain-HTTP webhook targets, Bull Board default user, disabled rate limiting, open origin checks, plain-HTTP OIDC providers, SMTP without STARTTLS) apply **only** when `NODE_ENV` is explicitly `development` or `test`; an unset or unknown value counts as production.
 - **Migration:** `WEBSOCKET_PORT` is removed. Operators must re-provision existing stacks so nginx proxies `/api/`, `/socket/`, and `/socket.io/` to a single `PORT`.
 
 ### Action center
@@ -112,7 +112,7 @@ Transactional identity email via BullMQ (`email-deliver`). See [Email notificati
 
 - `SMTP_HOST` - SMTP server host (required to enable sending; compose default `mailhog`)
 - `SMTP_PORT` - SMTP port (compose default `1025`)
-- `SMTP_USER` / `SMTP_PASSWORD` - Optional SMTP auth
+- `SMTP_USER` / `SMTP_PASSWORD` - Optional SMTP auth. With credentials on any port other than `465` (implicit TLS) the connection must upgrade via STARTTLS (`requireTLS`); credentials are never sent in clear text. Unauthenticated relays skip STARTTLS only in development / test (MailHog); elsewhere STARTTLS is used when the server offers it.
 - `EMAIL_FROM` - Envelope From address (default `noreply@localhost`)
 - `EMAIL_COMPANY_NAME` - Brand name in email header/footer (falls back to `BILLING_ISSUER_NAME`)
 - `EMAIL_COMPANY_ADDRESS_LINE1` - Footer address (falls back to `BILLING_ISSUER_ADDRESS_LINE1`)
@@ -124,15 +124,15 @@ Transactional identity email via BullMQ (`email-deliver`). See [Email notificati
 
 ### CORS Configuration
 
-- `CORS_ORIGIN` - Allowed CORS origins (comma-separated list)
-  - Production: **Required** Set to allow specific origins (CORS disabled if not set)
-  - Development: Optional - Defaults to `*` (all origins allowed)
+- `CORS_ORIGIN` - Allowed CORS origins (comma-separated list). Responses to listed origins allow credentials (needed for the `HttpOnly` refresh-token cookie); the CORS preflight accepts `X-CSRF-Token` and `X-Session-Transport`.
+  - Production (and any run without `NODE_ENV=development` / `test`): **Required** Set to allow specific origins (CORS disabled if not set)
+  - Development / test: Optional - Defaults to the local dev servers (`http://localhost` and `http://127.0.0.1` on ports 4100-4103, 4200-4202, 4300, 4301, 4400, 4500) plus any other loopback origin (desktop consoles), with credentials. A literal `*` still allows every origin, but without credentials (cookie sessions then do not work).
 - `WEBSOCKET_CORS_ORIGIN` - Socket.IO / VNC Origin allowlist (comma-separated)
   - Resolution: `WEBSOCKET_CORS_ORIGIN` → `CORS_ORIGIN` → `*` (Socket.IO). VNC uses the same chain without defaulting to `*` (production fail-closed when both unset).
 
 ### Rate Limiting
 
-- `RATE_LIMIT_ENABLED` - Enable/disable rate limiting (default: `true` in production, `false` in development)
+- `RATE_LIMIT_ENABLED` - Enable/disable rate limiting (default: `false` only when `NODE_ENV` is `development` / `test`, otherwise `true`, including an unset `NODE_ENV`)
 - `RATE_LIMIT_TTL` - Time window in seconds (default: `60`)
 - `RATE_LIMIT_LIMIT` - Maximum requests per window (default: `100`)
 
@@ -152,11 +152,17 @@ These variables apply to **stored client workspace URLs** (the agent-manager bas
 - `CLIENT_ENDPOINT_ALLOW_INTERNAL_HOST` - Set to `true` to allow private/loopback hostnames and literal private IPs in client endpoints, and to **skip DNS rebinding checks** (mirrors `CONFIG_ALLOW_INTERNAL_HOST` for `/config`; neither side uses a dedicated skip-DNS env var). Use only in trusted lab or air-gapped deployments.
 - `CLIENT_ENDPOINT_TLS_REJECT_UNAUTHORIZED` - Defaults to TLS certificate verification **on** for outbound HTTPS to client endpoints. Set to `false` **only in non-production** to allow self-signed certificates (disallowed when `NODE_ENV=production`).
 
+### Integration hosts (SSRF guardrails)
+
+Outbound requests to admin-configured integrations (CI/CD deployment connections for GitHub, GitLab and Jenkins, and Atlassian site connections) only reach **public** addresses: literal private / loopback IPs, `localhost`, `*.local` and hostnames that resolve to private or loopback addresses are rejected before every request. Redirects are never followed implicitly (a `3xx` counts as an error); only GitHub / GitLab job log downloads follow up to 3 redirects, each target checked again and credentials dropped when the origin changes. Upstream error bodies are not reflected beyond a short sanitized provider message (JSON `message` / `error` fields; plain text and HTML bodies are dropped).
+
+- `INTEGRATION_ALLOWED_INTERNAL_HOSTS` - Comma-separated lowercase hostnames (or literal IPs) of integrations that may live on private networks, for example a self-hosted Jenkins, GitLab, GitHub Enterprise or Confluence / Jira Server; `*` allows every host (default: unset, public addresses only).
+
 ### Server Provisioning
 
 - `HETZNER_API_TOKEN` - Hetzner Cloud API token (for server provisioning)
 - `DIGITALOCEAN_API_TOKEN` - DigitalOcean API token (for server provisioning)
-- `ENCRYPTION_KEY` - Encryption key for sensitive data (Atlassian tokens, webhook auth/signing secrets)
+- `ENCRYPTION_KEY` - Encryption key for sensitive data (Atlassian tokens, webhook auth/signing secrets), base64-encoded 32 bytes. **Required** unless `NODE_ENV` is `development` / `test` (the process exits at startup otherwise; only development / test fall back to a fixed development key). A stored value that cannot be decrypted (wrong key) now fails the read instead of reading as empty, so a key mistake can no longer wipe encrypted JSON settings on the next save.
 
 ### Atlassian import (external)
 
@@ -194,7 +200,7 @@ Optional runtime extensions for provisioning and context import. See [Dynamic pr
 - `PORT` - HTTP API / Socket.IO / VNC port (default: `3000`). Namespace default `socket/agents`; VNC path `/socket/vnc`; Engine.IO `/socket.io/`.
 - `WEBSOCKET_NAMESPACE` - Agents gateway namespace (default: `socket/agents`)
 - `WEBSOCKET_CORS_ORIGIN` - Socket.IO CORS origins (comma-separated). Falls back to `CORS_ORIGIN`, then `*` when unset.
-- `NODE_ENV` - Environment mode (`development` or `production`)
+- `NODE_ENV` - Environment mode (`development` or `production`; the container images set `production`, the local compose files override it with `${NODE_ENV:-development}`). Security relaxations (development encryption key, private / plain-HTTP webhook targets, Bull Board default user, disabled rate limiting, open origin checks, plain-HTTP OIDC providers, SMTP without STARTTLS) apply **only** when `NODE_ENV` is explicitly `development` or `test`; an unset or unknown value counts as production.
 - **Migration:** `WEBSOCKET_PORT` is removed; re-provision stacks that still expose a separate WebSocket port.
 
 ### Database Configuration
@@ -225,15 +231,15 @@ Provisioned managers receive `OIDC_ISSUER`, `OIDC_TOKEN_VALIDATION=OFFLINE` and 
 
 ### CORS Configuration
 
-- `CORS_ORIGIN` - Allowed CORS origins (comma-separated list)
-  - Production: **Required** Set to allow specific origins (CORS disabled if not set)
-  - Development: Optional - Defaults to `*` (all origins allowed)
+- `CORS_ORIGIN` - Allowed CORS origins (comma-separated list). Responses to listed origins allow credentials (needed for the `HttpOnly` refresh-token cookie); the CORS preflight accepts `X-CSRF-Token` and `X-Session-Transport`.
+  - Production (and any run without `NODE_ENV=development` / `test`): **Required** Set to allow specific origins (CORS disabled if not set)
+  - Development / test: Optional - Defaults to the local dev servers (`http://localhost` and `http://127.0.0.1` on ports 4100-4103, 4200-4202, 4300, 4301, 4400, 4500) plus any other loopback origin (desktop consoles), with credentials. A literal `*` still allows every origin, but without credentials (cookie sessions then do not work).
 - `WEBSOCKET_CORS_ORIGIN` - Socket.IO / VNC Origin allowlist (comma-separated)
   - Resolution: `WEBSOCKET_CORS_ORIGIN` → `CORS_ORIGIN` → `*` (Socket.IO). VNC uses the same chain without defaulting to `*` (production fail-closed when both unset).
 
 ### Rate Limiting
 
-- `RATE_LIMIT_ENABLED` - Enable/disable rate limiting (default: `true` in production, `false` in development)
+- `RATE_LIMIT_ENABLED` - Enable/disable rate limiting (default: `false` only when `NODE_ENV` is `development` / `test`, otherwise `true`, including an unset `NODE_ENV`)
 - `RATE_LIMIT_TTL` - Time window in seconds (default: `60`)
 - `RATE_LIMIT_LIMIT` - Maximum requests per window (default: `100`)
 
@@ -253,6 +259,19 @@ Provisioned managers receive `OIDC_ISSUER`, `OIDC_TOKEN_VALIDATION=OFFLINE` and 
 
 - `GIT_PRIVATE_KEY` - SSH private key (PEM or OpenSSH format, no passphrase)
 
+**Credential scope:** the workspace-wide credentials (`GIT_TOKEN` / `GIT_PASSWORD` / `GIT_PRIVATE_KEY`) are only used for repositories with the same scheme, host and port as `GIT_REPOSITORY_URL`. An environment created with a `gitRepositoryUrl` on another host is cloned without credentials (Git fails instead of prompting, so only public repositories can be cloned) and its worker does not receive these variables; add per-agent credentials through the environment variables of that agent for later pushes and pulls. Without `GIT_REPOSITORY_URL` the workspace credentials only apply to environments without their own `gitRepositoryUrl`. A per-request `gitRepositoryUrl` must be `https://host/path`, `ssh://[user@]host[:port]/path` or `user@host:path` without embedded passwords / tokens, whitespace or option-like hosts and paths (`400` otherwise). Credential values containing whitespace or control characters are rejected for `.netrc` (`400`).
+
+### Agent worker limits
+
+- `AGENT_CONTAINER_PIDS_LIMIT` - Process limit (`PidsLimit`) of agent worker containers (default: `4096`; `0` = unlimited).
+- `AGENT_CONTAINER_MEMORY_BYTES` - Memory limit of agent worker containers in bytes (default: unset = unlimited).
+- `AGENT_CONTAINER_NANO_CPUS` - CPU limit of agent worker containers in units of 10^-9 CPUs, e.g. `2000000000` for two CPUs (default: unset = unlimited).
+- `AGENT_CONTAINER_NO_NEW_PRIVILEGES` - `false` drops `no-new-privileges` from worker containers, only for custom images whose agents rely on setuid tools such as `sudo` (default: `true`).
+- `AGENT_EXEC_MAX_OUTPUT_BYTES` - Maximum output the manager buffers from one command it runs inside a worker (`docker exec`); larger output fails the call and the exec stream is dropped (default: `16777216`, 16 MiB).
+- `AGENT_EXEC_TIMEOUT_MS` - Default timeout of commands the manager runs inside a worker (default: `900000`, 15 minutes). Git clones (60 minutes), Git push / pull / fetch (30 minutes) and verifier commands (their requested timeout) use their own limits.
+
+Limits are applied when a worker is created; existing workers receive missing settings on their next recreate (for example after an environment variable change that recreates the container). See [Container image security](../security/container-images.md#agent-worker-hardening).
+
 ### OpenCode Agent Configuration
 
 - `OPENCODE_AGENT_DOCKER_IMAGE` - Primary worker image (default: `ghcr.io/forepath/agenstra-manager-worker:latest`)
@@ -267,7 +286,7 @@ Provisioned managers receive `OIDC_ISSUER`, `OIDC_TOKEN_VALIDATION=OFFLINE` and 
 
 - `AGENT_CONTEXT_MCP_MANAGER_URL` - Manager base URL (including `/api`) as reachable **from worker containers**, e.g. `http://agent-manager-api:3000/api` on the `AGENT_DOCKER_NETWORK` bridge (default: empty = context MCP disabled, ticket / knowledge context stays inlined into prompts).
 - `AGENT_CONTEXT_MCP_ENABLED` - `false` forces the inline prompt context even when a URL is set (default: enabled when the URL is set).
-- `AGENT_CONTEXT_TOKEN_SECRET` - HMAC secret for per-agent context tokens (default: falls back to `ENCRYPTION_KEY`; without either the context MCP stays disabled). Rotating it invalidates tokens until the next OpenCode config sync.
+- `AGENT_CONTEXT_TOKEN_SECRET` - HMAC secret for per-agent context tokens. **Required in production** (unset or unknown `NODE_ENV`) for the context MCP: at least 32 characters (the manager refuses to start with a shorter value), e.g. `openssl rand -base64 48`. Without it the context MCP stays disabled and context is inlined into prompts. Only `NODE_ENV=development` / `test` fall back to `ENCRYPTION_KEY`. Rotating it invalidates tokens until the next OpenCode config sync.
 
 See [Agent Context MCP](../ai-agents/context-mcp.md).
 
@@ -362,16 +381,20 @@ When `CONFIG` is set, the frontend server fetches and validates the remote JSON 
 
 ### Content Security Policy (Express)
 
-- `CSP_ENFORCE` - When `true`, sends enforcing `Content-Security-Policy`. Otherwise sends `Content-Security-Policy-Report-Only` (default).
+Every frontend server (consoles, landings, docs, including prerendered files of the delegating front) sends the same security headers. The policy uses a **per-response nonce** for scripts: the server injects `nonce="<nonce>"` into every `<script>` of the served HTML (inline theme script, Google Tag Manager snippet, import map, runtime config, SSR event replay) and `ngCspNonce="<nonce>"` on `<app-root>`, so Angular applies the nonce to the styles and scripts it adds. Cached HTML never contains a nonce; HTML responses are `Cache-Control: private, max-age=0, must-revalidate`, and a `304` omits the CSP header so the browser keeps the policy that matches its cached copy.
+
+- `CSP_ENFORCE` - Enforcing `Content-Security-Policy` by default. Set `false` (or `0` / `off` / `no`) to send `Content-Security-Policy-Report-Only` instead while validating a deployment.
+- `CSP_ALLOW_UNSAFE_EVAL` - When `true`, adds `'unsafe-eval'` to `script-src` (escape hatch for third-party tags that evaluate strings, for example Google Tag Manager custom JavaScript variables). Default: off; Monaco and Mermaid do not need it.
 - `CSP_DEFAULT_SRC_EXTRA` - Extra origins appended to `default-src` after `'self'` (same URL list rules as `CSP_CONNECT_SRC_EXTRA`). Use when a resource type has no more specific directive and must load from another origin.
 - `CSP_BASE_URI_EXTRA` - Extra origins appended to `base-uri` after `'self'` (same URL list rules). Restricts which URLs may appear in a document’s `<base href>`.
-- **`connect-src` behavior** The policy always allows `'self'`, `https:`, and `wss:`. Outside production it also allows the `http:` and `ws:` **scheme keywords** (any host on those schemes). In **production**, unencrypted `http` / `ws` endpoints are **not** allowed unless you add their **origins** via `CSP_CONNECT_SRC_EXTRA`.
-- `CSP_CONNECT_SRC_EXTRA` - Extra `connect-src` entries: comma- or space-separated full URLs; each is normalized to an **origin** (`http`, `https`, `ws`, and `wss` accepted). **Required in production** for APIs on plain HTTP (for example `http://host.docker.internal:3100`). Example: `CSP_CONNECT_SRC_EXTRA=http://host.docker.internal:3100`
-- **`script-src` behavior** Default is `'self' 'unsafe-inline' 'unsafe-eval'` (Monaco and similar tooling). Third-party scripts are **not** allowed unless you add origins with `CSP_SCRIPT_SRC_EXTRA`. **Note:** `connect-src` already includes the `https:` scheme keyword, so HTTPS `fetch` / XHR to analytics hosts does not require `CSP_CONNECT_SRC_EXTRA`; loading tag-manager **JavaScript** (for example `gtm.js`) does require `CSP_SCRIPT_SRC_EXTRA` when CSP is enforced.
-- `CSP_SCRIPT_SRC_EXTRA` - Same URL list format as `CSP_CONNECT_SRC_EXTRA`; each URL is normalized to an origin and appended to `script-src`. Example (Google Tag Manager): `CSP_SCRIPT_SRC_EXTRA=https://www.googletagmanager.com`
-- **`worker-src` / `style-src` / `img-src` / `font-src`** Defaults are `worker-src 'self' blob:`, `style-src 'self' 'unsafe-inline'`, `img-src 'self' data:`, `font-src 'self' data:`. Append third-party origins with the matching `CSP_*_SRC_EXTRA` variable (same URL list rules as above).
-- `CSP_WORKER_SRC_EXTRA`, `CSP_STYLE_SRC_EXTRA`, `CSP_IMG_SRC_EXTRA`, `CSP_FONT_SRC_EXTRA` - Extra origins for those directives. Example (Google Fonts CSS + files): `CSP_STYLE_SRC_EXTRA=https://fonts.googleapis.com` and `CSP_FONT_SRC_EXTRA=https://fonts.gstatic.com`
+- **`connect-src` behavior** `'self'`, the origins of **every URL in the runtime `CONFIG`** (REST API, WebSocket endpoints, OIDC issuer, …; refreshed whenever the server fetches `CONFIG`), the script hosts (`CSP_SCRIPT_SRC_EXTRA` and built-in third parties), and `CSP_CONNECT_SRC_EXTRA`. Every `http(s)` origin also gets its `ws(s)` counterpart (and vice versa) for Socket.IO. There is **no** blanket `https:` / `wss:` any more. With `NODE_ENV=development` or `test` the scheme keywords `http:`, `https:`, `ws:` and `wss:` are added.
+- `CSP_CONNECT_SRC_EXTRA` - Extra `connect-src` entries: comma- or space-separated full URLs; each is normalized to an **origin** (`http`, `https`, `ws`, and `wss` accepted). **Required** for API / WebSocket / identity origins the browser calls when they are not in the runtime `CONFIG` (for example builds that use the baked-in environment). Example: `CSP_CONNECT_SRC_EXTRA=http://host.docker.internal:3100`
+- **`script-src` behavior** `'self' 'nonce-<per response>' 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc='` plus third-party hosts. No `'unsafe-inline'` and no `'unsafe-eval'`. The hash allows exactly the `onload="this.media='all'"` handler of Angular's inline critical CSS. Landings additionally allow Google Tag Manager (`https://www.googletagmanager.com`, `https://analytics.forepath.io`) and Cloudflare Turnstile (`https://challenges.cloudflare.com`); the docs allow Google Tag Manager.
+- `CSP_SCRIPT_SRC_EXTRA` - Same URL list format as `CSP_CONNECT_SRC_EXTRA`; each URL is normalized to an origin and appended to `script-src` **and** `connect-src`. Example (Google Tag Manager on a console): `CSP_SCRIPT_SRC_EXTRA=https://www.googletagmanager.com https://analytics.forepath.io`
+- **`worker-src` / `style-src` / `img-src` / `font-src` / `frame-src`** Defaults are `worker-src 'self' blob:`, `style-src 'self' 'unsafe-inline'` (Angular component styles and Bootstrap), `img-src 'self' data: blob:`, `font-src 'self' data:`, `frame-src 'self' blob:` (PDF previews). `object-src` is `'none'`. Append third-party origins with the matching `CSP_*_SRC_EXTRA` variable (same URL list rules as above).
+- `CSP_WORKER_SRC_EXTRA`, `CSP_STYLE_SRC_EXTRA`, `CSP_IMG_SRC_EXTRA`, `CSP_FONT_SRC_EXTRA`, `CSP_FRAME_SRC_EXTRA` - Extra origins for those directives. Example (Google Fonts CSS + files): `CSP_STYLE_SRC_EXTRA=https://fonts.googleapis.com` and `CSP_FONT_SRC_EXTRA=https://fonts.gstatic.com`
 - **`frame-ancestors`** Default is `'none'` (not set). **`CSP_FRAME_ANCESTORS` overrides the entire source list** (space-separated CSP sources, for example `'self'` or `https://parent.example`); it is **not** merged with `'none'`. Values containing `;` or newlines are rejected and treated as `'none'`. When the resolved list is exactly `'self'`, the middleware sends `X-Frame-Options: SAMEORIGIN`; when it is `'none'`, it sends `X-Frame-Options: DENY`; for other lists it omits `X-Frame-Options` so `frame-ancestors` alone controls embedding.
+- Other headers: `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, and in production `Strict-Transport-Security` and `Cross-Origin-Resource-Policy: same-site`. `X-Powered-By` is disabled. Errors are answered as plain text without stack traces; a malformed `Host` header is rejected with `400`.
 
 ### API Configuration
 
@@ -405,7 +428,7 @@ Used by **backend agent controller**. See [Background jobs](./background-jobs.md
 | `QUEUE_WORKER_CONCURRENCY`                 | Worker concurrency                                                                                                   | `5`                                                                           |
 | `QUEUE_BULL_BOARD_ENABLED`                 | Enable Bull Board                                                                                                    | `true` in dev for `all`/`scheduler`                                           |
 | `QUEUE_BULL_BOARD_PATH`                    | Bull Board path                                                                                                      | `/admin/queues`                                                               |
-| `QUEUE_BULL_BOARD_USERNAME`                | Bull Board HTTP Basic user                                                                                           | `admin`                                                                       |
+| `QUEUE_BULL_BOARD_USERNAME`                | Bull Board HTTP Basic user                                                                                           | `admin` in development / test; **required** otherwise when Bull Board is on   |
 | `QUEUE_BULL_BOARD_PASSWORD`                | Bull Board HTTP Basic password                                                                                       | required; `bullmq` in local compose                                           |
 | `OPENCODE_PROVIDERS_REFRESH_INTERVAL_MS`   | models.dev catalog refresh interval                                                                                  | `86400000` (24h); `0` disables repeatable job                                 |
 | `OPENCODE_PROVIDERS_MODELS_DEV_URL`        | Catalog JSON URL                                                                                                     | `https://models.dev/api.json`                                                 |
@@ -435,6 +458,8 @@ Used by **agent controller** for list/typeahead search. See **[Search indexes](.
 | `SEARCH_REINDEX_INTERVAL` | Periodic reindex interval (`15m`, ms, …) | `15m`                               |
 
 Production: keep OpenSearch private; use TLS and secrets for credentials. Provisioned `agenstra-controller` stacks keep OpenSearch on the compose network only (no `OPENSEARCH_HOST_PORT` publish).
+
+The local development compose file binds the published Valkey, OpenSearch and MailHog ports (`VALKEY_HOST_PORT`, `OPENSEARCH_HOST_PORT`, `SMTP_HOST_PORT`, `MAILHOG_HOST_PORT`) to `127.0.0.1`, so they are reachable from the developer machine only and not from the LAN. Containers on the compose network keep using the service names (`valkey`, `opensearch`, `mailhog`).
 
 Scheduler interval variables (for example `AUTONOMOUS_TICKET_SCHEDULER_INTERVAL_MS`) configure **coordinator** repeat intervals in BullMQ.
 
@@ -492,15 +517,17 @@ Applies to **Backend Agent Controller** and **Backend Agent Manager**. See [Open
 
 ### Development
 
-- `NODE_ENV=development`
-- `CORS_ORIGIN=*` (all origins allowed)
+- `NODE_ENV=development` (must be set explicitly: an unset `NODE_ENV` gets the production defaults below)
+- `CORS_ORIGIN` unset: local dev servers and loopback origins allowed, with credentials
 - `RATE_LIMIT_ENABLED=false` (effectively unlimited)
 - `RATE_LIMIT_LIMIT=10000`
 
 ### Production
 
-- `NODE_ENV=production`
+- `NODE_ENV=production` (also applies when `NODE_ENV` is unset or has another value)
 - `CORS_ORIGIN` - **Required** (must be set, otherwise CORS disabled)
+- `ENCRYPTION_KEY` - **Required** (startup fails without it)
+- `QUEUE_BULL_BOARD_USERNAME` and `QUEUE_BULL_BOARD_PASSWORD` - **Required** when Bull Board is enabled (startup fails otherwise)
 - `RATE_LIMIT_ENABLED=true` (default)
 - `RATE_LIMIT_LIMIT=100` (default)
 

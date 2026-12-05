@@ -21,6 +21,7 @@ import { NOTIFICATIONS_MODULE_OPTIONS } from '../constants/notification.constant
 import {
   CreateWebhookEndpointDto,
   PaginatedWebhookDeliveriesResponseDto,
+  RotateWebhookSigningSecretDto,
   UpdateWebhookEndpointDto,
   WebhookDeliveryResponseDto,
   WebhookEndpointResponseDto,
@@ -101,6 +102,19 @@ export class WebhookEndpointsController {
     this.assertAdmin(req);
 
     await this.webhookEndpointService.delete(id);
+  }
+
+  /** Returns the new signing secret once; the previous one keeps signing deliveries during the overlap window. */
+  @Post(':id/rotate-secret')
+  @HttpCode(HttpStatus.OK)
+  async rotateSecret(
+    @Req() req: Request,
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Body() dto: RotateWebhookSigningSecretDto,
+  ): Promise<WebhookEndpointResponseDto> {
+    this.assertAdmin(req);
+
+    return await this.webhookEndpointService.rotateSigningSecret(id, dto?.overlapHours);
   }
 
   @Post(':id/test')

@@ -157,6 +157,17 @@ describe('ClientsRepository', () => {
     });
   });
 
+  describe('findAllEndpoints', () => {
+    it('should return id and endpoint of every client', async () => {
+      mockTypeOrmRepository.find.mockResolvedValue([{ id: 'id-1', endpoint: 'https://a.example.com' }]);
+
+      const result = await repository.findAllEndpoints();
+
+      expect(result).toEqual([{ id: 'id-1', endpoint: 'https://a.example.com' }]);
+      expect(mockTypeOrmRepository.find).toHaveBeenCalledWith({ select: { id: true, endpoint: true } });
+    });
+  });
+
   describe('findIdsByCreatorId', () => {
     it('should return client IDs where user is creator', async () => {
       mockTypeOrmRepository.find.mockResolvedValue([{ id: 'client-a' }, { id: 'client-b' }]);

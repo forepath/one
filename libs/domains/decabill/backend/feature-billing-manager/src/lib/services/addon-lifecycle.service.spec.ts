@@ -390,7 +390,7 @@ describe('AddonLifecycleService', () => {
         'root',
         'private-key',
         expect.stringContaining("install 'secret'"),
-        { commandTimeoutMs: 120000 },
+        { commandTimeoutMs: 120000, subscriptionItemId: expect.any(String) },
       );
       expect(activated).toHaveLength(1);
       expect(activated[0].status).toBe('active');
@@ -429,6 +429,7 @@ describe('AddonLifecycleService', () => {
 
       expect(sshExecutor.exec).toHaveBeenCalledWith(expect.any(String), 22, 'root', 'private-key', expect.any(String), {
         commandTimeoutMs: 5000,
+        subscriptionItemId: expect.any(String),
       });
     });
 
@@ -525,7 +526,7 @@ describe('AddonLifecycleService', () => {
         'root',
         'private-key',
         expect.stringContaining("remove 'secret'"),
-        { commandTimeoutMs: 120000 },
+        { commandTimeoutMs: 120000, subscriptionItemId: 'item-1' },
       );
       expect(deactivated[0].status).toBe('inactive');
       expect(row.configSnapshot).toEqual({});

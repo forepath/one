@@ -49,15 +49,16 @@ MTLS_SERVER_CERT_FILE=/run/secrets/server.crt
 MTLS_SERVER_KEY_FILE=/run/secrets/server.key
 ```
 
-| Variable                                            | Required | Description                                                                                                                                         |
-| --------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MTLS_CA_CERT` / `MTLS_CA_CERT_FILE`                | yes      | Trusted client CA bundle (PEM). A self-signed client certificate without the CA flag can be listed to pin exactly that certificate.                 |
-| `MTLS_ALLOWED_FINGERPRINTS`                         | no       | Comma-separated SHA-256 fingerprints (hex, colons optional). When this or `MTLS_ALLOWED_SUBJECTS` is set, a certificate must match one of the lists |
-| `MTLS_ALLOWED_SUBJECTS`                             | no       | Comma-separated subject common names (`CN`)                                                                                                         |
-| `MTLS_REVOKED_FINGERPRINTS`                         | no       | Comma-separated SHA-256 fingerprints that are always rejected (revocation without a CRL)                                                            |
-| `MTLS_ASSERTION_MAX_LIFETIME`                       | no       | Maximum lifetime of a certificate assertion in seconds (default `300`, max `3600`)                                                                  |
-| `MTLS_ASSERTION_AUDIENCE`                           | no       | When set, certificate assertions must carry this `aud`                                                                                              |
-| `MTLS_SERVER_CERT[_FILE]`, `MTLS_SERVER_KEY[_FILE]` | no       | Serve HTTPS and request client certificates in the TLS handshake. Unset: plain HTTP (TLS terminated by a reverse proxy)                             |
+| Variable                                            | Required | Description                                                                                                                                              |
+| --------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MTLS_CA_CERT` / `MTLS_CA_CERT_FILE`                | yes      | Trusted client CA bundle (PEM). A self-signed client certificate without the CA flag can be listed to pin exactly that certificate.                      |
+| `MTLS_ALLOWED_FINGERPRINTS`                         | no       | Comma-separated SHA-256 fingerprints (hex, colons optional). When this or `MTLS_ALLOWED_SUBJECTS` is set, a certificate must match one of the lists      |
+| `MTLS_ALLOWED_SUBJECTS`                             | no       | Comma-separated subject common names (`CN`)                                                                                                              |
+| `MTLS_REVOKED_FINGERPRINTS`                         | no       | Comma-separated SHA-256 fingerprints that are always rejected (revocation without a CRL)                                                                 |
+| `MTLS_ASSERTION_MAX_LIFETIME`                       | no       | Maximum lifetime of a certificate assertion in seconds (default `300`, max `3600`)                                                                       |
+| `MTLS_ASSERTION_AUDIENCE`                           | prod     | Required `aud` of certificate assertions (the API's public origin). Mandatory when `NODE_ENV` is unset or `production`                                   |
+| `MTLS_ASSERTION_SINGLE_USE`                         | no       | `true`: every assertion `jti` is accepted once (in-process replay cache). Leave off for the browser consoles, which reuse an assertion while it is valid |
+| `MTLS_SERVER_CERT[_FILE]`, `MTLS_SERVER_KEY[_FILE]` | no       | Serve HTTPS and request client certificates in the TLS handshake. Unset: plain HTTP (TLS terminated by a reverse proxy)                                  |
 
 The API refuses to start when `MTLS_CA_CERT` is missing or invalid. `mtls` is never inferred: it must be selected explicitly.
 
@@ -174,6 +175,7 @@ Agent console runtime config (public SPA client, Authorization Code + PKCE):
 - An existing local account is linked by email only when the email is trusted — `email_verified: true`, or no claim at all and `OIDC_TRUST_EMAIL=true` / `SAML_TRUST_EMAIL=true` (only set this when the IdP controls the addresses) — and the account is not linked to another identity yet. Untrusted emails are neither linked nor stored: the account gets a non-routable `…@external.invalid` placeholder, so nobody can claim an address (for example to be added to a workspace by email).
 - In production `OIDC_AUDIENCE` or `OIDC_AUTHORIZED_PARTIES` is required (boot fails otherwise; `OIDC_ALLOW_UNRESTRICTED_AUDIENCE=true` opts out) and provider URLs must use https (`OIDC_ALLOW_INSECURE_HTTP=true` opts out). ID tokens are rejected as bearer tokens (`typ`, `at_hash` / `c_hash`).
 - Provisioned OIDC consoles need a dedicated public console client (`oidc.frontendClientId`, different from `oidc.clientId`) or an `oidc.audience`, so the console API never accepts tokens of the API's own service client. Provisioned managers validate OFFLINE against the controller's client and never receive its secret.
+- Email binding can be limited to domains you control: `OIDC_LINK_EMAIL_DOMAINS` / `SAML_LINK_EMAIL_DOMAINS` (comma-separated, case-insensitive). When set, an existing unlinked account is only bound when its email domain is listed; otherwise the sign-in is refused with `This email address is already in use by another account.` New accounts still follow the auto-provisioning rules below. At startup the API warns once when email binding is active, no allowlist is set and the issuer lets anyone register (Microsoft `common` / `organizations` / `consumers`, Google, Apple, GitHub).
 - New accounts are created on first sign-in in every tenant by default. With several tenants behind one IdP, set `EXTERNAL_AUTH_AUTO_PROVISION_TENANTS` (comma-separated tenant ids, or `none`) so IdP users cannot claim an empty tenant; elsewhere only existing or linkable accounts can sign in. The first user of a tenant becomes admin atomically (concurrent first sign-ins cannot both become admin).
 - SAML single logout (SLO) is not implemented: signing out at the IdP does not end an existing console session; use `POST /auth/logout` (or invalidate all sessions of the user).
 - Console sessions are bound to the method that issued them: after switching between `users` and `saml`, existing sessions of the other method are rejected.
@@ -190,7 +192,7 @@ SAML 2.0 single sign-on. The API is the SAML service provider; after a validated
 AUTHENTICATION_METHOD=saml
 SAML_IDP_SSO_URL=https://idp.example.com/sso          # HTTP-Redirect binding
 SAML_IDP_CERT="-----BEGIN CERTIFICATE-----..."        # PEM or bare base64; several allowed
-SAML_IDP_ISSUER=https://idp.example.com/entity        # recommended: pin the IdP entity id
+SAML_IDP_ISSUER=https://idp.example.com/entity        # required in production: pin the IdP entity id
 SAML_SP_ENTITY_ID=https://console.example.com         # default: origin of SAML_SP_ACS_URL
 SAML_SP_ACS_URL=https://console.example.com/api/auth/saml/acs
 SAML_FRONTEND_CALLBACK_URL=https://console.example.com/login/saml/callback
@@ -412,7 +414,7 @@ Admins can create or re-address accounts without the emailed code flow, e.g. for
 3. System checks if email is confirmed
 4. System checks if the account is locked (`locked_at` must be null)
 5. If valid, JWT token is issued
-6. Token is stored in localStorage and included in subsequent requests
+6. The console keeps the access token in memory only (never in web storage) and sends it as `Authorization: Bearer` on API requests and Socket.IO handshakes; see [Console session in the browser](#console-session-in-the-browser)
 
 When credentials are valid but the email is not confirmed yet, login returns `401` with code `EMAIL_NOT_CONFIRMED` and the frontend redirects to `/confirm-email` with the email pre-filled.
 
@@ -528,23 +530,109 @@ Admins can manage users via the user management interface or API:
 
 ### Token Security
 
-- JWT tokens expire after 7 days
-- Tokens are stored securely in localStorage
+- Interactive access tokens expire after 15 minutes and are renewed through the refresh session (see [Session model](#session-model-users-and-saml-modes))
+- The console never stores session tokens in web storage (see [Console session in the browser](#console-session-in-the-browser))
 - Tokens include user ID, email, role, and a token version (`tv`) claim
 - Each authenticated request in **users** mode verifies the user still exists, is not locked (`locked_at` null), and that the JWT token version matches the user's `token_version` in the database
 - **Logout** (`POST /api/auth/logout`) revokes the current JWT session by default; optional `invalidateAllSessions: true` bumps `token_version` and ends every session
-- **Password change** increments `token_version` and returns a new JWT for the current browser; all other sessions are invalidated on their next request
-- **Password reset** and **admin password updates** increment `token_version`; affected users must log in again
+- **Password change** increments `token_version`, ends every other session and every app session and re-issues the current session; personal access tokens stay valid
+- **Password reset** and **admin lock** end every session, app session and personal access token; **admin password updates** end sessions and app sessions
 - In **oidc** mode, session lifecycle is managed by the IdP (the app backend does not issue console JWTs); with `OIDC_TOKEN_VALIDATION=ONLINE` revoked IdP sessions stop working immediately
 - In **saml** mode, the backend issues the same session JWT as users mode (`amr: ["saml"]`), so logout, token version and revocation apply
 - Each authenticated request in **oidc** / **saml** mode applies the same lock check against the local user row
-- The SPA registers an HTTP interceptor (`getUsersSessionInvalidationInterceptor`) that, in **users**, **saml** or **oidc** mode, dispatches logout on 401 with session-ending messages (locked account, invalid/expired token, etc.). In users / saml mode it also clears the stored JWT; in oidc mode existing logout effects end the IdP session and return the UI to the login flow
+- The SPA registers an HTTP interceptor (`getUsersSessionInvalidationInterceptor`) that, in **users**, **saml** or **oidc** mode, dispatches logout on 401 with session-ending messages (locked account, invalid/expired token, etc.). In users / saml mode it first refreshes the session once and retries the request (the access token may simply have expired), and only then ends the session in memory; in oidc mode existing logout effects end the IdP session and return the UI to the login flow
+
+### Session model (users and saml modes)
+
+Interactive sign-ins (password login, SAML code exchange) start a **session**: a row in `identity_refresh_sessions` whose id is the session id. Responses of `POST /api/auth/login`, `POST /api/auth/saml/token`, `POST /api/auth/refresh` and the routes that re-issue the session (change password, TOTP confirm / disable, email 2FA disable) carry:
+
+| Field                | Description                                                                                             |
+| -------------------- | ------------------------------------------------------------------------------------------------------- |
+| `access_token`       | HS256 JWT, 15 minutes, with `iss` / `aud` and `sid` (session id). Keep it in memory only                |
+| `expires_in`         | Access token lifetime in seconds (`900`)                                                                |
+| `csrf_token`         | Bound to the session; send it as `X-CSRF-Token` on `POST /api/auth/refresh` with the cookie transport   |
+| `refresh_token`      | Only with the body transport (request header `X-Session-Transport: body`, used by the desktop consoles) |
+| `refresh_expires_in` | Body transport only: seconds until the session's absolute expiry                                        |
+| `user`, `message`    | As before (login / SAML / refresh return `user`; re-issuing routes return `message`)                    |
+
+**Refresh token transport**
+
+- **Cookie** (default): `Set-Cookie: __Host-fp_session=…; Path=/; Max-Age=<absolute remaining>; HttpOnly; Secure; SameSite=Strict`. On plain-HTTP hosts other than `localhost` / `127.0.0.1` (local stacks reached through a LAN address) the cookie is `fp_session` without `Secure` (`SameSite=None` falls back to `Lax` there); it is never used on HTTPS or when `NODE_ENV` is unset / `production` (behind a TLS-terminating proxy set `TRUST_PROXY` so the API sees HTTPS). Browsers must call the auth routes with credentials, and `CORS_ORIGIN` must list the console origins (CORS answers with credentials for an explicit origin list).
+- **Body** (`X-Session-Transport: body`): `refresh_token` in the response body, no cookie; the client keeps the token in OS-protected storage and sends it as `{ "refresh_token": "…" }` to `POST /api/auth/refresh`.
+
+**`POST /api/auth/refresh`** (public, 30 requests per minute per address) rotates the refresh token on every call (atomic compare-and-set):
+
+- Cookie transport: the request must carry an `Origin` from the CORS allowlist and the session's `X-CSRF-Token`, otherwise `403` with `code: CSRF_INVALID`.
+- The token rotated away last is accepted for another 30 seconds (parallel tabs): it returns a new access token without a new refresh token and without `Set-Cookie`. Presenting it later, after the grace window, is treated as theft: the whole session is revoked (`reuse`).
+- `401` with `code: SESSION_REFRESH_INVALID` (and the cookie cleared) when the token is unknown, expired, revoked or reused, or when the account may no longer sign in: deleted or locked user, other tenant, changed token version, password session after a switch to SAML (or the other way round).
+- Sessions slide by `SESSION_IDLE_TTL` (default 7 days) on every refresh and end at the latest `SESSION_ABSOLUTE_TTL` (default 30 days) after the sign-in.
+
+**What ends sessions**
+
+| Event                                                       | Refresh sessions + access tokens | Identity app sessions | Personal access tokens |
+| ----------------------------------------------------------- | -------------------------------- | --------------------- | ---------------------- |
+| Logout (`POST /api/auth/logout`)                            | current session only             | kept                  | kept                   |
+| Logout everywhere (`invalidateAllSessions: true`)           | all                              | all                   | all revoked            |
+| Password reset, admin lock                                  | all                              | all                   | all revoked            |
+| Password change (self-service or by an admin)               | all (current one re-issued)      | all                   | kept                   |
+| Authenticator / email 2FA change, admin authenticator reset | all (current one re-issued)      | kept                  | kept                   |
+
+Access tokens carry `sid`: once a session is revoked, its access tokens are refused at once on HTTP (revocation lookups are cached in-process for up to 30 seconds; revocations made by the same process apply immediately). WebSockets authenticate once at the handshake; interactive sockets are re-checked every `SOCKET_MACHINE_SESSION_REVALIDATE_MS` (default 60 s: user locked or deleted, token version, revoked `jti`, revoked session) and closed when the check fails. They are **not** closed merely because the 15-minute access token expired; the consoles reconnect with a fresh token.
+
+**Configuration**
+
+| Variable                   | Default                   | Description                                                                                                  |
+| -------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `JWT_SECRET`               | (required)                | HS256 key; at least 32 characters outside tests                                                              |
+| `JWT_ISSUER`               | `forepath`                | `iss` of app-signed JWTs (signed and required)                                                               |
+| `JWT_AUDIENCE`             | `agenstra`                | `aud` of app-signed JWTs (signed and required). Products sharing a `JWT_SECRET` must use different audiences |
+| `CSRF_SECRET`              | derived from `JWT_SECRET` | Key of the session CSRF tokens (at least 32 characters when set)                                             |
+| `SESSION_IDLE_TTL`         | `7d`                      | Sliding session lifetime (seconds or `s` / `m` / `h` / `d`)                                                  |
+| `SESSION_ABSOLUTE_TTL`     | `30d`                     | Maximum session lifetime from the sign-in                                                                    |
+| `SESSION_COOKIE_SAMESITE`  | `Strict`                  | `Strict`, `Lax` or `None` (cross-site deployments; requires HTTPS)                                           |
+| `APP_SESSION_ABSOLUTE_TTL` | `90d`                     | Maximum lifetime of an identity app session from its code exchange; refreshes never extend it                |
+
+Tokens issued before this session model (7-day JWTs without `iss` / `aud`) are rejected after the upgrade; users sign in again once.
+
+### Console session in the browser
+
+Applies to the **users** and **saml** modes (console and desktop console):
+
+- **Access token in memory only**: the short-lived access JWT (`expires_in`, 15 minutes) lives in the page's memory. It is never written to `localStorage` / `sessionStorage`; tokens left there by older versions are deleted on start
+- **Refresh token**: an `HttpOnly` cookie on the API host that scripts cannot read. Login, the SAML code exchange, password change, TOTP confirm / disable and logout are sent with credentials so the API can set or clear it. The desktop consoles cannot keep a cross-site cookie: they send `X-Session-Transport: body`, receive `refresh_token` in the response and keep it in OS-protected storage through the Electron preload
+- **Cross-site API**: browsers only send the `SameSite` refresh cookie when the console and the API are same-site (same scheme and registrable domain, e.g. `console.example.com` and `api.example.com`, or `localhost:4100` and `localhost:3100`). When the configured API is cross-site (a different registrable domain, a different scheme, or the local console containers calling `http://host.docker.internal:3100` from `http://localhost:4100`), the console uses the body transport instead and keeps the refresh token per tab in `sessionStorage` (`fp-session-refresh`): reloads of that tab stay signed in, new tabs sign in again. Unlike the cookie, scripts on the page can read that token, so same-site hosting is the recommended topology. Duplicated tabs hand rotated refresh tokens over through the `BroadcastChannel`
+- **CSRF token**: returned as `csrf_token` and kept in `localStorage` (`fp-session-csrf`). It is not a credential on its own (it only works together with the `HttpOnly` cookie), and new tabs and reloads need it to refresh the session. It is sent as `X-CSRF-Token` on `POST /api/auth/refresh` and logout
+- **Refresh**: about 30 seconds before the access token expires, the next request or socket (re)connect calls `POST /api/auth/refresh` once per tab; tabs serialize refreshes with a Web Lock and share new access tokens over a `BroadcastChannel`, so they do not all refresh at once. After a reload, one refresh restores the session from the cookie (only when a CSRF token hints at a session)
+- **Session end**: `401 SESSION_REFRESH_INVALID` (expired, revoked or reused refresh token) or `403 CSRF_INVALID` ends the session in every tab and returns to the login page. Logout in one tab logs out the other tabs too
+- **Login 2FA**: while the second factor is pending, the password stays in memory only; after a reload the user signs in again
+- **Step-up**: creating a personal access token asks for the current password and, when login 2FA is enrolled, a current code; disabling the authenticator app needs the current password and a code. In saml mode the API answers `401 STEP_UP_REQUIRED` when the session is older than 10 minutes, and the console offers to sign in again
 
 ### Email Confirmation
 
 - 6-character alphanumeric confirmation codes
 - Codes expire after use
 - Prevents unauthorized account creation
+
+### Brute-force protection
+
+In addition to the per-address rate limits (login, refresh, registration, email confirmation, password reset request and reset are limited per client address), every account has its own failure counters:
+
+- Password sign-in (and the current-password checks of authenticated actions), second factor (TOTP and email codes), password reset codes and email confirmation codes each lock after 5 consecutive failures: 1 minute, then 2, 4, … minutes, at most 1 hour. A success resets the counter; a password reset also resets the password counter. While locked, the API answers `429` with `code: AUTH_THROTTLED` and `retryAfterSeconds` without checking the credential
+- Unknown accounts, wrong passwords and external (OIDC / SAML) accounts all answer `Invalid email or password` after the same bcrypt work; locked and unconfirmed accounts are only reported after a correct password. Password reset requests answer the same way for every address and cost the same hashing work. Registration still answers `409` for an existing email (the console relies on it)
+- Password reset and second-factor emails: at most one per minute and five per hour per account; within the limit nothing new is sent and the code sent before stays valid
+- Authenticator codes are single use: the time step of the last accepted code is stored and the same or an older step is rejected
+- Email confirmation codes expire after 24 hours
+- Passwords are limited to 128 characters
+
+### Step-up for personal access tokens
+
+Creating a personal access token, or adding scopes to one, needs a fresh proof of the user:
+
+- **users** mode: `currentPassword` in the request body (missing: `401 STEP_UP_REQUIRED`), plus `code` when the account has a second factor (`401 STEP_UP_2FA_REQUIRED` with `method: email|totp`, an email code is sent like on login; wrong code: `401 STEP_UP_2FA_INVALID`)
+- **saml** mode: the sign-in of the current session must be younger than 10 minutes, otherwise `401 STEP_UP_REQUIRED` (`method: reauthenticate`): sign in again
+- **oidc** mode: no local step-up (the identity provider owns re-authentication)
+
+Disabling the authenticator needs the current code and the current password; disabling email 2FA needs the current password.
 
 ### Rate Limiting
 
@@ -562,22 +650,23 @@ Admins can manage users via the user management interface or API:
 - `POST /api/auth/confirm-email` - Confirm email with 6-character code
 - `POST /api/auth/request-password-reset` - Request password reset
 - `POST /api/auth/reset-password` - Reset password with code
-- `POST /api/auth/change-password` - Change password (authenticated; returns new JWT)
-- `POST /api/auth/logout` - Log out and invalidate all JWT sessions (users and saml auth)
+- `POST /api/auth/change-password` - Change password (authenticated; re-issues the session)
+- `POST /api/auth/refresh` - Rotate the refresh token, new access token (users and saml auth; cookie + `X-CSRF-Token`, or body transport)
+- `POST /api/auth/logout` - Log out: revokes the current session and clears the refresh cookie; `invalidateAllSessions: true` ends every session, app session and PAT (users and saml auth)
 
 ### SAML Endpoints (Public, saml mode only)
 
 - `GET /api/auth/saml/login` - Start sign-in (`code_challenge`, `redirect`); redirects to the IdP
 - `POST /api/auth/saml/acs` - Assertion Consumer Service; redirects to the console callback with a one-time code
-- `POST /api/auth/saml/token` - Redeem `{ code, codeVerifier }` for a session JWT
+- `POST /api/auth/saml/token` - Redeem `{ code, codeVerifier }` for a session (same response and refresh transport as login)
 - `GET /api/auth/saml/metadata` - SP metadata XML
 
 ### Personal Access Token Endpoints (Password session)
 
 - `GET /api/auth/token-scopes` - Grantable scopes for the current user
 - `GET /api/auth/tokens` - List own tokens
-- `POST /api/auth/tokens` - Create token (plaintext returned once)
-- `PATCH /api/auth/tokens/:id` - Update own token name and scopes (secret unchanged)
+- `POST /api/auth/tokens` - Create token (plaintext returned once; step-up required)
+- `PATCH /api/auth/tokens/:id` - Update own token name and scopes (secret unchanged; adding scopes needs a step-up)
 - `DELETE /api/auth/tokens/:id` - Revoke own token
 - `GET /api/users/:userId/tokens` - List tokens for a user (admin)
 - `DELETE /api/users/:userId/tokens/:tokenId` - Revoke a user's token (admin)

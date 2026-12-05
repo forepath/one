@@ -1,3 +1,4 @@
+import { PUBLIC_SUBMISSION_THROTTLE } from '../constants/public-throttle.constants';
 import { ContactRequestService } from '../services/contact-request.service';
 
 import { PublicContactRequestsController } from './public-contact-requests.controller';
@@ -24,5 +25,12 @@ describe('PublicContactRequestsController', () => {
 
     await expect(controller.submit(dto)).resolves.toEqual({ accepted: true, referenceId: '42' });
     expect(contactRequestService.submitContactRequest).toHaveBeenCalledWith(dto);
+  });
+
+  it('applies the stricter public submission rate limit', () => {
+    const handler = PublicContactRequestsController.prototype.submit;
+
+    expect(Reflect.getMetadata('THROTTLER:LIMITdefault', handler)).toBe(PUBLIC_SUBMISSION_THROTTLE.default.limit);
+    expect(Reflect.getMetadata('THROTTLER:TTLdefault', handler)).toBe(PUBLIC_SUBMISSION_THROTTLE.default.ttl);
   });
 });

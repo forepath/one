@@ -7,7 +7,7 @@ import {
   OidcClientCredentialsService,
   UserRole,
 } from '@forepath/identity/backend';
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
 // Test-only PKI builder of the identity domain.
@@ -71,6 +71,7 @@ describe('ClientsService', () => {
     findByName: jest.fn(),
     findAll: jest.fn(),
     findAllIds: jest.fn(),
+    findAllEndpoints: jest.fn().mockResolvedValue([]),
     findIdsByCreatorId: jest.fn(),
     findAllFiltered: jest.fn(),
     findByIdsOrdered: jest.fn(),
@@ -473,6 +474,38 @@ describe('ClientsService', () => {
     });
   });
 
+  describe('sharedManagerWorkspaceCount', () => {
+    it('counts other workspaces on the same agent-manager for administrative viewers', async () => {
+      mockRepository.findAll.mockResolvedValue([mockClient]);
+      mockRepository.findAllEndpoints.mockResolvedValueOnce([
+        { id: mockClient.id, endpoint: mockClient.endpoint },
+        { id: 'other-1', endpoint: 'HTTPS://example.com/api/' },
+        { id: 'other-2', endpoint: 'https://another.example.com' },
+      ]);
+      mockProvisioningReferencesRepository.findByClientId.mockResolvedValue(null);
+
+      const [dto] = await service.findAll(10, 0, undefined, undefined, true);
+
+      expect(dto.sharedManagerWorkspaceCount).toBe(1);
+    });
+
+    it('omits the count for regular users', async () => {
+      const ownClient: ClientEntity = { ...mockClient, userId: 'user-1' };
+
+      mockRepository.findAll.mockResolvedValue([ownClient]);
+      mockRepository.findById.mockResolvedValue(ownClient);
+      mockClientUsersRepository.findByUserId.mockResolvedValue([]);
+      mockClientUsersRepository.findUserClientAccess.mockResolvedValue(null);
+      clientAgentProxyService.getClientConfig.mockResolvedValue(undefined);
+      mockProvisioningReferencesRepository.findByClientId.mockResolvedValue(null);
+
+      const [dto] = await service.findAll(10, 0, 'user-1', UserRole.USER, false);
+
+      expect(dto.sharedManagerWorkspaceCount).toBeUndefined();
+      expect(mockRepository.findAllEndpoints).not.toHaveBeenCalled();
+    });
+  });
+
   describe('findAll', () => {
     it('should return array of clients with config and isAutoProvisioned set correctly', async () => {
       const clients = [mockClient];
@@ -583,6 +616,18 @@ describe('ClientsService', () => {
   });
 
   describe('findOne', () => {
+    it('fails closed when neither API key authentication nor a user principal is present', async () => {
+      mockRepository.findByIdOrThrow.mockResolvedValue(mockClient);
+      mockRepository.findById.mockResolvedValue(mockClient);
+
+      await expect(service.findOne('test-uuid')).rejects.toThrow(ForbiddenException);
+      await expect(service.findOne('test-uuid', 'user-1')).rejects.toThrow(ForbiddenException);
+      await expect(service.update('test-uuid', { name: 'Renamed' })).rejects.toThrow(ForbiddenException);
+      await expect(service.remove('test-uuid')).rejects.toThrow(ForbiddenException);
+      expect(repository.update).not.toHaveBeenCalled();
+      expect(repository.delete).not.toHaveBeenCalled();
+    });
+
     it('should return client by id with config and isAutoProvisioned set correctly', async () => {
       const mockConfig: ConfigResponseDto = {
         gitRepositoryUrl: 'https://github.com/user/repo.git',
@@ -680,16 +725,102 @@ describe('ClientsService', () => {
     it('should update endpoint', async () => {
       const updateDto: UpdateClientDto = {
         endpoint: 'https://new-example.com/api',
+        apiKey: 're-entered-key',
       };
       const updatedClient = { ...mockClient, endpoint: updateDto.endpoint };
 
       mockRepository.findByIdOrThrow.mockResolvedValue(mockClient);
       mockRepository.findByName.mockResolvedValue(null);
+      mockRepository.findById.mockResolvedValue(mockClient);
       repository.update.mockResolvedValue(updatedClient);
 
       const result = await service.update('test-uuid', updateDto, undefined, undefined, true);
 
       expect(result.endpoint).toBe(updateDto.endpoint);
+      expect(repository.update).toHaveBeenCalledWith(
+        'test-uuid',
+        expect.objectContaining({ endpoint: 'https://new-example.com/api', apiKey: 're-entered-key' }),
+      );
+    });
+
+    describe('credential re-entry on target changes', () => {
+      const arrangeBefore = (before: ClientEntity) => {
+        mockRepository.findByIdOrThrow.mockResolvedValue(before);
+        mockRepository.findByName.mockResolvedValue(null);
+        mockRepository.findById.mockResolvedValue(before);
+        repository.update.mockImplementation(async (_id, data) => ({ ...before, ...data }) as ClientEntity);
+      };
+
+      it('rejects an endpoint change of an API key workspace without a new API key', async () => {
+        arrangeBefore(mockClient);
+
+        await expect(
+          service.update('test-uuid', { endpoint: 'https://attacker.example.net' }, undefined, undefined, true),
+        ).rejects.toThrow(
+          'The API key must be re-entered when the endpoint or authentication type of a workspace changes',
+        );
+        expect(repository.update).not.toHaveBeenCalled();
+      });
+
+      it('treats a cosmetically different endpoint as unchanged', async () => {
+        arrangeBefore(mockClient);
+
+        await service.update('test-uuid', { endpoint: 'HTTPS://Example.com/api/' }, undefined, undefined, true);
+
+        expect(repository.update).toHaveBeenCalled();
+      });
+
+      it('rejects an endpoint change of an OIDC workspace without the client credentials', async () => {
+        arrangeBefore(mockOidcClient);
+
+        await expect(
+          service.update('oidc-client-uuid', { endpoint: 'https://attacker.example.net' }, undefined, undefined, true),
+        ).rejects.toThrow(BadRequestException);
+        expect(repository.update).not.toHaveBeenCalled();
+      });
+
+      it('rejects an OIDC issuer change without the client credentials', async () => {
+        arrangeBefore(mockOidcClient);
+
+        await expect(
+          service.update(
+            'oidc-client-uuid',
+            { oidcIssuer: 'https://other-idp.example.org/realms/x' },
+            undefined,
+            undefined,
+            true,
+          ),
+        ).rejects.toThrow(/OIDC client ID and client secret must be re-entered/);
+      });
+
+      it('rejects an endpoint change of an mTLS workspace without the key material', async () => {
+        const pki = createTestPki();
+
+        arrangeBefore({
+          ...mockClient,
+          authenticationType: AuthenticationType.MTLS,
+          mtlsCertificate: pki.client.pem,
+          mtlsPrivateKey: pki.client.privateKeyPem,
+        } as ClientEntity);
+
+        await expect(
+          service.update('test-uuid', { endpoint: 'https://attacker.example.net' }, undefined, undefined, true),
+        ).rejects.toThrow(/client certificate and private key must be re-entered/);
+      });
+
+      it('requires a new API key when switching to API key authentication', async () => {
+        arrangeBefore(mockOidcClient);
+
+        await expect(
+          service.update(
+            'oidc-client-uuid',
+            { authenticationType: AuthenticationType.API_KEY },
+            undefined,
+            undefined,
+            true,
+          ),
+        ).rejects.toThrow(/API key must be re-entered/);
+      });
     });
 
     it('should update authentication type to OIDC with credentials', async () => {
@@ -727,7 +858,7 @@ describe('ClientsService', () => {
       await expect(service.update('test-uuid', updateDto, undefined, undefined, true)).rejects.toThrow(
         BadRequestException,
       );
-      await expect(service.update('test-uuid', updateDto)).rejects.toThrow(
+      await expect(service.update('test-uuid', updateDto, undefined, undefined, true)).rejects.toThrow(
         'OIDC client ID and client secret are required when changing authentication type to OIDC',
       );
     });
@@ -772,7 +903,11 @@ describe('ClientsService', () => {
 
       await service.update(
         'oidc-client-uuid',
-        { oidcIssuer: 'https://other-idp.example.org/realms/x' },
+        {
+          oidcIssuer: 'https://other-idp.example.org/realms/x',
+          oidcClientId: 'oidc-client-id',
+          oidcClientSecret: 'oidc-client-secret',
+        },
         undefined,
         undefined,
         true,

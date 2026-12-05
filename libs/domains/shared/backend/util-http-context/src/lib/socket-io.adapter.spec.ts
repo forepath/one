@@ -20,11 +20,17 @@ describe('socket-io.adapter helpers', () => {
       expect(readIncomingCorrelationIdFromHeaders({ 'x-request-id': 'req-2' })).toBe('req-2');
     });
 
-    it('trims and truncates overly long ids', () => {
-      const long = `  ${'a'.repeat(200)}  `;
-      const out = readIncomingCorrelationIdFromHeaders({ 'x-correlation-id': long });
+    it('trims ids and rejects overly long ids', () => {
+      const padded = `  ${'a'.repeat(128)}  `;
 
-      expect(out?.length).toBe(128);
+      expect(readIncomingCorrelationIdFromHeaders({ 'x-correlation-id': padded })).toBe('a'.repeat(128));
+      expect(readIncomingCorrelationIdFromHeaders({ 'x-correlation-id': 'a'.repeat(129) })).toBeUndefined();
+    });
+
+    it('rejects ids with characters outside the allowed set', () => {
+      expect(readIncomingCorrelationIdFromHeaders({ 'x-correlation-id': 'abc\r\nforged: 1' })).toBeUndefined();
+      expect(readIncomingCorrelationIdFromHeaders({ 'x-correlation-id': 'id with spaces' })).toBeUndefined();
+      expect(readIncomingCorrelationIdFromHeaders({ 'x-correlation-id': 'trace:1.2_3-4' })).toBe('trace:1.2_3-4');
     });
 
     it('returns undefined for empty values', () => {

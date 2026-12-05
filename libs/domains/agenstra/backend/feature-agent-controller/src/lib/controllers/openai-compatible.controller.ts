@@ -29,9 +29,11 @@ import {
   UseFilters,
   UseGuards,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 
 import { OPENAI_COMPATIBLE_CHAT_ID_HEADER } from '../constants/openai-compatible.constants';
+import { COMPLETIONS_THROTTLE } from '../constants/route-throttles.constants';
 import { OpenAiCompatibleExceptionFilter } from '../filters/openai-compatible-exception.filter';
 import { ClientsRepository } from '../repositories/clients.repository';
 import { ClientAgentChatsProxyService } from '../services/client-agent-chats-proxy.service';
@@ -194,6 +196,7 @@ export class OpenAiCompatibleController {
   // -------------------------------------------------------------------------------------------------------------------
 
   @Post('chat/completions')
+  @Throttle(COMPLETIONS_THROTTLE)
   @RequireScopes('agent_chats:write')
   async createChatCompletion(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
@@ -363,6 +366,7 @@ export class OpenAiCompatibleController {
   // -------------------------------------------------------------------------------------------------------------------
 
   @Post('responses')
+  @Throttle(COMPLETIONS_THROTTLE)
   @RequireScopes('agent_chats:write')
   async createResponse(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,

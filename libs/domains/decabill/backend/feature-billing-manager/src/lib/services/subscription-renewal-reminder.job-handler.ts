@@ -70,6 +70,6 @@ export class SubscriptionRenewalReminderJobHandler {
       },
     );
 
-    this.logger.log(`Enqueued renewal reminder for subscription ${subscription.id} to ${email}`);
+    this.logger.log(`Enqueued renewal reminder for subscription ${subscription.id} to user ${subscription.userId}`);
   }
 }

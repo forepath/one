@@ -190,9 +190,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit of the public withdrawal routes exceeded (10 requests per minute and client)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /public/withdrawal/verify-code:
     post:
       summary: Verify public withdrawal confirmation code (unauthenticated)
+      description: >-
+        Checks the emailed code (also for a resumed, already verified request) and returns a one-time
+        `confirmationToken` for the confirm step; only its SHA-256 hash is stored and every successful check rotates
+        it. At most 5 wrong codes per request: the fifth invalidates the request (start a new request).
       operationId: verifyPublicWithdrawalCode
       security: []
       requestBody:
@@ -209,7 +219,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/PublicWithdrawalVerifyCodeResponse'
         '400':
-          description: Invalid or expired code
+          description: Invalid or expired code, or too many invalid codes (request invalidated)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit of the public withdrawal routes exceeded (10 requests per minute and client)
           content:
             application/json:
               schema:
@@ -233,7 +249,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/PublicWithdrawalConfirmResponse'
         '400':
-          description: Invalid request or withdrawal not permitted
+          description: Invalid request, missing or wrong confirmation token, or withdrawal not permitted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit of the public withdrawal routes exceeded (10 requests per minute and client)
           content:
             application/json:
               schema:
@@ -660,6 +682,10 @@ paths:
   /service-plans:
     get:
       summary: List service plans
+      description: >-
+        Customers get active plans only and, of `providerConfigDefaults`, only the preselection keys (`serverType`,
+        `serverTypeByProvider`, `geographyByProvider`, `region`, `location`). Admins, managers and the static API key
+        get every plan with all fields.
       operationId: listServicePlans
       security:
         - bearerAuth: [catalog:read]
@@ -754,6 +780,8 @@ paths:
   /service-plans/{id}:
     get:
       summary: Get service plan
+      description: >-
+        Customers get `404` for a deactivated plan and only the preselection keys of `providerConfigDefaults`.
       operationId: getServicePlan
       security:
         - bearerAuth: [catalog:read]
@@ -1574,8 +1602,23 @@ paths:
       description: |
         Interactive console login with account password only.
         Personal access tokens are not accepted; use POST /auth/token instead.
+        Starts a session: 15-minute access token, CSRF token and a rotating refresh token (cookie or body
+        transport, see `POST /auth/refresh`). Unknown accounts, wrong passwords and external (OIDC / SAML)
+        accounts all answer `Invalid email or password`; locked / unconfirmed is only reported after a correct
+        password.
       operationId: login
       security: []
+      parameters:
+        - in: header
+          name: X-Session-Transport
+          required: false
+          description: |
+            `body` (desktop apps): the refresh token is returned as `refresh_token` in the body and no cookie is set.
+            Otherwise the refresh token is set as `HttpOnly` cookie `__Host-fp_session` (`fp_session` on plain-HTTP
+            non-localhost hosts).
+          schema:
+            type: string
+            enum: [body]
       requestBody:
         required: true
         content:
@@ -1585,10 +1628,18 @@ paths:
       responses:
         '200':
           description: Login successful
+          headers:
+            Set-Cookie:
+              description: |
+                Refresh cookie (cookie transport only): `__Host-fp_session=<token>; Path=/; Max-Age=<absolute remaining>;
+                HttpOnly; Secure; SameSite=Strict` (SameSite from `SESSION_COOKIE_SAMESITE`). Plain-HTTP non-localhost
+                hosts get `fp_session` without `Secure`.
+              schema:
+                type: string
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/LoginResponse'
+                $ref: '#/components/schemas/SessionLoginResponse'
         '400':
           description: Validation error
           content:
@@ -1608,6 +1659,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: |
+            Rate limited per client address, or (`code: AUTH_THROTTLED`, `retryAfterSeconds`) the account's factor is
+            locked after repeated failures (exponential backoff from the 5th failure, at most 1 hour).
   /auth/2fa:
     get:
       summary: Get current user two-factor status (users auth only)
@@ -1639,7 +1694,9 @@ paths:
   /auth/2fa/email:
     delete:
       summary: Disable email two-factor authentication (users auth only)
-      description: Requires the account password (step-up) before disabling.
+      description: |
+        Requires the account password (step-up). Ends every other session (token version bump) and re-issues
+        the current one (new tokens, `Set-Cookie` / `refresh_token` like login).
       operationId: disableEmail2fa
       requestBody:
         required: true
@@ -1649,7 +1706,11 @@ paths:
               $ref: '#/components/schemas/CurrentPasswordDto'
       responses:
         '200':
-          description: Email 2FA disabled
+          description: Email 2FA disabled; returns new session tokens
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChangePasswordResponse'
         '401':
           description: Not authenticated or incorrect password
   /auth/2fa/totp/setup:
@@ -1682,7 +1743,8 @@ paths:
       summary: Confirm authenticator enrollment with a TOTP code (users auth only)
       description: |
         Enables authenticator 2FA after setup (password step-up already completed on setup).
-        Invalidates existing sessions (token version bump) and returns a fresh interactive JWT.
+        Invalidates existing sessions (token version bump) and re-issues the current session (new tokens,
+        `Set-Cookie` / `refresh_token` like login). Codes are single use (replay of the same time step is rejected).
       operationId: confirmTotp
       requestBody:
         required: true
@@ -1703,10 +1765,11 @@ paths:
           description: Not authenticated
   /auth/2fa/totp:
     delete:
-      summary: Disable authenticator (requires current TOTP code)
+      summary: Disable authenticator (requires current TOTP code and password)
       description: |
         Disables authenticator 2FA and invalidates existing sessions (token version bump).
-        Returns a fresh interactive JWT for the current session.
+        Requires the current authenticator code and the current password. Re-issues the current session (new
+        tokens, `Set-Cookie` / `refresh_token` like login).
       operationId: disableTotp
       requestBody:
         required: true
@@ -1781,6 +1844,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: |
+            Rate limited per client address, or (`code: AUTH_THROTTLED`, `retryAfterSeconds`) the account's factor is
+            locked after repeated failures (exponential backoff from the 5th failure, at most 1 hour).
   /auth/confirm-email:
     post:
       summary: Confirm email
@@ -1805,6 +1872,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: |
+            Rate limited per client address, or (`code: AUTH_THROTTLED`, `retryAfterSeconds`) the account's factor is
+            locked after repeated failures (exponential backoff from the 5th failure, at most 1 hour).
   /auth/request-password-reset:
     post:
       summary: Request password reset
@@ -1829,6 +1900,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: |
+            Rate limited per client address, or (`code: AUTH_THROTTLED`, `retryAfterSeconds`) the account's factor is
+            locked after repeated failures (exponential backoff from the 5th failure, at most 1 hour).
   /auth/reset-password:
     post:
       summary: Reset password
@@ -1853,9 +1928,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: |
+            Rate limited per client address, or (`code: AUTH_THROTTLED`, `retryAfterSeconds`) the account's factor is
+            locked after repeated failures (exponential backoff from the 5th failure, at most 1 hour).
   /auth/change-password:
     post:
       summary: Change password
+      description: |
+        Ends every other session and every identity app session (personal access tokens stay valid) and re-issues
+        the current session (new tokens, `Set-Cookie` / `refresh_token` like login).
       operationId: changePassword
       requestBody:
         required: true
@@ -1882,9 +1964,80 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /auth/refresh:
+    post:
+      summary: Refresh the console session (users and saml auth)
+      description: |
+        Rotates the refresh token and issues a new 15-minute access token.
+
+        - Cookie transport (browsers): the refresh token is read from the `HttpOnly` cookie. The request must carry an
+          allowed `Origin` (CORS allowlist) and the session's CSRF token in `X-CSRF-Token`, otherwise 403
+          `CSRF_INVALID`. Send it with credentials.
+        - Body transport (`X-Session-Transport: body`, desktop apps): `{ "refresh_token": "fp_rs_…" }`; no cookie is
+          read or set and no CSRF token is needed.
+
+        Every refresh rotates the token. The token rotated away last is still accepted for 30 seconds (parallel tabs):
+        it yields a new access token without a new refresh token / `Set-Cookie`. Presenting it later revokes the whole
+        session (theft detection). Sessions end after `SESSION_IDLE_TTL` (default 7 days) without refresh and at the
+        latest `SESSION_ABSOLUTE_TTL` (default 30 days) after sign-in, and when the account is locked, its token
+        version changes (password / second factor change, logout everywhere) or the sign-in method is switched.
+      operationId: refreshSession
+      security: []
+      parameters:
+        - in: header
+          name: X-Session-Transport
+          required: false
+          schema:
+            type: string
+            enum: [body]
+        - in: header
+          name: X-CSRF-Token
+          required: false
+          description: Required with the cookie transport (the `csrf_token` of the last login / refresh response)
+          schema:
+            type: string
+        - in: cookie
+          name: __Host-fp_session
+          required: false
+          description: Refresh token (cookie transport; `fp_session` on plain-HTTP non-localhost hosts)
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshSessionDto'
+      responses:
+        '200':
+          description: New access token (and, unless within the grace window, a rotated refresh token)
+          headers:
+            Set-Cookie:
+              description: |
+                Refresh cookie (cookie transport only): `__Host-fp_session=<token>; Path=/; Max-Age=<absolute remaining>;
+                HttpOnly; Secure; SameSite=Strict` (SameSite from `SESSION_COOKIE_SAMESITE`). Plain-HTTP non-localhost
+                hosts get `fp_session` without `Secure`.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionLoginResponse'
+        '401':
+          description: |
+            `code: SESSION_REFRESH_INVALID`: missing, unknown, expired, revoked or reused refresh token, or the account
+            may no longer sign in. The refresh cookie is cleared; the client must sign in again.
+        '403':
+          description: '`code: CSRF_INVALID`: cookie transport without an allowed Origin or with a wrong CSRF token'
+        '429':
+          description: Rate limited (30 requests per minute per client address)
   /auth/logout:
     post:
       summary: Log out (users and saml auth; revokes current session by default)
+      description: |
+        Revokes the current session (`sid` of the access token: refresh session, access token `jti`) and clears
+        the refresh cookie (`Max-Age=0`). With `invalidateAllSessions: true` every session, identity app session
+        and personal access token of the user ends (logout everywhere).
       operationId: logout
       requestBody:
         required: false
@@ -1956,9 +2109,21 @@ paths:
     post:
       summary: Redeem SAML login code (saml auth only)
       description: |
-        Exchanges the single-use code (60 s) and PKCE verifier for a console session JWT (`amr: ["saml"]`).
+        Exchanges the single-use code (60 s) and PKCE verifier for a console session (`amr: ["saml"]`): access
+        token, CSRF token and refresh token (cookie or body transport, like `POST /auth/login`).
       operationId: samlToken
       security: []
+      parameters:
+        - in: header
+          name: X-Session-Transport
+          required: false
+          description: |
+            `body` (desktop apps): the refresh token is returned as `refresh_token` in the body and no cookie is set.
+            Otherwise the refresh token is set as `HttpOnly` cookie `__Host-fp_session` (`fp_session` on plain-HTTP
+            non-localhost hosts).
+          schema:
+            type: string
+            enum: [body]
       requestBody:
         required: true
         content:
@@ -2049,6 +2214,9 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     post:
       summary: Create a personal access token
+      description: |
+        Requires a step-up: users mode `currentPassword` (+ `code` when the account has a second factor), saml
+        mode a sign-in younger than 10 minutes. OIDC mode has no local step-up.
       operationId: createPersonalAccessToken
       requestBody:
         required: true
@@ -2069,9 +2237,17 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: |
+            401 Unauthorized, or step-up required: `STEP_UP_REQUIRED` (users mode: `currentPassword` missing, `method:
+            password`; saml mode: the sign-in is older than 10 minutes, `method: reauthenticate`), `STEP_UP_2FA_REQUIRED`
+            / `STEP_UP_2FA_INVALID` (second factor), or `Current password is incorrect`. Clients must not treat these as
+            an expired access token.
   /auth/tokens/{id}:
     patch:
       summary: Update own personal access token name and scopes
+      description: |
+        Adding scopes requires the same step-up as creating a token; renaming or removing scopes does not.
       operationId: updatePersonalAccessToken
       parameters:
         - in: path
@@ -2100,11 +2276,11 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '401':
-          description: Unauthorized
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: |
+            401 Unauthorized, or step-up required: `STEP_UP_REQUIRED` (users mode: `currentPassword` missing, `method:
+            password`; saml mode: the sign-in is older than 10 minutes, `method: reauthenticate`), `STEP_UP_2FA_REQUIRED`
+            / `STEP_UP_2FA_INVALID` (second factor), or `Current password is incorrect`. Clients must not treat these as
+            an expired access token.
         '403':
           description: Password session required or cannot grant scopes
           content:
@@ -3761,7 +3937,7 @@ paths:
           required: false
           schema: { type: string, example: 'pending,retrying' }
           description: >-
-            Optional comma-separated status filter (pending, retrying, fulfilled, cancelled, failed). Unknown values
+            Optional comma-separated status filter (pending, retrying, fulfilling, fulfilled, cancelled, failed). Unknown values
             are rejected with 400. The page size is clamped to 1–100.
       responses:
         '200':
@@ -3781,6 +3957,11 @@ paths:
   /backorders/{id}/retry:
     post:
       summary: Retry backorder
+      description: >-
+        Customers (own backorder): checks the dunning order block, suspended services and that the plan is still
+        active, marks the backorder `retrying` and queues the backorder retry job; the response is the backorder in
+        `retrying`. Admins and managers (any backorder) fulfil inline, also for deactivated plans. Every fulfilment
+        atomically claims the backorder (`fulfilling`) first, so concurrent retries never fulfil it twice.
       operationId: retryBackorder
       security:
         - bearerAuth: [subscriptions:write]
@@ -3794,13 +3975,25 @@ paths:
               $ref: '#/components/schemas/BackorderRetryDto'
       responses:
         '200':
-          description: Backorder retried
+          description: Backorder queued for retry (customer) or retried (admin / manager)
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/BackorderResponse'
         '400':
-          description: Retry failed
+          description: Retry failed, backorder not pending, or plan no longer available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Orders blocked by dunning or a service of the customer is suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The backorder is being fulfilled right now
           content:
             application/json:
               schema:
@@ -5478,6 +5671,38 @@ paths:
                 $ref: '#/components/schemas/ServiceSuspensionResponse'
         '400':
           description: Not suspended, or the provider could not restore the service
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Subscription or item not found
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/reset-ssh-host-key:
+    post:
+      tags: [Admin Billing]
+      summary: Reset the pinned SSH host key of a service (admin)
+      description: |
+        Requires ADMIN or MANAGER role. PAT callers need `subscriptions:admin`. Platform SSH connections pin the
+        server's host key on first use and refuse a different key afterwards. After a legitimate key change (rebuilt
+        or restored server) this clears the pin; the next connection pins the key the server presents then. Audited.
+      operationId: adminResetSubscriptionItemSshHostKey
+      security:
+        - bearerAuth: [subscriptions:admin]
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '201':
+          description: Pinned host key cleared
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServerActionResponse'
         '401':
           description: Unauthorized
         '403':
@@ -9986,7 +10211,10 @@ paths:
     post:
       tags: [Project Board]
       summary: Upload ticket attachment
-      description: Requires `attachments:write` and project write access. Multipart field name is `file`.
+      description: >-
+        Requires `attachments:write` and project write access. Multipart field name is `file`. One file of at most
+        `DECABILL_TICKET_ATTACHMENT_MAX_BYTES` (default 25 MiB); larger uploads are rejected with 413 while
+        streaming.
       operationId: uploadProjectTicketAttachment
       security:
         - bearerAuth: [attachments:admin]
@@ -10030,7 +10258,10 @@ paths:
     get:
       tags: [Project Board]
       summary: Download ticket attachment
-      description: Requires `attachments:read` and project read access.
+      description: >-
+        Requires `attachments:read` and project read access. Always `Content-Disposition: attachment` with
+        `X-Content-Type-Options: nosniff`; only PDF, PNG, JPEG, GIF, WebP and plain text keep their content type,
+        every other stored type is served as `application/octet-stream`.
       operationId: downloadProjectTicketAttachment
       security:
         - bearerAuth: [attachments:read]
@@ -10348,6 +10579,39 @@ paths:
       responses:
         '204':
           description: Deleted
+  /admin/billing/webhooks/{id}/rotate-secret:
+    post:
+      tags: [Admin Billing]
+      summary: Rotate the webhook signing secret (admin)
+      description: >-
+        Generates a new signing secret and returns it once in `signingSecret`. The previous secret keeps signing
+        deliveries for `overlapHours` (default 24, maximum 168): during that window the `Forepath-Signature` header
+        carries one `v1=` signature per active secret, so receivers can switch secrets without dropping events.
+        `overlapHours: 0` revokes the previous secret immediately (for example after a leak). Rotating again during
+        an overlap replaces the older previous secret.
+      operationId: rotateAdminWebhookSigningSecret
+      security:
+        - bearerAuth: [webhooks:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RotateWebhookSigningSecretDto'
+      responses:
+        '200':
+          description: Endpoint with the new signing secret (shown only in this response)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEndpointResponseDto'
+        '404':
+          description: Webhook endpoint not found in the current scope
   /admin/billing/webhooks/{id}/test:
     post:
       tags: [Admin Billing]
@@ -10854,7 +11118,10 @@ paths:
         '400':
           description: >-
             The e-invoice uses a currency (`currencyID`) that is not a known ISO 4217 code (see `CurrencyCode`);
-            the document cannot be imported. Without `currencyID` the preview uses EUR.
+            the document cannot be imported, or the document is larger than 15 MiB. Without `currencyID` the
+            preview uses EUR. PDFs: at most 20 embedded files are checked and each is inflated to at most 5 MiB.
+        '413':
+          description: Upload larger than 15 MiB (rejected while streaming)
   /admin/billing/supplier-invoices/{id}:
     get:
       tags: [Admin Billing]
@@ -17265,13 +17532,57 @@ components:
       properties:
         message:
           type: string
-    ChangePasswordResponse:
+    SessionTokens:
       type: object
+      required: [access_token, expires_in, csrf_token]
       properties:
-        message:
-          type: string
         access_token:
           type: string
+          description: Access JWT (HS256, `iss` / `aud` bound, `sid` = session id); keep it in memory only
+        expires_in:
+          type: integer
+          description: Access token lifetime in seconds (900)
+        csrf_token:
+          type: string
+          description: Send as `X-CSRF-Token` on `POST /auth/refresh` with the cookie transport
+        refresh_token:
+          type: string
+          description: 'Only with `X-Session-Transport: body` and only when the token rotated (`fp_rs_…`)'
+        refresh_expires_in:
+          type: integer
+          description: Seconds until the session's absolute expiry (body transport only)
+    SessionLoginResponse:
+      allOf:
+        - $ref: '#/components/schemas/SessionTokens'
+        - type: object
+          required: [user]
+          properties:
+            user:
+              type: object
+              required: [id, email, role]
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                email:
+                  type: string
+                role:
+                  $ref: '#/components/schemas/UserRole'
+    RefreshSessionDto:
+      type: object
+      properties:
+        refresh_token:
+          type: string
+          maxLength: 128
+          description: 'Refresh token (only read with `X-Session-Transport: body`)'
+    ChangePasswordResponse:
+      description: Message plus the re-issued session (same fields and refresh transport as login)
+      allOf:
+        - $ref: '#/components/schemas/SessionTokens'
+        - type: object
+          properties:
+            message:
+              type: string
     LogoutDto:
       type: object
       properties:
@@ -17289,11 +17600,7 @@ components:
           type: string
           pattern: '^[A-Za-z0-9._~-]{43,128}$'
     SamlTokenResponse:
-      type: object
-      required: [access_token]
-      properties:
-        access_token:
-          type: string
+      $ref: '#/components/schemas/SessionLoginResponse'
     LoginDto:
       type: object
       required: [email, password]
@@ -17303,6 +17610,7 @@ components:
           format: email
         password:
           type: string
+          maxLength: 128
           format: password
         code:
           type: string
@@ -17323,18 +17631,23 @@ components:
           pattern: '^[0-9]{6}$'
     DisableTotpDto:
       type: object
-      required: [code]
+      required: [code, currentPassword]
       properties:
         code:
           type: string
           pattern: '^[0-9]{6}$'
-          description: 6-digit authenticator code (possession proves step-up)
+          description: Current 6-digit authenticator code
+        currentPassword:
+          type: string
+          maxLength: 128
+          description: Current account password
     CurrentPasswordDto:
       type: object
       required: [currentPassword]
       properties:
         currentPassword:
           type: string
+          maxLength: 128
           description: Account password for step-up verification
     TotpSetupResponseDto:
       type: object
@@ -17391,6 +17704,17 @@ components:
         expiresAt:
           type: string
           format: date-time
+        currentPassword:
+          type: string
+          maxLength: 128
+          description: |
+            Step-up (users mode): required to create a token or add scopes. Missing → 401 `STEP_UP_REQUIRED`.
+        code:
+          type: string
+          pattern: '^[A-Za-z0-9]{6}$'
+          description: |
+            Second factor (users mode) when the account has one. Missing → 401 `STEP_UP_2FA_REQUIRED` (`method:
+            email|totp`; an email code is sent), wrong → 401 `STEP_UP_2FA_INVALID`.
     UpdatePersonalAccessTokenDto:
       type: object
       required: [name, scopes]
@@ -17401,6 +17725,17 @@ components:
           type: array
           items:
             type: string
+        currentPassword:
+          type: string
+          maxLength: 128
+          description: |
+            Step-up (users mode): required to create a token or add scopes. Missing → 401 `STEP_UP_REQUIRED`.
+        code:
+          type: string
+          pattern: '^[A-Za-z0-9]{6}$'
+          description: |
+            Second factor (users mode) when the account has one. Missing → 401 `STEP_UP_2FA_REQUIRED` (`method:
+            email|totp`; an email code is sent), wrong → 401 `STEP_UP_2FA_INVALID`.
     PersonalAccessTokenScopeDto:
       type: object
       required: [scope]
@@ -17447,6 +17782,7 @@ components:
           format: email
         password:
           type: string
+          maxLength: 128
           format: password
     RegisterResponse:
       type: object
@@ -17484,6 +17820,7 @@ components:
           pattern: '^[A-Z0-9]{6}$'
         newPassword:
           type: string
+          maxLength: 128
           format: password
           minLength: 8
     ChangePasswordDto:
@@ -17492,13 +17829,16 @@ components:
       properties:
         currentPassword:
           type: string
+          maxLength: 128
           format: password
         newPassword:
           type: string
+          maxLength: 128
           format: password
           minLength: 8
         newPasswordConfirmation:
           type: string
+          maxLength: 128
           format: password
           minLength: 8
     CreateUserDto:
@@ -17963,11 +18303,15 @@ components:
       type: object
       required:
         - resumeStep
+        - confirmationToken
         - message
       properties:
         resumeStep:
           type: string
           enum: [acknowledge]
+        confirmationToken:
+          type: string
+          description: One-time secret required by `POST /public/withdrawal/confirm` (keep it in memory only)
         message:
           type: string
     ConfirmPublicWithdrawal:
@@ -17975,10 +18319,16 @@ components:
       required:
         - requestId
         - acknowledgeWithdrawal
+        - confirmationToken
       properties:
         requestId:
           type: string
           format: uuid
+        confirmationToken:
+          type: string
+          minLength: 32
+          maxLength: 128
+          description: Token returned by `POST /public/withdrawal/verify-code`
         acknowledgeWithdrawal:
           type: boolean
           enum: [true]
@@ -19229,7 +19579,7 @@ components:
         status:
           {
             type: string,
-            enum: [pending, retrying, fulfilled, cancelled, failed],
+            enum: [pending, retrying, fulfilling, fulfilled, cancelled, failed],
           }
         failureReason: { type: string, nullable: true }
         requestedConfigSnapshot: { type: object }
@@ -23170,7 +23520,12 @@ components:
         id: { type: string, format: uuid }
         ticketId: { type: string, format: uuid }
         userId: { type: string, format: uuid }
-        userEmail: { type: string }
+        userEmail:
+          type: string
+          description: Author email; only for admins, managers, the static API key and the author themself
+        authorIsStaff:
+          type: boolean
+          description: Author is an admin or manager (customers show a support label instead of the email)
         body: { type: string }
         createdAt: { type: string, format: date-time }
     ProjectTicketAttachmentResponse:
@@ -24249,9 +24604,25 @@ components:
         disabledReason: { type: string, nullable: true }
         deliveryLogRetentionDays: { type: integer, nullable: true }
         deliveryLogMaxEntries: { type: integer, nullable: true }
-        signingSecret: { type: string }
+        signingSecret:
+          type: string
+          description: Only returned on create and on signing-secret rotation.
+        previousSigningSecretExpiresAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: While in the future, deliveries are also signed with the previous secret (rotation overlap).
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
+    RotateWebhookSigningSecretDto:
+      type: object
+      properties:
+        overlapHours:
+          type: integer
+          minimum: 0
+          maximum: 168
+          default: 24
+          description: Hours during which deliveries are also signed with the previous secret (0 revokes it at once).
     WebhookDeliveryResponseDto:
       type: object
       properties:

@@ -20,6 +20,7 @@ import { WebhookDeliveriesRepository } from '../repositories/webhook-deliveries.
 import { WebhookEndpointsRepository } from '../repositories/webhook-endpoints.repository';
 
 import { WebhookDeliveryRetentionService } from './webhook-delivery-retention.service';
+import { resolveActiveSigningSecrets } from './webhook-endpoint.service';
 
 @Injectable()
 export class WebhookDeliveryService {
@@ -59,7 +60,8 @@ export class WebhookDeliveryService {
 
     const body = payload.envelope as unknown as Record<string, unknown>;
     const serializedBody = JSON.stringify(body);
-    const signature = this.signatureService.sign(serializedBody, endpoint.signingSecret);
+    // One `v1` per active secret while a signing-secret rotation overlap is running.
+    const signature = this.signatureService.signWithSecrets(serializedBody, resolveActiveSigningSecrets(endpoint));
     const auth: WebhookAuthConfig = {
       authType: endpoint.authType,
       authValue: endpoint.authValue,

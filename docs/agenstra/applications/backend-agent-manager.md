@@ -151,6 +151,8 @@ Relative and in-workspace paths behave like the file API above. Absolute paths o
 - `POST /api/agents/:agentId/vcs/workspace/prepare-clean` - Prepare a clean Git workspace (automation / operator aid)
 - `POST /api/agents/:agentId/automation/verify-commands` - Validate automation-related command configuration
 
+Branch and ref names (`branch`, `baseBranch`, the `:branch` path parameter) must be safe Git refs: letters, digits, `/`, `_`, `.` and `-`, not starting with `-` or `.`, without `..`, at most 255 characters (`400` otherwise). They are passed to Git quoted and after `--end-of-options`. Failed Git operations answer `400` with a generic message (for example `Failed to rebase`); only user-actionable Git errors (merge conflicts, local changes in the way, nothing to commit, an existing branch, a missing ref, a rejected push, an unreachable remote, missing credentials) are explained. Raw Git output is only logged (credentials in URLs redacted, truncated). Diffs refuse HEAD versions larger than 10 MiB (`400`).
+
 For complete API endpoint documentation, request/response schemas, and authentication requirements, see the application and API reference docs linked below.
 
 ## WebSocket Gateway
@@ -256,6 +258,12 @@ See the application docs and environment configuration for complete environment 
 - `GIT_TOKEN` - Git personal access token
 - `GIT_PASSWORD` - Git password (alternative to token)
 - `GIT_PRIVATE_KEY` - SSH private key for SSH repositories
+
+The workspace credentials are only used (and only passed to workers) for repositories with the scheme, host and port of `GIT_REPOSITORY_URL`; see [Environment configuration](../deployment/environment-configuration.md#git-repository-configuration).
+
+**Agent workers:** `AGENT_CONTAINER_PIDS_LIMIT` (default `4096`), `AGENT_CONTAINER_MEMORY_BYTES`, `AGENT_CONTAINER_NANO_CPUS` (unset = unlimited), `AGENT_CONTAINER_NO_NEW_PRIVILEGES` (default `true`), `AGENT_EXEC_MAX_OUTPUT_BYTES` (default 16 MiB) and `AGENT_EXEC_TIMEOUT_MS` (default 15 minutes); see [Agent worker limits](../deployment/environment-configuration.md#agent-worker-limits).
+
+**Context MCP:** `AGENT_CONTEXT_TOKEN_SECRET` (at least 32 characters) is required in production for the context MCP; see [Agent context MCP](../deployment/environment-configuration.md#agent-context-mcp).
 
 **OpenCode Agent:** `OPENCODE_AGENT_DOCKER_IMAGE` - Docker image for opencode agent containers (default: `ghcr.io/forepath/agenstra-manager-worker:latest`)
 

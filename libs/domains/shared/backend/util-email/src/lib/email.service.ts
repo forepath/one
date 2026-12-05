@@ -3,6 +3,7 @@ import { isIP } from 'node:net';
 
 import { getTenantId } from '@forepath/shared/backend/util-http-context';
 import { recordSharedCounter, recordSharedHistogram } from '@forepath/shared/backend/util-otel';
+import { isDevelopmentLikeEnvironment } from '@forepath/shared/backend/util-security';
 import {
   GLOBAL_SETTINGS_SCOPE,
   getTenantSettingOverride,
@@ -29,7 +30,8 @@ export interface EmailOptions {
 /**
  * Transport-only email service for SMTP delivery via nodemailer.
  * - MailHog (development): SMTP_HOST=mailhog, SMTP_PORT=1025, no auth
- * - Production: Set SMTP_USER and SMTP_PASSWORD for authenticated SMTP. Use port 465 for SMTPS.
+ * - Production: Set SMTP_USER and SMTP_PASSWORD for authenticated SMTP. Use port 465 for SMTPS; on other ports an
+ *   authenticated connection requires STARTTLS (`requireTLS`). Unauthenticated relays skip TLS only in development.
  *
  * Content (subjects, Handlebars bodies) is owned by the notifications email channel.
  */
@@ -120,13 +122,18 @@ export class EmailService {
     const { port, user, pass } = settings;
     const secure = port === 465;
     const auth = user && pass ? { user, pass } : undefined;
-    const ignoreTLS = !auth; // MailHog has no auth; production SMTP uses TLS when available
+    // Credentials never travel in clear text: authenticated submission on a non-SMTPS port must upgrade via STARTTLS.
+    const requireTLS = Boolean(auth) && !secure;
+    // Plain SMTP only for unauthenticated local relays (MailHog) in development / test; elsewhere STARTTLS is used
+    // whenever the server offers it.
+    const ignoreTLS = !auth && isDevelopmentLikeEnvironment();
     const pinned = connectHost !== settings.host;
     const transporter = nodemailer.createTransport({
       host: connectHost,
       port,
       secure,
       ignoreTLS,
+      requireTLS,
       ...(pinned ? { tls: { servername: settings.host } } : {}),
       ...(auth && { auth }),
     });

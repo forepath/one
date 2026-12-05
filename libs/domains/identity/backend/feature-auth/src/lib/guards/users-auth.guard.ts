@@ -5,7 +5,7 @@ import {
   IS_PUBLIC_KEY,
 } from '@forepath/identity/backend';
 import { DEFAULT_TENANT, getTenantId, getTenantIdOrDefault } from '@forepath/shared/backend';
-import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
+import { CanActivate, ExecutionContext, Injectable, Optional, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { Request } from 'express';
@@ -14,6 +14,7 @@ import { RevokedUserTokensRepository } from '../repositories/revoked-user-tokens
 import { UsersRepository } from '../repositories/users.repository';
 import { IdentityAppAuthorizationService } from '../services/identity-app-authorization.service';
 import { PersonalAccessTokenService } from '../services/personal-access-token.service';
+import { UserSessionService } from '../services/user-session.service';
 import { resolveMachineJwtSession } from '../utils/machine-jwt-session.util';
 import {
   assertUsersJwtSessionValid,
@@ -35,6 +36,8 @@ export interface AuthenticatedUsersRequestUser {
   appSessionId?: string;
   jti?: string;
   exp?: number;
+  /** Refresh session id of an interactive access token (`users` / `saml` mode). */
+  sid?: string;
 }
 
 @Injectable()
@@ -46,6 +49,8 @@ export class UsersAuthGuard implements CanActivate {
     private readonly revokedUserTokensRepository: RevokedUserTokensRepository,
     private readonly personalAccessTokenService: PersonalAccessTokenService,
     private readonly appAuthorizationService: IdentityAppAuthorizationService,
+    /** Live revocation check of the `sid` session behind interactive access tokens. */
+    @Optional() private readonly userSessionService?: UserSessionService | null,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -128,6 +133,11 @@ export class UsersAuthGuard implements CanActivate {
         throw new UnauthorizedException('Session is no longer valid.');
       }
 
+      // Logout / revocation ends the access token before it expires (cached in-process for a few seconds).
+      if (!isMachine && payload.sid && this.userSessionService) {
+        await this.userSessionService.assertSessionActive(payload.sid, payload.sub);
+      }
+
       if (amr.includes('app') || amr.includes('pat')) {
         // Machine JWT (PAT or app access token): live session check; scopes re-capped to the live grant and role.
         scopes = (
@@ -150,6 +160,7 @@ export class UsersAuthGuard implements CanActivate {
         appSessionId: amr.includes('app') ? payload.appSessionId : undefined,
         jti: payload.jti,
         exp: typeof payload.exp === 'number' ? payload.exp : undefined,
+        sid: isMachine ? undefined : payload.sid,
       } satisfies AuthenticatedUsersRequestUser;
 
       return true;

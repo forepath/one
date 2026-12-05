@@ -28,7 +28,7 @@ import { StatisticsService } from '../services/statistics.service';
 import { TicketAutomationChatSyncService } from '../services/ticket-automation-chat-sync.service';
 import { TicketsService } from '../services/tickets.service';
 
-import { ClientsGateway } from './clients.gateway';
+import { ClientsGateway, isValidTerminalSessionIdPayload } from './clients.gateway';
 
 jest.mock(
   'socket.io-client',
@@ -726,6 +726,42 @@ describe('ClientsGateway', () => {
       11, // char count
       undefined, // userId (api-key auth)
     );
+  });
+
+  it('validates forwarded terminal session ids like the agent-manager', () => {
+    expect(isValidTerminalSessionIdPayload({ sessionId: 'c1-a1-1700000000000-abc12' }, false)).toBe(true);
+    expect(isValidTerminalSessionIdPayload({}, true)).toBe(true);
+    expect(isValidTerminalSessionIdPayload({}, false)).toBe(false);
+    expect(isValidTerminalSessionIdPayload({ sessionId: 'other-socket:session' }, false)).toBe(false);
+    expect(isValidTerminalSessionIdPayload({ sessionId: 'x'.repeat(257) }, false)).toBe(false);
+  });
+
+  it('should reject forwards for agents outside the selected workspace before recording or publishing', async () => {
+    const socket = createMockSocket();
+
+    mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+      id: 'client-uuid',
+      endpoint: 'http://localhost:3100/api',
+      authenticationType: 'api_key',
+      apiKey: 'x',
+    } as any);
+    await gateway.handleSetClient({ clientId: 'client-uuid' }, socket);
+    const { io } = jest.requireMock('socket.io-client') as { io: jest.Mock };
+    const remote = io() as any;
+
+    mockCredentialsRepo.findByClientAndAgent.mockResolvedValueOnce(null);
+
+    await gateway.handleForward(
+      { event: 'chat', payload: { message: 'Hello world' }, agentId: 'foreign-agent' },
+      socket,
+    );
+
+    expect(socket.emit).toHaveBeenCalledWith('error', {
+      message: 'Agent does not belong to the selected workspace',
+    });
+    expect(statisticsService.recordChatInput).not.toHaveBeenCalled();
+    expect(mockNotificationPublisher.publishChatMessage).not.toHaveBeenCalled();
+    expect(remote.emit).not.toHaveBeenCalledWith('chat', expect.anything());
   });
 
   it('should record prompt enhancement input when forwarding enhanceChat with agentId', async () => {
@@ -1778,6 +1814,8 @@ describe('ClientsGateway', () => {
     const selectWorkspace = async (socket: ReturnType<typeof createMockSocket>) => {
       mockClientsRepository.findById.mockResolvedValue({ id: 'client-uuid', userId: 'someone-else' });
       mockClientUsersRepository.findUserClientAccess.mockResolvedValue({ role: 'user' });
+      // 'agent-uuid' belongs to this workspace (forwards to foreign agents are refused before any relay).
+      mockCredentialsRepo.findByClientAndAgent.mockResolvedValue({ password: 'pw' });
       mockClientsRepository.findByIdOrThrow.mockResolvedValue({
         id: 'client-uuid',
         endpoint: 'http://localhost:3100/api',

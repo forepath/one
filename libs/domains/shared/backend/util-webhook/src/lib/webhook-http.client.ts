@@ -1,6 +1,13 @@
+import { Logger } from '@nestjs/common';
+
 import { applyWebhookAuth } from './webhook-auth-applicator';
-import { validateWebhookUrlWithDnsOrThrow } from './webhook-endpoint-security';
-import { truncateWebhookResponseBody } from './webhook-response.util';
+import {
+  validateWebhookUrlWithDnsOrThrow,
+  WEBHOOK_DNS_PRIVATE_MESSAGE,
+  WEBHOOK_DNS_RESOLUTION_FAILED_MESSAGE,
+} from './webhook-endpoint-security';
+import { type PinnedWebhookResponse, sendPinnedWebhookRequest } from './webhook-pinned-request';
+import { WEBHOOK_MAX_RESPONSE_BODY_CHARS } from './webhook-response.util';
 import type { WebhookDeliveryRequest, WebhookDeliveryResult } from './webhook.types';
 
 export {
@@ -13,6 +20,35 @@ export {
 
 const DEFAULT_TIMEOUT_MS = 15_000;
 const MAX_REDIRECTS = 0;
+
+/** Response bodies are read up to this many bytes (8 KiB) and the rest of the stream is discarded. */
+export const WEBHOOK_MAX_RESPONSE_BODY_BYTES = 8_192;
+
+const logger = new Logger('WebhookHttpClient');
+
+/**
+ * Maps transport errors to messages that are stored in delivery logs and shown to admins: SSRF / DNS rejections
+ * keep their fixed text, timeouts and network errors get a generic message (details are logged).
+ */
+function toClientErrorMessage(error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error);
+
+  if (message === WEBHOOK_DNS_PRIVATE_MESSAGE || message === WEBHOOK_DNS_RESOLUTION_FAILED_MESSAGE) {
+    return message;
+  }
+
+  const code = (error as NodeJS.ErrnoException | undefined)?.code;
+
+  if ((error instanceof Error && error.name === 'AbortError') || code === 'ABORT_ERR') {
+    return 'Webhook delivery timed out';
+  }
+
+  if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') {
+    return WEBHOOK_DNS_RESOLUTION_FAILED_MESSAGE;
+  }
+
+  return code ? `Webhook delivery failed (${code})` : 'Webhook delivery failed';
+}
 
 function flattenEnvelopeToQuery(body: Record<string, unknown>): Record<string, string> {
   const params: Record<string, string> = {};
@@ -28,9 +64,22 @@ function flattenEnvelopeToQuery(body: Record<string, unknown>): Record<string, s
   return params;
 }
 
+/**
+ * Delivers webhooks over `node:http(s)` with the connection pinned to DNS answers that passed the SSRF check (see
+ * {@link sendPinnedWebhookRequest}), no redirects, a timeout and a bounded response read.
+ */
 export class WebhookHttpClient {
   async deliver(request: WebhookDeliveryRequest): Promise<WebhookDeliveryResult> {
-    await validateWebhookUrlWithDnsOrThrow(request.url);
+    try {
+      await validateWebhookUrlWithDnsOrThrow(request.url);
+    } catch (error) {
+      return {
+        httpStatus: null,
+        responseBody: null,
+        success: false,
+        errorMessage: error instanceof Error ? error.message : 'Webhook URL rejected',
+      };
+    }
 
     const timeoutMs = request.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     const applied = applyWebhookAuth(request.auth);
@@ -56,41 +105,45 @@ export class WebhookHttpClient {
           }
         }
 
-        const response = await fetch(url.toString(), {
+        const response = await sendPinnedWebhookRequest({
+          url,
           method: 'GET',
           headers,
-          redirect: 'manual',
           signal: controller.signal,
+          maxResponseBytes: WEBHOOK_MAX_RESPONSE_BODY_BYTES,
         });
 
-        return await this.toResult(response);
+        return this.toResult(response);
       }
 
       headers['Content-Type'] = 'application/json';
-      const response = await fetch(url.toString(), {
+      const response = await sendPinnedWebhookRequest({
+        url,
         method: 'POST',
         headers,
         body: JSON.stringify(request.body ?? {}),
-        redirect: 'manual',
         signal: controller.signal,
+        maxResponseBytes: WEBHOOK_MAX_RESPONSE_BODY_BYTES,
       });
 
-      return await this.toResult(response);
+      return this.toResult(response);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Webhook delivery failed';
+      logger.warn(`Webhook delivery to ${url.host} failed: ${error instanceof Error ? error.message : String(error)}`);
 
       return {
         httpStatus: null,
         responseBody: null,
         success: false,
-        errorMessage: message,
+        errorMessage: toClientErrorMessage(error),
       };
     } finally {
       clearTimeout(timeout);
     }
   }
 
-  private async toResult(response: Response): Promise<WebhookDeliveryResult> {
+  private toResult(response: PinnedWebhookResponse): WebhookDeliveryResult {
+    const ok = response.status >= 200 && response.status < 300;
+
     if (response.status >= 300 && response.status < 400) {
       return {
         httpStatus: response.status,
@@ -100,13 +153,17 @@ export class WebhookHttpClient {
       };
     }
 
-    const responseBody = truncateWebhookResponseBody(await response.text());
+    const text =
+      response.text.length > WEBHOOK_MAX_RESPONSE_BODY_CHARS
+        ? response.text.slice(0, WEBHOOK_MAX_RESPONSE_BODY_CHARS)
+        : response.text;
+    const responseBody = response.truncated || text !== response.text ? `${text}…[truncated]` : text;
 
     return {
       httpStatus: response.status,
       responseBody,
-      success: response.ok,
-      errorMessage: response.ok ? undefined : `HTTP ${response.status}`,
+      success: ok,
+      errorMessage: ok ? undefined : `HTTP ${response.status}`,
     };
   }
 }

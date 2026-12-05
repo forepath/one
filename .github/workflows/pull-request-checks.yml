@@ -21,12 +21,13 @@ jobs:
       has_build: ${{ steps.detect-affected.outputs.has_build }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set Nx SHA
-        uses: nrwl/nx-set-shas@v5
+        uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
 
       - name: Setup environment
         uses: ./.github/actions/setup-env
@@ -41,7 +42,7 @@ jobs:
     permissions:
       pull-requests: read
     steps:
-      - uses: amannn/action-semantic-pull-request@v6
+      - uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
         with:
           types: |
             feat
@@ -59,12 +60,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set Nx SHA
-        uses: nrwl/nx-set-shas@v5
+        uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
 
       - name: Setup environment
         uses: ./.github/actions/setup-env
@@ -72,8 +74,10 @@ jobs:
       - name: Commitlint - Lint Commits
         if: github.event_name == 'pull_request'
         shell: bash
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          npx commitlint --from=origin/${{ github.base_ref }} --to=HEAD --config ./.commitlintrc.json
+          npx commitlint --from="origin/${BASE_REF}" --to=HEAD --config ./.commitlintrc.json
 
   knowledge-graph-impact:
     name: Knowledge Graph Blast Radius
@@ -83,8 +87,9 @@ jobs:
       pull-requests: write
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Setup environment
@@ -117,12 +122,13 @@ jobs:
     needs: detect-affected
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set Nx SHA
-        uses: nrwl/nx-set-shas@v5
+        uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
 
       - name: Setup environment
         uses: ./.github/actions/setup-env
@@ -155,12 +161,13 @@ jobs:
       pull-requests: write
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set Nx SHA
-        uses: nrwl/nx-set-shas@v5
+        uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
 
       - name: Setup environment
         uses: ./.github/actions/setup-env
@@ -169,13 +176,16 @@ jobs:
         if: github.event_name == 'pull_request' && needs.detect-affected.outputs.has_test == 'true'
         continue-on-error: true
         shell: bash
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -uo pipefail
           PR_SHA=$(git rev-parse HEAD)
           # Always restore the PR checkout, otherwise later steps would run against the base branch.
           trap 'git checkout --force "$PR_SHA"' EXIT
-          git fetch origin "${{ github.base_ref }}" --depth=1
-          git checkout "${{ github.event.pull_request.base.sha }}"
+          git fetch origin "${BASE_REF}" --depth=1
+          git checkout "${BASE_SHA}"
           rm -rf coverage coverage-base
           # Base tests run with the PR's node_modules and may fail (e.g. removed dependencies); keep partial coverage.
           # Resource limits are set here, not only in nx.json / jest.preset.cjs: this step runs the base commit's
@@ -205,9 +215,11 @@ jobs:
 
       - name: Generate coverage PR comment
         if: always() && github.event_name == 'pull_request'
+        env:
+          HAS_TEST: ${{ needs.detect-affected.outputs.has_test }}
         run: |
           set -euo pipefail
-          if [ "${{ needs.detect-affected.outputs.has_test }}" != "true" ]; then
+          if [ "${HAS_TEST}" != "true" ]; then
             node tools/ci/pr-reports.mjs coverage \
               --coverage-dir coverage \
               --coverage-base-dir coverage-base \
@@ -229,9 +241,11 @@ jobs:
 
       - name: Generate test PR comment
         if: always() && github.event_name == 'pull_request'
+        env:
+          HAS_TEST: ${{ needs.detect-affected.outputs.has_test }}
         run: |
           set -euo pipefail
-          if [ "${{ needs.detect-affected.outputs.has_test }}" != "true" ]; then
+          if [ "${HAS_TEST}" != "true" ]; then
             node tools/ci/pr-reports.mjs tests \
               --results-dir test-results \
               --out pr-tests.md \
@@ -265,7 +279,9 @@ jobs:
       security-events: write
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Run Trivy filesystem scan
         uses: ./.github/actions/trivy-scan
@@ -282,7 +298,9 @@ jobs:
       security-events: write
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Run Trivy config scan
         uses: ./.github/actions/trivy-scan
@@ -291,6 +309,75 @@ jobs:
           scan-ref: .
           sarif-category: trivy-config
 
+  secret-scan:
+    name: Secret Scan (gitleaks)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      # Checksum-verified GitHub release install (gitleaks/gitleaks-action needs a license for organization repos).
+      - name: Set up gitleaks
+        uses: ./.github/actions/setup-gitleaks
+
+      # Only the commits of this pull request are scanned; .gitleaks.toml allowlists reviewed dev placeholders.
+      - name: Scan pull request commits for secrets
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          gitleaks git . \
+            --config .gitleaks.toml \
+            --log-opts="${BASE_SHA}..${HEAD_SHA}" \
+            --redact \
+            --verbose \
+            --no-banner \
+            --exit-code 1
+
+  workflow-security:
+    name: Workflow Security (zizmor)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Detect workflow changes
+        id: changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if git diff --quiet "${BASE_SHA}" "${HEAD_SHA}" -- .github; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No changes under .github/; skipping zizmor."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Gates on high-severity findings (template injection, unpinned or impostor actions, dangerous triggers, ...).
+      # Run with --min-severity=low locally to see the full report (see SECURITY.md).
+      - name: Run zizmor
+        if: steps.changes.outputs.changed == 'true'
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          version: '1.33.1'
+          inputs: .github
+          persona: regular
+          min-severity: high
+          advanced-security: false
+          annotations: true
+
   build:
     name: Build
     runs-on: ubuntu-latest
@@ -298,12 +385,13 @@ jobs:
     if: needs.detect-affected.outputs.has_affected == 'true'
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set nx shas
-        uses: nrwl/nx-set-shas@v5
+        uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
 
       - name: Setup environment
         uses: ./.github/actions/setup-env
@@ -328,7 +416,7 @@ jobs:
         run: npx nx affected --target=sbom --parallel=1
 
       - name: Upload build artifacts
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: build-artifacts
@@ -349,15 +437,16 @@ jobs:
       security-events: write
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set nx shas
-        uses: nrwl/nx-set-shas@v5
+        uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
 
       - name: Download build artifacts
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: build-artifacts
           path: .
@@ -391,15 +480,16 @@ jobs:
       security-events: write
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set nx shas
-        uses: nrwl/nx-set-shas@v5
+        uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
 
       - name: Download build artifacts
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: build-artifacts
           path: .
@@ -435,15 +525,16 @@ jobs:
       security-events: write
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set nx shas
-        uses: nrwl/nx-set-shas@v5
+        uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
 
       - name: Download build artifacts
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: build-artifacts
           path: .
@@ -478,14 +569,14 @@ jobs:
     if: always() && needs.detect-affected.outputs.has_affected == 'true'
     steps:
       - name: Download service SBOMs from build
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
         with:
           name: build-artifacts
           path: .
 
       - name: Download container image SBOM artifacts
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
         with:
           pattern: sbom-container-images-*
@@ -501,7 +592,7 @@ jobs:
           ls -la dist/sboms/ 2>/dev/null || true
 
       - name: Upload SBOM artifacts
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sbom-artifacts
           path: dist/sboms/
@@ -530,15 +621,16 @@ jobs:
     needs: build
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set nx shas
-        uses: nrwl/nx-set-shas@v5
+        uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
 
       - name: Download build artifacts
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: build-artifacts
           path: .
@@ -555,15 +647,16 @@ jobs:
     needs: build
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set nx shas
-        uses: nrwl/nx-set-shas@v5
+        uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
 
       - name: Download build artifacts
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: build-artifacts
           path: .
@@ -586,15 +679,16 @@ jobs:
     needs: build
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set nx shas
-        uses: nrwl/nx-set-shas@v5
+        uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
 
       - name: Download build artifacts
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: build-artifacts
           path: .
@@ -619,7 +713,7 @@ jobs:
 
       - name: Upload build artifacts
         if: steps.native.outputs.any == 'true'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: binary-artifacts-linux
           path: |
@@ -638,15 +732,16 @@ jobs:
       has_windows_bundle: ${{ steps.detect-windows-bundle.outputs.exists }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set nx shas
-        uses: nrwl/nx-set-shas@v5
+        uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
 
       - name: Download build artifacts
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: build-artifacts
           path: .
@@ -679,7 +774,7 @@ jobs:
 
       - name: Upload Windows Electron bundle
         if: steps.native.outputs.agenstra == 'true'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows-electron-bundle
           path: dist/apps/agenstra/native-agent-console/out/native-agent-console-win32-x64
@@ -688,7 +783,7 @@ jobs:
 
       - name: Upload Windows zip artifacts
         if: steps.native.outputs.any == 'true'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: binary-artifacts-windows
           path: dist/**/out/make/**/win32/**/*.zip
@@ -700,13 +795,15 @@ jobs:
       - name: Detect Windows Electron bundle
         id: detect-windows-bundle
         if: ${{ !cancelled() }}
+        env:
+          AGENSTRA_PACKAGED: ${{ steps.native.outputs.agenstra }}
         run: |
           bundle_path="dist/apps/agenstra/native-agent-console/out/native-agent-console-win32-x64"
           if [ -d "$bundle_path" ]; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
-            if [ "${{ steps.native.outputs.agenstra }}" = "true" ]; then
+            if [ "${AGENSTRA_PACKAGED}" = "true" ]; then
               echo "::error::agenstra-native-agent-console was packaged but $bundle_path does not exist."
               exit 1
             fi
@@ -721,15 +818,16 @@ jobs:
       needs.build-native-applications-windows.outputs.has_windows_bundle == 'true'
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Setup environment
         uses: ./.github/actions/setup-env
 
       - name: Download Windows Electron bundle
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: windows-electron-bundle
           path: windows-electron-bundle
@@ -739,7 +837,7 @@ jobs:
         run: ./tools/ci/build-windows-installer.ps1
 
       - name: Upload Windows installer artifacts
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: binary-artifacts-windows-installer
           path: apps/agenstra/native-agent-console/installer-out/*.exe
@@ -758,18 +856,19 @@ jobs:
     if: needs.detect-affected.outputs.has_affected == 'true'
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set nx shas
-        uses: nrwl/nx-set-shas@v5
+        uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
 
       - name: Setup environment
         uses: ./.github/actions/setup-env
 
       - name: Download binaries
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
         with:
           path: artifacts
@@ -800,7 +899,7 @@ jobs:
           node tools/release-integrity/dist/src/cli.js verify --input release
 
       - name: Upload binaries to GitHub Actions artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: binary-bundle
           path: |

@@ -70,6 +70,9 @@ describe('AgentsVerificationService', () => {
       });
 
       expect(jest.getTimerCount()).toBe(0);
+      expect(dockerService.sendCommandToContainer).toHaveBeenCalledWith('c1', expect.any(String), undefined, false, {
+        timeoutMs: 10_000,
+      });
     });
 
     it('still rejects a command that outlasts the timeout', async () => {

@@ -1,0 +1,19 @@
+{
+  "name": "shared-shared-util-security",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/shared/shared/util-security/src",
+  "projectType": "library",
+  "tags": ["domain:shared", "scope:shared", "type:util"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/shared/shared/util-security",
+        "main": "libs/domains/shared/shared/util-security/src/index.ts",
+        "tsConfig": "libs/domains/shared/shared/util-security/tsconfig.lib.json",
+        "assets": ["libs/domains/shared/shared/util-security/*.md"]
+      }
+    }
+  }
+}

@@ -13,6 +13,7 @@ import {
   HttpStatus,
   Inject,
   Logger,
+  NotFoundException,
   Param,
   ParseIntPipe,
   ParseUUIDPipe,
@@ -71,7 +72,10 @@ import {
   normalizePaymentDueDaysInput,
   toDeliveryTermsColumns,
 } from '../utils/document-terms.utils';
-import { canViewInternalPricing } from '../utils/internal-pricing-visibility.util';
+import {
+  canViewInternalPricing,
+  customerVisibleProviderConfigDefaults,
+} from '../utils/internal-pricing-visibility.util';
 import { parsePlanAllowedAddonIds, parsePlanMandatoryAddonIds } from '../utils/plan-addons.utils';
 import { commercialPricingFieldsChanged, snapshotCommercialPricing } from '../utils/plan-commercial-pricing.utils';
 import { isPostgresForeignKeyViolation } from '../utils/postgres-foreign-key-violation.util';
@@ -120,7 +124,9 @@ export class ServicePlansController {
     @Query('search') search?: string,
     @Req() req?: RequestWithUser,
   ): Promise<ServicePlanResponseDto[]> {
-    let rows = await this.servicePlansRepository.findAll(limit ?? 10, offset ?? 0, search);
+    const internal = canViewInternalPricing(req);
+    // Customers only see plans they can order; deactivated plans stay visible to admins, managers and the API key.
+    let rows = await this.servicePlansRepository.findAll(limit ?? 10, offset ?? 0, search, { activeOnly: !internal });
 
     if (serviceTypeId !== undefined) {
       const dbTypeId = isNoneServiceTypeId(serviceTypeId) ? null : serviceTypeId.trim();
@@ -128,7 +134,6 @@ export class ServicePlansController {
       rows = rows.filter((row) => row.serviceTypeId === dbTypeId);
     }
 
-    const internal = canViewInternalPricing(req);
     const views = internal ? await this.priceViews(rows) : undefined;
     const responses = await Promise.all(rows.map((row) => this.mapToResponse(row, internal, views?.get(row.id))));
 
@@ -300,11 +305,14 @@ export class ServicePlansController {
     @Req() req?: RequestWithUser,
   ): Promise<ServicePlanResponseDto> {
     const row = await this.servicePlansRepository.findByIdOrThrow(id);
-    const [response] = await this.withCustomerCurrency(
-      [await this.mapToResponse(row, canViewInternalPricing(req))],
-      [row],
-      req,
-    );
+    const internal = canViewInternalPricing(req);
+
+    // Same message as an unknown id: customers cannot tell deactivated plans apart from missing ones.
+    if (!internal && !row.isActive) {
+      throw new NotFoundException(`Service plan with ID ${id} not found`);
+    }
+
+    const [response] = await this.withCustomerCurrency([await this.mapToResponse(row, internal)], [row], req);
 
     return response;
   }
@@ -740,6 +748,7 @@ export class ServicePlansController {
       delete response.marginPercent;
       delete response.marginFixed;
       delete response.inventoryArticles;
+      response.providerConfigDefaults = customerVisibleProviderConfigDefaults(row.providerConfigDefaults);
     }
 
     if (internal) {

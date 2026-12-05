@@ -3,6 +3,7 @@ import { BadRequestException, ForbiddenException } from '@nestjs/common';
 
 import { ProjectTicketActionType, ProjectTicketStatus } from '../entities/project.enums';
 
+import { PROJECTS_BOARD_EVENTS } from './project-board-realtime.constants';
 import { ProjectTicketsService } from './project-tickets.service';
 
 describe('ProjectTicketsService', () => {
@@ -403,6 +404,173 @@ describe('ProjectTicketsService', () => {
 
     expect(comments[0].body).toBe('Hi');
     expect(activity[0].id).toBe('a1');
+  });
+
+  it('shows comment author emails only to staff and to the author themself', async () => {
+    const ticket = {
+      id: 't1',
+      projectId: 'p1',
+      title: 'Root',
+      content: '',
+      status: ProjectTicketStatus.TODO,
+      priority: 'medium',
+      locked: false,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+
+    projectsRepository.findByIdOrThrow.mockResolvedValue({ id: 'p1', userId: 'customer-1' });
+    ticketsRepository.findByIdOrThrow.mockResolvedValue(ticket);
+    commentsRepository.findAllByTicket.mockResolvedValue([
+      { id: 'c1', ticketId: 't1', userId: 'manager-1', body: 'Staff reply', createdAt: new Date() },
+      { id: 'c2', ticketId: 't1', userId: 'customer-1', body: 'Question', createdAt: new Date() },
+    ]);
+    usersRepository.findByIdForTenant.mockImplementation(async (id: string) =>
+      id === 'manager-1'
+        ? { id, email: 'manager@example.com', role: UserRole.MANAGER }
+        : { id, email: 'customer@example.com', role: UserRole.USER },
+    );
+
+    const forCustomer = await service.listComments('p1', 't1', {
+      userId: 'customer-1',
+      userRole: UserRole.USER,
+      isApiKeyAuth: false,
+    });
+
+    expect(forCustomer[0]).not.toHaveProperty('userEmail');
+    expect(forCustomer[0].authorIsStaff).toBe(true);
+    expect(forCustomer[1]).toEqual(
+      expect.objectContaining({ userEmail: 'customer@example.com', authorIsStaff: false }),
+    );
+
+    const forAdmin = await service.listComments('p1', 't1', {
+      userId: 'admin-1',
+      userRole: UserRole.ADMIN,
+      isApiKeyAuth: false,
+    });
+
+    expect(forAdmin.map((comment) => comment.userEmail)).toEqual(['manager@example.com', 'customer@example.com']);
+  });
+
+  it('shows the creator email of staff-created tickets only to staff and the creator', async () => {
+    const ticket = {
+      id: 't1',
+      projectId: 'p1',
+      title: 'Root',
+      content: '',
+      status: ProjectTicketStatus.TODO,
+      priority: 'medium',
+      locked: false,
+      createdByUserId: 'manager-1',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+
+    projectsRepository.findByIdOrThrow.mockResolvedValue({ id: 'p1', userId: 'customer-1' });
+    ticketsRepository.findAllByProject.mockResolvedValue([ticket]);
+    usersRepository.findByIdForTenant.mockResolvedValue({
+      id: 'manager-1',
+      email: 'manager@example.com',
+      role: UserRole.MANAGER,
+    });
+
+    const [forCustomer] = await service.listTickets('p1', {
+      userId: 'customer-1',
+      userRole: UserRole.USER,
+      isApiKeyAuth: false,
+    });
+    const [forAdmin] = await service.listTickets('p1', {
+      userId: 'admin-1',
+      userRole: UserRole.ADMIN,
+      isApiKeyAuth: false,
+    });
+    const [forCreator] = await service.listTickets('p1', {
+      userId: 'manager-1',
+      userRole: UserRole.MANAGER,
+      isApiKeyAuth: false,
+    });
+
+    expect(forCustomer.createdByEmail).toBeUndefined();
+    expect(forCustomer.createdByUserId).toBe('manager-1');
+    expect(forAdmin.createdByEmail).toBe('manager@example.com');
+    expect(forCreator.createdByEmail).toBe('manager@example.com');
+  });
+
+  it('broadcasts staff-created tickets to the project room without the creator email', async () => {
+    const ticket = {
+      id: 't1',
+      projectId: 'p1',
+      title: 'Root',
+      content: '',
+      status: ProjectTicketStatus.TODO,
+      priority: 'medium',
+      milestoneId: null,
+      parentId: null,
+      locked: false,
+      createdByUserId: 'admin-1',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+
+    projectsRepository.findByIdOrThrow.mockResolvedValue({ id: 'p1', userId: 'customer-1' });
+    ticketsRepository.findByIdOrThrow.mockResolvedValue(ticket);
+    ticketsRepository.update.mockResolvedValue({ ...ticket, title: 'Renamed' });
+    ticketsRepository.findAllByProject.mockResolvedValue([{ ...ticket, title: 'Renamed' }]);
+    usersRepository.findByIdForTenant.mockResolvedValue({
+      id: 'admin-1',
+      email: 'admin@example.com',
+      role: UserRole.ADMIN,
+    });
+
+    const result = await service.update('p1', 't1', { title: 'Renamed' }, {
+      user: { id: 'admin-1', roles: [UserRole.ADMIN] },
+      apiKeyAuthenticated: false,
+    } as never);
+
+    expect(result.createdByEmail).toBe('admin@example.com');
+    expect(projectBoardRealtime.emitToProject).toHaveBeenCalledWith(
+      'p1',
+      PROJECTS_BOARD_EVENTS.ticketUpsert,
+      expect.not.objectContaining({ createdByEmail: expect.anything() }),
+    );
+  });
+
+  it('broadcasts staff comments without the author email', async () => {
+    const ticket = {
+      id: 't1',
+      projectId: 'p1',
+      title: 'Root',
+      content: '',
+      status: ProjectTicketStatus.TODO,
+      priority: 'medium',
+      locked: false,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+
+    projectsRepository.findByIdOrThrow.mockResolvedValue({ id: 'p1', userId: 'customer-1' });
+    ticketsRepository.findByIdOrThrow.mockResolvedValue(ticket);
+    commentsRepository.create.mockResolvedValue({
+      id: 'c1',
+      ticketId: 't1',
+      userId: 'admin-1',
+      body: 'Hello',
+      createdAt: new Date(),
+    });
+    activitiesRepository.findAllByTicket.mockResolvedValue([]);
+    usersRepository.findByIdForTenant.mockResolvedValue({ email: 'admin@example.com', role: UserRole.ADMIN });
+
+    const result = await service.addComment('p1', 't1', { body: 'Hello' }, {
+      user: { id: 'admin-1', roles: [UserRole.ADMIN] },
+      apiKeyAuthenticated: false,
+    } as never);
+
+    expect(result.userEmail).toBe('admin@example.com');
+    expect(projectBoardRealtime.emitToProject).toHaveBeenCalledWith(
+      'p1',
+      PROJECTS_BOARD_EVENTS.ticketCommentCreated,
+      expect.not.objectContaining({ userEmail: expect.anything() }),
+    );
   });
 
   it('addComment creates comment and emits realtime events', async () => {

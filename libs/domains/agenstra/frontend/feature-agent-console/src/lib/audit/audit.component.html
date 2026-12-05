@@ -488,9 +488,17 @@
           <ng-template fpcTableCell="user" let-row>{{ resolveUserDisplay(row.originalUserId) }}</ng-template>
           <ng-template fpcTableCell="entity" let-row>
             @if (entityEventLink(row); as link) {
-              <a [routerLink]="link" [innerHTML]="resolveEntityDisplay(row)" class="text-decoration-none"></a>
+              <a [routerLink]="link" class="text-decoration-none"
+                ><ng-container
+                  [ngTemplateOutlet]="auditDisplayParts"
+                  [ngTemplateOutletContext]="{ $implicit: resolveEntityDisplay(row) }"
+              /></a>
             } @else {
-              <span [innerHTML]="resolveEntityDisplay(row)"></span>
+              <span
+                ><ng-container
+                  [ngTemplateOutlet]="auditDisplayParts"
+                  [ngTemplateOutletContext]="{ $implicit: resolveEntityDisplay(row) }"
+              /></span>
             }
           </ng-template>
         </fpc-data-table>
@@ -501,9 +509,28 @@
 
 <ng-template #agentCell let-row>
   @if (buildAgentChatRoute(row.clientId, row.agentId); as route) {
-    <a [routerLink]="route" [innerHTML]="resolveAgentDisplay(row)" class="text-decoration-none"></a>
+    <a [routerLink]="route" class="text-decoration-none"
+      ><ng-container
+        [ngTemplateOutlet]="auditDisplayParts"
+        [ngTemplateOutletContext]="{ $implicit: resolveAgentDisplay(row) }"
+    /></a>
   } @else {
-    <span [innerHTML]="resolveAgentDisplay(row)"></span>
+    <span
+      ><ng-container
+        [ngTemplateOutlet]="auditDisplayParts"
+        [ngTemplateOutletContext]="{ $implicit: resolveAgentDisplay(row) }"
+    /></span>
+  }
+</ng-template>
+
+<!-- Client / agent names are rendered as text (never HTML); the arrow is a separate icon element. -->
+<ng-template #auditDisplayParts let-display>
+  @if (display.source) {
+    {{ display.source }} <i class="bi bi-arrow-right" aria-hidden="true"></i>
+  }
+  {{ display.target }}
+  @if (display.kind) {
+    <fpc-badge color="secondary" class="ms-1">{{ display.kind }}</fpc-badge>
   }
 </ng-template>
 

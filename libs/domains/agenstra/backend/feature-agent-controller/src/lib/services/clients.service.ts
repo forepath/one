@@ -36,7 +36,11 @@ import { ProvisioningReferencesRepository } from '../repositories/provisioning-r
 import { mapClientToSearchDocument } from '../search/agenstra-search-document.mapper';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
 import { sanitizeListSearch, tryAgenstraSearchIds } from '../search/agenstra-search-list.util';
-import { createPublicAddressLookup, validateClientEndpointWithDnsOrThrow } from '../utils/client-endpoint-security';
+import {
+  createPublicAddressLookup,
+  normalizeClientEndpoint,
+  validateClientEndpointWithDnsOrThrow,
+} from '../utils/client-endpoint-security';
 
 import { ClientAgentProxyService } from './client-agent-proxy.service';
 import { ClientIsolationService } from './client-isolation.service';
@@ -199,8 +203,7 @@ export class ClientsService {
     const sanitized = sanitizeListSearch(options?.search);
     const mapClients = async (clients: ClientEntity[]) => {
       const viewer = { userId, userRole, isApiKeyAuth: isApiKeyAuth || this.isApiKeyMode(), amr: options?.amr };
-
-      return Promise.all(
+      const dtos = await Promise.all(
         clients.map(async (client) => {
           const dto = await this.mapToResponseDto(client, viewer);
 
@@ -215,6 +218,10 @@ export class ClientsService {
           return dto;
         }),
       );
+
+      await this.attachSharedManagerWorkspaceCounts(dtos, viewer);
+
+      return dtos;
     };
     const loadWithSearch = async (clientIds?: string[]): Promise<ClientEntity[]> => {
       const openSearchIds = await tryAgenstraSearchIds(
@@ -338,7 +345,12 @@ export class ClientsService {
     const client = await this.clientsRepository.findByIdOrThrow(id);
 
     // Check access permissions
-    if (!isApiKeyAuth && !this.isApiKeyMode() && userId && userRole) {
+    if (!isApiKeyAuth && !this.isApiKeyMode()) {
+      // Fail closed: outside API-key authentication a missing principal must never skip the access check.
+      if (!userId || !userRole) {
+        throw new ForbiddenException('You do not have access to this client');
+      }
+
       const access = await checkClientAccess(
         this.clientsRepository,
         this.clientUsersRepository,
@@ -364,6 +376,11 @@ export class ClientsService {
     }
 
     await this.attachIsolation(dto);
+    await this.attachSharedManagerWorkspaceCounts([dto], {
+      userRole,
+      isApiKeyAuth: isApiKeyAuth || this.isApiKeyMode(),
+      amr: options?.amr,
+    });
 
     return dto;
   }
@@ -390,7 +407,12 @@ export class ClientsService {
     options?: { amr?: string[] },
   ): Promise<ClientResponseDto> {
     // Check access permissions (workspace managers only)
-    if (!isApiKeyAuth && !this.isApiKeyMode() && userId && userRole) {
+    if (!isApiKeyAuth && !this.isApiKeyMode()) {
+      // Fail closed: outside API-key authentication a missing principal must never skip the access check.
+      if (!userId || !userRole) {
+        throw new ForbiddenException('You do not have access to this client');
+      }
+
       await assertWorkspaceManagementAccessForUser(
         this.clientsRepository,
         this.clientUsersRepository,
@@ -445,6 +467,9 @@ export class ClientsService {
 
     const effectiveType = updateClientDto.authenticationType ?? clientBeforeUpdate?.authenticationType;
     const mtlsUpdate = this.resolveMtlsUpdate(updateClientDto, clientBeforeUpdate?.authenticationType, effectiveType);
+
+    this.assertCredentialsResuppliedOnTargetChange(updateClientDto, clientBeforeUpdate);
+
     // Prepare update data (including API key and OIDC credentials if provided)
     const updateData: Partial<ClientEntity> = {
       name: updateClientDto.name,
@@ -493,6 +518,11 @@ export class ClientsService {
     }
 
     await this.attachIsolation(dto);
+    await this.attachSharedManagerWorkspaceCounts([dto], {
+      userRole,
+      isApiKeyAuth: isApiKeyAuth || this.isApiKeyMode(),
+      amr: options?.amr,
+    });
 
     return dto;
   }
@@ -510,7 +540,12 @@ export class ClientsService {
     const client = await this.clientsRepository.findByIdOrThrow(id);
 
     // Check access permissions (workspace managers only)
-    if (!isApiKeyAuth && !this.isApiKeyMode() && userId && userRole) {
+    if (!isApiKeyAuth && !this.isApiKeyMode()) {
+      // Fail closed: outside API-key authentication a missing principal must never skip the access check.
+      if (!userId || !userRole) {
+        throw new ForbiddenException('You do not have access to this client');
+      }
+
       await assertWorkspaceManagementAccessForUser(
         this.clientsRepository,
         this.clientUsersRepository,
@@ -663,6 +698,34 @@ export class ClientsService {
    * @param viewer - Current viewer; used to compute {@link ClientResponseDto.canManageWorkspaceConfiguration}
    * @returns The client response DTO
    */
+  /**
+   * Administrators see how many other workspaces share this workspace's agent-manager (same normalized endpoint).
+   * Environments on one manager can read every environment the manager hosts, across workspaces.
+   */
+  private async attachSharedManagerWorkspaceCounts(
+    dtos: ClientResponseDto[],
+    viewer: { userRole?: UserRole; isApiKeyAuth: boolean; amr?: string[] },
+  ): Promise<void> {
+    const isAdministrativeViewer =
+      viewer.isApiKeyAuth || (isAdministrativeRole(viewer.userRole) && !(viewer.amr ?? []).includes('pat'));
+
+    if (!isAdministrativeViewer || dtos.length === 0) {
+      return;
+    }
+
+    const counts = new Map<string, number>();
+
+    for (const row of await this.clientsRepository.findAllEndpoints()) {
+      const key = normalizeClientEndpoint(row.endpoint);
+
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+
+    for (const dto of dtos) {
+      dto.sharedManagerWorkspaceCount = Math.max(0, (counts.get(normalizeClientEndpoint(dto.endpoint)) ?? 1) - 1);
+    }
+  }
+
   private async mapToResponseDto(
     client: ClientEntity,
     viewer: { userId?: string; userRole?: UserRole; isApiKeyAuth: boolean; amr?: string[] } = {
@@ -711,6 +774,49 @@ export class ClientsService {
    * Certificate / key changes of an update: required when switching to mtls, replaced together while staying mtls,
    * and removed when switching away (no stale private keys at rest).
    */
+  /**
+   * Stored credentials are bound to the endpoint / issuer / authentication type they were configured for. When one of
+   * those changes, the matching credentials must be re-supplied in the same request: otherwise a workspace manager
+   * could point the workspace at a host they control and collect the stored API key, OIDC client secret (sent to the
+   * issuer) or tokens minted with it.
+   */
+  private assertCredentialsResuppliedOnTargetChange(dto: UpdateClientDto, before: ClientEntity | null): void {
+    if (!before) {
+      return;
+    }
+
+    const effectiveType = dto.authenticationType ?? before.authenticationType;
+    const endpointChanged =
+      dto.endpoint !== undefined && normalizeClientEndpoint(dto.endpoint) !== normalizeClientEndpoint(before.endpoint);
+    const typeChanged = dto.authenticationType !== undefined && dto.authenticationType !== before.authenticationType;
+    const issuerChanged =
+      effectiveType === AuthenticationType.OIDC &&
+      dto.oidcIssuer !== undefined &&
+      (dto.oidcIssuer.trim() || null) !== (before.oidcIssuer?.trim() || null);
+
+    if (!endpointChanged && !typeChanged && !issuerChanged) {
+      return;
+    }
+
+    if (effectiveType === AuthenticationType.API_KEY && !dto.apiKey) {
+      throw new BadRequestException(
+        'The API key must be re-entered when the endpoint or authentication type of a workspace changes',
+      );
+    }
+
+    if (effectiveType === AuthenticationType.OIDC && (!dto.oidcClientId || !dto.oidcClientSecret)) {
+      throw new BadRequestException(
+        'OIDC client ID and client secret must be re-entered when the endpoint, OIDC issuer or authentication type of a workspace changes',
+      );
+    }
+
+    if (effectiveType === AuthenticationType.MTLS && (!dto.mtlsCertificate || !dto.mtlsPrivateKey)) {
+      throw new BadRequestException(
+        'The client certificate and private key must be re-entered when the endpoint or authentication type of a workspace changes',
+      );
+    }
+  }
+
   private resolveMtlsUpdate(
     dto: UpdateClientDto,
     previousType: AuthenticationType | undefined,

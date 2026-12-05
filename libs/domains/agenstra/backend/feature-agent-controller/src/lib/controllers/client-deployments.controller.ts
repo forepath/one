@@ -33,7 +33,9 @@ import {
   Req,
   ParseEnumPipe,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 
+import { DEPLOYMENT_TRIGGER_THROTTLE } from '../constants/route-throttles.constants';
 import {
   ApproveDeploymentWorkflowDto,
   CreateDeploymentWorkflowDto,
@@ -201,6 +203,7 @@ export class ClientDeploymentsController {
   }
 
   @Post('workflows/:workflowId/trigger')
+  @Throttle(DEPLOYMENT_TRIGGER_THROTTLE)
   @HttpCode(HttpStatus.CREATED)
   @RequireScopes('deployments:write')
   async trigger(
@@ -215,6 +218,7 @@ export class ClientDeploymentsController {
   }
 
   @Post('workflows/:workflowId/sync')
+  @Throttle(DEPLOYMENT_TRIGGER_THROTTLE)
   @HttpCode(HttpStatus.OK)
   @RequireScopes('deployments:write')
   async sync(

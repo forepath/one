@@ -22274,6 +22274,46 @@
         <source>The trip could not be voided.</source>
         <target>Die Fahrt konnte nicht storniert werden.</target>
       </trans-unit>
+      <trans-unit id="featureTokenManager-stepUpRequired" datatype="html">
+        <source> For security reasons, sign in again before creating a token. </source>
+        <target> Melden Sie sich aus Sicherheitsgründen erneut an, bevor Sie ein Token erstellen. </target>
+      </trans-unit>
+      <trans-unit id="featureTokenManager-signInAgain" datatype="html">
+        <source>Sign in again</source>
+        <target>Erneut anmelden</target>
+      </trans-unit>
+      <trans-unit id="featureTokenManager-currentPasswordLabel" datatype="html">
+        <source>Current password</source>
+        <target>Aktuelles Passwort</target>
+      </trans-unit>
+      <trans-unit id="featureTokenManager-currentPasswordHint" datatype="html">
+        <source> Confirm with your password to create a token. </source>
+        <target> Bestätigen Sie mit Ihrem Passwort, um ein Token zu erstellen. </target>
+      </trans-unit>
+      <trans-unit id="featureTokenManager-codeLabel" datatype="html">
+        <source>Verification code</source>
+        <target>Bestätigungscode</target>
+      </trans-unit>
+      <trans-unit id="featureTokenManager-codeHint" datatype="html">
+        <source> Your current two-factor authentication code. </source>
+        <target> Ihr aktueller Code für die Zwei-Faktor-Authentifizierung. </target>
+      </trans-unit>
+      <trans-unit id="featureBilling-backorderStatusFulfilling" datatype="html">
+        <source>Being fulfilled</source>
+        <target>Wird bereitgestellt</target>
+      </trans-unit>
+      <trans-unit id="featureProjectBoard-commentAuthorSupport" datatype="html">
+        <source>Support</source>
+        <target>Support</target>
+      </trans-unit>
+      <trans-unit id="featureTokenManager-emailCodeHint" datatype="html">
+        <source> Leave empty and submit to receive a code by email, then enter it here. </source>
+        <target> Lassen Sie das Feld leer und senden Sie das Formular ab, um einen Code per E-Mail zu erhalten. Geben Sie ihn dann hier ein. </target>
+      </trans-unit>
+      <trans-unit id="featureTokenManager-editCurrentPasswordHint" datatype="html">
+        <source> Confirm with your password to add scopes to this token. </source>
+        <target> Bestätigen Sie mit Ihrem Passwort, um diesem Token Berechtigungen hinzuzufügen. </target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

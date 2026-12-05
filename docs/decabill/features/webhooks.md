@@ -21,6 +21,20 @@ Each endpoint supports:
 
 Forepath also signs each delivery with HMAC-SHA256 in the `Forepath-Signature` header.
 
+## Signatures and secret rotation
+
+Every delivery carries `Forepath-Signature: t=<unix seconds>,v1=<hex>`, where `v1` is HMAC-SHA256 with the endpoint's signing secret over `<t>.<raw request body>`. Verify it with a constant-time comparison and reject timestamps older than a few minutes.
+
+The signing secret is shown once, when the endpoint is created. To replace it, call `POST /admin/billing/webhooks/{id}/rotate-secret` (scope `webhooks:admin`, admin role). The response contains the new `signingSecret` (again shown only once) and `previousSigningSecretExpiresAt`:
+
+- During the overlap window (`overlapHours`, default 24, maximum 168) deliveries carry one `v1=` signature per active secret, newest first (`t=...,v1=<new>,v1=<old>`). Accept a delivery when **any** `v1` value matches the secret you hold, then switch your receiver to the new secret at any time inside the window.
+- `{ "overlapHours": 0 }` revokes the old secret immediately (use it after a leak).
+- Rotating again during an overlap replaces the older previous secret.
+
+## Delivery safety
+
+Webhook URLs must use HTTPS and resolve to public addresses. The delivery client connects only to addresses that passed this check at connect time (no second DNS lookup between check and connection, so DNS rebinding cannot redirect a delivery to an internal host), never follows redirects, and stores at most 8 KiB of the receiver's response. DNS and network errors are recorded with a generic message; details stay in the server logs. Private / loopback targets and plain HTTP are only allowed when `NODE_ENV` is explicitly `development` or `test`.
+
 ## Event naming
 
 Event types follow one convention across all Forepath applications (Stripe / Standard Webhooks style, see [Webhook event naming](../../forepath/features/webhook-events.md)). The notification module checks it at startup:

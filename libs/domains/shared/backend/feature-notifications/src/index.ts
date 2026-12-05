@@ -28,3 +28,4 @@ export * from './lib/utils/webhook-delivery-log-retention.utils';
 export * from './lib/migrations/1774310000000_AddWebhookDeliveryLogRetention';
 export * from './lib/migrations/1774320000000_EnsureWebhookDeliveryEndpointCascade';
 export * from './lib/migrations/1774330000000_CreateEmailNotificationTables';
+export * from './lib/migrations/1797500000000_AddWebhookSigningSecretRotation';

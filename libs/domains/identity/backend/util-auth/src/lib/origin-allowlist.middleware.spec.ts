@@ -211,4 +211,40 @@ describe('createOriginAllowlistMiddleware', () => {
 
     expect(nextError).toBeUndefined();
   });
+
+  it('enforces when NODE_ENV is unset (treated as production)', () => {
+    delete process.env.NODE_ENV;
+    delete process.env.JEST_WORKER_ID;
+    const middleware = createOriginAllowlistMiddleware(new Logger('test'));
+    const { nextError } = run(middleware, {
+      method: 'POST',
+      headers: { origin: 'https://evil.com' },
+    });
+
+    expect(nextError).toBeInstanceOf(ForbiddenException);
+  });
+
+  it('treats unknown methods as unsafe', () => {
+    process.env.NODE_ENV = 'production';
+    process.env.CORS_ORIGIN = 'https://app.example.com';
+    const middleware = createOriginAllowlistMiddleware(new Logger('test'));
+    const { nextError } = run(middleware, {
+      method: 'PROPFIND',
+      headers: { origin: 'https://evil.com' },
+    });
+
+    expect(nextError).toBeInstanceOf(ForbiddenException);
+  });
+
+  it('ignores trailing slashes in CORS_ORIGIN entries', () => {
+    process.env.NODE_ENV = 'production';
+    process.env.CORS_ORIGIN = 'https://app.example.com/';
+    const middleware = createOriginAllowlistMiddleware(new Logger('test'));
+    const { nextError } = run(middleware, {
+      method: 'POST',
+      headers: { origin: 'https://app.example.com' },
+    });
+
+    expect(nextError).toBeUndefined();
+  });
 });

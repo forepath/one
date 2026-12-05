@@ -61,6 +61,7 @@ import {
   principalRequest,
   principalUserId,
 } from '../utils/agent-content-writer.utils';
+import { boundedPageLimit, boundedPageOffset } from '../utils/pagination.utils';
 import { assertValidPreferredModel } from '../utils/preferred-model.utils';
 import { derivePatchActionType, type FieldChange } from '../utils/ticket-activity-payload.utils';
 import {
@@ -1062,8 +1063,8 @@ export class TicketsService {
     const rows = await this.activityRepo.find({
       where: { ticketId },
       order: { occurredAt: 'DESC' },
-      take: limit,
-      skip: offset,
+      take: boundedPageLimit(limit, 50),
+      skip: boundedPageOffset(offset),
     });
 
     return Promise.all(rows.map((a) => this.mapActivity(a)));

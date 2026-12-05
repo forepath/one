@@ -183,6 +183,45 @@ describe('PersonalAccessTokenService', () => {
     expect(mockTokensRepository.save).toHaveBeenCalled();
   });
 
+  it('runs the step-up hook only when the update widens the scopes', async () => {
+    const token = () => ({
+      id: 't1',
+      userId: 'u1',
+      name: 'Old',
+      scopes: ['invoices:read', 'usage:admin'],
+      revokedAt: null,
+      tokenPrefix: 'fp_pat_x',
+      expiresAt: null,
+      lastUsedAt: null,
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+    });
+    const beforeScopeWidening = jest.fn().mockResolvedValue(undefined);
+
+    mockUsersRepository.findByIdOrThrow.mockResolvedValue({ id: 'u1', role: UserRole.ADMIN });
+    mockTokensRepository.save.mockImplementation(async (entity) => entity);
+
+    mockTokensRepository.findById.mockResolvedValue(token());
+    await service.update('u1', 't1', { name: 'Renamed', scopes: ['invoices:read'] }, { beforeScopeWidening });
+    expect(beforeScopeWidening).not.toHaveBeenCalled();
+
+    mockTokensRepository.findById.mockResolvedValue(token());
+    await service.update(
+      'u1',
+      't1',
+      { name: 'Wider', scopes: ['invoices:read', 'webhooks:admin'] },
+      { beforeScopeWidening },
+    );
+    expect(beforeScopeWidening).toHaveBeenCalledTimes(1);
+
+    beforeScopeWidening.mockRejectedValue(new Error('step-up'));
+    mockTokensRepository.save.mockClear();
+    mockTokensRepository.findById.mockResolvedValue(token());
+    await expect(
+      service.update('u1', 't1', { name: 'Wider', scopes: ['webhooks:admin'] }, { beforeScopeWidening }),
+    ).rejects.toThrow('step-up');
+    expect(mockTokensRepository.save).not.toHaveBeenCalled();
+  });
+
   it('rejects update when token belongs to another user', async () => {
     mockUsersRepository.findByIdOrThrow.mockResolvedValue({ id: 'u1', role: UserRole.ADMIN });
     mockTokensRepository.findById.mockResolvedValue({

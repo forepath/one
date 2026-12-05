@@ -18,6 +18,7 @@ import { Request } from 'express';
 import { RequireInteractiveSession } from '../decorators/require-scopes.decorator';
 import { CreatePersonalAccessTokenDto, UpdatePersonalAccessTokenDto } from '../dto/auth/personal-access-token.dto';
 import { UsersAuthGuard, type AuthenticatedUsersRequestUser } from '../guards/users-auth.guard';
+import { AuthService } from '../services/auth.service';
 import { PersonalAccessTokenService } from '../services/personal-access-token.service';
 
 interface RequestWithUser extends Request {
@@ -30,11 +31,17 @@ interface RequestWithUser extends Request {
  * - oidc mode: global OIDC/PAT chain authenticates; UsersAuthGuard requires a synced local `user.id`
  *
  * Admin list/revoke use `@UsersRoles` (roles always come from the local users table).
+ *
+ * Creating a token and widening its scopes require a step-up (see {@link AuthService.assertStepUp}): current password
+ * plus second factor in users mode, a sign-in younger than 10 minutes in saml mode.
  */
 @Controller()
 @UseGuards(UsersAuthGuard)
 export class PersonalAccessTokensController {
-  constructor(private readonly patService: PersonalAccessTokenService) {}
+  constructor(
+    private readonly patService: PersonalAccessTokenService,
+    private readonly authService: AuthService,
+  ) {}
 
   @RequireInteractiveSession()
   @Get('auth/token-scopes')
@@ -52,6 +59,11 @@ export class PersonalAccessTokensController {
   @RequireInteractiveSession()
   @Post('auth/tokens')
   async create(@Body() dto: CreatePersonalAccessTokenDto, @Req() req: RequestWithUser) {
+    await this.authService.assertStepUp(
+      { id: req.user!.id, sid: req.user!.sid },
+      { currentPassword: dto.currentPassword, code: dto.code },
+    );
+
     const created = await this.patService.create(req.user!.id, {
       name: dto.name,
       scopes: dto.scopes,
@@ -68,10 +80,19 @@ export class PersonalAccessTokensController {
     @Body() dto: UpdatePersonalAccessTokenDto,
     @Req() req: RequestWithUser,
   ) {
-    const updated = await this.patService.update(req.user!.id, id, {
-      name: dto.name,
-      scopes: dto.scopes,
-    });
+    const updated = await this.patService.update(
+      req.user!.id,
+      id,
+      { name: dto.name, scopes: dto.scopes },
+      {
+        // Only adding scopes needs a step-up; renaming or narrowing does not.
+        beforeScopeWidening: () =>
+          this.authService.assertStepUp(
+            { id: req.user!.id, sid: req.user!.sid },
+            { currentPassword: dto.currentPassword, code: dto.code },
+          ),
+      },
+    );
 
     return this.toResponse(updated);
   }

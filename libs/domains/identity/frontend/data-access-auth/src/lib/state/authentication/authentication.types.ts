@@ -45,8 +45,18 @@ export interface UserInfo {
   role: UserRole;
 }
 
-export interface LoginResponse {
+/** Session fields of responses that start or rotate the console session (see `AppSessionTokenResponse`). */
+export interface SessionTokenResponse {
   access_token: string;
+  /** Access-token lifetime in seconds. */
+  expires_in?: number;
+  /** CSRF token for cookie-authenticated requests (refresh, logout). */
+  csrf_token?: string;
+  /** Only with the body transport (desktop consoles). */
+  refresh_token?: string;
+}
+
+export interface LoginResponse extends SessionTokenResponse {
   user: UserInfo;
 }
 

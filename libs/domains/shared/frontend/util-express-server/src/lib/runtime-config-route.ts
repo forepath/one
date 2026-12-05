@@ -4,6 +4,7 @@ import {
   fetchRuntimeConfigFromEnv,
 } from '@forepath/shared/frontend/util-runtime-config-server';
 
+import { setRuntimeConfigCspOrigins } from './csp-runtime-origins';
 import { markOtelRouteGroup } from './otel-route-group';
 
 export type RuntimeConfigRouteEnv = FetchRuntimeConfigEnv;
@@ -31,6 +32,7 @@ export function registerRuntimeConfigEndpoint(
     const result = await fetchRuntimeConfigFromEnv(env);
 
     if (result.kind === 'no_config') {
+      setRuntimeConfigCspOrigins({});
       applyRuntimeConfigResponseCacheHeaders(res, 'success', env);
 
       return res.json({});
@@ -43,6 +45,7 @@ export function registerRuntimeConfigEndpoint(
       return res.status(result.statusCode).json({});
     }
 
+    setRuntimeConfigCspOrigins(result.value);
     applyRuntimeConfigResponseCacheHeaders(res, 'success', env);
 
     return res.json(result.value);

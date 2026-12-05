@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { DataSource } from 'typeorm';
 
@@ -243,6 +243,76 @@ describe('ServicePlansController', () => {
     );
     // The static API key has full access.
     expect(await controller.get(row.id, { apiKeyAuthenticated: true } as never)).toHaveProperty('marginPercent', '20');
+  });
+
+  it('lists only active plans for customers and all plans for admins', async () => {
+    const findAll = jest.fn().mockResolvedValue([basePlanRow]);
+    const moduleRef = await setupRepositoryMock({
+      findAll,
+      findByIdOrThrow: jest.fn(),
+      create: jest.fn(),
+      update: jest.fn(),
+      delete: jest.fn(),
+    });
+    const controller = moduleRef.get(ServicePlansController);
+    const customer = { user: { id: 'user-1', roles: ['user'] } } as never;
+    const admin = { user: { id: 'admin-1', roles: ['admin'] } } as never;
+
+    await controller.list(5, 0, undefined, undefined, customer);
+    expect(findAll).toHaveBeenLastCalledWith(5, 0, undefined, { activeOnly: true });
+
+    await controller.list(5, 0, undefined, undefined, admin);
+    expect(findAll).toHaveBeenLastCalledWith(5, 0, undefined, { activeOnly: false });
+  });
+
+  it('get answers 404 to customers for a deactivated plan but serves it to admins', async () => {
+    const row = { ...basePlanRow, isActive: false };
+    const moduleRef = await setupRepositoryMock({
+      findAll: jest.fn(),
+      findByIdOrThrow: jest.fn().mockResolvedValue(row),
+      create: jest.fn(),
+      update: jest.fn(),
+      delete: jest.fn(),
+    });
+    const controller = moduleRef.get(ServicePlansController);
+    const customer = { user: { id: 'user-1', roles: ['user'] } } as never;
+    const admin = { user: { id: 'admin-1', roles: ['admin'] } } as never;
+
+    await expect(controller.get(row.id, customer)).rejects.toBeInstanceOf(NotFoundException);
+    await expect(controller.get(row.id, admin)).resolves.toEqual(expect.objectContaining({ isActive: false }));
+  });
+
+  it('gives customers only the preselection keys of providerConfigDefaults', async () => {
+    const row = {
+      ...basePlanRow,
+      providerConfigDefaults: {
+        serverType: 'cx22',
+        serverTypeByProvider: { hetzner: 'cx22' },
+        geographyByProvider: { hetzner: 'fsn1' },
+        region: 'fsn1',
+        provisioningOptions: [{ type: 'custom', cloudInitConfigId: 'cfg-1' }],
+        cloudInitConfigId: 'cfg-1',
+        allowedAddonIds: ['addon-1'],
+      },
+    };
+    const moduleRef = await setupRepositoryMock({
+      findAll: jest.fn().mockResolvedValue([row]),
+      findByIdOrThrow: jest.fn().mockResolvedValue(row),
+      create: jest.fn(),
+      update: jest.fn(),
+      delete: jest.fn(),
+    });
+    const controller = moduleRef.get(ServicePlansController);
+    const customer = { user: { id: 'user-1', roles: ['user'] } } as never;
+    const admin = { user: { id: 'admin-1', roles: ['admin'] } } as never;
+
+    expect((await controller.get(row.id, customer)).providerConfigDefaults).toEqual({
+      serverType: 'cx22',
+      serverTypeByProvider: { hetzner: 'cx22' },
+      geographyByProvider: { hetzner: 'fsn1' },
+      region: 'fsn1',
+    });
+    expect((await controller.get(row.id, admin)).providerConfigDefaults).toEqual(row.providerConfigDefaults);
   });
 
   it('get maps orderingHighlights', async () => {

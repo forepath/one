@@ -173,7 +173,6 @@ describe('SocketsEffects', () => {
       connectSocket$(actions$, TestBed.inject(ENVIRONMENT), null, TestBed.inject(Store)).subscribe((result) => {
         expect(io).toHaveBeenCalledWith('http://localhost:3100/socket/clients', {
           transports: ['websocket'],
-          rejectUnauthorized: false,
           reconnection: true,
           reconnectionAttempts: 5,
           reconnectionDelay: 1000,
@@ -243,7 +242,6 @@ describe('SocketsEffects', () => {
       ).subscribe((result) => {
         expect(io).toHaveBeenCalledWith('http://localhost:3100/socket/clients', {
           transports: ['websocket'],
-          rejectUnauthorized: false,
           reconnection: true,
           reconnectionAttempts: 5,
           reconnectionDelay: 1000,

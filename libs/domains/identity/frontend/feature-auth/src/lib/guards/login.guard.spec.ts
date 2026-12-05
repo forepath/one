@@ -4,6 +4,7 @@ import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree } from '@a
 import { convertToParamMap } from '@angular/router';
 import type { IdentityAuthEnvironment } from '@forepath/identity/frontend';
 import {
+  appSession,
   createMockIdentityAuthEnvironment,
   IDENTITY_AUTH_ENVIRONMENT,
   OidcAuthService,
@@ -82,7 +83,9 @@ describe('loginGuard', () => {
   });
 
   afterEach(() => {
+    jest.restoreAllMocks();
     jest.clearAllMocks();
+    appSession.resetForTests();
     (window.localStorage.getItem as jest.Mock).mockClear();
   });
 
@@ -132,25 +135,34 @@ describe('loginGuard', () => {
       mockRoute = { queryParamMap: convertToParamMap({}) } as ActivatedRouteSnapshot;
     });
 
-    it('should redirect to dashboard with a valid session JWT', () => {
+    it('should redirect to dashboard with a valid session', async () => {
       const exp = Math.floor(Date.now() / 1000) + 3600;
 
-      (window.localStorage.getItem as jest.Mock).mockReturnValue(`h.${btoa(JSON.stringify({ amr: ['saml'], exp }))}.s`);
+      jest.spyOn(appSession, 'getAccessToken').mockResolvedValue(`h.${btoa(JSON.stringify({ amr: ['saml'], exp }))}.s`);
       const injector = setupTestBed();
       const tree = {} as UrlTree;
 
       mockRouter.createUrlTree = jest.fn().mockReturnValue(tree);
 
-      expect(runInInjectionContext(injector, () => loginGuard(mockRoute, mockState))).toBe(tree);
+      await expect(runInInjectionContext(injector, () => loginGuard(mockRoute, mockState))).resolves.toBe(tree);
       expect(startSamlLogin).not.toHaveBeenCalled();
     });
 
-    it('should start SAML sign-in without a session', () => {
-      (window.localStorage.getItem as jest.Mock).mockReturnValue(null);
+    it('should start SAML sign-in without a session', async () => {
+      jest.spyOn(appSession, 'getAccessToken').mockResolvedValue(null);
       const injector = setupTestBed();
 
-      expect(runInInjectionContext(injector, () => loginGuard(mockRoute, mockState))).toBe(true);
+      await expect(runInInjectionContext(injector, () => loginGuard(mockRoute, mockState))).resolves.toBe(true);
       expect(startSamlLogin).toHaveBeenCalledWith('http://localhost:3100/api', undefined, undefined);
+    });
+
+    it('should not start SAML sign-in again after a failed sign-in', async () => {
+      jest.spyOn(appSession, 'getAccessToken').mockResolvedValue(null);
+      mockRoute = { queryParamMap: convertToParamMap({ sso_error: 'saml' }) } as ActivatedRouteSnapshot;
+      const injector = setupTestBed();
+
+      await expect(runInInjectionContext(injector, () => loginGuard(mockRoute, mockState))).resolves.toBe(true);
+      expect(startSamlLogin).not.toHaveBeenCalled();
     });
   });
 
@@ -254,6 +266,8 @@ describe('loginGuard', () => {
   });
 
   describe('when authentication type is users', () => {
+    const jwtWith = (claims: Record<string, unknown>) => `header.${btoa(JSON.stringify(claims))}.signature`;
+
     beforeEach(() => {
       mockEnvironment = {
         ...mockEnvironment,
@@ -263,82 +277,60 @@ describe('loginGuard', () => {
       };
     });
 
-    it('should redirect to dashboard if valid JWT exists in localStorage', () => {
+    it('should redirect to dashboard with a valid in-memory (or refreshed) session', async () => {
       const injector = setupTestBed({
         authentication: {
           type: 'users',
         },
       });
       const exp = Math.floor((Date.now() + 3600000) / 1000);
-      const payload = btoa(JSON.stringify({ sub: 'user-1', email: 'test@example.com', exp }));
-      const jwt = `header.${payload}.signature`;
-
-      (window.localStorage.getItem as jest.Mock).mockImplementation((key: string) =>
-        key === 'agent-controller-users-jwt' ? jwt : null,
-      );
       const mockUrlTree = {} as UrlTree;
 
+      jest.spyOn(appSession, 'getAccessToken').mockResolvedValue(jwtWith({ sub: 'user-1', exp }));
       mockRouter.createUrlTree = jest.fn().mockReturnValue(mockUrlTree);
 
-      const result = runInInjectionContext(injector, () => loginGuard(mockRoute, mockState));
-
-      expect(result).toBe(mockUrlTree);
+      await expect(runInInjectionContext(injector, () => loginGuard(mockRoute, mockState))).resolves.toBe(mockUrlTree);
       expect(mockRouter.createUrlTree).toHaveBeenCalledWith(['/']);
     });
 
-    it('should allow access if no JWT exists in localStorage', () => {
+    it('should allow access without a session', async () => {
       const injector = setupTestBed({
         authentication: {
           type: 'users',
         },
       });
 
-      (window.localStorage.getItem as jest.Mock).mockReturnValue(null);
+      jest.spyOn(appSession, 'getAccessToken').mockResolvedValue(null);
 
-      const result = runInInjectionContext(injector, () => loginGuard(mockRoute, mockState));
-
-      expect(result).toBe(true);
+      await expect(runInInjectionContext(injector, () => loginGuard(mockRoute, mockState))).resolves.toBe(true);
       expect(mockRouter.createUrlTree).not.toHaveBeenCalled();
     });
 
-    it('should allow access if JWT is expired', () => {
+    it('should allow access if the session token is expired', async () => {
       const injector = setupTestBed({
         authentication: {
           type: 'users',
         },
       });
       const exp = Math.floor((Date.now() - 3600000) / 1000);
-      const payload = btoa(JSON.stringify({ sub: 'user-1', email: 'test@example.com', exp }));
-      const jwt = `header.${payload}.signature`;
 
-      (window.localStorage.getItem as jest.Mock).mockImplementation((key: string) =>
-        key === 'agent-controller-users-jwt' ? jwt : null,
-      );
+      jest.spyOn(appSession, 'getAccessToken').mockResolvedValue(jwtWith({ sub: 'user-1', exp }));
 
-      const result = runInInjectionContext(injector, () => loginGuard(mockRoute, mockState));
-
-      expect(result).toBe(true);
+      await expect(runInInjectionContext(injector, () => loginGuard(mockRoute, mockState))).resolves.toBe(true);
       expect(mockRouter.createUrlTree).not.toHaveBeenCalled();
     });
 
-    it('should clear PAT JWT and allow login access', () => {
+    it('should allow login access for PAT JWTs', async () => {
       const injector = setupTestBed({
         authentication: {
           type: 'users',
         },
       });
       const exp = Math.floor((Date.now() + 3600000) / 1000);
-      const payload = btoa(JSON.stringify({ sub: 'user-1', email: 'test@example.com', exp, amr: ['pat'] }));
-      const jwt = `header.${payload}.signature`;
 
-      (window.localStorage.getItem as jest.Mock).mockImplementation((key: string) =>
-        key === 'agent-controller-users-jwt' ? jwt : null,
-      );
+      jest.spyOn(appSession, 'getAccessToken').mockResolvedValue(jwtWith({ sub: 'user-1', exp, amr: ['pat'] }));
 
-      const result = runInInjectionContext(injector, () => loginGuard(mockRoute, mockState));
-
-      expect(result).toBe(true);
-      expect(window.localStorage.removeItem).toHaveBeenCalledWith('agent-controller-users-jwt');
+      await expect(runInInjectionContext(injector, () => loginGuard(mockRoute, mockState))).resolves.toBe(true);
       expect(mockRouter.createUrlTree).not.toHaveBeenCalled();
     });
   });

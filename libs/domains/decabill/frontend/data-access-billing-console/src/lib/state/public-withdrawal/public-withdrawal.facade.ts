@@ -28,6 +28,7 @@ import {
   selectPublicWithdrawalRequestId,
   selectPublicWithdrawalResumed,
   selectPublicWithdrawalStep,
+  selectPublicWithdrawalConfirmationToken,
   selectPublicWithdrawalSuccessMessage,
   selectPublicWithdrawalVerifying,
 } from './public-withdrawal.selectors';
@@ -38,6 +39,7 @@ export class PublicWithdrawalFacade {
 
   readonly step$: Observable<PublicWithdrawalStep> = this.store.select(selectPublicWithdrawalStep);
   readonly requestId$: Observable<string | null> = this.store.select(selectPublicWithdrawalRequestId);
+  readonly confirmationToken$: Observable<string | null> = this.store.select(selectPublicWithdrawalConfirmationToken);
   readonly resumed$: Observable<boolean> = this.store.select(selectPublicWithdrawalResumed);
   readonly addressee$: Observable<PublicWithdrawalAddressee | null> = this.store.select(
     selectPublicWithdrawalAddressee,

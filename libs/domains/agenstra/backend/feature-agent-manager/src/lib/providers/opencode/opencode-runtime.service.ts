@@ -22,7 +22,7 @@ import { OutboundAgentEventPublisher } from '../outbound-agent-event-publisher';
 import { OpenCodeClientFactory } from './opencode-client.factory';
 import { OpenCodeEventBridge } from './opencode-event-bridge';
 import { createOpenCodeToolCallState, OpenCodeEventMapper } from './opencode-event-mapper';
-import { OPENCODE_INITIALIZATION_INSTRUCTIONS } from './opencode-provider.config';
+import { OPENCODE_HTTP_REQUEST_TIMEOUT_MS, OPENCODE_INITIALIZATION_INSTRUCTIONS } from './opencode-provider.config';
 import type { OpencodeClient, PermissionReply } from './opencode-sdk.types';
 import { OpenCodeSessionKey, OpenCodeSessionService } from './opencode-session.service';
 
@@ -209,6 +209,7 @@ export class OpenCodeRuntimeService {
     if (reject) {
       const response = await fetch(`${baseUrl}/question/${encodedId}/reject`, {
         method: 'POST',
+        signal: AbortSignal.timeout(OPENCODE_HTTP_REQUEST_TIMEOUT_MS),
         headers: { Authorization: authorization },
       });
 
@@ -227,6 +228,7 @@ export class OpenCodeRuntimeService {
 
     const response = await fetch(`${baseUrl}/question/${encodedId}/reply`, {
       method: 'POST',
+      signal: AbortSignal.timeout(OPENCODE_HTTP_REQUEST_TIMEOUT_MS),
       headers: {
         Authorization: authorization,
         'Content-Type': 'application/json',

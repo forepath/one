@@ -86,14 +86,14 @@ export class BackordersRepository {
     return await qb.getCount();
   }
 
-  /** Pending + retrying — matches customer console “open backorders” KPI. */
+  /** Pending + retrying + fulfilling — matches customer console “open backorders” KPI. */
   async countOpenByUserId(userId: string): Promise<number> {
     const qb = this.repository
       .createQueryBuilder('backorder')
       .innerJoin('users', 'user', 'user.id = backorder.user_id')
       .where('backorder.user_id = :userId', { userId })
       .andWhere('backorder.status IN (:...statuses)', {
-        statuses: [BackorderStatus.PENDING, BackorderStatus.RETRYING],
+        statuses: [BackorderStatus.PENDING, BackorderStatus.RETRYING, BackorderStatus.FULFILLING],
       });
 
     applyUserTenantFilter(qb, 'user');
@@ -127,6 +127,52 @@ export class BackordersRepository {
     Object.assign(entity, dto);
 
     return await this.repository.save(entity);
+  }
+
+  /**
+   * Atomically claims a pending / retrying backorder for fulfilment (`fulfilling`). Only one caller wins: a concurrent
+   * customer retry, admin retry or retry job gets `false` and must not provision. Callers resolve the backorder in
+   * the current tenant first (`findByIdOrThrow`).
+   */
+  async claimForFulfilment(id: string): Promise<boolean> {
+    const result = await this.repository
+      .createQueryBuilder()
+      .update(BackorderEntity)
+      .set({ status: BackorderStatus.FULFILLING })
+      .where('id = :id', { id })
+      .andWhere('status IN (:...statuses)', { statuses: [BackorderStatus.PENDING, BackorderStatus.RETRYING] })
+      .returning(['id'])
+      .execute();
+
+    return (result.affected ?? (Array.isArray(result.raw) ? result.raw.length : 0)) > 0;
+  }
+
+  /** Releases a claim after a failed fulfilment (`fulfilling` → `status`); a no-op when the claim is gone. */
+  async releaseFulfilmentClaim(id: string, status: BackorderStatus.PENDING | BackorderStatus.RETRYING): Promise<void> {
+    await this.repository
+      .createQueryBuilder()
+      .update(BackorderEntity)
+      .set({ status })
+      .where('id = :id', { id })
+      .andWhere('status = :claimed', { claimed: BackorderStatus.FULFILLING })
+      .execute();
+  }
+
+  /**
+   * Customer retry: marks a pending backorder as `retrying` (queued for the retry job). `false` when the backorder is
+   * no longer pending / retrying (claimed, fulfilled, cancelled).
+   */
+  async markQueuedForRetry(id: string): Promise<boolean> {
+    const result = await this.repository
+      .createQueryBuilder()
+      .update(BackorderEntity)
+      .set({ status: BackorderStatus.RETRYING })
+      .where('id = :id', { id })
+      .andWhere('status IN (:...statuses)', { statuses: [BackorderStatus.PENDING, BackorderStatus.RETRYING] })
+      .returning(['id'])
+      .execute();
+
+    return (result.affected ?? (Array.isArray(result.raw) ? result.raw.length : 0)) > 0;
   }
 
   async cancelPendingForUserPlan(userId: string, planId: string): Promise<void> {

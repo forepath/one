@@ -140,10 +140,11 @@ describe('publicWithdrawalReducer', () => {
   it('should advance to acknowledge on verifyPublicWithdrawalCodeSuccess', () => {
     const state = publicWithdrawalReducer(
       { ...initialPublicWithdrawalState, verifying: true, step: 'code' },
-      verifyPublicWithdrawalCodeSuccess({ message: 'Code verified' }),
+      verifyPublicWithdrawalCodeSuccess({ message: 'Code verified', confirmationToken: 'token-1' }),
     );
 
     expect(state.verifying).toBe(false);
+    expect(state.confirmationToken).toBe('token-1');
     expect(state.step).toBe('acknowledge');
     expect(state.successMessage).toBe('Code verified');
   });
@@ -161,7 +162,9 @@ describe('publicWithdrawalReducer', () => {
   it('should set confirming on confirmPublicWithdrawal', () => {
     const state = publicWithdrawalReducer(
       initialPublicWithdrawalState,
-      confirmPublicWithdrawal({ dto: { requestId: 'req-1', acknowledgeWithdrawal: true } }),
+      confirmPublicWithdrawal({
+        dto: { requestId: 'req-1', acknowledgeWithdrawal: true, confirmationToken: 'token-1' },
+      }),
     );
 
     expect(state.confirming).toBe(true);

@@ -6,13 +6,14 @@ Comprehensive checklist for deploying Agenstra to production.
 
 ### Environment Configuration
 
-- `NODE_ENV=production` is set for all applications
+- `NODE_ENV=production` is set for all applications (an unset `NODE_ENV` also gets the production behaviour; never run production with `development` or `test`)
 - `CORS_ORIGIN` is configured with your production domain(s)
 - `RATE_LIMIT_ENABLED=true` (or leave unset, defaults to `true` in production)
 - `RATE_LIMIT_LIMIT` is set to an appropriate value for your use case
 - `STATIC_API_KEY` or OIDC / SAML settings are configured
 - Database credentials are secure and not using defaults
-- `ENCRYPTION_KEY` is set for sensitive data encryption (agent-controller)
+- `ENCRYPTION_KEY` is set for sensitive data encryption (agent-controller and agent-manager; startup fails without it)
+- `QUEUE_BULL_BOARD_USERNAME` and `QUEUE_BULL_BOARD_PASSWORD` are both set if Bull Board is enabled (startup fails otherwise)
 - **Backend agent-controller**: `CLIENT_ENDPOINT_ALLOWED_HOSTS` is set (comma-separated hostnames or `*`); the process exits on startup in production if unset (see [Environment configuration](./environment-configuration.md))
 
 ### Security

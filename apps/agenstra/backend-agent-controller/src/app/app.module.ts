@@ -29,7 +29,12 @@ import { typeormConfig } from '../typeorm.config';
 
 const authMethod = getAuthenticationMethod();
 // Raw `fp_pat_…` bearers are accepted on the OpenAI-compatible routes only (static-key SDKs).
-const patAuthOptions = { patScopeCatalog: AGENSTRA_PAT_SCOPES, rawPatBearerPaths: AGENSTRA_RAW_PAT_BEARER_PATHS };
+// `jwtAudience` pins app-signed JWTs to this product, so tokens of another product sharing JWT_SECRET are refused.
+const patAuthOptions = {
+  patScopeCatalog: AGENSTRA_PAT_SCOPES,
+  rawPatBearerPaths: AGENSTRA_RAW_PAT_BEARER_PATHS,
+  jwtAudience: 'agenstra',
+};
 
 @Module({
   imports: [

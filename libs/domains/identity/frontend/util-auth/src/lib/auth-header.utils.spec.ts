@@ -1,5 +1,6 @@
 import { firstValueFrom } from 'rxjs';
 
+import { appSession } from './app-session';
 import { resolveAuthorizationHeader$ } from './auth-header.utils';
 import { API_KEY_STORAGE_KEY, USERS_JWT_STORAGE_KEY } from './auth-storage';
 import * as mtlsCredential from './mtls-credential';
@@ -7,6 +8,11 @@ import * as mtlsCredential from './mtls-credential';
 describe('resolveAuthorizationHeader$', () => {
   beforeEach(() => {
     localStorage.clear();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    appSession.resetForTests();
   });
 
   it('uses the configured API key, then the stored one', async () => {
@@ -19,12 +25,23 @@ describe('resolveAuthorizationHeader$', () => {
     await expect(firstValueFrom(resolveAuthorizationHeader$({ type: 'api-key' }))).resolves.toBe('Bearer stored-key');
   });
 
-  it.each(['users', 'saml'] as const)('uses the session JWT for %s', async (type) => {
+  it.each(['users', 'saml'] as const)('uses the in-memory session access token for %s', async (type) => {
     await expect(firstValueFrom(resolveAuthorizationHeader$({ type }))).resolves.toBeNull();
 
+    // A JWT left in localStorage by an earlier version is never used.
     localStorage.setItem(USERS_JWT_STORAGE_KEY, 'jwt');
 
-    await expect(firstValueFrom(resolveAuthorizationHeader$({ type }))).resolves.toBe('Bearer jwt');
+    await expect(firstValueFrom(resolveAuthorizationHeader$({ type }))).resolves.toBeNull();
+
+    appSession.establish({ access_token: 'memory-jwt', expires_in: 900 });
+
+    await expect(firstValueFrom(resolveAuthorizationHeader$({ type }))).resolves.toBe('Bearer memory-jwt');
+  });
+
+  it('emits null when resolving the session token fails', async () => {
+    jest.spyOn(appSession, 'getAccessToken').mockRejectedValueOnce(new Error('refresh failed'));
+
+    await expect(firstValueFrom(resolveAuthorizationHeader$({ type: 'users' }))).resolves.toBeNull();
   });
 
   it('uses a certificate assertion for mtls (null without a stored certificate)', async () => {

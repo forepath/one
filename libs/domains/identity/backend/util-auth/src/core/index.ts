@@ -11,3 +11,4 @@ export * from '../lib/decorators/public.decorator';
 export * from '../lib/http-request-path.util';
 export * from '../lib/origin-allowlist.middleware';
 export * from '../lib/rate-limit.config';
+export * from '../lib/trust-proxy.config';

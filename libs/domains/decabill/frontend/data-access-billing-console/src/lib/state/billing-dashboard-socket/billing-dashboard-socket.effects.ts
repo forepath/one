@@ -60,7 +60,6 @@ export const connectBillingDashboardSocket$ = createEffect(
 
             billingDashboardSocketInstance = io(websocketUrl, {
               transports: ['websocket'],
-              rejectUnauthorized: false,
               reconnection: true,
               reconnectionAttempts: 5,
               reconnectionDelay: 1000,

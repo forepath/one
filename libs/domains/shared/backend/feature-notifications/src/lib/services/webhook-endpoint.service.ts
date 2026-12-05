@@ -7,7 +7,11 @@ import {
 } from '@forepath/shared/backend/util-webhook';
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 
-import { NOTIFICATIONS_MODULE_OPTIONS } from '../constants/notification.constants';
+import {
+  NOTIFICATIONS_MODULE_OPTIONS,
+  WEBHOOK_SIGNING_SECRET_ROTATION_DEFAULT_OVERLAP_HOURS,
+  WEBHOOK_SIGNING_SECRET_ROTATION_MAX_OVERLAP_HOURS,
+} from '../constants/notification.constants';
 import type {
   CreateWebhookEndpointDto,
   UpdateWebhookEndpointDto,
@@ -65,7 +69,7 @@ export class WebhookEndpointService {
     });
 
     const scopeKey = this.options.resolveScopeKey();
-    const signingSecret = randomBytes(32).toString('hex');
+    const signingSecret = generateSigningSecret();
     const entity = await this.endpointsRepository.create({
       scopeKey,
       clientId: dto.clientId ?? null,
@@ -164,6 +168,35 @@ export class WebhookEndpointService {
     return this.toResponse(saved);
   }
 
+  /**
+   * Replaces the signing secret and returns the new one (only time it is shown). The previous secret stays valid for
+   * `overlapHours` (default 24): deliveries in that window carry one signature per secret, so receivers can switch
+   * without dropping events. A rotation during an active overlap replaces the older previous secret. `0` revokes the
+   * old secret immediately.
+   */
+  async rotateSigningSecret(id: string, overlapHours?: number): Promise<WebhookEndpointResponseDto> {
+    const entity = await this.requireInScope(id);
+    const hours = Math.min(
+      Math.max(0, Math.trunc(overlapHours ?? WEBHOOK_SIGNING_SECRET_ROTATION_DEFAULT_OVERLAP_HOURS)),
+      WEBHOOK_SIGNING_SECRET_ROTATION_MAX_OVERLAP_HOURS,
+    );
+    const signingSecret = generateSigningSecret();
+
+    if (hours > 0) {
+      entity.previousSigningSecret = entity.signingSecret;
+      entity.previousSigningSecretExpiresAt = new Date(Date.now() + hours * 3_600_000);
+    } else {
+      entity.previousSigningSecret = null;
+      entity.previousSigningSecretExpiresAt = null;
+    }
+
+    entity.signingSecret = signingSecret;
+
+    const saved = await this.endpointsRepository.save(entity);
+
+    return this.toResponse(saved, signingSecret);
+  }
+
   async delete(id: string): Promise<void> {
     const entity = await this.requireInScope(id);
 
@@ -229,6 +262,34 @@ export class WebhookEndpointService {
       createdAt: entity.createdAt,
       updatedAt: entity.updatedAt,
       signingSecret,
+      previousSigningSecretExpiresAt: activePreviousSecretExpiry(entity),
     };
   }
+}
+
+function generateSigningSecret(): string {
+  return randomBytes(32).toString('hex');
+}
+
+function activePreviousSecretExpiry(entity: WebhookEndpointEntity): Date | null {
+  const expiresAt = entity.previousSigningSecretExpiresAt;
+
+  return entity.previousSigningSecret && expiresAt && expiresAt.getTime() > Date.now() ? expiresAt : null;
+}
+
+/**
+ * Secrets a delivery is signed with: the current one, plus the previous one while its rotation overlap is active.
+ */
+export function resolveActiveSigningSecrets(
+  entity: Pick<WebhookEndpointEntity, 'signingSecret' | 'previousSigningSecret' | 'previousSigningSecretExpiresAt'>,
+  now = Date.now(),
+): string[] {
+  const secrets = [entity.signingSecret];
+  const expiresAt = entity.previousSigningSecretExpiresAt;
+
+  if (entity.previousSigningSecret && expiresAt && new Date(expiresAt).getTime() > now) {
+    secrets.push(entity.previousSigningSecret);
+  }
+
+  return secrets;
 }

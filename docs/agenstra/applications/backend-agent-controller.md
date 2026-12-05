@@ -429,6 +429,7 @@ See the application docs and environment configuration for complete environment 
 
 - `CLIENT_ENDPOINT_ALLOW_INTERNAL_HOST` - Allow private/loopback targets and skip DNS rebinding check when `true` (same pattern as `CONFIG_*`: no separate skip-DNS flag)
 - `CLIENT_ENDPOINT_TLS_REJECT_UNAUTHORIZED` - TLS verify outbound HTTPS (set `false` only outside production)
+- `INTEGRATION_ALLOWED_INTERNAL_HOSTS` - Hostnames (comma-separated, or `*`) of deployment / Atlassian integrations allowed on private or loopback addresses (default: unset, public addresses only)
 
 **Authentication:** `AUTHENTICATION_METHOD` - Authentication method: `api-key`, `mtls`, `users`, `oidc`, or `saml` (default: inferred from `STATIC_API_KEY`: api-key if set, else oidc; `mtls` requires `MTLS_CA_CERT`)
 

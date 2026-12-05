@@ -846,6 +846,12 @@
                           <span class="text-body-secondary text-truncate project-board__activity-actor">{{
                             c.userEmail
                           }}</span>
+                        } @else if (c.authorIsStaff) {
+                          <span
+                            class="text-body-secondary project-board__activity-actor"
+                            i18n="@@featureProjectBoard-commentAuthorSupport"
+                            >Support</span
+                          >
                         } @else {
                           <span
                             class="text-body-secondary project-board__activity-actor project-board__comment-author-unknown"

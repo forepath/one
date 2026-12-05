@@ -57,6 +57,7 @@ import {
   resolveIsolationRequest,
   runtimeForIsolationLevel,
 } from '../utils/container-isolation.utils';
+import { isSameGitRepositoryOrigin, parseGitRepositoryOrigin } from '../utils/git-repository-url.utils';
 import { expandProviderPathTildeInContainer } from '../utils/provider-container-path.utils';
 
 import { AgentChatSessionsService } from './agent-chat-sessions.service';
@@ -83,6 +84,8 @@ export class AgentsService implements OnApplicationBootstrap {
   private static readonly WORKSPACE_CONTEXT_CONTAINER_PATH = '/opt/workspace';
   private static readonly CONTAINER_RUNTIME_USER = 'agenstra';
   private static readonly CONTAINER_RUNTIME_GROUP = 'agenstra';
+  /** Large repositories may take long to clone; every other exec uses the shorter default timeout. */
+  private static readonly GIT_CLONE_TIMEOUT_MS = 60 * 60 * 1000;
 
   constructor(
     private readonly agentsRepository: AgentsRepository,
@@ -224,15 +227,44 @@ export class AgentsService implements OnApplicationBootstrap {
   }
 
   /**
+   * Whether the workspace-wide Git credentials (`GIT_TOKEN` / `GIT_PASSWORD` / `GIT_PRIVATE_KEY`) may be used for
+   * the requested repository: only for the configured `GIT_REPOSITORY_URL` itself or a repository with the same
+   * scheme, host and port. Credentials are never sent to a host chosen per request.
+   */
+  private workspaceGitCredentialsApply(requestedRepositoryUrl: string | undefined): boolean {
+    const requested = requestedRepositoryUrl?.trim();
+    const configured = process.env.GIT_REPOSITORY_URL?.trim();
+
+    if (!requested) {
+      return true;
+    }
+
+    if (!configured) {
+      return false;
+    }
+
+    return requested === configured || isSameGitRepositoryOrigin(requested, configured);
+  }
+
+  /**
    * Build Git-related container environment variables for agent/VNC containers.
+   * Secrets are only injected when the workspace credentials apply to the repository host.
    */
   private buildGitContainerEnv(
     setupMode: GitRepositorySetupMode,
     repositoryUrl?: string,
+    includeWorkspaceCredentials = true,
   ): Record<string, string | undefined> {
     if (setupMode === GitRepositorySetupMode.EMPTY) {
       return {
         GIT_REPOSITORY_SETUP_MODE: GitRepositorySetupMode.EMPTY,
+      };
+    }
+
+    if (!includeWorkspaceCredentials) {
+      return {
+        GIT_REPOSITORY_URL: repositoryUrl,
+        GIT_USERNAME: process.env.GIT_USERNAME,
       };
     }
 
@@ -262,6 +294,7 @@ export class AgentsService implements OnApplicationBootstrap {
     repositoryUrl: string | undefined,
     provider: AgentProvider,
     basePath: string,
+    useWorkspaceCredentials = true,
   ): Promise<void> {
     const repositoryPath = this.getRepositoryPath(provider, basePath);
 
@@ -284,6 +317,25 @@ export class AgentsService implements OnApplicationBootstrap {
       );
     }
 
+    if (!useWorkspaceCredentials) {
+      // Repository on another host than GIT_REPOSITORY_URL: clone anonymously (fail instead of prompting).
+      // Per-agent credentials can be added later through the agent environment variables.
+      await this.ensureProviderConfigBaseDirectoryExists(containerId, agentType);
+      await this.dockerService.sendCommandToContainer(
+        containerId,
+        ['git', 'clone', '--', repositoryUrl, repositoryPath],
+        undefined,
+        true,
+        {
+          user: AgentsService.CONTAINER_RUNTIME_USER,
+          env: ['GIT_TERMINAL_PROMPT=0'],
+          timeoutMs: AgentsService.GIT_CLONE_TIMEOUT_MS,
+        },
+      );
+
+      return;
+    }
+
     if (this.gitCredentials.isSshRepository(repositoryUrl)) {
       await this.configureSshAccess(containerId, repositoryUrl, process.env.GIT_PRIVATE_KEY);
     } else {
@@ -297,7 +349,7 @@ export class AgentsService implements OnApplicationBootstrap {
       ['git', 'clone', '--', repositoryUrl, repositoryPath],
       undefined,
       true,
-      { user: AgentsService.CONTAINER_RUNTIME_USER },
+      { user: AgentsService.CONTAINER_RUNTIME_USER, timeoutMs: AgentsService.GIT_CLONE_TIMEOUT_MS },
     );
   }
 
@@ -358,6 +410,13 @@ export class AgentsService implements OnApplicationBootstrap {
       throw new BadRequestException('Git repository URL must not be set when git repository setup mode is empty');
     }
 
+    if (createAgentDto.gitRepositoryUrl?.trim() && !parseGitRepositoryOrigin(createAgentDto.gitRepositoryUrl)) {
+      throw new BadRequestException(
+        'Invalid git repository URL. Use https://host/path, ssh://host/path or user@host:path without embedded credentials.',
+      );
+    }
+
+    const useWorkspaceGitCredentials = this.workspaceGitCredentialsApply(createAgentDto.gitRepositoryUrl);
     const repositoryUrl =
       gitRepositorySetupMode === GitRepositorySetupMode.CLONE
         ? createAgentDto.gitRepositoryUrl || process.env.GIT_REPOSITORY_URL
@@ -429,7 +488,7 @@ export class AgentsService implements OnApplicationBootstrap {
           OPENCODE_SERVER_USERNAME: opencodeServerUsername,
           OPENCODE_SERVER_HOSTNAME: '0.0.0.0',
           OPENCODE_SERVER_PORT: String(OPENCODE_SERVER_PORT),
-          ...this.buildGitContainerEnv(gitRepositorySetupMode, repositoryUrl),
+          ...this.buildGitContainerEnv(gitRepositorySetupMode, repositoryUrl, useWorkspaceGitCredentials),
           ...(provider.getEnvironmentVariables ? provider.getEnvironmentVariables() : {}),
           ...egressProxyEnv,
         },
@@ -501,6 +560,7 @@ export class AgentsService implements OnApplicationBootstrap {
         repositoryUrl,
         provider,
         basePath,
+        useWorkspaceGitCredentials,
       );
 
       // Create the agent entity

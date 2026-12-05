@@ -4,12 +4,11 @@ import type { NextFunction, Request, Response } from 'express';
 
 import './express-request-augmentation';
 import { runWithCorrelationId } from './correlation-id.storage';
+import { normalizeIncomingCorrelationId } from './correlation-id.validation';
 import { redactSecretsInString, sanitizeRequestUrlForLog } from './sanitize-request-log';
 
 export const CORRELATION_ID_HEADER = 'x-correlation-id';
 export const REQUEST_ID_HEADER = 'x-request-id';
-
-const MAX_INCOMING_ID_LENGTH = 128;
 
 export interface HttpAccessLogger {
   log(message: string): void;
@@ -21,17 +20,13 @@ function readIncomingCorrelationId(req: Request): string | undefined {
   const raw =
     (typeof a === 'string' ? a : Array.isArray(a) ? a[0] : undefined) ??
     (typeof b === 'string' ? b : Array.isArray(b) ? b[0] : undefined);
-  const trimmed = raw?.trim();
 
-  if (!trimmed) {
-    return undefined;
-  }
-
-  return trimmed.length > MAX_INCOMING_ID_LENGTH ? trimmed.slice(0, MAX_INCOMING_ID_LENGTH) : trimmed;
+  return normalizeIncomingCorrelationId(raw);
 }
 
 /**
- * - Propagates or generates `X-Correlation-Id` (also accepts `X-Request-Id`).
+ * - Propagates or generates `X-Correlation-Id` (also accepts `X-Request-Id`). Incoming ids that do not match
+ *   `^[A-Za-z0-9._:-]{1,128}$` are replaced by a generated UUID.
  * - Sets `req.correlationId` and response header `X-Correlation-Id`.
  * - Binds AsyncLocalStorage for `getCorrelationId()` during the request.
  * - On response `finish`, logs one access line (path only, no query; redacted patterns).

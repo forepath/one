@@ -241,6 +241,69 @@ describe('create-delegating-server', () => {
       }
     });
 
+    it('sends security headers on every response and a matching CSP nonce in prerendered HTML', async () => {
+      const handle = createDelegatingServer({
+        serverRoot,
+        availableLocales: ['en'],
+        defaultLocale: 'en',
+        port: 0,
+        env: { NODE_ENV: 'production' },
+        cspThirdPartySources: { frameSrc: ['https://challenges.cloudflare.com'] },
+        loadLocaleServerModule: createLocaleLoader({ en: enHandler }),
+      });
+
+      await handle.listen();
+      const address = handle.server.address();
+      const port = typeof address === 'object' && address ? address.port : 0;
+
+      try {
+        const home = await httpGet(port, '/');
+        const csp = String(home.headers['content-security-policy']);
+        const nonce = /'nonce-([^']+)'/.exec(csp)?.[1];
+
+        expect(home.status).toBe(200);
+        expect(nonce).toBeTruthy();
+        expect(csp).not.toMatch(/script-src[^;]*'unsafe-(inline|eval)'/);
+        expect(csp).toContain("frame-src 'self' blob: https://challenges.cloudflare.com");
+        expect(home.body).toContain(`<script nonce="${nonce}" type="application/json" id="runtime-config">`);
+        expect(String(home.headers['cache-control'])).toBe('private, max-age=0, must-revalidate');
+        expect(home.headers['x-content-type-options']).toBe('nosniff');
+        expect(home.headers['x-frame-options']).toBe('DENY');
+        expect(home.headers['x-powered-by']).toBeUndefined();
+
+        const again = await httpGet(port, '/');
+
+        expect(String(again.headers['content-security-policy'])).not.toContain(`'nonce-${nonce}'`);
+
+        const revalidated = await httpGet(port, '/', { 'if-none-match': String(home.headers['etag']) });
+
+        expect(revalidated.status).toBe(304);
+        expect(revalidated.headers['content-security-policy']).toBeUndefined();
+
+        const asset = await httpGet(port, '/en/app.js');
+
+        expect(asset.headers['content-security-policy']).toBeDefined();
+        expect(asset.headers['x-content-type-options']).toBe('nosniff');
+
+        const ssr = await httpGet(port, '/en/missing-page');
+
+        expect(ssr.headers['content-security-policy']).toBeDefined();
+      } finally {
+        await closeServer(handle.server);
+      }
+    });
+
+    it('does not resolve traversal paths to static files', () => {
+      const browserEn = join(serverRoot, 'browser', 'en');
+
+      writeFileSync(join(serverRoot, 'secret.txt'), 'secret');
+
+      expect(resolveLocalizedStaticFilePath(browserEn, '/../../secret.txt')).toBeNull();
+      expect(resolveLocalizedStaticFilePath(browserEn, '/%2e%2e/%2e%2e/secret.txt')).toBeNull();
+      expect(resolveLocalizedStaticFilePath(browserEn, '/..\\..\\secret.txt')).toBeNull();
+      expect(resolveLocalizedStaticFilePath(browserEn, '/app.js')).toBe(join(browserEn, 'app.js'));
+    });
+
     it('returns 404 for source maps before locale handling', async () => {
       const handle = createDelegatingServer({
         serverRoot,

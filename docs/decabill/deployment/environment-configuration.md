@@ -27,17 +27,17 @@ Tenant safeguards:
 
 ### Application Configuration
 
-| Variable                            | Description                                                                     | Default                   |
-| ----------------------------------- | ------------------------------------------------------------------------------- | ------------------------- |
-| `HOST`                              | HTTP bind address                                                               | `0.0.0.0`                 |
-| `PORT`                              | HTTP / Socket.IO port (`/api/`, `/socket/`, `/socket.io/`)                      | `3200`                    |
-| `WEBSOCKET_NAMESPACE`               | Dashboard status Socket.IO namespace                                            | `socket/billing`          |
-| `PROJECTS_WEBSOCKET_NAMESPACE`      | Project board Socket.IO namespace                                               | `socket/projects`         |
-| `INVENTORY_WEBSOCKET_NAMESPACE`     | Inventory Socket.IO namespace (admins)                                          | `socket/inventory`        |
-| `INVENTORY_REQUESTS_POLL_INTERVAL`  | Poll interval (ms, 5000–120000) announcing requests raised by workers           | `15000`                   |
-| `ACTION_CENTER_WEBSOCKET_NAMESPACE` | Action center Socket.IO namespace (admins and managers)                         | `socket/action-center`    |
-| `WEBSOCKET_CORS_ORIGIN`             | WebSocket CORS origins (comma-separated); falls back to `CORS_ORIGIN`, then `*` | unset (app falls through) |
-| `NODE_ENV`                          | `development` or `production`                                                   | `development`             |
+| Variable                            | Description                                                                                                                                                                                                                                                                                                                                   | Default                                                                      |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `HOST`                              | HTTP bind address                                                                                                                                                                                                                                                                                                                             | `0.0.0.0`                                                                    |
+| `PORT`                              | HTTP / Socket.IO port (`/api/`, `/socket/`, `/socket.io/`)                                                                                                                                                                                                                                                                                    | `3200`                                                                       |
+| `WEBSOCKET_NAMESPACE`               | Dashboard status Socket.IO namespace                                                                                                                                                                                                                                                                                                          | `socket/billing`                                                             |
+| `PROJECTS_WEBSOCKET_NAMESPACE`      | Project board Socket.IO namespace                                                                                                                                                                                                                                                                                                             | `socket/projects`                                                            |
+| `INVENTORY_WEBSOCKET_NAMESPACE`     | Inventory Socket.IO namespace (admins)                                                                                                                                                                                                                                                                                                        | `socket/inventory`                                                           |
+| `INVENTORY_REQUESTS_POLL_INTERVAL`  | Poll interval (ms, 5000–120000) announcing requests raised by workers                                                                                                                                                                                                                                                                         | `15000`                                                                      |
+| `ACTION_CENTER_WEBSOCKET_NAMESPACE` | Action center Socket.IO namespace (admins and managers)                                                                                                                                                                                                                                                                                       | `socket/action-center`                                                       |
+| `WEBSOCKET_CORS_ORIGIN`             | WebSocket CORS origins (comma-separated); falls back to `CORS_ORIGIN`, then `*`                                                                                                                                                                                                                                                               | unset (app falls through)                                                    |
+| `NODE_ENV`                          | `development` or `production`. Security relaxations (development encryption key, private / plain-HTTP webhook targets, Bull Board default user, disabled rate limiting, open origin checks, plain-HTTP OIDC providers, SMTP without STARTTLS) apply only when it is explicitly `development` or `test`; unset or unknown counts as production | `production` in the container image; `development` in the local compose file |
 
 **Migration:** `WEBSOCKET_PORT` is removed. Socket.IO shares `PORT`. Operators must re-provision existing stacks so nginx proxies `/api/`, `/socket/`, and `/socket.io/` to that port.
 
@@ -105,46 +105,48 @@ Billing data and users are partitioned by **`tenant_id`**. HTTP clients send **`
 
 ### CORS and Rate Limiting
 
-| Variable             | Description                                                         |
-| -------------------- | ------------------------------------------------------------------- |
-| `CORS_ORIGIN`        | Allowed CORS origins (comma-separated). **Required in production.** |
-| `RATE_LIMIT_ENABLED` | Enable rate limiting (default `true` in production)                 |
-| `RATE_LIMIT_TTL`     | Window in seconds (default `60`)                                    |
-| `RATE_LIMIT_LIMIT`   | Max requests per window (default `100`)                             |
+| Variable             | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `CORS_ORIGIN`        | Allowed CORS origins (comma-separated), with credentials (refresh-token cookie); the preflight accepts `X-CSRF-Token` and `X-Session-Transport`. **Required in production** (and whenever `NODE_ENV` is not `development` / `test`). Unset in development / test: the local dev servers (`localhost` / `127.0.0.1` on ports 4100-4103, 4200-4202, 4300, 4301, 4400, 4500) and other loopback origins. A literal `*` allows every origin without credentials. |
+| `RATE_LIMIT_ENABLED` | Enable rate limiting (default `true` unless `NODE_ENV` is `development` / `test`, including an unset `NODE_ENV`)                                                                                                                                                                                                                                                                                                                                             |
+| `RATE_LIMIT_TTL`     | Window in seconds (default `60`)                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `RATE_LIMIT_LIMIT`   | Max requests per window (default `100`)                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 ### Encryption and Issuer Details
 
-| Variable                                   | Description                                                                                                                                                                                                                     |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ENCRYPTION_KEY`                           | Encrypts sensitive stored data (API tokens, snapshots, webhook auth/signing secrets)                                                                                                                                            |
-| `BILLING_ISSUER_*`                         | Legal entity on invoices and public withdrawal addressee (name, VAT, address, bank); also fallback for email brand header/footer                                                                                                |
-| `BILLING_DEFAULT_PAYMENT_DUE_DAYS`         | Default payment terms: invoices are payable within N days of the invoice date (default `14`, `0`–`365`). Service plans, offers and manual invoices override it; see [Payment and delivery terms](../features/document-terms.md) |
-| `BILLING_DEFAULT_DELIVERY_TERMS_CODE`      | Default delivery terms: an Incoterms® 2020 rule (`EXW`, `FCA`, `CPT`, `CIP`, `DAP`, `DPU`, `DDP`, `FAS`, `FOB`, `CFR`, `CIF`) or `CUSTOM`; empty prints none                                                                   |
-| `BILLING_DEFAULT_DELIVERY_TERMS_PLACE`     | Named place for the default Incoterms rule (optional)                                                                                                                                                                           |
-| `BILLING_DEFAULT_DELIVERY_TERMS_TEXT`      | Free-text default delivery terms; required when the code is `CUSTOM`                                                                                                                                                            |
-| `PUBLIC_WITHDRAWAL_CONFIRMATION_TTL_HOURS` | Hours until a public withdrawal confirmation code expires (default `48`)                                                                                                                                                        |
-| `BILLING_TAX_RATE_STANDARD`                | Issuer-country override for standard rate when EU table entry missing (default `19`)                                                                                                                                            |
-| `BILLING_TAX_RATE_REDUCED`                 | Issuer-country override for reduced rate when EU table entry missing (default `7`)                                                                                                                                              |
-| `BILLING_OSS_REGISTERED`                   | When `true`, always use destination-country VAT for EU B2C (skip €10k threshold ledger)                                                                                                                                         |
-| `BILLING_OSS_THRESHOLD_EUR`                | Cross-border EU B2C net threshold (default `10000`)                                                                                                                                                                             |
-| `BILLING_NON_EU_ISSUER_EU_B2B_CHARGE_VAT`  | When `true`, non-EU issuer → EU B2B charges customer-country VAT instead of default no-VAT                                                                                                                                      |
-| `BILLING_STATUTORY_WITHDRAWAL_PERIOD_DAYS` | Days after provisioning (or price-migration restart) during which statutory withdrawal is allowed (default `14`)                                                                                                                |
-| `FILE_STORAGE_PROVIDER`                    | Active file storage backend: `local` (default) or `s3` (S3-compatible: AWS, R2, B2, Ceph, MinIO, …)                                                                                                                             |
-| `FILE_STORAGE_ROOT`                        | Canonical file root for `local`; scopes live under `{root}/customer/*`, `{root}/supplier/*`, `{root}/export/datev` (compose default `/data`)                                                                                    |
-| `FILE_STORAGE_LEGACY_MIGRATION_ENABLED`    | When not `false`, startup copies non-empty legacy env roots into previous flat segments (default enabled; `local` only)                                                                                                         |
-| `FILE_STORAGE_LAYOUT_MIGRATION_ENABLED`    | When not `false`, startup migrates previous segments into customer/supplier/export layout (default enabled; local + S3)                                                                                                         |
-| `FILE_STORAGE_LAYOUT_DUAL_READ_ENABLED`    | When not `false`, reads fall back to previous segments if the new path is missing (default enabled)                                                                                                                             |
-| `BILLING_FILE_SIGNING_SECRET`              | Global HMAC secret for stored-file signatures (required in production)                                                                                                                                                          |
-| `FILE_STORAGE_S3_BUCKET`                   | Required when `FILE_STORAGE_PROVIDER=s3`: bucket name                                                                                                                                                                           |
-| `FILE_STORAGE_S3_ACCESS_KEY_ID`            | Required when using `s3`: access key                                                                                                                                                                                            |
-| `FILE_STORAGE_S3_SECRET_ACCESS_KEY`        | Required when using `s3`: secret key                                                                                                                                                                                            |
-| `FILE_STORAGE_S3_REGION`                   | S3 region (default `auto`; follow your provider’s docs)                                                                                                                                                                         |
-| `FILE_STORAGE_S3_ENDPOINT`                 | Custom S3 API endpoint for non-AWS providers (R2, B2, Ceph, MinIO, …)                                                                                                                                                           |
-| `FILE_STORAGE_S3_FORCE_PATH_STYLE`         | `true`/`false`; defaults to `true` when an endpoint is set, otherwise `false`                                                                                                                                                   |
-| `FILE_STORAGE_S3_KEY_PREFIX`               | Optional object key prefix (e.g. `decabill/prod`)                                                                                                                                                                               |
-| `BILLING_INVOICE_PDF_STORAGE_PATH`         | **Deprecated.** Legacy migration source for invoice PDFs (was `/data/invoices`)                                                                                                                                                 |
-| `BILLING_SKIP_FILE_CACHE`                  | Skip PDF file cache when `true`                                                                                                                                                                                                 |
-| `BILLING_SPOOLER_RETENTION_DAYS`           | Days finished spool jobs (`completed`, `failed`, `cancelled`) and their files are kept (default `7`, `1`–`365`). See [Spooler](../features/spooler.md)                                                                          |
+| Variable                                   | Description                                                                                                                                                                                                                                                              |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ENCRYPTION_KEY`                           | Encrypts sensitive stored data (API tokens, snapshots, webhook auth/signing secrets); base64-encoded 32 bytes. Required unless `NODE_ENV` is `development` / `test` (startup fails otherwise). Values that cannot be decrypted fail the read instead of reading as empty |
+| `BILLING_ISSUER_*`                         | Legal entity on invoices and public withdrawal addressee (name, VAT, address, bank); also fallback for email brand header/footer                                                                                                                                         |
+| `BILLING_DEFAULT_PAYMENT_DUE_DAYS`         | Default payment terms: invoices are payable within N days of the invoice date (default `14`, `0`–`365`). Service plans, offers and manual invoices override it; see [Payment and delivery terms](../features/document-terms.md)                                          |
+| `BILLING_DEFAULT_DELIVERY_TERMS_CODE`      | Default delivery terms: an Incoterms® 2020 rule (`EXW`, `FCA`, `CPT`, `CIP`, `DAP`, `DPU`, `DDP`, `FAS`, `FOB`, `CFR`, `CIF`) or `CUSTOM`; empty prints none                                                                                                            |
+| `BILLING_DEFAULT_DELIVERY_TERMS_PLACE`     | Named place for the default Incoterms rule (optional)                                                                                                                                                                                                                    |
+| `BILLING_DEFAULT_DELIVERY_TERMS_TEXT`      | Free-text default delivery terms; required when the code is `CUSTOM`                                                                                                                                                                                                     |
+| `PUBLIC_WITHDRAWAL_CONFIRMATION_TTL_HOURS` | Hours until a public withdrawal confirmation code expires (default `48`)                                                                                                                                                                                                 |
+| `BILLING_TAX_RATE_STANDARD`                | Issuer-country override for standard rate when EU table entry missing (default `19`)                                                                                                                                                                                     |
+| `BILLING_TAX_RATE_REDUCED`                 | Issuer-country override for reduced rate when EU table entry missing (default `7`)                                                                                                                                                                                       |
+| `BILLING_OSS_REGISTERED`                   | When `true`, always use destination-country VAT for EU B2C (skip €10k threshold ledger)                                                                                                                                                                                  |
+| `BILLING_OSS_THRESHOLD_EUR`                | Cross-border EU B2C net threshold (default `10000`)                                                                                                                                                                                                                      |
+| `BILLING_NON_EU_ISSUER_EU_B2B_CHARGE_VAT`  | When `true`, non-EU issuer → EU B2B charges customer-country VAT instead of default no-VAT                                                                                                                                                                               |
+| `BILLING_STATUTORY_WITHDRAWAL_PERIOD_DAYS` | Days after provisioning (or price-migration restart) during which statutory withdrawal is allowed (default `14`)                                                                                                                                                         |
+| `FILE_STORAGE_PROVIDER`                    | Active file storage backend: `local` (default) or `s3` (S3-compatible: AWS, R2, B2, Ceph, MinIO, …)                                                                                                                                                                      |
+| `FILE_STORAGE_ROOT`                        | Canonical file root for `local`; scopes live under `{root}/customer/*`, `{root}/supplier/*`, `{root}/export/datev` (compose default `/data`)                                                                                                                             |
+| `FILE_STORAGE_LEGACY_MIGRATION_ENABLED`    | When not `false`, startup copies non-empty legacy env roots into previous flat segments (default enabled; `local` only)                                                                                                                                                  |
+| `FILE_STORAGE_LAYOUT_MIGRATION_ENABLED`    | When not `false`, startup migrates previous segments into customer/supplier/export layout (default enabled; local + S3)                                                                                                                                                  |
+| `FILE_STORAGE_LAYOUT_DUAL_READ_ENABLED`    | When not `false`, reads fall back to previous segments if the new path is missing (default enabled)                                                                                                                                                                      |
+| `BILLING_FILE_SIGNING_SECRET`              | Global HMAC secret for stored-file signatures (required in production)                                                                                                                                                                                                   |
+| `FILE_STORAGE_S3_BUCKET`                   | Required when `FILE_STORAGE_PROVIDER=s3`: bucket name                                                                                                                                                                                                                    |
+| `FILE_STORAGE_S3_ACCESS_KEY_ID`            | Required when using `s3`: access key                                                                                                                                                                                                                                     |
+| `FILE_STORAGE_S3_SECRET_ACCESS_KEY`        | Required when using `s3`: secret key                                                                                                                                                                                                                                     |
+| `FILE_STORAGE_S3_REGION`                   | S3 region (default `auto`; follow your provider’s docs)                                                                                                                                                                                                                  |
+| `FILE_STORAGE_S3_ENDPOINT`                 | Custom S3 API endpoint for non-AWS providers (R2, B2, Ceph, MinIO, …)                                                                                                                                                                                                    |
+| `FILE_STORAGE_S3_FORCE_PATH_STYLE`         | `true`/`false`; defaults to `true` when an endpoint is set, otherwise `false`                                                                                                                                                                                            |
+| `FILE_STORAGE_S3_KEY_PREFIX`               | Optional object key prefix (e.g. `decabill/prod`)                                                                                                                                                                                                                        |
+| `BILLING_INVOICE_PDF_STORAGE_PATH`         | **Deprecated.** Legacy migration source for invoice PDFs (was `/data/invoices`)                                                                                                                                                                                          |
+| `BILLING_SKIP_FILE_CACHE`                  | Skip PDF file cache when `true`                                                                                                                                                                                                                                          |
+| `PDF_RENDERER_ALLOWED_HOSTS`               | Comma-separated hosts the PDF renderer (headless Chromium) may fetch from over HTTPS; every other request except `data:` URLs is blocked and JavaScript is disabled. Default `fonts.googleapis.com,fonts.gstatic.com` (template web fonts); empty = no network at all    |
+| `PDF_RENDERER_NO_SANDBOX`                  | `false` starts Chromium with its sandbox. Default: `--no-sandbox` (most containers run as root without user namespaces, where the sandbox cannot start)                                                                                                                  |
+| `BILLING_SPOOLER_RETENTION_DAYS`           | Days finished spool jobs (`completed`, `failed`, `cancelled`) and their files are kept (default `7`, `1`–`365`). See [Spooler](../features/spooler.md)                                                                                                                   |
 
 ### Automatic daily price recalculation
 
@@ -291,20 +293,20 @@ Vehicles, logbook, maps and geocoding (see [Vehicles and logbook](../features/ve
 
 Transactional email uses BullMQ (`email-deliver`). See [Email notifications](../features/email-notifications.md).
 
-| Variable                      | Description                                                             | Local default       |
-| ----------------------------- | ----------------------------------------------------------------------- | ------------------- |
-| `SMTP_HOST`                   | SMTP server host (required to enable sending)                           | `mailhog`           |
-| `SMTP_PORT`                   | SMTP port                                                               | `1025`              |
-| `SMTP_USER`                   | SMTP username                                                           | empty               |
-| `SMTP_PASSWORD`               | SMTP password                                                           | empty               |
-| `EMAIL_FROM`                  | Envelope From address                                                   | `noreply@localhost` |
-| `EMAIL_COMPANY_NAME`          | Brand name in email header/footer (falls back to `BILLING_ISSUER_NAME`) | empty               |
-| `EMAIL_COMPANY_ADDRESS_LINE1` | Footer address line 1 (falls back to `BILLING_ISSUER_ADDRESS_LINE1`)    | empty               |
-| `EMAIL_COMPANY_POSTAL_CODE`   | Footer postal code (falls back to `BILLING_ISSUER_POSTAL_CODE`)         | empty               |
-| `EMAIL_COMPANY_CITY`          | Footer city (falls back to `BILLING_ISSUER_CITY`)                       | empty               |
-| `EMAIL_COMPANY_COUNTRY`       | Footer country ISO-2 (falls back to `BILLING_ISSUER_COUNTRY`)           | empty               |
-| `EMAIL_COMPANY_VAT_ID`        | Footer VAT id (falls back to `BILLING_ISSUER_VAT_ID`)                   | empty               |
-| `EMAIL_COMPANY_EMAIL`         | Footer contact email (falls back to `BILLING_ISSUER_EMAIL`)             | empty               |
+| Variable                      | Description                                                                                                                          | Local default       |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------- |
+| `SMTP_HOST`                   | SMTP server host (required to enable sending)                                                                                        | `mailhog`           |
+| `SMTP_PORT`                   | SMTP port                                                                                                                            | `1025`              |
+| `SMTP_USER`                   | SMTP username. With credentials, ports other than `465` require STARTTLS; unauthenticated relays skip TLS only in development / test | empty               |
+| `SMTP_PASSWORD`               | SMTP password                                                                                                                        | empty               |
+| `EMAIL_FROM`                  | Envelope From address                                                                                                                | `noreply@localhost` |
+| `EMAIL_COMPANY_NAME`          | Brand name in email header/footer (falls back to `BILLING_ISSUER_NAME`)                                                              | empty               |
+| `EMAIL_COMPANY_ADDRESS_LINE1` | Footer address line 1 (falls back to `BILLING_ISSUER_ADDRESS_LINE1`)                                                                 | empty               |
+| `EMAIL_COMPANY_POSTAL_CODE`   | Footer postal code (falls back to `BILLING_ISSUER_POSTAL_CODE`)                                                                      | empty               |
+| `EMAIL_COMPANY_CITY`          | Footer city (falls back to `BILLING_ISSUER_CITY`)                                                                                    | empty               |
+| `EMAIL_COMPANY_COUNTRY`       | Footer country ISO-2 (falls back to `BILLING_ISSUER_COUNTRY`)                                                                        | empty               |
+| `EMAIL_COMPANY_VAT_ID`        | Footer VAT id (falls back to `BILLING_ISSUER_VAT_ID`)                                                                                | empty               |
+| `EMAIL_COMPANY_EMAIL`         | Footer contact email (falls back to `BILLING_ISSUER_EMAIL`)                                                                          | empty               |
 
 When `EMAIL_COMPANY_*` is unset, Decabill typically relies on `BILLING_ISSUER_*` so invoice and email branding stay aligned.
 
@@ -436,18 +438,20 @@ See **[Background Jobs](./background-jobs.md)** for queue roles and job names.
 
 | Variable                | Description                                                                                                                                                                              |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CSP_ENFORCE`           | Enforcing CSP when `true`; report-only otherwise (see DR-003)                                                                                                                            |
-| `CSP_CONNECT_SRC_EXTRA` | Extra `connect-src` origins (billing console often needs billing API URL)                                                                                                                |
-| `CSP_SCRIPT_SRC_EXTRA`  | Extra `script-src` origins                                                                                                                                                               |
+| `CSP_ENFORCE`           | Enforcing CSP by default; `false` sends report-only (see DR-003)                                                                                                                         |
+| `CSP_ALLOW_UNSAFE_EVAL` | `true` adds `'unsafe-eval'` to `script-src` (default off)                                                                                                                                |
+| `CSP_CONNECT_SRC_EXTRA` | Extra `connect-src` origins (with WebSocket counterparts); needed for billing API origins that are not in the runtime `CONFIG`                                                           |
+| `CSP_SCRIPT_SRC_EXTRA`  | Extra `script-src` origins (also allowed in `connect-src`)                                                                                                                               |
 | `CSP_STYLE_SRC_EXTRA`   | Extra `style-src` origins                                                                                                                                                                |
 | `CSP_IMG_SRC_EXTRA`     | Extra `img-src` origins; the compose default allows the map tiles of the fleet pages (`https://tile.openstreetmap.org`); set your tile host when `BILLING_MAP_TILE_URL` points elsewhere |
 | `CSP_FONT_SRC_EXTRA`    | Extra `font-src` origins                                                                                                                                                                 |
 | `CSP_WORKER_SRC_EXTRA`  | Extra `worker-src` origins                                                                                                                                                               |
+| `CSP_FRAME_SRC_EXTRA`   | Extra `frame-src` origins                                                                                                                                                                |
 | `CSP_DEFAULT_SRC_EXTRA` | Extra `default-src` origins                                                                                                                                                              |
 | `CSP_BASE_URI_EXTRA`    | Extra `base-uri` origins                                                                                                                                                                 |
 | `CSP_FRAME_ANCESTORS`   | Full override for `frame-ancestors`                                                                                                                                                      |
 
-Default `connect-src` allows `'self'`, `https:`, and `wss:`. In production, plain `http:` / `ws:` require explicit origins via `CSP_CONNECT_SRC_EXTRA`.
+`script-src` is `'self'` plus a per-response nonce that the server injects into every `<script>` of the served HTML (and as `ngCspNonce` on `<app-root>`), plus the hash of Angular's critical-CSS `onload` handler; there is no `'unsafe-inline'` or `'unsafe-eval'`. `style-src` keeps `'unsafe-inline'`. `connect-src` allows `'self'`, the origins of every URL in the runtime `CONFIG` (billing API, WebSocket, OIDC issuer) with their `ws(s)` / `http(s)` counterparts, the script hosts and `CSP_CONNECT_SRC_EXTRA`; there is no blanket `https:` / `wss:` (only `NODE_ENV=development` / `test` adds scheme keywords). The landing additionally allows Google Tag Manager and Cloudflare Turnstile, the docs Google Tag Manager.
 
 Billing console compose default: `CSP_CONNECT_SRC_EXTRA=http://host.docker.internal:3200`.
 
@@ -456,7 +460,7 @@ Billing console compose default: `CSP_CONNECT_SRC_EXTRA=http://host.docker.inter
 | Variable         | Description                                                            | Default                |
 | ---------------- | ---------------------------------------------------------------------- | ---------------------- |
 | `PORT`           | HTTP port                                                              | `4202` (console image) |
-| `HOST`           | Bind address                                                           | `0.0.0.0`              |
+| `HOST`           | Bind address (the console image sets `0.0.0.0`)                        | `127.0.0.1`            |
 | `DEFAULT_LOCALE` | Default locale                                                         | `en`                   |
 | `API_URL`        | Build-time API URL                                                     | See app config         |
 | `WEBSOCKET_URL`  | Build-time Socket.IO URL (e.g. `http://localhost:3200/socket/billing`) | See app config         |
@@ -478,21 +482,21 @@ The bundled Compose stacks run **[Valkey](https://valkey.io)**, the open-source,
 
 Used by **backend billing manager only**. See **[Background Jobs](./background-jobs.md)**.
 
-| Variable                    | Description                                                                                                          | Default                               |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `VALKEY_HOST`               | Valkey host                                                                                                          | `localhost` (compose: `valkey`)       |
-| `VALKEY_PORT`               | Valkey port inside container/network                                                                                 | `6379`                                |
-| `VALKEY_HOST_PORT`          | Host port published by compose                                                                                       | `6380`                                |
-| `VALKEY_PASSWORD`           | Optional password                                                                                                    | empty                                 |
-| `VALKEY_DB`                 | Valkey DB index                                                                                                      | `0`                                   |
-| `VALKEY_KEY_PREFIX`         | Key prefix                                                                                                           | `decabill-billing`                    |
-| `CACHE_CLIENT`              | Client library for all Valkey connections (BullMQ queues, caches, update state): `glide` (Valkey GLIDE) or `ioredis` | `glide`                               |
-| `QUEUE_ROLE`                | `api`, `scheduler`, `worker`, or `all`                                                                               | `all` locally; `api` in API container |
-| `QUEUE_WORKER_CONCURRENCY`  | Worker concurrency                                                                                                   | `5`                                   |
-| `QUEUE_BULL_BOARD_ENABLED`  | Enable Bull Board on API / `all`                                                                                     | `true` in dev API compose             |
-| `QUEUE_BULL_BOARD_PATH`     | Bull Board path                                                                                                      | `/admin/queues`                       |
-| `QUEUE_BULL_BOARD_USERNAME` | Bull Board HTTP Basic user                                                                                           | `admin`                               |
-| `QUEUE_BULL_BOARD_PASSWORD` | Bull Board HTTP Basic password                                                                                       | required in production                |
+| Variable                    | Description                                                                                                          | Default                                                                 |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `VALKEY_HOST`               | Valkey host                                                                                                          | `localhost` (compose: `valkey`)                                         |
+| `VALKEY_PORT`               | Valkey port inside container/network                                                                                 | `6379`                                                                  |
+| `VALKEY_HOST_PORT`          | Host port published by compose                                                                                       | `6380`                                                                  |
+| `VALKEY_PASSWORD`           | Optional password                                                                                                    | empty                                                                   |
+| `VALKEY_DB`                 | Valkey DB index                                                                                                      | `0`                                                                     |
+| `VALKEY_KEY_PREFIX`         | Key prefix                                                                                                           | `decabill-billing`                                                      |
+| `CACHE_CLIENT`              | Client library for all Valkey connections (BullMQ queues, caches, update state): `glide` (Valkey GLIDE) or `ioredis` | `glide`                                                                 |
+| `QUEUE_ROLE`                | `api`, `scheduler`, `worker`, or `all`                                                                               | `all` locally; `api` in API container                                   |
+| `QUEUE_WORKER_CONCURRENCY`  | Worker concurrency                                                                                                   | `5`                                                                     |
+| `QUEUE_BULL_BOARD_ENABLED`  | Enable Bull Board on API / `all`                                                                                     | `true` in dev API compose                                               |
+| `QUEUE_BULL_BOARD_PATH`     | Bull Board path                                                                                                      | `/admin/queues`                                                         |
+| `QUEUE_BULL_BOARD_USERNAME` | Bull Board HTTP Basic user                                                                                           | `admin` in development / test; required otherwise when Bull Board is on |
+| `QUEUE_BULL_BOARD_PASSWORD` | Bull Board HTTP Basic password                                                                                       | required in production                                                  |
 
 ## OpenSearch (Search Indexes)
 
@@ -512,6 +516,8 @@ Used by **backend billing manager** for list/typeahead search. See **[Search ind
 
 Production must not expose OpenSearch publicly; use private networking, TLS, and credentials from secrets. Provisioned `decabill-billing` stacks keep OpenSearch on the compose network only (no `OPENSEARCH_HOST_PORT` publish).
 
+The local development compose file binds the published Valkey, OpenSearch and MailHog ports (`VALKEY_HOST_PORT`, `OPENSEARCH_HOST_PORT`, `SMTP_HOST_PORT`, `MAILHOG_HOST_PORT`) to `127.0.0.1`, so they are reachable from the developer machine only and not from the LAN. Containers on the compose network keep using the service names (`valkey`, `opensearch`, `mailhog`).
+
 ## OpenTelemetry
 
 Applies to **Backend Billing Manager**. See [OpenTelemetry](../features/opentelemetry.md).
@@ -530,18 +536,18 @@ Applies to **Backend Billing Manager**. See [OpenTelemetry](../features/opentele
 
 ### Development
 
-- `NODE_ENV=development`
-- `CORS_ORIGIN=*` (all origins allowed)
+- `NODE_ENV=development` (must be set explicitly: an unset `NODE_ENV` gets the production defaults below)
+- `CORS_ORIGIN` unset: local dev servers and loopback origins allowed, with credentials
 - `RATE_LIMIT_ENABLED=false`
 - `QUEUE_ROLE=all` for single-process local runs
 
 ### Production
 
-- `NODE_ENV=production`
+- `NODE_ENV=production` (also applies when `NODE_ENV` is unset or has another value)
 - `CORS_ORIGIN` **required** `RATE_LIMIT_ENABLED=true`
 - `ENCRYPTION_KEY` **required** for encrypted fields
 - Strong `STATIC_API_KEY` or oidc / saml / users auth
-- `QUEUE_BULL_BOARD_PASSWORD` **required** when Bull Board is enabled
+- `QUEUE_BULL_BOARD_USERNAME` and `QUEUE_BULL_BOARD_PASSWORD` **required** when Bull Board is enabled (startup fails otherwise)
 - `CONFIG_ALLOWED_HOSTS` when `CONFIG` is set on frontends
 
 ## Related documentation

@@ -1,6 +1,8 @@
 import { X509Certificate } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
+import { isProductionLikeEnvironment } from '@forepath/shared/backend/util-security';
+
 /** `Authorization` scheme of certificate assertions (`Authorization: Certificate <jws>`). */
 export const MTLS_AUTHORIZATION_SCHEME = 'Certificate';
 
@@ -38,8 +40,13 @@ export interface MtlsConfig {
   revokedFingerprints: ReadonlySet<string>;
   /** Maximum `exp - iat` of a certificate assertion (seconds). */
   assertionMaxLifetimeSeconds: number;
-  /** When set, certificate assertions must carry this `aud`. */
+  /** When set, certificate assertions must carry this `aud` (required in production-like environments). */
   assertionAudience?: string;
+  /**
+   * Reject a certificate assertion whose `jti` was already accepted during its lifetime (`MTLS_ASSERTION_SINGLE_USE`).
+   * Off by default: the browser consoles reuse one assertion for several requests while it is valid.
+   */
+  assertionSingleUse?: boolean;
 }
 
 type Env = Record<string, string | undefined>;
@@ -118,7 +125,9 @@ export function parseCertificateBundle(pem: string, variable: string): X509Certi
  *   of the listed SHA-256 fingerprints or subject common names
  * - `MTLS_REVOKED_FINGERPRINTS` (optional): fingerprints that are always rejected
  * - `MTLS_ASSERTION_MAX_LIFETIME` (optional, seconds, default 300, max 3600)
- * - `MTLS_ASSERTION_AUDIENCE` (optional): required `aud` of certificate assertions
+ * - `MTLS_ASSERTION_AUDIENCE`: required `aud` of certificate assertions; mandatory in production-like environments
+ *   (`NODE_ENV` unset or `production`) so an assertion minted for one service cannot be replayed against another
+ * - `MTLS_ASSERTION_SINGLE_USE` (optional, `true`): every assertion `jti` is accepted once (in-memory replay cache)
  */
 export function loadMtlsConfig(env: Env = process.env): MtlsConfig {
   const caPem = readPemSetting(env, 'MTLS_CA_CERT');
@@ -155,6 +164,15 @@ export function loadMtlsConfig(env: Env = process.env): MtlsConfig {
 
   const assertionAudience = env.MTLS_ASSERTION_AUDIENCE?.trim() || undefined;
 
+  // Explicit env objects (tests, tools) inherit the process' NODE_ENV unless they set their own.
+  if (!assertionAudience && isProductionLikeEnvironment({ ...process.env, ...env } as NodeJS.ProcessEnv)) {
+    throw new MtlsConfigurationError(
+      'MTLS_ASSERTION_AUDIENCE must be set in production (use the public origin of this API, e.g. https://api.example.com) so certificate assertions are bound to this service.',
+    );
+  }
+
+  const assertionSingleUse = env.MTLS_ASSERTION_SINGLE_USE?.trim().toLowerCase() === 'true';
+
   return {
     trustAnchors,
     trustAnchorsPem: trustAnchors.map((certificate) => certificate.toString()).join('\n'),
@@ -163,6 +181,7 @@ export function loadMtlsConfig(env: Env = process.env): MtlsConfig {
     revokedFingerprints,
     assertionMaxLifetimeSeconds,
     ...(assertionAudience ? { assertionAudience } : {}),
+    ...(assertionSingleUse ? { assertionSingleUse } : {}),
   };
 }
 
@@ -174,6 +193,8 @@ const MTLS_ENV_KEYS = [
   'MTLS_REVOKED_FINGERPRINTS',
   'MTLS_ASSERTION_MAX_LIFETIME',
   'MTLS_ASSERTION_AUDIENCE',
+  'MTLS_ASSERTION_SINGLE_USE',
+  'NODE_ENV',
 ] as const;
 let cached: { key: string; config: MtlsConfig } | undefined;
 

@@ -18,6 +18,7 @@ import type { StatisticsEgressEventEntity } from '../entities/statistics-egress-
 import { StatisticsEntityEventType, StatisticsEntityType } from '../entities/statistics-entity-event.entity';
 import { StatisticsSecurityRepository } from '../repositories/statistics-security.repository';
 import { StatisticsRepository } from '../repositories/statistics.repository';
+import { boundedPageLimit, boundedPageOffset } from '../utils/pagination.utils';
 
 const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})?)?$/;
 const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
@@ -186,8 +187,8 @@ export class StatisticsQueryService {
     const to = normalizeToEndOfDay(validateIsoDate(params.to, 'to'));
     const kind = parseEgressFilter(params.kind, ALLOWED_EGRESS_KINDS, 'kind');
     const decision = parseEgressFilter(params.decision, ALLOWED_EGRESS_DECISIONS, 'decision');
-    const limit = params.limit ?? 10;
-    const offset = params.offset ?? 0;
+    const limit = boundedPageLimit(params.limit, 10);
+    const offset = boundedPageOffset(params.offset);
     const ids = await this.resolveStatisticsClientIds(accessibleClientIds);
 
     if (ids.length === 0) {
@@ -370,7 +371,12 @@ export class StatisticsQueryService {
     const ids = await this.resolveStatisticsClientIds([clientId]);
 
     if (ids.length === 0) {
-      return { data: [], total: 0, limit: params.limit ?? 10, offset: params.offset ?? 0 };
+      return {
+        data: [],
+        total: 0,
+        limit: boundedPageLimit(params.limit, 10),
+        offset: boundedPageOffset(params.offset),
+      };
     }
 
     const { rows, total } = await this.statisticsRepository.queryChatIo({
@@ -381,8 +387,8 @@ export class StatisticsQueryService {
       direction: params.direction,
       interactionKind,
       search: params.search,
-      limit: params.limit ?? 10,
-      offset: params.offset ?? 0,
+      limit: boundedPageLimit(params.limit, 10),
+      offset: boundedPageOffset(params.offset),
     });
     const data: StatisticsChatIoDto[] = rows.map((r) => ({
       id: r.id,
@@ -407,8 +413,8 @@ export class StatisticsQueryService {
     return {
       data,
       total,
-      limit: params.limit ?? 10,
-      offset: params.offset ?? 0,
+      limit: boundedPageLimit(params.limit, 10),
+      offset: boundedPageOffset(params.offset),
     };
   }
 
@@ -431,7 +437,12 @@ export class StatisticsQueryService {
     const ids = await this.resolveStatisticsClientIds(accessibleClientIds);
 
     if (ids.length === 0) {
-      return { data: [], total: 0, limit: params.limit ?? 10, offset: params.offset ?? 0 };
+      return {
+        data: [],
+        total: 0,
+        limit: boundedPageLimit(params.limit, 10),
+        offset: boundedPageOffset(params.offset),
+      };
     }
 
     const { rows, total } = await this.statisticsRepository.queryChatIo({
@@ -442,8 +453,8 @@ export class StatisticsQueryService {
       direction: params.direction,
       interactionKind,
       search: params.search,
-      limit: params.limit ?? 10,
-      offset: params.offset ?? 0,
+      limit: boundedPageLimit(params.limit, 10),
+      offset: boundedPageOffset(params.offset),
     });
     const data: StatisticsChatIoDto[] = rows.map((r) => ({
       id: r.id,
@@ -468,8 +479,8 @@ export class StatisticsQueryService {
     return {
       data,
       total,
-      limit: params.limit ?? 10,
-      offset: params.offset ?? 0,
+      limit: boundedPageLimit(params.limit, 10),
+      offset: boundedPageOffset(params.offset),
     };
   }
 
@@ -490,7 +501,12 @@ export class StatisticsQueryService {
     const ids = await this.resolveStatisticsClientIds([clientId]);
 
     if (ids.length === 0) {
-      return { data: [], total: 0, limit: params.limit ?? 10, offset: params.offset ?? 0 };
+      return {
+        data: [],
+        total: 0,
+        limit: boundedPageLimit(params.limit, 10),
+        offset: boundedPageOffset(params.offset),
+      };
     }
 
     const { rows, total } = await this.statisticsRepository.queryFilterDrops({
@@ -500,8 +516,8 @@ export class StatisticsQueryService {
       from,
       to,
       search: params.search,
-      limit: params.limit ?? 10,
-      offset: params.offset ?? 0,
+      limit: boundedPageLimit(params.limit, 10),
+      offset: boundedPageOffset(params.offset),
     });
     const data: StatisticsFilterDropDto[] = rows.map((r) => ({
       id: r.id,
@@ -522,8 +538,8 @@ export class StatisticsQueryService {
     return {
       data,
       total,
-      limit: params.limit ?? 10,
-      offset: params.offset ?? 0,
+      limit: boundedPageLimit(params.limit, 10),
+      offset: boundedPageOffset(params.offset),
     };
   }
 
@@ -544,7 +560,12 @@ export class StatisticsQueryService {
     const ids = await this.resolveStatisticsClientIds(accessibleClientIds);
 
     if (ids.length === 0) {
-      return { data: [], total: 0, limit: params.limit ?? 10, offset: params.offset ?? 0 };
+      return {
+        data: [],
+        total: 0,
+        limit: boundedPageLimit(params.limit, 10),
+        offset: boundedPageOffset(params.offset),
+      };
     }
 
     const { rows, total } = await this.statisticsRepository.queryFilterDrops({
@@ -554,8 +575,8 @@ export class StatisticsQueryService {
       from,
       to,
       search: params.search,
-      limit: params.limit ?? 10,
-      offset: params.offset ?? 0,
+      limit: boundedPageLimit(params.limit, 10),
+      offset: boundedPageOffset(params.offset),
     });
     const data: StatisticsFilterDropDto[] = rows.map((r) => ({
       id: r.id,
@@ -576,8 +597,8 @@ export class StatisticsQueryService {
     return {
       data,
       total,
-      limit: params.limit ?? 10,
-      offset: params.offset ?? 0,
+      limit: boundedPageLimit(params.limit, 10),
+      offset: boundedPageOffset(params.offset),
     };
   }
 
@@ -598,7 +619,12 @@ export class StatisticsQueryService {
     const ids = await this.resolveStatisticsClientIds([clientId]);
 
     if (ids.length === 0) {
-      return { data: [], total: 0, limit: params.limit ?? 10, offset: params.offset ?? 0 };
+      return {
+        data: [],
+        total: 0,
+        limit: boundedPageLimit(params.limit, 10),
+        offset: boundedPageOffset(params.offset),
+      };
     }
 
     const { rows, total } = await this.statisticsRepository.queryFilterFlags({
@@ -608,8 +634,8 @@ export class StatisticsQueryService {
       from,
       to,
       search: params.search,
-      limit: params.limit ?? 10,
-      offset: params.offset ?? 0,
+      limit: boundedPageLimit(params.limit, 10),
+      offset: boundedPageOffset(params.offset),
     });
     const data: StatisticsFilterFlagDto[] = rows.map((r) => ({
       id: r.id,
@@ -630,8 +656,8 @@ export class StatisticsQueryService {
     return {
       data,
       total,
-      limit: params.limit ?? 10,
-      offset: params.offset ?? 0,
+      limit: boundedPageLimit(params.limit, 10),
+      offset: boundedPageOffset(params.offset),
     };
   }
 
@@ -652,7 +678,12 @@ export class StatisticsQueryService {
     const ids = await this.resolveStatisticsClientIds(accessibleClientIds);
 
     if (ids.length === 0) {
-      return { data: [], total: 0, limit: params.limit ?? 10, offset: params.offset ?? 0 };
+      return {
+        data: [],
+        total: 0,
+        limit: boundedPageLimit(params.limit, 10),
+        offset: boundedPageOffset(params.offset),
+      };
     }
 
     const { rows, total } = await this.statisticsRepository.queryFilterFlags({
@@ -662,8 +693,8 @@ export class StatisticsQueryService {
       from,
       to,
       search: params.search,
-      limit: params.limit ?? 10,
-      offset: params.offset ?? 0,
+      limit: boundedPageLimit(params.limit, 10),
+      offset: boundedPageOffset(params.offset),
     });
     const data: StatisticsFilterFlagDto[] = rows.map((r) => ({
       id: r.id,
@@ -684,8 +715,8 @@ export class StatisticsQueryService {
     return {
       data,
       total,
-      limit: params.limit ?? 10,
-      offset: params.offset ?? 0,
+      limit: boundedPageLimit(params.limit, 10),
+      offset: boundedPageOffset(params.offset),
     };
   }
 
@@ -706,7 +737,12 @@ export class StatisticsQueryService {
     const ids = await this.resolveStatisticsClientIds([clientId]);
 
     if (ids.length === 0) {
-      return { data: [], total: 0, limit: params.limit ?? 10, offset: params.offset ?? 0 };
+      return {
+        data: [],
+        total: 0,
+        limit: boundedPageLimit(params.limit, 10),
+        offset: boundedPageOffset(params.offset),
+      };
     }
 
     const { rows, total } = await this.statisticsRepository.queryEntityEvents({
@@ -716,8 +752,8 @@ export class StatisticsQueryService {
       from,
       to,
       search: params.search,
-      limit: params.limit ?? 10,
-      offset: params.offset ?? 0,
+      limit: boundedPageLimit(params.limit, 10),
+      offset: boundedPageOffset(params.offset),
     });
     const data: StatisticsEntityEventDto[] = rows.map((r) => {
       const agent = r.statisticsAgents;
@@ -739,8 +775,8 @@ export class StatisticsQueryService {
     return {
       data,
       total,
-      limit: params.limit ?? 10,
-      offset: params.offset ?? 0,
+      limit: boundedPageLimit(params.limit, 10),
+      offset: boundedPageOffset(params.offset),
     };
   }
 
@@ -761,7 +797,12 @@ export class StatisticsQueryService {
     const ids = await this.resolveStatisticsClientIds(accessibleClientIds);
 
     if (ids.length === 0) {
-      return { data: [], total: 0, limit: params.limit ?? 10, offset: params.offset ?? 0 };
+      return {
+        data: [],
+        total: 0,
+        limit: boundedPageLimit(params.limit, 10),
+        offset: boundedPageOffset(params.offset),
+      };
     }
 
     const { rows, total } = await this.statisticsRepository.queryEntityEvents({
@@ -771,8 +812,8 @@ export class StatisticsQueryService {
       from,
       to,
       search: params.search,
-      limit: params.limit ?? 10,
-      offset: params.offset ?? 0,
+      limit: boundedPageLimit(params.limit, 10),
+      offset: boundedPageOffset(params.offset),
     });
     const data: StatisticsEntityEventDto[] = rows.map((r) => {
       const agent = r.statisticsAgents;
@@ -794,8 +835,8 @@ export class StatisticsQueryService {
     return {
       data,
       total,
-      limit: params.limit ?? 10,
-      offset: params.offset ?? 0,
+      limit: boundedPageLimit(params.limit, 10),
+      offset: boundedPageOffset(params.offset),
     };
   }
 }

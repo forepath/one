@@ -41,7 +41,11 @@ updates:
       prefix-development: 'chore'
       include: 'scope'
   - package-ecosystem: 'github-actions'
-    directory: '/'
+    # Workflows are pinned to commit SHAs with a trailing version comment; Dependabot bumps both. The second entry
+    # covers the local composite actions, which the root directory does not include.
+    directories:
+      - '/'
+      - '/.github/actions/*'
     schedule:
       interval: 'weekly'
     cooldown:

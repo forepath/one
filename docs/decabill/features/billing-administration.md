@@ -6,7 +6,7 @@ See also: [API Reference](../api-reference/README.md) for the published OpenAPI 
 
 ## Access Control
 
-All endpoints under `/admin/billing/*` require admin role (`@UsersRoles(ADMIN)`, resolved from the local users table in every mode). Frontend routes use `authGuard` + `billingAdminGuard`.
+All endpoints under `/admin/billing/*` require the admin or manager role (`@UsersRoles(ADMIN, MANAGER)`, resolved from the local users table in every mode; settings stay admin-only). Frontend routes use `authGuard` + `billingAdminGuard`. Managers have full billing power over every customer account of the tenant, including the customer records of admin users (see [Manager Role](./authentication.md#manager-role)).
 
 **Multi-tenancy:** Admin and user routes are scoped by **`X-Tenant`** and the user's **`tenant_id`**. API key auth with **`STATIC_API_KEY`** and without **`STATIC_API_KEY_TENANT_ID`** can administer **all** configured tenants (accepted risk **[DR-002](../security/accepted-risks.md#dr-002-billing-multi-tenant-api-key-scope-static_api_key_tenant_id-unset)**).
 
@@ -149,6 +149,8 @@ Monthly DATEV exports include **both** AR customer invoices and AP supplier invo
 
 **Foreign currencies (document-based export, accounting disabled):** the Buchungsstapel is in EUR (with accounting enabled: the functional currency, also for the document-based rows before `BILLING_ACCOUNTING_START_DATE`). Rows of documents in another currency carry the document amount with _WKZ Umsatz_, _Kurs_ (units of the document currency per 1 batch currency), _Basis-Umsatz_ (amount in the batch currency) and _WKZ Basis-Umsatz_, the same columns as the journal-based export. The rate is the one at the document date: invoice issue date (also for its void and partial credits, so they reverse at the same rate), supplier invoice date (fallback issue time); latest ECB / manual rate of at most 14 days. If a rate is missing the export fails with a message naming the documents (`No exchange rate (EUR) for document(s): INV-… (USD, 2026-11-03)`); enter a manual rate on the exchange-rates page and run the export again. A foreign amount is never exported as if it were EUR.
 
+**Spreadsheet formula injection:** the CSV files are also opened in Excel / LibreOffice, so free-text cells (debtor names, company, address, email, Buchungstext, account labels) that start with `=`, `+`, `-`, `@`, tab or carriage return get a leading apostrophe. Amounts, account numbers, dates and Belegfeld 1 stay untouched, and phone numbers keep their leading `+`. DATEV imports the apostrophe as part of the text (it does not strip it the way Excel hides it), so such a text shows with the apostrophe in DATEV.
+
 When the request tenant is listed in `TENANTS_ALLOW_GLOBAL_VIEWS`, the DATEV admin page shows one tab per configured tenant plus Unified (Unified still requires `BILLING_DATEV_UNIFIED_EXPORT_ENABLED`). Cross-tenant listing uses `viewTenantId` while `X-Tenant` stays the operator home tenant.
 
 ## Admin Overview
@@ -180,16 +182,17 @@ Projects are managed under `/admin/billing/projects`. Admins assign each project
 
 Admin and API-key clients manage tenant-scoped webhook endpoints under `/admin/billing/webhooks`.
 
-| Method | Path                                      | Purpose                                           |
-| ------ | ----------------------------------------- | ------------------------------------------------- |
-| GET    | `/admin/billing/webhooks/event-types`     | Supported billing event catalog                   |
-| GET    | `/admin/billing/webhooks`                 | List endpoints for current tenant                 |
-| POST   | `/admin/billing/webhooks`                 | Create endpoint (returns one-time signing secret) |
-| GET    | `/admin/billing/webhooks/{id}`            | Get endpoint                                      |
-| POST   | `/admin/billing/webhooks/{id}`            | Update endpoint                                   |
-| DELETE | `/admin/billing/webhooks/{id}`            | Delete endpoint                                   |
-| POST   | `/admin/billing/webhooks/{id}/test`       | Send sample event                                 |
-| GET    | `/admin/billing/webhooks/{id}/deliveries` | Paginated delivery log                            |
+| Method | Path                                         | Purpose                                                                        |
+| ------ | -------------------------------------------- | ------------------------------------------------------------------------------ |
+| GET    | `/admin/billing/webhooks/event-types`        | Supported billing event catalog                                                |
+| GET    | `/admin/billing/webhooks`                    | List endpoints for current tenant                                              |
+| POST   | `/admin/billing/webhooks`                    | Create endpoint (returns one-time signing secret)                              |
+| GET    | `/admin/billing/webhooks/{id}`               | Get endpoint                                                                   |
+| POST   | `/admin/billing/webhooks/{id}`               | Update endpoint                                                                |
+| DELETE | `/admin/billing/webhooks/{id}`               | Delete endpoint                                                                |
+| POST   | `/admin/billing/webhooks/{id}/rotate-secret` | Rotate signing secret (returns it once; old one signs too for 24 h by default) |
+| POST   | `/admin/billing/webhooks/{id}/test`          | Send sample event                                                              |
+| GET    | `/admin/billing/webhooks/{id}/deliveries`    | Paginated delivery log                                                         |
 
 **Frontend:** `/webhooks` in the billing console (admin only).
 

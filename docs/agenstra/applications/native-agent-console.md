@@ -48,7 +48,22 @@ The app checks for updates a minute after start and every six hours, or on deman
 - **Linux**: deb / rpm installs are told to update with `sudo apt update && sudo apt install --only-upgrade agenstra` or `sudo dnf upgrade agenstra`; zip installs get a download link.
 - Development builds (`0.0.0`, not packaged) never check for updates.
 
-Settings are stored in `config.json` in the app's user-data directory (`updateChannel`, next to `configUrl`); update downloads go to `updates/` there and are replaced by the next download. Update activity is logged to `logs/main.log`.
+Settings are stored in `config.json` in the app's user-data directory (`updateChannel`, next to `configUrl` and the optional `navigationAllowlist`); update downloads go to `updates/` there and are replaced by the next download. Update activity is logged to `logs/main.log`.
+
+## Security of the desktop shell
+
+- **Embedded console server**: the app starts the console server on a free local port, bound to `127.0.0.1` only (`HOST=127.0.0.1`), with the Content Security Policy enforced (`CSP_ENFORCE=true`) and, in installed builds, `NODE_ENV=production`. The windows load `http://127.0.0.1:<port>`. The origins of the servers named by the runtime config (`configUrl`) are added to the server's `CSP_CONNECT_SRC_EXTRA` (with their websocket origins), so self-hosted APIs on plain http stay reachable; a plain-http `configUrl` sets `CONFIG_ALLOW_INSECURE_HTTP=true` for the server.
+- **Windows**: every window and view runs sandboxed with context isolation and without Node integration; dev tools are available in development builds only. Bundled pages (splash, title bar, settings) never navigate.
+- **Permissions**: the console page on the app origin may write to the clipboard, show notifications and go fullscreen. Every other web permission (camera, microphone, geolocation, clipboard reads, MIDI, opening external protocols, ...) and all device access (HID, serial, USB) is denied, for every origin.
+- **Navigation**: the console window stays on these origins and opens everything else in the system browser:
+  - the app origin (`http://127.0.0.1:<port>`);
+  - the servers of the runtime config: every URL under a section's `urls` (REST API, websockets, frontend URL) and the OIDC `issuer` / `postLogoutRedirectUri` of `authentication.config`. The app reads the runtime config once at startup; a server that cannot be reached then is not on the list until the next start;
+  - the origins in `navigationAllowlist` of `config.json` (array of origins, no settings UI) and in the environment variable `DESKTOP_NAVIGATION_ALLOWLIST` (comma- or space-separated origins), for example a federated identity provider;
+  - during a sign-in flow: a server redirect from one of the origins above (for example the API's SAML sign-in endpoint) may lead to another https origin (the identity provider); that origin may be used until the window is back on the app origin. Redirects of the app origin itself never leave the list.
+
+  Pop-ups of console pages open as further app windows, all other pop-ups and links in the system browser; `file:`, `javascript:` and other non-web URLs are blocked.
+
+- **Session**: the console keeps its session in memory. The desktop app exposes `forepathDesktopSession` (`getRefreshToken()`, `setRefreshToken(token | null)`) to the console page on the app origin only, so a restart keeps the user signed in. The refresh token is stored encrypted with the operating system's key store (Electron `safeStorage`: Keychain, DPAPI, libsecret / KWallet) in `session.bin` in the user-data directory (mode 0600). Without a key store (on Linux also the `basic_text` fallback) the token stays in memory only and the user signs in again after a restart. Changing the server URL in the settings deletes the stored token. Tokens longer than 512 characters are refused.
 
 ## Related documentation
 

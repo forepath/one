@@ -27,6 +27,56 @@ directory name, not the environment id). Agents map mount ids to environments of
 `agenstra_context_mounts` tool ([Agent Context MCP](../ai-agents/context-mcp.md#workspace-mounts)); directories of
 agents outside the workspace are never described.
 
+### Trust domain: one agent manager
+
+**One agent manager is one trust domain.** The read-only `/opt/workspace` mount is the whole host `/opt/agents` tree,
+so every agent can read the working directories of **all** environments hosted by the same manager, including
+environments of other workspaces (only their description is limited to the agent's own workspace). This is a
+deliberate design decision (cross-environment context for agents); the mount stays read-only, so agents cannot modify
+other environments. Consequences for operators:
+
+- Host environments of different tenants, teams or confidentiality levels on **separate agent managers** (or separate
+  hosts). Workspaces on one manager must be allowed to read each other's code and files.
+- Do not keep secrets in environment working directories (`.env` files, credentials checked into a clone): every
+  agent of the manager can read them through `/opt/workspace`.
+- Per-agent secrets that the manager passes to the agent (provider API keys, MCP `secretEnv`, Git credentials of
+  that agent, proxy settings) are **readable by that agent by design**: the agent needs them to work and can print its
+  own process environment. They are not readable by other agents (they live in the agent's process environment and
+  its private `$HOME`, not under `/opt/agents`). Use scoped, revocable tokens for them.
+- Workspace-wide Git credentials (`GIT_TOKEN` / `GIT_PASSWORD` / `GIT_PRIVATE_KEY`) only reach workers whose
+  repository is on the host of `GIT_REPOSITORY_URL`; see [Environment configuration](../deployment/environment-configuration.md#git-repository-configuration).
+
+**Console warning for shared managers.** Workspaces whose endpoints point at the same agent manager (compared
+normalized: scheme and host lower-cased, default port and trailing slashes ignored) share one trust domain. The
+agent-controller reports `sharedManagerWorkspaceCount` (number of **other** workspaces on the same manager) on the
+workspace response to administrators (global admin / manager sessions and API key authentication); the console shows
+a warning in the **Edit workspace** dialog when it is above 0. Regular users never receive the field.
+
+**Agents of other workspaces are not addressable.** Even when several workspaces share a manager, the controller only
+relays socket events, statistics and chat webhooks for agents that the selected workspace created (its stored agent
+credentials); a `forward` naming another agent is rejected before anything is recorded or relayed.
+
+### Agent worker hardening
+
+The manager creates worker containers with:
+
+- **`no-new-privileges`**: setuid binaries and file capabilities cannot raise privileges inside the worker. The
+  entrypoint is unaffected (it starts as root and only drops privileges with `runuser`). Custom images whose agents
+  rely on `sudo` can opt out with `AGENT_CONTAINER_NO_NEW_PRIVILEGES=false`.
+- **`PidsLimit`** `AGENT_CONTAINER_PIDS_LIMIT` (default `4096`) against fork bombs.
+- Optional **memory** (`AGENT_CONTAINER_MEMORY_BYTES`) and **CPU** (`AGENT_CONTAINER_NANO_CPUS`) limits; unset means
+  unlimited so existing installations keep their behaviour.
+
+Existing workers receive missing settings when they are next recreated. MicroVM launchers keep their own fixed host
+configuration (`no-new-privileges` included). Commands the manager runs inside workers (`docker exec`) are bounded as
+well: their output is capped (`AGENT_EXEC_MAX_OUTPUT_BYTES`, default 16 MiB), they time out (`AGENT_EXEC_TIMEOUT_MS`,
+default 15 minutes; Git clones and network operations use longer limits), and the manager never logs their arguments
+(only the executable and the argument count). Secret material such as SSH keys, `.netrc` content and CA certificates
+is passed to the container on stdin, never in argv.
+
+Terminal sessions opened through the manager WebSocket are scoped to the socket that created them: the session id a
+client chooses is only unique per socket, so a client cannot address, replace or close another client's terminal.
+
 **Provider `basePath`:**
 
 | Agent type | Primary image             | `basePath` | Git clone target |
@@ -115,6 +165,7 @@ Deploy **manager API and worker** images from the **same release tag** when user
 ## Related documentation
 
 - **[Operational hardening](./operational-hardening.md)** Summary table and cross-links
+- **[Container isolation levels](../features/container-isolation.md)** gVisor and microVM runtimes for stronger isolation
 - **[Docker deployment](../deployment/docker-deployment.md#container-security-images)** Compose and `DOCKER_GID`
 - **[Production checklist](../deployment/production-checklist.md)** Pre-flight checks
 - **[Environment configuration](../deployment/environment-configuration.md)** Per-provider image env vars

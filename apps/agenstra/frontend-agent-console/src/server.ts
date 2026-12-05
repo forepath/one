@@ -5,11 +5,15 @@ import { fileURLToPath } from 'url';
 import {
   createCachedStaticFile,
   createMemoryStaticMiddleware,
+  createPlainTextErrorHandler,
   createSecurityHeadersMiddleware,
   getCachedStaticFile,
   getStaticCacheControlHeader,
+  isHtmlStaticPath,
+  isStaticMemoryCacheEnabled,
   registerOtelMetrics,
   registerRuntimeConfigEndpoint,
+  resolveRequestPathWithinRoot,
   sendCachedStaticFile,
   sendIndexHtmlWithRuntimeConfig,
   warmRuntimeConfigCache,
@@ -19,6 +23,10 @@ import express from 'express';
 
 const app = express();
 const port = parseInt(process.env['PORT'] || '4100', 10);
+// Loopback by default; container images set HOST=0.0.0.0.
+const host = process.env['HOST']?.trim() || '127.0.0.1';
+
+app.disable('x-powered-by');
 
 // OTEL metrics first (kill switch: OTEL_ENABLED=true + OTEL_USERNAME/OTEL_PASSWORD): Basic-auth scrape route
 // ahead of static/SPA handlers plus request counters by fixed route group.
@@ -114,9 +122,8 @@ const AVAILABLE_LOCALES = getAvailableLocales();
  * Checks URL path first (e.g., /en/..., /de/...), then Accept-Language header, then defaults to DEFAULT_LOCALE
  */
 function getLocaleFromRequest(req: express.Request): string {
-  // Check URL path for locale prefix (e.g., /en/..., /de/...)
-  const url = new URL(req.url || '', `http://${req.headers.host}`);
-  const pathSegments = url.pathname.split('/').filter(Boolean);
+  // Check URL path for locale prefix (e.g., /en/..., /de/...); req.path never depends on the Host header.
+  const pathSegments = req.path.split('/').filter(Boolean);
 
   if (pathSegments.length > 0 && AVAILABLE_LOCALES.includes(pathSegments[0])) {
     return pathSegments[0];
@@ -139,8 +146,7 @@ function getLocaleFromRequest(req: express.Request): string {
 
 function getLocaleFromPath(req: express.Request): string | undefined {
   // Check URL path for locale prefix (e.g., /en/..., /de/...)
-  const url = new URL(req.url || '', `http://${req.headers.host}`);
-  const pathSegments = url.pathname.split('/').filter(Boolean);
+  const pathSegments = req.path.split('/').filter(Boolean);
 
   if (pathSegments.length > 0 && AVAILABLE_LOCALES.includes(pathSegments[0])) {
     return pathSegments[0];
@@ -165,6 +171,42 @@ function getLocalePath(locale: string): string {
   return join(baseDistPath, DEFAULT_LOCALE);
 }
 
+/**
+ * Splits a request path into its locale and the path below the locale build (root paths use the default locale).
+ */
+function splitLocalePath(requestPath: string): { locale: string; pathWithoutLocale: string } {
+  const pathSegments = requestPath.split('/').filter(Boolean);
+
+  if (pathSegments.length > 0 && AVAILABLE_LOCALES.includes(pathSegments[0])) {
+    return { locale: pathSegments[0], pathWithoutLocale: '/' + pathSegments.slice(1).join('/') };
+  }
+
+  return { locale: DEFAULT_LOCALE, pathWithoutLocale: requestPath };
+}
+
+/**
+ * Resolves a request path to a servable build file of the locale: contained in the locale root (no `..`, encoded
+ * dots, backslashes or NUL) and served from the start-time memory cache. The disk is only consulted when the
+ * memory cache is disabled (STATIC_MEMORY_CACHE=false).
+ */
+function resolveServableLocaleFile(locale: string, relativeRequestPath: string): string | null {
+  const filePath = resolveRequestPathWithinRoot(getLocalePath(locale), relativeRequestPath);
+
+  if (!filePath) {
+    return null;
+  }
+
+  if (getCachedStaticFile(filePath)) {
+    return filePath;
+  }
+
+  if (isStaticMemoryCacheEnabled() || !existsSync(filePath)) {
+    return null;
+  }
+
+  return statSync(filePath).isFile() ? filePath : null;
+}
+
 function sendFileFromCacheOrDisk(res: express.Response, absolutePath: string, req?: express.Request): void {
   const cached = getCachedStaticFile(absolutePath);
 
@@ -183,7 +225,7 @@ function sendFileFromCacheOrDisk(res: express.Response, absolutePath: string, re
 }
 
 function createDiskStaticMiddleware(root: string): express.RequestHandler {
-  return express.static(root, {
+  const serveStatic = express.static(root, {
     maxAge: 0,
     index: false,
     fallthrough: true,
@@ -192,6 +234,9 @@ function createDiskStaticMiddleware(root: string): express.RequestHandler {
       res.setHeader('Cache-Control', getStaticCacheControlHeader(filePath));
     },
   });
+
+  // HTML needs runtime CONFIG and the per-response CSP nonce: never send it raw from disk.
+  return (req, res, next) => (isHtmlStaticPath(req.path) ? next() : serveStatic(req, res, next));
 }
 
 // Middleware to handle Monaco Editor CSS imports as JavaScript modules
@@ -219,59 +264,28 @@ app.use((req, res, next) => {
       return next();
     }
 
-    // Determine locale from path
-    let locale = DEFAULT_LOCALE;
-    const pathSegments = req.path.split('/').filter(Boolean);
+    // Locale-prefixed paths drop the prefix for the lookup and the stylesheet href; root paths use the default locale.
+    const { locale, pathWithoutLocale } = splitLocalePath(req.path);
+    const cssFilePath = resolveServableLocaleFile(locale, pathWithoutLocale);
 
-    if (pathSegments.length > 0 && AVAILABLE_LOCALES.includes(pathSegments[0])) {
-      locale = pathSegments[0];
-      // Remove locale prefix from path for file lookup
-      const pathWithoutLocale = '/' + pathSegments.slice(1).join('/');
-      const localePath = getLocalePath(locale);
-      const cssFilePath = join(localePath, pathWithoutLocale);
-
-      if (existsSync(cssFilePath) || getCachedStaticFile(cssFilePath)) {
-        // Return a JavaScript module that dynamically loads the CSS as a stylesheet
-        res.type('application/javascript');
-
-        const safeHref = JSON.stringify(pathWithoutLocale);
-
-        return res.send(
-          `
-// Dynamically load CSS file as stylesheet
-const link = document.createElement('link');
-link.rel = 'stylesheet';
-link.href = ${safeHref};
-document.head.appendChild(link);
-        `.trim(),
-        );
-      }
-
-      return next();
-    } else {
-      // Root path (no locale prefix)
-      const localePath = getLocalePath(DEFAULT_LOCALE);
-      const cssFilePath = join(localePath, req.path);
-
-      if (existsSync(cssFilePath) || getCachedStaticFile(cssFilePath)) {
-        // Return a JavaScript module that dynamically loads the CSS as a stylesheet
-        res.type('application/javascript');
-
-        const safeHref = JSON.stringify(req.path);
-
-        return res.send(
-          `
-// Dynamically load CSS file as stylesheet
-const link = document.createElement('link');
-link.rel = 'stylesheet';
-link.href = ${safeHref};
-document.head.appendChild(link);
-        `.trim(),
-        );
-      }
-
+    if (!cssFilePath) {
       return next();
     }
+
+    // Return a JavaScript module that dynamically loads the CSS as a stylesheet
+    res.type('application/javascript');
+
+    const safeHref = JSON.stringify(pathWithoutLocale);
+
+    return res.send(
+      `
+// Dynamically load CSS file as stylesheet
+const link = document.createElement('link');
+link.rel = 'stylesheet';
+link.href = ${safeHref};
+document.head.appendChild(link);
+      `.trim(),
+    );
   }
 
   return next();
@@ -316,28 +330,12 @@ app.use((req, res, next) => {
   const monacoPattern = /\/assets\/monaco\/esm\/vs\/.*\/[^/]+$/;
 
   if (monacoPattern.test(req.path) && !req.path.endsWith('.js') && !req.path.endsWith('.css')) {
-    // Determine locale from path or request
-    let locale = DEFAULT_LOCALE;
-    const pathSegments = req.path.split('/').filter(Boolean);
+    // Locale-prefixed or root path; the `.js` file must resolve inside the locale build (no traversal).
+    const { locale, pathWithoutLocale } = splitLocalePath(req.path);
+    const filePath = resolveServableLocaleFile(locale, `${pathWithoutLocale}.js`);
 
-    if (pathSegments.length > 0 && AVAILABLE_LOCALES.includes(pathSegments[0])) {
-      locale = pathSegments[0];
-      // Remove locale prefix from path for file lookup
-      const pathWithoutLocale = '/' + pathSegments.slice(1).join('/');
-      const localePath = getLocalePath(locale);
-      const filePath = join(localePath, pathWithoutLocale + '.js');
-
-      if (getCachedStaticFile(filePath) || existsSync(filePath)) {
-        return sendFileFromCacheOrDisk(res, filePath, req);
-      }
-    } else {
-      // Root path (no locale prefix)
-      const localePath = getLocalePath(DEFAULT_LOCALE);
-      const filePath = join(localePath, req.path + '.js');
-
-      if (getCachedStaticFile(filePath) || existsSync(filePath)) {
-        return sendFileFromCacheOrDisk(res, filePath, req);
-      }
+    if (filePath) {
+      return sendFileFromCacheOrDisk(res, filePath, req);
     }
   }
 
@@ -346,7 +344,7 @@ app.use((req, res, next) => {
 
 // Handle Angular SPA routing - serve index.html for all routes
 // This must be after static file serving and Monaco extension middleware
-app.get('*', (req, res) => {
+app.get('*', (req, res, next) => {
   const locale = getLocaleFromRequest(req);
   const localePath = getLocalePath(locale);
   const indexPath = join(localePath, 'index.html');
@@ -364,14 +362,17 @@ app.get('*', (req, res) => {
     return;
   }
 
-  void sendIndexHtmlWithRuntimeConfig(res, indexPath, req);
+  sendIndexHtmlWithRuntimeConfig(res, indexPath, req).catch(next);
 });
+
+// Plain-text errors without stack traces in every environment (malformed URLs, unreadable files, …).
+app.use(createPlainTextErrorHandler());
 
 warmStaticMemoryCache([baseDistPath])
   .then(async () => {
     await warmRuntimeConfigCache();
-    app.listen(port, '0.0.0.0', () => {
-      console.log(`🚀 Express server running on http://localhost:${port}`);
+    app.listen(port, host, () => {
+      console.log(`🚀 Express server running on http://${host}:${port}`);
       console.log(`📦 Serving files from: ${baseDistPath}`);
       console.log(`🌐 Available locales: ${AVAILABLE_LOCALES.join(', ')}`);
       console.log(`🌍 Default locale: ${DEFAULT_LOCALE}`);

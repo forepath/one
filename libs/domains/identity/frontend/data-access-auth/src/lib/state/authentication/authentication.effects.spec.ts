@@ -5,6 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import type { IdentityAuthEnvironment } from '@forepath/identity/frontend';
 import {
+  appSession,
   createMockIdentityAuthEnvironment,
   hasMtlsCredential,
   IDENTITY_AUTH_ENVIRONMENT,
@@ -22,6 +23,7 @@ import {
   createTestPki,
 } from '../../../../../../backend/util-auth/src/lib/mtls/testing/mtls-test-pki';
 import { LOGIN_SUCCESS_REDIRECT_TARGET } from '../../services/auth.service';
+import { pendingLoginPassword } from '../../services/pending-login';
 
 import {
   changePassword,
@@ -30,6 +32,11 @@ import {
   checkAuthentication,
   checkAuthenticationSuccess,
   confirmEmailSuccess,
+  confirmTotp,
+  confirmTotpSuccess,
+  disableTotp,
+  disableTotpFailure,
+  disableTotpSuccess,
   loadUsers,
   loadUsersBatch,
   loadUsersFailure,
@@ -54,8 +61,11 @@ import {
   confirmUserEmailSuccess,
 } from './authentication.actions';
 import {
+  appSessionEnded$,
   checkAuthentication$,
   changePassword$,
+  confirmTotp$,
+  disableTotp$,
   confirmEmailSuccessRedirect$,
   loadUsers$,
   loadUsersBatch$,
@@ -148,7 +158,10 @@ describe('AuthenticationEffects', () => {
   });
 
   afterEach(() => {
+    jest.restoreAllMocks();
     jest.clearAllMocks();
+    appSession.resetForTests();
+    pendingLoginPassword.clear();
     (window.localStorage.getItem as jest.Mock).mockClear();
     (window.localStorage.setItem as jest.Mock).mockClear();
     (window.localStorage.removeItem as jest.Mock).mockClear();
@@ -323,6 +336,28 @@ describe('AuthenticationEffects', () => {
         });
       });
 
+      it('should store the session in memory on success and clear a pending 2FA password', (done) => {
+        const response = {
+          access_token: 'access',
+          expires_in: 900,
+          csrf_token: 'csrf',
+          user: { id: 'u1', email: 'user@example.com', role: 'user' as const },
+        };
+        const establish = jest.spyOn(appSession, 'establish');
+
+        pendingLoginPassword.set('password123');
+        actions$ = of(login({ email: 'user@example.com', password: 'password123', code: '123456' }));
+        mockAuthService.login.mockReturnValue(of(response));
+
+        login$(actions$, mockAuthEnvironment, null, mockAuthService as any).subscribe((result) => {
+          expect(result).toEqual(loginSuccess({ authenticationType: 'users', user: response.user }));
+          expect(establish).toHaveBeenCalledWith(response);
+          expect(pendingLoginPassword.get()).toBeNull();
+          expect(window.localStorage.setItem).not.toHaveBeenCalledWith(expect.anything(), 'access');
+          done();
+        });
+      });
+
       it('should include login2fa on loginFailure when LOGIN_2FA_REQUIRED', (done) => {
         Object.defineProperty(window, 'sessionStorage', {
           value: {
@@ -337,7 +372,7 @@ describe('AuthenticationEffects', () => {
         const action = login({ email: 'user@example.com', password: 'password123' });
         const outcome = loginFailure({
           error: 'Two-factor authentication required. Enter the verification code to continue.',
-          login2fa: { email: 'user@example.com', password: 'password123', method: 'email' },
+          login2fa: { email: 'user@example.com', method: 'email' },
         });
 
         actions$ = of(action);
@@ -357,7 +392,9 @@ describe('AuthenticationEffects', () => {
 
         login$(actions$, mockAuthEnvironment, null, mockAuthService as any).subscribe((result) => {
           expect(result).toEqual(outcome);
-          expect(window.sessionStorage.setItem).toHaveBeenCalledWith('identity-pending-login-password', 'password123');
+          // The password stays in memory only (never in web storage or the action).
+          expect(pendingLoginPassword.get()).toBe('password123');
+          expect(window.sessionStorage.setItem).not.toHaveBeenCalled();
           done();
         });
       });
@@ -396,6 +433,7 @@ describe('AuthenticationEffects', () => {
         login$(actions$, mockAuthEnvironment, null, mockAuthService as any).subscribe((result) => {
           expect(result).toEqual(outcome);
           expect(window.sessionStorage.setItem).not.toHaveBeenCalled();
+          expect(pendingLoginPassword.get()).toBeNull();
           done();
         });
       });
@@ -477,20 +515,20 @@ describe('AuthenticationEffects', () => {
       it('should revoke the session at the API and clear the session JWT', (done) => {
         mockAuthEnvironment = createMockIdentityAuthEnvironment({ authentication: { type: 'saml' } });
         const authService = { logout: jest.fn().mockReturnValue(of(undefined)) };
+        const end = jest.spyOn(appSession, 'end');
 
         actions$ = of(logout({ invalidateAllSessions: true }));
 
         logout$(actions$, mockAuthEnvironment, mockOidcAuthService as any, authService as any).subscribe((result) => {
           expect(result).toEqual(logoutSuccess());
           expect(authService.logout).toHaveBeenCalledWith(true);
-          expect(window.localStorage.removeItem).toHaveBeenCalledWith('agent-controller-users-jwt');
+          expect(end).toHaveBeenCalled();
           done();
         });
       });
     });
 
     describe('when authentication type is users', () => {
-      const USERS_JWT_STORAGE_KEY = 'agent-controller-users-jwt';
       let mockAuthService: { logout: jest.Mock; changePassword: jest.Mock };
 
       beforeEach(() => {
@@ -505,30 +543,32 @@ describe('AuthenticationEffects', () => {
         };
       });
 
-      it('should call logout API, remove JWT from localStorage, and return logoutSuccess', (done) => {
+      it('should call logout API, end the in-memory session, and return logoutSuccess', (done) => {
         const action = logout({});
         const outcome = logoutSuccess();
+        const end = jest.spyOn(appSession, 'end');
 
         actions$ = of(action);
 
         logout$(actions$, mockAuthEnvironment, null, mockAuthService as any).subscribe((result) => {
           expect(result).toEqual(outcome);
           expect(mockAuthService.logout).toHaveBeenCalled();
-          expect(window.localStorage.removeItem).toHaveBeenCalledWith(USERS_JWT_STORAGE_KEY);
+          expect(end).toHaveBeenCalled();
           done();
         });
       });
 
-      it('should still clear JWT and return logoutSuccess when logout API fails', (done) => {
+      it('should still end the session and return logoutSuccess when logout API fails', (done) => {
         const action = logout({});
         const outcome = logoutSuccess();
+        const end = jest.spyOn(appSession, 'end');
 
         actions$ = of(action);
         mockAuthService.logout.mockReturnValue(throwError(() => new Error('network error')));
 
         logout$(actions$, mockAuthEnvironment, null, mockAuthService as any).subscribe((result) => {
           expect(result).toEqual(outcome);
-          expect(window.localStorage.removeItem).toHaveBeenCalledWith(USERS_JWT_STORAGE_KEY);
+          expect(end).toHaveBeenCalled();
           done();
         });
       });
@@ -536,7 +576,6 @@ describe('AuthenticationEffects', () => {
   });
 
   describe('changePassword$', () => {
-    const USERS_JWT_STORAGE_KEY = 'agent-controller-users-jwt';
     let mockAuthService: { changePassword: jest.Mock };
 
     beforeEach(() => {
@@ -547,20 +586,25 @@ describe('AuthenticationEffects', () => {
       };
     });
 
-    it('should store new access token and return changePasswordSuccess', (done) => {
+    it('should adopt the rotated session and return changePasswordSuccess', (done) => {
       const action = changePassword({
         currentPassword: 'old',
         newPassword: 'new',
         newPasswordConfirmation: 'new',
       });
       const outcome = changePasswordSuccess({ message: 'Password changed successfully.' });
+      const establish = jest.spyOn(appSession, 'establish');
 
       actions$ = of(action);
 
       changePassword$(actions$, mockAuthService as any).subscribe((result) => {
         expect(result).toEqual(outcome);
         expect(mockAuthService.changePassword).toHaveBeenCalledWith('old', 'new', 'new');
-        expect(window.localStorage.setItem).toHaveBeenCalledWith(USERS_JWT_STORAGE_KEY, 'new-jwt-token');
+        expect(establish).toHaveBeenCalledWith({
+          message: 'Password changed successfully.',
+          access_token: 'new-jwt-token',
+        });
+        expect(window.localStorage.setItem).not.toHaveBeenCalledWith(expect.anything(), 'new-jwt-token');
         done();
       });
     });
@@ -749,7 +793,7 @@ describe('AuthenticationEffects', () => {
     });
 
     describe('when authentication type is saml', () => {
-      it('should read the session JWT like users mode', (done) => {
+      it('should read the session access token like users mode', (done) => {
         mockAuthEnvironment = createMockIdentityAuthEnvironment({ authentication: { type: 'saml' } });
         const payload = {
           sub: 'u1',
@@ -760,7 +804,7 @@ describe('AuthenticationEffects', () => {
         };
         const jwt = `h.${btoa(JSON.stringify(payload))}.s`;
 
-        (window.localStorage.getItem as jest.Mock).mockReturnValue(jwt);
+        jest.spyOn(appSession, 'getAccessToken').mockResolvedValue(jwt);
         actions$ = of(checkAuthentication());
 
         checkAuthentication$(actions$, mockAuthEnvironment, mockOidcAuthService as any, null).subscribe((result) => {
@@ -785,7 +829,7 @@ describe('AuthenticationEffects', () => {
           exp: Math.floor(Date.now() / 1000) + 600,
         };
 
-        (window.localStorage.getItem as jest.Mock).mockReturnValue(`h.${btoa(JSON.stringify(payload))}.s`);
+        jest.spyOn(appSession, 'getAccessToken').mockResolvedValue(`h.${btoa(JSON.stringify(payload))}.s`);
         actions$ = of(checkAuthentication());
 
         checkAuthentication$(actions$, mockAuthEnvironment, mockOidcAuthService as any, null).subscribe((result) => {
@@ -796,8 +840,6 @@ describe('AuthenticationEffects', () => {
     });
 
     describe('when authentication type is users', () => {
-      const USERS_JWT_STORAGE_KEY = 'agent-controller-users-jwt';
-
       beforeEach(() => {
         mockAuthEnvironment = createMockIdentityAuthEnvironment({
           authentication: {
@@ -812,9 +854,7 @@ describe('AuthenticationEffects', () => {
         const jwt = `header.${payload}.signature`;
 
         actions$ = of(checkAuthentication());
-        (window.localStorage.getItem as jest.Mock).mockImplementation((key: string) =>
-          key === USERS_JWT_STORAGE_KEY ? jwt : null,
-        );
+        jest.spyOn(appSession, 'getAccessToken').mockResolvedValue(jwt);
 
         checkAuthentication$(actions$, mockAuthEnvironment, mockOidcAuthService as any, null).subscribe((result) => {
           expect(result).toEqual(
@@ -834,9 +874,7 @@ describe('AuthenticationEffects', () => {
         const jwt = `header.${payload}.signature`;
 
         actions$ = of(checkAuthentication());
-        (window.localStorage.getItem as jest.Mock).mockImplementation((key: string) =>
-          key === USERS_JWT_STORAGE_KEY ? jwt : null,
-        );
+        jest.spyOn(appSession, 'getAccessToken').mockResolvedValue(jwt);
 
         checkAuthentication$(actions$, mockAuthEnvironment, mockOidcAuthService as any, null).subscribe((result) => {
           expect(result).toEqual(
@@ -850,39 +888,112 @@ describe('AuthenticationEffects', () => {
         });
       });
 
-      it('clears PAT JWTs and reports unauthenticated', (done) => {
+      it('rejects PAT JWTs and reports unauthenticated', (done) => {
         const exp = Math.floor((Date.now() + 3600000) / 1000);
         const payload = btoa(JSON.stringify({ sub: 'user-1', email: 'a@b.c', exp, amr: ['pat'] }));
         const jwt = `header.${payload}.signature`;
 
         actions$ = of(checkAuthentication());
-        (window.localStorage.getItem as jest.Mock).mockImplementation((key: string) =>
-          key === USERS_JWT_STORAGE_KEY ? jwt : null,
-        );
+        jest.spyOn(appSession, 'getAccessToken').mockResolvedValue(jwt);
 
         checkAuthentication$(actions$, mockAuthEnvironment, mockOidcAuthService as any, null).subscribe((result) => {
           expect(result).toEqual(checkAuthenticationSuccess({ isAuthenticated: false }));
-          expect(window.localStorage.removeItem).toHaveBeenCalledWith(USERS_JWT_STORAGE_KEY);
           done();
         });
       });
 
-      it('clears expired JWTs and reports unauthenticated', (done) => {
-        const exp = Math.floor((Date.now() - 3600000) / 1000);
-        const payload = btoa(JSON.stringify({ sub: 'user-1', email: 'a@b.c', exp, amr: ['pwd'] }));
-        const jwt = `header.${payload}.signature`;
+      it('reports unauthenticated when there is no session and the refresh fails', (done) => {
+        const configure = jest.spyOn(appSession, 'configureFromEnvironment');
 
         actions$ = of(checkAuthentication());
-        (window.localStorage.getItem as jest.Mock).mockImplementation((key: string) =>
-          key === USERS_JWT_STORAGE_KEY ? jwt : null,
-        );
+        jest.spyOn(appSession, 'getAccessToken').mockResolvedValue(null);
 
         checkAuthentication$(actions$, mockAuthEnvironment, mockOidcAuthService as any, null).subscribe((result) => {
           expect(result).toEqual(checkAuthenticationSuccess({ isAuthenticated: false }));
-          expect(window.localStorage.removeItem).toHaveBeenCalledWith(USERS_JWT_STORAGE_KEY);
+          expect(configure).toHaveBeenCalledWith(mockAuthEnvironment);
           done();
         });
       });
+
+      it('reports unauthenticated when resolving the session throws', (done) => {
+        actions$ = of(checkAuthentication());
+        jest.spyOn(appSession, 'getAccessToken').mockRejectedValue(new Error('boom'));
+
+        checkAuthentication$(actions$, mockAuthEnvironment, mockOidcAuthService as any, null).subscribe((result) => {
+          expect(result).toEqual(checkAuthenticationSuccess({ isAuthenticated: false }));
+          done();
+        });
+      });
+    });
+  });
+
+  describe('TOTP session rotation', () => {
+    it('confirmTotp$ adopts the rotated session', (done) => {
+      const response = { message: 'TOTP enabled', access_token: 'rotated', expires_in: 900, csrf_token: 'c' };
+      const authService = { confirmTotp: jest.fn().mockReturnValue(of(response)) };
+      const establish = jest.spyOn(appSession, 'establish');
+
+      confirmTotp$(of(confirmTotp({ code: '123456' })), authService as any).subscribe((result) => {
+        expect(result).toEqual(confirmTotpSuccess({ message: 'TOTP enabled' }));
+        expect(establish).toHaveBeenCalledWith(response);
+        done();
+      });
+    });
+
+    it('disableTotp$ sends code and current password (step-up) and adopts the rotated session', (done) => {
+      const response = { message: 'TOTP disabled', access_token: 'rotated' };
+      const authService = { disableTotp: jest.fn().mockReturnValue(of(response)) };
+      const establish = jest.spyOn(appSession, 'establish');
+
+      disableTotp$(of(disableTotp({ code: '123456', currentPassword: 'secret' })), authService as any).subscribe(
+        (result) => {
+          expect(result).toEqual(disableTotpSuccess({ message: 'TOTP disabled' }));
+          expect(authService.disableTotp).toHaveBeenCalledWith('123456', 'secret');
+          expect(establish).toHaveBeenCalledWith(response);
+          done();
+        },
+      );
+    });
+
+    it('disableTotp$ reports failures', (done) => {
+      const authService = {
+        disableTotp: jest
+          .fn()
+          .mockReturnValue(
+            throwError(
+              () => new HttpErrorResponse({ status: 401, error: { message: 'Current password is incorrect' } }),
+            ),
+          ),
+      };
+
+      disableTotp$(of(disableTotp({ code: '123456', currentPassword: 'wrong' })), authService as any).subscribe(
+        (result) => {
+          expect(result).toEqual(disableTotpFailure({ error: 'Current password is incorrect' }));
+          done();
+        },
+      );
+    });
+  });
+
+  describe('appSessionEnded$', () => {
+    it('resets to logged out when the session ends in another tab (users / saml)', async () => {
+      const env = createMockIdentityAuthEnvironment({ authentication: { type: 'users' } });
+      const store = appSession as unknown as { endedSubject: { next: () => void } };
+
+      pendingLoginPassword.set('secret');
+
+      const result = firstValueFrom(appSessionEnded$(env));
+
+      store.endedSubject.next();
+
+      await expect(result).resolves.toEqual(logoutSuccess());
+      expect(pendingLoginPassword.get()).toBeNull();
+    });
+
+    it('does nothing for other auth modes', async () => {
+      const env = createMockIdentityAuthEnvironment({ authentication: { type: 'api-key' } });
+
+      await expect(firstValueFrom(appSessionEnded$(env), { defaultValue: 'none' })).resolves.toBe('none');
     });
   });
 
@@ -965,7 +1076,7 @@ describe('AuthenticationEffects', () => {
     it('should navigate to /login-2fa when loginFailure includes login2fa', (done) => {
       const action = loginFailure({
         error: 'Two-factor authentication required. Enter the verification code to continue.',
-        login2fa: { email: 'test@example.com', password: 'secret', method: 'totp' },
+        login2fa: { email: 'test@example.com', method: 'totp' },
       });
 
       actions$ = of(action);

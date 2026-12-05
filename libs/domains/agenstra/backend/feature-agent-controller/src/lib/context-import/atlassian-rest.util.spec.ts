@@ -1,4 +1,5 @@
 import {
+  atlassianFetchJson,
   buildBasicAuthHeader,
   confluenceContentSearchUrlsEquivalent,
   confluenceRestApiRoot,
@@ -129,6 +130,33 @@ describe('atlassian-rest.util', () => {
 
     it('changes when body changes', () => {
       expect(contentHashForImport('t', 'a')).not.toBe(contentHashForImport('t', 'b'));
+    });
+  });
+
+  describe('atlassianFetchJson', () => {
+    afterEach(() => {
+      jest.restoreAllMocks();
+      delete process.env.INTEGRATION_ALLOWED_INTERNAL_HOSTS;
+    });
+
+    it('rejects private targets before any request', async () => {
+      const fetchMock = jest.spyOn(global, 'fetch');
+
+      await expect(atlassianFetchJson('http://127.0.0.1:8090/rest/api/space')).rejects.toThrow(/private or loopback/);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('allows allowlisted internal hosts and never follows redirects', async () => {
+      process.env.INTEGRATION_ALLOWED_INTERNAL_HOSTS = 'confluence.local';
+      const fetchMock = jest
+        .spyOn(global, 'fetch')
+        .mockResolvedValue(new Response(null, { status: 302, headers: { location: 'http://10.0.0.1/' } }));
+      const res = await atlassianFetchJson('https://confluence.local/rest/api/space');
+
+      expect(res.ok).toBe(false);
+      expect(res.status).toBe(302);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(fetchMock.mock.calls[0][1]?.redirect).toBe('manual');
     });
   });
 });

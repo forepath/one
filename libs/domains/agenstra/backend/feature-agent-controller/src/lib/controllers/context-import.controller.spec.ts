@@ -119,6 +119,14 @@ describe('ContextImportController', () => {
 
       expect(connections.findAll).toHaveBeenCalledWith(25, 100, 'wiki');
     });
+
+    it('clamps oversized limits and negative offsets', async () => {
+      (connections.findAll as jest.Mock).mockResolvedValue([]);
+
+      await controller.listConnections(adminReq, 100_000, -1);
+
+      expect(connections.findAll).toHaveBeenCalledWith(500, 0, undefined);
+    });
   });
 
   describe('listConfigs pagination', () => {

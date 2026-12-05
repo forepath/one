@@ -1,6 +1,7 @@
 import { Route } from '@angular/router';
 import {
   adminClearTotp$,
+  appSessionEnded$,
   AuthenticationFacade,
   authenticationReducer,
   changePassword$,
@@ -258,6 +259,7 @@ export const identityAuthProviders = [
     resetPasswordSuccessRedirect$,
     logout$,
     logoutSuccessRedirect$,
+    appSessionEnded$,
     checkAuthentication$,
     changePassword$,
     loadUsers$,

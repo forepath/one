@@ -57,6 +57,23 @@ describe('personalAccessTokensReducer', () => {
     expect(failure.scopesError).toBe('scopes failed');
   });
 
+  it('tracks STEP_UP_REQUIRED create failures until the next attempt', () => {
+    const failed = personalAccessTokensReducer(
+      { ...initialPersonalAccessTokensState, saving: true },
+      createPersonalAccessTokenFailure({ error: 'Sign in again', stepUpRequired: true }),
+    );
+
+    expect(failed.stepUpRequired).toBe(true);
+    expect(failed.saving).toBe(false);
+    expect(
+      personalAccessTokensReducer(failed, createPersonalAccessToken({ dto: { name: 'CI', scopes: [] } }))
+        .stepUpRequired,
+    ).toBe(false);
+    expect(
+      personalAccessTokensReducer(failed, createPersonalAccessTokenFailure({ error: 'other' })).stepUpRequired,
+    ).toBe(false);
+  });
+
   it('tracks create/update/revoke pending and failure flags', () => {
     expect(
       personalAccessTokensReducer(

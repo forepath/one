@@ -25,4 +25,17 @@ describe('formatContactRequestMessage', () => {
     expect(result).toContain('Phone: +49123456789');
     expect(result).toContain('Company: Acme GmbH');
   });
+
+  it('prefixes an unverified-submission note when attached to an existing contact', () => {
+    const attached = formatContactRequestMessage({
+      name: 'Alice',
+      email: 'alice@example.com',
+      message: 'Hello',
+      attachedToExistingContact: true,
+    });
+    const fresh = formatContactRequestMessage({ name: 'Alice', email: 'alice@example.com', message: 'Hello' });
+
+    expect(attached.startsWith('[Unverified submission]')).toBe(true);
+    expect(fresh.startsWith('Contact request from website')).toBe(true);
+  });
 });

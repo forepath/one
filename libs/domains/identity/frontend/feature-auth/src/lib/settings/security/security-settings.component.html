@@ -218,6 +218,20 @@
                 @if (showDisableTotp()) {
                   <form [formGroup]="totpDisableForm" (ngSubmit)="onDisableTotp()" class="border rounded-3 p-3">
                     <fpc-form-field
+                      forId="disableTotpPassword"
+                      i18n-label="@@featureSecuritySettings-currentPasswordLabel"
+                      label="Current password"
+                      [required]="true"
+                    >
+                      <fpc-form-control
+                        controlId="disableTotpPassword"
+                        inputType="password"
+                        formControlName="currentPassword"
+                        autocomplete="current-password"
+                        [disabled]="loading()"
+                      />
+                    </fpc-form-field>
+                    <fpc-form-field
                       forId="disableTotpCode"
                       i18n-label="@@featureSecuritySettings-disableTotpCodeLabel"
                       label="Authenticator code to disable"

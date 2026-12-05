@@ -1,5 +1,5 @@
 import { UserRole, createConfirmationCode, validateConfirmationCode } from '@forepath/identity/backend';
-import { ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
+import { HttpException, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 
 import * as totpUtils from '../utils/totp.utils';
@@ -17,6 +17,7 @@ describe('AuthService', () => {
     consumePasswordResetToken: jest.fn(),
     consumeEmailConfirmationToken: jest.fn(),
     consumeLogin2faEmailToken: jest.fn(),
+    recordTotpStep: jest.fn(),
   };
   const mockRevokedUserTokensRepository = {
     revoke: jest.fn(),
@@ -34,23 +35,54 @@ describe('AuthService', () => {
   const mockEmailDispatcher = {
     publishEmail: jest.fn(),
   };
+  const issuedSession = {
+    accessToken: 'session-jwt',
+    expiresIn: 900,
+    csrfToken: 'csrf-token',
+    sessionId: 'sid-1',
+    refreshToken: 'fp_rs_token',
+    refreshExpiresIn: 2_592_000,
+  };
+  const mockUserSessionService = {
+    startSession: jest.fn(),
+    revokeSession: jest.fn(),
+    invalidateUserSessions: jest.fn(),
+    getSessionStartedAt: jest.fn(),
+  };
+  const mockThrottle = {
+    assertNotLocked: jest.fn(),
+    recordFailure: jest.fn(),
+    recordSuccess: jest.fn(),
+    tryReserveEmail: jest.fn(),
+    releaseEmail: jest.fn(),
+  };
   let service: AuthService;
 
   beforeEach(() => {
     jest.clearAllMocks();
     jest.restoreAllMocks();
     mockEmailDispatcher.publishEmail.mockResolvedValue(undefined);
+    mockUserSessionService.startSession.mockResolvedValue(issuedSession);
+    mockUserSessionService.invalidateUserSessions.mockResolvedValue(1);
+    mockThrottle.assertNotLocked.mockResolvedValue(undefined);
+    mockThrottle.recordFailure.mockResolvedValue(undefined);
+    mockThrottle.recordSuccess.mockResolvedValue(undefined);
+    mockThrottle.tryReserveEmail.mockResolvedValue(true);
+    mockThrottle.releaseEmail.mockResolvedValue(undefined);
+    mockUsersRepository.recordTotpStep.mockResolvedValue(true);
     service = new AuthService(
       mockUsersRepository as any,
       mockRevokedUserTokensRepository as any,
       mockUsersService as any,
       mockJwtService as any,
       mockPersonalAccessTokenService as any,
+      mockUserSessionService as any,
+      mockThrottle as any,
       mockEmailDispatcher as any,
     );
   });
 
-  it('rejects login when account is locked', async () => {
+  it('rejects login when account is locked (password correct)', async () => {
     mockUsersRepository.findByEmail.mockResolvedValue({
       id: 'user-1',
       email: 'locked@example.com',
@@ -59,11 +91,57 @@ describe('AuthService', () => {
       lockedAt: new Date('2026-01-02T00:00:00.000Z'),
       passwordHash: '$2b$12$hash',
     });
+    mockUsersService.validatePassword.mockResolvedValue(true);
 
     await expect(service.login('locked@example.com', 'password123')).rejects.toThrow(UnauthorizedException);
     await expect(service.login('locked@example.com', 'password123')).rejects.toThrow(
       'This account is locked. Please contact an administrator.',
     );
+  });
+
+  it('answers a locked account with a wrong password generically and counts the failure', async () => {
+    mockUsersRepository.findByEmail.mockResolvedValue({
+      id: 'user-1',
+      email: 'locked@example.com',
+      role: UserRole.USER,
+      emailConfirmedAt: new Date('2026-01-01T00:00:00.000Z'),
+      lockedAt: new Date('2026-01-02T00:00:00.000Z'),
+      passwordHash: '$2b$12$hash',
+    });
+    mockUsersService.validatePassword.mockResolvedValue(false);
+
+    await expect(service.login('locked@example.com', 'wrong')).rejects.toThrow('Invalid email or password');
+    expect(mockThrottle.recordFailure).toHaveBeenCalledWith('user-1', 'password');
+  });
+
+  it('answers external accounts generically after a dummy bcrypt compare', async () => {
+    mockUsersRepository.findByEmail.mockResolvedValue({
+      id: 'user-ext',
+      email: 'ext@example.com',
+      role: UserRole.USER,
+      emailConfirmedAt: new Date('2026-01-01T00:00:00.000Z'),
+      passwordHash: null,
+      externalProvider: 'saml',
+      externalSubject: 'idp-subject',
+    });
+
+    await expect(service.login('ext@example.com', 'whatever')).rejects.toThrow('Invalid email or password');
+    expect(mockUsersService.validatePassword).toHaveBeenCalledWith('whatever', expect.stringMatching(/^\$2b\$12\$/));
+    expect(mockThrottle.recordFailure).not.toHaveBeenCalled();
+  });
+
+  it('refuses password login while the account is throttled, without checking the password', async () => {
+    mockUsersRepository.findByEmail.mockResolvedValue({
+      id: 'user-1',
+      email: 'active@example.com',
+      role: UserRole.USER,
+      emailConfirmedAt: new Date('2026-01-01T00:00:00.000Z'),
+      passwordHash: '$2b$12$hash',
+    });
+    mockThrottle.assertNotLocked.mockRejectedValue(new HttpException({ code: 'AUTH_THROTTLED' }, 429));
+
+    await expect(service.login('active@example.com', 'password123')).rejects.toMatchObject({ status: 429 });
+    expect(mockUsersService.validatePassword).not.toHaveBeenCalled();
   });
 
   it('returns token for unlocked confirmed user with valid password when force 2FA is disabled', async () => {
@@ -82,16 +160,11 @@ describe('AuthService', () => {
     const result = await service.login('active@example.com', 'password123');
 
     expect(mockUsersService.validatePassword).toHaveBeenCalledWith('password123', '$2b$12$hash');
-    expect(mockJwtService.sign).toHaveBeenCalledWith(
-      expect.objectContaining({
-        sub: 'user-2',
-        amr: ['pwd'],
-      }),
-      expect.any(Object),
-    );
+    expect(mockUserSessionService.startSession).toHaveBeenCalledWith(expect.objectContaining({ id: 'user-2' }), 'pwd');
+    expect(mockThrottle.recordSuccess).toHaveBeenCalledWith('user-2', 'password');
     expect(result).toEqual({
-      access_token: 'jwt-token',
       user: { id: 'user-2', email: 'active@example.com', role: UserRole.ADMIN },
+      session: issuedSession,
     });
     delete process.env.DISABLE_FORCE_LOGIN_2FA;
   });
@@ -129,12 +202,52 @@ describe('AuthService', () => {
         templateKey: 'login-2fa',
       }),
     );
-    expect(mockJwtService.sign).not.toHaveBeenCalled();
+    expect(mockUserSessionService.startSession).not.toHaveBeenCalled();
+  });
+
+  const twoFactorUser = (overrides: Record<string, unknown> = {}) => ({
+    id: 'user-2fa',
+    email: 'twofa@example.com',
+    role: UserRole.USER,
+    emailConfirmedAt: new Date('2026-01-01T00:00:00.000Z'),
+    lockedAt: null,
+    passwordHash: '$2b$12$hash',
+    tokenVersion: 0,
+    ...overrides,
+  });
+
+  it('keeps asking for the code mailed moments ago while the per-account email limit is reached', async () => {
+    delete process.env.DISABLE_FORCE_LOGIN_2FA;
+    mockUsersRepository.findByEmail.mockResolvedValue(
+      twoFactorUser({ login2faEmailToken: 'hash', login2faEmailTokenExpiresAt: new Date(Date.now() + 5 * 60_000) }),
+    );
+    mockUsersService.validatePassword.mockResolvedValue(true);
+    mockThrottle.tryReserveEmail.mockResolvedValue(false);
+
+    await expect(service.login('twofa@example.com', 'password123')).rejects.toMatchObject({
+      response: expect.objectContaining({ code: 'LOGIN_2FA_REQUIRED', method: 'email' }),
+    });
+    expect(mockThrottle.tryReserveEmail).toHaveBeenCalledWith('user-2fa', 'second_factor_email');
+    expect(mockEmailDispatcher.publishEmail).not.toHaveBeenCalled();
+    expect(mockUsersRepository.update).not.toHaveBeenCalled();
+  });
+
+  it('answers 429 with a retry hint when the email limit is reached and no usable code is outstanding', async () => {
+    delete process.env.DISABLE_FORCE_LOGIN_2FA;
+    mockUsersRepository.findByEmail.mockResolvedValue(twoFactorUser({ login2faEmailToken: null }));
+    mockUsersService.validatePassword.mockResolvedValue(true);
+    mockThrottle.tryReserveEmail.mockResolvedValue(false);
+
+    await expect(service.login('twofa@example.com', 'password123')).rejects.toMatchObject({
+      status: 429,
+      response: expect.objectContaining({ code: 'AUTH_THROTTLED', retryAfterSeconds: 60 }),
+    });
+    expect(mockEmailDispatcher.publishEmail).not.toHaveBeenCalled();
   });
 
   it('rejects invalid TOTP with LOGIN_2FA_INVALID instead of a fresh challenge', async () => {
     delete process.env.DISABLE_FORCE_LOGIN_2FA;
-    jest.spyOn(totpUtils, 'verifyTotpCode').mockResolvedValue(false);
+    jest.spyOn(totpUtils, 'matchTotpCodeStep').mockReturnValue(null);
     mockUsersRepository.findByEmail.mockResolvedValue({
       id: 'user-totp',
       email: 'totp@example.com',
@@ -161,7 +274,49 @@ describe('AuthService', () => {
       );
     }
 
-    expect(mockJwtService.sign).not.toHaveBeenCalled();
+    expect(mockThrottle.recordFailure).toHaveBeenCalledWith('user-totp', 'second_factor');
+    expect(mockUserSessionService.startSession).not.toHaveBeenCalled();
+  });
+
+  it('rejects a replayed TOTP code (same or older time step)', async () => {
+    delete process.env.DISABLE_FORCE_LOGIN_2FA;
+    jest.spyOn(totpUtils, 'matchTotpCodeStep').mockReturnValue(1000);
+    mockUsersRepository.findByEmail.mockResolvedValue({
+      id: 'user-totp',
+      email: 'totp@example.com',
+      role: UserRole.USER,
+      emailConfirmedAt: new Date('2026-01-01T00:00:00.000Z'),
+      passwordHash: '$2b$12$hash',
+      totpSecret: 'JBSWY3DPEHPK3PXP',
+      totpEnabledAt: new Date('2026-01-02T00:00:00.000Z'),
+      totpLastUsedStep: 1000,
+    });
+    mockUsersService.validatePassword.mockResolvedValue(true);
+
+    await expect(service.login('totp@example.com', 'password123', '123456')).rejects.toMatchObject({
+      response: expect.objectContaining({ code: 'LOGIN_2FA_INVALID' }),
+    });
+    expect(mockUsersRepository.recordTotpStep).not.toHaveBeenCalled();
+  });
+
+  it('rejects a TOTP code whose step another request recorded first', async () => {
+    delete process.env.DISABLE_FORCE_LOGIN_2FA;
+    jest.spyOn(totpUtils, 'matchTotpCodeStep').mockReturnValue(1001);
+    mockUsersRepository.recordTotpStep.mockResolvedValue(false);
+    mockUsersRepository.findByEmail.mockResolvedValue({
+      id: 'user-totp',
+      email: 'totp@example.com',
+      role: UserRole.USER,
+      emailConfirmedAt: new Date('2026-01-01T00:00:00.000Z'),
+      passwordHash: '$2b$12$hash',
+      totpSecret: 'JBSWY3DPEHPK3PXP',
+      totpEnabledAt: new Date('2026-01-02T00:00:00.000Z'),
+      totpLastUsedStep: 1000,
+    });
+    mockUsersService.validatePassword.mockResolvedValue(true);
+
+    await expect(service.login('totp@example.com', 'password123', '123456')).rejects.toThrow(UnauthorizedException);
+    expect(mockUsersRepository.recordTotpStep).toHaveBeenCalledWith('user-totp', 1001);
   });
 
   it('fails closed when login 2FA email cannot be published', async () => {
@@ -187,7 +342,8 @@ describe('AuthService', () => {
         login2faEmailTokenExpiresAt: null,
       }),
     );
-    expect(mockJwtService.sign).not.toHaveBeenCalled();
+    expect(mockThrottle.releaseEmail).toHaveBeenCalledWith('user-2fa', 'second_factor_email');
+    expect(mockUserSessionService.startSession).not.toHaveBeenCalled();
   });
 
   it('rejects personal access token secrets on interactive login', async () => {
@@ -239,7 +395,7 @@ describe('AuthService', () => {
     await expect(service.login('pending@example.com', 'password123')).rejects.toThrow(
       'Email not confirmed. Please confirm your email before logging in.',
     );
-    expect(mockJwtService.sign).not.toHaveBeenCalled();
+    expect(mockUserSessionService.startSession).not.toHaveBeenCalled();
   });
 
   it('keeps invalid credentials response for non-existing user', async () => {
@@ -247,50 +403,30 @@ describe('AuthService', () => {
 
     await expect(service.login('missing@example.com', 'password123')).rejects.toThrow(UnauthorizedException);
     await expect(service.login('missing@example.com', 'password123')).rejects.toThrow('Invalid email or password');
-    expect(mockUsersService.validatePassword).not.toHaveBeenCalled();
-  });
-
-  it('includes token version and jwtid when signing login tokens', async () => {
-    process.env.DISABLE_FORCE_LOGIN_2FA = 'true';
-    mockUsersRepository.findByEmail.mockResolvedValue({
-      id: 'user-2',
-      email: 'active@example.com',
-      role: UserRole.ADMIN,
-      emailConfirmedAt: new Date('2026-01-01T00:00:00.000Z'),
-      lockedAt: null,
-      passwordHash: '$2b$12$hash',
-      tokenVersion: 3,
-    });
-    mockUsersService.validatePassword.mockResolvedValue(true);
-
-    await service.login('active@example.com', 'password123');
-
-    expect(mockJwtService.sign).toHaveBeenCalledWith(
-      expect.objectContaining({ tv: 3 }),
-      expect.objectContaining({ jwtid: expect.any(String) }),
-    );
-    delete process.env.DISABLE_FORCE_LOGIN_2FA;
+    // Same bcrypt work as for existing accounts (no enumeration by timing).
+    expect(mockUsersService.validatePassword).toHaveBeenCalledWith('password123', expect.stringMatching(/^\$2b\$12\$/));
+    expect(mockThrottle.recordFailure).not.toHaveBeenCalled();
   });
 
   it('revokes only the current session by default on logout', async () => {
     const expiresAt = new Date('2026-12-31T00:00:00.000Z');
 
-    await service.logout('user-1', { jti: 'session-1', tokenExpiresAt: expiresAt });
+    await service.logout('user-1', { sessionId: 'sid-1', jti: 'session-1', tokenExpiresAt: expiresAt });
 
+    expect(mockUserSessionService.revokeSession).toHaveBeenCalledWith('sid-1', 'logout');
     expect(mockRevokedUserTokensRepository.revoke).toHaveBeenCalledWith('session-1', 'user-1', expiresAt);
-    expect(mockUsersRepository.incrementTokenVersion).not.toHaveBeenCalled();
+    expect(mockUserSessionService.invalidateUserSessions).not.toHaveBeenCalled();
   });
 
-  it('invalidates all sessions when logout requests invalidateAllSessions', async () => {
-    mockUsersRepository.incrementTokenVersion.mockResolvedValue(2);
+  it('ends every session, app session and PAT when logout requests invalidateAllSessions', async () => {
+    await service.logout('user-1', { invalidateAllSessions: true, sessionId: 'sid-1', jti: 'session-1' });
 
-    await service.logout('user-1', { invalidateAllSessions: true, jti: 'session-1' });
-
-    expect(mockUsersRepository.incrementTokenVersion).toHaveBeenCalledWith('user-1');
+    expect(mockUserSessionService.invalidateUserSessions).toHaveBeenCalledWith('user-1', 'all', 'logout_all');
     expect(mockRevokedUserTokensRepository.revoke).not.toHaveBeenCalled();
+    expect(mockUserSessionService.revokeSession).not.toHaveBeenCalled();
   });
 
-  it('invalidates sessions and returns new token on changePassword', async () => {
+  it('invalidates sessions and app sessions (not PATs) and re-issues the session on changePassword', async () => {
     mockUsersRepository.findByIdOrThrow.mockResolvedValueOnce({
       id: 'user-1',
       email: 'a@b.com',
@@ -309,11 +445,18 @@ describe('AuthService', () => {
 
     const result = await service.changePassword('user-1', 'old-pass', 'new-pass', 'new-pass');
 
-    expect(mockUsersRepository.incrementTokenVersion).toHaveBeenCalledWith('user-1');
-    expect(mockJwtService.sign).toHaveBeenCalledWith(expect.objectContaining({ tv: 2 }), expect.any(Object));
+    expect(mockUserSessionService.invalidateUserSessions).toHaveBeenCalledWith(
+      'user-1',
+      'credentials',
+      'password_changed',
+    );
+    expect(mockUserSessionService.startSession).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'user-1', tokenVersion: 2 }),
+      'pwd',
+    );
     expect(result).toEqual({
       message: 'Password changed successfully.',
-      access_token: 'jwt-token',
+      session: issuedSession,
     });
   });
 
@@ -343,14 +486,13 @@ describe('AuthService', () => {
     await expect(service.changePassword('user-1', 'wrong', 'new-pass', 'new-pass')).rejects.toThrow(
       'Current password is incorrect',
     );
+    expect(mockThrottle.recordFailure).toHaveBeenCalledWith('user-1', 'password');
   });
 
-  it('invalidates all sessions via invalidateAllSessions', async () => {
-    mockUsersRepository.incrementTokenVersion.mockResolvedValue(1);
-
+  it('invalidates all sessions via invalidateAllSessions (default: everything incl. PATs)', async () => {
     const result = await service.invalidateAllSessions('user-1');
 
-    expect(mockUsersRepository.incrementTokenVersion).toHaveBeenCalledWith('user-1');
+    expect(mockUserSessionService.invalidateUserSessions).toHaveBeenCalledWith('user-1', 'all', 'logout_all');
     expect(result).toBe(1);
   });
 
@@ -425,6 +567,23 @@ describe('AuthService', () => {
 
     const result = await service.requestPasswordReset('missing@example.com');
 
+    expect(mockEmailDispatcher.publishEmail).not.toHaveBeenCalled();
+    expect(mockThrottle.tryReserveEmail).not.toHaveBeenCalled();
+    expect(result.message).toContain('password reset code');
+  });
+
+  it('answers the same but sends nothing while the per-account reset email limit is reached', async () => {
+    mockUsersRepository.findByEmail.mockResolvedValue({
+      id: 'user-1',
+      email: 'user@example.com',
+      passwordHash: '$2b$12$hash',
+    });
+    mockThrottle.tryReserveEmail.mockResolvedValue(false);
+
+    const result = await service.requestPasswordReset('user@example.com');
+
+    expect(mockThrottle.tryReserveEmail).toHaveBeenCalledWith('user-1', 'reset_email');
+    expect(mockUsersRepository.update).not.toHaveBeenCalled();
     expect(mockEmailDispatcher.publishEmail).not.toHaveBeenCalled();
     expect(result.message).toContain('password reset code');
   });
@@ -545,7 +704,9 @@ describe('AuthService', () => {
         tokenHash,
         '$2b$12$newpassword',
       );
-      expect(mockUsersRepository.incrementTokenVersion).toHaveBeenCalledWith('user-1');
+      expect(mockUserSessionService.invalidateUserSessions).toHaveBeenCalledWith('user-1', 'all', 'password_reset');
+      expect(mockThrottle.recordSuccess).toHaveBeenCalledWith('user-1', 'password_reset');
+      expect(mockThrottle.recordSuccess).toHaveBeenCalledWith('user-1', 'password');
       expect(result.message).toContain('Password reset successfully');
     });
 
@@ -565,7 +726,55 @@ describe('AuthService', () => {
         'Invalid or expired reset code',
       );
       expect(mockUsersRepository.consumePasswordResetToken).toHaveBeenCalled();
-      expect(mockUsersRepository.incrementTokenVersion).not.toHaveBeenCalled();
+      expect(mockUserSessionService.invalidateUserSessions).not.toHaveBeenCalled();
+    });
+
+    it('counts a wrong reset code as failure', async () => {
+      const { tokenHash } = await issueCode();
+
+      mockUsersRepository.findByEmail.mockResolvedValue({
+        id: 'user-1',
+        email: 'user@example.com',
+        passwordResetToken: tokenHash,
+        passwordResetTokenExpiresAt: new Date(Date.now() + 60_000),
+      });
+
+      await expect(service.resetPassword('user@example.com', 'ZZZZZZ', 'new-password')).rejects.toThrow(
+        'Invalid or expired reset code',
+      );
+      expect(mockThrottle.recordFailure).toHaveBeenCalledWith('user-1', 'password_reset');
+      expect(mockUsersRepository.consumePasswordResetToken).not.toHaveBeenCalled();
+    });
+
+    it('rejects an expired email confirmation code', async () => {
+      const { code, tokenHash } = await issueCode();
+
+      mockUsersRepository.findByEmail.mockResolvedValue({
+        id: 'user-1',
+        email: 'user@example.com',
+        emailConfirmationToken: tokenHash,
+        emailConfirmationTokenExpiresAt: new Date(Date.now() - 1000),
+      });
+
+      await expect(service.confirmEmail('user@example.com', code)).rejects.toThrow(
+        'Invalid or expired confirmation code',
+      );
+      expect(mockUsersRepository.consumeEmailConfirmationToken).not.toHaveBeenCalled();
+    });
+
+    it('counts a wrong email confirmation code as failure', async () => {
+      const { tokenHash } = await issueCode();
+
+      mockUsersRepository.findByEmail.mockResolvedValue({
+        id: 'user-1',
+        email: 'user@example.com',
+        emailConfirmationToken: tokenHash,
+      });
+
+      await expect(service.confirmEmail('user@example.com', 'ZZZZZZ')).rejects.toThrow(
+        'Invalid or expired confirmation code',
+      );
+      expect(mockThrottle.recordFailure).toHaveBeenCalledWith('user-1', 'email_confirmation');
     });
 
     it('confirms email when consumeEmailConfirmationToken succeeds', async () => {
@@ -658,8 +867,8 @@ describe('AuthService', () => {
 
       const result = await service.login('twofa@example.com', 'password123', code);
 
-      expect(mockUsersRepository.consumeLogin2faEmailToken).toHaveBeenCalledWith('user-2fa', tokenHash);
-      expect(result.access_token).toBe('jwt-token');
+      expect(mockUsersRepository.consumeLogin2faEmailToken).toHaveBeenCalledWith('user-2fa', tokenHash, {});
+      expect(result.session).toBe(issuedSession);
     });
 
     it('rejects login when login email 2FA consume loses the race', async () => {
@@ -693,7 +902,7 @@ describe('AuthService', () => {
         );
       }
 
-      expect(mockJwtService.sign).not.toHaveBeenCalled();
+      expect(mockUserSessionService.startSession).not.toHaveBeenCalled();
     });
   });
 
@@ -749,12 +958,12 @@ describe('AuthService', () => {
         response: expect.objectContaining({ code: appCodes.required, method: 'totp' }),
       });
 
-      jest.spyOn(totpUtils, 'verifyTotpCode').mockResolvedValue(false);
+      jest.spyOn(totpUtils, 'matchTotpCodeStep').mockReturnValue(null);
       await expect(service.verifySecondFactor(user as any, '123456', appCodes)).rejects.toMatchObject({
         response: expect.objectContaining({ code: appCodes.invalid, method: 'totp' }),
       });
 
-      jest.spyOn(totpUtils, 'verifyTotpCode').mockResolvedValue(true);
+      jest.spyOn(totpUtils, 'matchTotpCodeStep').mockReturnValue(1234);
       await expect(service.verifySecondFactor(user as any, '123456', appCodes)).resolves.toBeUndefined();
     });
 
@@ -794,6 +1003,175 @@ describe('AuthService', () => {
         }),
         expect.objectContaining({ expiresIn: 3600 }),
       );
+    });
+  });
+
+  describe('second factor changes', () => {
+    const totpUser = {
+      id: 'user-1',
+      email: 'user@example.com',
+      role: UserRole.USER,
+      passwordHash: '$2b$12$hash',
+      totpSecret: 'JBSWY3DPEHPK3PXP',
+      totpEnabledAt: new Date('2026-01-01T00:00:00.000Z'),
+      tokenVersion: 4,
+    };
+
+    it('disables the authenticator only with the current password and a valid code, then re-issues the session', async () => {
+      mockUsersRepository.findByIdOrThrow.mockResolvedValue(totpUser);
+      mockUsersService.validatePassword.mockResolvedValue(true);
+      jest.spyOn(totpUtils, 'matchTotpCodeStep').mockReturnValue(2000);
+
+      const result = await service.disableTotp('user-1', '123456', 'password123');
+
+      expect(mockUsersService.validatePassword).toHaveBeenCalledWith('password123', '$2b$12$hash');
+      expect(mockUsersRepository.update).toHaveBeenCalledWith(
+        'user-1',
+        expect.objectContaining({ totpSecret: null, totpEnabledAt: null, totpLastUsedStep: null }),
+      );
+      expect(mockUserSessionService.invalidateUserSessions).toHaveBeenCalledWith(
+        'user-1',
+        'interactive',
+        'second_factor_changed',
+      );
+      expect(result).toEqual({ message: 'Authenticator two-factor authentication disabled.', session: issuedSession });
+    });
+
+    it('refuses to disable the authenticator with a wrong current password', async () => {
+      mockUsersRepository.findByIdOrThrow.mockResolvedValue(totpUser);
+      mockUsersService.validatePassword.mockResolvedValue(false);
+
+      await expect(service.disableTotp('user-1', '123456', 'wrong')).rejects.toThrow('Current password is incorrect');
+      expect(mockUsersRepository.update).not.toHaveBeenCalled();
+    });
+
+    it('refuses to disable the authenticator with a wrong code and counts it', async () => {
+      mockUsersRepository.findByIdOrThrow.mockResolvedValue(totpUser);
+      mockUsersService.validatePassword.mockResolvedValue(true);
+      jest.spyOn(totpUtils, 'matchTotpCodeStep').mockReturnValue(null);
+
+      await expect(service.disableTotp('user-1', '123456', 'password123')).rejects.toThrow(
+        'Invalid authenticator code',
+      );
+      expect(mockThrottle.recordFailure).toHaveBeenCalledWith('user-1', 'second_factor');
+      expect(mockUsersRepository.update).not.toHaveBeenCalled();
+    });
+
+    it('disables email 2FA with the password, ends other sessions and re-issues the current one', async () => {
+      process.env.DISABLE_FORCE_LOGIN_2FA = 'true';
+      mockUsersRepository.findByIdOrThrow.mockResolvedValue({
+        id: 'user-1',
+        email: 'user@example.com',
+        role: UserRole.USER,
+        passwordHash: '$2b$12$hash',
+        email2faEnabledAt: new Date('2026-01-01T00:00:00.000Z'),
+      });
+      mockUsersService.validatePassword.mockResolvedValue(true);
+
+      const result = await service.disableEmail2fa('user-1', 'password123');
+
+      expect(mockUserSessionService.invalidateUserSessions).toHaveBeenCalledWith(
+        'user-1',
+        'interactive',
+        'second_factor_changed',
+      );
+      expect(mockUserSessionService.startSession).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'user-1' }),
+        'pwd',
+      );
+      expect(result.session).toBe(issuedSession);
+      delete process.env.DISABLE_FORCE_LOGIN_2FA;
+    });
+  });
+
+  describe('assertStepUp', () => {
+    const originalMethod = process.env.AUTHENTICATION_METHOD;
+    const passwordUser = {
+      id: 'user-1',
+      email: 'user@example.com',
+      role: UserRole.USER,
+      passwordHash: '$2b$12$hash',
+    };
+
+    afterEach(() => {
+      if (originalMethod === undefined) {
+        delete process.env.AUTHENTICATION_METHOD;
+      } else {
+        process.env.AUTHENTICATION_METHOD = originalMethod;
+      }
+
+      delete process.env.DISABLE_FORCE_LOGIN_2FA;
+    });
+
+    it('users mode: requires the current password (STEP_UP_REQUIRED)', async () => {
+      process.env.AUTHENTICATION_METHOD = 'users';
+      mockUsersRepository.findByIdOrThrow.mockResolvedValue(passwordUser);
+
+      await expect(service.assertStepUp({ id: 'user-1' }, {})).rejects.toMatchObject({
+        response: expect.objectContaining({ code: 'STEP_UP_REQUIRED', method: 'password' }),
+      });
+    });
+
+    it('users mode: rejects a wrong password', async () => {
+      process.env.AUTHENTICATION_METHOD = 'users';
+      mockUsersRepository.findByIdOrThrow.mockResolvedValue(passwordUser);
+      mockUsersService.validatePassword.mockResolvedValue(false);
+
+      await expect(service.assertStepUp({ id: 'user-1' }, { currentPassword: 'wrong' })).rejects.toThrow(
+        'Current password is incorrect',
+      );
+    });
+
+    it('users mode: asks for the second factor with the step-up codes', async () => {
+      process.env.AUTHENTICATION_METHOD = 'users';
+      mockUsersRepository.findByIdOrThrow.mockResolvedValue({
+        ...passwordUser,
+        totpEnabledAt: new Date(),
+        totpSecret: 'JBSWY3DPEHPK3PXP',
+      });
+      mockUsersService.validatePassword.mockResolvedValue(true);
+
+      await expect(service.assertStepUp({ id: 'user-1' }, { currentPassword: 'password123' })).rejects.toMatchObject({
+        response: expect.objectContaining({ code: 'STEP_UP_2FA_REQUIRED', method: 'totp' }),
+      });
+
+      jest.spyOn(totpUtils, 'matchTotpCodeStep').mockReturnValue(null);
+      await expect(
+        service.assertStepUp({ id: 'user-1' }, { currentPassword: 'password123', code: '123456' }),
+      ).rejects.toMatchObject({ response: expect.objectContaining({ code: 'STEP_UP_2FA_INVALID' }) });
+    });
+
+    it('users mode: passes with password and no second factor', async () => {
+      process.env.AUTHENTICATION_METHOD = 'users';
+      process.env.DISABLE_FORCE_LOGIN_2FA = 'true';
+      mockUsersRepository.findByIdOrThrow.mockResolvedValue(passwordUser);
+      mockUsersService.validatePassword.mockResolvedValue(true);
+
+      await expect(service.assertStepUp({ id: 'user-1' }, { currentPassword: 'password123' })).resolves.toBeUndefined();
+    });
+
+    it('saml mode: requires a sign-in younger than 10 minutes', async () => {
+      process.env.AUTHENTICATION_METHOD = 'saml';
+      mockUserSessionService.getSessionStartedAt.mockResolvedValue(new Date(Date.now() - 60_000));
+
+      await expect(service.assertStepUp({ id: 'user-1', sid: 'sid-1' }, {})).resolves.toBeUndefined();
+      expect(mockUserSessionService.getSessionStartedAt).toHaveBeenCalledWith('sid-1', 'user-1');
+
+      mockUserSessionService.getSessionStartedAt.mockResolvedValue(new Date(Date.now() - 11 * 60_000));
+      await expect(service.assertStepUp({ id: 'user-1', sid: 'sid-1' }, {})).rejects.toMatchObject({
+        response: expect.objectContaining({ code: 'STEP_UP_REQUIRED', method: 'reauthenticate' }),
+      });
+
+      await expect(service.assertStepUp({ id: 'user-1' }, {})).rejects.toMatchObject({
+        response: expect.objectContaining({ code: 'STEP_UP_REQUIRED' }),
+      });
+    });
+
+    it('oidc mode: no local step-up', async () => {
+      process.env.AUTHENTICATION_METHOD = 'oidc';
+
+      await expect(service.assertStepUp({ id: 'user-1' }, {})).resolves.toBeUndefined();
+      expect(mockUsersRepository.findByIdOrThrow).not.toHaveBeenCalled();
     });
   });
 });

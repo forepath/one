@@ -1,3 +1,5 @@
+import { isProductionLikeEnvironment } from '@forepath/shared/backend/util-security';
+
 export type QueueRole = 'api' | 'scheduler' | 'worker' | 'all';
 
 const VALID_ROLES: readonly QueueRole[] = ['api', 'scheduler', 'worker', 'all'];
@@ -24,7 +26,7 @@ export function parseQueueRole(raw: string | undefined, env: ParseQueueRoleEnv =
 
   const message = formatInvalidQueueRoleMessage(raw);
 
-  if (env.NODE_ENV === 'production') {
+  if (isProductionLikeEnvironment(env as NodeJS.ProcessEnv)) {
     throw new Error(message);
   }
 

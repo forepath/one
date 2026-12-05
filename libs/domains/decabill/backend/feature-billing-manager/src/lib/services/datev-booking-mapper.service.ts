@@ -8,7 +8,7 @@ import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import type { SupplierInvoiceLineItemEntity } from '../entities/supplier-invoice-line-item.entity';
 import type { SupplierInvoiceEntity } from '../entities/supplier-invoice.entity';
-import { formatDatevAmount, formatDatevDate, truncateDatevText } from '../utils/datev-format.util';
+import { datevFreeText, formatDatevAmount, formatDatevDate, truncateDatevText } from '../utils/datev-format.util';
 
 import type { DatevTenantExportConfig } from './datev-export-config.service';
 import { buildCreditNoteNumber } from './e-invoice-document-options';
@@ -170,7 +170,7 @@ export class DatevBookingMapperService {
     fields[8] = input.buKey;
     fields[9] = formatDatevDate(input.documentDate);
     fields[10] = input.documentNumber;
-    fields[13] = truncateDatevText(input.bookingText, 60);
+    fields[13] = datevFreeText(input.bookingText, 60);
 
     if (input.documentLink) {
       fields[19] = input.documentLink;
@@ -270,7 +270,7 @@ export class DatevBookingMapperService {
     fields[8] = input.buKey;
     fields[9] = formatDatevDate(input.documentDate);
     fields[10] = input.documentNumber;
-    fields[13] = truncateDatevText(input.bookingText, 60);
+    fields[13] = datevFreeText(input.bookingText, 60);
 
     if (input.documentLink) {
       fields[19] = input.documentLink;

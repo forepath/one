@@ -125,6 +125,10 @@ Successful reveal sets `sshAccessGranted` on the item (from `ssh_access_granted_
 
 A webhook (`subscription.ssh_access_granted`) and customer email are sent on successful reveal with metadata only (never the key). The email asks the recipient to contact support if they did not perform the action.
 
+### SSH host key pinning
+
+Platform SSH connections (provisioning login probe, item updates, addon scripts, Container Manager) verify the server's host key. The provider APIs do not expose host keys, so Decabill uses **trust on first use**: the first successful connection after provisioning pins the SHA-256 fingerprint (`SHA256:...`, stored encrypted in `ssh_host_key_fingerprint` of the subscription item) and every later connection must present the same key. A different key refuses the connection with a clear error and an error log (possible man-in-the-middle or a reused IP). Provisioning a new server for the item clears the pin. After a legitimate key change (rebuilt or restored server) an admin or manager resets the pin with `POST /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/reset-ssh-host-key` (scope `subscriptions:admin`, audited); the next connection pins the new key. The guest power-off fallback of DigitalOcean (no subscription item context) does not verify host keys.
+
 **Accepted risk [DR-001](../security/accepted-risks.md#dr-001-provisioning-ssh-cloud-init-templates):** Cloud-init may configure root SSH access and install root `authorized_keys` for first-boot automation. Compensating controls include network restrictions, key rotation, and bastion access. See [Security (Accepted risks)](../security/accepted-risks.md).
 
 ## Nested Provisioning Tokens

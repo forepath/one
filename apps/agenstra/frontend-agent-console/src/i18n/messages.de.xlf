@@ -13278,6 +13278,46 @@
         <source>System</source>
         <target>System</target>
       </trans-unit>
+      <trans-unit id="featureChat-sharedManagerWarning" datatype="html">
+        <source> This workspace's agent manager also hosts other workspaces. Environments on one agent manager can read the files of every environment it hosts, across workspaces. Use a separate agent manager for each trust domain. </source>
+        <target> Der Agent-Manager dieses Workspaces hostet auch andere Workspaces. Umgebungen auf einem Agent-Manager können die Dateien aller dort gehosteten Umgebungen lesen, auch Workspace-übergreifend. Verwenden Sie für jede Vertrauensdomäne einen eigenen Agent-Manager. </target>
+      </trans-unit>
+      <trans-unit id="featureChat-updateWorkspaceCredentialsRequired" datatype="html">
+        <source> The endpoint, authentication type or OIDC issuer changed. Enter the credentials again; stored credentials are never sent to a new endpoint. </source>
+        <target> Endpunkt, Authentifizierungstyp oder OIDC-Issuer wurden geändert. Geben Sie die Zugangsdaten erneut ein; gespeicherte Zugangsdaten werden nie an einen neuen Endpunkt gesendet. </target>
+      </trans-unit>
+      <trans-unit id="featureTokenManager-stepUpRequired" datatype="html">
+        <source> For security reasons, sign in again before creating a token. </source>
+        <target> Melden Sie sich aus Sicherheitsgründen erneut an, bevor Sie ein Token erstellen. </target>
+      </trans-unit>
+      <trans-unit id="featureTokenManager-signInAgain" datatype="html">
+        <source>Sign in again</source>
+        <target>Erneut anmelden</target>
+      </trans-unit>
+      <trans-unit id="featureTokenManager-currentPasswordLabel" datatype="html">
+        <source>Current password</source>
+        <target>Aktuelles Passwort</target>
+      </trans-unit>
+      <trans-unit id="featureTokenManager-currentPasswordHint" datatype="html">
+        <source> Confirm with your password to create a token. </source>
+        <target> Bestätigen Sie mit Ihrem Passwort, um ein Token zu erstellen. </target>
+      </trans-unit>
+      <trans-unit id="featureTokenManager-codeLabel" datatype="html">
+        <source>Verification code</source>
+        <target>Bestätigungscode</target>
+      </trans-unit>
+      <trans-unit id="featureTokenManager-codeHint" datatype="html">
+        <source> Your current two-factor authentication code. </source>
+        <target> Ihr aktueller Code für die Zwei-Faktor-Authentifizierung. </target>
+      </trans-unit>
+      <trans-unit id="featureTokenManager-emailCodeHint" datatype="html">
+        <source> Leave empty and submit to receive a code by email, then enter it here. </source>
+        <target> Lassen Sie das Feld leer und senden Sie das Formular ab, um einen Code per E-Mail zu erhalten. Geben Sie ihn dann hier ein. </target>
+      </trans-unit>
+      <trans-unit id="featureTokenManager-editCurrentPasswordHint" datatype="html">
+        <source> Confirm with your password to add scopes to this token. </source>
+        <target> Bestätigen Sie mit Ihrem Passwort, um diesem Token Berechtigungen hinzuzufügen. </target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

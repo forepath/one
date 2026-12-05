@@ -28,7 +28,12 @@ import { UpdateUserDto } from '../dto/auth/update-user.dto';
 import { UserResponseDto } from '../dto/auth/user-response.dto';
 import { UsersRepository } from '../repositories/users.repository';
 
+import { UserSessionService } from './user-session.service';
+
 const BCRYPT_ROUNDS = 12;
+
+/** Email confirmation codes expire after 24 hours. */
+export const EMAIL_CONFIRMATION_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Role of the caller of an administrative user operation. `undefined` means a trusted internal caller
@@ -49,6 +54,8 @@ export class UsersService {
     @Optional()
     @Inject(IDENTITY_EMAIL_DISPATCHER)
     private readonly emailDispatcher: IIdentityEmailDispatcher | null,
+    /** Ends sessions, app sessions and PATs on account lock / admin password reset (absent in minimal setups). */
+    @Optional() private readonly userSessionService?: UserSessionService | null,
   ) {}
 
   async mapToResponseDto(user: UserEntity): Promise<UserResponseDto> {
@@ -126,7 +133,10 @@ export class UsersService {
       const { code, hash } = createConfirmationCode();
       const codeHash = await hash;
 
-      await this.usersRepository.update(user.id, { emailConfirmationToken: codeHash });
+      await this.usersRepository.update(user.id, {
+        emailConfirmationToken: codeHash,
+        emailConfirmationTokenExpiresAt: new Date(Date.now() + EMAIL_CONFIRMATION_TOKEN_TTL_MS),
+      });
       await this.emailDispatcher?.publishEmail({
         eventType: 'user.email_confirmation_requested',
         to: user.email,
@@ -184,14 +194,18 @@ export class UsersService {
 
         updateData.emailConfirmedAt = null as unknown as Date;
         updateData.emailConfirmationToken = codeHash;
+        updateData.emailConfirmationTokenExpiresAt = new Date(Date.now() + EMAIL_CONFIRMATION_TOKEN_TTL_MS);
         confirmationCode = code;
       }
     }
 
     const updated = await this.usersRepository.update(id, updateData);
 
-    // Password or role changes invalidate outstanding JWTs via tokenVersion.
-    if (dto.password || (dto.role !== undefined && dto.role !== user.role)) {
+    // Password or role changes invalidate outstanding JWTs via tokenVersion; a password set by an administrator also
+    // ends the user's sessions and app sessions (PATs stay, like on a self-service password change).
+    if (dto.password && this.userSessionService) {
+      await this.userSessionService.invalidateUserSessions(id, 'credentials', 'password_changed');
+    } else if (dto.password || (dto.role !== undefined && dto.role !== user.role)) {
       await this.usersRepository.incrementTokenVersion(id);
     }
 
@@ -256,6 +270,8 @@ export class UsersService {
 
     const updated = await this.usersRepository.update(targetUserId, { lockedAt: new Date() });
 
+    // Locking ends everything the account holds: sessions, app sessions and personal access tokens.
+    await this.userSessionService?.invalidateUserSessions(targetUserId, 'all', 'account_locked');
     this.publishUserStateChanged(updated, 'locked');
 
     return this.mapToResponseDto(updated);
@@ -332,8 +348,15 @@ export class UsersService {
     await this.usersRepository.update(user.id, {
       totpSecret: null,
       totpEnabledAt: null,
+      totpLastUsedStep: null,
     });
-    await this.usersRepository.incrementTokenVersion(user.id);
+
+    if (this.userSessionService) {
+      await this.userSessionService.invalidateUserSessions(user.id, 'interactive', 'second_factor_changed');
+    } else {
+      await this.usersRepository.incrementTokenVersion(user.id);
+    }
+
     this.publishUserStateChanged(user, 'totp_reset');
 
     return { message: 'Authenticator two-factor authentication removed for user.' };

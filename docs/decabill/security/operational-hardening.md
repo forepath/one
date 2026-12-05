@@ -11,7 +11,7 @@ First-party Decabill images are hardened for production use. Full detail: **[Con
 | **Non-root runtime**    | Billing API runs as **`decabill`** (UID/GID **10001** by default); frontend servers run as **`node`** (**1000**).           |
 | **No baked-in secrets** | Database, Stripe, encryption keys, and API keys are **not** defaulted in image `ENV`; operators supply them at deploy time. |
 | **No Docker socket**    | Billing manager does not mount `/var/run/docker.sock`; provisioning uses cloud APIs and SSH from worker processes.          |
-| **Image scanning**      | Repository `trivy.yaml` configures filesystem/config/image scans; CI fails on fixable CRITICAL findings.                    |
+| **Image scanning**      | Repository `trivy.yaml` configures filesystem/config/image scans; CI fails on fixable HIGH and CRITICAL findings.           |
 
 Deploy **billing API, worker, and scheduler** from the **same release tag** when migrations or job handlers change.
 
@@ -72,8 +72,12 @@ See **[Environment configuration frontend applications](../deployment/environmen
 
 ## Content Security Policy (frontend Express)
 
-- CSP includes **`'unsafe-inline'`** and **`'unsafe-eval'`** for Monaco and tooling; default delivery is **`Content-Security-Policy-Report-Only`** unless **`CSP_ENFORCE=true`**.
-- Billing console compose often sets **`CSP_ENFORCE=true`** after operators verify API connectivity via **`CSP_CONNECT_SRC_EXTRA`**.
+- CSP is **enforced by default** (`CSP_ENFORCE=false` sends report-only while diagnosing). Every frontend server, including prerendered files of the delegating front, sends it.
+- **`script-src`** uses a **per-response nonce** injected into every `<script>` of the served HTML (and `ngCspNonce` on `<app-root>`); no `'unsafe-inline'` or `'unsafe-eval'` (Monaco and Mermaid need neither; `CSP_ALLOW_UNSAFE_EVAL=true` is an opt-in escape hatch for third-party tags).
+- **`style-src`** keeps `'unsafe-inline'` for Angular component styles and Bootstrap.
+- **`connect-src`** allows only `'self'`, the origins of the URLs in the runtime `CONFIG` (API, WebSocket, OIDC issuer), third-party script hosts and `CSP_CONNECT_SRC_EXTRA`; list API origins there when they are not in `CONFIG`.
+- Frontend servers disable `X-Powered-By`, answer errors as plain text without stack traces, and the consoles bind to `HOST` (default `127.0.0.1`; images set `0.0.0.0`).
+- Console static file fallbacks resolve request paths strictly inside the build directory (no `..`, backslashes, NUL or encoded traversal characters).
 
 Accepted risk: **DR-003** in **[Accepted risks](./accepted-risks.md)**.
 

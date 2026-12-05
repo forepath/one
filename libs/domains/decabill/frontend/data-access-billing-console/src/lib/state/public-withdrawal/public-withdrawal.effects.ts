@@ -75,7 +75,12 @@ export const verifyPublicWithdrawalCode$ = createEffect(
       ofType(verifyPublicWithdrawalCode),
       switchMap(({ dto }) =>
         publicWithdrawalService.verifyCode(dto).pipe(
-          map((response) => verifyPublicWithdrawalCodeSuccess({ message: response.message })),
+          map((response) =>
+            verifyPublicWithdrawalCodeSuccess({
+              message: response.message,
+              confirmationToken: response.confirmationToken,
+            }),
+          ),
           catchError((error) => of(verifyPublicWithdrawalCodeFailure({ error: normalizeError(error) }))),
         ),
       ),

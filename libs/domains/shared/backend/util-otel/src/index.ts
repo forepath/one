@@ -8,5 +8,6 @@ export * from './lib/otel-metrics-http.registrar';
 export * from './lib/otel-module.options';
 export * from './lib/otel-runtime.config';
 export * from './lib/otel-sdk';
+export * from './lib/otel-span-redaction';
 export * from './lib/otel-startup';
 export * from './lib/otel.module';

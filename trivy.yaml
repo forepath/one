@@ -1,11 +1,15 @@
 # Agenstra Trivy defaults — used by CI and local runs: trivy fs . --config trivy.yaml --quiet
-# Severity gate: CRITICAL fail CI (exit-code: 1)
+# Without a local install: docker run --rm -v "$PWD:/repo" -w /repo aquasec/trivy:0.70.0 fs . --config trivy.yaml --quiet
+# Severity gate: HIGH and CRITICAL fail CI (exit-code: 1)
+# Reviewed exceptions (scoped, with justification and expiry): .trivyignore.yaml
 
 severity:
+  - HIGH
   - CRITICAL
 
 exit-code: 1
 timeout: 15m
+ignorefile: .trivyignore.yaml
 
 scan:
   scanners:

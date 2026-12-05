@@ -1,16 +1,52 @@
+import { inflateSync } from 'zlib';
+
 import { normalizeCurrency, isKnownCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { decodePDFRawStream, PDFDocument, PDFName, PDFRawStream } from 'pdf-lib';
+import { PDFArray, PDFDocument, PDFName, PDFRawStream } from 'pdf-lib';
 
 import type {
   SupplierInvoiceParsePreviewLineDto,
   SupplierInvoiceParsePreviewResponseDto,
 } from '../dto/supplier-invoice.dto';
 
+/** Largest document the parser accepts (same as the supplier invoice upload limit). */
+export const E_INVOICE_PARSE_MAX_INPUT_BYTES = 15 * 1024 * 1024;
+/** Embedded file streams inspected per PDF (a Factur-X / ZUGFeRD PDF has one or a few). */
+export const E_INVOICE_PARSE_MAX_EMBEDDED_STREAMS = 20;
+/** Largest decompressed embedded file (decompression bomb guard; real e-invoice XML is far smaller). */
+export const E_INVOICE_PARSE_MAX_INFLATED_BYTES = 5 * 1024 * 1024;
+
+/**
+ * Decoded bytes of an embedded file stream: unfiltered or FlateDecode only (inflated with an output cap). Streams with
+ * other filters are skipped (`null`); e-invoice attachments are Flate-compressed or stored as is.
+ */
+function decodeEmbeddedFileStream(stream: PDFRawStream): Buffer | null {
+  const filter = stream.dict.get(PDFName.of('Filter'));
+  // PDFName instances are interned: identity comparison as in pdf-lib's own decoder.
+  const filters = filter === undefined ? [] : filter instanceof PDFArray ? filter.asArray() : [filter];
+
+  if (filters.length === 0) {
+    return stream.contents.length <= E_INVOICE_PARSE_MAX_INFLATED_BYTES ? Buffer.from(stream.contents) : null;
+  }
+
+  if (filters.length !== 1 || filters[0] !== PDFName.of('FlateDecode')) {
+    return null;
+  }
+
+  return inflateSync(stream.contents, { maxOutputLength: E_INVOICE_PARSE_MAX_INFLATED_BYTES });
+}
+
 @Injectable()
 export class EInvoiceInboundParseService {
   async parseDocument(buffer: Buffer, mimeType?: string): Promise<SupplierInvoiceParsePreviewResponseDto> {
     const warnings: string[] = [];
+
+    if (buffer.length > E_INVOICE_PARSE_MAX_INPUT_BYTES) {
+      throw new BadRequestException(
+        `Document is too large to parse (at most ${E_INVOICE_PARSE_MAX_INPUT_BYTES / (1024 * 1024)} MiB)`,
+      );
+    }
+
     let xml: string | null = null;
 
     if (mimeType?.includes('xml')) {
@@ -42,17 +78,33 @@ export class EInvoiceInboundParseService {
     try {
       const pdfDoc = await PDFDocument.load(buffer, { ignoreEncryption: true, updateMetadata: false });
       const embeddedFileType = PDFName.of('EmbeddedFile');
+      let scanned = 0;
 
       // ZUGFeRD / Factur-X / XRechnung attach the XML as an embedded file stream (referenced from the
-      // EmbeddedFiles name tree and /AF). Streams are usually Flate-compressed, so decode before reading.
+      // EmbeddedFiles name tree and /AF). Streams are usually Flate-compressed, so decode before reading: bounded
+      // (stream count, inflated size) so a crafted PDF cannot exhaust memory or CPU.
       for (const [, object] of pdfDoc.context.enumerateIndirectObjects()) {
         if (!(object instanceof PDFRawStream) || object.dict.get(PDFName.of('Type')) !== embeddedFileType) {
           continue;
         }
 
-        const text = Buffer.from(decodePDFRawStream(object).decode()).toString('utf8');
+        if (++scanned > E_INVOICE_PARSE_MAX_EMBEDDED_STREAMS) {
+          warnings.push('Too many embedded files in PDF; only the first ones were checked');
+          break;
+        }
 
-        if (text.includes('CrossIndustryInvoice')) {
+        let decoded: Buffer | null;
+
+        try {
+          decoded = decodeEmbeddedFileStream(object);
+        } catch {
+          warnings.push('Skipped an embedded file that could not be decompressed within the size limit');
+          continue;
+        }
+
+        const text = decoded?.toString('utf8');
+
+        if (text?.includes('CrossIndustryInvoice')) {
           return text;
         }
       }

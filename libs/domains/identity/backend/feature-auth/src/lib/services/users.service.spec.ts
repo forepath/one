@@ -130,6 +130,58 @@ describe('UsersService', () => {
     expect(mockUsersRepository.incrementTokenVersion).toHaveBeenCalledWith('user-1');
   });
 
+  describe('with the session service (sessions, app sessions, PATs)', () => {
+    const userSessionService = { invalidateUserSessions: jest.fn().mockResolvedValue(1) };
+    let sessionAwareService: UsersService;
+    const target = {
+      id: 'user-1',
+      email: 'user@example.com',
+      role: UserRole.USER,
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+      updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+      lockedAt: null,
+    };
+
+    beforeEach(() => {
+      sessionAwareService = new UsersService(
+        mockUsersRepository as any,
+        mockStatisticsService as any,
+        null,
+        mockEmailDispatcher as any,
+        userSessionService as any,
+      );
+      mockUsersRepository.findByIdForTenant.mockResolvedValue(target);
+      mockUsersRepository.update.mockResolvedValue({ ...target, lockedAt: new Date() });
+    });
+
+    it('locking ends every session, app session and personal access token', async () => {
+      await sessionAwareService.lockUser('user-1', 'admin-1');
+
+      expect(userSessionService.invalidateUserSessions).toHaveBeenCalledWith('user-1', 'all', 'account_locked');
+    });
+
+    it('an admin password change ends sessions and app sessions but keeps PATs', async () => {
+      await sessionAwareService.update('user-1', { password: 'new-secret' });
+
+      expect(userSessionService.invalidateUserSessions).toHaveBeenCalledWith(
+        'user-1',
+        'credentials',
+        'password_changed',
+      );
+      expect(mockUsersRepository.incrementTokenVersion).not.toHaveBeenCalled();
+    });
+
+    it('an authenticator reset ends the interactive sessions', async () => {
+      await sessionAwareService.clearTotp('user-1');
+
+      expect(userSessionService.invalidateUserSessions).toHaveBeenCalledWith(
+        'user-1',
+        'interactive',
+        'second_factor_changed',
+      );
+    });
+  });
+
   it('increments token version when role changes', async () => {
     mockUsersRepository.findByIdForTenant.mockResolvedValue({
       id: 'user-1',
@@ -308,6 +360,7 @@ describe('UsersService', () => {
 
       expect(mockUsersRepository.update).toHaveBeenCalledWith('user-2', {
         emailConfirmationToken: expect.any(String),
+        emailConfirmationTokenExpiresAt: expect.any(Date),
       });
       expect(mockEmailDispatcher.publishEmail).toHaveBeenCalledTimes(1);
     });
@@ -410,6 +463,7 @@ describe('UsersService', () => {
     expect(mockUsersRepository.update).toHaveBeenCalledWith('user-1', {
       totpSecret: null,
       totpEnabledAt: null,
+      totpLastUsedStep: null,
     });
     expect(mockUsersRepository.incrementTokenVersion).toHaveBeenCalledWith('user-1');
     expect(result.message).toContain('removed');

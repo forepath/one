@@ -9,6 +9,8 @@ export class PublicWithdrawalRequestResponseDto {
 
 export class PublicWithdrawalVerifyCodeResponseDto {
   resumeStep!: PublicWithdrawalResumeStep;
+  /** One-time secret for `POST /public/withdrawal/confirm` (only its hash is stored; a new code check rotates it). */
+  confirmationToken!: string;
   message!: string;
 }
 

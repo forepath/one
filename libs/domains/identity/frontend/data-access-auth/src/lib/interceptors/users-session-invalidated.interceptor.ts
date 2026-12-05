@@ -1,16 +1,16 @@
-import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, type HttpEvent, HttpInterceptorFn, type HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import {
+  appSession,
   clearMtlsCredential,
   IDENTITY_AUTH_ENVIRONMENT,
   isUrlWithinApiBase,
-  USERS_JWT_STORAGE_KEY,
   usesAppSessionJwt,
   usesStaticCredential,
 } from '@forepath/identity/frontend';
 import { Store } from '@ngrx/store';
-import { catchError, tap, throwError } from 'rxjs';
+import { catchError, from, type Observable, switchMap, tap, throwError } from 'rxjs';
 
 import {
   APP_AUTHORIZATION_2FA_INVALID_CODE,
@@ -18,6 +18,9 @@ import {
   EMAIL_NOT_CONFIRMED_CODE,
   LOGIN_2FA_INVALID_CODE,
   LOGIN_2FA_REQUIRED_CODE,
+  STEP_UP_2FA_INVALID_CODE,
+  STEP_UP_2FA_REQUIRED_CODE,
+  STEP_UP_REQUIRED_CODE,
 } from '../constants/auth-error.constants';
 import { logout } from '../state/authentication/authentication.actions';
 
@@ -34,6 +37,8 @@ const INTERACTIVE_AUTH_PATH_SUFFIXES = [
   '/auth/request-password-reset',
   '/auth/reset-password',
   '/auth/logout',
+  '/auth/refresh',
+  '/auth/saml/token',
 ] as const;
 /**
  * Interactive 401 messages that must not force logout (e.g. wrong current password).
@@ -50,6 +55,10 @@ const INTERACTIVE_AUTH_CODES = new Set([
   LOGIN_2FA_INVALID_CODE,
   APP_AUTHORIZATION_2FA_REQUIRED_CODE,
   APP_AUTHORIZATION_2FA_INVALID_CODE,
+  // Step-up of sensitive actions (PAT creation, …): the form asks again or offers a new sign-in.
+  STEP_UP_REQUIRED_CODE,
+  STEP_UP_2FA_REQUIRED_CODE,
+  STEP_UP_2FA_INVALID_CODE,
 ]);
 /** Prevents a burst of parallel 401s from dispatching logout repeatedly. */
 let invalidAuthHandlingInProgress = false;
@@ -123,10 +132,19 @@ function requestMatchesAuthApi(
   return bases.some((base) => isUrlWithinApiBase(url, base));
 }
 
+function bearerToken(request: HttpRequest<unknown>): string | null {
+  const authorization = request.headers.get('Authorization');
+
+  return authorization?.startsWith('Bearer ') ? authorization.slice('Bearer '.length) : null;
+}
+
 /**
  * On invalid-auth 401 for users, saml, oidc, api-key or mtls: clears stored credentials when
  * applicable, dispatches {@link logout}, and navigates to `/login` immediately for
  * users, saml, api-key and mtls (the OIDC provider logout redirect stays on the logout effect).
+ *
+ * users / saml: a rejected access token is refreshed once and the request retried with the new token before the
+ * session counts as invalid (the access token may have expired or been revoked while the session lives on).
  */
 export const usersSessionInvalidatedInterceptor: HttpInterceptorFn = (req, next) => {
   const authEnv = inject(IDENTITY_AUTH_ENVIRONMENT);
@@ -142,47 +160,65 @@ export const usersSessionInvalidatedInterceptor: HttpInterceptorFn = (req, next)
     return next(req);
   }
 
-  return next(req).pipe(
-    tap(() => {
-      invalidAuthHandlingInProgress = false;
-    }),
-    catchError((error: unknown) => {
-      if (!(error instanceof HttpErrorResponse) || !isInvalidAuthError(error, req.url)) {
-        return throwError(() => error);
-      }
-
-      if (invalidAuthHandlingInProgress) {
-        return throwError(() => error);
-      }
-
-      invalidAuthHandlingInProgress = true;
-
-      if (usesAppSessionJwt(authType)) {
-        localStorage.removeItem(USERS_JWT_STORAGE_KEY);
-      }
-
-      if (authType === 'api-key') {
-        localStorage.removeItem(API_KEY_STORAGE_KEY);
-      }
-
-      if (authType === 'mtls') {
-        // Rejected certificate (expired, revoked, untrusted): drop it so the login page asks for a new one.
-        void clearMtlsCredential();
-      }
-
-      if (store) {
-        store.dispatch(logout({}));
-      }
-
-      if ((usesAppSessionJwt(authType) || usesStaticCredential(authType)) && router) {
-        void router.navigate(['/login']);
-      } else if (!store && router) {
-        void router.navigate(['/login']);
-      }
-
+  const invalidate = (error: HttpErrorResponse): Observable<never> => {
+    if (invalidAuthHandlingInProgress) {
       return throwError(() => error);
-    }),
-  );
+    }
+
+    invalidAuthHandlingInProgress = true;
+
+    if (usesAppSessionJwt(authType)) {
+      appSession.end();
+    }
+
+    if (authType === 'api-key') {
+      localStorage.removeItem(API_KEY_STORAGE_KEY);
+    }
+
+    if (authType === 'mtls') {
+      // Rejected certificate (expired, revoked, untrusted): drop it so the login page asks for a new one.
+      void clearMtlsCredential();
+    }
+
+    if (store) {
+      store.dispatch(logout({}));
+    }
+
+    if ((usesAppSessionJwt(authType) || usesStaticCredential(authType)) && router) {
+      void router.navigate(['/login']);
+    } else if (!store && router) {
+      void router.navigate(['/login']);
+    }
+
+    return throwError(() => error);
+  };
+  const send = (request: HttpRequest<unknown>, retried: boolean): Observable<HttpEvent<unknown>> =>
+    next(request).pipe(
+      tap(() => {
+        invalidAuthHandlingInProgress = false;
+      }),
+      catchError((error: unknown) => {
+        if (!(error instanceof HttpErrorResponse) || !isInvalidAuthError(error, request.url)) {
+          return throwError(() => error);
+        }
+
+        if (!usesAppSessionJwt(authType) || retried) {
+          return invalidate(error);
+        }
+
+        // One refresh (shared with concurrent 401s) and one retry; then the session counts as invalid.
+        return from(appSession.refreshAfterRejection(bearerToken(request))).pipe(
+          catchError(() => [null]),
+          switchMap((token) =>
+            token ? send(request.clone({ setHeaders: { Authorization: `Bearer ${token}` } }), true) : invalidate(error),
+          ),
+        );
+      }),
+    );
+
+  appSession.configureFromEnvironment(authEnv);
+
+  return send(req, false);
 };
 
 /** Resets in-flight guard between unit tests. */

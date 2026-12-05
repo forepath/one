@@ -47,10 +47,13 @@ describe('PublicWithdrawalRequestsRepository', () => {
     const verifiedAt = new Date();
     const confirmedAt = new Date();
 
-    await repository.markCodeVerified('req-1', verifiedAt);
+    await repository.markCodeVerified('req-1', verifiedAt, 'token-hash');
     await repository.markConfirmed('req-1', confirmedAt);
 
-    expect(mockRepository.update).toHaveBeenCalledWith('req-1', { codeVerifiedAt: verifiedAt });
+    expect(mockRepository.update).toHaveBeenCalledWith('req-1', {
+      codeVerifiedAt: verifiedAt,
+      confirmationTokenHash: 'token-hash',
+    });
     expect(mockRepository.update).toHaveBeenCalledWith('req-1', { confirmedAt });
   });
 });

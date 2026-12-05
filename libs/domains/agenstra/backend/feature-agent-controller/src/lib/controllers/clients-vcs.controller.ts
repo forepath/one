@@ -17,6 +17,7 @@ import {
   RequireScopes,
   type RequestWithUser,
 } from '@forepath/identity/backend';
+import { isSafeGitRef } from '@forepath/shared/shared/util-security';
 import {
   BadRequestException,
   Body,
@@ -34,6 +35,15 @@ import {
 
 import { ClientsRepository } from '../repositories/clients.repository';
 import { ClientAgentVcsProxyService } from '../services/client-agent-vcs-proxy.service';
+
+/** Mirrors the agent-manager's git ref validation for branch path parameters (letters, digits, `/ _ . -`). */
+function assertSafeBranchParam(branch: string): void {
+  if (!isSafeGitRef(branch)) {
+    throw new BadRequestException(
+      'Branch may only contain letters, digits, /, _, . and - and must not start with - or .',
+    );
+  }
+}
 
 /**
  * Controller for proxied agent VCS (Version Control System) operations.
@@ -264,6 +274,7 @@ export class ClientsVcsController {
     @Param('branch') branch: string,
     @Req() req?: RequestWithUser,
   ): Promise<void> {
+    assertSafeBranchParam(branch);
     await ensureClientAccess(this.clientsRepository, this.clientUsersRepository, clientId, req);
     await this.clientAgentVcsProxyService.switchBranch(clientId, agentId, branch);
   }
@@ -302,6 +313,7 @@ export class ClientsVcsController {
     @Param('branch') branch: string,
     @Req() req?: RequestWithUser,
   ): Promise<void> {
+    assertSafeBranchParam(branch);
     await ensureClientAccess(this.clientsRepository, this.clientUsersRepository, clientId, req);
     await this.clientAgentVcsProxyService.deleteBranch(clientId, agentId, branch);
   }

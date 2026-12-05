@@ -3,6 +3,7 @@ import { inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, of, switchMap } from 'rxjs';
 
+import { STEP_UP_REQUIRED_CODE } from '../../constants/auth-error.constants';
 import { AuthService } from '../../services/auth.service';
 
 import {
@@ -47,6 +48,15 @@ function normalizeError(error: unknown): string {
   return 'An unexpected error occurred';
 }
 
+function isStepUpRequired(error: unknown): boolean {
+  return (
+    error instanceof HttpErrorResponse &&
+    !!error.error &&
+    typeof error.error === 'object' &&
+    (error.error as { code?: unknown }).code === STEP_UP_REQUIRED_CODE
+  );
+}
+
 export const loadPersonalAccessTokens$ = createEffect(
   (actions$ = inject(Actions), authService = inject(AuthService)) => {
     return actions$.pipe(
@@ -84,7 +94,14 @@ export const createPersonalAccessToken$ = createEffect(
       switchMap(({ dto }) =>
         authService.createPersonalAccessToken(dto).pipe(
           map((token) => createPersonalAccessTokenSuccess({ token })),
-          catchError((error) => of(createPersonalAccessTokenFailure({ error: normalizeError(error) }))),
+          catchError((error) =>
+            of(
+              createPersonalAccessTokenFailure({
+                error: normalizeError(error),
+                stepUpRequired: isStepUpRequired(error),
+              }),
+            ),
+          ),
         ),
       ),
     );

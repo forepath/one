@@ -398,6 +398,30 @@ describe('IdentityAppAuthorizationService', () => {
       ).rejects.toThrow(BadRequestException);
     });
 
+    it('gives sessions an absolute lifetime and ends them once it is over', async () => {
+      const code = (await approve()).searchParams.get('code') as string;
+      const first = await exchange(code);
+      const session = [...repository.sessions.values()][0];
+
+      // APP_SESSION_ABSOLUTE_TTL default: 90 days from the code exchange.
+      expect(session.expiresAt?.getTime()).toBeGreaterThan(Date.now() + 89 * 24 * 3600 * 1000);
+
+      session.expiresAt = new Date(Date.now() - 1000);
+
+      await expect(
+        service.assertAppJwtActive({
+          appSessionId: session.id,
+          appId: app.id,
+          userId: 'user-1',
+          jwtScopes: ['tickets:read'],
+        }),
+      ).rejects.toThrow('Session is no longer valid.');
+      await expect(
+        service.refresh({ appId: app.id, appSecret: SECRET, refreshToken: first.refresh_token }),
+      ).rejects.toThrow(BadRequestException);
+      expect(repository.sessions.size).toBe(0);
+    });
+
     it('stops refreshing once the grant was revoked', async () => {
       const code = (await approve()).searchParams.get('code') as string;
       const first = await exchange(code);

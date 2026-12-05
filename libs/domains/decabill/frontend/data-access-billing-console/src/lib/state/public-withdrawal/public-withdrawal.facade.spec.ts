@@ -51,7 +51,7 @@ describe('PublicWithdrawalFacade', () => {
   });
 
   it('should dispatch confirmPublicWithdrawal', () => {
-    const dto = { requestId: 'req-1', acknowledgeWithdrawal: true as const };
+    const dto = { requestId: 'req-1', acknowledgeWithdrawal: true as const, confirmationToken: 'token-1' };
 
     facade.confirmWithdrawal(dto);
     expect(store.dispatch).toHaveBeenCalledWith(confirmPublicWithdrawal({ dto }));

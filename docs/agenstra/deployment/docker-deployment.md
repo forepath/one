@@ -149,14 +149,15 @@ When `CONFIG` is set, the frontend server also supports the following optional h
 
 Frontend Express servers (agent console, portal, docs) also support:
 
-- `CSP_ENFORCE` - Set to `true` to enforce Content Security Policy (sends `Content-Security-Policy`), otherwise report-only (`Content-Security-Policy-Report-Only`).
+- `CSP_ENFORCE` - Enforcing `Content-Security-Policy` by default; set `false` for `Content-Security-Policy-Report-Only` while validating.
+- `CSP_ALLOW_UNSAFE_EVAL` - `true` adds `'unsafe-eval'` to `script-src` (default: off).
 - `CSP_DEFAULT_SRC_EXTRA` - Extra origins appended to `default-src` (same URL list rules as `CSP_CONNECT_SRC_EXTRA`).
 - `CSP_BASE_URI_EXTRA` - Extra origins appended to `base-uri` (same URL list rules).
-- **`connect-src`** Allows `'self'`, `https:`, and `wss:`. Non-production adds `http:` and `ws:` scheme keywords. **Production** does not; use `CSP_CONNECT_SRC_EXTRA` for specific HTTP/WebSocket origins (for example `http://host.docker.internal:3100`).
+- **`script-src`** `'self'` plus a per-response nonce injected into the served HTML (no `'unsafe-inline'` / `'unsafe-eval'`). Use `CSP_SCRIPT_SRC_EXTRA` for third-party script hosts (for example `https://www.googletagmanager.com` for GTM on a console); landings and docs already allow Google Tag Manager (and the landings Cloudflare Turnstile).
+- **`connect-src`** `'self'`, the origins of every URL in the runtime `CONFIG`, the script hosts and `CSP_CONNECT_SRC_EXTRA` (each with its `ws(s)` / `http(s)` counterpart). There is no blanket `https:` / `wss:`: API origins that are not in `CONFIG` must be listed in `CSP_CONNECT_SRC_EXTRA` (for example `http://host.docker.internal:3100`).
 - `CSP_CONNECT_SRC_EXTRA` - Comma- or space-separated URLs; each becomes an origin. Example: `CSP_CONNECT_SRC_EXTRA=http://host.docker.internal:3100`
-- **`script-src`** Default `'self' 'unsafe-inline' 'unsafe-eval'`. Use `CSP_SCRIPT_SRC_EXTRA` for third-party script hosts (for example `https://www.googletagmanager.com` for GTM). `CSP_CONNECT_SRC_EXTRA` does not affect `script-src`; `connect-src` already permits HTTPS connections via the `https:` keyword.
-- `CSP_SCRIPT_SRC_EXTRA` - Extra origins appended to `script-src` (same URL list rules as `CSP_CONNECT_SRC_EXTRA`).
-- `CSP_WORKER_SRC_EXTRA`, `CSP_STYLE_SRC_EXTRA`, `CSP_IMG_SRC_EXTRA`, `CSP_FONT_SRC_EXTRA` - Same pattern for `worker-src`, `style-src`, `img-src`, and `font-src` respectively.
+- `CSP_SCRIPT_SRC_EXTRA` - Extra origins appended to `script-src` and `connect-src` (same URL list rules as `CSP_CONNECT_SRC_EXTRA`).
+- `CSP_WORKER_SRC_EXTRA`, `CSP_STYLE_SRC_EXTRA`, `CSP_IMG_SRC_EXTRA`, `CSP_FONT_SRC_EXTRA`, `CSP_FRAME_SRC_EXTRA` - Same pattern for `worker-src`, `style-src`, `img-src`, `font-src`, and `frame-src` respectively.
 - `CSP_FRAME_ANCESTORS` - Optional full override of CSP `frame-ancestors` (default `'none'`). See [Environment configuration](./environment-configuration.md).
 
 ## Running Containers

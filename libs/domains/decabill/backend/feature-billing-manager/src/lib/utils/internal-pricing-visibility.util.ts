@@ -20,6 +20,37 @@ export function canViewInternalPricing(req: RequestWithUser | undefined): boolea
   return user.isApiKeyAuth || isAdministrativeRole(user.userRole);
 }
 
+/**
+ * Keys of a plan's `providerConfigDefaults` the customer order UI reads (preselected server type and location). Every
+ * other key (provisioning options, cloud-init config ids, addon lists, provider specific settings) is admin-only.
+ */
+export const CUSTOMER_VISIBLE_PROVIDER_CONFIG_DEFAULT_KEYS = [
+  'serverType',
+  'serverTypeByProvider',
+  'geographyByProvider',
+  'region',
+  'location',
+] as const;
+
+/** Customer view of a plan's provider config defaults: only the keys the order UI preselects from. */
+export function customerVisibleProviderConfigDefaults(
+  defaults: Record<string, unknown> | null | undefined,
+): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+
+  if (!defaults) {
+    return out;
+  }
+
+  for (const key of CUSTOMER_VISIBLE_PROVIDER_CONFIG_DEFAULT_KEYS) {
+    if (defaults[key] !== undefined) {
+      out[key] = defaults[key];
+    }
+  }
+
+  return out;
+}
+
 /** Shallow copy without the internal pricing keys (pricing snapshots, pricing previews). */
 export function withoutInternalPricing<T extends Record<string, unknown>>(
   value: T,

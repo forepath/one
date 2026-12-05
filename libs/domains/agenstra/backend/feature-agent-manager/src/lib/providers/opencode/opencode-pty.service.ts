@@ -1,7 +1,8 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 
 import { OpenCodeClientFactory } from './opencode-client.factory';
 import {
+  OPENCODE_HTTP_REQUEST_TIMEOUT_MS,
   OPENCODE_PTY_CONNECT_TOKEN_HEADER,
   OPENCODE_PTY_CONNECT_TOKEN_HEADER_VALUE,
   OPENCODE_PTY_DIRECTORY_DEFAULT,
@@ -59,7 +60,15 @@ export class OpenCodePtyService {
     options: OpenCodePtyOpenOptions,
     callbacks: OpenCodePtySessionCallbacks,
   ): Promise<void> {
-    if (this.sessions.has(sessionId)) {
+    const existing = this.sessions.get(sessionId);
+
+    // Session ids are scoped by the caller (gateway: `<socketId>:<clientId>`); an id is only ever replaced by
+    // its owner, never taken over for another agent / container.
+    if (existing && (existing.agentId !== agentId || existing.containerId !== containerId)) {
+      throw new BadRequestException(`Terminal session '${sessionId}' belongs to another environment`);
+    }
+
+    if (existing) {
       await this.close(sessionId);
     }
 
@@ -231,6 +240,7 @@ export class OpenCodePtyService {
     const createUrl = `${baseUrl}/pty?${this.ptyQuery().toString()}`;
     const response = await fetch(createUrl, {
       method: 'POST',
+      signal: AbortSignal.timeout(OPENCODE_HTTP_REQUEST_TIMEOUT_MS),
       headers: {
         Authorization: authorization,
         'Content-Type': 'application/json',
@@ -276,6 +286,7 @@ export class OpenCodePtyService {
   ): Promise<void> {
     const response = await fetch(this.ptyResourceUrl(baseUrl, ptyID), {
       method: 'PUT',
+      signal: AbortSignal.timeout(OPENCODE_HTTP_REQUEST_TIMEOUT_MS),
       headers: {
         Authorization: authorization,
         'Content-Type': 'application/json',
@@ -302,6 +313,7 @@ export class OpenCodePtyService {
     const origin = this.ptyOrigin(baseUrl);
     const response = await fetch(this.ptyResourceUrl(baseUrl, ptyID, '/connect-token'), {
       method: 'POST',
+      signal: AbortSignal.timeout(OPENCODE_HTTP_REQUEST_TIMEOUT_MS),
       headers: {
         Authorization: authorization,
         Origin: origin,
@@ -350,6 +362,7 @@ export class OpenCodePtyService {
   private async removePty(baseUrl: string, authorization: string, ptyID: string): Promise<void> {
     const response = await fetch(this.ptyResourceUrl(baseUrl, ptyID), {
       method: 'DELETE',
+      signal: AbortSignal.timeout(OPENCODE_HTTP_REQUEST_TIMEOUT_MS),
       headers: { Authorization: authorization },
     });
 

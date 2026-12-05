@@ -6,7 +6,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersController } from '../controllers/users.controller';
 import { ExternalIdentityAuthGuard } from '../guards/external-identity-auth.guard';
 import { ExternalIdentityService } from '../services/external-identity.service';
-import { resolveJwtModuleSecret } from '../utils/resolve-jwt-module-secret';
+import { buildAppJwtModuleOptions } from '../utils/session-config.util';
 
 import { PatAuthModule, type PatAuthModuleOptions } from './pat-auth.module';
 
@@ -33,11 +33,7 @@ export class OidcAuthModule {
         OidcModule,
         PatAuthModule.register(options),
         TypeOrmModule.forFeature([UserEntity]),
-        JwtModule.register({
-          global: true,
-          secret: resolveJwtModuleSecret('oidc'),
-          signOptions: { expiresIn: '7d' },
-        }),
+        JwtModule.register(buildAppJwtModuleOptions('oidc', options.jwtAudience)),
       ],
       controllers: [UsersController],
       providers: [ExternalIdentityService, ExternalIdentityAuthGuard],

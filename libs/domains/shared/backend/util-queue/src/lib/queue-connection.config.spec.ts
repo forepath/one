@@ -93,7 +93,7 @@ describe('queue-connection.config', () => {
   });
 
   it('readBullBoardAuthConfig reads credentials', () => {
-    expect(readBullBoardAuthConfig({})).toEqual({ username: 'admin', password: '' });
+    expect(readBullBoardAuthConfig({ NODE_ENV: 'development' })).toEqual({ username: 'admin', password: '' });
     expect(
       readBullBoardAuthConfig({
         QUEUE_BULL_BOARD_USERNAME: 'ops',
@@ -102,5 +102,15 @@ describe('queue-connection.config', () => {
     ).toEqual({ username: 'ops', password: 'bullmq' });
     expect(isBullBoardAuthConfigured({ username: 'admin', password: 'bullmq' })).toBe(true);
     expect(isBullBoardAuthConfigured({ username: 'admin', password: '' })).toBe(false);
+    expect(isBullBoardAuthConfigured({ username: '', password: 'bullmq' })).toBe(false);
+  });
+
+  it('readBullBoardAuthConfig has no default username in production-like environments', () => {
+    expect(readBullBoardAuthConfig({})).toEqual({ username: '', password: '' });
+    expect(readBullBoardAuthConfig({ NODE_ENV: 'production', QUEUE_BULL_BOARD_PASSWORD: 'x' })).toEqual({
+      username: '',
+      password: 'x',
+    });
+    expect(readBullBoardAuthConfig({ NODE_ENV: 'test' }).username).toBe('admin');
   });
 });

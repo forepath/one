@@ -43,6 +43,11 @@ export interface UpdatePatInput {
   scopes: string[];
 }
 
+export interface UpdatePatOptions {
+  /** Runs (and may throw) before the update when it grants scopes the token did not have. */
+  beforeScopeWidening?: () => Promise<void>;
+}
+
 export interface PatListItem {
   id: string;
   name: string;
@@ -153,7 +158,12 @@ export class PersonalAccessTokenService {
     };
   }
 
-  async update(userId: string, tokenId: string, input: UpdatePatInput): Promise<PatListItem> {
+  async update(
+    userId: string,
+    tokenId: string,
+    input: UpdatePatInput,
+    options: UpdatePatOptions = {},
+  ): Promise<PatListItem> {
     const user = await this.usersRepository.findByIdOrThrow(userId);
     const entity = await this.tokensRepository.findById(tokenId);
 
@@ -168,6 +178,11 @@ export class PersonalAccessTokenService {
     }
 
     const scopes = this.normalizeAndValidateScopes(input.scopes, user.role);
+    const previousScopes = new Set(entity.scopes);
+
+    if (scopes.some((scope) => !previousScopes.has(scope))) {
+      await options.beforeScopeWidening?.();
+    }
 
     entity.name = name;
     entity.scopes = scopes;

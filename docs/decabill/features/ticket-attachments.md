@@ -12,3 +12,10 @@ Attachment endpoints require project access in addition to PAT scopes:
 - `attachments:admin` for uploading/deleting (admin-only).
 
 The API always resolves the project and ticket first; download access is never granted by storage key alone.
+
+- Uploads are limited while streaming (one file, `DECABILL_TICKET_ATTACHMENT_MAX_BYTES`, default 25 MiB): larger files are rejected with `413` before they are buffered.
+- Downloads are always sent as `Content-Disposition: attachment` with `X-Content-Type-Options: nosniff`. Only PDF, PNG, JPEG, GIF, WebP and plain text keep their stored content type; every other type (HTML, SVG, scripts) is served as `application/octet-stream`, so an uploaded file can never run in the console's origin.
+
+## Comment authors
+
+Ticket comments carry the author's email only for admins and managers (and the static API key) and for the author themself. Customers reading a staff reply get `authorIsStaff: true` without the email and the console shows **Support** instead. The project board broadcast (`ticketCommentCreated`) never contains a staff author's email.

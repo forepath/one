@@ -629,6 +629,7 @@ export class AddonLifecycleService {
     const script = this.interpolateAddonScript(addon, params.scriptTemplate, params.configSnapshot);
     const result = await this.sshExecutor.exec(host, SSH_PORT, SSH_USER, item.sshPrivateKey, script, {
       commandTimeoutMs: this.resolveSshCommandTimeoutMs(),
+      subscriptionItemId: item.id,
     });
 
     if (result.code !== 0) {

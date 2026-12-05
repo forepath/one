@@ -16,6 +16,7 @@ const localeServers = new Map();
 for (const locale of AVAILABLE_LOCALES) {
   try {
     const serverPath = join(__dirname, locale, 'server.mjs');
+    // eslint-disable-next-line no-unsanitized/method -- built locale bundle path from the fixed locale list
     const serverModule = await import(serverPath);
     localeServers.set(locale, serverModule.default);
   } catch (error) {

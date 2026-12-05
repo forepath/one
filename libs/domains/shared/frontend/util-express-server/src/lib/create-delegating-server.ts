@@ -6,7 +6,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { stripLocalePrefixFromPath } from './localized-browser-dist';
 import { createFrontendOtelRequestHandler } from './otel-metrics';
 import { markOtelRouteGroup } from './otel-route-group';
+import { resolveRequestPathWithinRoot } from './request-path';
 import { writeHtmlFileWithRuntimeConfigToNodeResponse, warmRuntimeConfigCache } from './runtime-config-html';
+import {
+  type CspThirdPartySources,
+  createSecurityHeadersMiddleware,
+  type SecurityHeadersEnv,
+} from './security-headers';
 import {
   createCachedStaticFile,
   getCachedStaticFile,
@@ -45,6 +51,8 @@ export interface CreateDelegatingServerOptions {
   env?: NodeJS.ProcessEnv;
   /** Host/process metrics when OTEL is enabled (default true). */
   otelHostMetrics?: boolean;
+  /** Third parties the app embeds (Turnstile, Google Tag Manager, …) for the CSP. */
+  cspThirdPartySources?: CspThirdPartySources;
 }
 
 export interface DelegatingServerHandle {
@@ -65,8 +73,13 @@ export function resolveLocalizedStaticFilePath(browserLocaleRoot: string, pathna
     return null;
   }
 
-  const relativePath = pathname === '/' ? '' : pathname.replace(/^\//, '');
-  const directPath = join(browserLocaleRoot, relativePath);
+  // Contained resolution: `..`, backslashes, NUL and encoded traversal characters never reach the filesystem.
+  const directPath = pathname === '/' ? browserLocaleRoot : resolveRequestPathWithinRoot(browserLocaleRoot, pathname);
+
+  if (!directPath) {
+    return null;
+  }
+
   const cachedDirect = getCachedStaticFile(directPath);
 
   if (cachedDirect) {
@@ -92,8 +105,8 @@ export function resolveLocalizedStaticFilePath(browserLocaleRoot: string, pathna
     }
   }
 
-  if (!pathname.includes('.')) {
-    const htmlPath = join(browserLocaleRoot, `${relativePath}.html`);
+  if (!pathname.includes('.') && pathname !== '/') {
+    const htmlPath = `${directPath}.html`;
     const cachedHtml = getCachedStaticFile(htmlPath);
 
     if (cachedHtml) {
@@ -113,7 +126,8 @@ export function resolveLocaleFromRequest(
   availableLocales: readonly string[],
   defaultLocale: string,
 ): string {
-  const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+  // The Host header is irrelevant for the path; a fixed base keeps malformed hosts from throwing.
+  const url = new URL(req.url || '/', 'http://localhost');
   const pathSegments = url.pathname.split('/').filter(Boolean);
 
   if (pathSegments.length > 0 && availableLocales.includes(pathSegments[0])) {
@@ -165,6 +179,7 @@ function sendStaticFile(res: ServerResponse, filePath: string, req?: IncomingMes
 }
 
 export const defaultLoadLocaleServerModule: LocaleServerModuleLoader = async (serverPath) => {
+  // eslint-disable-next-line no-unsanitized/method -- built locale bundle path from the fixed locale list
   return import(pathToFileURL(serverPath).href) as Promise<{ default?: unknown }>;
 };
 
@@ -219,15 +234,22 @@ export function createDelegatingServer(options: CreateDelegatingServerOptions): 
     env: options.env,
     hostMetrics: options.otelHostMetrics,
   });
+  // Every response (prerendered files, SSR, errors) gets the security headers and its CSP nonce; the locale Express
+  // apps reuse that nonce for the same response.
+  const securityHeaders = createSecurityHeadersMiddleware(options.env as SecurityHeadersEnv | undefined, {
+    thirdPartySources: options.cspThirdPartySources,
+  });
   let localeServers = new Map<string, LocaleExpressHandler>();
   const server = createServer(async (req: IncomingMessage, res: ServerResponse) => {
     try {
+      securityHeaders(req, res, () => undefined);
+
       // Metrics scrape (Basic auth) is answered before locale resolution and static lookup.
       if (otelRequestHandler?.(req, res)) {
         return;
       }
 
-      const requestUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+      const requestUrl = new URL(req.url || '/', 'http://localhost');
 
       if (isSourceMapPath(requestUrl.pathname)) {
         res.writeHead(404);

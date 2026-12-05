@@ -25,6 +25,9 @@
           j = d.createElement(s),
           dl = l != 'dataLayer' ? '&l=' + l : '';
         j.async = true;
+        // Pass the CSP nonce on, so GTM can load its tags under the server's nonce-based policy.
+        var n = d.querySelector('[nonce]');
+        if (n) j.setAttribute('nonce', n.nonce || n.getAttribute('nonce'));
         j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
         f.parentNode.insertBefore(j, f);
       })(window, document, 'script', 'dataLayer', 'GTM-NH49DDJJ');

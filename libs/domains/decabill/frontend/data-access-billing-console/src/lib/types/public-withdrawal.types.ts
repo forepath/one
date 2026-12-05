@@ -31,12 +31,15 @@ export interface VerifyPublicWithdrawalCodeDto {
 
 export interface PublicWithdrawalVerifyCodeResponse {
   resumeStep: PublicWithdrawalResumeStep;
+  /** One-time secret the confirm step needs (kept in memory only). */
+  confirmationToken: string;
   message: string;
 }
 
 export interface ConfirmPublicWithdrawalDto {
   requestId: string;
   acknowledgeWithdrawal: true;
+  confirmationToken: string;
 }
 
 export interface PublicWithdrawalConfirmResponse {

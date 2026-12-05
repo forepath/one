@@ -36,6 +36,8 @@
     "typescript": "6.0.3"
   },
   "overrides": {
+    "engine.io": "6.6.13",
+    "ws": "8.23.1",
     "proxy-addr": "2.0.8"
   }
 }

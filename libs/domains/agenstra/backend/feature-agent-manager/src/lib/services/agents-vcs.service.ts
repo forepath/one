@@ -1,3 +1,4 @@
+import { isSafeGitRef } from '@forepath/shared/shared/util-security';
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 
 import { CreateBranchDto } from '../dto/create-branch.dto';
@@ -6,6 +7,8 @@ import { GitDiffDto } from '../dto/git-diff.dto';
 import { GitFileStatusDto, GitStatusDto } from '../dto/git-status.dto';
 import { ResolveConflictDto } from '../dto/resolve-conflict.dto';
 import { AgentsRepository } from '../repositories/agents.repository';
+import { resolveWorkspaceFilePath } from '../utils/agent-file-path.utils';
+import { sanitizeGitErrorForLog, toGitClientErrorMessage } from '../utils/git-client-error.utils';
 
 import { AgentFileSystemService } from './agent-file-system.service';
 import { AgentGitStateBroadcastService } from './agent-git-state-broadcast.service';
@@ -21,7 +24,9 @@ import { WorkspaceChangeNotifierService } from './workspace-change-notifier.serv
 export class AgentsVcsService {
   private readonly logger = new Logger(AgentsVcsService.name);
   private readonly BASE_PATH = '/app';
+  /** Same limit as {@link AgentFileSystemService} file reads: larger HEAD blobs are not loaded for diffs. */
   private readonly MAX_DIFF_SIZE = 10 * 1024 * 1024; // 10MB
+  private readonly GIT_NETWORK_TIMEOUT_MS = 30 * 60 * 1000;
 
   // Commit author from environment variables
   private readonly commitAuthorName: string;
@@ -136,7 +141,12 @@ export class AgentsVcsService {
       ['sh', '-c', script],
       undefined,
       checkExitCode,
-      { user: 'agenstra', ...(preserveLeadingSpaces ? { preserveLeadingWhitespace: true } : {}) },
+      {
+        user: 'agenstra',
+        ...(preserveLeadingSpaces ? { preserveLeadingWhitespace: true } : {}),
+        // Network operations (push / pull / fetch run with disabled prompts) may take longer than the default.
+        ...(disablePrompts ? { timeoutMs: this.GIT_NETWORK_TIMEOUT_MS } : {}),
+      },
     );
 
     return this.cleanOutput(output, !preserveLeadingSpaces);
@@ -399,8 +409,11 @@ export class AgentsVcsService {
     } catch (error: unknown) {
       const err = error as { message?: string; stderr?: string };
 
-      this.logger.error(`Error getting git status for agent ${agentId}: ${err.message}`, err.stderr);
-      throw new BadRequestException(`Failed to get git status: ${err.message || 'Unknown error'}`);
+      this.logger.error(
+        `Error getting git status for agent ${agentId}: ${sanitizeGitErrorForLog(err.message)}`,
+        sanitizeGitErrorForLog(err.stderr),
+      );
+      throw new BadRequestException(toGitClientErrorMessage('Failed to get git status', err.message));
     }
   }
 
@@ -442,6 +455,9 @@ export class AgentsVcsService {
    */
   private isValidBranchName(branchName: string): boolean {
     if (!branchName || branchName.length === 0) return false;
+
+    // Shared conservative ref check: also rejects a leading '-' so a ref can never be parsed as an option.
+    if (!isSafeGitRef(branchName)) return false;
 
     // Cannot start with a dot
     if (branchName.startsWith('.')) return false;
@@ -496,6 +512,22 @@ export class AgentsVcsService {
     }
 
     return cleaned;
+  }
+
+  /**
+   * Validate a client-supplied branch / ref name before it reaches a git command line.
+   * @throws BadRequestException when the ref is not a safe git ref
+   */
+  private requireSafeRef(ref: string | undefined, label = 'branch name'): string {
+    const trimmed = (ref ?? '').trim();
+
+    if (!isSafeGitRef(trimmed)) {
+      throw new BadRequestException(
+        `Invalid ${label}. Only letters, digits, /, _, . and - are allowed and it must not start with - or .`,
+      );
+    }
+
+    return trimmed;
   }
 
   /**
@@ -722,8 +754,8 @@ export class AgentsVcsService {
     } catch (error: unknown) {
       const err = error as { message?: string };
 
-      this.logger.error(`Error getting branches for agent ${agentId}: ${err.message}`);
-      throw new BadRequestException(`Failed to get branches: ${err.message || 'Unknown error'}`);
+      this.logger.error(`Error getting branches for agent ${agentId}: ${sanitizeGitErrorForLog(err.message)}`);
+      throw new BadRequestException(toGitClientErrorMessage('Failed to get branches', err.message));
     }
   }
 
@@ -764,17 +796,27 @@ export class AgentsVcsService {
       // For text files, get actual diff content
       // Get original content from HEAD
       let originalContent = '';
+      // Check the blob size first: `git show` output is buffered in memory.
+      const headSize = await this.getFileSize(agentEntity.containerId, filePath, 'HEAD');
 
-      try {
-        const originalOutput = await this.executeGitCommand(
-          agentEntity.containerId,
-          `show HEAD:${this.shellQuoteFilePath(filePath)} 2>/dev/null || echo ""`,
+      if (headSize !== undefined && headSize > this.MAX_DIFF_SIZE) {
+        throw new BadRequestException(
+          `File is too large to diff: the HEAD version exceeds the maximum of ${this.MAX_DIFF_SIZE} bytes`,
         );
+      }
 
-        originalContent = Buffer.from(originalOutput).toString('base64');
-      } catch {
-        // File doesn't exist in HEAD (new file)
-        originalContent = '';
+      if (headSize !== 0) {
+        try {
+          const originalOutput = await this.executeGitCommand(
+            agentEntity.containerId,
+            `show HEAD:${this.shellQuoteFilePath(filePath)} 2>/dev/null || echo ""`,
+          );
+
+          originalContent = Buffer.from(originalOutput).toString('base64');
+        } catch {
+          // File doesn't exist in HEAD (new file)
+          originalContent = '';
+        }
       }
 
       // Get modified content from working tree (base64 for GitDiffDto wire format)
@@ -791,8 +833,14 @@ export class AgentsVcsService {
     } catch (error: unknown) {
       const err = error as { message?: string };
 
-      this.logger.error(`Error getting diff for file ${filePath} in agent ${agentId}: ${err.message}`);
-      throw new BadRequestException(`Failed to get file diff: ${err.message || 'Unknown error'}`);
+      if (error instanceof BadRequestException) {
+        throw error;
+      }
+
+      this.logger.error(
+        `Error getting diff for file ${filePath} in agent ${agentId}: ${sanitizeGitErrorForLog(err.message)}`,
+      );
+      throw new BadRequestException(toGitClientErrorMessage('Failed to get file diff', err.message));
     }
   }
 
@@ -804,14 +852,16 @@ export class AgentsVcsService {
       let output: string;
 
       if (revision === 'WORKING') {
-        const escapedPath = this.shellQuoteFilePath(filePath);
-        const safeBase = this.BASE_PATH.replace(/'/g, `'\\''`);
+        // Contain the path lexically first and stat as the runtime user (never root, no shell).
+        const { containerPath } = resolveWorkspaceFilePath(this.unquoteGitPath(filePath), this.BASE_PATH);
 
-        output = await this.dockerService.sendCommandToContainer(containerId, [
-          'sh',
-          '-c',
-          `cd '${safeBase}' && stat -c %s ${escapedPath} 2>/dev/null || echo '0'`,
-        ]);
+        output = await this.dockerService.sendCommandToContainer(
+          containerId,
+          ['stat', '-c', '%s', '--', containerPath],
+          undefined,
+          false,
+          { user: 'agenstra' },
+        );
       } else {
         const escapedPath = this.shellQuoteFilePath(filePath);
 
@@ -857,8 +907,8 @@ export class AgentsVcsService {
     } catch (error: unknown) {
       const err = error as { message?: string };
 
-      this.logger.error(`Error staging files for agent ${agentId}: ${err.message}`);
-      throw new BadRequestException(`Failed to stage files: ${err.message || 'Unknown error'}`);
+      this.logger.error(`Error staging files for agent ${agentId}: ${sanitizeGitErrorForLog(err.message)}`);
+      throw new BadRequestException(toGitClientErrorMessage('Failed to stage files', err.message));
     }
   }
 
@@ -891,8 +941,8 @@ export class AgentsVcsService {
     } catch (error: unknown) {
       const err = error as { message?: string };
 
-      this.logger.error(`Error unstaging files for agent ${agentId}: ${err.message}`);
-      throw new BadRequestException(`Failed to unstage files: ${err.message || 'Unknown error'}`);
+      this.logger.error(`Error unstaging files for agent ${agentId}: ${sanitizeGitErrorForLog(err.message)}`);
+      throw new BadRequestException(toGitClientErrorMessage('Failed to unstage files', err.message));
     }
   }
 
@@ -925,8 +975,8 @@ export class AgentsVcsService {
     } catch (error: unknown) {
       const err = error as { message?: string };
 
-      this.logger.error(`Error committing changes for agent ${agentId}: ${err.message}`);
-      throw new BadRequestException(`Failed to commit: ${err.message || 'Unknown error'}`);
+      this.logger.error(`Error committing changes for agent ${agentId}: ${sanitizeGitErrorForLog(err.message)}`);
+      throw new BadRequestException(toGitClientErrorMessage('Failed to commit', err.message));
     }
   }
 
@@ -980,7 +1030,9 @@ export class AgentsVcsService {
     } catch (error: unknown) {
       const err = error as { message?: string };
 
-      this.logger.error(`Error ${force ? 'force ' : ''}pushing changes for agent ${agentId}: ${err.message}`);
+      this.logger.error(
+        `Error ${force ? 'force ' : ''}pushing changes for agent ${agentId}: ${sanitizeGitErrorForLog(err.message)}`,
+      );
 
       // Check if error is related to authentication
       const errorMessage = err.message || '';
@@ -999,7 +1051,7 @@ export class AgentsVcsService {
         );
       }
 
-      throw new BadRequestException(`Failed to push${force ? ' (force)' : ''}: ${errorMessage || 'Unknown error'}`);
+      throw new BadRequestException(toGitClientErrorMessage(`Failed to push${force ? ' (force)' : ''}`, errorMessage));
     }
   }
 
@@ -1035,7 +1087,7 @@ export class AgentsVcsService {
     } catch (error: unknown) {
       const err = error as { message?: string };
 
-      this.logger.error(`Error pulling changes for agent ${agentId}: ${err.message}`);
+      this.logger.error(`Error pulling changes for agent ${agentId}: ${sanitizeGitErrorForLog(err.message)}`);
 
       // Check if error is related to authentication
       const errorMessage = err.message || '';
@@ -1052,7 +1104,7 @@ export class AgentsVcsService {
         );
       }
 
-      throw new BadRequestException(`Failed to pull: ${errorMessage || 'Unknown error'}`);
+      throw new BadRequestException(toGitClientErrorMessage('Failed to pull', errorMessage));
     }
   }
 
@@ -1084,7 +1136,7 @@ export class AgentsVcsService {
     } catch (error: unknown) {
       const err = error as { message?: string };
 
-      this.logger.error(`Error fetching changes for agent ${agentId}: ${err.message}`);
+      this.logger.error(`Error fetching changes for agent ${agentId}: ${sanitizeGitErrorForLog(err.message)}`);
 
       // Check if error is related to authentication
       const errorMessage = err.message || '';
@@ -1101,7 +1153,7 @@ export class AgentsVcsService {
         );
       }
 
-      throw new BadRequestException(`Failed to fetch: ${errorMessage || 'Unknown error'}`);
+      throw new BadRequestException(toGitClientErrorMessage('Failed to fetch', errorMessage));
     }
   }
 
@@ -1118,16 +1170,16 @@ export class AgentsVcsService {
       throw new NotFoundException(`Agent ${agentId} has no associated container`);
     }
 
-    try {
-      const cleanBranchName = this.cleanBranchName(branch);
+    const safeBranch = this.requireSafeRef(branch);
 
-      await this.executeGitCommand(agentEntity.containerId, `rebase ${this.escapePath(cleanBranchName)}`);
+    try {
+      await this.executeGitCommand(agentEntity.containerId, `rebase --end-of-options ${this.escapePath(safeBranch)}`);
       this.notifyGitStateMayHaveChanged(agentId);
     } catch (error: unknown) {
       const err = error as { message?: string };
 
-      this.logger.error(`Error rebasing for agent ${agentId}: ${err.message}`);
-      throw new BadRequestException(`Failed to rebase: ${err.message || 'Unknown error'}`);
+      this.logger.error(`Error rebasing for agent ${agentId}: ${sanitizeGitErrorForLog(err.message)}`);
+      throw new BadRequestException(toGitClientErrorMessage('Failed to rebase', err.message));
     }
   }
 
@@ -1144,17 +1196,17 @@ export class AgentsVcsService {
       throw new NotFoundException(`Agent ${agentId} has no associated container`);
     }
 
-    try {
-      const cleanBranchName = this.cleanBranchName(branch);
+    const safeBranch = this.requireSafeRef(branch);
 
-      await this.executeGitCommand(agentEntity.containerId, `checkout ${this.escapePath(cleanBranchName)}`);
+    try {
+      await this.executeGitCommand(agentEntity.containerId, `checkout --end-of-options ${this.escapePath(safeBranch)}`);
       this.notifyGitStateMayHaveChanged(agentId);
       this.notifyWorkspaceRebuild(agentId, 'git-switch-branch');
     } catch (error: unknown) {
       const err = error as { message?: string };
 
-      this.logger.error(`Error switching branch for agent ${agentId}: ${err.message}`);
-      throw new BadRequestException(`Failed to switch branch: ${err.message || 'Unknown error'}`);
+      this.logger.error(`Error switching branch for agent ${agentId}: ${sanitizeGitErrorForLog(err.message)}`);
+      throw new BadRequestException(toGitClientErrorMessage('Failed to switch branch', err.message));
     }
   }
 
@@ -1184,14 +1236,19 @@ export class AgentsVcsService {
       }
 
       // Validate branch name
-      if (!/^[a-zA-Z0-9/_-]+$/.test(branchName)) {
-        throw new BadRequestException('Invalid branch name. Only alphanumeric characters, /, _, and - are allowed.');
+      if (!/^[a-zA-Z0-9/_-]+$/.test(branchName) || !isSafeGitRef(branchName)) {
+        throw new BadRequestException(
+          'Invalid branch name. Only alphanumeric characters, /, _, and - are allowed and it must not start with -.',
+        );
       }
 
-      // Create branch from base branch if specified
-      const baseBranch = dto.baseBranch || 'HEAD';
+      // Create branch from base branch if specified (validated + quoted: it ends up in an `sh -c` script)
+      const baseBranch = dto.baseBranch?.trim() ? this.requireSafeRef(dto.baseBranch, 'base branch') : 'HEAD';
 
-      await this.executeGitCommand(agentEntity.containerId, `checkout -b ${this.escapePath(branchName)} ${baseBranch}`);
+      await this.executeGitCommand(
+        agentEntity.containerId,
+        `checkout -b ${this.escapePath(branchName)} --end-of-options ${this.escapePath(baseBranch)}`,
+      );
       this.notifyGitStateMayHaveChanged(agentId);
     } catch (error: unknown) {
       const err = error as { message?: string };
@@ -1200,8 +1257,8 @@ export class AgentsVcsService {
         throw error;
       }
 
-      this.logger.error(`Error creating branch for agent ${agentId}: ${err.message}`);
-      throw new BadRequestException(`Failed to create branch: ${err.message || 'Unknown error'}`);
+      this.logger.error(`Error creating branch for agent ${agentId}: ${sanitizeGitErrorForLog(err.message)}`);
+      throw new BadRequestException(toGitClientErrorMessage('Failed to create branch', err.message));
     }
   }
 
@@ -1218,17 +1275,21 @@ export class AgentsVcsService {
       throw new NotFoundException(`Agent ${agentId} has no associated container`);
     }
 
+    const safeBranch = this.requireSafeRef(branch);
+
     try {
       // Check if it's the current branch
       const currentBranchOutput = await this.executeGitCommand(agentEntity.containerId, 'rev-parse --abbrev-ref HEAD');
       const currentBranch = this.cleanBranchName(currentBranchOutput);
-      const cleanBranchName = this.cleanBranchName(branch);
 
-      if (currentBranch === cleanBranchName) {
+      if (currentBranch === safeBranch) {
         throw new BadRequestException('Cannot delete the current branch');
       }
 
-      await this.executeGitCommand(agentEntity.containerId, `branch -D ${this.escapePath(cleanBranchName)}`);
+      await this.executeGitCommand(
+        agentEntity.containerId,
+        `branch -D --end-of-options ${this.escapePath(safeBranch)}`,
+      );
       this.notifyGitStateMayHaveChanged(agentId);
     } catch (error: unknown) {
       const err = error as { message?: string };
@@ -1237,8 +1298,8 @@ export class AgentsVcsService {
         throw error;
       }
 
-      this.logger.error(`Error deleting branch for agent ${agentId}: ${err.message}`);
-      throw new BadRequestException(`Failed to delete branch: ${err.message || 'Unknown error'}`);
+      this.logger.error(`Error deleting branch for agent ${agentId}: ${sanitizeGitErrorForLog(err.message)}`);
+      throw new BadRequestException(toGitClientErrorMessage('Failed to delete branch', err.message));
     }
   }
 
@@ -1286,8 +1347,8 @@ export class AgentsVcsService {
         throw error;
       }
 
-      this.logger.error(`Error resolving conflict for agent ${agentId}: ${err.message}`);
-      throw new BadRequestException(`Failed to resolve conflict: ${err.message || 'Unknown error'}`);
+      this.logger.error(`Error resolving conflict for agent ${agentId}: ${sanitizeGitErrorForLog(err.message)}`);
+      throw new BadRequestException(toGitClientErrorMessage('Failed to resolve conflict', err.message));
     }
   }
 
@@ -1306,7 +1367,7 @@ export class AgentsVcsService {
 
     const b = baseBranch.trim();
 
-    if (!/^[a-zA-Z0-9/_-]+$/.test(b)) {
+    if (!/^[a-zA-Z0-9/_-]+$/.test(b) || !isSafeGitRef(b)) {
       throw new BadRequestException('Invalid base branch name');
     }
 
@@ -1366,8 +1427,8 @@ export class AgentsVcsService {
         throw error;
       }
 
-      this.logger.error(`prepareCleanWorkspace failed for agent ${agentId}: ${err.message}`);
-      throw new BadRequestException(`Failed to prepare clean workspace: ${err.message || 'Unknown error'}`);
+      this.logger.error(`prepareCleanWorkspace failed for agent ${agentId}: ${sanitizeGitErrorForLog(err.message)}`);
+      throw new BadRequestException(toGitClientErrorMessage('Failed to prepare clean workspace', err.message));
     }
   }
 }

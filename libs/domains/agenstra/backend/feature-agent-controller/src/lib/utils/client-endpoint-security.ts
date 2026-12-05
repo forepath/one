@@ -248,3 +248,20 @@ export function createPinnedSocketAgent(endpointUrl: string, rejectUnauthorized:
     ? new https.Agent({ keepAlive: false, lookup, rejectUnauthorized })
     : new http.Agent({ keepAlive: false, lookup });
 }
+
+/**
+ * Canonical form of a workspace endpoint for comparisons (scheme + host lower-cased, default port and trailing
+ * slashes dropped). Invalid URLs fall back to the trimmed, lower-cased input.
+ */
+export function normalizeClientEndpoint(endpoint: string | null | undefined): string {
+  const trimmed = (endpoint ?? '').trim();
+
+  try {
+    const url = new URL(trimmed);
+    const path = url.pathname.replace(/\/+$/, '');
+
+    return `${url.protocol}//${url.host}${path}`.toLowerCase();
+  } catch {
+    return trimmed.replace(/\/+$/, '').toLowerCase();
+  }
+}

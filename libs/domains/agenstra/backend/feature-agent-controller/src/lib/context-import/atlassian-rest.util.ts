@@ -1,5 +1,7 @@
 import { createHash } from 'crypto';
 
+import { assertOutboundIntegrationUrl } from '../utils/outbound-integration-url.util';
+
 const FETCH_TIMEOUT_MS = 45_000;
 
 export function normalizeAtlassianBaseUrl(raw: string): string {
@@ -121,10 +123,17 @@ export function buildBasicAuthHeader(email: string, apiToken: string): string {
   return `Basic ${token}`;
 }
 
+/**
+ * JSON request to an Atlassian site / API. The target is checked against the outbound SSRF policy first (public
+ * addresses only unless listed in `INTEGRATION_ALLOWED_INTERNAL_HOSTS`) and redirects are never followed: a 3xx is
+ * returned as a non-ok response. Callers surface only the HTTP status, never the response text.
+ */
 export async function atlassianFetchJson(
   url: string,
   init: RequestInit & { timeoutMs?: number } = {},
 ): Promise<{ ok: boolean; status: number; json: unknown; text: string }> {
+  await assertOutboundIntegrationUrl(url);
+
   const timeoutMs = init.timeoutMs ?? FETCH_TIMEOUT_MS;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -132,6 +141,7 @@ export async function atlassianFetchJson(
   try {
     const res = await fetch(url, {
       ...init,
+      redirect: 'manual',
       signal: controller.signal,
       headers: {
         Accept: 'application/json',

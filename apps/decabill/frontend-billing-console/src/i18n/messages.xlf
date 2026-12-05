@@ -16706,6 +16706,36 @@
       <trans-unit id="featureProjectDetail-tripVoidFailed" datatype="html">
         <source>The trip could not be voided.</source>
       </trans-unit>
+      <trans-unit id="featureTokenManager-stepUpRequired" datatype="html">
+        <source> For security reasons, sign in again before creating a token. </source>
+        </trans-unit>
+      <trans-unit id="featureTokenManager-signInAgain" datatype="html">
+        <source>Sign in again</source>
+        </trans-unit>
+      <trans-unit id="featureTokenManager-currentPasswordLabel" datatype="html">
+        <source>Current password</source>
+        </trans-unit>
+      <trans-unit id="featureTokenManager-currentPasswordHint" datatype="html">
+        <source> Confirm with your password to create a token. </source>
+        </trans-unit>
+      <trans-unit id="featureTokenManager-codeLabel" datatype="html">
+        <source>Verification code</source>
+        </trans-unit>
+      <trans-unit id="featureTokenManager-codeHint" datatype="html">
+        <source> Your current two-factor authentication code. </source>
+        </trans-unit>
+      <trans-unit id="featureBilling-backorderStatusFulfilling" datatype="html">
+        <source>Being fulfilled</source>
+        </trans-unit>
+      <trans-unit id="featureProjectBoard-commentAuthorSupport" datatype="html">
+        <source>Support</source>
+        </trans-unit>
+      <trans-unit id="featureTokenManager-emailCodeHint" datatype="html">
+        <source> Leave empty and submit to receive a code by email, then enter it here. </source>
+      </trans-unit>
+      <trans-unit id="featureTokenManager-editCurrentPasswordHint" datatype="html">
+        <source> Confirm with your password to add scopes to this token. </source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

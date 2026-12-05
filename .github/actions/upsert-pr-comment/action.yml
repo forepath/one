@@ -13,12 +13,15 @@ runs:
   using: composite
   steps:
     - name: Upsert sticky PR comment
-      uses: actions/github-script@v7
+      uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+      env:
+        COMMENT_MARKER: ${{ inputs.marker }}
+        COMMENT_BODY_PATH: ${{ inputs.body-path }}
       with:
         script: |
           const fs = require('fs');
-          const marker = ${{ toJSON(inputs.marker) }};
-          const bodyPath = ${{ toJSON(inputs.body-path) }};
+          const marker = process.env.COMMENT_MARKER;
+          const bodyPath = process.env.COMMENT_BODY_PATH;
           if (!fs.existsSync(bodyPath)) {
             core.setFailed(`Comment body file not found: ${bodyPath}`);
             return;

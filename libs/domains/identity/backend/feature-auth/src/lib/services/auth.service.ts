@@ -4,12 +4,17 @@ import {
   UserEntity,
   UserRole,
   createConfirmationCode,
+  getAuthenticationMethod,
   validateConfirmationCode,
   IDENTITY_EMAIL_DISPATCHER,
+  type IdentityRefreshSessionRevokedReason,
   type IIdentityEmailDispatcher,
 } from '@forepath/identity/backend';
+import { STEP_UP_REQUIRED_CODE } from '@forepath/shared/shared/util-security';
 import {
   BadRequestException,
+  HttpException,
+  HttpStatus,
   Inject,
   Injectable,
   Logger,
@@ -22,12 +27,18 @@ import * as bcrypt from 'bcrypt';
 
 import { APP_ACCESS_TOKEN_TTL_SECONDS, APP_JWT_AMR } from '../constants/app.constants';
 import {
+  AUTH_THROTTLED_CODE,
   EMAIL_NOT_CONFIRMED_CODE,
   EMAIL_NOT_CONFIRMED_MESSAGE,
+  INVALID_CREDENTIALS_MESSAGE,
   LOGIN_2FA_INVALID_CODE,
   LOGIN_2FA_INVALID_MESSAGE,
   LOGIN_2FA_REQUIRED_CODE,
   LOGIN_2FA_REQUIRED_MESSAGE,
+  STEP_UP_2FA_INVALID_CODE,
+  STEP_UP_2FA_REQUIRED_CODE,
+  STEP_UP_REQUIRED_MESSAGE,
+  STEP_UP_SAML_REQUIRED_MESSAGE,
   isForceLogin2faEnabled,
   type Login2faMethod,
 } from '../constants/auth-error.constants';
@@ -35,25 +46,69 @@ import { DUMMY_PAT_BCRYPT_HASH, PAT_TOKEN_PREFIX } from '../constants/pat.consta
 import { TwoFactorStatusDto } from '../dto/auth/two-factor-status.dto';
 import { RevokedUserTokensRepository } from '../repositories/revoked-user-tokens.repository';
 import { UsersRepository } from '../repositories/users.repository';
-import { buildTotpOtpauthUrl, createTotpSecret, verifyTotpCode } from '../utils/totp.utils';
+import { SAML_STEP_UP_MAX_SESSION_AGE_MS } from '../utils/session-config.util';
+import type { IssuedSessionTokens } from '../utils/session-transport.util';
+import { buildTotpOtpauthUrl, createTotpSecret, matchTotpCodeStep } from '../utils/totp.utils';
 
 import { PersonalAccessTokenService } from './personal-access-token.service';
+import { UserAuthThrottleService } from './user-auth-throttle.service';
+import { type UserSessionInvalidationScope, UserSessionService } from './user-session.service';
 import { UsersService } from './users.service';
 
 export interface LogoutOptions {
+  /** Refresh session (`sid`) of the access token used for the logout. */
+  sessionId?: string;
   jti?: string;
   tokenExpiresAt?: Date;
+  /** Logout everywhere: every session, app session and personal access token of the user. */
   invalidateAllSessions?: boolean;
 }
 
-const JWT_EXPIRES_IN = '7d';
+/** Lifetime of PAT-exchanged JWTs (live-checked against the PAT on every request). */
+const PAT_JWT_EXPIRES_IN = '7d';
 const PASSWORD_RESET_TOKEN_EXPIRY_MS = 60 * 60 * 1000; // 1 hour
 const LOGIN_2FA_EMAIL_TOKEN_EXPIRY_MS = 10 * 60 * 1000; // 10 minutes
+/** Matches the per-account limit of one second-factor email per minute (UserAuthThrottleService). */
+const SECOND_FACTOR_EMAIL_RETRY_AFTER_SECONDS = 60;
 
+/** Response of the PAT exchange (`POST /auth/token`). */
 export interface LoginResponse {
   access_token: string;
   user: { id: string; email: string; role: UserRole };
   scopes?: string[];
+}
+
+export interface SessionUserSummary {
+  id: string;
+  email: string;
+  role: UserRole;
+}
+
+/**
+ * A started (or re-issued) interactive session: the controller turns `session` into `access_token`, `expires_in`,
+ * `csrf_token` and the refresh token transport (cookie or body), the remaining fields are the response body.
+ */
+export interface SessionLoginResult {
+  user: SessionUserSummary;
+  session: IssuedSessionTokens;
+}
+
+export interface SessionMessageResult {
+  message: string;
+  session: IssuedSessionTokens;
+}
+
+/** Step-up input for sensitive actions of interactive sessions (PAT create / scope widening). */
+export interface StepUpInput {
+  currentPassword?: string;
+  code?: string;
+}
+
+/** Interactive principal performing a step-up (from the access JWT). */
+export interface StepUpPrincipal {
+  id: string;
+  /** Refresh session id (`sid`) of the access token. */
+  sid?: string;
 }
 
 export interface GenerateTokenOptions {
@@ -79,11 +134,14 @@ const LOGIN_SECOND_FACTOR_CODES: SecondFactorErrorCodes = {
   required: LOGIN_2FA_REQUIRED_CODE,
   invalid: LOGIN_2FA_INVALID_CODE,
 };
+const STEP_UP_SECOND_FACTOR_CODES: SecondFactorErrorCodes = {
+  required: STEP_UP_2FA_REQUIRED_CODE,
+  invalid: STEP_UP_2FA_INVALID_CODE,
+};
+const PASSWORD_RESET_REQUESTED_MESSAGE =
+  'If an account exists with this email, you will receive a password reset code.';
 
-export interface ChangePasswordResponse {
-  message: string;
-  access_token: string;
-}
+export type ChangePasswordResponse = SessionMessageResult;
 
 export interface RegisterResponse {
   user: { id: string; email: string; role: UserRole };
@@ -102,36 +160,45 @@ export class AuthService {
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
     private readonly personalAccessTokenService: PersonalAccessTokenService,
+    private readonly userSessionService: UserSessionService,
+    private readonly throttle: UserAuthThrottleService,
     @Optional()
     @Inject(IDENTITY_EMAIL_DISPATCHER)
     private readonly emailDispatcher: IIdentityEmailDispatcher | null,
   ) {}
 
-  async login(email: string, password: string, code?: string): Promise<LoginResponse> {
+  /**
+   * Password sign-in. Unknown, external (OIDC / SAML) and wrong-password attempts all answer with the same generic
+   * error after the same bcrypt work; account state (locked, unconfirmed) is only revealed after a correct password.
+   * Repeated failures lock password sign-in of the account with exponential backoff (429 `AUTH_THROTTLED`).
+   */
+  async login(email: string, password: string, code?: string): Promise<SessionLoginResult> {
     // PATs must use POST /auth/token — never accept them on interactive login.
     if (password.startsWith(PAT_TOKEN_PREFIX)) {
       await this.usersService.validatePassword(password, DUMMY_PAT_BCRYPT_HASH);
-      throw new UnauthorizedException('Invalid email or password');
+      throw new UnauthorizedException(INVALID_CREDENTIALS_MESSAGE);
     }
 
     const user = await this.usersRepository.findByEmail(email);
 
-    if (!user) {
-      throw new UnauthorizedException('Invalid email or password');
+    if (!user?.passwordHash) {
+      await this.usersService.validatePassword(password, DUMMY_PAT_BCRYPT_HASH);
+      throw new UnauthorizedException(INVALID_CREDENTIALS_MESSAGE);
     }
 
-    if (user.lockedAt) {
-      throw new UnauthorizedException('This account is locked. Please contact an administrator.');
-    }
-
-    if (!user.passwordHash) {
-      throw new UnauthorizedException('This account uses external authentication (OIDC / SAML).');
-    }
+    await this.throttle.assertNotLocked(user.id, 'password');
 
     const valid = await this.usersService.validatePassword(password, user.passwordHash);
 
     if (!valid) {
-      throw new UnauthorizedException('Invalid email or password');
+      await this.throttle.recordFailure(user.id, 'password');
+      throw new UnauthorizedException(INVALID_CREDENTIALS_MESSAGE);
+    }
+
+    await this.throttle.recordSuccess(user.id, 'password');
+
+    if (user.lockedAt) {
+      throw new UnauthorizedException('This account is locked. Please contact an administrator.');
     }
 
     if (!user.emailConfirmedAt) {
@@ -143,11 +210,9 @@ export class AuthService {
 
     await this.enforceLogin2fa(user, code, LOGIN_SECOND_FACTOR_CODES);
 
-    const accessToken = this.generateToken(user, { amr: 'pwd' });
-
     return {
-      access_token: accessToken,
       user: { id: user.id, email: user.email, role: user.role },
+      session: await this.userSessionService.startSession(user, 'pwd'),
     };
   }
 
@@ -189,21 +254,20 @@ export class AuthService {
     }
 
     user = await this.usersRepository.findByIdOrThrow(userId);
-    await this.verifyLogin2faEmailCode(user, code);
+    await this.throttle.assertNotLocked(user.id, 'second_factor');
 
-    const expectedTokenHash = user.login2faEmailToken as string;
-    const consumed = await this.usersRepository.consumeLogin2faEmailToken(user.id, expectedTokenHash, {
-      email2faEnabledAt: new Date(),
-    });
-
-    if (!consumed) {
+    if (!(await this.consumeLogin2faEmailCode(user, code, LOGIN_2FA_INVALID_CODE, { email2faEnabledAt: new Date() }))) {
+      await this.throttle.recordFailure(user.id, 'second_factor');
       this.throwLogin2faInvalid('email');
     }
+
+    await this.throttle.recordSuccess(user.id, 'second_factor');
 
     return { message: 'Email two-factor authentication enabled.' };
   }
 
-  async disableEmail2fa(userId: string, currentPassword: string): Promise<{ message: string }> {
+  /** Requires the current password; ends every other session and re-issues the current one. */
+  async disableEmail2fa(userId: string, currentPassword: string): Promise<SessionMessageResult> {
     const user = await this.usersRepository.findByIdOrThrow(userId);
 
     if (isForceLogin2faEnabled()) {
@@ -220,7 +284,10 @@ export class AuthService {
       login2faEmailTokenExpiresAt: null,
     });
 
-    return { message: 'Email two-factor authentication disabled.' };
+    return {
+      message: 'Email two-factor authentication disabled.',
+      session: await this.reissuePasswordSession(user.id, 'interactive', 'second_factor_changed'),
+    };
   }
 
   async setupTotp(userId: string, currentPassword: string): Promise<{ secret: string; otpauthUrl: string }> {
@@ -240,6 +307,7 @@ export class AuthService {
     await this.usersRepository.update(user.id, {
       totpSecret: secret,
       totpEnabledAt: null,
+      totpLastUsedStep: null,
     });
 
     return {
@@ -248,7 +316,7 @@ export class AuthService {
     };
   }
 
-  async confirmTotp(userId: string, code: string): Promise<{ message: string; access_token: string }> {
+  async confirmTotp(userId: string, code: string): Promise<SessionMessageResult> {
     const user = await this.usersRepository.findByIdOrThrow(userId);
 
     if (!user.totpSecret) {
@@ -259,42 +327,30 @@ export class AuthService {
       throw new BadRequestException('Authenticator two-factor authentication is already enabled.');
     }
 
-    const valid = await verifyTotpCode(code, user.totpSecret);
-
-    if (!valid) {
-      throw new BadRequestException('Invalid authenticator code');
-    }
-
+    await this.verifyAuthenticatorCodeOrThrow(user, code);
     await this.usersRepository.update(user.id, { totpEnabledAt: new Date() });
-    await this.invalidateAllSessions(user.id);
-    const updatedUser = await this.usersRepository.findByIdOrThrow(userId);
 
     return {
       message: 'Authenticator two-factor authentication enabled.',
-      access_token: this.generateToken(updatedUser, { amr: 'pwd' }),
+      session: await this.reissuePasswordSession(user.id, 'interactive', 'second_factor_changed'),
     };
   }
 
-  async disableTotp(userId: string, code: string): Promise<{ message: string; access_token: string }> {
+  /** Requires the current authenticator code and the current password. */
+  async disableTotp(userId: string, code: string, currentPassword: string): Promise<SessionMessageResult> {
     const user = await this.usersRepository.findByIdOrThrow(userId);
 
     if (!user.totpEnabledAt || !user.totpSecret) {
       throw new BadRequestException('Authenticator two-factor authentication is not enabled.');
     }
 
-    const valid = await verifyTotpCode(code, user.totpSecret);
-
-    if (!valid) {
-      throw new BadRequestException('Invalid authenticator code');
-    }
-
+    await this.assertCurrentPassword(user, currentPassword);
+    await this.verifyAuthenticatorCodeOrThrow(user, code);
     await this.clearTotpFields(user.id);
-    await this.invalidateAllSessions(user.id);
-    const updatedUser = await this.usersRepository.findByIdOrThrow(userId);
 
     return {
       message: 'Authenticator two-factor authentication disabled.',
-      access_token: this.generateToken(updatedUser, { amr: 'pwd' }),
+      session: await this.reissuePasswordSession(user.id, 'interactive', 'second_factor_changed'),
     };
   }
 
@@ -368,6 +424,52 @@ export class AuthService {
     await this.enforceLogin2fa(user, code, codes);
   }
 
+  /**
+   * Step-up for sensitive actions of an interactive session (creating a PAT, widening its scopes):
+   * - `users`: current password (401 `STEP_UP_REQUIRED` when missing) plus the second factor when the account has one
+   *   (401 `STEP_UP_2FA_REQUIRED` / `STEP_UP_2FA_INVALID`, email codes are sent like on login)
+   * - `saml`: the session must have started less than 10 minutes ago, otherwise 401 `STEP_UP_REQUIRED` (sign in again)
+   * - `oidc`: no local step-up (the identity provider owns re-authentication)
+   */
+  async assertStepUp(principal: StepUpPrincipal, input: StepUpInput): Promise<void> {
+    const method = getAuthenticationMethod();
+
+    if (method === 'users') {
+      const user = await this.usersRepository.findByIdOrThrow(principal.id);
+
+      if (!user.passwordHash) {
+        return;
+      }
+
+      if (!input.currentPassword) {
+        throw new UnauthorizedException({
+          message: STEP_UP_REQUIRED_MESSAGE,
+          code: STEP_UP_REQUIRED_CODE,
+          method: 'password',
+        });
+      }
+
+      await this.assertCurrentPassword(user, input.currentPassword);
+      await this.verifySecondFactor(user, input.code, STEP_UP_SECOND_FACTOR_CODES);
+
+      return;
+    }
+
+    if (method === 'saml') {
+      const startedAt = principal.sid
+        ? await this.userSessionService.getSessionStartedAt(principal.sid, principal.id)
+        : null;
+
+      if (!startedAt || Date.now() - startedAt.getTime() > SAML_STEP_UP_MAX_SESSION_AGE_MS) {
+        throw new UnauthorizedException({
+          message: STEP_UP_SAML_REQUIRED_MESSAGE,
+          code: STEP_UP_REQUIRED_CODE,
+          method: 'reauthenticate',
+        });
+      }
+    }
+  }
+
   async register(email: string, password: string): Promise<RegisterResponse> {
     if (process.env.DISABLE_SIGNUP === 'true') {
       throw new ServiceUnavailableException('Signup is disabled');
@@ -397,13 +499,23 @@ export class AuthService {
     const user = await this.usersRepository.findByEmail(email);
 
     if (!user?.emailConfirmationToken) {
+      // Same bcrypt work as a real check (no account enumeration by timing).
+      await validateConfirmationCode(code, DUMMY_PAT_BCRYPT_HASH);
       throw new BadRequestException('Invalid or expired confirmation code');
     }
 
+    await this.throttle.assertNotLocked(user.id, 'email_confirmation');
+
     const expectedTokenHash = user.emailConfirmationToken;
+
+    if (user.emailConfirmationTokenExpiresAt && user.emailConfirmationTokenExpiresAt.getTime() < Date.now()) {
+      throw new BadRequestException('Invalid or expired confirmation code');
+    }
+
     const valid = await validateConfirmationCode(code, expectedTokenHash);
 
     if (!valid) {
+      await this.throttle.recordFailure(user.id, 'email_confirmation');
       throw new BadRequestException('Invalid or expired confirmation code');
     }
 
@@ -413,16 +525,28 @@ export class AuthService {
       throw new BadRequestException('Invalid or expired confirmation code');
     }
 
+    await this.throttle.recordSuccess(user.id, 'email_confirmation');
+
     return { message: 'Email confirmed successfully. You can now log in.' };
   }
 
+  /**
+   * Always answers the same way. Unknown and external accounts cost the same hashing work; known accounts get at most
+   * one code per minute and five per hour (a code already sent stays valid).
+   */
   async requestPasswordReset(email: string): Promise<{ message: string }> {
     const user = await this.usersRepository.findByEmail(email);
 
     if (!user || !user.passwordHash) {
-      return {
-        message: 'If an account exists with this email, you will receive a password reset code.',
-      };
+      await createConfirmationCode().hash;
+
+      return { message: PASSWORD_RESET_REQUESTED_MESSAGE };
+    }
+
+    if (!(await this.throttle.tryReserveEmail(user.id, 'reset_email'))) {
+      await createConfirmationCode().hash;
+
+      return { message: PASSWORD_RESET_REQUESTED_MESSAGE };
     }
 
     const { code, hash } = createConfirmationCode();
@@ -445,19 +569,22 @@ export class AuthService {
       const message = error instanceof Error ? error.message : 'email enqueue failed';
 
       this.logger.error(`Failed to enqueue password reset email: ${message}`);
+      await this.throttle.releaseEmail(user.id, 'reset_email').catch(() => undefined);
     }
 
-    return {
-      message: 'If an account exists with this email, you will receive a password reset code.',
-    };
+    return { message: PASSWORD_RESET_REQUESTED_MESSAGE };
   }
 
+  /** Sets a new password with an emailed code and ends everything the account holds (sessions, apps, PATs). */
   async resetPassword(email: string, code: string, newPassword: string): Promise<{ message: string }> {
     const user = await this.usersRepository.findByEmail(email);
 
     if (!user?.passwordResetToken) {
+      await validateConfirmationCode(code, DUMMY_PAT_BCRYPT_HASH);
       throw new BadRequestException('Invalid or expired reset code');
     }
+
+    await this.throttle.assertNotLocked(user.id, 'password_reset');
 
     if (!user.passwordResetTokenExpiresAt || user.passwordResetTokenExpiresAt < new Date()) {
       throw new BadRequestException('Reset code has expired');
@@ -467,6 +594,7 @@ export class AuthService {
     const valid = await validateConfirmationCode(code, expectedTokenHash);
 
     if (!valid) {
+      await this.throttle.recordFailure(user.id, 'password_reset');
       throw new BadRequestException('Invalid or expired reset code');
     }
 
@@ -477,11 +605,18 @@ export class AuthService {
       throw new BadRequestException('Invalid or expired reset code');
     }
 
-    await this.invalidateAllSessions(user.id);
+    await this.throttle.recordSuccess(user.id, 'password_reset');
+    // The mailbox owner proved control: password sign-in is no longer locked by earlier failures.
+    await this.throttle.recordSuccess(user.id, 'password');
+    await this.invalidateAllSessions(user.id, 'all', 'password_reset');
 
     return { message: 'Password reset successfully. You can now log in with your new password.' };
   }
 
+  /**
+   * Changes the password, ends every other session and every app session (personal access tokens stay valid) and
+   * re-issues the current session.
+   */
   async changePassword(
     userId: string,
     currentPassword: string,
@@ -503,21 +638,26 @@ export class AuthService {
     const passwordHash = await bcrypt.hash(newPassword, 12);
 
     await this.usersRepository.update(userId, { passwordHash });
-    await this.invalidateAllSessions(userId);
-
-    const updatedUser = await this.usersRepository.findByIdOrThrow(userId);
 
     return {
       message: 'Password changed successfully.',
-      access_token: this.generateToken(updatedUser, { amr: 'pwd' }),
+      session: await this.reissuePasswordSession(userId, 'credentials', 'password_changed'),
     };
   }
 
+  /**
+   * Ends the current session (its refresh session and the access token's `jti`). With `invalidateAllSessions` every
+   * session, app session and personal access token of the user ends.
+   */
   async logout(userId: string, options: LogoutOptions = {}): Promise<void> {
     if (options.invalidateAllSessions) {
-      await this.invalidateAllSessions(userId);
+      await this.invalidateAllSessions(userId, 'all', 'logout_all');
 
       return;
+    }
+
+    if (options.sessionId) {
+      await this.userSessionService.revokeSession(options.sessionId, 'logout');
     }
 
     if (options.jti && options.tokenExpiresAt) {
@@ -526,27 +666,90 @@ export class AuthService {
   }
 
   /**
-   * Console session JWT for a user authenticated by an external identity provider whose assertions cannot be
-   * forwarded as bearer tokens (SAML). Same shape, lifetime, revocation and token-version rules as password sessions.
+   * Console session for a user authenticated by an external identity provider whose assertions cannot be forwarded
+   * as bearer tokens (SAML). Same lifetime, rotation, revocation and token-version rules as password sessions.
    */
-  issueExternalSessionToken(user: UserEntity, amr: 'saml'): string {
-    return this.generateToken(user, { amr });
+  async startExternalSession(user: UserEntity, amr: 'saml'): Promise<IssuedSessionTokens> {
+    return this.userSessionService.startSession(user, amr);
   }
 
-  async invalidateAllSessions(userId: string): Promise<number> {
-    return this.usersRepository.incrementTokenVersion(userId);
+  /**
+   * Bumps the token version and ends the user's sessions; `scope` decides whether app sessions (`credentials`) and
+   * personal access tokens (`all`) end too. Returns the new token version.
+   */
+  async invalidateAllSessions(
+    userId: string,
+    scope: UserSessionInvalidationScope = 'all',
+    reason: IdentityRefreshSessionRevokedReason = 'logout_all',
+  ): Promise<number> {
+    return this.userSessionService.invalidateUserSessions(userId, scope, reason);
   }
 
+  /** Invalidates the user's sessions (see {@link invalidateAllSessions}) and starts a fresh password session. */
+  private async reissuePasswordSession(
+    userId: string,
+    scope: UserSessionInvalidationScope,
+    reason: IdentityRefreshSessionRevokedReason,
+  ): Promise<IssuedSessionTokens> {
+    await this.invalidateAllSessions(userId, scope, reason);
+
+    const updatedUser = await this.usersRepository.findByIdOrThrow(userId);
+
+    return this.userSessionService.startSession(updatedUser, 'pwd');
+  }
+
+  /** Password check of authenticated actions; failures count towards the account's password lock. */
   private async assertCurrentPassword(user: UserEntity, currentPassword: string): Promise<void> {
     if (!user.passwordHash) {
       throw new BadRequestException('This account uses external authentication. Password verification is unavailable.');
     }
 
+    await this.throttle.assertNotLocked(user.id, 'password');
+
     const valid = await this.usersService.validatePassword(currentPassword, user.passwordHash);
 
     if (!valid) {
+      await this.throttle.recordFailure(user.id, 'password');
       throw new UnauthorizedException('Current password is incorrect');
     }
+
+    await this.throttle.recordSuccess(user.id, 'password');
+  }
+
+  /** Authenticator code check for enrollment / disabling (400 on failure, counted, replay-protected). */
+  private async verifyAuthenticatorCodeOrThrow(user: UserEntity, code: string): Promise<void> {
+    await this.throttle.assertNotLocked(user.id, 'second_factor');
+
+    if (!(await this.acceptTotpCode(user, code))) {
+      await this.throttle.recordFailure(user.id, 'second_factor');
+      throw new BadRequestException('Invalid authenticator code');
+    }
+
+    await this.throttle.recordSuccess(user.id, 'second_factor');
+  }
+
+  /** Valid TOTP code of a step newer than the last accepted one (the step is recorded atomically). */
+  private async acceptTotpCode(user: UserEntity, code: string): Promise<boolean> {
+    if (!user.totpSecret) {
+      return false;
+    }
+
+    const step = matchTotpCodeStep(code, user.totpSecret);
+
+    if (step === null) {
+      return false;
+    }
+
+    // `bigint` columns come back from pg as strings: compare numerically (the repository's compare-and-set is the
+    // authoritative replay check either way).
+    const lastUsedStep =
+      user.totpLastUsedStep === null || user.totpLastUsedStep === undefined ? null : Number(user.totpLastUsedStep);
+
+    if (lastUsedStep !== null && Number.isFinite(lastUsedStep) && step <= lastUsedStep) {
+      return false;
+    }
+
+    return this.usersRepository.recordTotpStep(user.id, step);
   }
 
   private async enforceLogin2fa(
@@ -563,33 +766,29 @@ export class AuthService {
       return;
     }
 
-    if (totpEnabled) {
-      if (!code) {
-        this.throwLogin2faRequired('totp', codes.required);
-      }
-
-      const valid = await verifyTotpCode(code, user.totpSecret as string);
-
-      if (!valid) {
-        this.throwLogin2faInvalid('totp', undefined, codes.invalid);
-      }
-
-      return;
-    }
+    const method: Login2faMethod = totpEnabled ? 'totp' : 'email';
 
     if (!code) {
-      await this.issueLogin2faEmailCode(user);
-      this.throwLogin2faRequired('email', codes.required);
+      if (method === 'email') {
+        await this.issueLogin2faEmailCode(user);
+      }
+
+      this.throwLogin2faRequired(method, codes.required);
     }
 
-    await this.verifyLogin2faEmailCode(user, code, codes.invalid);
+    await this.throttle.assertNotLocked(user.id, 'second_factor');
 
-    const expectedTokenHash = user.login2faEmailToken as string;
-    const consumed = await this.usersRepository.consumeLogin2faEmailToken(user.id, expectedTokenHash);
+    const accepted =
+      method === 'totp'
+        ? await this.acceptTotpCode(user, code)
+        : await this.consumeLogin2faEmailCode(user, code, codes.invalid);
 
-    if (!consumed) {
-      this.throwLogin2faInvalid('email', undefined, codes.invalid);
+    if (!accepted) {
+      await this.throttle.recordFailure(user.id, 'second_factor');
+      this.throwLogin2faInvalid(method, undefined, codes.invalid);
     }
+
+    await this.throttle.recordSuccess(user.id, 'second_factor');
   }
 
   private throwLogin2faRequired(method: Login2faMethod, errorCode: string = LOGIN_2FA_REQUIRED_CODE): never {
@@ -612,10 +811,36 @@ export class AuthService {
     });
   }
 
+  /**
+   * Emails a new login code. At most one per minute and five per hour per account: within the limit nothing is sent
+   * and the code sent before stays valid.
+   */
   private async issueLogin2faEmailCode(user: UserEntity): Promise<void> {
     if (!this.emailDispatcher) {
       throw new ServiceUnavailableException(
         'Two-factor email verification is temporarily unavailable. Please try again later.',
+      );
+    }
+
+    if (!(await this.throttle.tryReserveEmail(user.id, 'second_factor_email'))) {
+      const outstanding =
+        !!user.login2faEmailToken &&
+        !!user.login2faEmailTokenExpiresAt &&
+        user.login2faEmailTokenExpiresAt.getTime() > Date.now();
+
+      if (outstanding) {
+        // The code mailed moments ago is still valid and unused: the caller can enter it.
+        return;
+      }
+
+      // Only reached after the password (or session) was verified, so telling the caller does not leak anything.
+      throw new HttpException(
+        {
+          message: 'A verification code was sent moments ago. Please wait a minute, then sign in again for a new code.',
+          code: AUTH_THROTTLED_CODE,
+          retryAfterSeconds: SECOND_FACTOR_EMAIL_RETRY_AFTER_SECONDS,
+        },
+        HttpStatus.TOO_MANY_REQUESTS,
       );
     }
 
@@ -650,6 +875,7 @@ export class AuthService {
       });
       user.login2faEmailToken = null;
       user.login2faEmailTokenExpiresAt = null;
+      await this.throttle.releaseEmail(user.id, 'second_factor_email').catch(() => undefined);
 
       throw new ServiceUnavailableException(
         'Two-factor email verification is temporarily unavailable. Please try again later.',
@@ -657,13 +883,18 @@ export class AuthService {
     }
   }
 
-  private async verifyLogin2faEmailCode(
+  /**
+   * Checks and consumes the emailed login code (single use). False for a wrong code; an expired code throws with a
+   * hint to request a new one (not counted as a guess).
+   */
+  private async consumeLogin2faEmailCode(
     user: UserEntity,
     code: string,
     errorCode: string = LOGIN_2FA_INVALID_CODE,
-  ): Promise<void> {
+    extraSet: Partial<Pick<UserEntity, 'email2faEnabledAt'>> = {},
+  ): Promise<boolean> {
     if (!user.login2faEmailToken) {
-      this.throwLogin2faInvalid('email', undefined, errorCode);
+      return false;
     }
 
     if (!user.login2faEmailTokenExpiresAt || user.login2faEmailTokenExpiresAt < new Date()) {
@@ -674,20 +905,25 @@ export class AuthService {
       );
     }
 
-    const valid = await validateConfirmationCode(code.toUpperCase(), user.login2faEmailToken);
+    const expectedTokenHash = user.login2faEmailToken;
+    const valid = await validateConfirmationCode(code.toUpperCase(), expectedTokenHash);
 
     if (!valid) {
-      this.throwLogin2faInvalid('email', undefined, errorCode);
+      return false;
     }
+
+    return this.usersRepository.consumeLogin2faEmailToken(user.id, expectedTokenHash, extraSet);
   }
 
   private async clearTotpFields(userId: string): Promise<void> {
     await this.usersRepository.update(userId, {
       totpSecret: null,
       totpEnabledAt: null,
+      totpLastUsedStep: null,
     });
   }
 
+  /** PAT-exchanged JWT (`amr: ['pat']`). Interactive sessions use {@link UserSessionService}. */
   private generateToken(user: UserEntity, options: GenerateTokenOptions): string {
     return this.jwtService.sign(
       {
@@ -698,7 +934,7 @@ export class AuthService {
         ...(options.amr === 'pat' && options.scopes ? { scopes: options.scopes, patId: options.patId } : {}),
         tv: user.tokenVersion ?? 0,
       },
-      { expiresIn: JWT_EXPIRES_IN, jwtid: randomUUID() },
+      { expiresIn: PAT_JWT_EXPIRES_IN, jwtid: randomUUID() },
     );
   }
 }

@@ -8,14 +8,12 @@ import { storeConsoleReturnUrl } from '@forepath/identity/frontend';
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import {
   API_KEY_STORAGE_KEY,
+  appSession,
   hasMtlsCredential,
   IDENTITY_AUTH_ENVIRONMENT,
   isUsersConsoleJwtValid,
-  jwtPayloadHasPatAmr,
   OidcAuthService,
-  parseJwtPayload,
   startSamlLogin,
-  USERS_JWT_STORAGE_KEY,
   usesAppSessionJwt,
   type IdentityAuthEnvironment,
 } from '../../../../util-auth/src';
@@ -27,31 +25,30 @@ function toLogin(router: Router, requestedUrl: string) {
   return router.createUrlTree(['/login']);
 }
 
-/** True when localStorage holds a valid, non-PAT console session JWT (users / saml); clears PAT JWTs. */
-export function hasValidConsoleSessionJwt(): boolean {
-  const jwt = localStorage.getItem(USERS_JWT_STORAGE_KEY);
+/**
+ * True when there is a valid, non-PAT console session (users / saml): the in-memory access token, or - after a
+ * reload - one refreshed from the HttpOnly refresh cookie / desktop refresh token (a single attempt per page load).
+ */
+export async function hasValidConsoleSession(
+  environment: Pick<IdentityAuthEnvironment, 'apiUrl' | 'authentication' | 'tenantId'>,
+): Promise<boolean> {
+  appSession.configureFromEnvironment(environment);
 
-  if (!jwt) {
+  try {
+    return isUsersConsoleJwtValid(await appSession.getAccessToken());
+  } catch {
     return false;
   }
-
-  if (jwtPayloadHasPatAmr(parseJwtPayload(jwt))) {
-    localStorage.removeItem(USERS_JWT_STORAGE_KEY);
-
-    return false;
-  }
-
-  return isUsersConsoleJwtValid(jwt);
 }
 
 /**
  * Guard that protects routes based on authentication configuration.
  * - 'oidc': requires an OIDC session; otherwise redirects to the identity provider (returning to the requested URL)
- * - 'saml': requires a valid session JWT; otherwise starts SAML sign-in at the API (returning to the requested URL)
+ * - 'saml': requires a valid console session; otherwise starts SAML sign-in at the API (returning to the requested URL)
  * - 'api-key': allows access if an API key exists in environment or localStorage
  * - 'mtls': allows access if a valid client certificate was selected at login (IndexedDB)
- * - 'users': allows access if a valid password-session JWT exists in localStorage
- * - Personal access token JWTs (`amr` includes `pat`) are cleared and treated as logged out
+ * - 'users': allows access with a valid console session (in memory, or refreshed once after a reload)
+ * - Personal access token JWTs (`amr` includes `pat`) are treated as logged out
  * - Otherwise, redirects to /login
  */
 export const authGuard: CanActivateFn = (_route, state) => {
@@ -95,17 +92,24 @@ export const authGuard: CanActivateFn = (_route, state) => {
   }
 
   if (usesAppSessionJwt(type)) {
-    if (hasValidConsoleSessionJwt()) {
+    // The session lives in browser memory / an API cookie; the server render cannot decide.
+    if (isPlatformServer(platformId)) {
       return true;
     }
 
-    if (type === 'saml' && !isPlatformServer(platformId)) {
-      void startSamlLogin(environment.apiUrl, state.url, environment.tenantId);
+    return hasValidConsoleSession(environment).then((signedIn) => {
+      if (signedIn) {
+        return true;
+      }
 
-      return false;
-    }
+      if (type === 'saml') {
+        void startSamlLogin(environment.apiUrl, state.url, environment.tenantId);
 
-    return toLogin(router, state.url);
+        return false;
+      }
+
+      return toLogin(router, state.url);
+    });
   }
 
   // For other authentication types, redirect to login

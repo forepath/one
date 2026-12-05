@@ -326,6 +326,7 @@ describe('BillingNotificationPublisher', () => {
       ticketId: 'ticket-1',
       userId: 'admin-1',
       userEmail: 'admin@example.com',
+      authorIsStaff: true,
       body: 'Looks good',
       createdAt: new Date('2026-07-01T11:00:00.000Z'),
     });

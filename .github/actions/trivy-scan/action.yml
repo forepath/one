@@ -1,5 +1,5 @@
 name: Trivy scan
-description: Run Trivy with repo trivy.yaml, upload SARIF, and fail on CRITICAL findings.
+description: Run Trivy with repo trivy.yaml, upload SARIF, and fail on HIGH and CRITICAL findings.
 
 inputs:
   scan-type:
@@ -36,8 +36,10 @@ runs:
     - name: Resolve SARIF output path
       id: sarif-path
       shell: bash
+      env:
+        SARIF_CATEGORY: ${{ inputs.sarif-category }}
       run: |
-        echo "file=trivy-results-${{ inputs.sarif-category }}.sarif" >> "$GITHUB_OUTPUT"
+        echo "file=trivy-results-${SARIF_CATEGORY}.sarif" >> "$GITHUB_OUTPUT"
 
     # Trivy comes from our checksum-verified GitHub release install: the setup-trivy pinned by trivy-action downloads
     # from get.trivy.dev, which does not resolve (curl exit code 6).
@@ -46,7 +48,7 @@ runs:
       uses: ./.github/actions/setup-trivy
 
     - name: Run Trivy (SARIF report)
-      uses: aquasecurity/trivy-action@v0.36.0
+      uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
       with:
         scan-type: ${{ inputs.scan-type }}
         scan-ref: ${{ inputs.scan-ref }}
@@ -62,21 +64,21 @@ runs:
       id: upload-sarif
       if: inputs.upload-github-security == 'true'
       continue-on-error: true
-      uses: github/codeql-action/upload-sarif@v4
+      uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
       with:
         sarif_file: ${{ steps.sarif-path.outputs.file }}
         category: ${{ inputs.sarif-category }}
 
     - name: Upload SARIF artifact (fallback)
       if: inputs.upload-github-security == 'true' && steps.upload-sarif.outcome == 'failure'
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: trivy-sarif-${{ inputs.sarif-category }}
         path: ${{ steps.sarif-path.outputs.file }}
         retention-days: 30
 
     - name: Run Trivy (severity gate)
-      uses: aquasecurity/trivy-action@v0.36.0
+      uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
       with:
         scan-type: ${{ inputs.scan-type }}
         scan-ref: ${{ inputs.scan-ref }}

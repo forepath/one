@@ -7,8 +7,12 @@ export const LOGIN_2FA_REQUIRED_CODE = 'LOGIN_2FA_REQUIRED';
 /** Matches backend `LOGIN_2FA_INVALID_CODE` when a submitted 2FA code was wrong or expired. */
 export const LOGIN_2FA_INVALID_CODE = 'LOGIN_2FA_INVALID';
 
-/** sessionStorage key for the password while completing login 2FA. */
-export const PENDING_LOGIN_PASSWORD_STORAGE_KEY = 'identity-pending-login-password';
+/** Matches backend `STEP_UP_REQUIRED_CODE`: a sensitive action needs a recent sign-in (SAML) or the password / code. */
+export {
+  STEP_UP_2FA_INVALID_CODE,
+  STEP_UP_2FA_REQUIRED_CODE,
+  STEP_UP_REQUIRED_CODE,
+} from '@forepath/shared/shared/util-security';
 
 /** Matches backend `APP_AUTHORIZATION_2FA_REQUIRED_CODE` when approving an app needs a second factor. */
 export const APP_AUTHORIZATION_2FA_REQUIRED_CODE = 'APP_AUTHORIZATION_2FA_REQUIRED';

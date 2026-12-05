@@ -2,7 +2,13 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { isMainModule } from '@angular/ssr/node';
-import { createSsrExpressApp } from '@forepath/shared/frontend/util-express-server/ssr';
+import {
+  CLOUDFLARE_TURNSTILE_CSP_SOURCES,
+  createSsrExpressApp,
+  GOOGLE_TAG_MANAGER_CSP_SOURCES,
+  mergeCspThirdPartySources,
+  WEB_ASSEMBLY_CSP_SOURCES,
+} from '@forepath/shared/frontend/util-express-server/ssr';
 
 import bootstrap from './main.server';
 
@@ -12,6 +18,13 @@ const { app, warmStaticCache } = createSsrExpressApp({
   bootstrap,
   serverDistFolder,
   otelApplicationId: 'forepath-landingpage',
+  // index.html embeds Google Tag Manager; the contact / report forms use Cloudflare Turnstile.
+  // The project estimator compiles WebAssembly (local LLM worker).
+  cspThirdPartySources: mergeCspThirdPartySources(
+    GOOGLE_TAG_MANAGER_CSP_SOURCES,
+    CLOUDFLARE_TURNSTILE_CSP_SOURCES,
+    WEB_ASSEMBLY_CSP_SOURCES,
+  ),
 });
 
 /**

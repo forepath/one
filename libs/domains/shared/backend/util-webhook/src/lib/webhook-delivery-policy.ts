@@ -1,3 +1,4 @@
+import { isProductionLikeEnvironment } from '@forepath/shared/backend/util-security';
 import { BadRequestException } from '@nestjs/common';
 
 import type { WebhookAuthConfig, WebhookHttpMethod } from './webhook.types';
@@ -232,7 +233,8 @@ export function assertWebhookEndpointDeliveryPolicy(params: {
   auth: WebhookAuthConfig;
   subscribedEvents: string[];
 }): void {
-  if (params.auth.authType === 'query_param' && process.env.NODE_ENV === 'production') {
+  // Query-string credentials end up in proxy and server logs: only allowed in explicit development / test runs.
+  if (params.auth.authType === 'query_param' && isProductionLikeEnvironment()) {
     throw new BadRequestException('Query parameter authentication is not allowed for webhooks in production');
   }
 

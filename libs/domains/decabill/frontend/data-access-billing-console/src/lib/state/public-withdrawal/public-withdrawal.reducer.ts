@@ -23,6 +23,8 @@ import {
 export interface PublicWithdrawalState {
   step: PublicWithdrawalStep;
   requestId: string | null;
+  /** Issued by a successful code check; required by the confirm step. */
+  confirmationToken: string | null;
   resumed: boolean;
   addressee: PublicWithdrawalAddressee | null;
   addresseeLoading: boolean;
@@ -37,6 +39,7 @@ export interface PublicWithdrawalState {
 export const initialPublicWithdrawalState: PublicWithdrawalState = {
   step: 'details',
   requestId: null,
+  confirmationToken: null,
   resumed: false,
   addressee: null,
   addresseeLoading: false,
@@ -76,6 +79,7 @@ export const publicWithdrawalReducer = createReducer(
     ...state,
     loading: false,
     requestId: response.requestId,
+    confirmationToken: null,
     resumed: response.resumed,
     step: response.resumeStep,
     successMessage: response.message,
@@ -91,9 +95,10 @@ export const publicWithdrawalReducer = createReducer(
     verifying: true,
     error: null,
   })),
-  on(verifyPublicWithdrawalCodeSuccess, (state, { message }) => ({
+  on(verifyPublicWithdrawalCodeSuccess, (state, { message, confirmationToken }) => ({
     ...state,
     verifying: false,
+    confirmationToken,
     step: 'acknowledge',
     successMessage: message,
     error: null,

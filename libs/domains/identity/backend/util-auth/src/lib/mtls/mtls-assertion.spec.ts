@@ -4,6 +4,7 @@ import {
   createMtlsAssertion,
   getMtlsAssertionAlgorithm,
   MTLS_ASSERTION_MAX_LENGTH,
+  resetMtlsAssertionReplayCache,
   verifyMtlsAssertion,
 } from './mtls-assertion';
 import { MtlsVerificationError } from './mtls-certificate';
@@ -220,6 +221,57 @@ describe('mtls certificate assertions', () => {
     });
 
     expectRejected(signRaw(validHeader(), validPayload()), /revoked/, revoked);
+  });
+
+  describe('single-use assertions (MTLS_ASSERTION_SINGLE_USE)', () => {
+    let singleUse: MtlsConfig;
+
+    beforeEach(() => {
+      resetMtlsAssertionReplayCache();
+      singleUse = loadMtlsConfig({ MTLS_CA_CERT: pki.rootCa.pem, MTLS_ASSERTION_SINGLE_USE: 'true' });
+    });
+
+    it('accepts an assertion once and rejects its replay', () => {
+      const token = createMtlsAssertion({ certificateChain: pki.client.pem, privateKey: pki.client.privateKey, now });
+
+      expect(verifyMtlsAssertion(token, singleUse, now).commonName).toBe('api-client');
+      expectRejected(token, /already used/, singleUse);
+    });
+
+    it('accepts the replay again once the assertion lifetime is over (cache entry expired)', () => {
+      const token = createMtlsAssertion({ certificateChain: pki.client.pem, privateKey: pki.client.privateKey, now });
+
+      verifyMtlsAssertion(token, singleUse, now);
+
+      // Long after expiry the assertion itself is rejected as expired, not as replay.
+      const later = new Date(now.getTime() + 10 * 60 * 1000);
+
+      expect(() => verifyMtlsAssertion(token, singleUse, later)).toThrow(/expired/);
+    });
+
+    it('requires a jti', () => {
+      const withoutJti: Record<string, unknown> = validPayload();
+
+      delete withoutJti.jti;
+
+      expectRejected(signRaw(validHeader(), withoutJti), /must carry a jti/, singleUse);
+    });
+
+    it('does not burn the id of a rejected assertion', () => {
+      const attackerKey = generateKeyPairSync('ec', { namedCurve: 'prime256v1' }).privateKey;
+      const forged = signRaw(validHeader(), validPayload(), attackerKey);
+      const genuine = signRaw(validHeader(), validPayload());
+
+      expectRejected(forged, /invalid assertion signature/, singleUse);
+      expect(verifyMtlsAssertion(genuine, singleUse, now).commonName).toBe('api-client');
+    });
+
+    it('lets the same assertion through repeatedly when single use is off (browser consoles reuse assertions)', () => {
+      const token = createMtlsAssertion({ certificateChain: pki.client.pem, privateKey: pki.client.privateKey, now });
+
+      expect(verifyMtlsAssertion(token, config, now).commonName).toBe('api-client');
+      expect(verifyMtlsAssertion(token, config, now).commonName).toBe('api-client');
+    });
   });
 
   it('createMtlsAssertion requires a certificate and sets the default lifetime', () => {

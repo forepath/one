@@ -92,6 +92,12 @@ export interface PrepareForUserOptions {
   throwOnUnavailable?: boolean;
   /** Optional line description override (offer plan_template lines). */
   lineDescription?: string;
+  /**
+   * Offers only: admins may put deactivated plans into an offer on purpose (the offer editor lists every plan, e.g.
+   * retired or private plans for a single customer). Self-service orders and backorder retries leave this unset and
+   * get a 400 for a deactivated plan.
+   */
+  allowInactivePlan?: boolean;
 }
 
 @Injectable()
@@ -207,6 +213,10 @@ export class SubscriptionOrderPreparationService {
     }
 
     const plan = await this.servicePlansRepository.findByIdOrThrow(dto.planId);
+
+    if (!plan.isActive && options?.allowInactivePlan !== true) {
+      throw new BadRequestException('This plan is no longer available for ordering');
+    }
 
     if (!plan.serviceTypeId) {
       return this.prepareBillingOnlyPlan(userId, plan, dto, options?.lineDescription);

@@ -136,11 +136,13 @@ describe('PublicWithdrawalEffects', () => {
     it('should return verifyPublicWithdrawalCodeSuccess', (done) => {
       actions$ = of(verifyPublicWithdrawalCode({ dto }));
       publicWithdrawalService.verifyCode.mockReturnValue(
-        of({ resumeStep: 'acknowledge' as const, message: 'Verified' }),
+        of({ resumeStep: 'acknowledge' as const, confirmationToken: 'token-1', message: 'Verified' }),
       );
 
       verifyPublicWithdrawalCode$(actions$, publicWithdrawalService).subscribe((result) => {
-        expect(result).toEqual(verifyPublicWithdrawalCodeSuccess({ message: 'Verified' }));
+        expect(result).toEqual(
+          verifyPublicWithdrawalCodeSuccess({ message: 'Verified', confirmationToken: 'token-1' }),
+        );
         done();
       });
     });
@@ -157,7 +159,7 @@ describe('PublicWithdrawalEffects', () => {
   });
 
   describe('confirmPublicWithdrawal$', () => {
-    const dto = { requestId: 'req-1', acknowledgeWithdrawal: true as const };
+    const dto = { requestId: 'req-1', acknowledgeWithdrawal: true as const, confirmationToken: 'token-1' };
 
     it('should return confirmPublicWithdrawalSuccess', (done) => {
       const response = { message: 'Withdrawal submitted' };

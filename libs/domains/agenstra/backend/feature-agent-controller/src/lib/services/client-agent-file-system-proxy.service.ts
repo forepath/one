@@ -19,6 +19,7 @@ import { ClientsRepository } from '../repositories/clients.repository';
 import { getClientEndpointTlsPolicy, validateClientEndpointWithDnsOrThrow } from '../utils/client-endpoint-security';
 import { createClientMtlsAuthorizationHeader } from '../utils/client-mtls-authorization';
 import { buildClientProxyRequestHeaders } from '../utils/client-proxy-request-headers';
+import { describeUpstreamFailure } from '../utils/upstream-error-log.utils';
 
 import { ClientsService } from './clients.service';
 
@@ -312,7 +313,9 @@ export class ClientAgentFileSystemProxyService {
       if (axiosError.response) {
         const errorMessage = this.extractErrorMessage(axiosError.response.data, axiosError.response.headers);
 
-        this.logger.error(`Request to ${baseUrl}${config.url || ''} failed: ${errorMessage}`, axiosError.response.data);
+        this.logger.error(
+          describeUpstreamFailure(`${baseUrl}${config.url || ''}`, axiosError.response.status, errorMessage),
+        );
         this.throwForStatus(axiosError.response.status, errorMessage);
       } else if (axiosError.request) {
         this.logger.error(`No response received from ${baseUrl}${config.url || ''}: ${axiosError.message}`);

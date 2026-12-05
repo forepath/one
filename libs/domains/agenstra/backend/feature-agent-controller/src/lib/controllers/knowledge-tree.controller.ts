@@ -15,7 +15,9 @@ import {
   Query,
   Req,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 
+import { UPLOAD_THROTTLE } from '../constants/route-throttles.constants';
 import {
   CreateKnowledgeNodeDto,
   CreateKnowledgeRelationDto,
@@ -70,6 +72,7 @@ export class KnowledgeTreeController {
 
   @RequireScopes('knowledge:write')
   @Post('upload')
+  @Throttle(UPLOAD_THROTTLE)
   @HttpCode(HttpStatus.CREATED)
   async uploadTextFiles(@Body() dto: UploadKnowledgeTextDto, @Req() req?: RequestWithUser) {
     return await this.knowledgeTreeService.uploadTextFiles(dto, req);

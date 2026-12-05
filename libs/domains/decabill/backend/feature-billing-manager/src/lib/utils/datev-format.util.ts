@@ -1,3 +1,4 @@
+import { neutralizeSpreadsheetFormula } from '@forepath/shared/shared/util-security';
 import * as iconv from 'iconv-lite';
 
 const LINE_ENDING = '\r\n';
@@ -160,6 +161,25 @@ export function joinDatevLines(lines: string[]): string {
 
 export function encodeDatevCsv(content: string): Buffer {
   return iconv.encode(content, 'win1252');
+}
+
+/**
+ * Free-text DATEV cell (names, addresses, Buchungstext, account labels): neutralizes spreadsheet formulas (leading
+ * `=`, `+`, `-`, `@`, tab, CR get an apostrophe) because the CSV files are also opened in Excel / LibreOffice. DATEV
+ * imports the apostrophe as part of the text. Never use for amounts, account numbers, dates or Belegfeld 1.
+ */
+export function datevFreeText(value: string | null | undefined, maxLength?: number): string {
+  // Sanitize first: control characters are stripped on output, so they must not hide a leading formula character.
+  const text = neutralizeSpreadsheetFormula(sanitizeDatevText(value ?? ''));
+
+  return maxLength === undefined ? text : truncateDatevText(text, maxLength);
+}
+
+/** Phone numbers keep a leading `+` (`+49 ...`); anything that is not a plain phone number is treated as free text. */
+export function datevPhone(value: string | null | undefined): string {
+  const text = value ?? '';
+
+  return /^\+?[\d\s()./-]*$/.test(text) ? text : datevFreeText(text);
 }
 
 export function truncateDatevText(value: string, maxLength: number): string {

@@ -85,6 +85,19 @@ export class SubscriptionItemEntity {
   })
   sshPrivateKey?: string;
 
+  /**
+   * SHA-256 fingerprint (`SHA256:<base64>`) of the server's SSH host key, pinned on the first successful connection
+   * (trust on first use) and verified on every later one; encrypted at rest. Cleared when the item gets a new server
+   * and by the admin reset (`POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/actions/reset-ssh-host-key`).
+   */
+  @Column({
+    type: 'text',
+    nullable: true,
+    name: 'ssh_host_key_fingerprint',
+    transformer: createAes256GcmTransformer(),
+  })
+  sshHostKeyFingerprint?: string | null;
+
   /** Set when the customer successfully reveals the SSH private key (one-time). */
   @Column({ type: 'timestamptz', nullable: true, name: 'ssh_access_granted_at' })
   sshAccessGrantedAt?: Date;

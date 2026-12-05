@@ -140,10 +140,18 @@ export class MermaidDiagramComponent implements AfterViewInit, OnDestroy {
             Failed to render diagram. Please check the syntax.
             <details class="mt-2">
               <summary class="small">Error details</summary>
-              <pre class="small mt-2">${error instanceof Error ? error.message : String(error)}</pre>
+              <pre class="small mt-2"></pre>
             </details>
           </div>
         `;
+
+        // The error message may echo diagram source: set it as text, never as HTML.
+        const details = this.mermaidContainer.nativeElement.querySelector('pre');
+
+        if (details) {
+          details.textContent = error instanceof Error ? error.message : String(error);
+        }
+
         this.cdr.detectChanges();
       }
     }
@@ -182,7 +190,9 @@ export class MermaidDiagramComponent implements AfterViewInit, OnDestroy {
     mermaid.initialize({
       startOnLoad: false,
       theme: this.themeService.isDarkMode() ? 'dark' : 'default',
-      securityLevel: 'loose',
+      // 'strict': labels are sanitized (DOMPurify keeps <br/>) and click callbacks are disabled; no docs diagram uses
+      // click handlers, so 'loose' (raw HTML labels + click) is not needed.
+      securityLevel: 'strict',
       flowchart: {
         useMaxWidth: true,
         htmlLabels: true,

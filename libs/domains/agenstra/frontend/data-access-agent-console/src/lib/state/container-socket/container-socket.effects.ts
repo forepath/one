@@ -185,7 +185,6 @@ export const connectSocket$ = createEffect(
             // in the handshake packet and works with WebSocket transport.
             socketInstance = io(websocketUrl, {
               transports: ['websocket'],
-              rejectUnauthorized: false,
               reconnection: true,
               reconnectionAttempts: 5,
               reconnectionDelay: 1000,

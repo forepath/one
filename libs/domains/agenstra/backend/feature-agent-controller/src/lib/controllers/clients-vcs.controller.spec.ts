@@ -10,8 +10,10 @@ import {
   UnstageFilesDto,
 } from '@forepath/agenstra/backend/feature-agent-manager';
 import { ClientUsersRepository } from '@forepath/identity/backend';
-import { ForbiddenException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
 
 import { ClientsRepository } from '../repositories/clients.repository';
 import { ClientAgentVcsProxyService } from '../services/client-agent-vcs-proxy.service';
@@ -300,6 +302,32 @@ describe('ClientsVcsController', () => {
       await controller.deleteBranch('client-uuid', 'agent-uuid', 'feature-branch', mockReq);
 
       expect(proxyService.deleteBranch).toHaveBeenCalledWith('client-uuid', 'agent-uuid', 'feature-branch');
+    });
+  });
+
+  describe('branch path parameters', () => {
+    it.each(['--upload-pack=evil', '-D', '../main', 'a..b', 'feature/', 'bad name'])(
+      'rejects unsafe branch %p before proxying',
+      async (branch) => {
+        const mockReq = { apiKeyAuthenticated: true } as any;
+
+        await expect(controller.switchBranch('client-uuid', 'agent-uuid', branch, mockReq)).rejects.toThrow(
+          BadRequestException,
+        );
+        await expect(controller.deleteBranch('client-uuid', 'agent-uuid', branch, mockReq)).rejects.toThrow(
+          BadRequestException,
+        );
+        expect(proxyService.switchBranch).not.toHaveBeenCalled();
+        expect(proxyService.deleteBranch).not.toHaveBeenCalled();
+      },
+    );
+
+    it('rejects unsafe refs in proxied DTOs (validation shared with the agent-manager)', async () => {
+      const rebaseErrors = await validate(plainToInstance(RebaseDto, { branch: '--onto=x' }));
+      const branchErrors = await validate(plainToInstance(CreateBranchDto, { name: 'x', baseBranch: 'a..b' }));
+
+      expect(rebaseErrors).not.toHaveLength(0);
+      expect(branchErrors).not.toHaveLength(0);
     });
   });
 

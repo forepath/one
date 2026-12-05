@@ -39,6 +39,8 @@ export interface PersonalAccessTokensState {
   scopesLoading: boolean;
   scopesError: string | null;
   lastCreatedPlaintext: string | null;
+  /** The last create failed with `STEP_UP_REQUIRED` (sign in again before creating tokens). */
+  stepUpRequired: boolean;
 }
 
 export const initialPersonalAccessTokensState: PersonalAccessTokensState = {
@@ -51,6 +53,7 @@ export const initialPersonalAccessTokensState: PersonalAccessTokensState = {
   scopesLoading: false,
   scopesError: null,
   lastCreatedPlaintext: null,
+  stepUpRequired: false,
 };
 
 export const personalAccessTokensReducer = createReducer(
@@ -91,6 +94,7 @@ export const personalAccessTokensReducer = createReducer(
     ...state,
     saving: true,
     error: null,
+    stepUpRequired: false,
   })),
   on(createPersonalAccessTokenSuccess, (state, { token }) => {
     const { token: plaintext, ...listItem } = token;
@@ -103,10 +107,11 @@ export const personalAccessTokensReducer = createReducer(
       error: null,
     };
   }),
-  on(createPersonalAccessTokenFailure, (state, { error }) => ({
+  on(createPersonalAccessTokenFailure, (state, { error, stepUpRequired }) => ({
     ...state,
     saving: false,
     error,
+    stepUpRequired: stepUpRequired === true,
   })),
   on(updatePersonalAccessToken, (state) => ({
     ...state,
@@ -143,6 +148,7 @@ export const personalAccessTokensReducer = createReducer(
   on(clearCreatedPersonalAccessTokenPlaintext, (state) => ({
     ...state,
     lastCreatedPlaintext: null,
+    stepUpRequired: false,
   })),
   on(clearPersonalAccessTokensError, (state) => ({
     ...state,

@@ -19,7 +19,7 @@ import {
 } from '../constants/saml.constants';
 import { ExternalAuthStatesRepository } from '../repositories/external-auth-states.repository';
 import { UsersRepository } from '../repositories/users.repository';
-import { AuthService } from '../services/auth.service';
+import { AuthService, type SessionLoginResult } from '../services/auth.service';
 import { ExternalIdentityService } from '../services/external-identity.service';
 import { generateAppCredential, verifyPkceS256 } from '../utils/identity-app.utils';
 
@@ -80,7 +80,8 @@ function firstString(value: unknown): string | undefined {
  * SAML 2.0 service provider (`AUTHENTICATION_METHOD=saml`).
  *
  * Flow: console → `GET /auth/saml/login` (PKCE challenge) → IdP → `POST /auth/saml/acs` → console callback with a
- * one-time code → `POST /auth/saml/token` (code + verifier) → app session JWT (`amr: ['saml']`).
+ * one-time code → `POST /auth/saml/token` (code + verifier) → console session (`amr: ['saml']`): short-lived access JWT
+ * plus rotating refresh token (cookie or body transport, see `POST /auth/refresh`).
  *
  * Security properties:
  * - Signed assertions/responses only (node-saml), exact audience (SP entity id), optional IdP issuer pinning.
@@ -163,8 +164,8 @@ export class SamlAuthService {
     return callbackUrl.toString();
   }
 
-  /** Redeems a one-time login code for a console session JWT. */
-  async exchangeCode(code: unknown, codeVerifier: unknown): Promise<{ access_token: string }> {
+  /** Redeems a one-time login code for a console session (access JWT + refresh session). */
+  async exchangeCode(code: unknown, codeVerifier: unknown): Promise<SessionLoginResult> {
     if (
       typeof code !== 'string' ||
       !code.startsWith(SAML_LOGIN_CODE_PREFIX) ||
@@ -190,7 +191,10 @@ export class SamlAuthService {
       throw new UnauthorizedException('This account is locked. Please contact an administrator.');
     }
 
-    return { access_token: this.authService.issueExternalSessionToken(user, SAML_SESSION_AMR) };
+    return {
+      user: { id: user.id, email: user.email, role: user.role },
+      session: await this.authService.startExternalSession(user, SAML_SESSION_AMR),
+    };
   }
 
   /** SP metadata for configuring the IdP. */

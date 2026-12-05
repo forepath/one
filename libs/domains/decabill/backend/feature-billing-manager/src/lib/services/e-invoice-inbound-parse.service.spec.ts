@@ -1,6 +1,14 @@
+import { deflateSync } from 'zlib';
+
+import { BadRequestException } from '@nestjs/common';
 import { PDFDocument } from 'pdf-lib';
 
-import { EInvoiceInboundParseService } from './e-invoice-inbound-parse.service';
+import {
+  E_INVOICE_PARSE_MAX_EMBEDDED_STREAMS,
+  E_INVOICE_PARSE_MAX_INFLATED_BYTES,
+  E_INVOICE_PARSE_MAX_INPUT_BYTES,
+  EInvoiceInboundParseService,
+} from './e-invoice-inbound-parse.service';
 
 describe('EInvoiceInboundParseService', () => {
   const service = new EInvoiceInboundParseService();
@@ -70,6 +78,59 @@ describe('EInvoiceInboundParseService', () => {
     expect(result.issueDate).toBe('2026-01-15');
     expect(result.lineItems).toHaveLength(1);
     expect(result.lineItems[0]?.description).toBe('Hosting');
+  });
+
+  it('rejects documents above the input size cap', async () => {
+    await expect(
+      service.parseDocument(Buffer.alloc(E_INVOICE_PARSE_MAX_INPUT_BYTES + 1), 'application/pdf'),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('skips an embedded file that inflates beyond the output cap (decompression bomb)', async () => {
+    const pdf = await PDFDocument.create();
+
+    pdf.addPage();
+    pdf.context.register(
+      pdf.context.stream(deflateSync(Buffer.alloc(E_INVOICE_PARSE_MAX_INFLATED_BYTES + 1024)), {
+        Type: 'EmbeddedFile',
+        Filter: 'FlateDecode',
+      }),
+    );
+
+    const bytes = Buffer.from(await pdf.save({ useObjectStreams: false }));
+    const result = await service.parseDocument(bytes, 'application/pdf');
+
+    expect(result.lineItems).toEqual([]);
+    expect(result.warnings).toContain('Skipped an embedded file that could not be decompressed within the size limit');
+  });
+
+  it('skips embedded files with filters other than FlateDecode', async () => {
+    const pdf = await PDFDocument.create();
+
+    pdf.addPage();
+    pdf.context.register(
+      pdf.context.stream(Buffer.from('not decoded', 'utf8'), { Type: 'EmbeddedFile', Filter: 'LZWDecode' }),
+    );
+
+    const bytes = Buffer.from(await pdf.save({ useObjectStreams: false }));
+    const result = await service.parseDocument(bytes, 'application/pdf');
+
+    expect(result.warnings).toContain('No embedded ZUGFeRD/Factur-X XML found in PDF');
+  });
+
+  it('stops after the maximum number of embedded files', async () => {
+    const pdf = await PDFDocument.create();
+
+    pdf.addPage();
+
+    for (let i = 0; i <= E_INVOICE_PARSE_MAX_EMBEDDED_STREAMS; i++) {
+      pdf.context.register(pdf.context.stream(Buffer.from(`note ${i}`, 'utf8'), { Type: 'EmbeddedFile' }));
+    }
+
+    const bytes = Buffer.from(await pdf.save({ useObjectStreams: false }));
+    const result = await service.parseDocument(bytes, 'application/pdf');
+
+    expect(result.warnings).toContain('Too many embedded files in PDF; only the first ones were checked');
   });
 
   it('warns when a PDF has no e-invoice attachment', async () => {

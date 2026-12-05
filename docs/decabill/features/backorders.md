@@ -10,12 +10,13 @@ Requested configuration is stored as an encrypted snapshot at rest (AES-256-GCM)
 
 ## Backorder Statuses
 
-| Status      | Description                           |
-| ----------- | ------------------------------------- |
-| `pending`   | Waiting for retry                     |
-| `retrying`  | Last attempt failed; will retry later |
-| `fulfilled` | Successfully provisioned              |
-| `canceled`  | User or operator canceled             |
+| Status       | Description                                                                     |
+| ------------ | ------------------------------------------------------------------------------- |
+| `pending`    | Waiting for retry                                                               |
+| `retrying`   | Last attempt failed or customer retry queued; will retry                        |
+| `fulfilling` | Claimed by a retry that is creating the subscription and provisioning right now |
+| `fulfilled`  | Successfully provisioned                                                        |
+| `canceled`   | User or operator canceled                                                       |
 
 ## Creating Backorders
 
@@ -66,6 +67,8 @@ sequenceDiagram
 
 Fulfillment follows the same hostname reservation, provisioning, and DNS A record steps as immediate orders. See [Server Provisioning](./server-provisioning.md).
 
+**Atomic claim.** Every retry first claims the backorder in one conditional update (`pending` / `retrying` → `fulfilling`). Only one caller wins; a concurrent retry (job unit, customer retry, admin retry) skips it, so a backorder never creates two subscriptions or servers. A failed attempt (exception) releases the claim back to its previous status; an unavailable configuration sets `retrying`, a successful one `fulfilled`. A backorder whose plan was deactivated stays open (`retrying`, failure reason "This plan is no longer available for ordering") until an admin fulfils or cancels it. A process crash during fulfilment leaves the backorder in `fulfilling`; check it and the subscription it may have created before resetting it manually.
+
 ## User API
 
 | Method | Path                      | Purpose                |
@@ -74,7 +77,9 @@ Fulfillment follows the same hostname reservation, provisioning, and DNS A recor
 | POST   | `/backorders/{id}/retry`  | Manual retry           |
 | POST   | `/backorders/{id}/cancel` | Cancel backorder       |
 
-Manual retry runs the same availability and provisioning path as the scheduler.
+**Customer retry** (`POST /backorders/{id}/retry` on an own backorder) runs the order checks of a new order first (dunning order block `403`, any suspended service of the customer `403`, plan no longer active `400`), marks the backorder `retrying` and queues the backorder retry job (`backorder-retry.unit`, job id `backorder-retry.<tenant>.<backorderId>`, shared with the scheduler so a backorder is queued once). The response is the backorder in `retrying`; the job fulfils it in the background. A backorder that is being fulfilled answers `409`, other statuses `400`.
+
+**Admin / manager retry** (any backorder) fulfils inline as before, also for deactivated plans, and goes through the same atomic claim.
 
 ## Customer Geography on Retry
 

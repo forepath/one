@@ -2,21 +2,41 @@ import { createHmac, timingSafeEqual } from 'crypto';
 
 export interface WebhookSignatureParts {
   timestamp: number;
+  /** First `v1` signature of the header. */
   signature: string;
+  /** Every `v1` signature of the header (several while a signing-secret rotation overlap is active). */
+  signatures: string[];
 }
 
+function hmacHex(secret: string, timestamp: number, payload: string): string {
+  return createHmac('sha256', secret).update(`${timestamp}.${payload}`, 'utf8').digest('hex');
+}
+
+/**
+ * `Forepath-Signature` header: `t=<unix seconds>,v1=<hex hmac-sha256(secret, "<t>.<body>")>`. During a signing-secret
+ * rotation the header carries one `v1` per active secret (newest first), so receivers can switch secrets at any time
+ * within the overlap window (the same scheme Stripe uses).
+ */
 export class WebhookSignatureService {
   sign(payload: string, secret: string, timestamp = Math.floor(Date.now() / 1000)): string {
-    const signedPayload = `${timestamp}.${payload}`;
-    const digest = createHmac('sha256', secret).update(signedPayload, 'utf8').digest('hex');
+    return this.signWithSecrets(payload, [secret], timestamp);
+  }
 
-    return `t=${timestamp},v1=${digest}`;
+  /** Signs with every given secret (duplicates and empty values are skipped); the first secret is the current one. */
+  signWithSecrets(payload: string, secrets: string[], timestamp = Math.floor(Date.now() / 1000)): string {
+    const unique = [...new Set(secrets.filter((secret) => typeof secret === 'string' && secret.length > 0))];
+
+    if (unique.length === 0) {
+      throw new Error('At least one webhook signing secret is required');
+    }
+
+    return [`t=${timestamp}`, ...unique.map((secret) => `v1=${hmacHex(secret, timestamp, payload)}`)].join(',');
   }
 
   parse(header: string): WebhookSignatureParts | null {
     const parts = header.split(',').map((part) => part.trim());
     let timestamp: number | undefined;
-    let signature: string | undefined;
+    const signatures: string[] = [];
 
     for (const part of parts) {
       const [key, value] = part.split('=');
@@ -25,18 +45,19 @@ export class WebhookSignatureService {
         timestamp = Number.parseInt(value ?? '', 10);
       }
 
-      if (key === 'v1') {
-        signature = value;
+      if (key === 'v1' && value) {
+        signatures.push(value);
       }
     }
 
-    if (!timestamp || !signature) {
+    if (!timestamp || signatures.length === 0) {
       return null;
     }
 
-    return { timestamp, signature };
+    return { timestamp, signature: signatures[0], signatures };
   }
 
+  /** `true` when any `v1` signature of the header matches `secret` and the timestamp is within the tolerance. */
   verify(payload: string, secret: string, header: string, toleranceSeconds = 300): boolean {
     const parsed = this.parse(header);
 
@@ -50,13 +71,12 @@ export class WebhookSignatureService {
       return false;
     }
 
-    const expected = createHmac('sha256', secret).update(`${parsed.timestamp}.${payload}`, 'utf8').digest('hex');
-    const actual = parsed.signature;
+    const expected = Buffer.from(hmacHex(secret, parsed.timestamp, payload), 'utf8');
 
-    if (expected.length !== actual.length) {
-      return false;
-    }
+    return parsed.signatures.some((candidate) => {
+      const actual = Buffer.from(candidate, 'utf8');
 
-    return timingSafeEqual(Buffer.from(expected, 'utf8'), Buffer.from(actual, 'utf8'));
+      return actual.length === expected.length && timingSafeEqual(actual, expected);
+    });
   }
 }

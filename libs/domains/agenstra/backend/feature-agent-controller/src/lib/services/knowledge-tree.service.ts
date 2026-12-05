@@ -61,6 +61,7 @@ import {
   type ContentPrincipal,
   isAgentContentWriter,
 } from '../utils/agent-content-writer.utils';
+import { boundedPageLimit, boundedPageOffset } from '../utils/pagination.utils';
 
 import { KnowledgeEmbeddingIndexService } from './embeddings/knowledge-embedding-index.service';
 import { ExternalImportSyncMarkerService } from './external-import-sync-marker.service';
@@ -1065,8 +1066,8 @@ export class KnowledgeTreeService {
     const rows = await this.knowledgePageActivityRepo.find({
       where: { pageId },
       order: { occurredAt: 'DESC' },
-      take: limit,
-      skip: offset,
+      take: boundedPageLimit(limit, 50),
+      skip: boundedPageOffset(offset),
     });
 
     return Promise.all(rows.map((row) => this.mapPageActivity(row)));

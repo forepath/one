@@ -93,6 +93,7 @@ describe('EmailService', () => {
           port: 587,
           secure: false,
           ignoreTLS: true,
+          requireTLS: false,
         }),
       );
       expect(mockCreateTransport).not.toHaveBeenCalledWith(expect.objectContaining({ auth: expect.anything() }));
@@ -225,6 +226,7 @@ describe('EmailService', () => {
           port: 465,
           secure: true,
           ignoreTLS: false,
+          requireTLS: false,
           auth: { user: 'smtp-user', pass: 'smtp-secret' },
         }),
       );
@@ -238,6 +240,52 @@ describe('EmailService', () => {
       });
 
       expect(result).toBe(true);
+    });
+  });
+
+  describe('TLS policy', () => {
+    beforeEach(() => {
+      process.env = { ...originalEnv };
+    });
+
+    it('requires STARTTLS for authenticated SMTP on submission ports', () => {
+      process.env.SMTP_HOST = 'smtp.example.com';
+      process.env.SMTP_PORT = '587';
+      process.env.SMTP_USER = 'smtp-user';
+      process.env.SMTP_PASSWORD = 'smtp-secret';
+
+      new EmailService();
+
+      expect(mockCreateTransport).toHaveBeenCalledWith(
+        expect.objectContaining({ port: 587, secure: false, requireTLS: true, ignoreTLS: false }),
+      );
+    });
+
+    it('does not skip TLS for unauthenticated relays outside development / test', () => {
+      process.env.SMTP_HOST = 'relay.internal';
+      process.env.SMTP_PORT = '25';
+      delete process.env.SMTP_USER;
+      delete process.env.SMTP_PASSWORD;
+      process.env.NODE_ENV = 'production';
+
+      new EmailService();
+
+      expect(mockCreateTransport).toHaveBeenCalledWith(
+        expect.objectContaining({ port: 25, ignoreTLS: false, requireTLS: false }),
+      );
+    });
+
+    it('treats an unset NODE_ENV as production for unauthenticated relays', () => {
+      process.env.SMTP_HOST = 'relay.internal';
+      process.env.SMTP_PORT = '25';
+      delete process.env.SMTP_USER;
+      delete process.env.SMTP_PASSWORD;
+      delete process.env.NODE_ENV;
+      delete process.env.JEST_WORKER_ID;
+
+      new EmailService();
+
+      expect(mockCreateTransport).toHaveBeenCalledWith(expect.objectContaining({ ignoreTLS: false }));
     });
   });
 

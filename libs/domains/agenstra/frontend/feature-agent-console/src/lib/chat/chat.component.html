@@ -2583,6 +2583,12 @@
   (closed)="cancelUpdateClient()"
 >
   <form #updateClientForm="ngForm" (ngSubmit)="onSubmitUpdateClient()">
+    @if ((editingClientOriginal()?.sharedManagerWorkspaceCount ?? 0) > 0) {
+      <fpc-alert class="d-block mb-3" variant="warning" i18n="@@featureChat-sharedManagerWarning">
+        This workspace's agent manager also hosts other workspaces. Environments on one agent manager can read the files
+        of every environment it hosts, across workspaces. Use a separate agent manager for each trust domain.
+      </fpc-alert>
+    }
     <fpc-form-field forId="updateClientName" label="Name" required>
       <fpc-form-control
         controlId="updateClientName"
@@ -2633,6 +2639,14 @@
         <option value="mtls">mTLS (client certificate)</option>
       </fpc-form-control>
     </fpc-form-field>
+
+    <!-- Stored credentials are never sent to a changed endpoint / issuer: they must be entered again -->
+    @if (editingClientCredentialsRequired()) {
+      <fpc-alert class="d-block mb-3" variant="info" i18n="@@featureChat-updateWorkspaceCredentialsRequired">
+        The endpoint, authentication type or OIDC issuer changed. Enter the credentials again; stored credentials are
+        never sent to a new endpoint.
+      </fpc-alert>
+    }
 
     <!-- mTLS fields (shown when authenticationType is 'mtls'): select both files to replace the certificate -->
     @if (editingClient().authenticationType === 'mtls') {
@@ -2795,7 +2809,7 @@
         variant="primary"
         type="submit"
         [loading]="(clientsUpdating$ | async) === true"
-        [disabled]="!updateClientForm.valid || (clientsUpdating$ | async) === true"
+        [disabled]="!updateClientForm.valid || editingClientCredentialsMissing() || (clientsUpdating$ | async) === true"
       >
         <span i18n="@@featureChat-updateWorkspace">Save</span>
       </fpc-button>

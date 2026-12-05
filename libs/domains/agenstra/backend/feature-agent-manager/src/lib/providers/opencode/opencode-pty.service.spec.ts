@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { OpenCodeClientFactory } from './opencode-client.factory';
@@ -141,6 +141,8 @@ describe('OpenCodePtyService', () => {
     );
 
     expect(JSON.parse(String(createCall?.[1]?.body))).toEqual({ title: 'Agenstra console', command: 'bash' });
+    // Every non-streaming OpenCode request is bounded by a timeout.
+    expect(fetchMock.mock.calls.every(([, init]) => init?.signal instanceof AbortSignal)).toBe(true);
 
     sockets[0]?.emit('message', { data: 'hello' });
 
@@ -315,5 +317,16 @@ describe('OpenCodePtyService', () => {
 
     expect(onClosed).toHaveBeenCalledTimes(1);
     expect(service.hasSession('sess-once')).toBe(false);
+  });
+
+  it('refuses to hand an existing session id to another environment', async () => {
+    mockFetchSequence();
+
+    await service.open('agent-1', 'container-1', 'sock-1:sess', {}, { onOutput: jest.fn(), onClosed: jest.fn() });
+
+    await expect(
+      service.open('agent-2', 'container-2', 'sock-1:sess', {}, { onOutput: jest.fn(), onClosed: jest.fn() }),
+    ).rejects.toThrow(BadRequestException);
+    expect(service.hasSession('sock-1:sess')).toBe(true);
   });
 });

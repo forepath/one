@@ -1,0 +1,83 @@
+# Trivy reviewed ignore list (referenced from trivy.yaml via `ignorefile`). Used by CI, the pre-commit hook and local
+# runs: trivy fs . --config trivy.yaml --quiet
+#
+# Rules for every entry:
+#   - Prefer fixing: upgrade the dependency or base image, or change the Dockerfile. Only add what cannot be fixed now.
+#   - Scope it: `paths` (misconfigurations, secrets) or `purls` / `paths` (vulnerabilities); never a bare global ID.
+#   - `statement`: why it is accepted, the compensating control, and the accepted-risk ID (AR-xxx / DR-xxx) if any.
+#   - `expired_at`: review date (at most 6 months ahead). Expired entries stop matching and fail the gate again.
+#   - Unfixed CVEs are already ignored (`vulnerability.ignore-unfixed: true`); do not add them here.
+# Trivy has used both the `DS-0002` and the `AVD-DS-0002` form for Dockerfile check IDs, so both are listed.
+
+vulnerabilities: []
+
+secrets: []
+
+misconfigurations:
+  - id: DS-0002
+    paths:
+      - apps/agenstra/backend-agent-controller/Dockerfile.api
+      - apps/agenstra/backend-agent-manager/Dockerfile.api
+    statement: >-
+      Image starts as root on purpose: the entrypoint aligns the `docker` group with the GID of the mounted
+      /var/run/docker.sock (groupmod/usermod need root) and then drops to the unprivileged `agenstra` user via
+      `runuser` + `sg docker` before Node.js starts. No application code runs as root.
+    expired_at: 2027-06-30
+  - id: AVD-DS-0002
+    paths:
+      - apps/agenstra/backend-agent-controller/Dockerfile.api
+      - apps/agenstra/backend-agent-manager/Dockerfile.api
+    statement: Same as DS-0002 above (docker.sock GID sync, then runuser to `agenstra`).
+    expired_at: 2027-06-30
+  - id: DS-0002
+    paths:
+      - apps/decabill/backend-billing-manager/Dockerfile.api
+    statement: >-
+      Image starts as root on purpose: the entrypoint creates and chowns the file storage tree under
+      FILE_STORAGE_ROOT (bind mounts / volumes arrive root-owned) and the provider plugin directory, then runs
+      `install-provider-plugins.js` and `main.js` as the unprivileged `decabill` user via `runuser`.
+    expired_at: 2027-06-30
+  - id: AVD-DS-0002
+    paths:
+      - apps/decabill/backend-billing-manager/Dockerfile.api
+    statement: Same as DS-0002 above (storage chown, then runuser to `decabill`).
+    expired_at: 2027-06-30
+  - id: DS-0002
+    paths:
+      - apps/agenstra/backend-agent-manager/Dockerfile.worker
+    statement: >-
+      Agent worker image starts as root on purpose: the entrypoint chowns the bind-mounted /app workspace and
+      prepares the desktop session, then starts the desktop, opencode and all agent processes as the unprivileged
+      `agenstra` user. The container runs isolated per agent behind the egress guard.
+    expired_at: 2027-06-30
+  - id: AVD-DS-0002
+    paths:
+      - apps/agenstra/backend-agent-manager/Dockerfile.worker
+    statement: Same as DS-0002 above (workspace chown, then agent processes as `agenstra`).
+    expired_at: 2027-06-30
+  - id: DS-0002
+    paths:
+      - apps/agenstra/backend-agent-manager/Dockerfile.worker-microvm
+    statement: >-
+      MicroVM launcher image: container root runs the libvirt session, QEMU/KVM, virtiofsd and the bridge daemon,
+      which need /dev/kvm and network setup. The agent workload runs inside the guest VM with the worker image users.
+    expired_at: 2027-06-30
+  - id: AVD-DS-0002
+    paths:
+      - apps/agenstra/backend-agent-manager/Dockerfile.worker-microvm
+    statement: Same as DS-0002 above (microVM launcher needs root for KVM / virtiofsd / networking).
+    expired_at: 2027-06-30
+  - id: DS-0002
+    paths:
+      - apps/agenstra/backend-agent-manager/Dockerfile.egress-guard
+    statement: >-
+      Egress guard supervisor needs root (with CAP_NET_ADMIN) to install the fail-closed iptables/ip6tables and ipset
+      rules in the agent network namespace. Squid runs as `egressproxy` (10901) and dnsmasq as `egressdns` (10902).
+    expired_at: 2027-06-30
+  - id: AVD-DS-0002
+    paths:
+      - apps/agenstra/backend-agent-manager/Dockerfile.egress-guard
+    statement: Same as DS-0002 above (netfilter setup as root, proxies as dedicated users).
+    expired_at: 2027-06-30
+
+licenses: []

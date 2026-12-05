@@ -10,6 +10,7 @@ import {
   CorrelationAwareSocketIoAdapter,
   createCorrelationIdMiddleware,
   registerAxiosCorrelationIdPropagation,
+  SafeExceptionFilter,
 } from '@forepath/shared/backend/util-http-context';
 import {
   getOtelMetricsGlobalPrefixExcludes,
@@ -19,6 +20,11 @@ import {
   shutdownOtelSdk,
   startOtelSdk,
 } from '@forepath/shared/backend/util-otel';
+import {
+  buildApiCorsOptions,
+  createApiSecurityHeadersMiddleware,
+  disableExpressFingerprinting,
+} from '@forepath/shared/backend/util-security';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import axios from 'axios';
@@ -118,27 +124,13 @@ export async function bootstrap(): Promise<void> {
       log: (message: string) => httpLogger.log(message),
     }),
   );
+  disableExpressFingerprinting(app.getHttpAdapter().getInstance());
+  app.use(createApiSecurityHeadersMiddleware());
   // Opt-in (TRUST_PROXY): real client addresses for rate limits behind a reverse proxy.
   configureTrustProxy(app.getHttpAdapter().getInstance());
   app.use(createOriginAllowlistMiddleware(new Logger('OriginAllowlist')));
-  const isProduction = process.env.NODE_ENV === 'production';
-  const corsOrigin = process.env.CORS_ORIGIN;
-  let origin: string | string[];
 
-  if (corsOrigin) {
-    origin = corsOrigin.split(',').map((o) => o.trim());
-  } else if (isProduction) {
-    origin = [];
-    Logger.warn(
-      '⚠️  CORS_ORIGIN not set in production - CORS is disabled. Set CORS_ORIGIN environment variable to allow specific origins.',
-    );
-  } else {
-    origin = '*';
-  }
-
-  app.enableCors({
-    origin,
-    credentials: origin !== '*' && Array.isArray(origin) && origin.length > 0,
+  const cors = buildApiCorsOptions({
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: [
       'Content-Type',
@@ -162,6 +154,8 @@ export async function bootstrap(): Promise<void> {
     ],
   });
 
+  app.enableCors(cors.options);
+
   // File PUTs first (any Content-Type), then Nest-equivalent JSON parsers for other routes.
   app.use(
     express.raw({
@@ -172,15 +166,15 @@ export async function bootstrap(): Promise<void> {
   app.use(express.json({ limit: '100kb' }));
   app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 
-  if (Array.isArray(origin) && origin.length > 0) {
-    Logger.log(`🌐 CORS enabled with restricted origins: ${origin.join(', ')}`);
-  } else if (origin === '*') {
-    Logger.log('🌐 CORS enabled with origin: * (all origins allowed - development mode)');
+  if (cors.resolved.mode === 'disabled') {
+    Logger.warn(`⚠️  ${cors.resolved.description}`);
   } else {
-    Logger.log('🌐 CORS disabled (no origins allowed)');
+    Logger.log(`🌐 ${cors.resolved.description}`);
   }
 
   app.useWebSocketAdapter(new CorrelationAwareSocketIoAdapter(app));
+  // Non-HttpException errors become a generic 500 (logged with the correlation id); stack traces never reach clients.
+  app.useGlobalFilters(new SafeExceptionFilter());
 
   if (!typeormConfig.synchronize && typeormConfig.migrations?.length) {
     const dataSource = app.get(DataSource);

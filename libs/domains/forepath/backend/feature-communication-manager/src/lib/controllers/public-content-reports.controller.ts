@@ -9,10 +9,12 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { Throttle } from '@nestjs/throttler';
 import { memoryStorage } from 'multer';
 import { TurnstileCaptcha } from 'nest-cloudflare-turnstile';
 
 import { CONTENT_REPORT_PDF_MAX_BYTES, CONTENT_REPORT_PDF_MIME } from '../constants/content-report.constants';
+import { PUBLIC_SUBMISSION_THROTTLE } from '../constants/public-throttle.constants';
 import { ContentReportResponseDto } from '../dto/content-report-response.dto';
 import { CreateContentReportDto } from '../dto/create-content-report.dto';
 import { ContentReportService } from '../services/content-report.service';
@@ -24,6 +26,7 @@ export class PublicContentReportsController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
+  @Throttle(PUBLIC_SUBMISSION_THROTTLE)
   @TurnstileCaptcha()
   @UseInterceptors(
     FileInterceptor('removalOrderPdf', {

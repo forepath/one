@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { CreateBranchDto } from '../dto/create-branch.dto';
@@ -286,6 +286,8 @@ describe('AgentsVcsService', () => {
       agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
       // Mock isBinaryFile check (check-attr returns empty, so not binary)
       dockerService.sendCommandToContainer.mockResolvedValueOnce(''); // check-attr returns empty (not binary)
+      // Mock HEAD blob size (cat-file -s)
+      dockerService.sendCommandToContainer.mockResolvedValueOnce('25');
       // Mock original content from HEAD (show HEAD:file)
       dockerService.sendCommandToContainer.mockResolvedValueOnce(mockOriginalContent);
       // Mock readFile from agentFileSystemService
@@ -324,6 +326,48 @@ describe('AgentsVcsService', () => {
       expect(result.encoding).toBe('base64');
       expect(result.originalSize).toBe(1024);
       expect(result.modifiedSize).toBe(2048);
+      expect(dockerService.sendCommandToContainer).toHaveBeenCalledWith(
+        mockContainerId,
+        ['stat', '-c', '%s', '--', '/app/image.png'],
+        undefined,
+        false,
+        { user: 'agenstra' },
+      );
+    });
+
+    it('should not stat paths outside the workspace', async () => {
+      agentsService.findOne.mockResolvedValue({} as any);
+      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      dockerService.sendCommandToContainer.mockResolvedValueOnce('binary: set').mockResolvedValueOnce('0');
+
+      const result = await service.getFileDiff(mockAgentId, '../../etc/shadow');
+
+      expect(result.modifiedSize).toBeUndefined();
+      expect(dockerService.sendCommandToContainer).not.toHaveBeenCalledWith(
+        mockContainerId,
+        expect.arrayContaining(['stat']),
+        undefined,
+        false,
+        expect.anything(),
+      );
+    });
+
+    it('should refuse to load HEAD blobs above the diff limit', async () => {
+      agentsService.findOne.mockResolvedValue({} as any);
+      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      dockerService.sendCommandToContainer
+        .mockResolvedValueOnce('') // check-attr (not binary)
+        .mockResolvedValueOnce(String(50 * 1024 * 1024)); // cat-file -s
+
+      await expect(service.getFileDiff(mockAgentId, 'huge.txt')).rejects.toThrow('File is too large to diff');
+      expect(dockerService.sendCommandToContainer).not.toHaveBeenCalledWith(
+        mockContainerId,
+        shGitScriptContaining('show HEAD:'),
+        undefined,
+        false,
+        { user: 'agenstra' },
+      );
+      expect(agentFileSystemService.readFile).not.toHaveBeenCalled();
     });
   });
 
@@ -461,7 +505,7 @@ describe('AgentsVcsService', () => {
         shGitScriptContaining("push -u origin 'main'"),
         undefined,
         true,
-        { user: 'agenstra' },
+        { user: 'agenstra', timeoutMs: 30 * 60 * 1000 },
       );
     });
 
@@ -481,7 +525,7 @@ describe('AgentsVcsService', () => {
         shGitScriptContaining("push --force-with-lease origin 'main'"),
         undefined,
         true,
-        { user: 'agenstra' },
+        { user: 'agenstra', timeoutMs: 30 * 60 * 1000 },
       );
     });
 
@@ -516,7 +560,7 @@ describe('AgentsVcsService', () => {
         shGitScriptContaining('pull'),
         undefined,
         true,
-        { user: 'agenstra' },
+        { user: 'agenstra', timeoutMs: 30 * 60 * 1000 },
       );
     });
   });
@@ -536,7 +580,7 @@ describe('AgentsVcsService', () => {
         shGitScriptContaining('fetch'),
         undefined,
         true,
-        { user: 'agenstra' },
+        { user: 'agenstra', timeoutMs: 30 * 60 * 1000 },
       );
     });
 
@@ -588,10 +632,71 @@ describe('AgentsVcsService', () => {
 
       expect(dockerService.sendCommandToContainer).toHaveBeenCalledWith(
         mockContainerId,
-        shGitScriptContaining('custom-branch'),
+        shGitScriptContaining(`checkout -b 'custom-branch' --end-of-options 'HEAD'`),
         undefined,
         false,
         { user: 'agenstra' },
+      );
+    });
+
+    it('should quote a valid base branch', async () => {
+      agentsService.findOne.mockResolvedValue({} as any);
+      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      dockerService.sendCommandToContainer.mockResolvedValue('');
+
+      await service.createBranch(mockAgentId, { name: 'topic', baseBranch: 'origin/main' });
+
+      expect(dockerService.sendCommandToContainer).toHaveBeenCalledWith(
+        mockContainerId,
+        shGitScriptContaining(`checkout -b 'topic' --end-of-options 'origin/main'`),
+        undefined,
+        false,
+        { user: 'agenstra' },
+      );
+    });
+
+    it.each(['main; touch /tmp/pwned', '$(id)', '--orphan', 'a b', 'main`id`'])(
+      'should reject unsafe base branch %p without running git',
+      async (baseBranch) => {
+        agentsService.findOne.mockResolvedValue({} as any);
+        agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+
+        await expect(service.createBranch(mockAgentId, { name: 'topic', baseBranch })).rejects.toThrow(
+          BadRequestException,
+        );
+        expect(dockerService.sendCommandToContainer).not.toHaveBeenCalled();
+      },
+    );
+
+    it('should reject a branch name starting with a dash', async () => {
+      agentsService.findOne.mockResolvedValue({} as any);
+      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+
+      await expect(service.createBranch(mockAgentId, { name: '-D' })).rejects.toThrow(BadRequestException);
+      expect(dockerService.sendCommandToContainer).not.toHaveBeenCalled();
+    });
+
+    it('should not echo raw git stderr to the client', async () => {
+      agentsService.findOne.mockResolvedValue({} as any);
+      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      dockerService.sendCommandToContainer.mockRejectedValueOnce(
+        new Error('fatal: unable to write /home/agenstra/.secret-path: hook output'),
+      );
+
+      await expect(service.createBranch(mockAgentId, { name: 'topic' })).rejects.toThrow(
+        new BadRequestException('Failed to create branch'),
+      );
+    });
+
+    it('should keep user-actionable git errors readable', async () => {
+      agentsService.findOne.mockResolvedValue({} as any);
+      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      dockerService.sendCommandToContainer.mockRejectedValueOnce(
+        new Error("fatal: a branch named 'topic' already exists"),
+      );
+
+      await expect(service.createBranch(mockAgentId, { name: 'topic' })).rejects.toThrow(
+        'Failed to create branch: a branch with this name already exists',
       );
     });
   });
@@ -608,7 +713,7 @@ describe('AgentsVcsService', () => {
 
       expect(dockerService.sendCommandToContainer).toHaveBeenCalledWith(
         mockContainerId,
-        shGitScriptContaining(`checkout '${branchName}'`),
+        shGitScriptContaining(`checkout --end-of-options '${branchName}'`),
         undefined,
         false,
         { user: 'agenstra' },
@@ -630,7 +735,7 @@ describe('AgentsVcsService', () => {
 
       expect(dockerService.sendCommandToContainer).toHaveBeenCalledWith(
         mockContainerId,
-        shGitScriptContaining(`branch -D '${branchName}'`),
+        shGitScriptContaining(`branch -D --end-of-options '${branchName}'`),
         undefined,
         false,
         { user: 'agenstra' },
@@ -650,10 +755,30 @@ describe('AgentsVcsService', () => {
 
       expect(dockerService.sendCommandToContainer).toHaveBeenCalledWith(
         mockContainerId,
-        shGitScriptContaining(`rebase '${branchName}'`),
+        shGitScriptContaining(`rebase --end-of-options '${branchName}'`),
         undefined,
         false,
         { user: 'agenstra' },
+      );
+    });
+
+    it.each(['--exec=id', "main' ; id ; '", '-i'])('should reject unsafe ref %p', async (branchName) => {
+      agentsService.findOne.mockResolvedValue({} as any);
+      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+
+      await expect(service.rebase(mockAgentId, branchName)).rejects.toThrow(BadRequestException);
+      expect(dockerService.sendCommandToContainer).not.toHaveBeenCalled();
+    });
+
+    it('should explain merge conflicts without raw stderr', async () => {
+      agentsService.findOne.mockResolvedValue({} as any);
+      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      dockerService.sendCommandToContainer.mockRejectedValueOnce(
+        new Error('CONFLICT (content): Merge conflict in src/a.ts\nerror: could not apply abc123'),
+      );
+
+      await expect(service.rebase(mockAgentId, 'main')).rejects.toThrow(
+        'Failed to rebase: the operation stopped because of merge conflicts. Resolve the conflicts and continue',
       );
     });
   });

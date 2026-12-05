@@ -82,6 +82,7 @@ import {
 
 import { OpenCodeClientFactory } from './opencode-client.factory';
 import { watchOpencodeGlobalDisposed } from './opencode-global-reload';
+import { OPENCODE_HTTP_REQUEST_TIMEOUT_MS } from './opencode-provider.config';
 import type { OpenCodeAgentInfo } from './opencode-sdk.types';
 
 const NETWORK_CA_CERT_RELATIVE_PATH = '.agenstra/extra-ca.pem';
@@ -801,9 +802,11 @@ mv -fT -- "$tmp" ${JSON.stringify(filePath)}`,
         const base64Content = Buffer.from(pem, 'utf-8').toString('base64');
 
         await this.dockerService.sendCommandToContainer(containerId, `mkdir -p ${escapeForShell(certDir)}`);
+        // PEM travels on stdin, never in argv (process listings, exec logs).
         await this.dockerService.sendCommandToContainer(
           containerId,
-          `echo ${escapeForShell(base64Content)} | base64 -d > ${escapeForShell(certPath)}`,
+          ['sh', '-c', `base64 -d > ${escapeForShell(certPath)}`],
+          base64Content,
         );
         desiredEnv.NODE_EXTRA_CA_CERTS = certPath;
       } catch (error: unknown) {
@@ -920,6 +923,7 @@ mv -fT -- "$tmp" ${JSON.stringify(filePath)}`,
     const { baseUrl, authorization } = await this.clientFactory.resolveConnection(agentId, agent.containerId);
     const response = await fetch(`${baseUrl.replace(/\/$/, '')}/command`, {
       method: 'GET',
+      signal: AbortSignal.timeout(OPENCODE_HTTP_REQUEST_TIMEOUT_MS),
       headers: { Authorization: authorization, Accept: 'application/json' },
     });
 
@@ -1138,6 +1142,7 @@ mv -fT -- "$tmp" ${JSON.stringify(filePath)}`,
     try {
       const response = await fetch(`${baseUrl.replace(/\/$/, '')}/global/config`, {
         method: 'PATCH',
+        signal: AbortSignal.timeout(OPENCODE_HTTP_REQUEST_TIMEOUT_MS),
         headers: {
           Authorization: authorization,
           Accept: 'application/json',
@@ -1209,6 +1214,7 @@ mv -fT -- "$tmp" ${JSON.stringify(filePath)}`,
     const response = await fetch(`${baseUrl.replace(/\/$/, '')}${path}`, {
       ...init,
       headers,
+      signal: init.signal ?? AbortSignal.timeout(OPENCODE_HTTP_REQUEST_TIMEOUT_MS),
     });
 
     if (!response.ok) {

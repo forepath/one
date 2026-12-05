@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { IsNull, Repository } from 'typeorm';
 
 import { SubscriptionItemEntity } from '../entities/subscription-item.entity';
 import { SubscriptionStatus } from '../entities/subscription.entity';
@@ -30,8 +30,27 @@ export class SubscriptionItemsRepository {
     const entity = await this.findByIdInTenant(id);
 
     entity.providerReference = providerReference;
+    // A new server has a new SSH host key: the next connection pins it (trust on first use).
+    entity.sshHostKeyFingerprint = null;
 
     return await this.repository.save(entity);
+  }
+
+  /** Pinned SSH host key fingerprint of the item's server (`null` = not pinned yet). Internal callers only. */
+  async findSshHostKeyFingerprint(id: string): Promise<string | null> {
+    const row = await this.repository.findOne({ where: { id }, select: { id: true, sshHostKeyFingerprint: true } });
+
+    return row?.sshHostKeyFingerprint ?? null;
+  }
+
+  /** Pins the fingerprint only while none is pinned (a concurrent first connection cannot overwrite it). */
+  async pinSshHostKeyFingerprint(id: string, fingerprint: string): Promise<void> {
+    await this.repository.update({ id, sshHostKeyFingerprint: IsNull() }, { sshHostKeyFingerprint: fingerprint });
+  }
+
+  /** Admin reset after a legitimate host key change (rebuild, restored image): the next connection pins anew. */
+  async clearSshHostKeyFingerprint(id: string): Promise<void> {
+    await this.repository.update({ id }, { sshHostKeyFingerprint: null });
   }
 
   async clearProviderReference(id: string): Promise<SubscriptionItemEntity> {

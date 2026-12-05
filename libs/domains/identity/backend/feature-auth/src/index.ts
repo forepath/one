@@ -4,6 +4,7 @@ export * from './lib/dto/auth/logout.dto';
 export * from './lib/dto/auth/personal-access-token.dto';
 export * from './lib/dto/auth/identity-app.dto';
 export * from './lib/dto/auth/saml-token-exchange.dto';
+export * from './lib/dto/auth/refresh-session.dto';
 export * from './lib/dto/auth/register.dto';
 export * from './lib/dto/auth/change-password.dto';
 export * from './lib/dto/auth/confirm-email.dto';
@@ -26,6 +27,7 @@ export * from './lib/constants/pat.constants';
 export * from './lib/constants/app.constants';
 export * from './lib/constants/oidc.constants';
 export * from './lib/constants/saml.constants';
+export * from './lib/constants/auth-error.constants';
 export * from './lib/decorators/require-scopes.decorator';
 
 // Repositories
@@ -34,6 +36,8 @@ export * from './lib/repositories/personal-access-tokens.repository';
 export * from './lib/repositories/identity-apps.repository';
 export * from './lib/repositories/external-auth-states.repository';
 export * from './lib/repositories/users.repository';
+export * from './lib/repositories/refresh-sessions.repository';
+export * from './lib/repositories/user-auth-attempts.repository';
 export * from './lib/repositories/client-users.repository';
 export * from './lib/repositories/client-agent-credentials.repository';
 
@@ -50,6 +54,8 @@ export * from './lib/middleware/pat-bearer-exchange.middleware';
 // Services
 export * from './lib/services/auth.service';
 export * from './lib/services/users.service';
+export * from './lib/services/user-session.service';
+export * from './lib/services/user-auth-throttle.service';
 export * from './lib/services/personal-access-token.service';
 export * from './lib/services/identity-apps.service';
 export * from './lib/services/identity-app-authorization.service';
@@ -70,6 +76,7 @@ export * from './lib/controllers/identity-apps.controller';
 export * from './lib/controllers/identity-app-authorization.controller';
 export * from './lib/controllers/identity-app-token.controller';
 export * from './lib/controllers/saml-auth.controller';
+export * from './lib/controllers/session-refresh.controller';
 
 // Modules
 export * from './lib/modules/pat-auth.module';
@@ -81,3 +88,5 @@ export * from './lib/utils/get-identity-auth-guards';
 export * from './lib/utils/identity-app.utils';
 export * from './lib/utils/machine-jwt-session.util';
 export * from './lib/utils/machine-socket-session.util';
+export * from './lib/utils/session-config.util';
+export * from './lib/utils/session-transport.util';

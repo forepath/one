@@ -87,6 +87,29 @@ describe('mtls.config', () => {
       );
     });
 
+    it('requires MTLS_ASSERTION_AUDIENCE in production-like environments', () => {
+      expect(() => loadMtlsConfig({ MTLS_CA_CERT: pki.rootCa.pem, NODE_ENV: 'production' })).toThrow(
+        /MTLS_ASSERTION_AUDIENCE must be set/,
+      );
+      expect(
+        loadMtlsConfig({
+          MTLS_CA_CERT: pki.rootCa.pem,
+          NODE_ENV: 'production',
+          MTLS_ASSERTION_AUDIENCE: 'https://api.example.com',
+        }).assertionAudience,
+      ).toBe('https://api.example.com');
+      expect(loadMtlsConfig({ MTLS_CA_CERT: pki.rootCa.pem, NODE_ENV: 'development' }).assertionAudience).toBe(
+        undefined,
+      );
+    });
+
+    it('enables single-use assertions only with MTLS_ASSERTION_SINGLE_USE=true', () => {
+      expect(loadMtlsConfig({ MTLS_CA_CERT: pki.rootCa.pem }).assertionSingleUse).toBeUndefined();
+      expect(
+        loadMtlsConfig({ MTLS_CA_CERT: pki.rootCa.pem, MTLS_ASSERTION_SINGLE_USE: 'true' }).assertionSingleUse,
+      ).toBe(true);
+    });
+
     it.each(['0', '3601', '-5', '1.5', 'ten'])('rejects MTLS_ASSERTION_MAX_LIFETIME=%s', (value) => {
       expect(() => loadMtlsConfig({ MTLS_CA_CERT: pki.rootCa.pem, MTLS_ASSERTION_MAX_LIFETIME: value })).toThrow(
         /MTLS_ASSERTION_MAX_LIFETIME/,

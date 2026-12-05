@@ -178,8 +178,8 @@ export class AuthenticationFacade {
     this.store.dispatch(confirmTotp({ code }));
   }
 
-  disableTotp(code: string): void {
-    this.store.dispatch(disableTotp({ code }));
+  disableTotp(code: string, currentPassword: string): void {
+    this.store.dispatch(disableTotp({ code, currentPassword }));
   }
 
   adminClearTotp(userId: string): void {

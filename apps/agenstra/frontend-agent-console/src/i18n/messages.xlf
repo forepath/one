@@ -9950,6 +9950,36 @@
       <trans-unit id="featureContainer-navGroupSystem" datatype="html">
         <source>System</source>
         </trans-unit>
+      <trans-unit id="featureChat-sharedManagerWarning" datatype="html">
+        <source> This workspace's agent manager also hosts other workspaces. Environments on one agent manager can read the files of every environment it hosts, across workspaces. Use a separate agent manager for each trust domain. </source>
+        </trans-unit>
+      <trans-unit id="featureChat-updateWorkspaceCredentialsRequired" datatype="html">
+        <source> The endpoint, authentication type or OIDC issuer changed. Enter the credentials again; stored credentials are never sent to a new endpoint. </source>
+        </trans-unit>
+      <trans-unit id="featureTokenManager-stepUpRequired" datatype="html">
+        <source> For security reasons, sign in again before creating a token. </source>
+        </trans-unit>
+      <trans-unit id="featureTokenManager-signInAgain" datatype="html">
+        <source>Sign in again</source>
+        </trans-unit>
+      <trans-unit id="featureTokenManager-currentPasswordLabel" datatype="html">
+        <source>Current password</source>
+        </trans-unit>
+      <trans-unit id="featureTokenManager-currentPasswordHint" datatype="html">
+        <source> Confirm with your password to create a token. </source>
+        </trans-unit>
+      <trans-unit id="featureTokenManager-codeLabel" datatype="html">
+        <source>Verification code</source>
+        </trans-unit>
+      <trans-unit id="featureTokenManager-codeHint" datatype="html">
+        <source> Your current two-factor authentication code. </source>
+        </trans-unit>
+      <trans-unit id="featureTokenManager-emailCodeHint" datatype="html">
+        <source> Leave empty and submit to receive a code by email, then enter it here. </source>
+      </trans-unit>
+      <trans-unit id="featureTokenManager-editCurrentPasswordHint" datatype="html">
+        <source> Confirm with your password to add scopes to this token. </source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

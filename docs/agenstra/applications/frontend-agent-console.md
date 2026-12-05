@@ -264,14 +264,16 @@ When `CONFIG` is set, the frontend server fetches and validates the remote JSON 
 
 #### Content Security Policy (Express)
 
-- `CSP_ENFORCE` - When `true`, sends enforcing `Content-Security-Policy`. Otherwise sends `Content-Security-Policy-Report-Only` (default).
+- `HOST` - Bind address of the console server (default: `127.0.0.1`; the container image sets `HOST=0.0.0.0`).
+- `CSP_ENFORCE` - Enforcing `Content-Security-Policy` by default; `false` sends `Content-Security-Policy-Report-Only` instead.
+- `CSP_ALLOW_UNSAFE_EVAL` - `true` adds `'unsafe-eval'` to `script-src` (default: off; Monaco does not need it).
 - `CSP_DEFAULT_SRC_EXTRA` - Optional extra origins for `default-src` (after `'self'`). Same comma- or space-separated URL list as `CSP_CONNECT_SRC_EXTRA`.
 - `CSP_BASE_URI_EXTRA` - Optional extra origins for `base-uri` (after `'self'`). Same URL list format.
-- **`connect-src`** Includes `'self'`, `https:`, and `wss:`; non-production also includes `http:` and `ws:` scheme keywords. In **production**, plain HTTP backends need explicit origins via `CSP_CONNECT_SRC_EXTRA`.
-- `CSP_CONNECT_SRC_EXTRA` - Comma- or space-separated URLs (normalized to origins). Example: `CSP_CONNECT_SRC_EXTRA=http://host.docker.internal:3100`
-- **`script-src`** Default `'self' 'unsafe-inline' 'unsafe-eval'`. For third-party scripts (for example Google Tag Manager’s `gtm.js`), set `CSP_SCRIPT_SRC_EXTRA` with the script host origin(s). `connect-src` already allows `https:`, so this variable is for **script** loads, not network beacons alone.
-- `CSP_SCRIPT_SRC_EXTRA` - Extra `script-src` origins. Example: `CSP_SCRIPT_SRC_EXTRA=https://www.googletagmanager.com`
-- `CSP_WORKER_SRC_EXTRA`, `CSP_STYLE_SRC_EXTRA`, `CSP_IMG_SRC_EXTRA`, `CSP_FONT_SRC_EXTRA` - Optional extra origins for `worker-src` (after `'self'` and `blob:`), `style-src` (after `'self'` and `'unsafe-inline'`), `img-src` (after `'self'` and `data:`), and `font-src` (after `'self'` and `data:`). Same comma- or space-separated URL list as `CSP_CONNECT_SRC_EXTRA`.
+- **`script-src`** `'self'`, a per-response nonce (injected into every `<script>` of `index.html` and as `ngCspNonce` on `<app-root>`), and the hash of Angular's critical-CSS `onload` handler. No `'unsafe-inline'` / `'unsafe-eval'`.
+- **`connect-src`** `'self'`, the origins of every URL in the runtime `CONFIG` (API, WebSocket, OIDC issuer) with their `ws(s)` / `http(s)` counterparts, `CSP_SCRIPT_SRC_EXTRA` hosts and `CSP_CONNECT_SRC_EXTRA`. No blanket `https:` / `wss:`; `NODE_ENV=development` / `test` adds the scheme keywords.
+- `CSP_CONNECT_SRC_EXTRA` - Comma- or space-separated URLs (normalized to origins, with WebSocket counterparts). Needed for API origins that are not in the runtime `CONFIG`. Example: `CSP_CONNECT_SRC_EXTRA=http://host.docker.internal:3100`
+- `CSP_SCRIPT_SRC_EXTRA` - Extra `script-src` origins (also allowed in `connect-src`). Example: `CSP_SCRIPT_SRC_EXTRA=https://www.googletagmanager.com`
+- `CSP_WORKER_SRC_EXTRA`, `CSP_STYLE_SRC_EXTRA`, `CSP_IMG_SRC_EXTRA`, `CSP_FONT_SRC_EXTRA`, `CSP_FRAME_SRC_EXTRA` - Optional extra origins for `worker-src` (after `'self'` and `blob:`), `style-src` (after `'self'` and `'unsafe-inline'`), `img-src` (after `'self'`, `data:` and `blob:`), `font-src` (after `'self'` and `data:`), and `frame-src` (after `'self'` and `blob:`). Same comma- or space-separated URL list as `CSP_CONNECT_SRC_EXTRA`.
 - `CSP_FRAME_ANCESTORS` - Optional **full override** of the CSP `frame-ancestors` directive (default `'none'` if unset). See [Environment configuration](../deployment/environment-configuration.md) (Content Security Policy section) for `X-Frame-Options` alignment.
 
 ### API Configuration

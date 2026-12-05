@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pre-commit Trivy gate: filesystem + config scans using repo trivy.yaml (CRITICAL fail).
+# Pre-commit Trivy gate: filesystem + config scans using repo trivy.yaml (HIGH and CRITICAL fail).
 # Container image scans are CI-only (see tools/ci/trivy-scan-local-images.sh).
 set -euo pipefail
 

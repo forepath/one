@@ -3,11 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { ROUTER_CONFIGURATION, Route, RouteReuseStrategy, Router } from '@angular/router';
 import { ENVIRONMENT, environment, LocaleService } from '@forepath/agenstra/frontend/util-configuration';
-import {
-  IDENTITY_AUTH_ENVIRONMENT,
-  LOGIN_SUCCESS_REDIRECT_TARGET,
-  USERS_JWT_STORAGE_KEY,
-} from '@forepath/identity/frontend';
+import { appSession, IDENTITY_AUTH_ENVIRONMENT, LOGIN_SUCCESS_REDIRECT_TARGET } from '@forepath/identity/frontend';
 import {
   ACTION_CENTER_ENVIRONMENT,
   ACTION_CENTER_SOCKET_AUTH,
@@ -57,7 +53,11 @@ describe('appConfig (agent console)', () => {
   afterEach(() => {
     TestBed.inject(HttpTestingController).verify();
     localStorage.clear();
+    appSession.resetForTests();
   });
+
+  /** The session access token is resolved asynchronously (in memory, refreshed when needed). */
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
   describe('environment-derived tokens', () => {
     it('maps the identity auth environment from the console environment', () => {
@@ -104,9 +104,13 @@ describe('appConfig (agent console)', () => {
 
       expect(await firstValueFrom(resolveAuth())).toBeNull();
 
-      localStorage.setItem(USERS_JWT_STORAGE_KEY, 'session-jwt');
+      appSession.establish({ access_token: 'session-jwt', expires_in: 900 });
 
-      expect(JSON.stringify(await firstValueFrom(resolveAuth()))).toContain('session-jwt');
+      // users / saml: a callback socket.io runs before every (re)connect, so reconnects carry the current token.
+      const option = (await firstValueFrom(resolveAuth())) as (callback: (payload: unknown) => void) => void;
+
+      expect(typeof option).toBe('function');
+      expect(JSON.stringify(await new Promise((resolve) => option(resolve)))).toContain('session-jwt');
     });
 
     it('redirects to the start page after login', () => {
@@ -135,10 +139,11 @@ describe('appConfig (agent console)', () => {
   });
 
   describe('HTTP client', () => {
-    it('sends the session JWT to the controller API', () => {
-      localStorage.setItem(USERS_JWT_STORAGE_KEY, 'session-jwt');
+    it('sends the session JWT to the controller API', async () => {
+      appSession.establish({ access_token: 'session-jwt', expires_in: 900 });
 
       TestBed.inject(HttpClient).get(`${restApi}/clients`).subscribe();
+      await settle();
 
       const req = TestBed.inject(HttpTestingController).expectOne(`${restApi}/clients`);
 
@@ -147,7 +152,7 @@ describe('appConfig (agent console)', () => {
     });
 
     it('does not leak the session JWT to other hosts', () => {
-      localStorage.setItem(USERS_JWT_STORAGE_KEY, 'session-jwt');
+      appSession.establish({ access_token: 'session-jwt', expires_in: 900 });
 
       TestBed.inject(HttpClient).get('https://example.com/data').subscribe();
 
@@ -158,17 +163,19 @@ describe('appConfig (agent console)', () => {
     });
 
     it('drops an invalidated session and returns to the login page', async () => {
-      localStorage.setItem(USERS_JWT_STORAGE_KEY, 'expired-jwt');
+      appSession.establish({ access_token: 'expired-jwt', expires_in: 900 });
       const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
       const dispatch = jest.spyOn(TestBed.inject(Store), 'dispatch');
       const response = firstValueFrom(TestBed.inject(HttpClient).get(`${restApi}/clients`));
 
+      await settle();
+      // Without a CSRF token the refresh fails locally (no request), so the 401 ends the session.
       TestBed.inject(HttpTestingController)
         .expectOne(`${restApi}/clients`)
         .flush({ message: 'Unauthorized' }, { status: 401, statusText: 'Unauthorized' });
 
       await expect(response).rejects.toBeInstanceOf(HttpErrorResponse);
-      expect(localStorage.getItem(USERS_JWT_STORAGE_KEY)).toBeNull();
+      expect(appSession.peekAccessToken()).toBeNull();
       expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: expect.stringMatching(/logout/i) }));
       expect(navigate).toHaveBeenCalledWith(['/login']);
     });

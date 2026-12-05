@@ -1,6 +1,10 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { createMockIdentityAuthEnvironment, IDENTITY_AUTH_ENVIRONMENT } from '@forepath/identity/frontend';
+import {
+  createMockIdentityAuthEnvironment,
+  IDENTITY_AUTH_ENVIRONMENT,
+  SESSION_CSRF_STORAGE_KEY,
+} from '@forepath/identity/frontend';
 
 import { AuthService } from './auth.service';
 
@@ -40,7 +44,53 @@ describe('AuthService', () => {
 
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({ email: 'a@b.com', password: 'secret' });
+    expect(req.request.withCredentials).toBe(true);
+    expect(req.request.headers.has('X-Session-Transport')).toBe(false);
     req.flush(response);
+  });
+
+  it('login asks for the body session transport in the desktop consoles', (done) => {
+    (globalThis as { forepathDesktopSession?: unknown }).forepathDesktopSession = {
+      getRefreshToken: jest.fn(),
+      setRefreshToken: jest.fn(),
+    };
+
+    service.login('a@b.com', 'secret').subscribe(() => {
+      delete (globalThis as { forepathDesktopSession?: unknown }).forepathDesktopSession;
+      done();
+    });
+
+    const req = httpMock.expectOne(`${apiUrl}/auth/login`);
+
+    expect(req.request.withCredentials).toBe(false);
+    expect(req.request.headers.get('X-Session-Transport')).toBe('body');
+    req.flush({ access_token: 'token', user: { id: '1', email: 'a@b.com', role: 'user' } });
+  });
+
+  it('exchangeSamlCode posts the code with credentials', (done) => {
+    service.exchangeSamlCode('one-time', 'verifier').subscribe(() => done());
+
+    const req = httpMock.expectOne(`${apiUrl}/auth/saml/token`);
+
+    expect(req.request.body).toEqual({ code: 'one-time', codeVerifier: 'verifier' });
+    expect(req.request.withCredentials).toBe(true);
+    req.flush({ access_token: 'token' });
+  });
+
+  it('confirmTotp and disableTotp rotate the session with credentials (disable needs the password)', () => {
+    service.confirmTotp('123456').subscribe();
+    service.disableTotp('654321', 'secret').subscribe();
+
+    const confirm = httpMock.expectOne(`${apiUrl}/auth/2fa/totp/confirm`);
+    const disable = httpMock.expectOne(
+      (request) => request.url === `${apiUrl}/auth/2fa/totp` && request.method === 'DELETE',
+    );
+
+    expect(confirm.request.withCredentials).toBe(true);
+    expect(disable.request.withCredentials).toBe(true);
+    expect(disable.request.body).toEqual({ code: '654321', currentPassword: 'secret' });
+    confirm.flush({ message: 'ok', access_token: 'a' });
+    disable.flush({ message: 'ok', access_token: 'b' });
   });
 
   it('login includes optional code when provided', (done) => {
@@ -106,6 +156,7 @@ describe('AuthService', () => {
       newPassword: 'new',
       newPasswordConfirmation: 'new',
     });
+    expect(req.request.withCredentials).toBe(true);
     req.flush({ message: 'changed', access_token: 'new-token' });
   });
 
@@ -116,6 +167,20 @@ describe('AuthService', () => {
 
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({ invalidateAllSessions: false });
+    expect(req.request.withCredentials).toBe(true);
+    req.flush(null);
+  });
+
+  it('logout sends the stored CSRF token so the API can clear the refresh cookie', (done) => {
+    localStorage.setItem(SESSION_CSRF_STORAGE_KEY, 'csrf');
+    service.logout(false).subscribe(() => {
+      localStorage.removeItem(SESSION_CSRF_STORAGE_KEY);
+      done();
+    });
+
+    const req = httpMock.expectOne(`${apiUrl}/auth/logout`);
+
+    expect(req.request.headers.get('X-CSRF-Token')).toBe('csrf');
     req.flush(null);
   });
 
@@ -236,7 +301,7 @@ describe('AuthService', () => {
   });
 
   it('createPersonalAccessToken POSTs to /auth/tokens', (done) => {
-    const dto = { name: 'CI', scopes: ['read'] };
+    const dto = { name: 'CI', scopes: ['read'], currentPassword: 'secret', code: '123456' };
 
     service.createPersonalAccessToken(dto).subscribe(() => done());
 

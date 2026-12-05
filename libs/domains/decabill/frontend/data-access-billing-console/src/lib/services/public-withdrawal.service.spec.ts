@@ -107,7 +107,7 @@ describe('PublicWithdrawalService', () => {
 
   describe('confirmWithdrawal', () => {
     it('should POST confirm', (done) => {
-      const dto = { requestId: 'req-1', acknowledgeWithdrawal: true as const };
+      const dto = { requestId: 'req-1', acknowledgeWithdrawal: true as const, confirmationToken: 'token-1' };
       const mockResponse = { message: 'Withdrawal submitted' };
 
       service.confirmWithdrawal(dto).subscribe((response) => {

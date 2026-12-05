@@ -1,3 +1,4 @@
+import { isProductionLikeEnvironment } from '@forepath/shared/backend/util-security';
 import { ThrottlerModuleOptions } from '@nestjs/throttler';
 
 /**
@@ -7,10 +8,11 @@ import { ThrottlerModuleOptions } from '@nestjs/throttler';
  * Environment variables:
  * - RATE_LIMIT_TTL: Time window in seconds (default: 60)
  * - RATE_LIMIT_LIMIT: Maximum number of requests per window (default: 100)
- * - RATE_LIMIT_ENABLED: Enable/disable rate limiting (default: true in production, false in development)
+ * - RATE_LIMIT_ENABLED: Enable/disable rate limiting (default: true unless NODE_ENV is explicitly development or
+ *   test; an unset NODE_ENV counts as production)
  */
 export function getRateLimitConfig(): ThrottlerModuleOptions {
-  const isProduction = process.env.NODE_ENV === 'production';
+  const isProduction = isProductionLikeEnvironment();
   const rateLimitEnabled =
     process.env.RATE_LIMIT_ENABLED !== 'false' && (isProduction || process.env.RATE_LIMIT_ENABLED === 'true');
   const ttl = parseInt(process.env.RATE_LIMIT_TTL || '60', 10) * 1000; // Convert to milliseconds

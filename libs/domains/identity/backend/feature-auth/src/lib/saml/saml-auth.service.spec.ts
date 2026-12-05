@@ -41,7 +41,8 @@ describe('SamlAuthService', () => {
   let states: Record<string, jest.Mock>;
   let resolveUser: jest.Mock;
   let findById: jest.Mock;
-  let issueExternalSessionToken: jest.Mock;
+  let startExternalSession: jest.Mock;
+  const issuedSession = { accessToken: 'session.jwt', expiresIn: 900, csrfToken: 'csrf', sessionId: 'sid-1' };
   let service: SamlAuthService;
 
   beforeEach(() => {
@@ -83,16 +84,17 @@ describe('SamlAuthService', () => {
     findById = jest.fn().mockResolvedValue({
       id: 'user-1',
       tenantId: 'default',
+      email: 'u@example.com',
       role: UserRole.USER,
       externalProvider: 'saml',
       lockedAt: null,
     });
-    issueExternalSessionToken = jest.fn().mockReturnValue('session.jwt');
+    startExternalSession = jest.fn().mockResolvedValue(issuedSession);
     service = new SamlAuthService(
       states as never,
       { resolveUser } as never,
       { findById } as never,
-      { issueExternalSessionToken } as never,
+      { startExternalSession } as never,
     );
   });
 
@@ -151,8 +153,11 @@ describe('SamlAuthService', () => {
     expect(url.searchParams.get('redirect')).toBe('/clients?x=1');
     expect(resolveUser).toHaveBeenCalledWith({ provider: 'saml', subject: 'persistent-id', email: 'u@example.com' });
 
-    await expect(service.exchangeCode(codeFrom(location), VERIFIER)).resolves.toEqual({ access_token: 'session.jwt' });
-    expect(issueExternalSessionToken).toHaveBeenCalledWith(expect.objectContaining({ id: 'user-1' }), 'saml');
+    await expect(service.exchangeCode(codeFrom(location), VERIFIER)).resolves.toEqual({
+      user: { id: 'user-1', email: 'u@example.com', role: UserRole.USER },
+      session: issuedSession,
+    });
+    expect(startExternalSession).toHaveBeenCalledWith(expect.objectContaining({ id: 'user-1' }), 'saml');
 
     // single use
     await expect(service.exchangeCode(codeFrom(location), VERIFIER)).rejects.toBeInstanceOf(UnauthorizedException);

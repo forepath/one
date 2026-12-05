@@ -104,25 +104,41 @@ export function generateTotpCode(secret: string, atMs: number = Date.now()): str
   return hotp(decodeBase32(secret), counter);
 }
 
+/** TOTP time step (counter) of a point in time. */
+export function getTotpTimeStep(atMs: number = Date.now()): number {
+  return Math.floor(atMs / 1000 / TOTP_PERIOD_SECONDS);
+}
+
 /**
- * Verifies a 6-digit TOTP token against a Base32 secret (allows ±1 window).
+ * Time step a 6-digit TOTP token matches (current step ±1 window), or null. Callers persist the step and reject the
+ * same or an older step afterwards, so an observed code cannot be replayed within its validity.
  */
-export async function verifyTotpCode(code: string, secret: string): Promise<boolean> {
+export function matchTotpCodeStep(code: string, secret: string, atMs: number = Date.now()): number | null {
   if (!/^[0-9]{6}$/.test(code) || !secret) {
-    return false;
+    return null;
   }
 
-  const now = Date.now();
+  const currentStep = getTotpTimeStep(atMs);
+  let matched: number | null = null;
 
+  // Compare every window (no early exit) to keep the timing independent of the matching step.
   for (let offset = -TOTP_WINDOW; offset <= TOTP_WINDOW; offset++) {
-    const candidate = generateTotpCode(secret, now + offset * TOTP_PERIOD_SECONDS * 1000);
+    const step = currentStep + offset;
+    const candidate = generateTotpCode(secret, step * TOTP_PERIOD_SECONDS * 1000);
     const a = Buffer.from(candidate);
     const b = Buffer.from(code);
 
     if (a.length === b.length && timingSafeEqual(a, b)) {
-      return true;
+      matched = step;
     }
   }
 
-  return false;
+  return matched;
+}
+
+/**
+ * Verifies a 6-digit TOTP token against a Base32 secret (allows ±1 window).
+ */
+export async function verifyTotpCode(code: string, secret: string): Promise<boolean> {
+  return matchTotpCodeStep(code, secret) !== null;
 }

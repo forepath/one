@@ -78,6 +78,15 @@ The console shows the levels on the workspace and offers a **Re-check isolation*
 3. Modify the client details
 4. Click "Save"
 
+When the **endpoint**, the **authentication type** or the **OIDC issuer** changes, the credentials of the (new)
+authentication type must be entered again in the same update (API key; OIDC client ID and secret; mTLS certificate and
+private key). The API rejects the update with **400** otherwise, and the console shows a hint and keeps **Save**
+disabled until they are filled in. Stored credentials are never sent to a changed endpoint or issuer.
+
+Administrators see a warning in the **Edit workspace** dialog when the workspace's agent manager also hosts other
+workspaces: environments on one agent manager can read the files of every environment it hosts, so those workspaces
+form one trust domain. See [Trust domain](../security/container-images.md#trust-domain-one-agent-manager).
+
 ### Delete Client
 
 1. Select a client from the list

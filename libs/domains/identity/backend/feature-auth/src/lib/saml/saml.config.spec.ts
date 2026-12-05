@@ -29,6 +29,15 @@ describe('readSamlServiceProviderConfig', () => {
     },
   );
 
+  it('requires SAML_IDP_ISSUER in production-like environments', () => {
+    expect(() => readSamlServiceProviderConfig({ ...base, NODE_ENV: 'production' })).toThrow(/SAML_IDP_ISSUER/);
+    expect(
+      readSamlServiceProviderConfig({ ...base, NODE_ENV: 'production', SAML_IDP_ISSUER: 'https://idp.example.com' })
+        .idpIssuer,
+    ).toBe('https://idp.example.com');
+    expect(readSamlServiceProviderConfig({ ...base, NODE_ENV: 'development' }).idpIssuer).toBeUndefined();
+  });
+
   it('refuses to accept unsigned messages', () => {
     expect(() =>
       readSamlServiceProviderConfig({

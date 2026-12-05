@@ -21,6 +21,12 @@ export class ClientResponseDto {
   isAutoProvisioned!: boolean;
   /** True if the current viewer may change autonomy, env vars, agents, and workspace (client) settings. */
   canManageWorkspaceConfiguration!: boolean;
+  /**
+   * Administrators only: number of other workspaces whose endpoint is the same agent-manager. Environments on one
+   * agent-manager can read each other's workspace files (shared read-only `/opt/workspace` mount), so a value above 0
+   * means this workspace is not a separate trust domain. Omitted for other viewers.
+   */
+  sharedManagerWorkspaceCount?: number;
   createdAt!: Date;
   updatedAt!: Date;
 }

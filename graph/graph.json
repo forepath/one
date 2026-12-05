@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-05T11:42:25.808Z",
+  "generatedAt": "2026-12-05T16:20:00.980Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -1377,6 +1377,29 @@
       }
     },
     {
+      "id": "project:shared-backend-util-security",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-backend-util-security",
+        "root": "libs/domains/shared/backend/util-security",
+        "tags": [
+          "npm:private",
+          "domain:shared",
+          "scope:backend",
+          "type:util"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test",
+          "build"
+        ],
+        "domain": "shared",
+        "context": "backend",
+        "featureGroup": "util"
+      }
+    },
+    {
       "id": "project:shared-frontend-feature-docs",
       "type": "lib",
       "attrs": {
@@ -1477,6 +1500,29 @@
         "targets": [
           "lint",
           "test"
+        ],
+        "domain": "shared",
+        "context": "shared",
+        "featureGroup": "util"
+      }
+    },
+    {
+      "id": "project:shared-shared-util-security",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-shared-util-security",
+        "root": "libs/domains/shared/shared/util-security",
+        "tags": [
+          "npm:private",
+          "domain:shared",
+          "scope:shared",
+          "type:util"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test",
+          "build"
         ],
         "domain": "shared",
         "context": "shared",
@@ -2069,9 +2115,6 @@
         "type": "app",
         "targets": [
           "lint",
-          "docker:build",
-          "docker:run",
-          "nx-release-publish",
           "test",
           "build",
           "serve",
@@ -2851,7 +2894,7 @@
       "type": "package",
       "attrs": {
         "name": "ws",
-        "version": "8.23.0"
+        "version": "8.23.1"
       }
     },
     {
@@ -2867,7 +2910,7 @@
       "type": "package",
       "attrs": {
         "name": "@angular/animations",
-        "version": "22.1.8"
+        "version": "22.2.7"
       }
     },
     {
@@ -2875,7 +2918,7 @@
       "type": "package",
       "attrs": {
         "name": "@angular/common",
-        "version": "22.1.8"
+        "version": "22.2.7"
       }
     },
     {
@@ -2883,7 +2926,7 @@
       "type": "package",
       "attrs": {
         "name": "@angular/compiler",
-        "version": "22.1.8"
+        "version": "22.2.7"
       }
     },
     {
@@ -2891,7 +2934,7 @@
       "type": "package",
       "attrs": {
         "name": "@angular/core",
-        "version": "22.1.8"
+        "version": "22.2.7"
       }
     },
     {
@@ -2899,7 +2942,7 @@
       "type": "package",
       "attrs": {
         "name": "@angular/forms",
-        "version": "22.1.8"
+        "version": "22.2.7"
       }
     },
     {
@@ -2907,7 +2950,7 @@
       "type": "package",
       "attrs": {
         "name": "@angular/platform-browser",
-        "version": "22.1.8"
+        "version": "22.2.7"
       }
     },
     {
@@ -2915,7 +2958,7 @@
       "type": "package",
       "attrs": {
         "name": "@angular/platform-server",
-        "version": "22.1.8"
+        "version": "22.2.7"
       }
     },
     {
@@ -2923,7 +2966,7 @@
       "type": "package",
       "attrs": {
         "name": "@angular/router",
-        "version": "22.1.8"
+        "version": "22.2.7"
       }
     },
     {
@@ -2931,7 +2974,7 @@
       "type": "package",
       "attrs": {
         "name": "@angular/ssr",
-        "version": "22.1.9"
+        "version": "22.2.8"
       }
     },
     {
@@ -3043,7 +3086,7 @@
       "type": "package",
       "attrs": {
         "name": "sass",
-        "version": "1.101.0"
+        "version": "1.104.1"
       }
     },
     {
@@ -3195,7 +3238,7 @@
       "type": "package",
       "attrs": {
         "name": "mermaid",
-        "version": "11.12.2"
+        "version": "11.17.2"
       }
     },
     {
@@ -13036,6 +13079,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/ssh-host-key-pin.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/services/ssh-host-key-pin.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
       "type": "service",
       "attrs": {
@@ -16351,6 +16403,15 @@
       }
     },
     {
+      "id": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-feature-auth"
+      }
+    },
+    {
       "id": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-role.controller.ts",
       "type": "controller",
       "attrs": {
@@ -16472,6 +16533,15 @@
       "type": "dto",
       "attrs": {
         "path": "libs/domains/identity/backend/feature-auth/src/lib/dto/auth/personal-access-token.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-feature-auth"
+      }
+    },
+    {
+      "id": "file:libs/domains/identity/backend/feature-auth/src/lib/dto/auth/refresh-session.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/identity/backend/feature-auth/src/lib/dto/auth/refresh-session.dto.ts",
         "languageOrKind": "ts",
         "projectName": "identity-backend-feature-auth"
       }
@@ -16675,10 +16745,28 @@
       }
     },
     {
+      "id": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/refresh-sessions.repository.ts",
+      "type": "repository",
+      "attrs": {
+        "path": "libs/domains/identity/backend/feature-auth/src/lib/repositories/refresh-sessions.repository.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-feature-auth"
+      }
+    },
+    {
       "id": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/revoked-user-tokens.repository.ts",
       "type": "repository",
       "attrs": {
         "path": "libs/domains/identity/backend/feature-auth/src/lib/repositories/revoked-user-tokens.repository.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-feature-auth"
+      }
+    },
+    {
+      "id": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/user-auth-attempts.repository.ts",
+      "type": "repository",
+      "attrs": {
+        "path": "libs/domains/identity/backend/feature-auth/src/lib/repositories/user-auth-attempts.repository.ts",
         "languageOrKind": "ts",
         "projectName": "identity-backend-feature-auth"
       }
@@ -16774,6 +16862,24 @@
       }
     },
     {
+      "id": "file:libs/domains/identity/backend/feature-auth/src/lib/services/user-auth-throttle.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/identity/backend/feature-auth/src/lib/services/user-auth-throttle.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-feature-auth"
+      }
+    },
+    {
+      "id": "file:libs/domains/identity/backend/feature-auth/src/lib/services/user-session.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/identity/backend/feature-auth/src/lib/services/user-session.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-feature-auth"
+      }
+    },
+    {
       "id": "file:libs/domains/identity/backend/feature-auth/src/lib/services/users.service.ts",
       "type": "service",
       "attrs": {
@@ -16807,6 +16913,15 @@
         "path": "libs/domains/shared/frontend/ui-components/src/lib/density/density.service.ts",
         "languageOrKind": "ts",
         "projectName": "shared-frontend-ui-components"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/backend/util-security/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/shared/backend/util-security/README.md",
+        "languageOrKind": "md",
+        "projectName": "shared-backend-util-security"
       }
     },
     {
@@ -16909,6 +17024,15 @@
       }
     },
     {
+      "id": "file:libs/domains/shared/shared/util-security/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/shared/shared/util-security/README.md",
+        "languageOrKind": "md",
+        "projectName": "shared-shared-util-security"
+      }
+    },
+    {
       "id": "file:libs/domains/identity/backend/util-auth/README.md",
       "type": "readme",
       "attrs": {
@@ -16990,10 +17114,28 @@
       }
     },
     {
+      "id": "file:libs/domains/identity/backend/util-auth/src/lib/entities/identity-refresh-session.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/identity/backend/util-auth/src/lib/entities/identity-refresh-session.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-util-auth"
+      }
+    },
+    {
       "id": "file:libs/domains/identity/backend/util-auth/src/lib/entities/revoked-user-token.entity.ts",
       "type": "entity",
       "attrs": {
         "path": "libs/domains/identity/backend/util-auth/src/lib/entities/revoked-user-token.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-util-auth"
+      }
+    },
+    {
+      "id": "file:libs/domains/identity/backend/util-auth/src/lib/entities/user-auth-attempt.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/identity/backend/util-auth/src/lib/entities/user-auth-attempt.entity.ts",
         "languageOrKind": "ts",
         "projectName": "identity-backend-util-auth"
       }
@@ -19276,7 +19418,7 @@
       "type": "channel",
       "attrs": {
         "pathOrChannel": "clients/error",
-        "summary": "Error responses. Common message values:\n- \"clientId is required\" (setClient missing clientId)\n- \"Unauthorized\" (socket missing userInfo after auth middleware)\n- \"You do not have access to this client\" (403 - setClient forbidden)\n- \"No client selected. Call setClient first.\" (forward without setClient)\n- \"Remote connection not established\" (forward failed)\n- \"Remote connection failed: ...\" (connection to agent-manager failed)\n",
+        "summary": "Error responses. Common message values:\n- \"clientId is required\" (setClient missing clientId)\n- \"Unauthorized\" (socket missing userInfo after auth middleware)\n- \"You do not have access to this client\" (403 - setClient forbidden)\n- \"No client selected. Call setClient first.\" (forward without setClient)\n- \"Remote connection not established\" (forward failed)\n- \"Agent does not belong to the selected workspace\" (forward with an `agentId` the workspace did not create;\n  rejected before statistics, chat webhooks or relaying)\n- \"Invalid terminal session id\" (forwarded `createTerminal` / `terminalInput` / `terminalResize` / `closeTerminal`\n  whose `sessionId` does not match `^[A-Za-z0-9_-]{1,256}$`; optional only for `createTerminal`)\n- \"Remote connection failed: ...\" (connection to agent-manager failed)\n",
         "specKind": "asyncapi"
       }
     },
@@ -19285,7 +19427,7 @@
       "type": "channel",
       "attrs": {
         "pathOrChannel": "clients/forward",
-        "summary": "Forward an arbitrary event to the selected client's agents namespace. When `agentId` is provided,\nthe gateway automatically logs in the agent using stored credentials before forwarding the event.\nTo restore chat history for an agent, forward a \"login\" event with `agentId` (the payload is\nautomatically overridden with credentials from the database, triggering login and subsequent\nchat history restoration). Supported events include \"chat\", \"enhanceChat\" (prompt improvement;\npayload `{ message, correlationId, model? }`; response `chatEnhanceResult` unicast from\nagent-manager, proxied to this socket only), \"generateTicketBody\" (ticket body from title;\npayload `{ title, correlationId, model? }`; response `ticketBodyResult` unicast, same envelope\nshape as `chatEnhanceResult`), \"fileUpdate\", \"logout\", \"createTerminal\", \"terminalInput\", \"terminalResize\",\n\"closeTerminal\", etc. The remote agent-manager gateway will process the event and may emit\nresponse events (e.g., \"chatMessage\", \"chatMessageBatch\", \"chatEnhanceResult\", \"ticketBodyResult\",\n\"fileUpdateNotification\", \"workspaceIndexChanged\", \"workspaceIndexRebuildRequired\",\n\"terminalCreated\", \"terminalOutput\", \"terminalClosed\", \"containerStats\", \"environmentProgress\", \"opencodeConfigSynced\")\nwhich are automatically forwarded back to the client. For each new terminal, \"terminalCreated\"\nprecedes \"terminalOutput\", including buffered startup output such as the initial shell prompt.\nThe \"containerStats\" event payload\n(defined in the agent-manager AsyncAPI) includes container status (running/stopped) and, when\nrunning, container statistics. \"environmentProgress\" (agent-manager AsyncAPI `agents/environmentProgress`)\nis broadcast by the agent-manager to every connected socket as soon as a client is selected (no agent login\nrequired) and carries the live step/percentage of environment creates and container-recreating updates;\nthe initial state is available via `GET /clients/{id}/agents/progress`.\n\"opencodeConfigSynced\" (agent-manager AsyncAPI `agents/opencodeConfigSynced`) is forwarded after\neffective config is applied, including updates without container recreation. Its success envelope\ncontains `data: { agentId }`; clients refresh cached models and slash commands for that environment.\nFor autonomous ticket runs, proxied `chat` may include\n`responseMode: \"single\" | \"stream\" | \"sync\"`, `ephemeral: true`, `continue`, and `resumeSessionSuffix`;\nthe controller also uses isolated suffixes (e.g. `-ticket-auto-loop`, `-ticket-auto-commit-msg`) for\nimplementation turns vs. post-verify conventional-commit subject generation; statistics on the controller\nside record the latter under interaction kind `autonomous_ticket_commit_message`.\nAfter a successful run, the controller also completes the workflow over HTTP by proxying agent-manager VCS\n`commit` and `push` (see controller OpenAPI under `/clients/{clientId}/agents/{agentId}/vcs/...`).\nagent-manager passes these to `sendMessage` and skips `agent_messages` persistence when `ephemeral` is true.\nWhen `ephemeral` is true, chatMessage / chatEvent traffic for that turn is emitted only to the requesting\nsocket (not broadcast to other viewers on the same agent).\nAfter a successful **login** (explicit `forward` with `event: \"login\"` or first-time auto-login before another event),\nthe controller may emit **ticketAutomationRunChatUpsert** (unicast) to hydrate ticket automation runs for that\n`clientId` + `agentId` into the chat timeline (see `clients/ticketAutomationRunChatUpsert`). Live run updates use\nthe same event broadcast to room `client:{clientId}` on the **clients** namespace.\nThe controller may also emit **chatPlanUpsert** (unicast) to hydrate recent chat plans for that agent into the\ntimeline (see `clients/chatPlanUpsert`); live plan updates broadcast to the same client room.\nLogin auto-restore from agent-manager emits a single **chatMessageBatch** (latest page) rather than individual\nchatMessage / messageFilterResult / chatEvent frames; clients should forward that event to the FE. Explicit\n`restoreChat` forwards also yield chatMessageBatch then restoreChatSuccess (with hasMoreOlder / oldestMessageId).\nWhen a ticket row is created or updated (REST or internal), the controller also emits **ticketChatTicketUpsert**\nto room `client:{clientId}` on **clients** (same body as `tickets/ticketUpsert`).\nWorkspace index events (`workspaceIndexChanged` / `workspaceIndexRebuildRequired`) are also consumed locally\nby the controller to hydrate OpenSearch (`agenstra-workspace-files`) before being forwarded to the FE.\n",
+        "summary": "Forward an arbitrary event to the selected client's agents namespace. When `agentId` is provided, it must\nbe an agent of the selected workspace (otherwise `error` and nothing is recorded or relayed), and\nthe gateway automatically logs in the agent using stored credentials before forwarding the event.\nTo restore chat history for an agent, forward a \"login\" event with `agentId` (the payload is\nautomatically overridden with credentials from the database, triggering login and subsequent\nchat history restoration). Supported events include \"chat\", \"enhanceChat\" (prompt improvement;\npayload `{ message, correlationId, model? }`; response `chatEnhanceResult` unicast from\nagent-manager, proxied to this socket only), \"generateTicketBody\" (ticket body from title;\npayload `{ title, correlationId, model? }`; response `ticketBodyResult` unicast, same envelope\nshape as `chatEnhanceResult`), \"fileUpdate\", \"logout\", \"createTerminal\", \"terminalInput\", \"terminalResize\",\n\"closeTerminal\", etc. The remote agent-manager gateway will process the event and may emit\nresponse events (e.g., \"chatMessage\", \"chatMessageBatch\", \"chatEnhanceResult\", \"ticketBodyResult\",\n\"fileUpdateNotification\", \"workspaceIndexChanged\", \"workspaceIndexRebuildRequired\",\n\"terminalCreated\", \"terminalOutput\", \"terminalClosed\", \"containerStats\", \"environmentProgress\", \"opencodeConfigSynced\")\nwhich are automatically forwarded back to the client. For each new terminal, \"terminalCreated\"\nprecedes \"terminalOutput\", including buffered startup output such as the initial shell prompt.\nThe \"containerStats\" event payload\n(defined in the agent-manager AsyncAPI) includes container status (running/stopped) and, when\nrunning, container statistics. \"environmentProgress\" (agent-manager AsyncAPI `agents/environmentProgress`)\nis broadcast by the agent-manager to every connected socket as soon as a client is selected (no agent login\nrequired) and carries the live step/percentage of environment creates and container-recreating updates;\nthe initial state is available via `GET /clients/{id}/agents/progress`.\n\"opencodeConfigSynced\" (agent-manager AsyncAPI `agents/opencodeConfigSynced`) is forwarded after\neffective config is applied, including updates without container recreation. Its success envelope\ncontains `data: { agentId }`; clients refresh cached models and slash commands for that environment.\nFor autonomous ticket runs, proxied `chat` may include\n`responseMode: \"single\" | \"stream\" | \"sync\"`, `ephemeral: true`, `continue`, and `resumeSessionSuffix`;\nthe controller also uses isolated suffixes (e.g. `-ticket-auto-loop`, `-ticket-auto-commit-msg`) for\nimplementation turns vs. post-verify conventional-commit subject generation; statistics on the controller\nside record the latter under interaction kind `autonomous_ticket_commit_message`.\nAfter a successful run, the controller also completes the workflow over HTTP by proxying agent-manager VCS\n`commit` and `push` (see controller OpenAPI under `/clients/{clientId}/agents/{agentId}/vcs/...`).\nagent-manager passes these to `sendMessage` and skips `agent_messages` persistence when `ephemeral` is true.\nWhen `ephemeral` is true, chatMessage / chatEvent traffic for that turn is emitted only to the requesting\nsocket (not broadcast to other viewers on the same agent).\nAfter a successful **login** (explicit `forward` with `event: \"login\"` or first-time auto-login before another event),\nthe controller may emit **ticketAutomationRunChatUpsert** (unicast) to hydrate ticket automation runs for that\n`clientId` + `agentId` into the chat timeline (see `clients/ticketAutomationRunChatUpsert`). Live run updates use\nthe same event broadcast to room `client:{clientId}` on the **clients** namespace.\nThe controller may also emit **chatPlanUpsert** (unicast) to hydrate recent chat plans for that agent into the\ntimeline (see `clients/chatPlanUpsert`); live plan updates broadcast to the same client room.\nLogin auto-restore from agent-manager emits a single **chatMessageBatch** (latest page) rather than individual\nchatMessage / messageFilterResult / chatEvent frames; clients should forward that event to the FE. Explicit\n`restoreChat` forwards also yield chatMessageBatch then restoreChatSuccess (with hasMoreOlder / oldestMessageId).\nWhen a ticket row is created or updated (REST or internal), the controller also emits **ticketChatTicketUpsert**\nto room `client:{clientId}` on **clients** (same body as `tickets/ticketUpsert`).\nWorkspace index events (`workspaceIndexChanged` / `workspaceIndexRebuildRequired`) are also consumed locally\nby the controller to hydrate OpenSearch (`agenstra-workspace-files`) before being forwarded to the FE.\n",
         "specKind": "asyncapi"
       }
     },
@@ -19740,7 +19882,7 @@
         "method": "DELETE",
         "pathOrChannel": "/auth/2fa/totp",
         "operationId": "disableTotp",
-        "summary": "Disable authenticator (requires current TOTP code)",
+        "summary": "Disable authenticator (requires current TOTP code and password)",
         "specKind": "openapi"
       }
     },
@@ -19807,6 +19949,17 @@
         "pathOrChannel": "/auth/change-password",
         "operationId": "changePassword",
         "summary": "Change password (authenticated users)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/auth/refresh",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/auth/refresh",
+        "operationId": "refreshSession",
+        "summary": "Refresh the console session (users and saml auth)",
         "specKind": "openapi"
       }
     },
@@ -22381,6 +22534,17 @@
         "pathOrChannel": "/admin/webhooks/{id}",
         "operationId": "deleteAgenstraWebhookEndpoint",
         "summary": "Delete webhook endpoint (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/webhooks/{id}/rotate-secret",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/webhooks/{id}/rotate-secret",
+        "operationId": "rotateAgenstraWebhookSigningSecret",
+        "summary": "Rotate the webhook signing secret (admin)",
         "specKind": "openapi"
       }
     },
@@ -25497,6 +25661,17 @@
       }
     },
     {
+      "id": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/reset-ssh-host-key",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/reset-ssh-host-key",
+        "operationId": "adminResetSubscriptionItemSshHostKey",
+        "summary": "Reset the pinned SSH host key of a service (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
       "id": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/meters",
       "type": "endpoint",
       "attrs": {
@@ -27517,6 +27692,17 @@
         "pathOrChannel": "/admin/billing/webhooks/{id}",
         "operationId": "deleteAdminWebhookEndpoint",
         "summary": "Delete webhook endpoint (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/webhooks/{id}/rotate-secret",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/webhooks/{id}/rotate-secret",
+        "operationId": "rotateAdminWebhookSigningSecret",
+        "summary": "Rotate the webhook signing secret (admin)",
         "specKind": "openapi"
       }
     },
@@ -35146,6 +35332,16 @@
       }
     },
     {
+      "id": "concept:agenstra-security-of-the-desktop-shell",
+      "type": "concept",
+      "attrs": {
+        "title": "Security of the desktop shell",
+        "docPath": "docs/agenstra/applications/native-agent-console.md",
+        "sectionAnchor": "security-of-the-desktop-shell",
+        "domain": "agenstra"
+      }
+    },
+    {
       "id": "concept:agenstra-architecture-documentation",
       "type": "concept",
       "attrs": {
@@ -38196,6 +38392,16 @@
       }
     },
     {
+      "id": "concept:agenstra-who-can-provision-and-who-pays",
+      "type": "concept",
+      "attrs": {
+        "title": "Who can provision (and who pays)",
+        "docPath": "docs/agenstra/features/server-provisioning.md",
+        "sectionAnchor": "who-can-provision-and-who-pays",
+        "domain": "agenstra"
+      }
+    },
+    {
       "id": "concept:agenstra-provisioning-process",
       "type": "concept",
       "attrs": {
@@ -38412,6 +38618,26 @@
         "title": "Authentication modes",
         "docPath": "docs/agenstra/features/webhooks.md",
         "sectionAnchor": "authentication-modes",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-signatures-and-secret-rotation",
+      "type": "concept",
+      "attrs": {
+        "title": "Signatures and secret rotation",
+        "docPath": "docs/agenstra/features/webhooks.md",
+        "sectionAnchor": "signatures-and-secret-rotation",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-delivery-safety",
+      "type": "concept",
+      "attrs": {
+        "title": "Delivery safety",
+        "docPath": "docs/agenstra/features/webhooks.md",
+        "sectionAnchor": "delivery-safety",
         "domain": "agenstra"
       }
     },
@@ -38876,12 +39102,12 @@
       }
     },
     {
-      "id": "concept:agenstra-ar-002-web-frontends-csp-unsafe-inline-unsafe-eval-monaco",
+      "id": "concept:agenstra-ar-002-web-frontends-csp-style-src-unsafe-inline",
       "type": "concept",
       "attrs": {
-        "title": "AR-002 (Web frontends: CSP `unsafe-inline` / `unsafe-eval`, Monaco)",
+        "title": "AR-002 (Web frontends: CSP `style-src 'unsafe-inline'`)",
         "docPath": "docs/agenstra/security/accepted-risks.md",
-        "sectionAnchor": "ar-002-web-frontends-csp-unsafe-inline-unsafe-eval-monaco",
+        "sectionAnchor": "ar-002-web-frontends-csp-style-src-unsafe-inline",
         "domain": "agenstra"
       }
     },
@@ -39172,6 +39398,26 @@
         "title": "Agent Controller (remote client endpoints, SSRF)",
         "docPath": "docs/agenstra/security/operational-hardening.md",
         "sectionAnchor": "agent-controller-remote-client-endpoints-ssrf",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-agent-controller-integration-urls-ssrf",
+      "type": "concept",
+      "attrs": {
+        "title": "Agent Controller (integration URLs, SSRF)",
+        "docPath": "docs/agenstra/security/operational-hardening.md",
+        "sectionAnchor": "agent-controller-integration-urls-ssrf",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-agent-controller-request-limits",
+      "type": "concept",
+      "attrs": {
+        "title": "Agent Controller (request limits)",
+        "docPath": "docs/agenstra/security/operational-hardening.md",
+        "sectionAnchor": "agent-controller-request-limits",
         "domain": "agenstra"
       }
     },
@@ -40202,6 +40448,16 @@
         "title": "In-app updates",
         "docPath": "docs/decabill/applications/native-billing-console.md",
         "sectionAnchor": "in-app-updates",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-security-of-the-desktop-shell",
+      "type": "concept",
+      "attrs": {
+        "title": "Security of the desktop shell",
+        "docPath": "docs/decabill/applications/native-billing-console.md",
+        "sectionAnchor": "security-of-the-desktop-shell",
         "domain": "decabill"
       }
     },
@@ -45076,6 +45332,16 @@
       }
     },
     {
+      "id": "concept:decabill-comment-authors",
+      "type": "concept",
+      "attrs": {
+        "title": "Comment authors",
+        "docPath": "docs/decabill/features/ticket-attachments.md",
+        "sectionAnchor": "comment-authors",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-usage-meters",
       "type": "concept",
       "attrs": {
@@ -45342,6 +45608,26 @@
         "title": "Authentication modes",
         "docPath": "docs/decabill/features/webhooks.md",
         "sectionAnchor": "authentication-modes",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-signatures-and-secret-rotation",
+      "type": "concept",
+      "attrs": {
+        "title": "Signatures and secret rotation",
+        "docPath": "docs/decabill/features/webhooks.md",
+        "sectionAnchor": "signatures-and-secret-rotation",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-delivery-safety",
+      "type": "concept",
+      "attrs": {
+        "title": "Delivery safety",
+        "docPath": "docs/decabill/features/webhooks.md",
+        "sectionAnchor": "delivery-safety",
         "domain": "decabill"
       }
     },
@@ -45726,12 +46012,12 @@
       }
     },
     {
-      "id": "concept:decabill-dr-003-web-frontends-csp-unsafe-inline-unsafe-eval-monaco",
+      "id": "concept:decabill-dr-003-web-frontends-csp-style-src-unsafe-inline",
       "type": "concept",
       "attrs": {
-        "title": "DR-003 (Web frontends: CSP `unsafe-inline` / `unsafe-eval`, Monaco)",
+        "title": "DR-003 (Web frontends: CSP `style-src 'unsafe-inline'`)",
         "docPath": "docs/decabill/security/accepted-risks.md",
-        "sectionAnchor": "dr-003-web-frontends-csp-unsafe-inline-unsafe-eval-monaco",
+        "sectionAnchor": "dr-003-web-frontends-csp-style-src-unsafe-inline",
         "domain": "decabill"
       }
     },
@@ -46884,6 +47170,16 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "project:shared-backend-util-security",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "project:shared-shared-util-security",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
       "to": "project:shared-backend-util-http-context",
       "type": "depends_on"
     },
@@ -47069,6 +47365,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "project:shared-backend-util-security",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "project:shared-backend-util-http-context",
       "type": "depends_on"
     },
@@ -47080,6 +47381,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "project:shared-shared-util-barcode",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "project:shared-shared-util-security",
       "type": "depends_on"
     },
     {
@@ -47169,6 +47475,11 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-manager",
+      "to": "project:shared-shared-util-security",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-manager",
       "to": "project:shared-shared-util-network-address",
       "type": "depends_on"
     },
@@ -47180,6 +47491,11 @@
     {
       "from": "project:agenstra-backend-feature-agent-manager",
       "to": "project:agenstra-shared-util-opencode-mcp-servers",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-manager",
+      "to": "project:shared-backend-util-security",
       "type": "depends_on"
     },
     {
@@ -47464,6 +47780,11 @@
     },
     {
       "from": "project:identity-frontend-data-access-auth",
+      "to": "project:shared-shared-util-security",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:identity-frontend-data-access-auth",
       "to": "project:identity-backend-util-auth",
       "type": "depends_on"
     },
@@ -47564,7 +47885,22 @@
     },
     {
       "from": "project:identity-backend-feature-auth",
+      "to": "project:shared-shared-util-security",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
+      "to": "project:shared-backend-util-security",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
       "to": "project:identity-backend-util-auth",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-backend-util-security",
+      "to": "project:shared-shared-util-security",
       "type": "depends_on"
     },
     {
@@ -47593,6 +47929,16 @@
       "type": "depends_on"
     },
     {
+      "from": "project:shared-frontend-feature-docs",
+      "to": "project:shared-shared-util-security",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:identity-frontend-util-auth",
+      "to": "project:shared-shared-util-security",
+      "type": "depends_on"
+    },
+    {
       "from": "project:identity-frontend-util-auth",
       "to": "project:shared-frontend-util-configuration",
       "type": "depends_on"
@@ -47600,6 +47946,11 @@
     {
       "from": "project:identity-frontend-util-auth",
       "to": "project:identity-backend-util-auth",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-backend-util-webhook",
+      "to": "project:shared-backend-util-security",
       "type": "depends_on"
     },
     {
@@ -47620,6 +47971,16 @@
     {
       "from": "project:identity-backend-util-auth",
       "to": "project:shared-backend-util-crypto",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:identity-backend-util-auth",
+      "to": "project:shared-backend-util-security",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-backend-util-crypto",
+      "to": "project:shared-backend-util-security",
       "type": "depends_on"
     },
     {
@@ -47645,6 +48006,11 @@
     {
       "from": "project:agenstra-backend-agent-controller",
       "to": "project:shared-backend-util-otel",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-controller",
+      "to": "project:shared-backend-util-security",
       "type": "depends_on"
     },
     {
@@ -47784,7 +48150,17 @@
     },
     {
       "from": "project:shared-backend-util-email",
+      "to": "project:shared-backend-util-security",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-backend-util-email",
       "to": "project:shared-shared-util-network-address",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-backend-util-queue",
+      "to": "project:shared-backend-util-security",
       "type": "depends_on"
     },
     {
@@ -47814,6 +48190,11 @@
     },
     {
       "from": "project:decabill-backend-billing-manager",
+      "to": "project:shared-backend-util-security",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-billing-manager",
       "to": "project:shared-backend-util-webhook",
       "type": "depends_on"
     },
@@ -47830,6 +48211,11 @@
     {
       "from": "project:shared-backend-util-otel",
       "to": "project:shared-shared-util-otel-core",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-backend-util-otel",
+      "to": "project:shared-shared-util-security",
       "type": "depends_on"
     },
     {
@@ -47934,6 +48320,11 @@
     },
     {
       "from": "project:agenstra-backend-agent-manager",
+      "to": "project:shared-backend-util-security",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-manager",
       "to": "project:shared-backend-util-dynamic-provider-registry",
       "type": "depends_on"
     },
@@ -47960,6 +48351,11 @@
     {
       "from": "project:forepath-backend-communication",
       "to": "project:shared-backend-util-otel",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:forepath-backend-communication",
+      "to": "project:shared-backend-util-security",
       "type": "depends_on"
     },
     {
@@ -55694,6 +56090,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/ssh-host-key-pin.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
       "type": "contains"
     },
@@ -57504,6 +57905,11 @@
     },
     {
       "from": "project:identity-backend-feature-auth",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
       "to": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-role.controller.ts",
       "type": "contains"
     },
@@ -57570,6 +57976,11 @@
     {
       "from": "project:identity-backend-feature-auth",
       "to": "file:libs/domains/identity/backend/feature-auth/src/lib/dto/auth/personal-access-token.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/dto/auth/refresh-session.dto.ts",
       "type": "contains"
     },
     {
@@ -57684,7 +58095,17 @@
     },
     {
       "from": "project:identity-backend-feature-auth",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/refresh-sessions.repository.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
       "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/revoked-user-tokens.repository.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/user-auth-attempts.repository.ts",
       "type": "contains"
     },
     {
@@ -57739,6 +58160,16 @@
     },
     {
       "from": "project:identity-backend-feature-auth",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/services/user-auth-throttle.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/services/user-session.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
       "to": "file:libs/domains/identity/backend/feature-auth/src/lib/services/users.service.ts",
       "type": "contains"
     },
@@ -57755,6 +58186,11 @@
     {
       "from": "project:shared-frontend-ui-components",
       "to": "file:libs/domains/shared/frontend/ui-components/src/lib/density/density.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-backend-util-security",
+      "to": "file:libs/domains/shared/backend/util-security/README.md",
       "type": "contains"
     },
     {
@@ -57813,6 +58249,11 @@
       "type": "contains"
     },
     {
+      "from": "project:shared-shared-util-security",
+      "to": "file:libs/domains/shared/shared/util-security/README.md",
+      "type": "contains"
+    },
+    {
       "from": "project:identity-backend-util-auth",
       "to": "file:libs/domains/identity/backend/util-auth/README.md",
       "type": "contains"
@@ -57859,7 +58300,17 @@
     },
     {
       "from": "project:identity-backend-util-auth",
+      "to": "file:libs/domains/identity/backend/util-auth/src/lib/entities/identity-refresh-session.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-util-auth",
       "to": "file:libs/domains/identity/backend/util-auth/src/lib/entities/revoked-user-token.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-util-auth",
+      "to": "file:libs/domains/identity/backend/util-auth/src/lib/entities/user-auth-attempt.entity.ts",
       "type": "contains"
     },
     {
@@ -58565,6 +59016,11 @@
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
       "to": "api:HTTP:POST:/auth/change-password",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/auth/refresh",
       "type": "contains"
     },
     {
@@ -59735,6 +60191,11 @@
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
       "to": "api:HTTP:DELETE:/admin/webhooks/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/webhooks/{id}/rotate-secret",
       "type": "contains"
     },
     {
@@ -60944,6 +61405,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/auth/refresh",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:POST:/auth/logout",
       "type": "contains"
     },
@@ -61525,6 +61991,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/unsuspend",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/reset-ssh-host-key",
       "type": "contains"
     },
     {
@@ -62445,6 +62916,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:DELETE:/admin/billing/webhooks/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/webhooks/{id}/rotate-secret",
       "type": "contains"
     },
     {
@@ -66504,6 +66980,11 @@
     },
     {
       "from": "file:docs/agenstra/applications/native-agent-console.md",
+      "to": "concept:agenstra-security-of-the-desktop-shell",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/applications/native-agent-console.md",
       "to": "concept:agenstra-related-documentation",
       "type": "contains"
     },
@@ -68614,6 +69095,11 @@
     },
     {
       "from": "file:docs/agenstra/features/server-provisioning.md",
+      "to": "concept:agenstra-who-can-provision-and-who-pays",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/features/server-provisioning.md",
       "to": "concept:agenstra-provisioning-process",
       "type": "contains"
     },
@@ -68835,6 +69321,16 @@
     {
       "from": "file:docs/agenstra/features/webhooks.md",
       "to": "concept:agenstra-authentication-modes",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/features/webhooks.md",
+      "to": "concept:agenstra-signatures-and-secret-rotation",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/features/webhooks.md",
+      "to": "concept:agenstra-delivery-safety",
       "type": "contains"
     },
     {
@@ -69179,7 +69675,7 @@
     },
     {
       "from": "file:docs/agenstra/security/accepted-risks.md",
-      "to": "concept:agenstra-ar-002-web-frontends-csp-unsafe-inline-unsafe-eval-monaco",
+      "to": "concept:agenstra-ar-002-web-frontends-csp-style-src-unsafe-inline",
       "type": "contains"
     },
     {
@@ -69345,6 +69841,16 @@
     {
       "from": "file:docs/agenstra/security/operational-hardening.md",
       "to": "concept:agenstra-agent-controller-remote-client-endpoints-ssrf",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/security/operational-hardening.md",
+      "to": "concept:agenstra-agent-controller-integration-urls-ssrf",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/security/operational-hardening.md",
+      "to": "concept:agenstra-agent-controller-request-limits",
       "type": "contains"
     },
     {
@@ -69960,6 +70466,11 @@
     {
       "from": "file:docs/decabill/applications/native-billing-console.md",
       "to": "concept:decabill-in-app-updates",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/applications/native-billing-console.md",
+      "to": "concept:decabill-security-of-the-desktop-shell",
       "type": "contains"
     },
     {
@@ -73288,6 +73799,11 @@
       "type": "contains"
     },
     {
+      "from": "file:docs/decabill/features/ticket-attachments.md",
+      "to": "concept:decabill-comment-authors",
+      "type": "contains"
+    },
+    {
       "from": "file:docs/decabill/features/usage-meters.md",
       "to": "concept:decabill-usage-meters",
       "type": "contains"
@@ -73480,6 +73996,16 @@
     {
       "from": "file:docs/decabill/features/webhooks.md",
       "to": "concept:decabill-authentication-modes",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/webhooks.md",
+      "to": "concept:decabill-signatures-and-secret-rotation",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/webhooks.md",
+      "to": "concept:decabill-delivery-safety",
       "type": "contains"
     },
     {
@@ -73724,7 +74250,7 @@
     },
     {
       "from": "file:docs/decabill/security/accepted-risks.md",
-      "to": "concept:decabill-dr-003-web-frontends-csp-unsafe-inline-unsafe-eval-monaco",
+      "to": "concept:decabill-dr-003-web-frontends-csp-style-src-unsafe-inline",
       "type": "contains"
     },
     {
@@ -78384,6 +78910,16 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/reset-ssh-host-key",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/reset-ssh-host-key",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/meters",
       "type": "implements"
     },
@@ -79890,6 +80426,16 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "api:HTTP:DELETE:/admin/billing/webhooks/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/webhooks/{id}/rotate-secret",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/webhooks/{id}/rotate-secret",
       "type": "implements"
     },
     {
@@ -82064,6 +82610,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-meters.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/reset-ssh-host-key",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-meters.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/meters",
       "type": "implements"
     },
@@ -82180,6 +82731,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/unsuspend",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/reset-ssh-host-key",
       "type": "implements"
     },
     {
@@ -82950,6 +83506,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
       "to": "api:HTTP:DELETE:/admin/billing/webhooks/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/webhooks/{id}/rotate-secret",
       "type": "implements"
     },
     {
@@ -85449,6 +86010,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/reset-ssh-host-key",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/meters",
       "type": "implements"
     },
@@ -86215,6 +86781,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
       "to": "api:HTTP:DELETE:/admin/billing/webhooks/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/webhooks/{id}/rotate-secret",
       "type": "implements"
     },
     {
@@ -87444,6 +88015,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/reset-ssh-host-key",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/meters",
       "type": "implements"
     },
@@ -88210,6 +88786,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
       "to": "api:HTTP:DELETE:/admin/billing/webhooks/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/webhooks/{id}/rotate-secret",
       "type": "implements"
     },
     {
@@ -92184,6 +92765,16 @@
     },
     {
       "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/auth.controller.ts",
+      "to": "api:HTTP:POST:/auth/refresh",
+      "type": "implements"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
+      "to": "api:HTTP:POST:/auth/refresh",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/auth.controller.ts",
       "to": "api:HTTP:POST:/auth/logout",
       "type": "implements"
     },
@@ -92549,6 +93140,11 @@
     },
     {
       "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/pat-token-exchange.controller.ts",
+      "to": "api:HTTP:POST:/auth/refresh",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/pat-token-exchange.controller.ts",
       "to": "api:HTTP:POST:/auth/logout",
       "type": "implements"
     },
@@ -92694,6 +93290,11 @@
     },
     {
       "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/saml-auth.controller.ts",
+      "to": "api:HTTP:POST:/auth/refresh",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/saml-auth.controller.ts",
       "to": "api:HTTP:POST:/auth/logout",
       "type": "implements"
     },
@@ -92773,6 +93374,156 @@
       "type": "implements"
     },
     {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:POST:/auth/login",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:GET:/auth/2fa",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:POST:/auth/2fa/email/enable",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:DELETE:/auth/2fa/email",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:POST:/auth/2fa/totp/setup",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:POST:/auth/2fa/totp/confirm",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:DELETE:/auth/2fa/totp",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:POST:/auth/token",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:POST:/auth/register",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:POST:/auth/confirm-email",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:POST:/auth/request-password-reset",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:POST:/auth/reset-password",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:POST:/auth/change-password",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:POST:/auth/refresh",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:POST:/auth/logout",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:GET:/auth/saml/login",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:POST:/auth/saml/acs",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:POST:/auth/saml/token",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:GET:/auth/saml/metadata",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:GET:/auth/role",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:GET:/auth/token-scopes",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:GET:/auth/tokens",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:POST:/auth/tokens",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:PATCH:/auth/tokens/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:DELETE:/auth/tokens/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:POST:/auth/apps/token",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:GET:/auth/apps/authorize",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:POST:/auth/apps/authorize",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:GET:/auth/apps/grants",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:DELETE:/auth/apps/grants/{grantId}",
+      "type": "implements"
+    },
+    {
       "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-role.controller.ts",
       "to": "api:HTTP:POST:/auth/login",
       "type": "implements"
@@ -92835,6 +93586,11 @@
     {
       "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-role.controller.ts",
       "to": "api:HTTP:POST:/auth/change-password",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-role.controller.ts",
+      "to": "api:HTTP:POST:/auth/refresh",
       "type": "implements"
     },
     {
@@ -95628,6 +96384,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-items.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/ssh-host-key-pin.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-meters.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscriptions.repository.ts",
       "type": "injects"
@@ -95700,6 +96461,21 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/backorders.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/backorders.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/backorders.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/service-plans.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/backorders.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/services/dunning-order-gate.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/backorders.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/service-suspension.service.ts",
       "type": "injects"
     },
     {
@@ -99458,6 +100234,21 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/ssh-host-key-pin.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/ssh-executor.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/ssh-host-key-pin.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscription-items.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/ssh-host-key-pin.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-audit-log.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
       "to": "file:libs/domains/shared/backend/util-file-storage/src/lib/file-storage.service.ts",
       "type": "injects"
@@ -101683,6 +102474,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/personal-access-tokens.controller.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/services/auth.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/saml-auth.controller.ts",
       "to": "file:libs/domains/identity/backend/feature-auth/src/lib/saml/saml-auth.service.ts",
       "type": "injects"
@@ -101690,6 +102486,11 @@
     {
       "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/saml-auth.controller.ts",
       "to": "file:libs/domains/identity/backend/feature-auth/src/lib/services/auth.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/services/user-session.service.ts",
       "type": "injects"
     },
     {
@@ -101745,6 +102546,16 @@
     {
       "from": "file:libs/domains/identity/backend/feature-auth/src/lib/services/auth.service.ts",
       "to": "file:libs/domains/identity/backend/feature-auth/src/lib/services/personal-access-token.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/services/auth.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/services/user-session.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/services/auth.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/services/user-auth-throttle.service.ts",
       "type": "injects"
     },
     {
@@ -101823,8 +102634,43 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/services/socket-auth.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/services/user-session.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/services/user-auth-throttle.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/user-auth-attempts.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/services/user-session.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/refresh-sessions.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/services/user-session.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/users.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/services/user-session.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/personal-access-tokens.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/services/user-session.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/identity-apps.repository.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/identity/backend/feature-auth/src/lib/services/users.service.ts",
       "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/users.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/services/users.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/services/user-session.service.ts",
       "type": "injects"
     },
     {
@@ -103875,6 +104721,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spooler.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/ssh-host-key-pin.service.ts",
       "type": "provides"
     },
     {
@@ -109684,7 +110535,17 @@
     },
     {
       "from": "concept:agenstra-security-features",
+      "to": "api:HTTP:POST:/auth/refresh",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-security-features",
       "to": "api:HTTP:POST:/auth/logout",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-security-features",
+      "to": "api:HTTP:POST:/auth/saml/token",
       "type": "documents"
     },
     {
@@ -110254,6 +111115,11 @@
     },
     {
       "from": "concept:agenstra-metrics-overview",
+      "to": "api:HTTP:GET:/health",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-metrics-overview",
       "to": "api:HTTP:POST:/auth/register",
       "type": "documents"
     },
@@ -110290,6 +111156,36 @@
     {
       "from": "concept:agenstra-supported-providers",
       "to": "api:HTTP:POST:/auth/register",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-who-can-provision-and-who-pays",
+      "to": "api:HTTP:GET:/clients",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-who-can-provision-and-who-pays",
+      "to": "api:HTTP:POST:/clients",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-who-can-provision-and-who-pays",
+      "to": "api:HTTP:GET:/clients/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-who-can-provision-and-who-pays",
+      "to": "api:HTTP:POST:/clients/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-who-can-provision-and-who-pays",
+      "to": "api:HTTP:DELETE:/clients/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-who-can-provision-and-who-pays",
+      "to": "api:HTTP:DELETE:/clients/{id}/provisioning",
       "type": "documents"
     },
     {
@@ -110460,6 +111356,36 @@
     {
       "from": "concept:agenstra-webhooks-agenstra",
       "to": "api:HTTP:POST:/auth/register",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-signatures-and-secret-rotation",
+      "to": "api:HTTP:GET:/admin/webhooks",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-signatures-and-secret-rotation",
+      "to": "api:HTTP:POST:/admin/webhooks",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-signatures-and-secret-rotation",
+      "to": "api:HTTP:GET:/admin/webhooks/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-signatures-and-secret-rotation",
+      "to": "api:HTTP:PUT:/admin/webhooks/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-signatures-and-secret-rotation",
+      "to": "api:HTTP:DELETE:/admin/webhooks/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-signatures-and-secret-rotation",
+      "to": "api:HTTP:POST:/admin/webhooks/{id}/rotate-secret",
       "type": "documents"
     },
     {
@@ -112094,7 +113020,22 @@
     },
     {
       "from": "concept:decabill-security-features",
+      "to": "api:HTTP:POST:/auth/login",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-security-features",
+      "to": "api:HTTP:POST:/auth/refresh",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-security-features",
       "to": "api:HTTP:POST:/auth/logout",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-security-features",
+      "to": "api:HTTP:POST:/auth/saml/token",
       "type": "documents"
     },
     {
@@ -112705,6 +113646,11 @@
     {
       "from": "concept:decabill-webhook-notifications",
       "to": "api:HTTP:DELETE:/admin/billing/webhooks/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-webhook-notifications",
+      "to": "api:HTTP:POST:/admin/billing/webhooks/{id}/rotate-secret",
       "type": "documents"
     },
     {
@@ -114029,6 +114975,11 @@
     },
     {
       "from": "concept:decabill-metrics-overview",
+      "to": "api:HTTP:GET:/health",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-metrics-overview",
       "to": "api:HTTP:POST:/auth/register",
       "type": "documents"
     },
@@ -114704,6 +115655,11 @@
     },
     {
       "from": "concept:decabill-ssh-access",
+      "to": "api:HTTP:POST:/auth/login",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-ssh-access",
       "to": "api:HTTP:GET:/subscriptions",
       "type": "documents"
     },
@@ -114730,6 +115686,21 @@
     {
       "from": "concept:decabill-ssh-access",
       "to": "api:HTTP:GET:/subscriptions/{subscriptionId}/items/{itemId}/ssh-access-key",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-ssh-access",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-ssh-access",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/reset-ssh-host-key",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-ssh-access",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions",
       "type": "documents"
     },
     {
@@ -116518,6 +117489,36 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-signatures-and-secret-rotation",
+      "to": "api:HTTP:GET:/admin/billing/webhooks",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-signatures-and-secret-rotation",
+      "to": "api:HTTP:POST:/admin/billing/webhooks",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-signatures-and-secret-rotation",
+      "to": "api:HTTP:GET:/admin/billing/webhooks/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-signatures-and-secret-rotation",
+      "to": "api:HTTP:PUT:/admin/billing/webhooks/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-signatures-and-secret-rotation",
+      "to": "api:HTTP:DELETE:/admin/billing/webhooks/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-signatures-and-secret-rotation",
+      "to": "api:HTTP:POST:/admin/billing/webhooks/{id}/rotate-secret",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-event-catalog",
       "to": "api:HTTP:POST:/auth/register",
       "type": "documents"
@@ -116638,12 +117639,12 @@
       "type": "documents"
     },
     {
-      "from": "concept:decabill-dr-003-web-frontends-csp-unsafe-inline-unsafe-eval-monaco",
+      "from": "concept:decabill-dr-003-web-frontends-csp-style-src-unsafe-inline",
       "to": "project:decabill-frontend-billing-console",
       "type": "documents"
     },
     {
-      "from": "concept:decabill-dr-003-web-frontends-csp-unsafe-inline-unsafe-eval-monaco",
+      "from": "concept:decabill-dr-003-web-frontends-csp-style-src-unsafe-inline",
       "to": "project:decabill-frontend-docs",
       "type": "documents"
     },
@@ -116770,6 +117771,11 @@
     {
       "from": "concept:forepath-startup-logs",
       "to": "api:HTTP:GET:/otel/metrics",
+      "type": "documents"
+    },
+    {
+      "from": "concept:forepath-metrics-overview",
+      "to": "api:HTTP:GET:/health",
       "type": "documents"
     },
     {
@@ -117753,6 +118759,21 @@
       "type": "belongs_to"
     },
     {
+      "from": "project:shared-backend-util-security",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-backend-util-security",
+      "to": "context:backend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-backend-util-security",
+      "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
       "from": "project:shared-frontend-feature-docs",
       "to": "domain:shared",
       "type": "belongs_to"
@@ -117824,6 +118845,21 @@
     },
     {
       "from": "project:shared-shared-util-currency",
+      "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-shared-util-security",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-shared-util-security",
+      "to": "context:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-shared-util-security",
       "to": "feature-group:util",
       "type": "belongs_to"
     },
@@ -119588,6 +120624,11 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:agenstra-security-of-the-desktop-shell",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:agenstra-architecture-documentation",
       "to": "domain:agenstra",
       "type": "belongs_to"
@@ -121113,6 +122154,11 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:agenstra-who-can-provision-and-who-pays",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:agenstra-provisioning-process",
       "to": "domain:agenstra",
       "type": "belongs_to"
@@ -121219,6 +122265,16 @@
     },
     {
       "from": "concept:agenstra-authentication-modes",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-signatures-and-secret-rotation",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-delivery-safety",
       "to": "domain:agenstra",
       "type": "belongs_to"
     },
@@ -121453,7 +122509,7 @@
       "type": "belongs_to"
     },
     {
-      "from": "concept:agenstra-ar-002-web-frontends-csp-unsafe-inline-unsafe-eval-monaco",
+      "from": "concept:agenstra-ar-002-web-frontends-csp-style-src-unsafe-inline",
       "to": "domain:agenstra",
       "type": "belongs_to"
     },
@@ -121599,6 +122655,16 @@
     },
     {
       "from": "concept:agenstra-agent-controller-remote-client-endpoints-ssrf",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-agent-controller-integration-urls-ssrf",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-agent-controller-request-limits",
       "to": "domain:agenstra",
       "type": "belongs_to"
     },
@@ -122114,6 +123180,11 @@
     },
     {
       "from": "concept:decabill-in-app-updates",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-security-of-the-desktop-shell",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -124553,6 +125624,11 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:decabill-comment-authors",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:decabill-usage-meters",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -124684,6 +125760,16 @@
     },
     {
       "from": "concept:decabill-authentication-modes",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-signatures-and-secret-rotation",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-delivery-safety",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -124878,7 +125964,7 @@
       "type": "belongs_to"
     },
     {
-      "from": "concept:decabill-dr-003-web-frontends-csp-unsafe-inline-unsafe-eval-monaco",
+      "from": "concept:decabill-dr-003-web-frontends-csp-style-src-unsafe-inline",
       "to": "domain:decabill",
       "type": "belongs_to"
     },

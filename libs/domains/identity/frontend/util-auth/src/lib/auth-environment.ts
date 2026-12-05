@@ -68,8 +68,9 @@ export type AuthenticationConfig =
 export type AuthenticationConfigType = AuthenticationConfig['type'];
 
 /**
- * Whether the console session is an app-signed JWT kept in localStorage (`users` password login or `saml`
- * assertion exchange). Interceptors, guards, sockets and logout share the users-mode handling for both.
+ * Whether the console session is an app-signed JWT (`users` password login or `saml` assertion exchange), held in
+ * memory by `appSession` and refreshed through the API's refresh cookie. Interceptors, guards, sockets and logout
+ * share the users-mode handling for both.
  */
 export function usesAppSessionJwt(type: AuthenticationConfigType | null | undefined): boolean {
   return type === 'users' || type === 'saml';

@@ -6,6 +6,7 @@ import {
   createPinnedSocketAgent,
   createPublicAddressLookup,
   getClientEndpointTlsPolicy,
+  normalizeClientEndpoint,
   resetClientEndpointTlsWarningForTests,
   validateClientEndpointWithDnsOrThrow,
 } from './client-endpoint-security';
@@ -228,6 +229,28 @@ describe('client-endpoint-security', () => {
       );
 
       expect(error?.message).toMatch(/private or loopback/);
+    });
+  });
+
+  describe('normalizeClientEndpoint', () => {
+    it('treats case, default ports and trailing slashes as the same endpoint', () => {
+      expect(normalizeClientEndpoint('HTTPS://Manager.Example.com:443/api/')).toBe(
+        normalizeClientEndpoint('https://manager.example.com/api'),
+      );
+    });
+
+    it('distinguishes different hosts, ports and paths', () => {
+      expect(normalizeClientEndpoint('https://a.example.com')).not.toBe(
+        normalizeClientEndpoint('https://b.example.com'),
+      );
+      expect(normalizeClientEndpoint('https://a.example.com:8443')).not.toBe(
+        normalizeClientEndpoint('https://a.example.com'),
+      );
+    });
+
+    it('falls back to the trimmed input for invalid URLs', () => {
+      expect(normalizeClientEndpoint('  not a url/ ')).toBe('not a url');
+      expect(normalizeClientEndpoint(undefined)).toBe('');
     });
   });
 });

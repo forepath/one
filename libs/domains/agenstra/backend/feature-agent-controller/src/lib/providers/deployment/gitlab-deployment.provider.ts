@@ -276,7 +276,7 @@ export class GitLabDeploymentProvider implements DeploymentPipelineProvider {
     const ctx = this.ctx(connection, 'load job logs');
     const res = await deploymentFetch(
       `${this.apiBase(connection)}${this.projectPath(repository)}/jobs/${this.numericId(jobId, 'Job id')}/trace`,
-      { headers: this.headers(connection) },
+      { headers: this.headers(connection), followRedirects: true },
       ctx,
     );
 
