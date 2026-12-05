@@ -54,6 +54,19 @@ export class PostalLettersRepository {
     });
   }
 
+  /** Letters of the current tenant per status (one query; OTEL gauges). */
+  async countByStatus(): Promise<Record<string, number>> {
+    const rows = await this.repository
+      .createQueryBuilder('letter')
+      .select('letter.status', 'status')
+      .addSelect('COUNT(*)', 'count')
+      .where('letter.tenant_id = :tenantId', { tenantId: getRequiredTenantId() })
+      .groupBy('letter.status')
+      .getRawMany<{ status: string; count: string }>();
+
+    return Object.fromEntries(rows.map((row) => [row.status, Number(row.count)]));
+  }
+
   /** Moves a letter from `from` to `to` only while it is still in `from` (concurrent webhook deliveries apply once). */
   async transitionStatus(
     id: string,

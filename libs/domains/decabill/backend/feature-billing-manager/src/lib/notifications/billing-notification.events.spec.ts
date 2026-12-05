@@ -1,3 +1,6 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
+
 import { findWebhookEventCatalogViolations } from '@forepath/shared/backend';
 
 import { BILLING_NOTIFICATION_EVENTS } from './billing-notification.events';
@@ -5,6 +8,15 @@ import { BILLING_NOTIFICATION_EVENTS } from './billing-notification.events';
 describe('BILLING_NOTIFICATION_EVENTS', () => {
   it('contains unique event type strings', () => {
     expect(new Set(BILLING_NOTIFICATION_EVENTS).size).toBe(BILLING_NOTIFICATION_EVENTS.length);
+  });
+
+  it('lists every catalog event in the OpenAPI DecabillWebhookEventType enum', () => {
+    const spec = readFileSync(join(__dirname, '../../../spec/openapi.yaml'), 'utf8');
+    const block =
+      spec.split('    DecabillWebhookEventType:\n')[1]?.split('\n    WebhookEventTypeResponseDto:')[0] ?? '';
+    const documented = [...block.matchAll(/^ {8}- ([a-z_.]+)$/gm)].map((match) => match[1]);
+
+    expect([...documented].sort()).toEqual([...BILLING_NOTIFICATION_EVENTS].sort());
   });
 
   it('follows the shared webhook event naming convention', () => {
@@ -104,6 +116,96 @@ describe('BILLING_NOTIFICATION_EVENTS', () => {
         'search.reindex.completed',
         'search.reindex.failed',
         'search.document.sync_failed',
+      ]),
+    );
+  });
+
+  it('includes send, letter, spool job and accounting events', () => {
+    expect(BILLING_NOTIFICATION_EVENTS).toEqual(
+      expect.arrayContaining([
+        'invoice.sent',
+        'offer.sent',
+        'offer.updated',
+        'offer.deleted',
+        'dunning_notice.sent',
+        'letter.submitted',
+        'letter.sent',
+        'letter.delivered',
+        'letter.undeliverable',
+        'letter.action_required',
+        'letter.canceled',
+        'spool_job.completed',
+        'spool_job.failed',
+        'spool_job.canceled',
+        'accounting.journal_entry.posted',
+        'accounting.journal_entry.reversed',
+        'accounting.posting_issue.created',
+        'accounting.posting_issue.resolved',
+        'accounting.bank_import.completed',
+        'accounting.bank_import.failed',
+        'accounting.bank_import.rolled_back',
+        'accounting.bank_transaction.matched',
+        'accounting.bank_transaction.unmatched',
+        'accounting.bank_transaction.ignored',
+        'accounting.financial_account.sync_failed',
+        'accounting.period.locked',
+        'accounting.fiscal_year.opened',
+        'accounting.fiscal_year.closed',
+        'accounting.vat_return.computed',
+        'accounting.vat_return.submitted',
+        'accounting.vat_return.paid',
+        'accounting.account.created',
+        'accounting.account.updated',
+        'accounting.account.deleted',
+        'accounting.chart.created',
+        'accounting.chart.accounts_imported',
+        'accounting.fixed_asset.created',
+        'accounting.fixed_asset.disposed',
+        'accounting.depreciation.booked',
+      ]),
+    );
+  });
+
+  it('includes catalog CRUD, promotion, draft, warehouse, backorder, setting, file and fleet follow-up events', () => {
+    expect(BILLING_NOTIFICATION_EVENTS).toEqual(
+      expect.arrayContaining([
+        'service_type.created',
+        'service_type.updated',
+        'service_type.deleted',
+        'service_plan.created',
+        'service_plan.updated',
+        'service_plan.deleted',
+        'addon.created',
+        'addon.updated',
+        'addon.deleted',
+        'promotion.created',
+        'promotion.updated',
+        'promotion.deactivated',
+        'promotion.redemption.created',
+        'invoice.updated',
+        'invoice.deleted',
+        'supplier_invoice.updated',
+        'supplier_invoice.deleted',
+        'warehouse.created',
+        'warehouse.updated',
+        'warehouse.deleted',
+        'warehouse.compartment.created',
+        'warehouse.compartment.updated',
+        'warehouse.compartment.deleted',
+        'backorder.created',
+        'backorder.fulfilled',
+        'backorder.canceled',
+        'dunning_level.updated',
+        'setting.updated',
+        'setting.deleted',
+        'file.created',
+        'vehicle.fuel_entry.updated',
+        'vehicle.maintenance.created',
+        'vehicle.maintenance.updated',
+        'vehicle.maintenance.deleted',
+        'vehicle.maintenance_record.deleted',
+        'vehicle.licence_check.deleted',
+        'vehicle.licence_check.overdue',
       ]),
     );
   });

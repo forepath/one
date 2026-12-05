@@ -1,6 +1,7 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
+import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { neutralizeCsvCell } from '../bank-import/parsers/csv-injection.util';
 import {
   AccountingAccountRole as R,
@@ -66,7 +67,20 @@ export class AccountingVatReturnService {
     private readonly journal: AccountingJournalService,
     private readonly charts: AccountingChartService,
     private readonly fx: AccountingFxService,
+    @Optional() private readonly notifications?: BillingNotificationPublisher,
   ) {}
+
+  /** VAT return webhook (best effort; never figures, filing reference or notes). */
+  private publishReturn(
+    type: 'accounting.vat_return.computed' | 'accounting.vat_return.submitted' | 'accounting.vat_return.paid',
+    row: AccountingVatReturnEntity,
+  ): void {
+    try {
+      this.notifications?.publishAccountingVatReturn(type, row);
+    } catch {
+      // Webhooks are best effort.
+    }
+  }
 
   /** Currency of newly computed returns (the VAT currency of the accounting country). */
   vatCurrency(): string {
@@ -193,6 +207,19 @@ export class AccountingVatReturnService {
     periodEnd: string;
     manualValues?: Record<string, number>;
   }): Promise<AccountingVatReturnEntity> {
+    const saved = await this.computeDraft(input);
+
+    this.publishReturn('accounting.vat_return.computed', saved);
+
+    return saved;
+  }
+
+  private async computeDraft(input: {
+    definitionKey: string;
+    periodStart: string;
+    periodEnd: string;
+    manualValues?: Record<string, number>;
+  }): Promise<AccountingVatReturnEntity> {
     const def = this.definition(input.definitionKey);
 
     if (!this.config.isFeatureAvailable(def.key)) {
@@ -248,7 +275,7 @@ export class AccountingVatReturnService {
       throw new ConflictException('VAT return already submitted');
     }
 
-    const recomputed = await this.compute({
+    const recomputed = await this.computeDraft({
       definitionKey: row.definitionKey,
       periodStart: row.periodStart,
       periodEnd: row.periodEnd,
@@ -267,7 +294,11 @@ export class AccountingVatReturnService {
       functionalResultAmount: recomputed.functionalResultAmount ?? null,
     });
 
-    return await this.get(id);
+    const submitted = await this.get(id);
+
+    this.publishReturn('accounting.vat_return.submitted', submitted);
+
+    return submitted;
   }
 
   /** Books the payment (or refund) of the return: VAT prepayment account against the bank. */
@@ -355,7 +386,11 @@ export class AccountingVatReturnService {
       .getRepository(AccountingVatReturnEntity)
       .update(id, { status: 'paid', paymentEntryId: result.entry.id });
 
-    return await this.get(id);
+    const paid = await this.get(id);
+
+    this.publishReturn('accounting.vat_return.paid', paid);
+
+    return paid;
   }
 
   /**

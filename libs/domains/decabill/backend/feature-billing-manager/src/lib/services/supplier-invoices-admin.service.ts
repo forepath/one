@@ -247,6 +247,10 @@ export class SupplierInvoicesAdminService {
       message: 'Admin updated supplier invoice draft',
       context: { supplierInvoiceId: id, adminUserId },
     });
+    this.billingNotificationPublisher.publishSupplierInvoiceDraft('supplier_invoice.updated', {
+      invoiceId: id,
+      supplierId: invoice.supplierId,
+    });
 
     return await this.getById(id);
   }
@@ -264,6 +268,10 @@ export class SupplierInvoicesAdminService {
       level: 'info',
       message: 'Admin deleted supplier invoice draft',
       context: { supplierInvoiceId: id, adminUserId },
+    });
+    this.billingNotificationPublisher.publishSupplierInvoiceDraft('supplier_invoice.deleted', {
+      invoiceId: id,
+      supplierId: invoice.supplierId,
     });
   }
 

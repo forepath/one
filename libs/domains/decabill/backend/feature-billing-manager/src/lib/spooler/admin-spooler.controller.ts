@@ -16,7 +16,12 @@ import type { Response } from 'express';
 
 import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 
-import { requiredScopesForSpoolJob } from './spool-job-scopes.util';
+import type { SpoolJobEntity } from './entities/spool-job.entity';
+import {
+  requiredScopesForSpoolJob,
+  spoolJobVisibilityForScopes,
+  type SpoolJobVisibility,
+} from './spool-job-scopes.util';
 import {
   ListSpoolJobsQueryDto,
   mapSpoolJob,
@@ -38,19 +43,24 @@ export class AdminSpoolerController {
 
   @RequireScopes('spooler:admin')
   @Get()
-  async list(@Query() query: ListSpoolJobsQueryDto): Promise<PaginatedSpoolJobsResponseDto> {
+  async list(
+    @Query() query: ListSpoolJobsQueryDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<PaginatedSpoolJobsResponseDto> {
     const limit = query.limit ?? 25;
     const offset = query.offset ?? 0;
+    const visibility = this.tokenVisibility(req);
     const [{ items, total }, counts] = await Promise.all([
       this.spooler.list({
         status: query.status,
         kind: query.kind,
         documentType: query.documentType,
         documentId: query.documentId,
+        ...(visibility ? { visibility } : {}),
         limit,
         offset,
       }),
-      this.spooler.countByStatus(),
+      this.spooler.countByStatus(visibility),
     ]);
 
     return { items: items.map(mapSpoolJob), total, limit, offset, counts };
@@ -58,8 +68,12 @@ export class AdminSpoolerController {
 
   @RequireScopes('spooler:admin')
   @Get(':id')
-  async get(@Param('id', UUID) id: string): Promise<SpoolJobResponseDto> {
-    return mapSpoolJob(await this.spooler.get(id));
+  async get(@Param('id', UUID) id: string, @Req() req?: RequestWithUser): Promise<SpoolJobResponseDto> {
+    const job = await this.spooler.get(id);
+
+    this.assertScopesForJob(job, req);
+
+    return mapSpoolJob(job);
   }
 
   /** File of a completed printout job. */
@@ -105,14 +119,30 @@ export class AdminSpoolerController {
    * to retry a letter); console sessions are role-checked only, like every other admin route.
    */
   private async assertJobScopes(id: string, req?: RequestWithUser): Promise<void> {
-    const user = getUserFromRequest(req ?? ({} as RequestWithUser));
+    if (!this.isToken(req)) return;
 
-    if (!(user.amr ?? []).includes('pat')) return;
+    this.assertScopesForJob(await this.spooler.get(id), req);
+  }
 
-    const missing = getMissingPatScopes(user.scopes ?? [], requiredScopesForSpoolJob(await this.spooler.get(id)));
+  private assertScopesForJob(job: SpoolJobEntity, req?: RequestWithUser): void {
+    if (!this.isToken(req)) return;
+
+    const scopes = getUserFromRequest(req ?? ({} as RequestWithUser)).scopes ?? [];
+    const missing = getMissingPatScopes(scopes, requiredScopesForSpoolJob(job));
 
     if (missing.length > 0) {
       throw new ForbiddenException(`Insufficient token scope. Missing: ${missing.join(', ')}`);
     }
+  }
+
+  /** Tokens only see jobs of the domains they hold scopes for (lists and status counts). */
+  private tokenVisibility(req?: RequestWithUser): SpoolJobVisibility | undefined {
+    if (!this.isToken(req)) return undefined;
+
+    return spoolJobVisibilityForScopes(getUserFromRequest(req ?? ({} as RequestWithUser)).scopes ?? []);
+  }
+
+  private isToken(req?: RequestWithUser): boolean {
+    return (getUserFromRequest(req ?? ({} as RequestWithUser)).amr ?? []).includes('pat');
   }
 }

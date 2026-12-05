@@ -133,4 +133,32 @@ describe('ClientOpencodeConfigController MCP authorization', () => {
       await expect(errorsFor({ code: 'x'.repeat(4097), state: 's' })).resolves.toEqual(['code']);
     });
   });
+
+  describe('webhooks', () => {
+    it('publishes agent_config.updated with the MCP server name only after completing the authorization', async () => {
+      const publisher = { publishAgentConfigUpdated: jest.fn() };
+      const publishing = new ClientOpencodeConfigController(
+        {} as never,
+        agentProxy as never,
+        configSyncTargets as never,
+        {} as never,
+        {} as never,
+        pendingFlows as never,
+        publisher as never,
+      );
+
+      await publishing.completeAgentMcpAuth(clientId, agentId, 'linear', { code: 'secret-code', state: 's' });
+
+      expect(publisher.publishAgentConfigUpdated).toHaveBeenCalledWith(
+        expect.objectContaining({
+          layer: 'environment',
+          clientId,
+          agentId,
+          changedRoots: [],
+          secretKeysChanged: ['mcp:linear'],
+        }),
+      );
+      expect(JSON.stringify(publisher.publishAgentConfigUpdated.mock.calls)).not.toContain('secret-code');
+    });
+  });
 });

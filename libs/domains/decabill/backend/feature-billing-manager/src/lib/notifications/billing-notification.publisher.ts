@@ -1,11 +1,24 @@
 import { IIdentityNotificationPublisher } from '@forepath/identity/backend';
-import { getTenantIdOrDefault, NotificationDispatcherService } from '@forepath/shared/backend';
+import { getTenantIdOrDefault, NotificationDispatcherService, runWithTenantId } from '@forepath/shared/backend';
 import { Injectable } from '@nestjs/common';
 
+import type { AccountingAccountEntity } from '../accounting/entities/accounting-account.entity';
+import type { AccountingBankImportEntity } from '../accounting/entities/accounting-bank-import.entity';
+import type { AccountingBankTransactionEntity } from '../accounting/entities/accounting-bank-transaction.entity';
+import type { AccountingChartEntity } from '../accounting/entities/accounting-chart.entity';
+import type { AccountingFinancialAccountEntity } from '../accounting/entities/accounting-financial-account.entity';
+import type { AccountingFiscalYearEntity } from '../accounting/entities/accounting-fiscal-year.entity';
+import type { AccountingFixedAssetEntity } from '../accounting/entities/accounting-fixed-asset.entity';
+import type { AccountingJournalEntryEntity } from '../accounting/entities/accounting-journal-entry.entity';
+import type { AccountingPeriodEntity } from '../accounting/entities/accounting-period.entity';
+import type { AccountingPostingIssueEntity } from '../accounting/entities/accounting-posting-issue.entity';
+import type { AccountingVatReturnEntity } from '../accounting/entities/accounting-vat-return.entity';
+import type { DunningNoticeEntity } from '../dunning/entities/dunning-notice.entity';
 import type { AddonEntity } from '../entities/addon.entity';
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { DatevExportEntity } from '../entities/datev-export.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
+import type { PostalLetterEntity } from '../entities/postal-letter.entity';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import type { SubscriptionAddonEntity } from '../entities/subscription-addon.entity';
 import type { SubscriptionEntity } from '../entities/subscription.entity';
@@ -19,6 +32,7 @@ import type { ProjectMilestoneEntity } from '../projects/entities/project-milest
 import type { ProjectTicketEntity } from '../projects/entities/project-ticket.entity';
 import type { ProjectTimeEntryEntity } from '../projects/entities/project-time-entry.entity';
 import type { ProjectEntity } from '../projects/entities/project.entity';
+import type { SpoolJobEntity } from '../spooler/entities/spool-job.entity';
 
 import { BILLING_NOTIFICATION_EVENTS, type BillingNotificationEventType } from './billing-notification.events';
 
@@ -110,6 +124,55 @@ export type TicketCommentNotificationPayload = {
   createdAt: string;
 };
 
+/** How a bank line was matched (payload `matchMode`). */
+export type BankMatchMode = 'manual' | 'auto' | 'rule';
+
+/**
+ * Origin of a settlement-driven status change (payload fields `source`, `bankTransactionId`, `matchMode`), e.g.
+ * `bank_match` or `processor_sync` (the settlement source).
+ */
+export type SettlementNotificationContext = {
+  source: string;
+  bankTransactionId?: string | null;
+  matchMode?: BankMatchMode | null;
+};
+
+/** Channel a document was sent on (`manual` = marked as sent outside Decabill). */
+export type DocumentSentChannel = 'email' | 'letter' | 'manual';
+
+export type DocumentSentContext = {
+  channel: DocumentSentChannel;
+  sentAt: Date | string;
+  spoolJobId?: string | null;
+  /** Letter posted in addition to the email (customer preference); the document's sent state is the email's. */
+  supplementary?: boolean;
+};
+
+export type LetterWebhookEventType =
+  | 'letter.submitted'
+  | 'letter.sent'
+  | 'letter.delivered'
+  | 'letter.undeliverable'
+  | 'letter.action_required'
+  | 'letter.canceled';
+
+const LETTER_EVENT_BY_STATUS: Record<string, LetterWebhookEventType> = {
+  submitted: 'letter.submitted',
+  sent: 'letter.sent',
+  delivered: 'letter.delivered',
+  undeliverable: 'letter.undeliverable',
+  action_required: 'letter.action_required',
+  cancelled: 'letter.canceled',
+};
+
+/** Webhook event of a postal letter status (one event per status); `null` for unknown statuses. */
+export function letterEventTypeForStatus(status: string): LetterWebhookEventType | null {
+  return LETTER_EVENT_BY_STATUS[status] ?? null;
+}
+
+/** Generic spool job failure codes (never provider or exception text). */
+export type SpoolJobFailureCode = 'no_handler' | 'permanent_error' | 'retries_exhausted';
+
 /** Observer of published billing events (event type, tenant scope). */
 export type BillingNotificationListener = (type: BillingNotificationEventType, scopeKey: string) => void;
 
@@ -181,8 +244,13 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
       | 'invoice.refunded'
       | 'invoice.settlement_recorded',
     invoice: InvoiceEntity,
+    context?: SettlementNotificationContext,
   ): void {
-    this.publish(type, this.toInvoicePayload(invoice), invoice.userId);
+    this.publish(
+      type,
+      { ...this.toInvoicePayload(invoice), ...(context ? this.toSettlementContextPayload(context) : {}) },
+      invoice.userId,
+    );
   }
 
   publishOffer(
@@ -507,13 +575,20 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
    * Customer profile lifecycle. Identifiers only (same as `customer_profile.custom_data_*`): address, contact and tax
    * fields are PII and never part of the payload; consumers fetch the profile via the API (`customer_profile:*`).
    */
+  /** `changed` names the updated aspect when it is not a profile form save (e.g. `currency`, `vat_id_validated`). */
   publishCustomerProfile(
     type: 'customer_profile.created' | 'customer_profile.updated' | 'customer_profile.deleted',
     profile: Pick<CustomerProfileEntity, 'id' | 'userId'> & { customerNumber?: string | null },
+    changed?: string[],
   ): void {
     this.publish(
       type,
-      { profileId: profile.id, userId: profile.userId, customerNumber: profile.customerNumber ?? null },
+      {
+        profileId: profile.id,
+        userId: profile.userId,
+        customerNumber: profile.customerNumber ?? null,
+        ...(changed?.length ? { changed: [...changed] } : {}),
+      },
       profile.userId,
     );
   }
@@ -554,12 +629,26 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
     this.publish('supplier_invoice.voided', payload);
   }
 
-  publishSupplierInvoicePaid(payload: { invoiceId: string; supplierId: string }): void {
-    this.publish('supplier_invoice.marked_paid', payload);
+  publishSupplierInvoicePaid(
+    payload: { invoiceId: string; supplierId: string },
+    context?: SettlementNotificationContext,
+  ): void {
+    this.publish('supplier_invoice.marked_paid', {
+      invoiceId: payload.invoiceId,
+      supplierId: payload.supplierId,
+      ...(context ? this.toSettlementContextPayload(context) : {}),
+    });
   }
 
-  publishSupplierInvoiceUnpaid(payload: { invoiceId: string; supplierId: string }): void {
-    this.publish('supplier_invoice.marked_unpaid', payload);
+  publishSupplierInvoiceUnpaid(
+    payload: { invoiceId: string; supplierId: string },
+    context?: SettlementNotificationContext,
+  ): void {
+    this.publish('supplier_invoice.marked_unpaid', {
+      invoiceId: payload.invoiceId,
+      supplierId: payload.supplierId,
+      ...(context ? this.toSettlementContextPayload(context) : {}),
+    });
   }
 
   publishSupplierInvoiceDocumentUploaded(payload: { invoiceId: string; supplierId?: string }): void {
@@ -571,6 +660,219 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
 
   publishSupplierCreditorAllocated(payload: { tenantId: string; supplierId: string; creditorNumber: number }): void {
     this.publish('supplier_creditor.allocated', payload);
+  }
+
+  // ---- Catalog, promotions, drafts and master data (allowlist payloads: ids and metadata only) ----
+
+  /** Catalog service type CRUD; never the provider config, schema or defaults. */
+  publishServiceType(
+    type: 'service_type.created' | 'service_type.updated' | 'service_type.deleted',
+    serviceType: { id: string; key?: string | null; name?: string | null; isActive?: boolean | null },
+  ): void {
+    this.publish(type, {
+      id: serviceType.id,
+      key: serviceType.key ?? null,
+      name: serviceType.name ?? null,
+      isActive: serviceType.isActive ?? null,
+    });
+  }
+
+  /** Catalog service plan CRUD; never provider config defaults, prices or descriptions. */
+  publishServicePlan(
+    type: 'service_plan.created' | 'service_plan.updated' | 'service_plan.deleted',
+    plan: Pick<ServicePlanEntity, 'id'> &
+      Partial<Pick<ServicePlanEntity, 'name' | 'serviceTypeId' | 'isActive' | 'billingIntervalType' | 'billInAdvance'>>,
+  ): void {
+    this.publish(type, {
+      id: plan.id,
+      name: plan.name ?? null,
+      serviceTypeId: plan.serviceTypeId ?? null,
+      isActive: plan.isActive ?? null,
+      billingIntervalType: plan.billingIntervalType ?? null,
+      billInAdvance: plan.billInAdvance ?? null,
+    });
+  }
+
+  /** Catalog addon CRUD; never scripts, config schema or default values. */
+  publishCatalogAddon(
+    type: 'addon.created' | 'addon.updated' | 'addon.deleted',
+    addon: Pick<AddonEntity, 'id'> &
+      Partial<Pick<AddonEntity, 'key' | 'name' | 'implementationType' | 'isActive' | 'priceIntervalType'>>,
+  ): void {
+    this.publish(type, {
+      id: addon.id,
+      key: addon.key ?? null,
+      name: addon.name ?? null,
+      implementationType: addon.implementationType ?? null,
+      isActive: addon.isActive ?? null,
+      billingIntervalType: addon.priceIntervalType ?? null,
+    });
+  }
+
+  /** Promotion master data; never the description or the advantage configuration. */
+  publishPromotion(
+    type: 'promotion.created' | 'promotion.updated' | 'promotion.deactivated',
+    promotion: {
+      id: string;
+      code: string;
+      isActive: boolean;
+      advantageType: string;
+      redeemableFrom: Date | string;
+      redeemableTo: Date | string;
+      maxTotalRedemptions?: number | null;
+      maxPerUserRedemptions?: number | null;
+      applicablePlanIds?: string[] | null;
+      subscriptionEligibility?: string | null;
+    },
+  ): void {
+    this.publish(type, {
+      id: promotion.id,
+      code: promotion.code,
+      isActive: promotion.isActive,
+      advantageType: promotion.advantageType,
+      redeemableFrom: this.toIsoString(promotion.redeemableFrom),
+      redeemableTo: this.toIsoString(promotion.redeemableTo),
+      maxTotalRedemptions: promotion.maxTotalRedemptions ?? null,
+      maxPerUserRedemptions: promotion.maxPerUserRedemptions ?? null,
+      applicablePlanIds: promotion.applicablePlanIds ? [...promotion.applicablePlanIds] : null,
+      subscriptionEligibility: promotion.subscriptionEligibility ?? null,
+    });
+  }
+
+  publishPromotionRedemptionCreated(redemption: {
+    promotionId: string;
+    redemptionId: string;
+    subscriptionId: string;
+    code: string;
+    userId: string;
+    currency?: string | null;
+  }): void {
+    this.publish(
+      'promotion.redemption.created',
+      {
+        promotionId: redemption.promotionId,
+        redemptionId: redemption.redemptionId,
+        subscriptionId: redemption.subscriptionId,
+        code: redemption.code,
+        userId: redemption.userId,
+        currency: redemption.currency ?? null,
+      },
+      redemption.userId,
+    );
+  }
+
+  /** Manual invoice drafts: `invoice.updated` carries the invoice payload, `invoice.deleted` the identifiers. */
+  publishInvoiceDraft(type: 'invoice.updated' | 'invoice.deleted', invoice: InvoiceEntity): void {
+    const payload =
+      type === 'invoice.updated'
+        ? this.toInvoicePayload(invoice)
+        : {
+            id: invoice.id,
+            subscriptionId: invoice.subscriptionId ?? null,
+            projectId: invoice.projectId ?? null,
+            offerId: invoice.offerId ?? null,
+            userId: invoice.userId,
+            status: invoice.status,
+          };
+
+    this.publish(type, payload, invoice.userId);
+  }
+
+  publishSupplierInvoiceDraft(
+    type: 'supplier_invoice.updated' | 'supplier_invoice.deleted',
+    payload: { invoiceId: string; supplierId: string },
+  ): void {
+    this.publish(type, { invoiceId: payload.invoiceId, supplierId: payload.supplierId });
+  }
+
+  publishWarehouse(
+    type: 'warehouse.created' | 'warehouse.updated' | 'warehouse.deleted',
+    warehouse: { id: string; code: string; isActive?: boolean | null },
+  ): void {
+    this.publish(type, { id: warehouse.id, code: warehouse.code, isActive: warehouse.isActive ?? null });
+  }
+
+  publishWarehouseCompartment(
+    type: 'warehouse.compartment.created' | 'warehouse.compartment.updated' | 'warehouse.compartment.deleted',
+    compartment: { id: string; code: string; warehouseId: string; isActive?: boolean | null },
+  ): void {
+    this.publish(type, {
+      id: compartment.id,
+      code: compartment.code,
+      warehouseId: compartment.warehouseId,
+      isActive: compartment.isActive ?? null,
+    });
+  }
+
+  /** Backorders; never the requested config snapshot, provider errors or failure reasons. */
+  publishBackorder(
+    type: 'backorder.created' | 'backorder.fulfilled' | 'backorder.canceled',
+    backorder: { id: string; userId: string; serviceTypeId: string; planId: string; status: string },
+    context: { subscriptionId?: string | null } = {},
+  ): void {
+    this.publish(
+      type,
+      {
+        backorderId: backorder.id,
+        userId: backorder.userId,
+        serviceTypeId: backorder.serviceTypeId,
+        planId: backorder.planId,
+        status: backorder.status,
+        subscriptionId: context.subscriptionId ?? null,
+      },
+      backorder.userId,
+    );
+  }
+
+  /** Tenant dunning levels replaced or reset; level names and notice texts stay out. */
+  publishDunningLevelsUpdated(view: {
+    reset: boolean;
+    defaults: boolean;
+    levels: Array<{
+      level: number;
+      daysAfterPrevious: number;
+      paymentDeadlineDays: number;
+      costReimbursement: number;
+    }>;
+  }): void {
+    this.publish('dunning_level.updated', {
+      reset: view.reset,
+      defaults: view.defaults,
+      levels: view.levels.map((level) => ({
+        level: level.level,
+        daysAfterPrevious: level.daysAfterPrevious,
+        paymentDeadlineDays: level.paymentDeadlineDays,
+        costReimbursement: Number(level.costReimbursement),
+      })),
+    });
+  }
+
+  /** Settings override written or reset; never the value. `tenantId` is null for the override of all tenants. */
+  publishSetting(
+    type: 'setting.updated' | 'setting.deleted',
+    setting: { key: string; level: string; tenantId?: string | null; isSecret: boolean },
+  ): void {
+    this.publishInTenant(setting.tenantId ?? null, type, {
+      key: setting.key,
+      level: setting.level,
+      isSecret: setting.isSecret,
+    });
+  }
+
+  /** Stored file registered (generated or uploaded document); never the storage key or file name. */
+  publishFileCreated(file: {
+    id: string;
+    tenantId: string;
+    scope: string;
+    contentSha256?: string | null;
+    byteSize?: string | number | null;
+  }): void {
+    this.publishInTenant(file.tenantId, 'file.created', {
+      fileId: file.id,
+      scope: file.scope,
+      sha256: file.contentSha256 ?? null,
+      byteSize: file.byteSize == null ? null : Number(file.byteSize),
+    });
   }
 
   publishServicePlanPriceRecalculated(
@@ -667,6 +969,472 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
       },
       subscription.userId,
     );
+  }
+
+  /** Draft offer deleted: identifiers only. */
+  publishOfferDeleted(offer: Pick<OfferEntity, 'id' | 'offerNumber' | 'userId'>): void {
+    this.publish('offer.deleted', { offerId: offer.id, offerNumber: offer.offerNumber ?? null }, offer.userId);
+  }
+
+  /** Invoice or credit note (of a voided invoice) sent to the customer, by the spooler or marked as sent. */
+  publishInvoiceSent(
+    invoice: Pick<InvoiceEntity, 'id' | 'userId' | 'invoiceNumber'>,
+    documentKind: 'invoice' | 'credit_note',
+    context: DocumentSentContext,
+  ): void {
+    this.publish(
+      'invoice.sent',
+      {
+        invoiceId: invoice.id,
+        invoiceNumber: invoice.invoiceNumber ?? null,
+        userId: invoice.userId,
+        documentKind,
+        ...this.toDocumentSentPayload(context),
+      },
+      invoice.userId,
+    );
+  }
+
+  publishOfferSent(offer: Pick<OfferEntity, 'id' | 'userId' | 'offerNumber'>, context: DocumentSentContext): void {
+    this.publish(
+      'offer.sent',
+      {
+        offerId: offer.id,
+        offerNumber: offer.offerNumber ?? null,
+        userId: offer.userId,
+        ...this.toDocumentSentPayload(context),
+      },
+      offer.userId,
+    );
+  }
+
+  publishDunningNoticeSent(
+    notice: Pick<DunningNoticeEntity, 'id' | 'number' | 'invoiceId' | 'level' | 'userId'>,
+    context: DocumentSentContext,
+  ): void {
+    this.publish(
+      'dunning_notice.sent',
+      {
+        noticeId: notice.id,
+        noticeNumber: notice.number,
+        invoiceId: notice.invoiceId,
+        level: notice.level,
+        ...this.toDocumentSentPayload(context),
+      },
+      notice.userId,
+    );
+  }
+
+  /**
+   * Postal letter lifecycle (one event per status), in the letter's tenant. Never the recipient address, country or
+   * the provider's status reason.
+   */
+  publishLetter(
+    type: LetterWebhookEventType,
+    letter: Pick<
+      PostalLetterEntity,
+      | 'id'
+      | 'tenantId'
+      | 'userId'
+      | 'provider'
+      | 'externalId'
+      | 'status'
+      | 'documentType'
+      | 'documentId'
+      | 'documentNumber'
+      | 'supplementary'
+      | 'pageCount'
+    >,
+    context: { previousStatus?: string | null; documentEffect?: string | null } = {},
+  ): void {
+    this.publishInTenant(
+      letter.tenantId,
+      type,
+      {
+        letterId: letter.id,
+        provider: letter.provider,
+        externalId: letter.externalId,
+        status: letter.status,
+        previousStatus: context.previousStatus ?? null,
+        documentType: letter.documentType,
+        documentId: letter.documentId,
+        documentNumber: letter.documentNumber ?? null,
+        supplementary: letter.supplementary === true,
+        pageCount: letter.pageCount ?? null,
+        documentEffect: context.documentEffect ?? null,
+      },
+      letter.userId,
+    );
+  }
+
+  /** Spool job reached a final state. No title, payload or file name; failures carry a generic code only. */
+  publishSpoolJob(
+    type: 'spool_job.completed' | 'spool_job.failed' | 'spool_job.canceled',
+    job: Pick<
+      SpoolJobEntity,
+      'id' | 'tenantId' | 'kind' | 'outputTarget' | 'documentType' | 'documentId' | 'attempts' | 'createdByUserId'
+    >,
+    context: { status: string; finishedAt?: Date | string | null; errorCode?: SpoolJobFailureCode | null },
+  ): void {
+    this.publishInTenant(job.tenantId, type, {
+      spoolJobId: job.id,
+      kind: job.kind,
+      outputTarget: job.outputTarget,
+      status: context.status,
+      documentType: job.documentType ?? null,
+      documentId: job.documentId ?? null,
+      attempts: job.attempts,
+      createdByUserId: job.createdByUserId ?? null,
+      finishedAt: this.toIsoString(context.finishedAt ?? null),
+      ...(type === 'spool_job.failed' ? { errorCode: context.errorCode ?? null } : {}),
+    });
+  }
+
+  /** Manual journal entry posted or reversed. Description and line texts are never included. */
+  publishAccountingJournalEntry(
+    type: 'accounting.journal_entry.posted' | 'accounting.journal_entry.reversed',
+    entry: Pick<
+      AccountingJournalEntryEntity,
+      | 'id'
+      | 'entryNumber'
+      | 'fiscalYearId'
+      | 'periodId'
+      | 'postingDate'
+      | 'documentDate'
+      | 'documentNumber'
+      | 'kind'
+      | 'sourceType'
+      | 'currency'
+      | 'total'
+      | 'tenantId'
+      | 'reversalOfEntryId'
+      | 'createdByUserId'
+    >,
+  ): void {
+    this.publishInTenant(entry.tenantId ?? null, type, {
+      entryId: entry.id,
+      entryNumber: entry.entryNumber,
+      fiscalYearId: entry.fiscalYearId,
+      periodId: entry.periodId,
+      postingDate: entry.postingDate,
+      documentDate: entry.documentDate,
+      documentNumber: entry.documentNumber ?? null,
+      kind: entry.kind,
+      sourceType: entry.sourceType,
+      currency: entry.currency,
+      total: Number(entry.total),
+      reversalOfEntryId: entry.reversalOfEntryId ?? null,
+      createdByUserId: entry.createdByUserId ?? null,
+    });
+  }
+
+  /** Posting issue recorded (first failed attempt) or resolved. The error text is never included. */
+  publishAccountingPostingIssue(
+    type: 'accounting.posting_issue.created' | 'accounting.posting_issue.resolved',
+    issue: Pick<
+      AccountingPostingIssueEntity,
+      'id' | 'sourceType' | 'sourceId' | 'sourceEvent' | 'tenantId' | 'attempts' | 'resolvedAt'
+    >,
+  ): void {
+    this.publishInTenant(issue.tenantId ?? null, type, {
+      issueId: issue.id,
+      sourceType: issue.sourceType,
+      sourceId: issue.sourceId,
+      sourceEvent: issue.sourceEvent,
+      attempts: issue.attempts,
+      resolvedAt: this.toIsoString(issue.resolvedAt ?? null),
+    });
+  }
+
+  /** Bank statement import finished, failed or was rolled back. No file name, contents or parser messages. */
+  publishAccountingBankImport(
+    type: 'accounting.bank_import.completed' | 'accounting.bank_import.failed' | 'accounting.bank_import.rolled_back',
+    record: Pick<
+      AccountingBankImportEntity,
+      | 'id'
+      | 'tenantId'
+      | 'financialAccountId'
+      | 'format'
+      | 'status'
+      | 'statementCount'
+      | 'transactionCount'
+      | 'duplicateCount'
+      | 'matchedCount'
+      | 'uploadedByUserId'
+      | 'completedAt'
+    >,
+  ): void {
+    this.publishInTenant(record.tenantId ?? null, type, {
+      importId: record.id,
+      financialAccountId: record.financialAccountId ?? null,
+      format: record.format ?? null,
+      status: record.status,
+      statementCount: record.statementCount,
+      transactionCount: record.transactionCount,
+      duplicateCount: record.duplicateCount,
+      matchedCount: record.matchedCount,
+      uploadedByUserId: record.uploadedByUserId ?? null,
+      completedAt: this.toIsoString(record.completedAt ?? null),
+    });
+  }
+
+  /**
+   * Bank line matched, unmatched or ignored. Counterparty name, IBAN and purpose texts are never included; `targets`
+   * list the matched documents / ledger accounts (`{ type, id }`).
+   */
+  publishAccountingBankTransaction(
+    type:
+      | 'accounting.bank_transaction.matched'
+      | 'accounting.bank_transaction.unmatched'
+      | 'accounting.bank_transaction.ignored',
+    tx: Pick<
+      AccountingBankTransactionEntity,
+      | 'id'
+      | 'tenantId'
+      | 'financialAccountId'
+      | 'importId'
+      | 'bookingDate'
+      | 'valueDate'
+      | 'amount'
+      | 'currency'
+      | 'matchStatus'
+      | 'journalEntryId'
+    >,
+    context: {
+      matchMode?: BankMatchMode | null;
+      targets?: Array<{ type: string; id: string }>;
+      userId?: string | null;
+    } = {},
+  ): void {
+    this.publishInTenant(tx.tenantId ?? null, type, {
+      transactionId: tx.id,
+      financialAccountId: tx.financialAccountId,
+      importId: tx.importId,
+      bookingDate: tx.bookingDate,
+      valueDate: tx.valueDate ?? null,
+      amount: Number(tx.amount),
+      currency: tx.currency,
+      matchStatus: tx.matchStatus,
+      matchMode: context.matchMode ?? null,
+      targets: (context.targets ?? []).map((target) => ({ type: target.type, id: target.id })),
+      journalEntryId: tx.journalEntryId ?? null,
+      userId: context.userId ?? null,
+    });
+  }
+
+  /** Processor balance sync failed for a financial account (generic code only, no provider message). */
+  publishAccountingFinancialAccountSyncFailed(
+    account: Pick<
+      AccountingFinancialAccountEntity,
+      'id' | 'tenantId' | 'kind' | 'processor' | 'currency' | 'lastSyncedAt'
+    >,
+    errorCode: string,
+  ): void {
+    this.publishInTenant(account.tenantId ?? null, 'accounting.financial_account.sync_failed', {
+      financialAccountId: account.id,
+      kind: account.kind,
+      processor: account.processor ?? null,
+      currency: account.currency,
+      lastSyncedAt: this.toIsoString(account.lastSyncedAt ?? null),
+      errorCode,
+    });
+  }
+
+  publishAccountingPeriodLocked(
+    period: Pick<
+      AccountingPeriodEntity,
+      'id' | 'fiscalYearId' | 'periodIndex' | 'startDate' | 'endDate' | 'status' | 'lockedAt' | 'lockedByUserId'
+    >,
+  ): void {
+    this.publish('accounting.period.locked', {
+      periodId: period.id,
+      fiscalYearId: period.fiscalYearId,
+      periodIndex: period.periodIndex,
+      startDate: period.startDate,
+      endDate: period.endDate,
+      status: period.status,
+      lockedAt: this.toIsoString(period.lockedAt ?? null),
+      lockedByUserId: period.lockedByUserId ?? null,
+    });
+  }
+
+  publishAccountingFiscalYear(
+    type: 'accounting.fiscal_year.opened' | 'accounting.fiscal_year.closed',
+    year: Pick<
+      AccountingFiscalYearEntity,
+      'id' | 'name' | 'startDate' | 'endDate' | 'chartId' | 'status' | 'closedAt' | 'closedByUserId'
+    >,
+  ): void {
+    this.publish(type, {
+      fiscalYearId: year.id,
+      name: year.name,
+      startDate: year.startDate,
+      endDate: year.endDate,
+      chartId: year.chartId,
+      status: year.status,
+      closedAt: this.toIsoString(year.closedAt ?? null),
+      closedByUserId: year.closedByUserId ?? null,
+    });
+  }
+
+  /** VAT return computed, submitted or paid. Figures, filing reference and notes are never included. */
+  publishAccountingVatReturn(
+    type: 'accounting.vat_return.computed' | 'accounting.vat_return.submitted' | 'accounting.vat_return.paid',
+    vatReturn: Pick<
+      AccountingVatReturnEntity,
+      | 'id'
+      | 'definitionKey'
+      | 'periodStart'
+      | 'periodEnd'
+      | 'status'
+      | 'vatBasis'
+      | 'currency'
+      | 'resultAmount'
+      | 'functionalResultAmount'
+      | 'computedAt'
+      | 'submittedAt'
+      | 'paymentEntryId'
+    >,
+  ): void {
+    this.publish(type, {
+      vatReturnId: vatReturn.id,
+      definitionKey: vatReturn.definitionKey,
+      periodStart: vatReturn.periodStart,
+      periodEnd: vatReturn.periodEnd,
+      status: vatReturn.status,
+      vatBasis: vatReturn.vatBasis,
+      currency: vatReturn.currency ?? null,
+      resultAmount: vatReturn.resultAmount != null ? Number(vatReturn.resultAmount) : null,
+      functionalResultAmount:
+        vatReturn.functionalResultAmount != null ? Number(vatReturn.functionalResultAmount) : null,
+      computedAt: this.toIsoString(vatReturn.computedAt ?? null),
+      submittedAt: this.toIsoString(vatReturn.submittedAt ?? null),
+      paymentEntryId: vatReturn.paymentEntryId ?? null,
+    });
+  }
+
+  /** Ledger account lifecycle. Names and descriptions (admin-entered text) are never included. */
+  publishAccountingAccount(
+    type: 'accounting.account.created' | 'accounting.account.updated' | 'accounting.account.deleted',
+    account: Pick<AccountingAccountEntity, 'id' | 'chartId' | 'number' | 'type' | 'role' | 'isActive' | 'isAutomatic'>,
+  ): void {
+    this.publish(type, {
+      accountId: account.id,
+      chartId: account.chartId,
+      number: account.number,
+      type: account.type,
+      role: account.role ?? null,
+      isActive: account.isActive,
+      isAutomatic: account.isAutomatic,
+    });
+  }
+
+  publishAccountingChart(
+    type: 'accounting.chart.created' | 'accounting.chart.accounts_imported',
+    chart: Pick<AccountingChartEntity, 'id' | 'code' | 'country' | 'templateKey' | 'accountLength'>,
+    context: { count?: number } = {},
+  ): void {
+    this.publish(type, {
+      chartId: chart.id,
+      code: chart.code,
+      country: chart.country ?? null,
+      templateKey: chart.templateKey ?? null,
+      accountLength: chart.accountLength,
+      ...(type === 'accounting.chart.accounts_imported' ? { count: context.count ?? 0 } : {}),
+    });
+  }
+
+  /** Fixed asset created or disposed. Name and note are never included. */
+  publishAccountingFixedAsset(
+    type: 'accounting.fixed_asset.created' | 'accounting.fixed_asset.disposed',
+    asset: Pick<
+      AccountingFixedAssetEntity,
+      | 'id'
+      | 'tenantId'
+      | 'assetNumber'
+      | 'acquisitionDate'
+      | 'acquisitionCost'
+      | 'method'
+      | 'usefulLifeMonths'
+      | 'assetAccountNumber'
+      | 'residualValue'
+      | 'accumulatedDepreciation'
+      | 'depreciatedThrough'
+      | 'status'
+      | 'supplierInvoiceId'
+      | 'disposalDate'
+      | 'disposalProceeds'
+    >,
+  ): void {
+    this.publishInTenant(asset.tenantId ?? null, type, {
+      assetId: asset.id,
+      assetNumber: asset.assetNumber,
+      acquisitionDate: asset.acquisitionDate,
+      acquisitionCost: Number(asset.acquisitionCost),
+      method: asset.method,
+      usefulLifeMonths: asset.usefulLifeMonths,
+      assetAccountNumber: asset.assetAccountNumber,
+      residualValue: Number(asset.residualValue),
+      accumulatedDepreciation: Number(asset.accumulatedDepreciation),
+      depreciatedThrough: asset.depreciatedThrough ?? null,
+      status: asset.status,
+      supplierInvoiceId: asset.supplierInvoiceId ?? null,
+      disposalDate: asset.disposalDate ?? null,
+      disposalProceeds: asset.disposalProceeds != null ? Number(asset.disposalProceeds) : null,
+    });
+  }
+
+  /** Depreciation run booked (only when it booked anything). Amount in the functional currency. */
+  publishAccountingDepreciationBooked(run: {
+    through: string;
+    assetCount: number;
+    amount: number;
+    currency: string;
+    userId?: string | null;
+  }): void {
+    this.publish('accounting.depreciation.booked', {
+      through: run.through,
+      assetCount: run.assetCount,
+      amount: run.amount,
+      currency: run.currency,
+      userId: run.userId ?? null,
+    });
+  }
+
+  /**
+   * Publishes in the scope of the tenant that owns the record (global views may write another tenant's data);
+   * records without a tenant (entity-wide) go to the current scope. The payload carries `tenantId`.
+   */
+  private publishInTenant(
+    tenantId: string | null,
+    type: BillingNotificationEventType,
+    data: Record<string, unknown>,
+    clientId?: string,
+  ): void {
+    const payload = { tenantId, ...data };
+
+    if (tenantId) {
+      runWithTenantId(tenantId, () => this.publish(type, payload, clientId));
+    } else {
+      this.publish(type, payload, clientId);
+    }
+  }
+
+  private toSettlementContextPayload(context: SettlementNotificationContext): Record<string, unknown> {
+    return {
+      source: context.source,
+      bankTransactionId: context.bankTransactionId ?? null,
+      matchMode: context.matchMode ?? null,
+    };
+  }
+
+  private toDocumentSentPayload(context: DocumentSentContext): Record<string, unknown> {
+    return {
+      channel: context.channel,
+      sentAt: this.toIsoString(context.sentAt),
+      spoolJobId: context.spoolJobId ?? null,
+      supplementary: context.supplementary === true,
+    };
   }
 
   private toInvoicePayload(invoice: InvoiceEntity): Record<string, unknown> {

@@ -287,6 +287,22 @@ export class OffersRepository {
     return await qb.getCount();
   }
 
+  /** Offers of the current tenant per status (one query; OTEL gauges). */
+  async countGroupedByStatus(): Promise<Record<string, number>> {
+    const qb = this.repository
+      .createQueryBuilder('offer')
+      .innerJoin('users', 'user', 'user.id = offer.user_id')
+      .select('offer.status', 'status')
+      .addSelect('COUNT(*)', 'count')
+      .groupBy('offer.status');
+
+    applyUserTenantFilter(qb, 'user');
+
+    const rows = await qb.getRawMany<{ status: string; count: string }>();
+
+    return Object.fromEntries(rows.map((row) => [row.status, Number(row.count)]));
+  }
+
   /**
    * Gross of the offers in `status`, converted into `currency`: accepted offers at their `accepted_at`, every other
    * status (pending = sent/archived) at today's rate. Gross without a rate is left out and listed per currency.

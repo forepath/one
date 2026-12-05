@@ -66,7 +66,7 @@ describe('OffersAdminService', () => {
     priceInCurrency: jest.fn(),
   };
   const offerArchiveService = { archive: jest.fn(), getPdfBuffer: jest.fn() };
-  const billingNotificationPublisher = { publishOffer: jest.fn() };
+  const billingNotificationPublisher = { publishOffer: jest.fn(), publishOfferDeleted: jest.fn() };
   const billingSearchIndexService = { scheduleUpsert: jest.fn() };
   const service = new OffersAdminService(
     offersRepository as never,
@@ -357,6 +357,22 @@ describe('OffersAdminService', () => {
     expect(offerArchiveService.getPdfBuffer).toHaveBeenCalledWith(sent);
     await expect(service.get('offer-1')).resolves.toEqual(
       expect.objectContaining({ canPreview: true, canDownload: true }),
+    );
+  });
+
+  it('publishes offer.deleted with identifiers only when a draft is deleted', async () => {
+    offersRepository.findByIdOrThrow.mockResolvedValueOnce({
+      id: 'offer-1',
+      userId: 'user-1',
+      offerNumber: null,
+      status: OfferStatus.DRAFT,
+    });
+
+    await service.delete('offer-1', 'admin-1');
+
+    expect(offersRepository.delete).toHaveBeenCalledWith('offer-1');
+    expect(billingNotificationPublisher.publishOfferDeleted).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'offer-1', userId: 'user-1' }),
     );
   });
 });

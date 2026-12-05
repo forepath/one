@@ -40,6 +40,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import { combineLatestWith, firstValueFrom, map } from 'rxjs';
 
 import { SHARED_DL_DELETE, SHARED_DL_EDIT, SHARED_DL_REVOKE, sharedBulkSummary, sharedCopyIdItem } from '../data-list';
+import { filterPatScopeOptions, toPatScopeOptions } from '../scope-labels/pat-scope-labels';
 
 type AppFormState = {
   name: string;
@@ -151,13 +152,10 @@ export class IdentityAppManagerComponent implements OnInit {
   readonly error = toSignal(this.facade.error$, { initialValue: null as string | null });
   readonly lastSecret = toSignal(this.facade.lastSecret$, { initialValue: null as string | null });
   readonly scopes = toSignal(this.tokensFacade.scopes$, { initialValue: [] });
+  /** Scopes with their localized resource labels. */
+  readonly scopeOptions = computed(() => toPatScopeOptions(this.scopes()));
   readonly scopeSearch = signal('');
-  readonly filteredScopes = computed(() => {
-    const query = this.scopeSearch().trim().toLowerCase();
-    const scopes = this.scopes();
-
-    return query ? scopes.filter((item) => item.scope.toLowerCase().includes(query)) : scopes;
-  });
+  readonly filteredScopes = computed(() => filterPatScopeOptions(this.scopeOptions(), this.scopeSearch()));
   readonly scopeSearchPlaceholder = $localize`:@@featureScopePicker-searchPlaceholder:Search scopes`;
   readonly scopesLoading = toSignal(this.tokensFacade.scopesLoading$, { initialValue: false });
   readonly grants = toSignal(this.facade.grants$, { initialValue: [] as IdentityAppGrantResponseDto[] });

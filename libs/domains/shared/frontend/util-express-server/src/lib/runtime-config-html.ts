@@ -8,6 +8,7 @@ import {
 } from '@forepath/shared/frontend/util-runtime-config-server';
 import type { Response } from 'express';
 
+import { markOtelRouteGroup } from './otel-route-group';
 import {
   type CachedStaticFile,
   createCachedStaticFile,
@@ -160,6 +161,7 @@ export async function sendIndexHtmlWithRuntimeConfig(
   const { body: baseBody, mtimeMs } = loadIndexHtmlBytes(indexHtmlPath);
   const injected = await buildHtmlCachedFileWithRuntimeConfig(indexHtmlPath, baseBody, mtimeMs, env, logger);
 
+  markOtelRouteGroup(res, 'index');
   sendCachedStaticFile(res, injected, req);
 }
 
@@ -177,6 +179,7 @@ export async function sendHtmlStringWithRuntimeConfig(
 ): Promise<void> {
   const injected = await buildHtmlCachedFileWithRuntimeConfig(absolutePathForCacheKey, html, mtimeMs, env, logger);
 
+  markOtelRouteGroup(res, 'ssr');
   sendCachedStaticFile(res, injected, req);
 }
 

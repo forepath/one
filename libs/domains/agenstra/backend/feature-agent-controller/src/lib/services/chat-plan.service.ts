@@ -10,6 +10,7 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
@@ -30,6 +31,7 @@ import {
   ChatPlanPhase,
   ChatPlanStatus,
 } from '../entities/chat-plan.enums';
+import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { ClientsRepository } from '../repositories/clients.repository';
 import {
   agentContentAttribution,
@@ -89,6 +91,7 @@ export class ChatPlanService {
     private readonly clientUsersRepository: ClientUsersRepository,
     private readonly chatPlanChatSync: ChatPlanChatSyncService,
     private readonly chatPlanActivity: ChatPlanActivityService,
+    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
   ) {}
 
   /** Map entity → DTO. */
@@ -162,6 +165,7 @@ export class ChatPlanService {
       chatId: saved.chatId,
     });
     this.chatPlanChatSync.emitLiveUpdateFromEntity(saved);
+    this.notificationPublisher?.publishChatPlan('chat_plan.created', saved);
 
     return this.mapPlan(saved);
   }
@@ -378,6 +382,7 @@ export class ChatPlanService {
     const saved = await this.getEntityOrThrow(row.id);
 
     this.chatPlanChatSync.emitLiveUpdateFromEntity(saved);
+    this.notificationPublisher?.publishChatPlan('chat_plan.updated', saved);
 
     return saved;
   }
@@ -519,6 +524,7 @@ export class ChatPlanService {
     await this.chatPlanActivity.append(saved.id, ChatPlanActionType.CANCELLED, chatPlanUserActor(userId), {});
 
     this.chatPlanChatSync.emitLiveUpdateFromEntity(saved);
+    this.notificationPublisher?.publishChatPlan('chat_plan.canceled', saved);
 
     return this.mapPlan(saved);
   }
@@ -575,7 +581,30 @@ export class ChatPlanService {
     }
 
     await this.chatPlanChatSync.emitLiveUpdateByPlanId(planId);
+    await this.notifyTerminalTransition(planId, patch.status);
 
     return true;
+  }
+
+  /** `chat_plan.executed` / `failed` / `canceled` after a conditional transition into a terminal status. */
+  private async notifyTerminalTransition(planId: string, status: ChatPlanStatus | undefined): Promise<void> {
+    const type =
+      status === ChatPlanStatus.EXECUTED
+        ? 'chat_plan.executed'
+        : status === ChatPlanStatus.FAILED
+          ? 'chat_plan.failed'
+          : status === ChatPlanStatus.CANCELLED
+            ? 'chat_plan.canceled'
+            : null;
+
+    if (!type || !this.notificationPublisher) {
+      return;
+    }
+
+    const plan = await this.planRepo.findOne({ where: { id: planId } });
+
+    if (plan) {
+      this.notificationPublisher.publishChatPlan(type, plan);
+    }
   }
 }

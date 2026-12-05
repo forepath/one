@@ -304,6 +304,22 @@ export class SubscriptionsRepository {
     return await qb.getCount();
   }
 
+  /** Subscriptions of the current tenant per status (one query; OTEL gauges). */
+  async countGroupedByStatus(): Promise<Record<string, number>> {
+    const qb = this.repository
+      .createQueryBuilder('subscription')
+      .innerJoin('users', 'user', 'user.id = subscription.user_id')
+      .select('subscription.status', 'status')
+      .addSelect('COUNT(*)', 'count')
+      .groupBy('subscription.status');
+
+    applyUserTenantFilter(qb, 'user');
+
+    const rows = await qb.getRawMany<{ status: string; count: string }>();
+
+    return Object.fromEntries(rows.map((row) => [row.status, Number(row.count)]));
+  }
+
   async countByUserId(userId: string): Promise<number> {
     const qb = this.repository
       .createQueryBuilder('subscription')

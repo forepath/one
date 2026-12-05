@@ -1,3 +1,6 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
+
 import { findWebhookEventCatalogViolations } from '@forepath/shared/backend';
 
 import { AGENSTRA_NOTIFICATION_EVENTS } from './agenstra-notification.events';
@@ -42,6 +45,71 @@ describe('AGENSTRA_NOTIFICATION_EVENTS', () => {
         'search.document.sync_failed',
       ]),
     );
+  });
+
+  it('includes scheduled task, handoff and ticket automation run events', () => {
+    expect(AGENSTRA_NOTIFICATION_EVENTS).toEqual(
+      expect.arrayContaining([
+        'agent_task.created',
+        'agent_task.updated',
+        'agent_task.deleted',
+        'agent_task_run.created',
+        'agent_task_run.completed',
+        'agent_handoff.created',
+        'agent_handoff.completed',
+        'agent_handoff.delivery_failed',
+        'ticket_automation_run.created',
+        'ticket_automation_run.completed',
+      ]),
+    );
+  });
+
+  it('includes agent state, connection, import, plan, graph, relation, setting and deprovision events', () => {
+    expect(AGENSTRA_NOTIFICATION_EVENTS).toEqual(
+      expect.arrayContaining([
+        'agent.started',
+        'agent.stopped',
+        'agent.restarted',
+        'agent.autonomy_updated',
+        'agent_config.sync_failed',
+        'client.deprovision_failed',
+        'connection.created',
+        'connection.updated',
+        'connection.deleted',
+        'connection.test_failed',
+        'import_config.created',
+        'import_config.updated',
+        'import_config.deleted',
+        'import_config.run_completed',
+        'import_config.run_failed',
+        'chat_plan.created',
+        'chat_plan.updated',
+        'chat_plan.executed',
+        'chat_plan.failed',
+        'chat_plan.canceled',
+        'graph.build_failed',
+        'knowledge_relation.created',
+        'knowledge_relation.deleted',
+        'setting.updated',
+        'setting.deleted',
+      ]),
+    );
+  });
+
+  it('documents every catalog event in docs/agenstra/features/webhooks.md', () => {
+    const doc = readFileSync(join(__dirname, '../../../../../../../../docs/agenstra/features/webhooks.md'), 'utf8');
+    const undocumented = AGENSTRA_NOTIFICATION_EVENTS.filter((type) => !doc.includes(`\`${type}\``));
+
+    expect(undocumented).toEqual([]);
+  });
+
+  it('lists every catalog event in the OpenAPI AgenstraWebhookEventType enum', () => {
+    const spec = readFileSync(join(__dirname, '../../../spec/openapi.yaml'), 'utf8');
+    const block =
+      spec.split('    AgenstraWebhookEventType:\n')[1]?.split('\n    WebhookEventTypeResponseDto:')[0] ?? '';
+    const documented = [...block.matchAll(/^ {8}- ([a-z_.]+)$/gm)].map((match) => match[1]);
+
+    expect([...documented].sort()).toEqual([...AGENSTRA_NOTIFICATION_EVENTS].sort());
   });
 
   it('contains unique event type strings', () => {

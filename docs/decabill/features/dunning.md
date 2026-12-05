@@ -35,6 +35,9 @@ later levels: after the previous notice's payment deadline; at least 1), the pay
 an optional **documented cost reimbursement** and an intro and a closing text. Level texts are frozen on every issued
 notice, as are its amounts.
 
+Saving or resetting the levels emits one `dunning_level.updated` webhook (level numbers, days, deadlines and costs;
+names and texts are not included).
+
 ## Charges (Germany and EU)
 
 German and EU law does not allow fixed "dunning fees". Decabill therefore only charges what may be claimed:
@@ -187,7 +190,8 @@ can also suspend services themselves, independent of dunning (never lifted autom
 | `GET /invoices/ref/{id}/dunning`                                                                | `invoices:read` (own invoices)   |
 | `GET /invoices/ref/{id}/dunning-notices/{noticeId}/pdf`                                         | `invoices:read` (own invoices)   |
 
-Webhook events: `dunning_notice.issued`, `dunning_case.paused`, `dunning_case.resumed`, `dunning_case.charges_waived`,
+Webhook events: `dunning_notice.issued`, `dunning_notice.sent` (sent by email, as a letter or marked as sent; `channel`, `sentAt`),
+`dunning_case.paused`, `dunning_case.resumed`, `dunning_case.charges_waived`,
 `dunning_case.closed`, `collection_case.created`, `collection_case.submitted`, `collection_case.failed`,
 `collection_case.payout_recorded`, `collection_case.closed`, `subscription.service.suspended`,
 `subscription.service.unsuspended`. Audit log processes: `invoice.dunning_*`, `invoice.collection_handover`,

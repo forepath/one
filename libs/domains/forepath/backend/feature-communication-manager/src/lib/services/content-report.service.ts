@@ -5,6 +5,7 @@ import {
   CONTENT_REPORT_ANONYMOUS_CONTACT_EMAIL,
   CONTENT_REPORT_ANONYMOUS_CONTACT_NAME,
   CONTENT_REPORT_PDF_MIME,
+  CONTENT_REPORT_TYPES,
 } from '../constants/content-report.constants';
 import { ContentReportResponseDto } from '../dto/content-report-response.dto';
 import { CreateContentReportDto } from '../dto/create-content-report.dto';
@@ -30,7 +31,7 @@ export class ContentReportService {
 
     if (!this.chatwootApiService.isConfigured()) {
       this.logger.error('Content report rejected because Chatwoot is not configured');
-      this.recordContentReportOutcome('not_configured');
+      this.recordContentReportOutcome('not_configured', dto, removalOrderPdf);
       throw new BadGatewayException('Unable to submit request');
     }
 
@@ -62,7 +63,7 @@ export class ContentReportService {
         });
       }
 
-      this.recordContentReportOutcome('success');
+      this.recordContentReportOutcome('success', dto, removalOrderPdf);
 
       return {
         accepted: true,
@@ -75,12 +76,12 @@ export class ContentReportService {
 
       if (error instanceof ChatwootApiError) {
         this.logger.error(`Chatwoot error while submitting content report: ${error.message}`);
-        this.recordContentReportOutcome('chatwoot_error');
+        this.recordContentReportOutcome('chatwoot_error', dto, removalOrderPdf);
         throw new BadGatewayException('Unable to submit request');
       }
 
       this.logger.error('Unexpected error while submitting content report', error);
-      this.recordContentReportOutcome('chatwoot_error');
+      this.recordContentReportOutcome('chatwoot_error', dto, removalOrderPdf);
       throw new BadGatewayException('Unable to submit request');
     }
   }
@@ -162,8 +163,19 @@ export class ContentReportService {
     return contactInbox.source_id;
   }
 
-  private recordContentReportOutcome(outcome: string): void {
-    incrementCounter(this.otelMeterName, 'communication.content_reports', { outcome });
+  /** Enum labels only: outcome, report type (allowlist) and whether a removal order PDF was attached. */
+  private recordContentReportOutcome(
+    outcome: string,
+    dto: CreateContentReportDto,
+    removalOrderPdf: UploadedPdfFile | undefined,
+  ): void {
+    const reportType = (CONTENT_REPORT_TYPES as readonly string[]).includes(dto.reportType) ? dto.reportType : 'other';
+
+    incrementCounter(this.otelMeterName, 'communication.content_reports', {
+      outcome,
+      report_type: reportType,
+      has_attachment: removalOrderPdf ? 'true' : 'false',
+    });
   }
 
   private recordContactResolutionPath(path: string): void {

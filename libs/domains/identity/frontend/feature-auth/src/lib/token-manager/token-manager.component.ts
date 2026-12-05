@@ -34,6 +34,7 @@ import {
 import { combineLatestWith, filter, firstValueFrom, map, of, pairwise, withLatestFrom } from 'rxjs';
 
 import { SHARED_DL_EDIT, SHARED_DL_REVOKE, sharedBulkSummary, sharedCopyIdItem } from '../data-list';
+import { filterPatScopeOptions, toPatScopeOptions } from '../scope-labels/pat-scope-labels';
 
 type TokenFormState = {
   name: string;
@@ -120,13 +121,10 @@ export class IdentityTokenManagerComponent implements OnInit {
   readonly tokens = toSignal(this.tokens$, { initialValue: [] as PersonalAccessTokenResponseDto[] });
   readonly error = toSignal(this.error$, { initialValue: null as string | null });
   readonly scopes = toSignal(this.scopes$, { initialValue: [] });
+  /** Scopes with their localized resource labels. */
+  readonly scopeOptions = computed(() => toPatScopeOptions(this.scopes()));
   readonly scopeSearch = signal('');
-  readonly filteredScopes = computed(() => {
-    const query = this.scopeSearch().trim().toLowerCase();
-    const scopes = this.scopes();
-
-    return query ? scopes.filter((item) => item.scope.toLowerCase().includes(query)) : scopes;
-  });
+  readonly filteredScopes = computed(() => filterPatScopeOptions(this.scopeOptions(), this.scopeSearch()));
   readonly scopeSearchPlaceholder = $localize`:@@featureScopePicker-searchPlaceholder:Search scopes`;
   readonly lastCreatedPlaintext = toSignal(this.lastCreatedPlaintext$, { initialValue: null as string | null });
 

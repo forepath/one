@@ -4,6 +4,7 @@ import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/commo
 import type { BackorderResponseDto } from '../dto/backorder-response.dto';
 import { BackorderEntity, BackorderStatus } from '../entities/backorder.entity';
 import { SubscriptionStatus } from '../entities/subscription.entity';
+import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { BackordersRepository } from '../repositories/backorders.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
@@ -91,6 +92,7 @@ export class BackorderService {
     private readonly providerRegistry: ProviderRegistryService,
     @Optional() private readonly customerCurrencyService?: CustomerCurrencyService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
+    @Optional() private readonly notifications?: BillingNotificationPublisher,
   ) {}
 
   async create(data: {
@@ -101,7 +103,7 @@ export class BackorderService {
     providerErrors?: Record<string, unknown>;
     preferredAlternatives?: Record<string, unknown>;
   }): Promise<BackorderEntity> {
-    return await this.backordersRepository.create({
+    const backorder = await this.backordersRepository.create({
       userId: data.userId,
       serviceTypeId: data.serviceTypeId,
       planId: data.planId,
@@ -110,6 +112,10 @@ export class BackorderService {
       preferredAlternatives: data.preferredAlternatives ?? {},
       status: BackorderStatus.PENDING,
     });
+
+    this.notifications?.publishBackorder('backorder.created', backorder);
+
+    return backorder;
   }
 
   async listForUser(
@@ -129,7 +135,11 @@ export class BackorderService {
       throw new BadRequestException('Only pending backorders can be cancelled');
     }
 
-    return await this.backordersRepository.update(backorderId, { status: BackorderStatus.CANCELLED });
+    const cancelled = await this.backordersRepository.update(backorderId, { status: BackorderStatus.CANCELLED });
+
+    this.notifications?.publishBackorder('backorder.canceled', cancelled);
+
+    return cancelled;
   }
 
   async markRetrying(backorderId: string): Promise<BackorderEntity> {
@@ -428,7 +438,11 @@ export class BackorderService {
       );
     }
 
-    return await this.backordersRepository.update(backorderId, { status: BackorderStatus.FULFILLED });
+    const fulfilled = await this.backordersRepository.update(backorderId, { status: BackorderStatus.FULFILLED });
+
+    this.notifications?.publishBackorder('backorder.fulfilled', fulfilled, { subscriptionId: subscription.id });
+
+    return fulfilled;
   }
 
   async mapToResponse(

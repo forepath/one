@@ -57,26 +57,58 @@ Events are published from the **agent-controller** service after proxied operati
 ### Workspace and tickets
 
 - `client.created`, `client.updated`, `client.deleted`
+- `client.deprovision_failed`: deleting a provisioned workspace could not delete its server at the provider (`reason`: `provider_unavailable` or `delete_failed`). The workspace is still deleted; the server may keep running and must be removed at the provider
 - `ticket.created`, `ticket.updated`, `ticket.deleted`
 - `ticket.comment.created`
 - `attachment.created`, `attachment.deleted`: a file was attached to or removed from a ticket, knowledge page or chat (`ownerType` is `ticket`, `knowledge_page` or `chat`)
 - `knowledge_node.created`, `knowledge_node.updated`, `knowledge_node.deleted`: a knowledge folder or page was created, changed (title, parent, order, content) or deleted. This includes external imports and duplicates. Page `content` is never included
+- `knowledge_relation.created`, `knowledge_relation.deleted`: a page or ticket was linked to (or unlinked from) a page, folder or ticket, including links created by external imports
+- `chat_plan.created`, `chat_plan.updated`, `chat_plan.executed`, `chat_plan.failed`, `chat_plan.canceled`: a chat plan was started, edited (by a user or the agent), executed, failed or was cancelled. Prompt, plan markdown, summary and failure message are never included
+- `graph.build_failed`: the workspace graph snapshot could not be built (the previous graph stays available). The error text is never included
+
+**Cascades:** Deleting a workspace (`client.deleted`) or an agent environment (`agent.deleted`) removes its tickets, knowledge nodes, relations, plans, tasks, chat sessions and other child records without publishing a delete event per child record. Treat the parent delete event as the delete of everything below it.
 
 **Subtasks:** Subtasks are tickets with a `parentId`. Adding a subtask publishes `ticket.created` (payload includes `parentId`). Removing a subtask publishes `ticket.deleted`. Reparenting publishes `ticket.updated` with the new `parentId`. The parent ticket does **not** receive a separate event when children change.
+
+**Other ticket changes:** External imports publish `ticket.created` / `ticket.updated`, applying an AI-generated description and status changes made by ticket automation (run start, success, failure, cancellation) publish `ticket.updated`. Moving a ticket tree to another workspace publishes `ticket.updated` for every moved ticket, delivered to the target workspace, with `previousClientId` set to the source workspace.
 
 **Comments:** Adding a comment publishes `ticket.comment.created`. Comments cannot be updated or deleted via the API, so there are no update/delete comment events.
 
 ### Deployments
 
-- `deployment_workflow.created`, `deployment_workflow.updated`, `deployment_workflow.deleted`: a workspace deployment workflow was created, changed (including enable / disable) or deleted, by a console user or by an environment managing its own workflows (`createdBy` / `updatedBy`: `user` or `agent`, `createdByAgentId`). `approvalStatus` (`approved` / `pending`) and `approvedAt` show whether runs can be started; an admin approving a pending workflow publishes `deployment_workflow.updated` (there is no separate approval event, like tasks). `defaultInputs` are never included
+- `deployment_workflow.created`, `deployment_workflow.updated`, `deployment_workflow.deleted`: a workspace deployment workflow was created, changed (including enable / disable) or deleted, by a console user or by an environment managing its own workflows (`createdBy` / `updatedBy`: `user` or `agent`, `createdByAgentId`). `approvalStatus` (`approved` / `pending`) and `approvedAt` show whether runs can be started; an admin approving a pending workflow publishes `deployment_workflow.updated` (there is no separate approval event; scheduled task approvals likewise publish `agent_task.updated`). `defaultInputs` are never included
 - `deployment_run.created`: a deployment run was triggered through Agenstra (console, API or an environment through the `agenstra` MCP server; `triggeredBy` is `user` or `agent`)
 - `deployment_run.completed`: a tracked run (including `external` runs synced from the provider while still active) changed to `completed`; `conclusion` holds the result (`success`, `failure`, `cancelled`, ...). Runs imported already completed do not publish it
 
 Run payloads never include run `inputs`, logs or connection credentials.
 
+### Connections and imports
+
+- `connection.created`, `connection.updated`, `connection.deleted`: an instance-wide connection was created, changed or deleted (`kind`: `deployment` for CI/CD providers, `atlassian` for Atlassian sites; `provider` names the provider)
+- `connection.test_failed`: a connection test failed (the test message is never included)
+- `import_config.created`, `import_config.updated`, `import_config.deleted`: an external import configuration of a workspace was created, changed (including enable / disable) or deleted
+- `import_config.run_completed`, `import_config.run_failed`: an import run of the configuration ended without or with an error (`hasError`; the error text is never included)
+
+Connection events are instance-wide (no `client_id`). Credentials, base URLs, labels, JQL / CQL queries and board or space keys are never included.
+
+### Scheduled tasks, handoffs and ticket automation
+
+- `agent_task.created`, `agent_task.updated`, `agent_task.deleted`: a scheduled agent task was created, changed (including enable / disable and approval) or deleted, by a console user, an API client or the environment itself (`createdByType` / `updatedByType`: `user` or `agent`). `approvalStatus` (`approved` / `pending`) shows whether it can run. The task title and prompt are never included
+- `agent_task_run.created`: a task run started (`trigger` is `schedule` or `manual`)
+- `agent_task_run.completed`: a task run ended; `status` is `succeeded` or `failed` (`failed: true`), including runs failed because they timed out or waited too long for a handoff. Output, transcript and failure text are never included
+- `agent_handoff.created`: an agent handed work to another agent of the workspace (from a chat or a task run)
+- `agent_handoff.completed`: the handoff ended; `status` is `completed` (the target answered) or `failed` (target error, timeout, or the task run stopped waiting)
+- `agent_handoff.delivery_failed`: the response could not be delivered where the handoff was made (chat deleted, task run ended, delivery attempts exhausted)
+- `ticket_automation_run.created`: an autonomous ticket run started
+- `ticket_automation_run.completed`: the run ended; `status` is `succeeded`, `failed`, `timed_out`, `escalated` or `cancelled` (with `failureCode` / `cancellationReason`)
+
+Handoff payloads carry ids, status, depth and timestamps only, never the title, message or response. Automation run payloads never include the run summary or step output.
+
 ### Agents (environments)
 
 - `agent.created`, `agent.updated`, `agent.deleted`: an agent environment was created, updated or deleted through the controller
+- `agent.started`, `agent.stopped`, `agent.restarted`: the environment container was started, stopped or restarted through the controller
+- `agent.autonomy_updated`: the ticket automation (autonomy) settings of an environment were saved (`changed` lists the setting names, never the limits)
 - `agent.session_failed`: the agent runtime session failed
 - `agent.permission_denied`: the agent was denied a permission
 - `agent.chat_failed`: a chat turn failed (`CHAT_ERROR`)
@@ -88,7 +120,8 @@ Agent payloads never include the generated agent password, git remote URLs or ch
 - `chat_message.created`, user or agent chat message in a workspace session (payload may include `chatId`)
 - `chat_session.created`, `chat_session.updated`, `chat_session.deleted` — user-visible chat session lifecycle for an agent environment
 - `message_filter.triggered`, a message filter dropped, rewrote or flagged a message (renamed from `filter_rule.triggered`)
-- `agent_config.updated`, an agent configuration layer was saved (global, workspace or environment)
+- `agent_config.updated`, an agent configuration layer was saved (global, workspace or environment), a configuration layer file was created, written or deleted (`changedFiles`), or an MCP server was authorized or its authorization removed (`secretKeysChanged: ["mcp:<server>"]`)
+- `agent_config.sync_failed`, applying the configuration (`target: "config"`) or a layer file (`target: "files"`) to an environment failed (not for deferred retries while the environment is unavailable). Published once per distinct error, with a generic `code` only
 - `egress.blocked`, `egress.observed`, egress guard blocked a request or would have blocked it in `monitor` mode (summarized per ingestion run)
 - `egress.guard_failed`, an egress guard sidecar reported an error
 - `egress.policy_applied`, `egress.policy_failed`, an egress policy bundle was activated or rejected (last known good stays active)
@@ -115,8 +148,12 @@ Environment payloads include variable **name** and metadata only; secret **value
 
 ### Identity and workspace membership
 
-- `user.created`, `user.updated`, `user.deleted`
+- `user.created`, `user.updated`, `user.deleted`. Locking, unlocking and resetting a user's authenticator publish `user.updated` with `changed` (`["locked"]`, `["unlocked"]` or `["totp_reset"]`) and without the email
 - `client_user.created`, `client_user.deleted`
+
+### Settings
+
+- `setting.updated`, `setting.deleted`: a setting override was saved or reset (`layer`: `instance` for console system settings, `workspace` for workspace configuration overrides with `clientId`). Values are never included, also not for non-secret settings; `isSecret` marks credentials
 
 ### Application updates
 
@@ -184,7 +221,98 @@ Author email is never included. Ticket body `content` is never included on ticke
 }
 ```
 
-### `agent.created` / `agent.updated` / `agent.deleted`
+### `agent_task.created` / `agent_task.updated` / `agent_task.deleted`
+
+```json
+{
+  "id": "task-uuid",
+  "clientId": "client-uuid",
+  "agentId": "agent-uuid",
+  "cronExpression": "0 9 * * 1-5",
+  "timezone": "Europe/Berlin",
+  "enabled": true,
+  "approvalStatus": "approved",
+  "approvedAt": "2026-07-01T09:00:00.000Z",
+  "approvedByUserId": "user-uuid",
+  "createdByType": "agent",
+  "updatedByType": "user",
+  "allowedHandoffAgentIds": ["agent-uuid-2"],
+  "allowedContentWrites": ["ticket.create", "ticket.comment"],
+  "allowedDeploymentOperations": [],
+  "nextRunAt": "2026-07-02T07:00:00.000Z",
+  "createdAt": "2026-07-01T08:00:00.000Z",
+  "updatedAt": "2026-07-01T09:00:00.000Z"
+}
+```
+
+### `agent_task_run.created` / `agent_task_run.completed`
+
+```json
+{
+  "id": "run-uuid",
+  "taskId": "task-uuid",
+  "clientId": "client-uuid",
+  "agentId": "agent-uuid",
+  "trigger": "schedule",
+  "status": "succeeded",
+  "failed": false,
+  "scheduledFor": "2026-07-02T07:00:00.000Z",
+  "startedAt": "2026-07-02T07:00:02.000Z",
+  "finishedAt": "2026-07-02T07:04:10.000Z"
+}
+```
+
+`agent_task_run.created` carries `status` `running` and `finishedAt` `null`.
+
+### `agent_handoff.created` / `agent_handoff.completed` / `agent_handoff.delivery_failed`
+
+```json
+{
+  "id": "handoff-uuid",
+  "clientId": "client-uuid",
+  "sourceAgentId": "agent-uuid",
+  "targetAgentId": "agent-uuid-2",
+  "sourceChatId": null,
+  "targetChatId": "chat-session-uuid",
+  "sourceTaskId": "task-uuid",
+  "sourceTaskRunId": "run-uuid",
+  "parentHandoffId": null,
+  "depth": 1,
+  "status": "completed",
+  "deliveryAttempts": 1,
+  "delivered": false,
+  "deliveryFailed": true,
+  "startedAt": "2026-07-02T07:01:00.000Z",
+  "finishedAt": "2026-07-02T07:03:00.000Z",
+  "deliveredAt": null,
+  "createdAt": "2026-07-02T07:00:50.000Z"
+}
+```
+
+Handoffs from a chat carry `sourceChatId` and no task ids. `status` is `pending` on `agent_handoff.created`.
+
+### `ticket_automation_run.created` / `ticket_automation_run.completed`
+
+```json
+{
+  "id": "run-uuid",
+  "ticketId": "ticket-uuid",
+  "clientId": "client-uuid",
+  "agentId": "agent-uuid",
+  "status": "failed",
+  "phase": "verify",
+  "failureCode": "verify_command_failed",
+  "cancellationReason": null,
+  "branchName": "automation/4f1c2a9b",
+  "baseBranch": "main",
+  "iterationCount": 3,
+  "verificationPassed": false,
+  "startedAt": "2026-07-01T10:00:00.000Z",
+  "finishedAt": "2026-07-01T10:20:00.000Z"
+}
+```
+
+### `agent.created` / `agent.updated` / `agent.deleted` / `agent.started` / `agent.stopped` / `agent.restarted`
 
 ```json
 {
@@ -199,7 +327,119 @@ Author email is never included. Ticket body `content` is never included on ticke
 }
 ```
 
-`agent.deleted` carries `id` and `clientId`. The other fields are `null`.
+`agent.deleted` carries `id` and `clientId`. The other fields are `null`. `agent.started`, `agent.stopped` and `agent.restarted` use the same payload.
+
+### `agent.autonomy_updated`
+
+```json
+{
+  "clientId": "client-uuid",
+  "agentId": "agent-uuid",
+  "enabled": true,
+  "changed": ["enabled", "maxIterations"],
+  "updatedByUserId": "user-uuid"
+}
+```
+
+`changed` holds the names of the settings that differ from the previous save (`enabled`, `preImproveTicket`, `maxRuntimeMs`, `maxIterations`, `tokenBudgetLimit`); the first save lists all of them.
+
+### `connection.created` / `connection.updated` / `connection.deleted` / `connection.test_failed`
+
+```json
+{
+  "id": "connection-uuid",
+  "kind": "deployment",
+  "provider": "github",
+  "lastTestStatus": "failed",
+  "lastTestedAt": "2026-12-01T10:00:00.000Z"
+}
+```
+
+`kind` is `deployment` or `atlassian` (then `provider` is `atlassian`). `lastTestStatus` is `untested`, `ok` or `failed`.
+
+### `import_config.created` / `import_config.updated` / `import_config.deleted` / `import_config.run_completed` / `import_config.run_failed`
+
+```json
+{
+  "id": "import-config-uuid",
+  "connectionId": "connection-uuid",
+  "provider": "atlassian",
+  "importKind": "jira",
+  "clientId": "client-uuid",
+  "enabled": true,
+  "lastRunAt": "2026-12-01T10:00:00.000Z",
+  "hasError": false
+}
+```
+
+`importKind` is `jira` or `confluence`.
+
+### `chat_plan.created` / `chat_plan.updated` / `chat_plan.executed` / `chat_plan.failed` / `chat_plan.canceled`
+
+```json
+{
+  "id": "plan-uuid",
+  "clientId": "client-uuid",
+  "agentId": "agent-uuid",
+  "chatId": "chat-session-uuid",
+  "status": "executed",
+  "phase": "ready",
+  "failureCode": null,
+  "createdByUserId": "user-uuid",
+  "startedAt": "2026-12-01T10:00:00.000Z",
+  "finishedAt": "2026-12-01T10:20:00.000Z"
+}
+```
+
+`status` is the stored plan status (`pending`, `exploring`, `ready`, `refining`, `executing`, `executed`, `failed`, `cancelled`). The event name uses the convention spelling `canceled`, the status value keeps `cancelled`.
+
+### `graph.build_failed`
+
+```json
+{ "clientId": "client-uuid", "scope": "workspace", "failedAt": "2026-12-01T10:00:00.000Z" }
+```
+
+### `knowledge_relation.created` / `knowledge_relation.deleted`
+
+```json
+{
+  "id": "relation-uuid",
+  "clientId": "client-uuid",
+  "sourceType": "page",
+  "sourceId": "page-uuid",
+  "targetType": "ticket",
+  "targetId": "4f1c..."
+}
+```
+
+`targetId` is the node id for `page` / `folder` targets and the ticket SHA for `ticket` targets.
+
+### `setting.updated` / `setting.deleted`
+
+```json
+{
+  "key": "gitToken",
+  "category": null,
+  "layer": "workspace",
+  "clientId": "client-uuid",
+  "isSecret": true,
+  "updatedByUserId": "user-uuid"
+}
+```
+
+Instance settings (`layer: "instance"`) carry their `category` and no `clientId`.
+
+### `client.deprovision_failed`
+
+```json
+{ "clientId": "client-uuid", "providerType": "hetzner", "serverId": "12345678", "reason": "delete_failed" }
+```
+
+### `user.updated` (lock, unlock, authenticator reset)
+
+```json
+{ "id": "user-uuid", "role": "user", "changed": ["locked"], "updatedAt": "2026-12-01T10:00:00.000Z" }
+```
 
 ### `knowledge_node.created` / `knowledge_node.updated` / `knowledge_node.deleted`
 
@@ -265,7 +505,7 @@ Author email is never included. Ticket body `content` is never included on ticke
 }
 ```
 
-`kind` is `primary` or `user`. Delete events always include `id` and `agentId`; other fields may be null when only identifiers are available.
+`kind` is `primary`, `user` or `handoff` (the chat an agent handoff runs in). Delete events always include `id` and `agentId`; other fields may be null when only identifiers are available.
 
 ### `message_filter.triggered`
 
@@ -297,11 +537,26 @@ Author email is never included. Ticket body `content` is never included on ticke
   "securityRootsChanged": ["egress", "message_filters"],
   "locksChanged": false,
   "secretKeysChanged": [],
+  "changedFiles": [],
   "updatedByUserId": "user-uuid"
 }
 ```
 
-Values are never included, only the changed root keys. Global-layer saves carry no `clientId` and are delivered instance-wide.
+Values are never included, only the changed root keys. Global-layer saves carry no `clientId` and are delivered instance-wide. Layer file changes carry the file paths in `changedFiles` (never contents) and no `updatedByUserId`. MCP authorizations of an environment list `mcp:<server>` in `secretKeysChanged`, never the token.
+
+### `agent_config.sync_failed`
+
+```json
+{
+  "clientId": "client-uuid",
+  "agentId": "agent-uuid",
+  "revision": "9f86d0...",
+  "target": "config",
+  "code": "apply_failed"
+}
+```
+
+`code` is `apply_failed`, `egress_policy_not_applied` or `sync_error` for `target: "config"` (`revision` is the desired config revision) and `emit_failed` for `target: "files"` (`revision` is the file content hash).
 
 ### `egress.blocked` / `egress.observed`
 
@@ -394,7 +649,22 @@ Delete events may omit `variable` and timestamps when only identifiers are avail
 
 ## GET endpoints
 
-Endpoints that use `GET` receive the event as query parameters. They cannot subscribe to events that carry user content or personal data: chat, filter, egress decision, user, membership, ticket, comment, agent and knowledge node events.
+Endpoints that use `GET` receive the event as query parameters. They cannot subscribe to events that carry user content or personal data (`WEBHOOK_SENSITIVE_EVENT_TYPES`):
+
+- Chat and filters: `chat_message.*`, `chat_session.*`, `chat_plan.*`, `message_filter.triggered`
+- Egress: `egress.blocked`, `egress.observed`, `egress.guard_failed`
+- Identity: `user.*`, `client_user.*`
+- Tickets and knowledge: `ticket.*`, `ticket.comment.created`, `knowledge_node.*`, `attachment.*`
+- Agents: `agent.created`, `agent.updated`, `agent.deleted`, `agent.started`, `agent.stopped`, `agent.restarted`, `agent.session_failed`, `agent.chat_failed`, `agent.permission_denied`, `agent.sandbox_creation_failed`, `environment_variable.*`
+- Deployments: `deployment_workflow.*`, `deployment_run.*`
+- Scheduled tasks (`agent_task.*`, it lists the granted operations) and ticket automation runs (`ticket_automation_run.*`, it carries branch names)
+- Settings: `setting.*` (keys can hint at credentials)
+- Configuration: `agent_config.updated`, `agent_config.sync_failed`, `agent.autonomy_updated` (acting user, file paths, MCP server names)
+- Workspaces and isolation: `client.*` (names, descriptions, endpoints), `isolation.*` and `agent.isolation_overridden` (workspace and agent names), `egress.policy_failed` (raw error text)
+
+`chat_message.created`, `ticket.comment.created` and `message_filter.triggered` are the documented exceptions to thin payloads: they carry the message or comment text (`message`, `body`, `messagePreview`) and are only delivered via `POST`.
+
+Migration `RemoveSensitiveEventsFromGetWebhooks1795410000000` removed these event types from the subscriptions of existing `GET` endpoints. An endpoint left without any subscribed event was disabled (`disabledReason` explains why); choose other events or switch it to `POST` to enable it again.
 
 ## Delivery and retries
 

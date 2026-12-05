@@ -117,6 +117,10 @@ With `letter`, every document that Decabill emails to the customer is **also** p
 - **Mark as sent** in the row menus of invoices and offers records a delivery made outside Decabill (date of sending, not in the future and not before the document was finalized); nothing is sent.
 - Letters run through the [Spooler](./spooler.md); failed jobs and letters the provider could not process or deliver show up in the [action center](./action-center.md).
 
+## Webhooks
+
+Every letter publishes `letter.submitted` when it is handed to the provider and one event per later status (`letter.sent`, `letter.delivered`, `letter.undeliverable`, `letter.action_required`, `letter.canceled`) with `previousStatus` and `documentEffect`. The recipient address, country and the provider's reason are never included. See [Webhooks](./webhooks.md#postal-letters-and-spooler).
+
 ## Custom providers
 
 Further providers are loaded from packages listed in `DYNAMIC_POSTAL_PROVIDERS` and selected per tenant with `BILLING_DEFAULT_POSTAL_PROVIDER` (the provider type). Their webhooks arrive at `POST /api/webhooks/postal/{type}`. See [Dynamic Provider Plugins](./dynamic-provider-plugins.md#postal-providers).

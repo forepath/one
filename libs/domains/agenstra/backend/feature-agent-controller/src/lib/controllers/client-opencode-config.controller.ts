@@ -349,7 +349,25 @@ export class ClientOpencodeConfigController {
       throw error;
     }
 
-    return await this.agentProxy.completeMcpAuth(clientId, agentId, name, dto.code.trim());
+    const status = await this.agentProxy.completeMcpAuth(clientId, agentId, name, dto.code.trim());
+
+    this.notifyMcpAuthChanged(clientId, agentId, name, req);
+
+    return status;
+  }
+
+  /** MCP OAuth tokens are environment secrets: reported by server name only (`mcp:<name>`), never the token. */
+  private notifyMcpAuthChanged(clientId: string, agentId: string, name: string, req?: RequestWithUser): void {
+    this.notificationPublisher?.publishAgentConfigUpdated({
+      layer: 'environment',
+      clientId,
+      agentId,
+      changedRoots: [],
+      securityRootsChanged: [],
+      locksChanged: false,
+      secretKeysChanged: [`mcp:${name}`],
+      updatedByUserId: getUserFromRequest(req || ({} as RequestWithUser)).userId ?? null,
+    });
   }
 
   /**
@@ -374,6 +392,10 @@ export class ClientOpencodeConfigController {
   ): Promise<{ success: true }> {
     await ensureWorkspaceManagementAccess(this.clientsRepository, this.clientUsersRepository, clientId, req);
 
-    return await this.agentProxy.removeMcpAuth(clientId, agentId, name);
+    const result = await this.agentProxy.removeMcpAuth(clientId, agentId, name);
+
+    this.notifyMcpAuthChanged(clientId, agentId, name, req);
+
+    return result;
   }
 }

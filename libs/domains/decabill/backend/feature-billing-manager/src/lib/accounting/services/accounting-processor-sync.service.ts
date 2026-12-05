@@ -1,10 +1,11 @@
 import { createHash } from 'crypto';
 
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { DataSource, In, IsNull } from 'typeorm';
 
 import { SettlementDocumentType, SettlementType } from '../../constants/settlement.constants';
 import { DocumentSettlementEntity } from '../../entities/document-settlement.entity';
+import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { PaymentProcessorFactory } from '../../payment-processors/payment-processor.factory';
 import type { ProcessorBalanceTransaction } from '../../payment-processors/payment-processor.interface';
 import { AccountingAccountRole as R } from '../constants/accounting.constants';
@@ -59,6 +60,7 @@ export class AccountingProcessorSyncService {
     private readonly reconciliation: AccountingReconciliationService,
     private readonly charts: AccountingChartService,
     private readonly fiscalYears: AccountingFiscalYearService,
+    @Optional() private readonly notifications?: BillingNotificationPublisher,
   ) {}
 
   async syncAll(): Promise<Array<{ accountId: string; imported: number; error?: string }>> {
@@ -87,6 +89,13 @@ export class AccountingProcessorSyncService {
 
           this.logger.warn(`Processor sync for ${account.name} failed: ${message}`);
           results.push({ accountId: account.id, imported: 0, error: message });
+
+          try {
+            // Generic code only: the processor's message stays in the log.
+            this.notifications?.publishAccountingFinancialAccountSyncFailed(account, 'processor_sync_failed');
+          } catch {
+            // Webhooks are best effort.
+          }
         }
       }
 
@@ -380,7 +389,12 @@ export class AccountingProcessorSyncService {
         }
 
         if (item.invoiceId && item.amount > 0) {
-          await this.reconciliation.apply(txId, [{ type: 'invoice', id: item.invoiceId, amount: item.amount }], null);
+          await this.reconciliation.apply(txId, [{ type: 'invoice', id: item.invoiceId, amount: item.amount }], null, {
+            matchMode: 'auto',
+            webhookSource: 'processor_sync',
+            // Same reference the payment webhook settles with: a late webhook for this payment is then a duplicate.
+            externalId: item.paymentIntentId ?? item.sourceId ?? null,
+          });
 
           return true;
         }

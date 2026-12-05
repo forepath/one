@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 
+import { toVehicleTripWebhookPayload } from '../../notifications/billing-notification.payloads';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import {
   VEHICLE_TRIP_BILLING_FIELDS,
@@ -362,7 +363,9 @@ export class VehicleTripsService {
     });
     const response = (await this.mapMany([trip]))[0];
 
-    publishVehicleEvent(this.publisher, tenantId, 'vehicle.trip.created', { trip: response });
+    publishVehicleEvent(this.publisher, tenantId, 'vehicle.trip.created', {
+      trip: toVehicleTripWebhookPayload(response),
+    });
 
     return response;
   }
@@ -434,8 +437,14 @@ export class VehicleTripsService {
 
       return await manager.getRepository(VehicleTripEntity).findOneOrFail({ where: { id: locked.id } });
     });
+    const response = (await this.mapMany([trip]))[0];
 
-    return (await this.mapMany([trip]))[0];
+    publishVehicleEvent(this.publisher, tenantId, 'vehicle.trip.updated', {
+      trip: toVehicleTripWebhookPayload(response),
+      changed: ['track'],
+    });
+
+    return response;
   }
 
   async update(
@@ -521,7 +530,9 @@ export class VehicleTripsService {
     });
     const response = (await this.mapMany([trip]))[0];
 
-    publishVehicleEvent(this.publisher, tenantId, 'vehicle.trip.updated', { trip: response });
+    publishVehicleEvent(this.publisher, tenantId, 'vehicle.trip.updated', {
+      trip: toVehicleTripWebhookPayload(response),
+    });
 
     return response;
   }
@@ -559,7 +570,9 @@ export class VehicleTripsService {
     });
     const response = (await this.mapMany([trip]))[0];
 
-    publishVehicleEvent(this.publisher, tenantId, 'vehicle.trip.voided', { trip: response });
+    publishVehicleEvent(this.publisher, tenantId, 'vehicle.trip.voided', {
+      trip: toVehicleTripWebhookPayload(response),
+    });
 
     return response;
   }

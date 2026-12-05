@@ -12,7 +12,7 @@ import { getUserFromRequest, type RequestWithUser } from '../utils/billing-acces
  */
 @Controller('admin/billing/settings')
 @UsersRoles(UserRole.ADMIN)
-@RequireScopes('billing:admin')
+@RequireScopes('settings:admin')
 export class AdminBillingSettingsController {
   constructor(private readonly settings: BillingSettingsService) {}
 

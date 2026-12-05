@@ -3,6 +3,8 @@ import { DataSource, EntityManager, In } from 'typeorm';
 
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../../constants/settlement.constants';
 import { DocumentSettlementEntity } from '../../entities/document-settlement.entity';
+import { BillingNotificationPublisher, type BankMatchMode } from '../../notifications/billing-notification.publisher';
+import { publishAfterCommit } from '../../notifications/publish-after-commit';
 import { DocumentSettlementService } from '../../services/document-settlement.service';
 import {
   CounterpartyType,
@@ -88,6 +90,7 @@ export class AccountingReconciliationService {
     @Optional() private readonly fx?: AccountingFxService,
     /** Books exchange residues of clearing accounts whose foreign balance a movement brought back to zero. */
     @Optional() private readonly fxClearing?: AccountingFxClearingService,
+    @Optional() private readonly notifications?: BillingNotificationPublisher,
   ) {}
 
   /** Whether `currency` differs from the functional currency of the books. */
@@ -173,7 +176,10 @@ export class AccountingReconciliationService {
 
       if (best.score >= threshold && unique) {
         try {
-          await this.apply(tx.id, best.targets, null, { learn: false });
+          await this.apply(tx.id, best.targets, null, {
+            learn: false,
+            matchMode: best.reasons.some((reason) => reason.startsWith('rule:')) ? 'rule' : 'auto',
+          });
           matched += 1;
           continue;
         } catch {
@@ -346,8 +352,21 @@ export class AccountingReconciliationService {
     transactionId: string,
     targets: MatchTarget[],
     userId: string | null,
-    options: { learn?: boolean } = {},
+    options: {
+      learn?: boolean;
+      /** How the match was made (webhook payloads); default `manual`. */
+      matchMode?: BankMatchMode;
+      /** Settlement origin for document webhooks: `bank_match` (default) or `processor_sync`. */
+      webhookSource?: 'bank_match' | 'processor_sync';
+      /**
+       * Processor payment reference for the document settlements (payment intent / charge), so a late processor
+       * webhook for the same payment recognises it; defaults to the bank reference of the line.
+       */
+      externalId?: string | null;
+    } = {},
   ): Promise<AccountingBankTransactionEntity> {
+    const matchMode: BankMatchMode = options.matchMode ?? 'manual';
+
     if (targets.length === 0 || targets.length > 50) {
       throw new BadRequestException('Provide 1–50 match targets');
     }
@@ -402,7 +421,8 @@ export class AccountingReconciliationService {
           continue;
         }
 
-        await this.assertDocumentTenant(manager, target.type, target.id, tx.tenantId ?? null);
+        const documentTenantId = await this.assertDocumentTenant(manager, target.type, target.id, tx.tenantId ?? null);
+
         await this.settlements.apply(
           {
             documentType:
@@ -417,8 +437,14 @@ export class AccountingReconciliationService {
               previous.filter((p) => !p.reversesSettlementId && p.documentId === target.id).length,
             )}`,
             bankTransactionId: tx.id,
-            externalId: tx.bankReference ?? tx.endToEndId ?? null,
+            externalId: options.externalId ?? tx.bankReference ?? tx.endToEndId ?? null,
             createdByUserId: userId,
+            webhook: {
+              source: options.webhookSource ?? SettlementSource.BANK_MATCH,
+              bankTransactionId: tx.id,
+              matchMode,
+              tenantId: documentTenantId,
+            },
           },
           manager,
         );
@@ -583,6 +609,22 @@ export class AccountingReconciliationService {
       if (options.learn && tx.counterpartyIban) {
         await this.learnRule(manager, tx, targets, userId);
       }
+
+      const matched = {
+        ...tx,
+        matchStatus: directTargets.length === targets.length ? 'booked' : 'matched',
+        journalEntryId,
+      } as AccountingBankTransactionEntity;
+
+      publishAfterCommit(manager, () =>
+        this.notifications?.publishAccountingBankTransaction('accounting.bank_transaction.matched', matched, {
+          matchMode,
+          userId,
+          targets: targets.map((t) =>
+            t.type === 'account' ? { type: 'account', id: t.accountNumber } : { type: t.type, id: t.id },
+          ),
+        }),
+      );
     });
 
     return await this.dataSource
@@ -617,6 +659,8 @@ export class AccountingReconciliationService {
           continue;
         }
 
+        const documentTenantId = tx.tenantId ?? (await this.documentTenantOf(manager, s.documentType, s.documentId));
+
         await this.settlements.apply(
           {
             documentType: s.documentType,
@@ -630,6 +674,7 @@ export class AccountingReconciliationService {
             reversesSettlementId: s.id,
             note: 'Bank reconciliation undone',
             createdByUserId: userId,
+            webhook: { source: SettlementSource.BANK_MATCH, bankTransactionId: tx.id, tenantId: documentTenantId },
           },
           manager,
         );
@@ -667,6 +712,17 @@ export class AccountingReconciliationService {
         matchedAt: null,
         matchedByUserId: null,
       });
+
+      const unmatched = { ...tx, matchStatus: 'unmatched', journalEntryId: null } as AccountingBankTransactionEntity;
+
+      publishAfterCommit(manager, () =>
+        this.notifications?.publishAccountingBankTransaction('accounting.bank_transaction.unmatched', unmatched, {
+          userId,
+          targets: linked
+            .filter((x) => !x.reversesSettlementId)
+            .map((x) => ({ type: x.documentType, id: x.documentId })),
+        }),
+      );
     });
 
     return await this.dataSource
@@ -694,6 +750,16 @@ export class AccountingReconciliationService {
     await this.dataSource
       .getRepository(AccountingBankTransactionEntity)
       .update(transactionId, { matchStatus: 'ignored', matchedByUserId: userId, matchedAt: new Date() });
+
+    try {
+      this.notifications?.publishAccountingBankTransaction(
+        'accounting.bank_transaction.ignored',
+        { ...tx, matchStatus: 'ignored' } as AccountingBankTransactionEntity,
+        { userId },
+      );
+    } catch {
+      // Webhooks are best effort.
+    }
   }
 
   /** A rule must point at something that exists (an active ledger account, a customer or a supplier). */
@@ -762,13 +828,13 @@ export class AccountingReconciliationService {
     );
   }
 
-  /** A tenant-owned bank account may only settle documents of the same tenant. */
+  /** A tenant-owned bank account may only settle documents of the same tenant. Returns the document's tenant. */
   private async assertDocumentTenant(
     manager: EntityManager,
     type: 'invoice' | 'supplier_invoice',
     id: string,
     tenantId: string | null,
-  ): Promise<void> {
+  ): Promise<string | null> {
     const rows: Array<{ tenant_id: string }> =
       type === 'invoice'
         ? await manager.query(
@@ -787,6 +853,28 @@ export class AccountingReconciliationService {
     if (tenantId !== null && rows[0].tenant_id !== tenantId) {
       throw new BadRequestException('The document belongs to another tenant than the bank account');
     }
+
+    return rows[0].tenant_id ?? null;
+  }
+
+  /** Tenant of a settled document (webhook scope); `null` when it cannot be resolved. */
+  private async documentTenantOf(
+    manager: EntityManager,
+    type: SettlementDocumentType,
+    id: string,
+  ): Promise<string | null> {
+    const rows: Array<{ tenant_id: string | null }> =
+      type === SettlementDocumentType.INVOICE
+        ? await manager.query(
+            `SELECT u.tenant_id FROM billing_invoices i JOIN users u ON u.id = i.user_id WHERE i.id = $1`,
+            [id],
+          )
+        : await manager.query(
+            `SELECT p.tenant_id FROM billing_supplier_invoices s JOIN billing_supplier_profiles p ON p.id = s.supplier_id WHERE s.id = $1`,
+            [id],
+          );
+
+    return rows?.[0]?.tenant_id ?? null;
   }
 
   private settlementTypeFor(type: 'invoice' | 'supplier_invoice', amount: number): SettlementType {

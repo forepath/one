@@ -109,7 +109,7 @@ Failed jobs appear in the action center as `decabill.spooler.failed` (Platform) 
 
 ## API
 
-Base path `/admin/billing/spooler/jobs`, admins and managers, PAT scope `spooler:admin`. Downloading, retrying or cancelling a job with a token additionally needs the scopes of the job's domain (the same scope as the route that created it; unknown kinds are refused):
+Base path `/admin/billing/spooler/jobs`, admins and managers, PAT scope `spooler:admin`. Tokens only see the jobs (and status counts) of the domains they hold scopes for; reading, downloading, retrying or cancelling a job with a token additionally needs the scopes of the job's domain (the same scope as the route that created it; unknown kinds are refused):
 
 | Kind                                                                                                            | Domain scope                                                                                       |
 | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
@@ -140,6 +140,8 @@ Endpoints:
 Job fields: `id`, `kind`, `status`, `outputTarget` (`download`, `email`, `postal`), `title`, `documentType`, `documentId`, `attempts`, `error`, `hasFile`, `fileName`, `fileSize`, `externalLetterId` (letters), `canRetry`, `canCancel`, `createdByUserId`, `createdAt`, `startedAt`, `finishedAt`.
 
 Audit log entries: `spool_job.complete`, `spool_job.fail`, `spool_job.retry`, `spool_job.cancel` (with the invoice or offer reference for document sends; dunning notice sends reference their invoice).
+
+Webhooks: `spool_job.completed`, `spool_job.failed` (only when the job failed for good, with a generic `errorCode`) and `spool_job.canceled`, without title, payload, file name or error text. Document sends also publish `invoice.sent`, `offer.sent` or `dunning_notice.sent` with the `spoolJobId`. See [Webhooks](./webhooks.md#postal-letters-and-spooler).
 
 Full schemas: [Billing Manager OpenAPI](/spec/billing-manager/openapi.yaml).
 

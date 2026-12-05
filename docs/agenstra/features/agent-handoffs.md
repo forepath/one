@@ -158,6 +158,12 @@ chats they follow the environment's OpenCode permission configuration.
   (`AGENT_TASK_RUN_MAX_HANDOFFS`), no further hops from the handoff chat they create.
 - Usage is recorded as interaction kind `agent_handoff`.
 
+## Webhooks
+
+`agent_handoff.created`, `agent_handoff.completed` (`status` `completed` or `failed`) and
+`agent_handoff.delivery_failed` (the response could not be delivered). Payloads carry ids, status, depth and
+timestamps only, never the title, message or response. See [Webhooks](./webhooks.md).
+
 ## Configuration
 
 See [Environment configuration](../deployment/environment-configuration.md#agent-handoffs).

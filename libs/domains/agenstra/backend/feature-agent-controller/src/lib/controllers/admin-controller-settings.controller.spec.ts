@@ -25,7 +25,7 @@ describe('AdminControllerSettingsController', () => {
     await controller.reset('K', { apiKeyAuthenticated: true } as unknown as RequestWithUser);
 
     expect(settings.upsert).toHaveBeenCalledWith('K', 'v', 'admin-1');
-    expect(settings.reset).toHaveBeenCalledWith('K');
+    expect(settings.reset).toHaveBeenCalledWith('K', null);
   });
 
   it.each([[UserRole.MANAGER], [UserRole.USER]])(

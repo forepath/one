@@ -58,12 +58,14 @@ describe('PaymentOrchestrationService', () => {
   };
   const documentSettlementService = {
     apply: jest.fn(),
+    listForDocument: jest.fn(),
   };
 
   beforeEach(() => {
     jest.resetAllMocks();
     delete process.env['TENANT_FRONTEND_URLS'];
     delete process.env['BILLING_FRONTEND_URL'];
+    documentSettlementService.listForDocument.mockResolvedValue([]);
     processor = {
       getType: jest.fn().mockReturnValue('stripe'),
       getDisplayName: jest.fn().mockReturnValue('Stripe'),
@@ -365,6 +367,79 @@ describe('PaymentOrchestrationService', () => {
       );
       expect(billingNotificationPublisher.publishInvoice).toHaveBeenCalledWith('invoice.paid', expect.anything());
       expect(paymentWebhookEventsRepository.create).toHaveBeenCalled();
+    });
+
+    describe('payment already settled by the processor sync (late webhook)', () => {
+      const arrange = (settlements: Array<Record<string, unknown>>) => {
+        processor.verifyWebhookSignature.mockReturnValue(true);
+        processor.parseWebhookEvent.mockReturnValue({
+          eventId: 'evt_late',
+          type: 'checkout.session.completed',
+          data: {},
+        });
+        processor.mapWebhookToPaymentUpdate.mockResolvedValue({
+          invoiceId: 'inv-1',
+          externalId: 'cs_1',
+          status: 'succeeded',
+          amountPaid: 119,
+          paymentIntentId: 'pi_1',
+          tenantId: 'default',
+        });
+        paymentWebhookEventsRepository.exists.mockResolvedValue(false);
+        paymentWebhookEventsRepository.create.mockResolvedValue({});
+        invoicesRepository.findById.mockResolvedValue({
+          id: 'inv-1',
+          userId: 'user-1',
+          status: InvoiceStatus.PAID,
+          balanceDue: 0,
+          currency: 'EUR',
+        });
+        paymentAttemptsRepository.findByExternalId.mockResolvedValue({ id: 'attempt-1' });
+        paymentAttemptsRepository.update.mockResolvedValue({});
+        documentSettlementService.listForDocument.mockResolvedValue(settlements);
+        documentSettlementService.apply.mockResolvedValue({
+          created: true,
+          becameSettled: false,
+          settlement: { id: 'set-2' },
+          document: { id: 'inv-1', userId: 'user-1', status: InvoiceStatus.PAID, balanceDue: -119 },
+        });
+      };
+
+      it('does not settle again or publish payment.succeeded / invoice.paid a second time', async () => {
+        arrange([
+          { id: 'set-sync', type: 'payment', source: 'bank_match', externalId: 'pi_1', reversesSettlementId: null },
+        ]);
+
+        await service.handleWebhook('stripe', Buffer.from('{}'), 'sig');
+
+        expect(documentSettlementService.apply).not.toHaveBeenCalled();
+        expect(billingNotificationPublisher.publishPayment).not.toHaveBeenCalledWith(
+          'payment.succeeded',
+          expect.anything(),
+          expect.anything(),
+        );
+        expect(billingNotificationPublisher.publishInvoice).not.toHaveBeenCalledWith('invoice.paid', expect.anything());
+        // The attempt still completes and the event is recorded (no endless processor retries).
+        expect(paymentAttemptsRepository.update).toHaveBeenCalledWith('attempt-1', expect.anything());
+        expect(paymentWebhookEventsRepository.create).toHaveBeenCalled();
+      });
+
+      it('settles when the sync settlement was reversed (bank unmatch)', async () => {
+        arrange([
+          { id: 'set-sync', type: 'payment', source: 'bank_match', externalId: 'pi_1', reversesSettlementId: null },
+          {
+            id: 'set-rev',
+            type: 'payment_reversal',
+            source: 'bank_match',
+            externalId: 'pi_1',
+            reversesSettlementId: 'set-sync',
+          },
+        ]);
+
+        await service.handleWebhook('stripe', Buffer.from('{}'), 'sig');
+
+        expect(documentSettlementService.apply).toHaveBeenCalledWith(expect.objectContaining({ externalId: 'pi_1' }));
+      });
     });
 
     it('does not publish invoice.paid for a partial payment', async () => {

@@ -22,6 +22,7 @@ import { InvoiceVoidDocumentsRepository } from '../repositories/invoice-void-doc
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { SupplierInvoicesRepository } from '../repositories/supplier-invoices.repository';
 import { SupplierProfilesRepository } from '../repositories/supplier-profiles.repository';
+import { recordDatevExport } from '../utils/billing-metrics.utils';
 import { buildDatevExportFileName, buildDatevStorageKey, formatDatevHeaderDate } from '../utils/datev-format.util';
 
 import { BillingTenantService } from './billing-tenant.service';
@@ -168,6 +169,7 @@ export class DatevExportService {
       const completed = updated ?? exportRecord;
 
       this.billingNotificationPublisher.publishDatevExport('datev_export.completed', completed);
+      recordDatevExport('completed', params.scope);
 
       return completed;
     } catch (error) {
@@ -187,6 +189,7 @@ export class DatevExportService {
         status: DatevExportStatus.FAILED,
         errorMessage: message,
       });
+      recordDatevExport('failed', params.scope);
 
       return failedRecord;
     }

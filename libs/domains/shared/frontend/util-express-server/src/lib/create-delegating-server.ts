@@ -4,6 +4,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { stripLocalePrefixFromPath } from './localized-browser-dist';
+import { createFrontendOtelRequestHandler } from './otel-metrics';
+import { markOtelRouteGroup } from './otel-route-group';
 import { writeHtmlFileWithRuntimeConfigToNodeResponse, warmRuntimeConfigCache } from './runtime-config-html';
 import {
   createCachedStaticFile,
@@ -33,6 +35,16 @@ export interface CreateDelegatingServerOptions {
    * Defaults to a dynamic `import()` of the file URL.
    */
   loadLocaleServerModule?: LocaleServerModuleLoader;
+  /**
+   * OTEL service name fallback (when `OTEL_SERVICE_NAME` is unset). The delegating front answers
+   * `OTEL_METRICS_PATH` itself and records every request once (locale SSR apps skip already-recorded ones).
+   * Only active behind the OTEL kill switch.
+   */
+  otelApplicationId?: string;
+  /** Test override for the process environment used by the OTEL kill switch. */
+  env?: NodeJS.ProcessEnv;
+  /** Host/process metrics when OTEL is enabled (default true). */
+  otelHostMetrics?: boolean;
 }
 
 export interface DelegatingServerHandle {
@@ -122,6 +134,8 @@ export function resolveLocaleFromRequest(
 }
 
 function sendStaticFile(res: ServerResponse, filePath: string, req?: IncomingMessage): void {
+  markOtelRouteGroup(res, 'static');
+
   if (isHtmlStaticPath(filePath)) {
     void writeHtmlFileWithRuntimeConfigToNodeResponse(res, filePath, req).catch((error: unknown) => {
       console.error('Failed to send HTML with runtime config:', error);
@@ -200,9 +214,19 @@ export function createDelegatingServer(options: CreateDelegatingServerOptions): 
   const port = options.port ?? process.env['PORT'] ?? 4000;
   const { serverRoot, shouldBypassStatic } = options;
   const loadLocaleServerModule = options.loadLocaleServerModule ?? defaultLoadLocaleServerModule;
+  const otelRequestHandler = createFrontendOtelRequestHandler({
+    applicationId: options.otelApplicationId ?? 'frontend-server',
+    env: options.env,
+    hostMetrics: options.otelHostMetrics,
+  });
   let localeServers = new Map<string, LocaleExpressHandler>();
   const server = createServer(async (req: IncomingMessage, res: ServerResponse) => {
     try {
+      // Metrics scrape (Basic auth) is answered before locale resolution and static lookup.
+      if (otelRequestHandler?.(req, res)) {
+        return;
+      }
+
       const requestUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
 
       if (isSourceMapPath(requestUrl.pathname)) {

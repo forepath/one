@@ -7,7 +7,9 @@ import { createDocsServer } from '@forepath/shared/frontend/util-express-server/
 import bootstrap from './main.server';
 
 const serverDistFolder = dirname(fileURLToPath(import.meta.url));
-const { app, warmStaticCache } = createDocsServer(['agenstra.com'], bootstrap, serverDistFolder);
+const { app, warmStaticCache } = createDocsServer(['agenstra.com'], bootstrap, serverDistFolder, {
+  otelApplicationId: 'agenstra-docs',
+});
 
 if (isMainModule(import.meta.url)) {
   const port = parseInt(process.env['PORT'] || '4102', 10);

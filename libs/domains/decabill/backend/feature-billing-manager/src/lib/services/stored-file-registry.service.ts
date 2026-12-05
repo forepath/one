@@ -2,11 +2,12 @@ import {
   FileStorageService,
   type FileStorageScope as FileStorageScopeType,
 } from '@forepath/shared/backend/util-file-storage';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, IsNull, Like, Repository } from 'typeorm';
 
 import { StoredFileEntity } from '../entities/stored-file.entity';
+import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import {
   computeStoredFileContentHashes,
   deriveStoredFileLongSha,
@@ -42,6 +43,7 @@ export class StoredFileRegistryService {
     private readonly storedFiles: Repository<StoredFileEntity>,
     private readonly fileStorage: FileStorageService,
     private readonly signingConfig: StoredFileSigningConfigService,
+    @Optional() private readonly notifications?: BillingNotificationPublisher,
   ) {}
 
   isSigningEnabled(): boolean {
@@ -93,6 +95,8 @@ export class StoredFileRegistryService {
     let row = await this.storedFiles.findOne({
       where: { scope: input.scope, storageKey },
     });
+    // New file = first content for the key: generated documents reserve their row (no content) before rendering.
+    const created = !row?.contentSha256;
 
     if (!row) {
       row = this.storedFiles.create({
@@ -119,7 +123,14 @@ export class StoredFileRegistryService {
 
     this.applySignature(row);
 
-    return await this.storedFiles.save(row);
+    const saved = await this.storedFiles.save(row);
+
+    // Re-registrations of the same key with content (regenerated documents) are not new files.
+    if (created) {
+      this.notifications?.publishFileCreated(saved);
+    }
+
+    return saved;
   }
 
   async findByScopeKey(scope: string, storageKey: string): Promise<StoredFileEntity | null> {

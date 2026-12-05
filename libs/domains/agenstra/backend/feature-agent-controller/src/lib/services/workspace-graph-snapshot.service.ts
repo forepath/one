@@ -30,6 +30,7 @@ import { KnowledgeRelationEntity } from '../entities/knowledge-relation.entity';
 import { TicketEntity } from '../entities/ticket.entity';
 import { WorkspaceGraphSnapshotEntity } from '../entities/workspace-graph-snapshot.entity';
 import { AGENSTRA_CONTROLLER_QUEUE_NAME } from '../modules/agenstra-notifications.module';
+import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { ClientsRepository } from '../repositories/clients.repository';
 import { WorkspaceGraphSnapshotsRepository } from '../repositories/workspace-graph-snapshots.repository';
 import {
@@ -103,6 +104,7 @@ export class WorkspaceGraphSnapshotService implements OnModuleInit, OnApplicatio
     @Optional() private readonly agentProxy?: ClientAgentProxyService,
     @Optional() private readonly graphChanges?: WorkspaceGraphChangeNotifierService,
     @Optional() @InjectQueue(AGENSTRA_CONTROLLER_QUEUE_NAME) private readonly controllerQueue?: Queue,
+    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
   ) {}
 
   onModuleInit(): void {
@@ -572,6 +574,13 @@ export class WorkspaceGraphSnapshotService implements OnModuleInit, OnApplicatio
 
       // The previous graph stays available; only status and error change.
       const saved = await this.snapshots.upsert(clientId, { status: 'failed', error: message }).catch(() => undefined);
+
+      // The error text is never published (it may carry worker hostnames).
+      this.notificationPublisher?.publishGraphBuildFailed({
+        clientId,
+        scope: 'workspace',
+        failedAt: new Date().toISOString(),
+      });
 
       return saved ? this.toStatus(saved) : { ...this.missingStatus(clientId), status: 'failed', error: message };
     }

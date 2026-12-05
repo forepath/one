@@ -100,6 +100,7 @@ describe('ServicePlansController', () => {
   };
   const notificationPublisherStub = {
     publishServicePlanAllowedProvidersChanged: jest.fn(),
+    publishServicePlan: jest.fn(),
   };
 
   beforeEach(() => {

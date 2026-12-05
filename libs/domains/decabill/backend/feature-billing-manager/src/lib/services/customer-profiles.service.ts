@@ -136,13 +136,18 @@ export class CustomerProfilesService {
   async markVatIdValidatedByAdmin(profileId: string): Promise<CustomerProfileEntity> {
     const profile = await this.customerProfilesRepository.findByIdOrThrow(profileId);
     const result = this.vatIdValidationService.markValidatedByAdmin(profile.vatId);
-
-    return await this.customerProfilesRepository.update(profile.id, {
+    const updated = await this.customerProfilesRepository.update(profile.id, {
       vatId: result.vatId,
       vatIdValidationStatus: result.status,
       vatIdValidatedAt: result.validatedAt,
       vatIdValidationSource: result.source,
     });
+
+    this.billingNotificationPublisher?.publishCustomerProfile('customer_profile.updated', updated, [
+      'vat_id_validated',
+    ]);
+
+    return updated;
   }
 
   async updateStripeCustomerId(userId: string, stripeCustomerId: string): Promise<CustomerProfileEntity> {

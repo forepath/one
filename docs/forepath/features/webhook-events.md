@@ -50,6 +50,8 @@ These events carry the same name in Agenstra and Decabill:
 
 Webhook-delivered events are thin where the source data is personal or secret: they carry identifiers and metadata. Consumers fetch details through the REST API with an app or PAT token that holds the matching `<resource>:read` scope.
 
+Documented exceptions: Agenstra `chat_message.created`, `ticket.comment.created` (also Decabill) and `message_filter.triggered` carry the message or comment text. They are in `WEBHOOK_SENSITIVE_EVENT_TYPES`, so they are only delivered via `POST`.
+
 ## Renamed event types
 
 The convention replaced the following names. Database migrations rewrite stored endpoint subscriptions and the delivery log, so existing endpoints keep receiving the events under their new names. Receivers that switch on the `type` field must accept the new names.

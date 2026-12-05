@@ -12,6 +12,13 @@ services:
       # index.html embeds Google Tag Manager, which loads analytics.forepath.io; the enforced CSP must allow both.
       CSP_SCRIPT_SRC_EXTRA: ${CSP_SCRIPT_SRC_EXTRA:-https://www.googletagmanager.com https://analytics.forepath.io}
       CSP_IMG_SRC_EXTRA: ${CSP_IMG_SRC_EXTRA:-https://www.googletagmanager.com}
+      # OpenTelemetry metrics (disabled by default; needs OTEL_ENABLED=true plus OTEL_USERNAME/OTEL_PASSWORD)
+      OTEL_ENABLED: ${OTEL_ENABLED:-false}
+      OTEL_USERNAME: ${OTEL_USERNAME:-}
+      OTEL_PASSWORD: ${OTEL_PASSWORD:-}
+      OTEL_METRICS_PATH: ${OTEL_METRICS_PATH:-/otel/metrics}
+      OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
     ports:
       - '${PORT:-4400}:${PORT:-4400}'
     networks:

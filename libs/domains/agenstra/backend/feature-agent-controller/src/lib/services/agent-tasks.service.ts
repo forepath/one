@@ -52,7 +52,9 @@ import type {
 import { AgentTaskRunEntity } from '../entities/agent-task-run.entity';
 import { AgentTaskEntity } from '../entities/agent-task.entity';
 import { AGENSTRA_CONTROLLER_QUEUE_NAME } from '../modules/agenstra-notifications.module';
+import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { ClientsRepository } from '../repositories/clients.repository';
+import { assertAgentGrantPatScopes } from '../utils/agent-grant-scopes.utils';
 import { agentTaskEntityToDto, agentTaskRunEntityToDto } from '../utils/agent-task-mappers';
 import { enqueueAgentTaskOccurrence } from '../utils/agent-task-queue.utils';
 import { computeNextAgentTaskRunAt, parseAgentTaskSchedule } from '../utils/agent-task-schedule.utils';
@@ -108,6 +110,7 @@ export class AgentTasksService {
     private readonly clientAgentCredentialsRepository: ClientAgentCredentialsRepository,
     private readonly realtime: AgentTaskRealtimeService,
     @Optional() @InjectQueue(AGENSTRA_CONTROLLER_QUEUE_NAME) private readonly controllerQueue?: Queue,
+    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
   ) {}
 
   // --- workspace users -------------------------------------------------------------------------------------
@@ -153,6 +156,8 @@ export class AgentTasksService {
     req?: RequestWithUser,
   ): Promise<AgentTaskResponseDto> {
     await this.assertAccess(clientId, req);
+    // A token may not grant the agent more than it could do itself.
+    assertAgentGrantPatScopes(req, dto);
 
     return this.createInternal(clientId, agentId, dto, this.userActor(req));
   }
@@ -165,6 +170,8 @@ export class AgentTasksService {
     req?: RequestWithUser,
   ): Promise<AgentTaskResponseDto> {
     await this.assertAccess(clientId, req);
+    // Only the grants this update sets (partial updates keep the approved ones).
+    assertAgentGrantPatScopes(req, dto);
 
     return this.updateInternal(clientId, agentId, taskId, dto, this.userActor(req));
   }
@@ -199,6 +206,9 @@ export class AgentTasksService {
     await this.assertAccess(clientId, req);
 
     const task = await this.findTaskOrThrow(clientId, agentId, taskId);
+
+    // Approving activates everything the task is allowed to do.
+    assertAgentGrantPatScopes(req, task);
     const reviewed = new Date(reviewedUpdatedAt);
 
     if (Number.isNaN(reviewed.getTime()) || task.updatedAt.toISOString() !== reviewed.toISOString()) {
@@ -228,6 +238,7 @@ export class AgentTasksService {
     const saved = await this.findTaskOrThrow(clientId, agentId, taskId);
 
     this.emitTaskUpsert(saved);
+    this.notificationPublisher?.publishAgentTask('agent_task.updated', saved);
 
     return agentTaskEntityToDto(saved);
   }
@@ -312,6 +323,7 @@ export class AgentTasksService {
     );
 
     this.emitTaskUpsert(saved);
+    this.notificationPublisher?.publishAgentTask('agent_task.created', saved);
 
     return agentTaskEntityToDto(saved);
   }
@@ -342,6 +354,7 @@ export class AgentTasksService {
     });
 
     this.emitTaskUpsert(saved);
+    this.notificationPublisher?.publishAgentTask('agent_task.updated', saved);
 
     return agentTaskEntityToDto(saved);
   }
@@ -443,6 +456,7 @@ export class AgentTasksService {
   private async removeInternal(task: AgentTaskEntity): Promise<void> {
     await this.taskRepo.delete({ id: task.id });
     this.realtime.emitTaskRemoved({ clientId: task.clientId, agentId: task.agentId, taskId: task.id });
+    this.notificationPublisher?.publishAgentTask('agent_task.deleted', task);
   }
 
   private async runNowInternal(task: AgentTaskEntity, actor: TaskActor): Promise<AgentTaskRunNowResponseDto> {

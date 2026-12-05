@@ -19,6 +19,7 @@ import { PaymentAttemptsRepository } from '../repositories/payment-attempts.repo
 import { PaymentRefundsRepository } from '../repositories/payment-refunds.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
+import { recordDocumentIssued } from '../utils/billing-metrics.utils';
 import { calculateProratedAmount } from '../utils/billing-proration.util';
 import { creditFromInvoiceSnapshot } from '../utils/credit-snapshot.util';
 import { minBillableAmount, roundCurrencyAmount } from '../utils/currency-amount.util';
@@ -182,6 +183,7 @@ export class WithdrawalRefundService {
       snapshotAmounts.refundGross,
     );
     this.billingNotificationPublisher?.publishInvoice('invoice.settlement_recorded', settled.document as InvoiceEntity);
+    recordDocumentIssued('credit_document');
     this.billingNotificationPublisher?.publish(
       'credit_note.created',
       {

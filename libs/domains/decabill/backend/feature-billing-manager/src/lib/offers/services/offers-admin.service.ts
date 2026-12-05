@@ -20,6 +20,7 @@ import { InvoiceTaxContextService } from '../../services/invoice-tax-context.ser
 import { SubscriptionCurrencyPricingService } from '../../services/subscription-currency-pricing.service';
 import { TaxCalculationService } from '../../services/tax-calculation.service';
 import { DocumentDeliveryService, type SpooledDeliveryChannel } from '../../spooler/document-delivery.service';
+import { recordOfferTransition } from '../../utils/billing-metrics.utils';
 import { resolveCustomerNamesByUserId } from '../../utils/customer-display-name.util';
 import { normalizeDocumentNote } from '../../utils/document-note.utils';
 import { resolvePlanTaxCategory } from '../../utils/plan-tax.utils';
@@ -234,6 +235,7 @@ export class OffersAdminService {
     });
 
     this.billingNotificationPublisher.publishOffer('offer.revoked', revoked);
+    recordOfferTransition(OfferStatus.REVOKED);
     this.billingSearchIndexService.scheduleUpsert('offers', mapOfferToSearchDocument(revoked, getRequiredTenantId()));
 
     return await this.get(id);
@@ -312,6 +314,7 @@ export class OffersAdminService {
     });
 
     this.billingNotificationPublisher.publishOffer('offer.expired', expired);
+    recordOfferTransition(OfferStatus.EXPIRED);
     this.billingSearchIndexService.scheduleUpsert('offers', mapOfferToSearchDocument(expired, getRequiredTenantId()));
   }
 
@@ -360,6 +363,8 @@ export class OffersAdminService {
       });
     }
 
+    this.billingNotificationPublisher.publishOffer('offer.updated', await this.offersRepository.findByIdOrThrow(id));
+
     return await this.get(id);
   }
 
@@ -377,6 +382,7 @@ export class OffersAdminService {
       userId: offer.userId,
       context: { adminUserId, offerId: id },
     });
+    this.billingNotificationPublisher.publishOfferDeleted(offer);
   }
 
   private async buildDraftOffer(dto: CreateAdminOfferDto): Promise<{

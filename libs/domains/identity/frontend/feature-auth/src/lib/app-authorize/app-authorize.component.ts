@@ -28,6 +28,12 @@ import {
 import { IdentityAuthLegalLinksComponent } from '../auth-legal-links/auth-legal-links.component';
 import { IdentityAuthMarkStackComponent } from '../auth-mark-stack/auth-mark-stack.component';
 import { IdentityAuthMascotComponent } from '../auth-mascot/auth-mascot.component';
+import {
+  describePatScope,
+  patScopeLevelLabel,
+  type PatScopeLevel,
+  type PatScopeView,
+} from '../scope-labels/pat-scope-labels';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -38,22 +44,8 @@ export const APP_AUTHORIZE_NAVIGATOR = {
   },
 };
 
-type ScopeLevel = 'read' | 'write' | 'admin';
-
-export interface ScopeView {
-  scope: string;
-  resource: string;
-  level: ScopeLevel | null;
-}
-
-function toScopeView(scope: string): ScopeView {
-  // Same grammar as the backend: `<resource>:<level>`, resource optionally namespaced (`websocket:clients`).
-  const match = /^([a-z][a-z0-9_]*(?::[a-z][a-z0-9_]*)?):(read|write|admin)$/.exec(scope);
-
-  return match
-    ? { scope, resource: match[1].replace(/[_:]/g, ' '), level: match[2] as ScopeLevel }
-    : { scope, resource: scope, level: null };
-}
+/** Scope of the grant page with its localized resource label (see `describePatScope`). */
+export type ScopeView = PatScopeView;
 
 /**
  * GitHub-style grant page: shows the app, the scopes the user can grant (and those they cannot),
@@ -104,8 +96,8 @@ export class IdentityAppAuthorizeComponent implements OnInit {
   readonly code = signal('');
   private request: AppAuthorizationRequestDto | null = null;
 
-  readonly grantableScopes = computed(() => (this.info()?.grantableScopes ?? []).map(toScopeView));
-  readonly ungrantableScopes = computed(() => (this.info()?.ungrantableScopes ?? []).map(toScopeView));
+  readonly grantableScopes = computed(() => (this.info()?.grantableScopes ?? []).map(describePatScope));
+  readonly ungrantableScopes = computed(() => (this.info()?.ungrantableScopes ?? []).map(describePatScope));
   readonly returnHost = computed(() => {
     const url = this.info()?.app.returnUrl;
 
@@ -269,16 +261,7 @@ export class IdentityAppAuthorizeComponent implements OnInit {
     return $localize`:@@featureAppAuthorize-unexpectedError:Something went wrong. Please try again.`;
   }
 
-  levelLabel(level: ScopeLevel | null): string {
-    switch (level) {
-      case 'read':
-        return $localize`:@@featureAppAuthorize-levelRead:Read`;
-      case 'write':
-        return $localize`:@@featureAppAuthorize-levelWrite:Read and write`;
-      case 'admin':
-        return $localize`:@@featureAppAuthorize-levelAdmin:Administer`;
-      default:
-        return '';
-    }
+  levelLabel(level: PatScopeLevel | null): string {
+    return patScopeLevelLabel(level);
   }
 }

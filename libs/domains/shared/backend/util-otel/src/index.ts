@@ -1,4 +1,5 @@
 export * from './lib/otel-basic-auth.middleware';
+export * from './lib/otel-collection';
 export * from './lib/otel-domain-metrics.bootstrap';
 export * from './lib/otel-global-prefix';
 export * from './lib/otel-meters';

@@ -470,6 +470,13 @@ describe('TicketsService', () => {
 
       await service.migrateTicket(ticketId, { targetClientId: targetClientId }, undefined);
 
+      // Delivered to the target workspace, with the workspace it came from.
+      expect(
+        (service as unknown as { notificationPublisher: { publishTicket: jest.Mock } }).notificationPublisher
+          .publishTicket,
+      ).toHaveBeenCalledWith('ticket.updated', expect.objectContaining({ id: ticketId }), {
+        previousClientId: clientId,
+      });
       expect(ensureWorkspaceManagementAccess).toHaveBeenCalledTimes(2);
       expect(ensureWorkspaceManagementAccess).toHaveBeenNthCalledWith(
         1,

@@ -40,6 +40,8 @@ Plans, addons, meters (and their plan / service type / addon overrides) and fixe
 
 ECB reference rates are fetched on weekdays whenever a currency other than EUR is in use (first fetch backfills 90 days); manual rates override them. Rates are used up to 14 days after their date. The console page **Administration → Finance → Exchange rates** works with or without accounting. See [Accounting: exchange rates without accounting](./accounting.md#exchange-rates-without-accounting).
 
+PAT scopes: reading rates needs `billing:admin` (`GET /admin/billing/exchange-rates*`) or `accounting_audit:admin` (`GET /admin/billing/accounting/fx-rates`); setting a manual rate or fetching ECB rates needs `exchange_rates:admin` on both route families, because rates apply to every tenant. The currency settings (`BILLING_DEFAULT_CURRENCY`, `BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY`) need `settings:admin`. See [Authentication](./authentication.md#scope-model).
+
 ## Landing pages
 
 The Decabill, Agenstra and ForePath landing pages share one currency concept (`@forepath/shared/frontend/feature-landingpage`):

@@ -1,5 +1,6 @@
 import { AgentsModule, AgenstraOtelModule } from '@forepath/agenstra/backend/feature-agent-manager';
 import {
+  CountingThrottlerGuard,
   getAuthenticationMethod,
   getHybridAuthGuards,
   getRateLimitConfig,
@@ -8,7 +9,7 @@ import {
 import { MonitoringModule } from '@forepath/shared/backend';
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { typeormConfig } from '../typeorm.config';
@@ -35,10 +36,10 @@ if (authMethod !== 'api-key' && authMethod !== 'oidc' && authMethod !== 'mtls') 
   providers: [
     // api-key: static API key guard; mtls: client certificate guard; oidc: API key guard (pass-through) + OIDC guard
     ...getHybridAuthGuards(),
-    // Apply rate limiting globally to all routes
+    // Apply rate limiting globally to all routes (rejections counted as rate_limit.rejected_total)
     {
       provide: APP_GUARD,
-      useClass: ThrottlerGuard,
+      useClass: CountingThrottlerGuard,
     },
   ],
 })

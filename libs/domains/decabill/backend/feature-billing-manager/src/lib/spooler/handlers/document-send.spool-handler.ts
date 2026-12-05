@@ -7,6 +7,10 @@ import { DunningCasesRepository, DunningNoticesRepository } from '../../dunning/
 import { DunningDocumentsService } from '../../dunning/services/dunning-documents.service';
 import { BillingEmailPublisher } from '../../email/billing-email.publisher';
 import type { InvoiceEntity } from '../../entities/invoice.entity';
+import {
+  BillingNotificationPublisher,
+  type DocumentSentContext,
+} from '../../notifications/billing-notification.publisher';
 import { OfferStatus } from '../../offers/constants/offer-status.constants';
 import type { OfferEntity } from '../../offers/entities/offer.entity';
 import { OffersRepository } from '../../offers/repositories/offers.repository';
@@ -65,6 +69,7 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
     private readonly dunningCases: DunningCasesRepository,
     private readonly dunningDocuments: DunningDocumentsService,
     @Optional() private readonly preferredLetter?: PreferredLetterService,
+    @Optional() private readonly notifications?: BillingNotificationPublisher,
   ) {}
 
   async run(job: SpoolJobEntity): Promise<SpoolRunResult> {
@@ -81,7 +86,7 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
     }
 
     await this.sendEmail(document);
-    await this.logSent(document, payload, 'email');
+    await this.logSent(job, document, payload, 'email');
     await this.preferredLetter?.sendIfPreferred({
       documentType: payload.documentType,
       documentId: job.documentId as string,
@@ -197,7 +202,7 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
       supplementary: payload.supplementary === true,
     });
 
-    await this.logSent(document, payload, 'letter');
+    await this.logSent(job, document, payload, 'letter');
 
     return { payload: { externalLetterId: letter.externalId } };
   }
@@ -373,6 +378,7 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
 
   /** Audit entries as before the spooler (`invoice.send`, `offer.send` …), now written when the send happened. */
   private async logSent(
+    job: SpoolJobEntity,
     document: DeliverableDocument,
     payload: DocumentSendPayload,
     channel: 'email' | 'letter',
@@ -380,6 +386,14 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
     const suffix = channel === 'letter' ? '_letter' : '';
     const how = channel === 'letter' ? ' as a letter' : '';
     const context = { adminUserId: payload.adminUserId };
+
+    this.publishSent(document, {
+      channel,
+      // The document's recorded send date (the claim); supplementary letters do not change it.
+      sentAt: payload.supplementary ? new Date() : payload.claimedAt,
+      spoolJobId: job.id,
+      supplementary: payload.supplementary === true,
+    });
 
     if (document.type === DeliverableDocumentType.OFFER) {
       const offer = document.offer;
@@ -425,6 +439,31 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
       userId: invoice.userId,
       context: { ...context, invoiceNumber: invoice.invoiceNumber },
     });
+  }
+
+  /** `invoice.sent` (invoice / credit note), `offer.sent` or `dunning_notice.sent`; best effort. */
+  private publishSent(document: DeliverableDocument, context: DocumentSentContext): void {
+    const publisher = this.notifications;
+
+    if (!publisher) {
+      return;
+    }
+
+    try {
+      if (document.type === DeliverableDocumentType.OFFER) {
+        publisher.publishOfferSent(document.offer, context);
+      } else if (document.type === DeliverableDocumentType.DUNNING_NOTICE) {
+        publisher.publishDunningNoticeSent(document.notice, context);
+      } else {
+        publisher.publishInvoiceSent(
+          document.invoice,
+          document.type === DeliverableDocumentType.CREDIT_NOTE ? 'credit_note' : 'invoice',
+          context,
+        );
+      }
+    } catch {
+      // Webhooks are best effort.
+    }
   }
 }
 

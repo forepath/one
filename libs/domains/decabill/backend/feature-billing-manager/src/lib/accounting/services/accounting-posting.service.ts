@@ -11,6 +11,8 @@ import { InvoiceEntity } from '../../entities/invoice.entity';
 import { SupplierInvoiceLineItemEntity } from '../../entities/supplier-invoice-line-item.entity';
 import { SupplierInvoiceEntity } from '../../entities/supplier-invoice.entity';
 import { SupplierProfileEntity } from '../../entities/supplier-profile.entity';
+import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { publishAfterCommit } from '../../notifications/publish-after-commit';
 import {
   AccountingAccountRole as R,
   CounterpartyType,
@@ -131,6 +133,7 @@ export class AccountingPostingService implements AccountingPostingPort {
     private readonly fx: AccountingFxService,
     private readonly assets: AccountingFixedAssetService,
     @Optional() private readonly costCenters?: CostCenterResolverService,
+    @Optional() private readonly notifications?: BillingNotificationPublisher,
   ) {}
 
   async onInvoiceIssued(manager: EntityManager, invoiceId: string): Promise<void> {
@@ -1176,11 +1179,17 @@ export class AccountingPostingService implements AccountingPostingPort {
   }
 
   private async resolveIssue(manager: EntityManager, key: string): Promise<void> {
-    await manager.query(
+    const result: unknown = await manager.query(
       `UPDATE billing_accounting_posting_issues SET resolved_at = now(), updated_at = now()
-       WHERE idempotency_key = $1 AND resolved_at IS NULL`,
+       WHERE idempotency_key = $1 AND resolved_at IS NULL
+       RETURNING id, source_type, source_id, source_event, tenant_id, attempts, resolved_at`,
       [key],
     );
+
+    // Only a row that actually was open (pg returns `[rows, count]` for UPDATE … RETURNING).
+    for (const row of issueRows(result)) {
+      this.publishIssue('accounting.posting_issue.resolved', manager, row);
+    }
   }
 
   private async recordIssue(
@@ -1191,13 +1200,44 @@ export class AccountingPostingService implements AccountingPostingPort {
     event: string,
     error: string,
   ): Promise<void> {
-    await manager.query(
+    const result: unknown = await manager.query(
       `INSERT INTO billing_accounting_posting_issues (idempotency_key, source_type, source_id, source_event, error)
        VALUES ($1, $2, $3, $4, $5)
        ON CONFLICT (idempotency_key) DO UPDATE
          SET error = EXCLUDED.error, attempts = billing_accounting_posting_issues.attempts + 1,
-             resolved_at = NULL, updated_at = now()`,
+             resolved_at = NULL, updated_at = now()
+       RETURNING id, source_type, source_id, source_event, tenant_id, attempts, resolved_at, (xmax = 0) AS inserted`,
       [key, sourceType, sourceId, event.slice(0, 48), error.slice(0, 4000)],
+    );
+
+    // First failed attempt only (retries update the same row).
+    for (const row of issueRows(result).filter((r) => r.inserted === true)) {
+      this.publishIssue('accounting.posting_issue.created', manager, row);
+    }
+  }
+
+  /** Posting issue webhook, sent once the surrounding (billing) transaction committed. Never the error text. */
+  private publishIssue(
+    type: 'accounting.posting_issue.created' | 'accounting.posting_issue.resolved',
+    manager: EntityManager,
+    row: PostingIssueRow,
+  ): void {
+    const publisher = this.notifications;
+
+    if (!publisher) {
+      return;
+    }
+
+    publishAfterCommit(manager, () =>
+      publisher.publishAccountingPostingIssue(type, {
+        id: row.id,
+        sourceType: row.source_type as JournalSourceType,
+        sourceId: row.source_id,
+        sourceEvent: row.source_event,
+        tenantId: row.tenant_id ?? null,
+        attempts: Number(row.attempts),
+        resolvedAt: row.resolved_at ? new Date(row.resolved_at) : null,
+      }),
     );
   }
 
@@ -1601,4 +1641,28 @@ export class AccountingPostingService implements AccountingPostingPort {
   async runStandalone(fn: (manager: EntityManager) => Promise<void>): Promise<void> {
     await this.dataSource.transaction(fn);
   }
+}
+
+interface PostingIssueRow {
+  id: string;
+  source_type: string;
+  source_id: string;
+  source_event: string;
+  tenant_id: string | null;
+  attempts: number | string;
+  resolved_at: Date | string | null;
+  inserted?: boolean;
+}
+
+/** Rows of a raw `… RETURNING` query: pg hands back `[rows, count]` for UPDATE and plain rows for INSERT. */
+function issueRows(result: unknown): PostingIssueRow[] {
+  if (!Array.isArray(result)) {
+    return [];
+  }
+
+  const rows = result.length === 2 && Array.isArray(result[0]) && typeof result[1] === 'number' ? result[0] : result;
+
+  return (rows as unknown[]).filter(
+    (row): row is PostingIssueRow => typeof row === 'object' && row !== null && 'id' in row,
+  );
 }

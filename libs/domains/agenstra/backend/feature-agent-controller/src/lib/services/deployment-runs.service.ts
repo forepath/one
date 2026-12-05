@@ -41,6 +41,7 @@ import {
   sanitizeListSearch,
   tryAgenstraSearchIds,
 } from '../search/agenstra-search-list.util';
+import { recordDeploymentRunCompleted } from '../utils/agenstra-metrics.utils';
 import { mergeDeploymentInputs, normalizeDeploymentInputs } from '../utils/deployment-inputs.utils';
 
 import { AgentDeploymentSourcesService } from './agent-deployment-sources.service';
@@ -858,6 +859,7 @@ export class DeploymentRunsService {
     this.publishRun(run, summary);
 
     if (isDeploymentRunActive(previousStatus) && !isDeploymentRunActive(run.status)) {
+      recordDeploymentRunCompleted(run.conclusion);
       this.notificationPublisher?.publishDeploymentRun('deployment_run.completed', summary);
     }
 

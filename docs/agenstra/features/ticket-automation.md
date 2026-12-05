@@ -82,6 +82,8 @@ Examples (not exhaustive): missing structured completion status or budget-relate
 - **Autonomy** `GET/PUT .../clients/{id}/agents/{agentId}/autonomy` and enabled-agent listing.
 - **Manager (proxied)** `POST .../vcs/workspace/prepare-clean` and `POST .../automation/verify-commands` support automation; see [Version control](./version-control.md).
 - **Realtime** `ticketAutomationUpsert`, `ticketAutomationRunUpsert`, `ticketAutomationRunStepAppended` on the `tickets` namespace; chat clients may also see automation payloads on `clients`. See [WebSocket communication](./websocket-communication.md) and the AsyncAPI.
+- **Webhooks** `ticket_automation_run.created` when a run starts and `ticket_automation_run.completed` when it ends (outcome in `status`, plus `failureCode` / `cancellationReason`); ticket status changes made by runs publish `ticket.updated`. The run summary is never included. See [Webhooks](./webhooks.md).
+- **PAT scopes** Personal access tokens that grant platform actions also need their mirrored scopes (`tickets:write`, `deployments:write`), and approving an automation, or letting it run without approval, needs `agent_vcs:write` (runs commit and push). See [Authentication](./authentication.md#scope-model).
 
 ## Related documentation
 

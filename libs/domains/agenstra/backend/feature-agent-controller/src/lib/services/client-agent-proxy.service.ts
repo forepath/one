@@ -565,10 +565,18 @@ export class ClientAgentProxyService {
    * @returns The agent response DTO
    */
   async startClientAgent(clientId: string, agentId: string): Promise<AgentResponseDto> {
-    return await this.makeRequest<AgentResponseDto>(clientId, {
+    const result = await this.makeRequest<AgentResponseDto>(clientId, {
       method: 'POST',
       url: `/${agentId}/start`,
     });
+
+    this.notificationPublisher?.publishAgent(
+      'agent.started',
+      clientId,
+      result?.id ? result : { id: agentId, clientId },
+    );
+
+    return result;
   }
 
   /**
@@ -578,10 +586,18 @@ export class ClientAgentProxyService {
    * @returns The agent response DTO
    */
   async stopClientAgent(clientId: string, agentId: string): Promise<AgentResponseDto> {
-    return await this.makeRequest<AgentResponseDto>(clientId, {
+    const result = await this.makeRequest<AgentResponseDto>(clientId, {
       method: 'POST',
       url: `/${agentId}/stop`,
     });
+
+    this.notificationPublisher?.publishAgent(
+      'agent.stopped',
+      clientId,
+      result?.id ? result : { id: agentId, clientId },
+    );
+
+    return result;
   }
 
   /**
@@ -591,10 +607,18 @@ export class ClientAgentProxyService {
    * @returns The agent response DTO
    */
   async restartClientAgent(clientId: string, agentId: string): Promise<AgentResponseDto> {
-    return await this.makeRequest<AgentResponseDto>(clientId, {
+    const result = await this.makeRequest<AgentResponseDto>(clientId, {
       method: 'POST',
       url: `/${agentId}/restart`,
     });
+
+    this.notificationPublisher?.publishAgent(
+      'agent.restarted',
+      clientId,
+      result?.id ? result : { id: agentId, clientId },
+    );
+
+    return result;
   }
 
   /**

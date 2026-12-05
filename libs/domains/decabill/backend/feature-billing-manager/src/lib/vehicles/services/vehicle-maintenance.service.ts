@@ -2,6 +2,11 @@ import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
+import {
+  toVehicleLicenceCheckWebhookPayload,
+  toVehicleMaintenanceItemWebhookPayload,
+  toVehicleMaintenanceRecordWebhookPayload,
+} from '../../notifications/billing-notification.payloads';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import {
   VEHICLE_LICENCE_CHECK_INTERVAL_MONTHS_DEFAULT,
@@ -135,8 +140,13 @@ export class VehicleMaintenanceService {
       active: dto.active ?? true,
       notes: dto.notes ?? null,
     });
+    const response = await this.getItem(tenantId, item.id);
 
-    return await this.getItem(tenantId, item.id);
+    publishVehicleEvent(this.publisher, tenantId, 'vehicle.maintenance.created', {
+      maintenance: toVehicleMaintenanceItemWebhookPayload(response),
+    });
+
+    return response;
   }
 
   async updateItem(
@@ -172,13 +182,22 @@ export class VehicleMaintenanceService {
 
     await this.dataSource.getRepository(VehicleMaintenanceItemEntity).update({ id: item.id }, patch);
 
-    return await this.getItem(tenantId, id);
+    const response = await this.getItem(tenantId, id);
+
+    publishVehicleEvent(this.publisher, tenantId, 'vehicle.maintenance.updated', {
+      maintenance: toVehicleMaintenanceItemWebhookPayload(response),
+    });
+
+    return response;
   }
 
   async deleteItem(tenantId: string, id: string): Promise<void> {
     const item = await this.findItem(tenantId, id);
 
     await this.dataSource.getRepository(VehicleMaintenanceItemEntity).delete({ id: item.id });
+    publishVehicleEvent(this.publisher, tenantId, 'vehicle.maintenance.deleted', {
+      maintenance: { id: item.id, vehicleId: item.vehicleId, kind: item.kind },
+    });
   }
 
   /** Records performed maintenance; for an item it advances the next due date / reading by the interval. */
@@ -265,7 +284,9 @@ export class VehicleMaintenanceService {
       )
     ).items[0];
 
-    publishVehicleEvent(this.publisher, tenantId, 'vehicle.maintenance.completed', { maintenance: response });
+    publishVehicleEvent(this.publisher, tenantId, 'vehicle.maintenance.completed', {
+      maintenance: toVehicleMaintenanceRecordWebhookPayload(response),
+    });
 
     return response;
   }
@@ -340,6 +361,9 @@ export class VehicleMaintenanceService {
   }
 
   async deleteRecord(tenantId: string, id: string): Promise<void> {
+    const record = await this.dataSource
+      .getRepository(VehicleMaintenanceRecordEntity)
+      .findOne({ where: { id, tenantId }, select: { id: true, vehicleId: true, itemId: true } });
     const result = await this.dataSource.getRepository(VehicleMaintenanceRecordEntity).delete({ id, tenantId });
 
     if (!result.affected) {
@@ -350,6 +374,9 @@ export class VehicleMaintenanceService {
       `DELETE FROM billing_vehicle_attachments WHERE owner_type = 'maintenance_record' AND owner_id = $1`,
       [id],
     );
+    publishVehicleEvent(this.publisher, tenantId, 'vehicle.maintenance_record.deleted', {
+      maintenanceRecord: { id, vehicleId: record?.vehicleId ?? null, itemId: record?.itemId ?? null },
+    });
   }
 
   private async getItem(tenantId: string, id: string): Promise<VehicleMaintenanceItemResponseDto> {
@@ -466,7 +493,9 @@ export class VehicleMaintenanceService {
     });
     const response = this.mapCheck(saved);
 
-    publishVehicleEvent(this.publisher, tenantId, 'vehicle.licence_check.created', { licenceCheck: response });
+    publishVehicleEvent(this.publisher, tenantId, 'vehicle.licence_check.created', {
+      licenceCheck: toVehicleLicenceCheckWebhookPayload(response),
+    });
 
     return response;
   }
@@ -504,11 +533,18 @@ export class VehicleMaintenanceService {
   }
 
   async deleteLicenceCheck(tenantId: string, id: string): Promise<void> {
+    const check = await this.dataSource
+      .getRepository(VehicleLicenceCheckEntity)
+      .findOne({ where: { id, tenantId }, select: { id: true, driverUserId: true } });
     const result = await this.dataSource.getRepository(VehicleLicenceCheckEntity).delete({ id, tenantId });
 
     if (!result.affected) {
       throw new NotFoundException('Licence check not found');
     }
+
+    publishVehicleEvent(this.publisher, tenantId, 'vehicle.licence_check.deleted', {
+      licenceCheck: { id, driverUserId: check?.driverUserId ?? null },
+    });
   }
 
   /**
