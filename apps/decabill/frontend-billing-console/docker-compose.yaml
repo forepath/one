@@ -14,6 +14,13 @@ services:
       CSP_SCRIPT_SRC_EXTRA: ${CSP_SCRIPT_SRC_EXTRA:-}
       # Map tiles of the fleet pages (OpenStreetMap by default, BILLING_MAP_TILE_URL); add your tile server when changed.
       CSP_IMG_SRC_EXTRA: ${CSP_IMG_SRC_EXTRA:-https://tile.openstreetmap.org}
+      # OpenTelemetry metrics (disabled by default; needs OTEL_ENABLED=true plus OTEL_USERNAME/OTEL_PASSWORD)
+      OTEL_ENABLED: ${OTEL_ENABLED:-false}
+      OTEL_USERNAME: ${OTEL_USERNAME:-}
+      OTEL_PASSWORD: ${OTEL_PASSWORD:-}
+      OTEL_METRICS_PATH: ${OTEL_METRICS_PATH:-/otel/metrics}
+      OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
     ports:
       - '${PORT:-4202}:${PORT:-4202}'
     networks:

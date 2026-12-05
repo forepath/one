@@ -1185,6 +1185,7 @@ export class KnowledgeTreeService {
     );
 
     this.emitKnowledgeRelationChanged(relation.clientId, relation.sourceType, relation.sourceId);
+    this.notificationPublisher?.publishKnowledgeRelation('knowledge_relation.created', relation);
 
     if (relation.sourceType === KnowledgeRelationSourceType.PAGE) {
       await this.appendPageActivity(
@@ -1249,6 +1250,7 @@ export class KnowledgeTreeService {
     await this.assertClientAccess(relation.clientId, req);
     await this.knowledgeRelationRepo.delete(id);
     this.emitKnowledgeRelationChanged(relation.clientId, relation.sourceType, relation.sourceId);
+    this.notificationPublisher?.publishKnowledgeRelation('knowledge_relation.deleted', relation);
 
     if (relation.sourceType === KnowledgeRelationSourceType.PAGE) {
       await this.appendPageActivity(

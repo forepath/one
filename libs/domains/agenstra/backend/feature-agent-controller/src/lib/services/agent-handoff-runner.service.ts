@@ -1,5 +1,5 @@
 import type { AgentHandoffResponseStatus } from '@forepath/agenstra/shared/util-opencode-config';
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, IsNull, LessThan, Repository } from 'typeorm';
 
@@ -15,6 +15,7 @@ import { getAgentTaskHandoffWaitTimeoutMs } from '../constants/agent-tasks.const
 import { AgentHandoffEntity } from '../entities/agent-handoff.entity';
 import { AgentTaskRunEntity } from '../entities/agent-task-run.entity';
 import { StatisticsInteractionKind } from '../entities/statistics-chat-io.entity';
+import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import {
   buildAgentHandoffDeliveryMessage,
   buildAgentHandoffFallbackResponse,
@@ -54,6 +55,7 @@ export class AgentHandoffRunnerService {
     private readonly remoteChat: RemoteAgentsSessionService,
     private readonly chatsProxy: ClientAgentChatsProxyService,
     private readonly taskRunner: AgentTaskRunnerService,
+    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
   ) {}
 
   /** Continue a handoff from its stored state. Re-delivered jobs never prompt the target twice. */
@@ -160,6 +162,7 @@ export class AgentHandoffRunnerService {
 
       if (result.affected) {
         failed.push(handoff.id);
+        await this.publishHandoff('agent_handoff.completed', handoff.id);
       }
     }
 
@@ -397,6 +400,7 @@ export class AgentHandoffRunnerService {
     }
 
     this.logger.warn(`Handoff ${handoff.id}: response undeliverable: ${message}`);
+    await this.publishHandoff('agent_handoff.delivery_failed', handoff.id);
     // A run that only waited for this response would wait forever otherwise.
     await this.taskRunner.onHandoffUndeliverable(handoff, message);
   }
@@ -426,7 +430,7 @@ export class AgentHandoffRunnerService {
     status: AgentHandoffResponseStatus,
     patch: { response?: string | null; failureMessage?: string },
   ): Promise<void> {
-    await this.handoffRepo.update(
+    const result = await this.handoffRepo.update(
       { id: handoffId, status: 'running' },
       {
         status,
@@ -437,5 +441,29 @@ export class AgentHandoffRunnerService {
         finishedAt: new Date(),
       },
     );
+
+    if (result?.affected) {
+      await this.publishHandoff('agent_handoff.completed', handoffId);
+    }
+  }
+
+  /** Webhook event with the stored state (best effort: never fails the handoff flow). */
+  private async publishHandoff(
+    type: 'agent_handoff.completed' | 'agent_handoff.delivery_failed',
+    handoffId: string,
+  ): Promise<void> {
+    if (!this.notificationPublisher) {
+      return;
+    }
+
+    try {
+      const handoff = await this.handoffRepo.findOne({ where: { id: handoffId } });
+
+      if (handoff) {
+        this.notificationPublisher.publishAgentHandoff(type, handoff);
+      }
+    } catch (error) {
+      this.logger.warn(`Handoff ${handoffId}: ${type} notification failed: ${(error as Error).message}`);
+    }
   }
 }

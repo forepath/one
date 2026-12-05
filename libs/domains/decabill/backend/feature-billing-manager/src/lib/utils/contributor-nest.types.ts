@@ -1,5 +1,8 @@
+import { REQUIRE_SCOPES_KEY } from '@forepath/identity/backend';
 import type { Type } from '@nestjs/common';
 import { MODULE_METADATA, PATH_METADATA } from '@nestjs/common/constants';
+
+import { BILLING_PAT_SCOPES } from '../auth/billing-pat.scopes';
 
 import { CONTRIBUTOR_JOB_KEY_PATTERN, type ContributorJobSource } from './contributor-job.types';
 
@@ -109,6 +112,22 @@ export function readControllerPaths(controller: Type<unknown>): string[] {
   return [String(raw)];
 }
 
+/** `@RequireScopes` of a controller and its handlers (class-level first). */
+export function readControllerRequiredScopes(controller: Type<unknown>): string[] {
+  const read = (target: object): string[] => {
+    const raw = Reflect.getMetadata(REQUIRE_SCOPES_KEY, target) as unknown;
+
+    return Array.isArray(raw) ? raw.map((entry) => String(entry)) : [];
+  };
+  const prototype = controller.prototype as Record<string, unknown>;
+  const handlers = Object.getOwnPropertyNames(prototype)
+    .filter((name) => name !== 'constructor')
+    .map((name) => Object.getOwnPropertyDescriptor(prototype, name)?.value as unknown)
+    .filter((handler): handler is object => typeof handler === 'function');
+
+  return [...read(controller), ...handlers.flatMap((handler) => read(handler))];
+}
+
 export function validateContributorNestModule(registration: RegisteredContributorNestModule): void {
   const sourceKey = sanitizeContributorSourceKey(registration.sourceKey);
 
@@ -123,6 +142,15 @@ export function validateContributorNestModule(registration: RegisteredContributo
       if (!isAllowedContributorControllerPath(path, registration.source, sourceKey)) {
         throw new Error('Contributor controller path is not allowed');
       }
+    }
+
+    // Tokens can only be issued for cataloged scopes: an unknown scope would make the route PAT-unreachable or claim a
+    // capability the catalog (and the token UI) does not know.
+    const catalog: readonly string[] = BILLING_PAT_SCOPES;
+    const unknown = readControllerRequiredScopes(controller).filter((scope) => !catalog.includes(scope));
+
+    if (unknown.length > 0) {
+      throw new Error(`Contributor controller requires unknown PAT scopes: ${[...new Set(unknown)].join(', ')}`);
     }
   }
 }

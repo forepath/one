@@ -30,6 +30,7 @@ import { mapInvoiceToSearchDocument } from '../search/billing-search-document.ma
 import { BillingSearchIndexService } from '../search/billing-search-index.service';
 import { PreferredLetterService } from '../spooler/preferred-letter.service';
 import { CustomerTrustScoreService } from '../trust-score/customer-trust-score.service';
+import { recordDocumentIssued } from '../utils/billing-metrics.utils';
 import { normalizeDocumentNote } from '../utils/document-note.utils';
 import { resolveManualSentAt } from '../utils/manual-delivery.util';
 import { invoiceCountsTowardOssLedger } from '../utils/oss-ledger.util';
@@ -369,6 +370,7 @@ export class InvoiceService {
     });
 
     this.billingNotificationPublisher.publishInvoice('invoice.voided', voided);
+    recordDocumentIssued('void_document');
     this.customerTrustScoreService.triggerRecomputeForUser(invoice.userId);
 
     return voided;

@@ -335,7 +335,7 @@ export class AdminAccountingSetupController {
   }
 
   @Post('fx-rates')
-  @RequireScopes('accounting:admin')
+  @RequireScopes('exchange_rates:admin')
   async setRate(@Body() dto: FxRateDto, @Req() req: RequestWithUser) {
     assertGlobalAccounting(this.globalViews);
 
@@ -352,7 +352,7 @@ export class AdminAccountingSetupController {
   }
 
   @Post('fx-rates/fetch')
-  @RequireScopes('accounting:admin')
+  @RequireScopes('exchange_rates:admin')
   async fetchRates() {
     assertGlobalAccounting(this.globalViews);
 

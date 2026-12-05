@@ -26,6 +26,15 @@ export class CustomerProfilesRepository {
       .getOne();
   }
 
+  /** Number of customer profiles in the current tenant. */
+  async countAll(): Promise<number> {
+    const qb = this.repository.createQueryBuilder('profile').innerJoin('users', 'user', 'user.id = profile.user_id');
+
+    applyUserTenantFilter(qb, 'user');
+
+    return await qb.getCount();
+  }
+
   /** Profiles of several users in the current tenant (one query; admin list name lookups). */
   async findByUserIds(userIds: string[]): Promise<CustomerProfileEntity[]> {
     if (userIds.length === 0) {

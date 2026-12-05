@@ -56,6 +56,16 @@ Express serves warm `CONFIG` inlined into HTML as:
 
 Helpers: `injectRuntimeConfigIntoHtml`, `sendIndexHtmlWithRuntimeConfig`, `transformCachedFileWithRuntimeConfig`, `warmRuntimeConfigCache` in [`runtime-config-html.ts`](src/lib/runtime-config-html.ts).
 
+## OpenTelemetry metrics
+
+Off unless `OTEL_ENABLED=true` and `OTEL_USERNAME` / `OTEL_PASSWORD` are set (same kill switch and Basic auth as the backends, via `@forepath/shared/shared/util-otel-core`).
+
+- Consoles: call `registerOtelMetrics(app, { applicationId })` first, before security headers and static handlers.
+- SSR apps / docs: pass `otelApplicationId` to `createSsrExpressApp` / `createDocsServer`.
+- Delegating front: pass `otelApplicationId` to `createDelegatingServer` / `startDelegatingServerFromImportMetaUrl`; it answers the scrape route and records requests once for the whole process.
+
+Metrics: `frontend.http.requests` and `frontend.http.request.duration_ms` (meter `forepath.frontend`, labels `route_group`, `status_class`, `method`), host/process metrics and `otel_enabled`. Handlers tag responses with `markOtelRouteGroup(res, group)`; unmarked responses fall back to `runtime_config` (`/config`), `static` (2xx/304) or `other`. See `libs/domains/shared/backend/util-otel/README.md`.
+
 ## Tests
 
 ```bash

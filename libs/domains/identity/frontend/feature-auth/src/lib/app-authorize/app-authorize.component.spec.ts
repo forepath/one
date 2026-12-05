@@ -79,6 +79,12 @@ describe('IdentityAppAuthorizeComponent', () => {
     expect(el().querySelector('[data-testid="app-authorize-description"]')?.textContent).toContain('Syncs tickets');
     expect(el().querySelector('[data-testid="app-authorize-scopes"]')?.textContent).toContain('tickets:read');
     expect(el().querySelector('[data-testid="app-authorize-ungrantable"]')?.textContent).toContain('users:admin');
+    // Localized resource labels and descriptions next to the raw scope
+    expect(el().querySelector('[data-testid="app-authorize-scopes"]')?.textContent).toContain('Tickets');
+    expect(el().querySelector('[data-testid="app-authorize-scopes"]')?.textContent).toContain(
+      'Tickets, comments and activity',
+    );
+    expect(el().querySelector('[data-testid="app-authorize-ungrantable"]')?.textContent).toContain('Users');
     expect(el().textContent).toContain('app.example.com');
   });
 

@@ -5,6 +5,7 @@ import { CommonEngine } from '@angular/ssr/node';
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
 
 import { resolveLocalizedBrowserDistFolder } from './localized-browser-dist';
+import { registerOtelMetrics } from './otel-metrics';
 import {
   sendHtmlStringWithRuntimeConfig,
   transformCachedFileWithRuntimeConfig,
@@ -27,7 +28,14 @@ export interface CreateSsrExpressAppOptions {
   bootstrap: SsrExpressBootstrap;
   serverDistFolder: string;
   shouldBypassStatic?: (pathname: string) => boolean;
+  /**
+   * OTEL service name fallback (when `OTEL_SERVICE_NAME` is unset). Metrics are only active behind the
+   * OTEL kill switch (`OTEL_ENABLED=true` + `OTEL_USERNAME`/`OTEL_PASSWORD`).
+   */
+  otelApplicationId?: string;
 }
+
+export const DEFAULT_FRONTEND_OTEL_APPLICATION_ID = 'frontend-server';
 
 export interface SsrExpressAppHandle {
   app: Express;
@@ -41,7 +49,7 @@ export interface SsrExpressAppHandle {
  * HTML responses (prerender + SSR) inline warm `CONFIG` for client bootstrap.
  */
 export function createSsrExpressApp(options: CreateSsrExpressAppOptions): SsrExpressAppHandle {
-  const { apexDomains, bootstrap, serverDistFolder, shouldBypassStatic } = options;
+  const { apexDomains, bootstrap, serverDistFolder, shouldBypassStatic, otelApplicationId } = options;
   const browserDistFolder = resolveLocalizedBrowserDistFolder(serverDistFolder);
   const indexHtml = join(serverDistFolder, 'index.server.html');
   const app = express();
@@ -62,6 +70,8 @@ export function createSsrExpressApp(options: CreateSsrExpressAppOptions): SsrExp
     allowedHosts: buildSsrAllowedHosts(apexDomains),
   });
 
+  // First: the metrics scrape route (Basic auth) must win over static cache, SSR and its allowed-hosts check.
+  registerOtelMetrics(app, { applicationId: otelApplicationId ?? DEFAULT_FRONTEND_OTEL_APPLICATION_ID });
   app.use(createSecurityHeadersMiddleware());
   registerRuntimeConfigEndpoint(app);
 

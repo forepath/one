@@ -81,7 +81,7 @@ The logbook meets the requirements of the German tax administration for electron
   `BILLING_GEOCODING_URL` points to a self-hosted instance. With `BILLING_GEOCODING_ENABLED=false`, locations are picked on the map.
 
 - **GPX import:** `POST vehicle-trips/import-gpx` creates a trip from a GPX 1.0 / 1.1 track (multipart `file`, at most 10 MB and 50,000 points, parsed without DTD or entities). Times and coordinates come from the track. The end odometer reading defaults to start plus the track length. `POST vehicle-trips/{id}/track` attaches a track to an existing trip.
-- **Telematics:** `POST vehicle-telematics/positions` takes up to 5,000 positions per call (time, latitude, longitude, optional speed, heading and odometer). The vehicle is identified by id, VIN or licence plate. Duplicates by timestamp are ignored. Positions inside a trip belong to it; positions inside a private trip are dropped. Reported odometer readings raise the vehicle's reading. A token with only `vehicle_trips:admin` is enough.
+- **Telematics:** `POST vehicle-telematics/positions` takes up to 5,000 positions per call (time, latitude, longitude, optional speed, heading and odometer). The vehicle is identified by id, VIN or licence plate. Duplicates by timestamp are ignored. Positions inside a trip belong to it; positions inside a private trip are dropped. Reported odometer readings raise the vehicle's reading. A token with only `vehicle_telematics:admin` is enough (tokens that used `vehicle_trips:admin` for telematics must be re-issued).
 - **Privacy:** private trips never store locations or tracks. Saving a trip as private deletes the positions of its period. Positions that belong to no trip are deleted after `BILLING_VEHICLE_POSITION_RETENTION_DAYS` (default 30; `0` keeps them) by the daily job.
 
 ## Project travel
@@ -216,17 +216,20 @@ Other tenants get `403` for any foreign `viewTenantId`.
 
 ## Access
 
-| Scope                 | Covers                                                                                                          |
-| --------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `vehicles:admin`      | Vehicles, summary, statistics, fuel, maintenance, drivers and licence checks, accidents, attachments            |
-| `vehicle_trips:admin` | Logbook (trips, revisions, tracks, GPX import), telematics ingest, logbook PDF, map configuration and geocoding |
-| `vehicle_trips:read`  | Business trips of the caller's own projects (customers)                                                         |
+| Scope                      | Covers                                                                                               |
+| -------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `vehicles:admin`           | Vehicles, summary, statistics, fuel, maintenance, drivers and licence checks, accidents, attachments |
+| `vehicle_trips:admin`      | Logbook (trips, revisions, tracks, GPX import), logbook PDF, map configuration and geocoding         |
+| `vehicle_telematics:admin` | Telematics ingest only (`POST vehicle-telematics/positions`); cannot read or change the logbook      |
+| `vehicle_trips:read`       | Business trips of the caller's own projects (customers)                                              |
 
 Admin routes need the admin or manager role. Spooled printouts also need `spooler:admin`.
 
 ## Webhooks
 
-`vehicle.created` / `updated` / `deleted`, `vehicle.trip.created` / `updated` / `voided`, `vehicle.fuel_entry.created` / `voided`, `vehicle.maintenance.due` / `overdue` / `completed`, `vehicle.licence_check.created` / `due`, `vehicle.accident.created` / `updated` / `deleted`, `vehicle.attachment.created` / `deleted`, and `project.effort_billed`. Due and overdue events are sent once per due date by the daily job `vehicle-reminders.coordinator` (`BILLING_VEHICLE_REMINDERS_CRON`, default `15 6 * * *` in `BILLING_ACCOUNTING_TIMEZONE`). See [Webhooks](./webhooks.md).
+`vehicle.created` / `updated` / `deleted`, `vehicle.trip.created` / `updated` / `voided`, `vehicle.fuel_entry.created` / `updated` / `voided`, `vehicle.maintenance.created` / `updated` / `deleted` (plan items) / `due` / `overdue` / `completed`, `vehicle.maintenance_record.deleted`, `vehicle.licence_check.created` / `due` / `overdue` / `deleted`, `vehicle.accident.created` / `updated` / `deleted`, `vehicle.attachment.created` / `deleted`, and `project.effort_billed`. A manual odometer reading emits `vehicle.updated`, attaching a GPX track `vehicle.trip.updated`.
+
+Payloads are thin: ids, internal numbers, states, readings and amounts. Licence plates, VINs, driver names, addresses, coordinates, purposes, licence numbers, insurance data and free texts are never included; drivers appear as `driverUserId`. Trip, fuel entry, accident and licence check events cannot be delivered to `GET` endpoints. Due and overdue events are sent once per due date by the daily job `vehicle-reminders.coordinator` (`BILLING_VEHICLE_REMINDERS_CRON`, default `15 6 * * *` in `BILLING_ACCOUNTING_TIMEZONE`). See [Webhooks](./webhooks.md).
 
 ## Action Center
 
@@ -251,6 +254,8 @@ Fleet to-dos (category `fleet`):
 | `BILLING_GEOCODING_USER_AGENT`, `…_EMAIL`         | global | `Decabill-Fleet/1.0 (self-hosted)`    |
 | `BILLING_MAP_TILE_URL`, `BILLING_MAP_ATTRIBUTION` | global | OpenStreetMap                         |
 | `BILLING_VEHICLE_REMINDERS_CRON`                  | global | `15 6 * * *`                          |
+
+These settings are changed on the settings page (admin role only, PAT scope `settings:admin`).
 
 ## API
 

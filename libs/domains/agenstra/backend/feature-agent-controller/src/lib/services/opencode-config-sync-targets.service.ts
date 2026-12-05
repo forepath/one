@@ -331,9 +331,11 @@ export class OpencodeConfigSyncTargetsService {
       return;
     }
 
+    const previousStatus = target.syncStatus;
+    const previousError = target.lastError ?? null;
+
     try {
       const result = await this.effectiveConfigSync.syncAgent(target.clientId, target.agentId);
-      const previousError = target.lastError ?? null;
 
       if (result.ok) {
         target.syncStatus = 'synced';
@@ -352,6 +354,17 @@ export class OpencodeConfigSyncTargetsService {
         target.syncStatus = defer ? 'pending' : 'failed';
         target.lastError = result.error ?? 'sync failed';
         this.notifyEgressFailed(target, result.platformPolicy, previousError);
+
+        if (!defer) {
+          this.notifySyncFailed(
+            target,
+            previousStatus,
+            previousError,
+            (target.lastError ?? '').startsWith('Egress policy not applied')
+              ? 'egress_policy_not_applied'
+              : 'apply_failed',
+          );
+        }
       }
 
       await this.targetsRepo.save(target);
@@ -367,8 +380,32 @@ export class OpencodeConfigSyncTargetsService {
       this.logger.warn(`OpenCode config sync failed for target ${target.id}: ${msg}`);
       target.syncStatus = 'failed';
       target.lastError = msg;
+      this.notifySyncFailed(target, previousStatus, previousError, 'sync_error');
       await this.targetsRepo.save(target);
     }
+  }
+
+  /**
+   * `agent_config.sync_failed` on a hard failure (deferred retries excluded), once per distinct error. Only a generic
+   * code is published, never the raw message.
+   */
+  private notifySyncFailed(
+    target: OpencodeConfigSyncTargetEntity,
+    previousStatus: string,
+    previousError: string | null,
+    code: 'egress_policy_not_applied' | 'apply_failed' | 'sync_error',
+  ): void {
+    if (previousStatus === 'failed' && previousError === target.lastError) {
+      return;
+    }
+
+    this.notificationPublisher?.publishAgentConfigSyncFailed({
+      clientId: target.clientId,
+      agentId: target.agentId,
+      revision: target.desiredRevision,
+      target: 'config',
+      code,
+    });
   }
 
   /** `egress.policy_applied` once per new effective egress policy (not on every unrelated config sync). */

@@ -15,6 +15,7 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -37,7 +38,10 @@ import {
 } from '../entities/ticket-automation.enums';
 import { TicketEntity } from '../entities/ticket.entity';
 import { TicketActionType, TicketActorType, TicketStatus } from '../entities/ticket.enums';
+import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { ClientsRepository } from '../repositories/clients.repository';
+import { recordAutomationRunFinished } from '../utils/agenstra-metrics.utils';
+import { assertAgentGrantPatScopes } from '../utils/agent-grant-scopes.utils';
 import { assertValidPreferredModel } from '../utils/preferred-model.utils';
 import {
   DEFAULT_TICKET_AUTOMATION_BRANCH_STRATEGY,
@@ -110,6 +114,7 @@ export class TicketAutomationService {
     private readonly ticketAutomationChatSync: TicketAutomationChatSyncService,
     @Inject(forwardRef(() => TicketsService))
     private readonly ticketsService: TicketsService,
+    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
   ) {}
 
   private async assertTicketAccess(ticketId: string, req?: RequestWithUser): Promise<TicketEntity> {
@@ -324,6 +329,8 @@ export class TicketAutomationService {
       return this.mapAutomation(row);
     }
 
+    this.assertPatchGrantScopes(row, actuallyChanged, req);
+
     const shouldInvalidateState = actuallyChanged.some((k) => APPROVAL_RELEVANT_AUTOMATION_FIELDS.has(k));
 
     if (shouldInvalidateState) {
@@ -400,6 +407,32 @@ export class TicketAutomationService {
     this.ticketBoardRealtime.emitToClient(ticket.clientId, TICKETS_BOARD_EVENTS.ticketAutomationUpsert, automationDto);
 
     return automationDto;
+  }
+
+  /**
+   * PAT callers must hold the mirrored scope of every operation the patch grants: newly set content / deployment
+   * operations, and — when the patch lets the automation run without approval (eligible, approval not required) —
+   * commit / push plus every operation it allows.
+   */
+  private assertPatchGrantScopes(
+    row: TicketAutomationEntity,
+    actuallyChanged: string[],
+    req: RequestWithUser | undefined,
+  ): void {
+    const activatesWithoutApproval =
+      row.eligible === true &&
+      row.requiresApproval === false &&
+      (actuallyChanged.includes('eligible') || actuallyChanged.includes('requiresApproval'));
+    const contentWrites = normalizeAgentContentWriteOperations(row.allowedContentWrites);
+    const deploymentOperations = normalizeAgentDeploymentOperations(row.allowedDeploymentOperations);
+
+    assertAgentGrantPatScopes(req, {
+      allowedContentWrites:
+        activatesWithoutApproval || actuallyChanged.includes('allowedContentWrites') ? contentWrites : [],
+      allowedDeploymentOperations:
+        activatesWithoutApproval || actuallyChanged.includes('allowedDeploymentOperations') ? deploymentOperations : [],
+      vcsWrite: activatesWithoutApproval,
+    });
   }
 
   private async appendActivity(
@@ -507,6 +540,13 @@ export class TicketAutomationService {
     if (!row.requiresApproval) {
       throw new BadRequestException('This ticket does not require approval');
     }
+
+    // Approving lets runs commit and push and activates the content / deployment operations the automation allows.
+    assertAgentGrantPatScopes(req, {
+      allowedContentWrites: normalizeAgentContentWriteOperations(row.allowedContentWrites),
+      allowedDeploymentOperations: normalizeAgentDeploymentOperations(row.allowedDeploymentOperations),
+      vcsWrite: true,
+    });
 
     await this.automationRepo.manager.query(
       `
@@ -628,6 +668,7 @@ export class TicketAutomationService {
     run.cancelRequestedAt = new Date();
     run.cancelledByUserId = info.userId ?? null;
     await this.runRepo.save(run);
+    recordAutomationRunFinished(TicketAutomationRunStatus.CANCELLED);
 
     const lease = await this.leaseRepo.findOne({ where: { ticketId } });
 
@@ -658,6 +699,7 @@ export class TicketAutomationService {
       this.mapRun(run),
     );
     this.ticketAutomationChatSync.emitLiveRunUpdateFromEntity(run);
+    this.notificationPublisher?.publishTicketAutomationRun('ticket_automation_run.completed', run);
     const autoFresh = await this.automationRepo.findOne({ where: { ticketId } });
 
     if (autoFresh) {
@@ -669,6 +711,7 @@ export class TicketAutomationService {
     }
 
     await this.ticketsService.emitBoardTicketSnapshotInternal(ticketId);
+    await this.ticketsService.publishTicketUpdatedInternal(ticketId);
 
     return this.mapRun(run);
   }

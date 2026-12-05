@@ -155,5 +155,29 @@ describe('ExternalImportConfigService', () => {
 
       expect(mockRepo.save).not.toHaveBeenCalled();
     });
+
+    it('publishes run_completed / run_failed and delete events through the publisher', async () => {
+      const publisher = { publishImportConfig: jest.fn() };
+      const publishing = new ExternalImportConfigService(
+        mockRepo as unknown as Repository<ExternalImportConfigEntity>,
+        clientsRepository as never,
+        searchIndex as never,
+        publisher as never,
+      );
+      const row = { id: 'cfg-1', clientId: 'client-1', lastError: null } as ExternalImportConfigEntity;
+
+      mockRepo.findOne.mockResolvedValue(row);
+      mockRepo.save.mockImplementation(async (r: ExternalImportConfigEntity) => r);
+      mockRepo.delete.mockResolvedValue({ affected: 1 });
+
+      await publishing.recordRunOutcome('cfg-1', 'boom');
+      expect(publisher.publishImportConfig).toHaveBeenLastCalledWith('import_config.run_failed', row);
+
+      await publishing.recordRunOutcome('cfg-1', null);
+      expect(publisher.publishImportConfig).toHaveBeenLastCalledWith('import_config.run_completed', row);
+
+      await publishing.delete('cfg-1');
+      expect(publisher.publishImportConfig).toHaveBeenLastCalledWith('import_config.deleted', row);
+    });
   });
 });

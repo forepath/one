@@ -27,7 +27,11 @@
   min-height: 0;
 }
 
+// Each scope shows its label, raw scope and description: taller list, spaced entries.
 .scope-list {
-  max-height: 12rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 18rem;
   overflow: auto;
 }

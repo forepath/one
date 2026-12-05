@@ -1,6 +1,6 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
 import { ClientAgentAutonomyEntity } from '../entities/client-agent-autonomy.entity';
 import { StatisticsInteractionKind } from '../entities/statistics-chat-io.entity';
@@ -17,6 +17,8 @@ import {
 } from '../entities/ticket-automation.enums';
 import { TicketEntity } from '../entities/ticket.entity';
 import { TicketActionType, TicketActorType, TicketStatus } from '../entities/ticket.enums';
+import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import { recordAutomationRunFinished } from '../utils/agenstra-metrics.utils';
 import { routeAutomationFailure } from '../utils/automation-failure-routing';
 import { AGENSTRA_AUTOMATION_TURN_STATUS } from '../utils/automation-turn-status';
 import { isUsablePartialPrototype } from '../utils/automation-usable-partial';
@@ -58,6 +60,9 @@ interface RunnableCandidate {
   agent_id: string;
 }
 
+/** Run statuses a terminal transition may start from. */
+const OPEN_RUN_STATUSES = [TicketAutomationRunStatus.PENDING, TicketAutomationRunStatus.RUNNING];
+
 @Injectable()
 export class AutonomousRunOrchestratorService {
   private readonly logger = new Logger(AutonomousRunOrchestratorService.name);
@@ -86,6 +91,7 @@ export class AutonomousRunOrchestratorService {
     private readonly ticketsService: TicketsService,
     private readonly ticketAutomationService: TicketAutomationService,
     private readonly knowledgeTreeService: KnowledgeTreeService,
+    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
   ) {}
 
   /**
@@ -205,6 +211,7 @@ export class AutonomousRunOrchestratorService {
       return;
     }
 
+    this.notificationPublisher?.publishTicketAutomationRun('ticket_automation_run.created', run);
     await this.appendSystemActivity(ticket.id, TicketActionType.AUTOMATION_STARTED, { runId: run.id });
     await this.emitRunSummaryNow(ticket.clientId, run.id);
 
@@ -445,11 +452,21 @@ export class AutonomousRunOrchestratorService {
 
     ticket.status = TicketStatus.PROTOTYPE;
     await this.ticketRepo.save(ticket);
-    await this.runRepo.update(run.id, {
-      status: TicketAutomationRunStatus.SUCCEEDED,
-      phase: TicketAutomationRunPhase.FINALIZE,
-      finishedAt: new Date(),
-    });
+    // Conditional: a user cancel in the meantime keeps its terminal status (no second completion event / count).
+    const succeeded = await this.runRepo.update(
+      { id: run.id, status: In(OPEN_RUN_STATUSES) },
+      {
+        status: TicketAutomationRunStatus.SUCCEEDED,
+        phase: TicketAutomationRunPhase.FINALIZE,
+        finishedAt: new Date(),
+      },
+    );
+    const succeededNow = succeeded?.affected !== 0;
+
+    if (succeededNow) {
+      recordAutomationRunFinished(TicketAutomationRunStatus.SUCCEEDED);
+    }
+
     await this.releaseLease(ticket.id);
     await this.appendSystemActivity(ticket.id, TicketActionType.AUTOMATION_SUCCEEDED, { runId: run.id });
     const successAutomationPatch: {
@@ -468,6 +485,11 @@ export class AutonomousRunOrchestratorService {
 
     await this.automationRepo.update({ ticketId: ticket.id }, successAutomationPatch);
     await this.emitRunSummaryNow(ticket.clientId, run.id);
+
+    if (succeededNow) {
+      await this.publishRunCompleted(run.id);
+    }
+
     const autoAfter = await this.automationRepo.findOne({ where: { ticketId: ticket.id } });
 
     if (autoAfter) {
@@ -479,6 +501,7 @@ export class AutonomousRunOrchestratorService {
     }
 
     await this.ticketsService.emitBoardTicketSnapshotInternal(ticket.id);
+    await this.ticketsService.publishTicketUpdatedInternal(ticket.id);
   }
 
   /**
@@ -642,11 +665,21 @@ export class AutonomousRunOrchestratorService {
 
     ticket.status = nextStatus;
     await this.ticketRepo.save(ticket);
-    await this.runRepo.update(runId, {
-      status: runTerminal,
-      failureCode: code,
-      finishedAt: new Date(),
-    });
+    // Conditional: a run that already reached a terminal status (e.g. cancelled) is not finished a second time.
+    const failed = await this.runRepo.update(
+      { id: runId, status: In(OPEN_RUN_STATUSES) },
+      {
+        status: runTerminal,
+        failureCode: code,
+        finishedAt: new Date(),
+      },
+    );
+    const failedNow = failed?.affected !== 0;
+
+    if (failedNow) {
+      recordAutomationRunFinished(runTerminal);
+    }
+
     await this.releaseLease(run.ticketId);
     let activity = TicketActionType.AUTOMATION_FAILED;
 
@@ -687,6 +720,10 @@ export class AutonomousRunOrchestratorService {
         ticketAutomationRunEntityToDto(refreshedRun),
       );
       this.ticketAutomationChatSync.emitLiveRunUpdateFromEntity(refreshedRun);
+
+      if (failedNow) {
+        this.notificationPublisher?.publishTicketAutomationRun('ticket_automation_run.completed', refreshedRun);
+      }
     }
 
     const autoAfterFail = await this.automationRepo.findOne({ where: { ticketId: run.ticketId } });
@@ -700,6 +737,7 @@ export class AutonomousRunOrchestratorService {
     }
 
     await this.ticketsService.emitBoardTicketSnapshotInternal(run.ticketId);
+    await this.ticketsService.publishTicketUpdatedInternal(run.ticketId);
   }
 
   private async releaseLease(ticketId: string): Promise<void> {
@@ -780,6 +818,18 @@ export class AutonomousRunOrchestratorService {
         ticketAutomationRunEntityToDto(r),
       );
       this.ticketAutomationChatSync.emitLiveRunUpdateFromEntity(r);
+    }
+  }
+
+  private async publishRunCompleted(runId: string): Promise<void> {
+    if (!this.notificationPublisher) {
+      return;
+    }
+
+    const run = await this.safeFindRunById(runId);
+
+    if (run) {
+      this.notificationPublisher.publishTicketAutomationRun('ticket_automation_run.completed', run);
     }
   }
 

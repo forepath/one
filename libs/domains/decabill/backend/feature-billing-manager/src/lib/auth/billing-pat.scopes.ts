@@ -58,11 +58,17 @@ export const BILLING_PAT_SCOPES = [
   'tickets:admin',
   'attachments:read',
   'attachments:admin',
-  // Billing operations: summary, capabilities, tax preview, bill-now, statistics
+  // Billing operations: summary, capabilities, tax preview, bill-now, statistics; reading exchange rates
   'billing:admin',
+  // Tenant / global settings (issuer, accounting, DATEV, document branding / terms / notes, numbering, ...);
+  // admin-only role even for interactive users (managers cannot change settings)
+  'settings:admin',
+  // Changing exchange rates (manual rates, ECB fetch); rates apply to every tenant. Reading stays with billing:admin /
+  // accounting_audit:admin.
+  'exchange_rates:admin',
   // Action center (to-dos of the tenant): read the view, silence / lift silences (admins and managers)
   'action_center:admin',
-  // Stored billing documents (admin file manager)
+  // Stored billing documents of all domains (admin file manager): invoices, offers, notices, fleet and project files
   'files:admin',
   'datev:admin',
   // Inventory: warehouses, compartments, articles, stock movements and withdrawal requests (admin-only)
@@ -76,10 +82,12 @@ export const BILLING_PAT_SCOPES = [
   'cost_centers:admin',
   // Fleet: vehicles, fuel / charging, maintenance, licence checks, accidents and their files, statistics
   'vehicles:admin',
-  // Fleet logbook: trips, revisions, tracks, GPX import, telematics ingest, logbook PDF, geocoding (also for
-  // telematics tokens that need nothing else); read = business trips of the caller's own projects (customers)
+  // Fleet logbook: trips, revisions, tracks, GPX import, logbook PDF, geocoding; read = business trips of the
+  // caller's own projects (customers)
   'vehicle_trips:read',
   'vehicle_trips:admin',
+  // Telematics ingest only (positions and odometer readings): for telematics tokens that need nothing else
+  'vehicle_telematics:admin',
   // WebSockets (connect + subscribe). Events stay capped by the domain scopes above (see billing-websocket.scopes.ts).
   'websocket:billing:read',
   'websocket:projects:read',

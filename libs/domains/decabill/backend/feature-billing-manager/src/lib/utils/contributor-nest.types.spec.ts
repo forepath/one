@@ -1,4 +1,5 @@
-import { Controller, Module } from '@nestjs/common';
+import { RequireScopes } from '@forepath/identity/backend';
+import { Controller, Get, Module } from '@nestjs/common';
 
 import {
   isAllowedContributorControllerPath,
@@ -53,6 +54,32 @@ class AdminOnlyNestModule {}
 
 @Module({ controllers: [AllowedItemController] })
 class OverlapContainerManagerNestModule {}
+
+@Controller('contributor/addon/acme-ops')
+@RequireScopes('subscriptions:read')
+class CatalogScopedController {
+  @Get()
+  @RequireScopes('subscriptions:admin')
+  list(): string[] {
+    return [];
+  }
+}
+
+@Controller('contributor/addon/acme-ops')
+@RequireScopes('subscriptions:read')
+class UnknownScopedController {
+  @Get()
+  @RequireScopes('acme_secrets:admin')
+  list(): string[] {
+    return [];
+  }
+}
+
+@Module({ controllers: [CatalogScopedController] })
+class CatalogScopedNestModule {}
+
+@Module({ controllers: [UnknownScopedController] })
+class UnknownScopedNestModule {}
 
 describe('contributor-nest.types', () => {
   it('accepts item-scoped and standalone contributor prefixes', () => {
@@ -144,6 +171,15 @@ describe('contributor-nest.types', () => {
         nestModule: HijackAdminBillingNestModule,
       }),
     ).toThrow('Contributor controller path is not allowed');
+  });
+
+  it('accepts cataloged PAT scopes and rejects unknown ones on contributor controllers', () => {
+    expect(() =>
+      validateContributorNestModule({ source: 'addon', sourceKey: 'acme-ops', nestModule: CatalogScopedNestModule }),
+    ).not.toThrow();
+    expect(() =>
+      validateContributorNestModule({ source: 'addon', sourceKey: 'acme-ops', nestModule: UnknownScopedNestModule }),
+    ).toThrow('Contributor controller requires unknown PAT scopes: acme_secrets:admin');
   });
 
   it('rejects duplicate nestModule identities and overlapping paths', () => {

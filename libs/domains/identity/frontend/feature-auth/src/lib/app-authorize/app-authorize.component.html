@@ -63,9 +63,12 @@
                 <li class="d-flex align-items-start gap-2 py-1">
                   <i class="bi bi-check-circle-fill text-success mt-1" aria-hidden="true"></i>
                   <div>
-                    <span class="text-capitalize">{{ scope.resource }}</span>
+                    <span class="fw-medium">{{ scope.label }}</span>
                     @if (scope.level) {
                       <span class="text-body-secondary">: {{ levelLabel(scope.level) }}</span>
+                    }
+                    @if (scope.description) {
+                      <div class="small text-body-secondary">{{ scope.description }}</div>
                     }
                     <div>
                       <code class="small">{{ scope.scope }}</code>
@@ -86,7 +89,15 @@
               @for (scope of ungrantableScopes(); track scope.scope) {
                 <li class="d-flex align-items-start gap-2 py-1 text-body-secondary">
                   <i class="bi bi-dash-circle mt-1" aria-hidden="true"></i>
-                  <code class="small">{{ scope.scope }}</code>
+                  <div>
+                    <span>{{ scope.label }}</span>
+                    @if (scope.level) {
+                      <span>: {{ levelLabel(scope.level) }}</span>
+                    }
+                    <div>
+                      <code class="small">{{ scope.scope }}</code>
+                    </div>
+                  </div>
                 </li>
               }
             </ul>

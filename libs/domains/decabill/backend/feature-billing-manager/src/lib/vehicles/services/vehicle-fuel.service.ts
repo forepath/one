@@ -11,6 +11,7 @@ import { DataSource, type EntityManager } from 'typeorm';
 
 import { ACCOUNTING_POSTING_PORT, type AccountingPostingPort } from '../../accounting/ports/accounting-posting.port';
 import { InventoryNumberSequencesRepository } from '../../inventory/repositories/inventory-number-sequences.repository';
+import { toVehicleFuelEntryWebhookPayload } from '../../notifications/billing-notification.payloads';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import {
   VehicleEnergyType,
@@ -219,7 +220,9 @@ export class VehicleFuelService {
     });
     const response = (await this.mapMany([entry]))[0];
 
-    publishVehicleEvent(this.publisher, tenantId, 'vehicle.fuel_entry.created', { fuelEntry: response });
+    publishVehicleEvent(this.publisher, tenantId, 'vehicle.fuel_entry.created', {
+      fuelEntry: toVehicleFuelEntryWebhookPayload(response),
+    });
 
     return response;
   }
@@ -249,8 +252,13 @@ export class VehicleFuelService {
 
       return await manager.getRepository(VehicleFuelEntryEntity).save(current);
     });
+    const response = (await this.mapMany([entry]))[0];
 
-    return (await this.mapMany([entry]))[0];
+    publishVehicleEvent(this.publisher, tenantId, 'vehicle.fuel_entry.updated', {
+      fuelEntry: toVehicleFuelEntryWebhookPayload(response),
+    });
+
+    return response;
   }
 
   async void(tenantId: string, id: string, reason: string): Promise<VehicleFuelEntryResponseDto> {
@@ -272,7 +280,9 @@ export class VehicleFuelService {
     });
     const response = (await this.mapMany([entry]))[0];
 
-    publishVehicleEvent(this.publisher, tenantId, 'vehicle.fuel_entry.voided', { fuelEntry: response });
+    publishVehicleEvent(this.publisher, tenantId, 'vehicle.fuel_entry.voided', {
+      fuelEntry: toVehicleFuelEntryWebhookPayload(response),
+    });
 
     return response;
   }

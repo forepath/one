@@ -7,6 +7,7 @@ import { mapOfferToSearchDocument } from '../../search/billing-search-document.m
 import { BillingSearchIndexService } from '../../search/billing-search-index.service';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { CustomerProfilesService } from '../../services/customer-profiles.service';
+import { recordOfferTransition } from '../../utils/billing-metrics.utils';
 import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import { OfferStatus } from '../constants/offer-status.constants';
 import type { OfferEntity } from '../entities/offer.entity';
@@ -96,6 +97,7 @@ export class OfferResponseService {
     }
 
     this.billingNotificationPublisher.publishOffer('offer.accepted', accepted);
+    recordOfferTransition(OfferStatus.ACCEPTED);
     this.billingSearchIndexService.scheduleUpsert('offers', mapOfferToSearchDocument(accepted, getRequiredTenantId()));
 
     return accepted;
@@ -137,6 +139,7 @@ export class OfferResponseService {
     });
 
     this.billingNotificationPublisher.publishOffer('offer.declined', declined);
+    recordOfferTransition(OfferStatus.DECLINED);
     this.billingSearchIndexService.scheduleUpsert('offers', mapOfferToSearchDocument(declined, getRequiredTenantId()));
 
     return declined;

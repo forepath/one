@@ -11,7 +11,8 @@ import { getUserFromRequest, type RequestWithUser } from '../utils/billing-acces
 /**
  * Exchange rates without accounting: the currency status of the request tenant and the installation-wide rate table
  * (ECB reference rates and manual rates). Changing rates needs a TENANTS_ALLOW_GLOBAL_VIEWS tenant, unless only one
- * tenant is configured.
+ * tenant is configured. Reading needs `billing:admin`; changing rates needs `exchange_rates:admin` (they apply to every
+ * tenant).
  */
 @Controller('admin/billing/exchange-rates')
 @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)
@@ -42,6 +43,7 @@ export class AdminExchangeRatesController {
   }
 
   @Post()
+  @RequireScopes('exchange_rates:admin')
   async setRate(@Body() dto: FxRateDto, @Req() req: RequestWithUser) {
     this.exchangeRates.assertCanEdit();
 
@@ -60,6 +62,7 @@ export class AdminExchangeRatesController {
   }
 
   @Post('fetch')
+  @RequireScopes('exchange_rates:admin')
   async fetchRates() {
     this.exchangeRates.assertCanEdit();
 

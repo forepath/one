@@ -135,7 +135,7 @@ All lists take `limit` (max 100), `offset` and `search` and return `{ items, tot
 
 ## Webhooks and audit
 
-Webhooks: `article.created`, `article.updated`, `article.deleted`, `article.low_stock`, `inventory_movement.created`, `withdrawal_request.created`, `withdrawal_request.accepted`, `withdrawal_request.rejected` (request events are routed to the customer as client), `inventory_lending.created`, `inventory_lending.returned`. Audit log processes: `inventory.warehouse.*`, `inventory.compartment.*`, `inventory.article.*`, `inventory.placement.*`, `inventory.movement.{putaway|transfer|withdrawal|lending|lending_return}`, `inventory.request.{created|accepted|rejected}`, `inventory.lending.{created|returned}`.
+Webhooks: `article.created`, `article.updated`, `article.deleted`, `article.low_stock`, `inventory_movement.created`, `withdrawal_request.created`, `withdrawal_request.accepted`, `withdrawal_request.rejected` (request events are routed to the customer as client), `inventory_lending.created`, `inventory_lending.returned`, `warehouse.created|updated|deleted`, `warehouse.compartment.created|updated|deleted`. Payloads are thin (ids, numbers, codes, quantities, states): borrower names and emails, customer emails, notes, references, serial numbers and performer emails are never included; borrowers and requesters appear as user ids. Lending, movement and withdrawal request events cannot be delivered to `GET` endpoints. Audit log processes: `inventory.warehouse.*`, `inventory.compartment.*`, `inventory.article.*`, `inventory.placement.*`, `inventory.movement.{putaway|transfer|withdrawal|lending|lending_return}`, `inventory.request.{created|accepted|rejected}`, `inventory.lending.{created|returned}`.
 
 ## Related documentation
 

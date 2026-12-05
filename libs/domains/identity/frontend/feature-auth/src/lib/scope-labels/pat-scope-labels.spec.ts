@@ -1,0 +1,64 @@
+import {
+  describePatScope,
+  filterPatScopeOptions,
+  patScopeLevelLabel,
+  patScopeTitle,
+  toPatScopeOptions,
+} from './pat-scope-labels';
+
+describe('pat-scope-labels', () => {
+  it('labels known resources of both consoles and the identity resources', () => {
+    expect(describePatScope('invoices:admin')).toEqual({
+      scope: 'invoices:admin',
+      resource: 'invoices',
+      level: 'admin',
+      label: 'Invoices',
+      description: 'Invoices and credit notes, their documents and sending',
+    });
+    expect(describePatScope('agent_chats:write').label).toBe('Agent chats');
+    expect(describePatScope('websocket:inventory:read')).toEqual(
+      expect.objectContaining({ resource: 'websocket:inventory', level: 'read', label: 'Live updates: inventory' }),
+    );
+    expect(describePatScope('vehicle_telematics:admin').label).toBe('Telematics');
+    expect(describePatScope('settings:admin').label).toBe('Settings');
+    expect(describePatScope('exchange_rates:admin').label).toBe('Exchange rates');
+    expect(describePatScope('webhooks:admin').label).toBe('Webhooks');
+  });
+
+  it('falls back to the raw resource for unknown resources and scopes', () => {
+    expect(describePatScope('acme_reports:read')).toEqual({
+      scope: 'acme_reports:read',
+      resource: 'acme_reports',
+      level: 'read',
+      label: 'acme reports',
+      description: null,
+    });
+    expect(describePatScope('constructor:read').description).toBeNull();
+    expect(describePatScope('legacy')).toEqual({
+      scope: 'legacy',
+      resource: 'legacy',
+      level: null,
+      label: 'legacy',
+      description: null,
+    });
+  });
+
+  it('builds picker titles with the level', () => {
+    expect(patScopeTitle(describePatScope('tickets:write'))).toBe('Tickets: Read and write');
+    expect(patScopeTitle(describePatScope('legacy'))).toBe('legacy');
+    expect(patScopeLevelLabel(null)).toBe('');
+  });
+
+  it('searches the raw scope and the label, not the description', () => {
+    const options = toPatScopeOptions([
+      { scope: 'agents:read' },
+      { scope: 'vehicle_trips:admin' },
+      { scope: 'files:admin' },
+    ]);
+
+    expect(filterPatScopeOptions(options, 'logbook').map((option) => option.scope)).toEqual(['vehicle_trips:admin']);
+    expect(filterPatScopeOptions(options, ' AGENTS ').map((option) => option.scope)).toEqual(['agents:read']);
+    expect(filterPatScopeOptions(options, 'documents')).toEqual([]);
+    expect(filterPatScopeOptions(options, '')).toHaveLength(3);
+  });
+});

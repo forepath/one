@@ -49,6 +49,10 @@ Decabill marketing promotions let tenants define discount codes that customers r
 - Invoices are issued when raw charges ≥ €0.01 even if promotions reduce the balance to zero.
 - Zero-balance promotional invoices are marked **paid** immediately. They are regular invoices (e-invoice type code **380**) with the full total stated as prepaid (`TotalPrepaidAmount`) and nothing due.
 
+## Webhooks
+
+`promotion.created`, `promotion.updated` and `promotion.deactivated` (the admin delete route deactivates) carry the promotion metadata without description or advantage configuration. `promotion.redemption.created` fires after a redemption is committed (`promotionId`, `redemptionId`, `subscriptionId`, `code`, `userId`, `currency`; the customer is the client). See [Webhooks](./webhooks.md).
+
 ## Related documentation
 
 - [Invoices](./invoices.md) zero-balance promotional invoices

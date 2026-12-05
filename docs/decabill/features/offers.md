@@ -117,7 +117,7 @@ Offers can also carry an optional free-text note (offer editor), printed on the 
 
 ## Notifications and email
 
-Webhook events: `offer.created`, `offer.updated`, `offer.archived`, `offer.revoked`, `offer.accepted`, `offer.declined`, `offer.expired`, `offer.line.fulfilled`, `offer.line.fulfillment_failed`.
+Webhook events: `offer.created`, `offer.updated` (draft edited), `offer.deleted` (draft deleted; `offerId`, `offerNumber`), `offer.sent` (sent by email, as a letter or marked as sent; `channel`, `sentAt`, `spoolJobId`), `offer.archived`, `offer.revoked`, `offer.accepted`, `offer.declined`, `offer.expired`, `offer.line.fulfilled`, `offer.line.fulfillment_failed`.
 
 | Event            | Email template                | Attachment | Sent when                                          |
 | ---------------- | ----------------------------- | ---------- | -------------------------------------------------- |

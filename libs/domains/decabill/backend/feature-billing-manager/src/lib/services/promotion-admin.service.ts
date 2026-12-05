@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 
 import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
 import {
@@ -14,6 +14,7 @@ import type {
   UpdateAdminPromotionDto,
 } from '../dto/promotion.dto';
 import type { PromotionEntity } from '../entities/promotion.entity';
+import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { PromotionRedemptionsRepository } from '../repositories/promotion-redemptions.repository';
 import { PromotionsRepository } from '../repositories/promotions.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
@@ -30,6 +31,7 @@ export class PromotionAdminService {
     private readonly servicePlansRepository: ServicePlansRepository,
     private readonly promotionRedemptionService: PromotionRedemptionService,
     private readonly catalogPriceViews: CatalogPriceViewsService,
+    @Optional() private readonly notifications?: BillingNotificationPublisher,
   ) {}
 
   async list(limit: number, offset: number, search?: string): Promise<PaginatedAdminPromotionsResponseDto> {
@@ -70,6 +72,7 @@ export class PromotionAdminService {
     });
 
     await this.savePrices(promotion.id, dto);
+    this.notifications?.publishPromotion('promotion.created', promotion);
 
     return await this.mapPromotion(promotion);
   }
@@ -94,12 +97,15 @@ export class PromotionAdminService {
     });
 
     await this.savePrices(promotion.id, dto);
+    this.notifications?.publishPromotion('promotion.updated', promotion);
 
     return await this.mapPromotion(promotion);
   }
 
   async deactivate(id: string): Promise<AdminPromotionResponseDto> {
     const promotion = await this.promotionsRepository.update(id, { isActive: false });
+
+    this.notifications?.publishPromotion('promotion.deactivated', promotion);
 
     return await this.mapPromotion(promotion);
   }

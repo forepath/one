@@ -155,6 +155,10 @@ export class InvoiceAdminService {
       userId: invoice.userId,
       context: { adminUserId, invoiceNumber: invoice.invoiceNumber, sentAt: sent.sentAt },
     });
+    this.billingNotificationPublisher?.publishInvoiceSent(sent, 'invoice', {
+      channel: 'manual',
+      sentAt: sent.sentAt ?? new Date(),
+    });
 
     return this.mapAdminItem(sent);
   }
@@ -175,6 +179,10 @@ export class InvoiceAdminService {
       invoiceId: invoiceRefId,
       userId: invoice.userId,
       context: { adminUserId, invoiceNumber: invoice.invoiceNumber, sentAt: sent.voidDocumentSentAt },
+    });
+    this.billingNotificationPublisher?.publishInvoiceSent(sent, 'credit_note', {
+      channel: 'manual',
+      sentAt: sent.voidDocumentSentAt ?? new Date(),
     });
 
     return this.mapAdminItem(sent);

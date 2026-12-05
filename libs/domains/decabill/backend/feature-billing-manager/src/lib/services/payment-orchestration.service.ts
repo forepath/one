@@ -21,6 +21,7 @@ import { InvoicesRepository } from '../repositories/invoices.repository';
 import { PaymentAttemptsRepository } from '../repositories/payment-attempts.repository';
 import { PaymentWebhookEventsRepository } from '../repositories/payment-webhook-events.repository';
 import { CustomerTrustScoreService } from '../trust-score/customer-trust-score.service';
+import { recordPaymentEvent } from '../utils/billing-metrics.utils';
 import { buildStripeCheckoutReturnUrl } from '../utils/tenant-frontend-url.utils';
 
 import { AutoBillingService } from './auto-billing.service';
@@ -168,6 +169,7 @@ export class PaymentOrchestrationService {
       externalId: session.externalId,
       mode: 'checkout',
     });
+    recordPaymentEvent('initiated', processorType, 'checkout');
 
     return { checkoutUrl: session.checkoutUrl };
   }
@@ -309,6 +311,9 @@ export class PaymentOrchestrationService {
           userId: invoice.userId,
           context: { externalId: update.externalId, mode, amount },
         });
+      } else if (amount > 0 && (await this.isPaymentAlreadySettled(invoice.id, update))) {
+        // The processor sync booked this payment first (late / retried webhook): no second settlement or events.
+        this.logger.log(`Payment ${update.externalId} for invoice ${invoice.id} was already settled by processor sync`);
       } else if (amount > 0) {
         result = await this.documentSettlementService.apply({
           documentType: SettlementDocumentType.INVOICE,
@@ -364,6 +369,7 @@ export class PaymentOrchestrationService {
         externalId: update.externalId,
         mode,
       });
+      recordPaymentEvent('succeeded', processorType, mode);
 
       if (result.becameSettled) {
         this.billingNotificationPublisher.publishInvoice('invoice.paid', current);
@@ -384,6 +390,7 @@ export class PaymentOrchestrationService {
 
     if (update.status === 'canceled' && attempt) {
       await this.paymentAttemptsRepository.update(attempt.id, { status: PaymentAttemptStatus.CANCELED });
+      recordPaymentEvent('canceled', processorType, mode);
 
       return;
     }
@@ -398,6 +405,7 @@ export class PaymentOrchestrationService {
           return;
         }
 
+        recordPaymentEvent('failed', processorType, mode);
         await this.autoBillingService.onAutoPaymentFailed(
           invoice,
           invoice.autoPaymentAttemptCount || 1,
@@ -405,6 +413,7 @@ export class PaymentOrchestrationService {
           update.externalId,
         );
       } else {
+        recordPaymentEvent('failed', processorType, mode);
         this.billingNotificationPublisher.publishPayment('payment.failed', invoice, {
           processor: processorType,
           externalId: update.externalId,
@@ -417,5 +426,34 @@ export class PaymentOrchestrationService {
         this.customerTrustScoreService.triggerRecomputeForUser(invoice.userId);
       }
     }
+  }
+
+  /**
+   * Whether a payment of this processor payment (payment intent / external id) is already settled on the invoice by
+   * another source, e.g. the processor balance sync that ran before a late webhook. Reversed settlements (bank
+   * unmatch) do not count. Replays of the webhook itself are caught by the settlement's own source ref.
+   */
+  private async isPaymentAlreadySettled(
+    invoiceId: string,
+    update: { externalId: string; paymentIntentId?: string },
+  ): Promise<boolean> {
+    const refs = [update.paymentIntentId, update.externalId].filter((ref): ref is string => Boolean(ref));
+
+    if (refs.length === 0) {
+      return false;
+    }
+
+    const settlements = await this.documentSettlementService.listForDocument(SettlementDocumentType.INVOICE, invoiceId);
+    const reversed = new Set(settlements.map((settlement) => settlement.reversesSettlementId).filter(Boolean));
+
+    return settlements.some(
+      (settlement) =>
+        settlement.type === SettlementType.PAYMENT &&
+        settlement.source !== SettlementSource.PROCESSOR_WEBHOOK &&
+        settlement.source !== SettlementSource.AUTO_CHARGE &&
+        !!settlement.externalId &&
+        refs.includes(settlement.externalId) &&
+        !reversed.has(settlement.id),
+    );
   }
 }

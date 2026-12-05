@@ -5,6 +5,7 @@ import { DataSource } from 'typeorm';
 import type { InvoiceLineItemEntity } from '../../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../../entities/invoice.entity';
 import type { ServicePlanEntity } from '../../entities/service-plan.entity';
+import { toWithdrawalRequestWebhookPayload } from '../../notifications/billing-notification.payloads';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import type { OfferLineItemEntity } from '../../offers/entities/offer-line-item.entity';
 import type { OfferEntity } from '../../offers/entities/offer.entity';
@@ -155,7 +156,11 @@ export class InventoryWithdrawalRequestsService {
 
         const response = await this.toResponse(created);
 
-        this.notifications.publish('withdrawal_request.created', { ...response }, request.userId ?? undefined);
+        this.notifications.publish(
+          'withdrawal_request.created',
+          toWithdrawalRequestWebhookPayload(response),
+          request.userId ?? undefined,
+        );
         this.realtime.requestChanged(response);
         await this.realtime.articlesChanged([article.id]);
       } catch (error) {
@@ -298,7 +303,11 @@ export class InventoryWithdrawalRequestsService {
       invoiceId: response.invoiceId ?? undefined,
       context: { requestId: id, adminUserId, ...context },
     });
-    this.notifications.publish(`withdrawal_request.${decision}`, { ...response }, response.userId ?? undefined);
+    this.notifications.publish(
+      `withdrawal_request.${decision}`,
+      toWithdrawalRequestWebhookPayload(response),
+      response.userId ?? undefined,
+    );
     this.realtime.requestChanged(response);
     await this.realtime.articlesChanged([response.article.id]);
 

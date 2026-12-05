@@ -11,6 +11,7 @@ const { app, warmStaticCache } = createSsrExpressApp({
   apexDomains: ['agenstra.com'],
   bootstrap,
   serverDistFolder,
+  otelApplicationId: 'agenstra-landingpage',
 });
 
 /**

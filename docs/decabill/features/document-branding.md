@@ -11,6 +11,8 @@ Generated PDFs carry an optional **logo** and a **brand color**. Applies to invo
 
 Both are set in the billing console under **Administration → Settings → Documents** and resolve like every tenant setting: **tenant** override → override for **all tenants** → environment variable → default. The logo row offers a file picker with preview; **Remove image** saves an empty value, so a tenant (or the all-tenants level) can switch off a logo it would otherwise inherit. Resetting removes the override and the next layer applies again.
 
+API: `PUT` / `DELETE /admin/billing/settings/{settingKey}` (admin role only, PAT scope `settings:admin`).
+
 ## Layout
 
 - The logo sits top right in the document header (56 px high, at most 200 px wide, aspect ratio kept). Wide logos with little height work best.

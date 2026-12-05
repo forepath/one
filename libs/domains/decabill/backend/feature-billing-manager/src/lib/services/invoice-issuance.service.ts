@@ -20,6 +20,7 @@ import { mapInvoiceToSearchDocument } from '../search/billing-search-document.ma
 import { BillingSearchIndexService } from '../search/billing-search-index.service';
 import { PreferredLetterService } from '../spooler/preferred-letter.service';
 import { CustomerTrustScoreService } from '../trust-score/customer-trust-score.service';
+import { recordDocumentIssued } from '../utils/billing-metrics.utils';
 import {
   documentTermsLayerFromFields,
   type DocumentTermsLayer,
@@ -203,6 +204,7 @@ export class InvoiceIssuanceService {
     }
 
     this.billingNotificationPublisher.publishInvoice('invoice.issued', issued);
+    recordDocumentIssued('invoice');
 
     if (isPromotionalZeroBalance) {
       // Issued directly as paid (promotion covers the full amount).

@@ -1,7 +1,8 @@
 import { Public } from '@forepath/identity/backend';
-import { Controller, Get, Logger, Param, ParseUUIDPipe, Query, Res } from '@nestjs/common';
+import { Controller, Get, Logger, Optional, Param, ParseUUIDPipe, Query, Res } from '@nestjs/common';
 import type { Response } from 'express';
 
+import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { ClientAgentOpencodeConfigProxyService } from '../services/client-agent-opencode-config-proxy.service';
 import { McpOAuthPendingFlowService } from '../services/mcp-oauth-pending-flow.service';
 import {
@@ -22,6 +23,7 @@ export class McpOAuthCallbackController {
   constructor(
     private readonly agentProxy: ClientAgentOpencodeConfigProxyService,
     private readonly pendingFlows: McpOAuthPendingFlowService,
+    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
   ) {}
 
   @Public()
@@ -108,6 +110,17 @@ export class McpOAuthCallbackController {
 
     try {
       await this.agentProxy.completeMcpAuth(clientId, agentId, decodedName, code.trim());
+      // MCP OAuth tokens are environment secrets: reported by server name only, never the token.
+      this.notificationPublisher?.publishAgentConfigUpdated({
+        layer: 'environment',
+        clientId,
+        agentId,
+        changedRoots: [],
+        securityRootsChanged: [],
+        locksChanged: false,
+        secretKeysChanged: [`mcp:${decodedName}`],
+        updatedByUserId: null,
+      });
       this.sendHtml(res, 200, true, 'MCP authentication completed. You can close this window.');
     } catch (error) {
       const message = (error as { message?: string }).message ?? 'Failed to complete MCP authentication';
