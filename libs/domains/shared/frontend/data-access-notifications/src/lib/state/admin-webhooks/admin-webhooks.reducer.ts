@@ -1,6 +1,7 @@
 import { createReducer, on } from '@ngrx/store';
 
 import type {
+  RevealedWebhookSigningSecret,
   WebhookDeliveryResponseDto,
   WebhookEndpointResponseDto,
   WebhookEventTypeResponseDto,
@@ -9,6 +10,7 @@ import type {
 import {
   clearAdminWebhookCreatedSigningSecret,
   clearAdminWebhookDeliveries,
+  clearAdminWebhookRotatedSigningSecret,
   clearAdminWebhookTestResult,
   clearAdminWebhooksError,
   createAdminWebhook,
@@ -28,6 +30,9 @@ import {
   loadAdminWebhooksBatch,
   loadAdminWebhooksFailure,
   loadAdminWebhooksSuccess,
+  rotateAdminWebhookSigningSecret,
+  rotateAdminWebhookSigningSecretFailure,
+  rotateAdminWebhookSigningSecretSuccess,
   testAdminWebhook,
   testAdminWebhookFailure,
   testAdminWebhookSuccess,
@@ -52,6 +57,10 @@ export interface AdminWebhooksState {
   eventTypesError: string | null;
   lastCreatedSigningSecret: string | null;
   lastTestDelivery: WebhookDeliveryResponseDto | null;
+  rotating: boolean;
+  rotateError: string | null;
+  /** New signing secret of the last rotation (shown once, cleared when the dialog closes). */
+  lastRotatedSigningSecret: RevealedWebhookSigningSecret | null;
   deliveriesEndpointId: string | null;
   deliveries: WebhookDeliveryResponseDto[];
   deliveriesTotal: number;
@@ -71,6 +80,9 @@ export const initialAdminWebhooksState: AdminWebhooksState = {
   eventTypesError: null,
   lastCreatedSigningSecret: null,
   lastTestDelivery: null,
+  rotating: false,
+  rotateError: null,
+  lastRotatedSigningSecret: null,
   deliveriesEndpointId: null,
   deliveries: [],
   deliveriesTotal: 0,
@@ -148,6 +160,35 @@ export const adminWebhooksReducer = createReducer(
     error: null,
   })),
   on(testAdminWebhookFailure, (state, { error }) => ({ ...state, testing: false, error })),
+  on(rotateAdminWebhookSigningSecret, (state) => ({
+    ...state,
+    rotating: true,
+    rotateError: null,
+    lastRotatedSigningSecret: null,
+  })),
+  on(rotateAdminWebhookSigningSecretSuccess, (state, { endpoint }) => {
+    const { signingSecret, ...stored } = endpoint;
+
+    return {
+      ...state,
+      rotating: false,
+      rotateError: null,
+      endpoints: sortEndpoints(state.endpoints.map((item) => (item.id === stored.id ? stored : item))),
+      lastRotatedSigningSecret: signingSecret
+        ? {
+            endpointId: endpoint.id,
+            signingSecret,
+            previousSigningSecretExpiresAt: endpoint.previousSigningSecretExpiresAt ?? null,
+          }
+        : null,
+    };
+  }),
+  on(rotateAdminWebhookSigningSecretFailure, (state, { error }) => ({ ...state, rotating: false, rotateError: error })),
+  on(clearAdminWebhookRotatedSigningSecret, (state) => ({
+    ...state,
+    rotateError: null,
+    lastRotatedSigningSecret: null,
+  })),
   on(clearAdminWebhookTestResult, (state) => ({ ...state, lastTestDelivery: null })),
   on(loadAdminWebhookDeliveries, (state, { id }) => ({
     ...state,

@@ -8,6 +8,13 @@ Outbound webhook notifications let instance administrators register HTTPS endpoi
 - **REST API:** `/admin/webhooks` (admin role or API key)
 - **Scope:** Endpoints are instance-wide (`scope_key = instance`). Optional `client_id` on an endpoint limits delivery to events for that workspace.
 
+## Console
+
+The webhook page of the agent console lists the endpoints with their state, method and number of subscribed events; row actions (deliveries, test, edit, rotate signing secret, enable / disable, copy ID, delete) live in the row's context menu.
+
+- **Readable event names:** the event picker of the create / edit dialog shows each event with a readable name, a one-sentence description and the raw event type (for example `ticket.comment.created`) underneath. The search matches the name, the description and the raw type. Deliveries and test results show the readable name; hover it for the raw type. Event types the console does not know yet are shown with a name derived from the type.
+- **Signing secret rotation:** **Rotate signing secret** in the row's context menu asks how long the old secret keeps working (immediately, 1 hour, 24 hours (default) or 7 days). During that overlap every delivery is signed with both secrets. The new secret is shown once with a copy button, together with the date until which the old secret stays valid; it cannot be displayed again after the dialog is closed.
+
 ## Authentication modes
 
 Same as Decabill: `none`, `authorization`, `custom_header`, or `query_param` (GET only). Deliveries include `Forepath-Signature` HMAC headers.
@@ -16,7 +23,7 @@ Same as Decabill: `none`, `authorization`, `custom_header`, or `query_param` (GE
 
 Every delivery carries `Forepath-Signature: t=<unix seconds>,v1=<hex>`, where `v1` is HMAC-SHA256 with the endpoint's signing secret over `<t>.<raw request body>`. Verify it with a constant-time comparison and reject timestamps older than a few minutes.
 
-The signing secret is shown once, when the endpoint is created. To replace it, call `POST /admin/webhooks/{id}/rotate-secret` (scope `webhooks:admin`, admin role). The response contains the new `signingSecret` (again shown only once) and `previousSigningSecretExpiresAt`:
+The signing secret is shown once, when the endpoint is created. To replace it, use **Rotate signing secret** in the console (see [Console](#console)) or call `POST /admin/webhooks/{id}/rotate-secret` (scope `webhooks:admin`, admin role). The response contains the new `signingSecret` (again shown only once) and `previousSigningSecretExpiresAt`:
 
 - During the overlap window (`overlapHours`, default 24, maximum 168) deliveries carry one `v1=` signature per active secret, newest first (`t=...,v1=<new>,v1=<old>`). Accept a delivery when **any** `v1` value matches the secret you hold, then switch your receiver to the new secret at any time inside the window.
 - `{ "overlapHours": 0 }` revokes the old secret immediately (use it after a leak).

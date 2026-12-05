@@ -17,6 +17,7 @@ describe('adminOnlyGuard', () => {
           provide: AuthenticationFacade,
           useValue: {
             checkAuthentication: jest.fn(),
+            checkAuthenticationCompleted$: jest.fn(() => of(undefined)),
             canAccessUserManager$: of(canAccessUserManager),
             canAccessAdminOnlyAdministration$: of(canAccessAdminOnly),
           },

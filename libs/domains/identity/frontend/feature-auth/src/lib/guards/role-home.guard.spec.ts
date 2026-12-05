@@ -19,7 +19,15 @@ describe('roleHomeGuard', () => {
       providers: [
         {
           provide: AuthenticationFacade,
-          useValue: { checkAuthentication, canAccessUserManager$: of(canAccessAdmin) },
+          useValue: {
+            checkAuthentication,
+            checkAuthenticationCompleted$: () => {
+              checkAuthentication();
+
+              return of(undefined);
+            },
+            canAccessUserManager$: of(canAccessAdmin),
+          },
         },
         { provide: Router, useValue: router },
       ],

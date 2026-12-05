@@ -109,6 +109,30 @@ describe('WebhookEndpointsService', () => {
     req.flush(delivery);
   });
 
+  it('rotates the signing secret with the requested overlap', (done) => {
+    const rotated = { ...mockEndpoint(), signingSecret: 'new-secret', previousSigningSecretExpiresAt: null };
+
+    service.rotateSigningSecret(mockEndpoint().id, { overlapHours: 0 }).subscribe((result) => {
+      expect(result).toEqual(rotated);
+      done();
+    });
+
+    const req = httpMock.expectOne(`${baseUrl}/${mockEndpoint().id}/rotate-secret`);
+
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ overlapHours: 0 });
+    req.flush(rotated);
+  });
+
+  it('rotates the signing secret with the default overlap when none is given', () => {
+    service.rotateSigningSecret(mockEndpoint().id).subscribe();
+
+    const req = httpMock.expectOne(`${baseUrl}/${mockEndpoint().id}/rotate-secret`);
+
+    expect(req.request.body).toEqual({});
+    req.flush(mockEndpoint());
+  });
+
   it('lists deliveries for an endpoint', (done) => {
     const response = { items: [], total: 0 };
 

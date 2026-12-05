@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
+import { filter, map, Observable, take } from 'rxjs';
 
 import {
   adminClearTotp,
@@ -126,6 +126,21 @@ export class AuthenticationFacade {
 
   logout(invalidateAllSessions = false): void {
     this.store.dispatch(logout({ invalidateAllSessions }));
+  }
+
+  /**
+   * Dispatches {@link checkAuthentication} and emits once that check has completed (success or failure). Guards that
+   * read the role must wait for this: after a hard reload the check refreshes the session over the network (the
+   * access token lives in memory only), so the state is not ready after one tick.
+   */
+  checkAuthenticationCompleted$(): Observable<void> {
+    this.checkAuthentication();
+
+    return this.loading$.pipe(
+      filter((loading) => !loading),
+      take(1),
+      map(() => undefined),
+    );
   }
 
   checkAuthentication(): void {

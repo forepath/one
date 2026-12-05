@@ -6,6 +6,7 @@ import {
 
 import {
   clearAdminWebhookCreatedSigningSecret,
+  clearAdminWebhookRotatedSigningSecret,
   clearAdminWebhooksError,
   createAdminWebhook,
   createAdminWebhookSuccess,
@@ -16,6 +17,9 @@ import {
   loadAdminWebhooksBatch,
   loadAdminWebhooksFailure,
   loadAdminWebhooksSuccess,
+  rotateAdminWebhookSigningSecret,
+  rotateAdminWebhookSigningSecretFailure,
+  rotateAdminWebhookSigningSecretSuccess,
   testAdminWebhook,
   testAdminWebhookSuccess,
   updateAdminWebhookFailure,
@@ -131,6 +135,44 @@ describe('adminWebhooksReducer', () => {
     state = adminWebhooksReducer(state, updateAdminWebhookFailure({ error: 'bad request' }));
     expect(state.saving).toBe(false);
     expect(state.error).toBe('bad request');
+  });
+
+  it('reveals the rotated signing secret once and keeps it out of the endpoint list', () => {
+    const endpoint = baseEndpoint();
+    let state = adminWebhooksReducer(
+      { ...initialAdminWebhooksState, endpoints: [endpoint] },
+      rotateAdminWebhookSigningSecret({ id: endpoint.id, dto: { overlapHours: 24 } }),
+    );
+
+    expect(state.rotating).toBe(true);
+    state = adminWebhooksReducer(
+      state,
+      rotateAdminWebhookSigningSecretSuccess({
+        endpoint: { ...endpoint, signingSecret: 'rotated', previousSigningSecretExpiresAt: '2024-01-03T00:00:00Z' },
+      }),
+    );
+    expect(state.rotating).toBe(false);
+    expect(state.lastRotatedSigningSecret).toEqual({
+      endpointId: endpoint.id,
+      signingSecret: 'rotated',
+      previousSigningSecretExpiresAt: '2024-01-03T00:00:00Z',
+    });
+    expect(state.endpoints[0].signingSecret).toBeUndefined();
+    expect(state.endpoints[0].previousSigningSecretExpiresAt).toBe('2024-01-03T00:00:00Z');
+    state = adminWebhooksReducer(state, clearAdminWebhookRotatedSigningSecret());
+    expect(state.lastRotatedSigningSecret).toBeNull();
+  });
+
+  it('reports rotation failures without touching the list error', () => {
+    const state = adminWebhooksReducer(
+      { ...initialAdminWebhooksState, rotating: true },
+      rotateAdminWebhookSigningSecretFailure({ error: 'denied' }),
+    );
+
+    expect(state.rotating).toBe(false);
+    expect(state.rotateError).toBe('denied');
+    expect(state.error).toBeNull();
+    expect(adminWebhooksReducer(state, clearAdminWebhookRotatedSigningSecret()).rotateError).toBeNull();
   });
 
   it('clears error', () => {

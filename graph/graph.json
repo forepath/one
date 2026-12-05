@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-05T16:20:00.980Z",
+  "generatedAt": "2026-12-05T20:37:44.237Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -69320,6 +69320,11 @@
     },
     {
       "from": "file:docs/agenstra/features/webhooks.md",
+      "to": "concept:agenstra-console",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/features/webhooks.md",
       "to": "concept:agenstra-authentication-modes",
       "type": "contains"
     },
@@ -73991,6 +73996,11 @@
     {
       "from": "file:docs/decabill/features/webhooks.md",
       "to": "concept:decabill-access",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/webhooks.md",
+      "to": "concept:decabill-console",
       "type": "contains"
     },
     {

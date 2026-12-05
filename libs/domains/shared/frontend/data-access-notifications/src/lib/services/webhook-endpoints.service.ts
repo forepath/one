@@ -8,6 +8,7 @@ import type {
   ListWebhookDeliveriesParams,
   ListWebhookEndpointsParams,
   PaginatedWebhookDeliveriesResponseDto,
+  RotateWebhookSigningSecretDto,
   UpdateWebhookEndpointDto,
   WebhookDeliveryResponseDto,
   WebhookEndpointResponseDto,
@@ -53,6 +54,11 @@ export class WebhookEndpointsService {
 
   delete(id: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  }
+
+  /** Issues a new signing secret (returned once); the previous one keeps signing during the overlap window. */
+  rotateSigningSecret(id: string, dto: RotateWebhookSigningSecretDto = {}): Observable<WebhookEndpointResponseDto> {
+    return this.http.post<WebhookEndpointResponseDto>(`${this.baseUrl}/${id}/rotate-secret`, dto);
   }
 
   test(id: string): Observable<WebhookDeliveryResponseDto> {

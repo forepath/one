@@ -38,6 +38,15 @@ export const selectAdminWebhookLastTestDelivery = createSelector(
   (state) => state.lastTestDelivery,
 );
 
+export const selectAdminWebhooksRotating = createSelector(selectAdminWebhooksState, (state) => state.rotating);
+
+export const selectAdminWebhookRotateError = createSelector(selectAdminWebhooksState, (state) => state.rotateError);
+
+export const selectAdminWebhookLastRotatedSigningSecret = createSelector(
+  selectAdminWebhooksState,
+  (state) => state.lastRotatedSigningSecret,
+);
+
 export const selectAdminWebhookDeliveries = createSelector(selectAdminWebhooksState, (state) => state.deliveries);
 
 export const selectAdminWebhookDeliveriesTotal = createSelector(

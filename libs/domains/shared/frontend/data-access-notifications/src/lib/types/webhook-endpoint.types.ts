@@ -56,7 +56,23 @@ export interface WebhookEndpointResponseDto {
   deliveryLogMaxEntries?: number | null;
   createdAt: string;
   updatedAt: string;
+  /** Only returned once: on create and on signing-secret rotation. */
   signingSecret?: string;
+  /** While set (and in the future), deliveries are also signed with the previous secret. */
+  previousSigningSecretExpiresAt?: string | null;
+}
+
+export interface RotateWebhookSigningSecretDto {
+  /** Hours the previous secret keeps signing deliveries (default 24, `0` revokes it immediately, max 168). */
+  overlapHours?: number;
+}
+
+/** New signing secret of a rotation, shown once. */
+export interface RevealedWebhookSigningSecret {
+  endpointId: string;
+  signingSecret: string;
+  /** Until when the previous secret stays valid; `null` when it was revoked immediately. */
+  previousSigningSecretExpiresAt: string | null;
 }
 
 export interface WebhookDeliveryResponseDto {

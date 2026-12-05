@@ -263,12 +263,12 @@
               label="Verification code"
               [required]="secondFactorCodeRequiredUpfront()"
             >
-              <fpc-form-control
+              <fpc-otp-input
                 controlId="createTokenCode"
                 name="createTokenCode"
-                autocomplete="one-time-code"
+                i18n-ariaLabel="@@featureTokenManager-codeLabel"
+                ariaLabel="Verification code"
                 [(ngModel)]="createForm.code"
-                [required]="secondFactorCodeRequiredUpfront()"
                 [disabled]="(saving$ | async) === true"
               />
               @if (secondFactorCodeRequiredUpfront()) {
@@ -408,12 +408,12 @@
             label="Verification code"
             [required]="secondFactorCodeRequiredUpfront()"
           >
-            <fpc-form-control
+            <fpc-otp-input
               controlId="editTokenCode"
               name="editTokenCode"
-              autocomplete="one-time-code"
+              i18n-ariaLabel="@@featureTokenManager-codeLabel"
+              ariaLabel="Verification code"
               [(ngModel)]="editForm.code"
-              [required]="secondFactorCodeRequiredUpfront()"
               [disabled]="(saving$ | async) === true"
             />
             @if (secondFactorCodeRequiredUpfront()) {

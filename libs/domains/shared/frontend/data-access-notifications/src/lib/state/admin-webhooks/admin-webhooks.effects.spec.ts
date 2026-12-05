@@ -16,12 +16,16 @@ import {
   loadAdminWebhooksBatch,
   loadAdminWebhooksFailure,
   loadAdminWebhooksSuccess,
+  rotateAdminWebhookSigningSecret,
+  rotateAdminWebhookSigningSecretFailure,
+  rotateAdminWebhookSigningSecretSuccess,
 } from './admin-webhooks.actions';
 import {
   loadAdminWebhookDeliveries$,
   loadAdminWebhookDeliveriesBatch$,
   loadAdminWebhooks$,
   loadAdminWebhooksBatch$,
+  rotateAdminWebhookSigningSecret$,
 } from './admin-webhooks.effects';
 
 describe('AdminWebhooksEffects', () => {
@@ -84,6 +88,42 @@ describe('AdminWebhooksEffects', () => {
         svc,
       ).subscribe((result) => {
         expect(result).toEqual(loadAdminWebhooksSuccess({ endpoints: [...accumulated, ...page] }));
+        done();
+      });
+    });
+  });
+
+  describe('rotateAdminWebhookSigningSecret$', () => {
+    it('dispatches success with the rotated endpoint', (done) => {
+      const endpoint = {
+        ...mockEndpoint('endpoint-1'),
+        signingSecret: 'new-secret',
+        previousSigningSecretExpiresAt: '2024-01-02T00:00:00Z',
+      };
+      const svc = {
+        rotateSigningSecret: jest.fn().mockReturnValue(of(endpoint)),
+      } as unknown as WebhookEndpointsService;
+
+      rotateAdminWebhookSigningSecret$(
+        of(rotateAdminWebhookSigningSecret({ id: 'endpoint-1', dto: { overlapHours: 24 } })),
+        svc,
+      ).subscribe((result) => {
+        expect(result).toEqual(rotateAdminWebhookSigningSecretSuccess({ endpoint }));
+        expect(svc.rotateSigningSecret).toHaveBeenCalledWith('endpoint-1', { overlapHours: 24 });
+        done();
+      });
+    });
+
+    it('dispatches failure on error', (done) => {
+      const svc = {
+        rotateSigningSecret: jest.fn().mockReturnValue(throwError(() => new Error('denied'))),
+      } as unknown as WebhookEndpointsService;
+
+      rotateAdminWebhookSigningSecret$(
+        of(rotateAdminWebhookSigningSecret({ id: 'endpoint-1', dto: {} })),
+        svc,
+      ).subscribe((result) => {
+        expect(result).toEqual(rotateAdminWebhookSigningSecretFailure({ error: 'denied' }));
         done();
       });
     });

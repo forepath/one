@@ -6,9 +6,12 @@ import {
   selectAdminWebhookDeliveriesHasMore,
   selectAdminWebhookDeliveriesLoading,
   selectAdminWebhookLastCreatedSigningSecret,
+  selectAdminWebhookLastRotatedSigningSecret,
+  selectAdminWebhookRotateError,
   selectAdminWebhooks,
   selectAdminWebhooksError,
   selectAdminWebhooksLoading,
+  selectAdminWebhooksRotating,
   selectAdminWebhooksSaving,
   selectAdminWebhooksTesting,
 } from './admin-webhooks.selectors';
@@ -37,6 +40,13 @@ describe('adminWebhooksSelectors', () => {
     testing: true,
     error: 'failed',
     lastCreatedSigningSecret: 'secret',
+    rotating: true,
+    rotateError: 'rotate failed',
+    lastRotatedSigningSecret: {
+      endpointId: '11111111-1111-1111-1111-111111111111',
+      signingSecret: 'rotated',
+      previousSigningSecretExpiresAt: null,
+    },
     deliveries: [
       {
         id: '22222222-2222-2222-2222-222222222222',
@@ -77,6 +87,12 @@ describe('adminWebhooksSelectors', () => {
     expect(selectAdminWebhookLastCreatedSigningSecret.projector(state)).toBe('secret');
   });
 
+  it('selects the rotation state', () => {
+    expect(selectAdminWebhooksRotating.projector(state)).toBe(true);
+    expect(selectAdminWebhookRotateError.projector(state)).toBe('rotate failed');
+    expect(selectAdminWebhookLastRotatedSigningSecret.projector(state)).toEqual(state.lastRotatedSigningSecret);
+  });
+
   it('selectAdminWebhookDeliveries returns deliveries', () => {
     expect(selectAdminWebhookDeliveries.projector(state)).toEqual(state.deliveries);
   });
@@ -96,5 +112,7 @@ describe('adminWebhooksSelectors', () => {
     expect(selectAdminWebhooksTesting.projector(initialAdminWebhooksState)).toBe(false);
     expect(selectAdminWebhooksError.projector(initialAdminWebhooksState)).toBeNull();
     expect(selectAdminWebhookLastCreatedSigningSecret.projector(initialAdminWebhooksState)).toBeNull();
+    expect(selectAdminWebhooksRotating.projector(initialAdminWebhooksState)).toBe(false);
+    expect(selectAdminWebhookLastRotatedSigningSecret.projector(initialAdminWebhooksState)).toBeNull();
   });
 });

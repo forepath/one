@@ -12,6 +12,7 @@ import {
   type CreateWebhookEndpointDto,
   type WebhookDeliveryResponseDto,
   type NotificationAdminClientOption,
+  type RevealedWebhookSigningSecret,
   type UpdateWebhookEndpointDto,
   type WebhookEndpointResponseDto,
 } from '@forepath/shared/frontend/data-access-notifications';
@@ -23,6 +24,7 @@ import {
   FpcDataTableComponent,
   FpcEmptyStateComponent,
   FpcFormCheckComponent,
+  FpcFormCheckGroupComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
   FpcFormSwitchComponent,
@@ -55,6 +57,12 @@ import {
   showNotificationModal,
   watchNotificationMutationModalClose,
 } from '../notification-modal';
+import {
+  filterWebhookEventViews,
+  toWebhookEventView,
+  toWebhookEventViews,
+  type WebhookEventView,
+} from '../webhook-event-labels/webhook-event-labels';
 
 type WebhookFormState = {
   name: string;
@@ -68,6 +76,11 @@ type WebhookFormState = {
   clientId: string;
 };
 
+/** Overlap choices of the signing-secret rotation (hours the previous secret keeps signing deliveries). */
+type RotateOverlapOption = { hours: number; label: string; hint: string };
+
+/** Backend default overlap of a rotation. */
+const DEFAULT_ROTATE_OVERLAP_HOURS = 24;
 const emptyForm = (): WebhookFormState => ({
   name: '',
   url: '',
@@ -92,6 +105,7 @@ const emptyForm = (): WebhookFormState => ({
     FpcDataTableComponent,
     FpcEmptyStateComponent,
     FpcFormCheckComponent,
+    FpcFormCheckGroupComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
     FpcFormSwitchComponent,
@@ -123,6 +137,7 @@ export class WebhookManagerComponent implements OnInit {
   readonly editWebhookModalOpen = signal(false);
   readonly deleteWebhookModalOpen = signal(false);
   readonly deliveriesModalOpen = signal(false);
+  readonly rotateSecretModalOpen = signal(false);
 
   readonly WebhookHttpMethod = WebhookHttpMethod;
   readonly WebhookAuthType = WebhookAuthType;
@@ -147,7 +162,15 @@ export class WebhookManagerComponent implements OnInit {
       const normalized = searchQuery.trim().toLowerCase();
 
       return endpoints.filter((endpoint) =>
-        `${endpoint.name} ${endpoint.url} ${endpoint.subscribedEvents.join(' ')}`.toLowerCase().includes(normalized),
+        [
+          endpoint.name,
+          endpoint.url,
+          ...endpoint.subscribedEvents,
+          ...endpoint.subscribedEvents.map((type) => toWebhookEventView(type).label),
+        ]
+          .join(' ')
+          .toLowerCase()
+          .includes(normalized),
       );
     }),
   );
@@ -167,17 +190,11 @@ export class WebhookManagerComponent implements OnInit {
   readonly lastTestDelivery = toSignal(this.lastTestDelivery$, { initialValue: null });
   readonly eventTypes = toSignal(this.eventTypes$, { initialValue: [] });
   readonly eventSearch = signal('');
-  readonly filteredEventTypes = computed(() => {
-    const query = this.eventSearch().trim().toLowerCase();
-    const eventTypes = this.eventTypes();
-
-    return query
-      ? eventTypes.filter(
-          (eventType) =>
-            eventType.type.toLowerCase().includes(query) || eventType.description.toLowerCase().includes(query),
-        )
-      : eventTypes;
-  });
+  /** Event types with the console's readable names (the backend description is just the type). */
+  readonly eventViews = computed<WebhookEventView[]>(() =>
+    toWebhookEventViews(this.eventTypes().map((eventType) => eventType.type)),
+  );
+  readonly filteredEventTypes = computed(() => filterWebhookEventViews(this.eventViews(), this.eventSearch()));
   readonly eventSearchPlaceholder = $localize`:@@featureNotifications-eventSearchPlaceholder:Search events`;
   readonly clients = toSignal(
     this.clientProvider ? this.clientProvider.getClients() : of([] as NotificationAdminClientOption[]),
@@ -192,6 +209,7 @@ export class WebhookManagerComponent implements OnInit {
   readonly disableLabel = $localize`:@@featureNotifications-disable:Disable`;
   readonly deleteLabel = SHARED_DL_DELETE;
   readonly deliveriesTitle = $localize`:@@featureNotifications-deliveriesTitle:Recent deliveries`;
+  readonly rotateSecretLabel = $localize`:@@featureNotifications-rotateSecret:Rotate signing secret`;
   private readonly testFailedLabel = $localize`:@@featureNotifications-testFailed:Test delivery failed.`;
 
   readonly selectedEndpointIds = signal<readonly string[]>([]);
@@ -271,6 +289,7 @@ export class WebhookManagerComponent implements OnInit {
     { id: 'deliveries', label: SHARED_DL_DELIVERIES, icon: 'list-ul' },
     { id: 'test', label: SHARED_DL_TEST, icon: 'lightning', disabled: !endpoint.enabled },
     { id: 'edit', label: SHARED_DL_EDIT, icon: 'pencil' },
+    { id: 'rotate-secret', label: this.rotateSecretLabel, icon: 'key' },
     endpoint.enabled
       ? { id: 'disable', label: this.disableLabel, icon: 'pause-circle' }
       : { id: 'enable', label: this.enableLabel, icon: 'play-circle' },
@@ -344,6 +363,44 @@ export class WebhookManagerComponent implements OnInit {
     pageSize: this.deliveriesPageSize(),
   }));
   private readonly deliveriesRequest$ = toObservable(this.deliveriesRequest);
+
+  // Signing-secret rotation: confirmation with overlap choice, then the new secret once.
+  readonly rotating$ = this.facade.rotating$;
+  readonly rotateError = toSignal(this.facade.rotateError$, { initialValue: null as string | null });
+  private readonly lastRotatedSigningSecret = toSignal(this.facade.lastRotatedSigningSecret$, {
+    initialValue: null as RevealedWebhookSigningSecret | null,
+  });
+  readonly endpointToRotate = signal<WebhookEndpointResponseDto | null>(null);
+  readonly rotateOverlapHours = signal(DEFAULT_ROTATE_OVERLAP_HOURS);
+  readonly rotatedSecretCopied = signal(false);
+  /** The revealed secret of the endpoint in the dialog (never one of another endpoint). */
+  readonly rotatedSecret = computed(() => {
+    const revealed = this.lastRotatedSigningSecret();
+
+    return revealed && revealed.endpointId === this.endpointToRotate()?.id ? revealed : null;
+  });
+  readonly rotateOverlapOptions: readonly RotateOverlapOption[] = [
+    {
+      hours: 0,
+      label: $localize`:@@featureNotifications-rotateOverlapNone:Immediately`,
+      hint: $localize`:@@featureNotifications-rotateOverlapNoneHint:The old secret stops working right away, for example after a leak.`,
+    },
+    {
+      hours: 1,
+      label: $localize`:@@featureNotifications-rotateOverlapHour:After 1 hour`,
+      hint: $localize`:@@featureNotifications-rotateOverlapHourHint:For receivers you can update within minutes.`,
+    },
+    {
+      hours: DEFAULT_ROTATE_OVERLAP_HOURS,
+      label: $localize`:@@featureNotifications-rotateOverlapDay:After 24 hours (recommended)`,
+      hint: $localize`:@@featureNotifications-rotateOverlapDayHint:Enough time to roll out the new secret to the receiver.`,
+    },
+    {
+      hours: 168,
+      label: $localize`:@@featureNotifications-rotateOverlapWeek:After 7 days`,
+      hint: $localize`:@@featureNotifications-rotateOverlapWeekHint:For receivers that are updated through a slow release process.`,
+    },
+  ];
 
   createForm = emptyForm();
   editForm = emptyForm();
@@ -514,8 +571,55 @@ export class WebhookManagerComponent implements OnInit {
     this.expandedDeliveryId.update((current) => (current === id ? null : id));
   }
 
-  eventTypeDescription(delivery: WebhookDeliveryResponseDto): string {
-    return this.eventTypes().find((eventType) => eventType.type === delivery.eventType)?.description ?? '';
+  /** Readable name of an event type (humanized type for types the console does not know). */
+  eventLabel(type: string): string {
+    return toWebhookEventView(type).label;
+  }
+
+  /** Readable names of the subscribed events of an endpoint (tooltip of the events column). */
+  subscribedEventsTitle(endpoint: WebhookEndpointResponseDto): string {
+    return endpoint.subscribedEvents.map((type) => this.eventLabel(type)).join('\n');
+  }
+
+  onRotateSecret(endpoint: WebhookEndpointResponseDto): void {
+    this.facade.clearRotatedSigningSecret();
+    this.endpointToRotate.set(endpoint);
+    this.rotateOverlapHours.set(DEFAULT_ROTATE_OVERLAP_HOURS);
+    this.rotatedSecretCopied.set(false);
+    showNotificationModal(this.rotateSecretModalOpen);
+  }
+
+  confirmRotateSecret(): void {
+    const endpoint = this.endpointToRotate();
+
+    if (!endpoint) {
+      return;
+    }
+
+    this.facade.rotateSigningSecret(endpoint.id, this.rotateOverlapHours());
+  }
+
+  /** Closing drops the revealed secret from the store: it is shown once. */
+  onCloseRotateSecret(): void {
+    hideNotificationModal(this.rotateSecretModalOpen);
+    this.facade.clearRotatedSigningSecret();
+    this.endpointToRotate.set(null);
+    this.rotatedSecretCopied.set(false);
+  }
+
+  async copyRotatedSecret(): Promise<void> {
+    const secret = this.rotatedSecret()?.signingSecret;
+
+    if (!secret || !navigator.clipboard?.writeText) {
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(secret);
+      this.rotatedSecretCopied.set(true);
+    } catch {
+      this.rotatedSecretCopied.set(false);
+    }
   }
 
   onEndpointAction(endpoint: WebhookEndpointResponseDto, action: string): void {
@@ -528,6 +632,9 @@ export class WebhookManagerComponent implements OnInit {
         break;
       case 'edit':
         this.onEditWebhook(endpoint);
+        break;
+      case 'rotate-secret':
+        this.onRotateSecret(endpoint);
         break;
       case 'enable':
       case 'disable':
