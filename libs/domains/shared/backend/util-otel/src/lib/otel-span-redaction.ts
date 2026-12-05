@@ -68,7 +68,7 @@ export class RedactingSpanExporter implements SpanExporter {
  */
 export function normalizeRequestPathname(url: string | undefined): string {
   const path = (url ?? '').split(/[?#]/)[0] ?? '';
-  const trimmed = path.replace(/\/+$/, '');
+  const trimmed = stripTrailingSlashes(path);
 
   return trimmed.length > 0 ? trimmed : '/';
 }
@@ -81,4 +81,18 @@ export function isIgnoredIncomingRequestPath(url: string | undefined, metricsPat
   const pathname = normalizeRequestPathname(url);
 
   return pathname === '/health' || pathname === '/api/health' || pathname === normalizeRequestPathname(metricsPath);
+}
+
+/**
+ * `value` without trailing `/` characters. A loop instead of `/\/+$/`, which backtracks quadratically on untrusted input
+ * with many slashes (request paths).
+ */
+function stripTrailingSlashes(value: string): string {
+  let end = value.length;
+
+  while (end > 0 && value.charCodeAt(end - 1) === 0x2f) {
+    end--;
+  }
+
+  return value.slice(0, end);
 }

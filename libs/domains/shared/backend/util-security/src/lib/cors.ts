@@ -17,6 +17,20 @@ export const DEFAULT_DEVELOPMENT_CORS_ORIGINS: readonly string[] = DEFAULT_DEVEL
 /** Request headers of the cookie session transport that every API must accept in CORS preflights. */
 export const SESSION_CORS_ALLOWED_HEADERS: readonly string[] = [CSRF_HEADER_NAME, SESSION_TRANSPORT_HEADER_NAME];
 
+/**
+ * `value` without trailing `/` characters. A loop instead of `/\/+$/`, which backtracks quadratically on untrusted input
+ * with many slashes (Origin headers, request paths).
+ */
+export function stripTrailingSlashes(value: string): string {
+  let end = value.length;
+
+  while (end > 0 && value.charCodeAt(end - 1) === 0x2f) {
+    end--;
+  }
+
+  return value.slice(0, end);
+}
+
 const LOOPBACK_ORIGIN_PATTERN = /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/i;
 
 /** `true` for `http(s)://localhost`, `127.0.0.1` and `[::1]` origins on any port. */
@@ -50,7 +64,7 @@ export interface ResolvedCorsOrigins {
 export function resolveCorsOrigins(env: NodeJS.ProcessEnv = process.env): ResolvedCorsOrigins {
   const configured = (env.CORS_ORIGIN ?? '')
     .split(',')
-    .map((value) => value.trim().replace(/\/+$/, ''))
+    .map((value) => stripTrailingSlashes(value.trim()))
     .filter((value) => value.length > 0);
 
   if (configured.includes('*')) {

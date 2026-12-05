@@ -1,7 +1,10 @@
-/** Parses a `Cookie` request header into a name → value map (first occurrence wins, values URI-decoded). */
+/**
+ * Parses a `Cookie` request header into a name → value map (first occurrence wins, values URI-decoded). The map has
+ * no prototype, so client-chosen names such as `__proto__` or `constructor` are plain entries.
+ */
 export function parseCookieHeader(header: string | string[] | undefined): Record<string, string> {
   const raw = Array.isArray(header) ? header.join('; ') : header;
-  const cookies: Record<string, string> = {};
+  const cookies = Object.create(null) as Record<string, string>;
 
   if (!raw) {
     return cookies;

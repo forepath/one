@@ -101,9 +101,10 @@ export class MermaidDiagramComponent implements AfterViewInit, OnDestroy {
         code = code
           .replace(/&lt;/g, '<')
           .replace(/&gt;/g, '>')
-          .replace(/&amp;/g, '&')
           .replace(/&quot;/g, '"')
-          .replace(/&#39;/g, "'");
+          .replace(/&#39;/g, "'")
+          // `&amp;` last so `&amp;quot;` decodes to `&quot;`, not `"`.
+          .replace(/&amp;/g, '&');
       }
 
       code = code.trim();

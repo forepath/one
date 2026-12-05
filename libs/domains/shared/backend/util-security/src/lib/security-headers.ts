@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 
+import { stripTrailingSlashes } from './cors';
 import { isProductionLikeEnvironment } from './environment';
 
 export interface ApiSecurityHeadersOptions {
@@ -37,7 +38,7 @@ export function createApiSecurityHeadersMiddleware(
   return (req, res, next) => {
     const path = (req.originalUrl ?? req.url ?? '').split('?')[0] ?? '';
     const isHtml =
-      htmlPrefixes.some((prefix) => path === prefix || path.startsWith(`${prefix.replace(/\/+$/, '')}/`)) ||
+      htmlPrefixes.some((prefix) => path === prefix || path.startsWith(`${stripTrailingSlashes(prefix)}/`)) ||
       htmlPatterns.some((pattern) => pattern.test(path));
 
     res.removeHeader('X-Powered-By');

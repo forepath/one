@@ -1,4 +1,4 @@
-import { randomBytes } from 'crypto';
+import { randomInt } from 'crypto';
 
 import {
   egressPolicyRequiresGuard,
@@ -151,11 +151,11 @@ export class AgentsService implements OnApplicationBootstrap {
    */
   private generateRandomPassword(): string {
     const charset = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-    const randomBytesBuffer = randomBytes(this.PASSWORD_LENGTH);
     let password = '';
 
+    // randomInt draws uniformly (rejection sampling); `byte % 62` would favour the first characters.
     for (let i = 0; i < this.PASSWORD_LENGTH; i++) {
-      password += charset[randomBytesBuffer[i] % charset.length];
+      password += charset[randomInt(charset.length)];
     }
 
     return password;

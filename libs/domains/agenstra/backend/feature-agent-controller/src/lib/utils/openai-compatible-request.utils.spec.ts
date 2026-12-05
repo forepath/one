@@ -480,6 +480,8 @@ describe('conversation requests and list queries', () => {
     expectOpenAiError(() => parseMetadata(tooMany), HttpStatus.BAD_REQUEST);
     expectOpenAiError(() => parseMetadata({ k: 'x'.repeat(513) }), HttpStatus.BAD_REQUEST);
     expectOpenAiError(() => parseMetadata({ ['k'.repeat(65)]: 'v' }), HttpStatus.BAD_REQUEST);
+    expectOpenAiError(() => parseMetadata(JSON.parse('{"__proto__":"v"}')), HttpStatus.BAD_REQUEST);
+    expectOpenAiError(() => parseMetadata({ constructor: 'v' }), HttpStatus.BAD_REQUEST);
   });
 
   it('parses list queries with OpenAI defaults', () => {

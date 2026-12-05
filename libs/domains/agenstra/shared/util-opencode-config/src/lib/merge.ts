@@ -176,6 +176,8 @@ export function mergeSecrets(...layers: Array<Record<string, string> | null | un
   return result;
 }
 
+const RESERVED_OBJECT_KEYS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
+
 /**
  * Apply a secrets patch onto the current map.
  * - `undefined` → no change (caller should leave storage untouched)
@@ -198,6 +200,11 @@ export function applySecretsPatch(
   const next = { ...current };
 
   for (const [key, value] of Object.entries(patch)) {
+    // Keys come from request bodies; object-internal names are never valid secret names.
+    if (RESERVED_OBJECT_KEYS.has(key)) {
+      continue;
+    }
+
     if (value === '') {
       delete next[key];
     } else {

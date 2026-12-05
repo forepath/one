@@ -86,6 +86,12 @@ import { OPENCODE_HTTP_REQUEST_TIMEOUT_MS } from './opencode-provider.config';
 import type { OpenCodeAgentInfo } from './opencode-sdk.types';
 
 const NETWORK_CA_CERT_RELATIVE_PATH = '.agenstra/extra-ca.pem';
+/** POSIX env names only: config-declared names become Docker `NAME=value` entries and plain object keys. */
+const CONTAINER_ENV_NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/;
+
+function isContainerEnvName(name: string): boolean {
+  return CONTAINER_ENV_NAME_PATTERN.test(name) && name !== '__proto__';
+}
 
 interface GlobalConfigPatchResult {
   ok: boolean;
@@ -767,24 +773,20 @@ mv -fT -- "$tmp" ${JSON.stringify(filePath)}`,
       NODE_EXTRA_CA_CERTS: undefined,
     };
 
-    for (const key of providerEnv.managedKeys) {
-      desiredEnv[key] = undefined;
+    for (const key of [...providerEnv.managedKeys, ...mcpEnv.managedKeys]) {
+      if (isContainerEnvName(key)) {
+        desiredEnv[key] = undefined;
+      }
     }
 
-    for (const key of mcpEnv.managedKeys) {
-      desiredEnv[key] = undefined;
-    }
-
-    for (const [key, value] of Object.entries(network)) {
-      desiredEnv[key] = value;
-    }
-
-    for (const [key, value] of Object.entries(providerEnv.values)) {
-      desiredEnv[key] = value;
-    }
-
-    for (const [key, value] of Object.entries(mcpEnv.values)) {
-      desiredEnv[key] = value;
+    for (const [key, value] of [
+      ...Object.entries(network),
+      ...Object.entries(providerEnv.values),
+      ...Object.entries(mcpEnv.values),
+    ]) {
+      if (isContainerEnvName(key)) {
+        desiredEnv[key] = value;
+      }
     }
 
     // While an egress guard enforces, every proxy variable points at the guard's explicit proxy
@@ -1039,7 +1041,8 @@ mv -fT -- "$tmp" ${JSON.stringify(filePath)}`,
     const mcpRaw = current?.['mcp'];
     const mcp =
       mcpRaw && typeof mcpRaw === 'object' && !Array.isArray(mcpRaw) ? { ...(mcpRaw as Record<string, unknown>) } : {};
-    const existing = mcp[name];
+    // Own keys only: `name` comes from the URL, and inherited keys (`__proto__`, `constructor`) are no MCP servers.
+    const existing = Object.hasOwn(mcp, name) ? mcp[name] : undefined;
 
     if (!existing || typeof existing !== 'object' || Array.isArray(existing)) {
       throw new BadRequestException(`MCP server '${name}' is not present in the OpenCode worker config`);

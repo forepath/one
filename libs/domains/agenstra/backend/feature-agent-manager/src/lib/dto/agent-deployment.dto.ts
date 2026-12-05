@@ -12,6 +12,8 @@ const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f
 const JOB_ID = /^[\w.:-]{1,255}$/;
 // eslint-disable-next-line no-control-regex -- control characters are exactly what is rejected
 const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
+/** Object-internal names that cannot be stored as plain object keys. */
+const RESERVED_INPUT_NAMES: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
 /** Context tickets are `ctx-<base64url>`; anything longer is not a ticket. */
 const TICKET_MAX_LENGTH = 128;
 const REQUEST_ID_MAX_LENGTH = 128;
@@ -130,6 +132,10 @@ function parseInputs(raw: unknown, field = 'inputs'): Record<string, string> {
 
     if (!name || name.length > DEPLOYMENT_LIMITS.inputKeyMaxLength || CONTROL_CHARS.test(name)) {
       throw new BadRequestException(`input names must be 1-${DEPLOYMENT_LIMITS.inputKeyMaxLength} characters`);
+    }
+
+    if (RESERVED_INPUT_NAMES.has(name)) {
+      throw new BadRequestException(`input name "${name}" is reserved`);
     }
 
     if (typeof value !== 'string') {

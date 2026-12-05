@@ -8,7 +8,7 @@ import type { OtelAuthCredentials } from './otel-runtime.config';
 export function normalizeOtelRequestPath(url: string | undefined): string {
   const path = (url ?? '/').split('?')[0].split('#')[0] || '/';
 
-  return path.length > 1 ? path.replace(/\/+$/, '') : path;
+  return path.length > 1 ? stripTrailingSlashes(path) : path;
 }
 
 export function isOtelMetricsRequestPath(url: string | undefined, metricsPath: string): boolean {
@@ -47,4 +47,18 @@ export function serveOtelMetricsRequest(
 
   res.setHeader('Cache-Control', 'no-store');
   exporter.getMetricsRequestHandler(req, res);
+}
+
+/**
+ * `value` without trailing `/` characters. A loop instead of `/\/+$/`, which backtracks quadratically on untrusted input
+ * with many slashes (request paths).
+ */
+function stripTrailingSlashes(value: string): string {
+  let end = value.length;
+
+  while (end > 0 && value.charCodeAt(end - 1) === 0x2f) {
+    end--;
+  }
+
+  return value.slice(0, end);
 }

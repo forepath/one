@@ -1,3 +1,5 @@
+import { stripTrailingSlashes } from '@forepath/shared/backend/util-security';
+
 /**
  * Matches HTTP paths served by OpenTelemetry Prometheus scrape (uses OTEL_METRICS_PATH).
  * Used to bypass API guards that conflict with OTEL HTTP Basic auth.
@@ -17,9 +19,9 @@ export function isOtelMetricsRequestPath(urlPath: string, env: NodeJS.ProcessEnv
     return false;
   }
 
-  const metricsPath = (env['OTEL_METRICS_PATH']?.trim() || '/otel/metrics').replace(/\/+$/, '');
+  const metricsPath = stripTrailingSlashes(env['OTEL_METRICS_PATH']?.trim() || '/otel/metrics');
   const base = metricsPath.startsWith('/') ? metricsPath : `/${metricsPath}`;
-  const path = urlPath.split('?')[0]?.replace(/\/+$/, '') ?? '';
+  const path = stripTrailingSlashes(urlPath.split('?')[0] ?? '');
 
   return path === base || path.startsWith(`${base}/`);
 }

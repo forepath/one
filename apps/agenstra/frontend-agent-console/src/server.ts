@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'fs';
+import { closeSync, existsSync, fstatSync, openSync, readdirSync, readFileSync, statSync } from 'fs';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -217,11 +217,41 @@ function sendFileFromCacheOrDisk(res: express.Response, absolutePath: string, re
   }
 
   const resolvedPath = resolve(absolutePath);
-  const stat = statSync(resolvedPath);
-  const body = readFileSync(resolvedPath);
-  const diskCached = createCachedStaticFile(resolvedPath, body, stat.mtimeMs);
+  // One descriptor for metadata and content so both describe the same file.
+  const fd = openSync(resolvedPath, 'r');
+  let diskCached: ReturnType<typeof createCachedStaticFile>;
+
+  try {
+    diskCached = createCachedStaticFile(resolvedPath, readFileSync(fd), fstatSync(fd).mtimeMs);
+  } finally {
+    closeSync(fd);
+  }
 
   sendCachedStaticFile(res, diskCached, req);
+}
+
+const MONACO_ESM_PATH_MARKER = '/assets/monaco/esm/vs/';
+
+/**
+ * Path below the first Monaco ESM marker, or null. String search instead of an unanchored `.*` regex keeps the
+ * check linear on long request paths that repeat the marker.
+ */
+function getMonacoEsmSubPath(requestPath: string): string | null {
+  const markerIndex = requestPath.indexOf(MONACO_ESM_PATH_MARKER);
+
+  return markerIndex === -1 ? null : requestPath.slice(markerIndex + MONACO_ESM_PATH_MARKER.length);
+}
+
+/** Same as `/\/assets\/monaco\/esm\/vs\/.*\.css$/`. */
+function isMonacoCssPath(requestPath: string): boolean {
+  return getMonacoEsmSubPath(requestPath)?.endsWith('.css') ?? false;
+}
+
+/** Same as `/\/assets\/monaco\/esm\/vs\/.*\/[^/]+$/`: a nested path whose last segment is non-empty. */
+function isNestedMonacoFilePath(requestPath: string): boolean {
+  const subPath = getMonacoEsmSubPath(requestPath);
+
+  return subPath !== null && subPath.includes('/') && !subPath.endsWith('/');
 }
 
 function createDiskStaticMiddleware(root: string): express.RequestHandler {
@@ -245,9 +275,7 @@ function createDiskStaticMiddleware(root: string): express.RequestHandler {
 // This MUST be before static file serving to intercept CSS requests
 app.use((req, res, next) => {
   // Check if this is a Monaco Editor CSS file request
-  const monacoCssPattern = /\/assets\/monaco\/esm\/vs\/.*\.css$/;
-
-  if (monacoCssPattern.test(req.path)) {
+  if (isMonacoCssPath(req.path)) {
     const fetchDest = req.headers['sec-fetch-dest'];
     const acceptHeader = String(req.headers['accept'] ?? '').toLowerCase();
     const expectsScript =
@@ -327,9 +355,7 @@ app.get(/\.map$/i, (_req, res) => {
 app.use((req, res, next) => {
   // Check if this is a Monaco Editor file request without extension
   // Match both locale-prefixed paths (/en/assets/monaco/...) and root paths (/assets/monaco/...)
-  const monacoPattern = /\/assets\/monaco\/esm\/vs\/.*\/[^/]+$/;
-
-  if (monacoPattern.test(req.path) && !req.path.endsWith('.js') && !req.path.endsWith('.css')) {
+  if (isNestedMonacoFilePath(req.path) && !req.path.endsWith('.js') && !req.path.endsWith('.css')) {
     // Locale-prefixed or root path; the `.js` file must resolve inside the locale build (no traversal).
     const { locale, pathWithoutLocale } = splitLocalePath(req.path);
     const filePath = resolveServableLocaleFile(locale, `${pathWithoutLocale}.js`);

@@ -41,7 +41,7 @@ export class PostalWebhookController {
 
     const raw = Buffer.isBuffer(req.rawBody) ? req.rawBody : Buffer.isBuffer(req.body) ? (req.body as Buffer) : null;
 
-    if (!raw || raw.length === 0 || raw.length > MAX_WEBHOOK_BODY_BYTES) {
+    if (!raw || raw.byteLength === 0 || raw.byteLength > MAX_WEBHOOK_BODY_BYTES) {
       throw new BadRequestException('Invalid webhook body');
     }
 

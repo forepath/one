@@ -67,4 +67,11 @@ describe('SupplierProfilesAdminService', () => {
       supplierNumber: 'SUP-000001',
     });
   });
+
+  it.each(['__proto__', 'constructor', 'prototype'])('rejects the reserved custom data key %s', async (key) => {
+    await expect(service.addCustomData('supplier-1', key, 'x')).rejects.toThrow(BadRequestException);
+    await expect(service.updateCustomData('supplier-1', key, 'x')).rejects.toThrow(BadRequestException);
+    await expect(service.deleteCustomData('supplier-1', key)).rejects.toThrow(BadRequestException);
+    expect(supplierProfilesRepository.update).not.toHaveBeenCalled();
+  });
 });

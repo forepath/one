@@ -1,4 +1,4 @@
-import { DEFAULT_DEVELOPMENT_CORS_ORIGINS } from './cors';
+import { DEFAULT_DEVELOPMENT_CORS_ORIGINS, stripTrailingSlashes } from './cors';
 import { isDevelopmentLikeEnvironment } from './environment';
 
 /** Minimal request shape used by the integrity checks (Express `Request` and Socket.IO handshakes satisfy it). */
@@ -15,7 +15,7 @@ export function parseOriginAllowlist(raw: string | undefined = process.env.CORS_
 
   return raw
     .split(',')
-    .map((value) => value.trim().toLowerCase().replace(/\/+$/, ''))
+    .map((value) => stripTrailingSlashes(value.trim().toLowerCase()))
     .filter((value) => value.length > 0);
 }
 
@@ -78,7 +78,8 @@ export function checkTrustedBrowserRequest(
   options: TrustedBrowserRequestOptions = {},
 ): BrowserRequestRejection | null {
   const allowlist = options.allowlist ?? resolveEffectiveOriginAllowlist();
-  const origin = header(req, 'origin')?.trim().toLowerCase().replace(/\/+$/, '');
+  const rawOrigin = header(req, 'origin');
+  const origin = rawOrigin === undefined ? undefined : stripTrailingSlashes(rawOrigin.trim().toLowerCase());
   const fetchSite = header(req, 'sec-fetch-site')?.trim().toLowerCase();
 
   if (!origin || origin === 'null') {

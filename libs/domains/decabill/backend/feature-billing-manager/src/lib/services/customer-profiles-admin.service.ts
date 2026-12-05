@@ -27,6 +27,9 @@ import { getRequiredTenantId } from '../utils/tenant-query.utils';
 import { CustomerCurrencyService } from './customer-currency.service';
 import { CustomerProfilesService } from './customer-profiles.service';
 
+/** Keys that name Object.prototype members; rejected so custom data never shadows or reaches the prototype. */
+const RESERVED_CUSTOM_DATA_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 @Injectable()
 export class CustomerProfilesAdminService {
   constructor(
@@ -190,7 +193,7 @@ export class CustomerProfilesAdminService {
       throw new ConflictException('Custom data key already exists');
     }
 
-    const next = { ...customData, [key]: value };
+    const next = Object.fromEntries<string>([...Object.entries(customData), [key, value]]);
     const updated = await this.customerProfilesRepository.update(id, { customData: next });
     const user = await this.usersRepository.findByIdForTenant(updated.userId);
     const debtor = await this.datevDebtorAccountsRepository.findByTenantAndUserId(
@@ -216,7 +219,7 @@ export class CustomerProfilesAdminService {
       throw new NotFoundException('Custom data key not found');
     }
 
-    const next = { ...customData, [key]: value };
+    const next = Object.fromEntries<string>([...Object.entries(customData), [key, value]]);
     const updated = await this.customerProfilesRepository.update(id, { customData: next });
     const user = await this.usersRepository.findByIdForTenant(updated.userId);
     const debtor = await this.datevDebtorAccountsRepository.findByTenantAndUserId(
@@ -242,10 +245,7 @@ export class CustomerProfilesAdminService {
       throw new NotFoundException('Custom data key not found');
     }
 
-    const next = { ...customData };
-
-    delete next[key];
-
+    const next = Object.fromEntries(Object.entries(customData).filter(([entryKey]) => entryKey !== key));
     const updated = await this.customerProfilesRepository.update(id, { customData: next });
     const user = await this.usersRepository.findByIdForTenant(updated.userId);
     const debtor = await this.datevDebtorAccountsRepository.findByTenantAndUserId(
@@ -263,7 +263,7 @@ export class CustomerProfilesAdminService {
   }
 
   private assertCustomDataKey(key: string): void {
-    if (!key || key.length > 64 || !/^[a-zA-Z0-9._-]+$/.test(key)) {
+    if (!key || key.length > 64 || !/^[a-zA-Z0-9._-]+$/.test(key) || RESERVED_CUSTOM_DATA_KEYS.has(key)) {
       throw new BadRequestException('Invalid custom data key');
     }
   }

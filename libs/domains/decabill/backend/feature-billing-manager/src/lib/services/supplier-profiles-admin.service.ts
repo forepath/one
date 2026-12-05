@@ -16,6 +16,9 @@ import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 import { SupplierProfilesService } from './supplier-profiles.service';
 
+/** Keys that name Object.prototype members; rejected so custom data never shadows or reaches the prototype. */
+const RESERVED_CUSTOM_DATA_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 @Injectable()
 export class SupplierProfilesAdminService {
   constructor(
@@ -100,7 +103,7 @@ export class SupplierProfilesAdminService {
     }
 
     const updated = await this.supplierProfilesRepository.update(id, {
-      customData: { ...customData, [key]: value },
+      customData: Object.fromEntries<string>([...Object.entries(customData), [key, value]]),
     });
 
     this.billingNotificationPublisher.publishSupplierProfileCustomDataAdded({
@@ -121,7 +124,7 @@ export class SupplierProfilesAdminService {
     }
 
     const updated = await this.supplierProfilesRepository.update(id, {
-      customData: { ...customData, [key]: value },
+      customData: Object.fromEntries<string>([...Object.entries(customData), [key, value]]),
     });
 
     this.billingNotificationPublisher.publishSupplierProfileCustomDataUpdated({
@@ -141,9 +144,7 @@ export class SupplierProfilesAdminService {
       throw new NotFoundException('Custom data key not found');
     }
 
-    const next = { ...customData };
-
-    delete next[key];
+    const next = Object.fromEntries(Object.entries(customData).filter(([entryKey]) => entryKey !== key));
 
     await this.supplierProfilesRepository.update(id, { customData: next });
 
@@ -168,7 +169,7 @@ export class SupplierProfilesAdminService {
   }
 
   private assertCustomDataKey(key: string): void {
-    if (!key || key.length > 64 || !/^[a-zA-Z0-9._-]+$/.test(key)) {
+    if (!key || key.length > 64 || !/^[a-zA-Z0-9._-]+$/.test(key) || RESERVED_CUSTOM_DATA_KEYS.has(key)) {
       throw new BadRequestException('Invalid custom data key');
     }
   }

@@ -210,7 +210,7 @@ export class TerminalComponent implements AfterViewInit, OnDestroy {
    * Create a new terminal session
    */
   onCreateTerminal(): void {
-    const sessionId = `${this.clientId()}-${this.agentId()}-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+    const sessionId = `${this.clientId()}-${this.agentId()}-${Date.now()}-${crypto.randomUUID()}`;
 
     this.socketsFacade.forwardCreateTerminal(sessionId, undefined, this.agentId());
   }

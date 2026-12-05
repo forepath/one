@@ -45,4 +45,22 @@ describe('OpenCodeConfigSyncService inline CA certificate', () => {
       undefined,
     );
   });
+
+  it('maps only POSIX env names declared by providers and MCP servers onto the container env', async () => {
+    await (service as any).applyEnvSecretsToContainer(
+      'agent-1',
+      'container-1',
+      { AZURE_RESOURCE_NAME: 'res', 'PATH=/evil:': 'x', MCP_TOKEN: 'tok' },
+      {
+        provider: { azure: { env: ['AZURE_RESOURCE_NAME', 'PATH=/evil:', '__proto__'] } },
+        mcp: { servers: { docs: { type: 'local', command: ['docs'], secretEnv: ['MCP_TOKEN'] } } },
+      },
+    );
+
+    const env = (service as any).applyShieldedEnvToContainer.mock.calls[0][2] as Record<string, string | undefined>;
+
+    expect(env).toMatchObject({ AZURE_RESOURCE_NAME: 'res', MCP_TOKEN: 'tok' });
+    expect(Object.keys(env)).not.toContain('PATH=/evil:');
+    expect(Object.getPrototypeOf(env)).toBe(Object.prototype);
+  });
 });

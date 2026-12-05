@@ -149,6 +149,12 @@ const POLICY_ACTIONS = ['provider.use', 'permission'] as const;
 const CUSTOM_PROVIDER_SELECT_VALUE = '__custom__';
 /** Select sentinel that reveals the free-text custom MCP server id field. */
 const CUSTOM_MCP_SELECT_VALUE = '__custom__';
+/** Path segments that would reach `Object.prototype` instead of an own config key. */
+const UNSAFE_PATH_SEGMENTS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
+
+function hasUnsafePathSegment(segments: readonly string[]): boolean {
+  return segments.some((segment) => UNSAFE_PATH_SEGMENTS.has(segment));
+}
 
 function isPlainObject(value: unknown): value is JsonObject {
   return !!value && typeof value === 'object' && !Array.isArray(value);
@@ -4275,6 +4281,11 @@ export class AgentConfigEditorComponent implements OnInit {
 
   private setNested(target: JsonObject, field: string, value: unknown): void {
     const segments = field.split('.');
+
+    if (hasUnsafePathSegment(segments)) {
+      return;
+    }
+
     let cursor: JsonObject = target;
 
     for (let index = 0; index < segments.length - 1; index++) {
@@ -4314,6 +4325,11 @@ export class AgentConfigEditorComponent implements OnInit {
 
   private patchPath(path: string, value: unknown): void {
     const segments = path.split('.');
+
+    if (hasUnsafePathSegment(segments)) {
+      return;
+    }
+
     const root = structuredClone(this.config());
     let cursor: JsonObject = root;
 

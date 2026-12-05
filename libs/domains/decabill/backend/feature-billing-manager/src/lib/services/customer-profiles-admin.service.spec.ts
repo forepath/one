@@ -319,6 +319,7 @@ describe('CustomerProfilesAdminService', () => {
     const result = await service.deleteCustomData('profile-1', 'erpId');
 
     expect(result.customData).toEqual({ other: 'y' });
+    expect(customerProfilesRepository.update).toHaveBeenCalledWith('profile-1', { customData: { other: 'y' } });
     expect(billingNotificationPublisher.publish).toHaveBeenCalledWith(
       'customer_profile.custom_data_deleted',
       { profileId: 'profile-1', userId: 'user-1', key: 'erpId' },
@@ -334,6 +335,13 @@ describe('CustomerProfilesAdminService', () => {
 
   it('rejects invalid custom data keys', async () => {
     await expect(service.addCustomData('profile-1', 'bad key!', 'x')).rejects.toThrow(BadRequestException);
+  });
+
+  it.each(['__proto__', 'constructor', 'prototype'])('rejects the reserved custom data key %s', async (key) => {
+    await expect(service.addCustomData('profile-1', key, 'x')).rejects.toThrow(BadRequestException);
+    await expect(service.updateCustomData('profile-1', key, 'x')).rejects.toThrow(BadRequestException);
+    await expect(service.deleteCustomData('profile-1', key)).rejects.toThrow(BadRequestException);
+    expect(customerProfilesRepository.update).not.toHaveBeenCalled();
   });
 
   it('getById returns the tenant default currency (EUR) and changeability', async () => {

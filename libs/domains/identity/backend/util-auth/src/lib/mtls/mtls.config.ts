@@ -100,9 +100,37 @@ export function readPemSetting(env: Env, name: string): string | undefined {
   }
 }
 
+/**
+ * PEM blocks between `begin` and `end` markers, scanned with `indexOf` (linear; a lazy `[\s\S]+?` regex backtracks
+ * quadratically on input with many unterminated begin markers).
+ */
+function extractPemBlocks(value: string, begin: string, end: string): string[] {
+  const blocks: string[] = [];
+  let from = 0;
+
+  while (from < value.length) {
+    const start = value.indexOf(begin, from);
+
+    if (start < 0) {
+      break;
+    }
+
+    const stop = value.indexOf(end, start + begin.length + 1);
+
+    if (stop < 0) {
+      break;
+    }
+
+    blocks.push(value.slice(start, stop + end.length));
+    from = stop + end.length;
+  }
+
+  return blocks;
+}
+
 /** Splits a PEM bundle into certificates; throws when a block is not a valid certificate. */
 export function parseCertificateBundle(pem: string, variable: string): X509Certificate[] {
-  const blocks = pem.match(/-----BEGIN CERTIFICATE-----[\s\S]+?-----END CERTIFICATE-----/g) ?? [];
+  const blocks = extractPemBlocks(pem, '-----BEGIN CERTIFICATE-----', '-----END CERTIFICATE-----');
 
   if (blocks.length === 0) {
     throw new MtlsConfigurationError(`${variable} does not contain a PEM certificate.`);

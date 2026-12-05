@@ -65,7 +65,8 @@ export function toGitClientErrorMessage(action: string, rawMessage: string | und
  * Sanitizes raw git output for logs: strips credentials embedded in URLs and truncates long output.
  */
 export function sanitizeGitErrorForLog(rawMessage: string | undefined): string {
-  const redacted = (rawMessage ?? '').replace(/([a-z][a-z0-9+.-]*:\/\/)[^/@\s]+@/gi, '$1REDACTED@');
+  // Bounded scheme length keeps the scan linear on long non-URL output (an unbounded `[a-z0-9+.-]*` is quadratic).
+  const redacted = (rawMessage ?? '').replace(/([a-z][a-z0-9+.-]{0,31}:\/\/)[^/@\s]+@/gi, '$1REDACTED@');
 
   return redacted.length > GIT_ERROR_LOG_MAX_LENGTH
     ? `${redacted.slice(0, GIT_ERROR_LOG_MAX_LENGTH)}... (truncated)`

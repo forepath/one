@@ -335,6 +335,14 @@ describe('applySecretsPatch', () => {
       NEW: '3',
     });
   });
+
+  it('ignores object-internal key names', () => {
+    const next = applySecretsPatch({ A: '1' }, JSON.parse('{"__proto__":"x","constructor":"y","B":"2"}'));
+
+    expect(next).toEqual({ A: '1', B: '2' });
+    expect(Object.getPrototypeOf(next)).toBe(Object.prototype);
+    expect(Object.keys(next ?? {})).toEqual(['A', 'B']);
+  });
 });
 
 describe('resolveProviderAuthSecrets', () => {

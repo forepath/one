@@ -1,4 +1,8 @@
-import { isDevelopmentLikeEnvironment, isProductionLikeEnvironment } from '@forepath/shared/backend/util-security';
+import {
+  isDevelopmentLikeEnvironment,
+  isProductionLikeEnvironment,
+  stripTrailingSlashes,
+} from '@forepath/shared/backend/util-security';
 
 /** How bearer tokens are validated in `oidc` mode. */
 export type OidcTokenValidation = 'ONLINE' | 'OFFLINE';
@@ -46,10 +50,6 @@ function csv(value: string | undefined): string[] {
     .filter((entry) => entry.length > 0);
 }
 
-function stripTrailingSlash(value: string): string {
-  return value.replace(/\/+$/, '');
-}
-
 /** Throws when `value` is not an absolute http(s) URL. */
 export function assertHttpUrl(value: string, name: string): void {
   let url: URL;
@@ -89,7 +89,7 @@ export function assertProviderUrl(value: string, name: string, env: NodeJS.Proce
 
 /** Builds the default discovery URL for an issuer. */
 export function oidcDiscoveryUrlForIssuer(issuer: string): string {
-  return `${stripTrailingSlash(issuer)}/.well-known/openid-configuration`;
+  return `${stripTrailingSlashes(issuer)}/.well-known/openid-configuration`;
 }
 
 /**

@@ -1,11 +1,13 @@
 import { createHash } from 'crypto';
 
+import { stripTrailingSlashes } from '@forepath/shared/backend/util-security';
+
 import { assertOutboundIntegrationUrl } from '../utils/outbound-integration-url.util';
 
 const FETCH_TIMEOUT_MS = 45_000;
 
 export function normalizeAtlassianBaseUrl(raw: string): string {
-  const trimmed = raw.trim().replace(/\/+$/, '');
+  const trimmed = stripTrailingSlashes(raw.trim());
   const parsed = new URL(trimmed);
 
   if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
@@ -28,7 +30,7 @@ export function normalizeAtlassianBaseUrl(raw: string): string {
  * On Atlassian Cloud this is `{site}/wiki`; on Confluence Server/DC it is the configured Confluence root URL.
  */
 export function confluenceRestApiRoot(normalizedSiteBase: string): string {
-  const trimmed = normalizedSiteBase.trim().replace(/\/+$/, '');
+  const trimmed = stripTrailingSlashes(normalizedSiteBase.trim());
   const u = new URL(trimmed);
 
   if (u.hostname === 'atlassian.net' || u.hostname.endsWith('.atlassian.net')) {
@@ -76,13 +78,13 @@ export function resolveConfluencePaginationUrl(siteBase: string, confluenceRoot:
     r = `${parsed.pathname}${parsed.search}`;
   }
 
-  const originBase = siteBase.replace(/\/+$/, '');
+  const originBase = stripTrailingSlashes(siteBase);
 
   if (r.startsWith('/wiki/')) {
     return `${originBase}${r}`;
   }
 
-  const root = confluenceRoot.replace(/\/+$/, '');
+  const root = stripTrailingSlashes(confluenceRoot);
 
   return `${root}${r.startsWith('/') ? '' : '/'}${r}`;
 }

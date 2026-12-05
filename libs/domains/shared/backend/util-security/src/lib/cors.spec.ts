@@ -4,6 +4,7 @@ import {
   isLoopbackOrigin,
   resolveCorsOrigins,
   SESSION_CORS_ALLOWED_HEADERS,
+  stripTrailingSlashes,
 } from './cors';
 
 function allows(origin: unknown, requestOrigin: string | undefined): boolean {
@@ -93,5 +94,22 @@ describe('buildApiCorsOptions', () => {
     expect(SESSION_CORS_ALLOWED_HEADERS).toEqual(['X-CSRF-Token', 'X-Session-Transport']);
     expect(options.exposedHeaders).toEqual(['X-Correlation-Id']);
     expect(options.methods).toEqual(['GET', 'POST']);
+  });
+});
+
+describe('stripTrailingSlashes', () => {
+  it('removes every trailing slash and keeps the rest', () => {
+    expect(stripTrailingSlashes('https://app.example.com///')).toBe('https://app.example.com');
+    expect(stripTrailingSlashes('/a//b/')).toBe('/a//b');
+    expect(stripTrailingSlashes('///')).toBe('');
+    expect(stripTrailingSlashes('')).toBe('');
+  });
+
+  it('handles long slash runs in linear time', () => {
+    const value = `${'/'.repeat(100_000)}x`;
+    const started = Date.now();
+
+    expect(stripTrailingSlashes(value)).toBe(value);
+    expect(Date.now() - started).toBeLessThan(1000);
   });
 });

@@ -5,6 +5,7 @@ import * as https from 'node:https';
 import type { LookupFunction } from 'node:net';
 import * as net from 'node:net';
 
+import { stripTrailingSlashes } from '@forepath/shared/backend/util-security';
 import {
   isDevSelfHost,
   isPrivateOrLoopbackHost,
@@ -258,10 +259,10 @@ export function normalizeClientEndpoint(endpoint: string | null | undefined): st
 
   try {
     const url = new URL(trimmed);
-    const path = url.pathname.replace(/\/+$/, '');
+    const path = stripTrailingSlashes(url.pathname);
 
     return `${url.protocol}//${url.host}${path}`.toLowerCase();
   } catch {
-    return trimmed.replace(/\/+$/, '').toLowerCase();
+    return stripTrailingSlashes(trimmed).toLowerCase();
   }
 }

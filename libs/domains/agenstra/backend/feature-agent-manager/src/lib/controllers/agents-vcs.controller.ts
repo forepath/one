@@ -62,9 +62,10 @@ export class AgentsVcsController {
   @Get('diff')
   async getFileDiff(
     @Param('agentId', new ParseUUIDPipe({ version: '4' })) agentId: string,
-    @Query('path') filePath: string,
+    @Query('path') filePath: unknown,
   ): Promise<GitDiffDto> {
-    if (!filePath) {
+    // `?path=a&path=b` arrives as an array: only a single string reaches the git helpers.
+    if (typeof filePath !== 'string' || !filePath) {
       throw new BadRequestException('File path is required');
     }
 

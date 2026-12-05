@@ -32,6 +32,8 @@ const MAX_MODEL_LENGTH = 256;
 const MAX_METADATA_ENTRIES = 16;
 const MAX_METADATA_KEY_LENGTH = 64;
 const MAX_METADATA_VALUE_LENGTH = 512;
+/** Object-internal names that cannot be stored as plain object keys. */
+const RESERVED_METADATA_KEYS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
 
 export type OpenAiMetadata = Record<string, string>;
 
@@ -234,6 +236,10 @@ export function parseMetadata(value: unknown, param = 'metadata'): OpenAiMetadat
   for (const [key, entry] of entries) {
     if (key.length > MAX_METADATA_KEY_LENGTH) {
       throw OpenAiApiError.invalidRequest(`${param} keys must be at most ${MAX_METADATA_KEY_LENGTH} characters`, param);
+    }
+
+    if (RESERVED_METADATA_KEYS.has(key)) {
+      throw OpenAiApiError.invalidRequest(`${param} key "${key}" is reserved`, param);
     }
 
     if (typeof entry !== 'string' || entry.length > MAX_METADATA_VALUE_LENGTH) {

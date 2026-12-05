@@ -41,7 +41,15 @@ function parseArgs(argv: string[]): { port: number; dir: string } {
 }
 
 function safeJoin(root: string, requestPath: string): string | null {
-  const decoded = decodeURIComponent(requestPath.split('?')[0] || '/');
+  let decoded: string;
+
+  try {
+    decoded = decodeURIComponent(requestPath.split('?')[0] || '/');
+  } catch {
+    // Malformed percent-encoding: refuse instead of crashing the dev server.
+    return null;
+  }
+
   const relative = decoded === '/' ? 'graph.html' : decoded.replace(/^\/+/, '');
   const absolute = path.resolve(root, relative);
   const rootResolved = path.resolve(root);

@@ -47,6 +47,23 @@ describe('agent graph scanners', () => {
     ]);
   });
 
+  it('scans every script block of single-file components, including end tags with whitespace', () => {
+    const result = scanAgentGraphSource(
+      'vue',
+      [
+        '<template><div /></template>',
+        '<script setup lang="ts">',
+        "import { a } from './a';",
+        '</script >',
+        '<script>',
+        "import b from './b';",
+        '</SCRIPT>',
+      ].join('\n'),
+    );
+
+    expect(result.imports.map((entry) => entry.specifier)).toEqual(['./a', './b']);
+  });
+
   it('extracts Python, Go, Rust and Java structure', () => {
     expect(
       scanAgentGraphSource(

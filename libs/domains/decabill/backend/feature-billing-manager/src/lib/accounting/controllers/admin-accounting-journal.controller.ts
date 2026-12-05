@@ -94,7 +94,12 @@ export class AdminAccountingJournalController {
     @Query('targetId') targetId: string,
     @Query('viewTenantId') viewTenantId?: string,
   ) {
-    if (!JOURNAL_LINK_TYPES.includes(linkType as JournalLinkType) || !targetId || targetId.length > 64) {
+    if (
+      !JOURNAL_LINK_TYPES.includes(linkType as JournalLinkType) ||
+      typeof targetId !== 'string' ||
+      !targetId ||
+      targetId.length > 64
+    ) {
       throw new BadRequestException('linkType and targetId are required');
     }
 
@@ -111,7 +116,12 @@ export class AdminAccountingJournalController {
     @Query('targetId') targetId: string,
     @Query('viewTenantId') viewTenantId?: string,
   ) {
-    if (!JOURNAL_LINK_TYPES.includes(linkType as JournalLinkType) || !targetId || targetId.length > 64) {
+    if (
+      !JOURNAL_LINK_TYPES.includes(linkType as JournalLinkType) ||
+      typeof targetId !== 'string' ||
+      !targetId ||
+      targetId.length > 64
+    ) {
       throw new BadRequestException('linkType and targetId are required');
     }
 

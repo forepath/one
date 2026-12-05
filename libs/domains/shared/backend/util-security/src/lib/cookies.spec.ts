@@ -18,6 +18,17 @@ describe('parseCookieHeader', () => {
     expect(parseCookieHeader(undefined)).toEqual({});
     expect(parseCookieHeader('')).toEqual({});
   });
+
+  it('keeps prototype names as plain entries without touching Object.prototype', () => {
+    const cookies = parseCookieHeader('__proto__=x; constructor=y; toString=z; ok=1');
+
+    expect(Object.getPrototypeOf(cookies)).toBeNull();
+    expect(cookies['__proto__']).toBe('x');
+    expect(cookies['constructor']).toBe('y');
+    expect(cookies['toString']).toBe('z');
+    expect(cookies['ok']).toBe('1');
+    expect(({} as Record<string, unknown>)['ok']).toBeUndefined();
+  });
 });
 
 describe('serializeCookie', () => {

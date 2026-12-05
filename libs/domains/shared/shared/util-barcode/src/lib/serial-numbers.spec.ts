@@ -50,6 +50,20 @@ describe('serial numbers', () => {
     ]);
   });
 
+  it('splits range tokens at the first separator and rejects tokens without an upper end', () => {
+    expect(parseSerialNumberInput('A1 \t..\t A3').serialNumbers).toEqual(['A1', 'A2', 'A3']);
+    expect(parseSerialNumberInput('A1..').errors).toEqual([{ token: 'A1..', code: 'invalid' }]);
+    expect(parseSerialNumberInput('A1...A3').errors).toEqual([{ token: 'A1...A3', code: 'invalid' }]);
+  });
+
+  it('handles long whitespace runs in linear time', () => {
+    const token = `a${'\t'.repeat(50_000)}b`;
+    const started = Date.now();
+
+    expect(parseSerialNumberInput(token).errors).toEqual([{ token, code: 'invalid' }]);
+    expect(Date.now() - started).toBeLessThan(1000);
+  });
+
   it('caps the expanded count', () => {
     const parsed = parseSerialNumberInput('A1..A5, B1', { max: 5 });
 

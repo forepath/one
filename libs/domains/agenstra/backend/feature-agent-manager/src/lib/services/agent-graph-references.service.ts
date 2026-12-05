@@ -339,12 +339,35 @@ function hasArguments(args: unknown): boolean {
   return !!args && typeof args === 'object' && Object.keys(args as object).length > 0;
 }
 
+const HIDDEN_CONTEXT_OPEN = '<hidden-context>';
+const HIDDEN_CONTEXT_CLOSE = '</hidden-context>';
+
+/**
+ * `text` without closed `<hidden-context>…</hidden-context>` blocks. indexOf instead of a lazy regex, which rescans the
+ * rest of the prompt for every unclosed opening tag (quadratic on user-controlled prompts).
+ */
+function stripHiddenContextBlocks(text: string): string {
+  let out = '';
+  let index = 0;
+
+  while (index < text.length) {
+    const start = text.indexOf(HIDDEN_CONTEXT_OPEN, index);
+    const end = start < 0 ? -1 : text.indexOf(HIDDEN_CONTEXT_CLOSE, start + HIDDEN_CONTEXT_OPEN.length);
+
+    if (end < 0) {
+      break;
+    }
+
+    out += text.slice(index, start);
+    index = end + HIDDEN_CONTEXT_CLOSE.length;
+  }
+
+  return out + text.slice(index);
+}
+
 /** First characters of the prompt, without the hidden context block. */
 function excerptOf(prompt: string): string | null {
-  const visible = prompt
-    .replace(/<hidden-context>[\s\S]*?<\/hidden-context>/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const visible = stripHiddenContextBlocks(prompt).replace(/\s+/g, ' ').trim();
 
   return visible ? visible.slice(0, AGENT_GRAPH_LIMITS.promptExcerptLength) : null;
 }

@@ -51,6 +51,8 @@ describe('agent deployment dto', () => {
     expect(() => parseAgentDeploymentTrigger({ ref: '' })).toThrow(BadRequestException);
     expect(() => parseAgentDeploymentTrigger({ ref: 'main\nrm' })).toThrow(BadRequestException);
     expect(() => parseAgentDeploymentTrigger({ inputs: { '': 'v' } })).toThrow(BadRequestException);
+    expect(() => parseAgentDeploymentTrigger({ inputs: JSON.parse('{"__proto__":"v"}') })).toThrow(BadRequestException);
+    expect(() => parseAgentDeploymentTrigger({ inputs: { constructor: 'v' } })).toThrow(BadRequestException);
     expect(() => parseAgentDeploymentTrigger([])).toThrow(BadRequestException);
   });
 

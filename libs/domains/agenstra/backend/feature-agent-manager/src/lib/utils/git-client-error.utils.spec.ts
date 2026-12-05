@@ -32,6 +32,10 @@ describe('git client error utils', () => {
       "fatal: unable to access 'https://REDACTED@github.com/a.git/'",
     );
 
+    expect(sanitizeGitErrorForLog('remote: git+ssh://deploy:s3cret@host/repo')).toBe(
+      'remote: git+ssh://REDACTED@host/repo',
+    );
+
     const long = sanitizeGitErrorForLog('x'.repeat(GIT_ERROR_LOG_MAX_LENGTH + 50));
 
     expect(long).toHaveLength(GIT_ERROR_LOG_MAX_LENGTH + '... (truncated)'.length);

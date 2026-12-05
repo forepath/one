@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { closeSync, existsSync, fstatSync, openSync, readFileSync, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -171,9 +171,15 @@ function sendStaticFile(res: ServerResponse, filePath: string, req?: IncomingMes
     return;
   }
 
-  const stat = statSync(filePath);
-  const body = readFileSync(filePath);
-  const diskCached = createCachedStaticFile(filePath, body, stat.mtimeMs);
+  // One descriptor for metadata and content so both describe the same file.
+  const fd = openSync(filePath, 'r');
+  let diskCached: ReturnType<typeof createCachedStaticFile>;
+
+  try {
+    diskCached = createCachedStaticFile(filePath, readFileSync(fd), fstatSync(fd).mtimeMs);
+  } finally {
+    closeSync(fd);
+  }
 
   writeCachedStaticFileToNodeResponse(res, diskCached, req);
 }

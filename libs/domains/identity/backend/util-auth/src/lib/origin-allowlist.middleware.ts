@@ -3,6 +3,7 @@ import {
   isProductionLikeEnvironment,
   isUnsafeHttpMethod,
   parseOriginAllowlist,
+  stripTrailingSlashes,
 } from '@forepath/shared/backend/util-security';
 import { ForbiddenException, Logger } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
@@ -22,7 +23,7 @@ function isSamlAssertionConsumerServicePost(req: Request, requestPath: string): 
     return false;
   }
 
-  const path = requestPath.replace(/\/+$/, '');
+  const path = stripTrailingSlashes(requestPath);
 
   if (path !== '/api/auth/saml/acs' && path !== '/auth/saml/acs') {
     return false;
@@ -102,7 +103,7 @@ export function createOriginAllowlistMiddleware(
       return;
     }
 
-    const normalizedOrigin = originHeader.trim().toLowerCase().replace(/\/+$/, '');
+    const normalizedOrigin = stripTrailingSlashes(originHeader.trim().toLowerCase());
 
     if (allowlist.length === 0) {
       logger.warn(`Rejecting request with Origin=${originHeader} because CORS_ORIGIN is not configured`);

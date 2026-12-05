@@ -1,4 +1,4 @@
-import { randomBytes } from 'crypto';
+import { randomInt } from 'crypto';
 
 import {
   assertWorkspaceManagementAccessForUser,
@@ -15,6 +15,7 @@ import {
   usesStaticCredential,
   validateMtlsClientCredential,
 } from '@forepath/identity/backend';
+import { stripTrailingSlashes } from '@forepath/shared/backend/util-security';
 import {
   BadRequestException,
   ForbiddenException,
@@ -94,11 +95,11 @@ export class ClientsService {
    */
   private generateRandomApiKey(): string {
     const charset = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-    const randomBytesBuffer = randomBytes(this.API_KEY_LENGTH);
     let apiKey = '';
 
+    // randomInt draws uniformly (rejection sampling); `byte % 62` would favour the first characters.
     for (let i = 0; i < this.API_KEY_LENGTH; i++) {
-      apiKey += charset[randomBytesBuffer[i] % charset.length];
+      apiKey += charset[randomInt(charset.length)];
     }
 
     return apiKey;
@@ -656,7 +657,7 @@ export class ClientsService {
    * by users for a client are only reachable under the client-endpoint SSRF policy.
    */
   private isTrustedOidcIssuer(issuer: string): boolean {
-    const normalize = (value: string) => value.trim().replace(/\/+$/, '');
+    const normalize = (value: string) => stripTrailingSlashes(value.trim());
     const trusted = [process.env.OIDC_ISSUER ?? '', ...(process.env.OIDC_TRUSTED_CLIENT_ISSUERS ?? '').split(',')]
       .map(normalize)
       .filter((value) => value.length > 0);
