@@ -231,7 +231,8 @@ export function parseMetadata(value: unknown, param = 'metadata'): OpenAiMetadat
     throw OpenAiApiError.invalidRequest(`${param} supports at most ${MAX_METADATA_ENTRIES} keys`, param);
   }
 
-  const metadata: OpenAiMetadata = {};
+  // Client-chosen keys: collected in a Map, returned via Object.fromEntries (own data properties only).
+  const metadata = new Map<string, string>();
 
   for (const [key, entry] of entries) {
     if (key.length > MAX_METADATA_KEY_LENGTH) {
@@ -249,10 +250,10 @@ export function parseMetadata(value: unknown, param = 'metadata'): OpenAiMetadat
       );
     }
 
-    metadata[key] = entry;
+    metadata.set(key, entry);
   }
 
-  return metadata;
+  return Object.fromEntries(metadata);
 }
 
 /** Opt-in to read-only tool activity via `X-Agenstra-Tool-Activity` or the `tool_activity` body extension. */

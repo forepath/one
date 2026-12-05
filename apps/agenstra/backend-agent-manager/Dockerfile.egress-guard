@@ -20,7 +20,9 @@ FROM docker.io/alpine:3.24
 ARG VERSION=0.0.0
 ENV VERSION=${VERSION}
 
-RUN apk add --no-cache \
+# Upgrade base packages (busybox, openssl, …) first: alpine fixes land between image tags.
+RUN apk upgrade --no-cache && \
+    apk add --no-cache \
       bash \
       coreutils \
       dnsmasq \

@@ -197,22 +197,24 @@ export function applySecretsPatch(
     return {};
   }
 
-  const next = { ...current };
+  // Keys come from request bodies: collect in a Map and build the result with Object.fromEntries (own data properties
+  // only), so object-internal names can never reach a prototype.
+  const next = new Map(Object.entries(current));
 
   for (const [key, value] of Object.entries(patch)) {
-    // Keys come from request bodies; object-internal names are never valid secret names.
+    // Object-internal names are never valid secret names.
     if (RESERVED_OBJECT_KEYS.has(key)) {
       continue;
     }
 
     if (value === '') {
-      delete next[key];
+      next.delete(key);
     } else {
-      next[key] = value;
+      next.set(key, value);
     }
   }
 
-  return next;
+  return Object.fromEntries(next);
 }
 
 function pointer(path: string): string {

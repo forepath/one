@@ -4290,6 +4290,11 @@ export class AgentConfigEditorComponent implements OnInit {
 
     for (let index = 0; index < segments.length - 1; index++) {
       const segment = segments[index];
+
+      if (segment === '__proto__' || segment === 'constructor' || segment === 'prototype') {
+        return;
+      }
+
       const next = cursor[segment];
 
       if (!isPlainObject(next)) {
@@ -4300,6 +4305,10 @@ export class AgentConfigEditorComponent implements OnInit {
     }
 
     const leaf = segments[segments.length - 1];
+
+    if (leaf === '__proto__' || leaf === 'constructor' || leaf === 'prototype') {
+      return;
+    }
 
     if (value === undefined) {
       delete cursor[leaf];
@@ -4335,6 +4344,11 @@ export class AgentConfigEditorComponent implements OnInit {
 
     for (let index = 0; index < segments.length - 1; index++) {
       const segment = segments[index];
+
+      if (segment === '__proto__' || segment === 'constructor' || segment === 'prototype') {
+        return;
+      }
+
       const next = cursor[segment];
 
       if (!next || typeof next !== 'object' || Array.isArray(next)) {
@@ -4345,6 +4359,10 @@ export class AgentConfigEditorComponent implements OnInit {
     }
 
     const leaf = segments[segments.length - 1];
+
+    if (leaf === '__proto__' || leaf === 'constructor' || leaf === 'prototype') {
+      return;
+    }
 
     if (value === undefined) {
       delete cursor[leaf];
@@ -4416,6 +4434,11 @@ export class AgentConfigEditorComponent implements OnInit {
 
     for (let index = 0; index < segments.length - 1; index++) {
       const segment = segments[index];
+
+      if (segment === '__proto__' || segment === 'constructor' || segment === 'prototype') {
+        return;
+      }
+
       const next = cursor[segment];
 
       if (!next || typeof next !== 'object' || Array.isArray(next)) {

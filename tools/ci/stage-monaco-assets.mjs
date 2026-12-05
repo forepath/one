@@ -2,6 +2,7 @@ import {
   cpSync,
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   renameSync,
   rmSync,
@@ -32,10 +33,35 @@ function readVersion(root) {
 
 const sourceVersion = readVersion(sourceRoot);
 
-// Staged copy is current when its sentinel exists and its version matches node_modules.
+/**
+ * Name@version list of the packages nested under the package's own node_modules (e.g. dompurify, marked). They change
+ * without a monaco-editor version bump when root `overrides` dedupe or pin them, and they ship as browser assets.
+ */
+function nestedDependencySignature(root) {
+  const nested = join(root, 'node_modules');
+
+  if (!existsSync(nested)) {
+    return '';
+  }
+
+  return readdirSync(nested)
+    .flatMap((name) =>
+      name.startsWith('@')
+        ? readdirSync(join(nested, name)).map((child) => `${name}/${child}`)
+        : [name],
+    )
+    .map((name) => `${name}@${readVersion(join(nested, name)) ?? '?'}`)
+    .sort()
+    .join(',');
+}
+
+// Staged copy is current when its sentinel exists and its version and nested dependencies match node_modules.
 function isStaged() {
   return (
-    existsSync(sentinelStaging) && readVersion(stagingRoot) === sourceVersion
+    existsSync(sentinelStaging) &&
+    readVersion(stagingRoot) === sourceVersion &&
+    nestedDependencySignature(stagingRoot) ===
+      nestedDependencySignature(sourceRoot)
   );
 }
 

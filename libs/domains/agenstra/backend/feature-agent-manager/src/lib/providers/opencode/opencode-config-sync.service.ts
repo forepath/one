@@ -1057,11 +1057,11 @@ mv -fT -- "$tmp" ${JSON.stringify(filePath)}`,
 
     oauth['redirectUri'] = redirectUri;
     entry['oauth'] = oauth;
-    mcp[name] = entry;
-
+    // `name` comes from the URL: rebuild the map from own entries instead of assigning a computed property.
+    const nextMcp = Object.fromEntries([...Object.entries(mcp).filter(([key]) => key !== name), [name, entry]]);
     // Waits for OpenCode's instance reload: `POST /mcp/{name}/auth` must not reach the old instance, which still has
     // the default redirect URI (127.0.0.1:19876) and is being disposed.
-    const patched = await this.patchGlobalConfig(agentId, containerId, { mcp }, current);
+    const patched = await this.patchGlobalConfig(agentId, containerId, { mcp: nextMcp }, current);
 
     if (!patched.ok) {
       throw new BadRequestException(

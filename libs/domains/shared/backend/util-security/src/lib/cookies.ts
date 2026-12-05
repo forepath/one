@@ -4,10 +4,11 @@
  */
 export function parseCookieHeader(header: string | string[] | undefined): Record<string, string> {
   const raw = Array.isArray(header) ? header.join('; ') : header;
-  const cookies = Object.create(null) as Record<string, string>;
+  // Collected in a Map and returned as a null-prototype object: client-chosen names never touch a prototype.
+  const cookies = new Map<string, string>();
 
   if (!raw) {
-    return cookies;
+    return toNullPrototypeRecord(cookies);
   }
 
   for (const part of raw.split(';')) {
@@ -19,7 +20,7 @@ export function parseCookieHeader(header: string | string[] | undefined): Record
 
     const name = part.slice(0, eq).trim();
 
-    if (!name || name in cookies) {
+    if (!name || cookies.has(name)) {
       continue;
     }
 
@@ -30,13 +31,17 @@ export function parseCookieHeader(header: string | string[] | undefined): Record
     }
 
     try {
-      cookies[name] = decodeURIComponent(value);
+      cookies.set(name, decodeURIComponent(value));
     } catch {
-      cookies[name] = value;
+      cookies.set(name, value);
     }
   }
 
-  return cookies;
+  return toNullPrototypeRecord(cookies);
+}
+
+function toNullPrototypeRecord(entries: Map<string, string>): Record<string, string> {
+  return Object.setPrototypeOf(Object.fromEntries(entries), null) as Record<string, string>;
 }
 
 export type CookieSameSite = 'Strict' | 'Lax' | 'None';

@@ -81,7 +81,7 @@ RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | P
     . "${NVM_DIR}/nvm.sh" && \
     nvm install "${NODE_VERSION}" && \
     nvm alias default "${NODE_VERSION}" && \
-    npm install -g npm@11.18.0 && \
+    npm install -g npm@11.21.3 && \
     npm cache clean --force && \
     chown -R "${APP_UID}:${APP_GID}" /home/agenstra
 

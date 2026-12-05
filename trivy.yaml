@@ -25,6 +25,9 @@ scan:
     - .angular
   skip-files:
     - apps/**/.start-containers.env
+    - '**/node_modules/**/Dockerfile'
+    - '**/node_modules/**/Dockerfile.*'
+    - '**/node_modules/**/*.dockerfile'
 
 pkg:
   types:

@@ -9,7 +9,160 @@
 #   - Unfixed CVEs are already ignored (`vulnerability.ignore-unfixed: true`); do not add them here.
 # Trivy has used both the `DS-0002` and the `AVD-DS-0002` form for Dockerfile check IDs, so both are listed.
 
-vulnerabilities: []
+vulnerabilities:
+  - id: CVE-2026-140230
+    paths:
+      - '**/lib/node_modules/npm/node_modules/tar/package.json'
+    statement: >-
+      tar bundled inside the npm CLI of the container images (npm 11.21.3 ships tar 7.5.22; fixes exist only in
+      tar 7.5.24 / 8.x, which no npm release bundles yet). The images' application dependencies do not use it; npm
+      only extracts the provider plugin packages an operator configures explicitly. Remove once npm bundles a fixed tar.
+    expired_at: 2027-01-31
+  - id: CVE-2026-140231
+    paths:
+      - '**/lib/node_modules/npm/node_modules/tar/package.json'
+    statement: >-
+      tar bundled inside the npm CLI of the container images (npm 11.21.3 ships tar 7.5.22; fixes exist only in
+      tar 7.5.24 / 8.x, which no npm release bundles yet). The images' application dependencies do not use it; npm
+      only extracts the provider plugin packages an operator configures explicitly. Remove once npm bundles a fixed tar.
+    expired_at: 2027-01-31
+  - id: CVE-2026-140234
+    paths:
+      - '**/lib/node_modules/npm/node_modules/tar/package.json'
+    statement: >-
+      tar bundled inside the npm CLI of the container images (npm 11.21.3 ships tar 7.5.22; fixes exist only in
+      tar 7.5.24 / 8.x, which no npm release bundles yet). The images' application dependencies do not use it; npm
+      only extracts the provider plugin packages an operator configures explicitly. Remove once npm bundles a fixed tar.
+    expired_at: 2027-01-31
+  - id: CVE-2026-140235
+    paths:
+      - '**/lib/node_modules/npm/node_modules/tar/package.json'
+    statement: >-
+      tar bundled inside the npm CLI of the container images (npm 11.21.3 ships tar 7.5.22; fixes exist only in
+      tar 7.5.24 / 8.x, which no npm release bundles yet). The images' application dependencies do not use it; npm
+      only extracts the provider plugin packages an operator configures explicitly. Remove once npm bundles a fixed tar.
+    expired_at: 2027-01-31
+  - id: CVE-2026-140236
+    paths:
+      - '**/lib/node_modules/npm/node_modules/tar/package.json'
+    statement: >-
+      tar bundled inside the npm CLI of the container images (npm 11.21.3 ships tar 7.5.22; fixes exist only in
+      tar 7.5.24 / 8.x, which no npm release bundles yet). The images' application dependencies do not use it; npm
+      only extracts the provider plugin packages an operator configures explicitly. Remove once npm bundles a fixed tar.
+    expired_at: 2027-01-31
+  - id: CVE-2026-140238
+    paths:
+      - '**/lib/node_modules/npm/node_modules/tar/package.json'
+    statement: >-
+      tar bundled inside the npm CLI of the container images (npm 11.21.3 ships tar 7.5.22; fixes exist only in
+      tar 7.5.24 / 8.x, which no npm release bundles yet). The images' application dependencies do not use it; npm
+      only extracts the provider plugin packages an operator configures explicitly. Remove once npm bundles a fixed tar.
+    expired_at: 2027-01-31
+  - id: CVE-2026-140239
+    paths:
+      - '**/lib/node_modules/npm/node_modules/tar/package.json'
+    statement: >-
+      tar bundled inside the npm CLI of the container images (npm 11.21.3 ships tar 7.5.22; fixes exist only in
+      tar 7.5.24 / 8.x, which no npm release bundles yet). The images' application dependencies do not use it; npm
+      only extracts the provider plugin packages an operator configures explicitly. Remove once npm bundles a fixed tar.
+    expired_at: 2027-01-31
+  - id: CVE-2026-140240
+    paths:
+      - '**/lib/node_modules/npm/node_modules/tar/package.json'
+    statement: >-
+      tar bundled inside the npm CLI of the container images (npm 11.21.3 ships tar 7.5.22; fixes exist only in
+      tar 7.5.24 / 8.x, which no npm release bundles yet). The images' application dependencies do not use it; npm
+      only extracts the provider plugin packages an operator configures explicitly. Remove once npm bundles a fixed tar.
+    expired_at: 2027-01-31
+  - id: CVE-2026-140242
+    paths:
+      - '**/lib/node_modules/npm/node_modules/tar/package.json'
+    statement: >-
+      tar bundled inside the npm CLI of the container images (npm 11.21.3 ships tar 7.5.22; fixes exist only in
+      tar 7.5.24 / 8.x, which no npm release bundles yet). The images' application dependencies do not use it; npm
+      only extracts the provider plugin packages an operator configures explicitly. Remove once npm bundles a fixed tar.
+    expired_at: 2027-01-31
+  - id: CVE-2026-140244
+    paths:
+      - '**/lib/node_modules/npm/node_modules/tar/package.json'
+    statement: >-
+      tar bundled inside the npm CLI of the container images (npm 11.21.3 ships tar 7.5.22; fixes exist only in
+      tar 7.5.24 / 8.x, which no npm release bundles yet). The images' application dependencies do not use it; npm
+      only extracts the provider plugin packages an operator configures explicitly. Remove once npm bundles a fixed tar.
+    expired_at: 2027-01-31
+  - id: CVE-2026-140245
+    paths:
+      - '**/lib/node_modules/npm/node_modules/tar/package.json'
+    statement: >-
+      tar bundled inside the npm CLI of the container images (npm 11.21.3 ships tar 7.5.22; fixes exist only in
+      tar 7.5.24 / 8.x, which no npm release bundles yet). The images' application dependencies do not use it; npm
+      only extracts the provider plugin packages an operator configures explicitly. Remove once npm bundles a fixed tar.
+    expired_at: 2027-01-31
+  - id: CVE-2026-140246
+    paths:
+      - '**/lib/node_modules/npm/node_modules/tar/package.json'
+    statement: >-
+      tar bundled inside the npm CLI of the container images (npm 11.21.3 ships tar 7.5.22; fixes exist only in
+      tar 7.5.24 / 8.x, which no npm release bundles yet). The images' application dependencies do not use it; npm
+      only extracts the provider plugin packages an operator configures explicitly. Remove once npm bundles a fixed tar.
+    expired_at: 2027-01-31
+  - id: CVE-2026-140247
+    paths:
+      - '**/lib/node_modules/npm/node_modules/tar/package.json'
+    statement: >-
+      tar bundled inside the npm CLI of the container images (npm 11.21.3 ships tar 7.5.22; fixes exist only in
+      tar 7.5.24 / 8.x, which no npm release bundles yet). The images' application dependencies do not use it; npm
+      only extracts the provider plugin packages an operator configures explicitly. Remove once npm bundles a fixed tar.
+    expired_at: 2027-01-31
+  - id: CVE-2026-140249
+    paths:
+      - '**/lib/node_modules/npm/node_modules/tar/package.json'
+    statement: >-
+      tar bundled inside the npm CLI of the container images (npm 11.21.3 ships tar 7.5.22; fixes exist only in
+      tar 7.5.24 / 8.x, which no npm release bundles yet). The images' application dependencies do not use it; npm
+      only extracts the provider plugin packages an operator configures explicitly. Remove once npm bundles a fixed tar.
+    expired_at: 2027-01-31
+  - id: CVE-2026-140250
+    paths:
+      - '**/lib/node_modules/npm/node_modules/tar/package.json'
+    statement: >-
+      tar bundled inside the npm CLI of the container images (npm 11.21.3 ships tar 7.5.22; fixes exist only in
+      tar 7.5.24 / 8.x, which no npm release bundles yet). The images' application dependencies do not use it; npm
+      only extracts the provider plugin packages an operator configures explicitly. Remove once npm bundles a fixed tar.
+    expired_at: 2027-01-31
+
+  - id: CVE-2026-140241
+    paths:
+      - '**/lib/node_modules/npm/node_modules/tar/package.json'
+    statement: >-
+      tar bundled inside the npm CLI of the container images (npm 11.21.3 ships tar 7.5.22; fixes exist only in
+      tar 7.5.24 / 8.x, which no npm release bundles yet). The images' application dependencies do not use it; npm
+      only extracts the provider plugin packages an operator configures explicitly. Remove once npm bundles a fixed tar.
+    expired_at: 2027-01-31
+  - id: CVE-2026-140248
+    paths:
+      - '**/lib/node_modules/npm/node_modules/tar/package.json'
+    statement: >-
+      tar bundled inside the npm CLI of the container images (npm 11.21.3 ships tar 7.5.22; fixes exist only in
+      tar 7.5.24 / 8.x, which no npm release bundles yet). The images' application dependencies do not use it; npm
+      only extracts the provider plugin packages an operator configures explicitly. Remove once npm bundles a fixed tar.
+    expired_at: 2027-01-31
+  - id: CVE-2026-140251
+    paths:
+      - '**/lib/node_modules/npm/node_modules/tar/package.json'
+    statement: >-
+      tar bundled inside the npm CLI of the container images (npm 11.21.3 ships tar 7.5.22; fixes exist only in
+      tar 7.5.24 / 8.x, which no npm release bundles yet). The images' application dependencies do not use it; npm
+      only extracts the provider plugin packages an operator configures explicitly. Remove once npm bundles a fixed tar.
+    expired_at: 2027-01-31
+  - id: CVE-2026-140252
+    paths:
+      - '**/lib/node_modules/npm/node_modules/tar/package.json'
+    statement: >-
+      tar bundled inside the npm CLI of the container images (npm 11.21.3 ships tar 7.5.22; fixes exist only in
+      tar 7.5.24 / 8.x, which no npm release bundles yet). The images' application dependencies do not use it; npm
+      only extracts the provider plugin packages an operator configures explicitly. Remove once npm bundles a fixed tar.
+    expired_at: 2027-01-31
 
 secrets: []
 

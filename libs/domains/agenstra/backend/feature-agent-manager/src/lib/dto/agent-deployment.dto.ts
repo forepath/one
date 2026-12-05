@@ -125,7 +125,8 @@ function parseInputs(raw: unknown, field = 'inputs'): Record<string, string> {
     throw new BadRequestException(`${field} may contain at most ${DEPLOYMENT_LIMITS.inputsMax} entries`);
   }
 
-  const inputs: Record<string, string> = {};
+  // Client-chosen names: collected in a Map, returned via Object.fromEntries (own data properties only).
+  const inputs = new Map<string, string>();
 
   for (const [key, value] of entries) {
     const name = key.trim();
@@ -148,10 +149,10 @@ function parseInputs(raw: unknown, field = 'inputs'): Record<string, string> {
       );
     }
 
-    inputs[name] = value;
+    inputs.set(name, value);
   }
 
-  return inputs;
+  return Object.fromEntries(inputs);
 }
 
 /**
