@@ -6,6 +6,7 @@ import { ACTION_CENTER_MODULE_OPTIONS } from './constants/action-center.constant
 import { ActionCenterSilenceEntity } from './entities/action-center-silence.entity';
 import { ActionCenterMutationInterceptor } from './interceptors/action-center-mutation.interceptor';
 import type { ActionCenterModuleOptions } from './interfaces/action-center-module.options';
+import { ActionCenterMetricsCollector } from './services/action-center-metrics.collector';
 import { ActionCenterRealtimeService } from './services/action-center-realtime.service';
 import { ActionCenterRegistry } from './services/action-center-registry.service';
 import { ActionCenterRevisionStore } from './services/action-center-revision.store';
@@ -28,6 +29,10 @@ export class ActionCenterModule {
       ActionCenterService,
       ActionCenterRealtimeService,
     ];
+
+    if (options.metrics) {
+      providers.push(ActionCenterMetricsCollector);
+    }
 
     if (options.trackHttpMutations !== false) {
       providers.push({ provide: APP_INTERCEPTOR, useClass: ActionCenterMutationInterceptor });

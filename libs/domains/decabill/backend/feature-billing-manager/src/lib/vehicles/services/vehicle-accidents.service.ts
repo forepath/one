@@ -14,6 +14,10 @@ import {
 import { DataSource, type EntityManager } from 'typeorm';
 
 import { InventoryNumberSequencesRepository } from '../../inventory/repositories/inventory-number-sequences.repository';
+import {
+  toVehicleAccidentWebhookPayload,
+  toVehicleAttachmentWebhookPayload,
+} from '../../notifications/billing-notification.payloads';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
 import {
@@ -178,7 +182,9 @@ export class VehicleAccidentsService {
     });
     const response = (await this.mapMany([accident]))[0];
 
-    publishVehicleEvent(this.publisher, tenantId, 'vehicle.accident.created', { accident: response });
+    publishVehicleEvent(this.publisher, tenantId, 'vehicle.accident.created', {
+      accident: toVehicleAccidentWebhookPayload(response),
+    });
 
     return response;
   }
@@ -226,7 +232,7 @@ export class VehicleAccidentsService {
     const response = (await this.mapMany([accident.saved]))[0];
 
     publishVehicleEvent(this.publisher, tenantId, 'vehicle.accident.updated', {
-      accident: response,
+      accident: toVehicleAccidentWebhookPayload(response),
       statusChanged: accident.statusChanged,
     });
 
@@ -493,7 +499,9 @@ export class VehicleAccidentsService {
     });
     const response = mapAttachment(row);
 
-    publishVehicleEvent(this.publisher, tenantId, 'vehicle.attachment.created', { attachment: response });
+    publishVehicleEvent(this.publisher, tenantId, 'vehicle.attachment.created', {
+      attachment: toVehicleAttachmentWebhookPayload(response),
+    });
 
     return response;
   }
@@ -535,7 +543,9 @@ export class VehicleAccidentsService {
     const row = await this.findAttachment(tenantId, attachmentId);
 
     await this.dataSource.getRepository(VehicleAttachmentEntity).delete({ id: row.id });
-    publishVehicleEvent(this.publisher, tenantId, 'vehicle.attachment.deleted', { attachment: mapAttachment(row) });
+    publishVehicleEvent(this.publisher, tenantId, 'vehicle.attachment.deleted', {
+      attachment: toVehicleAttachmentWebhookPayload(mapAttachment(row)),
+    });
   }
 
   private async findAttachment(tenantFilter: string | null, id: string): Promise<VehicleAttachmentEntity> {

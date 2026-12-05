@@ -23,7 +23,7 @@ describe('InvoiceAdminService', () => {
   const usersRepository = { findByIdForTenant: jest.fn() };
   const customerTrustScoreService = { triggerRecomputeForUser: jest.fn() };
   const customerProfilesRepository = { findByUserIds: jest.fn() };
-  const billingNotificationPublisher = { publishInvoice: jest.fn(), publish: jest.fn() };
+  const billingNotificationPublisher = { publishInvoice: jest.fn(), publish: jest.fn(), publishInvoiceSent: jest.fn() };
   const documentSettlementService = { apply: jest.fn(), listForDocument: jest.fn() };
   const service = new InvoiceAdminService(
     invoicesRepository as never,
@@ -289,6 +289,11 @@ describe('InvoiceAdminService', () => {
     expect(invoiceService.markInvoiceSent).toHaveBeenCalledWith(baseInvoice, new Date('2026-11-20'));
     expect(auditLog.log).toHaveBeenCalledWith(expect.objectContaining({ process: 'invoice.mark_sent' }));
     expect(result).toEqual(expect.objectContaining({ sentVia: 'manual' }));
+    expect(billingNotificationPublisher.publishInvoiceSent).toHaveBeenCalledWith(
+      expect.objectContaining({ id: baseInvoice.id }),
+      'invoice',
+      expect.objectContaining({ channel: 'manual' }),
+    );
   });
 
   it('markCreditNoteSent records a manual credit note send', async () => {
@@ -301,5 +306,10 @@ describe('InvoiceAdminService', () => {
 
     expect(invoiceService.markVoidDocumentSent).toHaveBeenCalledWith(voided, undefined);
     expect(auditLog.log).toHaveBeenCalledWith(expect.objectContaining({ process: 'invoice.void_document_mark_sent' }));
+    expect(billingNotificationPublisher.publishInvoiceSent).toHaveBeenCalledWith(
+      expect.anything(),
+      'credit_note',
+      expect.objectContaining({ channel: 'manual' }),
+    );
   });
 });

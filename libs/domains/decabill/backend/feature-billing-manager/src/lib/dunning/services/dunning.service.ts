@@ -570,6 +570,7 @@ export class DunningService {
       userId: notice.userId,
       context: { noticeId: notice.id, sentAt: at.toISOString(), actorUserId },
     });
+    this.notifications.publishDunningNoticeSent(notice, { channel: 'manual', sentAt: at });
 
     return (await this.notices.findById(noticeId)) ?? notice;
   }

@@ -32,6 +32,7 @@ import { AgentHandoffEntity } from '../entities/agent-handoff.entity';
 import { AgentTaskRunEntity } from '../entities/agent-task-run.entity';
 import { AgentTaskEntity } from '../entities/agent-task.entity';
 import { AGENSTRA_CONTROLLER_QUEUE_NAME } from '../modules/agenstra-notifications.module';
+import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { agentHandoffEntityToSummary } from '../utils/agent-handoff-mappers';
 import { enqueueAgentHandoff } from '../utils/agent-handoff-queue.utils';
 import { assertValidPreferredModel } from '../utils/preferred-model.utils';
@@ -71,6 +72,7 @@ export class AgentHandoffsService {
     private readonly agentProxy: ClientAgentProxyService,
     private readonly chatsProxy: ClientAgentChatsProxyService,
     @Optional() @InjectQueue(AGENSTRA_CONTROLLER_QUEUE_NAME) private readonly controllerQueue?: Queue,
+    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
   ) {}
 
   /** Other agents of the workspace (the controller only knows workspace agents by their stored credentials). */
@@ -179,6 +181,8 @@ export class AgentHandoffsService {
         });
       });
     }
+
+    this.notificationPublisher?.publishAgentHandoff('agent_handoff.created', saved);
 
     try {
       await enqueueAgentHandoff(this.controllerQueue, { handoffId: saved.id });
@@ -334,7 +338,11 @@ export class AgentHandoffsService {
       throw new ConflictException('This handoff has already been answered');
     }
 
-    return agentHandoffEntityToSummary({ ...handoff, ...patch });
+    const answered = { ...handoff, ...patch } as AgentHandoffEntity;
+
+    this.notificationPublisher?.publishAgentHandoff('agent_handoff.completed', answered);
+
+    return agentHandoffEntityToSummary(answered);
   }
 
   /**

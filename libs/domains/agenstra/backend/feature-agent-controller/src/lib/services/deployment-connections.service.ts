@@ -19,6 +19,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
@@ -29,6 +30,7 @@ import {
 } from '../dto/deployments/deployment-connection.dto';
 import { DeploymentConnectionEntity, type DeploymentConnectionSecrets } from '../entities/deployment-connection.entity';
 import { DeploymentWorkflowEntity } from '../entities/deployment-workflow.entity';
+import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import {
   normalizeDeploymentBaseUrl,
   sanitizeDeploymentProviderMessage,
@@ -82,6 +84,7 @@ export class DeploymentConnectionsService {
     private readonly clientsRepo: Repository<ClientEntity>,
     private readonly providers: DeploymentProviderRegistry,
     private readonly searchIndex: AgenstraSearchIndexService,
+    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
   ) {}
 
   toSummary(row: DeploymentConnectionEntity): DeploymentConnectionSummary {
@@ -206,6 +209,7 @@ export class DeploymentConnectionsService {
     const saved = await this.repo.save(row);
 
     void this.searchIndex.upsertSafe('deployment-connections', mapDeploymentConnectionToSearchDocument(saved));
+    this.publishConnection('connection.created', saved);
 
     return this.toSummary(saved);
   }
@@ -243,13 +247,13 @@ export class DeploymentConnectionsService {
     const saved = await this.repo.save(row);
 
     void this.searchIndex.upsertSafe('deployment-connections', mapDeploymentConnectionToSearchDocument(saved));
+    this.publishConnection('connection.updated', saved);
 
     return this.toSummary(saved);
   }
 
   async delete(id: string): Promise<void> {
-    await this.findEntityOrThrow(id);
-
+    const existing = await this.findEntityOrThrow(id);
     const used = await this.workflowsRepo.count({ where: { connectionId: id } });
 
     if (used > 0) {
@@ -263,6 +267,7 @@ export class DeploymentConnectionsService {
     }
 
     void this.searchIndex.deleteSafe('deployment-connections', id);
+    this.publishConnection('connection.deleted', existing);
   }
 
   /** Runs the provider connection test and persists the outcome (message sanitized, ≤ 512 chars). */
@@ -301,7 +306,25 @@ export class DeploymentConnectionsService {
     row.lastTestedAt = testedAt;
     void this.searchIndex.upsertSafe('deployment-connections', mapDeploymentConnectionToSearchDocument(row));
 
+    if (!ok) {
+      this.publishConnection('connection.test_failed', row);
+    }
+
     return { ok, ...(message ? { message } : {}), testedAt: testedAt.toISOString() };
+  }
+
+  /** Instance-wide connection event (no workspace); credentials, URLs, label and test message are never included. */
+  private publishConnection(
+    type: 'connection.created' | 'connection.updated' | 'connection.deleted' | 'connection.test_failed',
+    row: DeploymentConnectionEntity,
+  ): void {
+    this.notificationPublisher?.publishConnection(type, {
+      id: row.id,
+      kind: 'deployment',
+      provider: row.provider,
+      lastTestStatus: row.lastTestStatus ?? 'untested',
+      lastTestedAt: row.lastTestedAt ?? null,
+    });
   }
 
   /** Decrypted connection material for a provider adapter (never leaves the controller). */

@@ -395,6 +395,7 @@ export class ServicePlansController {
       nextAllowCustomerProviderSelection: allowCustomerProviderSelection,
       nextAllowedProviders: allowedProviders,
     });
+    this.notificationPublisher.publishServicePlan('service_plan.created', row);
 
     await this.catalogPriceViews.save(CatalogPriceTargetType.SERVICE_PLAN, row.id, dto.prices);
 
@@ -571,6 +572,8 @@ export class ServicePlansController {
       });
     }
 
+    this.notificationPublisher.publishServicePlan('service_plan.updated', row);
+
     // Before the migration is enqueued: it prices subscriptions with the new explicit currency prices.
     await this.catalogPriceViews.save(CatalogPriceTargetType.SERVICE_PLAN, id, dto.prices);
 
@@ -604,8 +607,7 @@ export class ServicePlansController {
   @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) {
-    await this.servicePlansRepository.findByIdOrThrow(id);
-
+    const plan = await this.servicePlansRepository.findByIdOrThrow(id);
     const subscriptionCount = await this.subscriptionsRepository.countByPlanId(id);
 
     if (subscriptionCount > 0) {
@@ -632,6 +634,7 @@ export class ServicePlansController {
       CatalogPriceTargetType.SERVICE_PLAN_METER,
       (meterLinks ?? []).map((link) => link.attachmentId),
     );
+    this.notificationPublisher.publishServicePlan('service_plan.deleted', { ...plan, id });
   }
 
   /** Explicit currency prices and effective price per relevant currency of the plans' customer prices. */

@@ -1,6 +1,7 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 
+import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import {
   AccountingAccountRole as R,
   AccountingAccountType,
@@ -37,6 +38,7 @@ export class AccountingClosingService {
     private readonly fiscalYears: AccountingFiscalYearService,
     private readonly charts: AccountingChartService,
     private readonly journal: AccountingJournalService,
+    @Optional() private readonly notifications?: BillingNotificationPublisher,
   ) {}
 
   /** Preview: balances and the mapping that would be used (unmapped accounts listed). */
@@ -212,7 +214,15 @@ export class AccountingClosingService {
       await this.fiscalYears.markClosed(manager, year.id, userId);
     });
 
-    return await this.fiscalYears.getYear(year.id);
+    const closed = await this.fiscalYears.getYear(year.id);
+
+    try {
+      this.notifications?.publishAccountingFiscalYear('accounting.fiscal_year.closed', closed);
+    } catch {
+      // Webhooks are best effort.
+    }
+
+    return closed;
   }
 
   /** Balance-sheet balances per account and tenant (the tenant is a posting dimension). */

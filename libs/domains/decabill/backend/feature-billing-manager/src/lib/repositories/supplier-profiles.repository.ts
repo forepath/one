@@ -26,6 +26,15 @@ export class SupplierProfilesRepository {
     return entity;
   }
 
+  /** Number of supplier profiles in the current tenant. */
+  async countAll(): Promise<number> {
+    const qb = this.repository.createQueryBuilder('supplier');
+
+    applySupplierTenantFilter(qb, 'supplier');
+
+    return await qb.getCount();
+  }
+
   async findAll(
     limit: number,
     offset: number,

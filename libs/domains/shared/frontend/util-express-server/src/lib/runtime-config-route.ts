@@ -4,6 +4,8 @@ import {
   fetchRuntimeConfigFromEnv,
 } from '@forepath/shared/frontend/util-runtime-config-server';
 
+import { markOtelRouteGroup } from './otel-route-group';
+
 export type RuntimeConfigRouteEnv = FetchRuntimeConfigEnv;
 
 export type RuntimeConfigRouteLogger = Pick<Console, 'error'>;
@@ -24,6 +26,8 @@ export function registerRuntimeConfigEndpoint(
   logger: RuntimeConfigRouteLogger = console,
 ): void {
   app.get('/config', async (_req, res) => {
+    markOtelRouteGroup(res, 'runtime_config');
+
     const result = await fetchRuntimeConfigFromEnv(env);
 
     if (result.kind === 'no_config') {

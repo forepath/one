@@ -65,22 +65,25 @@ Migration `UnifyBillingWebhookEventNames1793800000000` rewrites stored endpoint 
 
 ## Event catalog
 
-Events are published from the **billing** service after successful mutations.
+Events are published from the **billing** service after successful mutations. Changes made inside a database transaction (settlements, bank reconciliation, postings, fiscal year and period locks) publish only after the transaction committed; nothing is published when it rolls back.
 
 ### Billing and subscriptions
 
 - `invoice.created`, `invoice.issued`, `invoice.voided`
-- `invoice.paid`: the invoice became settled with cash involved (checkout or auto payment, admin payment, bank match, or issuance of a zero-balance invoice); payload includes `paidAt`. Partial payments only emit `payment.succeeded`.
+- `invoice.updated`, `invoice.deleted`: a manual invoice draft was edited or deleted (`updated` carries the invoice payload, `deleted` `id`, `subscriptionId`, `projectId`, `offerId`, `userId`, `status`)
+- `invoice.paid`: the invoice became settled with cash involved (checkout or auto payment, admin payment, bank match, processor sync, or issuance of a zero-balance invoice); payload includes `paidAt`. Partial payments only emit `payment.succeeded`.
 - `invoice.credited`: the invoice became settled by credit notes / customer credit without cash
-- `invoice.unpaid`: an admin reversed the payments (status back to issued / overdue)
+- `invoice.unpaid`: an admin reversed the payments or undid a bank match (status back to issued / overdue)
+- `invoice.sent`: an invoice or the credit note of a voided invoice was sent (`documentKind` `invoice` | `credit_note`, `channel` `email` | `letter` | `manual`, `sentAt`, `spoolJobId`, `supplementary`)
 - `invoice.overdue`: the due date passed with an open balance
 - `invoice.refunded`: money was paid back from a customer credit
 - `invoice.settlement_recorded`, `invoice.written_off`: settlement events
 - `credit_note.created`, `payment.refunded`
-- `dunning_notice.issued`, `dunning_case.paused`, `dunning_case.resumed`, `dunning_case.charges_waived`, `dunning_case.closed` (see [Dunning and collection](./dunning.md))
+- `dunning_notice.issued`, `dunning_notice.sent`, `dunning_case.paused`, `dunning_case.resumed`, `dunning_case.charges_waived`, `dunning_case.closed` (see [Dunning and collection](./dunning.md))
 - `collection_case.created`, `collection_case.submitted`, `collection_case.failed`, `collection_case.payout_recorded`, `collection_case.closed`
-- `offer.created`, `offer.updated`, `offer.archived`, `offer.revoked`, `offer.accepted`, `offer.declined`, `offer.expired`, `offer.line.fulfilled`, `offer.line.fulfillment_failed` (see [Offers](./offers.md))
+- `offer.created`, `offer.updated` (draft edited), `offer.deleted` (draft deleted; `offerId`, `offerNumber`), `offer.sent`, `offer.archived`, `offer.revoked`, `offer.accepted`, `offer.declined`, `offer.expired`, `offer.line.fulfilled`, `offer.line.fulfillment_failed` (see [Offers](./offers.md))
 - `article.created`, `article.updated`, `article.deleted`, `article.low_stock`, `inventory_movement.created`, `withdrawal_request.created`, `withdrawal_request.accepted`, `withdrawal_request.rejected`, `inventory_lending.created`, `inventory_lending.returned` (see [Inventory](./inventory.md))
+- `warehouse.created`, `warehouse.updated`, `warehouse.deleted`, `warehouse.compartment.created`, `warehouse.compartment.updated`, `warehouse.compartment.deleted`: storage locations (`id`, `code`, `warehouseId`, `isActive`; never names, descriptions or addresses)
 - `cost_center.created`, `cost_center.updated`, `cost_center.deleted`, `cost_center.budget.saved`, `cost_center.budget.deleted`, `cost_center.assignment.updated`, `cost_center.reallocation.booked`, `cost_center.reallocation.reversed`, `cost_center.allocation_key.created`, `cost_center.allocation_key.updated`, `cost_center.allocation_key.deleted`, `cost_center.allocation.booked` (manual and automatic runs), `cost_center.allocation.reversed`; scoped to the written tenant, internal controlling data (see [Cost accounting](./cost-accounting.md))
 - `invoice.tax_mode_applied` (non-domestic tax modes at issue time)
 - `payment.initiated`, `payment.succeeded`, `payment.failed`
@@ -93,6 +96,7 @@ Events are published from the **billing** service after successful mutations.
 - `supplier_profile.created`, `supplier_profile.updated`, `supplier_profile.deleted`
 - `supplier_profile.custom_data_added`, `supplier_profile.custom_data_updated`, `supplier_profile.custom_data_deleted`
 - `supplier_invoice.created`, `supplier_invoice.issued`, `supplier_invoice.voided`
+- `supplier_invoice.updated`, `supplier_invoice.deleted`: a supplier invoice draft was edited or deleted (`invoiceId`, `supplierId`)
 - `supplier_invoice.marked_paid`, `supplier_invoice.marked_unpaid`, `supplier_invoice.document_uploaded`
 - `datev.creditor_range_exhausted`
 - `supplier_creditor.allocated`
@@ -107,13 +111,19 @@ Events are published from the **billing** service after successful mutations.
 - `addon.meter_attached`, `addon.meter_updated`, `addon.meter_detached`
 - `service_type.meter_attached`, `service_type.meter_updated`, `service_type.meter_detached`
 - `service_type.allowed_providers_changed`, `service_plan.allowed_providers_changed` (see [Customer provider selection](./customer-provider-selection.md))
+- `service_type.created`, `service_type.updated`, `service_type.deleted`, `service_plan.created`, `service_plan.updated`, `service_plan.deleted`, `addon.created`, `addon.updated`, `addon.deleted`: catalog CRUD (see below)
+- `promotion.created`, `promotion.updated`, `promotion.deactivated` (the delete route deactivates), `promotion.redemption.created` (see [Promotions](./promotions.md))
+- `backorder.created`, `backorder.fulfilled`, `backorder.canceled` (see [Backorders](./backorders.md))
+- `dunning_level.updated`: the tenant dunning levels were replaced or reset (see [Dunning and collection](./dunning.md))
 - `service_plan.price_recalculated`, `subscription.price_changed` (see [Automatic price recalculation](./automatic-price-recalculation.md))
 - `subscription.service.renamed`, `subscription.service.started`, `subscription.service.stopped`, `subscription.service.restarted`, `subscription.service.suspended`, `subscription.service.unsuspended`, `subscription.service.removed` (see [Service details](./service-details.md))
 - `usage.recorded`, `usage.updated`, `usage.deleted` (high volume; no email)
 
 `subscription.period_charged` may include `meterCharges[]` (`meterId`, `attachmentType`, optional `addonId`, `aggregatedValue`, `effectiveIncludedUsage`, `billableValue`, charge amounts) with `currency` (the subscription currency, EUR by default). `subscription.created` with add-ons adds `addonsCurrency` for the add-on `periodPrice` values, and `subscription.price_changed` carries the subscription `currency`. Meter catalog and attachment events include `defaultIncludedUsage` / `includedUsage` where applicable. See [Usage meters](./usage-meters.md).
 
-Plans with `serviceTypeId: null` (billing-only, no deployment) do not emit `subscription.provisioned` / `provision_failed`; fulfillment is immediate and silent, same as other non-cloud providers. Plan catalog CRUD does not emit webhooks. Orders still emit `subscription.created`. See [Service Types and Plans](./service-types-and-plans.md#plans-without-a-service-type-null).
+Plans with `serviceTypeId: null` (billing-only, no deployment) do not emit `subscription.provisioned` / `provision_failed`; fulfillment is immediate and silent, same as other non-cloud providers. Orders still emit `subscription.created`.
+
+Catalog CRUD emits `service_type.*`, `service_plan.*` and `addon.created|updated|deleted`. Payloads carry metadata only: service types `id`, `key`, `name`, `isActive`; plans `id`, `name`, `serviceTypeId` (`null` for plans without a service type), `isActive`, `billingIntervalType`, `billInAdvance`; addons `id`, `key`, `name`, `implementationType`, `isActive`, `billingIntervalType`. Provider config, defaults, schemas, scripts and prices are never included; `*.deleted` may carry only the `id`. Creating a service type or plan still emits `*.allowed_providers_changed` (previous lists empty) in addition to `*.created`; consumers that only need one of them can ignore the other. `addon.created|updated|deleted` concern the catalog addon; `addon.activated|deactivated|...` concern an addon of a subscription. See [Service Types and Plans](./service-types-and-plans.md#plans-without-a-service-type-null).
 
 Addon payloads include subscription id/number, plan id/name, addon id/key/name, and status timestamps. Config snapshots and secrets are never included. See [Addons](./addons.md).
 
@@ -127,7 +137,7 @@ Admin instant cancel (like statutory withdrawal accept) emits `subscription.upda
 
 Payment success/failure payloads may include `mode` (`checkout` | `auto`). Auto-billing events are documented in [Auto-Billing](./auto-billing.md).
 `customer_trust.level_changed` only includes identifiers plus level and score metadata; it never includes billing-profile address fields or other PII.
-`customer_profile.created` / `updated` / `deleted` never include address, contact or tax fields. Fetch the profile through the API (`customer_profile:read`) when you need them. `customer_profile.updated` fires for customer self-service and admin edits. `customer_profile.custom_data_*` events include `profileId`, `userId`, and `key` only — custom data values are never included in webhook payloads.
+`customer_profile.created` / `updated` / `deleted` never include address, contact or tax fields. Fetch the profile through the API (`customer_profile:read`) when you need them. `customer_profile.updated` fires for customer self-service and admin edits, for billing currency changes (admin or customer; payload adds `changed: ["currency"]`) and when an admin marks the VAT ID as validated (`changed: ["vat_id_validated"]`). `customer_profile.custom_data_*` events include `profileId`, `userId`, and `key` only — custom data values are never included in webhook payloads.
 
 Dunning and collection payloads carry identifiers and amounts only, never addresses or the case file: `dunning_notice.issued` has `noticeId`, `noticeNumber`, `invoiceId`, `invoiceNumber`, `level`, `levelName`, `noticeDate`, `deadline`, `currency`, `principalDue`, `chargesOpen`, `totalDue`; `dunning_case.*` have `caseId`, `invoiceId`, `invoiceNumber`, `status`, `level`, `nextActionOn`, `pausedUntil`, `closeReason`, `collectionCaseId` (`charges_waived` adds `waived`); `collection_case.*` have `caseId`, `caseNumber`, `invoiceId`, `invoiceNumber`, `provider`, `status`, `outcome`, `currency`, `principalAmount`, `chargesAmount`, `recoveredAmount`, `commissionAmount`, `handedOverAt`, `closedAt` (`failed` adds `reason`, `payout_recorded` adds `amount` and `commission`). Excluding a customer from dunning emits `customer_profile.updated` with `userId` and `dunningBlocked`.
 
@@ -168,19 +178,49 @@ Ticket payloads include metadata only; full ticket body content is not included 
 
 **Comments:** Adding a comment publishes `ticket.comment.created`. There is no comment update/delete API, so no corresponding webhook events.
 
+Settlement-driven events from bank reconciliation and the processor sync (`payment.succeeded`, `invoice.paid`, `invoice.credited`, `invoice.unpaid`, `supplier_invoice.marked_paid`, `supplier_invoice.marked_unpaid`) add `source` (`bank_match` | `processor_sync`), `bankTransactionId` and `matchMode` (`manual` | `auto` | `rule`; `null` for an undone match). `payment.succeeded` from a bank match also carries `settlementId` and `amount`. Payment, admin and webhook paths keep publishing as before, so every change is published once.
+
+### Postal letters and spooler
+
+- `letter.submitted` (handed to the postal provider), `letter.sent`, `letter.delivered`, `letter.undeliverable`, `letter.action_required`, `letter.canceled`: one event per provider status (see [Postal delivery](./postal-delivery.md)). Payload: `letterId`, `provider`, `externalId`, `status`, `previousStatus`, `documentType`, `documentId`, `documentNumber`, `supplementary`, `pageCount`, `documentEffect` (`released` | `claimed` | `null`). The recipient address, country and the provider's reason are never included.
+- `spool_job.completed`, `spool_job.failed` (final failures only, after the last retry), `spool_job.canceled` (see [Spooler](./spooler.md)). Payload: `spoolJobId`, `kind`, `outputTarget`, `status`, `documentType`, `documentId`, `attempts`, `createdByUserId`, `finishedAt`; `failed` adds `errorCode` (`retries_exhausted` | `permanent_error` | `no_handler`). Title, payload, file name and error text are never included.
+
+Both are scoped to the tenant of the letter / job; `client_id` is the customer for letters and omitted for spool jobs.
+
+### Accounting
+
+Scoped to the tenant of the written record (records without a tenant, such as charts, fiscal years and VAT returns, use the tenant of the request); `client_id` is omitted. Payloads carry ids, numbers, dates, amounts, currencies and statuses only: never counterparty names, IBANs, purpose texts, booking descriptions, account or asset names, file names or error texts (see [Accounting](./accounting.md#webhooks)).
+
+- `accounting.journal_entry.posted`, `accounting.journal_entry.reversed`: manual bookings and reversals made in the console or API (automatic postings do not publish)
+- `accounting.posting_issue.created` (first failed attempt of a posting), `accounting.posting_issue.resolved` (an open issue was booked later)
+- `accounting.bank_import.completed`, `accounting.bank_import.failed`, `accounting.bank_import.rolled_back`
+- `accounting.bank_transaction.matched` (`matchMode` `manual` | `auto` | `rule`, `targets[]` of `{ type, id }` with `type` `invoice` | `supplier_invoice` | `account`, the ledger account number as `id`), `accounting.bank_transaction.unmatched`, `accounting.bank_transaction.ignored`
+- `accounting.financial_account.sync_failed`: the processor sync of a financial account failed (`errorCode: "processor_sync_failed"`)
+- `accounting.period.locked` (one event per period, also when a VAT return submission locks periods), `accounting.fiscal_year.opened`, `accounting.fiscal_year.closed`
+- `accounting.vat_return.computed`, `accounting.vat_return.submitted`, `accounting.vat_return.paid` (figures, filing reference and notes are never included)
+- `accounting.account.created`, `accounting.account.updated`, `accounting.account.deleted`, `accounting.chart.created`, `accounting.chart.accounts_imported` (`count` of created and updated accounts)
+- `accounting.fixed_asset.created`, `accounting.fixed_asset.disposed`, `accounting.depreciation.booked` (one event per depreciation run that booked anything: `through`, `assetCount`, `amount`, `currency`)
+
 ### Fleet
 
 Scoped to the written tenant, internal data (see [Vehicles and logbook](./vehicles.md#webhooks)):
 
 - `vehicle.created`, `vehicle.updated`, `vehicle.deleted`
 - `vehicle.trip.created`, `vehicle.trip.updated`, `vehicle.trip.voided`
-- `vehicle.fuel_entry.created`, `vehicle.fuel_entry.voided`
-- `vehicle.maintenance.due`, `vehicle.maintenance.overdue`, `vehicle.maintenance.completed`
-- `vehicle.licence_check.created`, `vehicle.licence_check.due`
+- `vehicle.fuel_entry.created`, `vehicle.fuel_entry.updated` (notes or supplier invoice link changed), `vehicle.fuel_entry.voided`
+- `vehicle.maintenance.created`, `vehicle.maintenance.updated`, `vehicle.maintenance.deleted` (maintenance plan items), `vehicle.maintenance.due`, `vehicle.maintenance.overdue`, `vehicle.maintenance.completed` (performed maintenance recorded), `vehicle.maintenance_record.deleted`
+- `vehicle.licence_check.created`, `vehicle.licence_check.due`, `vehicle.licence_check.overdue`, `vehicle.licence_check.deleted`
 - `vehicle.accident.created`, `vehicle.accident.updated`, `vehicle.accident.deleted`
 - `vehicle.attachment.created`, `vehicle.attachment.deleted`
 
+A manual odometer reading emits `vehicle.updated` with `changed: ["odometer"]`; attaching a GPX track emits `vehicle.trip.updated` with `changed: ["track"]`. Payloads carry ids, numbers, states, readings and amounts only; the driver appears as `driverUserId` (see [Breaking: thin payloads](#breaking-thin-payloads)).
+
 Due and overdue events are sent once per due date by the daily job `vehicle-reminders.coordinator` (`BILLING_VEHICLE_REMINDERS_CRON`, default `15 6 * * *` in `BILLING_ACCOUNTING_TIMEZONE`).
+
+### Settings and files
+
+- `setting.updated`, `setting.deleted`: a settings override was written or reset. Payload: `key`, `level` (`tenant` | `global`), `tenantId` (`null` for the override of all tenants), `isSecret`. The value is never included, also not for non-secret settings.
+- `file.created`: a document file was registered in the stored-file registry (generated or uploaded documents). Payload: `fileId`, `scope`, `tenantId`, `sha256`, `byteSize`. Storage key and file name are never included. Regenerating the content of an existing file does not emit the event.
 
 ### Search index
 
@@ -336,6 +376,162 @@ User email is never included.
 
 `datev_export.failed` uses the same shape with `status: "failed"` and a populated `errorMessage`.
 
+### `invoice.sent`
+
+```json
+{
+  "invoiceId": "invoice-uuid",
+  "invoiceNumber": "INV-2026-00042",
+  "userId": "customer-user-uuid",
+  "documentKind": "invoice",
+  "channel": "letter",
+  "sentAt": "2026-12-01T09:00:00.000Z",
+  "spoolJobId": "spool-job-uuid",
+  "supplementary": false
+}
+```
+
+`offer.sent` has `offerId`, `offerNumber`, `userId` and the same send fields; `dunning_notice.sent` has `noticeId`, `noticeNumber`, `invoiceId`, `level` and the send fields. Documents marked as sent outside Decabill use `channel: "manual"` and `spoolJobId: null`.
+
+### `invoice.paid` (bank match)
+
+```json
+{
+  "id": "invoice-uuid",
+  "userId": "customer-user-uuid",
+  "invoiceNumber": "INV-2026-00042",
+  "status": "paid",
+  "currency": "EUR",
+  "totalGross": 119,
+  "balanceDue": 0,
+  "paidAt": "2026-12-01T12:00:00.000Z",
+  "source": "bank_match",
+  "bankTransactionId": "bank-transaction-uuid",
+  "matchMode": "auto"
+}
+```
+
+Other invoice fields (`subscriptionId`, `issuedAt`, …) are as for every invoice event.
+
+### `letter.delivered`
+
+```json
+{
+  "tenantId": "default",
+  "letterId": "letter-uuid",
+  "provider": "pingen",
+  "externalId": "provider-letter-id",
+  "status": "delivered",
+  "previousStatus": "sent",
+  "documentType": "invoice",
+  "documentId": "invoice-uuid",
+  "documentNumber": "INV-2026-00042",
+  "supplementary": false,
+  "pageCount": 3,
+  "documentEffect": null
+}
+```
+
+### `spool_job.failed`
+
+```json
+{
+  "tenantId": "default",
+  "spoolJobId": "spool-job-uuid",
+  "kind": "document.send",
+  "outputTarget": "postal",
+  "status": "failed",
+  "documentType": "invoice",
+  "documentId": "invoice-uuid",
+  "attempts": 3,
+  "createdByUserId": "admin-user-uuid",
+  "finishedAt": "2026-12-01T09:05:00.000Z",
+  "errorCode": "retries_exhausted"
+}
+```
+
+### `accounting.journal_entry.posted`
+
+```json
+{
+  "tenantId": "default",
+  "entryId": "entry-uuid",
+  "entryNumber": 1042,
+  "fiscalYearId": "fiscal-year-uuid",
+  "periodId": "period-uuid",
+  "postingDate": "2026-12-01",
+  "documentDate": "2026-12-01",
+  "documentNumber": "RE-77",
+  "kind": "manual",
+  "sourceType": "manual",
+  "currency": "EUR",
+  "total": 250,
+  "reversalOfEntryId": null,
+  "createdByUserId": "admin-user-uuid"
+}
+```
+
+`accounting.journal_entry.reversed` describes the reversal entry (`reversalOfEntryId` is the reversed entry).
+
+### `accounting.bank_transaction.matched`
+
+```json
+{
+  "tenantId": "default",
+  "transactionId": "bank-transaction-uuid",
+  "financialAccountId": "financial-account-uuid",
+  "importId": "import-uuid",
+  "bookingDate": "2026-12-01",
+  "valueDate": "2026-12-01",
+  "amount": 119,
+  "currency": "EUR",
+  "matchStatus": "matched",
+  "matchMode": "manual",
+  "targets": [{ "type": "invoice", "id": "invoice-uuid" }],
+  "journalEntryId": null,
+  "userId": "admin-user-uuid"
+}
+```
+
+### `accounting.bank_import.completed`
+
+```json
+{
+  "tenantId": "default",
+  "importId": "import-uuid",
+  "financialAccountId": "financial-account-uuid",
+  "format": "camt.053",
+  "status": "completed",
+  "statementCount": 1,
+  "transactionCount": 42,
+  "duplicateCount": 0,
+  "matchedCount": 30,
+  "uploadedByUserId": "admin-user-uuid",
+  "completedAt": "2026-12-01T09:00:00.000Z"
+}
+```
+
+### `accounting.vat_return.submitted`
+
+```json
+{
+  "vatReturnId": "vat-return-uuid",
+  "definitionKey": "DE-USTVA",
+  "periodStart": "2026-11-01",
+  "periodEnd": "2026-11-30",
+  "status": "submitted",
+  "vatBasis": "invoice",
+  "currency": "EUR",
+  "resultAmount": 1520.4,
+  "functionalResultAmount": null,
+  "computedAt": "2026-12-05T08:00:00.000Z",
+  "submittedAt": "2026-12-05T08:10:00.000Z",
+  "paymentEntryId": null
+}
+```
+
+Other accounting payloads: `posting_issue.*` (`issueId`, `sourceType`, `sourceId`, `sourceEvent`, `attempts`, `resolvedAt`), `period.locked` (`periodId`, `fiscalYearId`, `periodIndex`, `startDate`, `endDate`, `status`, `lockedAt`, `lockedByUserId`), `fiscal_year.*` (`fiscalYearId`, `name`, `startDate`, `endDate`, `chartId`, `status`, `closedAt`, `closedByUserId`), `account.*` (`accountId`, `chartId`, `number`, `type`, `role`, `isActive`, `isAutomatic`), `chart.*` (`chartId`, `code`, `country`, `templateKey`, `accountLength`, plus `count`), `fixed_asset.*` (`assetId`, `assetNumber`, acquisition, depreciation and disposal figures, `status`, `supplierInvoiceId`), `financial_account.sync_failed` (`financialAccountId`, `kind`, `processor`, `currency`, `lastSyncedAt`, `errorCode`).
+
 ### `datev.debtor_range_exhausted`
 
 ```json
@@ -348,9 +544,181 @@ User email is never included.
 }
 ```
 
+### `service_plan.created`
+
+```json
+{
+  "id": "6f1b0c7e-3f4a-4b8e-9c1d-2a3b4c5d6e7f",
+  "name": "Cloud S",
+  "serviceTypeId": "1c9e3d55-4b9a-4f2e-8a3b-7d6c5b4a3f21",
+  "isActive": true,
+  "billingIntervalType": "month",
+  "billInAdvance": true
+}
+```
+
+### `promotion.redemption.created`
+
+```json
+{
+  "promotionId": "0b5c4d3e-2f1a-4b9c-8d7e-6f5a4b3c2d1e",
+  "redemptionId": "9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d",
+  "subscriptionId": "3d2c1b0a-9f8e-4d7c-8b6a-5f4e3d2c1b0a",
+  "code": "SPRING26",
+  "userId": "7e6d5c4b-3a2f-4e1d-9c8b-7a6f5e4d3c2b",
+  "currency": "EUR"
+}
+```
+
+`promotion.created|updated|deactivated` carry `id`, `code`, `isActive`, `advantageType`, `redeemableFrom`, `redeemableTo`, `maxTotalRedemptions`, `maxPerUserRedemptions`, `applicablePlanIds` and `subscriptionEligibility` (never the description or the advantage configuration).
+
+### `backorder.fulfilled`
+
+```json
+{
+  "backorderId": "5e4d3c2b-1a0f-4e9d-8c7b-6a5f4e3d2c1b",
+  "userId": "7e6d5c4b-3a2f-4e1d-9c8b-7a6f5e4d3c2b",
+  "serviceTypeId": "1c9e3d55-4b9a-4f2e-8a3b-7d6c5b4a3f21",
+  "planId": "6f1b0c7e-3f4a-4b8e-9c1d-2a3b4c5d6e7f",
+  "status": "fulfilled",
+  "subscriptionId": "3d2c1b0a-9f8e-4d7c-8b6a-5f4e3d2c1b0a"
+}
+```
+
+`subscriptionId` is set on `backorder.fulfilled` only. The requested configuration, provider errors and failure reasons are never included.
+
+### `dunning_level.updated`
+
+```json
+{
+  "reset": false,
+  "defaults": false,
+  "levels": [
+    { "level": 1, "daysAfterPrevious": 7, "paymentDeadlineDays": 10, "costReimbursement": 0 },
+    { "level": 2, "daysAfterPrevious": 10, "paymentDeadlineDays": 7, "costReimbursement": 2.5 }
+  ]
+}
+```
+
+One event per replace or reset (`reset: true`, `defaults: true` with the built-in levels). Level names and notice texts are never included.
+
+### `setting.updated`
+
+```json
+{
+  "tenantId": "default",
+  "key": "BILLING_DUNNING_ENABLED",
+  "level": "tenant",
+  "isSecret": false
+}
+```
+
+### `file.created`
+
+```json
+{
+  "tenantId": "default",
+  "fileId": "2b1a0f9e-8d7c-4b6a-9f5e-4d3c2b1a0f9e",
+  "scope": "invoices",
+  "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+  "byteSize": 48213
+}
+```
+
+### `vehicle.trip.created`
+
+```json
+{
+  "tenantId": "default",
+  "trip": {
+    "id": "8c7b6a5f-4e3d-4c2b-9a1f-0e9d8c7b6a5f",
+    "vehicleId": "4d3c2b1a-0f9e-4d8c-8b7a-6f5e4d3c2b1a",
+    "vehicleNumber": "FZ-0003",
+    "sequence": 412,
+    "tripType": "business",
+    "status": "complete",
+    "source": "manual",
+    "driverUserId": "7e6d5c4b-3a2f-4e1d-9c8b-7a6f5e4d3c2b",
+    "startedAt": "2026-12-04T07:30:00.000Z",
+    "endedAt": "2026-12-04T08:15:00.000Z",
+    "durationMinutes": 45,
+    "startOdometerKm": 48210,
+    "endOdometerKm": 48262,
+    "distanceKm": 52,
+    "projectId": null,
+    "billable": false,
+    "invoiceId": null,
+    "billedAt": null,
+    "trackPointCount": 0,
+    "revision": 1,
+    "locked": false,
+    "voidedAt": null,
+    "missingFields": [],
+    "createdAt": "2026-12-04T08:20:00.000Z",
+    "updatedAt": "2026-12-04T08:20:00.000Z"
+  }
+}
+```
+
+### `inventory_lending.created`
+
+```json
+{
+  "id": "1f0e9d8c-7b6a-4f5e-8d3c-2b1a0f9e8d7c",
+  "status": "open",
+  "overdue": false,
+  "documentNumber": "LS-2026-0042",
+  "articleId": "0e9d8c7b-6a5f-4e4d-9c2b-1a0f9e8d7c6b",
+  "quantity": 1,
+  "returnedQuantity": 0,
+  "outstandingQuantity": 1,
+  "borrowerUserId": "7e6d5c4b-3a2f-4e1d-9c8b-7a6f5e4d3c2b",
+  "borrowerKind": "staff",
+  "sourceCompartmentId": "6b5a4f3e-2d1c-4b0a-9f8e-7d6c5b4a3f2e",
+  "dueDate": "2026-12-31",
+  "movementIds": ["5a4f3e2d-1c0b-4a9f-8e7d-6c5b4a3f2e1d"],
+  "createdAt": "2026-12-05T09:00:00.000Z",
+  "returnedAt": null
+}
+```
+
+`borrowerUserId` is `null` for borrowers without an account.
+
+## Breaking: thin payloads
+
+Fleet and inventory events used to carry the full API representation. They now carry ids, numbers, states, quantities, readings and amounts only; persons appear as user ids. Fetch the record through the API when you need more. Removed fields:
+
+| Event                                                    | Removed fields                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `vehicle.created`, `vehicle.updated`                     | `licensePlate`, `vin`, `vinCheckDigitValid`, `make`, `model`, `variant`, `color`, `modelYear`, `firstRegistrationOn`, technical data (`tankCapacityL`, `batteryCapacityKwh`, `seats`, `grossWeightKg`, `co2GKm`), `listPriceGross`, `currency`, `acquiredOn`, `disposedOn`, `initialOdometerKm`, `defaultDriverName`, `fixedAssetNumber`, `inventoryWarehouseCode`, `insurer`, `insurancePolicyNumber`, `expenseAccountNumber`, `costCenterNumber`, `notes`, to-do counters, `tenantId` inside `vehicle` (still on the envelope payload) |
+| `vehicle.deleted`                                        | `licensePlate`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `vehicle.trip.*`                                         | `licensePlate`, `driverName`, `startAddress`, `startLat`, `startLon`, `endAddress`, `endLat`, `endLon`, `waypoints`, `route`, `purpose`, `businessPartner`, `notes`, `projectName`, `invoiceNumber`, `billedAmountNet`, `trackDistanceKm`, `editableUntil`, `voidReason`, `odometerGapKm`                                                                                                                                                                                                                                                |
+| `vehicle.fuel_entry.*`                                   | `licensePlate`, `station`, `address`, `lat`, `lon`, `driverName`, `supplierInvoiceNumber`, `consumptionPer100Km`, `notes`, `voidReason`, `attachmentCount`                                                                                                                                                                                                                                                                                                                                                                               |
+| `vehicle.maintenance.due`, `vehicle.maintenance.overdue` | `title`, `licensePlate`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `vehicle.maintenance.completed`                          | `licensePlate`, `title`, `workshop`, `result`, `supplierInvoiceNumber`, `notes`, `attachmentCount`                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `vehicle.licence_check.created`                          | `driverName`, `driverKey`, `licenceNumber`, `licenceClasses`, `issuingCountry`, `notes`                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `vehicle.licence_check.due`                              | `driverName`, `driverKey`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `vehicle.accident.created`, `vehicle.accident.updated`   | `licensePlate`, `address`, `lat`, `lon`, `driverName`, `tripSequence`, `description`, `circumstances`, `conditions`, `odometerKm`, `injuriesDescription`, `policeReportNumber`, `policeStation`, `otherParties`, `witnesses`, `damageDescription`, `insurer`, `insuranceClaimNumber`, `notes`, `attachments` (replaced by `attachmentCount`)                                                                                                                                                                                             |
+| `vehicle.attachment.*`                                   | `fileName`, `caption`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `article.created`, `article.updated`                     | `description`, `manufacturer`, `manufacturerPartNumber`, `supplierArticleNumber`, `purchasePriceNet`, `salesPriceNet`, `averageCost`, weights and dimensions, `hsCode`, `countryOfOrigin`, `locationCount`, `requestedQuantity`                                                                                                                                                                                                                                                                                                          |
+| `inventory_movement.created`                             | `articleName`, `source` and `target` (replaced by `sourceCompartmentId` / `targetCompartmentId`), `reference`, `note`, `serialNumbers` (replaced by `serialNumberCount`), `lending` (borrower name and kind), `performedByEmail`                                                                                                                                                                                                                                                                                                         |
+| `inventory_lending.*`                                    | `article` (replaced by `articleId`), `borrower` (replaced by `borrowerUserId` / `borrowerKind`; name, email and customer number removed), `source` (replaced by `sourceCompartmentId`), `note`, `outstandingSerialNumbers`                                                                                                                                                                                                                                                                                                               |
+| `withdrawal_request.*`                                   | `article` (replaced by `articleId`), `sourceLabel`, `availableQuantity`, `customerEmail`, `decisionNote`                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+
 ## GET endpoints
 
-Endpoints that use `GET` receive the event as query parameters. They cannot subscribe to events that carry personal or financial data: `user.*`, `ticket.created|updated|deleted`, `ticket.comment.created`, `payment.initiated|succeeded|failed`, `invoice.created|issued|voided|paid` and `subscription.created|updated|canceled`.
+Endpoints that use `GET` receive the event as query parameters. They cannot subscribe to events that carry personal, customer, supplier or financial data, or user content:
+
+- Identity and projects: `user.*`, `project.*`, `milestone.*`, `time_entry.*`, `ticket.created|updated|deleted`, `ticket.comment.created`, `attachment.*`
+- Customers and suppliers: `customer_profile.*`, `customer_trust.level_changed`, `vat_id.*`, `supplier_profile.*`, `supplier_invoice.*`
+- Billing: `invoice.*`, `credit_note.created`, `dunning_notice.*`, `dunning_case.*`, `collection_case.*`, `payment.*`, `payment_method.attached`, `auto_billing.*`, `offer.*`, `promotion.redemption.created`, `backorder.*`
+- Subscriptions: `subscription.created|updated|canceled|cancel_scheduled|resumed|period_charged|price_changed`
+- Accounting: `accounting.*`
+- Letters and spooler: `letter.*`, `spool_job.*` (document numbers and user ids)
+- Fleet and inventory: `vehicle.trip.*`, `vehicle.fuel_entry.*`, `vehicle.accident.*`, `vehicle.licence_check.*`, `inventory_lending.*`, `inventory_movement.created`, `withdrawal_request.*`
+- Settings: `setting.*`
+
+The migration `RemoveSensitiveEventsFromGetWebhooks1796240000000` removed these event types from existing `GET` endpoints. An endpoint left without events is disabled with a `disabledReason` (an empty subscription list never means "all events"); switch it to `POST` and choose the events again.
 
 ## Delivery and retries
 

@@ -262,7 +262,7 @@ describe('OfferArchiveService finalize and send', () => {
     { assertConfigured: jest.fn(), getConfig: jest.fn(() => ({ name: 'Issuer' })) } as never,
     offerPdfService as never,
     billingEmailPublisher as never,
-    { publishOffer: jest.fn() } as never,
+    { publishOffer: jest.fn(), publishOfferSent: jest.fn() } as never,
     searchIndex as never,
     auditLog as never,
     new BillingDocumentTermsConfigService(),

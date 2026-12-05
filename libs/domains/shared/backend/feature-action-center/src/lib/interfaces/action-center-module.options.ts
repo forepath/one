@@ -13,4 +13,20 @@ export interface ActionCenterModuleOptions {
    * (POST/PUT/PATCH/DELETE). Default `true`.
    */
   trackHttpMutations?: boolean;
+  /**
+   * Opt-in OpenTelemetry gauge of open action center groups (see `ActionCenterMetricsCollector`).
+   * Only collected when OTEL is enabled and the process serves the HTTP API.
+   */
+  metrics?: ActionCenterMetricsOptions;
+}
+
+export interface ActionCenterMetricsOptions {
+  /** Product meter, e.g. `forepath.decabill`. */
+  meterName: string;
+  /** Gauge name, e.g. `decabill.action_center.items`. */
+  gaugeName: string;
+  /** Scopes to collect (Decabill: configured tenants, Agenstra: the instance scope). */
+  listScopes: () => readonly string[];
+  /** Adds `tenant_id` (= scope key) to every series; only for tenant-scoped products. Default `false`. */
+  tenantScoped?: boolean;
 }

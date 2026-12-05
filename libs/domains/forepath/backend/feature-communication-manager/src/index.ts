@@ -10,3 +10,4 @@ export * from './lib/services/chatwoot-api.service';
 export * from './lib/services/contact-request.service';
 export * from './lib/services/vulnerability-report.service';
 export * from './lib/services/content-report.service';
+export * from './lib/utils/captcha-rejection.utils';

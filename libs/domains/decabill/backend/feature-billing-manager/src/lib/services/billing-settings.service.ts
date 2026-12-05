@@ -18,6 +18,7 @@ import {
   BOOKS_CURRENCY_RELEVANT_SETTINGS,
 } from '../accounting/services/accounting-books-currency.service';
 import { BILLING_SETTINGS, BILLING_SETTINGS_CATEGORIES } from '../constants/billing-settings.catalog';
+import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { BillingSettingsOverridesRepository } from '../repositories/billing-settings-overrides.repository';
 import { resolveAdminViewTenant } from '../utils/admin-view-tenant.util';
 import { getRequiredTenantId } from '../utils/tenant-query.utils';
@@ -47,6 +48,7 @@ export class BillingSettingsService implements OnModuleInit, OnModuleDestroy {
     private readonly tenants: BillingTenantService,
     /** Cross-tenant check: tenants sharing the books keep one functional currency. */
     @Optional() private readonly booksCurrency?: AccountingBooksCurrencyService,
+    @Optional() private readonly notifications?: BillingNotificationPublisher,
   ) {
     this.manager = new SettingsOverridesManager(repository, BILLING_SETTINGS);
   }
@@ -94,9 +96,13 @@ export class BillingSettingsService implements OnModuleInit, OnModuleDestroy {
       });
     }
 
-    return await this.manager.upsert(target.level, settingKey, value, target.tenantId, updatedByUserId, {
+    const view = await this.manager.upsert(target.level, settingKey, value, target.tenantId, updatedByUserId, {
       revealInherited: this.canManageGlobal(),
     });
+
+    this.publishSettingChange('setting.updated', view, target);
+
+    return view;
   }
 
   async reset(settingKey: string, level: SettingsLevel | undefined, viewTenantId: string | undefined) {
@@ -111,8 +117,26 @@ export class BillingSettingsService implements OnModuleInit, OnModuleDestroy {
       });
     }
 
-    return await this.manager.reset(target.level, settingKey, target.tenantId, {
+    const view = await this.manager.reset(target.level, settingKey, target.tenantId, {
       revealInherited: this.canManageGlobal(),
+    });
+
+    this.publishSettingChange('setting.deleted', view, target);
+
+    return view;
+  }
+
+  /** Webhook of an override change: key, level, tenant and whether the setting is secret; never the value. */
+  private publishSettingChange(
+    type: 'setting.updated' | 'setting.deleted',
+    view: SettingStateView,
+    target: ResolvedSettingsTarget,
+  ): void {
+    this.notifications?.publishSetting(type, {
+      key: view.key,
+      level: target.level,
+      tenantId: target.tenantId ?? null,
+      isSecret: view.sensitive === true,
     });
   }
 

@@ -236,9 +236,12 @@
                   [checkId]="'app-scope-' + scopeItem.scope"
                   [checked]="isScopeSelected(scopeItem.scope)"
                   (checkedChange)="toggleScope(scopeItem.scope, $event)"
-                  [label]="scopeItem.scope"
+                  [label]="scopeItem.title"
+                  [hint]="scopeItem.description"
                   [disabled]="saving()"
-                />
+                >
+                  <code class="d-block small text-body-secondary">{{ scopeItem.scope }}</code>
+                </fpc-form-check>
               } @empty {
                 <p class="form-text mb-0" i18n="@@featureScopePicker-noMatches">No scopes match your search</p>
               }

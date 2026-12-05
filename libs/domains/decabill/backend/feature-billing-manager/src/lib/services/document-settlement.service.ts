@@ -1,3 +1,4 @@
+import { runWithTenantId } from '@forepath/shared/backend/util-http-context';
 import { BadRequestException, Inject, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 
@@ -7,6 +8,11 @@ import { SettlementDocumentType, SettlementSource, SettlementType } from '../con
 import { DocumentSettlementEntity } from '../entities/document-settlement.entity';
 import { InvoiceEntity } from '../entities/invoice.entity';
 import { SupplierInvoiceEntity } from '../entities/supplier-invoice.entity';
+import {
+  BillingNotificationPublisher,
+  type SettlementNotificationContext,
+} from '../notifications/billing-notification.publisher';
+import { publishAfterCommit } from '../notifications/publish-after-commit';
 import { deriveSettlementState, roundMoney } from '../utils/settlement-state.util';
 
 import { INVOICE_SETTLEMENT_LISTENER, type InvoiceSettlementListener } from './invoice-settlement-listener.port';
@@ -30,6 +36,13 @@ export interface ApplySettlementInput {
   reversesSettlementId?: string | null;
   note?: string | null;
   createdByUserId?: string | null;
+  /**
+   * Opt-in webhooks for callers that do not publish themselves (bank reconciliation, processor sync): payments and
+   * status changes of the document (`payment.succeeded`, `invoice.paid` / `credited` / `unpaid`,
+   * `supplier_invoice.marked_paid` / `marked_unpaid`) are published after commit with this context. `tenantId` is the
+   * document's tenant (global views may write another tenant's documents).
+   */
+  webhook?: SettlementNotificationContext & { tenantId?: string | null };
 }
 
 export type SettledDocument = InvoiceEntity | SupplierInvoiceEntity;
@@ -65,6 +78,7 @@ export class DocumentSettlementService {
     private readonly dataSource: DataSource,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
     @Optional() @Inject(INVOICE_SETTLEMENT_LISTENER) private readonly listener?: InvoiceSettlementListener,
+    @Optional() private readonly notifications?: BillingNotificationPublisher,
   ) {}
 
   /** Applies a settlement (own transaction unless a manager is passed). */
@@ -286,6 +300,10 @@ export class DocumentSettlementService {
       }
     }
 
+    if (input.webhook && options.notify !== false) {
+      this.publishStatusChange(input, settlement, document, previousStatus, manager);
+    }
+
     return {
       settlement,
       created: true,
@@ -293,6 +311,70 @@ export class DocumentSettlementService {
       previousStatus,
       becameSettled: !SETTLED_STATUSES.includes(previousStatus) && SETTLED_STATUSES.includes(document.status),
     };
+  }
+
+  /**
+   * Webhooks of a settlement applied for an opt-in caller (`input.webhook`), sent after commit. Customer invoices:
+   * `payment.succeeded` for every payment received (partial or full), `invoice.paid` / `invoice.credited` when the
+   * invoice became settled (with or without cash), `invoice.unpaid` when a settled invoice opened again. Supplier invoices:
+   * `supplier_invoice.marked_paid` / `marked_unpaid` on the same transitions.
+   */
+  private publishStatusChange(
+    input: ApplySettlementInput,
+    settlement: DocumentSettlementEntity,
+    document: SettledDocument,
+    previousStatus: InvoiceStatus,
+    manager: EntityManager,
+  ): void {
+    const publisher = this.notifications;
+    const webhook = input.webhook;
+
+    if (!publisher || !webhook) {
+      return;
+    }
+
+    const { tenantId, ...context } = webhook;
+    const wasSettled = SETTLED_STATUSES.includes(previousStatus);
+    const isSettled = SETTLED_STATUSES.includes(document.status);
+    const snapshot = { ...document } as SettledDocument;
+    const publish = (fn: () => void) =>
+      publishAfterCommit(manager, () => (tenantId ? runWithTenantId(tenantId, fn) : fn()));
+
+    if (input.documentType === SettlementDocumentType.SUPPLIER_INVOICE) {
+      const supplierInvoice = snapshot as SupplierInvoiceEntity;
+      const ids = { invoiceId: supplierInvoice.id, supplierId: supplierInvoice.supplierId };
+
+      if (!wasSettled && document.status === InvoiceStatus.PAID) {
+        publish(() => publisher.publishSupplierInvoicePaid(ids, context));
+      } else if (wasSettled && !isSettled) {
+        publish(() => publisher.publishSupplierInvoiceUnpaid(ids, context));
+      }
+
+      return;
+    }
+
+    const invoice = snapshot as InvoiceEntity;
+
+    // Cash received (not the reversal of a refund): like processor payments, every payment emits `payment.succeeded`.
+    if (settlement.type === SettlementType.PAYMENT && !input.reversesSettlementId) {
+      publish(() =>
+        publisher.publishPayment('payment.succeeded', invoice, {
+          source: context.source,
+          bankTransactionId: context.bankTransactionId ?? null,
+          matchMode: context.matchMode ?? null,
+          settlementId: settlement.id,
+          amount: Number(settlement.amount),
+        }),
+      );
+    }
+
+    if (!wasSettled && document.status === InvoiceStatus.PAID) {
+      publish(() => publisher.publishInvoice('invoice.paid', invoice, context));
+    } else if (!wasSettled && document.status === InvoiceStatus.CREDITED) {
+      publish(() => publisher.publishInvoice('invoice.credited', invoice, context));
+    } else if (wasSettled && !isSettled) {
+      publish(() => publisher.publishInvoice('invoice.unpaid', invoice, context));
+    }
   }
 
   private async refreshState(

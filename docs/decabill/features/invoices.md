@@ -228,6 +228,10 @@ See **[Projects](./projects.md)** for KPIs, reassignment rules, and minimum bill
 
 Full schemas: [Billing Manager OpenAPI](/spec/billing-manager/openapi.yaml).
 
+## Webhooks
+
+Sending an invoice or the credit note of a voided invoice (email, letter or marked as sent) publishes `invoice.sent` with `documentKind`, `channel`, `sentAt`, `spoolJobId` and `supplementary`. Bank reconciliation and the processor sync publish `payment.succeeded`, `invoice.paid` / `invoice.credited` and `invoice.unpaid` (undone match) with `source`, `bankTransactionId` and `matchMode`. See [Webhooks](./webhooks.md).
+
 ## Related documentation
 
 - **[Payment Processing](./payment-processing.md)** Stripe checkout and webhooks

@@ -122,3 +122,17 @@ export function readActionCenterInterval(setting: IntervalSetting, env: NodeJS.P
 
   return Math.min(setting.maxMs, Math.max(setting.minMs, parsed));
 }
+
+/** Env: seconds between two action center metrics collections (`ActionCenterMetricsCollector`). */
+export const ACTION_CENTER_METRICS_INTERVAL_ENV = 'OTEL_ACTION_CENTER_INTERVAL_SECONDS';
+
+export const ACTION_CENTER_METRICS_INTERVAL_DEFAULT_SECONDS = 300;
+
+/** Reads {@link ACTION_CENTER_METRICS_INTERVAL_ENV} in milliseconds, clamped to 30 s .. 24 h; invalid → default. */
+export function readActionCenterMetricsIntervalMs(env: NodeJS.ProcessEnv = process.env): number {
+  const raw = env[ACTION_CENTER_METRICS_INTERVAL_ENV]?.trim();
+  const parsed = raw ? Number.parseInt(raw, 10) : Number.NaN;
+  const seconds = Number.isFinite(parsed) && parsed > 0 ? parsed : ACTION_CENTER_METRICS_INTERVAL_DEFAULT_SECONDS;
+
+  return Math.min(86_400, Math.max(30, seconds)) * 1000;
+}

@@ -58,6 +58,7 @@ If the configured range is exhausted, allocation fails and emits webhook `datev.
 
 - Treat `TENANTS_SHARED_NUMBERS` as **deploy-time** configuration. Switching after production data exists can break uniqueness assumptions.
 - Enabling shared mode requires that no duplicate invoice or debtor numbers already exist across tenants (the shared-number migration fails loudly on duplicate debtors).
+- Numbers are always allocated by the server; no API (and no PAT scope) sets or resets a counter. The DATEV debtor and creditor ranges are settings (`BILLING_DATEV_*_ACCOUNT_START` / `_END`, admin role, PAT scope `settings:admin`).
 - Reserved hostnames and other global identifiers are unrelated; see multi-tenancy docs for tenant isolation of catalog and user data.
 
 ## Related

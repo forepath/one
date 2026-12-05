@@ -49,6 +49,9 @@ export class VehicleLicenceCheckEntity {
   @Column({ type: 'timestamptz', name: 'notified_due_at', nullable: true })
   notifiedDueAt!: Date | null;
 
+  @Column({ type: 'timestamptz', name: 'notified_overdue_at', nullable: true })
+  notifiedOverdueAt!: Date | null;
+
   @Column({ type: 'text', nullable: true })
   notes!: string | null;
 

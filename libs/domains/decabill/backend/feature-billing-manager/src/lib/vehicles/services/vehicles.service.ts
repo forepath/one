@@ -4,6 +4,7 @@ import { DataSource, type EntityManager } from 'typeorm';
 
 import { CostCenterAssignmentTarget } from '../../cost-centers/constants/cost-center.constants';
 import { InventoryNumberSequencesRepository } from '../../inventory/repositories/inventory-number-sequences.repository';
+import { toVehicleWebhookPayload } from '../../notifications/billing-notification.payloads';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { VehicleStatus } from '../constants/vehicle.constants';
 import type {
@@ -221,7 +222,9 @@ export class VehiclesService {
     });
     const response = (await this.mapMany([saved]))[0];
 
-    publishVehicleEvent(this.publisher, tenantId, 'vehicle.created', { vehicle: response });
+    publishVehicleEvent(this.publisher, tenantId, 'vehicle.created', {
+      vehicle: toVehicleWebhookPayload(response),
+    });
 
     return response;
   }
@@ -283,7 +286,9 @@ export class VehiclesService {
     });
     const response = (await this.mapMany([saved]))[0];
 
-    publishVehicleEvent(this.publisher, tenantId, 'vehicle.updated', { vehicle: response });
+    publishVehicleEvent(this.publisher, tenantId, 'vehicle.updated', {
+      vehicle: toVehicleWebhookPayload(response),
+    });
 
     return response;
   }
@@ -317,7 +322,7 @@ export class VehiclesService {
     });
 
     publishVehicleEvent(this.publisher, tenantId, 'vehicle.deleted', {
-      vehicle: { id, vehicleNumber: vehicle.vehicleNumber, licensePlate: vehicle.licensePlate },
+      vehicle: { id, vehicleNumber: vehicle.vehicleNumber },
     });
   }
 
@@ -348,7 +353,14 @@ export class VehiclesService {
 
     await this.recordOdometer(this.dataSource.manager, id, odometerKm, readAt ? new Date(readAt) : new Date());
 
-    return await this.get({ tenantFilter: tenantId, requestTenantId: tenantId, global: false }, id);
+    const response = await this.get({ tenantFilter: tenantId, requestTenantId: tenantId, global: false }, id);
+
+    publishVehicleEvent(this.publisher, tenantId, 'vehicle.updated', {
+      vehicle: toVehicleWebhookPayload(response),
+      changed: ['odometer'],
+    });
+
+    return response;
   }
 
   async summary(scope: VehicleViewScope): Promise<VehicleSummaryResponseDto> {
@@ -392,6 +404,18 @@ export class VehiclesService {
       kmThisMonth: row.km_this_month,
       unbilledTravelTrips: row.unbilled_travel,
     };
+  }
+
+  /** Vehicles per status in the scope (one query; OTEL gauges). */
+  async countByStatus(scope: VehicleViewScope): Promise<Record<string, number>> {
+    const params: unknown[] = [];
+    const v = tenantCondition(scope, 'v', params);
+    const rows: Array<{ status: string; count: number }> = await this.dataSource.query(
+      `SELECT v.status, COUNT(*)::int AS count FROM billing_vehicles v WHERE ${v} GROUP BY v.status`,
+      params,
+    );
+
+    return Object.fromEntries(rows.map((row) => [row.status, Number(row.count)]));
   }
 
   /** Drivers (with trips in the last 12 months or a check) whose next licence check is due or overdue. */

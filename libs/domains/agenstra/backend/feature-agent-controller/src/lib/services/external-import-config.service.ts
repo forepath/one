@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
@@ -8,6 +8,7 @@ import { UpdateExternalImportConfigDto } from '../dto/context-import/update-exte
 import { ExternalImportConfigEntity } from '../entities/external-import-config.entity';
 import { ExternalImportKind, ExternalImportProviderId } from '../entities/external-import.enums';
 import { TicketStatus } from '../entities/ticket.enums';
+import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { ClientsRepository } from '../repositories/clients.repository';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
 import {
@@ -26,6 +27,7 @@ export class ExternalImportConfigService {
     private readonly repo: Repository<ExternalImportConfigEntity>,
     private readonly clientsRepository: ClientsRepository,
     private readonly searchIndex: AgenstraSearchIndexService,
+    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
   ) {}
 
   private map(row: ExternalImportConfigEntity): ExternalImportConfigResponseDto {
@@ -179,6 +181,8 @@ export class ExternalImportConfigService {
       }),
     );
 
+    this.notificationPublisher?.publishImportConfig('import_config.created', saved);
+
     return this.map(saved);
   }
 
@@ -254,6 +258,8 @@ export class ExternalImportConfigService {
 
     const saved = await this.repo.save(row);
 
+    this.notificationPublisher?.publishImportConfig('import_config.updated', saved);
+
     return this.map(saved);
   }
 
@@ -268,13 +274,22 @@ export class ExternalImportConfigService {
     row.lastRunAt = new Date();
     row.lastError = normalized;
     await this.repo.save(row);
+    this.notificationPublisher?.publishImportConfig(
+      normalized ? 'import_config.run_failed' : 'import_config.run_completed',
+      row,
+    );
   }
 
   async delete(id: string): Promise<void> {
+    const existing = await this.repo.findOne({ where: { id } });
     const res = await this.repo.delete(id);
 
     if (!res.affected) {
       throw new NotFoundException('Import config not found');
+    }
+
+    if (existing) {
+      this.notificationPublisher?.publishImportConfig('import_config.deleted', existing);
     }
   }
 }

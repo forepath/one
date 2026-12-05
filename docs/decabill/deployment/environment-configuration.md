@@ -14,7 +14,7 @@ Resolution, most specific first:
 
 Resetting removes the override, so the next layer applies again; the environment itself is never changed. Settings marked **Restart required** (scheduler intervals, cron schedules, kill switches, Stripe keys) are read at startup and apply after the backend processes restart. Other processes pick up changes within `SETTINGS_OVERRIDES_REFRESH_INTERVAL_MS` (default `30000`).
 
-Access: billing admins manage the tenant settings of their own tenant. Admins of tenants listed in `TENANTS_ALLOW_GLOBAL_VIEWS` also manage the overrides for all tenants and the settings of every configured tenant (tenant switch in the page header). API: `GET/PUT/DELETE /api/admin/billing/settings[/:settingKey]?level=global|tenant&viewTenantId=…` (scope `billing:admin`).
+Access: billing admins manage the tenant settings of their own tenant. Admins of tenants listed in `TENANTS_ALLOW_GLOBAL_VIEWS` also manage the overrides for all tenants and the settings of every configured tenant (tenant switch in the page header). API: `GET/PUT/DELETE /api/admin/billing/settings[/:settingKey]?level=global|tenant&viewTenantId=…` (scope `settings:admin`).
 
 Values are stored in `billing_settings_overrides`, encrypted with `ENCRYPTION_KEY` (AES-256-GCM). Secret settings are write-only: the API never returns their values, and tenant admins without global access do not see the values they inherit (only that one is configured and from which layer).
 
@@ -516,13 +516,15 @@ Production must not expose OpenSearch publicly; use private networking, TLS, and
 
 Applies to **Backend Billing Manager**. See [OpenTelemetry](../features/opentelemetry.md).
 
-| Variable                          | Description                                                                         |
-| --------------------------------- | ----------------------------------------------------------------------------------- |
-| `OTEL_ENABLED`                    | Must be exactly `true` to enable (default: disabled)                                |
-| `OTEL_USERNAME` / `OTEL_PASSWORD` | HTTP Basic credentials for the metrics scrape endpoint (both required when enabled) |
-| `OTEL_METRICS_PATH`               | Prometheus path on the HTTP root, outside `/api` (default `/otel/metrics`)          |
-| `OTEL_SERVICE_NAME`               | Service resource name (default `decabill-billing-manager`)                          |
-| `OTEL_EXPORTER_OTLP_ENDPOINT`     | Optional OTLP HTTP endpoint for traces and logs                                     |
+| Variable                              | Description                                                                            |
+| ------------------------------------- | -------------------------------------------------------------------------------------- |
+| `OTEL_ENABLED`                        | Must be exactly `true` to enable (default: disabled)                                   |
+| `OTEL_USERNAME` / `OTEL_PASSWORD`     | HTTP Basic credentials for the metrics scrape endpoint (both required when enabled)    |
+| `OTEL_METRICS_PATH`                   | Prometheus path on the HTTP root, outside `/api` (default `/otel/metrics`)             |
+| `OTEL_SERVICE_NAME`                   | Service resource name (default `decabill-billing-manager`)                             |
+| `OTEL_EXPORTER_OTLP_ENDPOINT`         | Optional OTLP HTTP endpoint for traces, logs and metrics push (`/v1/metrics` appended) |
+| `OTEL_METRIC_EXPORT_INTERVAL`         | OTLP metrics push interval in milliseconds (default `60000`)                           |
+| `OTEL_ACTION_CENTER_INTERVAL_SECONDS` | Action center gauge polling interval (default `300`)                                   |
 
 ## Environment-Specific Defaults
 

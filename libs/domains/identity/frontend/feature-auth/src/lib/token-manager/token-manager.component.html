@@ -203,9 +203,12 @@
                     [checkId]="'create-scope-' + scopeItem.scope"
                     [checked]="isScopeSelected(createForm, scopeItem.scope)"
                     (checkedChange)="toggleScope(createForm, scopeItem.scope, $event)"
-                    [label]="scopeItem.scope"
+                    [label]="scopeItem.title"
+                    [hint]="scopeItem.description"
                     [disabled]="(saving$ | async) === true"
-                  />
+                  >
+                    <code class="d-block small text-body-secondary">{{ scopeItem.scope }}</code>
+                  </fpc-form-check>
                 } @empty {
                   <p class="form-text mb-0" i18n="@@featureScopePicker-noMatches">No scopes match your search</p>
                 }
@@ -294,9 +297,12 @@
                   [checkId]="'edit-scope-' + scopeItem.scope"
                   [checked]="isScopeSelected(editForm, scopeItem.scope)"
                   (checkedChange)="toggleScope(editForm, scopeItem.scope, $event)"
-                  [label]="scopeItem.scope"
+                  [label]="scopeItem.title"
+                  [hint]="scopeItem.description"
                   [disabled]="(saving$ | async) === true"
-                />
+                >
+                  <code class="d-block small text-body-secondary">{{ scopeItem.scope }}</code>
+                </fpc-form-check>
               } @empty {
                 <p class="form-text mb-0" i18n="@@featureScopePicker-noMatches">No scopes match your search</p>
               }

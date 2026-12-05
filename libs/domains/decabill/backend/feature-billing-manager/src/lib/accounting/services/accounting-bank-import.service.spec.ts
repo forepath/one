@@ -925,6 +925,7 @@ describe('AccountingBankImportService', () => {
 
       expect(applySpy).toHaveBeenCalledWith('bt-1', [{ type: 'invoice', id: 'inv-1', amount: 119 }], null, {
         learn: false,
+        matchMode: 'auto',
       });
       expect(record.matchedCount).toBe(1);
     });

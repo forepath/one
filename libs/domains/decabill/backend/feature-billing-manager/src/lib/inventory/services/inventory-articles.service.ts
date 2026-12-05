@@ -2,6 +2,7 @@ import { parseSerialNumberInput } from '@forepath/shared/shared/util-barcode';
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
+import { toArticleWebhookPayload } from '../../notifications/billing-notification.payloads';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { SupplierProfilesRepository } from '../../repositories/supplier-profiles.repository';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
@@ -119,7 +120,7 @@ export class InventoryArticlesService {
 
     const response = await this.get(article.id);
 
-    this.notifications.publish('article.created', { ...response });
+    this.notifications.publish('article.created', toArticleWebhookPayload(response));
     await this.realtime.articlesChanged([article.id]);
 
     if ((placements ?? []).length > 0) {
@@ -159,7 +160,7 @@ export class InventoryArticlesService {
 
     const response = await this.get(id);
 
-    this.notifications.publish('article.updated', { ...response });
+    this.notifications.publish('article.updated', toArticleWebhookPayload(response));
     await this.realtime.articlesChanged([id]);
 
     return response;

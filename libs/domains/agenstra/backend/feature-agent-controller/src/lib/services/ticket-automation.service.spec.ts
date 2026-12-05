@@ -11,6 +11,7 @@ import { TicketAutomationEntity } from '../entities/ticket-automation.entity';
 import { TicketAutomationLeaseStatus, TicketAutomationRunStatus } from '../entities/ticket-automation.enums';
 import { TicketEntity } from '../entities/ticket.entity';
 import { TicketActionType, TicketStatus } from '../entities/ticket.enums';
+import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { ClientsRepository } from '../repositories/clients.repository';
 
 import { TicketAutomationChatSyncService } from './ticket-automation-chat-sync.service';
@@ -42,6 +43,8 @@ describe('TicketAutomationService', () => {
   const stepRepo = { find: jest.fn() };
   const ticketRepo = { findOne: jest.fn(), save: jest.fn() };
   const activityRepo = { save: jest.fn(), create: jest.fn((x: unknown) => x) };
+  const notificationPublisher = { publishTicketAutomationRun: jest.fn() };
+  let ticketsService: { publishTicketUpdatedInternal: jest.Mock };
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -65,10 +68,12 @@ describe('TicketAutomationService', () => {
         { provide: ClientUsersRepository, useValue: {} },
         { provide: TicketBoardRealtimeService, useValue: { emitToClient: jest.fn() } },
         { provide: TicketAutomationChatSyncService, useValue: { emitLiveRunUpdateFromEntity: jest.fn() } },
+        { provide: AgenstraNotificationPublisher, useValue: notificationPublisher },
         {
           provide: TicketsService,
           useValue: {
             emitBoardTicketSnapshotInternal: jest.fn().mockResolvedValue(undefined),
+            publishTicketUpdatedInternal: jest.fn().mockResolvedValue(undefined),
             emitBoardTicketAndActivity: jest.fn().mockResolvedValue(undefined),
           },
         },
@@ -76,6 +81,15 @@ describe('TicketAutomationService', () => {
     }).compile();
 
     service = module.get(TicketAutomationService);
+    ticketsService = module.get(TicketsService) as unknown as typeof ticketsService;
+  });
+
+  const patUser = (scopes: string[]) => ({
+    userId: 'user-1',
+    userRole: 'user',
+    isApiKeyAuth: false,
+    amr: ['pat'],
+    scopes,
   });
 
   it('throws when ticket not found on getAutomation', async () => {
@@ -354,6 +368,11 @@ describe('TicketAutomationService', () => {
         { ticketId: tid },
         { approvalBaselineTicketUpdatedAt: postCancelUpdatedAt },
       );
+      expect(notificationPublisher.publishTicketAutomationRun).toHaveBeenCalledWith(
+        'ticket_automation_run.completed',
+        expect.objectContaining({ id: rid, status: TicketAutomationRunStatus.CANCELLED }),
+      );
+      expect(ticketsService.publishTicketUpdatedInternal).toHaveBeenCalledWith(tid);
     });
   });
 
@@ -401,6 +420,78 @@ describe('TicketAutomationService', () => {
           payload: { approvedByUserId: 'user-1' },
         }),
       );
+    });
+  });
+
+  describe('PAT grant scopes', () => {
+    const tid = '00000000-0000-4000-8000-000000000050';
+    const identity = () =>
+      jest.requireMock('@forepath/identity/backend') as {
+        getUserFromRequest: jest.Mock;
+      };
+
+    beforeEach(() => {
+      ticketRepo.findOne.mockResolvedValue({ id: tid, clientId: 'c1', status: TicketStatus.TODO });
+      runRepo.find.mockResolvedValue([]);
+      automationRepo.save.mockImplementation(async (row: object) => Promise.resolve({ ...(row as object) }));
+    });
+
+    it('rejects approval by a PAT without agent_vcs:write and the scopes of the allowed operations', async () => {
+      identity().getUserFromRequest.mockReturnValue(patUser(['tickets:write']));
+      automationRepo.findOne.mockResolvedValue({
+        ticketId: tid,
+        requiresApproval: true,
+        approvedAt: null,
+        allowedContentWrites: ['ticket.create'],
+        allowedDeploymentOperations: ['deployment.trigger'],
+      });
+
+      await expect(service.approve(tid, undefined)).rejects.toThrow(/agent_vcs:write, deployments:write/);
+      expect(automationRepo.manager.query).not.toHaveBeenCalled();
+    });
+
+    it('rejects a PAT patch granting deployment operations without deployments:write', async () => {
+      identity().getUserFromRequest.mockReturnValue(patUser(['tickets:write']));
+      automationRepo.findOne.mockResolvedValue({
+        ticketId: tid,
+        eligible: false,
+        requiresApproval: true,
+        allowedAgentIds: [],
+        allowedContentWrites: [],
+        allowedDeploymentOperations: [],
+        verifierProfile: null,
+      });
+
+      await expect(
+        service.patchAutomation(tid, { allowedDeploymentOperations: ['deployment.trigger'] }, undefined),
+      ).rejects.toThrow(ForbiddenException);
+      expect(automationRepo.save).not.toHaveBeenCalled();
+    });
+
+    it('requires agent_vcs:write when a PAT patch lets the automation run without approval', async () => {
+      identity().getUserFromRequest.mockReturnValue(patUser(['tickets:write']));
+      automationRepo.findOne.mockImplementation(async () => ({
+        ticketId: tid,
+        eligible: true,
+        preferredModel: 'opencode/test-model',
+        requiresApproval: true,
+        allowedAgentIds: [],
+        allowedContentWrites: [],
+        allowedDeploymentOperations: [],
+        verifierProfile: null,
+      }));
+
+      await expect(service.patchAutomation(tid, { requiresApproval: false }, undefined)).rejects.toThrow(
+        /agent_vcs:write/,
+      );
+
+      identity().getUserFromRequest.mockReturnValue(patUser(['tickets:write', 'agent_vcs:write']));
+      await expect(service.patchAutomation(tid, { requiresApproval: false }, undefined)).resolves.toBeDefined();
+      expect(automationRepo.save).toHaveBeenCalledTimes(1);
+    });
+
+    afterEach(() => {
+      identity().getUserFromRequest.mockReturnValue({ userId: 'user-1', userRole: 'admin', isApiKeyAuth: false });
     });
   });
 

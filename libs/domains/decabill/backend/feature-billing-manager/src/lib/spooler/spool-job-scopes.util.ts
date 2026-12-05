@@ -1,5 +1,23 @@
+import { getMissingPatScopes } from '@forepath/identity/backend';
+
 import type { SpoolJobEntity } from './entities/spool-job.entity';
-import { SpoolJobKind } from './spooler.constants';
+import { SPOOL_JOB_KINDS, SpoolJobKind } from './spooler.constants';
+
+/** Document types of sends with their own domain scope; every other document type is an invoice document. */
+export const SPOOL_SEND_NON_INVOICE_DOCUMENT_TYPES = ['offer', 'dunning_notice'] as const;
+
+/**
+ * Jobs a token may see on the Spooler page: the kinds it holds the domain scopes for, and the document sends of the
+ * document types it may send (letters only with `letters:admin`). Interactive sessions get no visibility filter.
+ */
+export interface SpoolJobVisibility {
+  /** Kinds other than `document.send` that are fully visible. */
+  kinds: SpoolJobKind[];
+  /** Visible `document.send` jobs by document type (`invoice` = every type but offers and dunning notices). */
+  sendDocumentTypes: Array<'invoice' | (typeof SPOOL_SEND_NON_INVOICE_DOCUMENT_TYPES)[number]>;
+  /** Whether letter sends are visible (`letters:admin`). */
+  letters: boolean;
+}
 
 /**
  * Domain scopes a token needs (besides `spooler:admin`) to act on a job: the same scopes the route that created the
@@ -52,4 +70,20 @@ export function requiredScopesForSpoolJob(job: Pick<SpoolJobEntity, 'kind' | 'do
       // Unknown kinds are never actionable by tokens (fail closed).
       return ['billing:admin', 'spooler:admin', '__unknown_spool_kind__:admin'];
   }
+}
+
+/** Visibility of spool jobs for a token with the granted scopes (see `SpoolJobVisibility`). */
+export function spoolJobVisibilityForScopes(granted: readonly string[]): SpoolJobVisibility {
+  const allowed = (job: Pick<SpoolJobEntity, 'kind' | 'documentType' | 'payload'>) =>
+    getMissingPatScopes(granted, requiredScopesForSpoolJob(job)).length === 0;
+
+  return {
+    kinds: SPOOL_JOB_KINDS.filter(
+      (kind) => kind !== SpoolJobKind.DOCUMENT_SEND && allowed({ kind, documentType: null, payload: {} }),
+    ),
+    sendDocumentTypes: (['invoice', ...SPOOL_SEND_NON_INVOICE_DOCUMENT_TYPES] as const).filter((documentType) =>
+      allowed({ kind: SpoolJobKind.DOCUMENT_SEND, documentType, payload: {} }),
+    ),
+    letters: getMissingPatScopes(granted, ['letters:admin']).length === 0,
+  };
 }

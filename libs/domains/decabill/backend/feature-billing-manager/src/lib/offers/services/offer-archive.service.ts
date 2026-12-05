@@ -14,6 +14,7 @@ import { CustomerProfilesService } from '../../services/customer-profiles.servic
 import { InvoiceTaxContextService } from '../../services/invoice-tax-context.service';
 import { TaxCalculationService } from '../../services/tax-calculation.service';
 import { PreferredLetterService } from '../../spooler/preferred-letter.service';
+import { recordOfferTransition } from '../../utils/billing-metrics.utils';
 import { documentTermsLayerFromFields, toDocumentTermsColumns } from '../../utils/document-terms.utils';
 import { resolveManualSentAt } from '../../utils/manual-delivery.util';
 import { getRequiredTenantId } from '../../utils/tenant-query.utils';
@@ -181,6 +182,7 @@ export class OfferArchiveService {
     }
 
     this.billingNotificationPublisher.publishOffer('offer.archived', archived);
+    recordOfferTransition(OfferStatus.ARCHIVED);
     this.billingSearchIndexService.scheduleUpsert('offers', mapOfferToSearchDocument(archived, getRequiredTenantId()));
 
     return await this.mapDetail(id);
@@ -212,6 +214,7 @@ export class OfferArchiveService {
       userId: offer.userId,
       context: { adminUserId, offerNumber: offer.offerNumber, sentAt: sentAt.toISOString() },
     });
+    this.billingNotificationPublisher.publishOfferSent(offer, { channel: 'manual', sentAt });
 
     return await this.afterDelivery(id);
   }

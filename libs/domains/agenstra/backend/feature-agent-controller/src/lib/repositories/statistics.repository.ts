@@ -1209,6 +1209,12 @@ export class StatisticsRepository {
       count: number;
       wordCount: number;
       charCount: number;
+      inputTokens: number;
+      outputTokens: number;
+      reasoningTokens: number;
+      cacheReadTokens: number;
+      cacheWriteTokens: number;
+      costUsd: number;
     }>
   > {
     const rows = await this.statisticsChatIo
@@ -1220,6 +1226,12 @@ export class StatisticsRepository {
       .addSelect('COUNT(cio.id)', 'count')
       .addSelect('COALESCE(SUM(cio.word_count), 0)', 'wordCount')
       .addSelect('COALESCE(SUM(cio.char_count), 0)', 'charCount')
+      .addSelect('COALESCE(SUM(cio.input_tokens), 0)', 'inputTokens')
+      .addSelect('COALESCE(SUM(cio.output_tokens), 0)', 'outputTokens')
+      .addSelect('COALESCE(SUM(cio.reasoning_tokens), 0)', 'reasoningTokens')
+      .addSelect('COALESCE(SUM(cio.cache_read_tokens), 0)', 'cacheReadTokens')
+      .addSelect('COALESCE(SUM(cio.cache_write_tokens), 0)', 'cacheWriteTokens')
+      .addSelect('COALESCE(SUM(cio.cost_usd), 0)', 'costUsd')
       .groupBy('client.original_client_id')
       .addGroupBy('cio.direction')
       .addGroupBy('cio.interaction_kind')
@@ -1230,6 +1242,12 @@ export class StatisticsRepository {
         count: string;
         wordCount: string;
         charCount: string;
+        inputTokens: string;
+        outputTokens: string;
+        reasoningTokens: string;
+        cacheReadTokens: string;
+        cacheWriteTokens: string;
+        costUsd: string;
       }>();
 
     return rows.map((row) => ({
@@ -1239,6 +1257,12 @@ export class StatisticsRepository {
       count: parseInt(row.count ?? '0', 10),
       wordCount: parseInt(row.wordCount ?? '0', 10),
       charCount: parseInt(row.charCount ?? '0', 10),
+      inputTokens: Number(row.inputTokens ?? 0),
+      outputTokens: Number(row.outputTokens ?? 0),
+      reasoningTokens: Number(row.reasoningTokens ?? 0),
+      cacheReadTokens: Number(row.cacheReadTokens ?? 0),
+      cacheWriteTokens: Number(row.cacheWriteTokens ?? 0),
+      costUsd: Number(row.costUsd ?? 0),
     }));
   }
 
@@ -1286,6 +1310,24 @@ export class StatisticsRepository {
       clientId: row.clientId,
       direction: row.direction,
       filterType: row.filterType,
+      count: parseInt(row.count ?? '0', 10),
+    }));
+  }
+
+  /** Instance-wide entity lifecycle event totals for OTEL gauges (entity type + event type). */
+  async countEntityEventsGroupedForMetrics(): Promise<Array<{ entityType: string; eventType: string; count: number }>> {
+    const rows = await this.statisticsEntityEvents
+      .createQueryBuilder('ee')
+      .select('ee.entity_type', 'entityType')
+      .addSelect('ee.event_type', 'eventType')
+      .addSelect('COUNT(ee.id)', 'count')
+      .groupBy('ee.entity_type')
+      .addGroupBy('ee.event_type')
+      .getRawMany<{ entityType: string; eventType: string; count: string }>();
+
+    return rows.map((row) => ({
+      entityType: row.entityType,
+      eventType: row.eventType,
       count: parseInt(row.count ?? '0', 10),
     }));
   }

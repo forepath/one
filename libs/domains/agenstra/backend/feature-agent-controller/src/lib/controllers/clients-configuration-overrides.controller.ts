@@ -6,6 +6,7 @@ import {
   ClientUsersRepository,
   RequireScopes,
   ensureWorkspaceManagementAccess,
+  getUserFromRequest,
   type RequestWithUser,
 } from '@forepath/identity/backend';
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Put, Req } from '@nestjs/common';
@@ -42,7 +43,12 @@ export class ClientsConfigurationOverridesController {
   ): Promise<WorkspaceConfigurationSettingResponseDto> {
     await ensureWorkspaceManagementAccess(this.clientsRepository, this.clientUsersRepository, clientId, req);
 
-    return await this.proxyService.upsertConfigurationOverride(clientId, settingKey, dto);
+    return await this.proxyService.upsertConfigurationOverride(
+      clientId,
+      settingKey,
+      dto,
+      getUserFromRequest(req || ({} as RequestWithUser)).userId ?? null,
+    );
   }
 
   @Delete(':settingKey')
@@ -54,6 +60,10 @@ export class ClientsConfigurationOverridesController {
     @Req() req?: RequestWithUser,
   ): Promise<void> {
     await ensureWorkspaceManagementAccess(this.clientsRepository, this.clientUsersRepository, clientId, req);
-    await this.proxyService.deleteConfigurationOverride(clientId, settingKey);
+    await this.proxyService.deleteConfigurationOverride(
+      clientId,
+      settingKey,
+      getUserFromRequest(req || ({} as RequestWithUser)).userId ?? null,
+    );
   }
 }

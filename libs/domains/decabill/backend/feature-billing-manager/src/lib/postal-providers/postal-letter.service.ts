@@ -1,7 +1,14 @@
 import { createHash } from 'node:crypto';
 
 import { runWithTenantId } from '@forepath/shared/backend/util-http-context';
-import { BadRequestException, Injectable, Logger, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  Optional,
+  UnauthorizedException,
+} from '@nestjs/common';
 
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../constants/document-delivery.constants';
 import { canTransitionPostalLetter, PostalLetterStatus } from '../constants/postal-letter.constants';
@@ -9,12 +16,17 @@ import type { PostalAddressPosition } from '../constants/postal-provider.constan
 import { DunningNoticesRepository } from '../dunning/repositories/dunning.repositories';
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { PostalLetterEntity } from '../entities/postal-letter.entity';
+import {
+  BillingNotificationPublisher,
+  letterEventTypeForStatus,
+} from '../notifications/billing-notification.publisher';
 import { OffersRepository } from '../offers/repositories/offers.repository';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { PostalLettersRepository } from '../repositories/postal-letters.repository';
 import { BillingAuditLogService } from '../services/billing-audit-log.service';
 import { BillingIssuerConfigService } from '../services/billing-issuer-config.service';
+import { recordPostalLetterSubmitted } from '../utils/billing-metrics.utils';
 import { formatCustomerDisplayName } from '../utils/customer-display-name.util';
 import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
@@ -77,6 +89,7 @@ export class PostalLetterService {
     private readonly billingIssuerConfig: BillingIssuerConfigService,
     private readonly auditLog: BillingAuditLogService,
     private readonly dunningNoticesRepository: DunningNoticesRepository,
+    @Optional() private readonly notifications?: BillingNotificationPublisher,
   ) {}
 
   /** Whether letters can be sent in the current tenant (default provider registered and configured). */
@@ -190,8 +203,33 @@ export class PostalLetterService {
         coverPage: letter.coverPage,
       },
     });
+    this.publishLetter(true, saved, null, null);
+    recordPostalLetterSubmitted(provider.getType());
 
     return saved;
+  }
+
+  /**
+   * `letter.submitted` on dispatch (whatever status the provider reported first), then one event per status change.
+   * Never the recipient address, country or the provider's reason text.
+   */
+  private publishLetter(
+    submitted: boolean,
+    letter: PostalLetterEntity,
+    previousStatus: PostalLetterStatus | null,
+    documentEffect: string | null,
+  ): void {
+    const type = submitted ? 'letter.submitted' : letterEventTypeForStatus(letter.status);
+
+    if (!this.notifications || !type) {
+      return;
+    }
+
+    try {
+      this.notifications.publishLetter(type, letter, { previousStatus, documentEffect });
+    } catch {
+      // Webhooks are best effort.
+    }
   }
 
   /** Letters of a document in the current tenant (newest first). */
@@ -288,6 +326,7 @@ export class PostalLetterService {
         documentEffect,
       },
     });
+    this.publishLetter(false, { ...letter, status: next }, previous, documentEffect);
 
     return 'processed';
   }

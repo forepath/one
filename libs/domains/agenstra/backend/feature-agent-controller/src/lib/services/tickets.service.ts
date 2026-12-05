@@ -160,6 +160,17 @@ export class TicketsService {
     this.boardEmitTicketUpsert(dto.clientId, dto);
   }
 
+  /**
+   * Internal: publish `ticket.updated` for ticket row changes made outside {@link update} (automation run
+   * state transitions, cancellation).
+   */
+  async publishTicketUpdatedInternal(ticketId: string): Promise<void> {
+    const ticket = await this.loadTicketOrThrow(ticketId);
+    const dto = await this.mapTicketInWorkspace(ticket);
+
+    this.notificationPublisher.publishTicket('ticket.updated', dto);
+  }
+
   private boardEmitTicketUpsert(clientId: string, dto: TicketResponseDto): void {
     this.ticketBoardRealtime.emitToClient(clientId, TICKETS_BOARD_EVENTS.ticketUpsert, dto);
     this.clientAutomationChatRealtime.emitTicketChatUpsert(clientId, dto);
@@ -772,6 +783,7 @@ export class TicketsService {
 
       this.boardEmitTicketUpsert(targetClientId, mapped);
       this.clientAutomationChatRealtime.emitTicketChatUpsert(targetClientId, mapped);
+      this.notificationPublisher.publishTicket('ticket.updated', mapped, { previousClientId: sourceClientId });
     }
 
     const activityRows = await this.activityRepo.find({
@@ -948,6 +960,7 @@ export class TicketsService {
       const mapped = await this.mapTicketInWorkspace(refreshed);
 
       this.boardEmitTicketUpsert(mapped.clientId, mapped);
+      this.notificationPublisher.publishTicket('ticket.updated', mapped);
       const activityRows = await this.activityRepo.find({
         where: { ticketId: existingTicketId },
         order: { occurredAt: 'DESC' },
@@ -975,6 +988,7 @@ export class TicketsService {
     const mapped = await this.mapTicketInWorkspace(inserted);
 
     this.boardEmitTicketUpsert(mapped.clientId, mapped);
+    this.notificationPublisher.publishTicket('ticket.created', mapped);
     const activityRows = await this.activityRepo.find({
       where: { ticketId: inserted.id },
       order: { occurredAt: 'DESC' },
@@ -1380,6 +1394,7 @@ export class TicketsService {
     const mappedTicket = await this.mapTicketInWorkspace(refreshed);
 
     this.boardEmitTicketUpsert(mappedTicket.clientId, mappedTicket);
+    this.notificationPublisher.publishTicket('ticket.updated', mappedTicket);
     const activityRows = await this.activityRepo.find({
       where: { ticketId },
       order: { occurredAt: 'DESC' },

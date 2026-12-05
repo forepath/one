@@ -8,6 +8,7 @@ import {
   createSecurityHeadersMiddleware,
   getCachedStaticFile,
   getStaticCacheControlHeader,
+  registerOtelMetrics,
   registerRuntimeConfigEndpoint,
   sendCachedStaticFile,
   sendIndexHtmlWithRuntimeConfig,
@@ -19,6 +20,9 @@ import express from 'express';
 const app = express();
 const port = parseInt(process.env['PORT'] || '4202', 10);
 
+// OTEL metrics first (kill switch: OTEL_ENABLED=true + OTEL_USERNAME/OTEL_PASSWORD): Basic-auth scrape route
+// ahead of static/SPA handlers plus request counters by fixed route group.
+registerOtelMetrics(app, { applicationId: 'decabill-billing-console' });
 app.use(createSecurityHeadersMiddleware());
 registerRuntimeConfigEndpoint(app);
 

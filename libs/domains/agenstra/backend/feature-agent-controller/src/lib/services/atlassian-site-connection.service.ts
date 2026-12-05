@@ -1,5 +1,5 @@
 import type { ConnectionAuthType } from '@forepath/agenstra/shared/util-opencode-config';
-import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
@@ -12,6 +12,7 @@ import {
 import { CreateAtlassianSiteConnectionDto } from '../dto/context-import/create-atlassian-site-connection.dto';
 import { UpdateAtlassianSiteConnectionDto } from '../dto/context-import/update-atlassian-site-connection.dto';
 import { AtlassianSiteConnectionEntity } from '../entities/atlassian-site-connection.entity';
+import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { mapAtlassianConnectionToSearchDocument } from '../search/agenstra-search-document.mapper';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
 import {
@@ -30,6 +31,7 @@ export class AtlassianSiteConnectionService {
     private readonly repo: Repository<AtlassianSiteConnectionEntity>,
     private readonly searchIndex: AgenstraSearchIndexService,
     private readonly atlassianAuth: AtlassianAuthService,
+    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
   ) {}
 
   /**
@@ -121,6 +123,7 @@ export class AtlassianSiteConnectionService {
     const saved = await this.repo.save(row);
 
     void this.searchIndex.upsertSafe('atlassian-connections', mapAtlassianConnectionToSearchDocument(saved));
+    this.publishConnection('connection.created', saved);
 
     return this.map(saved);
   }
@@ -165,6 +168,7 @@ export class AtlassianSiteConnectionService {
 
     this.atlassianAuth.invalidate(id);
     void this.searchIndex.upsertSafe('atlassian-connections', mapAtlassianConnectionToSearchDocument(saved));
+    this.publishConnection('connection.updated', saved);
 
     return this.map(saved);
   }
@@ -192,6 +196,10 @@ export class AtlassianSiteConnectionService {
         updatedAt: row.updatedAt,
       },
     );
+
+    if (!result.ok) {
+      this.publishConnection('connection.test_failed', { ...row, lastTestStatus: 'failed', lastTestedAt: testedAt });
+    }
 
     return { ok: result.ok, ...(message ? { message } : {}), testedAt: testedAt.toISOString() };
   }
@@ -281,6 +289,7 @@ export class AtlassianSiteConnectionService {
   }
 
   async delete(id: string): Promise<void> {
+    const existing = await this.repo.findOne({ where: { id } });
     const res = await this.repo.delete(id);
 
     if (!res.affected) {
@@ -289,5 +298,20 @@ export class AtlassianSiteConnectionService {
 
     this.atlassianAuth.invalidate(id);
     void this.searchIndex.deleteSafe('atlassian-connections', id);
+    this.publishConnection('connection.deleted', existing ?? { id });
+  }
+
+  /** Instance-wide connection event (no workspace); credentials, URLs, label and test message are never included. */
+  private publishConnection(
+    type: 'connection.created' | 'connection.updated' | 'connection.deleted' | 'connection.test_failed',
+    row: Pick<AtlassianSiteConnectionEntity, 'id'> & Partial<AtlassianSiteConnectionEntity>,
+  ): void {
+    this.notificationPublisher?.publishConnection(type, {
+      id: row.id,
+      kind: 'atlassian',
+      provider: 'atlassian',
+      lastTestStatus: row.lastTestStatus ?? null,
+      lastTestedAt: row.lastTestedAt ?? null,
+    });
   }
 }

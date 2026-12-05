@@ -12,6 +12,7 @@ import type { Repository } from 'typeorm';
 import { AgentHandoffEntity } from '../entities/agent-handoff.entity';
 import { AgentTaskRunEntity } from '../entities/agent-task-run.entity';
 import { AgentTaskEntity } from '../entities/agent-task.entity';
+import type { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 
 import { AgentHandoffsService } from './agent-handoffs.service';
 import type { ClientAgentChatsProxyService } from './client-agent-chats-proxy.service';
@@ -41,6 +42,7 @@ describe('AgentHandoffsService', () => {
   let chatsProxy: { create: jest.Mock };
   let queue: { add: jest.Mock; getJob: jest.Mock };
   let service: AgentHandoffsService;
+  let publisher: { publishAgentHandoff: jest.Mock };
   const handoff = (overrides: Partial<AgentHandoffEntity> = {}): AgentHandoffEntity =>
     ({
       id: handoffId,
@@ -65,6 +67,7 @@ describe('AgentHandoffsService', () => {
       agentProxy as unknown as ClientAgentProxyService,
       chatsProxy as unknown as ClientAgentChatsProxyService,
       withQueue ? (queue as unknown as Queue) : undefined,
+      publisher as unknown as AgenstraNotificationPublisher,
     );
 
   beforeEach(() => {
@@ -126,6 +129,7 @@ describe('AgentHandoffsService', () => {
     };
     chatsProxy = { create: jest.fn().mockResolvedValue({ id: targetChatId, kind: 'handoff' }) };
     queue = { add: jest.fn().mockResolvedValue(undefined), getJob: jest.fn().mockResolvedValue(undefined) };
+    publisher = { publishAgentHandoff: jest.fn() };
     service = build();
   });
 
@@ -171,6 +175,10 @@ describe('AgentHandoffsService', () => {
         expect.objectContaining({ jobId: expect.stringContaining(handoffId) }),
       );
       expect(summary).toEqual(expect.objectContaining({ id: handoffId, targetChatId, status: 'pending' }));
+      expect(publisher.publishAgentHandoff).toHaveBeenCalledWith(
+        'agent_handoff.created',
+        expect.objectContaining({ id: handoffId, clientId, status: 'pending' }),
+      );
     });
 
     it('only accepts other agents of the same workspace', async () => {
@@ -436,12 +444,17 @@ describe('AgentHandoffsService', () => {
         expect.objectContaining({ status: 'completed', response: 'Done' }),
       );
       expect(summary.status).toBe('completed');
+      expect(publisher.publishAgentHandoff).toHaveBeenCalledWith(
+        'agent_handoff.completed',
+        expect.objectContaining({ id: handoffId, status: 'completed' }),
+      );
 
       handoffRepo.update.mockResolvedValue({ affected: 0 });
 
       await expect(
         service.respondForAgent(clientId, targetAgentId, handoffId, { status: 'completed', response: 'again' }),
       ).rejects.toBeInstanceOf(ConflictException);
+      expect(publisher.publishAgentHandoff).toHaveBeenCalledTimes(1);
     });
 
     it('treats responses of other agents as unknown handoffs', async () => {

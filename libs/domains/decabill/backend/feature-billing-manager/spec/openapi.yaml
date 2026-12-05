@@ -9,6 +9,12 @@ info:
     settings, identity app management (`/apps`) and managing the accounts (and tokens) of managers and admins, which
     stay reserved to admins.
 
+    **Personal access tokens:** each operation lists the PAT scope it needs under `security`. Token and app
+    management (`/auth/tokens*`, `/apps*`) and the grant page routes (`/auth/apps/authorize`, `/auth/apps/grants*`)
+    are interactive-only: personal access tokens and app tokens cannot call them (403). Tokens created before a scope was split off a broader one must be
+    re-issued (e.g. settings need `settings:admin`, exchange rate changes `exchange_rates:admin`, telematics ingest
+    `vehicle_telematics:admin`).
+
     Operator plugin `nestModule` routes are **not** merged into this first-party OpenAPI document.
     Container Manager paths and operationIds stay first-party and unchanged.
 
@@ -7931,7 +7937,7 @@ paths:
         when only one tenant is configured. Writes an audit log entry (`exchange_rate.set`).
       operationId: setExchangeRate
       security:
-        - bearerAuth: [billing:admin]
+        - bearerAuth: [exchange_rates:admin]
       requestBody:
         required: true
         content:
@@ -7961,7 +7967,7 @@ paths:
         `ecb`.
       operationId: fetchExchangeRates
       security:
-        - bearerAuth: [billing:admin]
+        - bearerAuth: [exchange_rates:admin]
       responses:
         '201':
           description: Number of rates stored
@@ -8838,7 +8844,8 @@ paths:
       description: |
         Spooled printouts and document sends of the request tenant (Spooler page), newest first, with the number of
         jobs per status (`counts`). Finished jobs (`completed`, `failed`, `cancelled`) and their files are removed
-        after `BILLING_SPOOLER_RETENTION_DAYS` (default 7).
+        after `BILLING_SPOOLER_RETENTION_DAYS` (default 7). Personal access tokens only see (and count) the jobs of the
+        domains they hold scopes for (e.g. invoice sends need `invoices:admin`, letter sends also `letters:admin`).
       operationId: listSpoolJobs
       security:
         - bearerAuth: [spooler:admin]
@@ -8892,6 +8899,7 @@ paths:
     get:
       tags: [Admin Billing]
       summary: Get a spool job (admin)
+      description: Personal access tokens also need the domain scopes of the job (403 otherwise).
       operationId: getSpoolJob
       security:
         - bearerAuth: [spooler:admin]
@@ -8910,7 +8918,7 @@ paths:
         '401':
           description: Unauthorized
         '403':
-          description: Not an admin / manager, or a PAT without the required scope
+          description: Not an admin / manager, or a PAT without the required scope or the domain scopes of the job
         '404':
           description: Spool job not found in the request tenant
   /admin/billing/spooler/jobs/{id}/file:
@@ -9011,7 +9019,7 @@ paths:
       description: 'Resolution: tenant override, then the override for all tenants, then the environment variable.'
       operationId: listBillingSettings
       security:
-        - bearerAuth: [billing:admin]
+        - bearerAuth: [settings:admin]
       parameters:
         - name: level
           in: query
@@ -9040,7 +9048,7 @@ paths:
       summary: Override one setting (value encrypted at rest)
       operationId: upsertBillingSetting
       security:
-        - bearerAuth: [billing:admin]
+        - bearerAuth: [settings:admin]
       parameters:
         - name: settingKey
           in: path
@@ -9080,7 +9088,7 @@ paths:
       summary: Reset one setting to its default (removes the override)
       operationId: resetBillingSetting
       security:
-        - bearerAuth: [billing:admin]
+        - bearerAuth: [settings:admin]
       parameters:
         - name: settingKey
           in: path
@@ -12482,7 +12490,7 @@ paths:
       summary: Set a manual exchange rate (overrides the ECB rate of that date; global views only)
       operationId: setAccountingFxRate
       security:
-        - bearerAuth: [accounting:admin]
+        - bearerAuth: [exchange_rates:admin]
       requestBody:
         required: true
         content:
@@ -12506,7 +12514,7 @@ paths:
       summary: Fetch ECB reference rates now (global views only)
       operationId: fetchAccountingFxRates
       security:
-        - bearerAuth: [accounting:admin]
+        - bearerAuth: [exchange_rates:admin]
       responses:
         '201':
           description: Number of rates stored
@@ -16402,10 +16410,10 @@ paths:
         Up to 5,000 positions per call. The vehicle is identified by `vehicleId`, `vin` or `licensePlate` (matched
         without separators). Duplicates by timestamp are ignored. Positions inside a trip belong to it; positions
         inside a private trip are dropped. Reported odometer readings raise the vehicle's reading. A token with only
-        `vehicle_trips:admin` is enough.
+        `vehicle_telematics:admin` is enough (it cannot read or change the logbook).
       operationId: ingestVehicleTelematicsPositions
       security:
-        - bearerAuth: [vehicle_trips:admin]
+        - bearerAuth: [vehicle_telematics:admin]
       requestBody:
         required: true
         content:
@@ -23824,10 +23832,276 @@ components:
     UpdateAdminPromotionDto:
       allOf:
         - $ref: '#/components/schemas/CreateAdminPromotionDto'
+    DecabillWebhookEventType:
+      type: string
+      description: >-
+        Webhook event type (`BILLING_NOTIFICATION_EVENTS`, see docs/decabill/features/webhooks.md).
+        GET endpoints cannot subscribe to event types that carry personal, customer, supplier or financial data
+        (`WEBHOOK_SENSITIVE_EVENT_TYPES`).
+      enum:
+        - user.created
+        - user.updated
+        - user.deleted
+        - invoice.created
+        - invoice.issued
+        - invoice.voided
+        - invoice.paid
+        - invoice.unpaid
+        - invoice.overdue
+        - invoice.credited
+        - invoice.written_off
+        - invoice.refunded
+        - invoice.settlement_recorded
+        - invoice.tax_mode_applied
+        - credit_note.created
+        - dunning_notice.issued
+        - dunning_case.paused
+        - dunning_case.resumed
+        - dunning_case.charges_waived
+        - dunning_case.closed
+        - collection_case.created
+        - collection_case.submitted
+        - collection_case.failed
+        - collection_case.payout_recorded
+        - collection_case.closed
+        - payment.refunded
+        - payment.initiated
+        - payment.succeeded
+        - payment.failed
+        - payment.auto_initiated
+        - payment.auto_retry_scheduled
+        - payment.auto_exhausted
+        - auto_billing.enabled
+        - auto_billing.disabled
+        - payment_method.attached
+        - customer_trust.level_changed
+        - customer_profile.created
+        - customer_profile.updated
+        - customer_profile.deleted
+        - customer_profile.custom_data_added
+        - customer_profile.custom_data_updated
+        - customer_profile.custom_data_deleted
+        - vat_id.validation_succeeded
+        - vat_id.validation_failed
+        - vat_id.validation_pending
+        - vat_id.validation_unavailable
+        - oss.threshold_exceeded
+        - subscription.created
+        - subscription.updated
+        - subscription.cancel_scheduled
+        - subscription.canceled
+        - subscription.resumed
+        - subscription.period_charged
+        - subscription.config_change_requested
+        - subscription.config_changed
+        - subscription.config_change_failed
+        - subscription.ssh_access_granted
+        - subscription.provisioned
+        - subscription.provision_failed
+        - subscription.service.renamed
+        - subscription.service.started
+        - subscription.service.stopped
+        - subscription.service.restarted
+        - subscription.service.suspended
+        - subscription.service.unsuspended
+        - subscription.service.removed
+        - service_plan.price_recalculated
+        - subscription.price_changed
+        - addon.activated
+        - addon.deactivated
+        - addon.provision_failed
+        - addon.teardown_failed
+        - addon.collection_failed
+        - meter.created
+        - meter.updated
+        - meter.deleted
+        - service_plan.meter_attached
+        - service_plan.meter_updated
+        - service_plan.meter_detached
+        - addon.meter_attached
+        - addon.meter_updated
+        - addon.meter_detached
+        - service_type.meter_attached
+        - service_type.meter_updated
+        - service_type.meter_detached
+        - service_type.allowed_providers_changed
+        - service_plan.allowed_providers_changed
+        - usage.recorded
+        - usage.updated
+        - usage.deleted
+        - project.created
+        - project.updated
+        - project.deleted
+        - milestone.created
+        - milestone.updated
+        - milestone.deleted
+        - time_entry.created
+        - time_entry.updated
+        - time_entry.deleted
+        - ticket.created
+        - ticket.updated
+        - ticket.deleted
+        - ticket.comment.created
+        - attachment.created
+        - attachment.deleted
+        - datev_export.started
+        - datev_export.completed
+        - datev_export.failed
+        - datev.debtor_range_exhausted
+        - datev.creditor_range_exhausted
+        - supplier_profile.created
+        - supplier_profile.updated
+        - supplier_profile.deleted
+        - supplier_profile.custom_data_added
+        - supplier_profile.custom_data_updated
+        - supplier_profile.custom_data_deleted
+        - supplier_invoice.created
+        - supplier_invoice.issued
+        - supplier_invoice.voided
+        - supplier_invoice.marked_paid
+        - supplier_invoice.marked_unpaid
+        - supplier_invoice.document_uploaded
+        - supplier_creditor.allocated
+        - application.update_available
+        - application.update_check_failed
+        - application.instance_outdated
+        - application.dependency_health_changed
+        - action_center.silence.created
+        - action_center.silence.removed
+        - search.reindex.started
+        - search.reindex.completed
+        - search.reindex.failed
+        - search.document.sync_failed
+        - offer.created
+        - offer.updated
+        - offer.archived
+        - offer.revoked
+        - offer.accepted
+        - offer.declined
+        - offer.expired
+        - offer.line.fulfilled
+        - offer.line.fulfillment_failed
+        - article.created
+        - article.updated
+        - article.deleted
+        - article.low_stock
+        - inventory_movement.created
+        - withdrawal_request.created
+        - withdrawal_request.accepted
+        - withdrawal_request.rejected
+        - inventory_lending.created
+        - inventory_lending.returned
+        - cost_center.created
+        - cost_center.updated
+        - cost_center.deleted
+        - cost_center.budget.saved
+        - cost_center.budget.deleted
+        - cost_center.assignment.updated
+        - cost_center.reallocation.booked
+        - cost_center.reallocation.reversed
+        - cost_center.allocation_key.created
+        - cost_center.allocation_key.updated
+        - cost_center.allocation_key.deleted
+        - cost_center.allocation.booked
+        - cost_center.allocation.reversed
+        - project.effort_billed
+        - vehicle.created
+        - vehicle.updated
+        - vehicle.deleted
+        - vehicle.trip.created
+        - vehicle.trip.updated
+        - vehicle.trip.voided
+        - vehicle.fuel_entry.created
+        - vehicle.fuel_entry.voided
+        - vehicle.maintenance.due
+        - vehicle.maintenance.overdue
+        - vehicle.maintenance.completed
+        - vehicle.licence_check.created
+        - vehicle.licence_check.due
+        - vehicle.accident.created
+        - vehicle.accident.updated
+        - vehicle.accident.deleted
+        - vehicle.attachment.created
+        - vehicle.attachment.deleted
+        - invoice.sent
+        - offer.sent
+        - offer.deleted
+        - dunning_notice.sent
+        - letter.submitted
+        - letter.sent
+        - letter.delivered
+        - letter.undeliverable
+        - letter.action_required
+        - letter.canceled
+        - spool_job.completed
+        - spool_job.failed
+        - spool_job.canceled
+        - accounting.journal_entry.posted
+        - accounting.journal_entry.reversed
+        - accounting.posting_issue.created
+        - accounting.posting_issue.resolved
+        - accounting.bank_import.completed
+        - accounting.bank_import.failed
+        - accounting.bank_import.rolled_back
+        - accounting.bank_transaction.matched
+        - accounting.bank_transaction.unmatched
+        - accounting.bank_transaction.ignored
+        - accounting.financial_account.sync_failed
+        - accounting.period.locked
+        - accounting.fiscal_year.opened
+        - accounting.fiscal_year.closed
+        - accounting.vat_return.computed
+        - accounting.vat_return.submitted
+        - accounting.vat_return.paid
+        - accounting.account.created
+        - accounting.account.updated
+        - accounting.account.deleted
+        - accounting.chart.created
+        - accounting.chart.accounts_imported
+        - accounting.fixed_asset.created
+        - accounting.fixed_asset.disposed
+        - accounting.depreciation.booked
+        - service_type.created
+        - service_type.updated
+        - service_type.deleted
+        - service_plan.created
+        - service_plan.updated
+        - service_plan.deleted
+        - addon.created
+        - addon.updated
+        - addon.deleted
+        - promotion.created
+        - promotion.updated
+        - promotion.deactivated
+        - promotion.redemption.created
+        - invoice.updated
+        - invoice.deleted
+        - supplier_invoice.updated
+        - supplier_invoice.deleted
+        - warehouse.created
+        - warehouse.updated
+        - warehouse.deleted
+        - warehouse.compartment.created
+        - warehouse.compartment.updated
+        - warehouse.compartment.deleted
+        - backorder.created
+        - backorder.fulfilled
+        - backorder.canceled
+        - dunning_level.updated
+        - setting.updated
+        - setting.deleted
+        - file.created
+        - vehicle.fuel_entry.updated
+        - vehicle.maintenance.created
+        - vehicle.maintenance.updated
+        - vehicle.maintenance.deleted
+        - vehicle.maintenance_record.deleted
+        - vehicle.licence_check.deleted
+        - vehicle.licence_check.overdue
     WebhookEventTypeResponseDto:
       type: object
       properties:
-        type: { type: string }
+        type: { $ref: '#/components/schemas/DecabillWebhookEventType' }
         description: { type: string }
     UpdateState:
       type: string
@@ -23921,7 +24195,7 @@ components:
         httpMethod: { type: string, enum: [POST, GET] }
         subscribedEvents:
           type: array
-          items: { type: string }
+          items: { $ref: '#/components/schemas/DecabillWebhookEventType' }
         enabled: { type: boolean }
         authType:
           {
@@ -23941,7 +24215,7 @@ components:
         httpMethod: { type: string, enum: [POST, GET] }
         subscribedEvents:
           type: array
-          items: { type: string }
+          items: { $ref: '#/components/schemas/DecabillWebhookEventType' }
         enabled: { type: boolean }
         authType:
           {
@@ -23966,7 +24240,7 @@ components:
         httpMethod: { type: string, enum: [POST, GET] }
         subscribedEvents:
           type: array
-          items: { type: string }
+          items: { $ref: '#/components/schemas/DecabillWebhookEventType' }
         enabled: { type: boolean }
         authType: { type: string }
         authHeaderName: { type: string, nullable: true }

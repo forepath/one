@@ -29,6 +29,8 @@ flowchart LR
 
 Global defaults come from `BILLING_DEFAULT_PAYMENT_DUE_DAYS` (default `14`, the previous fixed value) and `BILLING_DEFAULT_DELIVERY_TERMS_CODE` / `_PLACE` / `_TEXT` (unset = no delivery terms). Invalid values are ignored with a startup warning. See [Environment configuration](../deployment/environment-configuration.md).
 
+PAT scopes: changing the global defaults on the settings page needs `settings:admin`; reading them (`GET /admin/billing/document-terms/defaults`) needs `billing:admin`. Plan terms need `catalog:admin`, offer terms `offers:admin` and invoice terms at issue `invoices:admin`.
+
 ## Freezing
 
 Terms are resolved and **stored on the document** when it becomes final:

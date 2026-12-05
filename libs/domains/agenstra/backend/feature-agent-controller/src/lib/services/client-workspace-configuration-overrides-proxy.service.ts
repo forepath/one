@@ -1,11 +1,14 @@
 import {
+  isWorkspaceConfigurationSecret,
   UpsertWorkspaceConfigurationOverrideDto,
+  WorkspaceConfigurationSettingKey,
   WorkspaceConfigurationSettingResponseDto,
 } from '@forepath/agenstra/backend/feature-agent-manager';
 import { AuthenticationType } from '@forepath/identity/backend';
-import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import axios, { AxiosError, AxiosRequestConfig } from 'axios';
 
+import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { ClientsRepository } from '../repositories/clients.repository';
 import { getClientEndpointTlsPolicy, validateClientEndpointWithDnsOrThrow } from '../utils/client-endpoint-security';
 import { createClientMtlsAuthorizationHeader } from '../utils/client-mtls-authorization';
@@ -20,6 +23,7 @@ export class ClientWorkspaceConfigurationOverridesProxyService {
   constructor(
     private readonly clientsService: ClientsService,
     private readonly clientsRepository: ClientsRepository,
+    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
   ) {}
 
   private async getAuthHeader(clientId: string): Promise<string> {
@@ -110,18 +114,46 @@ export class ClientWorkspaceConfigurationOverridesProxyService {
     clientId: string,
     settingKey: string,
     dto: UpsertWorkspaceConfigurationOverrideDto,
+    updatedByUserId?: string | null,
   ): Promise<WorkspaceConfigurationSettingResponseDto> {
-    return await this.makeRequest<WorkspaceConfigurationSettingResponseDto>(clientId, {
+    const result = await this.makeRequest<WorkspaceConfigurationSettingResponseDto>(clientId, {
       method: 'PUT',
       url: `/${encodeURIComponent(settingKey)}`,
       data: dto,
     });
+
+    this.publishSettingChanged('setting.updated', clientId, settingKey, updatedByUserId, result?.isSecret);
+
+    return result;
   }
 
-  async deleteConfigurationOverride(clientId: string, settingKey: string): Promise<void> {
+  async deleteConfigurationOverride(
+    clientId: string,
+    settingKey: string,
+    updatedByUserId?: string | null,
+  ): Promise<void> {
     await this.makeRequest<void>(clientId, {
       method: 'DELETE',
       url: `/${encodeURIComponent(settingKey)}`,
+    });
+    this.publishSettingChanged('setting.deleted', clientId, settingKey, updatedByUserId);
+  }
+
+  /** Key and metadata only: override values (incl. credentials) are never published. */
+  private publishSettingChanged(
+    type: 'setting.updated' | 'setting.deleted',
+    clientId: string,
+    settingKey: string,
+    updatedByUserId?: string | null,
+    isSecret?: boolean,
+  ): void {
+    this.notificationPublisher?.publishSetting(type, {
+      key: settingKey,
+      category: null,
+      layer: 'workspace',
+      clientId,
+      isSecret: isSecret ?? isWorkspaceConfigurationSecret(settingKey as WorkspaceConfigurationSettingKey),
+      updatedByUserId: updatedByUserId ?? null,
     });
   }
 }

@@ -32,6 +32,7 @@ describe('ServiceTypesController', () => {
   };
   const notificationPublisherStub = {
     publishServiceTypeAllowedProvidersChanged: jest.fn(),
+    publishServiceType: jest.fn(),
   };
   const providerRegistryStub = {
     getProviders: jest.fn().mockReturnValue([]),
@@ -396,6 +397,8 @@ describe('ServiceTypesController', () => {
         }),
       );
       expect(mockMeterService.syncServiceTypeProviderMeters).toHaveBeenCalledWith(createdRow);
+      expect(notificationPublisherStub.publishServiceTypeAllowedProvidersChanged).toHaveBeenCalled();
+      expect(notificationPublisherStub.publishServiceType).toHaveBeenCalledWith('service_type.created', createdRow);
       expect(response.providerDefaultsConfigured).toEqual({ HETZNER_API_TOKEN: true });
       expect(response).not.toHaveProperty('providerDefaults');
     });
@@ -431,6 +434,7 @@ describe('ServiceTypesController', () => {
         expect.objectContaining({ providerDefaults: {} }),
       );
       expect(mockMeterService.syncServiceTypeProviderMeters).toHaveBeenCalledWith(updatedRow);
+      expect(notificationPublisherStub.publishServiceType).toHaveBeenCalledWith('service_type.updated', updatedRow);
       expect(response.providerDefaultsConfigured).toEqual({ HETZNER_API_TOKEN: false });
       expect(response).not.toHaveProperty('providerDefaults');
     });
@@ -462,6 +466,7 @@ describe('ServiceTypesController', () => {
       await controller.remove(id);
 
       expect(deleteImpl).toHaveBeenCalledWith(id);
+      expect(notificationPublisherStub.publishServiceType).toHaveBeenCalledWith('service_type.deleted', { id });
     });
 
     it('removes the currency prices of the meter overrides after the delete', async () => {

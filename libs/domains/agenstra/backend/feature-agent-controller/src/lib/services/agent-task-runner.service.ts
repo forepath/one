@@ -23,6 +23,8 @@ import { AgentTaskRunEntity } from '../entities/agent-task-run.entity';
 import { AgentTaskEntity } from '../entities/agent-task.entity';
 import { StatisticsInteractionKind } from '../entities/statistics-chat-io.entity';
 import { AGENSTRA_CONTROLLER_QUEUE_NAME } from '../modules/agenstra-notifications.module';
+import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import { recordAgentTaskRunFinished } from '../utils/agenstra-metrics.utils';
 import { enqueueAgentHandoff, isAgentHandoffDeliveryAccepted } from '../utils/agent-handoff-queue.utils';
 import { buildAgentTaskRunPrompt, truncateAgentTaskOutput } from '../utils/agent-task-prompt.utils';
 import type { AgentTaskOccurrence } from '../utils/agent-task-queue.utils';
@@ -75,6 +77,7 @@ export class AgentTaskRunnerService {
     private readonly tasks: AgentTasksService,
     private readonly chatSync: AgentTaskChatSyncService,
     @Optional() @InjectQueue(AGENSTRA_CONTROLLER_QUEUE_NAME) private readonly controllerQueue?: Queue,
+    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
   ) {}
 
   /**
@@ -486,6 +489,7 @@ export class AgentTaskRunnerService {
     }
 
     await this.taskRepo.update({ id: task.id }, { lastRunAt: run.startedAt, lastRunStatus: 'running' });
+    this.notificationPublisher?.publishAgentTaskRun('agent_task_run.created', run);
     await this.publish(task.id, run);
 
     return run;
@@ -514,17 +518,38 @@ export class AgentTaskRunnerService {
     }
 
     Object.assign(run, finished);
-    await this.handoffRepo.update(
-      { sourceTaskRunId: run.id, deliveredAt: IsNull(), deliveryFailureMessage: IsNull() },
-      {
-        deliveryFailureMessage: 'The task run that made this handoff ended before the response arrived.'.slice(
-          0,
-          AGENT_HANDOFF_FAILURE_MESSAGE_MAX_LENGTH,
-        ),
-      },
+    recordAgentTaskRunFinished(status);
+    this.notificationPublisher?.publishAgentTaskRun('agent_task_run.completed', run);
+    const undeliverable = 'The task run that made this handoff ended before the response arrived.'.slice(
+      0,
+      AGENT_HANDOFF_FAILURE_MESSAGE_MAX_LENGTH,
     );
+    const marked = await this.handoffRepo.update(
+      { sourceTaskRunId: run.id, deliveredAt: IsNull(), deliveryFailureMessage: IsNull() },
+      { deliveryFailureMessage: undeliverable },
+    );
+
+    if (marked?.affected) {
+      await this.publishHandoffsMarkedUndeliverable(run.id, undeliverable);
+    }
+
     await this.taskRepo.update({ id: run.taskId }, { lastRunStatus: status });
     await this.publish(run.taskId, run);
+  }
+
+  /** `agent_handoff.delivery_failed` for the handoffs {@link finishRun} just gave up (this run ends only once). */
+  private async publishHandoffsMarkedUndeliverable(runId: string, message: string): Promise<void> {
+    if (!this.notificationPublisher) {
+      return;
+    }
+
+    const handoffs = await this.handoffRepo.find({
+      where: { sourceTaskRunId: runId, deliveredAt: IsNull(), deliveryFailureMessage: message },
+    });
+
+    for (const handoff of handoffs) {
+      this.notificationPublisher.publishAgentHandoff('agent_handoff.delivery_failed', handoff);
+    }
   }
 
   /** Chat card + `/tasks` row; the task may have been deleted meanwhile (run rows cascade with it). */

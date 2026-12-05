@@ -21,6 +21,12 @@ import {
   mapFilterFlagToSearchDocument,
 } from '../search/agenstra-search-document.mapper';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
+import {
+  normaliseEgressDecisionLabel,
+  normaliseEgressKindLabel,
+  normaliseEgressRuleLabel,
+  normaliseFilterTypeLabel,
+} from '../utils/agenstra-metrics.utils';
 import { sanitizeProviderMetadata } from '../utils/statistics-metadata-sanitizer';
 
 /**
@@ -125,7 +131,12 @@ export class StatisticsService {
       incrementCounter(
         this.otelMeterName,
         'agenstra.egress.decisions',
-        { client_id: clientId, kind: row.kind, decision: row.decision, rule: row.rule ?? 'none' },
+        {
+          client_id: clientId,
+          kind: normaliseEgressKindLabel(row.kind),
+          decision: normaliseEgressDecisionLabel(row.decision),
+          rule: normaliseEgressRuleLabel(row.rule),
+        },
         row.count,
       );
     }
@@ -168,7 +179,7 @@ export class StatisticsService {
         .then((row) => {
           void this.searchIndex.upsertSafe('chat-io', mapChatIoToSearchDocument(row, clientId));
         });
-      this.recordChatMessageOtel(clientId, agentId, ChatDirection.INPUT, interactionKind);
+      this.recordChatMessageOtel(clientId, ChatDirection.INPUT, interactionKind);
     } catch (error) {
       this.logger.warn(`Failed to record chat input: ${(error as Error).message}`);
     }
@@ -220,7 +231,7 @@ export class StatisticsService {
         .then((row) => {
           void this.searchIndex.upsertSafe('chat-io', mapChatIoToSearchDocument(row, clientId));
         });
-      this.recordChatMessageOtel(clientId, agentId, ChatDirection.OUTPUT, interactionKind);
+      this.recordChatMessageOtel(clientId, ChatDirection.OUTPUT, interactionKind);
     } catch (error) {
       this.logger.warn(`Failed to record chat output: ${(error as Error).message}`);
     }
@@ -286,9 +297,8 @@ export class StatisticsService {
         });
       incrementCounter(this.otelMeterName, 'agenstra.chat.filter_drops', {
         client_id: clientId,
-        agent_id: agentId,
         direction,
-        filter_type: filterType,
+        filter_type: normaliseFilterTypeLabel(filterType),
       });
     } catch (error) {
       this.logger.warn(`Failed to record chat filter drop: ${(error as Error).message}`);
@@ -335,9 +345,8 @@ export class StatisticsService {
         });
       incrementCounter(this.otelMeterName, 'agenstra.chat.filter_flags', {
         client_id: clientId,
-        agent_id: agentId,
         direction,
-        filter_type: filterType,
+        filter_type: normaliseFilterTypeLabel(filterType),
       });
     } catch (error) {
       this.logger.warn(`Failed to record chat filter flag: ${(error as Error).message}`);
@@ -825,13 +834,11 @@ export class StatisticsService {
 
   private recordChatMessageOtel(
     clientId: string,
-    agentId: string,
     direction: ChatDirection,
     interactionKind: StatisticsInteractionKind,
   ): void {
     incrementCounter(this.otelMeterName, 'agenstra.chat.messages', {
       client_id: clientId,
-      agent_id: agentId,
       direction,
       interaction_kind: interactionKind,
     });

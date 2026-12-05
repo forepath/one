@@ -415,6 +415,45 @@ describe('UsersService', () => {
     expect(result.message).toContain('removed');
   });
 
+  it('publishes user.updated without the email on lock, unlock and authenticator reset', async () => {
+    const publisher = {
+      publishUserCreated: jest.fn(),
+      publishUserUpdated: jest.fn(),
+      publishUserDeleted: jest.fn(),
+    };
+    const publishingService = new UsersService(
+      mockUsersRepository as any,
+      mockStatisticsService as any,
+      publisher as any,
+      mockEmailDispatcher as any,
+    );
+    const user = {
+      id: 'user-1',
+      email: 'user@example.com',
+      role: UserRole.USER,
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+      updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+      lockedAt: null,
+    };
+
+    mockUsersRepository.findByIdForTenant.mockResolvedValue(user);
+    mockUsersRepository.update.mockResolvedValue(user);
+    mockUsersRepository.incrementTokenVersion.mockResolvedValue(2);
+
+    await publishingService.lockUser('user-1', 'admin-1');
+    await publishingService.unlockUser('user-1', 'admin-1');
+    await publishingService.clearTotp('user-1');
+
+    const payloads = publisher.publishUserUpdated.mock.calls.map(([data]) => data);
+
+    expect(payloads.map((data) => data.changed)).toEqual([['locked'], ['unlocked'], ['totp_reset']]);
+
+    for (const data of payloads) {
+      expect(Object.keys(data).sort()).toEqual(['changed', 'id', 'role', 'updatedAt']);
+      expect(JSON.stringify(data)).not.toContain('user@example.com');
+    }
+  });
+
   describe('manager restrictions', () => {
     const userEntity = (role: UserRole, id = `${role}-target`) => ({
       id,

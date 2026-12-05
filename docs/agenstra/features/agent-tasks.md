@@ -146,6 +146,15 @@ before MCP tool calls lets the user confirm every change. Read-only plan session
 - Allowed handoff agents are validated against the workspace when saved and again when a run hands off; a handoff
   response can never change the task, its approval, schedule or allowed agents (the run is an agent like any other:
   its own task changes clear the approval).
+- Personal access tokens that create, update or approve a task also need the mirrored scope of every operation the
+  task grants (`tickets:write`, `knowledge:write`, `agent_chats:write`, `deployments:write`, `agents:read` for handoff
+  agents). See [Authentication](./authentication.md#scope-model).
+
+## Webhooks
+
+`agent_task.created`, `agent_task.updated` (including approvals and enable / disable) and `agent_task.deleted` for
+task changes by users, API clients and the agent; `agent_task_run.created` and `agent_task_run.completed` (outcome in
+`status`) for runs. Payloads never include the title, prompt, output or transcript. See [Webhooks](./webhooks.md).
 
 ## REST API (controller)
 
