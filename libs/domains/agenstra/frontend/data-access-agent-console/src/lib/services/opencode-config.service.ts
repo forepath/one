@@ -31,6 +31,8 @@ export interface OpencodeConfigDto {
   egress?: AgentEgressStatusDto;
   /** Whether the latest configuration reached the Environment's worker (environment layer only). */
   sync?: OpencodeConfigSyncSummaryDto | null;
+  /** Effective `model_allow` entries OpenCode will not offer (models.dev status). Warning only. */
+  unavailableModels?: Array<{ ref: string; reason: 'deprecated' | 'alpha' }>;
   updatedAt?: string;
 }
 
@@ -39,6 +41,8 @@ export interface OpencodeConfigSyncSummaryDto {
   syncStatus: 'pending' | 'synced' | 'failed';
   lastError?: string | null;
   lastSyncedAt?: string | null;
+  /** Whitelisted `provider/model` refs the worker's OpenCode did not offer after the last successful sync. */
+  unavailableModels?: string[] | null;
 }
 
 /** Egress guard (web traffic filtering) status of an environment. */

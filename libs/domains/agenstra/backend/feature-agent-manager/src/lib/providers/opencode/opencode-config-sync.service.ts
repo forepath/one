@@ -82,6 +82,7 @@ import {
 
 import { OpenCodeClientFactory } from './opencode-client.factory';
 import { watchOpencodeGlobalDisposed } from './opencode-global-reload';
+import { unofferedWhitelistedModels, whitelistedModelRefs } from './opencode-offered-models';
 import { OPENCODE_HTTP_REQUEST_TIMEOUT_MS } from './opencode-provider.config';
 import type { OpenCodeAgentInfo } from './opencode-sdk.types';
 
@@ -112,6 +113,8 @@ export interface OpencodeSyncEffectiveResult {
   /** Keep controller sync target pending (container missing / not ready). */
   defer?: boolean;
   error?: string;
+  /** Whitelisted `provider/model` refs OpenCode does not offer after the sync (absent when all are offered). */
+  unavailableModels?: string[];
 }
 
 function isPlainJsonObject(value: unknown): value is JsonObject {
@@ -609,7 +612,9 @@ export class OpenCodeConfigSyncService {
         return { ok: false, error: `Egress policy not applied: ${egressPlan.error ?? 'unknown error'}` };
       }
 
-      return { ok: true };
+      const unavailableModels = await this.findUnofferedWhitelistedModels(agentId, containerId, reconciledWire);
+
+      return unavailableModels.length > 0 ? { ok: true, unavailableModels } : { ok: true };
     } catch (error) {
       const message = formatOpenCodeError(error);
 
@@ -1185,6 +1190,35 @@ mv -fT -- "$tmp" ${JSON.stringify(filePath)}`,
       return applied;
     } finally {
       watch?.close();
+    }
+  }
+
+  /**
+   * Whitelisted models the reloaded OpenCode instance does not offer (deprecated / alpha in its models.dev catalog,
+   * or a provider it cannot use). Best effort: a failed check reports nothing and never fails the sync.
+   */
+  private async findUnofferedWhitelistedModels(agentId: string, containerId: string, wire: unknown): Promise<string[]> {
+    if (whitelistedModelRefs(wire).length === 0) {
+      return [];
+    }
+
+    try {
+      const providers = await this.fetchOpenCodeJson<unknown>(agentId, containerId, '/config/providers', {
+        method: 'GET',
+      });
+      const unavailable = unofferedWhitelistedModels(wire, providers);
+
+      if (unavailable.length > 0) {
+        this.logger.warn(`OpenCode of agent ${agentId} does not offer whitelisted models: ${unavailable.join(', ')}`);
+      }
+
+      return unavailable;
+    } catch (error) {
+      this.logger.debug(
+        `Could not check the models OpenCode offers for agent ${agentId}: ${formatOpenCodeError(error)}`,
+      );
+
+      return [];
     }
   }
 

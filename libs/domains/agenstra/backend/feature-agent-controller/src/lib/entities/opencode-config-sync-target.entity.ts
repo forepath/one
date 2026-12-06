@@ -40,6 +40,13 @@ export class OpencodeConfigSyncTargetEntity {
   @Column({ type: 'text', name: 'last_error', nullable: true })
   lastError?: string | null;
 
+  /**
+   * Whitelisted `provider/model` refs the worker's OpenCode did not offer after the last successful sync
+   * (null = not checked / nothing missing).
+   */
+  @Column({ type: 'jsonb', name: 'unavailable_models', nullable: true })
+  unavailableModels?: string[] | null;
+
   @Column({ type: 'timestamp', name: 'last_synced_at', nullable: true })
   lastSyncedAt?: Date | null;
 

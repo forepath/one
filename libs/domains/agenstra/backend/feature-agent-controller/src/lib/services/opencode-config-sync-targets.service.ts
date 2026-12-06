@@ -26,6 +26,8 @@ export interface OpencodeConfigSyncSummaryDto {
   appliedRevision?: string | null;
   lastError?: string | null;
   lastSyncedAt?: Date | null;
+  /** Whitelisted `provider/model` refs the worker's OpenCode did not offer after the last successful sync. */
+  unavailableModels?: string[] | null;
 }
 
 /**
@@ -100,6 +102,7 @@ export class OpencodeConfigSyncTargetsService {
       appliedRevision: target.appliedRevision,
       lastError: target.lastError ?? null,
       lastSyncedAt: target.lastSyncedAt ?? null,
+      unavailableModels: target.unavailableModels?.length ? target.unavailableModels : null,
     };
   }
 
@@ -193,6 +196,7 @@ export class OpencodeConfigSyncTargetsService {
       appliedRevision: updated?.appliedRevision,
       lastError: updated?.lastError ?? null,
       lastSyncedAt: updated?.lastSyncedAt ?? null,
+      unavailableModels: updated?.unavailableModels?.length ? updated.unavailableModels : null,
     };
   }
 
@@ -342,6 +346,7 @@ export class OpencodeConfigSyncTargetsService {
         target.appliedRevision = target.desiredRevision;
         target.lastError = null;
         target.lastSyncedAt = new Date();
+        target.unavailableModels = result.unavailableModels?.length ? result.unavailableModels : null;
         this.notifyEgressApplied(target, result.platformPolicy);
       } else if (OpencodeConfigSyncTargetsService.isAgentGoneMessage(result.error, target.agentId)) {
         await this.pruneGoneTarget(target);

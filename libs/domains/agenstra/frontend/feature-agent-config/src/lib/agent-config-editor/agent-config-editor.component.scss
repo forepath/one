@@ -377,3 +377,11 @@
   max-height: 24rem;
   white-space: pre;
 }
+
+.agent-config-editor__unavailable-model {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  white-space: nowrap;
+}

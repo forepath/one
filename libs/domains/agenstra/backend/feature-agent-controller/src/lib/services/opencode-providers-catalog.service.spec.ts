@@ -9,6 +9,7 @@ describe('OpencodeProvidersCatalogService', () => {
   let service: OpencodeProvidersCatalogService;
   let repository: {
     count: jest.Mock;
+    query: jest.Mock;
     find: jest.Mock;
     findBy: jest.Mock;
     findOne: jest.Mock;
@@ -29,6 +30,7 @@ describe('OpencodeProvidersCatalogService', () => {
     deleteExecute = jest.fn().mockResolvedValue({ affected: 1 });
     repository = {
       count: jest.fn(),
+      query: jest.fn(),
       find: jest.fn(),
       findBy: jest.fn(),
       findOne: jest.fn(),
@@ -189,6 +191,76 @@ describe('OpencodeProvidersCatalogService', () => {
     expect(deleteExecute).toHaveBeenCalled();
     expect(searchIndex.bulkUpsertSafe).toHaveBeenCalledWith('opencode-providers', expect.any(Array));
     expect(searchIndex.deleteSafe).toHaveBeenCalledWith('opencode-providers', 'stale');
+  });
+
+  it('refreshFromModelsDev_keepsModelStatus', async () => {
+    jest.spyOn(global, 'fetch').mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        opencode: {
+          id: 'opencode',
+          name: 'OpenCode Zen',
+          env: [],
+          models: {
+            'glm-5-free': { id: 'glm-5-free', name: 'GLM-5 Free', status: 'deprecated' },
+            'fledge-alpha-free': { id: 'fledge-alpha-free', name: 'Fledge Alpha', status: 'alpha' },
+            'deepseek-v4.1-flash-free': { id: 'deepseek-v4.1-flash-free', name: 'DeepSeek', status: 'active' },
+            odd: { id: 'odd', name: 'Odd', status: 42 },
+          },
+        },
+      }),
+    } as Response);
+
+    await service.refreshFromModelsDev();
+
+    const [[rows]] = repository.upsert.mock.calls as [[Array<{ models: unknown[] }>]];
+
+    expect(rows[0].models).toEqual([
+      { id: 'deepseek-v4.1-flash-free', name: 'DeepSeek' },
+      { id: 'fledge-alpha-free', name: 'Fledge Alpha', status: 'alpha' },
+      { id: 'glm-5-free', name: 'GLM-5 Free', status: 'deprecated' },
+      { id: 'odd', name: 'Odd' },
+    ]);
+  });
+
+  it('findProvidersByIds_returnsDtosWithModelStatus', async () => {
+    repository.find.mockResolvedValue([
+      {
+        id: 'opencode',
+        name: 'OpenCode Zen',
+        env: [],
+        models: [
+          { id: 'glm-5-free', name: 'GLM-5 Free', status: 'deprecated' },
+          { id: 'x', name: 'X', status: 'bogus' },
+        ],
+      },
+    ]);
+
+    await expect(service.findProvidersByIds([' opencode ', 'opencode', ''])).resolves.toEqual([
+      {
+        id: 'opencode',
+        name: 'OpenCode Zen',
+        env: [],
+        models: [
+          { id: 'glm-5-free', name: 'GLM-5 Free', status: 'deprecated' },
+          { id: 'x', name: 'X' },
+        ],
+      },
+    ]);
+    expect(repository.find).toHaveBeenCalledTimes(1);
+    await expect(service.findProvidersByIds([])).resolves.toEqual([]);
+    expect(repository.find).toHaveBeenCalledTimes(1);
+  });
+
+  it('hasNoModelStatus_trueOnlyWhenModelsExistWithoutAnyStatus', async () => {
+    repository.query.mockResolvedValueOnce([{ hasModels: true, hasStatus: false }]);
+    await expect(service.hasNoModelStatus()).resolves.toBe(true);
+
+    repository.query.mockResolvedValueOnce([{ hasModels: true, hasStatus: true }]);
+    await expect(service.hasNoModelStatus()).resolves.toBe(false);
+
+    repository.query.mockResolvedValueOnce([{ hasModels: false, hasStatus: false }]);
+    await expect(service.hasNoModelStatus()).resolves.toBe(false);
   });
 
   it('refreshFromModelsDev_throwsWhenFetchFails', async () => {

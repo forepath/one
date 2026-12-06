@@ -40,6 +40,30 @@ describe('ProviderModelSelectComponent', () => {
     expect(component.modelOptions().map((m) => m.id)).toEqual(['claude-a', 'claude-b']);
   });
 
+  it('leaves out models OpenCode does not offer, except the configured one', () => {
+    const withStatus: OpencodeBuiltinProvider[] = [
+      {
+        id: 'opencode',
+        name: 'OpenCode Zen',
+        env: [],
+        models: [
+          { id: 'deepseek', name: 'DeepSeek' },
+          { id: 'glm-5-free', name: 'GLM-5 Free', status: 'deprecated' },
+          { id: 'fledge', name: 'Fledge', status: 'alpha' },
+        ],
+      },
+    ];
+
+    fixture.componentRef.setInput('providers', withStatus);
+    fixture.componentRef.setInput('value', 'opencode/deepseek');
+    fixture.detectChanges();
+    expect(component.modelOptions().map((m) => m.id)).toEqual(['deepseek']);
+
+    fixture.componentRef.setInput('value', 'opencode/glm-5-free');
+    fixture.detectChanges();
+    expect(component.modelOptions().map((m) => m.id)).toEqual(['deepseek', 'glm-5-free']);
+  });
+
   it('emits provider/model once both are picked (a new provider clears the model)', () => {
     fixture.componentRef.setInput('providers', PROVIDERS);
     fixture.detectChanges();

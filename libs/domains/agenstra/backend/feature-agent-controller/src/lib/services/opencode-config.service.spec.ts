@@ -358,4 +358,51 @@ describe('OpencodeConfigService locks', () => {
       service.putClient('client-1', { config: { message_filters: [{ name: 'x', pattern: 'x', action: 'flag' }] } }),
     ).rejects.toThrow(/locked/);
   });
+
+  describe('unavailable models', () => {
+    function withCatalog(models: Array<{ id: string; name: string; status?: string }>) {
+      const providersCatalog = {
+        findProvidersByIds: jest.fn().mockResolvedValue([{ id: 'opencode', name: 'OpenCode Zen', env: [], models }]),
+      };
+
+      return {
+        providersCatalog,
+        service: new OpencodeConfigService(
+          globalRepo as unknown as Repository<GlobalOpencodeConfigEntity>,
+          clientRepo as unknown as Repository<ClientOpencodeConfigEntity>,
+          mcpCatalog as never,
+          providersCatalog as never,
+        ),
+      };
+    }
+
+    it('reports deprecated and alpha model_allow entries on the global layer', async () => {
+      const { service: withProviders, providersCatalog } = withCatalog([
+        { id: 'deepseek-v4.1-flash-free', name: 'DeepSeek' },
+        { id: 'glm-5-free', name: 'GLM-5 Free', status: 'deprecated' },
+        { id: 'fledge-alpha-free', name: 'Fledge', status: 'alpha' },
+      ]);
+      const response = await withProviders.putGlobal({
+        config: {
+          model_allow: ['opencode/deepseek-v4.1-flash-free', 'opencode/glm-5-free', 'opencode/fledge-alpha-free'],
+        },
+      });
+
+      expect(providersCatalog.findProvidersByIds).toHaveBeenCalledWith(['opencode', 'opencode', 'opencode']);
+      expect(response.unavailableModels).toEqual([
+        { ref: 'opencode/glm-5-free', reason: 'deprecated' },
+        { ref: 'opencode/fledge-alpha-free', reason: 'alpha' },
+      ]);
+    });
+
+    it('reports nothing without a model allowlist or without the catalog', async () => {
+      const { service: withProviders, providersCatalog } = withCatalog([
+        { id: 'glm-5-free', name: 'GLM-5 Free', status: 'deprecated' },
+      ]);
+
+      await expect(withProviders.findUnavailableModels({})).resolves.toEqual([]);
+      expect(providersCatalog.findProvidersByIds).not.toHaveBeenCalled();
+      await expect(service.findUnavailableModels({ model_allow: ['opencode/glm-5-free'] })).resolves.toEqual([]);
+    });
+  });
 });

@@ -28,14 +28,21 @@ export class OpencodeProvidersBootstrapService implements OnModuleInit {
     try {
       const empty = await this.catalog.isEmpty();
       const emptyModels = !empty && (await this.catalog.hasOnlyEmptyModels());
+      // Catalog stored before model statuses were kept: refresh once so deprecated models are flagged right away
+      // instead of after the next scheduled refresh (up to a day).
+      const missingStatus = !empty && !emptyModels && (await this.catalog.hasNoModelStatus());
 
-      if (!empty && !emptyModels) {
+      if (!empty && !emptyModels && !missingStatus) {
         return;
       }
 
-      const reason = empty ? 'bootstrap' : 'bootstrap-empty-models';
+      const reason = empty ? 'bootstrap' : emptyModels ? 'bootstrap-empty-models' : 'bootstrap-model-status';
       const jobId = buildCoordinatorJobId(
-        empty ? 'opencode-providers-refresh-bootstrap' : 'opencode-providers-refresh-empty-models',
+        empty
+          ? 'opencode-providers-refresh-bootstrap'
+          : emptyModels
+            ? 'opencode-providers-refresh-empty-models'
+            : 'opencode-providers-refresh-model-status',
       );
 
       await this.controllerQueue.add(OPENCODE_PROVIDERS_REFRESH_JOB_NAME, { reason }, { jobId });

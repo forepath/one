@@ -80,6 +80,22 @@ describe('OpencodeConfigSyncTargetsService platform policy', () => {
     return { service, publisher, saved };
   }
 
+  it('stores whitelisted models the worker did not offer and clears them on the next clean sync', async () => {
+    const target = { id: 't1', clientId: 'c1', agentId: 'a1', syncStatus: 'pending', desiredRevision: 'r1' };
+    const { service, saved } = buildService({ ok: true, unavailableModels: ['opencode/glm-5-free'] }, target);
+
+    await service.processTargetById('t1');
+
+    expect(saved[0]).toEqual(
+      expect.objectContaining({ syncStatus: 'synced', unavailableModels: ['opencode/glm-5-free'] }),
+    );
+
+    const clean = buildService({ ok: true, unavailableModels: [] }, { ...target, syncStatus: 'pending' });
+
+    await clean.service.processTargetById('t1');
+    expect(clean.saved[0]['unavailableModels']).toBeNull();
+  });
+
   it('publishes egress.policy_applied once per new egress revision', async () => {
     const target = { id: 't1', clientId: 'c1', agentId: 'a1', syncStatus: 'pending', desiredRevision: 'r1' };
     const { service, publisher, saved } = buildService({ ok: true, platformPolicy: policy('enforce') }, target);

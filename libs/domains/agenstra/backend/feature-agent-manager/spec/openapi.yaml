@@ -1548,6 +1548,27 @@ paths:
       responses:
         '200':
           description: Sync attempted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok:
+                    type: boolean
+                  defer:
+                    type: boolean
+                    description: Keep the controller sync target pending (container missing / not ready)
+                  error:
+                    type: string
+                  unavailableModels:
+                    type: array
+                    items:
+                      type: string
+                    description: >
+                      Whitelisted provider/model refs OpenCode does not offer after the sync (checked
+                      via GET /config/providers once the instances reloaded). OpenCode drops models
+                      deprecated in its models.dev catalog even when whitelisted. Absent when all are offered.
   /agents/{id}/opencode/mcp:
     get:
       summary: List live MCP server statuses from the OpenCode worker

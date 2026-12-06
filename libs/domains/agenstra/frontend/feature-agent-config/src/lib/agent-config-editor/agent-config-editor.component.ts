@@ -61,11 +61,14 @@ import {
   formatProviderModelRef,
   getBuiltinProvider,
   isProviderAllowed,
+  modelUnavailableReason,
   parseProviderModelRef,
   providersForKnownModelPicker,
+  unavailableModelRefs,
   unusedBuiltinModelsForProvider,
   unusedBuiltinProviders,
   type OpencodeBuiltinProvider,
+  type OpencodeUnavailableModelReason,
 } from '@forepath/agenstra/shared/util-opencode-providers';
 import {
   FpcAlertComponent,
@@ -232,6 +235,8 @@ export class AgentConfigEditorComponent implements OnInit {
   readonly platformPolicy = signal<EffectivePlatformSecurityPolicy | null>(null);
   /** Egress guard status of the environment (agent layer only). */
   readonly egressStatus = signal<AgentEgressStatusDto | null>(null);
+  /** Whitelisted refs the environment's OpenCode did not offer after the last sync (environment layer only). */
+  readonly syncUnavailableModels = signal<readonly string[]>([]);
   readonly egressTestInput = signal('');
   readonly messageFilterTestInput = signal('');
   readonly messageFilterTestDirection = signal<'incoming' | 'outgoing'>('incoming');
@@ -504,13 +509,33 @@ export class AgentConfigEditorComponent implements OnInit {
 
   readonly providerEntries = computed(() => this.mapEntries('providers', '/providers'));
   readonly isCustomProviderMode = computed(() => this.draftBuiltinProviderId() === CUSTOM_PROVIDER_SELECT_VALUE);
+  /** OpenCode never offers deprecated (or alpha) models, so the allowlist picker leaves them out. */
   readonly unusedAllowModelOptions = computed(() =>
     unusedBuiltinModelsForProvider(
       this.builtinProvidersCatalog(),
       this.draftAllowModelProviderId(),
       this.stringListItems('model_allow'),
+      { offeredOnly: true },
     ),
   );
+  /**
+   * Allowlist entries OpenCode will not offer: deprecated / alpha per the catalog, plus refs the environment's
+   * OpenCode reported as missing after the last sync (environment layer).
+   */
+  readonly unavailableAllowModels = computed(() => {
+    const fromCatalog: Array<{ ref: string; reason: OpencodeUnavailableModelReason | 'notOffered' }> =
+      unavailableModelRefs(this.builtinProvidersCatalog(), this.stringListItems('model_allow'));
+    const known = new Set(fromCatalog.map((entry) => entry.ref));
+
+    for (const ref of this.syncUnavailableModels()) {
+      if (!known.has(ref)) {
+        known.add(ref);
+        fromCatalog.push({ ref, reason: 'notOffered' });
+      }
+    }
+
+    return fromCatalog;
+  });
   readonly unusedDenyModelOptions = computed(() =>
     unusedBuiltinModelsForProvider(
       this.builtinProvidersCatalog(),
@@ -544,8 +569,10 @@ export class AgentConfigEditorComponent implements OnInit {
   });
   readonly defaultModelOptions = computed(() => {
     const provider = getBuiltinProvider(this.builtinProvidersCatalog(), this.draftDefaultModelProviderId());
+    const current = this.draftDefaultModelId().trim();
 
-    return provider?.models ?? [];
+    // Keep the configured model selectable even when OpenCode no longer offers it.
+    return (provider?.models ?? []).filter((model) => model.id === current || modelUnavailableReason(model) === null);
   });
   readonly defaultModelUsesCatalogSelect = computed(() => this.defaultModelOptions().length > 0);
   readonly defaultModelUsesPicker = computed(() => {
@@ -2104,6 +2131,7 @@ export class AgentConfigEditorComponent implements OnInit {
             const status = dto.sync?.syncStatus ?? null;
 
             this.configSyncStatus.set(status);
+            this.syncUnavailableModels.set(dto.sync?.unavailableModels ?? []);
 
             if (status !== 'pending') {
               this.stopConfigSyncPoll();
@@ -2380,7 +2408,7 @@ export class AgentConfigEditorComponent implements OnInit {
     id: string;
     name: string;
     env?: string[];
-    models?: Array<{ id: string; name: string }>;
+    models?: OpencodeBuiltinProvider['models'];
     npm?: string;
     api?: string;
   }): OpencodeBuiltinProvider {
@@ -3842,6 +3870,7 @@ export class AgentConfigEditorComponent implements OnInit {
     this.platformPolicy.set(dto.platformPolicy ?? null);
     this.egressStatus.set(dto.egress ?? null);
     this.configSyncStatus.set(dto.sync?.syncStatus ?? null);
+    this.syncUnavailableModels.set(dto.sync?.unavailableModels ?? []);
     this.secretDrafts.set({});
     this.clearSecretKeys.set(new Set());
     this.mcpAllowDenyRemovalStash.set(new Map());

@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import {
   formatProviderModelRef,
   getBuiltinProvider,
+  modelUnavailableReason,
   parseProviderModelRef,
   type OpencodeBuiltinProvider,
 } from '@forepath/agenstra/shared/util-opencode-providers';
@@ -103,9 +104,14 @@ export class ProviderModelSelectComponent {
   readonly draftModelId = signal('');
 
   readonly providerOptions = computed(() => [...this.providers()]);
-  readonly modelOptions = computed(
-    () => getBuiltinProvider([...this.providers()], this.draftProviderId())?.models ?? [],
-  );
+  /** Models OpenCode never offers (deprecated / alpha) are left out, except the one currently configured. */
+  readonly modelOptions = computed(() => {
+    const current = this.draftModelId().trim();
+
+    return (getBuiltinProvider([...this.providers()], this.draftProviderId())?.models ?? []).filter(
+      (model) => model.id === current || modelUnavailableReason(model) === null,
+    );
+  });
   readonly usesPicker = computed(() => {
     const catalog = this.providers();
 

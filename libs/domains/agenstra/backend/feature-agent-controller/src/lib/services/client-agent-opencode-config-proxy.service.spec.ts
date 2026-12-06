@@ -43,4 +43,18 @@ describe('ClientAgentOpencodeConfigProxyService error mapping', () => {
     request.mockResolvedValueOnce({ status: 400, data: { message: 'bad' } });
     await expect(service.completeMcpAuth('c', 'a', 'linear', 'code')).rejects.toBeInstanceOf(BadRequestException);
   });
+
+  it('passes the manager-reported unavailable models through, dropping malformed entries', async () => {
+    request.mockResolvedValueOnce({
+      status: 201,
+      data: { ok: true, unavailableModels: ['opencode/glm-5-free', 42, ' '] },
+    });
+    await expect(service.syncEffective('c', 'a', {})).resolves.toEqual({
+      ok: true,
+      unavailableModels: ['opencode/glm-5-free'],
+    });
+
+    request.mockResolvedValueOnce({ status: 201, data: { ok: true } });
+    await expect(service.syncEffective('c', 'a', {})).resolves.toEqual({ ok: true, unavailableModels: undefined });
+  });
 });
