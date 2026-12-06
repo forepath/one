@@ -104,7 +104,7 @@ Operators who redistribute or operate Decabill should keep disclosure and supply
 
 ### Supported versions
 
-- [ ] Deploy only **supported 2.x.x** lines for security updates
+- [ ] Deploy only the **supported 6.x.x** line for security updates
 - [ ] If you market a product with digital elements in the EU, define **your** support-period end date (month/year) using upstream 2.x practice as input, do not invent unsupported lines as “supported”
 
 ### Receiving reports (if you are the operator of record)
