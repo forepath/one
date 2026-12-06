@@ -1018,7 +1018,7 @@ jobs:
 
       - name: Upload agenstra-frontend-agent-console SBOM
         id: upload-sbom-agenstra-frontend-agent-console
-        uses: forepath/gh-upload-sbom@4a00cc35baf3ca4a6aeae9a11c4835f8762acefe # v2.0.0
+        uses: forepath/gh-upload-sbom@9a1777c68a25c14ab5ba79df8fe5cf69285dc224 # v3.1.1
         continue-on-error: true
         with:
           serverhostname: dependencytrack.forepath.io
@@ -1031,7 +1031,7 @@ jobs:
 
       - name: Upload agenstra-backend-agent-controller SBOM
         id: upload-sbom-agenstra-backend-agent-controller
-        uses: forepath/gh-upload-sbom@4a00cc35baf3ca4a6aeae9a11c4835f8762acefe # v2.0.0
+        uses: forepath/gh-upload-sbom@9a1777c68a25c14ab5ba79df8fe5cf69285dc224 # v3.1.1
         continue-on-error: true
         with:
           serverhostname: dependencytrack.forepath.io
@@ -1044,7 +1044,7 @@ jobs:
 
       - name: Upload agenstra-backend-agent-manager SBOM
         id: upload-sbom-agenstra-backend-agent-manager
-        uses: forepath/gh-upload-sbom@4a00cc35baf3ca4a6aeae9a11c4835f8762acefe # v2.0.0
+        uses: forepath/gh-upload-sbom@9a1777c68a25c14ab5ba79df8fe5cf69285dc224 # v3.1.1
         continue-on-error: true
         with:
           serverhostname: dependencytrack.forepath.io
@@ -1057,7 +1057,7 @@ jobs:
 
       - name: Upload decabill-frontend-billing-console SBOM
         id: upload-sbom-decabill-frontend-billing-console
-        uses: forepath/gh-upload-sbom@4a00cc35baf3ca4a6aeae9a11c4835f8762acefe # v2.0.0
+        uses: forepath/gh-upload-sbom@9a1777c68a25c14ab5ba79df8fe5cf69285dc224 # v3.1.1
         continue-on-error: true
         with:
           serverhostname: dependencytrack.forepath.io
@@ -1070,7 +1070,7 @@ jobs:
 
       - name: Upload decabill-backend-billing-manager SBOM
         id: upload-sbom-decabill-backend-billing-manager
-        uses: forepath/gh-upload-sbom@4a00cc35baf3ca4a6aeae9a11c4835f8762acefe # v2.0.0
+        uses: forepath/gh-upload-sbom@9a1777c68a25c14ab5ba79df8fe5cf69285dc224 # v3.1.1
         continue-on-error: true
         with:
           serverhostname: dependencytrack.forepath.io
@@ -1083,7 +1083,7 @@ jobs:
 
       - name: Upload agenstra-native-agent-console SBOM
         id: upload-sbom-agenstra-native-agent-console
-        uses: forepath/gh-upload-sbom@4a00cc35baf3ca4a6aeae9a11c4835f8762acefe # v2.0.0
+        uses: forepath/gh-upload-sbom@9a1777c68a25c14ab5ba79df8fe5cf69285dc224 # v3.1.1
         continue-on-error: true
         with:
           serverhostname: dependencytrack.forepath.io
@@ -1096,7 +1096,7 @@ jobs:
 
       - name: Upload decabill-native-billing-console SBOM
         id: upload-sbom-decabill-native-billing-console
-        uses: forepath/gh-upload-sbom@4a00cc35baf3ca4a6aeae9a11c4835f8762acefe # v2.0.0
+        uses: forepath/gh-upload-sbom@9a1777c68a25c14ab5ba79df8fe5cf69285dc224 # v3.1.1
         continue-on-error: true
         with:
           serverhostname: dependencytrack.forepath.io
@@ -1109,7 +1109,7 @@ jobs:
 
       - name: Upload agenstra-frontend-docs SBOM
         id: upload-sbom-agenstra-frontend-docs
-        uses: forepath/gh-upload-sbom@4a00cc35baf3ca4a6aeae9a11c4835f8762acefe # v2.0.0
+        uses: forepath/gh-upload-sbom@9a1777c68a25c14ab5ba79df8fe5cf69285dc224 # v3.1.1
         continue-on-error: true
         with:
           serverhostname: dependencytrack.forepath.io
@@ -1122,7 +1122,7 @@ jobs:
 
       - name: Upload decabill-frontend-docs SBOM
         id: upload-sbom-decabill-frontend-docs
-        uses: forepath/gh-upload-sbom@4a00cc35baf3ca4a6aeae9a11c4835f8762acefe # v2.0.0
+        uses: forepath/gh-upload-sbom@9a1777c68a25c14ab5ba79df8fe5cf69285dc224 # v3.1.1
         continue-on-error: true
         with:
           serverhostname: dependencytrack.forepath.io
@@ -1135,7 +1135,7 @@ jobs:
 
       - name: Upload shared-mcp-devkit SBOM
         id: upload-sbom-shared-mcp-devkit
-        uses: forepath/gh-upload-sbom@4a00cc35baf3ca4a6aeae9a11c4835f8762acefe # v2.0.0
+        uses: forepath/gh-upload-sbom@9a1777c68a25c14ab5ba79df8fe5cf69285dc224 # v3.1.1
         continue-on-error: true
         with:
           serverhostname: dependencytrack.forepath.io
@@ -1148,7 +1148,7 @@ jobs:
 
       - name: Upload shared-mcp-proxy SBOM
         id: upload-sbom-shared-mcp-proxy
-        uses: forepath/gh-upload-sbom@4a00cc35baf3ca4a6aeae9a11c4835f8762acefe # v2.0.0
+        uses: forepath/gh-upload-sbom@9a1777c68a25c14ab5ba79df8fe5cf69285dc224 # v3.1.1
         continue-on-error: true
         with:
           serverhostname: dependencytrack.forepath.io
@@ -1161,7 +1161,7 @@ jobs:
 
       - name: Upload agenstra-frontend-landingpage SBOM
         id: upload-sbom-agenstra-frontend-landingpage
-        uses: forepath/gh-upload-sbom@4a00cc35baf3ca4a6aeae9a11c4835f8762acefe # v2.0.0
+        uses: forepath/gh-upload-sbom@9a1777c68a25c14ab5ba79df8fe5cf69285dc224 # v3.1.1
         continue-on-error: true
         with:
           serverhostname: dependencytrack.forepath.io
@@ -1174,7 +1174,7 @@ jobs:
 
       - name: Upload decabill-frontend-landingpage SBOM
         id: upload-sbom-decabill-frontend-landingpage
-        uses: forepath/gh-upload-sbom@4a00cc35baf3ca4a6aeae9a11c4835f8762acefe # v2.0.0
+        uses: forepath/gh-upload-sbom@9a1777c68a25c14ab5ba79df8fe5cf69285dc224 # v3.1.1
         continue-on-error: true
         with:
           serverhostname: dependencytrack.forepath.io
@@ -1187,7 +1187,7 @@ jobs:
 
       - name: Upload forepath-backend-communication SBOM
         id: upload-sbom-forepath-backend-communication
-        uses: forepath/gh-upload-sbom@4a00cc35baf3ca4a6aeae9a11c4835f8762acefe # v2.0.0
+        uses: forepath/gh-upload-sbom@9a1777c68a25c14ab5ba79df8fe5cf69285dc224 # v3.1.1
         continue-on-error: true
         with:
           serverhostname: dependencytrack.forepath.io
@@ -1366,7 +1366,7 @@ jobs:
           path: .
 
       - name: Upload container image SBOM
-        uses: forepath/gh-upload-sbom@4a00cc35baf3ca4a6aeae9a11c4835f8762acefe # v2.0.0
+        uses: forepath/gh-upload-sbom@9a1777c68a25c14ab5ba79df8fe5cf69285dc224 # v3.1.1
         continue-on-error: true
         with:
           serverhostname: dependencytrack.forepath.io
