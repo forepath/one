@@ -304,6 +304,15 @@ describe('agent-manager.utils', () => {
       }
     });
 
+    it('rejects OIDC without client id or audience (the manager would not start in production)', () => {
+      expect(() =>
+        buildAgentManagerCloudInitConfigFromRequest(
+          { authenticationMethod: 'oidc', oidc: { issuer: 'https://idp.example.com' } },
+          'host1',
+        ),
+      ).toThrow(/oidc.audience/);
+    });
+
     it('includes GIT_* env vars in backend container when config.backend.git is set', () => {
       const config: AgentManagerCloudInitConfig = {
         ssh: { publicKey: '' },

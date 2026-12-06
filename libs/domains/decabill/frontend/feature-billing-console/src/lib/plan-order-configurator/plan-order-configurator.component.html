@@ -274,6 +274,10 @@
                     (ngModelChange)="onIntegratedFieldChange()"
                     [name]="fieldId('OidcAudience')"
                   />
+                  <span fpcFormFieldHint i18n="@@featureSubscriptions-oidcAudienceHint"
+                    >Required unless a separate console client ID is set (agent manager: unless the client ID is
+                    set).</span
+                  >
                 </fpc-form-field>
                 <fpc-form-field
                   [forId]="fieldId('OidcFrontendClientId')"
@@ -325,7 +329,7 @@
                 <fpc-form-field
                   [forId]="fieldId('SamlIdpIssuer')"
                   i18n-label="@@featureSubscriptions-samlIdpIssuerLabel"
-                  label="IdP entity ID (optional)"
+                  label="IdP entity ID"
                 >
                   <fpc-form-control
                     [controlId]="fieldId('SamlIdpIssuer')"

@@ -43,7 +43,11 @@ export const HOST_PROVIDER_CONFIG_PROPERTIES: Record<string, Record<string, unkn
       issuer: { type: 'string', description: 'Issuer URL (exact `iss` of access tokens; discovery base)' },
       clientId: { type: 'string', description: 'Confidential client of the API (token introspection)' },
       clientSecret: { type: 'string', description: 'Secret of the confidential API client' },
-      audience: { type: 'string', description: 'Optional comma-separated `aud` allowlist for access tokens' },
+      audience: {
+        type: 'string',
+        description:
+          'Comma-separated `aud` allowlist for access tokens; required unless frontendClientId names a separate console client (agent-manager: unless clientId is set)',
+      },
       frontendClientId: {
         type: 'string',
         description: 'Public client the console signs in with (Authorization Code + PKCE); defaults to clientId',
@@ -57,7 +61,7 @@ export const HOST_PROVIDER_CONFIG_PROPERTIES: Record<string, Record<string, unkn
     properties: {
       idpSsoUrl: { type: 'string', description: 'IdP single sign-on URL (HTTP-Redirect binding)' },
       idpCert: { type: 'string', description: 'IdP signing certificate (PEM or base64 body)' },
-      idpIssuer: { type: 'string', description: 'Optional expected IdP entity id (Issuer)' },
+      idpIssuer: { type: 'string', description: 'Expected IdP entity id (Issuer); required' },
       spEntityId: { type: 'string', description: 'Optional SP entity id; defaults to https://<fqdn>' },
       nameIdFormat: { type: 'string', description: 'Optional NameID format; defaults to persistent' },
       emailAttribute: { type: 'string', description: 'Optional assertion attribute holding the email address' },

@@ -2,6 +2,9 @@ import { formatEnvLines } from '../../utils/cloud-init/env.utils';
 
 import {
   assertConsoleOidcConfig,
+  assertConsoleSamlConfig,
+  assertManagerOidcConfig,
+  assertProvisionedAuthenticationConfig,
   buildConsoleAuthenticationConfig,
   buildOidcEnvLines,
   buildSamlEnvLines,
@@ -201,6 +204,92 @@ describe('external-auth-config.utils', () => {
       expect(() => assertConsoleOidcConfig('oidc', base)).toThrow(/frontendClientId/);
       expect(() => assertConsoleOidcConfig('oidc', { ...base, frontendClientId: 'api' })).toThrow(/frontendClientId/);
       expect(() => assertConsoleOidcConfig('oidc', { ...base, clientSecret: '' })).toThrow(/required/);
+    });
+  });
+
+  describe('assertManagerOidcConfig', () => {
+    it('accepts the controller client or an audience', () => {
+      expect(() =>
+        assertManagerOidcConfig('oidc', { issuer: 'https://idp.example.com', clientId: 'ctl', clientSecret: '' }),
+      ).not.toThrow();
+      expect(() =>
+        assertManagerOidcConfig('oidc', {
+          issuer: 'https://idp.example.com',
+          clientId: '',
+          clientSecret: '',
+          audience: 'mgr',
+        }),
+      ).not.toThrow();
+      expect(() => assertManagerOidcConfig('api-key', undefined)).not.toThrow();
+    });
+
+    it('rejects a missing issuer or a manager without any token restriction', () => {
+      expect(() => assertManagerOidcConfig('oidc', undefined)).toThrow(/oidc.issuer/);
+      expect(() =>
+        assertManagerOidcConfig('oidc', { issuer: 'https://idp.example.com', clientId: '', clientSecret: '' }),
+      ).toThrow(/oidc.clientId .* or oidc.audience/);
+    });
+  });
+
+  describe('assertConsoleSamlConfig', () => {
+    const saml = {
+      idpSsoUrl: 'https://idp.example.com/sso',
+      idpCert: 'QUJD',
+      idpIssuer: 'https://idp.example.com/entity',
+    };
+
+    it('accepts a complete IdP and ignores other methods', () => {
+      expect(() => assertConsoleSamlConfig('saml', saml)).not.toThrow();
+      expect(() => assertConsoleSamlConfig('users', undefined)).not.toThrow();
+    });
+
+    it('requires the IdP entity id, sign-in URL and certificate', () => {
+      expect(() => assertConsoleSamlConfig('saml', { ...saml, idpIssuer: undefined })).toThrow(/saml.idpIssuer/);
+      expect(() => assertConsoleSamlConfig('saml', { ...saml, idpSsoUrl: '' })).toThrow(/saml.idpIssuer/);
+      expect(() => assertConsoleSamlConfig('saml', { ...saml, idpCert: '' })).toThrow(/saml.idpIssuer/);
+      expect(() => assertConsoleSamlConfig('saml', undefined)).toThrow(/saml.idpIssuer/);
+    });
+  });
+
+  describe('assertProvisionedAuthenticationConfig', () => {
+    const oidc = { issuer: 'https://idp.example.com', clientId: 'api', clientSecret: 's' };
+    const saml = { idpSsoUrl: 'https://idp.example.com/sso', idpCert: 'QUJD' };
+
+    it.each(['agenstra-controller', 'decabill-billing'])('applies the console rules to %s', (service) => {
+      expect(() => assertProvisionedAuthenticationConfig(service, { authenticationMethod: 'saml', saml })).toThrow(
+        /saml.idpIssuer/,
+      );
+      expect(() => assertProvisionedAuthenticationConfig(service, { authenticationMethod: 'oidc', oidc })).toThrow(
+        /frontendClientId/,
+      );
+      expect(() =>
+        assertProvisionedAuthenticationConfig(service, {
+          authenticationMethod: 'saml',
+          saml: { ...saml, idpIssuer: 'https://idp.example.com/entity' },
+        }),
+      ).not.toThrow();
+      expect(() => assertProvisionedAuthenticationConfig(service, {})).not.toThrow();
+    });
+
+    it('applies the manager rules to agenstra-manager', () => {
+      expect(() =>
+        assertProvisionedAuthenticationConfig('agenstra-manager', {
+          authenticationMethod: 'oidc',
+          oidc: { issuer: 'https://idp.example.com' },
+        }),
+      ).toThrow(/oidc.audience/);
+      expect(() =>
+        assertProvisionedAuthenticationConfig('agenstra-manager', { authenticationMethod: 'oidc', oidc }),
+      ).not.toThrow();
+      // SAML is not a manager method (becomes api-key), so its settings are not checked.
+      expect(() =>
+        assertProvisionedAuthenticationConfig('agenstra-manager', { authenticationMethod: 'saml' }),
+      ).not.toThrow();
+    });
+
+    it('ignores custom and bare-server stacks', () => {
+      expect(() => assertProvisionedAuthenticationConfig('custom', { authenticationMethod: 'saml' })).not.toThrow();
+      expect(() => assertProvisionedAuthenticationConfig(undefined, { authenticationMethod: 'oidc' })).not.toThrow();
     });
   });
 

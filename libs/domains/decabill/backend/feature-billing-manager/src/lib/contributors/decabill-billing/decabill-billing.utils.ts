@@ -23,6 +23,7 @@ import {
 } from '../../utils/cloud-init/valkey-compose.utils';
 import {
   assertConsoleOidcConfig,
+  assertConsoleSamlConfig,
   buildConsoleAuthenticationConfig,
   buildOidcEnvLines,
   buildSamlEnvLines,
@@ -124,8 +125,10 @@ export function buildDecabillBillingCloudInitConfigFromRequest(
   const smtp = effectiveConfig.smtp as Record<string, unknown> | undefined;
   const oidc = readProvisionedOidcConfig(effectiveConfig.oidc);
   const saml = readProvisionedSamlConfig(effectiveConfig.saml);
+  const consoleAuthMethod = resolveConsoleAuthenticationMethod(effectiveConfig.authenticationMethod ?? 'users');
 
-  assertConsoleOidcConfig(resolveConsoleAuthenticationMethod(effectiveConfig.authenticationMethod ?? 'users'), oidc);
+  assertConsoleOidcConfig(consoleAuthMethod, oidc);
+  assertConsoleSamlConfig(consoleAuthMethod, saml);
   const billingFrontendUrl = `https://${fqdn}`;
 
   return {

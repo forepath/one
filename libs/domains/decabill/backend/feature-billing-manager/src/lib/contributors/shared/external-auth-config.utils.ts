@@ -1,5 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 
+import { IntegratedProvisioningService } from '../../utils/cloud-init/integrated-provisioning-service';
+
 /**
  * Provisioning helpers for the external authentication methods (`oidc`, `saml`) of provisioned products.
  * Turn requested config into typed settings, backend env lines and the console runtime auth config.
@@ -174,6 +176,73 @@ export function assertConsoleOidcConfig(method: string | undefined, oidc: Provis
     throw new BadRequestException(
       'oidc.frontendClientId (a public client different from oidc.clientId) or oidc.audience is required so the console API only accepts console tokens',
     );
+  }
+}
+
+/**
+ * agent-manager: OFFLINE validation needs the issuer and a token restriction, either the controller's client
+ * (`oidc.clientId`, provisioned as `OIDC_AUTHORIZED_PARTIES`) or an `oidc.audience`. Without one the manager refuses
+ * to start in production.
+ */
+export function assertManagerOidcConfig(method: string | undefined, oidc: ProvisionedOidcConfig | undefined): void {
+  if (method !== 'oidc') {
+    return;
+  }
+
+  if (!oidc?.issuer) {
+    throw new BadRequestException('oidc.issuer is required for authenticationMethod oidc');
+  }
+
+  if (!oidc.clientId && !oidc.audience) {
+    throw new BadRequestException(
+      'oidc.clientId (the controller client) or oidc.audience is required so the manager only accepts tokens issued for it',
+    );
+  }
+}
+
+/**
+ * Console backends (controller, billing) acting as SAML SP: the backend refuses to start in production without
+ * `SAML_IDP_ISSUER`, so the IdP entity id is required next to the sign-in URL and the signing certificate.
+ */
+export function assertConsoleSamlConfig(method: string | undefined, saml: ProvisionedSamlConfig | undefined): void {
+  if (method !== 'saml') {
+    return;
+  }
+
+  if (!saml?.idpSsoUrl || !saml.idpCert || !saml.idpIssuer) {
+    throw new BadRequestException(
+      'saml.idpSsoUrl, saml.idpCert (PEM or base64 certificate) and saml.idpIssuer (the IdP entity id) are required for authenticationMethod saml',
+    );
+  }
+}
+
+/**
+ * Order-time check of the identity provider settings of an integrated stack. Applies the same rules as provisioning,
+ * so an order whose stack could not start is rejected before it is placed.
+ */
+export function assertProvisionedAuthenticationConfig(
+  service: string | undefined,
+  effectiveConfig: Record<string, unknown>,
+): void {
+  switch (service) {
+    case IntegratedProvisioningService.AgenstraController:
+
+    case IntegratedProvisioningService.DecabillBilling: {
+      const method = resolveConsoleAuthenticationMethod(effectiveConfig.authenticationMethod);
+
+      assertConsoleOidcConfig(method, readProvisionedOidcConfig(effectiveConfig.oidc));
+      assertConsoleSamlConfig(method, readProvisionedSamlConfig(effectiveConfig.saml));
+      break;
+    }
+
+    case IntegratedProvisioningService.AgenstraManager:
+      assertManagerOidcConfig(
+        resolveManagerAuthenticationMethod(effectiveConfig.authenticationMethod),
+        readProvisionedOidcConfig(effectiveConfig.oidc),
+      );
+      break;
+    default:
+      break;
   }
 }
 

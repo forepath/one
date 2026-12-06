@@ -15,7 +15,7 @@ export interface IntegratedOrderOidcConfig {
   issuer: string;
   clientId: string;
   clientSecret: string;
-  /** Optional required token audience (OIDC_AUDIENCE). */
+  /** Required token audience (OIDC_AUDIENCE); needed unless a separate console client ID is set. */
   audience: string;
   /** Optional public client of the console; defaults to clientId. */
   frontendClientId: string;
@@ -78,7 +78,7 @@ export function buildOrderAuthProviderConfig(cfg: {
   }
 
   if (cfg.authenticationMethod === 'saml') {
-    return { saml: trimmedFields(cfg.saml, ['idpSsoUrl', 'idpCert']) };
+    return { saml: trimmedFields(cfg.saml, ['idpSsoUrl', 'idpCert', 'idpIssuer']) };
   }
 
   return {};
