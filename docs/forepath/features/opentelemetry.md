@@ -47,11 +47,11 @@ On module init, the process logs one line:
 
 ### Shared
 
-| Area                     | Description                                             |
-| ------------------------ | ------------------------------------------------------- |
-| **Host metrics**         | Node/process metrics via `nestjs-otel`                  |
-| **Runtime gauge**        | `otel_enabled` (1 when the SDK started)                 |
-| **Auto-instrumentation** | HTTP instrumentation; health and metrics paths excluded |
+| Area                     | Description                                                                                                                       |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| **Host metrics**         | Node/process metrics via `nestjs-otel`                                                                                            |
+| **Runtime gauge**        | `otel_enabled` (1 when the SDK started)                                                                                           |
+| **Auto-instrumentation** | HTTP instrumentation; exactly `/health`, `/api/health` and the metrics path excluded; URL query values redacted in exported spans |
 
 ### Communication-specific
 
@@ -125,7 +125,7 @@ curl -u user:pass http://localhost:4200/otel/metrics
 
 ## Optional OTLP export
 
-Set `OTEL_EXPORTER_OTLP_ENDPOINT` to send traces and logs to an OTLP HTTP receiver. The same username and password are sent as Basic auth on OTLP requests.
+Set `OTEL_EXPORTER_OTLP_ENDPOINT` to send traces and logs to an OTLP HTTP receiver. The same username and password are sent as Basic auth on OTLP requests. Query parameter values in exported span URL attributes (`url.full`, `http.url`, `http.target`, `url.query`) are replaced by `REDACTED` (names are kept), so tokens, signed links and OAuth codes never reach the trace backend.
 
 ### OTLP metrics push
 

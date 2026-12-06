@@ -197,6 +197,19 @@ describe('ServiceSuspensionService', () => {
     await expect(service.liftDunningSuspensions('owner')).resolves.toBe(1);
   });
 
+  it('blocks customer orders while any service of the customer is suspended', async () => {
+    itemsRepository.findLiveProvisionedByUserId.mockResolvedValue([item({ id: 'a' })]);
+
+    await expect(service.assertCustomerHasNoSuspendedService('owner')).resolves.toBeUndefined();
+
+    itemsRepository.findLiveProvisionedByUserId.mockResolvedValue([
+      item({ id: 'a' }),
+      item({ id: 'b', suspendedAt: new Date(), suspensionSource: ServiceSuspensionSource.ADMIN }),
+    ]);
+
+    await expect(service.assertCustomerHasNoSuspendedService('owner')).rejects.toBeInstanceOf(ForbiddenException);
+  });
+
   it('blocks customer actions on suspended services and subscriptions', async () => {
     itemsRepository.findByIdAndSubscriptionId.mockResolvedValue(item({ suspendedAt: new Date() }));
     itemsRepository.hasSuspendedItem.mockResolvedValue(true);

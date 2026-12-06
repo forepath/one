@@ -9,6 +9,7 @@ import {
   loadAdminWebhookEventTypes$,
   loadAdminWebhooks$,
   loadAdminWebhooksBatch$,
+  rotateAdminWebhookSigningSecret$,
   testAdminWebhook$,
   updateAdminWebhook$,
 } from '@forepath/shared/frontend/data-access-notifications';
@@ -67,6 +68,7 @@ export const notificationAdminProviders = [
     updateAdminWebhook$,
     deleteAdminWebhook$,
     testAdminWebhook$,
+    rotateAdminWebhookSigningSecret$,
     loadAdminWebhookDeliveries$,
     loadAdminWebhookDeliveriesBatch$,
   }),

@@ -3,11 +3,11 @@ import { Router, type CanActivateFn } from '@angular/router';
 import type { IdentityAuthEnvironment } from '@forepath/identity/frontend';
 import {
   API_KEY_STORAGE_KEY,
+  appSession,
   hasMtlsCredential,
   IDENTITY_AUTH_ENVIRONMENT,
   isUsersConsoleJwtValid,
   OidcAuthService,
-  USERS_JWT_STORAGE_KEY,
   usesAppSessionJwt,
 } from '@forepath/identity/frontend';
 
@@ -39,7 +39,13 @@ export const publicWithdrawalAccessGuard: CanActivateFn = () => {
   }
 
   if (usesAppSessionJwt(type)) {
-    return isUsersConsoleJwtValid(localStorage.getItem(USERS_JWT_STORAGE_KEY)) ? subscriptionsUrl : true;
+    // In-memory session access token, or one refresh from the HttpOnly cookie after a reload.
+    appSession.configureFromEnvironment(environment);
+
+    return appSession
+      .getAccessToken()
+      .catch(() => null)
+      .then((token) => (isUsersConsoleJwtValid(token) ? subscriptionsUrl : true));
   }
 
   return true;

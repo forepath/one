@@ -36,6 +36,7 @@ describe('billing status badge tones', () => {
     expect(getProvisioningStatusBadgeTone('failed')).toBe('danger');
     expect(getBackorderStatusBadgeTone('fulfilled')).toBe('success');
     expect(getBackorderStatusBadgeTone('retrying')).toBe('info');
+    expect(getBackorderStatusBadgeTone('fulfilling')).toBe('info');
   });
 
   it('maps offer and DATEV export states', () => {

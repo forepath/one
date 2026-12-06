@@ -13,9 +13,11 @@ import { OpencodeLayerFileEntity, type OpencodeLayerFileEntryKind } from '../ent
 import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { ClientsRepository } from '../repositories/clients.repository';
 import {
+  assertLayerPathAllowedForScope,
   childSegmentUnder,
   ancestorLayerPaths,
   inferLayerEntryKind,
+  isLayerPathAllowedForScope,
   joinLayerChildPath,
   parentLayerPath,
   sanitizeLayerRelativePath,
@@ -60,6 +62,7 @@ export class OpencodeLayerFilesService {
   }
 
   async createWorkspace(clientId: string, dto: CreateOpencodeLayerFileDto): Promise<OpencodeLayerFileResponseDto> {
+    assertLayerPathAllowedForScope('workspace', dto.path);
     const saved = await this.createEntry('workspace', clientId, dto);
 
     this.notifyLayerFilesChanged('workspace', clientId, saved.path);
@@ -81,6 +84,12 @@ export class OpencodeLayerFilesService {
     path: string,
     entryKind?: OpencodeLayerFileEntryKind,
   ): Promise<OpencodeLayerFileResponseDto> {
+    const trimmed = path?.trim() ?? '';
+
+    if (trimmed && trimmed !== '.' && trimmed !== './') {
+      assertLayerPathAllowedForScope('workspace', trimmed);
+    }
+
     return await this.ensurePath('workspace', clientId, path, entryKind);
   }
 
@@ -110,6 +119,7 @@ export class OpencodeLayerFilesService {
   }
 
   async putWorkspace(clientId: string, path: string, content: string): Promise<OpencodeLayerFileResponseDto> {
+    assertLayerPathAllowedForScope('workspace', path);
     const saved = await this.upsertFile('workspace', clientId, path, content);
 
     this.notifyLayerFilesChanged('workspace', clientId, saved.path);
@@ -809,6 +819,11 @@ export class OpencodeLayerFilesService {
     const emittedPath = toEmittedLayerPath(file.scope, file.path);
 
     try {
+      // Rows stored before workspace paths were restricted must not be installed outside the allowed roots.
+      if (!isLayerPathAllowedForScope(file.scope, file.path, { allowRootAncestors: file.entryKind === 'directory' })) {
+        throw new Error('Workspace layer path is outside the allowed roots');
+      }
+
       if (file.entryKind === 'directory') {
         await this.fileSystemProxy.createSystemFileOrDirectory(clientId, agentId, emittedPath, { type: 'directory' });
       } else {

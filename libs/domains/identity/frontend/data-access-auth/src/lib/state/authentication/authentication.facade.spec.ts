@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 
 import {
   checkAuthentication,
@@ -155,6 +155,31 @@ describe('AuthenticationFacade', () => {
       facade.checkAuthentication();
 
       expect(store.dispatch).toHaveBeenCalledWith(checkAuthentication());
+    });
+
+    it('checkAuthenticationCompleted$ dispatches the check and emits once loading is over', () => {
+      const loading = new BehaviorSubject<unknown>(true);
+      const loadingStore = {
+        select: jest.fn().mockReturnValue(loading.asObservable()),
+        dispatch: jest.fn(),
+      } as unknown as jest.Mocked<Store>;
+
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ providers: [AuthenticationFacade, { provide: Store, useValue: loadingStore }] });
+      let emitted = 0;
+
+      TestBed.inject(AuthenticationFacade)
+        .checkAuthenticationCompleted$()
+        .subscribe(() => emitted++);
+
+      expect(loadingStore.dispatch).toHaveBeenCalledWith(checkAuthentication());
+      expect(emitted).toBe(0);
+
+      loading.next(false);
+      loading.next(true);
+      loading.next(false);
+
+      expect(emitted).toBe(1);
     });
   });
 

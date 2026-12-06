@@ -21,6 +21,25 @@ describe('assertWebhookEndpointDeliveryPolicy', () => {
     ).toThrow(BadRequestException);
   });
 
+  it('rejects query_param auth when NODE_ENV is unset (treated as production)', () => {
+    const originalJestWorker = process.env.JEST_WORKER_ID;
+
+    delete process.env.NODE_ENV;
+    delete process.env.JEST_WORKER_ID;
+
+    try {
+      expect(() =>
+        assertWebhookEndpointDeliveryPolicy({
+          httpMethod: 'GET',
+          auth: { authType: 'query_param', authValue: 'secret' },
+          subscribedEvents: ['ping.event'],
+        }),
+      ).toThrow(BadRequestException);
+    } finally {
+      process.env.JEST_WORKER_ID = originalJestWorker;
+    }
+  });
+
   it('rejects GET webhooks for sensitive events', () => {
     process.env.NODE_ENV = 'development';
 

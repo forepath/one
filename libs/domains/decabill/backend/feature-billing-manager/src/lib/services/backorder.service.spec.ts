@@ -108,6 +108,8 @@ describe('BackorderService server type validation', () => {
   const backordersRepository = {
     findByIdOrThrow: jest.fn(),
     update: jest.fn(),
+    claimForFulfilment: jest.fn(),
+    releaseFulfilmentClaim: jest.fn(),
   } as unknown as BackordersRepository;
   const servicePlansRepository = {
     findByIdOrThrow: jest.fn(),
@@ -139,6 +141,8 @@ describe('BackorderService server type validation', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    (backordersRepository.claimForFulfilment as jest.Mock).mockResolvedValue(true);
+    (backordersRepository.releaseFulfilmentClaim as jest.Mock).mockResolvedValue(undefined);
   });
 
   it('rejects retry when customer server type is not in allowedServerTypes', async () => {
@@ -155,6 +159,7 @@ describe('BackorderService server type validation', () => {
       allowCustomerServerTypeSelection: true,
       allowedServerTypes: ['cx11'],
       providerConfigDefaults: {},
+      isActive: true,
     });
     (serviceTypesRepository as { findByIdOrThrow: jest.Mock }).findByIdOrThrow.mockResolvedValue({
       id: 'st-1',
@@ -163,6 +168,80 @@ describe('BackorderService server type validation', () => {
     });
 
     await expect(service.retry('bo-1')).rejects.toBeInstanceOf(BadRequestException);
+    // The failed attempt hands the claim back so the next retry can pick the backorder up again.
+    expect(backordersRepository.releaseFulfilmentClaim).toHaveBeenCalledWith('bo-1', BackorderStatus.PENDING);
+  });
+});
+
+describe('BackorderService fulfilment claim', () => {
+  const backordersRepository = {
+    findByIdOrThrow: jest.fn(),
+    update: jest.fn(),
+    claimForFulfilment: jest.fn(),
+    releaseFulfilmentClaim: jest.fn(),
+  };
+  const servicePlansRepository = { findByIdOrThrow: jest.fn() };
+  const service = new BackorderService(
+    backordersRepository as never,
+    {} as never,
+    servicePlansRepository as never,
+    { findByIdOrThrow: jest.fn() } as never,
+    {} as never,
+    {} as never,
+    {} as never,
+    {} as never,
+    {} as never,
+    {} as never,
+    {} as never,
+    {} as never,
+    {} as never,
+    {} as never,
+    {} as never,
+    {} as never,
+    {} as never,
+    { requiresProvisioning: jest.fn().mockReturnValue(false) } as never,
+    { getProvider: jest.fn() } as never,
+  );
+  const pending = { id: 'bo-1', status: BackorderStatus.RETRYING, userId: 'user-1', planId: 'plan-1' };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    backordersRepository.findByIdOrThrow.mockResolvedValue(pending);
+    backordersRepository.update.mockImplementation(async (id: string, dto: object) => ({ ...pending, id, ...dto }));
+  });
+
+  it('skips without provisioning when a concurrent retry already claimed the backorder', async () => {
+    backordersRepository.claimForFulfilment.mockResolvedValue(false);
+    backordersRepository.findByIdOrThrow
+      .mockResolvedValueOnce(pending)
+      .mockResolvedValueOnce({ ...pending, status: BackorderStatus.FULFILLING });
+
+    const result = await service.retry('bo-1');
+
+    expect(result.status).toBe(BackorderStatus.FULFILLING);
+    expect(servicePlansRepository.findByIdOrThrow).not.toHaveBeenCalled();
+    expect(backordersRepository.releaseFulfilmentClaim).not.toHaveBeenCalled();
+  });
+
+  it('keeps a backorder of a deactivated plan open instead of fulfilling it', async () => {
+    backordersRepository.claimForFulfilment.mockResolvedValue(true);
+    servicePlansRepository.findByIdOrThrow.mockResolvedValue({ id: 'plan-1', isActive: false });
+
+    const result = await service.retry('bo-1');
+
+    expect(result.status).toBe(BackorderStatus.RETRYING);
+    expect(backordersRepository.update).toHaveBeenCalledWith('bo-1', {
+      status: BackorderStatus.RETRYING,
+      failureReason: 'This plan is no longer available for ordering',
+    });
+  });
+
+  it('releases the claim to the previous status when fulfilment throws', async () => {
+    backordersRepository.claimForFulfilment.mockResolvedValue(true);
+    servicePlansRepository.findByIdOrThrow.mockRejectedValue(new Error('db down'));
+
+    await expect(service.retry('bo-1')).rejects.toThrow('db down');
+    expect(backordersRepository.releaseFulfilmentClaim).toHaveBeenCalledWith('bo-1', BackorderStatus.RETRYING);
   });
 });
 

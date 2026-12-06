@@ -53,6 +53,10 @@ export class UserEntity {
   @Column({ type: 'varchar', length: 255, name: 'email_confirmation_token', nullable: true })
   emailConfirmationToken?: string;
 
+  /** Confirmation codes expire (24h); null for legacy codes issued before expiry was tracked. */
+  @Column({ type: 'timestamp', name: 'email_confirmation_token_expires_at', nullable: true })
+  emailConfirmationTokenExpiresAt?: Date | null;
+
   @Column({ type: 'varchar', length: 255, name: 'password_reset_token', nullable: true })
   passwordResetToken?: string;
 
@@ -84,6 +88,10 @@ export class UserEntity {
   /** Set when authenticator 2FA is confirmed once; null means not enrolled. */
   @Column({ type: 'timestamp', name: 'totp_enabled_at', nullable: true })
   totpEnabledAt?: Date | null;
+
+  /** TOTP time step (unix time / 30s) of the last accepted code; the same or an older step is rejected (replay). */
+  @Column({ type: 'int', name: 'totp_last_used_step', nullable: true })
+  totpLastUsedStep?: number | null;
 
   /** Set when the user opts into email 2FA (force path does not require this). */
   @Column({ type: 'timestamp', name: 'email_2fa_enabled_at', nullable: true })

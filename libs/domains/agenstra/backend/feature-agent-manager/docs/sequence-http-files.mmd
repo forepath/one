@@ -15,10 +15,10 @@ sequenceDiagram
         FileService->>FileService: sanitizePath(filePath)
         FileService->>AgentService: findOne(agentId)
         AgentService-->>FileService: agent entity
-        FileService->>Docker: copyFileFromContainer
-        Docker->>Container: docker cp / archive
+        FileService->>Docker: readFileBytesFromContainer (size-capped)
+        Docker->>Container: exec as agenstra (regular files only)
         Container-->>Docker: file bytes
-        Docker-->>FileService: host temp file
+        Docker-->>FileService: buffer
         FileService->>FileService: classifyAgentFile → X-File-Type + Content-Type
         FileService-->>API: AgentFileReadResult (buffer, fileType, contentType, size)
         alt Range request

@@ -74,6 +74,10 @@ channels:
       - "You do not have access to this client" (403 - setClient forbidden)
       - "No client selected. Call setClient first." (forward without setClient)
       - "Remote connection not established" (forward failed)
+      - "Agent does not belong to the selected workspace" (forward with an `agentId` the workspace did not create;
+        rejected before statistics, chat webhooks or relaying)
+      - "Invalid terminal session id" (forwarded `createTerminal` / `terminalInput` / `terminalResize` / `closeTerminal`
+        whose `sessionId` does not match `^[A-Za-z0-9_-]{1,256}$`; optional only for `createTerminal`)
       - "Remote connection failed: ..." (connection to agent-manager failed)
   clients/forward:
     address: clients/forward
@@ -81,7 +85,8 @@ channels:
       forwardCommand:
         $ref: '#/components/messages/Forward'
     description: |
-      Forward an arbitrary event to the selected client's agents namespace. When `agentId` is provided,
+      Forward an arbitrary event to the selected client's agents namespace. When `agentId` is provided, it must
+      be an agent of the selected workspace (otherwise `error` and nothing is recorded or relayed), and
       the gateway automatically logs in the agent using stored credentials before forwarding the event.
       To restore chat history for an agent, forward a "login" event with `agentId` (the payload is
       automatically overridden with credentials from the database, triggering login and subsequent

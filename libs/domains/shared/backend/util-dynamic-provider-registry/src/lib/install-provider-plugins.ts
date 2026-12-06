@@ -43,22 +43,26 @@ export async function installProviderPluginsFromEnv(env: NodeJS.ProcessEnv = pro
 function ensurePluginManifest(pluginPath: string): void {
   const manifestPath = join(pluginPath, 'package.json');
 
-  if (existsSync(manifestPath)) {
-    return;
+  try {
+    // `wx` creates the manifest only when it does not exist yet (no check-then-write race on an existing file).
+    writeFileSync(
+      manifestPath,
+      `${JSON.stringify(
+        {
+          name: PLUGIN_MANIFEST_NAME,
+          private: true,
+          version: '0.0.0',
+        },
+        null,
+        2,
+      )}\n`,
+      { flag: 'wx' },
+    );
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') {
+      throw error;
+    }
   }
-
-  writeFileSync(
-    manifestPath,
-    `${JSON.stringify(
-      {
-        name: PLUGIN_MANIFEST_NAME,
-        private: true,
-        version: '0.0.0',
-      },
-      null,
-      2,
-    )}\n`,
-  );
 }
 
 async function installSingleTarget(target: string, pluginPath: string): Promise<void> {

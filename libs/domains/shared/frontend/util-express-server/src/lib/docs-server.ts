@@ -2,6 +2,7 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { createSsrExpressApp, type SsrExpressAppHandle, type SsrExpressBootstrap } from './create-ssr-express-app';
+import { type CspThirdPartySources } from './security-headers';
 
 export type DocsServerBootstrap = SsrExpressBootstrap;
 
@@ -16,12 +17,13 @@ export function createDocsServer(
   apexDomains: readonly string[],
   bootstrap: DocsServerBootstrap,
   serverDistFolder: string = dirname(fileURLToPath(import.meta.url)),
-  options: { otelApplicationId?: string } = {},
+  options: { otelApplicationId?: string; cspThirdPartySources?: CspThirdPartySources } = {},
 ): DocsServerHandle {
   return createSsrExpressApp({
     apexDomains,
     bootstrap,
     serverDistFolder,
     otelApplicationId: options.otelApplicationId,
+    cspThirdPartySources: options.cspThirdPartySources,
   });
 }

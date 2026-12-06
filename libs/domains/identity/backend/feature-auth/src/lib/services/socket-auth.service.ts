@@ -24,6 +24,7 @@ import {
   normalizeMachineJwtAmr,
   resolveMachineJwtSession,
 } from '../utils/machine-jwt-session.util';
+import { registerInteractiveSocketSessionCheck } from '../utils/machine-socket-session.util';
 import {
   assertUsersJwtSessionValid,
   isInteractiveAmrAllowedForMethod,
@@ -33,6 +34,7 @@ import {
 import { ExternalIdentityService, parseEmailVerifiedClaim } from './external-identity.service';
 import { IdentityAppAuthorizationService } from './identity-app-authorization.service';
 import { PersonalAccessTokenService } from './personal-access-token.service';
+import { UserSessionService } from './user-session.service';
 
 export interface SocketAuthOptions {
   /**
@@ -64,6 +66,8 @@ export class SocketAuthService {
     /** Explicit machine JWT verifiers (tests); otherwise resolved from the app's PatAuthModule. */
     @Optional() @Inject(SOCKET_MACHINE_JWT_VERIFIERS) private readonly machineVerifiers?: MachineJwtVerifiers | null,
     @Optional() externalIdentityService?: ExternalIdentityService | null,
+    /** Explicit session service (tests); otherwise resolved from the app's PatAuthModule. */
+    @Optional() private readonly userSessionService?: UserSessionService | null,
   ) {
     // Same OIDC identity → local user mapping as the HTTP ExternalIdentityAuthGuard.
     this.externalIdentityService = externalIdentityService ?? new ExternalIdentityService(usersRepository);
@@ -241,26 +245,13 @@ export class SocketAuthService {
         return null;
       }
 
-      const entity = await this.usersRepository.findById(payload.sub);
-
-      if (!entity || entity.lockedAt || !this.userMatchesTenant(entity, tenantId)) {
-        return null;
-      }
-
-      if (this.revokedUserTokensRepository) {
-        try {
-          await assertUsersJwtSessionValid(payload, entity, this.revokedUserTokensRepository);
-        } catch {
-          return null;
-        }
-      } else if ((payload.tv ?? 0) !== (entity.tokenVersion ?? 0)) {
+      if (!(await this.isInteractiveSessionValid(payload, tenantId))) {
         return null;
       }
 
       const roles = payload.roles ?? ['user'];
       const amr = payload.amr ?? ['pwd'];
-
-      return {
+      const userInfo: SocketUserInfo = {
         userId: payload.sub,
         userRole: resolveUserRoleFromRoles(roles),
         isApiKeyAuth: false,
@@ -272,9 +263,42 @@ export class SocketAuthService {
           amr,
         },
       };
+
+      // Gateways re-run this check periodically (attachMachineSocketSession) and close the socket on logout / lock.
+      return registerInteractiveSocketSessionCheck(userInfo, () => this.isInteractiveSessionValid(payload, tenantId));
     } catch {
       return null;
     }
+  }
+
+  /**
+   * Live state of an interactive session JWT: user exists, not locked, same tenant, token version unchanged, `jti` not
+   * revoked and the `sid` refresh session not revoked. Database errors propagate (callers decide).
+   */
+  private async isInteractiveSessionValid(payload: UsersJwtSessionPayload, tenantId?: string): Promise<boolean> {
+    const entity = await this.usersRepository.findById(payload.sub);
+
+    if (!entity || entity.lockedAt || !this.userMatchesTenant(entity, tenantId)) {
+      return false;
+    }
+
+    if (this.revokedUserTokensRepository) {
+      try {
+        await assertUsersJwtSessionValid(payload, entity, this.revokedUserTokensRepository);
+      } catch {
+        return false;
+      }
+    } else if ((payload.tv ?? 0) !== (entity.tokenVersion ?? 0)) {
+      return false;
+    }
+
+    const sessions = this.resolveUserSessionService();
+
+    if (payload.sid && sessions) {
+      return sessions.isSessionActive(payload.sid, payload.sub);
+    }
+
+    return true;
   }
 
   /**
@@ -355,6 +379,22 @@ export class SocketAuthService {
       return personalAccessTokenService && appAuthorizationService
         ? { personalAccessTokenService, appAuthorizationService }
         : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private resolveUserSessionService(): UserSessionService | null {
+    if (this.userSessionService) {
+      return this.userSessionService;
+    }
+
+    if (!this.moduleRef) {
+      return null;
+    }
+
+    try {
+      return this.moduleRef.get(UserSessionService, { strict: false }) ?? null;
     } catch {
       return null;
     }

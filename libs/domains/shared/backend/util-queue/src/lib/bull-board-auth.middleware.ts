@@ -1,4 +1,4 @@
-import { timingSafeEqual } from 'node:crypto';
+import { createHash, timingSafeEqual } from 'node:crypto';
 
 import type { NextFunction, Request, Response } from 'express';
 
@@ -7,15 +7,15 @@ export interface BullBoardAuthCredentials {
   password: string;
 }
 
+/**
+ * Constant-time comparison that hashes both values first, so neither the content nor the length of the expected
+ * credential leaks through response timing (same pattern as `secretsEqual` / `safeEqualOtelSecret`).
+ */
 function safeEqualString(left: string, right: string): boolean {
-  const leftBuffer = Buffer.from(left);
-  const rightBuffer = Buffer.from(right);
+  const leftDigest = createHash('sha256').update(left, 'utf8').digest();
+  const rightDigest = createHash('sha256').update(right, 'utf8').digest();
 
-  if (leftBuffer.length !== rightBuffer.length) {
-    return false;
-  }
-
-  return timingSafeEqual(leftBuffer, rightBuffer);
+  return timingSafeEqual(leftDigest, rightDigest);
 }
 
 function parseBasicAuthHeader(header: string | undefined): { username: string; password: string } | null {
@@ -51,7 +51,7 @@ function sendUnauthorized(res: Response): void {
 
 /**
  * HTTP Basic authentication for Bull Board (Express adapter).
- * Rejects all requests when password is not configured (fail closed).
+ * Rejects all requests when username or password is not configured (fail closed).
  */
 export function createBullBoardAuthMiddleware(
   credentials: BullBoardAuthCredentials,
@@ -60,7 +60,7 @@ export function createBullBoardAuthMiddleware(
   const expectedPassword = credentials.password;
 
   return (req, res, next) => {
-    if (!expectedPassword) {
+    if (!expectedPassword || !expectedUsername) {
       sendUnauthorized(res);
 
       return;
@@ -68,11 +68,17 @@ export function createBullBoardAuthMiddleware(
 
     const provided = parseBasicAuthHeader(req.headers.authorization);
 
-    if (
-      !provided ||
-      !safeEqualString(provided.username, expectedUsername) ||
-      !safeEqualString(provided.password, expectedPassword)
-    ) {
+    if (!provided) {
+      sendUnauthorized(res);
+
+      return;
+    }
+
+    // Compare both values unconditionally so a wrong username takes as long as a wrong password.
+    const usernameMatches = safeEqualString(provided.username, expectedUsername);
+    const passwordMatches = safeEqualString(provided.password, expectedPassword);
+
+    if (!usernameMatches || !passwordMatches) {
       sendUnauthorized(res);
 
       return;

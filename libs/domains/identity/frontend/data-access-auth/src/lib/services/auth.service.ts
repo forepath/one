@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable, InjectionToken } from '@angular/core';
-import { IDENTITY_AUTH_ENVIRONMENT } from '@forepath/identity/frontend';
+import { appSession, IDENTITY_AUTH_ENVIRONMENT } from '@forepath/identity/frontend';
 import { catchError, map, Observable, of } from 'rxjs';
 
 import {
@@ -8,6 +8,7 @@ import {
   type CreateUserDto,
   type LoginResponse,
   type RegisterResponse,
+  type SessionTokenResponse,
   type TotpSetup,
   type TwoFactorStatus,
   type UpdateUserDto,
@@ -51,12 +52,27 @@ export class AuthService {
     return this.authEnvironment.apiUrl;
   }
 
+  /**
+   * Requests that start, rotate or end the session go out with credentials (the API sets / clears the `HttpOnly`
+   * refresh cookie) or, in the desktop consoles and for a cross-site API, ask for the refresh token in the body.
+   */
+  private sessionOptions(includeCsrf = false): { withCredentials: boolean; headers: Record<string, string> } {
+    // The transport depends on the API URL (cross-site fallback): make sure the store knows it before the first call.
+    appSession.configureFromEnvironment(this.authEnvironment);
+
+    return appSession.sessionRequestOptions({ includeCsrf });
+  }
+
   login(email: string, password: string, code?: string): Observable<LoginResponse> {
-    return this.http.post<LoginResponse>(`${this.apiUrl}/auth/login`, {
-      email,
-      password,
-      ...(code !== undefined && code !== '' ? { code } : {}),
-    });
+    return this.http.post<LoginResponse>(
+      `${this.apiUrl}/auth/login`,
+      {
+        email,
+        password,
+        ...(code !== undefined && code !== '' ? { code } : {}),
+      },
+      this.sessionOptions(),
+    );
   }
 
   getTwoFactorStatus(): Observable<TwoFactorStatus> {
@@ -79,15 +95,19 @@ export class AuthService {
     return this.http.post<TotpSetup>(`${this.apiUrl}/auth/2fa/totp/setup`, { currentPassword });
   }
 
-  confirmTotp(code: string): Observable<{ message: string; access_token: string }> {
-    return this.http.post<{ message: string; access_token: string }>(`${this.apiUrl}/auth/2fa/totp/confirm`, {
-      code,
-    });
+  confirmTotp(code: string): Observable<SessionTokenResponse & { message: string }> {
+    return this.http.post<SessionTokenResponse & { message: string }>(
+      `${this.apiUrl}/auth/2fa/totp/confirm`,
+      { code },
+      this.sessionOptions(),
+    );
   }
 
-  disableTotp(code: string): Observable<{ message: string; access_token: string }> {
-    return this.http.delete<{ message: string; access_token: string }>(`${this.apiUrl}/auth/2fa/totp`, {
-      body: { code },
+  /** Step-up: needs the current TOTP code and the account password. */
+  disableTotp(code: string, currentPassword: string): Observable<SessionTokenResponse & { message: string }> {
+    return this.http.delete<SessionTokenResponse & { message: string }>(`${this.apiUrl}/auth/2fa/totp`, {
+      body: { code, currentPassword },
+      ...this.sessionOptions(),
     });
   }
 
@@ -122,17 +142,25 @@ export class AuthService {
     currentPassword: string,
     newPassword: string,
     newPasswordConfirmation: string,
-  ): Observable<{ message: string; access_token: string }> {
-    return this.http.post<{ message: string; access_token: string }>(`${this.apiUrl}/auth/change-password`, {
-      currentPassword,
-      newPassword,
-      newPasswordConfirmation,
-    });
+  ): Observable<SessionTokenResponse & { message: string }> {
+    return this.http.post<SessionTokenResponse & { message: string }>(
+      `${this.apiUrl}/auth/change-password`,
+      {
+        currentPassword,
+        newPassword,
+        newPasswordConfirmation,
+      },
+      this.sessionOptions(),
+    );
   }
 
-  /** SAML sign-in: exchange the one-time code from `/login/saml/callback` (PKCE bound) for a session JWT. */
-  exchangeSamlCode(code: string, codeVerifier: string): Observable<{ access_token: string }> {
-    return this.http.post<{ access_token: string }>(`${this.apiUrl}/auth/saml/token`, { code, codeVerifier });
+  /** SAML sign-in: exchange the one-time code from `/login/saml/callback` (PKCE bound) for the console session. */
+  exchangeSamlCode(code: string, codeVerifier: string): Observable<SessionTokenResponse> {
+    return this.http.post<SessionTokenResponse>(
+      `${this.apiUrl}/auth/saml/token`,
+      { code, codeVerifier },
+      this.sessionOptions(),
+    );
   }
 
   /**
@@ -146,8 +174,9 @@ export class AuthService {
     );
   }
 
+  /** Revokes the session (bearer) and clears the refresh cookie (credentials + CSRF token). */
   logout(invalidateAllSessions = false): Observable<void> {
-    return this.http.post<void>(`${this.apiUrl}/auth/logout`, { invalidateAllSessions });
+    return this.http.post<void>(`${this.apiUrl}/auth/logout`, { invalidateAllSessions }, this.sessionOptions(true));
   }
 
   listUsers(params?: { limit?: number; offset?: number; search?: string }): Observable<UserResponseDto[]> {

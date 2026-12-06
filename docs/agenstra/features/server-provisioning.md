@@ -30,6 +30,19 @@ Built-in providers are registered statically. Additional cloud backends can be a
 - **Server Types**: Various sizes (e.g., `s-1vcpu-1gb`, `s-2vcpu-2gb`)
 - **Locations**: Multiple regions (e.g., `fra1`, `nyc3`, `sgp1`)
 
+## Who can provision (and who pays)
+
+Provisioning is **intentionally open to every user with the `clients:write` scope** (interactive users and PATs that
+carry it); there is **no per-user quota**. Every provisioned server is created with the **operator's provider token**
+(`HETZNER_API_TOKEN`, `DIGITALOCEAN_API_TOKEN` or the token of a provisioning plugin), so each server is billed to the
+operator's cloud account, not to the requesting user.
+
+- The provisioning route is rate limited to **5 requests per minute** per client IP; beyond that it answers **429**.
+- Deleting a workspace's provisioned server (`DELETE /clients/{id}/provisioning`) requires access to that workspace.
+- Operators who need tighter control should limit who holds `clients:write`, leave the provider tokens unset where
+  provisioning is not wanted (the provider is then unavailable), use provider-side spending limits / budget alerts,
+  and review provisioned servers regularly (for example in the admin overview or the provider console).
+
 ## Provisioning Process
 
 ```mermaid

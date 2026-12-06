@@ -12,13 +12,15 @@ Agenstra uses [Trivy](https://trivy.dev/) in GitHub Actions for automated vulner
 
 Scanners enabled for filesystem scans: **vuln**, **secret**, **misconfig**.
 
-**Images with a nested root filesystem.** The microVM worker image (`agenstra-manager-worker-microvm`) carries the guest's complete root below `/guest`. Trivy only reads the package databases of an image's own root, so it would miss every Debian package of the guest and report files those packages own (for example Debian's `python3-certifi`) as stand-alone language packages. Images declare such a directory with the `io.forepath.scan.nested-rootfs` label (here `/guest`). `tools/ci/trivy-scan-local-images.sh` then scans the image without that directory and the extracted directory on its own with `trivy rootfs`, both under the same CRITICAL gate. `tools/ci/trivy-generate-image-sboms.sh` writes a separate SBOM for it (`container-agenstra-manager-worker-microvm-guest.cdx.json`, its own Dependency-Track project). The helpers live in `tools/ci/trivy-nested-rootfs.sh`.
+**Images with a nested root filesystem.** The microVM worker image (`agenstra-manager-worker-microvm`) carries the guest's complete root below `/guest`. Trivy only reads the package databases of an image's own root, so it would miss every Debian package of the guest and report files those packages own (for example Debian's `python3-certifi`) as stand-alone language packages. Images declare such a directory with the `io.forepath.scan.nested-rootfs` label (here `/guest`). `tools/ci/trivy-scan-local-images.sh` then scans the image without that directory and the extracted directory on its own with `trivy rootfs`, both under the same HIGH and CRITICAL gate. `tools/ci/trivy-generate-image-sboms.sh` writes a separate SBOM for it (`container-agenstra-manager-worker-microvm-guest.cdx.json`, its own Dependency-Track project). The helpers live in `tools/ci/trivy-nested-rootfs.sh`.
 
 ## Workflows
 
-| Workflow                                    | Jobs                                                                                |
-| ------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `.github/workflows/pull-request-checks.yml` | `trivy-filesystem`, `trivy-config`, plus image scans after each container build job |
+| Workflow                                    | Jobs                                                                                                               |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `.github/workflows/pull-request-checks.yml` | `trivy-filesystem`, `trivy-config`, plus image scans after each container build job                                |
+| `.github/workflows/pull-request-checks.yml` | `secret-scan` (gitleaks on the PR commits, `.gitleaks.toml`), `workflow-security` (zizmor when `.github/` changes) |
+| `.github/workflows/codeql.yml`              | `analyze` (CodeQL `security-extended`, JavaScript/TypeScript; pull requests, pushes to `main`, weekly)             |
 
 The `.github/workflows/release.yml` workflow does **not** run Trivy vulnerability scans; pull-request scans are the CI gate before merge. Releases publish **Nx service SBOMs** and **Trivy CycloneDX container image SBOMs** (when images are built) to Dependency Track and R2.
 
@@ -26,8 +28,8 @@ The `.github/workflows/release.yml` workflow does **not** run Trivy vulnerabilit
 
 | Setting           | Value                                                                                                                                                                                                |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Fail pipeline** | CRITICAL                                                                                                                                                                                             |
-| **Report only**   | HIGH, MEDIUM, LOW (visible in SARIF when uploaded)                                                                                                                                                   |
+| **Fail pipeline** | HIGH, CRITICAL                                                                                                                                                                                       |
+| **Report only**   | MEDIUM, LOW (visible in SARIF when uploaded)                                                                                                                                                         |
 | **Unfixed CVEs**  | Ignored (`vulnerability.ignore-unfixed: true`). Findings without a Fixed Version do not fail the gate. See **[AR-005](./accepted-risks.md#ar-005-ci-local-trivy-unfixed-vulnerabilities-not-gated)** |
 
 ## Viewing results
@@ -40,14 +42,14 @@ SARIF categories include `trivy-fs`, `trivy-config`, and `trivy-images-*` on pul
 ## Triage and exceptions
 
 1. **Prefer fixing** upgrade dependencies, base images, or configuration.
-2. **Documented ignore** open a PR that adds the CVE to `.trivyignore`, reference an **[accepted-risk](./accepted-risks.md)** entry (or document a false positive), and note a **review/expiry date** in the PR description.
+2. **Documented ignore** open a PR that adds a scoped entry to `.trivyignore.yaml` (`paths` or `purls`, a `statement` with the justification, and an `expired_at` review date at most six months ahead), reference an **[accepted-risk](./accepted-risks.md)** entry (or document a false positive), and note a **review/expiry date** in the PR description.
 3. **Do not** weaken `trivy.yaml` for one-off exceptions.
 
 See **[Accepted risks](./accepted-risks.md)** for deliberate product-level deviations (separate from CVE ignores), including **[AR-005](./accepted-risks.md#ar-005-ci-local-trivy-unfixed-vulnerabilities-not-gated)** (unfixed vulnerabilities are not pipeline blockers).
 
 ## Local reproduction
 
-**Pre-commit (filesystem + config, same CRITICAL gate as CI):**
+**Pre-commit (filesystem + config, same HIGH and CRITICAL gate as CI):**
 
 ```bash
 ./tools/ci/trivy-pre-commit.sh

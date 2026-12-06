@@ -80,6 +80,26 @@ describe('ServicePlansRepository', () => {
     expect(result).toHaveLength(1);
   });
 
+  it('findAll restricts to active plans when activeOnly is set', async () => {
+    mockGetMany.mockResolvedValue([]);
+
+    const repository = new ServicePlansRepository(mockRepository as never);
+
+    await runWithTenantId('acme', () => repository.findAll(5, 0, undefined, { activeOnly: true }));
+
+    expect(mockAndWhere).toHaveBeenCalledWith('plan.is_active = :isActive', { isActive: true });
+  });
+
+  it('findAll does not filter by active state by default', async () => {
+    mockGetMany.mockResolvedValue([]);
+
+    const repository = new ServicePlansRepository(mockRepository as never);
+
+    await runWithTenantId('acme', () => repository.findAll(5, 0));
+
+    expect(mockAndWhere).not.toHaveBeenCalledWith('plan.is_active = :isActive', { isActive: true });
+  });
+
   it('findActiveWithServiceType filters by service type when provided', async () => {
     mockGetMany.mockResolvedValue([]);
 

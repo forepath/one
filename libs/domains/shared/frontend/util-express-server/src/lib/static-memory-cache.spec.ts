@@ -5,6 +5,7 @@ import { join } from 'node:path';
 
 import type { NextFunction, Request, Response } from 'express';
 
+import { setCspNonce } from './csp-nonce';
 import {
   __getStaticMemoryCacheSizeForTests,
   clearStaticMemoryCache,
@@ -14,7 +15,9 @@ import {
   getStaticCacheControlHeader,
   isFingerprintedAssetPath,
   isStaticMemoryCacheEnabled,
+  NONCED_HTML_CACHE_CONTROL,
   resolveStaticPathAgainstRoot,
+  sendCachedStaticFile,
   warmStaticMemoryCache,
   writeCachedStaticFileToNodeResponse,
 } from './static-memory-cache';
@@ -294,6 +297,97 @@ describe('static-memory-cache', () => {
       const second = getCachedStaticFile(join(root, 'app.js'))!.etag;
 
       expect(second).toBe(first);
+    });
+  });
+
+  describe('CSP nonce on HTML responses', () => {
+    it('injects the response nonce into HTML, keeps the nonce-free validators and marks it private', async () => {
+      writeFileSync(
+        join(root, 'index.html'),
+        '<html><head><script>t()</script></head><body><app-root></app-root></body></html>',
+      );
+      await warmStaticMemoryCache([root], {});
+
+      const cached = getCachedStaticFile(join(root, 'index.html'))!;
+      const headers: Record<string, string | number> = {};
+      let status = 0;
+      let body: Buffer | undefined;
+      const res = {
+        writeHead(code: number, written: Record<string, string | number>) {
+          status = code;
+          Object.assign(headers, written);
+        },
+        end(written?: Buffer) {
+          body = written;
+        },
+      };
+
+      setCspNonce(res, 'nonce-1');
+      writeCachedStaticFileToNodeResponse(res, cached, { headers: {} });
+
+      expect(status).toBe(200);
+      expect(String(body)).toContain('<script nonce="nonce-1">t()</script>');
+      expect(String(body)).toContain('<app-root ngCspNonce="nonce-1">');
+      expect(headers['Content-Length']).toBe(body!.byteLength);
+      expect(headers['Cache-Control']).toBe(NONCED_HTML_CACHE_CONTROL);
+      expect(headers['ETag']).toBe(cached.etag);
+      expect(cached.body.toString('utf8')).not.toContain('nonce');
+    });
+
+    it('drops the CSP headers on a 304 so the stored policy keeps matching the stored body', async () => {
+      await warmStaticMemoryCache([root], {});
+
+      const cached = getCachedStaticFile(join(root, 'index.html'))!;
+      const removed: string[] = [];
+      let status = 0;
+      const res = {
+        writeHead(code: number) {
+          status = code;
+        },
+        end() {
+          return;
+        },
+        removeHeader(name: string) {
+          removed.push(name);
+        },
+      };
+
+      setCspNonce(res, 'nonce-2');
+      writeCachedStaticFileToNodeResponse(res, cached, { headers: { 'if-none-match': cached.etag } });
+
+      expect(status).toBe(304);
+      expect(removed).toEqual(['Content-Security-Policy', 'Content-Security-Policy-Report-Only']);
+    });
+
+    it('leaves non-HTML files and responses without a nonce untouched', async () => {
+      await warmStaticMemoryCache([root], {});
+
+      const js = getCachedStaticFile(join(root, 'app.js'))!;
+      const html = getCachedStaticFile(join(root, 'index.html'))!;
+      const sent: { body?: Buffer; headers: Record<string, string | number> } = { headers: {} };
+      const res = {
+        status() {
+          return res;
+        },
+        setHeader(name: string, value: string | number) {
+          sent.headers[name] = value;
+        },
+        end(body?: Buffer) {
+          sent.body = body;
+        },
+      } as unknown as Response;
+
+      setCspNonce(res, 'nonce-3');
+      sendCachedStaticFile(res, js);
+
+      expect(sent.body).toBe(js.body);
+      expect(sent.headers['Cache-Control']).toBe('public, max-age=0, must-revalidate');
+
+      const plainRes = { ...(res as unknown as Record<string, unknown>) } as unknown as Response;
+
+      sendCachedStaticFile(plainRes, html);
+
+      expect(sent.body).toBe(html.body);
     });
   });
 

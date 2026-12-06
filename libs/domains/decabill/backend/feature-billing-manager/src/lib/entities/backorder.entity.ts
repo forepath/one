@@ -4,6 +4,8 @@ import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateCol
 export enum BackorderStatus {
   PENDING = 'pending',
   RETRYING = 'retrying',
+  /** Claimed by a retry that is creating the subscription / provisioning the server right now. */
+  FULFILLING = 'fulfilling',
   FULFILLED = 'fulfilled',
   CANCELLED = 'cancelled',
   FAILED = 'failed',

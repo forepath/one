@@ -2,6 +2,7 @@ import { readOidcResourceServerConfig } from './oidc.config';
 
 describe('readOidcResourceServerConfig', () => {
   const base = {
+    NODE_ENV: 'development',
     OIDC_ISSUER: 'https://idp.example.com/realms/test',
     OIDC_CLIENT_ID: 'api',
     OIDC_CLIENT_SECRET: 'secret',
@@ -22,10 +23,12 @@ describe('readOidcResourceServerConfig', () => {
   });
 
   it('requires client credentials for ONLINE validation', () => {
-    expect(() => readOidcResourceServerConfig({ OIDC_ISSUER: base.OIDC_ISSUER })).toThrow(/introspection/);
-    expect(
-      readOidcResourceServerConfig({ OIDC_ISSUER: base.OIDC_ISSUER, OIDC_TOKEN_VALIDATION: 'offline' }).tokenValidation,
-    ).toBe('OFFLINE');
+    const issuerOnly = { NODE_ENV: 'development', OIDC_ISSUER: base.OIDC_ISSUER };
+
+    expect(() => readOidcResourceServerConfig(issuerOnly)).toThrow(/introspection/);
+    expect(readOidcResourceServerConfig({ ...issuerOnly, OIDC_TOKEN_VALIDATION: 'offline' }).tokenValidation).toBe(
+      'OFFLINE',
+    );
   });
 
   it('rejects the former NONE validation and symmetric algorithms', () => {
@@ -60,6 +63,20 @@ describe('readOidcResourceServerConfig', () => {
 
       expect(() => readOidcResourceServerConfig(http)).toThrow(/https/);
       expect(() => readOidcResourceServerConfig({ ...http, OIDC_ALLOW_INSECURE_HTTP: 'true' })).not.toThrow();
+    });
+  });
+
+  describe('unset NODE_ENV (treated as production)', () => {
+    const unset = { OIDC_ISSUER: base.OIDC_ISSUER, OIDC_CLIENT_ID: 'api', OIDC_CLIENT_SECRET: 'secret' };
+
+    it('requires an audience restriction', () => {
+      expect(() => readOidcResourceServerConfig(unset)).toThrow(/OIDC_AUDIENCE or OIDC_AUTHORIZED_PARTIES/);
+    });
+
+    it('requires https for the provider', () => {
+      expect(() =>
+        readOidcResourceServerConfig({ ...unset, OIDC_AUDIENCE: 'api', OIDC_ISSUER: 'http://idp.example.com/r' }),
+      ).toThrow(/https/);
     });
   });
 });

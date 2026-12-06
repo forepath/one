@@ -31,9 +31,10 @@ sequenceDiagram
     end
     User->>FE: Enter 6-char OTP
     FE->>API: POST /public/withdrawal/verify-code
-    API->>DB: Set code_verified_at
+    API->>DB: Set code_verified_at + hash of new confirmation token
+    API-->>FE: confirmationToken
     User->>FE: Legal acknowledgment checkbox
-    FE->>API: POST /public/withdrawal/confirm
+    FE->>API: POST /public/withdrawal/confirm (requestId + confirmationToken)
     API->>Sub: executeWithdrawal(subscriptionId)
     API->>DB: Set confirmed_at
 ```
@@ -42,12 +43,12 @@ sequenceDiagram
 
 Re-submitting the **same** subscription number, customer name, email, optional company, ordered on, and received on (when applicable) resumes a non-expired pending request:
 
-| Existing session                        | Behavior                                               |
-| --------------------------------------- | ------------------------------------------------------ |
-| None                                    | Create request, send email, advance to `code`          |
-| Pending, not expired, code not verified | Resume to `code`, no new email                         |
-| Pending, not expired, code verified     | Resume to `acknowledge`, user re-checks legal checkbox |
-| Expired or already confirmed            | Invalidate old row, create new request, send new email |
+| Existing session                        | Behavior                                                                        |
+| --------------------------------------- | ------------------------------------------------------------------------------- |
+| None                                    | Create request, send email, advance to `code`                                   |
+| Pending, not expired, code not verified | Resume to `code`, no new email                                                  |
+| Pending, not expired, code verified     | Resume to `code`: the code is needed again (it issues a new confirmation token) |
+| Expired or already confirmed            | Invalidate old row, create new request, send new email                          |
 
 Default confirmation TTL: **`PUBLIC_WITHDRAWAL_CONFIRMATION_TTL_HOURS`** (48 hours).
 
@@ -81,6 +82,10 @@ OpenAPI operation IDs: `getPublicWithdrawalAddressee`, `requestPublicWithdrawal`
 
 - Server-side validation only (class-validator DTOs)
 - Confirmation codes stored with GCM encryption (`ENCRYPTION_KEY`); never returned in API responses or logs
+- At most 5 wrong codes per request: the fifth invalidates the request (a new request sends a new code)
+- A successful code check returns a random one-time `confirmationToken` (only its SHA-256 hash is stored, a new check rotates it); `confirm` requires it, so a request id alone (e.g. from resuming) can never confirm a withdrawal
+- Resuming never skips the code step
+- Dedicated rate limit on `/public/withdrawal/*`: 10 requests per minute and client (stricter than the app default)
 - Email sent only to billing profile email
 - Tenant scoping on all database lookups
 - Generic messages for profile/date match failures; specific but safe messages for invalid/expired codes and withdrawal policy blocks

@@ -24,7 +24,7 @@ export class ContactRequestService {
     }
 
     try {
-      const contact = await this.findOrCreateContact(dto);
+      const { contact, existing } = await this.findOrCreateContact(dto);
       const inboxId = this.chatwootApiService.getInboxId();
       const sourceId = await this.resolveOrCreateSourceId(contact, inboxId);
       const messageContent = formatContactRequestMessage({
@@ -33,6 +33,7 @@ export class ContactRequestService {
         message: dto.message,
         phone: dto.phone,
         company: dto.company,
+        attachedToExistingContact: existing,
       });
       const conversationId = await this.chatwootApiService.createConversation({
         source_id: sourceId,
@@ -64,14 +65,20 @@ export class ContactRequestService {
     }
   }
 
-  private async findOrCreateContact(dto: CreateContactRequestDto): Promise<ChatwootContactListItem> {
+  /**
+   * Existing contact by exact email, else by phone (only contacts without an email: a phone number never attaches the
+   * request to a contact with another email), else a new contact. `existing` marks the message as unverified.
+   */
+  private async findOrCreateContact(
+    dto: CreateContactRequestDto,
+  ): Promise<{ contact: ChatwootContactListItem; existing: boolean }> {
     const byEmail = await this.chatwootApiService.searchContacts(dto.email.trim());
     const emailMatch = this.pickBestMatch(byEmail, dto.email.trim(), dto.phone?.trim());
 
     if (emailMatch) {
       this.recordContactResolutionPath('existing_email');
 
-      return emailMatch;
+      return { contact: emailMatch, existing: true };
     }
 
     if (dto.phone?.trim()) {
@@ -81,7 +88,7 @@ export class ContactRequestService {
       if (phoneMatch) {
         this.recordContactResolutionPath('existing_phone');
 
-        return phoneMatch;
+        return { contact: phoneMatch, existing: true };
       }
     }
 
@@ -95,7 +102,7 @@ export class ContactRequestService {
 
     this.recordContactResolutionPath('new_contact');
 
-    return createdContact;
+    return { contact: createdContact, existing: false };
   }
 
   private pickBestMatch(
@@ -111,7 +118,7 @@ export class ContactRequestService {
     }
 
     if (phone) {
-      return contacts.find((contact) => contact.phone_number === phone) ?? null;
+      return contacts.find((contact) => !contact.email?.trim() && contact.phone_number === phone) ?? null;
     }
 
     return null;

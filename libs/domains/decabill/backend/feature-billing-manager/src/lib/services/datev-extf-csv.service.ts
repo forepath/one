@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { buildDatevBookingColumnHeaders, DATEV_DEBTOR_ROW_FIELD_COUNT } from '../constants/datev-export.constants';
 import {
+  datevFreeText,
   encodeDatevCsv,
   formatDatevHeaderDate,
   formatDatevTimestamp,
@@ -150,7 +151,7 @@ export class DatevExtfCsvService {
     const lines = [
       joinDatevRow(headerFields),
       joinDatevRow(['Konto', 'Kontenbeschriftung', 'Sprach-ID']),
-      ...params.accounts.map(([number, label]) => joinDatevRow([number, label.slice(0, 40), 'de-DE'])),
+      ...params.accounts.map(([number, label]) => joinDatevRow([number, datevFreeText(label, 40), 'de-DE'])),
     ];
 
     return encodeDatevCsv(joinDatevLines(lines));

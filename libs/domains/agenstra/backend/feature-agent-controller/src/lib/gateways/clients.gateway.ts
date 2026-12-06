@@ -90,6 +90,21 @@ interface SetClientPayload {
   clientId: string;
 }
 
+/** Forwarded terminal events whose `sessionId` the agent-manager validates (mirrored here). */
+const TERMINAL_FORWARD_EVENTS = new Set(['createTerminal', 'terminalInput', 'terminalResize', 'closeTerminal']);
+const TERMINAL_SESSION_ID_PATTERN = /^[A-Za-z0-9_-]{1,256}$/;
+
+/** `sessionId` must match {@link TERMINAL_SESSION_ID_PATTERN}; omitted only where the manager generates one. */
+export function isValidTerminalSessionIdPayload(payload: unknown, optional: boolean): boolean {
+  const sessionId = (payload as { sessionId?: unknown } | null | undefined)?.sessionId;
+
+  if (sessionId === undefined) {
+    return optional;
+  }
+
+  return typeof sessionId === 'string' && TERMINAL_SESSION_ID_PATTERN.test(sessionId);
+}
+
 interface ForwardPayload {
   event: string;
   payload: unknown;
@@ -1403,6 +1418,19 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
     }
   }
 
+  /** True when the agent belongs to the workspace (its credentials were created by this workspace). */
+  private async isAgentOfWorkspace(clientId: string, agentId: unknown): Promise<boolean> {
+    if (typeof agentId !== 'string' || !agentId) {
+      return false;
+    }
+
+    if (this.agentMembership) {
+      return await this.agentMembership.isMember(clientId, agentId);
+    }
+
+    return !!(await this.clientAgentCredentialsRepository.findByClientAndAgent(clientId, agentId));
+  }
+
   /**
    * Forward generic events to the selected client agent-manager WebSocket.
    * SECURITY: All responses (forwardAck, error) are sent only to the initiating socket.
@@ -1471,6 +1499,22 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
       }
 
       const agentId = data?.agentId;
+
+      // SECURITY: a manager can host agents of several workspaces. Only agents of the selected workspace may be
+      // addressed; checked before anything is recorded (statistics), published (chat events / webhooks) or relayed.
+      if ((agentId ?? '') !== '' && !(await this.isAgentOfWorkspace(clientId, agentId))) {
+        socket.emit('error', { message: 'Agent does not belong to the selected workspace' });
+
+        return;
+      }
+
+      // Same rule as the agent-manager: terminal session ids are short opaque tokens chosen by the client.
+      if (TERMINAL_FORWARD_EVENTS.has(event) && !isValidTerminalSessionIdPayload(payload, event === 'createTerminal')) {
+        socket.emit('error', { message: 'Invalid terminal session id' });
+
+        return;
+      }
+
       // Browser payloads never carry trust markers or hidden-session suffixes, whatever the event / agentId.
       const payloadWithContext = this.sanitizeForwardedChatPayload(
         await this.enrichForwardPayloadWithTicketContext(clientId, agentId, payload, this.requestForSocket(socket)),

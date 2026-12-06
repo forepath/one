@@ -29,7 +29,12 @@ describe('IPC sender validation', () => {
   it('allows the console page on the app origin to report its theme', () => {
     expect(ipcSenderAllowed('console', console_, origin)).toBe(true);
     expect(ipcSenderAllowed('console', { ...console_, url: 'https://checkout.example/pay' }, origin)).toBe(false);
-    expect(ipcSenderAllowed('console', { ...console_, url: 'http://localhost:9999/' }, origin)).toBe(false);
+    expect(ipcSenderAllowed('console', { ...console_, url: 'http://127.0.0.1:9999/' }, origin)).toBe(false);
+  });
+
+  it('uses the IPv4 loopback literal the console server listens on as app origin', () => {
+    expect(origin).toBe('http://127.0.0.1:4321');
+    expect(ipcSenderAllowed('console', { ...console_, url: 'http://localhost:4321/agents' }, origin)).toBe(false);
   });
 
   it('refuses the console page on the window and settings scopes', () => {

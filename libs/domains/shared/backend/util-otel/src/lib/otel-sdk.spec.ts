@@ -14,11 +14,13 @@ jest.mock('@opentelemetry/auto-instrumentations-node', () => ({
   getNodeAutoInstrumentations: jest.fn(() => []),
 }));
 
+import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node';
 import { PrometheusExporter } from '@opentelemetry/exporter-prometheus';
 import { PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics';
 
 import { resolveOtelRuntimeConfig } from './otel-runtime.config';
 import { getPrometheusExporter, shutdownOtelSdk, startOtelSdk } from './otel-sdk';
+import { RedactingSpanExporter } from './otel-span-redaction';
 
 const enabledEnv = { OTEL_ENABLED: 'true', OTEL_USERNAME: 'otel', OTEL_PASSWORD: 'secret' };
 
@@ -57,12 +59,25 @@ describe('otel-sdk', () => {
     expect(readers).toHaveLength(2);
     expect(readers[0]).toBeInstanceOf(PrometheusExporter);
     expect(readers[1]).toBeInstanceOf(PeriodicExportingMetricReader);
-    expect(options['traceExporter']).toBeDefined();
+    expect(options['traceExporter']).toBeInstanceOf(RedactingSpanExporter);
     expect(options['logRecordProcessors']).toHaveLength(1);
 
     await shutdownOtelSdk();
 
     expect(getPrometheusExporter()).toBeUndefined();
+  });
+
+  it('ignores only the exact health and metrics paths in the http instrumentation', () => {
+    startOtelSdk(resolveOtelRuntimeConfig(enabledEnv, 'svc'));
+
+    const config = (getNodeAutoInstrumentations as jest.Mock).mock.calls.at(-1)?.[0] as Record<
+      string,
+      { ignoreIncomingRequestHook: (request: { url?: string }) => boolean }
+    >;
+    const ignore = config['@opentelemetry/instrumentation-http'].ignoreIncomingRequestHook;
+
+    expect(ignore({ url: '/api/health' })).toBe(true);
+    expect(ignore({ url: '/api/clients/health-report' })).toBe(false);
   });
 
   it('starts only once', () => {

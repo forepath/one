@@ -40,6 +40,13 @@ export class PersonalAccessTokensRepository {
     return this.repository.save(entity);
   }
 
+  /** Revokes every active token of the user; returns how many were revoked. */
+  async revokeAllForUser(userId: string, revokedAt: Date = new Date()): Promise<number> {
+    const result = await this.repository.update({ userId, revokedAt: IsNull() }, { revokedAt });
+
+    return result.affected ?? 0;
+  }
+
   /**
    * Touch lastUsedAt only if the token is still active (avoids resurrecting revoked rows).
    * Returns true when a row was updated.

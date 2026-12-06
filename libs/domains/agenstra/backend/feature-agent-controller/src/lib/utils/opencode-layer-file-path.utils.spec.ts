@@ -2,8 +2,10 @@ import { BadRequestException } from '@nestjs/common';
 
 import {
   ancestorLayerPaths,
+  assertLayerPathAllowedForScope,
   childSegmentUnder,
   inferLayerEntryKind,
+  isLayerPathAllowedForScope,
   joinLayerChildPath,
   parentLayerPath,
   sanitizeLayerRelativePath,
@@ -47,5 +49,40 @@ describe('opencode-layer-file-path.utils', () => {
 
   it('hashes content', () => {
     expect(sha256Hex('hi')).toHaveLength(64);
+  });
+
+  describe('workspace layer path allowlist', () => {
+    it('allows relative paths and the allowed absolute roots for workspace scope', () => {
+      expect(assertLayerPathAllowedForScope('workspace', 'skills/foo/SKILL.md')).toBe('skills/foo/SKILL.md');
+      expect(assertLayerPathAllowedForScope('workspace', '/app/.opencode/agent.md')).toBe('/app/.opencode/agent.md');
+      expect(assertLayerPathAllowedForScope('workspace', '/home/agenstra/.config/opencode/skills/x.md')).toBe(
+        '/home/agenstra/.config/opencode/skills/x.md',
+      );
+      expect(assertLayerPathAllowedForScope('workspace', '/opt/skills/test/SKILL.md')).toBe(
+        '/opt/skills/test/SKILL.md',
+      );
+    });
+
+    it('rejects other absolute paths for workspace scope', () => {
+      for (const path of [
+        '/home/agenstra/.ssh/authorized_keys',
+        '/home/agenstra/.bashrc',
+        '/opt/agenstra/mcp/agenstra-context-mcp.cjs',
+        '/opt/skills-evil/x.md',
+        '/tmp/x',
+      ]) {
+        expect(() => assertLayerPathAllowedForScope('workspace', path)).toThrow(BadRequestException);
+      }
+    });
+
+    it('keeps arbitrary absolute paths for the admin-only global scope', () => {
+      expect(assertLayerPathAllowedForScope('global', '/opt/agenstra/custom/x.md')).toBe('/opt/agenstra/custom/x.md');
+    });
+
+    it('admits ancestor directories of allowed roots only when requested', () => {
+      expect(isLayerPathAllowedForScope('workspace', '/home/agenstra')).toBe(false);
+      expect(isLayerPathAllowedForScope('workspace', '/home/agenstra', { allowRootAncestors: true })).toBe(true);
+      expect(isLayerPathAllowedForScope('workspace', '/home/other', { allowRootAncestors: true })).toBe(false);
+    });
   });
 });

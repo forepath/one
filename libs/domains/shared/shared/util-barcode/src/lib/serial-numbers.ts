@@ -28,7 +28,6 @@ export interface ParsedSerialNumbers {
   errors: SerialNumberInputError[];
 }
 
-const RANGE_TOKEN = /^(.+?)\s*\.\.\s*(.+)$/;
 const NUMBERED = /^(.*?)(\d+)(\D*)$/;
 /** Ranges count with plain numbers; longer digit groups are not ranges anyone types. */
 const MAX_RANGE_DIGITS = 15;
@@ -75,7 +74,7 @@ export function parseSerialNumberInput(
   };
 
   for (const token of splitSerialNumberInput(input)) {
-    const range = RANGE_TOKEN.exec(token);
+    const range = splitRangeToken(token);
 
     if (!range) {
       if (isValidSerialNumber(token)) {
@@ -87,7 +86,7 @@ export function parseSerialNumberInput(
       continue;
     }
 
-    const expanded = expandSerialRange(range[1]!.trim(), range[2]!.trim(), max - serialNumbers.length);
+    const expanded = expandSerialRange(range[0], range[1], max - serialNumbers.length);
 
     if ('code' in expanded) {
       errors.push({ token, code: expanded.code });
@@ -97,6 +96,27 @@ export function parseSerialNumberInput(
   }
 
   return { serialNumbers, errors };
+}
+
+/**
+ * `[from, to]` of a range token, split at the first separator after the first character; `null` when the token has
+ * none or nothing follows it. `indexOf` keeps this linear (a `^(.+?)\s*\.\.\s*(.+)$` regex backtracks
+ * quadratically on long whitespace runs).
+ */
+function splitRangeToken(token: string): [string, string] | null {
+  const separator = token.indexOf(SERIAL_RANGE_SEPARATOR, 1);
+
+  if (separator < 0) {
+    return null;
+  }
+
+  const to = token.slice(separator + SERIAL_RANGE_SEPARATOR.length).trim();
+
+  if (!to) {
+    return null;
+  }
+
+  return [token.slice(0, separator).trim(), to];
 }
 
 /** Serial numbers from `from` to `to` (inclusive), or why the range is not usable. */

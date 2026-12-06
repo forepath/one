@@ -4,6 +4,8 @@ import { Observable } from 'rxjs';
 
 import type {
   CreateWebhookEndpointDto,
+  RevealedWebhookSigningSecret,
+  RotateWebhookSigningSecretDto,
   UpdateWebhookEndpointDto,
   WebhookDeliveryResponseDto,
   WebhookEndpointResponseDto,
@@ -13,6 +15,7 @@ import type {
 import {
   clearAdminWebhookCreatedSigningSecret,
   clearAdminWebhookDeliveries,
+  clearAdminWebhookRotatedSigningSecret,
   clearAdminWebhookTestResult,
   clearAdminWebhooksError,
   createAdminWebhook,
@@ -20,6 +23,7 @@ import {
   loadAdminWebhookDeliveries,
   loadAdminWebhookEventTypes,
   loadAdminWebhooks,
+  rotateAdminWebhookSigningSecret,
   testAdminWebhook,
   updateAdminWebhook,
 } from './admin-webhooks.actions';
@@ -34,11 +38,14 @@ import {
   selectAdminWebhookEventTypesError,
   selectAdminWebhookEventTypesLoading,
   selectAdminWebhookLastCreatedSigningSecret,
+  selectAdminWebhookLastRotatedSigningSecret,
   selectAdminWebhookLastTestDelivery,
+  selectAdminWebhookRotateError,
   selectAdminWebhooks,
   selectAdminWebhooksDeleting,
   selectAdminWebhooksError,
   selectAdminWebhooksLoading,
+  selectAdminWebhooksRotating,
   selectAdminWebhooksSaving,
   selectAdminWebhooksTesting,
 } from './admin-webhooks.selectors';
@@ -63,6 +70,11 @@ export class AdminWebhooksFacade {
   );
   readonly lastTestDelivery$: Observable<WebhookDeliveryResponseDto | null> = this.store.select(
     selectAdminWebhookLastTestDelivery,
+  );
+  readonly rotating$: Observable<boolean> = this.store.select(selectAdminWebhooksRotating);
+  readonly rotateError$: Observable<string | null> = this.store.select(selectAdminWebhookRotateError);
+  readonly lastRotatedSigningSecret$: Observable<RevealedWebhookSigningSecret | null> = this.store.select(
+    selectAdminWebhookLastRotatedSigningSecret,
   );
   readonly deliveries$: Observable<WebhookDeliveryResponseDto[]> = this.store.select(selectAdminWebhookDeliveries);
   readonly deliveriesTotal$: Observable<number> = this.store.select(selectAdminWebhookDeliveriesTotal);
@@ -93,6 +105,17 @@ export class AdminWebhooksFacade {
 
   test(id: string): void {
     this.store.dispatch(testAdminWebhook({ id }));
+  }
+
+  /** `overlapHours`: how long the previous secret keeps signing (backend default 24 when omitted, `0` revokes it). */
+  rotateSigningSecret(id: string, overlapHours?: number): void {
+    const dto: RotateWebhookSigningSecretDto = overlapHours === undefined ? {} : { overlapHours };
+
+    this.store.dispatch(rotateAdminWebhookSigningSecret({ id, dto }));
+  }
+
+  clearRotatedSigningSecret(): void {
+    this.store.dispatch(clearAdminWebhookRotatedSigningSecret());
   }
 
   loadDeliveries(id: string): void {

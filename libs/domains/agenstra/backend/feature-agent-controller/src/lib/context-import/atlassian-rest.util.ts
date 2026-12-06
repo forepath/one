@@ -1,9 +1,13 @@
 import { createHash } from 'crypto';
 
+import { stripTrailingSlashes } from '@forepath/shared/backend/util-security';
+
+import { assertOutboundIntegrationUrl } from '../utils/outbound-integration-url.util';
+
 const FETCH_TIMEOUT_MS = 45_000;
 
 export function normalizeAtlassianBaseUrl(raw: string): string {
-  const trimmed = raw.trim().replace(/\/+$/, '');
+  const trimmed = stripTrailingSlashes(raw.trim());
   const parsed = new URL(trimmed);
 
   if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
@@ -26,7 +30,7 @@ export function normalizeAtlassianBaseUrl(raw: string): string {
  * On Atlassian Cloud this is `{site}/wiki`; on Confluence Server/DC it is the configured Confluence root URL.
  */
 export function confluenceRestApiRoot(normalizedSiteBase: string): string {
-  const trimmed = normalizedSiteBase.trim().replace(/\/+$/, '');
+  const trimmed = stripTrailingSlashes(normalizedSiteBase.trim());
   const u = new URL(trimmed);
 
   if (u.hostname === 'atlassian.net' || u.hostname.endsWith('.atlassian.net')) {
@@ -74,13 +78,13 @@ export function resolveConfluencePaginationUrl(siteBase: string, confluenceRoot:
     r = `${parsed.pathname}${parsed.search}`;
   }
 
-  const originBase = siteBase.replace(/\/+$/, '');
+  const originBase = stripTrailingSlashes(siteBase);
 
   if (r.startsWith('/wiki/')) {
     return `${originBase}${r}`;
   }
 
-  const root = confluenceRoot.replace(/\/+$/, '');
+  const root = stripTrailingSlashes(confluenceRoot);
 
   return `${root}${r.startsWith('/') ? '' : '/'}${r}`;
 }
@@ -121,10 +125,17 @@ export function buildBasicAuthHeader(email: string, apiToken: string): string {
   return `Basic ${token}`;
 }
 
+/**
+ * JSON request to an Atlassian site / API. The target is checked against the outbound SSRF policy first (public
+ * addresses only unless listed in `INTEGRATION_ALLOWED_INTERNAL_HOSTS`) and redirects are never followed: a 3xx is
+ * returned as a non-ok response. Callers surface only the HTTP status, never the response text.
+ */
 export async function atlassianFetchJson(
   url: string,
   init: RequestInit & { timeoutMs?: number } = {},
 ): Promise<{ ok: boolean; status: number; json: unknown; text: string }> {
+  await assertOutboundIntegrationUrl(url);
+
   const timeoutMs = init.timeoutMs ?? FETCH_TIMEOUT_MS;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -132,6 +143,7 @@ export async function atlassianFetchJson(
   try {
     const res = await fetch(url, {
       ...init,
+      redirect: 'manual',
       signal: controller.signal,
       headers: {
         Accept: 'application/json',

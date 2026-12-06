@@ -129,6 +129,22 @@
   } @else {
     <form (ngSubmit)="onSubmitCreateToken()">
       <div class="row g-3">
+        @if (stepUpRequired() && isSaml) {
+          <div class="col-12">
+            <fpc-alert variant="warning" data-testid="create-token-step-up">
+              <p class="mb-2" i18n="@@featureTokenManager-stepUpRequired">
+                For security reasons, sign in again before creating a token.
+              </p>
+              <fpc-button variant="primary" (clicked)="onSignInAgain()">
+                <span i18n="@@featureTokenManager-signInAgain">Sign in again</span>
+              </fpc-button>
+            </fpc-alert>
+          </div>
+        } @else if (error()) {
+          <div class="col-12">
+            <fpc-alert variant="danger" data-testid="create-token-error">{{ error() }}</fpc-alert>
+          </div>
+        }
         <div class="col-12">
           <fpc-form-field forId="createTokenName" i18n-label="@@featureTokenManager-nameLabel" label="Name" required>
             <fpc-form-control
@@ -216,12 +232,63 @@
             </div>
           }
         </div>
+        @if (requiresPassword) {
+          <div class="col-12">
+            <fpc-form-field
+              forId="createTokenCurrentPassword"
+              i18n-label="@@featureTokenManager-currentPasswordLabel"
+              label="Current password"
+              required
+            >
+              <fpc-form-control
+                controlId="createTokenCurrentPassword"
+                inputType="password"
+                name="createTokenCurrentPassword"
+                autocomplete="current-password"
+                [(ngModel)]="createForm.currentPassword"
+                required
+                [disabled]="(saving$ | async) === true"
+              />
+              <div fpcFormFieldHint i18n="@@featureTokenManager-currentPasswordHint">
+                Confirm with your password to create a token.
+              </div>
+            </fpc-form-field>
+          </div>
+        }
+        @if (requiresSecondFactor()) {
+          <div class="col-12">
+            <fpc-form-field
+              forId="createTokenCode"
+              i18n-label="@@featureTokenManager-codeLabel"
+              label="Verification code"
+              [required]="secondFactorCodeRequiredUpfront()"
+            >
+              <fpc-otp-input
+                controlId="createTokenCode"
+                name="createTokenCode"
+                i18n-ariaLabel="@@featureTokenManager-codeLabel"
+                ariaLabel="Verification code"
+                [(ngModel)]="createForm.code"
+                [disabled]="(saving$ | async) === true"
+              />
+              @if (secondFactorCodeRequiredUpfront()) {
+                <div fpcFormFieldHint i18n="@@featureTokenManager-codeHint">
+                  Your current two-factor authentication code.
+                </div>
+              } @else {
+                <div fpcFormFieldHint i18n="@@featureTokenManager-emailCodeHint">
+                  Leave empty and submit to receive a code by email, then enter it here.
+                </div>
+              }
+            </fpc-form-field>
+          </div>
+        }
       </div>
       <div *fpcModalFooter>
         <fpc-button
           type="submit"
           variant="primary"
-          [disabled]="(saving$ | async) === true || !isFormValid(createForm)"
+          [disabled]="(saving$ | async) === true || !isCreateFormValid()"
           [loading]="(saving$ | async) === true"
         >
           <span i18n="@@featureTokenManager-create">Create</span>
@@ -310,12 +377,63 @@
           </div>
         }
       </div>
+      @if (editWidensScopes() && requiresPassword) {
+        <div class="col-12">
+          <fpc-form-field
+            forId="editTokenCurrentPassword"
+            i18n-label="@@featureTokenManager-currentPasswordLabel"
+            label="Current password"
+            required
+          >
+            <fpc-form-control
+              controlId="editTokenCurrentPassword"
+              inputType="password"
+              name="editTokenCurrentPassword"
+              autocomplete="current-password"
+              [(ngModel)]="editForm.currentPassword"
+              required
+              [disabled]="(saving$ | async) === true"
+            />
+            <div fpcFormFieldHint i18n="@@featureTokenManager-editCurrentPasswordHint">
+              Confirm with your password to add scopes to this token.
+            </div>
+          </fpc-form-field>
+        </div>
+      }
+      @if (editWidensScopes() && requiresSecondFactor()) {
+        <div class="col-12">
+          <fpc-form-field
+            forId="editTokenCode"
+            i18n-label="@@featureTokenManager-codeLabel"
+            label="Verification code"
+            [required]="secondFactorCodeRequiredUpfront()"
+          >
+            <fpc-otp-input
+              controlId="editTokenCode"
+              name="editTokenCode"
+              i18n-ariaLabel="@@featureTokenManager-codeLabel"
+              ariaLabel="Verification code"
+              [(ngModel)]="editForm.code"
+              [disabled]="(saving$ | async) === true"
+            />
+            @if (secondFactorCodeRequiredUpfront()) {
+              <div fpcFormFieldHint i18n="@@featureTokenManager-codeHint">
+                Your current two-factor authentication code.
+              </div>
+            } @else {
+              <div fpcFormFieldHint i18n="@@featureTokenManager-emailCodeHint">
+                Leave empty and submit to receive a code by email, then enter it here.
+              </div>
+            }
+          </fpc-form-field>
+        </div>
+      }
     </div>
     <div *fpcModalFooter>
       <fpc-button
         type="submit"
         variant="primary"
-        [disabled]="(saving$ | async) === true || !isFormValid(editForm)"
+        [disabled]="(saving$ | async) === true || !isEditFormValid()"
         [loading]="(saving$ | async) === true"
       >
         <span i18n="@@featureTokenManager-update">Save</span>

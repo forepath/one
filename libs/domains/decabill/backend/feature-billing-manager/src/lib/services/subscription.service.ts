@@ -529,7 +529,7 @@ export class SubscriptionService {
 
         if (publicIp?.trim()) {
           try {
-            await this.waitForProvisionedSshAccess(publicIp.trim(), privateKey);
+            await this.waitForProvisionedSshAccess(publicIp.trim(), privateKey, itemId);
           } catch (sshError) {
             this.logger.warn(
               `SSH readiness check failed for ${hostname} (${publicIp}); continuing provisioning: ${(sshError as Error).message}`,
@@ -636,7 +636,7 @@ export class SubscriptionService {
    * sshd may accept TCP before cloud-init writes authorized_keys.
    * Retries every 30s for up to 5 minutes.
    */
-  private async waitForProvisionedSshAccess(publicIp: string, privateKey: string): Promise<void> {
+  private async waitForProvisionedSshAccess(publicIp: string, privateKey: string, itemId: string): Promise<void> {
     const deadline = Date.now() + PROVISIONING_SSH_RETRY_WINDOW_MS;
     let attempt = 0;
     let lastError: Error | undefined;
@@ -662,7 +662,8 @@ export class SubscriptionService {
           PROVISIONING_SSH_USER,
           privateKey,
           PROVISIONING_SSH_PROBE_COMMAND,
-          { commandTimeoutMs: PROVISIONING_SSH_PROBE_TIMEOUT_MS },
+          // First connection to the new server: pins its host key (trust on first use).
+          { commandTimeoutMs: PROVISIONING_SSH_PROBE_TIMEOUT_MS, subscriptionItemId: itemId },
         );
 
         if (result.code !== 0) {

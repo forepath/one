@@ -88,7 +88,7 @@ Production and Docker deployments run the compiled Express server from `src/serv
 
 ### Responsibilities
 
-- Security headers via `createSecurityHeadersMiddleware()`
+- Security headers via `createSecurityHeadersMiddleware()`: enforced CSP with a per-response script nonce injected into `index.html`, `connect-src` limited to the runtime `CONFIG` origins and `CSP_CONNECT_SRC_EXTRA`, `X-Powered-By` disabled, plain-text errors without stack traces
 - Runtime config registration via `registerRuntimeConfigEndpoint(app)` (`/config`)
 - Locale detection from URL prefix, `Accept-Language`, or `DEFAULT_LOCALE`
 - Static serving of per-locale Angular browser bundles
@@ -99,10 +99,10 @@ Production and Docker deployments run the compiled Express server from `src/serv
 
 | Variable                | Default                                              | Purpose                                    |
 | ----------------------- | ---------------------------------------------------- | ------------------------------------------ |
-| `HOST`                  | `0.0.0.0`                                            | Bind address                               |
+| `HOST`                  | `127.0.0.1` (image: `0.0.0.0`)                       | Bind address                               |
 | `PORT`                  | `4202` in generic server; **4202** in Docker compose | Listen port                                |
 | `DEFAULT_LOCALE`        | `en`                                                 | Fallback locale                            |
-| `CSP_ENFORCE`           | `true` in compose                                    | Content-Security-Policy enforcement        |
+| `CSP_ENFORCE`           | `true`                                               | `false` sends CSP report-only              |
 | `CSP_CONNECT_SRC_EXTRA` | API origin                                           | Allow API and WebSocket in CSP connect-src |
 
 Local `nx serve` uses the Angular dev server on port **4202** without Express unless you build and run `serve-server`.

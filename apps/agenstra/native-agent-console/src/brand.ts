@@ -16,3 +16,9 @@ export const PAGE_BACKGROUND: Record<Theme, string> = { light: '#f2eff9', dark: 
 
 /** The console chrome (`--bs-tertiary-bg`, as the sidebar): title bar, splash and settings. */
 export const CHROME_BACKGROUND: Record<Theme, string> = { light: '#e8e4f0', dark: '#141417' };
+
+/**
+ * Origins outside the configured servers the console window itself may navigate to (built in; see
+ * `navigation-policy.ts`). The agent console has no checkout, so none.
+ */
+export const TRUSTED_NAVIGATION_ORIGINS: readonly string[] = [];

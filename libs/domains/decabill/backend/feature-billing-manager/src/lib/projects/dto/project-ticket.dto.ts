@@ -98,7 +98,10 @@ export class ProjectTicketCommentResponseDto {
   id!: string;
   ticketId!: string;
   userId!: string;
+  /** Author email: only for admins / managers and the author themself. */
   userEmail?: string;
+  /** Author is an admin or manager (customers see a support label instead of the email). */
+  authorIsStaff!: boolean;
   body!: string;
   createdAt!: Date;
 }

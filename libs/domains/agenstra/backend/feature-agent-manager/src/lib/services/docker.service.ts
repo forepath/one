@@ -1,9 +1,4 @@
-import { exec } from 'child_process';
-import * as fs from 'fs';
-import * as os from 'os';
-import * as path from 'path';
 import { PassThrough } from 'stream';
-import { promisify } from 'util';
 
 import {
   MICROVM_BRIDGE_PROTOCOL_VERSION,
@@ -23,6 +18,7 @@ import {
   MICROVM_LAUNCHER_CAPABILITIES,
   STANDARD_ISOLATION_RUNTIME,
 } from '../constants/container-isolation.constants';
+import { AGENT_WORKER_LABEL } from '../constants/container-naming.constants';
 import {
   AGENT_ENVIRONMENT_FILE_MAX_BYTES,
   AGENT_ENVIRONMENT_FILE_NAME,
@@ -41,10 +37,53 @@ import {
   serializeEnvironmentFile,
   toDockerEnvList,
 } from '../utils/agent-environment-file.utils';
+import { buildWorkerHardeningHostConfig } from '../utils/container-hardening.utils';
 import { mapGvisorRuntimeForNetwork } from '../utils/container-isolation.utils';
 import { DockerPullProgressAggregator, type DockerPullProgressEvent } from '../utils/docker-pull-progress.utils';
 
-const execAsync = promisify(exec);
+/** Default cap for the buffered output of {@link DockerService.sendCommandToContainer} (16 MiB). */
+export const DEFAULT_AGENT_EXEC_MAX_OUTPUT_BYTES = 16 * 1024 * 1024;
+/** Default timeout of {@link DockerService.sendCommandToContainer} (15 minutes); callers pass longer ones explicitly. */
+export const DEFAULT_AGENT_EXEC_TIMEOUT_MS = 15 * 60 * 1000;
+/** Max characters of command output repeated in error log lines. */
+const EXEC_LOG_OUTPUT_MAX_LENGTH = 500;
+
+function positiveIntegerFromEnv(name: string, fallback: number): number {
+  const raw = process.env[name]?.trim();
+  const value = raw && /^\d+$/.test(raw) ? Number(raw) : NaN;
+
+  return Number.isSafeInteger(value) && value > 0 ? value : fallback;
+}
+
+/** Output cap for container execs: `AGENT_EXEC_MAX_OUTPUT_BYTES` (default 16 MiB). */
+export function resolveAgentExecMaxOutputBytes(): number {
+  return positiveIntegerFromEnv('AGENT_EXEC_MAX_OUTPUT_BYTES', DEFAULT_AGENT_EXEC_MAX_OUTPUT_BYTES);
+}
+
+/** Default timeout for container execs: `AGENT_EXEC_TIMEOUT_MS` (default 15 minutes). */
+export function resolveAgentExecTimeoutMs(): number {
+  return positiveIntegerFromEnv('AGENT_EXEC_TIMEOUT_MS', DEFAULT_AGENT_EXEC_TIMEOUT_MS);
+}
+
+/** Truncates command output for log lines (output can be large and is not meant for logs). */
+function truncateForLog(text: string | undefined): string {
+  const value = text ?? '';
+
+  return value.length > EXEC_LOG_OUTPUT_MAX_LENGTH
+    ? `${value.slice(0, EXEC_LOG_OUTPUT_MAX_LENGTH)}... (truncated)`
+    : value;
+}
+
+/**
+ * Log-safe description of an exec command: only the executable and the argument count, never the arguments
+ * (they can carry file contents, tokens or keys).
+ */
+export function describeCommandForLog(command: string | string[]): string {
+  const parts = Array.isArray(command) ? command : command.trim().split(/\s+/);
+  const executable = parts[0] ?? '';
+
+  return `${executable} (${Math.max(parts.length - 1, 0)} args)`;
+}
 
 /** How environment changes are applied to a container (see {@link DockerService.updateContainer}). */
 export type EnvironmentApplyStrategy = 'restart' | 'recreate';
@@ -79,6 +118,14 @@ export interface IsolationProbeOptions {
 export type IsolationProbeResult =
   | { ok: true; gvisorKernelDetected?: boolean }
   | { ok: false; reasonCode: IsolationReasonCode; reason: string };
+
+/** Thrown when a container exec produces more output than allowed (`AGENT_EXEC_MAX_OUTPUT_BYTES`). */
+export class ExecOutputLimitError extends Error {
+  constructor(readonly maxOutputBytes: number) {
+    super(`Command output exceeded the limit of ${maxOutputBytes} bytes`);
+    this.name = 'ExecOutputLimitError';
+  }
+}
 
 @Injectable()
 export class DockerService {
@@ -199,6 +246,8 @@ export class DockerService {
               ? network
               : undefined,
           ...(capDrop?.length ? { CapDrop: capDrop } : {}),
+          // no-new-privileges, PidsLimit and optional Memory / NanoCpus limits (AGENT_CONTAINER_* env).
+          ...buildWorkerHardeningHostConfig(),
           ...(runtime
             ? {
                 Runtime: this.mapSandboxRuntimeForNetwork(
@@ -510,6 +559,8 @@ export class DockerService {
         ExposedPorts: Object.keys(exposedPorts).length ? exposedPorts : undefined,
         HostConfig: {
           ...hostConfig,
+          // Workers created before the hardening defaults gain them on their next recreate.
+          ...(labels[AGENT_WORKER_LABEL] === '1' ? buildWorkerHardeningHostConfig(process.env, hostConfig) : {}),
           Binds: binds.length ? binds : undefined,
           Mounts: hostMounts.length ? hostMounts : undefined,
           AutoRemove: hostConfig.AutoRemove ?? false,
@@ -1613,6 +1664,9 @@ export class DockerService {
    * @param checkExitCode - If true, check exit code and throw error if non-zero (default: false)
    * @param options.user - Optional container user for the exec (e.g. `'0'` or `agenstra`)
    * @param options.env - Optional `NAME=value` entries appended to the exec environment (override earlier entries)
+   * @param options.timeoutMs - Timeout for this exec (default `AGENT_EXEC_TIMEOUT_MS`, 15 minutes)
+   * @param options.maxOutputBytes - Output cap for this exec (default `AGENT_EXEC_MAX_OUTPUT_BYTES`, 16 MiB);
+   *   the exec stream is destroyed and the call fails once the output exceeds it
    * @returns The command output (stdout and stderr combined)
    * @throws NotFoundException if container is not found
    * @throws Error if checkExitCode is true and command exits with non-zero code
@@ -1627,14 +1681,17 @@ export class DockerService {
       env?: string[];
       /** Trim only the end of the output (e.g. `git status --porcelain`, whose first line may start with a space). */
       preserveLeadingWhitespace?: boolean;
+      timeoutMs?: number;
+      maxOutputBytes?: number;
     },
   ): Promise<string> {
     const finishOutput = (text: string): string => (options?.preserveLeadingWhitespace ? text.trimEnd() : text.trim());
+    const timeoutMs = options?.timeoutMs ?? resolveAgentExecTimeoutMs();
+    const maxOutputBytes = options?.maxOutputBytes ?? resolveAgentExecMaxOutputBytes();
 
     try {
-      this.logger.debug(
-        `Sending command to container ${containerId}: ${Array.isArray(command) ? command.join(' ') : command}`,
-      );
+      // Never log argv: scripts and arguments can carry file contents, tokens or keys.
+      this.logger.debug(`Sending command to container ${containerId}: ${describeCommandForLog(command)}`);
 
       const container = this.docker.getContainer(containerId);
 
@@ -1672,8 +1729,12 @@ export class DockerService {
         hijack: true,
         stdin: true,
       })) as NodeJS.ReadWriteStream;
-      // Collect output from stdout and stderr
+      // Collect output from stdout and stderr (bounded: see maxOutputBytes)
       const outputChunks: Buffer[] = [];
+      let outputBytes = 0;
+      let outputLimitExceeded = false;
+      // Set once the result promise below exists: rejects the call and drops the exec stream.
+      let onOutputLimitExceeded: (() => void) | undefined;
       const decodeOutput = (): string => {
         const buffer = Buffer.concat(outputChunks);
         const chunks: Buffer[] = [];
@@ -1705,6 +1766,20 @@ export class DockerService {
       };
 
       stream.on('data', (chunk: Buffer) => {
+        if (outputLimitExceeded) {
+          return;
+        }
+
+        outputBytes += chunk.length;
+
+        if (outputBytes > maxOutputBytes) {
+          outputLimitExceeded = true;
+          outputChunks.length = 0;
+          onOutputLimitExceeded?.();
+
+          return;
+        }
+
         outputChunks.push(chunk);
       });
 
@@ -1758,16 +1833,21 @@ export class DockerService {
             reject(error);
           }
         };
+        const destroyStream = () => {
+          outputChunks.length = 0;
+          (stream as unknown as { destroy?: () => void }).destroy?.();
+        };
         const commandTimeout = setTimeout(() => {
           if (!resolved) {
-            const combinedBuffer = Buffer.concat(outputChunks);
-            const timeoutOutput = combinedBuffer.toString('utf-8').trim();
-
-            rejectOnce(
-              new Error(`Command timed out after 24 hours${timeoutOutput ? `\nOutput: ${timeoutOutput}` : ''}`),
-            );
+            rejectOnce(new Error(`Command timed out after ${timeoutMs} ms`));
+            destroyStream();
           }
-        }, 86400000);
+        }, timeoutMs);
+
+        onOutputLimitExceeded = () => {
+          rejectOnce(new ExecOutputLimitError(maxOutputBytes));
+          destroyStream();
+        };
 
         stream.on('end', () => {
           try {
@@ -1809,7 +1889,7 @@ export class DockerService {
                   // Command failed - reject with error including output
                   const errorMessage = finalOutput || `Command failed with exit code ${exitCode}`;
 
-                  this.logger.error(`Command failed with exit code ${exitCode}: ${errorMessage}`);
+                  this.logger.error(`Command failed with exit code ${exitCode}: ${truncateForLog(errorMessage)}`);
                   rejectOnce(new Error(errorMessage));
                 } else {
                   // Command succeeded
@@ -1854,7 +1934,7 @@ export class DockerService {
 
       const err = error as { message?: string; stack?: string };
 
-      this.logger.error(`Error sending command to container: ${err.message}`, err.stack);
+      this.logger.error(`Error sending command to container: ${truncateForLog(err.message)}`, err.stack);
       throw error;
     }
   }
@@ -1970,7 +2050,7 @@ export class DockerService {
     command: string,
     input?: string | string[],
   ): AsyncIterable<{ stream: 'stdout' | 'stderr'; chunk: string }> {
-    this.logger.debug(`Streaming command from container ${containerId}: ${command}`);
+    this.logger.debug(`Streaming command from container ${containerId}: ${describeCommandForLog(command)}`);
 
     const container = this.docker.getContainer(containerId);
 
@@ -2639,120 +2719,6 @@ export class DockerService {
       const err = error as { message?: string; stack?: string };
 
       this.logger.error(`Error resolving HOME in container: ${err.message}`, err.stack);
-      throw error;
-    }
-  }
-
-  /**
-   * Copy a file from container to host filesystem using docker cp (via getArchive).
-   * This method uses Docker's getArchive API to copy files reliably, especially for binary files.
-   * @param containerId - The container ID
-   * @param containerPath - The absolute path to the file in the container
-   * @param hostPath - The path on the host filesystem where the file should be copied
-   * @throws NotFoundException if container or file is not found
-   */
-  async copyFileFromContainer(containerId: string, containerPath: string, hostPath: string): Promise<void> {
-    try {
-      const container = this.docker.getContainer(containerId);
-
-      // Check if container exists
-      try {
-        await container.inspect();
-      } catch (error: unknown) {
-        const dockerError = error as { statusCode?: number };
-
-        if (dockerError.statusCode === 404) {
-          throw new NotFoundException(`Container with ID '${containerId}' not found`);
-        }
-
-        throw error;
-      }
-
-      // Get the file as a tar archive stream
-      const tarStream = await container.getArchive({ path: containerPath });
-      // Create directory for the host path if it doesn't exist
-      const hostDir = path.dirname(hostPath);
-
-      if (!fs.existsSync(hostDir)) {
-        fs.mkdirSync(hostDir, { recursive: true });
-      }
-
-      // Use a fixed archive name under a temp dir so host filenames with spaces never break shell tools
-      const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'docker-cp-'));
-      const tempTarPath = path.join(workDir, 'archive.tar');
-      const extractDir = path.join(workDir, 'extract');
-      const writeStream = fs.createWriteStream(tempTarPath);
-
-      fs.mkdirSync(extractDir);
-      tarStream.pipe(writeStream);
-
-      // Wait for the tar file to be written
-      await new Promise<void>((resolve, reject) => {
-        writeStream.on('finish', resolve);
-        writeStream.on('error', reject);
-        tarStream.on('error', reject);
-      });
-
-      // Extract the file from the tar archive
-      // The tar archive from getArchive contains the file at the specified path
-      // We need to extract it to the host path
-      try {
-        // Quote paths for shell: unquoted paths with spaces (e.g. "sdf f.txt.tar") make tar fail
-        const quoteShell = (value: string): string => `'${value.replace(/'/g, `'\\''`)}'`;
-        const extractCommand = `tar -xf ${quoteShell(tempTarPath)} -C ${quoteShell(extractDir)} 2>&1`;
-        const { stderr: extractStderr } = await execAsync(extractCommand);
-
-        // Check for extraction errors
-        if (extractStderr && !extractStderr.includes('Removing leading')) {
-          this.logger.warn(`Tar extraction warnings: ${extractStderr}`);
-        }
-
-        // Walk extractDir in Node so spaced filenames do not break `find`
-        const extractedFilePath = this.findFirstFileRecursive(extractDir);
-
-        if (!extractedFilePath || !fs.existsSync(extractedFilePath)) {
-          // Try alternative: the file might be at the root of extractDir if path was stripped
-          const fileName = path.basename(containerPath);
-          const alternativePath = path.join(extractDir, fileName);
-
-          if (fs.existsSync(alternativePath)) {
-            fs.copyFileSync(alternativePath, hostPath);
-          } else {
-            throw new NotFoundException(`File not found in container: ${containerPath}`);
-          }
-        } else {
-          // Copy the extracted file to the final host path
-          fs.copyFileSync(extractedFilePath, hostPath);
-        }
-
-        // Clean up work directory (archive + extract tree)
-        fs.rmSync(workDir, { recursive: true, force: true });
-      } catch (extractError: unknown) {
-        // Clean up work directory on error
-        if (fs.existsSync(workDir)) {
-          try {
-            fs.rmSync(workDir, { recursive: true, force: true });
-          } catch {
-            // Ignore cleanup errors
-          }
-        }
-
-        const err = extractError as { message?: string; code?: string };
-
-        if (err.code === 'ENOENT' || err.message?.includes('No such file') || err.message?.includes('not found')) {
-          throw new NotFoundException(`File not found in container: ${containerPath}`);
-        }
-
-        throw extractError;
-      }
-    } catch (error: unknown) {
-      if (error instanceof NotFoundException) {
-        throw error;
-      }
-
-      const err = error as { message?: string; stack?: string };
-
-      this.logger.error(`Error copying file from container: ${err.message}`, err.stack);
       throw error;
     }
   }
@@ -3811,34 +3777,5 @@ export class DockerService {
     }
 
     return { ok: false, reasonCode, reason };
-  }
-
-  /**
-   * Return the first regular file under dir (depth-first). Avoids shell `find` so spaced names work.
-   */
-  private findFirstFileRecursive(dir: string): string | null {
-    if (!fs.existsSync(dir)) {
-      return null;
-    }
-
-    const entries = fs.readdirSync(dir, { withFileTypes: true });
-
-    for (const entry of entries) {
-      const fullPath = path.join(dir, entry.name);
-
-      if (entry.isFile()) {
-        return fullPath;
-      }
-
-      if (entry.isDirectory()) {
-        const nested = this.findFirstFileRecursive(fullPath);
-
-        if (nested) {
-          return nested;
-        }
-      }
-    }
-
-    return null;
   }
 }

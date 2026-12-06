@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import type { Server as HttpServer } from 'http';
 import { parse as parseUrl } from 'url';
 
@@ -99,7 +100,7 @@ export class VncGateway implements OnApplicationBootstrap, OnModuleDestroy {
   }
 
   private async handleConnection(client: WebSocket, request: import('http').IncomingMessage): Promise<void> {
-    const sessionId = `mgr-vnc-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    const sessionId = `mgr-vnc-${randomUUID()}`;
 
     try {
       const ticket = extractVncTicketFromProtocols(request, VNC_TICKET_SUBPROTOCOL_PREFIX);

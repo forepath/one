@@ -38,6 +38,7 @@ import {
   verifyPkceS256,
   type AppScopeEvaluation,
 } from '../utils/identity-app.utils';
+import { getAppSessionAbsoluteTtlSeconds } from '../utils/session-config.util';
 
 import { AuthService } from './auth.service';
 import { PersonalAccessTokenService } from './personal-access-token.service';
@@ -79,6 +80,11 @@ export interface ActiveAppSession {
   scopes: string[];
   appId: string;
   appSessionId: string;
+}
+
+/** Sessions created before absolute expiry was tracked have no `expiresAt` (the migration backfills it). */
+function isAppSessionExpired(session: { expiresAt?: Date | null }): boolean {
+  return Boolean(session.expiresAt && session.expiresAt.getTime() <= Date.now());
 }
 
 /** Token endpoint failure (OAuth-style `error` + description, never revealing which check failed). */
@@ -253,6 +259,8 @@ export class IdentityAppAuthorizationService {
       userId: user.id,
       refreshTokenHash: hashAppCredential(refreshToken),
       lastUsedAt: now,
+      // Absolute lifetime (APP_SESSION_ABSOLUTE_TTL): refreshes never extend it; the app must ask the user again.
+      expiresAt: new Date(now.getTime() + getAppSessionAbsoluteTtlSeconds() * 1000),
     });
 
     await this.repository.setCodeSession(code.id, session.id);
@@ -284,6 +292,11 @@ export class IdentityAppAuthorizationService {
     }
 
     if (session.appId !== app.id) {
+      tokenError('invalid_grant', 'Invalid refresh token.');
+    }
+
+    if (isAppSessionExpired(session)) {
+      await this.repository.deleteSession(session.id);
       tokenError('invalid_grant', 'Invalid refresh token.');
     }
 
@@ -345,6 +358,11 @@ export class IdentityAppAuthorizationService {
     }
 
     const activeSession = session as NonNullable<typeof session>;
+
+    if (isAppSessionExpired(activeSession)) {
+      invalid();
+    }
+
     const [app, grant] = await Promise.all([
       this.repository.findAppById(activeSession.appId),
       this.repository.findGrantById(activeSession.grantId),

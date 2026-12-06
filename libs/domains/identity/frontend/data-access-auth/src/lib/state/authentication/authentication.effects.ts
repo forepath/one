@@ -3,6 +3,7 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import type { IdentityAuthEnvironment } from '@forepath/identity/frontend';
 import {
+  appSession,
   clearMtlsCredential,
   hasMtlsCredential,
   IDENTITY_AUTH_ENVIRONMENT,
@@ -22,9 +23,9 @@ import {
   consumePostLoginReturnUrl,
   EMAIL_NOT_CONFIRMED_CODE,
   LOGIN_2FA_REQUIRED_CODE,
-  PENDING_LOGIN_PASSWORD_STORAGE_KEY,
 } from '../../constants/auth-error.constants';
 import { AuthService, LOGIN_SUCCESS_REDIRECT_TARGET } from '../../services/auth.service';
+import { pendingLoginPassword } from '../../services/pending-login';
 
 import {
   adminClearTotp,
@@ -98,7 +99,6 @@ import {
 import { resolveUserRole, type Login2faMethod, type UserRole } from './authentication.types';
 
 const API_KEY_STORAGE_KEY = 'agent-controller-api-key';
-const USERS_JWT_STORAGE_KEY = 'agent-controller-users-jwt';
 
 function normalizeError(error: unknown): string {
   if (error instanceof HttpErrorResponse && error.error?.message) {
@@ -246,8 +246,9 @@ export const login$ = createEffect(
         if (authEnvironment.authentication.type === 'users' && authService && email && password) {
           return authService.login(email, password, code).pipe(
             map((res) => {
-              sessionStorage.removeItem(PENDING_LOGIN_PASSWORD_STORAGE_KEY);
-              localStorage.setItem(USERS_JWT_STORAGE_KEY, res.access_token);
+              pendingLoginPassword.clear();
+              // Access token in memory only; the refresh token is an HttpOnly cookie (or desktop storage).
+              appSession.establish(res);
 
               return loginSuccess({
                 authenticationType: 'users',
@@ -258,12 +259,13 @@ export const login$ = createEffect(
               const method = getLogin2faMethod(error);
 
               if (method) {
-                sessionStorage.setItem(PENDING_LOGIN_PASSWORD_STORAGE_KEY, password);
+                // In memory only (never web storage or the action): a reload asks for the password again.
+                pendingLoginPassword.set(password);
 
                 return of(
                   loginFailure({
                     error: normalizeError(error),
-                    login2fa: { email, password, method },
+                    login2fa: { email, method },
                   }),
                 );
               }
@@ -372,16 +374,17 @@ export const logout$ = createEffect(
           );
         }
 
-        // users / saml: revoke the session JWT at the API, then drop it locally either way.
+        // users / saml: revoke the session at the API (also clears the refresh cookie), then end it locally either
+        // way (memory, CSRF token, desktop refresh token) and tell the other tabs.
         if (usesAppSessionJwt(authEnvironment.authentication.type) && authService) {
           return authService.logout(invalidateAllSessions === true).pipe(
             map(() => {
-              localStorage.removeItem(USERS_JWT_STORAGE_KEY);
+              appSession.end();
 
               return logoutSuccess();
             }),
             catchError(() => {
-              localStorage.removeItem(USERS_JWT_STORAGE_KEY);
+              appSession.end();
 
               return of(logoutSuccess());
             }),
@@ -389,12 +392,33 @@ export const logout$ = createEffect(
         }
 
         if (usesAppSessionJwt(authEnvironment.authentication.type)) {
-          localStorage.removeItem(USERS_JWT_STORAGE_KEY);
+          appSession.end();
 
           return of(logoutSuccess());
         }
 
         return of(logoutSuccess());
+      }),
+    );
+  },
+  { functional: true },
+);
+
+/**
+ * users / saml: the session ended outside this tab's own logout (signed out in another tab, or the refresh token was
+ * rejected): reset the state and go to the login page.
+ */
+export const appSessionEnded$ = createEffect(
+  (authEnvironment = inject<IdentityAuthEnvironment>(IDENTITY_AUTH_ENVIRONMENT)) => {
+    if (!usesAppSessionJwt(authEnvironment.authentication.type)) {
+      return EMPTY;
+    }
+
+    return appSession.ended$.pipe(
+      map(() => {
+        pendingLoginPassword.clear();
+
+        return logoutSuccess();
       }),
     );
   },
@@ -471,20 +495,18 @@ export const checkAuthentication$ = createEffect(
 
         if (usesAppSessionJwt(authEnvironment.authentication.type)) {
           const sessionType = authEnvironment.authentication.type as 'users' | 'saml';
-          const jwt = localStorage.getItem(USERS_JWT_STORAGE_KEY);
 
-          if (jwt) {
-            try {
-              const payload = parseJwtPayload(jwt);
+          appSession.configureFromEnvironment(authEnvironment);
+
+          // In-memory access token, or one refresh from the HttpOnly cookie / desktop refresh token after a reload.
+          return from(appSession.getAccessToken()).pipe(
+            map((jwt) => {
+              const payload = jwt ? parseJwtPayload(jwt) : null;
 
               if (!payload || jwtPayloadHasPatAmr(payload)) {
-                localStorage.removeItem(USERS_JWT_STORAGE_KEY);
-
-                return of(checkAuthenticationSuccess({ isAuthenticated: false }));
+                return checkAuthenticationSuccess({ isAuthenticated: false });
               }
 
-              const exp = typeof payload['exp'] === 'number' ? payload['exp'] * 1000 : 0;
-              const isAuthenticated = exp > Date.now();
               const roles = Array.isArray(payload['roles'])
                 ? payload['roles'].filter((role): role is string => typeof role === 'string')
                 : [];
@@ -494,25 +516,10 @@ export const checkAuthentication$ = createEffect(
                   ? { id: payload['sub'], email: payload['email'], role }
                   : undefined;
 
-              if (!isAuthenticated) {
-                localStorage.removeItem(USERS_JWT_STORAGE_KEY);
-              }
-
-              return of(
-                checkAuthenticationSuccess({
-                  isAuthenticated,
-                  authenticationType: isAuthenticated ? sessionType : undefined,
-                  user: isAuthenticated ? user : undefined,
-                }),
-              );
-            } catch {
-              localStorage.removeItem(USERS_JWT_STORAGE_KEY);
-
-              return of(checkAuthenticationSuccess({ isAuthenticated: false }));
-            }
-          }
-
-          return of(checkAuthenticationSuccess({ isAuthenticated: false }));
+              return checkAuthenticationSuccess({ isAuthenticated: true, authenticationType: sessionType, user });
+            }),
+            catchError(() => of(checkAuthenticationSuccess({ isAuthenticated: false }))),
+          );
         }
 
         return of(checkAuthenticationSuccess({ isAuthenticated: false }));
@@ -655,7 +662,8 @@ export const changePassword$ = createEffect(
       switchMap(({ currentPassword, newPassword, newPasswordConfirmation }) =>
         authService.changePassword(currentPassword, newPassword, newPasswordConfirmation).pipe(
           map((response) => {
-            localStorage.setItem(USERS_JWT_STORAGE_KEY, response.access_token);
+            // The API rotates the session (other sessions are revoked): adopt the new access token.
+            appSession.establish(response);
 
             return changePasswordSuccess({ message: response.message });
           }),
@@ -886,7 +894,7 @@ export const confirmTotp$ = createEffect(
       switchMap(({ code }) =>
         authService.confirmTotp(code).pipe(
           map((res) => {
-            localStorage.setItem(USERS_JWT_STORAGE_KEY, res.access_token);
+            appSession.establish(res);
 
             return confirmTotpSuccess({ message: res.message });
           }),
@@ -902,10 +910,10 @@ export const disableTotp$ = createEffect(
   (actions$ = inject(Actions), authService = inject(AuthService)) => {
     return actions$.pipe(
       ofType(disableTotp),
-      switchMap(({ code }) =>
-        authService.disableTotp(code).pipe(
+      switchMap(({ code, currentPassword }) =>
+        authService.disableTotp(code, currentPassword).pipe(
           map((res) => {
-            localStorage.setItem(USERS_JWT_STORAGE_KEY, res.access_token);
+            appSession.establish(res);
 
             return disableTotpSuccess({ message: res.message });
           }),

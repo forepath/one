@@ -335,6 +335,8 @@ import { ProjectsAdminService } from './projects/services/projects-admin.service
 import { ProjectsService } from './projects/services/projects.service';
 import { AdminBillNowEnqueueAdapter } from './queue/admin-bill-now-enqueue.adapter';
 import { ADMIN_BILL_NOW_ENQUEUE } from './queue/admin-bill-now-enqueue.token';
+import { BackorderRetryEnqueueAdapter } from './queue/backorder-retry-enqueue.adapter';
+import { BACKORDER_RETRY_ENQUEUE } from './queue/backorder-retry-enqueue.token';
 import { DatevExportEnqueueAdapter } from './queue/datev-export-enqueue.adapter';
 import { DATEV_EXPORT_ENQUEUE } from './queue/datev-export-enqueue.token';
 import { DunningEnqueueAdapter } from './queue/dunning-enqueue.adapter';
@@ -490,6 +492,7 @@ import { ProvisioningDispatchService } from './services/provisioning-dispatch.se
 import { PublicWithdrawalService } from './services/public-withdrawal.service';
 import { ServicePlanPriceRecalcService } from './services/service-plan-price-recalc.service';
 import { ServiceSuspensionService } from './services/service-suspension.service';
+import { SshHostKeyPinService } from './services/ssh-host-key-pin.service';
 import { StoredFileRegistryService } from './services/stored-file-registry.service';
 import { StoredFileScopeRenameService } from './services/stored-file-scope-rename.service';
 import { StoredFileSigningConfigService } from './services/stored-file-signing-config.service';
@@ -1005,6 +1008,12 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       provide: DUNNING_ENQUEUE,
       useExisting: DunningEnqueueAdapter,
     },
+    BackorderRetryEnqueueAdapter,
+    {
+      provide: BACKORDER_RETRY_ENQUEUE,
+      useExisting: BackorderRetryEnqueueAdapter,
+    },
+    SshHostKeyPinService,
     DunningConfigService,
     DunningLevelsRepository,
     DunningCasesRepository,

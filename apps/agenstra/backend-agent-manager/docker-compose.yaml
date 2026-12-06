@@ -32,8 +32,16 @@ services:
       AGENT_DEFAULT_IMAGE: ${AGENT_DEFAULT_IMAGE:-ghcr.io/forepath/agenstra-manager-worker:latest}
       AGENT_DOCKER_NETWORK: ${AGENT_DOCKER_NETWORK:-agent-manager-network}
       DOCKER_HOST_GATEWAY: ${DOCKER_HOST_GATEWAY:-host.docker.internal}
+      # Agent worker limits (PidsLimit default 4096; memory / CPU unset = unlimited) and docker exec bounds
+      AGENT_CONTAINER_PIDS_LIMIT: ${AGENT_CONTAINER_PIDS_LIMIT:-}
+      AGENT_CONTAINER_MEMORY_BYTES: ${AGENT_CONTAINER_MEMORY_BYTES:-}
+      AGENT_CONTAINER_NANO_CPUS: ${AGENT_CONTAINER_NANO_CPUS:-}
+      AGENT_CONTAINER_NO_NEW_PRIVILEGES: ${AGENT_CONTAINER_NO_NEW_PRIVILEGES:-}
+      AGENT_EXEC_MAX_OUTPUT_BYTES: ${AGENT_EXEC_MAX_OUTPUT_BYTES:-}
+      AGENT_EXEC_TIMEOUT_MS: ${AGENT_EXEC_TIMEOUT_MS:-}
       # Agent context MCP: workers read ticket / knowledge context from this URL (empty = inline prompt context)
       AGENT_CONTEXT_MCP_MANAGER_URL: ${AGENT_CONTEXT_MCP_MANAGER_URL:-http://agent-manager-api:3000/api}
+      # Required (>= 32 characters) for the context MCP when NODE_ENV is production; development falls back to ENCRYPTION_KEY
       AGENT_CONTEXT_TOKEN_SECRET: ${AGENT_CONTEXT_TOKEN_SECRET:-}
       # Dynamic provider plugins (pipeline / chat filters; OpenCode is the only agent harness)
       DYNAMIC_CHAT_FILTERS: ${DYNAMIC_CHAT_FILTERS:-}

@@ -106,11 +106,14 @@ import {
   AccountingFixedAssetEntity,
 } from '@forepath/decabill/backend';
 import {
+  ExternalAuthStateEntity,
   IdentityAppAuthorizationCodeEntity,
   IdentityAppEntity,
   IdentityAppGrantEntity,
   IdentityAppSessionEntity,
+  IdentityRefreshSessionEntity,
   RevokedUserTokenEntity,
+  UserAuthAttemptEntity,
   UserEntity,
   UserPersonalAccessTokenEntity,
 } from '@forepath/identity/backend';
@@ -264,6 +267,9 @@ export const typeormConfig: DataSourceOptions = {
     IdentityAppGrantEntity,
     IdentityAppSessionEntity,
     IdentityAppAuthorizationCodeEntity,
+    IdentityRefreshSessionEntity,
+    UserAuthAttemptEntity,
+    ExternalAuthStateEntity,
     WebhookEndpointEntity,
     WebhookDeliveryEntity,
     EmailDeliveryEntity,

@@ -518,6 +518,20 @@ describe('KnowledgeTreeService', () => {
     );
   });
 
+  it('clamps listPageActivity limit and offset', async () => {
+    (service as any).assertClientAccess = jest.fn().mockResolvedValue(undefined);
+    (service as any).getNodeOrThrow = jest.fn().mockResolvedValue({
+      id: 'page-1',
+      clientId: 'c1',
+      nodeType: KnowledgeNodeType.PAGE,
+    });
+    pageActivityRepo.find.mockResolvedValue([]);
+
+    await service.listPageActivity('page-1', 1_000_000, -3);
+
+    expect(pageActivityRepo.find).toHaveBeenCalledWith(expect.objectContaining({ take: 500, skip: 0 }));
+  });
+
   it('records agent page writes as AI actor with the agent, scoped to its workspace only', async () => {
     const writer = createAgentContentWriter('client-1', 'agent-1', 'task');
 

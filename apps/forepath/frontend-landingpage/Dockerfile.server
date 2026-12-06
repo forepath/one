@@ -17,13 +17,15 @@ ENV VERSION=${VERSION}
 
 ENV HOST=0.0.0.0
 ENV PORT=4300
+ENV NODE_ENV=production
 
 WORKDIR /app
 
 EXPOSE ${PORT}
 
-# CVE-2026-59873: upgrade npm so nested tar is >= 7.5.19
-RUN npm install -g npm@11.18.0 && npm cache clean --force
+# Upgrade the bundled npm (fixed brace-expansion, ip-address, undici); its tar 7.5.x is covered in .trivyignore.yaml
+# Base image packages (busybox, openssl, …) get security fixes between node image releases.
+RUN apk upgrade --no-cache && npm install -g npm@11.21.3 && npm cache clean --force
 
 COPY --chown=${APP_UID}:${APP_GID} . /app
 

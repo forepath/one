@@ -6,15 +6,17 @@ This page describes **implemented** security controls that operators and securit
 
 First-party images are hardened for production use. Full detail (bind mounts, entrypoints, privilege drop): **[Container image security](./container-images.md)**.
 
-| Practice                      | Detail                                                                                                                                                                                                                                                                        |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Non-root runtime**          | Debian-based backends and worker images run as **`agenstra`** (UID/GID **10001** by default); Alpine frontend servers run as **`node`** (**1000**). Entrypoints may start as root only for bootstrap, then drop via **`runuser`**.                                            |
-| **No baked-in secrets**       | Database, IdP (OIDC / SAML), and API keys are **not** defaulted in image `ENV`; operators supply them at deploy time.                                                                                                                                                         |
-| **No sudoers**                | Images do **not** install `sudo` or `/etc/sudoers.d` allowlists. Privileged bootstrap (workspace `chown`, Docker socket GID sync) runs in the root entrypoint; Nest uses Docker **`exec` as UID 0** for in-worker ownership fixes after start.                                |
-| **Workspace mount ownership** | Worker entrypoints `chown` bind-mounted agent data to `APP_UID`/`APP_GID` when the host directory is root-owned, then drop to `agenstra`.                                                                                                                                     |
-| **Least privilege on socket** | Manager and controller API images mount the host Docker socket only when required. The entrypoint (as root) syncs the in-container `docker` group GID to the socket’s GID (`DOCKER_GID` build arg, default **995**), then starts Node as **`agenstra`** with **`sg docker`**. |
-| **Worker credential paths**   | When cloning private Git repos, the manager writes `.netrc` and SSH keys under the worker’s **`$HOME`** (`/home/agenstra`), not `/root`.                                                                                                                                      |
-| **Image scanning**            | Repository `trivy.yaml` configures filesystem/config/image scans; CI fails on CRITICAL findings (HIGH+ visible in SARIF).                                                                                                                                                     |
+| Practice                      | Detail                                                                                                                                                                                                                                                                                   |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Non-root runtime**          | Debian-based backends and worker images run as **`agenstra`** (UID/GID **10001** by default); Alpine frontend servers run as **`node`** (**1000**). Entrypoints may start as root only for bootstrap, then drop via **`runuser`**.                                                       |
+| **No baked-in secrets**       | Database, IdP (OIDC / SAML), and API keys are **not** defaulted in image `ENV`; operators supply them at deploy time.                                                                                                                                                                    |
+| **No sudoers**                | Images do **not** install `sudo` or `/etc/sudoers.d` allowlists. Privileged bootstrap (workspace `chown`, Docker socket GID sync) runs in the root entrypoint; Nest uses Docker **`exec` as UID 0** for in-worker ownership fixes after start.                                           |
+| **Workspace mount ownership** | Worker entrypoints `chown` bind-mounted agent data to `APP_UID`/`APP_GID` when the host directory is root-owned, then drop to `agenstra`.                                                                                                                                                |
+| **Least privilege on socket** | Manager and controller API images mount the host Docker socket only when required. The entrypoint (as root) syncs the in-container `docker` group GID to the socket’s GID (`DOCKER_GID` build arg, default **995**), then starts Node as **`agenstra`** with **`sg docker`**.            |
+| **Worker credential paths**   | When cloning private Git repos, the manager writes `.netrc` and SSH keys under the worker’s **`$HOME`** (`/home/agenstra`), not `/root`.                                                                                                                                                 |
+| **Worker limits**             | Workers run with `no-new-privileges` and a `PidsLimit` (default 4096); memory and CPU limits are optional. Workspace-wide Git credentials only reach workers whose repository is on the configured Git host. See [Agent worker hardening](./container-images.md#agent-worker-hardening). |
+| **Manager trust domain**      | All agents of one agent manager can read every environment of that manager through the read-only `/opt/workspace` mount (by design). Separate tenants or confidentiality levels onto separate managers. See [Trust domain](./container-images.md#trust-domain-one-agent-manager).        |
+| **Image scanning**            | Repository `trivy.yaml` configures filesystem/config/image scans; CI fails on HIGH and CRITICAL findings (all severities visible in SARIF).                                                                                                                                              |
 
 Deploy **manager API and worker images from the same release** when paths or users change. See **[Docker deployment](../deployment/docker-deployment.md)** and **[Backend Agent Manager](../applications/backend-agent-manager.md)**.
 
@@ -48,6 +50,41 @@ DNS validation resolves the endpoint hostname and rejects addresses in private/l
 
 Code: `libs/domains/agenstra/backend/feature-agent-controller/src/lib/utils/client-endpoint-security.ts`.
 
+**Credentials follow the target.** Changing a workspace's `endpoint`, `authenticationType` or (OIDC) `oidcIssuer`
+requires the credentials of the effective authentication type in the same request (API key; OIDC client ID and
+secret; mTLS certificate and key), otherwise **400**. Stored credentials are never sent to a changed endpoint or
+issuer, so a workspace manager cannot redirect them to a host they control. Access checks fail closed: outside API key
+authentication a request without a user principal is rejected with **403**.
+
+## Agent Controller (integration URLs, SSRF)
+
+Admin-configured integrations (CI/CD deployment connections for GitHub, GitLab and Jenkins; Atlassian site
+connections) are checked before **every** request: `http(s)` only, no credentials in the URL, and no private or
+loopback targets (literal IPs, `localhost`, `*.local`, or hostnames resolving to such addresses) unless the host is
+listed in **`INTEGRATION_ALLOWED_INTERNAL_HOSTS`** (comma-separated, or `*`). Redirects are never followed implicitly
+(a `3xx` is an error); GitHub / GitLab job log downloads follow at most 3 redirects, each validated again, dropping
+`Authorization` / `PRIVATE-TOKEN` when the origin changes. Error responses surface only a short sanitized provider
+message (JSON `message` / `error` fields); plain-text and HTML bodies are never reflected. The DNS check is
+resolve-then-connect (not pinned to the connection like the agent-manager proxies), so a hostname that changes its DNS
+answer between check and connect is only caught on the next request.
+
+Code: `libs/domains/agenstra/backend/feature-agent-controller/src/lib/utils/outbound-integration-url.util.ts`.
+
+## Agent Controller (request limits)
+
+- **Pagination:** every client-supplied `limit` reaching a query is clamped to **500** (negative offsets become 0).
+- **Uploads:** multipart uploads (ticket, knowledge page and chat attachments) are limited by multer to
+  `AGENSTRA_ATTACHMENT_MAX_BYTES` (default 25 MiB, one file); larger bodies are aborted with **413** before they are
+  buffered.
+- **Per-route rate limits** (per client IP, on top of the global `RATE_LIMIT_*` window): server provisioning 5/min,
+  OpenAI-compatible completions and responses 60/min, Atlassian connection tests and import runs 10/min, knowledge and
+  attachment uploads 30/min, deployment triggers and workflow syncs 20/min, workspace search reindex 5/min. Exceeding
+  them answers **429**.
+- **Workspace layer files** (workspace-scope OpenCode layer VFS, editable by workspace managers) may only use paths
+  relative to the agent workspace or absolute paths below `/app`, `/home/agenstra/.config/opencode` or `/opt/skills`.
+  Arbitrary absolute paths remain reserved for the admin-only global layer; workspace rows stored earlier outside these
+  roots are no longer installed (sync status `failed`).
+
 ## HTTP proxy to remote agent-manager (headers)
 
 Outbound proxied HTTP requests **drop** caller-supplied credential-like headers (`Authorization`, cookies, `x-api-key`, and similar) and attach only the **service-computed** `Authorization` for the **client entity** (stored API key or token). This avoids forwarding the **portal user’s** JWT on HTTP proxy paths.
@@ -63,7 +100,7 @@ WebSocket connections to **`/socket/agents`** use **`getAuthHeader(clientId)`** 
 
 Code: `libs/domains/shared/backend/util-http-context/`.
 
-Structured error payloads logged from agent-controller proxies may pass through **`redactSensitive`**: `libs/domains/agenstra/backend/feature-agent-controller/src/lib/utils/redact-sensitive.ts`.
+Structured error payloads logged from agent-controller proxies may pass through **`redactSensitive`**: `libs/domains/agenstra/backend/feature-agent-controller/src/lib/utils/redact-sensitive.ts`. Failed agent-manager requests are logged with the redacted URL, the HTTP status and a single-line message truncated to 200 characters; response bodies are never logged (`utils/upstream-error-log.utils.ts`).
 
 ## Frontend runtime configuration (`GET /config`)
 
@@ -82,8 +119,12 @@ See **[Environment configuration (Frontend, all `frontend-*` apps)](../deploymen
 
 ## Content Security Policy (frontend Express)
 
-- CSP includes **`'unsafe-inline'`** and **`'unsafe-eval'`** for Monaco and tooling; default delivery is **`Content-Security-Policy-Report-Only`**.
-- Set **`CSP_ENFORCE=true`** only after verifying the application still works.
+- CSP is **enforced by default** (`CSP_ENFORCE=false` sends report-only while diagnosing). Every frontend server, including prerendered files of the delegating front, sends it.
+- **`script-src`** uses a **per-response nonce** injected into every `<script>` of the served HTML (and `ngCspNonce` on `<app-root>`); no `'unsafe-inline'` or `'unsafe-eval'` (Monaco and Mermaid need neither; `CSP_ALLOW_UNSAFE_EVAL=true` is an opt-in escape hatch for third-party tags).
+- **`style-src`** keeps `'unsafe-inline'` for Angular component styles and Bootstrap.
+- **`connect-src`** allows only `'self'`, the origins of the URLs in the runtime `CONFIG` (API, WebSocket, OIDC issuer), third-party script hosts and `CSP_CONNECT_SRC_EXTRA`; list API origins there when they are not in `CONFIG`.
+- Frontend servers disable `X-Powered-By`, answer errors as plain text without stack traces, and the consoles bind to `HOST` (default `127.0.0.1`; images set `0.0.0.0`).
+- Console static file fallbacks resolve request paths strictly inside the build directory (no `..`, backslashes, NUL or encoded traversal characters).
 
 Accepted risk: **AR-002** in **[Accepted risks](./accepted-risks.md)**.
 

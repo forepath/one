@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 import {
   API_KEY_STORAGE_KEY,
+  appSession,
   type AuthenticationConfig,
   createMockIdentityAuthEnvironment,
   IDENTITY_AUTH_ENVIRONMENT,
@@ -35,6 +36,23 @@ describe('publicWithdrawalAccessGuard', () => {
     router = { createUrlTree: jest.fn().mockReturnValue(subscriptionsUrl) };
     localStorage.clear();
     resetMtlsCredentialStateForTests();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    appSession.resetForTests();
+  });
+
+  it.each(['users', 'saml'] as const)('uses the in-memory %s session, never a JWT in localStorage', async (type) => {
+    const valid = `h.${btoa(JSON.stringify({ sub: 'u1', exp: Math.floor(Date.now() / 1000) + 3600 }))}.s`;
+
+    localStorage.setItem('agent-controller-users-jwt', valid);
+
+    await expect(run({ type })).resolves.toBe(true);
+
+    jest.spyOn(appSession, 'getAccessToken').mockResolvedValue(valid);
+
+    await expect(run({ type })).resolves.toBe(subscriptionsUrl);
   });
 
   it('lets anonymous api-key visitors through and redirects signed-in ones', () => {

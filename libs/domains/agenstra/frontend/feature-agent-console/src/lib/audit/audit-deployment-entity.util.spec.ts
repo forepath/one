@@ -44,10 +44,17 @@ describe('audit deployment entity helpers', () => {
   });
 
   it('describes the workspace / environment context', () => {
-    expect(deploymentAuditEntityContext({ clientName: 'Shop', agentName: 'Prod' })).toBe(
-      'Shop <i class="bi bi-arrow-right"></i> Prod',
-    );
-    expect(deploymentAuditEntityContext({ clientName: 'Shop' })).toBe('Shop');
+    expect(deploymentAuditEntityContext({ clientName: 'Shop', agentName: 'Prod' })).toEqual({
+      source: 'Shop',
+      target: 'Prod',
+    });
+    expect(deploymentAuditEntityContext({ clientName: 'Shop' })).toEqual({ target: 'Shop' });
     expect(deploymentAuditEntityContext({})).toBeNull();
+  });
+
+  it('keeps names as plain text parts instead of HTML', () => {
+    const parts = deploymentAuditEntityContext({ clientName: '<img src=x onerror=alert(1)>', agentName: 'Prod' });
+
+    expect(parts).toEqual({ source: '<img src=x onerror=alert(1)>', target: 'Prod' });
   });
 });

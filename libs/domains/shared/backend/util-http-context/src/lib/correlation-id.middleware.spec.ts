@@ -65,7 +65,7 @@ describe('correlation-id.middleware', () => {
     expect(req.correlationId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
   });
 
-  it('truncates overly long incoming ids', () => {
+  it('replaces overly long incoming ids with a generated UUID', () => {
     const long = 'a'.repeat(200);
     const middleware = createCorrelationIdMiddleware();
     const req = createMockRequest({
@@ -76,7 +76,22 @@ describe('correlation-id.middleware', () => {
 
     middleware(req, res, next);
 
-    expect(req.correlationId?.length).toBe(128);
+    expect(req.correlationId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+  });
+
+  it('replaces incoming ids with forbidden characters with a generated UUID', () => {
+    const middleware = createCorrelationIdMiddleware();
+    const req = createMockRequest({
+      headers: { [CORRELATION_ID_HEADER]: 'abc<script>' },
+    });
+    const res = createMockResponse();
+    const next = jest.fn() as NextFunction;
+
+    middleware(req, res, next);
+
+    expect(req.correlationId).not.toBe('abc<script>');
+    expect(req.correlationId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+    expect(res.setHeader).toHaveBeenCalledWith('X-Correlation-Id', req.correlationId);
   });
 
   it('logs path without query on finish when accessLogger is provided', () => {

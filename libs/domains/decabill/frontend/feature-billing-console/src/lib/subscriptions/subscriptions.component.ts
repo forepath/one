@@ -287,7 +287,10 @@ export class SubscriptionsComponent implements OnInit {
   readonly subscriptionsError$ = this.subscriptionsFacade.getSubscriptionsError$();
   readonly subscriptionsHasMore = toSignal(this.subscriptionsFacade.getHasMore$(), { initialValue: false });
   /** Search + page + page size → `GET /subscriptions?limit&offset&search` (replace-page; the API has no total). */
-  /** Backorders tab → `GET /backorders?status=pending,retrying&limit&offset&search` (replace-page, `hasNext`). */
+  /**
+   * Backorders tab → `GET /backorders?status=pending,retrying,fulfilling&limit&offset&search` (replace-page,
+   * `hasNext`). A retry queues the backorder (`retrying`); the retry job claims it (`fulfilling`) and fulfils it.
+   */
   readonly backordersPaging = dbServerPaging(
     (query) => {
       if (untracked(this.mobilePanel) !== 'backorders') return;
@@ -296,7 +299,7 @@ export class SubscriptionsComponent implements OnInit {
         search: query.search,
         limit: query.pageSize,
         offset: (query.page - 1) * query.pageSize,
-        status: ['pending', 'retrying'],
+        status: ['pending', 'retrying', 'fulfilling'],
       });
     },
     { url: 'bo-' },

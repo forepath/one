@@ -43,7 +43,7 @@ export const verifyPublicWithdrawalCode = createAction(
 
 export const verifyPublicWithdrawalCodeSuccess = createAction(
   '[PublicWithdrawal] Verify Code Success',
-  props<{ message: string }>(),
+  props<{ message: string; confirmationToken: string }>(),
 );
 
 export const verifyPublicWithdrawalCodeFailure = createAction(

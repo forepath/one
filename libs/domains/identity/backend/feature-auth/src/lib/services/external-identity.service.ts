@@ -104,6 +104,87 @@ export function isAutoProvisioningAllowed(tenantId: string, env: NodeJS.ProcessE
     .includes(tenantId);
 }
 
+/**
+ * Email domains whose existing local accounts may be bound to an external identity by email
+ * (`OIDC_LINK_EMAIL_DOMAINS` / `SAML_LINK_EMAIL_DOMAINS`, comma-separated, case-insensitive). `null` when unset: any
+ * trusted email may bind (backward compatible).
+ */
+export function getEmailLinkDomainAllowlist(
+  provider: ExternalIdentityProvider,
+  env: NodeJS.ProcessEnv = process.env,
+): string[] | null {
+  const raw = provider === 'saml' ? env.SAML_LINK_EMAIL_DOMAINS : env.OIDC_LINK_EMAIL_DOMAINS;
+  const domains = (raw ?? '')
+    .split(',')
+    .map((entry) => entry.trim().toLowerCase().replace(/^@/, ''))
+    .filter((entry) => entry.length > 0);
+
+  return domains.length > 0 ? domains : null;
+}
+
+/** Whether an existing local account with `email` may be bound to an external identity of `provider` by email. */
+export function isEmailLinkDomainAllowed(
+  provider: ExternalIdentityProvider,
+  email: string,
+  env: NodeJS.ProcessEnv = process.env,
+): boolean {
+  const allowlist = getEmailLinkDomainAllowlist(provider, env);
+
+  if (!allowlist) {
+    return true;
+  }
+
+  const domain = email.slice(email.lastIndexOf('@') + 1).toLowerCase();
+
+  return allowlist.includes(domain);
+}
+
+/** Issuers where anybody can obtain an account (social logins, multi-tenant Entra ID endpoints). */
+const OPEN_ISSUER_PATTERNS = [
+  /login\.microsoftonline\.com\/(common|organizations|consumers)(\/|$)/i,
+  /^https?:\/\/accounts\.google\.com\/?$/i,
+  /^https?:\/\/appleid\.apple\.com\/?$/i,
+  /github/i,
+];
+
+/** Whether an issuer / IdP URL looks like a provider where anybody can register (social or multi-tenant). */
+export function isOpenIdentityProviderIssuer(issuer: string | undefined): boolean {
+  const value = issuer?.trim();
+
+  return Boolean(value) && OPEN_ISSUER_PATTERNS.some((pattern) => pattern.test(value as string));
+}
+
+let openIssuerWarningLogged = false;
+
+/**
+ * One-time startup warning: email binding of existing accounts is active (trusted emails), no domain allowlist is set
+ * and the IdP looks open (anyone can register an address there, possibly one matching a local account).
+ */
+function warnAboutOpenIssuerEmailBinding(logger: Logger, env: NodeJS.ProcessEnv = process.env): void {
+  if (openIssuerWarningLogged) {
+    return;
+  }
+
+  // OIDC binds verified emails by default; SAML only when SAML_TRUST_EMAIL=true.
+  const candidates: Array<{ provider: ExternalIdentityProvider; issuer: string | undefined; binds: boolean }> = [
+    { provider: 'oidc', issuer: env.OIDC_ISSUER, binds: true },
+    {
+      provider: 'saml',
+      issuer: env.SAML_IDP_ISSUER || env.SAML_IDP_SSO_URL,
+      binds: env.SAML_TRUST_EMAIL?.trim().toLowerCase() === 'true',
+    },
+  ];
+
+  for (const { provider, issuer, binds } of candidates) {
+    if (binds && isOpenIdentityProviderIssuer(issuer) && !getEmailLinkDomainAllowlist(provider, env)) {
+      openIssuerWarningLogged = true;
+      logger.warn(
+        `${provider.toUpperCase()} issuer ${issuer} lets anyone register: an identity whose email matches an existing unlinked local account is bound to it. Set ${provider.toUpperCase()}_LINK_EMAIL_DOMAINS to the email domains you control.`,
+      );
+    }
+  }
+}
+
 let multiTenantWarningLogged = false;
 
 /** One-time startup hint: with several tenants behind one IdP every IdP user can claim an empty tenant by default. */
@@ -134,7 +215,8 @@ function placeholderEmail(provider: ExternalIdentityProvider, subject: string): 
  *
  * - Known (provider, subject) → that user (rejected when locked).
  * - Otherwise an existing local account is linked by email only when the email is trusted
- *   ({@link isTrustedExternalEmail}) and the account is not linked to another external identity yet.
+ *   ({@link isTrustedExternalEmail}), the account is not linked to another external identity yet and, when
+ *   `OIDC_LINK_EMAIL_DOMAINS` / `SAML_LINK_EMAIL_DOMAINS` is set, its email domain is listed there.
  * - Otherwise a new user is created (first user of a tenant becomes admin). Untrusted emails are not stored — the
  *   account gets a non-routable placeholder, so nobody can claim an address (e.g. to be added to a workspace by email).
  */
@@ -144,6 +226,7 @@ export class ExternalIdentityService {
 
   constructor(private readonly usersRepository: UsersRepository) {
     warnAboutMultiTenantAutoProvisioning(this.logger);
+    warnAboutOpenIssuerEmailBinding(this.logger);
   }
 
   async resolveUser(identity: ExternalIdentityAssertion): Promise<UserEntity> {
@@ -207,6 +290,13 @@ export class ExternalIdentityService {
 
         if (existing.externalSubject) {
           this.logger.warn(`Refusing to link ${provider} identity: account is already linked to another identity`);
+          throw new UnauthorizedException('This email address is already in use by another account.');
+        }
+
+        if (!isEmailLinkDomainAllowed(provider, email)) {
+          this.logger.warn(
+            `Refusing to link ${provider} identity: the email domain is not in ${provider.toUpperCase()}_LINK_EMAIL_DOMAINS`,
+          );
           throw new UnauthorizedException('This email address is already in use by another account.');
         }
 

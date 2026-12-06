@@ -20,6 +20,8 @@ export interface UsersJwtSessionPayload {
   tv?: number;
   jti?: string;
   exp?: number;
+  /** Refresh session id of interactive access JWTs (`users` / `saml` mode); the JWT dies with the session. */
+  sid?: string;
 }
 
 export async function assertUsersJwtSessionValid(

@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { IsNull } from 'typeorm';
@@ -102,6 +102,20 @@ describe('OpencodeLayerFilesService', () => {
     );
     expect(dto.emittedPath).toBe('skills/a.md');
     expect(dto.path).toBe('skills/a.md');
+  });
+
+  it('rejects workspace layer paths outside the allowed roots before storing anything', async () => {
+    const { svc, fileRepo, fileSystemProxy } = await createService();
+
+    await expect(svc.putWorkspace(clientId, '/home/agenstra/.ssh/authorized_keys', 'key')).rejects.toThrow(
+      BadRequestException,
+    );
+    await expect(svc.createWorkspace(clientId, { path: '/opt/agenstra/mcp/x.cjs' } as never)).rejects.toThrow(
+      BadRequestException,
+    );
+    await expect(svc.ensureWorkspace(clientId, '/home/agenstra', 'directory')).rejects.toThrow(BadRequestException);
+    expect(fileRepo.save).not.toHaveBeenCalled();
+    expect(fileSystemProxy.writeSystemFile).not.toHaveBeenCalled();
   });
 
   it('putGlobal fans out to all clients with as-is path', async () => {

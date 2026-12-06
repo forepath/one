@@ -41,7 +41,18 @@ export class ServicePlansRepository {
       .getOne();
   }
 
-  async findAll(limit = 10, offset = 0, search?: string): Promise<ServicePlanEntity[]> {
+  /**
+   * Plans of the tenant, newest first. `activeOnly` (customer catalog) skips deactivated plans; with the search index
+   * the inactive hits are filtered out of the hydrated page.
+   */
+  async findAll(
+    limit = 10,
+    offset = 0,
+    search?: string,
+    options?: { activeOnly?: boolean },
+  ): Promise<ServicePlanEntity[]> {
+    const activeOnly = options?.activeOnly === true;
+
     if (search?.trim() && this.billingSearchIndexService) {
       const lookup = await this.billingSearchIndexService.searchIds('service-plans', search.trim(), {
         tenantId: getRequiredTenantId(),
@@ -51,7 +62,7 @@ export class ServicePlansRepository {
       const hydrated = await hydrateEntitiesBySearchIds(this.repository, lookup);
 
       if (hydrated) {
-        return hydrated.items;
+        return activeOnly ? hydrated.items.filter((plan) => plan.isActive) : hydrated.items;
       }
     }
 
@@ -63,6 +74,10 @@ export class ServicePlansRepository {
       .skip(offset);
 
     applyServicePlanTenantFilter(qb, 'plan');
+
+    if (activeOnly) {
+      qb.andWhere('plan.is_active = :isActive', { isActive: true });
+    }
 
     if (search?.trim()) {
       applyBillingSearchIlike(qb, 'service-plans', 'plan', search);

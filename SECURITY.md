@@ -146,18 +146,38 @@ This framework includes several built-in security features:
 
 ### Built-in Security
 
-- **Dependency Scanning** - Automated vulnerability scanning in CI/CD ([Trivy](https://trivy.dev/) on pull requests; see [CI security scanning](./docs/agenstra/security/ci-security-scanning.md))
-- **Security Headers** - Default security headers for web applications
+- **Dependency Scanning** - Automated vulnerability scanning in CI/CD ([Trivy](https://trivy.dev/), CodeQL, gitleaks and zizmor on pull requests; see [CI security scanning](./docs/agenstra/security/ci-security-scanning.md))
+- **Security Headers** - Default security headers for web applications; every backend API sends `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, a `default-src 'none'` Content-Security-Policy (HTML routes such as Bull Board get a self-only policy), HSTS in production and no `X-Powered-By`
+- **Fail-safe environment defaults** - Security relaxations (development encryption key, private / plain-HTTP webhook targets, Bull Board default user, disabled rate limiting, open origin checks, plain-HTTP OIDC providers, SMTP without STARTTLS) apply only when `NODE_ENV` is explicitly `development` or `test`; an unset or unknown `NODE_ENV` gets the production behaviour
+- **No error details to clients** - Unexpected server errors answer with a generic `500 Internal server error`; details and stack traces stay in the logs (with the correlation id)
+- **Outbound webhook safety** - Webhook deliveries connect only to DNS answers that passed the SSRF check (no rebinding between check and connect), never follow redirects, read at most 8 KiB of the response, and support signing-secret rotation with an overlap window
 - **Input Validation** - Built-in input validation and sanitization
 - **Authentication Patterns** - Secure authentication and authorization patterns
 
 ### Security Tools Integration
 
-- **Trivy** - Repository, IaC/config, secret, and container image scanning in CI ([`trivy.yaml`](./trivy.yaml); CRITICAL fail gate; SARIF to GitHub Security when enabled)
+- **Trivy** - Repository, IaC/config, secret, and container image scanning in CI ([`trivy.yaml`](./trivy.yaml); HIGH and CRITICAL fail gate; SARIF to GitHub Security when enabled). Reviewed exceptions live in [`.trivyignore.yaml`](./.trivyignore.yaml), each scoped to paths with a justification and an expiry date
+- **CodeQL** - Static analysis of JavaScript/TypeScript with the `security-extended` query suite ([`.github/workflows/codeql.yml`](./.github/workflows/codeql.yml); pull requests, pushes to `main` and a weekly schedule; results in GitHub Security)
+- **gitleaks** - Secret scanning of every pull request's commits ([`.gitleaks.toml`](./.gitleaks.toml) allowlists only reviewed development placeholders and test fixtures)
+- **zizmor** - Security audit of GitHub Actions workflows and composite actions on pull requests that change `.github/` (fails on high-severity findings)
+- **Pinned actions** - All third-party and first-party GitHub Actions are pinned to commit SHAs with a version comment; Dependabot (`github-actions` ecosystem) keeps them current
 - **npm audit** - Integrated dependency vulnerability scanning
-- **ESLint Security Rules** - Security-focused linting rules
+- **ESLint Security Rules** - `eslint-plugin-security` and `eslint-plugin-no-unsanitized` in the root [`eslint.config.mjs`](./eslint.config.mjs) (errors for eval, unsafe Buffer, unsanitized DOM sinks and similar; heuristic rules such as dynamic RegExp warn)
 - **Pre-commit Hooks** - Format, lint, test, build, and **Trivy** filesystem/config scans ([`tools/ci/trivy-pre-commit.sh`](./tools/ci/trivy-pre-commit.sh); requires Trivy on `PATH`)
-- **CI/CD Security Gates** - Automated security validation in pull request checks (Trivy); release workflow publishes SBOMs without re-scanning
+- **CI/CD Security Gates** - Automated security validation in pull request checks (Trivy, gitleaks, zizmor, CodeQL, ESLint); release workflow publishes SBOMs without re-scanning
+
+### Running the security checks locally
+
+| Check            | Command                                                                                                                                            |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trivy (fs)       | `docker run --rm -v "$PWD:/repo" -w /repo aquasec/trivy:0.70.0 fs . --config trivy.yaml --quiet` (or `trivy fs . --config trivy.yaml --quiet`)     |
+| Trivy (config)   | `docker run --rm -v "$PWD:/repo" -w /repo aquasec/trivy:0.70.0 config . --config trivy.yaml --quiet`                                               |
+| gitleaks         | `docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.30.1 git --config .gitleaks.toml --log-opts="origin/main..HEAD" --redact .` |
+| zizmor           | `docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/zizmorcore/zizmor:1.33.1 --offline .github`                                                      |
+| ESLint (project) | `npx nx lint <project>`                                                                                                                            |
+| CodeQL           | CI only (GitHub code scanning); no local setup required                                                                                            |
+
+Local development stacks bind databases, caches, search and MailHog ports to `127.0.0.1` only (see the product `docker-compose.yaml` files).
 
 ## Documented security deviations (accepted risks)
 

@@ -3,11 +3,11 @@ import { Component, DestroyRef, inject, OnInit, signal, ChangeDetectionStrategy 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import {
+  appSession,
   AuthService,
   LOGIN_SUCCESS_REDIRECT_TARGET,
   sanitizeAppRedirectPath,
   takeSamlCodeVerifier,
-  USERS_JWT_STORAGE_KEY,
 } from '@forepath/identity/frontend';
 import { FpcAlertComponent } from '@forepath/shared/frontend/ui-components';
 
@@ -15,7 +15,8 @@ type SamlCallbackState = 'exchanging' | 'failed';
 
 /**
  * `/login/saml/callback`: the API redirects here after validating the SAML assertion. Exchanges the one-time code
- * (bound to this tab's PKCE verifier) for the console session JWT and continues to the original page.
+ * (bound to this tab's PKCE verifier) for the console session (access token in memory, refresh token as an HttpOnly
+ * cookie or in desktop storage) and continues to the original page.
  */
 @Component({
   selector: 'identity-saml-callback',
@@ -52,14 +53,12 @@ export class IdentitySamlCallbackComponent implements OnInit {
       .exchangeSamlCode(code, codeVerifier)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({ access_token }) => {
-          if (!access_token) {
+        next: (response) => {
+          if (!appSession.establish(response)) {
             this.state.set('failed');
 
             return;
           }
-
-          localStorage.setItem(USERS_JWT_STORAGE_KEY, access_token);
 
           // Replace the callback URL (one-time code) in history.
           if (redirect !== '/') {

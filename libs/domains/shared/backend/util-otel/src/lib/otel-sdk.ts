@@ -15,6 +15,7 @@ import { NodeSDK } from '@opentelemetry/sdk-node';
 import { ATTR_SERVICE_NAME } from '@opentelemetry/semantic-conventions';
 
 import { isOtelEffectivelyEnabled, type OtelRuntimeConfig } from './otel-runtime.config';
+import { isIgnoredIncomingRequestPath, RedactingSpanExporter } from './otel-span-redaction';
 
 let nodeSdk: NodeSDK | undefined;
 let sdkStarted = false;
@@ -22,11 +23,7 @@ let sdkStarted = false;
 function buildAutoInstrumentations(metricsPath: string) {
   return getNodeAutoInstrumentations({
     '@opentelemetry/instrumentation-http': {
-      ignoreIncomingRequestHook: (request) => {
-        const url = request.url ?? '';
-
-        return url.includes('/health') || url.startsWith(metricsPath);
-      },
+      ignoreIncomingRequestHook: (request) => isIgnoredIncomingRequestPath(request.url, metricsPath),
     },
   });
 }
@@ -50,10 +47,13 @@ export function startOtelSdk(config: OtelRuntimeConfig): void {
   if (config.otlpEndpoint) {
     const headers = buildOtlpAuthHeaders(config);
 
-    sdkOptions.traceExporter = new OTLPTraceExporter({
-      url: config.otlpEndpoint,
-      headers,
-    });
+    // Query values (tokens, signed links, OAuth codes) never leave the process in span attributes.
+    sdkOptions.traceExporter = new RedactingSpanExporter(
+      new OTLPTraceExporter({
+        url: config.otlpEndpoint,
+        headers,
+      }),
+    );
     sdkOptions.logRecordProcessors = [
       new BatchLogRecordProcessor({
         exporter: new OTLPLogExporter({

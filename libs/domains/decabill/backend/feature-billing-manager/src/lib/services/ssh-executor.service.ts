@@ -1,3 +1,5 @@
+import { createHash } from 'crypto';
+
 import { Injectable, Logger } from '@nestjs/common';
 import { Client } from 'ssh2';
 
@@ -12,6 +14,38 @@ export interface SshExecResult {
 export interface SshExecOptions {
   /** Hard stop for the remote command (ms). Connection readyTimeout stays separate. */
   commandTimeoutMs?: number;
+  /**
+   * Subscription item whose server this is: its SSH host key is pinned on the first successful connection (trust on
+   * first use) and verified on every later one. Without it the host key is not checked.
+   */
+  subscriptionItemId?: string;
+}
+
+/** Persists pinned host key fingerprints per subscription item (registered by the billing module). */
+export interface SshHostKeyStore {
+  getPinnedFingerprint(subscriptionItemId: string): Promise<string | null>;
+  pinFingerprint(subscriptionItemId: string, fingerprint: string): Promise<void>;
+}
+
+/** Thrown when a server presents another host key than the pinned one (possible man-in-the-middle / reused IP). */
+export class SshHostKeyMismatchError extends Error {
+  constructor(
+    readonly host: string,
+    readonly subscriptionItemId: string,
+    readonly presentedFingerprint: string,
+  ) {
+    super(
+      `SSH host key of ${host} does not match the pinned key of subscription item ${subscriptionItemId} ` +
+        `(presented ${presentedFingerprint}); refusing to connect. If the server was rebuilt, an admin can reset ` +
+        'the pinned host key.',
+    );
+    this.name = 'SshHostKeyMismatchError';
+  }
+}
+
+/** OpenSSH-style SHA-256 fingerprint of a raw host key (`SHA256:<base64 without padding>`). */
+export function sshHostKeyFingerprint(key: Buffer): string {
+  return `SHA256:${createHash('sha256').update(key).digest('base64').replace(/=+$/, '')}`;
 }
 
 const DEFAULT_SSH_READY_TIMEOUT_MS = 5 * 60 * 1000;
@@ -23,6 +57,12 @@ const DEFAULT_SSH_READY_TIMEOUT_MS = 5 * 60 * 1000;
 @Injectable()
 export class SshExecutorService {
   private readonly logger = new Logger(SshExecutorService.name);
+  private hostKeyStore: SshHostKeyStore | null = null;
+
+  /** Registered by the billing module on init (the executor is a global contributor host singleton). */
+  setHostKeyStore(store: SshHostKeyStore | null): void {
+    this.hostKeyStore = store;
+  }
 
   /**
    * Waits until the host accepts TCP connections on the SSH port (sshd after reboot/resize).
@@ -47,8 +87,12 @@ export class SshExecutorService {
     options?: SshExecOptions,
   ): Promise<SshExecResult> {
     const commandTimeoutMs = options?.commandTimeoutMs;
-
-    return new Promise((resolve, reject) => {
+    const itemId = options?.subscriptionItemId;
+    const store = itemId ? this.hostKeyStore : null;
+    const pinned = itemId && store ? await store.getPinnedFingerprint(itemId) : null;
+    let presented: string | null = null;
+    let mismatch = false;
+    const result = await new Promise<SshExecResult>((resolve, reject) => {
       const conn = new Client();
       const chunks: Buffer[] = [];
       const errChunks: Buffer[] = [];
@@ -79,6 +123,17 @@ export class SshExecutorService {
 
       conn
         .on('ready', () => {
+          if (itemId && store && !pinned && presented) {
+            // Trust on first use: the first successful connection pins the key (later ones must match).
+            store.pinFingerprint(itemId, presented).then(
+              () => this.logger.log(`Pinned SSH host key ${presented} for subscription item ${itemId}`),
+              (error: unknown) =>
+                this.logger.warn(
+                  `Could not pin SSH host key for subscription item ${itemId}: ${(error as Error).message}`,
+                ),
+            );
+          }
+
           conn.exec(command, (err, stream) => {
             if (err) {
               settle(() => {
@@ -105,7 +160,9 @@ export class SshExecutorService {
           });
         })
         .on('error', (err) => {
-          settle(() => reject(err));
+          settle(() =>
+            reject(mismatch && itemId && presented ? new SshHostKeyMismatchError(host, itemId, presented) : err),
+          );
         })
         .connect({
           host,
@@ -113,7 +170,28 @@ export class SshExecutorService {
           username,
           privateKey,
           readyTimeout: 15000,
+          ...(itemId && store
+            ? {
+                hostVerifier: (key: Buffer): boolean => {
+                  presented = sshHostKeyFingerprint(key);
+
+                  if (!pinned || presented === pinned) {
+                    return true;
+                  }
+
+                  mismatch = true;
+                  this.logger.error(
+                    `SSH host key mismatch for subscription item ${itemId} at ${host}:${port}: pinned ${pinned}, ` +
+                      `presented ${presented}; connection refused`,
+                  );
+
+                  return false;
+                },
+              }
+            : {}),
         });
     });
+
+    return result;
   }
 }

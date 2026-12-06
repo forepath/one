@@ -32,7 +32,7 @@ Responsible disclosure (contact and process, **no bug bounty**), CycloneDX **SBO
 
 ### [CI security scanning (Trivy)](./ci-security-scanning.md)
 
-Automated **Trivy** scans on pull requests (filesystem, IaC/config, container images); SARIF upload to GitHub Security; CRITICAL fail gate (fixable issues only; see **[AR-005](./accepted-risks.md#ar-005-ci-local-trivy-unfixed-vulnerabilities-not-gated)**). Pre-commit runs filesystem/config scans locally.
+Automated **Trivy** scans on pull requests (filesystem, IaC/config, container images); SARIF upload to GitHub Security; HIGH and CRITICAL fail gate (fixable issues only; see **[AR-005](./accepted-risks.md#ar-005-ci-local-trivy-unfixed-vulnerabilities-not-gated)**). Pre-commit runs filesystem/config scans locally.
 
 ## Configuration reference
 

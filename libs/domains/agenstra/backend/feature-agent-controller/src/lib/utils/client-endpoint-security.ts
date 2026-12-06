@@ -5,6 +5,7 @@ import * as https from 'node:https';
 import type { LookupFunction } from 'node:net';
 import * as net from 'node:net';
 
+import { stripTrailingSlashes } from '@forepath/shared/backend/util-security';
 import {
   isDevSelfHost,
   isPrivateOrLoopbackHost,
@@ -247,4 +248,21 @@ export function createPinnedSocketAgent(endpointUrl: string, rejectUnauthorized:
   return secure
     ? new https.Agent({ keepAlive: false, lookup, rejectUnauthorized })
     : new http.Agent({ keepAlive: false, lookup });
+}
+
+/**
+ * Canonical form of a workspace endpoint for comparisons (scheme + host lower-cased, default port and trailing
+ * slashes dropped). Invalid URLs fall back to the trimmed, lower-cased input.
+ */
+export function normalizeClientEndpoint(endpoint: string | null | undefined): string {
+  const trimmed = (endpoint ?? '').trim();
+
+  try {
+    const url = new URL(trimmed);
+    const path = stripTrailingSlashes(url.pathname);
+
+    return `${url.protocol}//${url.host}${path}`.toLowerCase();
+  } catch {
+    return stripTrailingSlashes(trimmed).toLowerCase();
+  }
 }

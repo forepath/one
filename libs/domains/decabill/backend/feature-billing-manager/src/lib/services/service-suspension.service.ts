@@ -23,6 +23,9 @@ export const SUSPENSION_REASON_MAX_LENGTH = 500;
 /** Message customers get for any action on a suspended service. */
 export const SUSPENDED_SERVICE_MESSAGE = 'This service is suspended. Please contact support.';
 
+export const SUSPENDED_CUSTOMER_ORDER_MESSAGE =
+  'New orders are not possible while one of your services is suspended. Please contact support.';
+
 export interface SuspendServiceParams {
   subscriptionId: string;
   itemId: string;
@@ -70,6 +73,15 @@ export class ServiceSuspensionService {
   async assertSubscriptionNotSuspended(subscriptionId: string): Promise<void> {
     if (await this.subscriptionItemsRepository.hasSuspendedItem(subscriptionId)) {
       throw new ForbiddenException(SUSPENDED_SERVICE_MESSAGE);
+    }
+  }
+
+  /** Customer order paths without a subscription yet (backorder retries): rejected while any service is suspended. */
+  async assertCustomerHasNoSuspendedService(userId: string): Promise<void> {
+    const items = await this.subscriptionItemsRepository.findLiveProvisionedByUserId(userId);
+
+    if (items.some((item) => !!item.suspendedAt)) {
+      throw new ForbiddenException(SUSPENDED_CUSTOMER_ORDER_MESSAGE);
     }
   }
 

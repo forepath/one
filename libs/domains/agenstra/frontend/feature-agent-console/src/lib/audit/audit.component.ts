@@ -28,6 +28,7 @@ import {
 } from '@forepath/agenstra/frontend/data-access-agent-console';
 import {
   FpcAlertComponent,
+  FpcBadgeComponent,
   FpcDataTableComponent,
   FpcListToolbarComponent,
   fpcListQueryState,
@@ -89,6 +90,7 @@ import { getUnavailableDisplayLabel, resolveNamedDisplayLabel } from '../display
 import { AG_DL_CHAT, agOpenItem } from '../shared/data-list';
 
 import {
+  type AuditDisplayParts,
   deploymentAuditEntityContext,
   deploymentAuditEntityRoute,
   isDeploymentAuditEntityType,
@@ -173,6 +175,7 @@ interface AuditDonutChartOptions {
     NgApexchartsModule,
     RouterLink,
     FpcAlertComponent,
+    FpcBadgeComponent,
     FpcListToolbarComponent,
     FpcEmptyStateComponent,
     FpcFormControlComponent,
@@ -788,15 +791,20 @@ export class AuditComponent implements OnInit {
     return resolveNamedDisplayLabel(user?.email);
   }
 
-  /** Format agent display as "client name --> agent name" or fallback. */
-  resolveAgentDisplay(row: { clientId?: string; agentId?: string; clientName?: string; agentName?: string }): string {
+  /** Agent display parts: client name, arrow icon, agent name (rendered as text), or a fallback label. */
+  resolveAgentDisplay(row: {
+    clientId?: string;
+    agentId?: string;
+    clientName?: string;
+    agentName?: string;
+  }): AuditDisplayParts {
     const { clientName, agentName } = row;
 
-    if (clientName && agentName) return `${clientName} <i class="bi bi-arrow-right"></i> ${agentName}`;
+    if (clientName && agentName) return { source: clientName, target: agentName };
 
-    if (agentName) return agentName;
+    if (agentName) return { target: agentName };
 
-    return getUnavailableDisplayLabel();
+    return { target: getUnavailableDisplayLabel() };
   }
 
   /** Chat route for agent link: /clients/{clientId}/agents/{agentId} */
@@ -839,7 +847,7 @@ export class AuditComponent implements OnInit {
     return route ? this.router.parseUrl(route) : null;
   }
 
-  /** Display text for entity event: resolved name when available; never raw UUID. */
+  /** Display parts for entity event (rendered as text): resolved name when available; never raw UUID. */
   resolveEntityDisplay(row: {
     entityType: string;
     originalEntityId: string;
@@ -847,29 +855,29 @@ export class AuditComponent implements OnInit {
     agentId?: string;
     clientName?: string;
     agentName?: string;
-  }): string {
+  }): AuditDisplayParts {
     if (row.entityType === 'client') {
       const client = this.clients().find((c) => c.id === row.originalEntityId);
 
-      return resolveNamedDisplayLabel(client?.name);
+      return { target: resolveNamedDisplayLabel(client?.name) };
     }
 
     if (isDeploymentAuditEntityType(row.entityType)) {
       const context = deploymentAuditEntityContext(row);
       const kind = this.formatEntityType(row.entityType);
 
-      return context ? `${context} · ${kind}` : kind;
+      return context ? { ...context, kind } : { target: kind };
     }
 
     if (row.entityType === 'agent') {
       if (row.clientName && row.agentName) {
-        return `${row.clientName} <i class="bi bi-arrow-right"></i> ${row.agentName}`;
+        return { source: row.clientName, target: row.agentName };
       }
 
-      if (row.agentName) return row.agentName;
+      if (row.agentName) return { target: row.agentName };
     }
 
-    return getUnavailableDisplayLabel();
+    return { target: getUnavailableDisplayLabel() };
   }
 
   private getDefaultFromDate(): Date {

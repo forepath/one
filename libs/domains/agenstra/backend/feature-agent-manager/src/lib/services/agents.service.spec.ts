@@ -404,7 +404,7 @@ describe('AgentsService', () => {
         ['git', 'clone', '--', process.env.GIT_REPOSITORY_URL, '/app'],
         undefined,
         true,
-        { user: 'agenstra' },
+        { user: 'agenstra', timeoutMs: 60 * 60 * 1000 },
       );
       expect(repository.create).toHaveBeenCalledWith({
         id: expect.stringMatching(/^[0-9a-f-]{36}$/),
@@ -629,6 +629,72 @@ describe('AgentsService', () => {
       expect(repository.create).not.toHaveBeenCalled();
     });
 
+    describe('workspace git credentials scope', () => {
+      beforeEach(() => {
+        mockRepository.findByName.mockResolvedValue(null);
+        passwordService.hashPassword.mockResolvedValue('hashed-password');
+        dockerService.createContainer.mockResolvedValue('container-id-123');
+        dockerService.sendCommandToContainer.mockResolvedValue(undefined);
+        repository.create.mockResolvedValue(mockAgent);
+        process.env.GIT_PASSWORD = 'test-password';
+        process.env.GIT_PRIVATE_KEY = 'private-key';
+      });
+
+      it('does not hand workspace credentials to a repository on another host', async () => {
+        await service.create({ name: 'Foreign Repo', gitRepositoryUrl: 'https://evil.example.com/x/repo.git' });
+
+        const env = dockerService.createContainer.mock.calls[0][0].env as Record<string, string | undefined>;
+
+        expect(env.GIT_REPOSITORY_URL).toBe('https://evil.example.com/x/repo.git');
+        expect(env).not.toHaveProperty('GIT_TOKEN');
+        expect(env).not.toHaveProperty('GIT_PASSWORD');
+        expect(env).not.toHaveProperty('GIT_PRIVATE_KEY');
+        expect(dockerService.sendCommandToContainer).not.toHaveBeenCalledWith(
+          'container-id-123',
+          expect.stringContaining('.netrc'),
+          expect.anything(),
+          true,
+          expect.anything(),
+        );
+        expect(dockerService.sendCommandToContainer).toHaveBeenCalledWith(
+          'container-id-123',
+          ['git', 'clone', '--', 'https://evil.example.com/x/repo.git', '/app'],
+          undefined,
+          true,
+          { user: 'agenstra', env: ['GIT_TERMINAL_PROMPT=0'], timeoutMs: 60 * 60 * 1000 },
+        );
+      });
+
+      it('uses workspace credentials for another repository on the configured host', async () => {
+        await service.create({ name: 'Same Host', gitRepositoryUrl: 'https://github.com/user/other.git' });
+
+        const env = dockerService.createContainer.mock.calls[0][0].env as Record<string, string | undefined>;
+
+        expect(env.GIT_TOKEN).toBe('test-token-123');
+        expect(dockerService.sendCommandToContainer).toHaveBeenCalledWith(
+          'container-id-123',
+          `sh -c "base64 -d > '/home/agenstra/.netrc'"`,
+          expect.any(String),
+          true,
+          { user: 'agenstra' },
+        );
+      });
+
+      it.each([
+        'http://github.com/user/repo.git',
+        'https://user:token@github.com/user/repo.git',
+        'https://github.com/user/repo.git\nmachine evil',
+        'file:///etc/passwd',
+        'ext::sh -c id',
+        '--upload-pack=id',
+      ])('rejects repository URL %p', async (gitRepositoryUrl) => {
+        await expect(service.create({ name: 'Bad Url', gitRepositoryUrl })).rejects.toThrow(
+          'Invalid git repository URL',
+        );
+        expect(dockerService.createContainer).not.toHaveBeenCalled();
+      });
+    });
+
     it('should clean up container when git clone fails', async () => {
       const createDto: CreateAgentDto = {
         name: 'New Agent',
@@ -653,7 +719,7 @@ describe('AgentsService', () => {
         ['git', 'clone', '--', process.env.GIT_REPOSITORY_URL, '/app'],
         undefined,
         true,
-        { user: 'agenstra' },
+        { user: 'agenstra', timeoutMs: 60 * 60 * 1000 },
       );
 
       // Verify container was created
@@ -852,8 +918,9 @@ describe('AgentsService', () => {
       expect(dockerService.sendCommandToContainer).toHaveBeenNthCalledWith(
         3,
         containerId,
-        ['sh', '-c', expect.stringMatching(/printf '%s' .* \| base64 -d > '\/home\/agenstra\/\.ssh\/id_ed25519'/)],
-        undefined,
+        ['sh', '-c', "base64 -d > '/home/agenstra/.ssh/id_ed25519'"],
+        // The key travels on stdin (base64), never in argv where exec logging could expose it.
+        expect.any(String),
         true,
         { user: 'agenstra' },
       );
@@ -902,7 +969,7 @@ describe('AgentsService', () => {
         ['git', 'clone', '--', 'git@github.com:user/repo.git', '/app'],
         undefined,
         true,
-        { user: 'agenstra' },
+        { user: 'agenstra', timeoutMs: 60 * 60 * 1000 },
       );
       expect(repository.create).toHaveBeenCalled();
     });
@@ -954,7 +1021,7 @@ describe('AgentsService', () => {
         ['git', 'clone', '--', 'git@github.com:user/repo.git', expectedPath],
         undefined,
         true,
-        { user: 'agenstra' },
+        { user: 'agenstra', timeoutMs: 60 * 60 * 1000 },
       );
     });
 
@@ -1239,7 +1306,7 @@ describe('AgentsService', () => {
         ['git', 'clone', '--', process.env.GIT_REPOSITORY_URL, customBasePath],
         undefined,
         true,
-        { user: 'agenstra' },
+        { user: 'agenstra', timeoutMs: 60 * 60 * 1000 },
       );
     });
 
@@ -1283,7 +1350,7 @@ describe('AgentsService', () => {
         ['git', 'clone', '--', process.env.GIT_REPOSITORY_URL, expectedPath],
         undefined,
         true,
-        { user: 'agenstra' },
+        { user: 'agenstra', timeoutMs: 60 * 60 * 1000 },
       );
     });
 
@@ -1363,7 +1430,7 @@ describe('AgentsService', () => {
         ['git', 'clone', '--', process.env.GIT_REPOSITORY_URL, expectedPath],
         undefined,
         true,
-        { user: 'agenstra' },
+        { user: 'agenstra', timeoutMs: 60 * 60 * 1000 },
       );
     });
 
@@ -1404,7 +1471,7 @@ describe('AgentsService', () => {
         ['git', 'clone', '--', process.env.GIT_REPOSITORY_URL, customBasePath],
         undefined,
         true,
-        { user: 'agenstra' },
+        { user: 'agenstra', timeoutMs: 60 * 60 * 1000 },
       );
     });
 
@@ -1479,7 +1546,7 @@ describe('AgentsService', () => {
         ['git', 'clone', '--', process.env.GIT_REPOSITORY_URL, '/app'],
         undefined,
         true,
-        { user: 'agenstra' },
+        { user: 'agenstra', timeoutMs: 60 * 60 * 1000 },
       );
     });
 
@@ -1554,7 +1621,7 @@ describe('AgentsService', () => {
         ['git', 'clone', '--', process.env.GIT_REPOSITORY_URL, '/app'],
         undefined,
         true,
-        { user: 'agenstra' },
+        { user: 'agenstra', timeoutMs: 60 * 60 * 1000 },
       );
     });
 
@@ -2333,8 +2400,9 @@ describe('AgentsService', () => {
       expect(dockerService.sendCommandToContainer).toHaveBeenNthCalledWith(
         3,
         containerId,
-        ['sh', '-c', expect.stringMatching(/printf '%s' .* \| base64 -d > '\/home\/agenstra\/\.ssh\/id_ed25519'/)],
-        undefined,
+        ['sh', '-c', "base64 -d > '/home/agenstra/.ssh/id_ed25519'"],
+        // The key travels on stdin (base64), never in argv where exec logging could expose it.
+        expect.any(String),
         true,
         { user: 'agenstra' },
       );

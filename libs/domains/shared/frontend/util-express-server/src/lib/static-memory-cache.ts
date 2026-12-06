@@ -4,6 +4,8 @@ import { basename, extname, join, relative, resolve, sep } from 'node:path';
 
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
 
+import { applyCspNonceToHtml, CSP_HEADER_NAMES, getCspNonce, isHtmlContentType } from './csp-nonce';
+
 export interface CachedStaticFile {
   body: Buffer;
   contentType: string;
@@ -245,15 +247,61 @@ export function createCachedStaticFile(
   };
 }
 
+/**
+ * HTML responses carry a per-response CSP nonce: shared caches must not store them (`private`), and validators stay
+ * those of the nonce-free cached HTML.
+ */
+export const NONCED_HTML_CACHE_CONTROL = 'private, max-age=0, must-revalidate';
+
+type NonceAwareResponse = { removeHeader?: (name: string) => void };
+
+/** Body with the response's CSP nonce applied when `cached` is HTML and the response has a nonce; otherwise null. */
+export function resolveNoncedHtmlBody(
+  res: object,
+  cached: Pick<CachedStaticFile, 'body' | 'contentType'>,
+): Buffer | null {
+  const nonce = isHtmlContentType(cached.contentType) ? getCspNonce(res) : undefined;
+
+  if (!nonce) {
+    return null;
+  }
+
+  return Buffer.from(applyCspNonceToHtml(cached.body.toString('utf8'), nonce), 'utf8');
+}
+
+/**
+ * Adjusts headers of a nonced HTML response. A 304 drops the CSP headers: the browser keeps the stored policy whose
+ * nonce matches the stored body (RFC 9111 header update), instead of a fresh nonce that the cached body lacks.
+ */
+function applyNoncedHtmlHeaders(
+  res: NonceAwareResponse,
+  headers: StaticCacheHeaderMap,
+  noncedBody: Buffer,
+  notModified: boolean,
+): StaticCacheHeaderMap {
+  if (notModified) {
+    for (const name of CSP_HEADER_NAMES) {
+      res.removeHeader?.(name);
+    }
+
+    return { ...headers, 'Cache-Control': NONCED_HTML_CACHE_CONTROL };
+  }
+
+  return { ...headers, 'Content-Length': noncedBody.byteLength, 'Cache-Control': NONCED_HTML_CACHE_CONTROL };
+}
+
 export function sendCachedStaticFile(
   res: Response,
   cached: CachedStaticFile,
   req?: StaticCacheRequestHeaders,
   options: StaticCacheHeaderOptions = {},
 ): void {
+  const noncedBody = resolveNoncedHtmlBody(res, cached);
+
   if (req && isNotModified(req, cached.etag, cached.mtimeMs)) {
     res.status(304);
-    const headers = buildStaticCacheHeadersFor304(cached, options);
+    const baseHeaders = buildStaticCacheHeadersFor304(cached, options);
+    const headers = noncedBody ? applyNoncedHtmlHeaders(res, baseHeaders, noncedBody, true) : baseHeaders;
 
     for (const [name, value] of Object.entries(headers)) {
       res.setHeader(name, value);
@@ -265,33 +313,43 @@ export function sendCachedStaticFile(
   }
 
   res.status(200);
-  const headers = buildStaticCacheHeaders(cached, options);
+  const baseHeaders = buildStaticCacheHeaders(cached, options);
+  const headers = noncedBody ? applyNoncedHtmlHeaders(res, baseHeaders, noncedBody, false) : baseHeaders;
 
   for (const [name, value] of Object.entries(headers)) {
     res.setHeader(name, value);
   }
 
-  res.end(cached.body);
+  res.end(noncedBody ?? cached.body);
 }
 
 /**
  * Sends a Node `http.ServerResponse` from a cached file (delegating server).
  */
 export function writeCachedStaticFileToNodeResponse(
-  res: { writeHead: (code: number, headers: StaticCacheHeaderMap) => void; end: (body?: Buffer) => void },
+  res: NonceAwareResponse & {
+    writeHead: (code: number, headers: StaticCacheHeaderMap) => void;
+    end: (body?: Buffer) => void;
+  },
   cached: CachedStaticFile,
   req?: StaticCacheRequestHeaders,
   options: StaticCacheHeaderOptions = {},
 ): void {
+  const noncedBody = resolveNoncedHtmlBody(res, cached);
+
   if (req && isNotModified(req, cached.etag, cached.mtimeMs)) {
-    res.writeHead(304, buildStaticCacheHeadersFor304(cached, options));
+    const baseHeaders = buildStaticCacheHeadersFor304(cached, options);
+
+    res.writeHead(304, noncedBody ? applyNoncedHtmlHeaders(res, baseHeaders, noncedBody, true) : baseHeaders);
     res.end();
 
     return;
   }
 
-  res.writeHead(200, buildStaticCacheHeaders(cached, options));
-  res.end(cached.body);
+  const baseHeaders = buildStaticCacheHeaders(cached, options);
+
+  res.writeHead(200, noncedBody ? applyNoncedHtmlHeaders(res, baseHeaders, noncedBody, false) : baseHeaders);
+  res.end(noncedBody ?? cached.body);
 }
 
 async function walkAndWarm(dir: string, stats: { files: number; bytes: number; skippedMaps: number }): Promise<void> {
@@ -495,9 +553,12 @@ export function createMemoryStaticMiddleware(options: MemoryStaticMiddlewareOpti
 
     const sendTransformed = (file: CachedStaticFile): void => {
       if (req.method === 'HEAD') {
+        const noncedBody = resolveNoncedHtmlBody(res, file);
+
         if (isNotModified(req, file.etag, file.mtimeMs)) {
           res.status(304);
-          const headers = buildStaticCacheHeadersFor304(file, headerOptions);
+          const baseHeaders = buildStaticCacheHeadersFor304(file, headerOptions);
+          const headers = noncedBody ? applyNoncedHtmlHeaders(res, baseHeaders, noncedBody, true) : baseHeaders;
 
           for (const [name, value] of Object.entries(headers)) {
             res.setHeader(name, value);
@@ -509,7 +570,8 @@ export function createMemoryStaticMiddleware(options: MemoryStaticMiddlewareOpti
         }
 
         res.status(200);
-        const headers = buildStaticCacheHeaders(file, headerOptions);
+        const baseHeaders = buildStaticCacheHeaders(file, headerOptions);
+        const headers = noncedBody ? applyNoncedHtmlHeaders(res, baseHeaders, noncedBody, false) : baseHeaders;
 
         for (const [name, value] of Object.entries(headers)) {
           res.setHeader(name, value);

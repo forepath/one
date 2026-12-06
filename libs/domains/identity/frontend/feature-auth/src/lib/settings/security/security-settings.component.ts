@@ -121,7 +121,9 @@ export class IdentitySecuritySettingsComponent implements OnInit {
     this.totpConfirmForm = this.fb.group({
       code: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
     });
+    // Step-up: disabling the authenticator needs a current code and the account password.
     this.totpDisableForm = this.fb.group({
+      currentPassword: ['', [Validators.required]],
       code: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
     });
     this.changePasswordForm = this.fb.group(
@@ -159,7 +161,7 @@ export class IdentitySecuritySettingsComponent implements OnInit {
 
     this.actions$.pipe(ofType(disableTotpSuccess), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.showDisableTotp.set(false);
-      this.totpDisableForm.reset({ code: '' });
+      this.totpDisableForm.reset({ currentPassword: '', code: '' });
     });
 
     this.actions$.pipe(ofType(changePasswordSuccess), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
@@ -293,7 +295,8 @@ export class IdentitySecuritySettingsComponent implements OnInit {
     }
 
     const code = String(this.totpDisableForm.get('code')?.value ?? '');
+    const currentPassword = String(this.totpDisableForm.get('currentPassword')?.value ?? '');
 
-    this.authFacade.disableTotp(code);
+    this.authFacade.disableTotp(code, currentPassword);
   }
 }

@@ -4,7 +4,7 @@ import { Client } from 'ssh2';
 
 import { waitForTcpPort } from '../utils/wait-for-tcp-port.util';
 
-import { SshExecutorService } from './ssh-executor.service';
+import { SshExecutorService, SshHostKeyMismatchError, sshHostKeyFingerprint } from './ssh-executor.service';
 
 jest.mock('../utils/wait-for-tcp-port.util', () => ({
   waitForTcpPort: jest.fn(),
@@ -24,7 +24,7 @@ class FakeStream extends EventEmitter {
 class FakeClient extends EventEmitter {
   exec = jest.fn();
   end = jest.fn();
-  connect = jest.fn(() => this);
+  connect = jest.fn((_config: unknown) => this);
 }
 
 describe('SshExecutorService', () => {
@@ -146,6 +146,83 @@ describe('SshExecutorService', () => {
 
       await expect(promise).resolves.toEqual({ stdout: '', stderr: '', code: 0 });
       expect(client.end).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('host key pinning (trust on first use)', () => {
+    const flush = async () => {
+      for (let i = 0; i < 5; i++) {
+        await Promise.resolve();
+      }
+    };
+    const store = { getPinnedFingerprint: jest.fn(), pinFingerprint: jest.fn() };
+    const connectConfig = (client: FakeClient) =>
+      client.connect.mock.calls[0][0] as unknown as { hostVerifier?: (key: Buffer) => boolean };
+
+    it('does not verify host keys without a subscription item', () => {
+      const client = new FakeClient();
+
+      MockClient.mockImplementation(() => client);
+      service.setHostKeyStore(store);
+      void service.exec('1.2.3.4', 22, 'root', 'PRIVATE', 'true');
+
+      expect(connectConfig(client).hostVerifier).toBeUndefined();
+    });
+
+    it('pins the presented key on the first successful connection', async () => {
+      const client = new FakeClient();
+      const stream = new FakeStream();
+
+      MockClient.mockImplementation(() => client);
+      client.exec.mockImplementation((_command: string, cb: (err: Error | null, stream: FakeStream) => void) => {
+        cb(null, stream);
+      });
+      store.getPinnedFingerprint.mockResolvedValue(null);
+      store.pinFingerprint.mockResolvedValue(undefined);
+      service.setHostKeyStore(store);
+
+      const promise = service.exec('1.2.3.4', 22, 'root', 'PRIVATE', 'true', { subscriptionItemId: 'item-1' });
+
+      await flush();
+      expect(connectConfig(client).hostVerifier?.(Buffer.from('host-key-1'))).toBe(true);
+      client.emit('ready');
+      stream.emit('close', 0);
+
+      await expect(promise).resolves.toEqual({ stdout: '', stderr: '', code: 0 });
+      expect(store.pinFingerprint).toHaveBeenCalledWith('item-1', sshHostKeyFingerprint(Buffer.from('host-key-1')));
+    });
+
+    it('refuses a server presenting another key than the pinned one', async () => {
+      const client = new FakeClient();
+
+      MockClient.mockImplementation(() => client);
+      store.getPinnedFingerprint.mockResolvedValue(sshHostKeyFingerprint(Buffer.from('host-key-1')));
+      service.setHostKeyStore(store);
+
+      const promise = service.exec('1.2.3.4', 22, 'root', 'PRIVATE', 'true', { subscriptionItemId: 'item-1' });
+
+      await flush();
+      expect(connectConfig(client).hostVerifier?.(Buffer.from('host-key-2'))).toBe(false);
+      client.emit('error', new Error('Host denied (verification failed)'));
+
+      await expect(promise).rejects.toBeInstanceOf(SshHostKeyMismatchError);
+      expect(store.pinFingerprint).not.toHaveBeenCalled();
+    });
+
+    it('accepts the pinned key', async () => {
+      const client = new FakeClient();
+
+      MockClient.mockImplementation(() => client);
+      store.getPinnedFingerprint.mockResolvedValue(sshHostKeyFingerprint(Buffer.from('host-key-1')));
+      service.setHostKeyStore(store);
+      void service.exec('1.2.3.4', 22, 'root', 'PRIVATE', 'true', { subscriptionItemId: 'item-1' });
+
+      await flush();
+      expect(connectConfig(client).hostVerifier?.(Buffer.from('host-key-1'))).toBe(true);
+    });
+
+    it('formats OpenSSH-style SHA256 fingerprints', () => {
+      expect(sshHostKeyFingerprint(Buffer.from('x'))).toMatch(/^SHA256:[A-Za-z0-9+/]+$/);
     });
   });
 });

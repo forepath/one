@@ -13,7 +13,7 @@ import {
   usesAppSessionJwt,
 } from '@forepath/identity/frontend';
 
-import { hasValidConsoleSessionJwt } from './auth.guard';
+import { hasValidConsoleSession } from './auth.guard';
 
 /**
  * Guard that prevents authenticated users from accessing the login route.
@@ -21,8 +21,8 @@ import { hasValidConsoleSessionJwt } from './auth.guard';
  *   (unless the previous attempt failed: `?sso_error=…` keeps the login page with a retry button)
  * - 'api-key': redirects to the role home (/) when an API key exists in environment or localStorage
  * - 'mtls': redirects to the role home (/) when a valid client certificate is stored
- * - 'users': redirects to the role home (/) when a valid password-session JWT exists in localStorage
- * - Personal access token JWTs are cleared so the login form remains reachable
+ * - 'users': redirects to the role home (/) with a valid console session (in memory, or refreshed once after a reload)
+ * - Personal access token JWTs do not count as a session, so the login form remains reachable
  * - Otherwise, allows access to login route
  */
 export const loginGuard: CanActivateFn = (route) => {
@@ -36,21 +36,31 @@ export const loginGuard: CanActivateFn = (route) => {
       return true;
     }
 
-    const signedIn = type === 'oidc' ? inject(OidcAuthService).isLoggedIn() : hasValidConsoleSessionJwt();
+    if (type === 'oidc') {
+      const oidcAuthService = inject(OidcAuthService);
 
-    if (signedIn) {
-      return router.createUrlTree(['/']);
+      if (oidcAuthService.isLoggedIn()) {
+        return router.createUrlTree(['/']);
+      }
+
+      if (!route.queryParamMap.get(SSO_ERROR_QUERY_PARAM)) {
+        void oidcAuthService.login(consumePostLoginReturnUrl() ?? undefined);
+      }
+
+      return true;
     }
 
-    if (!route.queryParamMap.get(SSO_ERROR_QUERY_PARAM)) {
-      const returnUrl = consumePostLoginReturnUrl() ?? undefined;
+    return hasValidConsoleSession(environment).then((signedIn) => {
+      if (signedIn) {
+        return router.createUrlTree(['/']);
+      }
 
-      void (type === 'oidc'
-        ? inject(OidcAuthService).login(returnUrl)
-        : startSamlLogin(environment.apiUrl, returnUrl, environment.tenantId));
-    }
+      if (!route.queryParamMap.get(SSO_ERROR_QUERY_PARAM)) {
+        void startSamlLogin(environment.apiUrl, consumePostLoginReturnUrl() ?? undefined, environment.tenantId);
+      }
 
-    return true;
+      return true;
+    });
   }
 
   if (type === 'api-key') {
@@ -70,7 +80,11 @@ export const loginGuard: CanActivateFn = (route) => {
   }
 
   if (usesAppSessionJwt(type)) {
-    return hasValidConsoleSessionJwt() ? router.createUrlTree(['/']) : true;
+    if (isPlatformServer(platformId)) {
+      return true;
+    }
+
+    return hasValidConsoleSession(environment).then((signedIn) => (signedIn ? router.createUrlTree(['/']) : true));
   }
 
   // For other authentication types, allow access to login

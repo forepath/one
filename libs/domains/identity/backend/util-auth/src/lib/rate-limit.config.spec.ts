@@ -106,4 +106,26 @@ describe('getRateLimitConfig', () => {
       expect(config.throttlers[0].limit).toBe(200);
     }
   });
+
+  it('should enable production limits when NODE_ENV is unset', () => {
+    delete process.env.NODE_ENV;
+    delete process.env.JEST_WORKER_ID;
+    delete process.env.RATE_LIMIT_ENABLED;
+    delete process.env.RATE_LIMIT_TTL;
+    delete process.env.RATE_LIMIT_LIMIT;
+
+    const config = getRateLimitConfig();
+
+    expect(isThrottlerConfigObject(config) && config.throttlers[0].limit).toBe(100);
+  });
+
+  it('should enable production limits for unknown NODE_ENV values', () => {
+    process.env.NODE_ENV = 'staging';
+    delete process.env.RATE_LIMIT_ENABLED;
+    delete process.env.RATE_LIMIT_LIMIT;
+
+    const config = getRateLimitConfig();
+
+    expect(isThrottlerConfigObject(config) && config.throttlers[0].limit).toBe(100);
+  });
 });

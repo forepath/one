@@ -34,6 +34,10 @@ export class IdentityAppSessionEntity {
   @Column({ type: 'timestamp', name: 'refreshed_at', nullable: true })
   refreshedAt?: Date | null;
 
+  /** Absolute end of the session (`APP_SESSION_ABSOLUTE_TTL` after the code exchange); refreshes never extend it. */
+  @Column({ type: 'timestamp', name: 'expires_at', nullable: true })
+  expiresAt?: Date | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 }

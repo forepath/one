@@ -272,8 +272,9 @@ Replies use the existing permission reply endpoint (`POST .../permissions/:id/re
   sandboxed isolation, egress) where this matters.
 
 - **Context tickets** are random, bound to one agent and chat session, expire after 2 h without use, and are only
-  accepted together with the agent's **context token** (`HMAC(AGENT_CONTEXT_TOKEN_SECRET | ENCRYPTION_KEY, agent id +
-credential hash)`). Tickets of other agents are indistinguishable from unknown tickets.
+  accepted together with the agent's **context token** (`HMAC(AGENT_CONTEXT_TOKEN_SECRET, agent id +
+credential hash)`). Production managers require a dedicated secret of at least 32 characters (without one the
+  context MCP stays disabled); only development and test runs fall back to `ENCRYPTION_KEY`. Tickets of other agents are indistinguishable from unknown tickets.
 - The context API (`/api/agent-context/*`) bypasses user authentication guards and accepts **only** agent tokens.
 - The controller answers `agentContextRequest` only within the workspace (client) bound to the connection and never
   forwards the event to browsers.

@@ -44,6 +44,7 @@ export async function loadProviderModule(
 
 async function loadBakedInModule(target: ProviderLoadTarget): Promise<Record<string, unknown>> {
   try {
+    // eslint-disable-next-line no-unsanitized/method -- operator-configured provider package, never request data
     const loaded = await import(target.specifier);
 
     return loaded as Record<string, unknown>;
@@ -57,6 +58,7 @@ async function loadBakedInModule(target: ProviderLoadTarget): Promise<Record<str
 
 async function loadPluginPathModule(target: ProviderLoadTarget): Promise<Record<string, unknown>> {
   try {
+    // eslint-disable-next-line no-unsanitized/method -- operator-configured plugin path, never request data
     const loaded = await import(pathToFileURL(target.mainPath).href);
 
     return loaded as Record<string, unknown>;

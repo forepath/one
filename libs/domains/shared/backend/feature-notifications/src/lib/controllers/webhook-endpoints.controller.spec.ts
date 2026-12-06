@@ -1,0 +1,58 @@
+import { ForbiddenException, RequestMethod } from '@nestjs/common';
+import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
+import type { Request } from 'express';
+
+import { createWebhookEndpointsController, WebhookEndpointsController } from './webhook-endpoints.controller';
+
+describe('WebhookEndpointsController rotate-secret', () => {
+  const webhookEndpointService = { rotateSigningSecret: jest.fn() };
+  const options = { assertAdmin: jest.fn() };
+  let controller: WebhookEndpointsController;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    controller = new WebhookEndpointsController(
+      webhookEndpointService as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      options as never,
+    );
+  });
+
+  it('is routed as POST :id/rotate-secret under the webhooks:admin scope', () => {
+    const Configured = createWebhookEndpointsController('admin/billing/webhooks');
+    const handler = WebhookEndpointsController.prototype.rotateSecret;
+
+    expect(Reflect.getMetadata(PATH_METADATA, handler)).toBe(':id/rotate-secret');
+    expect(Reflect.getMetadata(METHOD_METADATA, handler)).toBe(RequestMethod.POST);
+    expect(Reflect.getMetadata('identity.require_scopes', Configured)).toEqual(['webhooks:admin']);
+  });
+
+  it('checks admin access and passes the overlap to the service', async () => {
+    webhookEndpointService.rotateSigningSecret.mockResolvedValue({ id: 'e1', signingSecret: 'new' });
+    const req = {} as Request;
+    const result = await controller.rotateSecret(req, 'e1', { overlapHours: 2 });
+
+    expect(options.assertAdmin).toHaveBeenCalledWith(req);
+    expect(webhookEndpointService.rotateSigningSecret).toHaveBeenCalledWith('e1', 2);
+    expect(result.signingSecret).toBe('new');
+  });
+
+  it('uses the default overlap when no body is sent', async () => {
+    webhookEndpointService.rotateSigningSecret.mockResolvedValue({ id: 'e1', signingSecret: 'new' });
+
+    await controller.rotateSecret({} as Request, 'e1', {});
+
+    expect(webhookEndpointService.rotateSigningSecret).toHaveBeenCalledWith('e1', undefined);
+  });
+
+  it('does not rotate when the caller is not an admin', async () => {
+    options.assertAdmin.mockImplementationOnce(() => {
+      throw new ForbiddenException();
+    });
+
+    await expect(controller.rotateSecret({} as Request, 'e1', {})).rejects.toBeInstanceOf(ForbiddenException);
+    expect(webhookEndpointService.rotateSigningSecret).not.toHaveBeenCalled();
+  });
+});

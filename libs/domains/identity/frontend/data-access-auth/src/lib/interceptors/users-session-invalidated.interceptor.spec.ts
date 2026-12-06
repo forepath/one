@@ -3,17 +3,20 @@ import { Injector, runInInjectionContext } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import {
+  appSession,
   createMockIdentityAuthEnvironment,
   hasMtlsCredential,
   IDENTITY_AUTH_ENVIRONMENT,
   IdentityAuthEnvironment,
+  LEGACY_PENDING_LOGIN_PASSWORD_STORAGE_KEY,
   type MtlsCredential,
   resetMtlsCredentialStateForTests,
   saveMtlsCredential,
+  SESSION_CSRF_STORAGE_KEY,
   USERS_JWT_STORAGE_KEY,
 } from '@forepath/identity/frontend';
 import { Store } from '@ngrx/store';
-import { throwError } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
 import { logout } from '../state/authentication/authentication.actions';
 
@@ -47,6 +50,11 @@ describe('usersSessionInvalidatedInterceptor', () => {
 
     return TestBed.inject(Injector);
   };
+  /** Storage removals other than the session store's one-time cleanup of legacy keys (old JWT, pending password). */
+  const nonLegacyRemovals = (spy: jest.SpyInstance): unknown[] =>
+    spy.mock.calls
+      .map(([key]) => key)
+      .filter((key) => key !== USERS_JWT_STORAGE_KEY && key !== LEGACY_PENDING_LOGIN_PASSWORD_STORAGE_KEY);
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -60,6 +68,105 @@ describe('usersSessionInvalidatedInterceptor', () => {
   afterEach(() => {
     removeItemSpy.mockRestore();
     resetUsersSessionInvalidationStateForTests();
+    appSession.resetForTests();
+    jest.restoreAllMocks();
+  });
+
+  describe('users / saml session refresh', () => {
+    const env = () => createMockIdentityAuthEnvironment({ authentication: { type: 'users' } });
+    const unauthorized = () =>
+      new HttpErrorResponse({ status: 401, url: 'http://localhost:3100/api/clients', error: { statusCode: 401 } });
+    const authorizedRequest = () =>
+      new HttpRequest('GET', 'http://localhost:3100/api/clients').clone({
+        setHeaders: { Authorization: 'Bearer expired' },
+      });
+
+    it('refreshes once and retries a rejected request with the new access token', (done) => {
+      const injector = setupInjector(env());
+      const refresh = jest.spyOn(appSession, 'refreshAfterRejection').mockResolvedValue('fresh');
+
+      mockNext.mockReturnValueOnce(throwError(unauthorized)).mockReturnValueOnce(of({ type: 0 }));
+
+      runInInjectionContext(injector, () =>
+        usersSessionInvalidatedInterceptor(authorizedRequest(), mockNext),
+      ).subscribe({
+        next: () => {
+          expect(refresh).toHaveBeenCalledWith('expired');
+          expect(mockNext).toHaveBeenCalledTimes(2);
+          expect((mockNext.mock.calls[1][0] as HttpRequest<unknown>).headers.get('Authorization')).toBe('Bearer fresh');
+          expect(storeDispatch).not.toHaveBeenCalled();
+          done();
+        },
+      });
+    });
+
+    it('ends the session when the retried request is rejected again', (done) => {
+      const injector = setupInjector(env());
+      const refresh = jest.spyOn(appSession, 'refreshAfterRejection').mockResolvedValue('fresh');
+      const end = jest.spyOn(appSession, 'end');
+
+      mockNext.mockReturnValue(throwError(unauthorized));
+
+      runInInjectionContext(injector, () =>
+        usersSessionInvalidatedInterceptor(authorizedRequest(), mockNext),
+      ).subscribe({
+        error: () => {
+          expect(refresh).toHaveBeenCalledTimes(1);
+          expect(mockNext).toHaveBeenCalledTimes(2);
+          expect(end).toHaveBeenCalled();
+          expect(storeDispatch).toHaveBeenCalledWith(logout({}));
+          expect(routerNavigate).toHaveBeenCalledWith(['/login']);
+          done();
+        },
+      });
+    });
+
+    it('ends the session without a retry when the refresh fails (SESSION_REFRESH_INVALID)', (done) => {
+      const injector = setupInjector(env());
+
+      jest.spyOn(appSession, 'refreshAfterRejection').mockResolvedValue(null);
+      mockNext.mockReturnValue(throwError(unauthorized));
+
+      runInInjectionContext(injector, () =>
+        usersSessionInvalidatedInterceptor(authorizedRequest(), mockNext),
+      ).subscribe({
+        error: () => {
+          expect(mockNext).toHaveBeenCalledTimes(1);
+          expect(storeDispatch).toHaveBeenCalledWith(logout({}));
+          done();
+        },
+      });
+    });
+
+    it.each(['STEP_UP_REQUIRED', 'STEP_UP_2FA_REQUIRED', 'STEP_UP_2FA_INVALID'])(
+      'does not refresh or log out on %s',
+      (stepUpCode, done: jest.DoneCallback) => {
+        const injector = setupInjector(env());
+        const refresh = jest.spyOn(appSession, 'refreshAfterRejection');
+
+        mockNext.mockReturnValue(
+          throwError(
+            () =>
+              new HttpErrorResponse({
+                status: 401,
+                url: 'http://localhost:3100/api/auth/tokens',
+                error: { code: stepUpCode, statusCode: 401 },
+              }),
+          ),
+        );
+
+        const req = new HttpRequest('POST', 'http://localhost:3100/api/auth/tokens', {});
+
+        runInInjectionContext(injector, () => usersSessionInvalidatedInterceptor(req, mockNext)).subscribe({
+          error: (error: HttpErrorResponse) => {
+            expect(error.status).toBe(401);
+            expect(refresh).not.toHaveBeenCalled();
+            expect(storeDispatch).not.toHaveBeenCalled();
+            done();
+          },
+        });
+      },
+    );
   });
 
   it('dispatches logout, clears JWT, and navigates on locked-account 401 for users mode', (done) => {
@@ -86,7 +193,7 @@ describe('usersSessionInvalidatedInterceptor', () => {
 
     runInInjectionContext(injector, () => usersSessionInvalidatedInterceptor(req, mockNext)).subscribe({
       error: () => {
-        expect(removeItemSpy).toHaveBeenCalledWith(USERS_JWT_STORAGE_KEY);
+        expect(removeItemSpy).toHaveBeenCalledWith(SESSION_CSRF_STORAGE_KEY);
         expect(storeDispatch).toHaveBeenCalledWith(logout({}));
         expect(routerNavigate).toHaveBeenCalledWith(['/login']);
         done();
@@ -115,7 +222,7 @@ describe('usersSessionInvalidatedInterceptor', () => {
 
     runInInjectionContext(injector, () => usersSessionInvalidatedInterceptor(req, mockNext)).subscribe({
       error: () => {
-        expect(removeItemSpy).toHaveBeenCalledWith(USERS_JWT_STORAGE_KEY);
+        expect(removeItemSpy).toHaveBeenCalledWith(SESSION_CSRF_STORAGE_KEY);
         expect(storeDispatch).toHaveBeenCalledWith(logout({}));
         expect(routerNavigate).toHaveBeenCalledWith(['/login']);
         done();
@@ -144,7 +251,7 @@ describe('usersSessionInvalidatedInterceptor', () => {
 
     runInInjectionContext(injector, () => usersSessionInvalidatedInterceptor(req, mockNext)).subscribe({
       error: () => {
-        expect(removeItemSpy).toHaveBeenCalledWith(USERS_JWT_STORAGE_KEY);
+        expect(removeItemSpy).toHaveBeenCalledWith(SESSION_CSRF_STORAGE_KEY);
         expect(storeDispatch).toHaveBeenCalledWith(logout({}));
         expect(routerNavigate).toHaveBeenCalledWith(['/login']);
         done();
@@ -173,7 +280,7 @@ describe('usersSessionInvalidatedInterceptor', () => {
 
     runInInjectionContext(injector, () => usersSessionInvalidatedInterceptor(req, mockNext)).subscribe({
       error: () => {
-        expect(removeItemSpy).not.toHaveBeenCalled();
+        expect(nonLegacyRemovals(removeItemSpy)).toEqual([]);
         expect(storeDispatch).not.toHaveBeenCalled();
         expect(routerNavigate).not.toHaveBeenCalled();
         done();
@@ -202,7 +309,7 @@ describe('usersSessionInvalidatedInterceptor', () => {
 
     runInInjectionContext(injector, () => usersSessionInvalidatedInterceptor(req, mockNext)).subscribe({
       error: () => {
-        expect(removeItemSpy).not.toHaveBeenCalled();
+        expect(nonLegacyRemovals(removeItemSpy)).toEqual([]);
         expect(storeDispatch).not.toHaveBeenCalled();
         expect(routerNavigate).not.toHaveBeenCalled();
         done();
@@ -232,7 +339,7 @@ describe('usersSessionInvalidatedInterceptor', () => {
     runInInjectionContext(injector, () => usersSessionInvalidatedInterceptor(req, mockNext)).subscribe({
       error: () => {
         expect(removeItemSpy).toHaveBeenCalledWith(API_KEY_STORAGE_KEY);
-        expect(removeItemSpy).not.toHaveBeenCalledWith(USERS_JWT_STORAGE_KEY);
+        expect(removeItemSpy).not.toHaveBeenCalledWith(SESSION_CSRF_STORAGE_KEY);
         expect(storeDispatch).toHaveBeenCalledWith(logout({}));
         expect(routerNavigate).toHaveBeenCalledWith(['/login']);
         done();
@@ -331,7 +438,7 @@ describe('usersSessionInvalidatedInterceptor', () => {
 
     runInInjectionContext(injector, () => usersSessionInvalidatedInterceptor(req, mockNext)).subscribe({
       error: () => {
-        expect(removeItemSpy).not.toHaveBeenCalledWith(USERS_JWT_STORAGE_KEY);
+        expect(removeItemSpy).not.toHaveBeenCalledWith(SESSION_CSRF_STORAGE_KEY);
         expect(storeDispatch).toHaveBeenCalledWith(logout({}));
         expect(routerNavigate).not.toHaveBeenCalled();
         done();
@@ -363,7 +470,7 @@ describe('usersSessionInvalidatedInterceptor', () => {
 
     runInInjectionContext(injector, () => usersSessionInvalidatedInterceptor(req, mockNext)).subscribe({
       error: () => {
-        expect(removeItemSpy).toHaveBeenCalledWith(USERS_JWT_STORAGE_KEY);
+        expect(removeItemSpy).toHaveBeenCalledWith(SESSION_CSRF_STORAGE_KEY);
         expect(storeDispatch).toHaveBeenCalledWith(logout({}));
         expect(routerNavigate).toHaveBeenCalledWith(['/login']);
         done();
@@ -392,7 +499,7 @@ describe('usersSessionInvalidatedInterceptor', () => {
 
     runInInjectionContext(injector, () => usersSessionInvalidatedInterceptor(req, mockNext)).subscribe({
       error: () => {
-        expect(removeItemSpy).not.toHaveBeenCalled();
+        expect(nonLegacyRemovals(removeItemSpy)).toEqual([]);
         expect(storeDispatch).not.toHaveBeenCalled();
         expect(routerNavigate).not.toHaveBeenCalled();
         done();
@@ -421,7 +528,7 @@ describe('usersSessionInvalidatedInterceptor', () => {
 
     runInInjectionContext(injector, () => usersSessionInvalidatedInterceptor(req, mockNext)).subscribe({
       error: () => {
-        expect(removeItemSpy).not.toHaveBeenCalled();
+        expect(nonLegacyRemovals(removeItemSpy)).toEqual([]);
         expect(storeDispatch).not.toHaveBeenCalled();
         expect(routerNavigate).not.toHaveBeenCalled();
         done();
@@ -450,7 +557,7 @@ describe('usersSessionInvalidatedInterceptor', () => {
 
     runInInjectionContext(injector, () => usersSessionInvalidatedInterceptor(req, mockNext)).subscribe({
       error: () => {
-        expect(removeItemSpy).toHaveBeenCalledWith(USERS_JWT_STORAGE_KEY);
+        expect(removeItemSpy).toHaveBeenCalledWith(SESSION_CSRF_STORAGE_KEY);
         expect(storeDispatch).not.toHaveBeenCalled();
         expect(routerNavigate).toHaveBeenCalledWith(['/login']);
         done();

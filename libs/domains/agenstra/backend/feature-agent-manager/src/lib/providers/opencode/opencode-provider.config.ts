@@ -8,6 +8,9 @@ export const OPENCODE_PTY_DIRECTORY_DEFAULT = '/app';
 export const OPENCODE_PTY_CONNECT_TOKEN_HEADER = 'x-opencode-ticket';
 export const OPENCODE_PTY_CONNECT_TOKEN_HEADER_VALUE = '1';
 
+/** Timeout of single (non-streaming) HTTP requests from the manager to an OpenCode server. */
+export const OPENCODE_HTTP_REQUEST_TIMEOUT_MS = 30_000;
+
 /**
  * Baseline OpenCode config applied to every worker unless a higher layer overrides it.
  * Intentionally empty — OpenCode's own defaults (e.g. `ask` for `external_directory`) apply.

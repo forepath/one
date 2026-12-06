@@ -1,4 +1,6 @@
-import { IsEmail, IsNotEmpty, IsString, Matches, MinLength } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+
+import { PASSWORD_MAX_LENGTH } from './change-password.dto';
 
 export class ResetPasswordDto {
   @IsEmail()
@@ -13,5 +15,6 @@ export class ResetPasswordDto {
   @IsString()
   @IsNotEmpty()
   @MinLength(8, { message: 'Password must be at least 8 characters long' })
+  @MaxLength(PASSWORD_MAX_LENGTH)
   newPassword!: string;
 }

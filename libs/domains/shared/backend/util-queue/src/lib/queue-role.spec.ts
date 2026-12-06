@@ -36,6 +36,7 @@ describe('queue-role', () => {
 
   it('parseQueueRole throws for unknown values in production', () => {
     expect(() => parseQueueRole('invalid', { NODE_ENV: 'production' })).toThrow('Invalid QUEUE_ROLE');
+    expect(() => parseQueueRole('invalid', {})).toThrow('Invalid QUEUE_ROLE');
   });
 
   it('role capabilities', () => {

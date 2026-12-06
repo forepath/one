@@ -5,8 +5,8 @@ import { IoAdapter } from '@nestjs/platform-socket.io';
 import type { Server, ServerOptions, Socket } from 'socket.io';
 
 import { runWithCorrelationId } from './correlation-id.storage';
+import { normalizeIncomingCorrelationId } from './correlation-id.validation';
 
-const MAX_INCOMING_ID_LENGTH = 128;
 const CORRELATION_ID_HEADER = 'x-correlation-id';
 const REQUEST_ID_HEADER = 'x-request-id';
 
@@ -20,13 +20,8 @@ export function readIncomingCorrelationIdFromHeaders(headers: Record<string, unk
   const raw =
     (typeof a === 'string' ? a : Array.isArray(a) ? a[0] : undefined) ??
     (typeof b === 'string' ? b : Array.isArray(b) ? b[0] : undefined);
-  const trimmed = raw?.trim();
 
-  if (!trimmed) {
-    return undefined;
-  }
-
-  return trimmed.length > MAX_INCOMING_ID_LENGTH ? trimmed.slice(0, MAX_INCOMING_ID_LENGTH) : trimmed;
+  return normalizeIncomingCorrelationId(raw);
 }
 
 export function getOrInitSocketCorrelationId(socket: Socket): string {

@@ -34,11 +34,26 @@ export function deploymentAuditEntityRoute(row: {
   return null;
 }
 
+/**
+ * Text parts of an audit cell: `source`, an arrow icon and `target` (or `target` alone), optionally followed by a
+ * `kind` badge. The template renders every part as text; names are never interpolated into HTML.
+ */
+export interface AuditDisplayParts {
+  source?: string;
+  target: string;
+  kind?: string;
+}
+
 /** Workspace (→ environment for runs of an environment) the deployment entity belongs to; null when unknown. */
-export function deploymentAuditEntityContext(row: { clientName?: string; agentName?: string }): string | null {
+export function deploymentAuditEntityContext(row: {
+  clientName?: string;
+  agentName?: string;
+}): AuditDisplayParts | null {
   if (row.clientName && row.agentName) {
-    return `${row.clientName} <i class="bi bi-arrow-right"></i> ${row.agentName}`;
+    return { source: row.clientName, target: row.agentName };
   }
 
-  return row.clientName ?? row.agentName ?? null;
+  const name = row.clientName ?? row.agentName;
+
+  return name ? { target: name } : null;
 }

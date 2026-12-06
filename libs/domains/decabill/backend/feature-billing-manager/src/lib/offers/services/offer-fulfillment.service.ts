@@ -174,7 +174,7 @@ export class OfferFulfillmentService {
           autoBackorder: line.autoBackorder,
           promotionCode: line.promotionCode ?? undefined,
         },
-        { throwOnUnavailable: !line.autoBackorder, lineDescription: line.description },
+        { throwOnUnavailable: !line.autoBackorder, lineDescription: line.description, allowInactivePlan: true },
       );
       const currency = normalizeCurrency(offer.currency);
       // Non-EUR offers: the subscription bills the accepted offer line price in the offer currency (EUR subscriptions

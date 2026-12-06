@@ -22,7 +22,7 @@ export type SubscriptionStatus =
   | 'pending_instant_cancel'
   | 'canceled';
 
-export type BackorderStatus = 'pending' | 'retrying' | 'fulfilled' | 'cancelled' | 'failed';
+export type BackorderStatus = 'pending' | 'retrying' | 'fulfilling' | 'fulfilled' | 'cancelled' | 'failed';
 
 export type UserRole = 'user' | 'manager' | 'admin';
 

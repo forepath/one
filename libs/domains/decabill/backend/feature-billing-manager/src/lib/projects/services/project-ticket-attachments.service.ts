@@ -26,7 +26,8 @@ export type UploadedProjectTicketAttachment = {
   mimetype?: string;
 };
 
-const MAX_ATTACHMENT_BYTES = Number.parseInt(
+/** Largest ticket attachment (`DECABILL_TICKET_ATTACHMENT_MAX_BYTES`, default 25 MiB); also the upload limit. */
+export const MAX_ATTACHMENT_BYTES = Number.parseInt(
   process.env.DECABILL_TICKET_ATTACHMENT_MAX_BYTES || `${25 * 1024 * 1024}`,
   10,
 );

@@ -82,9 +82,16 @@ import {
 
 import { OpenCodeClientFactory } from './opencode-client.factory';
 import { watchOpencodeGlobalDisposed } from './opencode-global-reload';
+import { OPENCODE_HTTP_REQUEST_TIMEOUT_MS } from './opencode-provider.config';
 import type { OpenCodeAgentInfo } from './opencode-sdk.types';
 
 const NETWORK_CA_CERT_RELATIVE_PATH = '.agenstra/extra-ca.pem';
+/** POSIX env names only: config-declared names become Docker `NAME=value` entries and plain object keys. */
+const CONTAINER_ENV_NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/;
+
+function isContainerEnvName(name: string): boolean {
+  return CONTAINER_ENV_NAME_PATTERN.test(name) && name !== '__proto__';
+}
 
 interface GlobalConfigPatchResult {
   ok: boolean;
@@ -766,24 +773,20 @@ mv -fT -- "$tmp" ${JSON.stringify(filePath)}`,
       NODE_EXTRA_CA_CERTS: undefined,
     };
 
-    for (const key of providerEnv.managedKeys) {
-      desiredEnv[key] = undefined;
+    for (const key of [...providerEnv.managedKeys, ...mcpEnv.managedKeys]) {
+      if (isContainerEnvName(key)) {
+        desiredEnv[key] = undefined;
+      }
     }
 
-    for (const key of mcpEnv.managedKeys) {
-      desiredEnv[key] = undefined;
-    }
-
-    for (const [key, value] of Object.entries(network)) {
-      desiredEnv[key] = value;
-    }
-
-    for (const [key, value] of Object.entries(providerEnv.values)) {
-      desiredEnv[key] = value;
-    }
-
-    for (const [key, value] of Object.entries(mcpEnv.values)) {
-      desiredEnv[key] = value;
+    for (const [key, value] of [
+      ...Object.entries(network),
+      ...Object.entries(providerEnv.values),
+      ...Object.entries(mcpEnv.values),
+    ]) {
+      if (isContainerEnvName(key)) {
+        desiredEnv[key] = value;
+      }
     }
 
     // While an egress guard enforces, every proxy variable points at the guard's explicit proxy
@@ -801,9 +804,11 @@ mv -fT -- "$tmp" ${JSON.stringify(filePath)}`,
         const base64Content = Buffer.from(pem, 'utf-8').toString('base64');
 
         await this.dockerService.sendCommandToContainer(containerId, `mkdir -p ${escapeForShell(certDir)}`);
+        // PEM travels on stdin, never in argv (process listings, exec logs).
         await this.dockerService.sendCommandToContainer(
           containerId,
-          `echo ${escapeForShell(base64Content)} | base64 -d > ${escapeForShell(certPath)}`,
+          ['sh', '-c', `base64 -d > ${escapeForShell(certPath)}`],
+          base64Content,
         );
         desiredEnv.NODE_EXTRA_CA_CERTS = certPath;
       } catch (error: unknown) {
@@ -920,6 +925,7 @@ mv -fT -- "$tmp" ${JSON.stringify(filePath)}`,
     const { baseUrl, authorization } = await this.clientFactory.resolveConnection(agentId, agent.containerId);
     const response = await fetch(`${baseUrl.replace(/\/$/, '')}/command`, {
       method: 'GET',
+      signal: AbortSignal.timeout(OPENCODE_HTTP_REQUEST_TIMEOUT_MS),
       headers: { Authorization: authorization, Accept: 'application/json' },
     });
 
@@ -1035,7 +1041,8 @@ mv -fT -- "$tmp" ${JSON.stringify(filePath)}`,
     const mcpRaw = current?.['mcp'];
     const mcp =
       mcpRaw && typeof mcpRaw === 'object' && !Array.isArray(mcpRaw) ? { ...(mcpRaw as Record<string, unknown>) } : {};
-    const existing = mcp[name];
+    // Own keys only: `name` comes from the URL, and inherited keys (`__proto__`, `constructor`) are no MCP servers.
+    const existing = Object.hasOwn(mcp, name) ? mcp[name] : undefined;
 
     if (!existing || typeof existing !== 'object' || Array.isArray(existing)) {
       throw new BadRequestException(`MCP server '${name}' is not present in the OpenCode worker config`);
@@ -1050,11 +1057,11 @@ mv -fT -- "$tmp" ${JSON.stringify(filePath)}`,
 
     oauth['redirectUri'] = redirectUri;
     entry['oauth'] = oauth;
-    mcp[name] = entry;
-
+    // `name` comes from the URL: rebuild the map from own entries instead of assigning a computed property.
+    const nextMcp = Object.fromEntries([...Object.entries(mcp).filter(([key]) => key !== name), [name, entry]]);
     // Waits for OpenCode's instance reload: `POST /mcp/{name}/auth` must not reach the old instance, which still has
     // the default redirect URI (127.0.0.1:19876) and is being disposed.
-    const patched = await this.patchGlobalConfig(agentId, containerId, { mcp }, current);
+    const patched = await this.patchGlobalConfig(agentId, containerId, { mcp: nextMcp }, current);
 
     if (!patched.ok) {
       throw new BadRequestException(
@@ -1138,6 +1145,7 @@ mv -fT -- "$tmp" ${JSON.stringify(filePath)}`,
     try {
       const response = await fetch(`${baseUrl.replace(/\/$/, '')}/global/config`, {
         method: 'PATCH',
+        signal: AbortSignal.timeout(OPENCODE_HTTP_REQUEST_TIMEOUT_MS),
         headers: {
           Authorization: authorization,
           Accept: 'application/json',
@@ -1209,6 +1217,7 @@ mv -fT -- "$tmp" ${JSON.stringify(filePath)}`,
     const response = await fetch(`${baseUrl.replace(/\/$/, '')}${path}`, {
       ...init,
       headers,
+      signal: init.signal ?? AbortSignal.timeout(OPENCODE_HTTP_REQUEST_TIMEOUT_MS),
     });
 
     if (!response.ok) {

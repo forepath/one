@@ -2,6 +2,7 @@ import { createAction, props } from '@ngrx/store';
 
 import type {
   CreateWebhookEndpointDto,
+  RotateWebhookSigningSecretDto,
   UpdateWebhookEndpointDto,
   WebhookDeliveryResponseDto,
   WebhookEndpointResponseDto,
@@ -71,6 +72,23 @@ export const testAdminWebhookSuccess = createAction(
 export const testAdminWebhookFailure = createAction('[Admin Webhooks] Test Failure', props<{ error: string }>());
 
 export const clearAdminWebhookTestResult = createAction('[Admin Webhooks] Clear Test Result');
+
+export const rotateAdminWebhookSigningSecret = createAction(
+  '[Admin Webhooks] Rotate Signing Secret',
+  props<{ id: string; dto: RotateWebhookSigningSecretDto }>(),
+);
+
+export const rotateAdminWebhookSigningSecretSuccess = createAction(
+  '[Admin Webhooks] Rotate Signing Secret Success',
+  props<{ endpoint: WebhookEndpointResponseDto }>(),
+);
+
+export const rotateAdminWebhookSigningSecretFailure = createAction(
+  '[Admin Webhooks] Rotate Signing Secret Failure',
+  props<{ error: string }>(),
+);
+
+export const clearAdminWebhookRotatedSigningSecret = createAction('[Admin Webhooks] Clear Rotated Signing Secret');
 
 export const loadAdminWebhookDeliveries = createAction('[Admin Webhooks] Load Deliveries', props<{ id: string }>());
 

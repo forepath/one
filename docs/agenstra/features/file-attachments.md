@@ -17,3 +17,5 @@ When a chat prompt references tickets or pages, their attachments are resolved d
 ## Security
 
 All upload, list, and download operations resolve the owning workspace before file access. Downloads require the attachment metadata row and workspace access, so raw storage keys are not exposed as authorization credentials.
+
+Uploads accept one file of at most `AGENSTRA_ATTACHMENT_MAX_BYTES` (default 25 MiB). The limit is enforced while the multipart body is parsed, so larger uploads are aborted with **413** before they are buffered or any access check runs. Uploads are rate limited to 30 requests per minute per client IP (**429** beyond that).

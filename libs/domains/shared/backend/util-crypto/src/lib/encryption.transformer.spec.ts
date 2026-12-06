@@ -1,3 +1,5 @@
+import { Logger } from '@nestjs/common';
+
 import {
   assertProductionEncryptionKeyOrExit,
   createAes256GcmTransformer,
@@ -18,13 +20,33 @@ describe('assertProductionEncryptionKeyOrExit', () => {
     exitSpy.mockRestore();
   });
 
-  it('does nothing when NODE_ENV is not production', () => {
+  it('does nothing when NODE_ENV is development', () => {
     process.env.NODE_ENV = 'development';
     process.env.ENCRYPTION_KEY = '';
 
     assertProductionEncryptionKeyOrExit();
 
     expect(exitSpy).not.toHaveBeenCalled();
+  });
+
+  it('treats an unset NODE_ENV as production', () => {
+    delete process.env.NODE_ENV;
+    delete process.env.JEST_WORKER_ID;
+    process.env.ENCRYPTION_KEY = '';
+
+    assertProductionEncryptionKeyOrExit();
+
+    expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+
+  it('treats an unknown NODE_ENV (staging) as production', () => {
+    process.env.NODE_ENV = 'staging';
+    delete process.env.JEST_WORKER_ID;
+    delete process.env.ENCRYPTION_KEY;
+
+    assertProductionEncryptionKeyOrExit();
+
+    expect(exitSpy).toHaveBeenCalledWith(1);
   });
 
   it('exits when NODE_ENV is production and ENCRYPTION_KEY is missing', () => {
@@ -126,6 +148,51 @@ describe('createAes256GcmTransformer (AES-256-GCM)', () => {
     process.env.ENCRYPTION_KEY = Buffer.from('short-key').toString('base64'); // not 32 bytes
     expect(() => createAes256GcmTransformer()).toThrow('ENCRYPTION_KEY must decode to 32 bytes (AES-256).');
   });
+
+  it('refuses the development fallback key outside development / test (on first use)', () => {
+    process.env.NODE_ENV = 'production';
+    const transformer = createAes256GcmTransformer();
+
+    expect(() => transformer.to('secret')).toThrow(/ENCRYPTION_KEY is not set/);
+
+    delete process.env.NODE_ENV;
+    delete process.env.JEST_WORKER_ID;
+
+    expect(() => transformer.to('secret')).toThrow(/ENCRYPTION_KEY is not set/);
+  });
+
+  it('uses the development fallback key when NODE_ENV is development', () => {
+    process.env.NODE_ENV = 'development';
+    const transformer = createAes256GcmTransformer();
+    const stored = transformer.to('secret') as string;
+
+    expect(transformer.from(stored)).toBe('secret');
+  });
+
+  it('treats colon-separated plaintext that is not iv:tag:data as legacy and warns once', () => {
+    const warnSpy = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+
+    try {
+      const transformer = createAes256GcmTransformer({ label: 'entity.url' });
+
+      expect(transformer.from('https://example.com:8080')).toBe('https://example.com:8080');
+      expect(transformer.from('a:b')).toBe('a:b');
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+      expect(warnSpy.mock.calls[0][0]).toContain('entity.url');
+      expect(warnSpy.mock.calls[0][0]).not.toContain('example.com');
+    } finally {
+      warnSpy.mockRestore();
+    }
+  });
+
+  it('throws when well-formed ciphertext fails authentication', () => {
+    process.env.ENCRYPTION_KEY = Buffer.alloc(32, 0x22).toString('base64');
+    const stored = createAes256GcmTransformer().to('secret') as string;
+
+    process.env.ENCRYPTION_KEY = Buffer.alloc(32, 0x33).toString('base64');
+
+    expect(() => createAes256GcmTransformer().from(stored)).toThrow();
+  });
 });
 
 describe('createJsonAes256GcmTransformer', () => {
@@ -162,15 +229,49 @@ describe('createJsonAes256GcmTransformer', () => {
     expect(transformer.from(undefined)).toEqual({});
   });
 
-  it('should return {} when ciphertext cannot be authenticated', () => {
-    process.env.ENCRYPTION_KEY = Buffer.alloc(32, 0x22).toString('base64');
-    const writer = createJsonAes256GcmTransformer();
-    const stored = writer.to({ erpId: 'ERP-1' }) as string;
+  it('throws (instead of returning {}) when ciphertext cannot be authenticated', () => {
+    const errorSpy = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
 
-    process.env.ENCRYPTION_KEY = Buffer.alloc(32, 0x33).toString('base64');
-    const reader = createJsonAes256GcmTransformer();
+    try {
+      process.env.ENCRYPTION_KEY = Buffer.alloc(32, 0x22).toString('base64');
+      const writer = createJsonAes256GcmTransformer({ label: 'customer.erpData' });
+      const stored = writer.to({ erpId: 'ERP-1' }) as string;
 
-    expect(reader.from(stored)).toEqual({});
+      process.env.ENCRYPTION_KEY = Buffer.alloc(32, 0x33).toString('base64');
+      const reader = createJsonAes256GcmTransformer({ label: 'customer.erpData' });
+
+      expect(() => reader.from(stored)).toThrow('customer.erpData: stored value cannot be decrypted');
+      expect(errorSpy).toHaveBeenCalled();
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  it('accepts legacy plaintext JSON and warns', () => {
+    const warnSpy = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+
+    try {
+      const transformer = createJsonAes256GcmTransformer();
+
+      expect(transformer.from('{"a":"b","c":"d"}')).toEqual({ a: 'b', c: 'd' });
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      warnSpy.mockRestore();
+    }
+  });
+
+  it('throws when the stored value is not JSON', () => {
+    const errorSpy = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    const warnSpy = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+
+    try {
+      const transformer = createJsonAes256GcmTransformer();
+
+      expect(() => transformer.from('not json')).toThrow('stored value is not valid JSON');
+    } finally {
+      errorSpy.mockRestore();
+      warnSpy.mockRestore();
+    }
   });
 
   it('should return null from to() for null/undefined input', () => {

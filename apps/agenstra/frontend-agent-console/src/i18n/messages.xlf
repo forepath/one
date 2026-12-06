@@ -9950,6 +9950,2089 @@
       <trans-unit id="featureContainer-navGroupSystem" datatype="html">
         <source>System</source>
         </trans-unit>
+      <trans-unit id="featureChat-sharedManagerWarning" datatype="html">
+        <source> This workspace's agent manager also hosts other workspaces. Environments on one agent manager can read the files of every environment it hosts, across workspaces. Use a separate agent manager for each trust domain. </source>
+        </trans-unit>
+      <trans-unit id="featureChat-updateWorkspaceCredentialsRequired" datatype="html">
+        <source> The endpoint, authentication type or OIDC issuer changed. Enter the credentials again; stored credentials are never sent to a new endpoint. </source>
+        </trans-unit>
+      <trans-unit id="featureTokenManager-stepUpRequired" datatype="html">
+        <source> For security reasons, sign in again before creating a token. </source>
+        </trans-unit>
+      <trans-unit id="featureTokenManager-signInAgain" datatype="html">
+        <source>Sign in again</source>
+        </trans-unit>
+      <trans-unit id="featureTokenManager-currentPasswordLabel" datatype="html">
+        <source>Current password</source>
+        </trans-unit>
+      <trans-unit id="featureTokenManager-currentPasswordHint" datatype="html">
+        <source> Confirm with your password to create a token. </source>
+        </trans-unit>
+      <trans-unit id="featureTokenManager-codeLabel" datatype="html">
+        <source>Verification code</source>
+        </trans-unit>
+      <trans-unit id="featureTokenManager-codeHint" datatype="html">
+        <source> Your current two-factor authentication code. </source>
+        </trans-unit>
+      <trans-unit id="featureTokenManager-emailCodeHint" datatype="html">
+        <source> Leave empty and submit to receive a code by email, then enter it here. </source>
+      </trans-unit>
+      <trans-unit id="featureTokenManager-editCurrentPasswordHint" datatype="html">
+        <source> Confirm with your password to add scopes to this token. </source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-client-created-label" datatype="html">
+        <source>Workspace created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-client-created-description" datatype="html">
+        <source>A workspace was registered.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-client-updated-label" datatype="html">
+        <source>Workspace updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-client-updated-description" datatype="html">
+        <source>The name, description or connection settings of a workspace were changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-client-deleted-label" datatype="html">
+        <source>Workspace deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-client-deleted-description" datatype="html">
+        <source>A workspace was removed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-client-deprovision_failed-label" datatype="html">
+        <source>Workspace deprovisioning failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-client-deprovision_failed-description" datatype="html">
+        <source>The provisioned server of a deleted workspace could not be removed at its provider.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-ticket-created-label" datatype="html">
+        <source>Ticket created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-ticket-created-description" datatype="html">
+        <source>A ticket was created in a workspace.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-ticket-updated-label" datatype="html">
+        <source>Ticket updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-ticket-updated-description" datatype="html">
+        <source>A ticket was changed, for example its status, priority or content, or it moved to another workspace.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-ticket-deleted-label" datatype="html">
+        <source>Ticket deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-ticket-deleted-description" datatype="html">
+        <source>A ticket was deleted from a workspace.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-ticket-comment-created-label" datatype="html">
+        <source>Ticket comment created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-ticket-comment-created-description" datatype="html">
+        <source>A comment was added to a ticket.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-deployment_workflow-created-label" datatype="html">
+        <source>Deployment workflow created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-deployment_workflow-created-description" datatype="html">
+        <source>A deployment workflow was added to a workspace.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-deployment_workflow-updated-label" datatype="html">
+        <source>Deployment workflow updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-deployment_workflow-updated-description" datatype="html">
+        <source>A deployment workflow was changed, for example proposed by an agent or approved.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-deployment_workflow-deleted-label" datatype="html">
+        <source>Deployment workflow deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-deployment_workflow-deleted-description" datatype="html">
+        <source>A deployment workflow was removed from a workspace.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-deployment_run-created-label" datatype="html">
+        <source>Deployment run started</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-deployment_run-created-description" datatype="html">
+        <source>A deployment run was triggered from the console or by an agent.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-deployment_run-completed-label" datatype="html">
+        <source>Deployment run completed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-deployment_run-completed-description" datatype="html">
+        <source>A recorded deployment run finished; the outcome is in its status.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent_task-created-label" datatype="html">
+        <source>Agent task created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent_task-created-description" datatype="html">
+        <source>A scheduled agent task was created.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent_task-updated-label" datatype="html">
+        <source>Agent task updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent_task-updated-description" datatype="html">
+        <source>A scheduled agent task was changed or approved.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent_task-deleted-label" datatype="html">
+        <source>Agent task deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent_task-deleted-description" datatype="html">
+        <source>A scheduled agent task was deleted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent_task_run-created-label" datatype="html">
+        <source>Agent task run started</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent_task_run-created-description" datatype="html">
+        <source>A run of a scheduled agent task started.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent_task_run-completed-label" datatype="html">
+        <source>Agent task run completed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent_task_run-completed-description" datatype="html">
+        <source>A run of a scheduled agent task ended; the outcome is in its status.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent_handoff-created-label" datatype="html">
+        <source>Agent handoff created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent_handoff-created-description" datatype="html">
+        <source>An agent handed work over to another agent.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent_handoff-completed-label" datatype="html">
+        <source>Agent handoff completed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent_handoff-completed-description" datatype="html">
+        <source>The target agent of a handoff answered or the handoff failed; the outcome is in its status.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent_handoff-delivery_failed-label" datatype="html">
+        <source>Agent handoff delivery failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent_handoff-delivery_failed-description" datatype="html">
+        <source>The response of a handoff could not be delivered back to the requesting agent.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-ticket_automation_run-created-label" datatype="html">
+        <source>Ticket automation run started</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-ticket_automation_run-created-description" datatype="html">
+        <source>An autonomous agent run on a ticket started.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-ticket_automation_run-completed-label" datatype="html">
+        <source>Ticket automation run completed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-ticket_automation_run-completed-description" datatype="html">
+        <source>An autonomous agent run on a ticket ended; the outcome is in its status.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-attachment-created-label" datatype="html">
+        <source>Attachment added</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-attachment-created-description" datatype="html">
+        <source>A file was attached to a ticket or chat.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-attachment-deleted-label" datatype="html">
+        <source>Attachment removed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-attachment-deleted-description" datatype="html">
+        <source>An attachment was removed from a ticket or chat.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-knowledge_node-created-label" datatype="html">
+        <source>Knowledge page created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-knowledge_node-created-description" datatype="html">
+        <source>A knowledge page or folder was created in a workspace.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-knowledge_node-updated-label" datatype="html">
+        <source>Knowledge page updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-knowledge_node-updated-description" datatype="html">
+        <source>A knowledge page or folder was changed or moved.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-knowledge_node-deleted-label" datatype="html">
+        <source>Knowledge page deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-knowledge_node-deleted-description" datatype="html">
+        <source>A knowledge page or folder was deleted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-knowledge_relation-created-label" datatype="html">
+        <source>Knowledge relation created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-knowledge_relation-created-description" datatype="html">
+        <source>A knowledge page or ticket was linked to a page, folder or ticket.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-knowledge_relation-deleted-label" datatype="html">
+        <source>Knowledge relation deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-knowledge_relation-deleted-description" datatype="html">
+        <source>A link between a knowledge page or ticket and a page, folder or ticket was removed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-chat_message-created-label" datatype="html">
+        <source>Chat message sent</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-chat_message-created-description" datatype="html">
+        <source>A message was sent to an agent or an agent replied in a chat.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent-created-label" datatype="html">
+        <source>Agent created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent-created-description" datatype="html">
+        <source>An agent was created in a workspace.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent-updated-label" datatype="html">
+        <source>Agent updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent-updated-description" datatype="html">
+        <source>The settings of an agent were changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent-deleted-label" datatype="html">
+        <source>Agent deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent-deleted-description" datatype="html">
+        <source>An agent was deleted from a workspace.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent-started-label" datatype="html">
+        <source>Agent started</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent-started-description" datatype="html">
+        <source>The environment of an agent was started.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent-stopped-label" datatype="html">
+        <source>Agent stopped</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent-stopped-description" datatype="html">
+        <source>The environment of an agent was stopped.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent-restarted-label" datatype="html">
+        <source>Agent restarted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent-restarted-description" datatype="html">
+        <source>The environment of an agent was restarted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent-autonomy_updated-label" datatype="html">
+        <source>Agent autonomy updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent-autonomy_updated-description" datatype="html">
+        <source>The autonomy settings of an agent were changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent-session_failed-label" datatype="html">
+        <source>Agent session failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent-session_failed-description" datatype="html">
+        <source>An agent session could not be started or broke off with an error.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent-permission_denied-label" datatype="html">
+        <source>Agent permission denied</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent-permission_denied-description" datatype="html">
+        <source>An agent was denied an action it tried to perform.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent-chat_failed-label" datatype="html">
+        <source>Agent chat failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent-chat_failed-description" datatype="html">
+        <source>An agent could not process a chat message because of an error.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-message_filter-triggered-label" datatype="html">
+        <source>Message filter triggered</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-message_filter-triggered-description" datatype="html">
+        <source>A message filter rule flagged or blocked a message to or from an agent.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent_config-updated-label" datatype="html">
+        <source>Agent configuration updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent_config-updated-description" datatype="html">
+        <source>A layer of the agent configuration was saved, globally or for a workspace.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent_config-sync_failed-label" datatype="html">
+        <source>Agent configuration sync failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent_config-sync_failed-description" datatype="html">
+        <source>The agent configuration could not be applied to an agent.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-egress-blocked-label" datatype="html">
+        <source>Egress request blocked</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-egress-blocked-description" datatype="html">
+        <source>The egress policy blocked an outbound request of an agent.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-egress-observed-label" datatype="html">
+        <source>Egress request observed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-egress-observed-description" datatype="html">
+        <source>An observe-only egress policy let an outbound request pass that enforcement would block.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-egress-guard_failed-label" datatype="html">
+        <source>Egress guard failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-egress-guard_failed-description" datatype="html">
+        <source>The egress guard of an agent reported an error.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-egress-policy_applied-label" datatype="html">
+        <source>Egress policy applied</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-egress-policy_applied-description" datatype="html">
+        <source>An egress policy was applied to an agent.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-egress-policy_failed-label" datatype="html">
+        <source>Egress policy failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-egress-policy_failed-description" datatype="html">
+        <source>An egress policy could not be applied to an agent.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-isolation-sandbox_available-label" datatype="html">
+        <source>Sandbox isolation available</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-isolation-sandbox_available-description" datatype="html">
+        <source>The workspace host can now run agents in a gVisor sandbox.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-isolation-sandbox_unavailable-label" datatype="html">
+        <source>Sandbox isolation unavailable</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-isolation-sandbox_unavailable-description" datatype="html">
+        <source>The workspace host can no longer run agents in a gVisor sandbox.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-isolation-sandbox_kvm_available-label" datatype="html">
+        <source>KVM sandbox isolation available</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-isolation-sandbox_kvm_available-description" datatype="html">
+        <source>The workspace host can now run agents in a gVisor sandbox on KVM.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-isolation-sandbox_kvm_unavailable-label" datatype="html">
+        <source>KVM sandbox isolation unavailable</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-isolation-sandbox_kvm_unavailable-description" datatype="html">
+        <source>The workspace host can no longer run agents in a gVisor sandbox on KVM.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-isolation-microvm_available-label" datatype="html">
+        <source>MicroVM isolation available</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-isolation-microvm_available-description" datatype="html">
+        <source>The workspace host can now run agents in a MicroVM.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-isolation-microvm_unavailable-label" datatype="html">
+        <source>MicroVM isolation unavailable</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-isolation-microvm_unavailable-description" datatype="html">
+        <source>The workspace host can no longer run agents in a MicroVM.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-isolation-baseline_failed-label" datatype="html">
+        <source>Standard isolation unavailable</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-isolation-baseline_failed-description" datatype="html">
+        <source>The workspace host is no longer ready to run agents with standard Docker isolation.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent-isolation_overridden-label" datatype="html">
+        <source>Agent isolation overridden</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent-isolation_overridden-description" datatype="html">
+        <source>An agent was set to an isolation level other than the automatically selected one.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent-sandbox_creation_failed-label" datatype="html">
+        <source>Agent sandbox creation failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-agent-sandbox_creation_failed-description" datatype="html">
+        <source>The sandbox or MicroVM environment of an agent could not be created.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-environment_variable-created-label" datatype="html">
+        <source>Environment variable created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-environment_variable-created-description" datatype="html">
+        <source>An environment variable was added to an agent.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-environment_variable-updated-label" datatype="html">
+        <source>Environment variable updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-environment_variable-updated-description" datatype="html">
+        <source>An environment variable of an agent was changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-environment_variable-deleted-label" datatype="html">
+        <source>Environment variable deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-environment_variable-deleted-description" datatype="html">
+        <source>An environment variable was removed from an agent.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-chat_session-created-label" datatype="html">
+        <source>Chat created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-chat_session-created-description" datatype="html">
+        <source>A new chat with an agent was started.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-chat_session-updated-label" datatype="html">
+        <source>Chat updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-chat_session-updated-description" datatype="html">
+        <source>A chat with an agent was changed, for example renamed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-chat_session-deleted-label" datatype="html">
+        <source>Chat deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-chat_session-deleted-description" datatype="html">
+        <source>A chat with an agent was deleted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-client_user-created-label" datatype="html">
+        <source>Workspace member added</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-client_user-created-description" datatype="html">
+        <source>A user was added as a member of a workspace.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-client_user-deleted-label" datatype="html">
+        <source>Workspace member removed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-client_user-deleted-description" datatype="html">
+        <source>A user was removed from the members of a workspace.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-connection-created-label" datatype="html">
+        <source>Connection created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-connection-created-description" datatype="html">
+        <source>An Atlassian site connection was added for all workspaces.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-connection-updated-label" datatype="html">
+        <source>Connection updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-connection-updated-description" datatype="html">
+        <source>An Atlassian site connection was changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-connection-deleted-label" datatype="html">
+        <source>Connection deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-connection-deleted-description" datatype="html">
+        <source>An Atlassian site connection was deleted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-connection-test_failed-label" datatype="html">
+        <source>Connection test failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-connection-test_failed-description" datatype="html">
+        <source>Testing an Atlassian site connection failed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-import_config-created-label" datatype="html">
+        <source>Import configuration created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-import_config-created-description" datatype="html">
+        <source>An Atlassian import configuration was added to a workspace.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-import_config-updated-label" datatype="html">
+        <source>Import configuration updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-import_config-updated-description" datatype="html">
+        <source>An Atlassian import configuration was changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-import_config-deleted-label" datatype="html">
+        <source>Import configuration deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-import_config-deleted-description" datatype="html">
+        <source>An Atlassian import configuration was deleted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-import_config-run_completed-label" datatype="html">
+        <source>Import run completed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-import_config-run_completed-description" datatype="html">
+        <source>An import run of an Atlassian import configuration finished successfully.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-import_config-run_failed-label" datatype="html">
+        <source>Import run failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-import_config-run_failed-description" datatype="html">
+        <source>An import run of an Atlassian import configuration failed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-chat_plan-created-label" datatype="html">
+        <source>Chat plan created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-chat_plan-created-description" datatype="html">
+        <source>A plan was created in a chat with an agent.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-chat_plan-updated-label" datatype="html">
+        <source>Chat plan updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-chat_plan-updated-description" datatype="html">
+        <source>A plan in a chat was changed, for example refined or its phase advanced.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-chat_plan-executed-label" datatype="html">
+        <source>Chat plan executed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-chat_plan-executed-description" datatype="html">
+        <source>An agent finished executing a plan from a chat.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-chat_plan-failed-label" datatype="html">
+        <source>Chat plan failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-chat_plan-failed-description" datatype="html">
+        <source>Creating or executing a plan in a chat failed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-chat_plan-canceled-label" datatype="html">
+        <source>Chat plan canceled</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-chat_plan-canceled-description" datatype="html">
+        <source>A plan in a chat was stopped before it finished.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-graph-build_failed-label" datatype="html">
+        <source>Workspace graph build failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-graph-build_failed-description" datatype="html">
+        <source>The graph of a workspace could not be built; the previous graph stays available.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-setting-updated-label" datatype="html">
+        <source>Setting updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-setting-updated-description" datatype="html">
+        <source>An instance setting or a workspace override of a setting was saved.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-setting-deleted-label" datatype="html">
+        <source>Setting reset</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-setting-deleted-description" datatype="html">
+        <source>An instance setting or a workspace override of a setting was reset to its default.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-account-created-label" datatype="html">
+        <source>Ledger account created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-account-created-description" datatype="html">
+        <source>A ledger account was added to a chart of accounts.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-account-deleted-label" datatype="html">
+        <source>Ledger account deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-account-deleted-description" datatype="html">
+        <source>A ledger account was removed from a chart of accounts.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-account-updated-label" datatype="html">
+        <source>Ledger account updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-account-updated-description" datatype="html">
+        <source>A ledger account of a chart of accounts was changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-bank_import-completed-label" datatype="html">
+        <source>Bank statement import completed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-bank_import-completed-description" datatype="html">
+        <source>A bank statement file was imported and its transactions are ready for matching.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-bank_import-failed-label" datatype="html">
+        <source>Bank statement import failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-bank_import-failed-description" datatype="html">
+        <source>A bank statement file could not be imported.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-bank_import-rolled_back-label" datatype="html">
+        <source>Bank statement import rolled back</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-bank_import-rolled_back-description" datatype="html">
+        <source>A bank statement import was rolled back and its transactions were removed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-bank_transaction-ignored-label" datatype="html">
+        <source>Bank transaction ignored</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-bank_transaction-ignored-description" datatype="html">
+        <source>A bank transaction was marked as ignored and will not be matched or posted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-bank_transaction-matched-label" datatype="html">
+        <source>Bank transaction matched</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-bank_transaction-matched-description" datatype="html">
+        <source>A bank transaction was matched to an invoice, supplier invoice or ledger account.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-bank_transaction-unmatched-label" datatype="html">
+        <source>Bank transaction unmatched</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-bank_transaction-unmatched-description" datatype="html">
+        <source>The match of a bank transaction was removed, so it is open again.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-chart-accounts_imported-label" datatype="html">
+        <source>Accounts imported into chart</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-chart-accounts_imported-description" datatype="html">
+        <source>Ledger accounts were imported into a chart of accounts.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-chart-created-label" datatype="html">
+        <source>Chart of accounts created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-chart-created-description" datatype="html">
+        <source>A chart of accounts was created.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-depreciation-booked-label" datatype="html">
+        <source>Depreciation booked</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-depreciation-booked-description" datatype="html">
+        <source>Scheduled depreciation of fixed assets was posted to the journal.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-financial_account-sync_failed-label" datatype="html">
+        <source>Financial account sync failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-financial_account-sync_failed-description" datatype="html">
+        <source>The balance of a bank or payment provider account could not be synchronized.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-fiscal_year-closed-label" datatype="html">
+        <source>Fiscal year closed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-fiscal_year-closed-description" datatype="html">
+        <source>A fiscal year was closed and its balances were carried forward.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-fiscal_year-opened-label" datatype="html">
+        <source>Fiscal year opened</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-fiscal_year-opened-description" datatype="html">
+        <source>A new fiscal year was opened for bookkeeping.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-fixed_asset-created-label" datatype="html">
+        <source>Fixed asset created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-fixed_asset-created-description" datatype="html">
+        <source>A fixed asset was added to the asset register.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-fixed_asset-disposed-label" datatype="html">
+        <source>Fixed asset disposed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-fixed_asset-disposed-description" datatype="html">
+        <source>The disposal of a fixed asset was posted and it left the asset register.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-journal_entry-posted-label" datatype="html">
+        <source>Journal entry posted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-journal_entry-posted-description" datatype="html">
+        <source>A journal entry was posted to the ledger.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-journal_entry-reversed-label" datatype="html">
+        <source>Journal entry reversed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-journal_entry-reversed-description" datatype="html">
+        <source>A posted journal entry was reversed by a counter entry.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-period-locked-label" datatype="html">
+        <source>Accounting period locked</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-period-locked-description" datatype="html">
+        <source>An accounting period was locked, so no further entries can be posted into it.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-posting_issue-created-label" datatype="html">
+        <source>Posting issue created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-posting_issue-created-description" datatype="html">
+        <source>A document could not be posted automatically and needs attention.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-posting_issue-resolved-label" datatype="html">
+        <source>Posting issue resolved</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-posting_issue-resolved-description" datatype="html">
+        <source>A posting issue was resolved and the document is now posted or dismissed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-vat_return-computed-label" datatype="html">
+        <source>VAT return computed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-vat_return-computed-description" datatype="html">
+        <source>A VAT return was computed for a reporting period.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-vat_return-paid-label" datatype="html">
+        <source>VAT return paid</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-vat_return-paid-description" datatype="html">
+        <source>A VAT return was marked as paid.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-vat_return-submitted-label" datatype="html">
+        <source>VAT return submitted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-accounting-vat_return-submitted-description" datatype="html">
+        <source>A VAT return was marked as submitted to the tax office.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-activated-label" datatype="html">
+        <source>Add-on activated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-activated-description" datatype="html">
+        <source>An add-on was activated on a subscription.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-collection_failed-label" datatype="html">
+        <source>Add-on data collection failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-collection_failed-description" datatype="html">
+        <source>Information for an active add-on of a subscription could not be collected from its service.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-created-label" datatype="html">
+        <source>Add-on created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-created-description" datatype="html">
+        <source>An add-on was added to the catalog.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-deactivated-label" datatype="html">
+        <source>Add-on deactivated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-deactivated-description" datatype="html">
+        <source>An add-on was deactivated on a subscription.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-deleted-label" datatype="html">
+        <source>Add-on deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-deleted-description" datatype="html">
+        <source>An add-on was removed from the catalog.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-meter_attached-label" datatype="html">
+        <source>Meter attached to add-on</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-meter_attached-description" datatype="html">
+        <source>A usage meter was attached to an add-on.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-meter_detached-label" datatype="html">
+        <source>Meter detached from add-on</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-meter_detached-description" datatype="html">
+        <source>A usage meter was detached from an add-on.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-meter_updated-label" datatype="html">
+        <source>Add-on meter updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-meter_updated-description" datatype="html">
+        <source>The pricing of a usage meter attached to an add-on was changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-provision_failed-label" datatype="html">
+        <source>Add-on provisioning failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-provision_failed-description" datatype="html">
+        <source>An add-on could not be set up for a subscription.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-teardown_failed-label" datatype="html">
+        <source>Add-on teardown failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-teardown_failed-description" datatype="html">
+        <source>An add-on could not be removed from a subscription&apos;s service.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-updated-label" datatype="html">
+        <source>Add-on updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-updated-description" datatype="html">
+        <source>An add-on in the catalog was changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article-created-label" datatype="html">
+        <source>Article created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article-created-description" datatype="html">
+        <source>An inventory article was created.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article-deleted-label" datatype="html">
+        <source>Article deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article-deleted-description" datatype="html">
+        <source>An inventory article was deleted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article-low_stock-label" datatype="html">
+        <source>Article stock low</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article-low_stock-description" datatype="html">
+        <source>The stock of an inventory article fell to or below its minimum stock.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article-updated-label" datatype="html">
+        <source>Article updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article-updated-description" datatype="html">
+        <source>An inventory article was changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-auto_billing-disabled-label" datatype="html">
+        <source>Auto billing disabled</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-auto_billing-disabled-description" datatype="html">
+        <source>Automatic billing was turned off for a customer profile.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-auto_billing-enabled-label" datatype="html">
+        <source>Auto billing enabled</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-auto_billing-enabled-description" datatype="html">
+        <source>Automatic billing was turned on for a customer profile.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-backorder-canceled-label" datatype="html">
+        <source>Backorder canceled</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-backorder-canceled-description" datatype="html">
+        <source>A backorder for an unavailable server configuration was canceled.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-backorder-created-label" datatype="html">
+        <source>Backorder created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-backorder-created-description" datatype="html">
+        <source>A backorder was created because the requested server configuration was not available.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-backorder-fulfilled-label" datatype="html">
+        <source>Backorder fulfilled</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-backorder-fulfilled-description" datatype="html">
+        <source>A backorder was fulfilled and its subscription could be set up.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-collection_case-closed-label" datatype="html">
+        <source>Collection case closed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-collection_case-closed-description" datatype="html">
+        <source>A debt collection case was closed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-collection_case-created-label" datatype="html">
+        <source>Collection case created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-collection_case-created-description" datatype="html">
+        <source>An overdue invoice was handed over to debt collection and a collection case was opened.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-collection_case-failed-label" datatype="html">
+        <source>Collection case submission failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-collection_case-failed-description" datatype="html">
+        <source>A collection case could not be submitted to the debt collection provider.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-collection_case-payout_recorded-label" datatype="html">
+        <source>Collection payout recorded</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-collection_case-payout_recorded-description" datatype="html">
+        <source>A payout from the debt collection agency was recorded on a collection case.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-collection_case-submitted-label" datatype="html">
+        <source>Collection case submitted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-collection_case-submitted-description" datatype="html">
+        <source>A collection case was submitted to the debt collection provider.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-cost_center-allocation-booked-label" datatype="html">
+        <source>Cost allocation booked</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-cost_center-allocation-booked-description" datatype="html">
+        <source>An allocation run distributed costs to cost centers using an allocation key.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-cost_center-allocation-reversed-label" datatype="html">
+        <source>Cost allocation reversed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-cost_center-allocation-reversed-description" datatype="html">
+        <source>A cost allocation run was reversed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-cost_center-allocation_key-created-label" datatype="html">
+        <source>Allocation key created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-cost_center-allocation_key-created-description" datatype="html">
+        <source>An allocation key for distributing costs to cost centers was created.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-cost_center-allocation_key-deleted-label" datatype="html">
+        <source>Allocation key deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-cost_center-allocation_key-deleted-description" datatype="html">
+        <source>An allocation key for cost centers was deleted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-cost_center-allocation_key-updated-label" datatype="html">
+        <source>Allocation key updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-cost_center-allocation_key-updated-description" datatype="html">
+        <source>An allocation key for cost centers was changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-cost_center-assignment-updated-label" datatype="html">
+        <source>Cost center assignment updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-cost_center-assignment-updated-description" datatype="html">
+        <source>The cost center assigned to a document or record was changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-cost_center-budget-deleted-label" datatype="html">
+        <source>Cost center budget deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-cost_center-budget-deleted-description" datatype="html">
+        <source>A budget of a cost center was deleted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-cost_center-budget-saved-label" datatype="html">
+        <source>Cost center budget saved</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-cost_center-budget-saved-description" datatype="html">
+        <source>A budget of a cost center was created or changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-cost_center-created-label" datatype="html">
+        <source>Cost center created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-cost_center-created-description" datatype="html">
+        <source>A cost center was created.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-cost_center-deleted-label" datatype="html">
+        <source>Cost center deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-cost_center-deleted-description" datatype="html">
+        <source>A cost center was deleted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-cost_center-reallocation-booked-label" datatype="html">
+        <source>Cost center reallocation booked</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-cost_center-reallocation-booked-description" datatype="html">
+        <source>A manual reallocation moved an amount from one cost center to another.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-cost_center-reallocation-reversed-label" datatype="html">
+        <source>Cost center reallocation reversed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-cost_center-reallocation-reversed-description" datatype="html">
+        <source>A manual cost center reallocation was reversed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-cost_center-updated-label" datatype="html">
+        <source>Cost center updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-cost_center-updated-description" datatype="html">
+        <source>A cost center was changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-credit_note-created-label" datatype="html">
+        <source>Credit note created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-credit_note-created-description" datatype="html">
+        <source>A credit note was created for an invoice.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-customer_profile-created-label" datatype="html">
+        <source>Customer profile created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-customer_profile-created-description" datatype="html">
+        <source>A customer profile was created.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-customer_profile-custom_data_added-label" datatype="html">
+        <source>Customer custom data added</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-customer_profile-custom_data_added-description" datatype="html">
+        <source>A custom data entry was added to a customer profile.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-customer_profile-custom_data_deleted-label" datatype="html">
+        <source>Customer custom data deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-customer_profile-custom_data_deleted-description" datatype="html">
+        <source>A custom data entry was removed from a customer profile.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-customer_profile-custom_data_updated-label" datatype="html">
+        <source>Customer custom data updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-customer_profile-custom_data_updated-description" datatype="html">
+        <source>A custom data entry of a customer profile was changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-customer_profile-deleted-label" datatype="html">
+        <source>Customer profile deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-customer_profile-deleted-description" datatype="html">
+        <source>A customer profile was deleted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-customer_profile-updated-label" datatype="html">
+        <source>Customer profile updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-customer_profile-updated-description" datatype="html">
+        <source>A customer profile was changed, for example its details, currency or VAT ID validation.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-customer_trust-level_changed-label" datatype="html">
+        <source>Customer trust level changed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-customer_trust-level_changed-description" datatype="html">
+        <source>The trust score of a customer moved to a different trust level.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-datev-creditor_range_exhausted-label" datatype="html">
+        <source>DATEV creditor range exhausted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-datev-creditor_range_exhausted-description" datatype="html">
+        <source>No free creditor number is left in the configured DATEV creditor number range.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-datev-debtor_range_exhausted-label" datatype="html">
+        <source>DATEV debtor range exhausted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-datev-debtor_range_exhausted-description" datatype="html">
+        <source>No free debtor number is left in the configured DATEV debtor number range.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-datev_export-completed-label" datatype="html">
+        <source>DATEV export completed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-datev_export-completed-description" datatype="html">
+        <source>A DATEV export finished and is ready for download.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-datev_export-failed-label" datatype="html">
+        <source>DATEV export failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-datev_export-failed-description" datatype="html">
+        <source>A DATEV export could not be created.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-datev_export-started-label" datatype="html">
+        <source>DATEV export started</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-datev_export-started-description" datatype="html">
+        <source>A DATEV export was started.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dunning_case-charges_waived-label" datatype="html">
+        <source>Dunning charges waived</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dunning_case-charges_waived-description" datatype="html">
+        <source>The dunning fees and interest of a dunning case were waived.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dunning_case-closed-label" datatype="html">
+        <source>Dunning case closed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dunning_case-closed-description" datatype="html">
+        <source>A dunning case was closed, for example because the invoice was paid.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dunning_case-paused-label" datatype="html">
+        <source>Dunning case paused</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dunning_case-paused-description" datatype="html">
+        <source>A dunning case was paused, so no further dunning notices are issued for now.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dunning_case-resumed-label" datatype="html">
+        <source>Dunning case resumed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dunning_case-resumed-description" datatype="html">
+        <source>A paused dunning case was resumed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dunning_level-updated-label" datatype="html">
+        <source>Dunning levels updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dunning_level-updated-description" datatype="html">
+        <source>The dunning levels were saved or reset to their defaults.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dunning_notice-issued-label" datatype="html">
+        <source>Dunning notice issued</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dunning_notice-issued-description" datatype="html">
+        <source>A dunning notice was issued for an overdue invoice.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dunning_notice-sent-label" datatype="html">
+        <source>Dunning notice sent</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dunning_notice-sent-description" datatype="html">
+        <source>A dunning notice was sent to the customer.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-file-created-label" datatype="html">
+        <source>File created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-file-created-description" datatype="html">
+        <source>A file was uploaded or generated and stored.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-inventory_lending-created-label" datatype="html">
+        <source>Lending created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-inventory_lending-created-description" datatype="html">
+        <source>An inventory article was lent out.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-inventory_lending-returned-label" datatype="html">
+        <source>Lending returned</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-inventory_lending-returned-description" datatype="html">
+        <source>A lent inventory article was returned.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-inventory_movement-created-label" datatype="html">
+        <source>Inventory movement created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-inventory_movement-created-description" datatype="html">
+        <source>A stock movement of an inventory article was recorded.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-invoice-created-label" datatype="html">
+        <source>Invoice created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-invoice-created-description" datatype="html">
+        <source>An invoice was created as a draft.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-invoice-credited-label" datatype="html">
+        <source>Invoice credited</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-invoice-credited-description" datatype="html">
+        <source>An invoice was settled by a credit instead of a payment.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-invoice-deleted-label" datatype="html">
+        <source>Invoice deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-invoice-deleted-description" datatype="html">
+        <source>A draft invoice was deleted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-invoice-issued-label" datatype="html">
+        <source>Invoice issued</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-invoice-issued-description" datatype="html">
+        <source>An invoice was issued with its final number and document.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-invoice-overdue-label" datatype="html">
+        <source>Invoice overdue</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-invoice-overdue-description" datatype="html">
+        <source>An issued invoice passed its due date without being paid.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-invoice-paid-label" datatype="html">
+        <source>Invoice paid</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-invoice-paid-description" datatype="html">
+        <source>An invoice was fully paid.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-invoice-refunded-label" datatype="html">
+        <source>Invoice refunded</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-invoice-refunded-description" datatype="html">
+        <source>A payment of an invoice was refunded to the customer.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-invoice-sent-label" datatype="html">
+        <source>Invoice sent</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-invoice-sent-description" datatype="html">
+        <source>An invoice or credit note was sent to the customer.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-invoice-settlement_recorded-label" datatype="html">
+        <source>Invoice settlement recorded</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-invoice-settlement_recorded-description" datatype="html">
+        <source>A payment, credit or write-off was recorded on an invoice.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-invoice-tax_mode_applied-label" datatype="html">
+        <source>Invoice tax mode applied</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-invoice-tax_mode_applied-description" datatype="html">
+        <source>An invoice was issued with a special tax treatment, such as reverse charge or OSS.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-invoice-unpaid-label" datatype="html">
+        <source>Invoice unpaid</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-invoice-unpaid-description" datatype="html">
+        <source>A settled invoice became open again, for example after a payment was reversed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-invoice-updated-label" datatype="html">
+        <source>Invoice updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-invoice-updated-description" datatype="html">
+        <source>A draft invoice was changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-invoice-voided-label" datatype="html">
+        <source>Invoice voided</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-invoice-voided-description" datatype="html">
+        <source>An issued invoice was voided.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-invoice-written_off-label" datatype="html">
+        <source>Invoice written off</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-invoice-written_off-description" datatype="html">
+        <source>The open amount of an invoice was written off as uncollectible.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-letter-action_required-label" datatype="html">
+        <source>Letter needs action</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-letter-action_required-description" datatype="html">
+        <source>A postal letter cannot proceed until an issue with it is resolved.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-letter-canceled-label" datatype="html">
+        <source>Letter canceled</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-letter-canceled-description" datatype="html">
+        <source>A postal letter was canceled before it was sent.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-letter-delivered-label" datatype="html">
+        <source>Letter delivered</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-letter-delivered-description" datatype="html">
+        <source>A postal letter was delivered to the recipient.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-letter-sent-label" datatype="html">
+        <source>Letter sent</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-letter-sent-description" datatype="html">
+        <source>A postal letter was printed and handed over to the postal service.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-letter-submitted-label" datatype="html">
+        <source>Letter submitted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-letter-submitted-description" datatype="html">
+        <source>A postal letter was submitted to the letter service.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-letter-undeliverable-label" datatype="html">
+        <source>Letter undeliverable</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-letter-undeliverable-description" datatype="html">
+        <source>A postal letter could not be delivered to the recipient.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-meter-created-label" datatype="html">
+        <source>Meter created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-meter-created-description" datatype="html">
+        <source>A usage meter was added to the catalog.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-meter-deleted-label" datatype="html">
+        <source>Meter deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-meter-deleted-description" datatype="html">
+        <source>A usage meter was removed from the catalog.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-meter-updated-label" datatype="html">
+        <source>Meter updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-meter-updated-description" datatype="html">
+        <source>A usage meter in the catalog was changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-milestone-created-label" datatype="html">
+        <source>Milestone created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-milestone-created-description" datatype="html">
+        <source>A milestone was added to a project.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-milestone-deleted-label" datatype="html">
+        <source>Milestone deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-milestone-deleted-description" datatype="html">
+        <source>A milestone was removed from a project.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-milestone-updated-label" datatype="html">
+        <source>Milestone updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-milestone-updated-description" datatype="html">
+        <source>A milestone of a project was changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-accepted-label" datatype="html">
+        <source>Offer accepted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-accepted-description" datatype="html">
+        <source>An offer was accepted by the customer.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-archived-label" datatype="html">
+        <source>Offer archived</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-archived-description" datatype="html">
+        <source>An offer was archived.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-created-label" datatype="html">
+        <source>Offer created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-created-description" datatype="html">
+        <source>An offer was created.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-declined-label" datatype="html">
+        <source>Offer declined</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-declined-description" datatype="html">
+        <source>An offer was declined.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-deleted-label" datatype="html">
+        <source>Offer deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-deleted-description" datatype="html">
+        <source>An offer was deleted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-expired-label" datatype="html">
+        <source>Offer expired</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-expired-description" datatype="html">
+        <source>A sent offer expired without an answer.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-line-fulfilled-label" datatype="html">
+        <source>Offer line fulfilled</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-line-fulfilled-description" datatype="html">
+        <source>A line of an accepted offer was fulfilled, for example by creating its subscription.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-line-fulfillment_failed-label" datatype="html">
+        <source>Offer line fulfillment failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-line-fulfillment_failed-description" datatype="html">
+        <source>A line of an accepted offer could not be fulfilled.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-revoked-label" datatype="html">
+        <source>Offer revoked</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-revoked-description" datatype="html">
+        <source>A sent offer was withdrawn and can no longer be accepted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-sent-label" datatype="html">
+        <source>Offer sent</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-sent-description" datatype="html">
+        <source>An offer was sent to the customer.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-updated-label" datatype="html">
+        <source>Offer updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-updated-description" datatype="html">
+        <source>An offer was changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-oss-threshold_exceeded-label" datatype="html">
+        <source>OSS threshold exceeded</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-oss-threshold_exceeded-description" datatype="html">
+        <source>Sent when cross-border B2C sales in the EU exceed the OSS delivery threshold for the calendar year.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-payment-auto_exhausted-label" datatype="html">
+        <source>Automatic payment attempts exhausted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-payment-auto_exhausted-description" datatype="html">
+        <source>Sent when all automatic payment attempts for an invoice have failed and no further retry is scheduled.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-payment-auto_initiated-label" datatype="html">
+        <source>Automatic payment started</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-payment-auto_initiated-description" datatype="html">
+        <source>Sent when an automatic payment for an invoice is started with the customer&apos;s stored payment method.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-payment-auto_retry_scheduled-label" datatype="html">
+        <source>Automatic payment retry scheduled</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-payment-auto_retry_scheduled-description" datatype="html">
+        <source>Sent when an automatic payment for an invoice failed and another attempt was scheduled.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-payment-failed-label" datatype="html">
+        <source>Payment failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-payment-failed-description" datatype="html">
+        <source>Sent when a payment for an invoice fails at the payment provider.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-payment-initiated-label" datatype="html">
+        <source>Payment started</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-payment-initiated-description" datatype="html">
+        <source>Sent when a payment for an invoice is started with the payment provider.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-payment-refunded-label" datatype="html">
+        <source>Payment refunded</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-payment-refunded-description" datatype="html">
+        <source>Sent when a payment for an invoice is refunded.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-payment-succeeded-label" datatype="html">
+        <source>Payment succeeded</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-payment-succeeded-description" datatype="html">
+        <source>Sent when a payment for an invoice is confirmed by the payment provider.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-payment_method-attached-label" datatype="html">
+        <source>Payment method added</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-payment_method-attached-description" datatype="html">
+        <source>Sent when a payment method is stored as a customer&apos;s default for automatic payments.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-project-created-label" datatype="html">
+        <source>Project created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-project-created-description" datatype="html">
+        <source>Sent when a project is created.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-project-deleted-label" datatype="html">
+        <source>Project deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-project-deleted-description" datatype="html">
+        <source>Sent when a project is deleted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-project-effort_billed-label" datatype="html">
+        <source>Project effort billed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-project-effort_billed-description" datatype="html">
+        <source>Sent when the recorded effort of a project is billed to the customer.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-project-updated-label" datatype="html">
+        <source>Project updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-project-updated-description" datatype="html">
+        <source>Sent when the details of a project are changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-promotion-created-label" datatype="html">
+        <source>Promotion created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-promotion-created-description" datatype="html">
+        <source>Sent when a promotion is created.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-promotion-deactivated-label" datatype="html">
+        <source>Promotion deactivated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-promotion-deactivated-description" datatype="html">
+        <source>Sent when a promotion is deactivated and can no longer be redeemed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-promotion-redemption-created-label" datatype="html">
+        <source>Promotion redeemed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-promotion-redemption-created-description" datatype="html">
+        <source>Sent when a customer redeems a promotion.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-promotion-updated-label" datatype="html">
+        <source>Promotion updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-promotion-updated-description" datatype="html">
+        <source>Sent when the settings of a promotion are changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_plan-allowed_providers_changed-label" datatype="html">
+        <source>Service plan allowed providers changed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_plan-allowed_providers_changed-description" datatype="html">
+        <source>Sent when the providers allowed for a service plan, or the customer&apos;s provider choice, are changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_plan-created-label" datatype="html">
+        <source>Service plan created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_plan-created-description" datatype="html">
+        <source>Sent when a service plan is created in the catalog.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_plan-deleted-label" datatype="html">
+        <source>Service plan deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_plan-deleted-description" datatype="html">
+        <source>Sent when a service plan is deleted from the catalog.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_plan-meter_attached-label" datatype="html">
+        <source>Meter attached to service plan</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_plan-meter_attached-description" datatype="html">
+        <source>Sent when a usage meter is attached to a service plan.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_plan-meter_detached-label" datatype="html">
+        <source>Meter detached from service plan</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_plan-meter_detached-description" datatype="html">
+        <source>Sent when a usage meter is removed from a service plan.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_plan-meter_updated-label" datatype="html">
+        <source>Service plan meter updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_plan-meter_updated-description" datatype="html">
+        <source>Sent when the settings of a usage meter attached to a service plan are changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_plan-price_recalculated-label" datatype="html">
+        <source>Service plan price recalculated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_plan-price_recalculated-description" datatype="html">
+        <source>Sent when the price of a service plan is recalculated, for example by a scheduled price adjustment.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_plan-updated-label" datatype="html">
+        <source>Service plan updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_plan-updated-description" datatype="html">
+        <source>Sent when the settings of a service plan are changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_type-allowed_providers_changed-label" datatype="html">
+        <source>Service type allowed providers changed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_type-allowed_providers_changed-description" datatype="html">
+        <source>Sent when the providers allowed for a service type are changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_type-created-label" datatype="html">
+        <source>Service type created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_type-created-description" datatype="html">
+        <source>Sent when a service type is created in the catalog.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_type-deleted-label" datatype="html">
+        <source>Service type deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_type-deleted-description" datatype="html">
+        <source>Sent when a service type is deleted from the catalog.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_type-meter_attached-label" datatype="html">
+        <source>Meter attached to service type</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_type-meter_attached-description" datatype="html">
+        <source>Sent when a usage meter is attached to a service type.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_type-meter_detached-label" datatype="html">
+        <source>Meter detached from service type</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_type-meter_detached-description" datatype="html">
+        <source>Sent when a usage meter is removed from a service type.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_type-meter_updated-label" datatype="html">
+        <source>Service type meter updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_type-meter_updated-description" datatype="html">
+        <source>Sent when the settings of a usage meter attached to a service type are changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_type-updated-label" datatype="html">
+        <source>Service type updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_type-updated-description" datatype="html">
+        <source>Sent when the settings of a service type are changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-spool_job-canceled-label" datatype="html">
+        <source>Spooler job canceled</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-spool_job-canceled-description" datatype="html">
+        <source>Sent when a spooler job for sending or printing a document is canceled.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-spool_job-completed-label" datatype="html">
+        <source>Spooler job completed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-spool_job-completed-description" datatype="html">
+        <source>Sent when a spooler job has sent or printed its document.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-spool_job-failed-label" datatype="html">
+        <source>Spooler job failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-spool_job-failed-description" datatype="html">
+        <source>Sent when a spooler job for sending or printing a document finally fails.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-cancel_scheduled-label" datatype="html">
+        <source>Subscription cancellation scheduled</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-cancel_scheduled-description" datatype="html">
+        <source>Sent when a subscription is set to be canceled at a later date.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-canceled-label" datatype="html">
+        <source>Subscription canceled</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-canceled-description" datatype="html">
+        <source>Sent when a subscription is canceled.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-config_change_failed-label" datatype="html">
+        <source>Subscription configuration change failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-config_change_failed-description" datatype="html">
+        <source>Sent when a requested configuration change of a subscription could not be applied.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-config_change_requested-label" datatype="html">
+        <source>Subscription configuration change requested</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-config_change_requested-description" datatype="html">
+        <source>Sent when a configuration change of a subscription is requested.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-config_changed-label" datatype="html">
+        <source>Subscription configuration changed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-config_changed-description" datatype="html">
+        <source>Sent when a configuration change of a subscription has been applied.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-created-label" datatype="html">
+        <source>Subscription created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-created-description" datatype="html">
+        <source>Sent when a subscription is created for a customer.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-period_charged-label" datatype="html">
+        <source>Subscription period charged</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-period_charged-description" datatype="html">
+        <source>Sent when a billing period of a subscription, including its usage charges, is charged.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-price_changed-label" datatype="html">
+        <source>Subscription price changed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-price_changed-description" datatype="html">
+        <source>Sent when the price of a subscription changes, for example by a scheduled price adjustment.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-provision_failed-label" datatype="html">
+        <source>Subscription provisioning failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-provision_failed-description" datatype="html">
+        <source>Sent when the services of a subscription could not be provisioned.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-provisioned-label" datatype="html">
+        <source>Subscription provisioned</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-provisioned-description" datatype="html">
+        <source>Sent when the services of a subscription have been provisioned.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-resumed-label" datatype="html">
+        <source>Subscription resumed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-resumed-description" datatype="html">
+        <source>Sent when a scheduled cancellation of a subscription is withdrawn and the subscription continues.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-service-removed-label" datatype="html">
+        <source>Subscription service removed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-service-removed-description" datatype="html">
+        <source>Sent when a provisioned service of a subscription is removed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-service-renamed-label" datatype="html">
+        <source>Subscription service renamed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-service-renamed-description" datatype="html">
+        <source>Sent when a provisioned service of a subscription is renamed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-service-restarted-label" datatype="html">
+        <source>Subscription service restarted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-service-restarted-description" datatype="html">
+        <source>Sent when a provisioned service of a subscription is restarted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-service-started-label" datatype="html">
+        <source>Subscription service started</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-service-started-description" datatype="html">
+        <source>Sent when a provisioned service of a subscription is started.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-service-stopped-label" datatype="html">
+        <source>Subscription service stopped</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-service-stopped-description" datatype="html">
+        <source>Sent when a provisioned service of a subscription is stopped.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-service-suspended-label" datatype="html">
+        <source>Subscription service suspended</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-service-suspended-description" datatype="html">
+        <source>Sent when a service of a subscription is suspended, by an admin or because of overdue invoices.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-service-unsuspended-label" datatype="html">
+        <source>Subscription service unsuspended</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-service-unsuspended-description" datatype="html">
+        <source>Sent when the suspension of a subscription service is lifted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-ssh_access_granted-label" datatype="html">
+        <source>SSH access granted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-ssh_access_granted-description" datatype="html">
+        <source>Sent when SSH access to a provisioned server of a subscription is granted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-updated-label" datatype="html">
+        <source>Subscription updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-updated-description" datatype="html">
+        <source>Sent when the details of a subscription are changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_creditor-allocated-label" datatype="html">
+        <source>Supplier creditor account assigned</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_creditor-allocated-description" datatype="html">
+        <source>Sent when a DATEV creditor account number is assigned to a supplier.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_invoice-created-label" datatype="html">
+        <source>Supplier invoice created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_invoice-created-description" datatype="html">
+        <source>Sent when a supplier invoice is recorded.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_invoice-deleted-label" datatype="html">
+        <source>Supplier invoice deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_invoice-deleted-description" datatype="html">
+        <source>Sent when a supplier invoice is deleted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_invoice-document_uploaded-label" datatype="html">
+        <source>Supplier invoice document uploaded</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_invoice-document_uploaded-description" datatype="html">
+        <source>Sent when the document of a supplier invoice is uploaded.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_invoice-issued-label" datatype="html">
+        <source>Supplier invoice booked</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_invoice-issued-description" datatype="html">
+        <source>Sent when a supplier invoice is finalized and booked into the ledger.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_invoice-marked_paid-label" datatype="html">
+        <source>Supplier invoice marked as paid</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_invoice-marked_paid-description" datatype="html">
+        <source>Sent when a supplier invoice is marked as paid.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_invoice-marked_unpaid-label" datatype="html">
+        <source>Supplier invoice marked as unpaid</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_invoice-marked_unpaid-description" datatype="html">
+        <source>Sent when a supplier invoice that was marked as paid is marked as unpaid again.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_invoice-updated-label" datatype="html">
+        <source>Supplier invoice updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_invoice-updated-description" datatype="html">
+        <source>Sent when the details of a supplier invoice are changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_invoice-voided-label" datatype="html">
+        <source>Supplier invoice voided</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_invoice-voided-description" datatype="html">
+        <source>Sent when a booked supplier invoice is voided.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_profile-created-label" datatype="html">
+        <source>Supplier profile created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_profile-created-description" datatype="html">
+        <source>Sent when a supplier profile is created.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_profile-custom_data_added-label" datatype="html">
+        <source>Supplier custom data added</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_profile-custom_data_added-description" datatype="html">
+        <source>Sent when a custom data entry is added to a supplier profile.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_profile-custom_data_deleted-label" datatype="html">
+        <source>Supplier custom data deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_profile-custom_data_deleted-description" datatype="html">
+        <source>Sent when a custom data entry is deleted from a supplier profile.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_profile-custom_data_updated-label" datatype="html">
+        <source>Supplier custom data updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_profile-custom_data_updated-description" datatype="html">
+        <source>Sent when a custom data entry of a supplier profile is changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_profile-deleted-label" datatype="html">
+        <source>Supplier profile deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_profile-deleted-description" datatype="html">
+        <source>Sent when a supplier profile is deleted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_profile-updated-label" datatype="html">
+        <source>Supplier profile updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-supplier_profile-updated-description" datatype="html">
+        <source>Sent when the details of a supplier profile are changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-time_entry-created-label" datatype="html">
+        <source>Time entry created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-time_entry-created-description" datatype="html">
+        <source>Sent when a time entry is recorded on a project.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-time_entry-deleted-label" datatype="html">
+        <source>Time entry deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-time_entry-deleted-description" datatype="html">
+        <source>Sent when a time entry of a project is deleted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-time_entry-updated-label" datatype="html">
+        <source>Time entry updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-time_entry-updated-description" datatype="html">
+        <source>Sent when a time entry of a project is changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-usage-deleted-label" datatype="html">
+        <source>Usage record deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-usage-deleted-description" datatype="html">
+        <source>Sent when a usage record of a subscription is deleted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-usage-recorded-label" datatype="html">
+        <source>Usage recorded</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-usage-recorded-description" datatype="html">
+        <source>Sent when usage is recorded for a subscription, for example on a usage meter.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-usage-updated-label" datatype="html">
+        <source>Usage record updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-usage-updated-description" datatype="html">
+        <source>Sent when a usage record of a subscription is changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vat_id-validation_failed-label" datatype="html">
+        <source>VAT ID validation failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vat_id-validation_failed-description" datatype="html">
+        <source>Sent when the VAT ID of a customer profile is found to be invalid.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vat_id-validation_pending-label" datatype="html">
+        <source>VAT ID validation pending</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vat_id-validation_pending-description" datatype="html">
+        <source>Sent when the VAT ID of a customer profile is queued for validation.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vat_id-validation_succeeded-label" datatype="html">
+        <source>VAT ID validated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vat_id-validation_succeeded-description" datatype="html">
+        <source>Sent when the VAT ID of a customer profile is confirmed as valid.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vat_id-validation_unavailable-label" datatype="html">
+        <source>VAT ID validation unavailable</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vat_id-validation_unavailable-description" datatype="html">
+        <source>Sent when the VAT ID of a customer profile cannot be validated because no validation service is available.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-accident-created-label" datatype="html">
+        <source>Vehicle accident recorded</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-accident-created-description" datatype="html">
+        <source>Sent when an accident of a vehicle is recorded.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-accident-deleted-label" datatype="html">
+        <source>Vehicle accident deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-accident-deleted-description" datatype="html">
+        <source>Sent when an accident record of a vehicle is deleted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-accident-updated-label" datatype="html">
+        <source>Vehicle accident updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-accident-updated-description" datatype="html">
+        <source>Sent when an accident record of a vehicle is changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-attachment-created-label" datatype="html">
+        <source>Vehicle attachment uploaded</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-attachment-created-description" datatype="html">
+        <source>Sent when a file is attached to a vehicle or one of its records.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-attachment-deleted-label" datatype="html">
+        <source>Vehicle attachment deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-attachment-deleted-description" datatype="html">
+        <source>Sent when a file attached to a vehicle or one of its records is deleted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-created-label" datatype="html">
+        <source>Vehicle created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-created-description" datatype="html">
+        <source>Sent when a vehicle is added to the fleet.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-deleted-label" datatype="html">
+        <source>Vehicle deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-deleted-description" datatype="html">
+        <source>Sent when a vehicle is deleted from the fleet.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-fuel_entry-created-label" datatype="html">
+        <source>Fuel entry recorded</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-fuel_entry-created-description" datatype="html">
+        <source>Sent when a fuel entry is recorded for a vehicle.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-fuel_entry-updated-label" datatype="html">
+        <source>Fuel entry updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-fuel_entry-updated-description" datatype="html">
+        <source>Sent when the notes or supplier invoice of a fuel entry are changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-fuel_entry-voided-label" datatype="html">
+        <source>Fuel entry voided</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-fuel_entry-voided-description" datatype="html">
+        <source>Sent when a fuel entry of a vehicle is voided.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-licence_check-created-label" datatype="html">
+        <source>Licence check recorded</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-licence_check-created-description" datatype="html">
+        <source>Sent when a driving licence check of a driver is recorded.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-licence_check-deleted-label" datatype="html">
+        <source>Licence check deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-licence_check-deleted-description" datatype="html">
+        <source>Sent when a recorded driving licence check is deleted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-licence_check-due-label" datatype="html">
+        <source>Licence check due</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-licence_check-due-description" datatype="html">
+        <source>Sent when the next driving licence check of a driver is coming up.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-licence_check-overdue-label" datatype="html">
+        <source>Licence check overdue</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-licence_check-overdue-description" datatype="html">
+        <source>Sent when the driving licence check of a driver is past its due date.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-maintenance-completed-label" datatype="html">
+        <source>Vehicle maintenance completed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-maintenance-completed-description" datatype="html">
+        <source>Sent when a maintenance of a vehicle is recorded as completed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-maintenance-created-label" datatype="html">
+        <source>Vehicle maintenance item created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-maintenance-created-description" datatype="html">
+        <source>Sent when a maintenance item is created for a vehicle.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-maintenance-deleted-label" datatype="html">
+        <source>Vehicle maintenance item deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-maintenance-deleted-description" datatype="html">
+        <source>Sent when a maintenance item of a vehicle is deleted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-maintenance-due-label" datatype="html">
+        <source>Vehicle maintenance due</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-maintenance-due-description" datatype="html">
+        <source>Sent when a maintenance of a vehicle enters its lead time.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-maintenance-overdue-label" datatype="html">
+        <source>Vehicle maintenance overdue</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-maintenance-overdue-description" datatype="html">
+        <source>Sent when a maintenance of a vehicle is past its due date or mileage.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-maintenance-updated-label" datatype="html">
+        <source>Vehicle maintenance item updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-maintenance-updated-description" datatype="html">
+        <source>Sent when a maintenance item of a vehicle is changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-maintenance_record-deleted-label" datatype="html">
+        <source>Vehicle maintenance entry deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-maintenance_record-deleted-description" datatype="html">
+        <source>Sent when a recorded maintenance entry of a vehicle is deleted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-trip-created-label" datatype="html">
+        <source>Trip recorded</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-trip-created-description" datatype="html">
+        <source>Sent when a trip is recorded in the logbook of a vehicle.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-trip-updated-label" datatype="html">
+        <source>Trip updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-trip-updated-description" datatype="html">
+        <source>Sent when a trip in the logbook of a vehicle is changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-trip-voided-label" datatype="html">
+        <source>Trip voided</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-trip-voided-description" datatype="html">
+        <source>Sent when a trip in the logbook of a vehicle is voided.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-updated-label" datatype="html">
+        <source>Vehicle updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-vehicle-updated-description" datatype="html">
+        <source>Sent when the details of a vehicle are changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-warehouse-compartment-created-label" datatype="html">
+        <source>Compartment created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-warehouse-compartment-created-description" datatype="html">
+        <source>Sent when a compartment is created in a warehouse.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-warehouse-compartment-deleted-label" datatype="html">
+        <source>Compartment deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-warehouse-compartment-deleted-description" datatype="html">
+        <source>Sent when a compartment of a warehouse is deleted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-warehouse-compartment-updated-label" datatype="html">
+        <source>Compartment updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-warehouse-compartment-updated-description" datatype="html">
+        <source>Sent when a compartment of a warehouse is changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-warehouse-created-label" datatype="html">
+        <source>Warehouse created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-warehouse-created-description" datatype="html">
+        <source>Sent when a warehouse is created.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-warehouse-deleted-label" datatype="html">
+        <source>Warehouse deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-warehouse-deleted-description" datatype="html">
+        <source>Sent when a warehouse is deleted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-warehouse-updated-label" datatype="html">
+        <source>Warehouse updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-warehouse-updated-description" datatype="html">
+        <source>Sent when the details of a warehouse are changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-withdrawal_request-accepted-label" datatype="html">
+        <source>Withdrawal request accepted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-withdrawal_request-accepted-description" datatype="html">
+        <source>Sent when a request to withdraw stock from a warehouse is accepted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-withdrawal_request-created-label" datatype="html">
+        <source>Withdrawal request created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-withdrawal_request-created-description" datatype="html">
+        <source>Sent when a request to withdraw stock from a warehouse is created, for example when an offer is accepted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-withdrawal_request-rejected-label" datatype="html">
+        <source>Withdrawal request rejected</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-withdrawal_request-rejected-description" datatype="html">
+        <source>Sent when a request to withdraw stock from a warehouse is rejected.</source>
+        </trans-unit>
+      <trans-unit id="featureNotifications-rotatePreviousValidUntil" datatype="html">
+        <source> The old secret stays valid until <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{ revealed.previousSigningSecretExpiresAt | fpcDate: &apos;datetime&apos; }}"/><x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/>. Until then, every delivery carries signatures with both secrets. </source>
+        </trans-unit>
+      <trans-unit id="featureNotifications-rotatePreviousRevoked" datatype="html">
+        <source> The old secret was revoked. Deliveries are signed with the new secret only. </source>
+        </trans-unit>
+      <trans-unit id="featureNotifications-copied" datatype="html">
+        <source>Copied</source>
+        </trans-unit>
+      <trans-unit id="featureNotifications-copy" datatype="html">
+        <source>Copy</source>
+        </trans-unit>
+      <trans-unit id="featureNotifications-rotateExplanation" datatype="html">
+        <source> Issue a new signing secret for <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{ endpointToRotate()?.name }}"/><x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong
+        &gt;"/>. During the overlap, every delivery carries signatures with both the old and the new secret, so the receiver keeps accepting deliveries while you replace the secret. </source>
+        </trans-unit>
+      <trans-unit id="featureNotifications-rotateOverlapLabel" datatype="html">
+        <source>Old secret stops working</source>
+        </trans-unit>
+      <trans-unit id="featureNotifications-rotateConfirm" datatype="html">
+        <source>Rotate secret</source>
+        </trans-unit>
+      <trans-unit id="featureNotifications-rotateSecret" datatype="html">
+        <source>Rotate signing secret</source>
+        </trans-unit>
+      <trans-unit id="featureNotifications-rotateOverlapNone" datatype="html">
+        <source>Immediately</source>
+        </trans-unit>
+      <trans-unit id="featureNotifications-rotateOverlapNoneHint" datatype="html">
+        <source>The old secret stops working right away, for example after a leak.</source>
+        </trans-unit>
+      <trans-unit id="featureNotifications-rotateOverlapHour" datatype="html">
+        <source>After 1 hour</source>
+        </trans-unit>
+      <trans-unit id="featureNotifications-rotateOverlapHourHint" datatype="html">
+        <source>For receivers you can update within minutes.</source>
+        </trans-unit>
+      <trans-unit id="featureNotifications-rotateOverlapDay" datatype="html">
+        <source>After 24 hours (recommended)</source>
+        </trans-unit>
+      <trans-unit id="featureNotifications-rotateOverlapDayHint" datatype="html">
+        <source>Enough time to roll out the new secret to the receiver.</source>
+        </trans-unit>
+      <trans-unit id="featureNotifications-rotateOverlapWeek" datatype="html">
+        <source>After 7 days</source>
+        </trans-unit>
+      <trans-unit id="featureNotifications-rotateOverlapWeekHint" datatype="html">
+        <source>For receivers that are updated through a slow release process.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-user-created-label" datatype="html">
+        <source>User created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-user-created-description" datatype="html">
+        <source>A user account was created, by registration or by an administrator.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-user-updated-label" datatype="html">
+        <source>User updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-user-updated-description" datatype="html">
+        <source>A user account was changed, for example its email address, password or role, its email address was confirmed, or it was locked, unlocked or had its authenticator reset.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-user-deleted-label" datatype="html">
+        <source>User deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-user-deleted-description" datatype="html">
+        <source>A user account was removed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-application-update_available-label" datatype="html">
+        <source>Update available</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-application-update_available-description" datatype="html">
+        <source>The update check found a new release that is newer than the installed version.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-application-update_check_failed-label" datatype="html">
+        <source>Update check failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-application-update_check_failed-description" datatype="html">
+        <source>The latest release could not be retrieved during an update check.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-application-instance_outdated-label" datatype="html">
+        <source>Service instance outdated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-application-instance_outdated-description" datatype="html">
+        <source>A running service instance is behind the latest release.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-application-dependency_health_changed-label" datatype="html">
+        <source>Dependency health changed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-application-dependency_health_changed-description" datatype="html">
+        <source>A service instance reported a status change of its database, Redis, queue or search connection.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-action_center-silence-created-label" datatype="html">
+        <source>To-do silenced</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-action_center-silence-created-description" datatype="html">
+        <source>A to-do in the action center was silenced for everyone.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-action_center-silence-removed-label" datatype="html">
+        <source>To-do silence removed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-action_center-silence-removed-description" datatype="html">
+        <source>A silence for everyone was removed, so the to-do shows in the action center again.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-search-reindex-started-label" datatype="html">
+        <source>Search reindex started</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-search-reindex-started-description" datatype="html">
+        <source>A full rebuild of the search index started.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-search-reindex-completed-label" datatype="html">
+        <source>Search reindex completed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-search-reindex-completed-description" datatype="html">
+        <source>A full rebuild of the search index finished.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-search-reindex-failed-label" datatype="html">
+        <source>Search reindex failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-search-reindex-failed-description" datatype="html">
+        <source>A full rebuild of the search index stopped with an error.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-search-document-sync_failed-label" datatype="html">
+        <source>Search sync failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-search-document-sync_failed-description" datatype="html">
+        <source>A record could not be added to, updated in or removed from the search index.</source>
+        </trans-unit>
     </body>
   </file>
 </xliff>

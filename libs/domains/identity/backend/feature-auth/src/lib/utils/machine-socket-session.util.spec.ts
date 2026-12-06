@@ -15,6 +15,7 @@ import {
   attachMachineSocketSession,
   MACHINE_SOCKET_SESSION_INVALID_MESSAGE,
   type MachineSessionSocket,
+  registerInteractiveSocketSessionCheck,
 } from './machine-socket-session.util';
 
 const INBOUND: SocketEventScopes = {
@@ -201,6 +202,88 @@ describe('attachMachineSocketSession', () => {
     await jest.advanceTimersByTimeAsync(30_000);
 
     expect(revalidate).not.toHaveBeenCalled();
+  });
+});
+
+describe('attachMachineSocketSession (interactive sockets with a registered session check)', () => {
+  const interactiveWithCheck = (check: () => Promise<boolean>): SocketUserInfo =>
+    registerInteractiveSocketSessionCheck({ ...interactive, user: { ...interactive.user! } }, check);
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('re-checks periodically without gating events and closes the socket once the session ended', async () => {
+    jest.useFakeTimers();
+    const { socket } = fakeSocket();
+    const check = jest.fn().mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+
+    attachMachineSocketSession(socket, interactiveWithCheck(check), {
+      inboundEvents: INBOUND,
+      revalidate: jest.fn(),
+      revalidateIntervalMs: 10_000,
+    });
+
+    expect(socket.use).not.toHaveBeenCalled();
+
+    await jest.advanceTimersByTimeAsync(10_000);
+    expect(check).toHaveBeenCalledTimes(1);
+    expect(socket.disconnect).not.toHaveBeenCalled();
+
+    await jest.advanceTimersByTimeAsync(10_000);
+    expect(check).toHaveBeenCalledTimes(2);
+    expect(socket.emit).toHaveBeenCalledWith('error', { message: MACHINE_SOCKET_SESSION_INVALID_MESSAGE });
+    expect(socket.disconnect).toHaveBeenCalledWith(true);
+  });
+
+  it('does not close the socket when the access token expired (exp is not enforced)', async () => {
+    jest.useFakeTimers();
+    const { socket } = fakeSocket();
+    const check = jest.fn().mockResolvedValue(true);
+    const user = interactiveWithCheck(check);
+
+    user.exp = Math.floor(Date.now() / 1000) + 1;
+    attachMachineSocketSession(socket, user, {
+      inboundEvents: INBOUND,
+      revalidate: jest.fn(),
+      revalidateIntervalMs: 10_000,
+    });
+
+    await jest.advanceTimersByTimeAsync(30_000);
+    expect(check).toHaveBeenCalledTimes(3);
+    expect(socket.disconnect).not.toHaveBeenCalled();
+  });
+
+  it('keeps the socket when the check itself fails (database unavailable)', async () => {
+    jest.useFakeTimers();
+    const { socket } = fakeSocket();
+    const check = jest.fn().mockRejectedValueOnce(new Error('db down')).mockResolvedValue(true);
+
+    attachMachineSocketSession(socket, interactiveWithCheck(check), {
+      inboundEvents: INBOUND,
+      revalidate: jest.fn(),
+      revalidateIntervalMs: 10_000,
+    });
+
+    await jest.advanceTimersByTimeAsync(20_000);
+    expect(check).toHaveBeenCalledTimes(2);
+    expect(socket.disconnect).not.toHaveBeenCalled();
+  });
+
+  it('stops checking after disconnect', async () => {
+    jest.useFakeTimers();
+    const { socket, fireDisconnect } = fakeSocket();
+    const check = jest.fn().mockResolvedValue(true);
+
+    attachMachineSocketSession(socket, interactiveWithCheck(check), {
+      inboundEvents: INBOUND,
+      revalidate: jest.fn(),
+      revalidateIntervalMs: 10_000,
+    });
+    fireDisconnect();
+    await jest.advanceTimersByTimeAsync(30_000);
+
+    expect(check).not.toHaveBeenCalled();
   });
 });
 

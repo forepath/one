@@ -225,7 +225,7 @@ describe('ContainerManagerService', () => {
       'root',
       'KEY',
       'docker logs --timestamps --tail 50 abcdef123456 2>&1',
-      expect.any(Object),
+      expect.objectContaining({ subscriptionItemId: 'item-1' }),
     );
   });
 

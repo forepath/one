@@ -3,7 +3,9 @@ import {
   IdentityAppEntity,
   IdentityAppGrantEntity,
   IdentityAppSessionEntity,
+  IdentityRefreshSessionEntity,
   RevokedUserTokenEntity,
+  UserAuthAttemptEntity,
   UserEntity,
   UserPersonalAccessTokenEntity,
 } from '@forepath/identity/backend';
@@ -33,12 +35,16 @@ import { UsersRolesGuard } from '../guards/users-roles.guard';
 import { PatBearerExchangeMiddleware } from '../middleware/pat-bearer-exchange.middleware';
 import { IdentityAppsRepository } from '../repositories/identity-apps.repository';
 import { PersonalAccessTokensRepository } from '../repositories/personal-access-tokens.repository';
+import { RefreshSessionsRepository } from '../repositories/refresh-sessions.repository';
 import { RevokedUserTokensRepository } from '../repositories/revoked-user-tokens.repository';
+import { UserAuthAttemptsRepository } from '../repositories/user-auth-attempts.repository';
 import { UsersRepository } from '../repositories/users.repository';
 import { AuthService } from '../services/auth.service';
 import { IdentityAppAuthorizationService } from '../services/identity-app-authorization.service';
 import { IdentityAppsService } from '../services/identity-apps.service';
 import { PersonalAccessTokenService } from '../services/personal-access-token.service';
+import { UserAuthThrottleService } from '../services/user-auth-throttle.service';
+import { UserSessionService } from '../services/user-session.service';
 import { UsersService } from '../services/users.service';
 
 export interface PatAuthModuleOptions {
@@ -50,6 +56,11 @@ export interface PatAuthModuleOptions {
    * Omit to keep raw PATs rejected everywhere (default). Use anchored patterns.
    */
   rawPatBearerPaths?: readonly RegExp[];
+  /**
+   * Product default of the `aud` claim of app-signed JWTs (e.g. `decabill`); `JWT_AUDIENCE` overrides it. Read by the
+   * users / saml / oidc auth modules when they register the JwtModule.
+   */
+  jwtAudience?: string;
 }
 
 /**
@@ -82,6 +93,10 @@ export class PatAuthModule implements NestModule {
       UsersRepository,
       UsersService,
       RevokedUserTokensRepository,
+      RefreshSessionsRepository,
+      UserAuthAttemptsRepository,
+      UserSessionService,
+      UserAuthThrottleService,
       PersonalAccessTokensRepository,
       PersonalAccessTokenService,
       AuthService,
@@ -105,6 +120,8 @@ export class PatAuthModule implements NestModule {
           IdentityAppGrantEntity,
           IdentityAppSessionEntity,
           IdentityAppAuthorizationCodeEntity,
+          IdentityRefreshSessionEntity,
+          UserAuthAttemptEntity,
         ]),
       ],
       controllers: [
@@ -120,6 +137,10 @@ export class PatAuthModule implements NestModule {
         UsersRepository,
         UsersService,
         RevokedUserTokensRepository,
+        RefreshSessionsRepository,
+        UserAuthAttemptsRepository,
+        UserSessionService,
+        UserAuthThrottleService,
         PersonalAccessTokensRepository,
         PersonalAccessTokenService,
         AuthService,

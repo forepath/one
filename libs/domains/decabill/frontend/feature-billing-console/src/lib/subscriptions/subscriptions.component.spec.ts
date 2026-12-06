@@ -166,7 +166,7 @@ describe('SubscriptionsComponent (bulk actions)', () => {
       search: undefined,
       limit: 25,
       offset: 25,
-      status: ['pending', 'retrying'],
+      status: ['pending', 'retrying', 'fulfilling'],
     });
 
     backordersService['retryBackorder'].mockReturnValue(of({}));

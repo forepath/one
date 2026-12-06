@@ -65,6 +65,7 @@ describe('WebhookDeliveryService', () => {
   };
   const signatureService = {
     sign: jest.fn().mockReturnValue('sig-header'),
+    signWithSecrets: jest.fn().mockReturnValue('sig-header'),
   };
   const deliveryRetentionService = {
     applyRetentionForEndpointFireAndForget: jest.fn(),
@@ -114,7 +115,10 @@ describe('WebhookDeliveryService', () => {
     });
 
     expect(endpointsRepository.findByIdAndScope).toHaveBeenCalledTimes(2);
-    expect(signatureService.sign).toHaveBeenCalled();
+    expect(signatureService.signWithSecrets).toHaveBeenCalledWith(JSON.stringify(envelope), ['secret']);
+    expect(httpClient.deliver).toHaveBeenCalledWith(
+      expect.objectContaining({ headers: expect.objectContaining({ 'Forepath-Signature': 'sig-header' }) }),
+    );
     expect(deliveriesRepository.create).toHaveBeenCalledWith(expect.objectContaining({ attempt: 1, success: true }));
     expect(deliveryRetentionService.applyRetentionForEndpointFireAndForget).toHaveBeenCalledWith(endpoint);
     expect(endpointsRepository.save).toHaveBeenCalledWith(expect.objectContaining({ consecutiveFailures: 0 }));
@@ -283,5 +287,52 @@ describe('WebhookDeliveryService', () => {
     expect(deliveriesRepository.create).not.toHaveBeenCalled();
     expect(result.success).toBe(true);
     expect(endpointsRepository.save).not.toHaveBeenCalled();
+  });
+
+  it('signs with the previous secret as well while a rotation overlap is active', async () => {
+    endpointsRepository.findByIdAndScope.mockResolvedValue({
+      ...endpoint,
+      signingSecret: 'new-secret',
+      previousSigningSecret: 'old-secret',
+      previousSigningSecretExpiresAt: new Date(Date.now() + 60_000),
+    });
+    httpClient.deliver.mockResolvedValue({ httpStatus: 200, responseBody: 'ok', success: true });
+
+    await service.deliver({
+      endpointId: 'endpoint-1',
+      eventId: 'event-1',
+      eventType: 'invoice.issued',
+      scopeKey: 'tenant-a',
+      envelope,
+      attempt: 1,
+      maxAttempts: 3,
+    });
+
+    expect(signatureService.signWithSecrets).toHaveBeenCalledWith(JSON.stringify(envelope), [
+      'new-secret',
+      'old-secret',
+    ]);
+  });
+
+  it('stops signing with the previous secret once the overlap expired', async () => {
+    endpointsRepository.findByIdAndScope.mockResolvedValue({
+      ...endpoint,
+      signingSecret: 'new-secret',
+      previousSigningSecret: 'old-secret',
+      previousSigningSecretExpiresAt: new Date(Date.now() - 1_000),
+    });
+    httpClient.deliver.mockResolvedValue({ httpStatus: 200, responseBody: 'ok', success: true });
+
+    await service.deliver({
+      endpointId: 'endpoint-1',
+      eventId: 'event-1',
+      eventType: 'invoice.issued',
+      scopeKey: 'tenant-a',
+      envelope,
+      attempt: 1,
+      maxAttempts: 3,
+    });
+
+    expect(signatureService.signWithSecrets).toHaveBeenCalledWith(JSON.stringify(envelope), ['new-secret']);
   });
 });

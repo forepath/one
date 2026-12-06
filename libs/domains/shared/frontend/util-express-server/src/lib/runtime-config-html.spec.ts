@@ -5,6 +5,8 @@ import { join } from 'node:path';
 import { fetchRuntimeConfigFromEnv } from '@forepath/shared/frontend/util-runtime-config-server';
 import type { Response } from 'express';
 
+import { setCspNonce } from './csp-nonce';
+import { clearRuntimeConfigCspOrigins, getRuntimeConfigCspOrigins } from './csp-runtime-origins';
 import {
   RUNTIME_CONFIG_ELEMENT_ID,
   escapeJsonForHtmlScript,
@@ -133,6 +135,28 @@ describe('runtime-config-html', () => {
       await expect(resolveRuntimeConfigJsonForHtml({}, logger)).resolves.toEqual({});
       expect(logger.error).toHaveBeenCalledWith('boom');
     });
+
+    it('publishes the CONFIG URL origins for the CSP connect-src and keeps them on errors', async () => {
+      clearRuntimeConfigCspOrigins();
+      mockedFetchRuntimeConfigFromEnv.mockResolvedValue({
+        kind: 'ok',
+        value: { console: { urls: { restApi: 'https://api.example.com/api' } } },
+      });
+
+      await resolveRuntimeConfigJsonForHtml({});
+
+      expect(getRuntimeConfigCspOrigins()).toEqual(['https://api.example.com', 'wss://api.example.com']);
+
+      mockedFetchRuntimeConfigFromEnv.mockResolvedValue({ kind: 'error', statusCode: 500, log: 'down' });
+      await resolveRuntimeConfigJsonForHtml({}, { error: jest.fn(), warn: jest.fn() });
+
+      expect(getRuntimeConfigCspOrigins()).toEqual(['https://api.example.com', 'wss://api.example.com']);
+
+      mockedFetchRuntimeConfigFromEnv.mockResolvedValue({ kind: 'no_config' });
+      await resolveRuntimeConfigJsonForHtml({});
+
+      expect(getRuntimeConfigCspOrigins()).toEqual([]);
+    });
   });
 
   describe('sendIndexHtmlWithRuntimeConfig', () => {
@@ -184,6 +208,26 @@ describe('runtime-config-html', () => {
 
       expect(second.statusCode).toBe(304);
       expect(second.body).toBeUndefined();
+    });
+
+    it('applies the response CSP nonce to scripts and the app root without changing the ETag', async () => {
+      const plain = mockRes();
+
+      await sendIndexHtmlWithRuntimeConfig(plain, indexPath, { headers: {} });
+
+      const res = mockRes();
+
+      setCspNonce(res, 'abc123');
+      await sendIndexHtmlWithRuntimeConfig(res, indexPath, { headers: {} });
+
+      const body = String(res.body);
+
+      expect(body).toContain('<app-root ngCspNonce="abc123">');
+      expect(body).toContain(`<script nonce="abc123" type="application/json" id="${RUNTIME_CONFIG_ELEMENT_ID}">`);
+      expect(res.headers['content-length']).toBe(Buffer.byteLength(body));
+      expect(String(res.headers['cache-control'])).toBe('private, max-age=0, must-revalidate');
+      expect(res.headers['etag']).toBe(plain.headers['etag']);
+      expect(String(plain.body)).not.toContain('nonce');
     });
 
     it('busts ETag when CONFIG JSON changes', async () => {

@@ -6,7 +6,7 @@ Comprehensive checklist for deploying Decabill to production.
 
 ### Environment Configuration
 
-- [ ] `NODE_ENV=production` on all applications
+- [ ] `NODE_ENV=production` on all applications (an unset `NODE_ENV` also gets the production behaviour; never run production with `development` or `test`)
 - [ ] `CORS_ORIGIN` configured with production billing console and API origins
 - [ ] `RATE_LIMIT_ENABLED=true` (or leave unset; defaults to `true` in production)
 - [ ] `RATE_LIMIT_LIMIT` appropriate for expected traffic
@@ -25,13 +25,13 @@ Comprehensive checklist for deploying Decabill to production.
 - [ ] Valkey reachable from API, worker, and scheduler with correct `VALKEY_KEY_PREFIX`
 - [ ] `QUEUE_ROLE=api` on API container only; separate worker and scheduler containers
 - [ ] API container healthy before workers start (migrations applied)
-- [ ] `QUEUE_BULL_BOARD_PASSWORD` set to a strong value if Bull Board is enabled
+- [ ] `QUEUE_BULL_BOARD_USERNAME` and a strong `QUEUE_BULL_BOARD_PASSWORD` set if Bull Board is enabled (startup fails otherwise; there is no default user in production)
 - [ ] Bull Board disabled or network-restricted in production if not needed
 
 ### Frontend (Billing Console and Docs)
 
-- [ ] `CSP_ENFORCE=true` only after verifying console and docs work under enforced CSP
-- [ ] `CSP_CONNECT_SRC_EXTRA` includes production billing API origin (HTTPS)
+- [ ] CSP is enforced by default: verify console and docs work (no `CSP_ENFORCE=false` left over from diagnosis)
+- [ ] Billing API / WebSocket / identity origins are in the runtime `CONFIG` or in `CSP_CONNECT_SRC_EXTRA`
 - [ ] `CONFIG_ALLOWED_HOSTS` set when using runtime `CONFIG`
 - [ ] HTTPS termination configured at load balancer or ingress
 

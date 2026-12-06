@@ -28,7 +28,9 @@ import {
   Query,
   Req,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 
+import { CONTEXT_IMPORT_THROTTLE } from '../constants/route-throttles.constants';
 import {
   AtlassianConnectionTestResultDto,
   AtlassianSiteConnectionResponseDto,
@@ -43,6 +45,7 @@ import { AtlassianSiteConnectionService } from '../services/atlassian-site-conne
 import { ContextImportOrchestratorService } from '../services/context-import-orchestrator.service';
 import { ExternalImportConfigService } from '../services/external-import-config.service';
 import { ExternalImportSyncMarkerService } from '../services/external-import-sync-marker.service';
+import { boundedPageLimit, boundedPageOffset } from '../utils/pagination.utils';
 
 @Controller('connections/atlassian')
 @RequireScopes('connections:admin')
@@ -76,7 +79,7 @@ export class ContextImportController {
   ): Promise<AtlassianSiteConnectionResponseDto[]> {
     this.assertAdmin(req);
 
-    return await this.connections.findAll(limit ?? 10, offset ?? 0, search);
+    return await this.connections.findAll(boundedPageLimit(limit, 10), boundedPageOffset(offset), search);
   }
 
   @Get('connections/:id')
@@ -123,6 +126,7 @@ export class ContextImportController {
   }
 
   @Post('connections/:id/test')
+  @Throttle(CONTEXT_IMPORT_THROTTLE)
   async testConnection(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Req() req: RequestWithUser,
@@ -144,7 +148,7 @@ export class ContextImportController {
   ): Promise<ExternalImportConfigResponseDto[]> {
     this.assertAdmin(req);
 
-    return await this.configs.findAll(limit ?? 10, offset ?? 0, search);
+    return await this.configs.findAll(boundedPageLimit(limit, 10), boundedPageOffset(offset), search);
   }
 
   @Get('configs/:id')
@@ -191,6 +195,7 @@ export class ContextImportController {
   }
 
   @Post('configs/:id/run')
+  @Throttle(CONTEXT_IMPORT_THROTTLE)
   @HttpCode(HttpStatus.ACCEPTED)
   async runConfig(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,

@@ -1,9 +1,16 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import {
+  AuthenticationFacade,
   AuthService,
+  createMockIdentityAuthEnvironment,
+  IDENTITY_AUTH_ENVIRONMENT,
   PersonalAccessTokensFacade,
+  POST_LOGIN_RETURN_URL_STORAGE_KEY,
+  type AuthenticationConfig,
   type PersonalAccessTokenResponseDto,
+  type TwoFactorStatus,
 } from '@forepath/identity/frontend';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
@@ -27,6 +34,29 @@ describe('IdentityTokenManagerComponent', () => {
   let fixture: ComponentFixture<IdentityTokenManagerComponent>;
   let facade: Record<string, unknown>;
   let authService: { revokePersonalAccessToken: jest.Mock };
+  let authFacade: {
+    twoFactorStatus$: BehaviorSubject<TwoFactorStatus | null>;
+    loadTwoFactorStatus: jest.Mock;
+    login: jest.Mock;
+  };
+
+  async function setup(authentication: AuthenticationConfig = { type: 'users' }): Promise<void> {
+    TestBed.resetTestingModule();
+    authFacade.loadTwoFactorStatus.mockClear();
+    await TestBed.configureTestingModule({
+      imports: [IdentityTokenManagerComponent],
+      providers: [
+        { provide: PersonalAccessTokensFacade, useValue: facade },
+        { provide: AuthService, useValue: authService },
+        { provide: AuthenticationFacade, useValue: authFacade },
+        { provide: IDENTITY_AUTH_ENVIRONMENT, useValue: createMockIdentityAuthEnvironment({ authentication }) },
+        { provide: Router, useValue: { url: '/settings/tokens' } },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(IdentityTokenManagerComponent);
+    fixture.detectChanges();
+  }
 
   beforeEach(async () => {
     facade = {
@@ -42,9 +72,16 @@ describe('IdentityTokenManagerComponent', () => {
       scopes$: new BehaviorSubject([]),
       scopesLoading$: new BehaviorSubject(false),
       lastCreatedPlaintext$: new BehaviorSubject(null),
+      stepUpRequired$: new BehaviorSubject(false),
       load: jest.fn(),
       loadScopes: jest.fn(),
       clearCreatedPlaintext: jest.fn(),
+      create: jest.fn(),
+    };
+    authFacade = {
+      twoFactorStatus$: new BehaviorSubject<TwoFactorStatus | null>(null),
+      loadTwoFactorStatus: jest.fn(),
+      login: jest.fn(),
     };
     authService = {
       revokePersonalAccessToken: jest.fn((id: string) =>
@@ -52,16 +89,7 @@ describe('IdentityTokenManagerComponent', () => {
       ),
     };
 
-    await TestBed.configureTestingModule({
-      imports: [IdentityTokenManagerComponent],
-      providers: [
-        { provide: PersonalAccessTokensFacade, useValue: facade },
-        { provide: AuthService, useValue: authService },
-      ],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(IdentityTokenManagerComponent);
-    fixture.detectChanges();
+    await setup();
   });
 
   const el = () => fixture.nativeElement as HTMLElement;
@@ -101,7 +129,7 @@ describe('IdentityTokenManagerComponent', () => {
     ]);
     fixture.detectChanges();
 
-    const form = { name: 'x', expiresAt: '', scopes: ['legacy:read'] };
+    const form = { name: 'x', expiresAt: '', scopes: ['legacy:read'], currentPassword: '', code: '' };
     const change = (checked: boolean) => ({ target: { checked } }) as unknown as Event;
 
     component.scopeSearch.set('agents');
@@ -132,5 +160,146 @@ describe('IdentityTokenManagerComponent', () => {
 
     component.scopeSearch.set('chats');
     expect(component.filteredScopes().map((option) => option.scope)).toEqual(['agent_chats:write']);
+  });
+
+  describe('step-up on edit', () => {
+    beforeEach(() => {
+      facade['update'] = jest.fn();
+    });
+
+    it('needs no step-up for renames or removed scopes', () => {
+      const component = fixture.componentInstance;
+
+      component.onEditToken(token('t-1', 'CI deploy', { scopes: ['agents:read', 'agents:write'] }));
+      component.editForm.name = 'Renamed';
+      component.editForm.scopes = ['agents:read'];
+
+      expect(component.editWidensScopes()).toBe(false);
+      expect(component.isEditFormValid()).toBe(true);
+
+      component.onSubmitEditToken();
+      expect(facade['update']).toHaveBeenCalledWith('t-1', { name: 'Renamed', scopes: ['agents:read'] });
+    });
+
+    it('requires the current password when scopes are added and sends it with the update', () => {
+      const component = fixture.componentInstance;
+
+      component.onEditToken(token('t-1', 'CI deploy'));
+      component.editForm.scopes = ['agents:read', 'agents:write'];
+
+      expect(component.editWidensScopes()).toBe(true);
+      expect(component.isEditFormValid()).toBe(false);
+
+      component.editForm.currentPassword = 'secret';
+      expect(component.isEditFormValid()).toBe(true);
+
+      component.onSubmitEditToken();
+      expect(facade['update']).toHaveBeenCalledWith('t-1', {
+        name: 'CI deploy',
+        scopes: ['agents:read', 'agents:write'],
+        currentPassword: 'secret',
+      });
+    });
+  });
+
+  describe('step-up on create', () => {
+    const fill = (component: IdentityTokenManagerComponent) => {
+      component.createForm.name = 'CI';
+      component.createForm.scopes = ['agents:read'];
+    };
+
+    it('requires the current password for password accounts and sends it with the create request', () => {
+      const component = fixture.componentInstance;
+
+      expect(authFacade.loadTwoFactorStatus).toHaveBeenCalled();
+      fill(component);
+      expect(component.isCreateFormValid()).toBe(false);
+
+      component.createForm.currentPassword = 'secret';
+      expect(component.isCreateFormValid()).toBe(true);
+
+      component.onSubmitCreateToken();
+
+      expect(facade['create']).toHaveBeenCalledWith({ name: 'CI', scopes: ['agents:read'], currentPassword: 'secret' });
+    });
+
+    it('lets email 2FA users submit without a code first (the server then mails the code)', () => {
+      const component = fixture.componentInstance;
+
+      authFacade.twoFactorStatus$.next({
+        forceEnabled: false,
+        emailEnabled: true,
+        totpEnabled: false,
+        method: 'email',
+      });
+      fixture.detectChanges();
+      fill(component);
+      component.createForm.currentPassword = 'secret';
+
+      expect(component.requiresSecondFactor()).toBe(true);
+      expect(component.isCreateFormValid()).toBe(true);
+
+      component.onSubmitCreateToken();
+      expect(facade['create']).toHaveBeenLastCalledWith({
+        name: 'CI',
+        scopes: ['agents:read'],
+        currentPassword: 'secret',
+      });
+
+      component.createForm.code = 'ab12cd';
+      component.onSubmitCreateToken();
+      expect(facade['create']).toHaveBeenLastCalledWith({
+        name: 'CI',
+        scopes: ['agents:read'],
+        currentPassword: 'secret',
+        code: 'ab12cd',
+      });
+    });
+
+    it('also requires the second-factor code when login 2FA is enrolled', () => {
+      const component = fixture.componentInstance;
+
+      authFacade.twoFactorStatus$.next({ forceEnabled: false, emailEnabled: false, totpEnabled: true, method: 'totp' });
+      fixture.detectChanges();
+      fill(component);
+      component.createForm.currentPassword = 'secret';
+
+      expect(component.requiresSecondFactor()).toBe(true);
+      expect(component.isCreateFormValid()).toBe(false);
+
+      component.createForm.code = ' 123456 ';
+      component.onSubmitCreateToken();
+
+      expect(facade['create']).toHaveBeenCalledWith({
+        name: 'CI',
+        scopes: ['agents:read'],
+        currentPassword: 'secret',
+        code: '123456',
+      });
+      expect(component.createForm.code).toBe('');
+    });
+
+    it('needs no password in saml mode and offers a new sign-in on STEP_UP_REQUIRED', async () => {
+      await setup({ type: 'saml' });
+      const component = fixture.componentInstance;
+
+      expect(authFacade.loadTwoFactorStatus).not.toHaveBeenCalled();
+      fill(component);
+      expect(component.isCreateFormValid()).toBe(true);
+
+      component.onAddToken();
+      (facade['stepUpRequired$'] as BehaviorSubject<boolean>).next(true);
+      fixture.detectChanges();
+
+      expect(document.querySelector('[data-testid="create-token-step-up"]')).not.toBeNull();
+
+      sessionStorage.clear();
+      component.onSignInAgain();
+
+      expect(authFacade.login).toHaveBeenCalled();
+      expect(JSON.parse(sessionStorage.getItem(POST_LOGIN_RETURN_URL_STORAGE_KEY) ?? '{}').url).toBe(
+        '/settings/tokens',
+      );
+    });
   });
 });

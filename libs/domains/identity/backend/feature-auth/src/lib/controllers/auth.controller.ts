@@ -9,10 +9,11 @@ import {
   HttpStatus,
   Post,
   Req,
+  Res,
   UseGuards,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import { Request } from 'express';
+import type { Request, Response } from 'express';
 
 import { RequirePasswordSession } from '../decorators/require-scopes.decorator';
 import { ChangePasswordDto } from '../dto/auth/change-password.dto';
@@ -28,6 +29,7 @@ import { RequestPasswordResetDto } from '../dto/auth/request-password-reset.dto'
 import { ResetPasswordDto } from '../dto/auth/reset-password.dto';
 import { UsersAuthGuard, type AuthenticatedUsersRequestUser } from '../guards/users-auth.guard';
 import { AuthService } from '../services/auth.service';
+import { applySessionTransport, clearRefreshCookie } from '../utils/session-transport.util';
 
 interface RequestWithUser extends Request {
   user?: AuthenticatedUsersRequestUser;
@@ -35,6 +37,8 @@ interface RequestWithUser extends Request {
 
 /** Stricter than the global limiter: bcrypt compare is expensive on these routes. */
 const AUTH_SECRET_THROTTLE = { default: { limit: 10, ttl: 60_000 } };
+/** Routes that send email or create accounts: tighter still (per client address; per-account limits apply too). */
+const AUTH_EMAIL_THROTTLE = { default: { limit: 5, ttl: 60_000 } };
 
 @Controller('auth')
 export class AuthController {
@@ -44,17 +48,22 @@ export class AuthController {
   @Throttle(AUTH_SECRET_THROTTLE)
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  async login(@Body() dto: LoginDto) {
-    return this.authService.login(dto.email, dto.password, dto.code);
+  async login(@Body() dto: LoginDto, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    const { session, ...body } = await this.authService.login(dto.email, dto.password, dto.code);
+
+    return applySessionTransport(req, res, session, body);
   }
 
+  /** Answers 409 for an existing email (the console relies on it); rate limited per client address. */
   @Public()
+  @Throttle(AUTH_EMAIL_THROTTLE)
   @Post('register')
   async register(@Body() dto: RegisterDto) {
     return this.authService.register(dto.email, dto.password);
   }
 
   @Public()
+  @Throttle(AUTH_SECRET_THROTTLE)
   @Post('confirm-email')
   @HttpCode(HttpStatus.OK)
   async confirmEmail(@Body() dto: ConfirmEmailDto) {
@@ -62,6 +71,7 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle(AUTH_EMAIL_THROTTLE)
   @Post('request-password-reset')
   @HttpCode(HttpStatus.OK)
   async requestPasswordReset(@Body() dto: RequestPasswordResetDto) {
@@ -69,6 +79,7 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle(AUTH_SECRET_THROTTLE)
   @Post('reset-password')
   @HttpCode(HttpStatus.OK)
   async resetPassword(@Body() dto: ResetPasswordDto) {
@@ -108,14 +119,20 @@ export class AuthController {
   @Throttle(AUTH_SECRET_THROTTLE)
   @Delete('2fa/email')
   @HttpCode(HttpStatus.OK)
-  async disableEmail2fa(@Body() dto: CurrentPasswordDto, @Req() req: RequestWithUser) {
+  async disableEmail2fa(
+    @Body() dto: CurrentPasswordDto,
+    @Req() req: RequestWithUser,
+    @Res({ passthrough: true }) res: Response,
+  ) {
     const userId = req.user?.id;
 
     if (!userId) {
       throw new BadRequestException('User not authenticated');
     }
 
-    return this.authService.disableEmail2fa(userId, dto.currentPassword);
+    const { session, ...body } = await this.authService.disableEmail2fa(userId, dto.currentPassword);
+
+    return applySessionTransport(req, res, session, body);
   }
 
   @RequirePasswordSession()
@@ -138,14 +155,20 @@ export class AuthController {
   @Throttle(AUTH_SECRET_THROTTLE)
   @Post('2fa/totp/confirm')
   @HttpCode(HttpStatus.OK)
-  async confirmTotp(@Body() dto: ConfirmTotpDto, @Req() req: RequestWithUser) {
+  async confirmTotp(
+    @Body() dto: ConfirmTotpDto,
+    @Req() req: RequestWithUser,
+    @Res({ passthrough: true }) res: Response,
+  ) {
     const userId = req.user?.id;
 
     if (!userId) {
       throw new BadRequestException('User not authenticated');
     }
 
-    return this.authService.confirmTotp(userId, dto.code);
+    const { session, ...body } = await this.authService.confirmTotp(userId, dto.code);
+
+    return applySessionTransport(req, res, session, body);
   }
 
   @RequirePasswordSession()
@@ -153,14 +176,20 @@ export class AuthController {
   @Throttle(AUTH_SECRET_THROTTLE)
   @Delete('2fa/totp')
   @HttpCode(HttpStatus.OK)
-  async disableTotp(@Body() dto: DisableTotpDto, @Req() req: RequestWithUser) {
+  async disableTotp(
+    @Body() dto: DisableTotpDto,
+    @Req() req: RequestWithUser,
+    @Res({ passthrough: true }) res: Response,
+  ) {
     const userId = req.user?.id;
 
     if (!userId) {
       throw new BadRequestException('User not authenticated');
     }
 
-    return this.authService.disableTotp(userId, dto.code);
+    const { session, ...body } = await this.authService.disableTotp(userId, dto.code, dto.currentPassword);
+
+    return applySessionTransport(req, res, session, body);
   }
 
   @RequirePasswordSession()
@@ -168,7 +197,11 @@ export class AuthController {
   @Throttle(AUTH_SECRET_THROTTLE)
   @Post('change-password')
   @HttpCode(HttpStatus.OK)
-  async changePassword(@Body() dto: ChangePasswordDto, @Req() req: RequestWithUser) {
+  async changePassword(
+    @Body() dto: ChangePasswordDto,
+    @Req() req: RequestWithUser,
+    @Res({ passthrough: true }) res: Response,
+  ) {
     const userId = req.user?.id;
 
     if (!userId) {
@@ -179,14 +212,21 @@ export class AuthController {
       throw new BadRequestException('New password and confirmation do not match');
     }
 
-    return this.authService.changePassword(userId, dto.currentPassword, dto.newPassword, dto.newPasswordConfirmation);
+    const { session, ...body } = await this.authService.changePassword(
+      userId,
+      dto.currentPassword,
+      dto.newPassword,
+      dto.newPasswordConfirmation,
+    );
+
+    return applySessionTransport(req, res, session, body);
   }
 
   @RequirePasswordSession()
   @UseGuards(UsersAuthGuard)
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async logout(@Body() dto: LogoutDto, @Req() req: RequestWithUser) {
+  async logout(@Body() dto: LogoutDto, @Req() req: RequestWithUser, @Res({ passthrough: true }) res: Response) {
     const user = req.user;
 
     if (!user?.id) {
@@ -195,8 +235,10 @@ export class AuthController {
 
     await this.authService.logout(user.id, {
       invalidateAllSessions: dto.invalidateAllSessions === true,
+      sessionId: user.sid,
       jti: user.jti,
       tokenExpiresAt: user.exp ? new Date(user.exp * 1000) : undefined,
     });
+    clearRefreshCookie(req, res);
   }
 }

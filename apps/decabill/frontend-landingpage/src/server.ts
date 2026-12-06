@@ -2,7 +2,12 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { isMainModule } from '@angular/ssr/node';
-import { createSsrExpressApp } from '@forepath/shared/frontend/util-express-server/ssr';
+import {
+  CLOUDFLARE_TURNSTILE_CSP_SOURCES,
+  createSsrExpressApp,
+  GOOGLE_TAG_MANAGER_CSP_SOURCES,
+  mergeCspThirdPartySources,
+} from '@forepath/shared/frontend/util-express-server/ssr';
 
 import bootstrap from './main.server';
 
@@ -12,6 +17,8 @@ const { app, warmStaticCache } = createSsrExpressApp({
   bootstrap,
   serverDistFolder,
   otelApplicationId: 'decabill-landingpage',
+  // index.html embeds Google Tag Manager; the contact / report forms use Cloudflare Turnstile.
+  cspThirdPartySources: mergeCspThirdPartySources(GOOGLE_TAG_MANAGER_CSP_SOURCES, CLOUDFLARE_TURNSTILE_CSP_SOURCES),
 });
 
 if (isMainModule(import.meta.url)) {

@@ -14,6 +14,12 @@ export const INSTANCE_SCOPE_KEY = 'instance';
 
 export const WEBHOOK_CONSECUTIVE_FAILURE_DISABLE_THRESHOLD = 10;
 
+/** Default overlap after a signing-secret rotation during which deliveries are signed with old and new secret. */
+export const WEBHOOK_SIGNING_SECRET_ROTATION_DEFAULT_OVERLAP_HOURS = 24;
+
+/** Longest overlap an admin can request for a signing-secret rotation (7 days). */
+export const WEBHOOK_SIGNING_SECRET_ROTATION_MAX_OVERLAP_HOURS = 168;
+
 export const EMAIL_ATTACHMENT_RESOLVER = Symbol('EMAIL_ATTACHMENT_RESOLVER');
 
 /** Keep completed email-deliver jobs briefly for ops; avoid long OTP retention in Redis. */

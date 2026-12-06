@@ -17,6 +17,7 @@ import {
   createCorrelationIdMiddleware,
   createTenantIdMiddleware,
   registerAxiosCorrelationIdPropagation,
+  SafeExceptionFilter,
   TenantAwareSocketIoAdapter,
 } from '@forepath/shared/backend/util-http-context';
 import {
@@ -27,6 +28,11 @@ import {
   shutdownOtelSdk,
   startOtelSdk,
 } from '@forepath/shared/backend/util-otel';
+import {
+  buildApiCorsOptions,
+  createApiSecurityHeadersMiddleware,
+  disableExpressFingerprinting,
+} from '@forepath/shared/backend/util-security';
 import { assertProductionWebhookEscapeHatchesDisabled } from '@forepath/shared/backend/util-webhook';
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
@@ -98,26 +104,26 @@ export async function bootstrap(): Promise<void> {
     next();
   });
 
-  const isProduction = process.env.NODE_ENV === 'production';
-  const corsOrigin = process.env.CORS_ORIGIN;
-  let origin: string | string[];
+  disableExpressFingerprinting(app.getHttpAdapter().getInstance());
+  app.use(
+    createApiSecurityHeadersMiddleware({
+      htmlPathPrefixes: shouldEnableBullBoard(role) ? [readBullBoardPath()] : [],
+    }),
+  );
 
-  if (corsOrigin) {
-    origin = corsOrigin.split(',').map((value) => value.trim());
-  } else if (isProduction) {
-    origin = [];
-    Logger.warn('⚠️  CORS_ORIGIN not set in production - CORS is disabled. Set CORS_ORIGIN to allow specific origins.');
-  } else {
-    origin = '*';
-  }
-
-  app.enableCors({
-    origin,
-    credentials: origin !== '*' && Array.isArray(origin) && origin.length > 0,
+  const cors = buildApiCorsOptions({
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Correlation-Id', 'X-Request-Id', 'X-Tenant'],
     exposedHeaders: ['Content-Range', 'X-Content-Range', 'X-Correlation-Id'],
   });
+
+  app.enableCors(cors.options);
+
+  if (cors.resolved.mode === 'disabled') {
+    Logger.warn(`⚠️  ${cors.resolved.description}`);
+  } else {
+    Logger.log(`🌐 ${cors.resolved.description}`);
+  }
 
   app.use(
     createCorrelationIdMiddleware({
@@ -136,6 +142,8 @@ export async function bootstrap(): Promise<void> {
     await app.get(ContributorMigrationService).runPending();
   }
 
+  // Non-HttpException errors become a generic 500 (logged with the correlation id); stack traces never reach clients.
+  app.useGlobalFilters(new SafeExceptionFilter());
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,

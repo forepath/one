@@ -1,3 +1,5 @@
+import { createHash } from 'crypto';
+
 import { BadRequestException, ServiceUnavailableException } from '@nestjs/common';
 
 import { ProvisioningStatus } from '../entities/subscription-item.entity';
@@ -19,7 +21,9 @@ describe('PublicWithdrawalService', () => {
     findPendingById: jest.fn(),
     markCodeVerified: jest.fn(),
     markConfirmed: jest.fn(),
+    registerFailedCodeAttempt: jest.fn(),
   };
+  const sha256 = (value: string) => createHash('sha256').update(value, 'utf8').digest('hex');
   const subscriptionService = {
     executeWithdrawal: jest.fn(),
   };
@@ -123,7 +127,7 @@ describe('PublicWithdrawalService', () => {
     expect(result.resumeStep).toBe('code');
   });
 
-  it('resumes to acknowledge step when code already verified', async () => {
+  it('resumes a code-verified request at the code step (the code is needed again)', async () => {
     publicWithdrawalRequestsRepository.findActivePendingBySubscriptionId.mockResolvedValue({
       id: 'req-existing',
       codeVerifiedAt: new Date(),
@@ -131,7 +135,8 @@ describe('PublicWithdrawalService', () => {
 
     const result = await service.requestWithdrawal(baseDto);
 
-    expect(result.resumeStep).toBe('acknowledge');
+    expect(result.resumeStep).toBe('code');
+    expect(result).not.toHaveProperty('confirmationToken');
   });
 
   it('rejects when profile does not match', async () => {
@@ -154,15 +159,117 @@ describe('PublicWithdrawalService', () => {
 
     const result = await service.verifyWithdrawalCode({ requestId: 'req-1', code: 'ABC123' });
 
-    expect(publicWithdrawalRequestsRepository.markCodeVerified).toHaveBeenCalled();
     expect(result.resumeStep).toBe('acknowledge');
+    expect(result.confirmationToken.length).toBeGreaterThanOrEqual(43);
+    // Only the hash of the token is stored.
+    expect(publicWithdrawalRequestsRepository.markCodeVerified).toHaveBeenCalledWith(
+      'req-1',
+      expect.any(Date),
+      sha256(result.confirmationToken),
+    );
   });
 
-  it('confirms withdrawal after code verification', async () => {
+  it('counts a wrong code and rejects it', async () => {
+    publicWithdrawalRequestsRepository.findPendingById.mockResolvedValue({
+      id: 'req-1',
+      confirmationCode: 'ABC123',
+      failedCodeAttempts: 1,
+    });
+    publicWithdrawalRequestsRepository.registerFailedCodeAttempt.mockResolvedValue(2);
+
+    await expect(service.verifyWithdrawalCode({ requestId: 'req-1', code: 'XYZ999' })).rejects.toThrow(
+      'Invalid or expired confirmation code',
+    );
+    expect(publicWithdrawalRequestsRepository.registerFailedCodeAttempt).toHaveBeenCalledWith(
+      'req-1',
+      expect.any(Date),
+      5,
+    );
+    expect(publicWithdrawalRequestsRepository.markCodeVerified).not.toHaveBeenCalled();
+  });
+
+  it('invalidates the request at the fifth wrong code', async () => {
+    publicWithdrawalRequestsRepository.findPendingById.mockResolvedValue({
+      id: 'req-1',
+      confirmationCode: 'ABC123',
+      failedCodeAttempts: 4,
+    });
+    publicWithdrawalRequestsRepository.registerFailedCodeAttempt.mockResolvedValue(5);
+
+    await expect(service.verifyWithdrawalCode({ requestId: 'req-1', code: 'XYZ999' })).rejects.toThrow(
+      /Too many invalid confirmation codes/,
+    );
+  });
+
+  it('rejects even the right code once the attempts are used up', async () => {
+    publicWithdrawalRequestsRepository.findPendingById.mockResolvedValue({
+      id: 'req-1',
+      confirmationCode: 'ABC123',
+      failedCodeAttempts: 5,
+    });
+
+    await expect(service.verifyWithdrawalCode({ requestId: 'req-1', code: 'ABC123' })).rejects.toThrow(
+      /Too many invalid confirmation codes/,
+    );
+    expect(publicWithdrawalRequestsRepository.markCodeVerified).not.toHaveBeenCalled();
+  });
+
+  it('requires the code again for an already verified request', async () => {
+    publicWithdrawalRequestsRepository.findPendingById.mockResolvedValue({
+      id: 'req-1',
+      confirmationCode: 'ABC123',
+      codeVerifiedAt: new Date(),
+    });
+    publicWithdrawalRequestsRepository.registerFailedCodeAttempt.mockResolvedValue(1);
+
+    await expect(service.verifyWithdrawalCode({ requestId: 'req-1', code: 'XYZ999' })).rejects.toThrow(
+      BadRequestException,
+    );
+  });
+
+  it('rejects confirm without the confirmation token of the code check', async () => {
     publicWithdrawalRequestsRepository.findPendingById.mockResolvedValue({
       id: 'req-1',
       subscriptionId: 'sub-1',
       codeVerifiedAt: new Date(),
+      confirmationTokenHash: sha256('right-token-right-token-right-token-1234'),
+    });
+
+    await expect(
+      service.confirmWithdrawal({
+        requestId: 'req-1',
+        acknowledgeWithdrawal: true,
+        confirmationToken: 'wrong-token-wrong-token-wrong-token-1234',
+      }),
+    ).rejects.toThrow('Invalid or expired confirmation code');
+    expect(subscriptionService.executeWithdrawal).not.toHaveBeenCalled();
+  });
+
+  it('rejects confirm for a request verified before tokens existed', async () => {
+    publicWithdrawalRequestsRepository.findPendingById.mockResolvedValue({
+      id: 'req-1',
+      subscriptionId: 'sub-1',
+      codeVerifiedAt: new Date(),
+      confirmationTokenHash: null,
+    });
+
+    await expect(
+      service.confirmWithdrawal({
+        requestId: 'req-1',
+        acknowledgeWithdrawal: true,
+        confirmationToken: 'any-token-any-token-any-token-any-token',
+      }),
+    ).rejects.toThrow(BadRequestException);
+  });
+
+  it('confirms withdrawal after code verification', async () => {
+    const confirmationToken = 'right-token-right-token-right-token-1234';
+
+    publicWithdrawalRequestsRepository.findPendingById.mockResolvedValue({
+      id: 'req-1',
+      subscriptionId: 'sub-1',
+      codeVerifiedAt: new Date(),
+      confirmationTokenHash: sha256(confirmationToken),
     });
     subscriptionService.executeWithdrawal.mockResolvedValue({
       subscription: { id: 'sub-1', status: SubscriptionStatus.PENDING_WITHDRAWAL },
@@ -171,6 +278,7 @@ describe('PublicWithdrawalService', () => {
     const result = await service.confirmWithdrawal({
       requestId: 'req-1',
       acknowledgeWithdrawal: true,
+      confirmationToken,
     });
 
     expect(subscriptionService.executeWithdrawal).toHaveBeenCalledWith('sub-1');
@@ -179,18 +287,21 @@ describe('PublicWithdrawalService', () => {
   });
 
   it('maps withdrawal policy failure to user-facing message', async () => {
+    const confirmationToken = 'right-token-right-token-right-token-1234';
+
     publicWithdrawalRequestsRepository.findPendingById.mockResolvedValue({
       id: 'req-1',
       subscriptionId: 'sub-1',
       codeVerifiedAt: new Date(),
+      confirmationTokenHash: sha256(confirmationToken),
     });
     subscriptionService.executeWithdrawal.mockRejectedValue(
       new BadRequestException('Statutory withdrawal is not available'),
     );
 
-    await expect(service.confirmWithdrawal({ requestId: 'req-1', acknowledgeWithdrawal: true })).rejects.toThrow(
-      'Withdrawal is not permitted for this subscription.',
-    );
+    await expect(
+      service.confirmWithdrawal({ requestId: 'req-1', acknowledgeWithdrawal: true, confirmationToken }),
+    ).rejects.toThrow('Withdrawal is not permitted for this subscription.');
   });
 
   it('validates receivedOn when deployed', async () => {

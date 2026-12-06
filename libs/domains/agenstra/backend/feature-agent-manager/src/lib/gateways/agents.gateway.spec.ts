@@ -4138,7 +4138,7 @@ describe('AgentsGateway', () => {
       expect(mockOpenCodePtyService.open).toHaveBeenCalledWith(
         mockAgent.id,
         mockAgent.containerId,
-        'sess-1',
+        `${mockSocket.id}:sess-1`,
         { shell: 'bash' },
         expect.objectContaining({ onOutput: expect.any(Function), onClosed: expect.any(Function) }),
       );
@@ -4154,7 +4154,7 @@ describe('AgentsGateway', () => {
       expect(mockOpenCodePtyService.open).toHaveBeenCalledWith(
         mockAgent.id,
         mockAgent.containerId,
-        'sess-default',
+        `${mockSocket.id}:sess-default`,
         { shell: undefined },
         expect.objectContaining({ onOutput: expect.any(Function), onClosed: expect.any(Function) }),
       );
@@ -4206,14 +4206,14 @@ describe('AgentsGateway', () => {
       await gateway.handleCreateTerminal({ sessionId: 'sess-2' }, mockSocket as Socket);
       await gateway.handleTerminalInput({ sessionId: 'sess-2', data: 'ls\n' }, mockSocket as Socket);
 
-      expect(mockOpenCodePtyService.write).toHaveBeenCalledWith('sess-2', 'ls\n');
+      expect(mockOpenCodePtyService.write).toHaveBeenCalledWith(`${mockSocket.id}:sess-2`, 'ls\n');
     });
 
     it('handleTerminalResize forwards cols and rows', async () => {
       await gateway.handleCreateTerminal({ sessionId: 'sess-3' }, mockSocket as Socket);
       await gateway.handleTerminalResize({ sessionId: 'sess-3', cols: 120, rows: 40 }, mockSocket as Socket);
 
-      expect(mockOpenCodePtyService.resize).toHaveBeenCalledWith('sess-3', 120, 40);
+      expect(mockOpenCodePtyService.resize).toHaveBeenCalledWith(`${mockSocket.id}:sess-3`, 120, 40);
     });
 
     it('handleCloseTerminal closes PTY and emits terminalClosed once', async () => {
@@ -4222,12 +4222,48 @@ describe('AgentsGateway', () => {
 
       await gateway.handleCloseTerminal({ sessionId: 'sess-4' }, mockSocket as Socket);
 
-      expect(mockOpenCodePtyService.close).toHaveBeenCalledWith('sess-4');
+      expect(mockOpenCodePtyService.close).toHaveBeenCalledWith(`${mockSocket.id}:sess-4`);
       expect(mockSocket.emit).toHaveBeenCalledWith(
         'terminalClosed',
         expect.objectContaining({ success: true, data: { sessionId: 'sess-4' } }),
       );
       expect((mockSocket.emit as jest.Mock).mock.calls.filter(([event]) => event === 'terminalClosed')).toHaveLength(1);
+    });
+
+    it('scopes PTY sessions to the socket so another socket cannot replace or address them', async () => {
+      const otherSocket = { ...mockSocket, id: 'other-socket-id', emit: jest.fn() } as unknown as Socket;
+
+      (gateway as any).authenticatedClients.set(otherSocket.id, mockAgent.id);
+
+      await gateway.handleCreateTerminal({ sessionId: 'shared' }, mockSocket as Socket);
+      await gateway.handleCreateTerminal({ sessionId: 'shared' }, otherSocket);
+
+      const keys = mockOpenCodePtyService.open.mock.calls.map(([, , key]) => key);
+
+      expect(keys).toEqual([`${mockSocket.id}:shared`, 'other-socket-id:shared']);
+
+      mockOpenCodePtyService.write.mockClear();
+      await gateway.handleTerminalInput({ sessionId: 'sess-unknown', data: 'id\n' }, otherSocket);
+
+      expect(mockOpenCodePtyService.write).not.toHaveBeenCalled();
+    });
+
+    it.each(['test-socket-id:sess-1', 'a b', '', 'x'.repeat(257)])(
+      'rejects client terminal session id %p',
+      async (sessionId) => {
+        await gateway.handleCreateTerminal({ sessionId }, mockSocket as Socket);
+
+        expect(mockOpenCodePtyService.open).not.toHaveBeenCalled();
+        expect(mockSocket.emit).toHaveBeenCalledWith('error', expect.objectContaining({ success: false }));
+      },
+    );
+
+    it('closes the socket-scoped PTY sessions on disconnect', async () => {
+      await gateway.handleCreateTerminal({ sessionId: 'sess-5' }, mockSocket as Socket);
+
+      gateway.handleDisconnect(mockSocket as Socket);
+
+      expect(mockOpenCodePtyService.closeAll).toHaveBeenCalledWith([`${mockSocket.id}:sess-5`]);
     });
   });
 });

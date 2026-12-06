@@ -63,6 +63,18 @@ export class WebhookEndpointEntity {
   })
   signingSecret!: string;
 
+  /** Secret replaced by the last rotation; deliveries are also signed with it until the expiry below. */
+  @Column({
+    type: 'text',
+    name: 'previous_signing_secret',
+    nullable: true,
+    transformer: createAes256GcmTransformer(),
+  })
+  previousSigningSecret?: string | null;
+
+  @Column({ type: 'timestamptz', name: 'previous_signing_secret_expires_at', nullable: true })
+  previousSigningSecretExpiresAt?: Date | null;
+
   @Column({ type: 'int', name: 'consecutive_failures', default: 0 })
   consecutiveFailures!: number;
 

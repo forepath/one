@@ -8,6 +8,13 @@ Outbound webhook notifications let tenant administrators register HTTPS endpoint
 - **REST API:** `/admin/billing/webhooks` (admin role or API key with `X-Tenant`)
 - **Scope:** Endpoints and deliveries are stored per deployment database and scoped by `tenant_id`
 
+## Console
+
+The webhook page of the billing console lists the endpoints with their state, method and number of subscribed events; row actions (deliveries, test, edit, rotate signing secret, enable / disable, copy ID, delete) live in the row's context menu.
+
+- **Readable event names:** the event picker of the create / edit dialog shows each event with a readable name, a one-sentence description and the raw event type (for example `ticket.comment.created`) underneath. The search matches the name, the description and the raw type. Deliveries and test results show the readable name; hover it for the raw type. Event types the console does not know yet are shown with a name derived from the type.
+- **Signing secret rotation:** **Rotate signing secret** in the row's context menu asks how long the old secret keeps working (immediately, 1 hour, 24 hours (default) or 7 days). During that overlap every delivery is signed with both secrets. The new secret is shown once with a copy button, together with the date until which the old secret stays valid; it cannot be displayed again after the dialog is closed.
+
 ## Authentication modes
 
 Each endpoint supports:
@@ -20,6 +27,20 @@ Each endpoint supports:
 | `query_param`   | Appends a query parameter (**GET** requests only) |
 
 Forepath also signs each delivery with HMAC-SHA256 in the `Forepath-Signature` header.
+
+## Signatures and secret rotation
+
+Every delivery carries `Forepath-Signature: t=<unix seconds>,v1=<hex>`, where `v1` is HMAC-SHA256 with the endpoint's signing secret over `<t>.<raw request body>`. Verify it with a constant-time comparison and reject timestamps older than a few minutes.
+
+The signing secret is shown once, when the endpoint is created. To replace it, use **Rotate signing secret** in the console (see [Console](#console)) or call `POST /admin/billing/webhooks/{id}/rotate-secret` (scope `webhooks:admin`, admin role). The response contains the new `signingSecret` (again shown only once) and `previousSigningSecretExpiresAt`:
+
+- During the overlap window (`overlapHours`, default 24, maximum 168) deliveries carry one `v1=` signature per active secret, newest first (`t=...,v1=<new>,v1=<old>`). Accept a delivery when **any** `v1` value matches the secret you hold, then switch your receiver to the new secret at any time inside the window.
+- `{ "overlapHours": 0 }` revokes the old secret immediately (use it after a leak).
+- Rotating again during an overlap replaces the older previous secret.
+
+## Delivery safety
+
+Webhook URLs must use HTTPS and resolve to public addresses. The delivery client connects only to addresses that passed this check at connect time (no second DNS lookup between check and connection, so DNS rebinding cannot redirect a delivery to an internal host), never follows redirects, and stores at most 8 KiB of the receiver's response. DNS and network errors are recorded with a generic message; details stay in the server logs. Private / loopback targets and plain HTTP are only allowed when `NODE_ENV` is explicitly `development` or `test`.
 
 ## Event naming
 

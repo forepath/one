@@ -269,7 +269,10 @@ export interface ProjectTicketCommentResponse {
   id: string;
   ticketId: string;
   userId: string;
+  /** Only for admins / managers and the author themself. */
   userEmail?: string;
+  /** Author is an admin or manager (shown as support when the email is hidden). */
+  authorIsStaff?: boolean;
   body: string;
   createdAt: string;
 }

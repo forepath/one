@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import * as sshpk from 'sshpk';
 
 import { GitRepositorySetupMode } from '../constants/git-repository-setup-mode';
+import { isSameGitRepositoryOrigin } from '../utils/git-repository-url.utils';
 
 import { DockerService } from './docker.service';
 
@@ -13,6 +14,35 @@ export const GIT_CREDENTIAL_ENV_KEYS: readonly string[] = [
   'GIT_PASSWORD',
   'GIT_PRIVATE_KEY',
 ];
+
+/**
+ * Whether a credential value is one of the manager's workspace-wide Git credentials while the repository is not on
+ * the host of the configured `GIT_REPOSITORY_URL` (e.g. an agent re-pointed its `GIT_REPOSITORY_URL`): such values
+ * must never be written for a foreign host.
+ */
+export function isWorkspaceCredentialForForeignHost(
+  repositoryUrl: string,
+  credential: string | undefined,
+  managerEnv: NodeJS.ProcessEnv = process.env,
+): boolean {
+  const value = credential?.trim();
+
+  if (!value) {
+    return false;
+  }
+
+  const workspaceSecrets = [managerEnv.GIT_TOKEN, managerEnv.GIT_PASSWORD, managerEnv.GIT_PRIVATE_KEY]
+    .map((secret) => secret?.trim())
+    .filter((secret): secret is string => !!secret);
+
+  if (!workspaceSecrets.includes(value)) {
+    return false;
+  }
+
+  const configured = managerEnv.GIT_REPOSITORY_URL?.trim();
+
+  return !configured || (repositoryUrl.trim() !== configured && !isSameGitRepositoryOrigin(repositoryUrl, configured));
+}
 
 /** Whether an environment change touches any value that is materialized into the Git credential files. */
 export function touchesGitCredentialEnvironment(env: Record<string, string | undefined>): boolean {
@@ -67,6 +97,11 @@ export function resolveLegacyEncodedPrivateKey(value: string): string {
   }
 
   return value;
+}
+
+/** True when the value contains whitespace or an ASCII control character (C0 range or DEL). */
+function hasWhitespaceOrControlCharacter(value: string): boolean {
+  return /\s/.test(value) || [...value].some((char) => char.charCodeAt(0) < 0x20 || char.charCodeAt(0) === 0x7f);
 }
 
 /**
@@ -204,6 +239,14 @@ export class AgentGitCredentialsService {
     }
 
     const gitDomain = this.extractGitDomain(repositoryUrl);
+
+    // .netrc is whitespace-separated: a space or newline in any field would inject extra machine / login entries.
+    if ([gitDomain, username, token].some((value) => hasWhitespaceOrControlCharacter(value))) {
+      throw new BadRequestException(
+        'Git credentials must not contain whitespace or control characters (GIT_USERNAME, GIT_TOKEN / GIT_PASSWORD, repository host).',
+      );
+    }
+
     const netrcContent = `machine ${gitDomain}
   login ${username}
   password ${token}
@@ -248,6 +291,12 @@ export class AgentGitCredentialsService {
         return 'skipped';
       }
 
+      if (isWorkspaceCredentialForForeignHost(repositoryUrl, env['GIT_PRIVATE_KEY'])) {
+        this.logger.warn(`Not restoring the workspace SSH key of container ${containerId} for a foreign Git host`);
+
+        return 'skipped';
+      }
+
       await this.configureSshAccess(containerId, repositoryUrl, resolveLegacyEncodedPrivateKey(env['GIT_PRIVATE_KEY']));
 
       return 'ssh';
@@ -257,6 +306,12 @@ export class AgentGitCredentialsService {
     const token = env['GIT_TOKEN'] || env['GIT_PASSWORD'];
 
     if (!username || !token) {
+      return 'skipped';
+    }
+
+    if (isWorkspaceCredentialForForeignHost(repositoryUrl, token)) {
+      this.logger.warn(`Not restoring the workspace Git token of container ${containerId} for a foreign Git host`);
+
       return 'skipped';
     }
 
@@ -335,14 +390,15 @@ export class AgentGitCredentialsService {
 
   /**
    * Helper to write multi-line content into the agent container via base64 encoding.
+   * The content travels on stdin (never in argv), so it cannot show up in process listings or exec logs.
    */
   private async writeFileToContainer(containerId: string, filePath: string, contents: string): Promise<void> {
-    const escapedBase64 = this.escapeForShell(Buffer.from(contents, 'utf-8').toString('base64'));
+    const base64Content = Buffer.from(contents, 'utf-8').toString('base64');
 
     await this.dockerService.sendCommandToContainer(
       containerId,
-      ['sh', '-c', `printf '%s' ${escapedBase64} | base64 -d > ${this.escapeForShell(filePath)}`],
-      undefined,
+      ['sh', '-c', `base64 -d > ${this.escapeForShell(filePath)}`],
+      base64Content,
       true,
       { user: AgentGitCredentialsService.CONTAINER_RUNTIME_USER },
     );

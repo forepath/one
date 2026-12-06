@@ -1,4 +1,5 @@
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
+import { buildUploadLimits } from '@forepath/shared/backend/util-security';
 import {
   BadRequestException,
   Body,
@@ -38,6 +39,7 @@ import { BillingAuditLogService } from '../services/billing-audit-log.service';
 import { EInvoiceInboundParseService } from '../services/e-invoice-inbound-parse.service';
 import { SupplierContractsService } from '../services/supplier-contracts.service';
 import {
+  MAX_SUPPLIER_DOCUMENT_BYTES,
   SupplierInvoicesAdminService,
   type UploadedSupplierDocument,
 } from '../services/supplier-invoices-admin.service';
@@ -45,6 +47,14 @@ import { SpoolDownloadService } from '../spooler/spool-download.service';
 import { mapSpoolJob, type SpoolJobResponseDto } from '../spooler/spooler.dto';
 
 type AdminRequest = { user?: { id?: string } };
+
+/**
+ * Multer limits: oversized documents are rejected (413) while streaming, before they are buffered whole. Line items
+ * arrive as one JSON field, so fields may be larger than the default 64 KiB.
+ */
+export const SUPPLIER_DOCUMENT_UPLOAD = {
+  limits: { ...buildUploadLimits(MAX_SUPPLIER_DOCUMENT_BYTES, { fields: 50 }), fieldSize: 2 * 1024 * 1024 },
+};
 
 @Controller('admin/billing')
 @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)
@@ -143,7 +153,7 @@ export class AdminSupplierInvoicesController {
 
   @Post('supplier-invoices/parse-document')
   @RequireScopes('supplier_invoices:admin')
-  @UseInterceptors(FileInterceptor('document'))
+  @UseInterceptors(FileInterceptor('document', SUPPLIER_DOCUMENT_UPLOAD))
   async parseDocument(
     @UploadedFile() document: UploadedSupplierDocument,
   ): Promise<SupplierInvoiceParsePreviewResponseDto> {
@@ -156,7 +166,7 @@ export class AdminSupplierInvoicesController {
 
   @Post('supplier-invoices')
   @RequireScopes('supplier_invoices:admin')
-  @UseInterceptors(FileInterceptor('document'))
+  @UseInterceptors(FileInterceptor('document', SUPPLIER_DOCUMENT_UPLOAD))
   async create(
     @Body() dto: CreateSupplierInvoiceDto,
     @UploadedFile() document: UploadedSupplierDocument | undefined,
@@ -167,7 +177,7 @@ export class AdminSupplierInvoicesController {
 
   @Post('supplier-invoices/:id')
   @RequireScopes('supplier_invoices:admin')
-  @UseInterceptors(FileInterceptor('document'))
+  @UseInterceptors(FileInterceptor('document', SUPPLIER_DOCUMENT_UPLOAD))
   async update(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Body() dto: UpdateSupplierInvoiceDto,

@@ -16,6 +16,11 @@ export const selectPublicWithdrawalRequestId = createSelector(
   (state): string | null => state.requestId,
 );
 
+export const selectPublicWithdrawalConfirmationToken = createSelector(
+  selectPublicWithdrawalState,
+  (state): string | null => state.confirmationToken,
+);
+
 export const selectPublicWithdrawalResumed = createSelector(
   selectPublicWithdrawalState,
   (state): boolean => state.resumed,

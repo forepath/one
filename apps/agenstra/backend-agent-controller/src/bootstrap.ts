@@ -22,6 +22,7 @@ import {
   CorrelationAwareSocketIoAdapter,
   createCorrelationIdMiddleware,
   registerAxiosCorrelationIdPropagation,
+  SafeExceptionFilter,
 } from '@forepath/shared/backend/util-http-context';
 import {
   getOtelMetricsGlobalPrefixExcludes,
@@ -31,6 +32,11 @@ import {
   shutdownOtelSdk,
   startOtelSdk,
 } from '@forepath/shared/backend/util-otel';
+import {
+  buildApiCorsOptions,
+  createApiSecurityHeadersMiddleware,
+  disableExpressFingerprinting,
+} from '@forepath/shared/backend/util-security';
 import { assertProductionWebhookEscapeHatchesDisabled } from '@forepath/shared/backend/util-webhook';
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
@@ -38,6 +44,7 @@ import axios from 'axios';
 import * as express from 'express';
 
 import { AppModule } from './app/app.module';
+import { MCP_OAUTH_CALLBACK_HTML_PATH_PATTERN } from './html-routes';
 import { preloadControllerSettingsOverrides } from './settings-overrides.preload';
 import { typeormConfig } from './typeorm.config';
 
@@ -104,29 +111,19 @@ export async function bootstrap(): Promise<void> {
       log: (message: string) => httpLogger.log(message),
     }),
   );
+  disableExpressFingerprinting(app.getHttpAdapter().getInstance());
+  app.use(
+    createApiSecurityHeadersMiddleware({
+      htmlPathPrefixes: shouldEnableBullBoard(role) ? [readBullBoardPath()] : [],
+      htmlPathPatterns: [MCP_OAUTH_CALLBACK_HTML_PATH_PATTERN],
+    }),
+  );
   // Opt-in (TRUST_PROXY): real client addresses for rate limits behind a reverse proxy.
   configureTrustProxy(app.getHttpAdapter().getInstance());
   app.use(createOriginAllowlistMiddleware(new Logger('OriginAllowlist')));
   app.useWebSocketAdapter(new CorrelationAwareSocketIoAdapter(app));
 
-  const isProduction = process.env.NODE_ENV === 'production';
-  const corsOrigin = process.env.CORS_ORIGIN;
-  let origin: string | string[];
-
-  if (corsOrigin) {
-    origin = corsOrigin.split(',').map((o) => o.trim());
-  } else if (isProduction) {
-    origin = [];
-    Logger.warn(
-      '⚠️  CORS_ORIGIN not set in production - CORS is disabled. Set CORS_ORIGIN environment variable to allow specific origins.',
-    );
-  } else {
-    origin = '*';
-  }
-
-  app.enableCors({
-    origin,
-    credentials: origin !== '*' && Array.isArray(origin) && origin.length > 0,
+  const cors = buildApiCorsOptions({
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: [
       'Content-Type',
@@ -152,6 +149,14 @@ export async function bootstrap(): Promise<void> {
     ],
   });
 
+  app.enableCors(cors.options);
+
+  if (cors.resolved.mode === 'disabled') {
+    Logger.warn(`⚠️  ${cors.resolved.description}`);
+  } else {
+    Logger.log(`🌐 ${cors.resolved.description}`);
+  }
+
   // File PUTs first (any Content-Type), then Nest-equivalent JSON parsers for other routes.
   app.use(
     express.raw({
@@ -166,6 +171,8 @@ export async function bootstrap(): Promise<void> {
 
   await runPendingMigrationsIfRoleAllows(app, role, typeormConfig);
 
+  // Non-HttpException errors become a generic 500 (logged with the correlation id); stack traces never reach clients.
+  app.useGlobalFilters(new SafeExceptionFilter());
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,

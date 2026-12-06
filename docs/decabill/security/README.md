@@ -32,7 +32,7 @@ Responsible disclosure (**no bug bounty**), CycloneDX **SBOM** location on Decab
 
 ### [CI security scanning (Trivy)](./ci-security-scanning.md)
 
-Automated **Trivy** scans on pull requests; CRITICAL fail gate (fixable issues only; see **[DR-005](./accepted-risks.md#dr-005-ci-local-trivy-unfixed-vulnerabilities-not-gated)**).
+Automated **Trivy** scans on pull requests; HIGH and CRITICAL fail gate (fixable issues only; see **[DR-005](./accepted-risks.md#dr-005-ci-local-trivy-unfixed-vulnerabilities-not-gated)**).
 
 ## Configuration reference
 

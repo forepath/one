@@ -48,7 +48,7 @@ cleanup() {
 trap cleanup EXIT
 
 # Scans one target twice: SARIF report (non-blocking exit code so upload can run when findings exist), then the
-# severity gate (CRITICAL per trivy.yaml) as a table.
+# severity gate (HIGH and CRITICAL per trivy.yaml) as a table.
 scan_target() {
   local sarif_part
 

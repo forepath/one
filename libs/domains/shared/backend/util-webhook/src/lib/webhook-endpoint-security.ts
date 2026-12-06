@@ -2,26 +2,35 @@ import { promises as dnsPromises } from 'node:dns';
 import * as net from 'node:net';
 
 import { recordSharedCounter } from '@forepath/shared/backend/util-otel';
+import { isDevelopmentLikeEnvironment, isProductionLikeEnvironment } from '@forepath/shared/backend/util-security';
 import {
   isDevSelfHost,
   isPrivateOrLoopbackHost,
   isPrivateOrLoopbackIp,
 } from '@forepath/shared/shared/util-network-address';
+import { Logger } from '@nestjs/common';
 
 export interface WebhookProductionSafetyLogger {
   error(message: string): void;
 }
 
-function allowInternalWebhookHost(): boolean {
-  return (
-    process.env.NODE_ENV !== 'production' || process.env.WEBHOOK_ALLOW_INTERNAL_HOST?.trim().toLowerCase() === 'true'
-  );
+const logger = new Logger('WebhookEndpointSecurity');
+
+/** Generic message for DNS failures: resolver details stay in the logs. */
+export const WEBHOOK_DNS_RESOLUTION_FAILED_MESSAGE = 'Webhook URL hostname could not be resolved';
+export const WEBHOOK_DNS_PRIVATE_MESSAGE = 'Webhook URL hostname resolves to a private or loopback address';
+
+/**
+ * Private / loopback targets are only allowed in explicit development / test runs (or with the escape hatch, which
+ * {@link assertProductionWebhookEscapeHatchesDisabled} refuses in production-like runs). An unset `NODE_ENV` counts
+ * as production.
+ */
+export function isInternalWebhookHostAllowed(): boolean {
+  return isDevelopmentLikeEnvironment() || process.env.WEBHOOK_ALLOW_INTERNAL_HOST?.trim().toLowerCase() === 'true';
 }
 
 function allowInsecureWebhookHttp(): boolean {
-  return (
-    process.env.NODE_ENV !== 'production' || process.env.WEBHOOK_ALLOW_INSECURE_HTTP?.trim().toLowerCase() === 'true'
-  );
+  return isDevelopmentLikeEnvironment() || process.env.WEBHOOK_ALLOW_INSECURE_HTTP?.trim().toLowerCase() === 'true';
 }
 
 function rejectUnsafeWebhookUrl(reason: string, message: string): never {
@@ -33,7 +42,7 @@ function rejectUnsafeWebhookUrl(reason: string, message: string): never {
  * SSRF guardrails for admin-configured outbound webhook URLs.
  *
  * Mirrors `client-endpoint-security.ts`: blocks URL credentials, validates protocol/host,
- * and rejects private/loopback targets unless explicitly allowed in non-production.
+ * and rejects private/loopback targets unless explicitly allowed in development / test.
  */
 export function assertSafeWebhookUrlOrThrow(urlString: string): URL {
   const trimmed = urlString.trim();
@@ -63,7 +72,7 @@ export function assertSafeWebhookUrlOrThrow(urlString: string): URL {
     rejectUnsafeWebhookUrl('missing_hostname', 'Webhook URL hostname is required');
   }
 
-  if (!allowInternalWebhookHost()) {
+  if (!isInternalWebhookHostAllowed()) {
     if (!net.isIP(host) && isPrivateOrLoopbackHost(host)) {
       rejectUnsafeWebhookUrl('private_host', 'Webhook URL must not target private or loopback addresses');
     }
@@ -86,11 +95,7 @@ export function assertPublicHttpsWebhookUrl(url: string): void {
  * Skipped for literal IPs, test mode, dev self-hosts, or when internal hosts are explicitly allowed.
  */
 export async function assertWebhookHostnameResolvesToPublicIps(hostname: string): Promise<void> {
-  if (allowInternalWebhookHost()) {
-    return;
-  }
-
-  if (process.env.NODE_ENV === 'test') {
+  if (isInternalWebhookHostAllowed()) {
     return;
   }
 
@@ -104,22 +109,33 @@ export async function assertWebhookHostnameResolvesToPublicIps(hostname: string)
     return;
   }
 
+  let results: Array<{ address: string }>;
+
   try {
-    const results = await dnsPromises.lookup(host, { all: true, verbatim: true });
-
-    for (const entry of results) {
-      if (isPrivateOrLoopbackIp(entry.address)) {
-        rejectUnsafeWebhookUrl('dns_private', 'Webhook URL hostname resolves to a private or loopback address');
-      }
-    }
+    results = await dnsPromises.lookup(host, { all: true, verbatim: true });
   } catch (error) {
-    if (error instanceof Error && error.message.includes('resolves to a private')) {
-      throw error;
+    logger.warn(
+      `Webhook hostname ${host} could not be resolved: ${error instanceof Error ? error.message : String(error)}`,
+    );
+    rejectUnsafeWebhookUrl('dns_resolution_failed', WEBHOOK_DNS_RESOLUTION_FAILED_MESSAGE);
+  }
+
+  assertWebhookAddressesArePublic(results);
+}
+
+/**
+ * Rejects an empty resolution or any private / loopback address. Used for the pre-flight check and for every
+ * connect-time resolution of the delivery client (DNS rebinding).
+ */
+export function assertWebhookAddressesArePublic(addresses: ReadonlyArray<{ address: string }>): void {
+  if (addresses.length === 0) {
+    rejectUnsafeWebhookUrl('dns_resolution_failed', WEBHOOK_DNS_RESOLUTION_FAILED_MESSAGE);
+  }
+
+  for (const entry of addresses) {
+    if (isPrivateOrLoopbackIp(entry.address)) {
+      rejectUnsafeWebhookUrl('dns_private', WEBHOOK_DNS_PRIVATE_MESSAGE);
     }
-
-    const message = error instanceof Error ? error.message : String(error);
-
-    rejectUnsafeWebhookUrl('dns_resolution_failed', `Webhook URL hostname could not be resolved: ${message}`);
   }
 }
 
@@ -132,10 +148,11 @@ export async function validateWebhookUrlWithDnsOrThrow(urlString: string): Promi
 }
 
 /**
- * Exit the process in production when webhook SSRF escape hatches are enabled.
+ * Exit the process in production-like runs (anything but an explicit `NODE_ENV=development` / `test`) when webhook
+ * SSRF escape hatches are enabled.
  */
 export function assertProductionWebhookEscapeHatchesDisabled(logger?: WebhookProductionSafetyLogger): void {
-  if (process.env.NODE_ENV !== 'production') {
+  if (!isProductionLikeEnvironment()) {
     return;
   }
 

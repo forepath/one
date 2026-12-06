@@ -38,7 +38,10 @@ paths:
       summary: Submit a public contact request
       description: |
         Accepts a contact form submission protected by Cloudflare Turnstile. Creates or reuses a
-        Chatwoot contact and opens a new conversation with the formatted message body.
+        Chatwoot contact and opens a new conversation with the formatted message body. An existing contact is
+        reused when its email matches, or by phone only when that contact has no email (a phone number never
+        attaches the request to a contact with another email). Requests attached to an existing contact start
+        with an "[Unverified submission]" note, because the form is not authenticated.
       operationId: submitPublicContactRequest
       security: []
       requestBody:
@@ -61,7 +64,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '429':
-          description: Rate limit exceeded
+          description: Rate limit exceeded (5 submissions per minute and client on the public routes)
           content:
             application/json:
               schema:
@@ -100,7 +103,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '429':
-          description: Rate limit exceeded
+          description: Rate limit exceeded (5 submissions per minute and client on the public routes)
           content:
             application/json:
               schema:
@@ -140,7 +143,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '429':
-          description: Rate limit exceeded
+          description: Rate limit exceeded (5 submissions per minute and client on the public routes)
           content:
             application/json:
               schema:

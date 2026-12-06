@@ -134,6 +134,18 @@ describe('DatevBookingMapperService', () => {
     expect(row[13]).toContain('Unused subscription period');
   });
 
+  it('neutralizes a spreadsheet formula in the booking text', () => {
+    const row = service.mapIssuedLineItem({
+      line: line({ description: '=HYPERLINK("http://evil.example")' }),
+      invoice: invoice(),
+      debtorAccount: 10_001,
+      config,
+      scope: DatevExportScope.TENANT,
+    });
+
+    expect(row[13]?.startsWith(`'=HYPERLINK`)).toBe(true);
+  });
+
   it('prefixes booking text with tenant slug for unified exports', () => {
     const row = service.mapIssuedLineItem({
       line: line(),

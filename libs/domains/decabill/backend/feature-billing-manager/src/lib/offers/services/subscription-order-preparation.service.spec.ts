@@ -93,3 +93,47 @@ describe('SubscriptionOrderPreparationService.priceInCurrency', () => {
     await expect(service(false).priceInCurrency(prepared, 'user-1', 'USD')).rejects.toThrow(/not available/);
   });
 });
+
+describe('SubscriptionOrderPreparationService.prepareForUser plan activity', () => {
+  const customerProfilesService = {
+    getByUserId: jest.fn().mockResolvedValue({ id: 'profile-1' }),
+    isProfileComplete: jest.fn().mockReturnValue(true),
+  };
+  const servicePlansRepository = { findByIdOrThrow: jest.fn() };
+
+  function service() {
+    return new SubscriptionOrderPreparationService(
+      customerProfilesService as never,
+      servicePlansRepository as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+    );
+  }
+
+  beforeEach(() => {
+    servicePlansRepository.findByIdOrThrow.mockResolvedValue({ id: 'plan-1', isActive: false, serviceTypeId: null });
+  });
+
+  it('rejects self-service orders for a deactivated plan', async () => {
+    await expect(service().prepareForUser('user-1', { planId: 'plan-1' } as never)).rejects.toThrow(
+      /no longer available/,
+    );
+  });
+
+  it('lets offers use a deactivated plan when allowInactivePlan is set', async () => {
+    // Gets past the activity check: the billing-only plan then rejects the addon selection instead.
+    await expect(
+      service().prepareForUser('user-1', { planId: 'plan-1', addonIds: ['addon-1'] } as never, {
+        allowInactivePlan: true,
+      }),
+    ).rejects.toThrow(/Addons are not supported/);
+  });
+});

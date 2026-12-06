@@ -12,6 +12,7 @@ import { ClientsRepository } from '../repositories/clients.repository';
 import { getClientEndpointTlsPolicy, validateClientEndpointWithDnsOrThrow } from '../utils/client-endpoint-security';
 import { createClientMtlsAuthorizationHeader } from '../utils/client-mtls-authorization';
 import { buildClientProxyRequestHeaders } from '../utils/client-proxy-request-headers';
+import { describeUpstreamFailure } from '../utils/upstream-error-log.utils';
 
 import { ClientsService } from './clients.service';
 
@@ -132,7 +133,9 @@ export class ClientAgentEnvironmentVariablesProxyService {
         const errorMessage =
           (axiosError.response.data as { message?: string })?.message || axiosError.message || 'Request failed';
 
-        this.logger.error(`Request to ${baseUrl}${config.url || ''} failed: ${errorMessage}`, axiosError.response.data);
+        this.logger.error(
+          describeUpstreamFailure(`${baseUrl}${config.url || ''}`, axiosError.response.status, errorMessage),
+        );
 
         if (axiosError.response.status === 404) {
           throw new NotFoundException(errorMessage);

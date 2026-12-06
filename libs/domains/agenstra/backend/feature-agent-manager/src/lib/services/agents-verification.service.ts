@@ -89,7 +89,10 @@ export class AgentsVerificationService {
 
       try {
         const raw = await Promise.race([
-          this.dockerService.sendCommandToContainer(containerId, `sh -c "${wrapper}"`),
+          // Exec timeout slightly above the verifier timeout so the race below reports it; the stream is then dropped.
+          this.dockerService.sendCommandToContainer(containerId, `sh -c "${wrapper}"`, undefined, false, {
+            timeoutMs: timeoutMs + 5_000,
+          }),
           new Promise<string>((_, reject) => {
             timeoutHandle = setTimeout(() => reject(new BadRequestException('Verifier command timed out')), timeoutMs);
           }),

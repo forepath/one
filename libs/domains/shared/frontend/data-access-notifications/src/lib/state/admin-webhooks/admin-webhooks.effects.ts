@@ -24,6 +24,9 @@ import {
   loadAdminWebhooksBatch,
   loadAdminWebhooksFailure,
   loadAdminWebhooksSuccess,
+  rotateAdminWebhookSigningSecret,
+  rotateAdminWebhookSigningSecretFailure,
+  rotateAdminWebhookSigningSecretSuccess,
   testAdminWebhook,
   testAdminWebhookFailure,
   testAdminWebhookSuccess,
@@ -177,6 +180,21 @@ export const testAdminWebhook$ = createEffect(
         svc.test(id).pipe(
           map((delivery) => testAdminWebhookSuccess({ delivery })),
           catchError((error) => of(testAdminWebhookFailure({ error: normalizeError(error) }))),
+        ),
+      ),
+    );
+  },
+  { functional: true },
+);
+
+export const rotateAdminWebhookSigningSecret$ = createEffect(
+  (actions$ = inject(Actions), svc = inject(WebhookEndpointsService)) => {
+    return actions$.pipe(
+      ofType(rotateAdminWebhookSigningSecret),
+      switchMap(({ id, dto }) =>
+        svc.rotateSigningSecret(id, dto).pipe(
+          map((endpoint) => rotateAdminWebhookSigningSecretSuccess({ endpoint })),
+          catchError((error) => of(rotateAdminWebhookSigningSecretFailure({ error: normalizeError(error) }))),
         ),
       ),
     );

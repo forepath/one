@@ -118,6 +118,8 @@ export function getBackorderStatusLabel(status: string | null | undefined): stri
       return $localize`:@@featureBilling-backorderStatusPending:Pending`;
     case 'retrying':
       return $localize`:@@featureBilling-backorderStatusRetrying:Retrying`;
+    case 'fulfilling':
+      return $localize`:@@featureBilling-backorderStatusFulfilling:Being fulfilled`;
     case 'fulfilled':
       return $localize`:@@featureBilling-backorderStatusFulfilled:Fulfilled`;
     case 'cancelled':
@@ -254,6 +256,7 @@ export function getBackorderStatusBadgeTone(status: string | null | undefined): 
     case 'pending':
       return 'primary';
     case 'retrying':
+    case 'fulfilling':
       return 'info';
     case 'fulfilled':
       return 'success';

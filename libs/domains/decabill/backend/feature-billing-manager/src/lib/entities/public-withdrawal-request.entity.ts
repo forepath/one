@@ -3,6 +3,9 @@ import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGenerat
 
 import { SubscriptionEntity } from './subscription.entity';
 
+/** Wrong codes after which a public withdrawal request is invalidated (a new request sends a new code). */
+export const PUBLIC_WITHDRAWAL_MAX_CODE_ATTEMPTS = 5;
+
 @Entity('billing_public_withdrawal_requests')
 export class PublicWithdrawalRequestEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'id' })
@@ -28,6 +31,14 @@ export class PublicWithdrawalRequestEntity {
 
   @Column({ type: 'timestamp', nullable: true, name: 'code_verified_at' })
   codeVerifiedAt?: Date;
+
+  /** Wrong confirmation codes entered; the request is invalidated at {@link PUBLIC_WITHDRAWAL_MAX_CODE_ATTEMPTS}. */
+  @Column({ type: 'int', name: 'failed_code_attempts', default: 0 })
+  failedCodeAttempts!: number;
+
+  /** SHA-256 (hex) of the confirmation token issued by a successful code check; `confirm` requires the token. */
+  @Column({ type: 'varchar', length: 64, nullable: true, name: 'confirmation_token_hash' })
+  confirmationTokenHash?: string | null;
 
   @Column({ type: 'timestamp', nullable: true, name: 'confirmed_at' })
   confirmedAt?: Date;

@@ -1,3 +1,5 @@
+import { createHash, randomBytes, timingSafeEqual } from 'crypto';
+
 import { BadRequestException, Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 
 import { computePublicWithdrawalExpiresAt } from '../constants/public-withdrawal.config';
@@ -12,6 +14,7 @@ import type {
 import type { RequestPublicWithdrawalDto } from '../dto/request-public-withdrawal.dto';
 import type { VerifyPublicWithdrawalCodeDto } from '../dto/verify-public-withdrawal-code.dto';
 import { BillingEmailPublisher } from '../email/billing-email.publisher';
+import { PUBLIC_WITHDRAWAL_MAX_CODE_ATTEMPTS } from '../entities/public-withdrawal-request.entity';
 import { PublicWithdrawalRequestsRepository } from '../repositories/public-withdrawal-requests.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
@@ -37,6 +40,23 @@ import { SubscriptionService } from './subscription.service';
 const INVALID_CODE_MESSAGE = 'Invalid or expired confirmation code';
 const WITHDRAWAL_NOT_PERMITTED_MESSAGE = 'Withdrawal is not permitted for this subscription.';
 const ADDRESSEE_UNAVAILABLE_MESSAGE = 'Withdrawal addressee information is temporarily unavailable.';
+const TOO_MANY_ATTEMPTS_MESSAGE = 'Too many invalid confirmation codes. Please start a new withdrawal request.';
+
+/** SHA-256 (hex) of a confirmation token; only the hash is stored. */
+function hashConfirmationToken(token: string): string {
+  return createHash('sha256').update(token, 'utf8').digest('hex');
+}
+
+function confirmationTokenMatches(token: string, storedHash: string | null | undefined): boolean {
+  if (!storedHash || !token) {
+    return false;
+  }
+
+  const actual = Buffer.from(hashConfirmationToken(token), 'utf8');
+  const expected = Buffer.from(storedHash, 'utf8');
+
+  return actual.length === expected.length && timingSafeEqual(actual, expected);
+}
 
 @Injectable()
 export class PublicWithdrawalService {
@@ -96,14 +116,16 @@ export class PublicWithdrawalService {
       now,
     );
 
+    // Resuming never skips the code: the request id alone is useless without the emailed code (limited attempts), and
+    // only a successful code check hands out the confirmation token `confirm` needs.
     if (activePending) {
-      const resumeStep: PublicWithdrawalResumeStep = activePending.codeVerifiedAt ? 'acknowledge' : 'code';
+      const resumeStep: PublicWithdrawalResumeStep = 'code';
 
       return {
         requestId: activePending.id,
         resumed: true,
         resumeStep,
-        message: 'Continue where you left off.',
+        message: 'Enter the confirmation code from your email to continue.',
       };
     }
 
@@ -137,23 +159,40 @@ export class PublicWithdrawalService {
       throw new BadRequestException(INVALID_CODE_MESSAGE);
     }
 
-    if (request.codeVerifiedAt) {
-      return {
-        resumeStep: 'acknowledge',
-        message: 'Confirmation code accepted. Please acknowledge your withdrawal.',
-      };
+    if ((request.failedCodeAttempts ?? 0) >= PUBLIC_WITHDRAWAL_MAX_CODE_ATTEMPTS) {
+      throw new BadRequestException(TOO_MANY_ATTEMPTS_MESSAGE);
     }
 
     const normalizedCode = dto.code.trim().toUpperCase();
 
+    // Also when the code was verified before (resumed request): every token needs the code again.
     if (!validateWithdrawalConfirmationCode(normalizedCode, request.confirmationCode)) {
+      const attempts = await this.publicWithdrawalRequestsRepository.registerFailedCodeAttempt(
+        request.id,
+        now,
+        PUBLIC_WITHDRAWAL_MAX_CODE_ATTEMPTS,
+      );
+
+      if (attempts >= PUBLIC_WITHDRAWAL_MAX_CODE_ATTEMPTS) {
+        this.logger.warn(`Public withdrawal request ${request.id} invalidated after ${attempts} invalid codes`);
+
+        throw new BadRequestException(TOO_MANY_ATTEMPTS_MESSAGE);
+      }
+
       throw new BadRequestException(INVALID_CODE_MESSAGE);
     }
 
-    await this.publicWithdrawalRequestsRepository.markCodeVerified(request.id, now);
+    const confirmationToken = randomBytes(32).toString('base64url');
+
+    await this.publicWithdrawalRequestsRepository.markCodeVerified(
+      request.id,
+      now,
+      hashConfirmationToken(confirmationToken),
+    );
 
     return {
       resumeStep: 'acknowledge',
+      confirmationToken,
       message: 'Confirmation code accepted. Please acknowledge your withdrawal.',
     };
   }
@@ -162,7 +201,12 @@ export class PublicWithdrawalService {
     const now = new Date();
     const request = await this.publicWithdrawalRequestsRepository.findPendingById(dto.requestId, now);
 
-    if (!request || !request.codeVerifiedAt) {
+    if (
+      !request ||
+      !request.codeVerifiedAt ||
+      (request.failedCodeAttempts ?? 0) >= PUBLIC_WITHDRAWAL_MAX_CODE_ATTEMPTS ||
+      !confirmationTokenMatches(dto.confirmationToken, request.confirmationTokenHash)
+    ) {
       throw new BadRequestException(INVALID_CODE_MESSAGE);
     }
 

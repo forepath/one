@@ -19,16 +19,18 @@ export class OpenAiSseWriter {
 
   start(headers: Record<string, string> = {}): void {
     this.res.status(200);
-    this.res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
-    this.res.setHeader('Cache-Control', 'no-cache, no-transform');
-    this.res.setHeader('Connection', 'keep-alive');
-    // Disable response buffering in nginx-style reverse proxies.
-    this.res.setHeader('X-Accel-Buffering', 'no');
 
     for (const [name, value] of Object.entries(headers)) {
       this.res.setHeader(name, value);
     }
 
+    // Fixed headers last so caller headers can never turn the stream into a browser-renderable document.
+    this.res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    this.res.setHeader('X-Content-Type-Options', 'nosniff');
+    this.res.setHeader('Cache-Control', 'no-cache, no-transform');
+    this.res.setHeader('Connection', 'keep-alive');
+    // Disable response buffering in nginx-style reverse proxies.
+    this.res.setHeader('X-Accel-Buffering', 'no');
     this.res.flushHeaders();
     this.keepAlive = setInterval(() => this.write(': keep-alive\n\n'), OPENAI_SSE_KEEP_ALIVE_MS);
     this.keepAlive.unref?.();
@@ -56,8 +58,9 @@ export class OpenAiSseWriter {
     }
   }
 
+  /** Frames are only written once {@link start} has fixed the event-stream content type. */
   private write(chunk: string): void {
-    if (!this.closed) {
+    if (this.started && !this.closed) {
       this.res.write(chunk);
     }
   }

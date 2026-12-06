@@ -6,14 +6,15 @@ import type TurndownService from 'turndown';
  * strikethrough/task-list rules) and Confluence-specific preprocessing.
  */
 
+/** `&amp;` is decoded last so `&amp;lt;` stays the literal text `&lt;` (no double unescaping). */
 function decodeBasicEntities(text: string): string {
   return text
     .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'");
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&');
 }
 
 /** Minified Confluence HTML is often `</h2><p>` with no whitespace; this helps parsers and plain-text fallbacks keep block boundaries. */
@@ -210,7 +211,7 @@ function replaceConfluenceAcLinks(html: string): string {
     const pageKey = (titleVal?.[1] ?? (rawLabel.replace(/<[^>]+>/g, '').trim() || label)).trim();
     const href = `confluence-page:${encodeURIComponent(pageKey)}`;
 
-    return `<a href="${href}">${label}</a>`;
+    return `<a href="${href}">${escapeHtmlTextContent(label)}</a>`;
   });
 }
 
@@ -226,7 +227,10 @@ function replaceOneStructuredMacro(full: string, inner: string): string {
   const fileMatch = inner.match(/\bri:filename="([^"]+)"/i) ?? inner.match(/\bri:filename='([^']+)'/i);
 
   if (fileMatch?.[1]) {
-    return `<p><em>Attachment (${decodeBasicEntities(name)}): ${decodeBasicEntities(fileMatch[1])}</em></p>`;
+    const macroLabel = escapeHtmlTextContent(decodeBasicEntities(name));
+    const fileName = escapeHtmlTextContent(decodeBasicEntities(fileMatch[1]));
+
+    return `<p><em>Attachment (${macroLabel}): ${fileName}</em></p>`;
   }
 
   if (name.toLowerCase() === 'code') {
@@ -266,7 +270,7 @@ function replaceOneStructuredMacro(full: string, inner: string): string {
     }
   }
 
-  return `<p><em>Macro: ${decodeBasicEntities(name)}</em></p>`;
+  return `<p><em>Macro: ${escapeHtmlTextContent(decodeBasicEntities(name))}</em></p>`;
 }
 
 /** Replace `ac:structured-macro` blocks with HTML Turndown can turn into Markdown (e.g. `code`, `panel`, `jira`). */

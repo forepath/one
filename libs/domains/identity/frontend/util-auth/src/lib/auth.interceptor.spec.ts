@@ -3,6 +3,7 @@ import { Injector, runInInjectionContext } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 
+import { appSession } from './app-session';
 import { IDENTITY_AUTH_ENVIRONMENT, IdentityAuthEnvironment } from './auth-environment';
 import { createMockIdentityAuthEnvironment } from './auth-environment.test-fixtures';
 import { authInterceptor } from './auth.interceptor';
@@ -49,6 +50,11 @@ describe('authInterceptor', () => {
 
     Storage.prototype.getItem = jest.fn().mockReturnValue(null);
     jest.clearAllMocks();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    appSession.resetForTests();
   });
 
   it('should be defined', () => {
@@ -207,14 +213,14 @@ describe('authInterceptor', () => {
   });
 
   describe('when authentication type is saml', () => {
-    it('should add Authorization header with the session JWT from localStorage', (done) => {
-      Storage.prototype.getItem = jest.fn().mockReturnValue('saml-session-jwt');
+    it('should add Authorization header with the in-memory session access token', (done) => {
+      const spy = jest.spyOn(appSession, 'getAccessToken').mockResolvedValue('saml-session-jwt');
       const injector = setupTestBed({ authentication: { type: 'saml' } });
       const req = new HttpRequest('GET', 'http://localhost:3100/api/clients');
       const result = runInInjectionContext(injector, () => authInterceptor(req, mockNext));
 
       result.subscribe((response) => {
-        expect(Storage.prototype.getItem).toHaveBeenCalledWith('agent-controller-users-jwt');
+        expect(spy).toHaveBeenCalled();
         expect((response as HttpResponse<unknown>).headers.get('Authorization')).toBe('Bearer saml-session-jwt');
         done();
       });
@@ -222,10 +228,11 @@ describe('authInterceptor', () => {
   });
 
   describe('when authentication type is users', () => {
-    it('should add Authorization header with JWT from localStorage', (done) => {
+    it('should add Authorization header with the in-memory session access token', (done) => {
       const jwt = 'users-jwt-token-123';
+      const configureSpy = jest.spyOn(appSession, 'configureFromEnvironment');
 
-      Storage.prototype.getItem = jest.fn().mockReturnValue(jwt);
+      jest.spyOn(appSession, 'getAccessToken').mockResolvedValue(jwt);
       const injector = setupTestBed({
         authentication: { type: 'users' },
       });
@@ -233,7 +240,7 @@ describe('authInterceptor', () => {
       const result = runInInjectionContext(injector, () => authInterceptor(req, mockNext));
 
       result.subscribe((response) => {
-        expect(Storage.prototype.getItem).toHaveBeenCalledWith('agent-controller-users-jwt');
+        expect(configureSpy).toHaveBeenCalledWith(expect.objectContaining({ authentication: { type: 'users' } }));
         expect(response).toBeInstanceOf(HttpResponse);
         const httpResponse = response as HttpResponse<unknown>;
 
@@ -242,8 +249,8 @@ describe('authInterceptor', () => {
       });
     });
 
-    it('should not add Authorization header if JWT is missing', (done) => {
-      Storage.prototype.getItem = jest.fn().mockReturnValue(null);
+    it('should not add Authorization header without a session', (done) => {
+      jest.spyOn(appSession, 'getAccessToken').mockResolvedValue(null);
       const injector = setupTestBed({
         authentication: { type: 'users' },
       });
@@ -255,6 +262,20 @@ describe('authInterceptor', () => {
         const httpResponse = response as HttpResponse<unknown>;
 
         expect(httpResponse.headers.has('Authorization')).toBe(false);
+        done();
+      });
+    });
+
+    it('never reads a session JWT from localStorage', (done) => {
+      jest.spyOn(appSession, 'getAccessToken').mockResolvedValue(null);
+      Storage.prototype.getItem = jest.fn().mockReturnValue('stored-jwt');
+      const injector = setupTestBed({ authentication: { type: 'users' } });
+      const req = new HttpRequest('GET', 'http://localhost:3100/api/clients');
+      const result = runInInjectionContext(injector, () => authInterceptor(req, mockNext));
+
+      result.subscribe((response) => {
+        expect((response as HttpResponse<unknown>).headers.has('Authorization')).toBe(false);
+        expect(Storage.prototype.getItem).not.toHaveBeenCalledWith('agent-controller-users-jwt');
         done();
       });
     });

@@ -5,7 +5,9 @@ import {
   type RequestWithUser,
 } from '@forepath/identity/backend';
 import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, Req } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 
+import { SEARCH_REINDEX_THROTTLE } from '../constants/route-throttles.constants';
 import { ClientsRepository } from '../repositories/clients.repository';
 import { WorkspaceSearchIndexService } from '../search/workspace-search-index.service';
 import type {
@@ -63,6 +65,7 @@ export class ClientsWorkspaceSearchController {
   }
 
   @Post('reindex')
+  @Throttle(SEARCH_REINDEX_THROTTLE)
   @HttpCode(HttpStatus.ACCEPTED)
   @RequireScopes('agent_files:write')
   async reindex(

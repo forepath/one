@@ -21,12 +21,38 @@ export {
   type RuntimeConfigHtmlLogger,
 } from './lib/runtime-config-html';
 export {
+  ANGULAR_CRITICAL_CSS_ONLOAD_HASH,
+  CLOUDFLARE_TURNSTILE_CSP_SOURCES,
   createSecurityHeadersMiddleware,
+  GOOGLE_TAG_MANAGER_CSP_SOURCES,
+  isCspEnforced,
+  mergeCspThirdPartySources,
   parseCspConnectSrcExtra,
   parseCspExtraOrigins,
   resolveCspFrameAncestorsSources,
+  type CspThirdPartySources,
   type SecurityHeadersEnv,
+  type SecurityHeadersOptions,
+  WEB_ASSEMBLY_CSP_SOURCES,
 } from './lib/security-headers';
+export {
+  applyCspNonceToHtml,
+  CSP_HEADER_NAMES,
+  generateCspNonce,
+  getCspNonce,
+  NG_CSP_NONCE_ROOT_ELEMENT,
+  setCspNonce,
+} from './lib/csp-nonce';
+export {
+  clearRuntimeConfigCspOrigins,
+  collectCspOriginsFromConfig,
+  getRuntimeConfigCspOrigins,
+  setRuntimeConfigCspOrigins,
+  toCspSafeOrigin,
+  withWebSocketCounterparts,
+} from './lib/csp-runtime-origins';
+export { resolveRequestPathWithinRoot } from './lib/request-path';
+export { createPlainTextErrorHandler, isValidHostHeader } from './lib/plain-error-handler';
 export { buildSsrAllowedHosts } from './lib/ssr-allowed-hosts';
 export {
   createFrontendOtelRequestHandler,
@@ -64,6 +90,8 @@ export {
   isNotModified,
   isSourceMapPath,
   isStaticMemoryCacheEnabled,
+  NONCED_HTML_CACHE_CONTROL,
+  resolveNoncedHtmlBody,
   resolveStaticPathAgainstRoot,
   sendCachedStaticFile,
   warmStaticMemoryCache,

@@ -53,8 +53,10 @@ import {
   Res,
   StreamableFile,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 
+import { PROVISIONING_THROTTLE } from '../constants/route-throttles.constants';
 import { ClientPingResponseDto } from '../dto/client-ping-response.dto';
 import { ClientResponseDto } from '../dto/client-response.dto';
 import { CreateClientResponseDto } from '../dto/create-client-response.dto';
@@ -77,6 +79,7 @@ import { OpencodeConfigSyncTargetsService } from '../services/opencode-config-sy
 import { OpencodeEffectiveConfigSyncService } from '../services/opencode-effective-config-sync.service';
 import { OpencodeLayerFilesService } from '../services/opencode-layer-files.service';
 import { ProvisioningService } from '../services/provisioning.service';
+import { boundedPageLimit, boundedPageOffset } from '../utils/pagination.utils';
 
 /**
  * Controller for client management endpoints.
@@ -127,8 +130,8 @@ export class ClientsController {
     const userInfo = getUserFromRequest(req || ({} as RequestWithUser));
 
     return await this.clientsService.findAll(
-      limit ?? 10,
-      offset ?? 0,
+      boundedPageLimit(limit, 10),
+      boundedPageOffset(offset),
       userInfo.userId,
       userInfo.userRole,
       userInfo.isApiKeyAuth,
@@ -188,7 +191,12 @@ export class ClientsController {
       throw new ForbiddenException('You do not have access to this client');
     }
 
-    return await this.clientAgentProxyService.getClientAgents(id, limit ?? 10, offset ?? 0, search);
+    return await this.clientAgentProxyService.getClientAgents(
+      id,
+      boundedPageLimit(limit, 10),
+      boundedPageOffset(offset),
+      search,
+    );
   }
 
   /**
@@ -1054,6 +1062,7 @@ export class ClientsController {
    * @returns Provisioned server response with client information
    */
   @Post('provisioning/provision')
+  @Throttle(PROVISIONING_THROTTLE)
   @RequireScopes('clients:write')
   async provisionServer(
     @Body() provisionServerDto: ProvisionServerDto,
@@ -1086,7 +1095,7 @@ export class ClientsController {
 
   /**
    * Delete a provisioned server and its associated client.
-   * Only accessible if the user has access to the client.
+   * Only accessible to workspace managers (same permission as deleting the workspace).
    * @param id - The UUID of the client
    * @param req - The request object
    */
@@ -1097,7 +1106,8 @@ export class ClientsController {
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Req() req?: RequestWithUser,
   ): Promise<void> {
-    await ensureClientAccess(this.clientsRepository, this.clientUsersRepository, id, req);
+    // Deleting the server also deletes the workspace: same permission as DELETE /clients/:id.
+    await ensureWorkspaceManagementAccess(this.clientsRepository, this.clientUsersRepository, id, req);
     const userInfo = getUserFromRequest(req || ({} as RequestWithUser));
 
     await this.provisioningService.deleteProvisionedServer(id, userInfo.userId);
@@ -1127,8 +1137,8 @@ export class ClientsController {
     return await this.clientAgentEnvironmentVariablesProxyService.getEnvironmentVariables(
       id,
       agentId,
-      limit ?? 50,
-      offset ?? 0,
+      boundedPageLimit(limit, 50),
+      boundedPageOffset(offset),
     );
   }
 
@@ -1261,7 +1271,12 @@ export class ClientsController {
   ): Promise<ChatSessionResponseDto[]> {
     await ensureClientAccess(this.clientsRepository, this.clientUsersRepository, id, req);
 
-    return await this.clientAgentChatsProxyService.list(id, agentId, limit ?? 50, offset ?? 0);
+    return await this.clientAgentChatsProxyService.list(
+      id,
+      agentId,
+      boundedPageLimit(limit, 50),
+      boundedPageOffset(offset),
+    );
   }
 
   /**
@@ -1367,7 +1382,13 @@ export class ClientsController {
   ): Promise<ChatSessionMessageResponse[]> {
     await ensureClientAccess(this.clientsRepository, this.clientUsersRepository, id, req);
 
-    return await this.clientAgentChatsProxyService.listMessages(id, agentId, chatId, limit ?? 50, offset ?? 0);
+    return await this.clientAgentChatsProxyService.listMessages(
+      id,
+      agentId,
+      chatId,
+      boundedPageLimit(limit, 50),
+      boundedPageOffset(offset),
+    );
   }
 
   /**

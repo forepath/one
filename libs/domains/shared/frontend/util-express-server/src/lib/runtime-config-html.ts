@@ -8,6 +8,7 @@ import {
 } from '@forepath/shared/frontend/util-runtime-config-server';
 import type { Response } from 'express';
 
+import { setRuntimeConfigCspOrigins } from './csp-runtime-origins';
 import { markOtelRouteGroup } from './otel-route-group';
 import {
   type CachedStaticFile,
@@ -107,11 +108,16 @@ export async function resolveRuntimeConfigJsonForHtml(
     const result = await fetchRuntimeConfigFromEnv(env);
 
     if (result.kind === 'ok') {
+      // connect-src of the CSP follows the API / WebSocket / OIDC origins of the served CONFIG.
+      setRuntimeConfigCspOrigins(result.value);
+
       return result.value;
     }
 
     if (result.kind === 'error') {
       logger.error(result.log);
+    } else {
+      setRuntimeConfigCspOrigins({});
     }
 
     return {};

@@ -53,8 +53,13 @@ describe('WebhookManagerComponent', () => {
       eventTypesLoading$: new BehaviorSubject(false),
       lastCreatedSigningSecret$: new BehaviorSubject(null),
       lastTestDelivery$: new BehaviorSubject(null),
+      rotating$: new BehaviorSubject(false),
+      rotateError$: new BehaviorSubject(null),
+      lastRotatedSigningSecret$: new BehaviorSubject(null),
       load: jest.fn(),
       loadEventTypes: jest.fn(),
+      rotateSigningSecret: jest.fn(),
+      clearRotatedSigningSecret: jest.fn(),
     };
     service = {
       delete: jest.fn((id: string) =>
@@ -118,7 +123,8 @@ describe('WebhookManagerComponent', () => {
 
     expect(service.listDeliveries).toHaveBeenLastCalledWith('w-1', { limit: 25, offset: 25 });
   });
-  it('toggles all visible event types, searches type and description, and keeps the counter on all events', () => {
+
+  it('toggles all visible event types, searches type and label, and keeps the counter on all events', () => {
     const component = fixture.componentInstance;
 
     (facade['eventTypes$'] as BehaviorSubject<unknown>).next([
@@ -147,5 +153,64 @@ describe('WebhookManagerComponent', () => {
     component.toggleAllEvents(form, change(false));
     expect(form.subscribedEvents).toEqual(['legacy.event']);
     expect(component.selectedEventCount(form)).toBe(0);
+  });
+
+  it('shows readable event names with the raw type and ignores the backend description', () => {
+    const component = fixture.componentInstance;
+
+    (facade['eventTypes$'] as BehaviorSubject<unknown>).next([
+      { type: 'acme.widget_comment.created', description: 'acme.widget_comment.created' },
+    ]);
+
+    expect(component.eventViews()).toEqual([
+      { type: 'acme.widget_comment.created', label: 'Acme widget comment created', description: null, known: false },
+    ]);
+    expect(component.eventLabel('acme.widget_comment.created')).toBe('Acme widget comment created');
+
+    component.eventSearch.set('WIDGET COMMENT');
+    expect(component.filteredEventTypes().map((eventType) => eventType.type)).toEqual(['acme.widget_comment.created']);
+  });
+
+  it('offers the signing-secret rotation in the row menu and rotates with the chosen overlap', () => {
+    const component = fixture.componentInstance;
+    const target = endpoint('w-1', 'ops');
+
+    expect(component.endpointRowMenu(target).map((item) => item.id)).toContain('rotate-secret');
+
+    component.onEndpointAction(target, 'rotate-secret');
+    fixture.detectChanges();
+
+    expect(facade['clearRotatedSigningSecret']).toHaveBeenCalled();
+    expect(component.rotateSecretModalOpen()).toBe(true);
+    expect(component.rotateOverlapHours()).toBe(24);
+
+    component.rotateOverlapHours.set(0);
+    component.confirmRotateSecret();
+
+    expect(facade['rotateSigningSecret']).toHaveBeenCalledWith('w-1', 0);
+  });
+
+  it('reveals the rotated secret only for the endpoint in the dialog and forgets it on close', () => {
+    const component = fixture.componentInstance;
+    const revealed$ = facade['lastRotatedSigningSecret$'] as BehaviorSubject<unknown>;
+
+    component.onRotateSecret(endpoint('w-1', 'ops'));
+    revealed$.next({ endpointId: 'w-2', signingSecret: 'other', previousSigningSecretExpiresAt: null });
+    expect(component.rotatedSecret()).toBeNull();
+
+    revealed$.next({
+      endpointId: 'w-1',
+      signingSecret: 'new-secret',
+      previousSigningSecretExpiresAt: '2026-10-02T10:00:00.000Z',
+    });
+    fixture.detectChanges();
+
+    expect(component.rotatedSecret()?.signingSecret).toBe('new-secret');
+
+    component.onCloseRotateSecret();
+
+    expect(component.rotateSecretModalOpen()).toBe(false);
+    expect(component.endpointToRotate()).toBeNull();
+    expect(facade['clearRotatedSigningSecret']).toHaveBeenCalledTimes(2);
   });
 });

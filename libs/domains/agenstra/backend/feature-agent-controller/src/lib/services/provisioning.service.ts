@@ -1,4 +1,4 @@
-import { randomBytes } from 'crypto';
+import { randomBytes, randomInt } from 'crypto';
 
 import { GitRepositorySetupMode } from '@forepath/agenstra/backend/feature-agent-manager';
 import { AuthenticationType, UserRole } from '@forepath/identity/backend';
@@ -58,11 +58,11 @@ export class ProvisioningService {
    */
   private generateRandomApiKey(): string {
     const charset = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-    const randomBytesBuffer = randomBytes(this.API_KEY_LENGTH);
     let apiKey = '';
 
+    // randomInt draws uniformly (rejection sampling); `byte % 62` would favour the first characters.
     for (let i = 0; i < this.API_KEY_LENGTH; i++) {
-      apiKey += charset[randomBytesBuffer[i] % charset.length];
+      apiKey += charset[randomInt(charset.length)];
     }
 
     return apiKey;

@@ -1,3 +1,5 @@
+import { stripTrailingSlashes } from '@forepath/shared/backend/util-security';
+
 import { type OidcFetch, oidcFetchJson } from './oidc-http';
 import { assertProviderUrl } from './oidc.config';
 
@@ -14,7 +16,7 @@ export interface OidcProviderMetadata {
 }
 
 function normalizeIssuer(value: string): string {
-  return value.replace(/\/+$/, '');
+  return stripTrailingSlashes(value);
 }
 
 /**

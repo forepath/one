@@ -113,6 +113,20 @@ describe('AgentGraphReferencesService', () => {
     expect(finished).toHaveBeenCalledWith(AGENT);
   });
 
+  it('strips every closed hidden context block from the excerpt and keeps unclosed tags', async () => {
+    service.beginTurn({
+      agentId: AGENT,
+      correlationId: `${TURN}-blocks`,
+      origin: 'chat',
+      prompt: 'A <hidden-context>x</hidden-context> B <hidden-context>y</hidden-context> C <hidden-context>z',
+      workingDirectory: '/app',
+    });
+    await new Promise((resolve) => setImmediate(resolve));
+    await service.endTurn(AGENT, `${TURN}-blocks`);
+
+    expect(prompts.upsert.mock.calls.at(-1)?.[0].excerpt).toBe('A B C <hidden-context>z');
+  });
+
   it('never stores prompt text of hidden or ephemeral turns', async () => {
     for (const origin of ['hidden', 'ephemeral'] as const) {
       service.beginTurn({

@@ -49,10 +49,7 @@ export function buildOtlpAuthHeaders(config: Pick<OtelRuntimeConfig, 'username' 
  * `/v1/logs`, `/v1/metrics`) is reduced to its base first.
  */
 export function resolveOtlpMetricsUrl(endpoint: string): string {
-  const base = endpoint
-    .trim()
-    .replace(/\/+$/, '')
-    .replace(/\/v1\/(?:traces|logs|metrics)$/, '');
+  const base = stripTrailingSlashes(endpoint.trim()).replace(/\/v1\/(?:traces|logs|metrics)$/, '');
 
   return `${base}/v1/metrics`;
 }
@@ -194,4 +191,18 @@ export async function shutdownOtelMetricsSdk(): Promise<void> {
     await meterProvider.shutdown();
     metrics.disable();
   }
+}
+
+/**
+ * `value` without trailing `/` characters. A loop instead of `/\/+$/`, which backtracks quadratically on untrusted input
+ * with many slashes (request paths).
+ */
+function stripTrailingSlashes(value: string): string {
+  let end = value.length;
+
+  while (end > 0 && value.charCodeAt(end - 1) === 0x2f) {
+    end--;
+  }
+
+  return value.slice(0, end);
 }

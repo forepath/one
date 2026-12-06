@@ -69,4 +69,40 @@ describe('createBullBoardAuthMiddleware', () => {
     expect(next).toHaveBeenCalled();
     expect(res.statusCode).toBe(200);
   });
+
+  it('rejects when the username is not configured', () => {
+    const middleware = createBullBoardAuthMiddleware({ username: '', password: 'bullmq' });
+    const res = createMockResponse();
+    const next = jest.fn();
+    const authorization = `Basic ${Buffer.from(':bullmq').toString('base64')}`;
+
+    middleware({ headers: { authorization } } as Request, res, next);
+
+    expect(res.statusCode).toBe(401);
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it('rejects credentials that differ only in length (prefix of the real password)', () => {
+    const middleware = createBullBoardAuthMiddleware({ username: 'admin', password: 'bullmq-long-secret' });
+    const res = createMockResponse();
+    const next = jest.fn();
+    const authorization = `Basic ${Buffer.from('admin:bullmq').toString('base64')}`;
+
+    middleware({ headers: { authorization } } as Request, res, next);
+
+    expect(res.statusCode).toBe(401);
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it('rejects a wrong username with the right password', () => {
+    const middleware = createBullBoardAuthMiddleware({ username: 'admin', password: 'bullmq' });
+    const res = createMockResponse();
+    const next = jest.fn();
+    const authorization = `Basic ${Buffer.from('root:bullmq').toString('base64')}`;
+
+    middleware({ headers: { authorization } } as Request, res, next);
+
+    expect(res.statusCode).toBe(401);
+    expect(next).not.toHaveBeenCalled();
+  });
 });

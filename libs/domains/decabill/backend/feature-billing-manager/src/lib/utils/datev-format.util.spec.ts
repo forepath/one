@@ -1,4 +1,6 @@
 import {
+  datevFreeText,
+  datevPhone,
   encodeDatevCsv,
   escapeDatevField,
   formatDatevAmount,
@@ -10,6 +12,19 @@ import {
 } from './datev-format.util';
 
 describe('datev-format.util', () => {
+  it('neutralizes formulas in free-text cells, also behind stripped control characters', () => {
+    expect(datevFreeText('=1+1')).toBe(`'=1+1`);
+    expect(datevFreeText('\u0001=1+1')).toBe(`'=1+1`);
+    expect(datevFreeText('Hosting March')).toBe('Hosting March');
+    expect(datevFreeText(undefined)).toBe('');
+    expect(datevFreeText('+' + 'x'.repeat(100), 60)).toHaveLength(60);
+  });
+
+  it('keeps plain phone numbers and neutralizes anything else in the phone field', () => {
+    expect(datevPhone('+49 (30) 123-456')).toBe('+49 (30) 123-456');
+    expect(datevPhone('+49=1+1')).toBe(`'+49=1+1`);
+  });
+
   const originalEnv = process.env;
 
   beforeEach(() => {

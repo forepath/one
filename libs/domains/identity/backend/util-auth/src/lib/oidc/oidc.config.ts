@@ -1,3 +1,9 @@
+import {
+  isDevelopmentLikeEnvironment,
+  isProductionLikeEnvironment,
+  stripTrailingSlashes,
+} from '@forepath/shared/backend/util-security';
+
 /** How bearer tokens are validated in `oidc` mode. */
 export type OidcTokenValidation = 'ONLINE' | 'OFFLINE';
 
@@ -44,10 +50,6 @@ function csv(value: string | undefined): string[] {
     .filter((entry) => entry.length > 0);
 }
 
-function stripTrailingSlash(value: string): string {
-  return value.replace(/\/+$/, '');
-}
-
 /** Throws when `value` is not an absolute http(s) URL. */
 export function assertHttpUrl(value: string, name: string): void {
   let url: URL;
@@ -67,8 +69,9 @@ export function assertHttpUrl(value: string, name: string): void {
   }
 }
 
+/** Plain-http providers only in explicit development / test runs (unset `NODE_ENV` counts as production) or opt-in. */
 function allowInsecureProviderHttp(env: NodeJS.ProcessEnv = process.env): boolean {
-  return env.NODE_ENV !== 'production' || env.OIDC_ALLOW_INSECURE_HTTP?.trim().toLowerCase() === 'true';
+  return isDevelopmentLikeEnvironment(env) || env.OIDC_ALLOW_INSECURE_HTTP?.trim().toLowerCase() === 'true';
 }
 
 /**
@@ -86,7 +89,7 @@ export function assertProviderUrl(value: string, name: string, env: NodeJS.Proce
 
 /** Builds the default discovery URL for an issuer. */
 export function oidcDiscoveryUrlForIssuer(issuer: string): string {
-  return `${stripTrailingSlash(issuer)}/.well-known/openid-configuration`;
+  return `${stripTrailingSlashes(issuer)}/.well-known/openid-configuration`;
 }
 
 /**
@@ -141,7 +144,7 @@ export function readOidcResourceServerConfig(env: NodeJS.ProcessEnv = process.en
   if (
     audiences.length === 0 &&
     authorizedParties.length === 0 &&
-    env.NODE_ENV === 'production' &&
+    isProductionLikeEnvironment(env) &&
     env.OIDC_ALLOW_UNRESTRICTED_AUDIENCE?.trim().toLowerCase() !== 'true'
   ) {
     throw new Error(

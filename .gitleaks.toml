@@ -1,0 +1,39 @@
+# gitleaks configuration (CI: "Secret Scan" job in .github/workflows/pull-request-checks.yml).
+# Extends the built-in rule set and only allowlists reviewed, non-secret development placeholders and test fixtures.
+# Local run (scans the commits of the current branch against main):
+#   docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.30.1 \
+#     git --config .gitleaks.toml --log-opts="origin/main..HEAD" --redact --verbose .
+# Do not allowlist real credentials: rotate them instead (see SECURITY.md).
+
+title = 'forepath gitleaks config'
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = 'Unit/e2e test fixtures (fake keys, tokens and PEM blocks used to exercise parsers and redaction)'
+paths = [
+  '''(^|/)[^/]+\.(spec|test)\.(ts|mts|cts|js|mjs|cjs)$''',
+  '''(^|/)(e2e|__fixtures__|fixtures|__mocks__)/''',
+  '''(^|/)src/test-setup\.ts$''',
+]
+
+[[allowlists]]
+description = 'Angular i18n catalogs (form placeholders such as "-----BEGIN OPENSSH PRIVATE KEY-----")'
+paths = [
+  '''(^|/)src/i18n/messages(\.[a-z]{2}(-[A-Z]{2})?)?\.xlf$''',
+]
+
+[[allowlists]]
+description = 'Documented local-development placeholders in .start-containers.env.example and docs'
+regexTarget = 'secret'
+regexes = [
+  # local-development-<name> values (STATIC_API_KEY, JWT_SECRET, MCP_OAUTH_CALLBACK_SECRET, Bull Board password, ...)
+  '''^local-development-[a-z0-9-]+$''',
+  # base64("01234567890123456789012345678901"): the documented dev ENCRYPTION_KEY
+  '''^MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE=$''',
+  # All-zero hex secrets (BILLING_FILE_SIGNING_SECRET example)
+  '''^0+$''',
+  # Cloudflare Turnstile documented always-pass test secret
+  '''^1x0{33}AA$''',
+]

@@ -71,6 +71,68 @@ describe('ContactRequestService', () => {
 
     expect(chatwootApiService.createContact).not.toHaveBeenCalled();
     expect(result.referenceId).toBe('456');
+    // Unauthenticated form attached to an existing contact: staff see an unverified-submission note.
+    expect(chatwootApiService.createConversation).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: { content: expect.stringMatching(/^\[Unverified submission\]/) },
+      }),
+    );
+  });
+
+  it('never attaches by phone to a contact with another email', async () => {
+    chatwootApiService.searchContacts.mockResolvedValueOnce([]).mockResolvedValueOnce([
+      {
+        id: 13,
+        name: 'Mallory target',
+        email: 'victim@example.com',
+        phone_number: '+49123',
+        identifier: null,
+        contact_inboxes: [{ source_id: 'src-13', inbox: { id: 7 } }],
+      },
+    ]);
+    chatwootApiService.createContact.mockResolvedValue({
+      id: 15,
+      name: 'Alice',
+      email: 'alice@example.com',
+      phone_number: '+49123',
+      identifier: null,
+      contact_inboxes: [{ source_id: 'src-15', inbox: { id: 7 } }],
+    });
+    chatwootApiService.createConversation.mockResolvedValue(111);
+
+    await service.submitContactRequest({ ...dto, phone: '+49123' });
+
+    expect(chatwootApiService.createContact).toHaveBeenCalled();
+    expect(chatwootApiService.createConversation).toHaveBeenCalledWith(
+      expect.objectContaining({
+        contact_id: 15,
+        message: { content: expect.not.stringContaining('[Unverified submission]') },
+      }),
+    );
+  });
+
+  it('attaches by phone only to a contact without an email and marks it unverified', async () => {
+    chatwootApiService.searchContacts.mockResolvedValueOnce([]).mockResolvedValueOnce([
+      {
+        id: 16,
+        name: 'Phone only',
+        email: null,
+        phone_number: '+49123',
+        identifier: null,
+        contact_inboxes: [{ source_id: 'src-16', inbox: { id: 7 } }],
+      },
+    ]);
+    chatwootApiService.createConversation.mockResolvedValue(222);
+
+    await service.submitContactRequest({ ...dto, phone: '+49123' });
+
+    expect(chatwootApiService.createContact).not.toHaveBeenCalled();
+    expect(chatwootApiService.createConversation).toHaveBeenCalledWith(
+      expect.objectContaining({
+        contact_id: 16,
+        message: { content: expect.stringContaining('[Unverified submission]') },
+      }),
+    );
   });
 
   it('creates a new contact when search hits lack an exact email or phone match', async () => {

@@ -60,10 +60,12 @@
     "typescript": "6.0.3"
   },
   "overrides": {
-    "cross-spawn": "7.1.0",
+    "cross-spawn": "7.1.2",
     "dockerode": {
-      "protobufjs": "7.5.5"
+      "protobufjs": "7.6.6"
     },
+    "engine.io": "6.6.13",
+    "ws": "8.23.1",
     "proxy-addr": "2.0.8",
     "tar": "7.5.19",
     "typeorm": {

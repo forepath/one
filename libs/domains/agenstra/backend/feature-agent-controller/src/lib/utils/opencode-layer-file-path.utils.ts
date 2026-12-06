@@ -35,6 +35,54 @@ export function sanitizeLayerRelativePath(raw: string): string {
   return absolute ? `/${joined}` : joined;
 }
 
+/**
+ * Absolute container roots a **workspace** layer may write to. Workspace layers are edited by workspace managers and
+ * are installed as root inside every agent of the workspace, so they must not reach credentials (`~/.ssh`, `.netrc`),
+ * shell profiles or platform files (`/opt/agenstra`). Relative paths (agent workspace) are always allowed; arbitrary
+ * absolute paths remain reserved for the admin-only global layer.
+ */
+export const WORKSPACE_LAYER_ABSOLUTE_ROOTS = ['/app', '/home/agenstra/.config/opencode', '/opt/skills'] as const;
+
+function isWithinLayerRoot(path: string, root: string): boolean {
+  return path === root || path.startsWith(`${root}/`);
+}
+
+/**
+ * Whether `path` may be stored / emitted for `scope`. `allowRootAncestors` admits ancestor directories of an allowed
+ * root (e.g. `/home/agenstra`), which the VFS creates implicitly as `mkdir -p` markers.
+ */
+export function isLayerPathAllowedForScope(
+  scope: OpencodeLayerFileScope,
+  path: string,
+  options: { allowRootAncestors?: boolean } = {},
+): boolean {
+  const sanitized = sanitizeLayerRelativePath(path);
+
+  if (scope === 'global' || !sanitized.startsWith('/')) {
+    return true;
+  }
+
+  return WORKSPACE_LAYER_ABSOLUTE_ROOTS.some(
+    (root) =>
+      isWithinLayerRoot(sanitized, root) || (options.allowRootAncestors === true && root.startsWith(`${sanitized}/`)),
+  );
+}
+
+/** Sanitizes `path` and rejects workspace-layer absolute paths outside {@link WORKSPACE_LAYER_ABSOLUTE_ROOTS}. */
+export function assertLayerPathAllowedForScope(scope: OpencodeLayerFileScope, path: string): string {
+  const sanitized = sanitizeLayerRelativePath(path);
+
+  if (!isLayerPathAllowedForScope(scope, sanitized)) {
+    const roots = WORKSPACE_LAYER_ABSOLUTE_ROOTS.join(', ');
+
+    throw new BadRequestException(
+      `Workspace layer files must use a path relative to the workspace or below one of: ${roots}`,
+    );
+  }
+
+  return sanitized;
+}
+
 /** Canonical storage / emit path (as-is after sanitize). */
 export function toEmittedLayerPath(_scope: OpencodeLayerFileScope, storagePath: string): string {
   return sanitizeLayerRelativePath(storagePath);

@@ -249,6 +249,12 @@ We value documentation improvements:
 ## Security
 
 - Don't include sensitive information in issues or PRs
+- Pull requests run these security checks; run them locally before pushing when you touch the related files (commands in [SECURITY.md](./SECURITY.md#running-the-security-checks-locally)):
+  - **Trivy** filesystem and config scans (HIGH and CRITICAL fail; also run by the pre-commit hook). Exceptions go into `.trivyignore.yaml` with `paths`, a `statement` and an `expired_at` date, never as a global ID
+  - **gitleaks** secret scan of the PR commits. Never commit real credentials; if one leaks, rotate it (removing it from history is not enough). Only reviewed development placeholders belong in `.gitleaks.toml`
+  - **zizmor** workflow audit when `.github/` changes. Pin every action to a full commit SHA with a `# vX.Y.Z` comment and pass `${{ }}` values to `run:` scripts through `env:` instead of inlining them
+  - **CodeQL** (`security-extended`) runs in CI only
+  - **ESLint security rules** (`eslint-plugin-security`, `eslint-plugin-no-unsanitized`) run as part of `nx lint`
 - Report security vulnerabilities via the [Vulnerability Disclosure Policy](https://forepath.io/legal/vulnerability-disclosure) form or soc@forepath.io
 - Follow responsible disclosure practices (see [SECURITY.md](./SECURITY.md) and the public VDP)
 - **There is no official bug bounty program!** Rewards are discretionary only; automated or AI-generated reports are discarded without review

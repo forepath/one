@@ -53,7 +53,9 @@ const ALLOWED_SUPPLIER_DOCUMENT_MIME_TYPES = new Set([
   'text/xml',
   'application/octet-stream',
 ]);
-const MAX_SUPPLIER_DOCUMENT_BYTES = 15 * 1024 * 1024;
+
+/** Largest supplier invoice document (upload limit of the admin routes and the parser). */
+export const MAX_SUPPLIER_DOCUMENT_BYTES = 15 * 1024 * 1024;
 
 /** Multipart upload shape used by Nest FileInterceptor (avoids Express.Multer typing in unit tests). */
 export type UploadedSupplierDocument = {

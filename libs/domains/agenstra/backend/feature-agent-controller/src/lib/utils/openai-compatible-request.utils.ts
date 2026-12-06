@@ -32,6 +32,8 @@ const MAX_MODEL_LENGTH = 256;
 const MAX_METADATA_ENTRIES = 16;
 const MAX_METADATA_KEY_LENGTH = 64;
 const MAX_METADATA_VALUE_LENGTH = 512;
+/** Object-internal names that cannot be stored as plain object keys. */
+const RESERVED_METADATA_KEYS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
 
 export type OpenAiMetadata = Record<string, string>;
 
@@ -229,11 +231,16 @@ export function parseMetadata(value: unknown, param = 'metadata'): OpenAiMetadat
     throw OpenAiApiError.invalidRequest(`${param} supports at most ${MAX_METADATA_ENTRIES} keys`, param);
   }
 
-  const metadata: OpenAiMetadata = {};
+  // Client-chosen keys: collected in a Map, returned via Object.fromEntries (own data properties only).
+  const metadata = new Map<string, string>();
 
   for (const [key, entry] of entries) {
     if (key.length > MAX_METADATA_KEY_LENGTH) {
       throw OpenAiApiError.invalidRequest(`${param} keys must be at most ${MAX_METADATA_KEY_LENGTH} characters`, param);
+    }
+
+    if (RESERVED_METADATA_KEYS.has(key)) {
+      throw OpenAiApiError.invalidRequest(`${param} key "${key}" is reserved`, param);
     }
 
     if (typeof entry !== 'string' || entry.length > MAX_METADATA_VALUE_LENGTH) {
@@ -243,10 +250,10 @@ export function parseMetadata(value: unknown, param = 'metadata'): OpenAiMetadat
       );
     }
 
-    metadata[key] = entry;
+    metadata.set(key, entry);
   }
 
-  return metadata;
+  return Object.fromEntries(metadata);
 }
 
 /** Opt-in to read-only tool activity via `X-Agenstra-Tool-Activity` or the `tool_activity` body extension. */

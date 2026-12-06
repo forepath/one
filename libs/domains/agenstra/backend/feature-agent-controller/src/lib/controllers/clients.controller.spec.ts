@@ -309,6 +309,19 @@ describe('ClientsController', () => {
         search: undefined,
       });
     });
+
+    it('should clamp oversized limits and negative offsets', async () => {
+      const mockReq = { apiKeyAuthenticated: true } as any;
+
+      service.findAll.mockResolvedValue([]);
+
+      await controller.getClients(1_000_000, -10, undefined, mockReq);
+
+      expect(service.findAll).toHaveBeenCalledWith(500, 0, undefined, undefined, true, {
+        amr: undefined,
+        search: undefined,
+      });
+    });
   });
 
   describe('getClient', () => {
@@ -1359,6 +1372,20 @@ describe('ClientsController', () => {
       await controller.deleteProvisionedServer('client-uuid', mockReq);
 
       expect(provisioningService.deleteProvisionedServer).toHaveBeenCalledWith('client-uuid', undefined);
+    });
+
+    it('should refuse plain workspace members (deleting the server deletes the workspace)', async () => {
+      const mockReq = { apiKeyAuthenticated: false, user: { id: 'member-uuid', role: 'user' } } as any;
+
+      clientsRepository.findById.mockResolvedValue({ id: 'client-uuid', userId: 'owner-uuid' } as any);
+      clientUsersRepository.findUserClientAccess.mockResolvedValue({
+        clientId: 'client-uuid',
+        userId: 'member-uuid',
+        role: 'user',
+      } as any);
+
+      await expect(controller.deleteProvisionedServer('client-uuid', mockReq)).rejects.toThrow(ForbiddenException);
+      expect(provisioningService.deleteProvisionedServer).not.toHaveBeenCalled();
     });
   });
 

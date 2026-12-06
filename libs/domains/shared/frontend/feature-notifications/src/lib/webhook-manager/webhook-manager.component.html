@@ -16,7 +16,7 @@
         } @else {
           <span i18n="@@featureNotifications-testFailed">Test delivery failed.</span>
         }
-        <span class="text-body-secondary">{{ delivery.eventType }}</span>
+        <span class="text-body-secondary" [title]="delivery.eventType">{{ eventLabel(delivery.eventType) }}</span>
         <span class="text-body-secondary">HTTP {{ delivery.httpStatus ?? '-' }}</span>
       </div>
       @if (delivery.errorMessage) {
@@ -122,6 +122,9 @@
       <fpc-empty-state icon="broadcast" message="No webhooks yet" i18n-message="@@featureNotifications-empty" />
     </span>
 
+    <ng-template fpcTableCell="events" let-row>
+      <span [title]="subscribedEventsTitle(row)">{{ row.subscribedEvents.length }}</span>
+    </ng-template>
     <ng-template fpcTableCell="updated" let-row>{{ row.updatedAt | fpcDate: 'datetime' }}</ng-template>
   </fpc-data-table>
 </div>
@@ -410,13 +413,12 @@
                 [checkId]="formPrefix + '-' + eventType.type"
                 [checked]="isEventSelected(form, eventType.type)"
                 (checkedChange)="toggleSubscribedEvent(form, eventType.type, $event)"
-                [label]="
-                  eventType.description !== eventType.type
-                    ? eventType.type + ' ' + eventType.description
-                    : eventType.type
-                "
+                [label]="eventType.label"
+                [hint]="eventType.description"
                 [disabled]="(saving$ | async) === true || readonly"
-              />
+              >
+                <code class="d-block small text-body-secondary">{{ eventType.type }}</code>
+              </fpc-form-check>
             } @empty {
               <p class="form-text mb-0" i18n="@@featureNotifications-noMatchingEvents">No events match your search</p>
             }
@@ -483,7 +485,7 @@
 
     <ng-template fpcTableCell="name" let-row>{{ row.createdAt | fpcDate: 'datetime' }}</ng-template>
     <ng-template fpcTableCell="event" let-row>
-      <span class="font-monospace small" [title]="eventTypeDescription(row)">{{ row.eventType }}</span>
+      <span [title]="row.eventType">{{ eventLabel(row.eventType) }}</span>
     </ng-template>
 
     <ng-template fpcTableRowDetail let-row>
@@ -505,4 +507,89 @@
       </div>
     </ng-template>
   </fpc-data-table>
+</fpc-modal>
+
+<fpc-modal
+  [(open)]="rotateSecretModalOpen"
+  [title]="rotateSecretLabel"
+  [closable]="(rotating$ | async) !== true"
+  (closed)="onCloseRotateSecret()"
+  data-testid="webhook-rotate-secret-modal"
+>
+  @if (rotatedSecret(); as revealed) {
+    <div class="d-flex flex-column gap-3" data-testid="webhook-rotate-secret-result">
+      <fpc-alert variant="warning">
+        <div class="fw-semibold mb-2" i18n="@@featureNotifications-signingSecretTitle">Signing secret</div>
+        <p class="mb-2" i18n="@@featureNotifications-signingSecretHint">
+          Copy this signing secret now. It will not be shown again.
+        </p>
+        <code class="d-block p-2 bg-body-tertiary rounded user-select-all text-break">{{
+          revealed.signingSecret
+        }}</code>
+      </fpc-alert>
+      @if (revealed.previousSigningSecretExpiresAt) {
+        <p class="mb-0" i18n="@@featureNotifications-rotatePreviousValidUntil">
+          The old secret stays valid until
+          <strong>{{ revealed.previousSigningSecretExpiresAt | fpcDate: 'datetime' }}</strong
+          >. Until then, every delivery carries signatures with both secrets.
+        </p>
+      } @else {
+        <p class="mb-0" i18n="@@featureNotifications-rotatePreviousRevoked">
+          The old secret was revoked. Deliveries are signed with the new secret only.
+        </p>
+      }
+    </div>
+    <div *fpcModalFooter>
+      <fpc-button variant="primary" (clicked)="copyRotatedSecret()" data-testid="webhook-rotate-secret-copy">
+        @if (rotatedSecretCopied()) {
+          <span i18n="@@featureNotifications-copied">Copied</span>
+        } @else {
+          <span i18n="@@featureNotifications-copy">Copy</span>
+        }
+      </fpc-button>
+    </div>
+  } @else {
+    <form class="d-flex flex-column gap-3" (ngSubmit)="confirmRotateSecret()">
+      <p class="mb-0" i18n="@@featureNotifications-rotateExplanation">
+        Issue a new signing secret for <strong>{{ endpointToRotate()?.name }}</strong
+        >. During the overlap, every delivery carries signatures with both the old and the new secret, so the receiver
+        keeps accepting deliveries while you replace the secret.
+      </p>
+      <fpc-form-check-group
+        class="d-block"
+        legendId="webhookRotateOverlapLegend"
+        i18n-label="@@featureNotifications-rotateOverlapLabel"
+        label="Old secret stops working"
+      >
+        @for (option of rotateOverlapOptions; track option.hours) {
+          <fpc-form-check
+            type="radio"
+            name="webhookRotateOverlap"
+            [checkId]="'webhookRotateOverlap-' + option.hours"
+            [value]="'' + option.hours"
+            [label]="option.label"
+            [hint]="option.hint"
+            [checked]="rotateOverlapHours() === option.hours"
+            (checkedChange)="$event && rotateOverlapHours.set(option.hours)"
+            [disabled]="(rotating$ | async) === true"
+            [attr.data-testid]="'webhook-rotate-overlap-' + option.hours"
+          />
+        }
+      </fpc-form-check-group>
+      @if (rotateError(); as error) {
+        <fpc-alert variant="danger" [message]="error" />
+      }
+      <div *fpcModalFooter>
+        <fpc-button
+          type="submit"
+          variant="primary"
+          [disabled]="(rotating$ | async) === true || !endpointToRotate()"
+          [loading]="(rotating$ | async) === true"
+          data-testid="webhook-rotate-secret-confirm"
+        >
+          <span i18n="@@featureNotifications-rotateConfirm">Rotate secret</span>
+        </fpc-button>
+      </div>
+    </form>
+  }
 </fpc-modal>

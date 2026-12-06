@@ -1,7 +1,8 @@
 import { catchError, from, map, type Observable, of } from 'rxjs';
 
+import { appSession } from './app-session';
 import { type AuthenticationConfig, usesAppSessionJwt } from './auth-environment';
-import { API_KEY_STORAGE_KEY, readLocalStorage, USERS_JWT_STORAGE_KEY } from './auth-storage';
+import { API_KEY_STORAGE_KEY, readLocalStorage } from './auth-storage';
 import { getMtlsAuthorizationHeader } from './mtls-credential';
 import type { OidcAuthService } from './oidc-auth.service';
 
@@ -9,7 +10,8 @@ import type { OidcAuthService } from './oidc-auth.service';
  * Resolves the `Authorization` header value for API and socket requests from the console's auth mode:
  * - api-key: configured key or the one stored at login
  * - mtls: certificate assertion signed with the certificate selected at login
- * - users / saml: app session JWT from localStorage
+ * - users / saml: in-memory app session access token, refreshed shortly before it expires (single-flight, see
+ *   {@link appSession}); null when there is no session
  * - oidc: current access token (silently renewed)
  * Emits null when there is no credential.
  */
@@ -33,9 +35,10 @@ export function resolveAuthorizationHeader$(
   }
 
   if (usesAppSessionJwt(authConfig.type)) {
-    const jwt = readLocalStorage(USERS_JWT_STORAGE_KEY);
-
-    return of(jwt ? `Bearer ${jwt}` : null);
+    return from(appSession.getAccessToken()).pipe(
+      map((token) => (token ? `Bearer ${token}` : null)),
+      catchError(() => of(null)),
+    );
   }
 
   if (authConfig.type === 'oidc' && oidcAuthService) {

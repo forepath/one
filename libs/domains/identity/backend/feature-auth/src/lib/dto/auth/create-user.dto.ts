@@ -1,5 +1,7 @@
 import { UserRole } from '@forepath/identity/backend';
-import { IsBoolean, IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString, MinLength } from 'class-validator';
+import { IsBoolean, IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+
+import { PASSWORD_MAX_LENGTH } from './change-password.dto';
 
 export class CreateUserDto {
   @IsEmail()
@@ -9,6 +11,7 @@ export class CreateUserDto {
   @IsString()
   @IsNotEmpty()
   @MinLength(8, { message: 'Password must be at least 8 characters long' })
+  @MaxLength(PASSWORD_MAX_LENGTH)
   password!: string;
 
   @IsEnum(UserRole)

@@ -194,7 +194,6 @@ describe('TicketsBoardSocketEffects', () => {
       connectTicketsBoardSocket$(actions$ as never, TestBed.inject(ENVIRONMENT), null).subscribe((result) => {
         expect(io).toHaveBeenCalledWith('http://localhost:3100/socket/tickets', {
           transports: ['websocket'],
-          rejectUnauthorized: false,
           reconnection: true,
           reconnectionAttempts: 5,
           reconnectionDelay: 1000,

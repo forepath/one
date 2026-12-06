@@ -193,10 +193,39 @@ describe('DockerService', () => {
             Name: 'unless-stopped',
           },
           NetworkMode: 'test-network',
+          SecurityOpt: ['no-new-privileges'],
+          PidsLimit: 4096,
         },
       });
       expect(createdContainer.start).toHaveBeenCalled();
       expect(result).toBe('abc123');
+    });
+
+    it('should apply resource limits from the AGENT_CONTAINER_* environment', async () => {
+      (mockDocker as any).createContainer = jest.fn().mockResolvedValue(createdContainer);
+      jest.spyOn(service, 'ensureImageExists').mockResolvedValue(undefined);
+      process.env.AGENT_CONTAINER_PIDS_LIMIT = '512';
+      process.env.AGENT_CONTAINER_MEMORY_BYTES = '2147483648';
+      process.env.AGENT_CONTAINER_NANO_CPUS = '2000000000';
+
+      try {
+        await service.createContainer({ image: 'node:22-alpine' });
+      } finally {
+        delete process.env.AGENT_CONTAINER_PIDS_LIMIT;
+        delete process.env.AGENT_CONTAINER_MEMORY_BYTES;
+        delete process.env.AGENT_CONTAINER_NANO_CPUS;
+      }
+
+      const args = (mockDocker as any).createContainer.mock.calls[0][0];
+
+      expect(args.HostConfig).toEqual(
+        expect.objectContaining({
+          SecurityOpt: ['no-new-privileges'],
+          PidsLimit: 512,
+          Memory: 2147483648,
+          NanoCpus: 2000000000,
+        }),
+      );
     });
 
     it('should use env default image when image not provided', async () => {
@@ -1711,6 +1740,70 @@ describe('DockerService', () => {
       expect(mockStream.write).not.toHaveBeenCalled();
       expect(mockStream.end).toHaveBeenCalled();
       expect(result).toBe('test output');
+    });
+
+    it('should fail and drop the stream once the output exceeds the cap', async () => {
+      mockContainer.inspect.mockResolvedValue({});
+      (mockStream as any).destroy = jest.fn();
+
+      mockStream.on = jest.fn((event: string, callback: (chunk?: Buffer) => void) => {
+        if (event === 'data') {
+          setTimeout(() => callback(frame(1, 'x'.repeat(64))), 5);
+          setTimeout(() => callback(frame(1, 'y'.repeat(64))), 6);
+        } else if (event === 'end') {
+          setTimeout(() => callback(), 20);
+        }
+
+        return mockStream;
+      });
+
+      await expect(
+        service.sendCommandToContainer(containerId, 'cat big', undefined, false, { maxOutputBytes: 100 }),
+      ).rejects.toThrow('Command output exceeded the limit of 100 bytes');
+      expect((mockStream as any).destroy).toHaveBeenCalled();
+      delete (mockStream as any).destroy;
+    });
+
+    it('should time out with the per-call timeout without echoing output', async () => {
+      mockContainer.inspect.mockResolvedValue({});
+
+      mockStream.on = jest.fn((event: string, callback: (chunk?: Buffer) => void) => {
+        if (event === 'data') {
+          setTimeout(() => callback(frame(1, 'secret-ish output')), 1);
+        }
+
+        return mockStream;
+      });
+
+      const error = await service
+        .sendCommandToContainer(containerId, 'sleep 100', undefined, false, { timeoutMs: 20 })
+        .catch((e: Error) => e);
+
+      expect(error).toBeInstanceOf(Error);
+      expect((error as Error).message).toBe('Command timed out after 20 ms');
+    });
+
+    it('should never debug-log the command arguments', async () => {
+      mockContainer.inspect.mockResolvedValue({});
+      const debugSpy = jest.spyOn((service as any).logger, 'debug').mockImplementation(() => undefined);
+
+      mockStream.on = jest.fn((event: string, callback: (chunk?: Buffer) => void) => {
+        if (event === 'data') {
+          setTimeout(() => callback(frame(1, 'ok')), 1);
+        } else if (event === 'end') {
+          setTimeout(() => callback(), 2);
+        }
+
+        return mockStream;
+      });
+
+      await service.sendCommandToContainer(containerId, ['sh', '-c', "printf '%s' SECRETKEYMATERIAL | base64 -d"]);
+
+      const logged = debugSpy.mock.calls.map((call) => String(call[0])).join('\n');
+
+      expect(logged).toContain('sh (2 args)');
+      expect(logged).not.toContain('SECRETKEYMATERIAL');
+      debugSpy.mockRestore();
     });
 
     describe('output whitespace', () => {

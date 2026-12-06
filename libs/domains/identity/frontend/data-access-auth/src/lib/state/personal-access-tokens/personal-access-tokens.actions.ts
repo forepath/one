@@ -43,7 +43,8 @@ export const createPersonalAccessTokenSuccess = createAction(
 
 export const createPersonalAccessTokenFailure = createAction(
   '[Personal Access Tokens] Create Failure',
-  props<{ error: string }>(),
+  /** `stepUpRequired`: the API wants a recent sign-in (SAML sessions older than 10 minutes) before creating tokens. */
+  props<{ error: string; stepUpRequired?: boolean }>(),
 );
 
 export const updatePersonalAccessToken = createAction(

@@ -81,7 +81,9 @@ export class SubscriptionItemUpdateJobHandler {
     }
 
     const command = stack.buildUpdateCommand();
-    const result = await this.sshExecutor.exec(serverInfo.publicIp, SSH_PORT, SSH_USER, item.sshPrivateKey, command);
+    const result = await this.sshExecutor.exec(serverInfo.publicIp, SSH_PORT, SSH_USER, item.sshPrivateKey, command, {
+      subscriptionItemId: item.id,
+    });
 
     if (result.code !== 0) {
       this.logger.error(

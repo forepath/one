@@ -50,6 +50,12 @@
       "@forepath/release-integrity": ["tools/release-integrity/src/index.ts"],
       "@forepath/sbom": ["tools/sbom/src/index.ts"],
       "@forepath/shared/backend": ["libs/domains/shared/backend/index.ts"],
+      "@forepath/shared/shared/util-security": [
+        "libs/domains/shared/shared/util-security/src/index.ts"
+      ],
+      "@forepath/shared/backend/util-security": [
+        "libs/domains/shared/backend/util-security/src/index.ts"
+      ],
       "@forepath/shared/shared/util-network-address": [
         "libs/domains/shared/shared/util-network-address/src/index.ts"
       ],

@@ -257,6 +257,13 @@ export class IdentityAppsRepository {
     await this.sessions.delete({ id });
   }
 
+  /** Ends every app session of the user (grants stay; apps must run the authorization flow again). */
+  async deleteSessionsForUser(userId: string): Promise<number> {
+    const result = await this.sessions.delete({ userId });
+
+    return result.affected ?? 0;
+  }
+
   async touchSessionLastUsed(id: string, at: Date): Promise<void> {
     await this.sessions.update({ id }, { lastUsedAt: at });
   }

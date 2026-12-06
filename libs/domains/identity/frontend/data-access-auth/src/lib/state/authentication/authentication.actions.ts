@@ -43,7 +43,7 @@ export const loginFailure = createAction(
   props<{
     error: string;
     confirmEmail?: string;
-    login2fa?: { email: string; password: string; method: Login2faMethod };
+    login2fa?: { email: string; method: Login2faMethod };
   }>(),
 );
 
@@ -182,7 +182,10 @@ export const confirmTotpSuccess = createAction('[Authentication] Confirm TOTP Su
 
 export const confirmTotpFailure = createAction('[Authentication] Confirm TOTP Failure', props<{ error: string }>());
 
-export const disableTotp = createAction('[Authentication] Disable TOTP', props<{ code: string }>());
+export const disableTotp = createAction(
+  '[Authentication] Disable TOTP',
+  props<{ code: string; currentPassword: string }>(),
+);
 
 export const disableTotpSuccess = createAction('[Authentication] Disable TOTP Success', props<{ message: string }>());
 

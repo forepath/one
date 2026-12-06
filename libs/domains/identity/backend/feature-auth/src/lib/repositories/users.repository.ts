@@ -120,10 +120,12 @@ export class UsersRepository {
           emailConfirmedAt: new Date(),
           passwordHash: () => 'NULL',
           emailConfirmationToken: () => 'NULL',
+          emailConfirmationTokenExpiresAt: () => 'NULL',
           passwordResetToken: () => 'NULL',
           passwordResetTokenExpiresAt: () => 'NULL',
           totpSecret: () => 'NULL',
           totpEnabledAt: () => 'NULL',
+          totpLastUsedStep: () => 'NULL',
           email2faEnabledAt: () => 'NULL',
           login2faEmailToken: () => 'NULL',
           login2faEmailTokenExpiresAt: () => 'NULL',
@@ -219,8 +221,9 @@ export class UsersRepository {
   }
 
   /**
-   * Atomically confirm email and clear the confirmation token when the stored hash still matches.
-   * Returns false when another request already consumed the token.
+   * Atomically confirm email and clear the confirmation token when the stored hash still matches and the code has not
+   * expired (codes without expiry predate expiry tracking and stay valid). Returns false when another request already
+   * consumed the token or it expired.
    */
   async consumeEmailConfirmationToken(id: string, expectedTokenHash: string): Promise<boolean> {
     const result = await this.repository
@@ -229,9 +232,29 @@ export class UsersRepository {
       .set({
         emailConfirmedAt: new Date(),
         emailConfirmationToken: () => 'NULL',
+        emailConfirmationTokenExpiresAt: () => 'NULL',
       })
       .where('id = :id', { id })
       .andWhere('email_confirmation_token = :expectedTokenHash', { expectedTokenHash })
+      .andWhere('(email_confirmation_token_expires_at IS NULL OR email_confirmation_token_expires_at >= :now)', {
+        now: new Date(),
+      })
+      .execute();
+
+    return (result.affected ?? 0) === 1;
+  }
+
+  /**
+   * Records an accepted TOTP time step (compare-and-set): false when the same or a newer step was already used,
+   * i.e. the code is a replay.
+   */
+  async recordTotpStep(id: string, step: number): Promise<boolean> {
+    const result = await this.repository
+      .createQueryBuilder()
+      .update(UserEntity)
+      .set({ totpLastUsedStep: step })
+      .where('id = :id', { id })
+      .andWhere('(totp_last_used_step IS NULL OR totp_last_used_step < :step)', { step })
       .execute();
 
     return (result.affected ?? 0) === 1;

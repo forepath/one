@@ -527,7 +527,9 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
     const sessionIds = this.terminalSessionsBySocket.get(socket.id);
 
     if (sessionIds) {
-      void this.openCodePtyService.closeAll(sessionIds).catch((error) => {
+      const ptySessionKeys = [...sessionIds].map((sessionId) => this.terminalPtySessionKey(socket.id, sessionId));
+
+      void this.openCodePtyService.closeAll(ptySessionKeys).catch((error) => {
         const err = error as { message?: string };
 
         this.logger.warn(`Failed to close terminal sessions on disconnect: ${err.message}`);
@@ -3421,7 +3423,16 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
         return;
       }
 
-      const sessionId = data.sessionId || `${socket.id}-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+      if (data.sessionId !== undefined && !this.isValidClientTerminalSessionId(data.sessionId)) {
+        socket.emit('error', createErrorResponse('Invalid terminal sessionId', 'INVALID_PAYLOAD'));
+
+        return;
+      }
+
+      // The client-visible id is only unique per socket; the PTY service gets a key scoped to this socket,
+      // so a client can never address (or replace) a terminal of another socket.
+      const sessionId = data.sessionId || `${Date.now()}-${uuidv4()}`;
+      const ptySessionKey = this.terminalPtySessionKey(socket.id, sessionId);
       let sessions = this.terminalSessionsBySocket.get(socket.id);
 
       if (!sessions) {
@@ -3446,7 +3457,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
         await this.openCodePtyService.open(
           agentUuid,
           containerId,
-          sessionId,
+          ptySessionKey,
           { shell: data.shell?.trim() || undefined },
           {
             onOutput: (output) => {
@@ -3522,7 +3533,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
     }
 
     try {
-      await this.openCodePtyService.write(sessionId, inputData);
+      await this.openCodePtyService.write(this.terminalPtySessionKey(socket.id, sessionId), inputData);
     } catch (error) {
       const err = error as { message?: string };
 
@@ -3565,7 +3576,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
     }
 
     try {
-      await this.openCodePtyService.resize(sessionId, cols, rows);
+      await this.openCodePtyService.resize(this.terminalPtySessionKey(socket.id, sessionId), cols, rows);
     } catch (error) {
       const err = error as { message?: string };
 
@@ -3609,7 +3620,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
     }
 
     try {
-      await this.openCodePtyService.close(sessionId);
+      await this.openCodePtyService.close(this.terminalPtySessionKey(socket.id, sessionId));
       this.notifyTerminalClosed(socket, sessionId);
       this.logger.log(`Closed terminal session ${sessionId} for agent ${agentUuid} on socket ${socket.id}`);
     } catch (error) {
@@ -3622,6 +3633,16 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
         this.logger.error(`Terminal close error for session ${sessionId}: ${err.message}`);
       }
     }
+  }
+
+  /** PTY session key: the client-chosen id scoped to its socket (clients never see or choose the key). */
+  private terminalPtySessionKey(socketId: string, sessionId: string): string {
+    return `${socketId}:${sessionId}`;
+  }
+
+  /** Client terminal ids: short opaque tokens (no separators that could imitate another socket's key). */
+  private isValidClientTerminalSessionId(sessionId: unknown): sessionId is string {
+    return typeof sessionId === 'string' && /^[A-Za-z0-9_-]{1,256}$/.test(sessionId);
   }
 
   /**

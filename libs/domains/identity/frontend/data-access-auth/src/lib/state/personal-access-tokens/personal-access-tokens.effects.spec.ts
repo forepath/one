@@ -128,9 +128,41 @@ describe('PersonalAccessTokensEffects', () => {
         );
 
         createPersonalAccessToken$().subscribe((failure) => {
-          expect(failure).toEqual(createPersonalAccessTokenFailure({ error: 'denied' }));
+          expect(failure).toEqual(createPersonalAccessTokenFailure({ error: 'denied', stepUpRequired: false }));
           done();
         });
+      });
+    });
+  });
+
+  it('createPersonalAccessToken$ flags STEP_UP_REQUIRED failures', (done) => {
+    actions$ = of(
+      createPersonalAccessToken({
+        dto: { name: 'CI', scopes: ['usage:write'], currentPassword: 'secret', code: '123456' },
+      }),
+    );
+    authService.createPersonalAccessToken.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            error: { code: 'STEP_UP_REQUIRED', message: 'Sign in again to continue.' },
+            status: 401,
+          }),
+      ),
+    );
+
+    TestBed.runInInjectionContext(() => {
+      createPersonalAccessToken$().subscribe((failure) => {
+        expect(authService.createPersonalAccessToken).toHaveBeenCalledWith({
+          name: 'CI',
+          scopes: ['usage:write'],
+          currentPassword: 'secret',
+          code: '123456',
+        });
+        expect(failure).toEqual(
+          createPersonalAccessTokenFailure({ error: 'Sign in again to continue.', stepUpRequired: true }),
+        );
+        done();
       });
     });
   });

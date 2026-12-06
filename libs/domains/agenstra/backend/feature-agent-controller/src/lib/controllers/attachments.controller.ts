@@ -5,6 +5,7 @@ import {
   getUserFromRequest,
   type RequestWithUser,
 } from '@forepath/identity/backend';
+import { buildUploadLimits } from '@forepath/shared/backend/util-security';
 import {
   Controller,
   Delete,
@@ -22,11 +23,20 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 
+import { UPLOAD_THROTTLE } from '../constants/route-throttles.constants';
 import { AgenstraAttachmentOwnerType } from '../entities/attachment.enums';
 import { ClientsRepository } from '../repositories/clients.repository';
-import { AgenstraAttachmentsService, type UploadedAttachmentFile } from '../services/agenstra-attachments.service';
+import {
+  AgenstraAttachmentsService,
+  MAX_ATTACHMENT_BYTES,
+  type UploadedAttachmentFile,
+} from '../services/agenstra-attachments.service';
+
+/** Multer aborts oversized streams (413 "File too large") before the body is buffered and before access checks. */
+export const ATTACHMENT_UPLOAD_OPTIONS = { limits: buildUploadLimits(MAX_ATTACHMENT_BYTES) };
 
 function contentDispositionAttachment(filename: string): string {
   const fallback = filename.replace(/[^A-Za-z0-9._-]/g, '_') || 'attachment';
@@ -45,7 +55,8 @@ export class AttachmentsController {
 
   @Post('tickets/:id/attachments')
   @RequireScopes('attachments:write')
-  @UseInterceptors(FileInterceptor('file'))
+  @Throttle(UPLOAD_THROTTLE)
+  @UseInterceptors(FileInterceptor('file', ATTACHMENT_UPLOAD_OPTIONS))
   async uploadTicket(
     @Param('id', ParseUUIDPipe) id: string,
     @UploadedFile() file: UploadedAttachmentFile,
@@ -98,7 +109,8 @@ export class AttachmentsController {
 
   @Post('knowledge/:id/attachments')
   @RequireScopes('attachments:write')
-  @UseInterceptors(FileInterceptor('file'))
+  @Throttle(UPLOAD_THROTTLE)
+  @UseInterceptors(FileInterceptor('file', ATTACHMENT_UPLOAD_OPTIONS))
   async uploadPage(
     @Param('id', ParseUUIDPipe) id: string,
     @UploadedFile() file: UploadedAttachmentFile,
@@ -151,7 +163,8 @@ export class AttachmentsController {
 
   @Post('attachments/chat')
   @RequireScopes('attachments:write')
-  @UseInterceptors(FileInterceptor('file'))
+  @Throttle(UPLOAD_THROTTLE)
+  @UseInterceptors(FileInterceptor('file', ATTACHMENT_UPLOAD_OPTIONS))
   async uploadChat(
     @Query('clientId', ParseUUIDPipe) clientId: string,
     @UploadedFile() file: UploadedAttachmentFile,

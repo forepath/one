@@ -5,7 +5,10 @@ import type { UsersRepository } from '../repositories/users.repository';
 
 import {
   ExternalIdentityService,
+  getEmailLinkDomainAllowlist,
   isAutoProvisioningAllowed,
+  isEmailLinkDomainAllowed,
+  isOpenIdentityProviderIssuer,
   isTrustedExternalEmail,
   parseEmailVerifiedClaim,
 } from './external-identity.service';
@@ -121,6 +124,62 @@ describe('ExternalIdentityService', () => {
     expect(build(false)).toMatchObject({
       email: expect.stringMatching(/@external\.invalid$/),
       externalSubject: 'attacker',
+    });
+  });
+
+  describe('email link domain allowlist (OIDC_LINK_EMAIL_DOMAINS / SAML_LINK_EMAIL_DOMAINS)', () => {
+    afterEach(() => {
+      delete process.env.OIDC_LINK_EMAIL_DOMAINS;
+      delete process.env.SAML_LINK_EMAIL_DOMAINS;
+    });
+
+    it('parses the per-provider lists case-insensitively', () => {
+      expect(getEmailLinkDomainAllowlist('oidc', {})).toBeNull();
+      expect(getEmailLinkDomainAllowlist('oidc', { OIDC_LINK_EMAIL_DOMAINS: ' Example.com, @corp.example ,' })).toEqual(
+        ['example.com', 'corp.example'],
+      );
+      expect(isEmailLinkDomainAllowed('oidc', 'a@EXAMPLE.com', { OIDC_LINK_EMAIL_DOMAINS: 'example.com' })).toBe(true);
+      expect(isEmailLinkDomainAllowed('oidc', 'a@other.com', { OIDC_LINK_EMAIL_DOMAINS: 'example.com' })).toBe(false);
+      expect(isEmailLinkDomainAllowed('saml', 'a@other.com', { OIDC_LINK_EMAIL_DOMAINS: 'example.com' })).toBe(true);
+    });
+
+    it('refuses to bind an existing account whose domain is not listed', async () => {
+      process.env.OIDC_LINK_EMAIL_DOMAINS = 'corp.example';
+      repo.findByEmail.mockResolvedValue(user({ passwordHash: 'hash' }));
+
+      await expect(
+        service.resolveUser({ provider: 'oidc', subject: 'sub-1', email: 'a@example.com', emailVerified: true }),
+      ).rejects.toThrow('This email address is already in use by another account.');
+      expect(repo.linkExternalIdentityIfUnlinked).not.toHaveBeenCalled();
+      expect(repo.createWithTenantBootstrap).not.toHaveBeenCalled();
+    });
+
+    it('binds accounts of listed domains', async () => {
+      process.env.OIDC_LINK_EMAIL_DOMAINS = 'example.com';
+      repo.findByEmail.mockResolvedValue(user({ passwordHash: 'hash' }));
+
+      await expect(
+        service.resolveUser({ provider: 'oidc', subject: 'sub-1', email: 'a@example.com', emailVerified: true }),
+      ).resolves.toMatchObject({ externalSubject: 'sub-1' });
+    });
+
+    it('still provisions new accounts for unlisted domains (auto-provision rules apply)', async () => {
+      process.env.OIDC_LINK_EMAIL_DOMAINS = 'corp.example';
+
+      await expect(
+        service.resolveUser({ provider: 'oidc', subject: 'sub-9', email: 'new@example.com', emailVerified: true }),
+      ).resolves.toMatchObject({ id: 'new', email: 'new@example.com' });
+    });
+
+    it('recognizes open (social / multi-tenant) issuers', () => {
+      expect(isOpenIdentityProviderIssuer('https://login.microsoftonline.com/common/v2.0')).toBe(true);
+      expect(isOpenIdentityProviderIssuer('https://login.microsoftonline.com/organizations/v2.0')).toBe(true);
+      expect(isOpenIdentityProviderIssuer('https://accounts.google.com')).toBe(true);
+      expect(isOpenIdentityProviderIssuer('https://appleid.apple.com')).toBe(true);
+      expect(isOpenIdentityProviderIssuer('https://token.actions.githubusercontent.com')).toBe(true);
+      expect(isOpenIdentityProviderIssuer('https://login.microsoftonline.com/0b6f-tenant-id/v2.0')).toBe(false);
+      expect(isOpenIdentityProviderIssuer('https://keycloak.example.com/realms/corp')).toBe(false);
+      expect(isOpenIdentityProviderIssuer(undefined)).toBe(false);
     });
   });
 

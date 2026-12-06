@@ -28,6 +28,7 @@ import {
   selectPersonalAccessTokensLoading,
   selectPersonalAccessTokensRevoking,
   selectPersonalAccessTokensSaving,
+  selectPersonalAccessTokenStepUpRequired,
 } from './personal-access-tokens.selectors';
 
 @Injectable({
@@ -47,6 +48,8 @@ export class PersonalAccessTokensFacade {
   readonly lastCreatedPlaintext$: Observable<string | null> = this.store.select(
     selectLastCreatedPersonalAccessTokenPlaintext,
   );
+  /** The last create needs a recent sign-in first (`STEP_UP_REQUIRED`). */
+  readonly stepUpRequired$: Observable<boolean> = this.store.select(selectPersonalAccessTokenStepUpRequired);
 
   load(): void {
     this.store.dispatch(loadPersonalAccessTokens());

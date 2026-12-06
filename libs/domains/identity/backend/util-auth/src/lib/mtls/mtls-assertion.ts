@@ -30,6 +30,49 @@ const BASE64URL_SEGMENT = /^[A-Za-z0-9_-]+$/;
 const BASE64_DER = /^[A-Za-z0-9+/]+={0,2}$/;
 const FORBIDDEN_HEADER_PARAMETERS = ['crit', 'b64', 'jku', 'jwk', 'x5u'];
 const ECDSA_SIGNATURE_LENGTH: Partial<Record<MtlsAssertionAlgorithm, number>> = { ES256: 64, ES384: 96, ES512: 132 };
+/** Upper bound of a `jti` claim and of the in-memory replay cache. */
+const MAX_JTI_LENGTH = 128;
+const MAX_REPLAY_CACHE_ENTRIES = 100_000;
+/** Accepted assertion ids (leaf fingerprint + `jti`) → end of their lifetime (ms), for single-use assertions. */
+const acceptedAssertionIds = new Map<string, number>();
+
+function pruneAcceptedAssertionIds(nowMs: number): void {
+  for (const [key, expiresAtMs] of acceptedAssertionIds) {
+    if (expiresAtMs <= nowMs) {
+      acceptedAssertionIds.delete(key);
+    }
+  }
+}
+
+/**
+ * Records a single-use assertion id; false when it was already accepted while still valid (replay).
+ * The cache lives in process memory: with several API replicas a replay against another replica is not detected.
+ */
+function rememberAssertionId(key: string, expiresAtMs: number, nowMs: number): boolean {
+  const known = acceptedAssertionIds.get(key);
+
+  if (known !== undefined && known > nowMs) {
+    return false;
+  }
+
+  if (acceptedAssertionIds.size >= MAX_REPLAY_CACHE_ENTRIES) {
+    pruneAcceptedAssertionIds(nowMs);
+  }
+
+  if (acceptedAssertionIds.size >= MAX_REPLAY_CACHE_ENTRIES) {
+    // Still full of live ids: refuse rather than forget ids that could be replayed.
+    return false;
+  }
+
+  acceptedAssertionIds.set(key, expiresAtMs);
+
+  return true;
+}
+
+/** Test helper: forget every accepted assertion id. */
+export function resetMtlsAssertionReplayCache(): void {
+  acceptedAssertionIds.clear();
+}
 
 function fail(reason: string): never {
   throw new MtlsVerificationError(reason);
@@ -148,7 +191,7 @@ export function verifyMtlsAssertion(token: string, config: MtlsConfig, now: Date
 
   // Claims first: cheap and independent of the key.
   const nowSeconds = Math.floor(now.getTime() / 1000);
-  const { iat, exp, nbf, aud } = payload;
+  const { iat, exp, nbf, aud, jti } = payload;
 
   if (!isIntegerTime(iat) || !isIntegerTime(exp) || exp <= iat) {
     fail('assertion must carry integer iat < exp');
@@ -178,6 +221,10 @@ export function verifyMtlsAssertion(token: string, config: MtlsConfig, now: Date
     }
   }
 
+  if (config.assertionSingleUse && (typeof jti !== 'string' || jti.length === 0 || jti.length > MAX_JTI_LENGTH)) {
+    fail('assertion must carry a jti');
+  }
+
   const signature = Buffer.from(encodedSignature, 'base64url');
   const expectedEcdsaLength = ECDSA_SIGNATURE_LENGTH[algorithm];
 
@@ -203,7 +250,21 @@ export function verifyMtlsAssertion(token: string, config: MtlsConfig, now: Date
     fail('invalid assertion signature');
   }
 
-  return verifyClientCertificateChain(chain, config, 'assertion', now);
+  const principal = verifyClientCertificateChain(chain, config, 'assertion', now);
+
+  // Only after every other check: a forged or rejected assertion must not burn the id of a legitimate one.
+  if (
+    config.assertionSingleUse &&
+    !rememberAssertionId(
+      `${principal.fingerprint256}:${jti as string}`,
+      ((exp as number) + MTLS_ASSERTION_CLOCK_SKEW_SECONDS) * 1000,
+      now.getTime(),
+    )
+  ) {
+    fail('assertion was already used');
+  }
+
+  return principal;
 }
 
 export interface CreateMtlsAssertionOptions {

@@ -52,7 +52,7 @@ RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | P
     . "${NVM_DIR}/nvm.sh" && \
     nvm install "${NODE_VERSION}" && \
     nvm alias default "${NODE_VERSION}" && \
-    npm install -g npm@11.18.0 && \
+    npm install -g npm@11.21.3 && \
     npm cache clean --force && \
     chown -R "${APP_UID}:${APP_GID}" /home/decabill
 
@@ -69,6 +69,10 @@ RUN . "${NVM_DIR}/nvm.sh" && \
     chown -R "${APP_UID}:${APP_GID}" /app "${PLAYWRIGHT_BROWSERS_PATH}"
 
 COPY --chown=${APP_UID}:${APP_GID} . /app
+
+# Set after `npm i` so the install above is unaffected. Compose files override it for local development
+# (NODE_ENV=${NODE_ENV:-development}); unset or production enables the production-only safeguards.
+ENV NODE_ENV=production
 
 RUN mkdir -p \
       /data/customer/invoices \

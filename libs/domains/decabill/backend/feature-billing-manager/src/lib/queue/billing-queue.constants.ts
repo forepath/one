@@ -10,6 +10,11 @@ export const DatevExportJobName = {
   UNIT: 'datev-export.unit',
 } as const;
 
+/** Same job name as `BillingJobName.BACKORDER_RETRY_UNIT` of the billing manager app (handled by its processor). */
+export const BackorderRetryJobName = {
+  UNIT: 'backorder-retry.unit',
+} as const;
+
 export const VatIdValidationJobName = {
   UNIT: 'vat-id-validation.unit',
 } as const;

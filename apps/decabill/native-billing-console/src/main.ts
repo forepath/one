@@ -5,6 +5,11 @@
  * settings gear and the window buttons) above the console (view); the splash closes once the console has loaded.
  * Pop-ups of console pages open as further app windows, other links in the system browser. The settings window is
  * a bundled page as well; the title bar, the splash and the settings follow the console theme (light / dark).
+ *
+ * Hardening: the server listens on 127.0.0.1 with an enforced CSP, every window runs sandboxed with context isolation
+ * and without Node, web permissions are denied except a few for the app origin (`permission-policy.ts`), the console
+ * window only navigates within an allowlist (`navigation-policy.ts`), and the console's refresh token is kept encrypted
+ * with the OS key store (`session-store.ts`).
  */
 import {
   app,
@@ -14,6 +19,8 @@ import {
   ipcMain,
   Menu,
   nativeTheme,
+  safeStorage,
+  session,
   shell,
   utilityProcess,
   WebContentsView,
@@ -27,8 +34,17 @@ import { ChildProcess, spawn } from 'node:child_process';
 import * as net from 'node:net';
 import * as path from 'node:path';
 
-import { APP_NAME, CHROME_BACKGROUND, isTheme, PAGE_BACKGROUND, type Theme } from './brand';
+import { APP_NAME, CHROME_BACKGROUND, isTheme, PAGE_BACKGROUND, TRUSTED_NAVIGATION_ORIGINS, type Theme } from './brand';
 import { appOrigin, ipcSenderAllowed, isAppUrl, isExternalLink, parseConfigUrl, type IpcScope } from './ipc-sender';
+import {
+  ConsoleNavigationGuard,
+  connectSrcOrigins,
+  parseOriginList,
+  runtimeConfigOrigins,
+  type NavigationDecision,
+} from './navigation-policy';
+import { permissionAllowed } from './permission-policy';
+import { DesktopSessionStore, parseRefreshTokenArgument } from './session-store';
 import { effectiveUpdateChannel, isUpdateChannel } from './update/update-config';
 import { DesktopUpdater } from './update/updater';
 
@@ -38,6 +54,10 @@ const TITLEBAR_HEIGHT = 36;
 const SPLASH_MIN_MS = 1200;
 /** Resolved in whenReady: from PORT env or a free port. */
 let ssrPort = 0;
+/** Servers named by the runtime config (`configUrl`), read once at startup; see `navigation-policy.ts`. */
+let configServerOrigins: string[] = [];
+const RUNTIME_CONFIG_TIMEOUT_MS = 10000;
+const RUNTIME_CONFIG_MAX_BYTES = 1024 * 1024;
 
 /** When packaged, write logs to userData so Windows users can inspect after crash. */
 function debugLog(message: string, ...args: unknown[]): void {
@@ -120,6 +140,8 @@ interface AppConfig {
   updateChannel?: 'stable' | 'beta';
   /** Last console theme, for the splash and the frame before the console has loaded. */
   theme?: Theme;
+  /** Extra origins the console window may navigate to (identity providers, checkout pages); http(s) origins. */
+  navigationAllowlist?: string[];
 }
 
 // Read config from file
@@ -181,6 +203,61 @@ function setUpdateChannel(channel: unknown): 'stable' | 'beta' {
   return channel;
 }
 
+/**
+ * Origins the console window may navigate to besides the app origin: the built-in ones of the product, the servers of
+ * the runtime config, `navigationAllowlist` in `config.json` and `DESKTOP_NAVIGATION_ALLOWLIST` (comma- or
+ * space-separated origins).
+ */
+function trustedNavigationOrigins(): string[] {
+  return [
+    ...TRUSTED_NAVIGATION_ORIGINS,
+    ...configServerOrigins,
+    ...parseOriginList(readConfig().navigationAllowlist),
+    ...parseOriginList(process.env.DESKTOP_NAVIGATION_ALLOWLIST),
+  ];
+}
+
+/**
+ * Reads the runtime config the console server will serve (`configUrl`) for the origins of its servers: they feed the
+ * navigation allowlist and the server's `CSP_CONNECT_SRC_EXTRA`. Best effort: without an answer the window only knows
+ * the app origin and the configured allowlists.
+ */
+async function fetchRuntimeConfigOrigins(configUrl: string | undefined): Promise<string[]> {
+  if (!configUrl) return [];
+
+  try {
+    const response = await fetch(configUrl, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(RUNTIME_CONFIG_TIMEOUT_MS),
+    });
+
+    if (!response.ok) {
+      debugLog('Runtime config not readable for the navigation allowlist, status:', response.status);
+      return [];
+    }
+
+    const declaredLength = Number(response.headers.get('content-length') ?? '0');
+
+    if (declaredLength > RUNTIME_CONFIG_MAX_BYTES) {
+      debugLog('Runtime config too large for the navigation allowlist:', declaredLength);
+      return [];
+    }
+
+    const body = await response.text();
+
+    if (body.length > RUNTIME_CONFIG_MAX_BYTES) return [];
+
+    const origins = runtimeConfigOrigins(JSON.parse(body));
+
+    debugLog('Runtime config servers:', origins.join(' ') || '(none)');
+
+    return origins;
+  } catch (error) {
+    debugLog('Runtime config not readable for the navigation allowlist:', error);
+    return [];
+  }
+}
+
 function startSSRServer(): Promise<void> {
   return new Promise((resolve, reject) => {
     // Packaged: use process.resourcesPath (Electron API, reliable on Windows).
@@ -196,12 +273,26 @@ function startSSRServer(): Promise<void> {
     }
 
     const configUrl = getConfigUrl();
+    const connectSrcExtra = [process.env.CSP_CONNECT_SRC_EXTRA ?? '', ...connectSrcOrigins(configServerOrigins)]
+      .filter((value) => value.trim())
+      .join(' ');
     const env: NodeJS.ProcessEnv = {
       // Map tiles of the fleet pages (OpenStreetMap by default); an explicit environment value wins.
       CSP_IMG_SRC_EXTRA: 'https://tile.openstreetmap.org',
       ...process.env,
       PORT: ssrPort.toString(),
+      // Only this machine may reach the console server, and its CSP is enforced (not report-only).
+      HOST: '127.0.0.1',
+      CSP_ENFORCE: 'true',
+      // Packaged: production mode (https-only CSP, cache headers); the configured servers stay reachable below.
+      ...(app.isPackaged ? { NODE_ENV: 'production' } : {}),
+      ...(connectSrcExtra ? { CSP_CONNECT_SRC_EXTRA: connectSrcExtra } : {}),
     };
+
+    // A plain-http server URL is the user's explicit choice in the settings; production mode would refuse it.
+    if (configUrl?.startsWith('http://') && env.CONFIG_ALLOW_INSECURE_HTTP === undefined) {
+      env.CONFIG_ALLOW_INSECURE_HTTP = 'true';
+    }
 
     if (configUrl) {
       env.CONFIG = configUrl;
@@ -302,18 +393,55 @@ function guardBundledPage(contents: WebContents): void {
   contents.on('will-attach-webview', (event) => event.preventDefault());
 }
 
+/** Applies a navigation decision: anything but `allow` stays put; `external` opens in the system browser. */
+function applyNavigationDecision(event: Electron.Event, url: string, decision: NavigationDecision): void {
+  if (decision === 'allow') return;
+
+  event.preventDefault();
+  debugLog(decision === 'external' ? 'Navigation opened in the browser:' : 'Navigation blocked:', url);
+  if (decision === 'external') void shell.openExternal(url);
+}
+
 /**
  * Pop-ups of the console: its own pages (agent desktop, file editor, docs, ...) open as further app windows, links to
- * other sites in the system browser. The console window itself may still navigate away (sign-in, payment checkout)
- * and come back, as before.
+ * other sites in the system browser. The console window itself navigates only within the allowlist of
+ * `ConsoleNavigationGuard` (app origin, configured servers, built-in and configured origins, plus the redirects of a
+ * sign-in or checkout flow started there); other navigations and redirects open in the system browser instead.
  */
 function guardConsole(contents: WebContents): void {
+  const navigation = new ConsoleNavigationGuard(appOrigin(ssrPort), trustedNavigationOrigins());
+
   contents.setWindowOpenHandler(({ url }) => {
     if (isAppUrl(url, appOrigin(ssrPort))) void createAppWindow(url).catch((err) => debugLog('Pop-up failed:', err));
     else if (isExternalLink(url)) void shell.openExternal(url);
     return { action: 'deny' };
   });
+  contents.on('will-navigate', (event) => applyNavigationDecision(event, event.url, navigation.navigate(event.url)));
+  contents.on('will-redirect', (event) => {
+    if (event.isMainFrame) applyNavigationDecision(event, event.url, navigation.redirect(event.url));
+  });
+  contents.on('did-start-navigation', (event) => {
+    if (event.isMainFrame && !event.isSameDocument) navigation.started(event.url);
+  });
+  contents.on('did-navigate', (_event, url) => navigation.committed(url));
   contents.on('will-attach-webview', (event) => event.preventDefault());
+}
+
+/**
+ * Web permissions: denied unless `permission-policy.ts` allows them for the app origin; no device (HID, serial, USB)
+ * access at all. Every window uses the default session.
+ */
+function restrictPermissions(target: Electron.Session): void {
+  target.setPermissionRequestHandler((_contents, permission, callback, details) => {
+    const allowed = permissionAllowed(permission, details.requestingUrl, appOrigin(ssrPort));
+
+    if (!allowed) debugLog('Permission denied:', permission, details.requestingUrl);
+    callback(allowed);
+  });
+  target.setPermissionCheckHandler((_contents, permission, requestingOrigin) =>
+    permissionAllowed(permission, requestingOrigin, appOrigin(ssrPort)),
+  );
+  target.setDevicePermissionHandler(() => false);
 }
 
 /** Reload, zoom and settings shortcuts (the frameless windows have no menu bar); dev tools in development. */
@@ -522,6 +650,11 @@ function titlebarWindow(event: IpcMainInvokeEvent): AppWindow | undefined {
   return trustedSender(event, 'titlebar', !!w) ? w : undefined;
 }
 
+/** The console page of an app window (top frame, app origin): the only caller of the desktop session bridge. */
+function fromConsole(event: IpcMainInvokeEvent | IpcMainEvent): boolean {
+  return trustedSender(event, 'console', !!appWindowOf(event, 'content'));
+}
+
 function fromSettings(event: IpcMainInvokeEvent): boolean {
   const isSettings = !!settingsWindow && !settingsWindow.isDestroyed() && event.sender === settingsWindow.webContents;
 
@@ -572,6 +705,9 @@ function openSettings(parent: AppWindow | undefined | null): void {
 function applyConfigUrl(value: string): void {
   const config = readConfig();
 
+  // A refresh token belongs to the server that issued it: never hand it to another one.
+  sessionStore.clear();
+
   if (value) config.configUrl = value;
   else delete config.configUrl;
   writeConfig(config);
@@ -588,6 +724,34 @@ function applyConfigUrl(value: string): void {
     app.exit(0);
   }, 100);
 }
+
+// ------------------------------------------------------------------------------------- session
+
+/** Refresh token of the console (`forepathDesktopSession`), encrypted with the OS key store; see `session-store.ts`. */
+const sessionStore = new DesktopSessionStore(
+  path.join(app.getPath('userData'), 'session.bin'),
+  {
+    // On Linux without a keyring Electron falls back to a fixed key (`basic_text`): treat that as no key store.
+    available: () =>
+      safeStorage.isEncryptionAvailable() &&
+      (process.platform !== 'linux' || safeStorage.getSelectedStorageBackend() !== 'basic_text'),
+    encrypt: (plain) => safeStorage.encryptString(plain),
+    decrypt: (encrypted) => safeStorage.decryptString(encrypted),
+  },
+  {
+    exists: (file) => fs.existsSync(file),
+    read: (file) => fs.readFileSync(file),
+    write: (file, data) => {
+      const temporary = `${file}.tmp`;
+
+      fs.writeFileSync(temporary, data, { mode: 0o600 });
+      fs.chmodSync(temporary, 0o600);
+      fs.renameSync(temporary, file);
+    },
+    remove: (file) => fs.unlinkSync(file),
+  },
+  debugLog,
+);
 
 // ------------------------------------------------------------------------------------------ ipc
 
@@ -631,6 +795,25 @@ ipcMain.on('console:theme', (event, theme: unknown) => {
 
   applyTheme(w, theme);
   if (w === mainWindow && readConfig().theme !== theme) writeConfig({ ...readConfig(), theme });
+});
+
+// Desktop session bridge of the console page (`forepathDesktopSession` in preload-console.ts)
+ipcMain.handle('session:get-refresh-token', (event) => {
+  if (!fromConsole(event)) return null;
+
+  return sessionStore.get();
+});
+
+ipcMain.handle('session:set-refresh-token', (event, token: unknown) => {
+  if (!fromConsole(event)) return false;
+
+  const value = parseRefreshTokenArgument(token);
+
+  if (value === undefined) return false;
+
+  sessionStore.set(value);
+
+  return true;
 });
 
 // Settings window
@@ -729,14 +912,17 @@ app.whenReady().then(async () => {
   initDebugLog();
   debugLog('app whenReady');
   try {
+    restrictPermissions(session.defaultSession);
     createMenu();
     const shownAt = await showSplash();
+    const runtimeOrigins = fetchRuntimeConfigOrigins(getConfigUrl());
     ssrPort =
       process.env.PORT !== undefined && process.env.PORT !== '' ? parseInt(process.env.PORT, 10) : await getFreePort();
     if (!Number.isInteger(ssrPort) || ssrPort <= 0) {
       ssrPort = await getFreePort();
     }
     debugLog('Using port:', ssrPort);
+    configServerOrigins = await runtimeOrigins;
     debugLog('Starting SSR server...');
     await startSSRServer();
     debugLog('SSR server ready, creating window');

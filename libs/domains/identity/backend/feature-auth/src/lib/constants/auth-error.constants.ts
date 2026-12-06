@@ -20,3 +20,21 @@ export type Login2faMethod = 'email' | 'totp';
 export function isForceLogin2faEnabled(): boolean {
   return process.env.DISABLE_FORCE_LOGIN_2FA !== 'true';
 }
+
+/** Stable machine-readable code (429) while a factor of the account is locked after repeated failures. */
+export const AUTH_THROTTLED_CODE = 'AUTH_THROTTLED';
+
+export const AUTH_THROTTLED_MESSAGE = 'Too many failed attempts. Please wait a moment and try again.';
+
+/** Generic login failure (unknown account, wrong password, locked / external / unconfirmed with a wrong password). */
+export const INVALID_CREDENTIALS_MESSAGE = 'Invalid email or password';
+
+/** A sensitive action (PAT create / scope widening) needs the second factor of the account. */
+export const STEP_UP_2FA_REQUIRED_CODE = 'STEP_UP_2FA_REQUIRED';
+
+/** The second factor submitted for a step-up was wrong or expired. */
+export const STEP_UP_2FA_INVALID_CODE = 'STEP_UP_2FA_INVALID';
+
+export const STEP_UP_REQUIRED_MESSAGE = 'Please confirm this action with your current password.';
+
+export const STEP_UP_SAML_REQUIRED_MESSAGE = 'Please sign in again to confirm this action.';

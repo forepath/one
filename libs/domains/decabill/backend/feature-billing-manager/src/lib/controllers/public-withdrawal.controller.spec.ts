@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 
 import { PublicWithdrawalService } from '../services/public-withdrawal.service';
 
-import { PublicWithdrawalController } from './public-withdrawal.controller';
+import { PUBLIC_WITHDRAWAL_THROTTLE, PublicWithdrawalController } from './public-withdrawal.controller';
 
 describe('PublicWithdrawalController', () => {
   let controller: PublicWithdrawalController;
@@ -60,8 +60,24 @@ describe('PublicWithdrawalController', () => {
     await expect(controller.verifyCode({ requestId: 'req-1', code: 'ABC123' })).resolves.toEqual({
       resumeStep: 'acknowledge',
     });
-    await expect(controller.confirmWithdrawal({ requestId: 'req-1', acknowledgeWithdrawal: true })).resolves.toEqual({
+    await expect(
+      controller.confirmWithdrawal({
+        requestId: 'req-1',
+        acknowledgeWithdrawal: true,
+        confirmationToken: 'token-token-token-token-token-token-1234',
+      }),
+    ).resolves.toEqual({
       message: 'ok',
     });
+  });
+
+  it('applies the dedicated public withdrawal rate limit to every route', () => {
+    // @nestjs/throttler stores the override per throttler name on the class (`THROTTLER:LIMIT` + name).
+    expect(Reflect.getMetadata('THROTTLER:LIMITdefault', PublicWithdrawalController)).toBe(
+      PUBLIC_WITHDRAWAL_THROTTLE.default.limit,
+    );
+    expect(Reflect.getMetadata('THROTTLER:TTLdefault', PublicWithdrawalController)).toBe(
+      PUBLIC_WITHDRAWAL_THROTTLE.default.ttl,
+    );
   });
 });

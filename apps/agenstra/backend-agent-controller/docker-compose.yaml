@@ -112,6 +112,7 @@ x-backend-agent-controller-environment: &backend-agent-controller-environment
   CLIENT_ENDPOINT_ALLOW_INSECURE_HTTP: ${CLIENT_ENDPOINT_ALLOW_INSECURE_HTTP:-true}
   CLIENT_ENDPOINT_TLS_REJECT_UNAUTHORIZED: ${CLIENT_ENDPOINT_TLS_REJECT_UNAUTHORIZED:-false}
   CLIENT_ENDPOINT_ALLOW_INTERNAL_HOST: ${CLIENT_ENDPOINT_ALLOW_INTERNAL_HOST:-true}
+  INTEGRATION_ALLOWED_INTERNAL_HOSTS: ${INTEGRATION_ALLOWED_INTERNAL_HOSTS:-}
   OTEL_ENABLED: ${OTEL_ENABLED:-false}
   OTEL_USERNAME: ${OTEL_USERNAME:-}
   OTEL_PASSWORD: ${OTEL_PASSWORD:-}
@@ -156,7 +157,7 @@ services:
       timeout: 5s
       retries: 5
     ports:
-      - '${VALKEY_HOST_PORT:-${REDIS_HOST_PORT:-6379}}:6379'
+      - '127.0.0.1:${VALKEY_HOST_PORT:-${REDIS_HOST_PORT:-6379}}:6379'
     networks:
       - agent-controller-network
     restart: unless-stopped
@@ -181,7 +182,7 @@ services:
       timeout: 10s
       retries: 10
     ports:
-      - '${OPENSEARCH_HOST_PORT:-9200}:9200'
+      - '127.0.0.1:${OPENSEARCH_HOST_PORT:-9200}:9200'
     networks:
       - agent-controller-network
     restart: unless-stopped
@@ -286,8 +287,8 @@ services:
     image: mailhog/mailhog:latest
     container_name: agent-controller-mailhog
     ports:
-      - '${SMTP_HOST_PORT:-1025}:${SMTP_PORT:-1025}'
-      - '${MAILHOG_HOST_PORT:-8025}:8025'
+      - '127.0.0.1:${SMTP_HOST_PORT:-1025}:${SMTP_PORT:-1025}'
+      - '127.0.0.1:${MAILHOG_HOST_PORT:-8025}:8025'
     networks:
       - agent-controller-network
     restart: unless-stopped

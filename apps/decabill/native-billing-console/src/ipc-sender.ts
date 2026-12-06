@@ -11,7 +11,8 @@ export interface IpcSenderInfo {
 /**
  * `titlebar`: window buttons and the settings gear — only a title bar view showing its bundled `titlebar.html`.
  * `settings`: read and change the settings — only the settings window showing its bundled `settings.html`.
- * `console`: theme reports of the console page — only a console view's top frame on the app origin.
+ * `console`: theme reports and the desktop session bridge of the console page — only a console view's top frame on the
+ *   app origin.
  * Iframes, pages of other origins and the bundled pages of another scope are refused.
  */
 export type IpcScope = 'titlebar' | 'settings' | 'console';
@@ -21,8 +22,12 @@ const RENDERER_PAGES: Record<Exclude<IpcScope, 'console'>, string> = {
   settings: 'settings.html',
 };
 
+/**
+ * Origin of the embedded console server. It listens on 127.0.0.1 only (`HOST`), so the windows load the IPv4 loopback
+ * literal as well (`localhost` may resolve to ::1 first); the IPC, navigation and permission checks compare against it.
+ */
 export function appOrigin(port: number): string {
-  return `http://localhost:${port}`;
+  return `http://127.0.0.1:${port}`;
 }
 
 export function originOf(url: string | undefined): string | undefined {

@@ -114,6 +114,11 @@ export interface ClientResponseDto {
   canManageWorkspaceConfiguration: boolean;
   /** Container isolation levels of the workspace host (recommendation, ready levels, revision). */
   isolation?: ClientIsolationSummaryDto;
+  /**
+   * Administrators only: number of other workspaces on the same agent-manager. Environments on one manager can read
+   * every environment it hosts, so a value above 0 means the workspace is not a separate trust domain.
+   */
+  sharedManagerWorkspaceCount?: number;
   createdAt: string;
   updatedAt: string;
 }

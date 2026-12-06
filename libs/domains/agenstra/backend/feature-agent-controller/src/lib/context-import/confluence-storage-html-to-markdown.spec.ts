@@ -60,6 +60,20 @@ describe('confluenceStorageHtmlToMarkdown', () => {
     expect(md).toContain(encodeURIComponent('My Page Title'));
   });
 
+  it('keeps markup-like ac:link labels as text instead of re-parsing them as HTML', () => {
+    const html =
+      '<p><ac:link><ri:page ri:content-title="Page" />' +
+      '<ac:link-body>x &lt;b&gt;y&lt;/b&gt;</ac:link-body></ac:link></p>';
+    const md = confluenceStorageHtmlToMarkdown(html);
+
+    expect(md).toContain('x <b>y</b>');
+    expect(md).not.toContain('**y**');
+  });
+
+  it('decodes entities only once', () => {
+    expect(confluenceStorageHtmlToPlainFallback('<p>a &amp;lt; b</p>')).toBe('a &lt; b');
+  });
+
   it('omits fence language when parameter is not a safe id', () => {
     const html =
       '<ac:structured-macro ac:name="code">' +

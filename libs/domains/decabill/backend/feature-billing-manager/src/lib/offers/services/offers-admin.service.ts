@@ -544,6 +544,7 @@ export class OffersAdminService {
       {
         throwOnUnavailable: true,
         lineDescription: payload.description,
+        allowInactivePlan: true,
       },
     );
     const taxCategory = resolvePlanTaxCategory(prepared.plan);

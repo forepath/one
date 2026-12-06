@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { DataSource, In } from 'typeorm';
 
 import { DATEV_BOOKING_FIELD, DATEV_BOOKING_ROW_FIELD_COUNT } from '../../constants/datev-export.constants';
-import { formatDatevAmount, truncateDatevText } from '../../utils/datev-format.util';
+import { datevFreeText, formatDatevAmount, truncateDatevText } from '../../utils/datev-format.util';
 import {
   AccountingPeriodStatus,
   CounterpartyType,
@@ -168,7 +168,7 @@ export class AccountingDatevLedgerService {
           entry.documentDate >= from && entry.documentDate <= to ? entry.documentDate : entry.postingDate,
         );
         fields[10] = truncateDatevText((entry.documentNumber ?? '').replace(/[^\w$%&*+\-./]/g, ''), 36);
-        fields[13] = truncateDatevText(
+        fields[13] = datevFreeText(
           params.unified && entry.tenantId ? `[${entry.tenantId}] ${entry.description}` : entry.description,
           60,
         );

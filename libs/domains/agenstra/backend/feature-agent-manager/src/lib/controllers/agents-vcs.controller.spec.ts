@@ -122,6 +122,11 @@ describe('AgentsVcsController', () => {
       await expect(controller.getFileDiff(mockAgentId, '')).rejects.toThrow(BadRequestException);
       expect(service.getFileDiff).not.toHaveBeenCalled();
     });
+
+    it('should reject a repeated path query parameter (array) as a bad request', async () => {
+      await expect(controller.getFileDiff(mockAgentId, ['a.txt', 'b.txt'])).rejects.toThrow(BadRequestException);
+      expect(service.getFileDiff).not.toHaveBeenCalled();
+    });
   });
 
   describe('stageFiles', () => {

@@ -6,6 +6,13 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
+import {
+  assertOutboundIntegrationUrl,
+  INTEGRATION_MAX_REDIRECTS,
+  IntegrationUrlRejectedError,
+  stripCredentialHeaders,
+} from '../../utils/outbound-integration-url.util';
+
 /** Default timeout of every CI/CD provider request. */
 export const DEPLOYMENT_HTTP_TIMEOUT_MS = 30_000;
 
@@ -22,7 +29,14 @@ export interface DeploymentHttpContext {
   timeoutMs?: number;
 }
 
-export type DeploymentRequestInit = Omit<RequestInit, 'signal'> & { timeoutMs?: number };
+export type DeploymentRequestInit = Omit<RequestInit, 'signal'> & {
+  timeoutMs?: number;
+  /**
+   * Follow up to {@link INTEGRATION_MAX_REDIRECTS} redirects, validating every target against the SSRF policy and
+   * dropping credentials on cross-origin hops (signed log download URLs). Without it a 3xx is returned as-is.
+   */
+  followRedirects?: boolean;
+};
 
 /**
  * Validates and normalizes an admin supplied provider base URL: absolute `http(s)` URL, no credentials, query or
@@ -157,12 +171,8 @@ export function extractDeploymentProviderErrorMessage(body: string): string {
     // not JSON
   }
 
-  // HTML error pages (Jenkins, proxies) are not useful to surface.
-  if (/^<!doctype html|^<html/i.test(text)) {
-    return '';
-  }
-
-  return text.slice(0, 1_000);
+  // Plain-text / HTML bodies are never reflected: they may be arbitrary content of whatever answered the request.
+  return '';
 }
 
 /** Maps a non-2xx provider response to a Nest exception with a sanitized message. */
@@ -196,20 +206,49 @@ export function deploymentProviderHttpError(status: number, body: string, ctx: D
 
 /**
  * `fetch` with timeout (AbortController) and sanitized transport errors. Returns the response for any HTTP status.
+ * Every target is checked against the outbound SSRF policy first (public addresses only unless the host is listed in
+ * `INTEGRATION_ALLOWED_INTERNAL_HOSTS`); redirects are never followed implicitly (see `followRedirects`).
  */
 export async function deploymentFetch(
   url: string,
   init: DeploymentRequestInit,
   ctx: DeploymentHttpContext,
 ): Promise<Response> {
-  const { timeoutMs: initTimeout, ...rest } = init;
+  const { timeoutMs: initTimeout, followRedirects, ...rest } = init;
   const timeoutMs = initTimeout ?? ctx.timeoutMs ?? DEPLOYMENT_HTTP_TIMEOUT_MS;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  let currentUrl = url;
+  let headers = rest.headers;
 
   try {
-    return await fetch(url, { ...rest, signal: controller.signal });
+    for (let hop = 0; ; hop += 1) {
+      await assertDeploymentTargetAllowed(currentUrl, ctx);
+      const res = await fetch(currentUrl, { ...rest, headers, redirect: 'manual', signal: controller.signal });
+      const location = res.status >= 300 && res.status < 400 ? res.headers.get('location') : null;
+
+      if (!followRedirects || !location) {
+        return res;
+      }
+
+      if (hop >= INTEGRATION_MAX_REDIRECTS) {
+        throw new BadGatewayException(`${ctx.providerLabel}: failed to ${ctx.action} (too many redirects)`);
+      }
+
+      const next = new URL(location, currentUrl);
+
+      if (next.origin !== new URL(currentUrl).origin) {
+        headers = stripCredentialHeaders(headers);
+      }
+
+      await res.body?.cancel().catch(() => undefined);
+      currentUrl = next.toString();
+    }
   } catch (error) {
+    if (error instanceof HttpException) {
+      throw error;
+    }
+
     if ((error as Error)?.name === 'AbortError' || controller.signal.aborted) {
       throw new GatewayTimeoutException(`${ctx.providerLabel}: failed to ${ctx.action} (timed out)`);
     }
@@ -217,6 +256,16 @@ export async function deploymentFetch(
     throw new BadGatewayException(`${ctx.providerLabel}: failed to ${ctx.action} (provider unreachable)`);
   } finally {
     clearTimeout(timer);
+  }
+}
+
+async function assertDeploymentTargetAllowed(url: string, ctx: DeploymentHttpContext): Promise<void> {
+  try {
+    await assertOutboundIntegrationUrl(url);
+  } catch (error) {
+    const reason = error instanceof IntegrationUrlRejectedError ? error.message : 'Integration URL rejected';
+
+    throw new BadGatewayException(`${ctx.providerLabel}: failed to ${ctx.action} (${reason})`);
   }
 }
 

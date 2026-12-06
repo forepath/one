@@ -193,6 +193,13 @@ describe('OpenCodeConfigSyncService config reload and MCP authorization', () => 
     expect(clientFactory.reloadInstance).not.toHaveBeenCalled();
   });
 
+  it('rejects inherited object keys as MCP server names', async () => {
+    await expect(service.startMcpAuth(agent.id, '__proto__', redirectUri)).rejects.toThrow(
+      "MCP server '__proto__' is not present in the OpenCode worker config",
+    );
+    expect(opencode.log).toEqual([]);
+  });
+
   it('waits for the reload after a config sync that changed the worker config', async () => {
     const result = await service.syncEffective(
       agent.id,

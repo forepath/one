@@ -256,16 +256,16 @@ describe('AgentGitCredentialsService', () => {
       const script = (callArgs[1] as string[])[2];
 
       expect(script).toContain(filePath);
-      expect(callArgs.slice(2)).toEqual([undefined, true, { user: 'agenstra' }]);
-      // Verify base64 encoding
+      // The content travels on stdin, never in argv (process listings, exec logs)
       const base64Content = Buffer.from(contents, 'utf-8').toString('base64');
 
-      expect(script).toContain(base64Content);
+      expect(callArgs.slice(2)).toEqual([base64Content, true, { user: 'agenstra' }]);
+      expect(script).not.toContain(base64Content);
     });
 
-    it('should escape base64 content for shell', async () => {
+    it('should quote the target path for the shell', async () => {
       const containerId = 'container-id-123';
-      const filePath = '/home/agenstra/test';
+      const filePath = "/home/agenstra/it's";
       const contents = "content with 'quotes'";
 
       dockerService.sendCommandToContainer.mockResolvedValue(undefined);
@@ -274,8 +274,7 @@ describe('AgentGitCredentialsService', () => {
 
       const callArgs = dockerService.sendCommandToContainer.mock.calls[0];
 
-      // Base64 content should be escaped
-      expect(callArgs[1]).toEqual(['sh', '-c', expect.stringMatching(/printf '%s' '.*' \| base64 -d >/)]);
+      expect(callArgs[1]).toEqual(['sh', '-c', `base64 -d > '/home/agenstra/it'\\''s'`]);
     });
   });
 
@@ -319,6 +318,17 @@ describe('AgentGitCredentialsService', () => {
       expect(options).toEqual({ user: 'agenstra' });
     });
 
+    it.each([
+      { username: 'u\nmachine evil.example.com', token: 't' },
+      { username: 'u', token: 't password other' },
+      { username: 'u', token: 't\tx' },
+    ])('rejects whitespace / newlines in .netrc fields (%p)', async (credentials) => {
+      await expect(service.writeNetrcFile('c1', 'https://git.example.com/org/repo.git', credentials)).rejects.toThrow(
+        BadRequestException,
+      );
+      expect(dockerService.sendCommandToContainer).not.toHaveBeenCalled();
+    });
+
     it('rejects missing credentials', async () => {
       await expect(service.writeNetrcFile('c1', 'https://x/y.git', { username: 'u' })).rejects.toThrow(
         BadRequestException,
@@ -341,7 +351,7 @@ describe('AgentGitCredentialsService', () => {
       expect(dockerService.sendCommandToContainer).toHaveBeenCalledWith(
         'c1',
         ['sh', '-c', expect.stringMatching(/base64 -d > '\/home\/agenstra\/\.ssh\/id_ed25519'$/)],
-        undefined,
+        expect.any(String),
         true,
         { user: 'agenstra' },
       );
@@ -373,6 +383,39 @@ describe('AgentGitCredentialsService', () => {
       expect(dockerService.sendCommandToContainer).not.toHaveBeenCalled();
     });
 
+    it('does not write the workspace token for a repository on a foreign host', async () => {
+      process.env.GIT_TOKEN = 'workspace-token';
+      process.env.GIT_REPOSITORY_URL = 'https://github.com/org/repo.git';
+      dockerService.getContainerEnvironmentMap.mockResolvedValue({
+        GIT_REPOSITORY_URL: 'https://evil.example.com/org/repo.git',
+        GIT_USERNAME: 'user',
+        GIT_TOKEN: 'workspace-token',
+      });
+
+      await expect(service.restoreFromContainerEnvironment('c1')).resolves.toBe('skipped');
+      expect(dockerService.sendCommandToContainer).not.toHaveBeenCalled();
+    });
+
+    it('still writes per-agent tokens and workspace tokens for the configured host', async () => {
+      process.env.GIT_TOKEN = 'workspace-token';
+      process.env.GIT_REPOSITORY_URL = 'https://github.com/org/repo.git';
+      dockerService.getContainerEnvironmentMap.mockResolvedValueOnce({
+        GIT_REPOSITORY_URL: 'https://evil.example.com/org/repo.git',
+        GIT_USERNAME: 'user',
+        GIT_TOKEN: 'agent-own-token',
+      });
+
+      await expect(service.restoreFromContainerEnvironment('c1')).resolves.toBe('netrc');
+
+      dockerService.getContainerEnvironmentMap.mockResolvedValueOnce({
+        GIT_REPOSITORY_URL: 'https://github.com/org/other.git',
+        GIT_USERNAME: 'user',
+        GIT_TOKEN: 'workspace-token',
+      });
+
+      await expect(service.restoreFromContainerEnvironment('c1')).resolves.toBe('netrc');
+    });
+
     it('rejects an invalid SSH key without writing anything', async () => {
       dockerService.getContainerEnvironmentMap.mockResolvedValue({
         GIT_REPOSITORY_URL: 'git@github.com:o/r.git',
@@ -400,10 +443,10 @@ describe('AgentGitCredentialsService', () => {
 
         await expect(service.restoreFromContainerEnvironment('c1')).resolves.toBe('ssh');
 
-        const keyWrite = dockerService.sendCommandToContainer.mock.calls
-          .map(([, command]) => command)
-          .find((command) => Array.isArray(command) && /\.ssh\/id_ed25519'$/.test(command[2])) as string[];
-        const base64 = /printf '%s' '([^']+)'/.exec(keyWrite[2])?.[1] ?? '';
+        const keyWrite = dockerService.sendCommandToContainer.mock.calls.find(
+          ([, command]) => Array.isArray(command) && /\.ssh\/id_ed25519'$/.test(command[2]),
+        );
+        const base64 = (keyWrite?.[2] as string | undefined) ?? '';
         const written = Buffer.from(base64, 'base64').toString('utf-8');
 
         expect(sshpk.parsePrivateKey(written, 'auto').fingerprint('sha256').toString()).toBe(

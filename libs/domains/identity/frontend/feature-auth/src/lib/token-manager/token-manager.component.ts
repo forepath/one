@@ -2,10 +2,18 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, DestroyRef, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import {
+  AuthenticationFacade,
   AuthService,
+  IDENTITY_AUTH_ENVIRONMENT,
   PersonalAccessTokensFacade,
+  storeConsoleReturnUrl,
+  type CreatePersonalAccessTokenDto,
+  type IdentityAuthEnvironment,
   type PersonalAccessTokenResponseDto,
+  type TwoFactorStatus,
+  type UpdatePersonalAccessTokenDto,
 } from '@forepath/identity/frontend';
 import {
   FpcDatePipe,
@@ -18,6 +26,7 @@ import {
   FpcFormCheckComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
+  FpcOtpInputComponent,
   FpcFormTextDirective,
   FpcLabelComponent,
   FpcModalComponent,
@@ -40,12 +49,18 @@ type TokenFormState = {
   name: string;
   scopes: string[];
   expiresAt: string;
+  /** Create only (step-up): the account password. */
+  currentPassword: string;
+  /** Create only (step-up): the second-factor code when login 2FA is enrolled. */
+  code: string;
 };
 
 const emptyForm = (): TokenFormState => ({
   name: '',
   scopes: [],
   expiresAt: '',
+  currentPassword: '',
+  code: '',
 });
 
 @Component({
@@ -63,6 +78,7 @@ const emptyForm = (): TokenFormState => ({
     FpcFormCheckComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
+    FpcOtpInputComponent,
     FpcFormTextDirective,
     FpcLabelComponent,
     FpcModalComponent,
@@ -80,7 +96,29 @@ const emptyForm = (): TokenFormState => ({
 export class IdentityTokenManagerComponent implements OnInit {
   private readonly facade = inject(PersonalAccessTokensFacade);
   private readonly authService = inject(AuthService);
+  private readonly authFacade = inject(AuthenticationFacade);
+  private readonly environment = inject<IdentityAuthEnvironment>(IDENTITY_AUTH_ENVIRONMENT);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+
+  /**
+   * Creating a token is a step-up action: password accounts (users mode) confirm with their password and, when login
+   * 2FA is enrolled, a current code; SAML sessions must be recent (the API answers `STEP_UP_REQUIRED` otherwise).
+   */
+  readonly requiresPassword = this.environment.authentication.type === 'users';
+  readonly isSaml = this.environment.authentication.type === 'saml';
+  readonly twoFactorStatus = toSignal(this.authFacade.twoFactorStatus$, {
+    initialValue: null as TwoFactorStatus | null,
+  });
+  readonly requiresSecondFactor = computed(() => this.requiresPassword && !!this.twoFactorStatus()?.method);
+  /**
+   * Authenticator codes exist before submitting; email codes are only sent when the server asks for the second
+   * factor (first submit without a code answers STEP_UP_2FA_REQUIRED and mails the code).
+   */
+  readonly secondFactorCodeRequiredUpfront = computed(
+    () => this.requiresSecondFactor() && this.twoFactorStatus()?.method === 'totp',
+  );
+  readonly stepUpRequired = toSignal(this.facade.stepUpRequired$, { initialValue: false });
 
   readonly createTokenModalOpen = signal(false);
   readonly editTokenModalOpen = signal(false);
@@ -201,6 +239,10 @@ export class IdentityTokenManagerComponent implements OnInit {
     this.facade.load();
     this.facade.loadScopes();
 
+    if (this.requiresPassword) {
+      this.authFacade.loadTwoFactorStatus();
+    }
+
     this.saving$
       .pipe(
         pairwise(),
@@ -234,11 +276,11 @@ export class IdentityTokenManagerComponent implements OnInit {
   }
 
   onSubmitCreateToken(): void {
-    if (!this.isFormValid(this.createForm)) {
+    if (!this.isCreateFormValid()) {
       return;
     }
 
-    const dto: { name: string; scopes: string[]; expiresAt?: string } = {
+    const dto: CreatePersonalAccessTokenDto = {
       name: this.createForm.name.trim(),
       scopes: [...this.createForm.scopes],
     };
@@ -247,7 +289,32 @@ export class IdentityTokenManagerComponent implements OnInit {
       dto.expiresAt = new Date(this.createForm.expiresAt).toISOString();
     }
 
+    if (this.requiresPassword) {
+      dto.currentPassword = this.createForm.currentPassword;
+    }
+
+    if (this.requiresSecondFactor() && this.createForm.code.trim()) {
+      dto.code = this.createForm.code.trim();
+    }
+
     this.facade.create(dto);
+    // A code is single use; the password stays for a retry until the modal closes.
+    this.createForm.code = '';
+  }
+
+  /** Create form: name, scopes and the step-up fields this account needs. */
+  isCreateFormValid(): boolean {
+    return (
+      this.isFormValid(this.createForm) &&
+      (!this.requiresPassword || this.createForm.currentPassword.length > 0) &&
+      (!this.secondFactorCodeRequiredUpfront() || this.createForm.code.trim().length > 0)
+    );
+  }
+
+  /** SAML step-up: sign in again (returning to this page), then create the token within the next minutes. */
+  onSignInAgain(): void {
+    storeConsoleReturnUrl(this.router.url);
+    this.authFacade.login();
   }
 
   onCreateDone(): void {
@@ -260,23 +327,60 @@ export class IdentityTokenManagerComponent implements OnInit {
   onEditToken(token: PersonalAccessTokenResponseDto): void {
     this.tokenToEdit = token;
     this.editForm = {
+      ...emptyForm(),
       name: token.name,
       scopes: [...token.scopes],
-      expiresAt: '',
     };
     this.scopeSearch.set('');
     this.editTokenModalOpen.set(true);
   }
 
+  /** Adding scopes to an existing token needs the same step-up as creating one (removing scopes does not). */
+  editWidensScopes(): boolean {
+    const token = this.tokenToEdit;
+
+    return !!token && this.editForm.scopes.some((scope) => !token.scopes.includes(scope));
+  }
+
+  /** Edit form: name, scopes and, when scopes are added, the step-up fields this account needs. */
+  isEditFormValid(): boolean {
+    if (!this.isFormValid(this.editForm)) {
+      return false;
+    }
+
+    if (!this.editWidensScopes()) {
+      return true;
+    }
+
+    return (
+      (!this.requiresPassword || this.editForm.currentPassword.length > 0) &&
+      (!this.secondFactorCodeRequiredUpfront() || this.editForm.code.trim().length > 0)
+    );
+  }
+
   onSubmitEditToken(): void {
-    if (!this.tokenToEdit || !this.isFormValid(this.editForm)) {
+    if (!this.tokenToEdit || !this.isEditFormValid()) {
       return;
     }
 
-    this.facade.update(this.tokenToEdit.id, {
+    const dto: UpdatePersonalAccessTokenDto = {
       name: this.editForm.name.trim(),
       scopes: [...this.editForm.scopes],
-    });
+    };
+
+    if (this.editWidensScopes()) {
+      if (this.requiresPassword) {
+        dto.currentPassword = this.editForm.currentPassword;
+      }
+
+      if (this.requiresSecondFactor() && this.editForm.code.trim()) {
+        dto.code = this.editForm.code.trim();
+      }
+    }
+
+    this.facade.update(this.tokenToEdit.id, dto);
+    // A code is single use; the password stays for a retry until the modal closes.
+    this.editForm.code = '';
   }
 
   cancelEditToken(): void {

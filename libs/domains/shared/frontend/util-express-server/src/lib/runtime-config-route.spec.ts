@@ -3,6 +3,7 @@ import {
   fetchRuntimeConfigFromEnv,
 } from '@forepath/shared/frontend/util-runtime-config-server';
 
+import { clearRuntimeConfigCspOrigins, getRuntimeConfigCspOrigins } from './csp-runtime-origins';
 import { registerRuntimeConfigEndpoint } from './runtime-config-route';
 
 jest.mock('@forepath/shared/frontend/util-runtime-config-server', () => ({
@@ -94,5 +95,26 @@ describe('registerRuntimeConfigEndpoint', () => {
 
     expect(mockedApplyRuntimeConfigResponseCacheHeaders).toHaveBeenCalledWith(res, 'success', env);
     expect(res.json).toHaveBeenCalledWith({ a: 1 });
+  });
+
+  it('publishes the served CONFIG origins for the CSP connect-src', async () => {
+    clearRuntimeConfigCspOrigins();
+    mockedFetchRuntimeConfigFromEnv.mockResolvedValue({
+      kind: 'ok',
+      value: { api: { urls: { restApi: 'https://billing.example.com/api' } } },
+    });
+
+    let handler: ((req: unknown, res: any) => unknown) | undefined;
+    const app = {
+      get(_path: string, fn: (req: unknown, res: any) => unknown) {
+        handler = fn;
+      },
+    };
+
+    registerRuntimeConfigEndpoint(app, { NODE_ENV: 'production' });
+    await handler!({}, { json: jest.fn(), status: jest.fn().mockReturnThis() });
+
+    expect(getRuntimeConfigCspOrigins()).toEqual(['https://billing.example.com', 'wss://billing.example.com']);
+    clearRuntimeConfigCspOrigins();
   });
 });

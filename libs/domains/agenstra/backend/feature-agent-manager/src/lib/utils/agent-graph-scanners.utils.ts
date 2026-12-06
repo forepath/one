@@ -578,7 +578,9 @@ function scanShell(source: string): AgentGraphScannedSource {
 
 /** Vue / Svelte single-file components: scan the `<script>` blocks as JS/TS and add the component itself. */
 function scanSingleFileComponent(source: string): AgentGraphScannedSource {
-  const scripts = [...source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map((match) => match[1]).join('\n');
+  const scripts = [...source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi)]
+    .map((match) => match[1])
+    .join('\n');
 
   return scanJavaScriptLike(scripts);
 }

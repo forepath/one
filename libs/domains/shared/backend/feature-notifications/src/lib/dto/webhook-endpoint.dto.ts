@@ -16,6 +16,7 @@ import {
   ValidateIf,
 } from 'class-validator';
 
+import { WEBHOOK_SIGNING_SECRET_ROTATION_MAX_OVERLAP_HOURS } from '../constants/notification.constants';
 import { WebhookAuthType, WebhookHttpMethod } from '../entities/webhook-endpoint.entity';
 
 const WEBHOOK_ENDPOINT_URL_OPTIONS = {
@@ -161,7 +162,23 @@ export class WebhookEndpointResponseDto {
   deliveryLogMaxEntries?: number | null;
   createdAt!: Date;
   updatedAt!: Date;
+  /** Only returned once: on create and on signing-secret rotation. */
   signingSecret?: string;
+  /** While set (and in the future), deliveries are also signed with the previous secret. */
+  previousSigningSecretExpiresAt?: Date | null;
+}
+
+export class RotateWebhookSigningSecretDto {
+  /**
+   * Hours during which deliveries carry a signature with the previous secret as well (default 24). `0` revokes the
+   * previous secret immediately (for example after a leak).
+   */
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(WEBHOOK_SIGNING_SECRET_ROTATION_MAX_OVERLAP_HOURS)
+  overlapHours?: number;
 }
 
 export class WebhookDeliveryResponseDto {

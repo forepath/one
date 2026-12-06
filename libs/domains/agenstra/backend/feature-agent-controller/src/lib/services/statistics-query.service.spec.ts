@@ -209,6 +209,17 @@ describe('StatisticsQueryService', () => {
       expect(result.total).toBe(0);
     });
 
+    it('clamps oversized limits and negative offsets before querying', async () => {
+      mockRepository.findStatisticsClientIdsByOriginalIds.mockResolvedValue(['sc1']);
+      mockRepository.queryChatIo.mockResolvedValue({ rows: [], total: 0 });
+
+      const result = await service.getClientChatIo('client-1', { limit: 1_000_000, offset: -5 });
+
+      expect(repository.queryChatIo).toHaveBeenCalledWith(expect.objectContaining({ limit: 500, offset: 0 }));
+      expect(result.limit).toBe(500);
+      expect(result.offset).toBe(0);
+    });
+
     it('should pass search param to repository', async () => {
       mockRepository.findStatisticsClientIdsByOriginalIds.mockResolvedValue(['sc1']);
       mockRepository.queryChatIo.mockResolvedValue({ rows: [], total: 0 });

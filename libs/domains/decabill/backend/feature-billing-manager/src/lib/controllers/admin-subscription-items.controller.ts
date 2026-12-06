@@ -11,6 +11,7 @@ import { ServiceSuspensionResponseDto, SuspendServiceDto } from '../dto/suspend-
 import { UpdateSubscriptionItemDisplayNameDto } from '../dto/update-subscription-item-display-name.dto';
 import { ServiceSuspensionSource } from '../entities/subscription-item.entity';
 import { ServiceSuspensionService } from '../services/service-suspension.service';
+import { SshHostKeyPinService } from '../services/ssh-host-key-pin.service';
 import { SubscriptionItemServerService } from '../services/subscription-item-server.service';
 import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 import { toServerInfoResponse } from '../utils/subscription-item-response.utils';
@@ -21,6 +22,7 @@ export class AdminSubscriptionItemsController {
   constructor(
     private readonly subscriptionItemServerService: SubscriptionItemServerService,
     private readonly serviceSuspension: ServiceSuspensionService,
+    private readonly sshHostKeyPins: SshHostKeyPinService,
   ) {}
 
   @Get(':itemId')
@@ -193,5 +195,28 @@ export class AdminSubscriptionItemsController {
     ensureAdmin(userInfo);
 
     return await this.serviceSuspension.unsuspend({ subscriptionId, itemId, actorUserId: userInfo.userId });
+  }
+
+  /**
+   * Clears the pinned SSH host key (trust on first use) after a legitimate key change, e.g. a rebuilt or restored
+   * server: the next connection pins the key the server presents then. Connections are refused while keys differ.
+   */
+  @Post(':itemId/actions/reset-ssh-host-key')
+  @RequireScopes('subscriptions:admin')
+  async resetSshHostKey(
+    @Param('subscriptionId', new ParseUUIDPipe({ version: '4' })) subscriptionId: string,
+    @Param('itemId', new ParseUUIDPipe({ version: '4' })) itemId: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<{ success: boolean }> {
+    const userInfo = getUserFromRequest(req ?? ({} as RequestWithUser));
+
+    if (!userInfo.userId) {
+      throw new BadRequestException('User not authenticated');
+    }
+
+    ensureAdmin(userInfo);
+    await this.sshHostKeyPins.resetForItem(subscriptionId, itemId, userInfo.userId);
+
+    return { success: true };
   }
 }

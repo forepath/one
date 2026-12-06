@@ -146,7 +146,16 @@ export class BackorderService {
     return await this.backordersRepository.update(backorderId, { status: BackorderStatus.RETRYING });
   }
 
-  async retry(backorderId: string): Promise<BackorderEntity> {
+  /**
+   * Fulfils a pending / retrying backorder (creates the subscription and provisions the server when available).
+   * Runs in the backorder retry job (coordinator units and customer retries) and inline for admin retries.
+   *
+   * The backorder is claimed atomically first (`fulfilling`): a concurrent retry finds it claimed and skips, so one
+   * backorder never creates two subscriptions or servers. A failed attempt releases the claim back to its previous
+   * status so the next retry picks it up again. `allowInactivePlan` (admin retries) fulfils backorders of plans that
+   * were deactivated meanwhile; otherwise such a backorder stays open (`retrying`) with a failure reason.
+   */
+  async retry(backorderId: string, options: { allowInactivePlan?: boolean } = {}): Promise<BackorderEntity> {
     const backorder = await this.backordersRepository.findByIdOrThrow(backorderId);
 
     // A backorder may have been cancelled (e.g. via subscription withdrawal/cancellation) or already
@@ -158,7 +167,44 @@ export class BackorderService {
       return backorder;
     }
 
+    if (!(await this.backordersRepository.claimForFulfilment(backorderId))) {
+      this.logger.log(`Skipping backorder ${backorderId}; another retry claimed it`);
+
+      return await this.backordersRepository.findByIdOrThrow(backorderId);
+    }
+
+    const previousStatus = backorder.status;
+
+    try {
+      return await this.fulfilClaimed(backorderId, backorder, options);
+    } catch (error) {
+      try {
+        await this.backordersRepository.releaseFulfilmentClaim(backorderId, previousStatus);
+      } catch (releaseError) {
+        this.logger.error(
+          `Failed to release the fulfilment claim of backorder ${backorderId}: ${(releaseError as Error).message}`,
+        );
+      }
+
+      throw error;
+    }
+  }
+
+  /** Fulfilment of a claimed (`fulfilling`) backorder; every return path resolves the claim. */
+  private async fulfilClaimed(
+    backorderId: string,
+    backorder: BackorderEntity,
+    options: { allowInactivePlan?: boolean },
+  ): Promise<BackorderEntity> {
     const plan = await this.servicePlansRepository.findByIdOrThrow(backorder.planId);
+
+    if (!plan.isActive && options.allowInactivePlan !== true) {
+      return await this.backordersRepository.update(backorderId, {
+        status: BackorderStatus.RETRYING,
+        failureReason: 'This plan is no longer available for ordering',
+      });
+    }
+
     const serviceType = await this.serviceTypesRepository.findByIdOrThrow(plan.serviceTypeId);
     const allowCustomerLocationSelection = plan.allowCustomerLocationSelection === true;
     const allowCustomerServerTypeSelection = plan.allowCustomerServerTypeSelection === true;

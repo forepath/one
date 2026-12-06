@@ -162,12 +162,12 @@ describe('GitHubDeploymentProvider', () => {
     );
 
     await expect(
-      provider.listBranches(tokenConnection({ baseUrl: 'https://ghe.local/api/v3' }), 'o/r'),
+      provider.listBranches(tokenConnection({ baseUrl: 'https://ghe.example.com/api/v3' }), 'o/r'),
     ).resolves.toEqual([
       { name: 'main', sha: 's1', default: true },
       { name: 'dev', sha: 's2', default: false },
     ]);
-    expect(urlOf(0)).toBe('https://ghe.local/api/v3/repos/o/r');
+    expect(urlOf(0)).toBe('https://ghe.example.com/api/v3/repos/o/r');
   });
 
   it('uses returned run details on github.com dispatch', async () => {
@@ -204,7 +204,7 @@ describe('GitHubDeploymentProvider', () => {
         json({ workflow_runs: [{ ...run, created_at: new Date().toISOString(), status: 'queued', conclusion: null }] }),
       );
 
-    const snap = await provider.trigger(tokenConnection({ baseUrl: 'https://ghe.local/api/v3' }), {
+    const snap = await provider.trigger(tokenConnection({ baseUrl: 'https://ghe.example.com/api/v3' }), {
       repository: 'o/r',
       workflow: '42',
       ref: 'release/1',
@@ -219,7 +219,7 @@ describe('GitHubDeploymentProvider', () => {
   it('returns a queued snapshot without run id when the run is not listed yet', async () => {
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 })).mockResolvedValue(json({ workflow_runs: [] }));
 
-    const snap = await provider.trigger(tokenConnection({ baseUrl: 'https://ghe.local/api/v3' }), {
+    const snap = await provider.trigger(tokenConnection({ baseUrl: 'https://ghe.example.com/api/v3' }), {
       repository: 'o/r',
       workflow: 'deploy.yml',
       ref: 'main',

@@ -1,11 +1,13 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { isAdministrativeRole, RequireScopes } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Body,
+  ConflictException,
   Controller,
   Get,
   HttpCode,
   HttpStatus,
+  Inject,
   Param,
   ParseIntPipe,
   ParseUUIDPipe,
@@ -17,10 +19,15 @@ import {
 import { BackorderCancelDto } from '../dto/backorder-cancel.dto';
 import { BackorderResponseDto } from '../dto/backorder-response.dto';
 import { BackorderRetryDto } from '../dto/backorder-retry.dto';
+import { DunningOrderGateService } from '../dunning/services/dunning-order-gate.service';
 import { BackorderStatus } from '../entities/backorder.entity';
+import { BACKORDER_RETRY_ENQUEUE, type BackorderRetryEnqueuePort } from '../queue/backorder-retry-enqueue.token';
 import { BackordersRepository } from '../repositories/backorders.repository';
+import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { BackorderService } from '../services/backorder.service';
+import { ServiceSuspensionService } from '../services/service-suspension.service';
 import { ensureAdminForForeignRecord, getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
+import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 /** Largest page of the backorder list. */
 const MAX_BACKORDERS_LIMIT = 100;
@@ -49,6 +56,11 @@ export class BackordersController {
   constructor(
     private readonly backorderService: BackorderService,
     private readonly backordersRepository: BackordersRepository,
+    private readonly servicePlansRepository: ServicePlansRepository,
+    private readonly dunningOrderGate: DunningOrderGateService,
+    private readonly serviceSuspension: ServiceSuspensionService,
+    @Inject(BACKORDER_RETRY_ENQUEUE)
+    private readonly backorderRetryEnqueue: BackorderRetryEnqueuePort,
   ) {}
 
   @RequireScopes('subscriptions:read')
@@ -96,9 +108,45 @@ export class BackordersController {
       ensureAdminForForeignRecord(userInfo, 'subscriptions:admin');
     }
 
-    const row = await this.backorderService.retry(id);
+    // Admins and managers fulfil inline (also for deactivated plans); the atomic claim in `retry` still prevents a
+    // double fulfilment when the retry job runs at the same time.
+    if (isAdministrativeRole(userInfo.userRole)) {
+      const row = await this.backorderService.retry(id, { allowInactivePlan: true });
 
-    return await this.backorderService.mapToResponse(row);
+      return await this.backorderService.mapToResponse(row);
+    }
+
+    return await this.queueCustomerRetry(backorder.id, userInfo.userId, backorder.planId);
+  }
+
+  /**
+   * Customer retry: the same order checks as a new order (dunning order block, suspended services, plan still
+   * offered), then the backorder is queued for the backorder retry job instead of provisioning inside the request.
+   * Responds with the backorder in `retrying`; the job fulfils it (or keeps it open when still unavailable).
+   */
+  private async queueCustomerRetry(id: string, userId: string, planId: string): Promise<BackorderResponseDto> {
+    await this.dunningOrderGate.assertCustomerMayOrder(userId);
+    await this.serviceSuspension.assertCustomerHasNoSuspendedService(userId);
+
+    const plan = await this.servicePlansRepository.findById(planId);
+
+    if (!plan?.isActive) {
+      throw new BadRequestException('This plan is no longer available for ordering');
+    }
+
+    if (!(await this.backordersRepository.markQueuedForRetry(id))) {
+      const current = await this.backordersRepository.findByIdOrThrow(id);
+
+      if (current.status === BackorderStatus.FULFILLING) {
+        throw new ConflictException('This backorder is already being fulfilled');
+      }
+
+      throw new BadRequestException('Only pending backorders can be retried');
+    }
+
+    await this.backorderRetryEnqueue.enqueueRetry({ tenantId: getRequiredTenantId(), backorderId: id });
+
+    return await this.backorderService.mapToResponse(await this.backordersRepository.findByIdOrThrow(id));
   }
 
   @RequireScopes('subscriptions:write')

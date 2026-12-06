@@ -4,7 +4,12 @@ import { AuthService, LOGIN_SUCCESS_REDIRECT_TARGET } from '@forepath/identity/f
 import { of, throwError } from 'rxjs';
 
 // eslint-disable-next-line @nx/enforce-module-boundaries
-import { SAML_CODE_VERIFIER_STORAGE_KEY, USERS_JWT_STORAGE_KEY } from '../../../../util-auth/src';
+import {
+  appSession,
+  SAML_CODE_VERIFIER_STORAGE_KEY,
+  SESSION_CSRF_STORAGE_KEY,
+  USERS_JWT_STORAGE_KEY,
+} from '../../../../util-auth/src';
 
 import { IdentitySamlCallbackComponent } from './saml-callback.component';
 
@@ -35,7 +40,15 @@ describe('IdentitySamlCallbackComponent', () => {
     localStorage.clear();
     sessionStorage.clear();
     router = { navigate: jest.fn().mockResolvedValue(true), navigateByUrl: jest.fn().mockResolvedValue(true) };
-    authService = { exchangeSamlCode: jest.fn().mockReturnValue(of({ access_token: 'session-jwt' })) };
+    authService = {
+      exchangeSamlCode: jest
+        .fn()
+        .mockReturnValue(of({ access_token: 'session-jwt', expires_in: 900, csrf_token: 'csrf' })),
+    };
+  });
+
+  afterEach(() => {
+    appSession.resetForTests();
   });
 
   it('exchanges the code with the stored verifier, stores the session and continues to the redirect path', () => {
@@ -44,7 +57,10 @@ describe('IdentitySamlCallbackComponent', () => {
     const component = create({ code: 'one-time', redirect: '/clients/7' });
 
     expect(authService.exchangeSamlCode).toHaveBeenCalledWith('one-time', 'verifier');
-    expect(localStorage.getItem(USERS_JWT_STORAGE_KEY)).toBe('session-jwt');
+    // Access token in memory only; the CSRF token is kept for refreshes after a reload.
+    expect(appSession.peekAccessToken()).toBe('session-jwt');
+    expect(localStorage.getItem(USERS_JWT_STORAGE_KEY)).toBeNull();
+    expect(localStorage.getItem(SESSION_CSRF_STORAGE_KEY)).toBe('csrf');
     expect(sessionStorage.getItem(SAML_CODE_VERIFIER_STORAGE_KEY)).toBeNull();
     expect(router.navigateByUrl).toHaveBeenCalledWith('/clients/7', { replaceUrl: true });
     expect(component.state()).toBe('exchanging');
@@ -83,6 +99,16 @@ describe('IdentitySamlCallbackComponent', () => {
     const component = create({ code: 'one-time' });
 
     expect(component.state()).toBe('failed');
-    expect(localStorage.getItem(USERS_JWT_STORAGE_KEY)).toBeNull();
+    expect(appSession.peekAccessToken()).toBeNull();
+  });
+
+  it('fails when the exchange returns no access token', () => {
+    sessionStorage.setItem(SAML_CODE_VERIFIER_STORAGE_KEY, 'verifier');
+    authService.exchangeSamlCode.mockReturnValue(of({}));
+
+    const component = create({ code: 'one-time' });
+
+    expect(component.state()).toBe('failed');
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 });

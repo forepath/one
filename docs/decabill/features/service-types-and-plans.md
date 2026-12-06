@@ -135,6 +135,12 @@ No dedicated webhook events are emitted for plan CRUD or for “non-provision fu
 - `allowCustomerProviderSelection` and `allowedProviders` when the service type has multiple interchangeable providers; plan allowlist must be a subset of the type’s `allowedProviders` (see [Customer provider selection](./customer-provider-selection.md))
 - Provider `configSchema.properties` may set `scope: "server"` or `scope: "product"` with optional `productServices` (`agenstra-controller`, `agenstra-manager`, `decabill-billing`) to control the plan editor. Server fields stay under **Provider default config**; product fields appear under **Product defaults** when required by selected customer options.
 
+### Deactivated plans
+
+`isActive: false` takes a plan out of the customer catalog: `GET /service-plans` lists only active plans for customers (admins, managers and the static API key see all) and `GET /service-plans/{id}` answers `404` to customers for a deactivated plan. Self-service orders (`POST /subscriptions`) and customer backorder retries reject a deactivated plan (`400`). Offers may still use deactivated plans on purpose (the offer editor lists every plan, e.g. retired or private plans for one customer), so accepting such an offer creates the subscription. Existing subscriptions are not affected.
+
+Customers receive only the preselection keys of `providerConfigDefaults` (`serverType`, `serverTypeByProvider`, `geographyByProvider`, `region`, `location`); provisioning options, CloudInit config ids, addon lists and other provider settings are admin-only.
+
 ### Prices in other currencies
 
 EUR is the canonical catalog currency: the customer price per period (base price plus margins) stays on the plan. For customers billed in another currency the price is either **explicit** (set by hand per currency) or **derived** from the EUR customer price at the ECB rate of the day, rounded to the currency's minor units. EUR-only tenants are unaffected.

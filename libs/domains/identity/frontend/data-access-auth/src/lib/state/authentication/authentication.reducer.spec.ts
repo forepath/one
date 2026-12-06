@@ -126,7 +126,7 @@ describe('authenticationReducer', () => {
         state,
         loginFailure({
           error: 'Two-factor authentication required. Enter the verification code to continue.',
-          login2fa: { email: 'user@example.com', password: 'secret', method: 'email' },
+          login2fa: { email: 'user@example.com', method: 'email' },
         }),
       );
 

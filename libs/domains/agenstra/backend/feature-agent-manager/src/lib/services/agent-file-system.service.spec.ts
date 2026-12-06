@@ -74,7 +74,6 @@ describe('AgentFileSystemService', () => {
   const mockDockerService = {
     sendCommandToContainer: jest.fn(),
     readFileFromContainer: jest.fn(),
-    copyFileFromContainer: jest.fn(),
     readFileBytesFromContainer: jest.fn(),
     getContainerHomeDirectory: jest.fn().mockResolvedValue('/home/agenstra'),
   };
@@ -204,7 +203,6 @@ describe('AgentFileSystemService', () => {
   beforeEach(async () => {
     mockDockerService.sendCommandToContainer.mockReset();
     mockDockerService.readFileBytesFromContainer.mockReset();
-    mockDockerService.copyFileFromContainer.mockReset();
     mockAgentsService.findOne.mockReset();
     mockAgentsRepository.findByIdOrThrow.mockReset();
 
@@ -453,7 +451,6 @@ describe('AgentFileSystemService', () => {
         '/app/a.txt',
         expect.objectContaining({ user: 'agenstra' }),
       );
-      expect(dockerService.copyFileFromContainer).not.toHaveBeenCalled();
     });
   });
 
@@ -481,7 +478,6 @@ describe('AgentFileSystemService', () => {
       expect(result.size).toBe(21641254);
       expect(result.fileType).toBe('pdf');
       expect(result.contentType).toBe('application/pdf');
-      expect(dockerService.copyFileFromContainer).not.toHaveBeenCalled();
       expect(dockerService.readFileBytesFromContainer).not.toHaveBeenCalled();
       expect(containmentCalls()).toHaveLength(1);
       expect(fsCalls()).toHaveLength(3);
@@ -1181,7 +1177,6 @@ file|Copy (1).md|20|1704067200`;
       );
 
       expect(dockerService.readFileBytesFromContainer).not.toHaveBeenCalled();
-      expect(dockerService.copyFileFromContainer).not.toHaveBeenCalled();
       expect(dockerService.sendCommandToContainer).not.toHaveBeenCalled();
     });
 

@@ -76,6 +76,9 @@ export class PublicWithdrawalComponent implements OnInit {
   formSubmitted = false;
 
   protected readonly requestId = toSignal(this.publicWithdrawalFacade.requestId$, { initialValue: null });
+  protected readonly confirmationToken = toSignal(this.publicWithdrawalFacade.confirmationToken$, {
+    initialValue: null,
+  });
 
   readonly step$: Observable<PublicWithdrawalStep> = this.publicWithdrawalFacade.step$;
   readonly resumed$: Observable<boolean> = this.publicWithdrawalFacade.resumed$;
@@ -168,14 +171,16 @@ export class PublicWithdrawalComponent implements OnInit {
     }
 
     const requestId = this.requestId();
+    const confirmationToken = this.confirmationToken();
 
-    if (!requestId) {
+    if (!requestId || !confirmationToken) {
       return;
     }
 
     this.publicWithdrawalFacade.confirmWithdrawal({
       requestId,
       acknowledgeWithdrawal: true,
+      confirmationToken,
     });
   }
 
