@@ -25,7 +25,12 @@ import {
   stripUnverifiedMcpRegistryClaims,
   type OpencodeBuiltinMcpServer,
 } from '@forepath/agenstra/shared/util-opencode-mcp-servers';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  parseProviderModelRef,
+  unavailableModelRefs,
+  type OpencodeUnavailableModelRef,
+} from '@forepath/agenstra/shared/util-opencode-providers';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
@@ -34,6 +39,7 @@ import { ClientOpencodeConfigEntity } from '../entities/client-opencode-config.e
 import { GlobalOpencodeConfigEntity } from '../entities/global-opencode-config.entity';
 
 import { OpencodeMcpServersCatalogService } from './opencode-mcp-servers-catalog.service';
+import { OpencodeProvidersCatalogService } from './opencode-providers-catalog.service';
 
 function parseSecrets(raw: string | null | undefined): Record<string, string> {
   if (!raw) {
@@ -99,7 +105,29 @@ export class OpencodeConfigService {
     @InjectRepository(ClientOpencodeConfigEntity)
     private readonly clientRepo: Repository<ClientOpencodeConfigEntity>,
     private readonly mcpCatalog: OpencodeMcpServersCatalogService,
+    @Optional()
+    private readonly providersCatalog?: OpencodeProvidersCatalogService,
   ) {}
+
+  /**
+   * `model_allow` entries of an effective config that OpenCode will not offer (deprecated / alpha in the models.dev
+   * catalog). OpenCode drops those models even when they are whitelisted, so the editor warns about them.
+   */
+  async findUnavailableModels(
+    effective: Record<string, unknown> | null | undefined,
+  ): Promise<OpencodeUnavailableModelRef[]> {
+    const raw = effective?.['model_allow'];
+    const refs = Array.isArray(raw) ? raw.filter((item): item is string => typeof item === 'string') : [];
+
+    if (!this.providersCatalog || refs.length === 0) {
+      return [];
+    }
+
+    const providerIds = refs.map((ref) => parseProviderModelRef(ref)?.providerId).filter((id): id is string => !!id);
+    const catalog = await this.providersCatalog.findProvidersByIds(providerIds);
+
+    return unavailableModelRefs(catalog, refs);
+  }
 
   async getGlobal(): Promise<OpencodeConfigResponseDto> {
     const row = await this.globalRepo.find({ take: 1, order: { updatedAt: 'DESC' } }).then((r) => r[0]);
@@ -108,6 +136,7 @@ export class OpencodeConfigService {
     // Owning (global) layer still needs `effective` for draft-lock display fallbacks.
     response.effective = this.composeStoredLayer(row?.config, row?.overrides);
     response.platformPolicy = this.resolvePlatformPolicy({ global: response.effective });
+    response.unavailableModels = await this.findUnavailableModels(response.effective);
 
     return response;
   }
@@ -151,6 +180,7 @@ export class OpencodeConfigService {
 
     response.effective = this.composeStoredLayer(saved.config, saved.overrides);
     response.platformPolicy = this.resolvePlatformPolicy({ global: response.effective });
+    response.unavailableModels = await this.findUnavailableModels(response.effective);
 
     return response;
   }
@@ -167,6 +197,7 @@ export class OpencodeConfigService {
     response.lockedPaths = heredity.lockedPaths;
     response.inheritedAdditive = heredity.inheritedAdditive;
     response.platformPolicy = this.resolvePlatformPolicy({ global: globalLayer.overlay, workspace: overlay });
+    response.unavailableModels = await this.findUnavailableModels(response.effective);
 
     return response;
   }
@@ -217,6 +248,7 @@ export class OpencodeConfigService {
     response.lockedPaths = heredity.lockedPaths;
     response.inheritedAdditive = heredity.inheritedAdditive;
     response.platformPolicy = this.resolvePlatformPolicy({ global: globalLayer.overlay, workspace: overlay });
+    response.unavailableModels = await this.findUnavailableModels(response.effective);
 
     return response;
   }

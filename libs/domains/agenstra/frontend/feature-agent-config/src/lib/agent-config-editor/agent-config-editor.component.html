@@ -577,6 +577,39 @@
                   (ngModelChange)="setStringList('model_allow', $event)"
                   [disabled]="isLocked('/model_allow')"
                 />
+                @if (unavailableAllowModels(); as unavailable) {
+                  @if (unavailable.length > 0) {
+                    <fpc-alert variant="warning" class="mt-2" data-testid="agent-config-unavailable-models">
+                      <span i18n="@@featureAgentConfig-unavailableModelsWarning"
+                        >OpenCode does not offer these models, so they do not appear in the model list:</span
+                      >
+                      <ul class="list-unstyled mb-0 mt-2">
+                        @for (entry of unavailable; track entry.ref) {
+                          <li class="agent-config-editor__unavailable-model">
+                            <span class="font-monospace small text-truncate">{{ entry.ref }}</span>
+                            @switch (entry.reason) {
+                              @case ('deprecated') {
+                                <fpc-badge color="warning" i18n="@@featureAgentConfig-unavailableModelDeprecated"
+                                  >Deprecated</fpc-badge
+                                >
+                              }
+                              @case ('alpha') {
+                                <fpc-badge color="secondary" i18n="@@featureAgentConfig-unavailableModelAlpha"
+                                  >Alpha</fpc-badge
+                                >
+                              }
+                              @default {
+                                <fpc-badge color="secondary" i18n="@@featureAgentConfig-unavailableModelNotOffered"
+                                  >Not offered</fpc-badge
+                                >
+                              }
+                            }
+                          </li>
+                        }
+                      </ul>
+                    </fpc-alert>
+                  }
+                }
                 @if (!isLocked('/model_allow')) {
                   <div class="agent-config-editor__known-model-add mt-2">
                     <fpc-form-field

@@ -15,6 +15,8 @@ export interface OpencodeAgentSyncResult {
   /** When true, keep target `pending` (e.g. container not running) instead of `failed`. */
   defer?: boolean;
   error?: string;
+  /** Whitelisted `provider/model` refs the worker's OpenCode does not offer after the sync. */
+  unavailableModels?: string[];
   /** Platform security policy that was sent with this sync. */
   platformPolicy?: EffectivePlatformSecurityPolicy;
 }

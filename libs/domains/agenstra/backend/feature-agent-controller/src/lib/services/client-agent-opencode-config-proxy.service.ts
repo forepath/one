@@ -19,6 +19,15 @@ import { buildClientProxyRequestHeaders } from '../utils/client-proxy-request-he
 
 import { ClientsService } from './clients.service';
 
+/** Result of the manager's `POST …/opencode/config/sync`. */
+export interface OpencodeManagerSyncResult {
+  ok: boolean;
+  defer?: boolean;
+  error?: string;
+  /** Whitelisted `provider/model` refs the worker's OpenCode does not offer after the sync. */
+  unavailableModels?: string[];
+}
+
 @Injectable()
 export class ClientAgentOpencodeConfigProxyService {
   private readonly logger = new Logger(ClientAgentOpencodeConfigProxyService.name);
@@ -125,8 +134,8 @@ export class ClientAgentOpencodeConfigProxyService {
     effective: Record<string, unknown>,
     secrets?: Record<string, string>,
     platformPolicy?: EffectivePlatformSecurityPolicy,
-  ): Promise<{ ok: boolean; defer?: boolean; error?: string }> {
-    const result = await this.makeRequest<{ ok: boolean; defer?: boolean; error?: string }>(clientId, agentId, {
+  ): Promise<OpencodeManagerSyncResult> {
+    const result = await this.makeRequest<OpencodeManagerSyncResult>(clientId, agentId, {
       method: 'POST',
       url: '/sync',
       data: { config: effective, secrets: secrets ?? {}, ...(platformPolicy ? { platformPolicy } : {}) },
@@ -136,7 +145,12 @@ export class ClientAgentOpencodeConfigProxyService {
       return { ok: false, error: 'Invalid sync response from agent manager' };
     }
 
-    return result;
+    // Older managers do not report it; keep only string refs from newer ones.
+    const unavailableModels = Array.isArray(result.unavailableModels)
+      ? result.unavailableModels.filter((ref): ref is string => typeof ref === 'string' && ref.trim().length > 0)
+      : undefined;
+
+    return { ...result, unavailableModels };
   }
 
   async listAgents(clientId: string, agentId: string): Promise<OpencodeAgentsListResponseDto> {

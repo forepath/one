@@ -3,12 +3,15 @@ import {
   formatProviderModelRef,
   getBuiltinProvider,
   isModelRefAllowed,
+  isOpencodeModelStatus,
+  modelUnavailableReason,
   isProviderAllowed,
   parseProviderModelRef,
   providersForKnownModelPicker,
   unusedBuiltinModelProviders,
   unusedBuiltinModelsForProvider,
   unusedBuiltinProviders,
+  unavailableModelRefs,
 } from './providers';
 import type { OpencodeBuiltinProvider } from './types';
 
@@ -126,5 +129,62 @@ describe('util-opencode-providers', () => {
     expect(
       providersForKnownModelPicker(SAMPLE, [], [], ['anthropic/claude-haiku-4-5']).map((provider) => provider.id),
     ).toEqual(['anthropic', 'openai']);
+  });
+});
+
+describe('model availability (models.dev status)', () => {
+  const CATALOG: readonly OpencodeBuiltinProvider[] = [
+    {
+      id: 'opencode',
+      name: 'OpenCode Zen',
+      env: [],
+      models: [
+        { id: 'deepseek-v4.1-flash-free', name: 'DeepSeek V4.1 Flash Free' },
+        { id: 'glm-5-free', name: 'GLM-5 Free', status: 'deprecated' },
+        { id: 'fledge-alpha-free', name: 'Fledge Alpha Free', status: 'alpha' },
+        { id: 'hy3-preview-free', name: 'Hy3 Preview Free', status: 'beta' },
+      ],
+    },
+  ];
+
+  it('narrows status values', () => {
+    expect(isOpencodeModelStatus('deprecated')).toBe(true);
+    expect(isOpencodeModelStatus('alpha')).toBe(true);
+    expect(isOpencodeModelStatus('beta')).toBe(true);
+    expect(isOpencodeModelStatus('active')).toBe(false);
+    expect(isOpencodeModelStatus(undefined)).toBe(false);
+  });
+
+  it('treats deprecated and alpha models as not offered by OpenCode', () => {
+    expect(modelUnavailableReason({ status: 'deprecated' })).toBe('deprecated');
+    expect(modelUnavailableReason({ status: 'alpha' })).toBe('alpha');
+    expect(modelUnavailableReason({ status: 'beta' })).toBeNull();
+    expect(modelUnavailableReason({})).toBeNull();
+  });
+
+  it('reports configured refs OpenCode will not offer, once, in list order', () => {
+    expect(
+      unavailableModelRefs(CATALOG, [
+        'opencode/deepseek-v4.1-flash-free',
+        ' opencode/glm-5-free ',
+        'opencode/fledge-alpha-free',
+        'opencode/glm-5-free',
+        'opencode/hy3-preview-free',
+        'custom/some-model',
+        'opencode/not-in-catalog',
+        'not-a-ref',
+      ]),
+    ).toEqual([
+      { ref: 'opencode/glm-5-free', reason: 'deprecated' },
+      { ref: 'opencode/fledge-alpha-free', reason: 'alpha' },
+    ]);
+  });
+
+  it('leaves models OpenCode will not offer out of the picker when offeredOnly is set', () => {
+    expect(unusedBuiltinModelsForProvider(CATALOG, 'opencode', [], { offeredOnly: true }).map((m) => m.id)).toEqual([
+      'deepseek-v4.1-flash-free',
+      'hy3-preview-free',
+    ]);
+    expect(unusedBuiltinModelsForProvider(CATALOG, 'opencode', []).map((m) => m.id)).toHaveLength(4);
   });
 });

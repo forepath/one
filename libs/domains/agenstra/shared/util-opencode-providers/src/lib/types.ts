@@ -9,6 +9,24 @@ export interface OpencodeBuiltinProviderModel {
   id: string;
   /** Human-readable display name from models.dev. */
   name: string;
+  /**
+   * Release status from models.dev (`alpha`, `beta`, `deprecated`). Absent means active.
+   * OpenCode never offers `deprecated` models and offers `alpha` ones only with experimental models enabled.
+   */
+  status?: OpencodeBuiltinModelStatus;
+}
+
+/** models.dev model release status. */
+export type OpencodeBuiltinModelStatus = 'alpha' | 'beta' | 'deprecated';
+
+/** Why OpenCode will not offer a model listed in an allowlist. */
+export type OpencodeUnavailableModelReason = 'deprecated' | 'alpha';
+
+/** A `provider/model` reference OpenCode will not offer although it is configured. */
+export interface OpencodeUnavailableModelRef {
+  /** `providerId/modelId` as configured. */
+  ref: string;
+  reason: OpencodeUnavailableModelReason;
 }
 
 export interface OpencodeBuiltinProvider {

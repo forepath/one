@@ -157,6 +157,7 @@ export class ClientOpencodeConfigController {
       lockedPaths: heredity.lockedPaths,
       inheritedAdditive: heredity.inheritedAdditive,
       sync,
+      unavailableModels: await this.opencodeConfigService.findUnavailableModels(effective),
       platformPolicy: this.opencodeConfigService.resolvePlatformPolicy({
         global: layers.global.overlay,
         workspace: layers.workspace.overlay,
@@ -226,6 +227,7 @@ export class ClientOpencodeConfigController {
       lockedPaths: heredity.lockedPaths,
       inheritedAdditive: heredity.inheritedAdditive,
       sync,
+      unavailableModels: await this.opencodeConfigService.findUnavailableModels(effective),
       platformPolicy: this.opencodeConfigService.resolvePlatformPolicy({
         global: layers.global.overlay,
         workspace: layers.workspace.overlay,

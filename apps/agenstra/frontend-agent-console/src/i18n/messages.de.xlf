@@ -16056,6 +16056,22 @@
         <source>A record could not be added to, updated in or removed from the search index.</source>
         <target>Ein Datensatz konnte nicht im Suchindex hinzugefügt, aktualisiert oder entfernt werden.</target>
       </trans-unit>
+      <trans-unit id="featureAgentConfig-unavailableModelsWarning" datatype="html">
+        <source>OpenCode does not offer these models, so they do not appear in the model list:</source>
+        <target>OpenCode bietet diese Modelle nicht an, daher erscheinen sie nicht in der Modellliste:</target>
+      </trans-unit>
+      <trans-unit id="featureAgentConfig-unavailableModelDeprecated" datatype="html">
+        <source>Deprecated</source>
+        <target>Veraltet</target>
+      </trans-unit>
+      <trans-unit id="featureAgentConfig-unavailableModelAlpha" datatype="html">
+        <source>Alpha</source>
+        <target>Alpha</target>
+      </trans-unit>
+      <trans-unit id="featureAgentConfig-unavailableModelNotOffered" datatype="html">
+        <source>Not offered</source>
+        <target>Nicht angeboten</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

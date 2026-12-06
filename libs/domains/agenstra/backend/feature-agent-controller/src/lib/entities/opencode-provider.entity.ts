@@ -1,3 +1,4 @@
+import type { OpencodeBuiltinModelStatus } from '@forepath/agenstra/shared/util-opencode-providers';
 import { Column, CreateDateColumn, Entity, PrimaryColumn, UpdateDateColumn } from 'typeorm';
 
 /**
@@ -19,7 +20,7 @@ export class OpencodeProviderEntity {
 
   /** Model id/name pairs from models.dev for this provider. */
   @Column({ type: 'jsonb', name: 'models', default: () => "'[]'::jsonb" })
-  models!: Array<{ id: string; name: string }>;
+  models!: Array<{ id: string; name: string; status?: OpencodeBuiltinModelStatus }>;
 
   @Column({ type: 'varchar', length: 256, nullable: true, name: 'npm' })
   npm?: string | null;

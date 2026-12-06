@@ -12033,6 +12033,18 @@
       <trans-unit id="webhookEvent-search-document-sync_failed-description" datatype="html">
         <source>A record could not be added to, updated in or removed from the search index.</source>
         </trans-unit>
+      <trans-unit id="featureAgentConfig-unavailableModelsWarning" datatype="html">
+        <source>OpenCode does not offer these models, so they do not appear in the model list:</source>
+        </trans-unit>
+      <trans-unit id="featureAgentConfig-unavailableModelDeprecated" datatype="html">
+        <source>Deprecated</source>
+        </trans-unit>
+      <trans-unit id="featureAgentConfig-unavailableModelAlpha" datatype="html">
+        <source>Alpha</source>
+        </trans-unit>
+      <trans-unit id="featureAgentConfig-unavailableModelNotOffered" datatype="html">
+        <source>Not offered</source>
+        </trans-unit>
     </body>
   </file>
 </xliff>

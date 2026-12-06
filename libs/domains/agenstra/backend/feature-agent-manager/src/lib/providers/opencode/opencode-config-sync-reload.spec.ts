@@ -212,6 +212,55 @@ describe('OpenCodeConfigSyncService config reload and MCP authorization', () => 
     expect(clientFactory.reloadInstance).toHaveBeenCalledTimes(1);
   });
 
+  it('reports whitelisted models the reloaded OpenCode does not offer (deprecated ones are dropped)', async () => {
+    fetchSpy.mockImplementation((async (url: string | URL | Request, init?: RequestInit) => {
+      if (new URL(String(url)).pathname === '/config/providers') {
+        opencode.log.push('providers');
+
+        return {
+          ok: true,
+          status: 200,
+          statusText: 'OK',
+          text: async () =>
+            JSON.stringify({
+              providers: [
+                { id: 'opencode', models: { 'deepseek-v4.1-flash-free': { id: 'deepseek-v4.1-flash-free' } } },
+              ],
+            }),
+        } as unknown as Response;
+      }
+
+      return opencode.fetchImpl(url, init);
+    }) as typeof fetch);
+
+    const result = await service.syncEffective(
+      agent.id,
+      {
+        model_allow: ['opencode/deepseek-v4.1-flash-free', 'opencode/glm-5-free'],
+        mcp: { servers: { notion: { type: 'remote', url: 'https://mcp.notion.com/mcp' } } },
+      },
+      {},
+    );
+
+    expect(result).toEqual({ ok: true, unavailableModels: ['opencode/glm-5-free'] });
+    // Checked on the reloaded instance, not the one that still had the previous config.
+    expect(opencode.log).toEqual(['patch', 'disposed', 'providers']);
+  });
+
+  it('does not fail the sync when the offered-models check fails', async () => {
+    fetchSpy.mockImplementation((async (url: string | URL | Request, init?: RequestInit) => {
+      if (new URL(String(url)).pathname === '/config/providers') {
+        return { ok: false, status: 500, statusText: 'boom', text: async () => 'boom' } as unknown as Response;
+      }
+
+      return opencode.fetchImpl(url, init);
+    }) as typeof fetch);
+
+    await expect(service.syncEffective(agent.id, { model_allow: ['opencode/glm-5-free'] }, {})).resolves.toEqual({
+      ok: true,
+    });
+  });
+
   it('runs an authorization call after a config sync of the same agent that is still running', async () => {
     const releasePatch = opencode.holdNextPatch();
     const sync = service.syncEffective(

@@ -1,6 +1,7 @@
+import { isOpencodeModelStatus } from '@forepath/agenstra/shared/util-opencode-providers';
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
 import { OPENCODE_PROVIDERS_MODELS_DEV_URL } from '../constants/opencode-providers.constants';
 import { OpencodeProviderDto, OpencodeProviderModelDto, OpencodeProvidersListDto } from '../dto/opencode-providers.dto';
@@ -72,6 +73,23 @@ export class OpencodeProvidersCatalogService {
     return withModels === 0;
   }
 
+  /**
+   * True when models exist but none carries a models.dev `status`: the catalog was stored before statuses were kept
+   * (models.dev always lists some deprecated / alpha / beta models), so it needs one refresh to show them.
+   */
+  async hasNoModelStatus(): Promise<boolean> {
+    const rows = (await this.providersRepository.query(
+      `SELECT
+         EXISTS (SELECT 1 FROM opencode_providers p, jsonb_array_elements(p.models) m) AS "hasModels",
+         EXISTS (
+           SELECT 1 FROM opencode_providers p, jsonb_array_elements(p.models) m WHERE m ? 'status'
+         ) AS "hasStatus"`,
+    )) as Array<{ hasModels: boolean; hasStatus: boolean }>;
+    const row = rows[0];
+
+    return !!row?.hasModels && !row.hasStatus;
+  }
+
   async listProviders(params: OpencodeProvidersListParams): Promise<OpencodeProvidersListDto> {
     const { limit, offset } = params;
     const sanitized = sanitizeListSearch(params.search);
@@ -124,6 +142,19 @@ export class OpencodeProvidersCatalogService {
       limit,
       offset,
     };
+  }
+
+  /** Catalog entries for `ids` (unknown ids are skipped). */
+  async findProvidersByIds(ids: readonly string[]): Promise<OpencodeProviderDto[]> {
+    const unique = [...new Set(ids.map((id) => id.trim()).filter((id) => id.length > 0))];
+
+    if (unique.length === 0) {
+      return [];
+    }
+
+    const rows = await this.providersRepository.find({ where: { id: In(unique) } });
+
+    return rows.map((row) => this.toDto(row));
   }
 
   async getProviderOrThrow(id: string): Promise<OpencodeProviderDto> {
@@ -262,10 +293,15 @@ export class OpencodeProvidersCatalogService {
         typeof (value as { name?: unknown }).name === 'string'
           ? String((value as { name: string }).name).trim()
           : modelId;
+      const status =
+        value && typeof value === 'object' && !Array.isArray(value)
+          ? (value as { status?: unknown }).status
+          : undefined;
 
       models.push({
         id: modelId,
         name: modelName || modelId,
+        ...(isOpencodeModelStatus(status) ? { status } : {}),
       });
     }
 
@@ -315,8 +351,9 @@ export class OpencodeProvidersCatalogService {
         typeof (item as { name?: unknown }).name === 'string' && (item as { name: string }).name.trim()
           ? (item as { name: string }).name.trim()
           : id;
+      const status = (item as { status?: unknown }).status;
 
-      models.push({ id, name });
+      models.push({ id, name, ...(isOpencodeModelStatus(status) ? { status } : {}) });
     }
 
     return models;

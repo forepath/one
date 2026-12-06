@@ -1,4 +1,68 @@
-import type { OpencodeBuiltinProvider, OpencodeBuiltinProviderModel } from './types';
+import type {
+  OpencodeBuiltinModelStatus,
+  OpencodeBuiltinProvider,
+  OpencodeBuiltinProviderModel,
+  OpencodeUnavailableModelReason,
+  OpencodeUnavailableModelRef,
+} from './types';
+
+const MODEL_STATUSES: readonly OpencodeBuiltinModelStatus[] = ['alpha', 'beta', 'deprecated'];
+
+/** Narrows a models.dev `status` value; `active` and unknown values mean no status. */
+export function isOpencodeModelStatus(value: unknown): value is OpencodeBuiltinModelStatus {
+  return typeof value === 'string' && (MODEL_STATUSES as readonly string[]).includes(value);
+}
+
+/**
+ * Why OpenCode will not offer `model`, or `null` when it will. OpenCode drops `deprecated` models before it applies
+ * a provider whitelist, and `alpha` models unless experimental models are enabled (Agenstra workers do not enable
+ * them).
+ */
+export function modelUnavailableReason(
+  model: Pick<OpencodeBuiltinProviderModel, 'status'>,
+): OpencodeUnavailableModelReason | null {
+  if (model.status === 'deprecated' || model.status === 'alpha') {
+    return model.status;
+  }
+
+  return null;
+}
+
+/**
+ * Configured `provider/model` refs that OpenCode will not offer according to the catalog. Refs whose provider or
+ * model is not in `catalog` are not reported (custom models). Order follows `refs`, duplicates removed.
+ */
+export function unavailableModelRefs(
+  catalog: readonly OpencodeBuiltinProvider[],
+  refs: readonly string[],
+): OpencodeUnavailableModelRef[] {
+  const out: OpencodeUnavailableModelRef[] = [];
+  const seen = new Set<string>();
+
+  for (const raw of refs) {
+    const parsed = parseProviderModelRef(raw);
+
+    if (!parsed) {
+      continue;
+    }
+
+    const ref = formatProviderModelRef(parsed.providerId, parsed.modelId);
+
+    if (seen.has(ref)) {
+      continue;
+    }
+
+    const model = getBuiltinProvider(catalog, parsed.providerId)?.models?.find((item) => item.id === parsed.modelId);
+    const reason = model ? modelUnavailableReason(model) : null;
+
+    if (reason) {
+      seen.add(ref);
+      out.push({ ref, reason });
+    }
+  }
+
+  return out;
+}
 
 /**
  * Looks up a provider by id (case-sensitive) within `catalog`.
@@ -180,12 +244,14 @@ export function providersForKnownModelPicker(
 }
 
 /**
- * Models for `providerId` that are not already present in `existingRefs`.
+ * Models for `providerId` that are not already present in `existingRefs`. With `offeredOnly`, models OpenCode will
+ * not offer (see {@link modelUnavailableReason}) are left out too.
  */
 export function unusedBuiltinModelsForProvider(
   catalog: readonly OpencodeBuiltinProvider[],
   providerId: string,
   existingRefs: string[],
+  options: { offeredOnly?: boolean } = {},
 ): OpencodeBuiltinProviderModel[] {
   const provider = getBuiltinProvider(catalog, providerId);
 
@@ -195,5 +261,9 @@ export function unusedBuiltinModelsForProvider(
 
   const used = new Set(existingRefs.map((ref) => ref.trim()).filter((ref) => ref.length > 0));
 
-  return provider.models.filter((model) => !used.has(formatProviderModelRef(provider.id, model.id)));
+  return provider.models.filter(
+    (model) =>
+      !used.has(formatProviderModelRef(provider.id, model.id)) &&
+      (!options.offeredOnly || modelUnavailableReason(model) === null),
+  );
 }

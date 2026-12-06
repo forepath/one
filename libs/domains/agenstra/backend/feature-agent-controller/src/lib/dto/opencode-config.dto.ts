@@ -54,6 +54,18 @@ export class OpencodeConfigSyncSummaryDto {
   appliedRevision?: string | null;
   lastError?: string | null;
   lastSyncedAt?: Date | null;
+  /**
+   * Whitelisted `provider/model` refs the worker's OpenCode did not offer after the last successful sync
+   * (e.g. deprecated models, or a provider without credentials). Empty / absent when everything is offered.
+   */
+  unavailableModels?: string[] | null;
+}
+
+/** A `model_allow` entry OpenCode will not offer (models.dev status), so it never shows up in the model list. */
+export class OpencodeUnavailableModelDto {
+  /** `providerId/modelId` as configured. */
+  ref!: string;
+  reason!: 'deprecated' | 'alpha';
 }
 
 export class OpencodeConfigResponseDto {
@@ -87,6 +99,11 @@ export class OpencodeConfigResponseDto {
   platformPolicy?: EffectivePlatformSecurityPolicy;
   /** Egress guard status of the environment (agent GET/PUT only). */
   egress?: AgentEgressStatusDto;
+  /**
+   * Effective `model_allow` entries OpenCode will not offer according to the models.dev catalog (deprecated, or
+   * alpha without experimental models). Saving still succeeds; this is a warning.
+   */
+  unavailableModels?: OpencodeUnavailableModelDto[];
   updatedAt?: Date;
 }
 

@@ -15612,6 +15612,31 @@ components:
               type: string
               format: date-time
               nullable: true
+            unavailableModels:
+              type: array
+              nullable: true
+              items:
+                type: string
+              description: >
+                Whitelisted provider/model refs the worker's OpenCode did not offer after the
+                last successful sync (e.g. models deprecated in the models.dev catalog, or a
+                provider OpenCode cannot use). Null when every whitelisted model is offered.
+        unavailableModels:
+          type: array
+          description: >
+            Effective model_allow entries OpenCode will not offer according to the models.dev
+            catalog: deprecated models are always dropped, alpha models unless experimental
+            models are enabled. Saving still succeeds; this is a warning for the editor.
+          items:
+            type: object
+            required: [ref, reason]
+            properties:
+              ref:
+                type: string
+                description: provider/model as configured
+              reason:
+                type: string
+                enum: [deprecated, alpha]
     OpencodeProviderDto:
       type: object
       required: [id, name, env, models]
@@ -15634,6 +15659,12 @@ components:
                 type: string
               name:
                 type: string
+              status:
+                type: string
+                enum: [alpha, beta, deprecated]
+                description: >
+                  models.dev release status; absent means active. OpenCode never offers
+                  deprecated models and offers alpha models only with experimental models enabled.
         npm:
           type: string
         api:
