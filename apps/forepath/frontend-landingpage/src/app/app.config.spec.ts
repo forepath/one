@@ -22,7 +22,7 @@ jest.mock('@forepath/forepath/frontend/feature-landingpage', () => ({ forepathRo
 describe('appConfig (forepath landing page)', () => {
   const landingApi = 'http://localhost:3200/api';
   const tenantId = 'tenant-under-test';
-  // A tenant in the runtime environment must still not be sent: forepath has no tenant interceptor.
+  // The runtime environment of the landing page (loaded by main.ts) carries the billing API and tenant.
   const testEnvironment = { ...environment, landing: { tenantId, urls: { restApi: landingApi } } };
 
   beforeEach(() => {
@@ -54,14 +54,23 @@ describe('appConfig (forepath landing page)', () => {
     expect(TestBed.inject(ViewportScroller)).toBeInstanceOf(ViewportScrollerOffset);
   });
 
-  // The forepath site has no billing tenant: its HTTP client runs without the tenant interceptor.
-  it('sends no tenant header', () => {
-    TestBed.inject(HttpClient).get(`${landingApi}/public/plans`).subscribe();
+  // The currency switch loads the exchange rates from the billing API, which needs the tenant.
+  it('sends the tenant to the billing API', () => {
+    TestBed.inject(HttpClient).get(`${landingApi}/public/exchange-rates`).subscribe();
 
-    const req = TestBed.inject(HttpTestingController).expectOne(`${landingApi}/public/plans`);
+    const req = TestBed.inject(HttpTestingController).expectOne(`${landingApi}/public/exchange-rates`);
+
+    expect(req.request.headers.get('X-Tenant')).toBe(tenantId);
+    req.flush({});
+  });
+
+  it('does not send the tenant to other hosts', () => {
+    TestBed.inject(HttpClient).get('https://example.com/data').subscribe();
+
+    const req = TestBed.inject(HttpTestingController).expectOne('https://example.com/data');
 
     expect(req.request.headers.has('X-Tenant')).toBe(false);
-    req.flush([]);
+    req.flush({});
   });
 
   it('shows the cookie consent banner for the product domain', () => {
