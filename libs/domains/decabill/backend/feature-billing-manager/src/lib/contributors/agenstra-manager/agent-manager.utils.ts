@@ -13,6 +13,7 @@ import {
 } from '../../utils/cloud-init/postgres-compose.utils';
 import { buildSshdHardeningScript } from '../../utils/cloud-init/ssh-hardening.utils';
 import {
+  assertManagerOidcConfig,
   buildOidcEnvLines,
   type ManagerAuthenticationMethod,
   type ProvisionedOidcConfig,
@@ -109,6 +110,8 @@ export function buildAgentManagerCloudInitConfigFromRequest(
   const oidc = readProvisionedOidcConfig(effectiveConfig.oidc);
   const git = effectiveConfig.git as Record<string, unknown> | undefined;
   const authMethod = resolveManagerAuthenticationMethod(effectiveConfig.authenticationMethod);
+
+  assertManagerOidcConfig(authMethod, oidc);
 
   return {
     ssh: {

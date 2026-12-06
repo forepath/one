@@ -137,3 +137,64 @@ describe('SubscriptionOrderPreparationService.prepareForUser plan activity', () 
     ).rejects.toThrow(/Addons are not supported/);
   });
 });
+
+describe('SubscriptionOrderPreparationService.prepareForUser identity provider settings', () => {
+  const customerProfilesService = {
+    getByUserId: jest.fn().mockResolvedValue({ id: 'profile-1' }),
+    isProfileComplete: jest.fn().mockReturnValue(true),
+  };
+  const servicePlansRepository = { findByIdOrThrow: jest.fn() };
+  const serviceTypesRepository = { findByIdOrThrow: jest.fn().mockResolvedValue({ id: 'st-1' }) };
+  const addonService = { resolveOrderAddonSelection: jest.fn().mockResolvedValue({ compatible: [] }) };
+  const providerCatalogDispatchService = { requiresProvisioning: jest.fn().mockReturnValue(false) };
+  const providerRegistry = { getProvider: jest.fn().mockReturnValue(undefined) };
+  const saml = { idpSsoUrl: 'https://idp.example.com/sso', idpCert: 'QUJD' };
+
+  function service() {
+    return new SubscriptionOrderPreparationService(
+      customerProfilesService as never,
+      servicePlansRepository as never,
+      serviceTypesRepository as never,
+      addonService as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      providerCatalogDispatchService as never,
+      providerRegistry as never,
+    );
+  }
+
+  function orderPlan(providerConfigDefaults: Record<string, unknown>) {
+    servicePlansRepository.findByIdOrThrow.mockResolvedValue({
+      id: 'plan-1',
+      isActive: true,
+      serviceTypeId: 'st-1',
+      providerConfigDefaults,
+    });
+  }
+
+  it('rejects a SAML console stack without the IdP entity id before the order is placed', async () => {
+    orderPlan({ service: 'agenstra-controller' });
+
+    await expect(
+      service().prepareForUser('user-1', {
+        planId: 'plan-1',
+        requestedConfig: { authenticationMethod: 'saml', saml },
+      } as never),
+    ).rejects.toThrow(/saml.idpIssuer/);
+  });
+
+  it('rejects an OIDC manager stack without client id or audience', async () => {
+    orderPlan({ service: 'agenstra-manager' });
+
+    await expect(
+      service().prepareForUser('user-1', {
+        planId: 'plan-1',
+        requestedConfig: { authenticationMethod: 'oidc', oidc: { issuer: 'https://idp.example.com' } },
+      } as never),
+    ).rejects.toThrow(/oidc.audience/);
+  });
+});

@@ -1,6 +1,7 @@
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 
+import { assertProvisionedAuthenticationConfig } from '../../contributors/shared/external-auth-config.utils';
 import type { CreateSubscriptionDto } from '../../dto/create-subscription.dto';
 import type { AddonEntity } from '../../entities/addon.entity';
 import { BillingIntervalType, type ServicePlanEntity } from '../../entities/service-plan.entity';
@@ -418,6 +419,9 @@ export class SubscriptionOrderPreparationService {
     ) {
       effectiveConfig.authenticationMethod = 'api-key';
     }
+
+    // Reject identity provider settings the provisioned stack could not start with (before anything is charged).
+    assertProvisionedAuthenticationConfig(service, effectiveConfig);
 
     if (service === 'custom') {
       const cloudInitConfigId = effectiveConfig.cloudInitConfigId as string | undefined;

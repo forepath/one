@@ -640,6 +640,16 @@ describe('cloud-init.utils', () => {
       expect(script).toContain('"config":{"type":"saml"}');
     });
 
+    it('rejects SAML without the IdP entity id (the backend would not start in production)', () => {
+      expect(() =>
+        buildCloudInitConfigFromRequest(
+          { authenticationMethod: 'saml', saml: { idpSsoUrl: 'https://idp.example.com/sso', idpCert: 'QUJD' } },
+          'host1',
+          'example.com',
+        ),
+      ).toThrow(/saml.idpIssuer/);
+    });
+
     it('rejects the removed keycloak method instead of provisioning a password console', () => {
       expect(() =>
         buildCloudInitConfigFromRequest(

@@ -6601,7 +6601,7 @@
         <source>IdP signing certificate (PEM)</source>
         </trans-unit>
       <trans-unit id="featureSubscriptions-samlIdpIssuerLabel" datatype="html">
-        <source>IdP entity ID (optional)</source>
+        <source>IdP entity ID</source>
         </trans-unit>
       <trans-unit id="featureSubscriptions-samlSpEntityIdLabel" datatype="html">
         <source>SP entity ID (optional)</source>
@@ -18788,6 +18788,9 @@
         </trans-unit>
       <trans-unit id="webhookEvent-search-document-sync_failed-description" datatype="html">
         <source>A record could not be added to, updated in or removed from the search index.</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-oidcAudienceHint" datatype="html">
+        <source>Required unless a separate console client ID is set (agent manager: unless the client ID is set).</source>
         </trans-unit>
     </body>
   </file>
