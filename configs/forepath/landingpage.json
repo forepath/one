@@ -9,7 +9,9 @@
     }
   },
   "landing": {
+    "tenantId": "forepath",
     "urls": {
+      "restApi": "https://backend.forepath.io/api",
       "portal": "https://portal.forepath.io"
     }
   },

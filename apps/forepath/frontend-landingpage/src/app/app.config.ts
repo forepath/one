@@ -1,8 +1,9 @@
 import { ViewportScroller } from '@angular/common';
-import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
 import { provideClientHydration, withEventReplay, withNoIncrementalHydration } from '@angular/platform-browser';
 import { provideRouter, withInMemoryScrolling, withRouterConfig } from '@angular/router';
+import { getBillingTenantInterceptor } from '@forepath/decabill/frontend/data-access-billing-console/interceptors';
 import { environment, provideLocale } from '@forepath/forepath/frontend/util-configuration';
 import { createCookieConsentConfig } from '@forepath/shared/frontend/util-cookie-consent';
 import { provideStore } from '@ngrx/store';
@@ -35,7 +36,7 @@ export const appConfig: ApplicationConfig = {
       withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled' }),
     ),
     { provide: ViewportScroller, useClass: ViewportScrollerOffset },
-    provideHttpClient(withFetch()),
+    provideHttpClient(withFetch(), withInterceptors([getBillingTenantInterceptor()])),
     provideNgcCookieConsent(createCookieConsentConfig(environment)),
     provideLocale(),
   ],
