@@ -1,4 +1,4 @@
-import { closeSync, existsSync, fstatSync, openSync, readdirSync, readFileSync, statSync } from 'fs';
+import { closeSync, existsSync, fstatSync, openSync, readFileSync, statSync } from 'fs';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -7,12 +7,14 @@ import {
   createMemoryStaticMiddleware,
   createPlainTextErrorHandler,
   createSecurityHeadersMiddleware,
+  discoverLocalesFromDirectory,
   getCachedStaticFile,
   getStaticCacheControlHeader,
   isHtmlStaticPath,
   isStaticMemoryCacheEnabled,
   registerOtelMetrics,
   registerRuntimeConfigEndpoint,
+  resolveLocaleFromRequest,
   resolveRequestPathWithinRoot,
   sendCachedStaticFile,
   sendIndexHtmlWithRuntimeConfig,
@@ -77,71 +79,15 @@ function getBaseDistPath(): string {
 const baseDistPath = getBaseDistPath();
 // Default locale - read from environment variable, fallback to 'en'
 const DEFAULT_LOCALE = process.env['DEFAULT_LOCALE'] || 'en';
+// Available locales - the locale folders of the build output (same discovery as the docs/landing servers)
+const AVAILABLE_LOCALES = discoverLocalesFromDirectory(baseDistPath, { defaultLocale: DEFAULT_LOCALE });
 
 /**
- * Dynamically reads available locales from the build output directory
- * Returns an array of locale codes found in the browser directory
- */
-function getAvailableLocales(): string[] {
-  if (!existsSync(baseDistPath)) {
-    console.warn(`Build directory not found: ${baseDistPath}`);
-
-    return [DEFAULT_LOCALE];
-  }
-
-  try {
-    const entries = readdirSync(baseDistPath);
-    const locales = entries.filter((entry) => {
-      const entryPath = join(baseDistPath, entry);
-
-      // Only include directories (not files) as potential locales
-      return statSync(entryPath).isDirectory();
-    });
-
-    if (locales.length === 0) {
-      console.warn(`No locale directories found in ${baseDistPath}, using default locale`);
-
-      return [DEFAULT_LOCALE];
-    }
-
-    console.log(`Found ${locales.length} locale(s): ${locales.join(', ')}`);
-
-    return locales;
-  } catch (error) {
-    console.error(`Error reading locales from ${baseDistPath}:`, error);
-
-    return [DEFAULT_LOCALE];
-  }
-}
-
-// Available locales - dynamically read from build output
-const AVAILABLE_LOCALES = getAvailableLocales();
-
-/**
- * Determines the locale from the request
- * Checks URL path first (e.g., /en/..., /de/...), then Accept-Language header, then defaults to DEFAULT_LOCALE
+ * Determines the locale from the request (shared with the docs/landing servers):
+ * URL path first (e.g., /en/..., /de/...), then the preferred Accept-Language match, then DEFAULT_LOCALE
  */
 function getLocaleFromRequest(req: express.Request): string {
-  // Check URL path for locale prefix (e.g., /en/..., /de/...); req.path never depends on the Host header.
-  const pathSegments = req.path.split('/').filter(Boolean);
-
-  if (pathSegments.length > 0 && AVAILABLE_LOCALES.includes(pathSegments[0])) {
-    return pathSegments[0];
-  }
-
-  // Check Accept-Language header
-  const acceptLanguage = req.headers['accept-language'];
-
-  if (acceptLanguage) {
-    for (const locale of AVAILABLE_LOCALES) {
-      if (acceptLanguage.includes(locale)) {
-        return locale;
-      }
-    }
-  }
-
-  // Default to configured default locale
-  return DEFAULT_LOCALE;
+  return resolveLocaleFromRequest(req, AVAILABLE_LOCALES, DEFAULT_LOCALE);
 }
 
 function getLocaleFromPath(req: express.Request): string | undefined {

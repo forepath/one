@@ -2,7 +2,6 @@
 // `@forepath/shared/frontend/util-express-server/delegating-server` (no Angular SSR).
 export {
   createDelegatingServer,
-  resolveLocaleFromRequest,
   resolveLocalizedStaticFilePath,
   startDelegatingServerFromImportMetaUrl,
   type CreateDelegatingServerOptions,
@@ -10,6 +9,12 @@ export {
   type LocaleExpressHandler,
 } from './lib/create-delegating-server';
 export { resolveLocalizedBrowserDistFolder, stripLocalePrefixFromPath } from './lib/localized-browser-dist';
+export {
+  discoverLocalesFromDirectory,
+  matchAcceptLanguage,
+  resolveLocaleFromRequest,
+  type DiscoverLocalesOptions,
+} from './lib/locales';
 export {
   CLOUDFLARE_TURNSTILE_CSP_SOURCES,
   GOOGLE_TAG_MANAGER_CSP_SOURCES,

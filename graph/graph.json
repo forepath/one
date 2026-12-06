@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-06T12:02:16.888Z",
+  "generatedAt": "2026-12-06T17:26:49.631Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -48440,6 +48440,11 @@
     },
     {
       "from": "project:forepath-frontend-landingpage",
+      "to": "project:decabill-frontend-data-access-billing-console",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:forepath-frontend-landingpage",
       "to": "project:forepath-frontend-feature-landingpage",
       "type": "depends_on"
     },
@@ -50651,6 +50656,11 @@
     {
       "from": "project:forepath-frontend-landingpage",
       "to": "package:sass",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:forepath-frontend-landingpage",
+      "to": "package:socket.io-client",
       "type": "depends_on"
     },
     {

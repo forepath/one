@@ -57,6 +57,18 @@ describe('FpcLanguageSwitcherComponent', () => {
     expect(trigger.getAttribute('aria-label')).toBe('Language');
   });
 
+  it('locale options with href open as real links (landing footer full-page switch)', () => {
+    const { fixture, trigger } = render({ appearance: 'footer', locales, locale: 'de', ariaLabel: 'Language' });
+
+    trigger.click();
+    fixture.detectChanges();
+
+    const rows = Array.from(fixture.nativeElement.querySelectorAll('[role="menuitem"]')) as HTMLAnchorElement[];
+
+    expect(rows.map((row) => row.getAttribute('href'))).toEqual(['/en/', '/de/']);
+    expect(rows[1].getAttribute('aria-current')).toBe('true');
+  });
+
   it('default appearance keeps the upper-case code and the plain aria label', () => {
     const { trigger } = render({ locales, locale: 'de', ariaLabel: 'Select language' });
 
