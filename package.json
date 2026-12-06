@@ -231,9 +231,9 @@
     "zone.js": "0.16.3"
   },
   "overrides": {
-    "cross-spawn": "7.1.0",
+    "cross-spawn": "7.1.2",
     "username": {
-      "cross-spawn": "6.0.7"
+      "cross-spawn": "6.0.10"
     },
     "dockerode": {
       "protobufjs": "7.6.6"
