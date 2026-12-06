@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [6.0.2](https://github.com/forepath/one/compare/v6.0.1...v6.0.2) (2026-12-06)
+
+
+### Bug Fixes
+
+* **shared:** language switching logic ([#800](https://github.com/forepath/one/issues/800)) ([ab3a1ad](https://github.com/forepath/one/commit/ab3a1ad25b1766ac2e212a6d1e11271ff993d365))
+
 ## [6.0.1](https://github.com/forepath/one/compare/v6.0.0...v6.0.1) (2026-12-06)
 
 
