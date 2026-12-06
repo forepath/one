@@ -2,6 +2,113 @@
 
 All notable changes to this project will be documented in this file.
 
+## [6.0.0](https://github.com/forepath/one/compare/v5.8.2...v6.0.0) (2026-12-06)
+
+
+### ⚠ BREAKING CHANGES
+
+* **shared:** images default to NODE_ENV=production (an unset NODE_ENV
+counts as production); JWT_SECRET must be at least 32 characters; app
+JWTs carry and require iss/aud, so users sign in once after the upgrade;
+Bull Board needs username and password; OIDC needs an audience, SAML
+needs SAML_IDP_ISSUER and mTLS needs MTLS_ASSERTION_AUDIENCE in production;
+the agent manager needs AGENT_CONTEXT_TOKEN_SECRET for the context MCP;
+browser clients must call the auth routes with credentials and the API
+must list console origins in CORS_ORIGIN.
+
+* fix(shared): resolve CodeQL code scanning findings
+
+Fixes and hardening for the first CodeQL (security-extended) scan; the
+remaining alerts were reviewed and dismissed as false positives or
+won't-fix on GitHub.
+
+- Use crypto.randomInt for generated agent passwords and workspace API
+  keys (modulo bias)
+- Reject __proto__ / constructor / prototype path segments and keys in
+  the agent config editor, customer / supplier custom data, deployment
+  inputs and OpenAI metadata; null-prototype cookie map
+- Replace polynomial regexes on request paths, Origin headers, prompts,
+  serial number ranges and PEM bundles with linear code
+- Decode &amp; last in docs, Mermaid and Confluence entity decoding and
+  escape Confluence link / macro labels re-emitted as HTML
+- Reject array query parameters on the accounting journal routes and the
+  agent manager diff route
+- Only POSIX names for container env from provider / MCP settings
+- OpenAI SSE stream: fixed content type and nosniff
+- crypto.randomUUID for VNC and terminal session ids
+- Descriptor-based static file reads, wx-flag plugin manifest writes
+- Escaping fixes in PR report tooling; graph dev server survives
+  malformed URLs
+
+* fix(shared): clear container image scan gate and remaining CodeQL alerts
+
+Container images (Trivy HIGH gate):
+- Bump the bundled npm CLI to 11.21.3 in all images (fixed brace-expansion,
+  ip-address, undici)
+- apk upgrade in the alpine based server and egress guard images
+  (busybox, openssl)
+- Scoped, expiring .trivyignore entries for the tar 7.5.x bundled inside
+  the npm CLI (fixes only in tar 7.5.24 / 8.x, not bundled by any npm yet)
+- Monaco asset staging also refreshes when nested dependencies change, so
+  stale copies (e.g. an old dompurify) never end up in the build output
+
+CodeQL:
+- Collect client-chosen keys in a Map and build objects with
+  Object.fromEntries (cookies, secrets patch, deployment inputs, OpenAI
+  metadata, MCP config patch)
+- Inline __proto__ / constructor / prototype guards in the agent config
+  editor path setters
+
+* feat(shared): readable webhook event names, signing secret rotation UI and auth guard reload fix
+
+- Webhook events get localized names and descriptions (en/de) for all 334
+  catalog types: shared (users, application updates, action center
+  silences, search), Agenstra and Decabill. The event picker shows name,
+  description and raw type with the same spacing as the PAT scope list;
+  deliveries and test results show the name.
+- Webhook endpoints can rotate their signing secret from the row context
+  menu with a selectable overlap window and a one-time secret reveal.
+- PAT create and edit dialogs use the OTP input for the verification code.
+- Admin, admin-only, role-home and billing-admin guards wait for the
+  session check to complete, so a hard reload no longer redirects every
+  page to the role's overview.
+
+* chore(shared): bump cross-spawn to 7.1.2 and 6.0.10
+
+Root dependency and override, agent controller and agent manager
+manifests move to cross-spawn 7.1.2; the username override moves to
+6.0.10. Both releases are past the npm min-release-age cooldown.
+
+* chore(shared): accept CVE-2026-140229 in npm's bundled tar
+
+The container image scan gate failed on CVE-2026-140229 in the tar 7.5.22
+that npm 11.21.3 bundles (usr/local/lib/node_modules/npm/node_modules/tar).
+The fix exists only in tar 8.0.0, which no npm release bundles yet (npm
+12.2.3 also pins tar ^7.5.22). Scoped to the npm-bundled tar path with the
+same justification and review date as the other tar entries.
+* **shared:** Personal access token scopes, webhook payloads, webhook delivery
+and OpenTelemetry labels changed
+
+### Features
+
+* **decabill:** cost centers and multi-currency support ([#790](https://github.com/forepath/one/issues/790)) ([56cf43e](https://github.com/forepath/one/commit/56cf43eecd4c2c946fbbdf6437544097df313da3))
+* **decabill:** dunning and collection handover ([#787](https://github.com/forepath/one/issues/787)) ([19cbe0b](https://github.com/forepath/one/commit/19cbe0bee4d0c6006de6675b87e4b2abdf2e1491))
+* **decabill:** vehicle management ([#791](https://github.com/forepath/one/issues/791)) ([ef98985](https://github.com/forepath/one/commit/ef98985d86e2ed468c23efde75008b285d393f63))
+
+
+### Bug Fixes
+
+* **agenstra:** flag whitelisted models OpenCode does not offer ([#795](https://github.com/forepath/one/issues/795)) ([85c38fc](https://github.com/forepath/one/commit/85c38fca3ee11fd7e8eb4430d7f9d4e7ab701774))
+* **decabill:** service deployment requirments ([#798](https://github.com/forepath/one/issues/798)) ([c3dc7e6](https://github.com/forepath/one/commit/c3dc7e61ca1feb4f13d168fd61db4f796f9d3aff))
+* **shared:** complete events and scopes ([#792](https://github.com/forepath/one/issues/792)) ([445b1e9](https://github.com/forepath/one/commit/445b1e9963805f9bb8cac239c7340c9c1aba975f))
+* **shared:** harden sessions, CSRF, access control and supply chain ([#793](https://github.com/forepath/one/issues/793)) ([760c8be](https://github.com/forepath/one/commit/760c8beb5ea1b80930231ea417de0f2dc0d129aa))
+
+
+### Chores
+
+* **shared:** bump mcp server implementations to v2 ([#788](https://github.com/forepath/one/issues/788)) ([8902fa0](https://github.com/forepath/one/commit/8902fa0d3f8a6279c2836cff4b2609c7bc1ede4f))
+* **shared:** updated supported versions list ([#797](https://github.com/forepath/one/issues/797)) ([ba67c8c](https://github.com/forepath/one/commit/ba67c8cfa3dd14ae3064bc0a996a87ea177f0476))
+
 ## [5.8.2](https://github.com/forepath/one/compare/v5.8.1...v5.8.2) (2026-12-01)
 
 
