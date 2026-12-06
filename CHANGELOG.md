@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [6.0.1](https://github.com/forepath/one/compare/v6.0.0...v6.0.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **forepath:** landingpage restapi config ([#799](https://github.com/forepath/one/issues/799)) ([ee181c9](https://github.com/forepath/one/commit/ee181c975f99684f7d64616040cc5df372a8e729))
+
 ## [6.0.0](https://github.com/forepath/one/compare/v5.8.2...v6.0.0) (2026-12-06)
 
 
