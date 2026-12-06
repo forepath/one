@@ -63,11 +63,14 @@ const TYPE_SCOPES: Readonly<Record<string, string>> = {
   'decabill.collection.failed': 'collection:admin',
   'decabill.collection.settled': 'collection:admin',
   'decabill.suppliers.incomplete': 'supplier_profile:admin',
+  // The only setup item not fixed on the settings page
+  'decabill.setup.first_customer': 'customer_profile:admin',
   'platform.webhooks.failing': 'webhooks:admin',
   'platform.updates.available': 'updates:admin',
 };
 const CATEGORY_SCOPES: Readonly<Record<string, string>> = {
-  setup: 'billing:admin',
+  // Issuer, accounting and DATEV setup items are fixed on the admin-only settings page
+  setup: 'settings:admin',
   receivables: 'invoices:admin',
   offers: 'offers:admin',
   payables: 'supplier_invoices:admin',

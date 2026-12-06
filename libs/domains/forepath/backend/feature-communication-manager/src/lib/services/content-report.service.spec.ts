@@ -1,3 +1,7 @@
+const incrementCounter = jest.fn();
+
+jest.mock('@forepath/shared/backend/util-otel/metrics', () => ({ incrementCounter }));
+
 import { BadGatewayException, BadRequestException } from '@nestjs/common';
 
 import { CreateContentReportDto } from '../dto/create-content-report.dto';
@@ -55,6 +59,7 @@ describe('ContentReportService', () => {
   let service: ContentReportService;
 
   beforeEach(() => {
+    incrementCounter.mockClear();
     chatwootApiService = {
       isConfigured: jest.fn().mockReturnValue(true),
       getInboxId: jest.fn().mockReturnValue(7),
@@ -81,6 +86,22 @@ describe('ContentReportService', () => {
     expect(chatwootApiService.createConversation).toHaveBeenCalled();
     expect(chatwootApiService.createMessage).not.toHaveBeenCalled();
     expect(result).toEqual({ accepted: true, referenceId: '123' });
+    expect(incrementCounter).toHaveBeenCalledWith('forepath.communication', 'communication.content_reports', {
+      outcome: 'success',
+      report_type: 'dsa',
+      has_attachment: 'false',
+    });
+  });
+
+  it('labels content report outcomes with report type and attachment flag only', async () => {
+    chatwootApiService.isConfigured.mockReturnValue(false);
+
+    await expect(service.submitContentReport(tcoDto, validPdf)).rejects.toBeInstanceOf(BadGatewayException);
+    expect(incrementCounter).toHaveBeenCalledWith('forepath.communication', 'communication.content_reports', {
+      outcome: 'not_configured',
+      report_type: 'tco',
+      has_attachment: 'true',
+    });
   });
 
   it('rejects DSA notices that include a PDF', async () => {

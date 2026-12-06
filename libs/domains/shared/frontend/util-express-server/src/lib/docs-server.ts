@@ -16,10 +16,12 @@ export function createDocsServer(
   apexDomains: readonly string[],
   bootstrap: DocsServerBootstrap,
   serverDistFolder: string = dirname(fileURLToPath(import.meta.url)),
+  options: { otelApplicationId?: string } = {},
 ): DocsServerHandle {
   return createSsrExpressApp({
     apexDomains,
     bootstrap,
     serverDistFolder,
+    otelApplicationId: options.otelApplicationId,
   });
 }

@@ -12,10 +12,12 @@ import {
 import type { PromotionRedemptionResponseDto, PromotionValidationResponseDto } from '../dto/promotion.dto';
 import type { PromotionRedemptionEntity } from '../entities/promotion-redemption.entity';
 import type { PromotionEntity } from '../entities/promotion.entity';
+import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { PromotionRedemptionsRepository } from '../repositories/promotion-redemptions.repository';
 import { PromotionsRepository } from '../repositories/promotions.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
+import { recordPromotionRedeemed } from '../utils/billing-metrics.utils';
 import {
   buildActivePromotionDisplay,
   buildAdvantageAmounts,
@@ -47,6 +49,7 @@ export class PromotionRedemptionService {
     private readonly auditLog: BillingAuditLogService,
     @Optional() private readonly currencyPricing?: CurrencyPricingService,
     @Optional() private readonly customerCurrency?: CustomerCurrencyService,
+    @Optional() private readonly notifications?: BillingNotificationPublisher,
   ) {}
 
   /**
@@ -122,8 +125,7 @@ export class PromotionRedemptionService {
   ): Promise<PromotionRedemptionResponseDto> {
     const normalized = normalizePromotionCode(code);
     const promotion = await this.promotionValidationService.resolvePromotion(normalized);
-
-    return await this.dataSource.transaction(async (manager) => {
+    const { response, redeemed } = await this.dataSource.transaction(async (manager) => {
       const locked = await this.promotionsRepository.findByIdForUpdate(promotion.id, manager);
 
       if (!locked) {
@@ -192,8 +194,17 @@ export class PromotionRedemptionService {
 
       redemption.promotion = locked;
 
-      return await this.mapRedemptionEntity(redemption);
+      return {
+        response: await this.mapRedemptionEntity(redemption),
+        redeemed: { promotionId: locked.id, redemptionId: redemption.id, code: locked.code, currency },
+      };
     });
+
+    // After the commit: the redemption is visible to webhook consumers that read it back.
+    this.notifications?.publishPromotionRedemptionCreated({ ...redeemed, subscriptionId, userId });
+    recordPromotionRedeemed();
+
+    return response;
   }
 
   async listForUser(userId: string, limit: number, offset: number, search?: string) {

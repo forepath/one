@@ -5430,6 +5430,330 @@
       <trans-unit id="featureAppAuthorize-levelWrite" datatype="html">
         <source>Read and write</source>
         </trans-unit>
+      <trans-unit id="identityPatScope-clients-label" datatype="html">
+        <source>Workspaces</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-clients-description" datatype="html">
+        <source>Workspaces, members, provisioning and their OpenCode configuration</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-agents-label" datatype="html">
+        <source>Agents</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-agents-description" datatype="html">
+        <source>Agents, models, replies to questions, autonomy and lifecycle</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-agent_files-label" datatype="html">
+        <source>Agent files</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-agent_files-description" datatype="html">
+        <source>Workspace files of agents and workspace search</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-agent_environment-label" datatype="html">
+        <source>Agent environment</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-agent_environment-description" datatype="html">
+        <source>Environment variables (secrets) of agents</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-agent_chats-label" datatype="html">
+        <source>Agent chats</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-agent_chats-description" datatype="html">
+        <source>Chat sessions, messages, plans and scheduled tasks</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-agent_vcs-label" datatype="html">
+        <source>Agent version control</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-agent_vcs-description" datatype="html">
+        <source>Version control of agents and automation command checks</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-agent_vnc-label" datatype="html">
+        <source>Agent remote desktop</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-agent_vnc-description" datatype="html">
+        <source>Remote desktop sessions of agents</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-knowledge-label" datatype="html">
+        <source>Knowledge</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-knowledge-description" datatype="html">
+        <source>Knowledge pages and their structure</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-graph-label" datatype="html">
+        <source>Graphs</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-graph-description" datatype="html">
+        <source>Environment, workspace and global graphs (write: rebuild)</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-connections-label" datatype="html">
+        <source>Connections</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-connections-description" datatype="html">
+        <source>Instance-wide context import and deployment connections</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-deployments-label" datatype="html">
+        <source>Deployments</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-deployments-description" datatype="html">
+        <source>Deployment workflows, runs and logs</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-statistics-label" datatype="html">
+        <source>Statistics</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-statistics-description" datatype="html">
+        <source>Usage statistics and the admin overview</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-websocket-clients-label" datatype="html">
+        <source>Live updates: workspaces</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-websocket-clients-description" datatype="html">
+        <source>Workspace socket (events stay limited by the other scopes)</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-websocket-status-label" datatype="html">
+        <source>Live updates: status</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-websocket-status-description" datatype="html">
+        <source>Status socket (events stay limited by the other scopes)</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-websocket-tickets-label" datatype="html">
+        <source>Live updates: tickets</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-websocket-tickets-description" datatype="html">
+        <source>Ticket socket (events stay limited by the other scopes)</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-websocket-pages-label" datatype="html">
+        <source>Live updates: pages</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-websocket-pages-description" datatype="html">
+        <source>Page socket (events stay limited by the other scopes)</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-websocket-vnc-label" datatype="html">
+        <source>Live updates: remote desktop</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-websocket-vnc-description" datatype="html">
+        <source>Remote desktop socket</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-tickets-label" datatype="html">
+        <source>Tickets</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-tickets-description" datatype="html">
+        <source>Tickets, comments and activity</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-attachments-label" datatype="html">
+        <source>Attachments</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-attachments-description" datatype="html">
+        <source>Files attached to tickets and other records</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-action_center-label" datatype="html">
+        <source>Action center</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-action_center-description" datatype="html">
+        <source>To-dos of admins and managers: view, silence and lift silences</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-catalog-label" datatype="html">
+        <source>Catalog</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-catalog-description" datatype="html">
+        <source>Service plans, types, options and prices</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-subscriptions-label" datatype="html">
+        <source>Subscriptions</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-subscriptions-description" datatype="html">
+        <source>Subscriptions, items, servers and containers</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-invoices-label" datatype="html">
+        <source>Invoices</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-invoices-description" datatype="html">
+        <source>Invoices and credit notes, their documents and sending</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-customer_profile-label" datatype="html">
+        <source>Customer profiles</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-customer_profile-description" datatype="html">
+        <source>Customer profiles and auto-billing</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-supplier_profile-label" datatype="html">
+        <source>Supplier profiles</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-supplier_profile-description" datatype="html">
+        <source>Supplier profiles and contracts</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-supplier_invoices-label" datatype="html">
+        <source>Supplier invoices</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-supplier_invoices-description" datatype="html">
+        <source>Supplier (expense) invoices</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-usage-label" datatype="html">
+        <source>Usage</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-usage-description" datatype="html">
+        <source>Usage summaries, meters and meter entries</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-promotions-label" datatype="html">
+        <source>Promotions</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-promotions-description" datatype="html">
+        <source>Promotions and their redemption</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-offers-label" datatype="html">
+        <source>Offers</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-offers-description" datatype="html">
+        <source>Offers, their documents, sending and answers</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-letters-label" datatype="html">
+        <source>Letters</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-letters-description" datatype="html">
+        <source>Physical letters through the postal provider (costs money)</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-dunning-label" datatype="html">
+        <source>Dunning</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-dunning-description" datatype="html">
+        <source>Dunning levels, cases and notices</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-collection-label" datatype="html">
+        <source>Collection</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-collection-description" datatype="html">
+        <source>Collection handover to an agency, payouts and case files</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-spooler-label" datatype="html">
+        <source>Spooler</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-spooler-description" datatype="html">
+        <source>Background printouts and sends: jobs, files, retry and cancel</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-projects-label" datatype="html">
+        <source>Projects</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-projects-description" datatype="html">
+        <source>Projects, effort reports and billing of effort</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-milestones-label" datatype="html">
+        <source>Milestones</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-milestones-description" datatype="html">
+        <source>Project milestones</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-time_entries-label" datatype="html">
+        <source>Time entries</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-time_entries-description" datatype="html">
+        <source>Project time entries</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-billing-label" datatype="html">
+        <source>Billing</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-billing-description" datatype="html">
+        <source>Billing summary, overview, statistics, bill-now and exchange rates (read)</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-settings-label" datatype="html">
+        <source>Settings</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-settings-description" datatype="html">
+        <source>Tenant and global settings (admins only)</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-exchange_rates-label" datatype="html">
+        <source>Exchange rates</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-exchange_rates-description" datatype="html">
+        <source>Change exchange rates of all tenants: manual rates and fetching</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-files-label" datatype="html">
+        <source>Stored files</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-files-description" datatype="html">
+        <source>Stored documents of all areas (file explorer)</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-datev-label" datatype="html">
+        <source>DATEV</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-datev-description" datatype="html">
+        <source>DATEV exports</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-inventory-label" datatype="html">
+        <source>Inventory</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-inventory-description" datatype="html">
+        <source>Warehouses, articles, stock movements and withdrawal requests</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-accounting_audit-label" datatype="html">
+        <source>Accounting (read)</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-accounting_audit-description" datatype="html">
+        <source>Journal, ledgers, reports, statements, VAT returns and exports</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-accounting-label" datatype="html">
+        <source>Accounting</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-accounting-description" datatype="html">
+        <source>Bookings, imports, reconciliation, closing and charts of accounts</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-cost_centers-label" datatype="html">
+        <source>Cost centers</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-cost_centers-description" datatype="html">
+        <source>Cost centers, budgets, journal and allocations</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-vehicles-label" datatype="html">
+        <source>Vehicles</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-vehicles-description" datatype="html">
+        <source>Fleet: vehicles, fuel, maintenance, drivers and accidents</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-vehicle_trips-label" datatype="html">
+        <source>Logbook</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-vehicle_trips-description" datatype="html">
+        <source>Logbook trips, tracks and logbook PDF</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-vehicle_telematics-label" datatype="html">
+        <source>Telematics</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-vehicle_telematics-description" datatype="html">
+        <source>Telematics ingest only (positions and odometer readings)</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-websocket-billing-label" datatype="html">
+        <source>Live updates: billing</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-websocket-billing-description" datatype="html">
+        <source>Billing socket (events stay limited by the other scopes)</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-websocket-projects-label" datatype="html">
+        <source>Live updates: projects</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-websocket-projects-description" datatype="html">
+        <source>Project socket (events stay limited by the other scopes)</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-websocket-inventory-label" datatype="html">
+        <source>Live updates: inventory</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-websocket-inventory-description" datatype="html">
+        <source>Inventory socket (events stay limited by the other scopes)</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-users-label" datatype="html">
+        <source>Users</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-users-description" datatype="html">
+        <source>User management</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-webhooks-label" datatype="html">
+        <source>Webhooks</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-webhooks-description" datatype="html">
+        <source>Webhook endpoints</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-updates-label" datatype="html">
+        <source>Updates</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-updates-description" datatype="html">
+        <source>Application update checks</source>
+        </trans-unit>
       <trans-unit id="featureAppAuthorize-levelAdmin" datatype="html">
         <source>Administer</source>
         </trans-unit>

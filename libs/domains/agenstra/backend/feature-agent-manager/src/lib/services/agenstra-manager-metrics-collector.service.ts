@@ -1,8 +1,11 @@
-import { isOtelEffectivelyEnabled, resolveOtelRuntimeConfig, setGauge } from '@forepath/shared/backend/util-otel';
+import { setGauge, shouldCollectOtelDbMetrics } from '@forepath/shared/backend/util-otel';
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
+import { AGENT_CHAT_SESSION_KINDS } from '../constants/chat-session.constants';
+import { ISOLATION_LEVELS } from '../constants/container-isolation.constants';
+import { AgentChatSessionEntity } from '../entities/agent-chat-session.entity';
 import { AgentEgressEventEntity } from '../entities/agent-egress-event.entity';
 import { AgentMessageEntity } from '../entities/agent-message.entity';
 import { AgentEntity } from '../entities/agent.entity';
@@ -26,12 +29,12 @@ export class AgenstraManagerMetricsCollectorService implements OnModuleInit, OnM
     private readonly messageRepository: Repository<AgentMessageEntity>,
     @InjectRepository(AgentEgressEventEntity)
     private readonly egressEventsRepository: Repository<AgentEgressEventEntity>,
+    @InjectRepository(AgentChatSessionEntity)
+    private readonly chatSessionRepository: Repository<AgentChatSessionEntity>,
   ) {}
 
   onModuleInit(): void {
-    const config = resolveOtelRuntimeConfig(process.env, 'agenstra-agent-manager');
-
-    if (!isOtelEffectivelyEnabled(config)) {
+    if (!shouldCollectOtelDbMetrics()) {
       return;
     }
 
@@ -53,6 +56,7 @@ export class AgenstraManagerMetricsCollectorService implements OnModuleInit, OnM
       await this.collectAgentMetrics();
       await this.collectChatMetrics();
       await this.collectSecurityPolicyMetrics();
+      await this.collectIsolationAndSessionMetrics();
     } catch (error) {
       this.logger.warn(`Failed to collect Agenstra manager OTEL metrics: ${(error as Error).message}`);
     }
@@ -177,5 +181,54 @@ export class AgenstraManagerMetricsCollectorService implements OnModuleInit, OnM
       .getRawOne<{ count: string }>();
 
     setGauge(METER_NAME, 'agenstra.manager.message_filter_rules', parseInt(ruleRow?.count ?? '0', 10));
+  }
+
+  /** Environments per container isolation level and chat sessions per kind (unknown values are summed into `other`). */
+  private async collectIsolationAndSessionMetrics(): Promise<void> {
+    const isolationRows = await this.agentRepository
+      .createQueryBuilder('agent')
+      .select("COALESCE(agent.isolationLevel, 'standard')", 'isolationLevel')
+      .addSelect('COUNT(*)', 'count')
+      .groupBy("COALESCE(agent.isolationLevel, 'standard')")
+      .getRawMany<{ isolationLevel: string; count: string }>();
+    const byIsolation = this.sumByAllowedLabel(
+      isolationRows.map((row) => [row.isolationLevel, row.count] as const),
+      ISOLATION_LEVELS,
+    );
+
+    for (const [isolationLevel, count] of byIsolation) {
+      setGauge(METER_NAME, 'agenstra.manager.agents.by_isolation', count, { isolation_level: isolationLevel });
+    }
+
+    const sessionRows = await this.chatSessionRepository
+      .createQueryBuilder('session')
+      .select('session.kind', 'kind')
+      .addSelect('COUNT(*)', 'count')
+      .groupBy('session.kind')
+      .getRawMany<{ kind: string; count: string }>();
+    const byKind = this.sumByAllowedLabel(
+      sessionRows.map((row) => [row.kind, row.count] as const),
+      AGENT_CHAT_SESSION_KINDS,
+    );
+
+    for (const [kind, count] of byKind) {
+      setGauge(METER_NAME, 'agenstra.manager.chat_sessions', count, { kind });
+    }
+  }
+
+  /** Zero-filled map over the allowed values; `other` appears only when unknown values exist. */
+  private sumByAllowedLabel(
+    rows: ReadonlyArray<readonly [string, string]>,
+    allowed: readonly string[],
+  ): Map<string, number> {
+    const result = new Map<string, number>(allowed.map((value) => [value, 0]));
+
+    for (const [value, count] of rows) {
+      const label = allowed.includes(value) ? value : 'other';
+
+      result.set(label, (result.get(label) ?? 0) + parseInt(count ?? '0', 10));
+    }
+
+    return result;
   }
 }

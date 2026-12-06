@@ -28,6 +28,24 @@ export {
   type SecurityHeadersEnv,
 } from './lib/security-headers';
 export { buildSsrAllowedHosts } from './lib/ssr-allowed-hosts';
+export {
+  createFrontendOtelRequestHandler,
+  FRONTEND_HTTP_DURATION_HISTOGRAM,
+  FRONTEND_HTTP_REQUESTS_COUNTER,
+  FRONTEND_METER_NAME,
+  normalizeOtelHttpMethod,
+  registerOtelMetrics,
+  type FrontendOtelOptions,
+  type FrontendOtelRequestHandler,
+  type OtelMetricsRegistration,
+} from './lib/otel-metrics';
+export {
+  FRONTEND_ROUTE_GROUPS,
+  getMarkedOtelRouteGroup,
+  markOtelRouteGroup,
+  resolveOtelRouteGroup,
+  type FrontendRouteGroup,
+} from './lib/otel-route-group';
 export { resolveLocalizedBrowserDistFolder, stripLocalePrefixFromPath } from './lib/localized-browser-dist';
 export {
   buildStaticCacheHeaders,

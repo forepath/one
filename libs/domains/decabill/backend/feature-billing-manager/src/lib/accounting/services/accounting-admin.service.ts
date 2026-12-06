@@ -4,6 +4,7 @@ import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/u
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { Brackets, DataSource, In, IsNull } from 'typeorm';
 
+import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
 import { normalizeIban } from '../bank-import/bank-parse.utils';
@@ -55,6 +56,7 @@ export class AccountingAdminService {
     private readonly storedFileRegistry: StoredFileRegistryService,
     private readonly references: AccountingReferenceService,
     @Optional() private readonly fx?: AccountingFxService,
+    @Optional() private readonly notifications?: BillingNotificationPublisher,
   ) {}
 
   async overview(scope: AccountingViewScope) {
@@ -287,6 +289,7 @@ export class AccountingAdminService {
       userId: userId ?? undefined,
       context: { entryId: result.entry.id, total: result.entry.total, tenantId },
     });
+    this.publishEntry('accounting.journal_entry.posted', result.entry);
 
     return await this.getEntry(result.entry.id, scope);
   }
@@ -314,8 +317,21 @@ export class AccountingAdminService {
       userId: userId ?? undefined,
       context: { entryId, reversalEntryId: result.entry.id, reason: input.reason },
     });
+    this.publishEntry('accounting.journal_entry.reversed', result.entry);
 
     return await this.getEntry(result.entry.id, scope);
+  }
+
+  /** Webhook of a manual booking or reversal (after commit; in the entry's tenant). Best effort. */
+  private publishEntry(
+    type: 'accounting.journal_entry.posted' | 'accounting.journal_entry.reversed',
+    entry: AccountingJournalEntryEntity,
+  ): void {
+    try {
+      this.notifications?.publishAccountingJournalEntry(type, entry);
+    } catch {
+      // Webhooks are best effort.
+    }
   }
 
   async addLink(entryId: string, dto: JournalLinkDto, scope: AccountingViewScope, userId: string | null) {

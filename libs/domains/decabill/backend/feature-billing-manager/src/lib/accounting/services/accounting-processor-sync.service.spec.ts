@@ -178,7 +178,12 @@ describe('AccountingProcessorSyncService', () => {
     await service.syncAccount(account());
 
     expect(inserts).toHaveLength(1);
-    expect(reconciliation.apply).toHaveBeenCalledWith('bt-1', [{ type: 'invoice', id: 'inv-1', amount: 100 }], null);
+    expect(reconciliation.apply).toHaveBeenCalledWith('bt-1', [{ type: 'invoice', id: 'inv-1', amount: 100 }], null, {
+      matchMode: 'auto',
+      webhookSource: 'processor_sync',
+      // The payment intent (not the balance transaction id): a late webhook for the same payment is a duplicate.
+      externalId: 'pi_1',
+    });
     expect(txRepo.update).not.toHaveBeenCalled();
   });
 

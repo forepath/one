@@ -15,6 +15,8 @@ Automatically generated documents carry no note: billing-day and bill-now invoic
 
 Manual invoice drafts: an update without `note` keeps the stored note; `null` or a blank value removes it. Offer drafts are saved as a whole, so a missing note clears it.
 
+PAT scopes: notes are part of the document routes, so they need the scope of that route: `invoices:admin` (manual invoices, void), `projects:admin` (bill time) and `offers:admin` (offers).
+
 ## Freezing
 
 The note is stored on the document (`billing_invoices.note`, `billing_offers.note`, `billing_invoice_void_documents.note`). Invoices and offers can only change it while they are drafts; once issued or archived the note is part of the document, and regenerated PDFs show the stored note. The credit note keeps the note it was issued with.

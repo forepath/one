@@ -1,6 +1,8 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 
+import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { publishAfterCommit } from '../../notifications/publish-after-commit';
 import { AccountingAccountRole, AccountingAccountType, TaxCodeKind } from '../constants/accounting.constants';
 import { AccountingAccountEntity } from '../entities/accounting-account.entity';
 import { AccountingChartEntity } from '../entities/accounting-chart.entity';
@@ -52,7 +54,19 @@ const ACCOUNT_NUMBER_RE = /^[0-9A-Za-z][0-9A-Za-z.-]{0,19}$/;
 export class AccountingChartService {
   private readonly roleCache = new Map<string, Map<AccountingAccountRole, AccountingAccountEntity>>();
 
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    @Optional() private readonly notifications?: BillingNotificationPublisher,
+  ) {}
+
+  /** Best-effort webhook (`publishAfterCommit` when a transaction manager is given). */
+  private notify(manager: EntityManager | null, publish: (publisher: BillingNotificationPublisher) => void): void {
+    const publisher = this.notifications;
+
+    if (publisher) {
+      publishAfterCommit(manager, () => publish(publisher));
+    }
+  }
 
   listTemplates(): ChartTemplate[] {
     return Object.values(CHART_TEMPLATES);
@@ -165,6 +179,8 @@ export class AccountingChartService {
         }
       }
 
+      this.notify(m, (publisher) => publisher.publishAccountingChart('accounting.chart.created', chart));
+
       return chart;
     };
 
@@ -189,8 +205,7 @@ export class AccountingChartService {
     }
 
     const repo = this.dataSource.getRepository(AccountingChartEntity);
-
-    return await repo.save(
+    const chart = await repo.save(
       repo.create({
         code,
         name: input.name.trim(),
@@ -199,6 +214,10 @@ export class AccountingChartService {
         accountLength: input.accountLength ?? 4,
       }),
     );
+
+    this.notify(null, (publisher) => publisher.publishAccountingChart('accounting.chart.created', chart));
+
+    return chart;
   }
 
   async listAccounts(chartId: string, manager?: EntityManager): Promise<AccountingAccountEntity[]> {
@@ -360,6 +379,7 @@ export class AccountingChartService {
     );
 
     this.roleCache.delete(chartId);
+    this.notify(null, (publisher) => publisher.publishAccountingAccount('accounting.account.created', saved));
 
     return saved;
   }
@@ -417,7 +437,11 @@ export class AccountingChartService {
     });
     this.roleCache.delete(account.chartId);
 
-    return await this.getAccount(accountId);
+    const updated = await this.getAccount(accountId);
+
+    this.notify(null, (publisher) => publisher.publishAccountingAccount('accounting.account.updated', updated));
+
+    return updated;
   }
 
   /** Deletes an unused account; accounts with bookings can only be deactivated. */
@@ -434,6 +458,7 @@ export class AccountingChartService {
       .update({ reverseAccountId: accountId }, { reverseAccountId: null });
     await this.dataSource.getRepository(AccountingAccountEntity).delete(accountId);
     this.roleCache.delete(account.chartId);
+    this.notify(null, (publisher) => publisher.publishAccountingAccount('accounting.account.deleted', account));
   }
 
   async createTaxCode(chartId: string, input: TaxCodeInput): Promise<AccountingTaxCodeEntity> {
@@ -495,7 +520,7 @@ export class AccountingChartService {
     chartId: string,
     rows: AccountImportRow[],
   ): Promise<{ created: number; updated: number; skipped: number }> {
-    await this.getChart(chartId);
+    const chart = await this.getChart(chartId);
 
     if (rows.length > 20_000) {
       throw new BadRequestException('At most 20,000 accounts per import');
@@ -541,6 +566,12 @@ export class AccountingChartService {
       }
     });
     this.roleCache.delete(chartId);
+
+    if (chart && created + updated > 0) {
+      this.notify(null, (publisher) =>
+        publisher.publishAccountingChart('accounting.chart.accounts_imported', chart, { count: created + updated }),
+      );
+    }
 
     return { created, updated, skipped };
   }

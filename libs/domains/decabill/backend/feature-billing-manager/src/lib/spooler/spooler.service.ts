@@ -8,10 +8,16 @@ import {
   Optional,
 } from '@nestjs/common';
 
+import {
+  BillingNotificationPublisher,
+  type SpoolJobFailureCode,
+} from '../notifications/billing-notification.publisher';
 import { BillingAuditLogService } from '../services/billing-audit-log.service';
+import { recordSpoolJobFinished } from '../utils/billing-metrics.utils';
 import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 import type { SpoolJobEntity } from './entities/spool-job.entity';
+import type { SpoolJobVisibility } from './spool-job-scopes.util';
 import { SpoolJobsRepository, type SpoolJobListFilter } from './spool-jobs.repository';
 import { SpoolPermanentError, type SpoolKindHandler } from './spool-kind-handler.interface';
 import { SPOOLER_ENQUEUE, type SpoolerEnqueuePort } from './spooler-enqueue.token';
@@ -61,6 +67,7 @@ export class SpoolerService {
     private readonly repository: SpoolJobsRepository,
     private readonly auditLog: BillingAuditLogService,
     @Optional() @Inject(SPOOLER_ENQUEUE) private readonly enqueuePort?: SpoolerEnqueuePort,
+    @Optional() private readonly notifications?: BillingNotificationPublisher,
   ) {}
 
   registerHandler(handler: SpoolKindHandler): void {
@@ -98,8 +105,8 @@ export class SpoolerService {
     return await this.repository.findByIdOrThrow(id);
   }
 
-  async countByStatus(): Promise<Record<string, number>> {
-    return await this.repository.countByStatus();
+  async countByStatus(visibility?: SpoolJobVisibility): Promise<Record<string, number>> {
+    return await this.repository.countByStatus(visibility);
   }
 
   /** Output file of a completed job of the current tenant. */
@@ -130,7 +137,11 @@ export class SpoolerService {
     await this.handlers.get(job.kind)?.onAbandoned?.(job, 'cancelled');
     await this.audit(job, 'spool_job.cancel', 'info', `Cancelled spool job: ${job.title}`, { adminUserId });
 
-    return await this.repository.findByIdOrThrow(id);
+    const cancelled = await this.repository.findByIdOrThrow(id);
+
+    this.publishFinished('spool_job.canceled', cancelled ?? job, SpoolJobStatus.CANCELLED);
+
+    return cancelled;
   }
 
   /** Queues a failed job again with a fresh attempt budget. */
@@ -179,7 +190,7 @@ export class SpoolerService {
     const handler = this.handlers.get(job.kind);
 
     if (!handler) {
-      await this.fail(job, `No handler for spool job kind ${job.kind}`, true);
+      await this.fail(job, `No handler for spool job kind ${job.kind}`, true, 'no_handler');
 
       return;
     }
@@ -200,12 +211,13 @@ export class SpoolerService {
       await this.audit(job, 'spool_job.complete', 'info', `Completed spool job: ${job.title}`, {
         attempts: job.attempts,
       });
+      this.publishFinished('spool_job.completed', job, SpoolJobStatus.COMPLETED);
     } catch (error) {
       const message = describeError(error);
       const permanent = isPermanent(error);
       const final = permanent || attempt.attemptsMade + 1 >= Math.min(attempt.maxAttempts, SPOOL_JOB_MAX_ATTEMPTS);
 
-      await this.fail(job, message, final);
+      await this.fail(job, message, final, permanent ? 'permanent_error' : 'retries_exhausted');
 
       if (!final) {
         throw error;
@@ -242,7 +254,12 @@ export class SpoolerService {
     return { requeued: stale.length, purged };
   }
 
-  private async fail(job: SpoolJobEntity, message: string, final: boolean): Promise<void> {
+  private async fail(
+    job: SpoolJobEntity,
+    message: string,
+    final: boolean,
+    errorCode: SpoolJobFailureCode,
+  ): Promise<void> {
     const error = message.slice(0, SPOOL_ERROR_MAX_LENGTH);
 
     if (!(await this.repository.recordFailure(job.id, error, final))) {
@@ -265,6 +282,28 @@ export class SpoolerService {
       error,
       attempts: job.attempts,
     });
+    // Final failures only; the error text stays in the job and the audit log.
+    this.publishFinished('spool_job.failed', job, SpoolJobStatus.FAILED, errorCode);
+  }
+
+  /** Webhook of a job that reached a final state (best effort; no title, payload, file name or error text). */
+  private publishFinished(
+    type: 'spool_job.completed' | 'spool_job.failed' | 'spool_job.canceled',
+    job: SpoolJobEntity,
+    status: SpoolJobStatus,
+    errorCode?: SpoolJobFailureCode,
+  ): void {
+    recordSpoolJobFinished(status, job.tenantId);
+
+    try {
+      this.notifications?.publishSpoolJob(type, job, {
+        status,
+        finishedAt: job.finishedAt ?? new Date(),
+        errorCode: errorCode ?? null,
+      });
+    } catch {
+      // Webhooks are best effort.
+    }
   }
 
   private async enqueue(job: SpoolJobEntity): Promise<void> {

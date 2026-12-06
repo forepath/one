@@ -131,6 +131,28 @@ export class CostCentersAdminService {
 
   // ── Master data ──────────────────────────────────────────────────────────
 
+  /**
+   * Cost centers of one tenant per state (one query; OTEL gauges): `inactive` (switched off), `expired` (validity
+   * ended), `scheduled` (validity not started yet) or `active`.
+   */
+  async countByState(tenantId: string): Promise<Record<string, number>> {
+    const rows: Array<{ state: string; count: number }> = await this.dataSource.query(
+      `SELECT CASE
+                WHEN NOT c.active THEN 'inactive'
+                WHEN c.valid_to IS NOT NULL AND c.valid_to < CURRENT_DATE THEN 'expired'
+                WHEN c.valid_from IS NOT NULL AND c.valid_from > CURRENT_DATE THEN 'scheduled'
+                ELSE 'active'
+              END AS state,
+              COUNT(*)::int AS count
+       FROM billing_cost_centers c
+       WHERE c.tenant_id = $1
+       GROUP BY 1`,
+      [tenantId],
+    );
+
+    return Object.fromEntries(rows.map((row) => [row.state, Number(row.count)]));
+  }
+
   async list(scope: CostCenterViewScope, q: CostCenterListQueryDto): Promise<CostCenterListItem[]> {
     const to = q.to ?? new Date().toISOString().slice(0, 10);
     const from = q.from ?? `${to.slice(0, 4)}-01-01`;

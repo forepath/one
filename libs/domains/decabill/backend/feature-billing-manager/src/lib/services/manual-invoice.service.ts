@@ -7,6 +7,7 @@ import type { CreateManualInvoiceDto, IssueManualInvoiceDto, UpdateManualInvoice
 import type { ManualInvoiceDetailResponseDto } from '../dto/manual-invoice.dto';
 import { InventoryArticlesRepository } from '../inventory/repositories/inventory-articles.repository';
 import { assertInventoryArticlesExist } from '../inventory/utils/inventory-article-references.util';
+import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { InvoiceLineItemsRepository } from '../repositories/invoice-line-items.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
@@ -39,6 +40,7 @@ export class ManualInvoiceService {
     private readonly invoiceTaxContextService: InvoiceTaxContextService,
     private readonly inventoryArticlesRepository: InventoryArticlesRepository,
     @Optional() private readonly costCenterResolver?: CostCenterResolverService,
+    @Optional() private readonly notifications?: BillingNotificationPublisher,
   ) {}
 
   async createDraft(dto: CreateManualInvoiceDto, adminUserId: string): Promise<ManualInvoiceDetailResponseDto> {
@@ -154,6 +156,13 @@ export class ManualInvoiceService {
       context: { adminUserId, totalGross: totals.totalGross },
     });
 
+    if (this.notifications) {
+      this.notifications.publishInvoiceDraft(
+        'invoice.updated',
+        await this.invoicesRepository.findByIdOrThrow(invoiceRefId),
+      );
+    }
+
     return await this.getDetail(invoiceRefId);
   }
 
@@ -214,6 +223,7 @@ export class ManualInvoiceService {
       userId: invoice.userId,
       context: { adminUserId },
     });
+    this.notifications?.publishInvoiceDraft('invoice.deleted', invoice);
   }
 
   async getDetail(invoiceRefId: string): Promise<ManualInvoiceDetailResponseDto> {

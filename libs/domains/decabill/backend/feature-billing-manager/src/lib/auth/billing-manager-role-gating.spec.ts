@@ -19,7 +19,7 @@ function findControllerFiles(dir: string): string[] {
       return findControllerFiles(path);
     }
 
-    return entry.name.endsWith('.controller.ts') ? [path] : [];
+    return /\.controllers?\.ts$/.test(entry.name) ? [path] : [];
   });
 }
 

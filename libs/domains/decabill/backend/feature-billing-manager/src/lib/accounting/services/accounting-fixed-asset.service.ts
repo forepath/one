@@ -1,6 +1,8 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource, EntityManager, In } from 'typeorm';
 
+import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { publishAfterCommit } from '../../notifications/publish-after-commit';
 import {
   AccountingAccountRole as R,
   JournalEntryKind,
@@ -44,6 +46,7 @@ export class AccountingFixedAssetService {
     private readonly charts: AccountingChartService,
     private readonly fiscalYears: AccountingFiscalYearService,
     private readonly journal: AccountingJournalService,
+    @Optional() private readonly notifications?: BillingNotificationPublisher,
   ) {}
 
   async list(params: { status?: string; tenantId?: string | null; limit: number; offset: number; search?: string }) {
@@ -135,8 +138,7 @@ export class AccountingFixedAssetService {
        FROM billing_accounting_fixed_assets`,
     );
     const repo = m.getRepository(AccountingFixedAssetEntity);
-
-    return await repo.save(
+    const saved = await repo.save(
       repo.create({
         tenantId: input.tenantId ?? null,
         assetNumber: `AST-${String(rows[0]?.n ?? 1).padStart(5, '0')}`,
@@ -154,6 +156,14 @@ export class AccountingFixedAssetService {
         note: input.note ?? null,
       }),
     );
+    const publisher = this.notifications;
+
+    // Created inside a supplier invoice / opening balance transaction: published once that committed.
+    if (publisher && saved) {
+      publishAfterCommit(m, () => publisher.publishAccountingFixedAsset('accounting.fixed_asset.created', saved));
+    }
+
+    return saved;
   }
 
   /** Depreciation planned for one asset up to and including month `through` (YYYY-MM), from where it stands. */
@@ -227,6 +237,20 @@ export class AccountingFixedAssetService {
       }
     }
 
+    if (count > 0) {
+      try {
+        this.notifications?.publishAccountingDepreciationBooked({
+          through,
+          assetCount: count,
+          amount: fromCents(total),
+          currency: this.config.getConfig().functionalCurrency || 'EUR',
+          userId,
+        });
+      } catch {
+        // Webhooks are best effort.
+      }
+    }
+
     return { assets: count, amount: fromCents(total) };
   }
 
@@ -293,7 +317,15 @@ export class AccountingFixedAssetService {
       });
     });
 
-    return await this.get(id);
+    const disposed = await this.get(id);
+
+    try {
+      this.notifications?.publishAccountingFixedAsset('accounting.fixed_asset.disposed', disposed);
+    } catch {
+      // Webhooks are best effort.
+    }
+
+    return disposed;
   }
 
   /** Asset schedule (Anlagenspiegel) for a fiscal year: opening cost, additions, disposals, depreciation, book values. */

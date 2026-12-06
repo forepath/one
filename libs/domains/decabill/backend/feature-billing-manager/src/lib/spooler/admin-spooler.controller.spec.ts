@@ -86,6 +86,39 @@ describe('AdminSpoolerController', () => {
       expect(spooler.cancel).not.toHaveBeenCalled();
     });
 
+    it('limits job lists and counts of tokens to the domains of their scopes', async () => {
+      spooler.list.mockClear();
+      spooler.countByStatus.mockClear();
+
+      await controller.list({}, pat(['spooler:admin', 'offers:admin']));
+
+      const visibility = {
+        kinds: ['print.offer_document'],
+        sendDocumentTypes: ['offer'],
+        letters: false,
+      };
+
+      expect(spooler.list).toHaveBeenCalledWith(expect.objectContaining({ visibility }));
+      expect(spooler.countByStatus).toHaveBeenCalledWith(visibility);
+
+      await controller.list({}, { user: { id: 'u-1', roles: ['manager'], amr: ['pwd'] } } as never);
+
+      expect(spooler.list).toHaveBeenLastCalledWith(expect.not.objectContaining({ visibility: expect.anything() }));
+      expect(spooler.countByStatus).toHaveBeenLastCalledWith(undefined);
+    });
+
+    it('refuses single jobs to tokens without the domain scopes of the job', async () => {
+      spooler.get.mockResolvedValue(letterJob);
+
+      await expect(controller.get('job-1', pat(['spooler:admin', 'invoices:admin']))).rejects.toThrow(
+        'Missing: letters:admin',
+      );
+      await expect(controller.get('job-1', pat(['spooler:admin', 'invoices:admin', 'letters:admin']))).resolves.toEqual(
+        expect.objectContaining({ id: 'job-1' }),
+      );
+      await expect(controller.get('job-1')).resolves.toEqual(expect.objectContaining({ id: 'job-1' }));
+    });
+
     it('lets tokens with the job scopes and console sessions act', async () => {
       spooler.get.mockResolvedValue(letterJob);
 

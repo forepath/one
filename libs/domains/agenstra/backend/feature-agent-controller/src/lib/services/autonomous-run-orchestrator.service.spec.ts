@@ -10,6 +10,7 @@ import { TicketAutomationEntity } from '../entities/ticket-automation.entity';
 import { TicketAutomationFailureCode } from '../entities/ticket-automation.enums';
 import { TicketEntity } from '../entities/ticket.entity';
 import { TicketActionType, TicketStatus } from '../entities/ticket.enums';
+import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import {
   ephemeralAutomationBranchNameForRun,
   stableAutomationBranchNameForTicket,
@@ -32,6 +33,7 @@ function realtimeSideProviders(ticketIdForBoard: string) {
       provide: TicketsService,
       useValue: {
         emitBoardTicketSnapshotInternal: jest.fn().mockResolvedValue(undefined),
+        publishTicketUpdatedInternal: jest.fn().mockResolvedValue(undefined),
         buildAutomationTicketPromptBody: jest
           .fn()
           .mockResolvedValue('- [ticket] Test ticket (todo, medium)\n  Content:\n  Do the work\n'),
@@ -202,6 +204,7 @@ describe('AutonomousRunOrchestratorService', () => {
       commit: jest.fn().mockResolvedValue(undefined),
       push: jest.fn().mockResolvedValue(undefined),
     };
+    const publisher = { publishTicketAutomationRun: jest.fn() };
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AutonomousRunOrchestratorService,
@@ -215,12 +218,18 @@ describe('AutonomousRunOrchestratorService', () => {
         { provide: getRepositoryToken(ClientAgentAutonomyEntity), useValue: autonomyRepo },
         { provide: RemoteAgentsSessionService, useValue: remoteChat },
         { provide: ClientAgentVcsProxyService, useValue: vcsProxy },
+        { provide: AgenstraNotificationPublisher, useValue: publisher },
       ],
     }).compile();
     const orchestrator = module.get(AutonomousRunOrchestratorService);
 
     await orchestrator.processBatch(3);
 
+    expect(publisher.publishTicketAutomationRun).toHaveBeenCalledWith(
+      'ticket_automation_run.created',
+      expect.objectContaining({ id: runId, ticketId }),
+    );
+    expect(module.get(TicketsService).publishTicketUpdatedInternal).toHaveBeenCalledWith(ticketId);
     expect(vcsProxy.fetch).toHaveBeenCalledWith(clientId, agentId);
     expect(vcsProxy.createBranch).toHaveBeenCalledWith(clientId, agentId, {
       name: stableAutomationBranchNameForTicket(ticketId),
@@ -555,6 +564,7 @@ describe('AutonomousRunOrchestratorService', () => {
       createBranch: jest.fn().mockResolvedValue(undefined),
       switchBranch: jest.fn().mockResolvedValue(undefined),
     };
+    const publisher = { publishTicketAutomationRun: jest.fn() };
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AutonomousRunOrchestratorService,
@@ -568,12 +578,18 @@ describe('AutonomousRunOrchestratorService', () => {
         { provide: getRepositoryToken(ClientAgentAutonomyEntity), useValue: autonomyRepo },
         { provide: RemoteAgentsSessionService, useValue: remoteChat },
         { provide: ClientAgentVcsProxyService, useValue: vcsProxy },
+        { provide: AgenstraNotificationPublisher, useValue: publisher },
       ],
     }).compile();
     const orchestrator = module.get(AutonomousRunOrchestratorService);
 
     await orchestrator.processBatch(3);
 
+    expect(publisher.publishTicketAutomationRun.mock.calls.map(([type]) => type)).toEqual([
+      'ticket_automation_run.created',
+      'ticket_automation_run.completed',
+    ]);
+    expect(module.get(TicketsService).publishTicketUpdatedInternal).toHaveBeenCalledWith(ticketId);
     expect(remoteChat.sendChatSync).toHaveBeenCalledTimes(2);
     expect(activityRepo.save).toHaveBeenCalledWith(
       expect.objectContaining({

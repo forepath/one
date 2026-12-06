@@ -80,6 +80,10 @@ Manual retry runs the same availability and provisioning path as the scheduler.
 
 When the original plan allowed customer location selection, the encrypted snapshot preserves geography overrides. Retry merges the snapshot with current plan defaults before provisioning.
 
+## Webhooks
+
+`backorder.created`, `backorder.fulfilled` (adds the new `subscriptionId`) and `backorder.canceled` carry `backorderId`, `userId`, `serviceTypeId`, `planId` and `status`; the customer is the client. The requested configuration, provider errors and failure reasons are never included. See [Webhooks](./webhooks.md).
+
 ## UI
 
 The billing console lists backorders on the customer subscriptions flow with status, plan name, and retry or cancel actions where permitted.

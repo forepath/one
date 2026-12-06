@@ -55,6 +55,11 @@ describe('DocumentSendSpoolHandler', () => {
   const dunningNotices = { findById: jest.fn() };
   const dunningCases = { findById: jest.fn() };
   const dunningDocuments = { ensureNoticePdf: jest.fn(), readNoticePdf: jest.fn() };
+  const notifications = {
+    publishInvoiceSent: jest.fn(),
+    publishOfferSent: jest.fn(),
+    publishDunningNoticeSent: jest.fn(),
+  };
   const handler = new DocumentSendSpoolHandler(
     invoicesRepository as never,
     offersRepository as never,
@@ -72,6 +77,7 @@ describe('DocumentSendSpoolHandler', () => {
     dunningCases as never,
     dunningDocuments as never,
     preferredLetter as never,
+    notifications as never,
   );
 
   beforeEach(() => {
@@ -86,6 +92,12 @@ describe('DocumentSendSpoolHandler', () => {
 
     expect(billingEmailPublisher.publishInvoiceIssued).toHaveBeenCalledWith(invoice(), 'inv.pdf');
     expect(auditLog.log).toHaveBeenCalledWith(expect.objectContaining({ process: 'invoice.send', invoiceId: 'inv-1' }));
+    expect(notifications.publishInvoiceSent).toHaveBeenCalledWith(expect.objectContaining({ id: 'inv-1' }), 'invoice', {
+      channel: 'email',
+      sentAt: claimedAt.toISOString(),
+      spoolJobId: 'job-1',
+      supplementary: false,
+    });
   });
 
   it('fails permanently when no email could be queued', async () => {
@@ -117,6 +129,11 @@ describe('DocumentSendSpoolHandler', () => {
       }),
     );
     expect(auditLog.log).toHaveBeenCalledWith(expect.objectContaining({ process: 'invoice.send_letter' }));
+    expect(notifications.publishInvoiceSent).toHaveBeenCalledWith(
+      expect.anything(),
+      'invoice',
+      expect.objectContaining({ channel: 'letter', spoolJobId: 'job-1' }),
+    );
   });
 
   it('never submits a letter twice for the same claim (retry after a crash)', async () => {

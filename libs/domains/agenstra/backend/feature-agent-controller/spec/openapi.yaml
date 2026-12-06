@@ -14301,10 +14301,112 @@ components:
         agenstraParentFolderId:
           type: string
           format: uuid
+    AgenstraWebhookEventType:
+      type: string
+      description: >-
+        Webhook event type (`AGENSTRA_NOTIFICATION_EVENTS`, see docs/agenstra/features/webhooks.md).
+        GET endpoints cannot subscribe to event types that carry user content (`WEBHOOK_SENSITIVE_EVENT_TYPES`).
+      enum:
+        - user.created
+        - user.updated
+        - user.deleted
+        - client.created
+        - client.updated
+        - client.deleted
+        - client.deprovision_failed
+        - ticket.created
+        - ticket.updated
+        - ticket.deleted
+        - ticket.comment.created
+        - deployment_workflow.created
+        - deployment_workflow.updated
+        - deployment_workflow.deleted
+        - deployment_run.created
+        - deployment_run.completed
+        - agent_task.created
+        - agent_task.updated
+        - agent_task.deleted
+        - agent_task_run.created
+        - agent_task_run.completed
+        - agent_handoff.created
+        - agent_handoff.completed
+        - agent_handoff.delivery_failed
+        - ticket_automation_run.created
+        - ticket_automation_run.completed
+        - attachment.created
+        - attachment.deleted
+        - knowledge_node.created
+        - knowledge_node.updated
+        - knowledge_node.deleted
+        - knowledge_relation.created
+        - knowledge_relation.deleted
+        - chat_message.created
+        - agent.created
+        - agent.updated
+        - agent.deleted
+        - agent.started
+        - agent.stopped
+        - agent.restarted
+        - agent.autonomy_updated
+        - agent.session_failed
+        - agent.permission_denied
+        - agent.chat_failed
+        - message_filter.triggered
+        - agent_config.updated
+        - agent_config.sync_failed
+        - egress.blocked
+        - egress.observed
+        - egress.guard_failed
+        - egress.policy_applied
+        - egress.policy_failed
+        - isolation.sandbox_available
+        - isolation.sandbox_unavailable
+        - isolation.sandbox_kvm_available
+        - isolation.sandbox_kvm_unavailable
+        - isolation.microvm_available
+        - isolation.microvm_unavailable
+        - isolation.baseline_failed
+        - agent.isolation_overridden
+        - agent.sandbox_creation_failed
+        - environment_variable.created
+        - environment_variable.updated
+        - environment_variable.deleted
+        - chat_session.created
+        - chat_session.updated
+        - chat_session.deleted
+        - client_user.created
+        - client_user.deleted
+        - connection.created
+        - connection.updated
+        - connection.deleted
+        - connection.test_failed
+        - import_config.created
+        - import_config.updated
+        - import_config.deleted
+        - import_config.run_completed
+        - import_config.run_failed
+        - chat_plan.created
+        - chat_plan.updated
+        - chat_plan.executed
+        - chat_plan.failed
+        - chat_plan.canceled
+        - graph.build_failed
+        - setting.updated
+        - setting.deleted
+        - application.update_available
+        - application.update_check_failed
+        - application.instance_outdated
+        - application.dependency_health_changed
+        - action_center.silence.created
+        - action_center.silence.removed
+        - search.reindex.started
+        - search.reindex.completed
+        - search.reindex.failed
+        - search.document.sync_failed
     WebhookEventTypeResponseDto:
       type: object
       properties:
-        type: { type: string }
+        type: { $ref: '#/components/schemas/AgenstraWebhookEventType' }
         description: { type: string }
     UpdateState:
       type: string
@@ -14398,7 +14500,7 @@ components:
         httpMethod: { type: string, enum: [POST, GET] }
         subscribedEvents:
           type: array
-          items: { type: string }
+          items: { $ref: '#/components/schemas/AgenstraWebhookEventType' }
         enabled: { type: boolean }
         authType:
           {
@@ -14418,7 +14520,7 @@ components:
         httpMethod: { type: string, enum: [POST, GET] }
         subscribedEvents:
           type: array
-          items: { type: string }
+          items: { $ref: '#/components/schemas/AgenstraWebhookEventType' }
         enabled: { type: boolean }
         authType:
           {
@@ -14443,7 +14545,7 @@ components:
         httpMethod: { type: string, enum: [POST, GET] }
         subscribedEvents:
           type: array
-          items: { type: string }
+          items: { $ref: '#/components/schemas/AgenstraWebhookEventType' }
         enabled: { type: boolean }
         authType: { type: string }
         authHeaderName: { type: string, nullable: true }

@@ -2,6 +2,7 @@ import { randomUUID } from 'crypto';
 
 import { enqueueUnitJob } from '@forepath/shared/backend';
 import { recordSharedCounter } from '@forepath/shared/backend/util-otel';
+import { isWebhookSensitiveEventType } from '@forepath/shared/backend/util-webhook';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Queue } from 'bullmq';
 
@@ -32,8 +33,17 @@ export class NotificationDispatcherService {
   ) {}
 
   async publish(context: NotificationPublishContext): Promise<void> {
+    this.recordEventEmitted(context);
+
     const endpoints = await this.endpointsRepository.findMatchingForDispatch(context.scopeKey, context.type);
-    const matching = endpoints.filter((endpoint) => this.matchesClientFilter(endpoint.clientId, context.clientId));
+    // Defence in depth: sensitive payloads never go out as GET query strings, even if a stored subscription predates
+    // the policy (the policy is otherwise only enforced when an endpoint is saved).
+    const sensitive = isWebhookSensitiveEventType(context.type);
+    const matching = endpoints.filter(
+      (endpoint) =>
+        this.matchesClientFilter(endpoint.clientId, context.clientId) &&
+        !(sensitive && String(endpoint.httpMethod).toUpperCase() === 'GET'),
+    );
 
     if (matching.length === 0) {
       return;
@@ -92,6 +102,19 @@ export class NotificationDispatcherService {
   publishFireAndForget(context: NotificationPublishContext): void {
     void this.publish(context).catch((error: Error) => {
       this.logger.warn(`Failed to publish notification ${context.type}: ${error.message}`);
+    });
+  }
+
+  /**
+   * Generic business event counter, recorded for every published event before endpoint matching
+   * (so it counts events even when no webhook is subscribed). Labels are low-cardinality only:
+   * app, event type and, in tenant scope mode, the configured tenant id.
+   */
+  private recordEventEmitted(context: NotificationPublishContext): void {
+    recordSharedCounter('notifications.events.emitted_total', {
+      app: this.options.applicationId || 'unknown',
+      event_type: context.type,
+      ...(this.options.scopeMode === 'tenant_id' && context.scopeKey ? { tenant_id: context.scopeKey } : {}),
     });
   }
 

@@ -1,5 +1,6 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 
+import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { roundMoney } from '../../utils/settlement-state.util';
 import {
   DEFAULT_DUNNING_LEVELS,
@@ -32,7 +33,10 @@ export function cleanDunningText(value: string | null | undefined, maxLength: nu
 /** Tenant dunning levels (Administration → Dunning); built-in defaults apply while a tenant has none. */
 @Injectable()
 export class DunningLevelsService {
-  constructor(private readonly repository: DunningLevelsRepository) {}
+  constructor(
+    private readonly repository: DunningLevelsRepository,
+    @Optional() private readonly notifications?: BillingNotificationPublisher,
+  ) {}
 
   async getLevels(): Promise<DunningLevelDefinition[]> {
     return (await this.view()).levels;
@@ -103,14 +107,21 @@ export class DunningLevelsService {
 
     await this.repository.replaceForTenant(levels);
 
-    return await this.view();
+    return this.published(await this.view(), false);
   }
 
   /** Back to the built-in levels. */
   async reset(): Promise<DunningLevelsView> {
     await this.repository.deleteForTenant();
 
-    return await this.view();
+    return this.published(await this.view(), true);
+  }
+
+  /** One `dunning_level.updated` per replace / reset (levels without names and texts). */
+  private published(view: DunningLevelsView, reset: boolean): DunningLevelsView {
+    this.notifications?.publishDunningLevelsUpdated({ reset, defaults: view.defaults, levels: view.levels });
+
+    return view;
   }
 
   private assertDays(level: number, field: string, value: number, min: number): void {

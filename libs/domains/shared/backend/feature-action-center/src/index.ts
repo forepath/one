@@ -8,6 +8,7 @@ export * from './lib/services/action-center.service';
 export * from './lib/services/action-center-registry.service';
 export * from './lib/services/action-center-silences.service';
 export * from './lib/services/action-center-realtime.service';
+export * from './lib/services/action-center-metrics.collector';
 export * from './lib/services/action-center-revision.store';
 export * from './lib/gateways/action-center.gateway.base';
 export * from './lib/interceptors/action-center-mutation.interceptor';

@@ -12,6 +12,13 @@ import type { AttachmentResponseDto } from '../dto/attachment.dto';
 import type { ClientResponseDto } from '../dto/client-response.dto';
 import type { TicketCommentResponseDto } from '../dto/tickets/ticket-comment-response.dto';
 import type { TicketResponseDto } from '../dto/tickets/ticket-response.dto';
+import type { AgentHandoffEntity } from '../entities/agent-handoff.entity';
+import type { AgentTaskRunEntity } from '../entities/agent-task-run.entity';
+import type { AgentTaskEntity } from '../entities/agent-task.entity';
+import type { ChatPlanEntity } from '../entities/chat-plan.entity';
+import type { ExternalImportConfigEntity } from '../entities/external-import-config.entity';
+import type { KnowledgeRelationEntity } from '../entities/knowledge-relation.entity';
+import type { TicketAutomationRunEntity } from '../entities/ticket-automation-run.entity';
 
 import { AGENSTRA_NOTIFICATION_EVENTS, type AgenstraNotificationEventType } from './agenstra-notification.events';
 
@@ -57,7 +64,64 @@ export type AgentConfigUpdatedNotificationPayload = {
   securityRootsChanged: string[];
   locksChanged: boolean;
   secretKeysChanged: string[];
+  /** Layer file paths (config file paths, never contents) that were created, written or deleted. */
+  changedFiles?: string[];
   updatedByUserId?: string | null;
+};
+
+/**
+ * Applying the agent configuration failed hard (not a deferred retry). `target`: effective config (`config`) or a layer
+ * file (`files`); `revision`: desired config revision / file content hash. Only a generic code, never the raw error.
+ */
+export type AgentConfigSyncFailedNotificationPayload = {
+  clientId: string;
+  agentId: string;
+  revision?: string | null;
+  target: 'config' | 'files';
+  code: string;
+};
+
+/** Autonomy settings of an agent saved: changed setting names only, never the limits themselves. */
+export type AgentAutonomyUpdatedNotificationPayload = {
+  clientId: string;
+  agentId: string;
+  enabled: boolean;
+  changed: string[];
+  updatedByUserId?: string | null;
+};
+
+/** Instance-wide connection (CI/CD provider or Atlassian site). No credentials, URLs, label or test message. */
+export type ConnectionNotificationPayload = {
+  id: string;
+  kind: 'deployment' | 'atlassian';
+  provider: string;
+  lastTestStatus?: string | null;
+  lastTestedAt?: string | Date | null;
+};
+
+/** Workspace graph snapshot build failed (the previous graph stays available). No error text. */
+export type GraphBuildFailedNotificationPayload = {
+  clientId: string;
+  scope: 'workspace';
+  failedAt: string;
+};
+
+/** Setting override saved or reset. Values (incl. secrets) are never included. */
+export type SettingNotificationPayload = {
+  key: string;
+  category?: string | null;
+  layer: 'instance' | 'workspace';
+  clientId?: string | null;
+  isSecret: boolean;
+  updatedByUserId?: string | null;
+};
+
+/** Deleting the provider server of a provisioned workspace failed (the workspace itself is still deleted). */
+export type ClientDeprovisionFailedNotificationPayload = {
+  clientId: string;
+  providerType: string;
+  serverId: string;
+  reason: 'provider_unavailable' | 'delete_failed';
 };
 
 export type EgressDecisionNotificationPayload = {
@@ -224,16 +288,149 @@ export class AgenstraNotificationPublisher implements IIdentityNotificationPubli
     this.publish(type, this.toClientPayload(client), client.id);
   }
 
+  publishClientDeprovisionFailed(payload: ClientDeprovisionFailedNotificationPayload): void {
+    this.publish(
+      'client.deprovision_failed',
+      {
+        clientId: payload.clientId,
+        providerType: payload.providerType,
+        serverId: payload.serverId,
+        reason: payload.reason,
+      },
+      payload.clientId,
+    );
+  }
+
   /**
    * Agent (environment) lifecycle. Explicit allowlist: the create response also carries the generated agent
    * password, which must never reach a webhook payload.
    */
   publishAgent(
-    type: 'agent.created' | 'agent.updated' | 'agent.deleted',
+    type: 'agent.created' | 'agent.updated' | 'agent.deleted' | 'agent.started' | 'agent.stopped' | 'agent.restarted',
     clientId: string,
     agent: AgentResponseDto | AgentNotificationPayload,
   ): void {
     this.publish(type, this.toAgentPayload(clientId, agent), clientId);
+  }
+
+  publishAgentAutonomyUpdated(payload: AgentAutonomyUpdatedNotificationPayload): void {
+    this.publish(
+      'agent.autonomy_updated',
+      {
+        clientId: payload.clientId,
+        agentId: payload.agentId,
+        enabled: payload.enabled,
+        changed: [...payload.changed],
+        updatedByUserId: payload.updatedByUserId ?? null,
+      },
+      payload.clientId,
+    );
+  }
+
+  /** Instance-wide (no workspace): connections are admin managed and shared by workspaces. */
+  publishConnection(
+    type: 'connection.created' | 'connection.updated' | 'connection.deleted' | 'connection.test_failed',
+    connection: ConnectionNotificationPayload,
+  ): void {
+    this.publish(type, {
+      id: connection.id,
+      kind: connection.kind,
+      provider: connection.provider,
+      lastTestStatus: connection.lastTestStatus ?? null,
+      lastTestedAt: this.toIsoString(connection.lastTestedAt),
+    });
+  }
+
+  /** External (Atlassian) import configuration. JQL / CQL, board and space keys and the error text are never included. */
+  publishImportConfig(
+    type:
+      | 'import_config.created'
+      | 'import_config.updated'
+      | 'import_config.deleted'
+      | 'import_config.run_completed'
+      | 'import_config.run_failed',
+    config: ExternalImportConfigEntity,
+  ): void {
+    this.publish(
+      type,
+      {
+        id: config.id,
+        connectionId: config.atlassianConnectionId,
+        provider: config.provider,
+        importKind: config.importKind,
+        clientId: config.clientId,
+        enabled: config.enabled,
+        lastRunAt: this.toIsoString(config.lastRunAt),
+        hasError: !!config.lastError,
+      },
+      config.clientId,
+    );
+  }
+
+  /** Chat plan lifecycle. Prompt, plan markdown, summary and failure message are never included. */
+  publishChatPlan(
+    type: 'chat_plan.created' | 'chat_plan.updated' | 'chat_plan.executed' | 'chat_plan.failed' | 'chat_plan.canceled',
+    plan: ChatPlanEntity,
+  ): void {
+    this.publish(
+      type,
+      {
+        id: plan.id,
+        clientId: plan.clientId,
+        agentId: plan.agentId,
+        chatId: plan.chatId,
+        status: plan.status,
+        phase: plan.phase,
+        failureCode: plan.failureCode ?? null,
+        createdByUserId: plan.createdByUserId ?? null,
+        startedAt: this.toIsoString(plan.startedAt),
+        finishedAt: this.toIsoString(plan.finishedAt),
+      },
+      plan.clientId,
+    );
+  }
+
+  publishGraphBuildFailed(payload: GraphBuildFailedNotificationPayload): void {
+    this.publish(
+      'graph.build_failed',
+      { clientId: payload.clientId, scope: payload.scope, failedAt: payload.failedAt },
+      payload.clientId,
+    );
+  }
+
+  /** Knowledge relation between a page / ticket and a page, folder or ticket. `targetId`: node id or ticket SHA. */
+  publishKnowledgeRelation(
+    type: 'knowledge_relation.created' | 'knowledge_relation.deleted',
+    relation: KnowledgeRelationEntity,
+  ): void {
+    this.publish(
+      type,
+      {
+        id: relation.id,
+        clientId: relation.clientId,
+        sourceType: relation.sourceType,
+        sourceId: relation.sourceId,
+        targetType: relation.targetType,
+        targetId: relation.targetNodeId ?? relation.targetTicketLongSha ?? null,
+      },
+      relation.clientId,
+    );
+  }
+
+  /** `instance`: controller setting (no workspace); `workspace`: workspace configuration override. Never values. */
+  publishSetting(type: 'setting.updated' | 'setting.deleted', setting: SettingNotificationPayload): void {
+    this.publish(
+      type,
+      {
+        key: setting.key,
+        category: setting.category ?? null,
+        layer: setting.layer,
+        clientId: setting.clientId ?? null,
+        isSecret: setting.isSecret,
+        updatedByUserId: setting.updatedByUserId ?? null,
+      },
+      setting.clientId ?? undefined,
+    );
   }
 
   /** Knowledge tree node (folder / page) lifecycle. Page `content` is never included. */
@@ -244,8 +441,52 @@ export class AgenstraNotificationPublisher implements IIdentityNotificationPubli
     this.publish(type, this.toKnowledgeNodePayload(node), node.clientId);
   }
 
-  publishTicket(type: 'ticket.created' | 'ticket.updated' | 'ticket.deleted', ticket: TicketResponseDto): void {
-    this.publish(type, this.toTicketPayload(ticket), ticket.clientId);
+  /** `extra.previousClientId`: set when the ticket moved to another workspace (delivered to the new one). */
+  publishTicket(
+    type: 'ticket.created' | 'ticket.updated' | 'ticket.deleted',
+    ticket: TicketResponseDto,
+    extra?: { previousClientId?: string },
+  ): void {
+    this.publish(
+      type,
+      {
+        ...this.toTicketPayload(ticket),
+        ...(extra?.previousClientId ? { previousClientId: extra.previousClientId } : {}),
+      },
+      ticket.clientId,
+    );
+  }
+
+  /** Scheduled agent task lifecycle (incl. approval). The prompt and title are never included. */
+  publishAgentTask(
+    type: 'agent_task.created' | 'agent_task.updated' | 'agent_task.deleted',
+    task: AgentTaskEntity,
+  ): void {
+    this.publish(type, this.toAgentTaskPayload(task), task.clientId);
+  }
+
+  /** `created`: a run started; `completed`: it ended (outcome in `status`). Output and transcript are never included. */
+  publishAgentTaskRun(type: 'agent_task_run.created' | 'agent_task_run.completed', run: AgentTaskRunEntity): void {
+    this.publish(type, this.toAgentTaskRunPayload(run), run.clientId);
+  }
+
+  /**
+   * `created`: an agent handed work to another agent; `completed`: the target answered or the handoff failed
+   * (`status`); `delivery_failed`: the response could not be delivered. Title, message and response are never included.
+   */
+  publishAgentHandoff(
+    type: 'agent_handoff.created' | 'agent_handoff.completed' | 'agent_handoff.delivery_failed',
+    handoff: AgentHandoffEntity,
+  ): void {
+    this.publish(type, this.toAgentHandoffPayload(handoff), handoff.clientId);
+  }
+
+  /** `created`: an autonomous ticket run started; `completed`: it ended (outcome in `status`). No run summary. */
+  publishTicketAutomationRun(
+    type: 'ticket_automation_run.created' | 'ticket_automation_run.completed',
+    run: TicketAutomationRunEntity,
+  ): void {
+    this.publish(type, this.toTicketAutomationRunPayload(run), run.clientId);
   }
 
   /** Workflow metadata only; default inputs are never included (they may carry deployment parameters). */
@@ -297,7 +538,25 @@ export class AgenstraNotificationPublisher implements IIdentityNotificationPubli
 
   /** Agent configuration layer saved (global layer: no clientId → instance-wide delivery). */
   publishAgentConfigUpdated(payload: AgentConfigUpdatedNotificationPayload): void {
-    this.publish('agent_config.updated', payload, payload.clientId ?? undefined);
+    this.publish(
+      'agent_config.updated',
+      { ...payload, changedFiles: [...(payload.changedFiles ?? [])] },
+      payload.clientId ?? undefined,
+    );
+  }
+
+  publishAgentConfigSyncFailed(payload: AgentConfigSyncFailedNotificationPayload): void {
+    this.publish(
+      'agent_config.sync_failed',
+      {
+        clientId: payload.clientId,
+        agentId: payload.agentId,
+        revision: payload.revision ?? null,
+        target: payload.target,
+        code: payload.code,
+      },
+      payload.clientId,
+    );
   }
 
   publishEgressDecision(
@@ -479,6 +738,85 @@ export class AgenstraNotificationPublisher implements IIdentityNotificationPubli
       automationEligible: ticket.automationEligible,
       createdAt: ticket.createdAt instanceof Date ? ticket.createdAt.toISOString() : ticket.createdAt,
       updatedAt: ticket.updatedAt instanceof Date ? ticket.updatedAt.toISOString() : ticket.updatedAt,
+    };
+  }
+
+  private toAgentTaskPayload(task: AgentTaskEntity): Record<string, unknown> {
+    return {
+      id: task.id,
+      clientId: task.clientId,
+      agentId: task.agentId,
+      cronExpression: task.cronExpression,
+      timezone: task.timezone,
+      enabled: task.enabled,
+      approvalStatus: task.approvedAt ? 'approved' : 'pending',
+      approvedAt: this.toIsoString(task.approvedAt),
+      approvedByUserId: task.approvedByUserId ?? null,
+      createdByType: task.createdByType,
+      updatedByType: task.updatedByType,
+      allowedHandoffAgentIds: [...(task.allowedHandoffAgentIds ?? [])],
+      allowedContentWrites: [...(task.allowedContentWrites ?? [])],
+      allowedDeploymentOperations: [...(task.allowedDeploymentOperations ?? [])],
+      nextRunAt: this.toIsoString(task.nextRunAt),
+      createdAt: this.toIsoString(task.createdAt),
+      updatedAt: this.toIsoString(task.updatedAt),
+    };
+  }
+
+  private toAgentTaskRunPayload(run: AgentTaskRunEntity): Record<string, unknown> {
+    return {
+      id: run.id,
+      taskId: run.taskId,
+      clientId: run.clientId,
+      agentId: run.agentId,
+      trigger: run.trigger,
+      status: run.status,
+      failed: run.status === 'failed',
+      scheduledFor: this.toIsoString(run.scheduledFor),
+      startedAt: this.toIsoString(run.startedAt),
+      finishedAt: this.toIsoString(run.finishedAt),
+    };
+  }
+
+  private toAgentHandoffPayload(handoff: AgentHandoffEntity): Record<string, unknown> {
+    return {
+      id: handoff.id,
+      clientId: handoff.clientId,
+      sourceAgentId: handoff.sourceAgentId,
+      targetAgentId: handoff.targetAgentId,
+      sourceChatId: handoff.sourceChatId ?? null,
+      targetChatId: handoff.targetChatId ?? null,
+      sourceTaskId: handoff.sourceTaskId ?? null,
+      sourceTaskRunId: handoff.sourceTaskRunId ?? null,
+      parentHandoffId: handoff.parentHandoffId ?? null,
+      depth: handoff.depth,
+      status: handoff.status,
+      deliveryAttempts: handoff.deliveryAttempts ?? 0,
+      delivered: !!handoff.deliveredAt,
+      deliveryFailed: !!handoff.deliveryFailureMessage,
+      startedAt: this.toIsoString(handoff.startedAt),
+      finishedAt: this.toIsoString(handoff.finishedAt),
+      deliveredAt: this.toIsoString(handoff.deliveredAt),
+      createdAt: this.toIsoString(handoff.createdAt),
+    };
+  }
+
+  private toTicketAutomationRunPayload(run: TicketAutomationRunEntity): Record<string, unknown> {
+    return {
+      id: run.id,
+      ticketId: run.ticketId,
+      clientId: run.clientId,
+      agentId: run.agentId,
+      status: run.status,
+      phase: run.phase,
+      failureCode: run.failureCode ?? null,
+      cancellationReason: run.cancellationReason ?? null,
+      branchName: run.branchName ?? null,
+      baseBranch: run.baseBranch ?? null,
+      iterationCount: run.iterationCount ?? 0,
+      verificationPassed: run.verificationPassed ?? null,
+      startedAt: this.toIsoString(run.startedAt),
+      finishedAt: this.toIsoString(run.finishedAt),
     };
   }
 

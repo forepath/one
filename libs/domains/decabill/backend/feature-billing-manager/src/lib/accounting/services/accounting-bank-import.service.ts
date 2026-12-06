@@ -8,10 +8,12 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
   PayloadTooLargeException,
 } from '@nestjs/common';
 import { DataSource, EntityManager, In } from 'typeorm';
 
+import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
 import {
   BANK_STATEMENT_FORMATS,
@@ -69,7 +71,24 @@ export class AccountingBankImportService {
     private readonly reconciliation: AccountingReconciliationService,
     private readonly fileStorage: FileStorageService,
     private readonly storedFileRegistry: StoredFileRegistryService,
+    @Optional() private readonly notifications?: BillingNotificationPublisher,
   ) {}
+
+  /** Webhook of a finished import (best effort; never the file name, contents or parser messages). */
+  private publishImport(
+    type: 'accounting.bank_import.completed' | 'accounting.bank_import.failed' | 'accounting.bank_import.rolled_back',
+    record: AccountingBankImportEntity | null,
+  ): void {
+    if (!record) {
+      return;
+    }
+
+    try {
+      this.notifications?.publishAccountingBankImport(type, record);
+    } catch {
+      // Webhooks are best effort.
+    }
+  }
 
   csvPresets() {
     return Object.entries(CSV_PRESETS).map(([key, preset]) => ({ key, label: preset.label, mapping: preset.mapping }));
@@ -161,7 +180,15 @@ export class AccountingBankImportService {
       await repo.update(record.id, { status: 'failed', errorMessage: message.slice(0, 2000), completedAt: new Date() });
     }
 
-    return (await repo.findOne({ where: { id: record.id } }))!;
+    const finished = (await repo.findOne({ where: { id: record.id } }))!;
+
+    if (finished?.status === 'completed') {
+      this.publishImport('accounting.bank_import.completed', finished);
+    } else if (finished?.status === 'failed') {
+      this.publishImport('accounting.bank_import.failed', finished);
+    }
+
+    return finished;
   }
 
   /** Removes an import's unreconciled transactions (reconciled ones must be undone first). */
@@ -268,7 +295,13 @@ export class AccountingBankImportService {
       });
     }
 
-    return (await this.dataSource.getRepository(AccountingBankImportEntity).findOne({ where: { id: record.id } }))!;
+    const rolledBack = (await this.dataSource
+      .getRepository(AccountingBankImportEntity)
+      .findOne({ where: { id: record.id } }))!;
+
+    this.publishImport('accounting.bank_import.rolled_back', rolledBack);
+
+    return rolledBack;
   }
 
   async getImport(importId: string, scope: ImportScope): Promise<AccountingBankImportEntity> {

@@ -1,5 +1,6 @@
-import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Optional } from '@nestjs/common';
 
+import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import type {
   CreateInventoryCompartmentDto,
@@ -31,6 +32,7 @@ export class InventoryLocationsService {
     private readonly articlesRepository: InventoryArticlesRepository,
     private readonly realtime: InventoryRealtimeNotifier,
     private readonly auditLog: BillingAuditLogService,
+    @Optional() private readonly notifications?: BillingNotificationPublisher,
   ) {}
 
   // ---- Warehouses ----
@@ -66,6 +68,7 @@ export class InventoryLocationsService {
       warehouseId: warehouse.id,
     });
     await this.realtime.warehousesChanged([warehouse.id]);
+    this.notifications?.publishWarehouse('warehouse.created', warehouse);
 
     return await this.getWarehouse(warehouse.id);
   }
@@ -87,7 +90,11 @@ export class InventoryLocationsService {
     });
     await this.realtime.warehousesChanged([id]);
 
-    return await this.getWarehouse(id);
+    const response = await this.getWarehouse(id);
+
+    this.notifications?.publishWarehouse('warehouse.updated', response);
+
+    return response;
   }
 
   /** Deletes a warehouse with its (empty) compartments and zero-quantity placements. */
@@ -103,6 +110,7 @@ export class InventoryLocationsService {
       warehouseId: id,
     });
     this.realtime.warehouseRemoved(id);
+    this.notifications?.publishWarehouse('warehouse.deleted', warehouse);
   }
 
   private async assertWarehouseCodeFree(code: string): Promise<void> {
@@ -158,6 +166,7 @@ export class InventoryLocationsService {
       { warehouseId, compartmentId: compartment.id },
     );
     await this.realtime.locationsChanged([compartment.id]);
+    this.notifications?.publishWarehouseCompartment('warehouse.compartment.created', compartment);
 
     return await this.getCompartment(compartment.id);
   }
@@ -179,7 +188,11 @@ export class InventoryLocationsService {
     });
     await this.realtime.locationsChanged([id]);
 
-    return await this.getCompartment(id);
+    const response = await this.getCompartment(id);
+
+    this.notifications?.publishWarehouseCompartment('warehouse.compartment.updated', response);
+
+    return response;
   }
 
   /** Deletes an empty compartment (placements with quantity 0 go with it; documents keep their snapshot). */
@@ -198,6 +211,7 @@ export class InventoryLocationsService {
     });
     this.realtime.compartmentRemoved(id, compartment.warehouseId);
     await this.realtime.warehousesChanged([compartment.warehouseId]);
+    this.notifications?.publishWarehouseCompartment('warehouse.compartment.deleted', compartment);
   }
 
   private async assertCompartmentCodeFree(warehouseId: string, code: string): Promise<void> {

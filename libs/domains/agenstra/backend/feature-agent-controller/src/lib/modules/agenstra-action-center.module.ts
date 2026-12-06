@@ -4,4 +4,10 @@ import { ActionCenterModule, INSTANCE_SCOPE_KEY } from '@forepath/shared/backend
 export const agenstraActionCenterModule = ActionCenterModule.register({
   applicationId: 'agenstra',
   resolveScopeKey: () => INSTANCE_SCOPE_KEY,
+  // OTEL gauge agenstra.action_center.items (only when OTEL is enabled and the process serves HTTP).
+  metrics: {
+    meterName: 'forepath.agenstra',
+    gaugeName: 'agenstra.action_center.items',
+    listScopes: () => [INSTANCE_SCOPE_KEY],
+  },
 });

@@ -256,6 +256,8 @@ export class UsersService {
 
     const updated = await this.usersRepository.update(targetUserId, { lockedAt: new Date() });
 
+    this.publishUserStateChanged(updated, 'locked');
+
     return this.mapToResponseDto(updated);
   }
 
@@ -277,6 +279,8 @@ export class UsersService {
     this.assertCanManageAccount(actorRole, user);
 
     const updated = await this.usersRepository.update(targetUserId, { lockedAt: null });
+
+    this.publishUserStateChanged(updated, 'unlocked');
 
     return this.mapToResponseDto(updated);
   }
@@ -330,8 +334,19 @@ export class UsersService {
       totpEnabledAt: null,
     });
     await this.usersRepository.incrementTokenVersion(user.id);
+    this.publishUserStateChanged(user, 'totp_reset');
 
     return { message: 'Authenticator two-factor authentication removed for user.' };
+  }
+
+  /** `user.updated` for account state changes (lock, unlock, authenticator reset). The email is never included. */
+  private publishUserStateChanged(user: UserEntity, change: 'locked' | 'unlocked' | 'totp_reset'): void {
+    this.notificationPublisher?.publishUserUpdated({
+      id: user.id,
+      role: user.role,
+      changed: [change],
+      updatedAt: new Date().toISOString(),
+    });
   }
 
   /** Managers may only manage regular user accounts; admins (and trusted internal callers) any account. */

@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, In, Like, Repository } from 'typeorm';
 
@@ -10,6 +10,7 @@ import {
 } from '../dto/opencode-layer-file.dto';
 import { OpencodeLayerFileSyncTargetEntity } from '../entities/opencode-layer-file-sync-target.entity';
 import { OpencodeLayerFileEntity, type OpencodeLayerFileEntryKind } from '../entities/opencode-layer-file.entity';
+import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { ClientsRepository } from '../repositories/clients.repository';
 import {
   childSegmentUnder,
@@ -38,6 +39,7 @@ export class OpencodeLayerFilesService {
     private readonly clientsRepository: ClientsRepository,
     private readonly agentProxy: ClientAgentProxyService,
     private readonly fileSystemProxy: ClientAgentFileSystemProxyService,
+    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
   ) {}
 
   async listGlobal(path = '.'): Promise<OpencodeLayerFileListResponseDto> {
@@ -51,6 +53,7 @@ export class OpencodeLayerFilesService {
   async createGlobal(dto: CreateOpencodeLayerFileDto): Promise<OpencodeLayerFileResponseDto> {
     const saved = await this.createEntry('global', null, dto);
 
+    this.notifyLayerFilesChanged('global', null, saved.path);
     await this.reconcileAndEmit(saved);
 
     return this.toDto(saved);
@@ -59,6 +62,7 @@ export class OpencodeLayerFilesService {
   async createWorkspace(clientId: string, dto: CreateOpencodeLayerFileDto): Promise<OpencodeLayerFileResponseDto> {
     const saved = await this.createEntry('workspace', clientId, dto);
 
+    this.notifyLayerFilesChanged('workspace', clientId, saved.path);
     await this.reconcileAndEmit(saved);
 
     return this.toDto(saved);
@@ -87,13 +91,18 @@ export class OpencodeLayerFilesService {
   async putGlobal(path: string, content: string): Promise<OpencodeLayerFileResponseDto> {
     const saved = await this.upsertFile('global', null, path, content);
 
+    this.notifyLayerFilesChanged('global', null, saved.path);
     await this.reconcileAndEmit(saved);
 
     return this.toDto(saved);
   }
 
   async deleteGlobal(path: string): Promise<void> {
-    await this.remove('global', null, path);
+    const removed = await this.remove('global', null, path);
+
+    if (removed) {
+      this.notifyLayerFilesChanged('global', null, removed);
+    }
   }
 
   async getWorkspace(clientId: string, path: string): Promise<OpencodeLayerFileResponseDto> {
@@ -103,13 +112,35 @@ export class OpencodeLayerFilesService {
   async putWorkspace(clientId: string, path: string, content: string): Promise<OpencodeLayerFileResponseDto> {
     const saved = await this.upsertFile('workspace', clientId, path, content);
 
+    this.notifyLayerFilesChanged('workspace', clientId, saved.path);
     await this.reconcileAndEmit(saved);
 
     return this.toDto(saved);
   }
 
   async deleteWorkspace(clientId: string, path: string): Promise<void> {
-    await this.remove('workspace', clientId, path);
+    const removed = await this.remove('workspace', clientId, path);
+
+    if (removed) {
+      this.notifyLayerFilesChanged('workspace', clientId, removed);
+    }
+  }
+
+  /**
+   * `agent_config.updated` for layer file changes: config file paths only (`changedFiles`), never file contents.
+   */
+  private notifyLayerFilesChanged(scope: OpencodeLayerFileScope, clientId: string | null, path: string): void {
+    this.notificationPublisher?.publishAgentConfigUpdated({
+      layer: scope === 'global' ? 'global' : 'workspace',
+      clientId,
+      agentId: null,
+      changedRoots: [],
+      securityRootsChanged: [],
+      locksChanged: false,
+      secretKeysChanged: [],
+      changedFiles: [path],
+      updatedByUserId: null,
+    });
   }
 
   /** Ensure an agent has all applicable layer files (start/restart hook). */
@@ -654,7 +685,8 @@ export class OpencodeLayerFilesService {
     return await this.fileRepo.save(file);
   }
 
-  private async remove(scope: OpencodeLayerFileScope, clientId: string | null, path: string): Promise<void> {
+  /** Removes the entry (and its descendants); returns the removed storage path, or `null` when nothing existed. */
+  private async remove(scope: OpencodeLayerFileScope, clientId: string | null, path: string): Promise<string | null> {
     const storagePath = sanitizeLayerRelativePath(path);
     const file = await this.fileRepo.findOne({
       where: {
@@ -665,7 +697,7 @@ export class OpencodeLayerFilesService {
     });
 
     if (!file) {
-      return;
+      return null;
     }
 
     // Remove descendants when deleting a directory (or a path that has children).
@@ -683,6 +715,8 @@ export class OpencodeLayerFilesService {
 
     await this.fileRepo.remove(file);
     await this.pruneEmptyAncestors(scope, clientId, storagePath);
+
+    return storagePath;
   }
 
   /**
@@ -799,9 +833,22 @@ export class OpencodeLayerFilesService {
       this.logger.debug(`Layer file emit failed for agent ${agentId}: ${message}`);
 
       if (target) {
+        const alreadyReported = target.syncStatus === 'failed' && target.lastError === message;
+
         target.syncStatus = 'failed';
         target.lastError = message;
         await this.syncRepo.save(target);
+
+        if (!alreadyReported) {
+          // Generic code only: the raw error may carry worker paths or hostnames.
+          this.notificationPublisher?.publishAgentConfigSyncFailed({
+            clientId,
+            agentId,
+            revision: file.contentSha,
+            target: 'files',
+            code: 'emit_failed',
+          });
+        }
       }
     }
   }

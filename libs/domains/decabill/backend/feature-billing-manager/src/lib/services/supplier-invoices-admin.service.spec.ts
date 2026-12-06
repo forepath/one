@@ -53,6 +53,7 @@ describe('SupplierInvoicesAdminService', () => {
   const billingNotificationPublisher = {
     publishSupplierInvoiceCreated: jest.fn(),
     publishSupplierInvoiceIssued: jest.fn(),
+    publishSupplierInvoiceDraft: jest.fn(),
   };
   const entityRepository = { update: jest.fn() };
   const manager = { getRepository: jest.fn(() => entityRepository) };

@@ -48,8 +48,8 @@ export class AdminControllerSettingsController {
 
   @Delete(':settingKey')
   async reset(@Param('settingKey') settingKey: string, @Req() req?: RequestWithUser): Promise<SettingStateView> {
-    this.assertAdmin(req);
+    const userId = this.assertAdmin(req);
 
-    return await this.settings.reset(settingKey);
+    return await this.settings.reset(settingKey, userId);
   }
 }

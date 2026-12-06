@@ -5,6 +5,7 @@ import { FindOperator, type Repository } from 'typeorm';
 import { AGENT_HANDOFF_MAX_DELIVERY_ATTEMPTS } from '../constants/agent-handoffs.constants';
 import type { AgentHandoffEntity } from '../entities/agent-handoff.entity';
 import { StatisticsInteractionKind } from '../entities/statistics-chat-io.entity';
+import type { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 
 import { AgentHandoffRunnerService } from './agent-handoff-runner.service';
 import type { AgentTaskRunnerService } from './agent-task-runner.service';
@@ -89,6 +90,7 @@ describe('AgentHandoffRunnerService', () => {
   let chatsProxy: { get: jest.Mock };
   let taskRunner: { continueWithHandoffResponse: jest.Mock; onHandoffUndeliverable: jest.Mock };
   let runner: AgentHandoffRunnerService;
+  let publisher: { publishAgentHandoff: jest.Mock };
   const baseHandoff = (overrides: Partial<AgentHandoffEntity> = {}): AgentHandoffEntity =>
     ({
       id: handoffId,
@@ -134,11 +136,13 @@ describe('AgentHandoffRunnerService', () => {
       .filter((params) => params.agentId === sourceAgentId);
   const setup = (handoff: AgentHandoffEntity) => {
     repo = createRepo(handoff);
+    publisher = { publishAgentHandoff: jest.fn() };
     runner = new AgentHandoffRunnerService(
       repo as unknown as Repository<AgentHandoffEntity>,
       remoteChat as unknown as RemoteAgentsSessionService,
       chatsProxy as unknown as ClientAgentChatsProxyService,
       taskRunner as unknown as AgentTaskRunnerService,
+      publisher as unknown as AgenstraNotificationPublisher,
     );
   };
 
@@ -251,6 +255,10 @@ describe('AgentHandoffRunnerService', () => {
 
     expect(repo.state.row.status).toBe('failed');
     expect(repo.state.row.failureMessage).toContain('Timed out');
+    expect(publisher.publishAgentHandoff).toHaveBeenCalledWith(
+      'agent_handoff.completed',
+      expect.objectContaining({ id: handoffId, status: 'failed' }),
+    );
     expect(parseAgentHandoffChatMessage(deliveryCalls()[0].message)?.meta).toEqual(
       expect.objectContaining({ status: 'failed' }),
     );
@@ -283,6 +291,11 @@ describe('AgentHandoffRunnerService', () => {
 
     await runner.executeHandoff({ handoffId });
     expect(remoteChat.sendChatStreaming).not.toHaveBeenCalled();
+    expect(publisher.publishAgentHandoff).toHaveBeenCalledTimes(1);
+    expect(publisher.publishAgentHandoff).toHaveBeenCalledWith(
+      'agent_handoff.delivery_failed',
+      expect.objectContaining({ id: handoffId }),
+    );
   });
 
   it('gives up delivering after the last attempt instead of retrying forever', async () => {
@@ -469,6 +482,10 @@ describe('AgentHandoffRunnerService', () => {
 
       expect(repo.state.row.status).toBe('failed');
       expect(repo.state.row.failureMessage).toMatch(/did not answer within \d+ minutes; the task run stopped waiting/);
+      expect(publisher.publishAgentHandoff).toHaveBeenCalledWith(
+        'agent_handoff.completed',
+        expect.objectContaining({ id: handoffId, status: 'failed' }),
+      );
       expect(enqueue).toHaveBeenCalledWith({ handoffId }, { delivery: true });
     });
   });

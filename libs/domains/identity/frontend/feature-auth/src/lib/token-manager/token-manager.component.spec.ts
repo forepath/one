@@ -118,4 +118,19 @@ describe('IdentityTokenManagerComponent', () => {
     expect(form.scopes).toEqual(['legacy:read']);
     expect(component.selectedScopeCount(form)).toBe(0);
   });
+
+  it('labels scopes in the picker and also finds them by their label', () => {
+    const component = fixture.componentInstance;
+
+    (facade['scopes$'] as BehaviorSubject<unknown>).next([{ scope: 'agent_chats:write' }, { scope: 'acme:read' }]);
+    fixture.detectChanges();
+
+    expect(component.scopeOptions()).toEqual([
+      expect.objectContaining({ scope: 'agent_chats:write', title: 'Agent chats: Read and write' }),
+      expect.objectContaining({ scope: 'acme:read', title: 'acme: Read', description: null }),
+    ]);
+
+    component.scopeSearch.set('chats');
+    expect(component.filteredScopes().map((option) => option.scope)).toEqual(['agent_chats:write']);
+  });
 });

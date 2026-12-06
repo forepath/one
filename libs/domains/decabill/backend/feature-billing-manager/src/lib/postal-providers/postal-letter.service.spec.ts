@@ -84,6 +84,7 @@ describe('PostalLetterService', () => {
   };
   const auditLog = { log: jest.fn() };
   const dunningNoticesRepository = { claimDelivery: jest.fn(), releaseDelivery: jest.fn() };
+  const notifications = { publishLetter: jest.fn() };
   const service = new PostalLetterService(
     providers as never,
     documents as never,
@@ -94,6 +95,7 @@ describe('PostalLetterService', () => {
     issuerConfig as never,
     auditLog as never,
     dunningNoticesRepository as never,
+    notifications as never,
   );
   const claimedAt = new Date('2026-11-25T09:00:00Z');
   const letter = (status: PostalLetterStatus, documentType = DeliverableDocumentType.INVOICE): PostalLetterEntity =>
@@ -175,6 +177,11 @@ describe('PostalLetterService', () => {
         expect.objectContaining({ tenantId: 'tenant-a', externalId: 'ext-1', status: 'submitted', claimedAt }),
       );
       expect(auditLog.log).toHaveBeenCalledWith(expect.objectContaining({ process: 'postal_letter.submit' }));
+      expect(notifications.publishLetter).toHaveBeenCalledWith(
+        'letter.submitted',
+        expect.objectContaining({ externalId: 'ext-1', status: 'submitted' }),
+        { previousStatus: null, documentEffect: null },
+      );
     });
 
     it('honours the cover page and address position settings', async () => {
@@ -270,11 +277,21 @@ describe('PostalLetterService', () => {
       expect(auditLog.log).toHaveBeenCalledWith(
         expect.objectContaining({ level: 'warn', process: 'postal_letter.status' }),
       );
+      expect(notifications.publishLetter).toHaveBeenCalledWith(
+        'letter.action_required',
+        expect.objectContaining({ id: 'letter-1', status: 'action_required' }),
+        { previousStatus: 'submitted', documentEffect: 'released' },
+      );
 
       postalLettersRepository.findByProviderExternalId.mockResolvedValue(letter(PostalLetterStatus.ACTION_REQUIRED));
       provider.parseWebhookEvent.mockReturnValue({ externalLetterId: 'ext-1', status: PostalLetterStatus.SENT });
       await service.handleWebhook('pingen', '{}', { signature: 'ok' });
       expect(invoicesRepository.claimDelivery).toHaveBeenCalledWith('doc-1', 'sentAt', claimedAt, 'letter');
+      expect(notifications.publishLetter).toHaveBeenLastCalledWith(
+        'letter.sent',
+        expect.objectContaining({ status: 'sent' }),
+        expect.objectContaining({ previousStatus: 'action_required' }),
+      );
     });
 
     it('never touches the document for supplementary letters (customer preference)', async () => {

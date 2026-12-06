@@ -197,7 +197,7 @@
         "{workspaceRoot}/dist/apps/decabill/frontend-docs-delegating-server"
       ],
       "options": {
-        "command": "mkdir -p dist/apps/decabill/frontend-docs-delegating-server/server && npx esbuild apps/shared/frontend-docs/src/delegating-server.ts --bundle --platform=node --format=esm --outfile=dist/apps/decabill/frontend-docs-delegating-server/server/delegating-server.js --alias:@forepath/shared/frontend/util-express-server/delegating-server=./libs/domains/shared/frontend/util-express-server/src/delegating-server.ts",
+        "command": "mkdir -p dist/apps/decabill/frontend-docs-delegating-server/server && npx esbuild apps/shared/frontend-docs/src/delegating-server.ts --bundle --platform=node --format=esm --outfile=dist/apps/decabill/frontend-docs-delegating-server/server/delegating-server.js --alias:@forepath/shared/frontend/util-express-server/delegating-server=./libs/domains/shared/frontend/util-express-server/src/delegating-server.ts --alias:@forepath/shared/shared/util-otel-core=./libs/domains/shared/shared/util-otel-core/src/index.ts --banner:js=\"import { createRequire as __forepathCreateRequire } from 'node:module'; globalThis.require ??= __forepathCreateRequire(import.meta.url);\"",
         "cwd": "."
       }
     },

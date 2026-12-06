@@ -5,7 +5,7 @@ import {
   getUserFromRequest,
   type RequestWithUser,
 } from '@forepath/identity/backend';
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
@@ -15,7 +15,17 @@ import {
   UpsertClientAgentAutonomyDto,
 } from '../dto/ticket-automation';
 import { ClientAgentAutonomyEntity } from '../entities/client-agent-autonomy.entity';
+import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { ClientsRepository } from '../repositories/clients.repository';
+
+/** Settings compared for the `changed` list of `agent.autonomy_updated` (values are never published). */
+const AUTONOMY_SETTING_KEYS = [
+  'enabled',
+  'preImproveTicket',
+  'maxRuntimeMs',
+  'maxIterations',
+  'tokenBudgetLimit',
+] as const satisfies readonly (keyof ClientAgentAutonomyEntity)[];
 
 @Injectable()
 export class ClientAgentAutonomyService {
@@ -24,6 +34,7 @@ export class ClientAgentAutonomyService {
     private readonly repo: Repository<ClientAgentAutonomyEntity>,
     private readonly clientsRepository: ClientsRepository,
     private readonly clientUsersRepository: ClientUsersRepository,
+    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
   ) {}
 
   private async assertAccess(clientId: string, req?: RequestWithUser): Promise<void> {
@@ -87,6 +98,7 @@ export class ClientAgentAutonomyService {
       throw new BadRequestException('Interactive user required to edit autonomy settings');
     }
 
+    const previous = await this.repo.findOne({ where: { clientId, agentId } });
     const row = await this.repo.save(
       this.repo.create({
         clientId,
@@ -98,6 +110,15 @@ export class ClientAgentAutonomyService {
         tokenBudgetLimit: dto.tokenBudgetLimit ?? null,
       }),
     );
+    const changed = AUTONOMY_SETTING_KEYS.filter((key) => (previous?.[key] ?? null) !== (row[key] ?? null));
+
+    this.notificationPublisher?.publishAgentAutonomyUpdated({
+      clientId,
+      agentId,
+      enabled: row.enabled,
+      changed,
+      updatedByUserId: info.userId,
+    });
 
     return this.map(row);
   }

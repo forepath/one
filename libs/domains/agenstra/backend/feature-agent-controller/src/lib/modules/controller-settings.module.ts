@@ -6,9 +6,11 @@ import { ControllerSettingsOverrideEntity } from '../entities/controller-setting
 import { ControllerSettingsOverridesRepository } from '../repositories/controller-settings-overrides.repository';
 import { ControllerSettingsService } from '../services/controller-settings.service';
 
+import { AgenstraNotificationsModule } from './agenstra-notifications.module';
+
 /** Console settings (environment variable overrides) of the agent controller. */
 @Module({
-  imports: [TypeOrmModule.forFeature([ControllerSettingsOverrideEntity])],
+  imports: [TypeOrmModule.forFeature([ControllerSettingsOverrideEntity]), AgenstraNotificationsModule],
   controllers: [AdminControllerSettingsController],
   providers: [ControllerSettingsOverridesRepository, ControllerSettingsService],
   exports: [ControllerSettingsService],

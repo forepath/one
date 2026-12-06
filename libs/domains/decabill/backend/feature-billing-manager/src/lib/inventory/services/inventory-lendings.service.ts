@@ -2,6 +2,7 @@ import { isAdministrativeRole, UsersRepository } from '@forepath/identity/backen
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
+import { toInventoryLendingWebhookPayload } from '../../notifications/billing-notification.payloads';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
@@ -147,7 +148,7 @@ export class InventoryLendingsService {
         adminUserId,
       },
     });
-    this.notifications.publish('inventory_lending.created', { ...response });
+    this.notifications.publish('inventory_lending.created', toInventoryLendingWebhookPayload(response));
     this.realtime.lendingChanged(response);
 
     return response;
@@ -227,7 +228,10 @@ export class InventoryLendingsService {
         adminUserId,
       },
     });
-    this.notifications.publish('inventory_lending.returned', { ...response, returnMovementId: movement.id });
+    this.notifications.publish('inventory_lending.returned', {
+      ...toInventoryLendingWebhookPayload(response),
+      returnMovementId: movement.id,
+    });
     this.realtime.lendingChanged(response);
 
     return response;

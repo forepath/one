@@ -40,6 +40,39 @@ describe('StoredFileRegistryService', () => {
     };
   }
 
+  it('publishes file.created for the first content of a key (also after reserve), not for regenerated content', async () => {
+    const publishFileCreated = jest.fn();
+    const base = { tenantId: 'default', scope: FileStorageScope.customerInvoices, storageKey: 'sub/a.pdf' };
+    const reservedRow = { ...base, id: '33333333-3333-3333-3333-333333333333', longSha: 'x', contentSha256: null };
+    const filledRow = { ...base, id: '44444444-4444-4444-4444-444444444444', longSha: 'y', contentSha256: 'abc' };
+    const findOne = jest.fn().mockResolvedValueOnce(reservedRow).mockResolvedValueOnce(filledRow);
+    const storedFiles = {
+      findOne,
+      save: jest.fn(async (row: StoredFileEntity) => row),
+      create: jest.fn(),
+      find: jest.fn(),
+      count: jest.fn(),
+    };
+    const service = new StoredFileRegistryService(
+      storedFiles as never,
+      { readFile: jest.fn() } as never,
+      { getSecret: jest.fn().mockReturnValue(secret) } as never,
+      { publishFileCreated } as never,
+    );
+    const input = {
+      tenantId: 'default',
+      scope: FileStorageScope.customerInvoices,
+      storageKey: 'sub/a.pdf',
+      content: Buffer.from('pdf-bytes'),
+    };
+
+    await service.registerFromBuffer(input);
+    await service.registerFromBuffer(input);
+
+    expect(publishFileCreated).toHaveBeenCalledTimes(1);
+    expect(publishFileCreated).toHaveBeenCalledWith(expect.objectContaining({ id: reservedRow.id }));
+  });
+
   it('registerFromBuffer hashes content and signs with tenant envelope', async () => {
     const saved: StoredFileEntity[] = [];
     const { service, storedFiles } = createService({

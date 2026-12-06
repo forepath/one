@@ -657,7 +657,10 @@ export class AdminVehicleTripsController extends VehicleControllerBase {
   }
 }
 
-/** Telematics ingest (positions and odometer readings of a vehicle). */
+/**
+ * Telematics ingest (positions and odometer readings of a vehicle). Own scope so telematics tokens cannot read or
+ * change the logbook.
+ */
 @Controller('admin/billing/vehicle-telematics')
 @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)
 export class AdminVehicleTelematicsController extends VehicleControllerBase {
@@ -669,7 +672,7 @@ export class AdminVehicleTelematicsController extends VehicleControllerBase {
     super(globalViews);
   }
 
-  @RequireScopes('vehicle_trips:admin')
+  @RequireScopes('vehicle_telematics:admin')
   @Post('positions')
   async positions(@Body() dto: VehicleTelematicsPositionsDto) {
     if (!dto.vehicleId && !dto.vin && !dto.licensePlate) {

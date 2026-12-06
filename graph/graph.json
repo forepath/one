@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-04T18:42:14.628Z",
+  "generatedAt": "2026-12-05T11:42:25.808Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -1398,6 +1398,29 @@
       }
     },
     {
+      "id": "project:shared-shared-util-otel-core",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-shared-util-otel-core",
+        "root": "libs/domains/shared/shared/util-otel-core",
+        "tags": [
+          "npm:private",
+          "domain:shared",
+          "scope:shared",
+          "type:util"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test",
+          "build"
+        ],
+        "domain": "shared",
+        "context": "shared",
+        "featureGroup": "util"
+      }
+    },
+    {
       "id": "project:identity-frontend-util-auth",
       "type": "lib",
       "attrs": {
@@ -2552,6 +2575,14 @@
       }
     },
     {
+      "id": "package:@opentelemetry/exporter-metrics-otlp-http",
+      "type": "package",
+      "attrs": {
+        "name": "@opentelemetry/exporter-metrics-otlp-http",
+        "version": "0.301.2"
+      }
+    },
+    {
       "id": "package:@opentelemetry/exporter-prometheus",
       "type": "package",
       "attrs": {
@@ -2565,6 +2596,14 @@
       "attrs": {
         "name": "@opentelemetry/exporter-trace-otlp-http",
         "version": "0.301.2"
+      }
+    },
+    {
+      "id": "package:@opentelemetry/host-metrics",
+      "type": "package",
+      "attrs": {
+        "name": "@opentelemetry/host-metrics",
+        "version": "0.38.3"
       }
     },
     {
@@ -16816,6 +16855,15 @@
       }
     },
     {
+      "id": "file:libs/domains/shared/shared/util-otel-core/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/shared/shared/util-otel-core/README.md",
+        "languageOrKind": "md",
+        "projectName": "shared-shared-util-otel-core"
+      }
+    },
+    {
       "id": "file:libs/domains/identity/frontend/util-auth/README.md",
       "type": "readme",
       "attrs": {
@@ -16874,6 +16922,15 @@
       "type": "guard",
       "attrs": {
         "path": "libs/domains/identity/backend/util-auth/src/lib/bull-board-throttler.guard.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-util-auth"
+      }
+    },
+    {
+      "id": "file:libs/domains/identity/backend/util-auth/src/lib/counting-throttler.guard.ts",
+      "type": "guard",
+      "attrs": {
+        "path": "libs/domains/identity/backend/util-auth/src/lib/counting-throttler.guard.ts",
         "languageOrKind": "ts",
         "projectName": "identity-backend-util-auth"
       }
@@ -22922,10 +22979,100 @@
       }
     },
     {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent_config.sync_failed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "agent_config.sync_failed",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
       "id": "webhook-event:agenstra-backend-feature-agent-controller:agent_config.updated",
       "type": "webhook-event",
       "attrs": {
         "eventName": "agent_config.updated",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent_handoff.completed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "agent_handoff.completed",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent_handoff.created",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "agent_handoff.created",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent_handoff.delivery_failed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "agent_handoff.delivery_failed",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent_task_run.completed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "agent_task_run.completed",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent_task_run.created",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "agent_task_run.created",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent_task.created",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "agent_task.created",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent_task.deleted",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "agent_task.deleted",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent_task.updated",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "agent_task.updated",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent.autonomy_updated",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "agent.autonomy_updated",
         "projectName": "agenstra-backend-feature-agent-controller",
         "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
       }
@@ -22976,6 +23123,15 @@
       }
     },
     {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent.restarted",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "agent.restarted",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
       "id": "webhook-event:agenstra-backend-feature-agent-controller:agent.sandbox_creation_failed",
       "type": "webhook-event",
       "attrs": {
@@ -22989,6 +23145,24 @@
       "type": "webhook-event",
       "attrs": {
         "eventName": "agent.session_failed",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent.started",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "agent.started",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent.stopped",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "agent.stopped",
         "projectName": "agenstra-backend-feature-agent-controller",
         "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
       }
@@ -23025,6 +23199,51 @@
       "type": "webhook-event",
       "attrs": {
         "eventName": "chat_message.created",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:chat_plan.canceled",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "chat_plan.canceled",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:chat_plan.created",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "chat_plan.created",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:chat_plan.executed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "chat_plan.executed",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:chat_plan.failed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "chat_plan.failed",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:chat_plan.updated",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "chat_plan.updated",
         "projectName": "agenstra-backend-feature-agent-controller",
         "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
       }
@@ -23093,10 +23312,55 @@
       }
     },
     {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:client.deprovision_failed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "client.deprovision_failed",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
       "id": "webhook-event:agenstra-backend-feature-agent-controller:client.updated",
       "type": "webhook-event",
       "attrs": {
         "eventName": "client.updated",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:connection.created",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "connection.created",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:connection.deleted",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "connection.deleted",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:connection.test_failed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "connection.test_failed",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:connection.updated",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "connection.updated",
         "projectName": "agenstra-backend-feature-agent-controller",
         "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
       }
@@ -23219,6 +23483,60 @@
       }
     },
     {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:graph.build_failed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "graph.build_failed",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:import_config.created",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "import_config.created",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:import_config.deleted",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "import_config.deleted",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:import_config.run_completed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "import_config.run_completed",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:import_config.run_failed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "import_config.run_failed",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:import_config.updated",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "import_config.updated",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
       "id": "webhook-event:agenstra-backend-feature-agent-controller:isolation.baseline_failed",
       "type": "webhook-event",
       "attrs": {
@@ -23309,10 +23627,64 @@
       }
     },
     {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:knowledge_relation.created",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "knowledge_relation.created",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:knowledge_relation.deleted",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "knowledge_relation.deleted",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
       "id": "webhook-event:agenstra-backend-feature-agent-controller:message_filter.triggered",
       "type": "webhook-event",
       "attrs": {
         "eventName": "message_filter.triggered",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:setting.deleted",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "setting.deleted",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:setting.updated",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "setting.updated",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:ticket_automation_run.completed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "ticket_automation_run.completed",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:ticket_automation_run.created",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "ticket_automation_run.created",
         "projectName": "agenstra-backend-feature-agent-controller",
         "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
       }
@@ -29690,6 +30062,231 @@
       }
     },
     {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:accounting.account.created",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "accounting.account.created",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:accounting.account.deleted",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "accounting.account.deleted",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:accounting.account.updated",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "accounting.account.updated",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:accounting.bank_import.completed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "accounting.bank_import.completed",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:accounting.bank_import.failed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "accounting.bank_import.failed",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:accounting.bank_import.rolled_back",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "accounting.bank_import.rolled_back",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:accounting.bank_transaction.ignored",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "accounting.bank_transaction.ignored",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:accounting.bank_transaction.matched",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "accounting.bank_transaction.matched",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:accounting.bank_transaction.unmatched",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "accounting.bank_transaction.unmatched",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:accounting.chart.accounts_imported",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "accounting.chart.accounts_imported",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:accounting.chart.created",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "accounting.chart.created",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:accounting.depreciation.booked",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "accounting.depreciation.booked",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:accounting.financial_account.sync_failed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "accounting.financial_account.sync_failed",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:accounting.fiscal_year.closed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "accounting.fiscal_year.closed",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:accounting.fiscal_year.opened",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "accounting.fiscal_year.opened",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:accounting.fixed_asset.created",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "accounting.fixed_asset.created",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:accounting.fixed_asset.disposed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "accounting.fixed_asset.disposed",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:accounting.journal_entry.posted",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "accounting.journal_entry.posted",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:accounting.journal_entry.reversed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "accounting.journal_entry.reversed",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:accounting.period.locked",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "accounting.period.locked",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:accounting.posting_issue.created",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "accounting.posting_issue.created",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:accounting.posting_issue.resolved",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "accounting.posting_issue.resolved",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:accounting.vat_return.computed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "accounting.vat_return.computed",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:accounting.vat_return.paid",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "accounting.vat_return.paid",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:accounting.vat_return.submitted",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "accounting.vat_return.submitted",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
       "id": "webhook-event:decabill-backend-feature-billing-manager:addon.activated",
       "type": "webhook-event",
       "attrs": {
@@ -29708,10 +30305,28 @@
       }
     },
     {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:addon.created",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "addon.created",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
       "id": "webhook-event:decabill-backend-feature-billing-manager:addon.deactivated",
       "type": "webhook-event",
       "attrs": {
         "eventName": "addon.deactivated",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:addon.deleted",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "addon.deleted",
         "projectName": "decabill-backend-feature-billing-manager",
         "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
       }
@@ -29757,6 +30372,15 @@
       "type": "webhook-event",
       "attrs": {
         "eventName": "addon.teardown_failed",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:addon.updated",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "addon.updated",
         "projectName": "decabill-backend-feature-billing-manager",
         "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
       }
@@ -29829,6 +30453,33 @@
       "type": "webhook-event",
       "attrs": {
         "eventName": "auto_billing.enabled",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:backorder.canceled",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "backorder.canceled",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:backorder.created",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "backorder.created",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:backorder.fulfilled",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "backorder.fulfilled",
         "projectName": "decabill-backend-feature-billing-manager",
         "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
       }
@@ -30149,10 +30800,37 @@
       }
     },
     {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:dunning_level.updated",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "dunning_level.updated",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
       "id": "webhook-event:decabill-backend-feature-billing-manager:dunning_notice.issued",
       "type": "webhook-event",
       "attrs": {
         "eventName": "dunning_notice.issued",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:dunning_notice.sent",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "dunning_notice.sent",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:file.created",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "file.created",
         "projectName": "decabill-backend-feature-billing-manager",
         "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
       }
@@ -30203,6 +30881,15 @@
       }
     },
     {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:invoice.deleted",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "invoice.deleted",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
       "id": "webhook-event:decabill-backend-feature-billing-manager:invoice.issued",
       "type": "webhook-event",
       "attrs": {
@@ -30239,6 +30926,15 @@
       }
     },
     {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:invoice.sent",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "invoice.sent",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
       "id": "webhook-event:decabill-backend-feature-billing-manager:invoice.settlement_recorded",
       "type": "webhook-event",
       "attrs": {
@@ -30266,6 +30962,15 @@
       }
     },
     {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:invoice.updated",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "invoice.updated",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
       "id": "webhook-event:decabill-backend-feature-billing-manager:invoice.voided",
       "type": "webhook-event",
       "attrs": {
@@ -30279,6 +30984,60 @@
       "type": "webhook-event",
       "attrs": {
         "eventName": "invoice.written_off",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:letter.action_required",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "letter.action_required",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:letter.canceled",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "letter.canceled",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:letter.delivered",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "letter.delivered",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:letter.sent",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "letter.sent",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:letter.submitted",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "letter.submitted",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:letter.undeliverable",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "letter.undeliverable",
         "projectName": "decabill-backend-feature-billing-manager",
         "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
       }
@@ -30374,6 +31133,15 @@
       }
     },
     {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:offer.deleted",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "offer.deleted",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
       "id": "webhook-event:decabill-backend-feature-billing-manager:offer.expired",
       "type": "webhook-event",
       "attrs": {
@@ -30405,6 +31173,15 @@
       "type": "webhook-event",
       "attrs": {
         "eventName": "offer.revoked",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:offer.sent",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "offer.sent",
         "projectName": "decabill-backend-feature-billing-manager",
         "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
       }
@@ -30536,10 +31313,64 @@
       }
     },
     {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:promotion.created",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "promotion.created",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:promotion.deactivated",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "promotion.deactivated",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:promotion.redemption.created",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "promotion.redemption.created",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:promotion.updated",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "promotion.updated",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
       "id": "webhook-event:decabill-backend-feature-billing-manager:service_plan.allowed_providers_changed",
       "type": "webhook-event",
       "attrs": {
         "eventName": "service_plan.allowed_providers_changed",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:service_plan.created",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "service_plan.created",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:service_plan.deleted",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "service_plan.deleted",
         "projectName": "decabill-backend-feature-billing-manager",
         "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
       }
@@ -30581,10 +31412,37 @@
       }
     },
     {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:service_plan.updated",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "service_plan.updated",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
       "id": "webhook-event:decabill-backend-feature-billing-manager:service_type.allowed_providers_changed",
       "type": "webhook-event",
       "attrs": {
         "eventName": "service_type.allowed_providers_changed",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:service_type.created",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "service_type.created",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:service_type.deleted",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "service_type.deleted",
         "projectName": "decabill-backend-feature-billing-manager",
         "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
       }
@@ -30612,6 +31470,60 @@
       "type": "webhook-event",
       "attrs": {
         "eventName": "service_type.meter_updated",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:service_type.updated",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "service_type.updated",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:setting.deleted",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "setting.deleted",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:setting.updated",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "setting.updated",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:spool_job.canceled",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "spool_job.canceled",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:spool_job.completed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "spool_job.completed",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:spool_job.failed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "spool_job.failed",
         "projectName": "decabill-backend-feature-billing-manager",
         "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
       }
@@ -30815,6 +31727,15 @@
       }
     },
     {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:supplier_invoice.deleted",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "supplier_invoice.deleted",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
       "id": "webhook-event:decabill-backend-feature-billing-manager:supplier_invoice.document_uploaded",
       "type": "webhook-event",
       "attrs": {
@@ -30846,6 +31767,15 @@
       "type": "webhook-event",
       "attrs": {
         "eventName": "supplier_invoice.marked_unpaid",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:supplier_invoice.updated",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "supplier_invoice.updated",
         "projectName": "decabill-backend-feature-billing-manager",
         "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
       }
@@ -31112,6 +32042,15 @@
       }
     },
     {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:vehicle.fuel_entry.updated",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "vehicle.fuel_entry.updated",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
       "id": "webhook-event:decabill-backend-feature-billing-manager:vehicle.fuel_entry.voided",
       "type": "webhook-event",
       "attrs": {
@@ -31130,6 +32069,15 @@
       }
     },
     {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:vehicle.licence_check.deleted",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "vehicle.licence_check.deleted",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
       "id": "webhook-event:decabill-backend-feature-billing-manager:vehicle.licence_check.due",
       "type": "webhook-event",
       "attrs": {
@@ -31139,10 +32087,46 @@
       }
     },
     {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:vehicle.licence_check.overdue",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "vehicle.licence_check.overdue",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:vehicle.maintenance_record.deleted",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "vehicle.maintenance_record.deleted",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
       "id": "webhook-event:decabill-backend-feature-billing-manager:vehicle.maintenance.completed",
       "type": "webhook-event",
       "attrs": {
         "eventName": "vehicle.maintenance.completed",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:vehicle.maintenance.created",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "vehicle.maintenance.created",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:vehicle.maintenance.deleted",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "vehicle.maintenance.deleted",
         "projectName": "decabill-backend-feature-billing-manager",
         "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
       }
@@ -31161,6 +32145,15 @@
       "type": "webhook-event",
       "attrs": {
         "eventName": "vehicle.maintenance.overdue",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:vehicle.maintenance.updated",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "vehicle.maintenance.updated",
         "projectName": "decabill-backend-feature-billing-manager",
         "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
       }
@@ -31197,6 +32190,60 @@
       "type": "webhook-event",
       "attrs": {
         "eventName": "vehicle.updated",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:warehouse.compartment.created",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "warehouse.compartment.created",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:warehouse.compartment.deleted",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "warehouse.compartment.deleted",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:warehouse.compartment.updated",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "warehouse.compartment.updated",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:warehouse.created",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "warehouse.created",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:warehouse.deleted",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "warehouse.deleted",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:warehouse.updated",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "warehouse.updated",
         "projectName": "decabill-backend-feature-billing-manager",
         "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
       }
@@ -35579,6 +36626,16 @@
       }
     },
     {
+      "id": "concept:agenstra-webhooks",
+      "type": "concept",
+      "attrs": {
+        "title": "Webhooks",
+        "docPath": "docs/agenstra/features/agent-handoffs.md",
+        "sectionAnchor": "webhooks",
+        "domain": "agenstra"
+      }
+    },
+    {
       "id": "concept:agenstra-agent-harness-libraries",
       "type": "concept",
       "attrs": {
@@ -37065,6 +38122,16 @@
         "title": "Metrics overview",
         "docPath": "docs/agenstra/features/opentelemetry.md",
         "sectionAnchor": "metrics-overview",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-frontend-server-metrics",
+      "type": "concept",
+      "attrs": {
+        "title": "Frontend server metrics",
+        "docPath": "docs/agenstra/features/opentelemetry.md",
+        "sectionAnchor": "frontend-server-metrics",
         "domain": "agenstra"
       }
     },
@@ -40409,6 +41476,16 @@
       }
     },
     {
+      "id": "concept:decabill-webhooks",
+      "type": "concept",
+      "attrs": {
+        "title": "Webhooks",
+        "docPath": "docs/decabill/features/accounting.md",
+        "sectionAnchor": "webhooks",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-data-retention",
       "type": "concept",
       "attrs": {
@@ -41495,16 +42572,6 @@
         "title": "Console",
         "docPath": "docs/decabill/features/cost-accounting.md",
         "sectionAnchor": "console",
-        "domain": "decabill"
-      }
-    },
-    {
-      "id": "concept:decabill-webhooks",
-      "type": "concept",
-      "attrs": {
-        "title": "Webhooks",
-        "docPath": "docs/decabill/features/cost-accounting.md",
-        "sectionAnchor": "webhooks",
         "domain": "decabill"
       }
     },
@@ -42919,6 +43986,16 @@
       }
     },
     {
+      "id": "concept:decabill-frontend-server-metrics",
+      "type": "concept",
+      "attrs": {
+        "title": "Frontend server metrics",
+        "docPath": "docs/decabill/features/opentelemetry.md",
+        "sectionAnchor": "frontend-server-metrics",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-optional-otlp-export",
       "type": "concept",
       "attrs": {
@@ -44309,6 +45386,16 @@
       }
     },
     {
+      "id": "concept:decabill-breaking-thin-payloads",
+      "type": "concept",
+      "attrs": {
+        "title": "Breaking: thin payloads",
+        "docPath": "docs/decabill/features/webhooks.md",
+        "sectionAnchor": "breaking-thin-payloads",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-get-endpoints",
       "type": "concept",
       "attrs": {
@@ -45439,6 +46526,16 @@
       }
     },
     {
+      "id": "concept:forepath-frontend-server-metrics",
+      "type": "concept",
+      "attrs": {
+        "title": "Frontend server metrics",
+        "docPath": "docs/forepath/features/opentelemetry.md",
+        "sectionAnchor": "frontend-server-metrics",
+        "domain": "forepath"
+      }
+    },
+    {
       "id": "concept:forepath-optional-otlp-export",
       "type": "concept",
       "attrs": {
@@ -46282,6 +47379,11 @@
     },
     {
       "from": "project:shared-backend-feature-action-center",
+      "to": "project:shared-backend-util-otel",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-backend-feature-action-center",
       "to": "project:shared-backend-util-redis-cache",
       "type": "depends_on"
     },
@@ -46348,6 +47450,11 @@
     {
       "from": "project:shared-frontend-util-cookie-consent",
       "to": "project:shared-frontend-util-configuration",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-frontend-util-express-server",
+      "to": "project:shared-shared-util-otel-core",
       "type": "depends_on"
     },
     {
@@ -46718,6 +47825,11 @@
     {
       "from": "project:decabill-backend-billing-manager",
       "to": "project:shared-backend-util-settings-overrides",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-backend-util-otel",
+      "to": "project:shared-shared-util-otel-core",
       "type": "depends_on"
     },
     {
@@ -47112,12 +48224,22 @@
     },
     {
       "from": "project:agenstra-backend-agent-controller",
+      "to": "package:@opentelemetry/exporter-metrics-otlp-http",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-controller",
       "to": "package:@opentelemetry/exporter-prometheus",
       "type": "depends_on"
     },
     {
       "from": "project:agenstra-backend-agent-controller",
       "to": "package:@opentelemetry/exporter-trace-otlp-http",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-controller",
+      "to": "package:@opentelemetry/host-metrics",
       "type": "depends_on"
     },
     {
@@ -47347,6 +48469,41 @@
     },
     {
       "from": "project:agenstra-frontend-billing-console",
+      "to": "package:@opentelemetry/api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-billing-console",
+      "to": "package:@opentelemetry/exporter-metrics-otlp-http",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-billing-console",
+      "to": "package:@opentelemetry/exporter-prometheus",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-billing-console",
+      "to": "package:@opentelemetry/host-metrics",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-billing-console",
+      "to": "package:@opentelemetry/resources",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-billing-console",
+      "to": "package:@opentelemetry/sdk-metrics",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-billing-console",
+      "to": "package:@opentelemetry/semantic-conventions",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-billing-console",
       "to": "package:apexcharts",
       "type": "depends_on"
     },
@@ -47482,6 +48639,41 @@
     },
     {
       "from": "project:decabill-frontend-billing-console",
+      "to": "package:@opentelemetry/api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-billing-console",
+      "to": "package:@opentelemetry/exporter-metrics-otlp-http",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-billing-console",
+      "to": "package:@opentelemetry/exporter-prometheus",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-billing-console",
+      "to": "package:@opentelemetry/host-metrics",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-billing-console",
+      "to": "package:@opentelemetry/resources",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-billing-console",
+      "to": "package:@opentelemetry/sdk-metrics",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-billing-console",
+      "to": "package:@opentelemetry/semantic-conventions",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-billing-console",
       "to": "package:apexcharts",
       "type": "depends_on"
     },
@@ -47613,6 +48805,41 @@
     {
       "from": "project:forepath-frontend-billing-console",
       "to": "package:@ngrx/store",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:forepath-frontend-billing-console",
+      "to": "package:@opentelemetry/api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:forepath-frontend-billing-console",
+      "to": "package:@opentelemetry/exporter-metrics-otlp-http",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:forepath-frontend-billing-console",
+      "to": "package:@opentelemetry/exporter-prometheus",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:forepath-frontend-billing-console",
+      "to": "package:@opentelemetry/host-metrics",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:forepath-frontend-billing-console",
+      "to": "package:@opentelemetry/resources",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:forepath-frontend-billing-console",
+      "to": "package:@opentelemetry/sdk-metrics",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:forepath-frontend-billing-console",
+      "to": "package:@opentelemetry/semantic-conventions",
       "type": "depends_on"
     },
     {
@@ -47787,12 +49014,22 @@
     },
     {
       "from": "project:decabill-backend-billing-manager",
+      "to": "package:@opentelemetry/exporter-metrics-otlp-http",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-billing-manager",
       "to": "package:@opentelemetry/exporter-prometheus",
       "type": "depends_on"
     },
     {
       "from": "project:decabill-backend-billing-manager",
       "to": "package:@opentelemetry/exporter-trace-otlp-http",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-billing-manager",
+      "to": "package:@opentelemetry/host-metrics",
       "type": "depends_on"
     },
     {
@@ -48047,6 +49284,41 @@
     },
     {
       "from": "project:agenstra-frontend-agent-console",
+      "to": "package:@opentelemetry/api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-agent-console",
+      "to": "package:@opentelemetry/exporter-metrics-otlp-http",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-agent-console",
+      "to": "package:@opentelemetry/exporter-prometheus",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-agent-console",
+      "to": "package:@opentelemetry/host-metrics",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-agent-console",
+      "to": "package:@opentelemetry/resources",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-agent-console",
+      "to": "package:@opentelemetry/sdk-metrics",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-agent-console",
+      "to": "package:@opentelemetry/semantic-conventions",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-agent-console",
       "to": "package:@xterm/xterm",
       "type": "depends_on"
     },
@@ -48232,12 +49504,22 @@
     },
     {
       "from": "project:agenstra-backend-agent-manager",
+      "to": "package:@opentelemetry/exporter-metrics-otlp-http",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-manager",
       "to": "package:@opentelemetry/exporter-prometheus",
       "type": "depends_on"
     },
     {
       "from": "project:agenstra-backend-agent-manager",
       "to": "package:@opentelemetry/exporter-trace-otlp-http",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-manager",
+      "to": "package:@opentelemetry/host-metrics",
       "type": "depends_on"
     },
     {
@@ -48437,12 +49719,22 @@
     },
     {
       "from": "project:forepath-backend-communication",
+      "to": "package:@opentelemetry/exporter-metrics-otlp-http",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:forepath-backend-communication",
       "to": "package:@opentelemetry/exporter-prometheus",
       "type": "depends_on"
     },
     {
       "from": "project:forepath-backend-communication",
       "to": "package:@opentelemetry/exporter-trace-otlp-http",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:forepath-backend-communication",
+      "to": "package:@opentelemetry/host-metrics",
       "type": "depends_on"
     },
     {
@@ -48602,6 +49894,41 @@
     },
     {
       "from": "project:agenstra-frontend-landingpage",
+      "to": "package:@opentelemetry/api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-landingpage",
+      "to": "package:@opentelemetry/exporter-metrics-otlp-http",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-landingpage",
+      "to": "package:@opentelemetry/exporter-prometheus",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-landingpage",
+      "to": "package:@opentelemetry/host-metrics",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-landingpage",
+      "to": "package:@opentelemetry/resources",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-landingpage",
+      "to": "package:@opentelemetry/sdk-metrics",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-landingpage",
+      "to": "package:@opentelemetry/semantic-conventions",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-landingpage",
       "to": "package:cookieconsent",
       "type": "depends_on"
     },
@@ -48717,6 +50044,41 @@
     },
     {
       "from": "project:decabill-frontend-landingpage",
+      "to": "package:@opentelemetry/api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-landingpage",
+      "to": "package:@opentelemetry/exporter-metrics-otlp-http",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-landingpage",
+      "to": "package:@opentelemetry/exporter-prometheus",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-landingpage",
+      "to": "package:@opentelemetry/host-metrics",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-landingpage",
+      "to": "package:@opentelemetry/resources",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-landingpage",
+      "to": "package:@opentelemetry/sdk-metrics",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-landingpage",
+      "to": "package:@opentelemetry/semantic-conventions",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-landingpage",
       "to": "package:cookieconsent",
       "type": "depends_on"
     },
@@ -48818,6 +50180,41 @@
     {
       "from": "project:forepath-frontend-landingpage",
       "to": "package:@ngrx/store",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:forepath-frontend-landingpage",
+      "to": "package:@opentelemetry/api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:forepath-frontend-landingpage",
+      "to": "package:@opentelemetry/exporter-metrics-otlp-http",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:forepath-frontend-landingpage",
+      "to": "package:@opentelemetry/exporter-prometheus",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:forepath-frontend-landingpage",
+      "to": "package:@opentelemetry/host-metrics",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:forepath-frontend-landingpage",
+      "to": "package:@opentelemetry/resources",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:forepath-frontend-landingpage",
+      "to": "package:@opentelemetry/sdk-metrics",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:forepath-frontend-landingpage",
+      "to": "package:@opentelemetry/semantic-conventions",
       "type": "depends_on"
     },
     {
@@ -48968,6 +50365,41 @@
     {
       "from": "project:shared-frontend-docs",
       "to": "package:@ngrx/store",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-frontend-docs",
+      "to": "package:@opentelemetry/api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-frontend-docs",
+      "to": "package:@opentelemetry/exporter-metrics-otlp-http",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-frontend-docs",
+      "to": "package:@opentelemetry/exporter-prometheus",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-frontend-docs",
+      "to": "package:@opentelemetry/host-metrics",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-frontend-docs",
+      "to": "package:@opentelemetry/resources",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-frontend-docs",
+      "to": "package:@opentelemetry/sdk-metrics",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-frontend-docs",
+      "to": "package:@opentelemetry/semantic-conventions",
       "type": "depends_on"
     },
     {
@@ -56351,6 +57783,11 @@
       "type": "contains"
     },
     {
+      "from": "project:shared-shared-util-otel-core",
+      "to": "file:libs/domains/shared/shared/util-otel-core/README.md",
+      "type": "contains"
+    },
+    {
       "from": "project:identity-frontend-util-auth",
       "to": "file:libs/domains/identity/frontend/util-auth/README.md",
       "type": "contains"
@@ -56383,6 +57820,11 @@
     {
       "from": "project:identity-backend-util-auth",
       "to": "file:libs/domains/identity/backend/util-auth/src/lib/bull-board-throttler.guard.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-util-auth",
+      "to": "file:libs/domains/identity/backend/util-auth/src/lib/counting-throttler.guard.ts",
       "type": "contains"
     },
     {
@@ -58572,7 +60014,57 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent_config.sync_failed",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
       "to": "webhook-event:agenstra-backend-feature-agent-controller:agent_config.updated",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent_handoff.completed",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent_handoff.created",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent_handoff.delivery_failed",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent_task_run.completed",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent_task_run.created",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent_task.created",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent_task.deleted",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent_task.updated",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent.autonomy_updated",
       "type": "contains"
     },
     {
@@ -58602,12 +60094,27 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent.restarted",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
       "to": "webhook-event:agenstra-backend-feature-agent-controller:agent.sandbox_creation_failed",
       "type": "contains"
     },
     {
       "from": "project:agenstra-backend-feature-agent-controller",
       "to": "webhook-event:agenstra-backend-feature-agent-controller:agent.session_failed",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent.started",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent.stopped",
       "type": "contains"
     },
     {
@@ -58628,6 +60135,31 @@
     {
       "from": "project:agenstra-backend-feature-agent-controller",
       "to": "webhook-event:agenstra-backend-feature-agent-controller:chat_message.created",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:chat_plan.canceled",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:chat_plan.created",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:chat_plan.executed",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:chat_plan.failed",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:chat_plan.updated",
       "type": "contains"
     },
     {
@@ -58667,7 +60199,32 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:client.deprovision_failed",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
       "to": "webhook-event:agenstra-backend-feature-agent-controller:client.updated",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:connection.created",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:connection.deleted",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:connection.test_failed",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:connection.updated",
       "type": "contains"
     },
     {
@@ -58737,6 +60294,36 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:graph.build_failed",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:import_config.created",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:import_config.deleted",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:import_config.run_completed",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:import_config.run_failed",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:import_config.updated",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
       "to": "webhook-event:agenstra-backend-feature-agent-controller:isolation.baseline_failed",
       "type": "contains"
     },
@@ -58787,7 +60374,37 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:knowledge_relation.created",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:knowledge_relation.deleted",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
       "to": "webhook-event:agenstra-backend-feature-agent-controller:message_filter.triggered",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:setting.deleted",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:setting.updated",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:ticket_automation_run.completed",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:ticket_automation_run.created",
       "type": "contains"
     },
     {
@@ -61992,6 +63609,131 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:accounting.account.created",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:accounting.account.deleted",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:accounting.account.updated",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:accounting.bank_import.completed",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:accounting.bank_import.failed",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:accounting.bank_import.rolled_back",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:accounting.bank_transaction.ignored",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:accounting.bank_transaction.matched",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:accounting.bank_transaction.unmatched",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:accounting.chart.accounts_imported",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:accounting.chart.created",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:accounting.depreciation.booked",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:accounting.financial_account.sync_failed",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:accounting.fiscal_year.closed",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:accounting.fiscal_year.opened",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:accounting.fixed_asset.created",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:accounting.fixed_asset.disposed",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:accounting.journal_entry.posted",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:accounting.journal_entry.reversed",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:accounting.period.locked",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:accounting.posting_issue.created",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:accounting.posting_issue.resolved",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:accounting.vat_return.computed",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:accounting.vat_return.paid",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:accounting.vat_return.submitted",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:addon.activated",
       "type": "contains"
     },
@@ -62002,7 +63744,17 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:addon.created",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:addon.deactivated",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:addon.deleted",
       "type": "contains"
     },
     {
@@ -62028,6 +63780,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:addon.teardown_failed",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:addon.updated",
       "type": "contains"
     },
     {
@@ -62068,6 +63825,21 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:auto_billing.enabled",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:backorder.canceled",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:backorder.created",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:backorder.fulfilled",
       "type": "contains"
     },
     {
@@ -62247,7 +64019,22 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:dunning_level.updated",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:dunning_notice.issued",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:dunning_notice.sent",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:file.created",
       "type": "contains"
     },
     {
@@ -62277,6 +64064,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:invoice.deleted",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:invoice.issued",
       "type": "contains"
     },
@@ -62297,6 +64089,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:invoice.sent",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:invoice.settlement_recorded",
       "type": "contains"
     },
@@ -62312,12 +64109,47 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:invoice.updated",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:invoice.voided",
       "type": "contains"
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:invoice.written_off",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:letter.action_required",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:letter.canceled",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:letter.delivered",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:letter.sent",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:letter.submitted",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:letter.undeliverable",
       "type": "contains"
     },
     {
@@ -62372,6 +64204,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:offer.deleted",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:offer.expired",
       "type": "contains"
     },
@@ -62388,6 +64225,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:offer.revoked",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:offer.sent",
       "type": "contains"
     },
     {
@@ -62462,7 +64304,37 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:promotion.created",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:promotion.deactivated",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:promotion.redemption.created",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:promotion.updated",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:service_plan.allowed_providers_changed",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:service_plan.created",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:service_plan.deleted",
       "type": "contains"
     },
     {
@@ -62487,7 +64359,22 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:service_plan.updated",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:service_type.allowed_providers_changed",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:service_type.created",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:service_type.deleted",
       "type": "contains"
     },
     {
@@ -62503,6 +64390,36 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:service_type.meter_updated",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:service_type.updated",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:setting.deleted",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:setting.updated",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:spool_job.canceled",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:spool_job.completed",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:spool_job.failed",
       "type": "contains"
     },
     {
@@ -62617,6 +64534,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:supplier_invoice.deleted",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:supplier_invoice.document_uploaded",
       "type": "contains"
     },
@@ -62633,6 +64555,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:supplier_invoice.marked_unpaid",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:supplier_invoice.updated",
       "type": "contains"
     },
     {
@@ -62782,6 +64709,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:vehicle.fuel_entry.updated",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:vehicle.fuel_entry.voided",
       "type": "contains"
     },
@@ -62792,12 +64724,37 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:vehicle.licence_check.deleted",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:vehicle.licence_check.due",
       "type": "contains"
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:vehicle.licence_check.overdue",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:vehicle.maintenance_record.deleted",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:vehicle.maintenance.completed",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:vehicle.maintenance.created",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:vehicle.maintenance.deleted",
       "type": "contains"
     },
     {
@@ -62808,6 +64765,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:vehicle.maintenance.overdue",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:vehicle.maintenance.updated",
       "type": "contains"
     },
     {
@@ -62828,6 +64790,36 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:vehicle.updated",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:warehouse.compartment.created",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:warehouse.compartment.deleted",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:warehouse.compartment.updated",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:warehouse.created",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:warehouse.deleted",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:warehouse.updated",
       "type": "contains"
     },
     {
@@ -65477,6 +67469,11 @@
     },
     {
       "from": "file:docs/agenstra/features/agent-handoffs.md",
+      "to": "concept:agenstra-webhooks",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/features/agent-handoffs.md",
       "to": "concept:agenstra-configuration",
       "type": "contains"
     },
@@ -65608,6 +67605,11 @@
     {
       "from": "file:docs/agenstra/features/agent-tasks.md",
       "to": "concept:agenstra-security",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/features/agent-tasks.md",
+      "to": "concept:agenstra-webhooks",
       "type": "contains"
     },
     {
@@ -66553,6 +68555,11 @@
     {
       "from": "file:docs/agenstra/features/opentelemetry.md",
       "to": "concept:agenstra-metrics-overview",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/features/opentelemetry.md",
+      "to": "concept:agenstra-frontend-server-metrics",
       "type": "contains"
     },
     {
@@ -68757,6 +70764,11 @@
     },
     {
       "from": "file:docs/decabill/features/accounting.md",
+      "to": "concept:decabill-webhooks",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/accounting.md",
       "to": "concept:decabill-data-retention",
       "type": "contains"
     },
@@ -69228,6 +71240,11 @@
     {
       "from": "file:docs/decabill/features/backorders.md",
       "to": "concept:decabill-customer-geography-on-retry",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/backorders.md",
+      "to": "concept:decabill-webhooks",
       "type": "contains"
     },
     {
@@ -70177,6 +72194,11 @@
     },
     {
       "from": "file:docs/decabill/features/invoices.md",
+      "to": "concept:decabill-webhooks",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/invoices.md",
       "to": "concept:decabill-related-documentation",
       "type": "contains"
     },
@@ -70407,6 +72429,11 @@
     },
     {
       "from": "file:docs/decabill/features/opentelemetry.md",
+      "to": "concept:decabill-frontend-server-metrics",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/opentelemetry.md",
       "to": "concept:decabill-optional-otlp-export",
       "type": "contains"
     },
@@ -70508,6 +72535,11 @@
     {
       "from": "file:docs/decabill/features/postal-delivery.md",
       "to": "concept:decabill-in-the-console",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/postal-delivery.md",
+      "to": "concept:decabill-webhooks",
       "type": "contains"
     },
     {
@@ -70683,6 +72715,11 @@
     {
       "from": "file:docs/decabill/features/promotions.md",
       "to": "concept:decabill-billing-integration",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/promotions.md",
+      "to": "concept:decabill-webhooks",
       "type": "contains"
     },
     {
@@ -71467,6 +73504,11 @@
     },
     {
       "from": "file:docs/decabill/features/webhooks.md",
+      "to": "concept:decabill-breaking-thin-payloads",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/webhooks.md",
       "to": "concept:decabill-get-endpoints",
       "type": "contains"
     },
@@ -72148,6 +74190,11 @@
     {
       "from": "file:docs/forepath/features/opentelemetry.md",
       "to": "concept:forepath-metrics-overview",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/forepath/features/opentelemetry.md",
+      "to": "concept:forepath-frontend-server-metrics",
       "type": "contains"
     },
     {
@@ -95981,6 +98028,61 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-metrics-collector.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/customer-profiles.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-metrics-collector.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/supplier-profiles.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-metrics-collector.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/repositories/offers.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-metrics-collector.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/supplier-invoices.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-metrics-collector.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-jobs.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-metrics-collector.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/postal-letters.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-metrics-collector.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-articles.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-metrics-collector.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/vehicles/services/vehicles.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-metrics-collector.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cost-centers/services/cost-centers-admin.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-metrics-collector.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-metrics-collector.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/promotions.repository.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-settings.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/billing-settings-overrides.repository.ts",
       "type": "injects"
@@ -103266,6 +105368,16 @@
       "type": "provides"
     },
     {
+      "from": "file:apps/agenstra/backend-agent-manager/src/app/app.module.ts",
+      "to": "file:libs/domains/identity/backend/util-auth/src/lib/counting-throttler.guard.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:apps/forepath/backend-communication/src/app/app.module.ts",
+      "to": "file:libs/domains/identity/backend/util-auth/src/lib/counting-throttler.guard.ts",
+      "type": "provides"
+    },
+    {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/addons.service.ts",
       "to": "api:HTTP:GET:/addons",
       "type": "calls"
@@ -107412,12 +109524,37 @@
     },
     {
       "from": "concept:agenstra-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
+      "to": "api:HTTP:GET:/admin/action-center",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
+      "to": "api:HTTP:GET:/admin/overview",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
+      "to": "api:HTTP:GET:/admin/settings",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
       "to": "api:HTTP:GET:/admin/opencode/config",
       "type": "documents"
     },
     {
       "from": "concept:agenstra-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
       "to": "api:HTTP:PUT:/admin/opencode/config",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
+      "to": "api:HTTP:GET:/admin/opencode/config/files",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
+      "to": "api:HTTP:POST:/admin/opencode/config/files",
       "type": "documents"
     },
     {
@@ -108121,6 +110258,16 @@
       "type": "documents"
     },
     {
+      "from": "concept:agenstra-frontend-server-metrics",
+      "to": "api:HTTP:GET:/otel/metrics",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-frontend-server-metrics",
+      "to": "api:HTTP:GET:/config",
+      "type": "documents"
+    },
+    {
       "from": "concept:agenstra-console-list-ux",
       "to": "api:HTTP:GET:/clients",
       "type": "documents"
@@ -108313,6 +110460,11 @@
     {
       "from": "concept:agenstra-webhooks-agenstra",
       "to": "api:HTTP:POST:/auth/register",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-payload-examples",
+      "to": "api:HTTP:GET:/agents/{id}",
       "type": "documents"
     },
     {
@@ -109782,7 +111934,32 @@
     },
     {
       "from": "concept:decabill-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
+      "to": "api:HTTP:GET:/auth/tokens",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
+      "to": "api:HTTP:POST:/auth/tokens",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
       "to": "api:HTTP:POST:/auth/apps/token",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
+      "to": "api:HTTP:GET:/auth/apps/authorize",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
+      "to": "api:HTTP:POST:/auth/apps/authorize",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
+      "to": "api:HTTP:GET:/auth/apps/grants",
       "type": "documents"
     },
     {
@@ -109807,7 +111984,42 @@
     },
     {
       "from": "concept:decabill-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
+      "to": "api:HTTP:GET:/admin/billing/action-center",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
+      "to": "api:HTTP:GET:/admin/billing/exchange-rates",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
+      "to": "api:HTTP:POST:/admin/billing/exchange-rates",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
+      "to": "api:HTTP:GET:/admin/billing/settings",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
       "to": "api:HTTP:GET:/projects",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
+      "to": "api:HTTP:GET:/admin/billing/accounting/fx-rates",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
+      "to": "api:HTTP:POST:/admin/billing/accounting/fx-rates",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
+      "to": "api:HTTP:POST:/admin/billing/vehicle-telematics/positions",
       "type": "documents"
     },
     {
@@ -111231,6 +113443,11 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-where-they-are-set-cascade",
+      "to": "api:HTTP:GET:/admin/billing/document-terms/defaults",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-pause-and-exclusion",
       "to": "api:HTTP:PUT:/admin/billing/dunning/customers/{userId}/block",
       "type": "documents"
@@ -111711,6 +113928,26 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-exchange-rates",
+      "to": "api:HTTP:GET:/admin/billing/exchange-rates",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-exchange-rates",
+      "to": "api:HTTP:POST:/admin/billing/exchange-rates",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-exchange-rates",
+      "to": "api:HTTP:GET:/admin/billing/accounting/fx-rates",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-exchange-rates",
+      "to": "api:HTTP:POST:/admin/billing/accounting/fx-rates",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-landing-pages",
       "to": "api:HTTP:GET:/public/exchange-rates",
       "type": "documents"
@@ -111793,6 +114030,16 @@
     {
       "from": "concept:decabill-metrics-overview",
       "to": "api:HTTP:POST:/auth/register",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-frontend-server-metrics",
+      "to": "api:HTTP:GET:/otel/metrics",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-frontend-server-metrics",
+      "to": "api:HTTP:GET:/config",
       "type": "documents"
     },
     {
@@ -114272,6 +116519,11 @@
     },
     {
       "from": "concept:decabill-event-catalog",
+      "to": "api:HTTP:POST:/auth/register",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-event-catalog",
       "to": "api:HTTP:GET:/service-types",
       "type": "documents"
     },
@@ -114298,6 +116550,11 @@
     {
       "from": "concept:decabill-event-catalog",
       "to": "api:HTTP:POST:/subscriptions",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-event-catalog",
+      "to": "api:HTTP:GET:/backorders",
       "type": "documents"
     },
     {
@@ -114518,6 +116775,16 @@
     {
       "from": "concept:forepath-metrics-overview",
       "to": "api:HTTP:POST:/auth/register",
+      "type": "documents"
+    },
+    {
+      "from": "concept:forepath-frontend-server-metrics",
+      "to": "api:HTTP:GET:/otel/metrics",
+      "type": "documents"
+    },
+    {
+      "from": "concept:forepath-frontend-server-metrics",
+      "to": "api:HTTP:GET:/config",
       "type": "documents"
     },
     {
@@ -115498,6 +117765,21 @@
     {
       "from": "project:shared-frontend-feature-docs",
       "to": "feature-group:feature",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-shared-util-otel-core",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-shared-util-otel-core",
+      "to": "context:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-shared-util-otel-core",
+      "to": "feature-group:util",
       "type": "belongs_to"
     },
     {
@@ -118046,6 +120328,11 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:agenstra-webhooks",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:agenstra-agent-harness-libraries",
       "to": "domain:agenstra",
       "type": "belongs_to"
@@ -118787,6 +121074,11 @@
     },
     {
       "from": "concept:agenstra-metrics-overview",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-frontend-server-metrics",
       "to": "domain:agenstra",
       "type": "belongs_to"
     },
@@ -120461,6 +122753,11 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:decabill-webhooks",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:decabill-data-retention",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -121002,11 +123299,6 @@
     },
     {
       "from": "concept:decabill-console",
-      "to": "domain:decabill",
-      "type": "belongs_to"
-    },
-    {
-      "from": "concept:decabill-webhooks",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -121716,6 +124008,11 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:decabill-frontend-server-metrics",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:decabill-optional-otlp-export",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -122411,6 +124708,11 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:decabill-breaking-thin-payloads",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:decabill-get-endpoints",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -122972,6 +125274,11 @@
     },
     {
       "from": "concept:forepath-metrics-overview",
+      "to": "domain:forepath",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:forepath-frontend-server-metrics",
       "to": "domain:forepath",
       "type": "belongs_to"
     },

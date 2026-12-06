@@ -478,13 +478,15 @@ Used by **agent controller** for [agent handoffs](../features/agent-handoffs.md)
 
 Applies to **Backend Agent Controller** and **Backend Agent Manager**. See [OpenTelemetry](../features/opentelemetry.md).
 
-| Variable                          | Description                                                                                 |
-| --------------------------------- | ------------------------------------------------------------------------------------------- |
-| `OTEL_ENABLED`                    | Must be exactly `true` to enable (default: disabled)                                        |
-| `OTEL_USERNAME` / `OTEL_PASSWORD` | HTTP Basic credentials for the metrics scrape endpoint (both required when enabled)         |
-| `OTEL_METRICS_PATH`               | Prometheus path on the HTTP root, outside `/api` (default `/otel/metrics`)                  |
-| `OTEL_SERVICE_NAME`               | Service resource name (defaults to `agenstra-agent-controller` or `agenstra-agent-manager`) |
-| `OTEL_EXPORTER_OTLP_ENDPOINT`     | Optional OTLP HTTP endpoint for traces and logs                                             |
+| Variable                              | Description                                                                                 |
+| ------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `OTEL_ENABLED`                        | Must be exactly `true` to enable (default: disabled)                                        |
+| `OTEL_USERNAME` / `OTEL_PASSWORD`     | HTTP Basic credentials for the metrics scrape endpoint (both required when enabled)         |
+| `OTEL_METRICS_PATH`                   | Prometheus path on the HTTP root, outside `/api` (default `/otel/metrics`)                  |
+| `OTEL_SERVICE_NAME`                   | Service resource name (defaults to `agenstra-agent-controller` or `agenstra-agent-manager`) |
+| `OTEL_EXPORTER_OTLP_ENDPOINT`         | Optional OTLP HTTP endpoint for traces, logs and metrics push (`/v1/metrics` appended)      |
+| `OTEL_METRIC_EXPORT_INTERVAL`         | OTLP metrics push interval in milliseconds (default `60000`)                                |
+| `OTEL_ACTION_CENTER_INTERVAL_SECONDS` | Action center gauge polling interval (default `300`)                                        |
 
 ## Environment-Specific Defaults
 

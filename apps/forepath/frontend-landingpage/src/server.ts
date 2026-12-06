@@ -11,6 +11,7 @@ const { app, warmStaticCache } = createSsrExpressApp({
   apexDomains: ['forepath.io'],
   bootstrap,
   serverDistFolder,
+  otelApplicationId: 'forepath-landingpage',
 });
 
 /**

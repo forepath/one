@@ -237,6 +237,7 @@ export class ServiceTypesController {
       nextPrimary: provider,
       nextAllowedProviders: allowedProviders,
     });
+    this.notificationPublisher.publishServiceType('service_type.created', row);
 
     return this.mapToResponse(row);
   }
@@ -355,6 +356,8 @@ export class ServiceTypesController {
       });
     }
 
+    this.notificationPublisher.publishServiceType('service_type.updated', row);
+
     return this.mapToResponse(row);
   }
 
@@ -380,6 +383,7 @@ export class ServiceTypesController {
 
     // Currency prices of the meter overrides have no foreign key.
     await this.meterService.deleteOverridePrices(CatalogPriceTargetType.SERVICE_TYPE_METER, meterLinks ?? []);
+    this.notificationPublisher.publishServiceType('service_type.deleted', { id });
   }
 
   private resolveProvidersForPersist(dto: {

@@ -1,6 +1,8 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource, EntityManager, LessThanOrEqual, MoreThanOrEqual } from 'typeorm';
 
+import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { publishAfterCommit } from '../../notifications/publish-after-commit';
 import { AccountingPeriodStatus, FiscalYearStatus } from '../constants/accounting.constants';
 import { AccountingFiscalYearEntity } from '../entities/accounting-fiscal-year.entity';
 import { AccountingPeriodEntity } from '../entities/accounting-period.entity';
@@ -27,6 +29,7 @@ export class AccountingFiscalYearService {
     private readonly dataSource: DataSource,
     private readonly config: AccountingConfigService,
     private readonly charts: AccountingChartService,
+    @Optional() private readonly notifications?: BillingNotificationPublisher,
   ) {}
 
   async listYears(manager?: EntityManager): Promise<AccountingFiscalYearEntity[]> {
@@ -136,7 +139,13 @@ export class AccountingFiscalYearService {
         throw new BadRequestException('A fiscal year must end within 12 months of its start');
       }
 
-      return await this.createYearInternal(manager, start, end, chartId);
+      const year = await this.createYearInternal(manager, start, end, chartId);
+
+      publishAfterCommit(manager, () =>
+        this.notifications?.publishAccountingFiscalYear('accounting.fiscal_year.opened', year),
+      );
+
+      return year;
     });
   }
 
@@ -260,7 +269,11 @@ export class AccountingFiscalYearService {
         lockedByUserId: userId,
       });
 
-      return (await repo.findOne({ where: { id: period.id } }))!;
+      const locked = (await repo.findOne({ where: { id: period.id } }))!;
+
+      publishAfterCommit(manager, () => this.notifications?.publishAccountingPeriodLocked(locked ?? period));
+
+      return locked;
     });
   }
 

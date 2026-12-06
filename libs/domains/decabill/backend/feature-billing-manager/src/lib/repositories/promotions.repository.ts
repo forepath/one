@@ -75,6 +75,19 @@ export class PromotionsRepository {
     return { items, total };
   }
 
+  /** Promotions of the current tenant that are enabled and inside their redemption window now. */
+  async countActive(): Promise<number> {
+    const qb = this.repository
+      .createQueryBuilder('promotion')
+      .where('promotion.is_active = true')
+      .andWhere('promotion.redeemable_from <= NOW()')
+      .andWhere('promotion.redeemable_to >= NOW()');
+
+    applyPromotionTenantFilter(qb, 'promotion');
+
+    return await qb.getCount();
+  }
+
   async create(data: Partial<PromotionEntity>): Promise<PromotionEntity> {
     const entity = this.repository.create({
       ...data,

@@ -39,6 +39,7 @@ describe('SpoolerService', () => {
   };
   const auditLog = { log: jest.fn() };
   const enqueue = { enqueueUnit: jest.fn() };
+  const notifications = { publishSpoolJob: jest.fn() };
   const handler: jest.Mocked<SpoolKindHandler> = {
     kind: SpoolJobKind.INVENTORY_LABELS,
     run: jest.fn(),
@@ -50,7 +51,7 @@ describe('SpoolerService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     process.env = { ...env };
-    service = new SpoolerService(repository as never, auditLog as never, enqueue as never);
+    service = new SpoolerService(repository as never, auditLog as never, enqueue as never, notifications as never);
     service.registerHandler(handler);
   });
 
@@ -127,6 +128,11 @@ describe('SpoolerService', () => {
 
       expect(repository.complete).toHaveBeenCalledWith('job-1', output, { payload: { labels: {}, count: 3 } });
       expect(auditLog.log).toHaveBeenCalledWith(expect.objectContaining({ process: 'spool_job.complete' }));
+      expect(notifications.publishSpoolJob).toHaveBeenCalledWith(
+        'spool_job.completed',
+        expect.objectContaining({ id: 'job-1' }),
+        expect.objectContaining({ status: 'completed', errorCode: null }),
+      );
     });
 
     it('requeues transient failures for the next attempt and fails for good on the last one', async () => {
@@ -139,6 +145,8 @@ describe('SpoolerService', () => {
       );
       expect(repository.recordFailure).toHaveBeenLastCalledWith('job-1', 'chromium crashed', false);
       expect(handler.onAbandoned).not.toHaveBeenCalled();
+      // Retried attempts are not final: no webhook yet.
+      expect(notifications.publishSpoolJob).not.toHaveBeenCalled();
 
       await expect(
         inTenant(() => service.process('job-1', { attemptsMade: 2, maxAttempts: 3 })),
@@ -146,6 +154,11 @@ describe('SpoolerService', () => {
       expect(repository.recordFailure).toHaveBeenLastCalledWith('job-1', 'chromium crashed', true);
       expect(handler.onAbandoned).toHaveBeenCalledWith(expect.objectContaining({ id: 'job-1' }), 'failed');
       expect(auditLog.log).toHaveBeenCalledWith(expect.objectContaining({ process: 'spool_job.fail', level: 'error' }));
+      expect(notifications.publishSpoolJob).toHaveBeenCalledWith(
+        'spool_job.failed',
+        expect.objectContaining({ id: 'job-1' }),
+        expect.objectContaining({ status: 'failed', errorCode: 'retries_exhausted' }),
+      );
     });
 
     it('fails permanent errors (and 4xx) right away', async () => {
@@ -154,6 +167,11 @@ describe('SpoolerService', () => {
       handler.run.mockRejectedValueOnce(new SpoolPermanentError('no email'));
       await inTenant(() => service.process('job-1', { attemptsMade: 0, maxAttempts: 3 }));
       expect(repository.recordFailure).toHaveBeenLastCalledWith('job-1', 'no email', true);
+      expect(notifications.publishSpoolJob).toHaveBeenLastCalledWith(
+        'spool_job.failed',
+        expect.anything(),
+        expect.objectContaining({ errorCode: 'permanent_error' }),
+      );
 
       handler.run.mockRejectedValueOnce(new BadRequestException('Customer has no postal address'));
       await inTenant(() => service.process('job-1', { attemptsMade: 0, maxAttempts: 3 }));
@@ -181,6 +199,11 @@ describe('SpoolerService', () => {
 
       await inTenant(() => service.cancel('job-1', 'admin-1'));
       expect(handler.onAbandoned).toHaveBeenCalledWith(expect.anything(), 'cancelled');
+      expect(notifications.publishSpoolJob).toHaveBeenCalledWith(
+        'spool_job.canceled',
+        expect.objectContaining({ id: 'job-1' }),
+        expect.objectContaining({ status: 'cancelled' }),
+      );
 
       repository.cancelQueued.mockResolvedValueOnce(false);
       await expect(inTenant(() => service.cancel('job-1'))).rejects.toBeInstanceOf(BadRequestException);

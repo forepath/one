@@ -22,6 +22,14 @@ describe('AdminExchangeRatesController', () => {
       UserRole.MANAGER,
     ]);
     expect(Reflect.getMetadata(REQUIRE_SCOPES_KEY, AdminExchangeRatesController)).toEqual(['billing:admin']);
+    // Rate changes apply to every tenant: own scope
+    expect(Reflect.getMetadata(REQUIRE_SCOPES_KEY, AdminExchangeRatesController.prototype.setRate)).toEqual([
+      'exchange_rates:admin',
+    ]);
+    expect(Reflect.getMetadata(REQUIRE_SCOPES_KEY, AdminExchangeRatesController.prototype.fetchRates)).toEqual([
+      'exchange_rates:admin',
+    ]);
+    expect(Reflect.getMetadata(REQUIRE_SCOPES_KEY, AdminExchangeRatesController.prototype.list)).toBeUndefined();
     expect(Reflect.getMetadata('__guards__', AdminExchangeRatesController)).toBeUndefined();
   });
 

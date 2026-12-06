@@ -69,7 +69,7 @@ describe('OpencodeConfigSyncTargetsService platform policy', () => {
       }),
     };
     const effectiveConfigSync = { syncAgent: jest.fn().mockResolvedValue(syncResult) };
-    const publisher = { publishEgressPolicy: jest.fn() };
+    const publisher = { publishEgressPolicy: jest.fn(), publishAgentConfigSyncFailed: jest.fn() };
     const service = new OpencodeConfigSyncTargetsService(
       targetsRepo as never,
       effectiveConfigSync as never,
@@ -126,6 +126,34 @@ describe('OpencodeConfigSyncTargetsService platform policy', () => {
     Object.assign(target, { syncStatus: 'failed', lastError: error });
     await service.processTargetById('t1');
     expect(publisher.publishEgressPolicy).not.toHaveBeenCalled();
+  });
+
+  it('publishes agent_config.sync_failed once per distinct hard failure, with a generic code only', async () => {
+    const target = { id: 't1', clientId: 'c1', agentId: 'a1', syncStatus: 'pending', desiredRevision: 'r1' };
+    const error = 'apply failed: http://internal-host:4096 refused';
+    const { service, publisher } = buildService({ ok: false, error, platformPolicy: policy('enforce') }, target);
+
+    await service.processTargetById('t1');
+    expect(publisher.publishAgentConfigSyncFailed).toHaveBeenCalledWith({
+      clientId: 'c1',
+      agentId: 'a1',
+      revision: 'r1',
+      target: 'config',
+      code: 'apply_failed',
+    });
+    expect(JSON.stringify(publisher.publishAgentConfigSyncFailed.mock.calls)).not.toContain('internal-host');
+
+    publisher.publishAgentConfigSyncFailed.mockClear();
+    await service.processTargetById('t1');
+    expect(publisher.publishAgentConfigSyncFailed).not.toHaveBeenCalled();
+  });
+
+  it('does not publish agent_config.sync_failed for deferred retries', async () => {
+    const target = { id: 't1', clientId: 'c1', agentId: 'a1', syncStatus: 'pending', desiredRevision: 'r1' };
+    const { service, publisher } = buildService({ ok: false, defer: true, error: 'not running' }, target);
+
+    await service.processTargetById('t1');
+    expect(publisher.publishAgentConfigSyncFailed).not.toHaveBeenCalled();
   });
 });
 

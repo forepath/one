@@ -9,6 +9,13 @@ services:
       NODE_ENV: ${NODE_ENV:-production}
       DEFAULT_LOCALE: ${DEFAULT_LOCALE:-en}
       CSP_ENFORCE: ${CSP_ENFORCE:-true}
+      # OpenTelemetry metrics (disabled by default; needs OTEL_ENABLED=true plus OTEL_USERNAME/OTEL_PASSWORD)
+      OTEL_ENABLED: ${OTEL_ENABLED:-false}
+      OTEL_USERNAME: ${OTEL_USERNAME:-}
+      OTEL_PASSWORD: ${OTEL_PASSWORD:-}
+      OTEL_METRICS_PATH: ${OTEL_METRICS_PATH:-/otel/metrics}
+      OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
     ports:
       - '${PORT:-4200}:${PORT:-4200}'
     networks:

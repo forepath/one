@@ -1,12 +1,19 @@
-import { ensureClientAccess } from '@forepath/identity/backend';
+import { ensureClientAccess, getUserFromRequest } from '@forepath/identity/backend';
 import type { ClientAgentCredentialsRepository, ClientUsersRepository } from '@forepath/identity/backend';
-import { BadRequestException, ConflictException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import type { Queue } from 'bullmq';
 import { In, type Repository } from 'typeorm';
 
 import { AGENT_TASK_UNIT_JOB_NAME } from '../constants/agent-tasks.constants';
 import type { AgentTaskRunEntity } from '../entities/agent-task-run.entity';
 import type { AgentTaskEntity } from '../entities/agent-task.entity';
+import type { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import type { ClientsRepository } from '../repositories/clients.repository';
 
 import type { AgentTaskRealtimeService } from './agent-task-realtime.service';
@@ -44,6 +51,7 @@ describe('AgentTasksService', () => {
   let credentials: { findByClientAndAgent: jest.Mock };
   let realtime: { emitTaskUpsert: jest.Mock; emitTaskRemoved: jest.Mock };
   let queue: { getJob: jest.Mock; add: jest.Mock };
+  let publisher: { publishAgentTask: jest.Mock };
   let service: AgentTasksService;
   const existingTask = (overrides: Partial<AgentTaskEntity> = {}): AgentTaskEntity =>
     ({
@@ -80,6 +88,7 @@ describe('AgentTasksService', () => {
       credentials as unknown as ClientAgentCredentialsRepository,
       realtime as unknown as AgentTaskRealtimeService,
       withQueue ? (queue as unknown as Queue) : undefined,
+      publisher as unknown as AgenstraNotificationPublisher,
     );
 
   beforeEach(() => {
@@ -114,6 +123,7 @@ describe('AgentTasksService', () => {
     credentials = { findByClientAndAgent: jest.fn().mockResolvedValue({ id: 'cred' }) };
     realtime = { emitTaskUpsert: jest.fn(), emitTaskRemoved: jest.fn() };
     queue = { getJob: jest.fn().mockResolvedValue(undefined), add: jest.fn().mockResolvedValue(undefined) };
+    publisher = { publishAgentTask: jest.fn() };
     service = build();
   });
 
@@ -498,6 +508,113 @@ describe('AgentTasksService', () => {
 
     expect(taskRepo.delete).toHaveBeenCalledWith({ id: taskId });
     expect(realtime.emitTaskRemoved).toHaveBeenCalledWith({ clientId, agentId, taskId });
+  });
+
+  describe('webhooks', () => {
+    it('publishes created, updated, approved and deleted tasks (user and agent paths)', async () => {
+      await service.createForAgent(clientId, agentId, input);
+      expect(publisher.publishAgentTask).toHaveBeenLastCalledWith(
+        'agent_task.created',
+        expect.objectContaining({ id: taskId, clientId, agentId }),
+      );
+
+      taskRepo.findOne.mockResolvedValueOnce(existingTask());
+      await service.update(clientId, agentId, taskId, { enabled: false }, {} as never);
+      expect(publisher.publishAgentTask).toHaveBeenLastCalledWith(
+        'agent_task.updated',
+        expect.objectContaining({ id: taskId, enabled: false }),
+      );
+
+      taskRepo.findOne
+        .mockResolvedValueOnce(existingTask({ approvedAt: null }))
+        .mockResolvedValueOnce(existingTask({ approvedAt: new Date() }));
+      await service.approve(clientId, agentId, taskId, '2026-10-21T08:00:00.000Z');
+      expect(publisher.publishAgentTask).toHaveBeenLastCalledWith(
+        'agent_task.updated',
+        expect.objectContaining({ approvedAt: expect.any(Date) }),
+      );
+
+      taskRepo.findOne.mockResolvedValueOnce(existingTask());
+      await service.remove(clientId, agentId, taskId, {} as never);
+      expect(publisher.publishAgentTask).toHaveBeenLastCalledWith(
+        'agent_task.deleted',
+        expect.objectContaining({ id: taskId }),
+      );
+      expect(publisher.publishAgentTask).toHaveBeenCalledTimes(4);
+    });
+
+    it('does not publish when an approval lost the race against a change', async () => {
+      taskRepo.findOne.mockResolvedValueOnce(existingTask({ approvedAt: null }));
+      approvalQuery['execute'].mockResolvedValueOnce({ affected: 0 });
+
+      await expect(service.approve(clientId, agentId, taskId, '2026-10-21T08:00:00.000Z')).rejects.toThrow(
+        ConflictException,
+      );
+      expect(publisher.publishAgentTask).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('PAT grant scopes', () => {
+    const asPat = (scopes: string[]) =>
+      (getUserFromRequest as jest.Mock).mockReturnValue({
+        userId: 'user-1',
+        isApiKeyAuth: false,
+        amr: ['pat'],
+        scopes,
+      });
+
+    afterEach(() => {
+      (getUserFromRequest as jest.Mock).mockReturnValue({ userId: 'user-1', isApiKeyAuth: false });
+    });
+
+    it('rejects tasks granting operations the token cannot do itself', async () => {
+      asPat(['agent_chats:write']);
+
+      await expect(
+        service.create(
+          clientId,
+          agentId,
+          { ...input, allowedContentWrites: ['page.create'], allowedDeploymentOperations: ['deployment.trigger'] },
+          {} as never,
+        ),
+      ).rejects.toThrow(/deployments:write, knowledge:write/);
+      expect(taskRepo.save).not.toHaveBeenCalled();
+    });
+
+    it('requires agents:read for handoff targets and checks only the grants an update sets', async () => {
+      asPat(['agent_chats:write']);
+      await expect(
+        service.update(clientId, agentId, taskId, { allowedHandoffAgentIds: [peerId] }, {} as never),
+      ).rejects.toThrow(ForbiddenException);
+
+      taskRepo.findOne.mockResolvedValueOnce(existingTask({ allowedDeploymentOperations: ['deployment.trigger'] }));
+      await expect(service.update(clientId, agentId, taskId, { enabled: false }, {} as never)).resolves.toBeDefined();
+    });
+
+    it('requires the scopes of every stored grant to approve', async () => {
+      asPat(['agent_chats:write']);
+      taskRepo.findOne.mockResolvedValueOnce(
+        existingTask({ approvedAt: null, allowedContentWrites: ['ticket.update'] }),
+      );
+
+      await expect(service.approve(clientId, agentId, taskId, '2026-10-21T08:00:00.000Z', {} as never)).rejects.toThrow(
+        /tickets:write/,
+      );
+      expect(approvalQuery['execute']).not.toHaveBeenCalled();
+    });
+
+    it('accepts tokens holding the mirrored scopes', async () => {
+      asPat(['agent_chats:write', 'tickets:write', 'deployments:write']);
+
+      await expect(
+        service.create(
+          clientId,
+          agentId,
+          { ...input, allowedContentWrites: ['ticket.create'], allowedDeploymentOperations: ['deployment.cancel'] },
+          {} as never,
+        ),
+      ).resolves.toEqual(expect.objectContaining({ id: taskId }));
+    });
   });
 
   describe('runNow', () => {

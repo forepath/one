@@ -11,6 +11,7 @@ const { app, warmStaticCache } = createSsrExpressApp({
   apexDomains: ['decabill.com'],
   bootstrap,
   serverDistFolder,
+  otelApplicationId: 'decabill-landingpage',
 });
 
 if (isMainModule(import.meta.url)) {

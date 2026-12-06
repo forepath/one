@@ -41,6 +41,8 @@ describe('BILLING_PAT_SCOPES', () => {
     'attachments:read',
     'attachments:admin',
     'billing:admin',
+    'settings:admin',
+    'exchange_rates:admin',
     'action_center:admin',
     'files:admin',
     'datev:admin',
@@ -51,6 +53,7 @@ describe('BILLING_PAT_SCOPES', () => {
     'vehicles:admin',
     'vehicle_trips:read',
     'vehicle_trips:admin',
+    'vehicle_telematics:admin',
     'websocket:billing:read',
     'websocket:projects:read',
     'websocket:inventory:read',
@@ -65,6 +68,12 @@ describe('BILLING_PAT_SCOPES', () => {
 
   it('only contains <resource>:read|write|admin scopes', () => {
     expect(BILLING_PAT_SCOPES.filter((scope) => parsePatScope(scope) === undefined)).toEqual([]);
+  });
+
+  it('splits settings, rate changes and telematics ingest from their former broader scopes', () => {
+    expect(BILLING_PAT_SCOPES).toEqual(
+      expect.arrayContaining(['settings:admin', 'exchange_rates:admin', 'vehicle_telematics:admin']),
+    );
   });
 
   it('matches the full billing PAT catalog', () => {

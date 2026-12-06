@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 
+import { toInventoryMovementWebhookPayload } from '../../notifications/billing-notification.payloads';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import {
@@ -570,7 +571,7 @@ export class InventoryMovementsService {
 
       const response = mapMovement(movement);
 
-      this.notifications.publish('inventory_movement.created', { ...response });
+      this.notifications.publish('inventory_movement.created', toInventoryMovementWebhookPayload(response));
       this.realtime.movementCreated(response);
     }
 

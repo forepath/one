@@ -20,6 +20,7 @@ import { InvoiceCreditDocumentsRepository } from '../repositories/invoice-credit
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { OpenPositionsRepository } from '../repositories/open-positions.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
+import { recordDocumentIssued } from '../utils/billing-metrics.utils';
 import {
   configChangeCarrySourceRef,
   configChangePrimarySourceRef,
@@ -335,6 +336,7 @@ export class SubscriptionConfigChangeBillingService {
     }
 
     await this.billingEmailPublisher.publishPartialCreditDocument(invoice, storageKey, documentNumber, creditGross);
+    recordDocumentIssued('credit_document');
     this.billingNotificationPublisher?.publish(
       'credit_note.created',
       {

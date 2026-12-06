@@ -1,7 +1,13 @@
+import {
+  buildOtlpAuthHeaders,
+  createOtelMetricReaders,
+  getPrometheusExporter as getCorePrometheusExporter,
+  registerOtelEnabledGauge,
+  setPrometheusExporter,
+} from '@forepath/shared/shared/util-otel-core';
 import { metrics } from '@opentelemetry/api';
 import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node';
 import { OTLPLogExporter } from '@opentelemetry/exporter-logs-otlp-http';
-import { PrometheusExporter } from '@opentelemetry/exporter-prometheus';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
 import { resourceFromAttributes } from '@opentelemetry/resources';
 import { BatchLogRecordProcessor } from '@opentelemetry/sdk-logs';
@@ -11,14 +17,7 @@ import { ATTR_SERVICE_NAME } from '@opentelemetry/semantic-conventions';
 import { isOtelEffectivelyEnabled, type OtelRuntimeConfig } from './otel-runtime.config';
 
 let nodeSdk: NodeSDK | undefined;
-let prometheusExporter: PrometheusExporter | undefined;
 let sdkStarted = false;
-
-function buildOtlpAuthHeaders(config: OtelRuntimeConfig): Record<string, string> {
-  return {
-    Authorization: `Basic ${Buffer.from(`${config.username}:${config.password}`).toString('base64')}`,
-  };
-}
 
 function buildAutoInstrumentations(metricsPath: string) {
   return getNodeAutoInstrumentations({
@@ -32,30 +31,19 @@ function buildAutoInstrumentations(metricsPath: string) {
   });
 }
 
-function setOtelEnabledGauge(): void {
-  const meter = metrics.getMeter('forepath.otel');
-
-  meter
-    .createObservableGauge('otel_enabled', {
-      description: 'Whether OpenTelemetry is enabled (1 when started)',
-    })
-    .addCallback((observer) => {
-      observer.observe(1);
-    });
-}
-
 export function startOtelSdk(config: OtelRuntimeConfig): void {
   if (!isOtelEffectivelyEnabled(config) || sdkStarted) {
     return;
   }
 
-  prometheusExporter = new PrometheusExporter({ preventServerStart: true });
-
+  // Prometheus pull exporter + optional OTLP metric push (OTEL_EXPORTER_OTLP_ENDPOINT) so worker-only
+  // processes without an HTTP route still export their metrics.
+  const { readers } = createOtelMetricReaders(config);
   const sdkOptions: ConstructorParameters<typeof NodeSDK>[0] = {
     resource: resourceFromAttributes({
       [ATTR_SERVICE_NAME]: config.serviceName,
     }),
-    metricReaders: [prometheusExporter],
+    metricReaders: readers,
     instrumentations: [buildAutoInstrumentations(config.metricsPath)],
   };
 
@@ -79,7 +67,7 @@ export function startOtelSdk(config: OtelRuntimeConfig): void {
   nodeSdk = new NodeSDK(sdkOptions);
   nodeSdk.start();
   sdkStarted = true;
-  setOtelEnabledGauge();
+  registerOtelEnabledGauge();
 }
 
 export async function shutdownOtelSdk(): Promise<void> {
@@ -89,12 +77,12 @@ export async function shutdownOtelSdk(): Promise<void> {
 
   await nodeSdk.shutdown();
   nodeSdk = undefined;
-  prometheusExporter = undefined;
+  setPrometheusExporter(undefined);
   sdkStarted = false;
 }
 
-export function getPrometheusExporter(): PrometheusExporter | undefined {
-  return prometheusExporter;
+export function getPrometheusExporter(): ReturnType<typeof getCorePrometheusExporter> {
+  return getCorePrometheusExporter();
 }
 
 export function getMeter(name: string) {

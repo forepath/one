@@ -7,6 +7,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Optional,
   Param,
   ParseIntPipe,
   ParseUUIDPipe,
@@ -22,6 +23,7 @@ import { AttachMeterDto, UpdateAttachedMeterDto } from '../dto/meter.dto';
 import { UpdateAddonDto } from '../dto/update-addon.dto';
 import { AddonEntity } from '../entities/addon.entity';
 import { BillingIntervalType } from '../entities/service-plan.entity';
+import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { AddonsRepository } from '../repositories/addons.repository';
 import { AddonService } from '../services/addon.service';
 import { CatalogPriceViewsService, type CatalogPriceViews } from '../services/catalog-price-views.service';
@@ -36,6 +38,7 @@ export class AddonsController {
     private readonly addonService: AddonService,
     private readonly meterService: MeterService,
     private readonly catalogPriceViews: CatalogPriceViewsService,
+    @Optional() private readonly notificationPublisher?: BillingNotificationPublisher,
   ) {}
 
   @Get()
@@ -161,6 +164,7 @@ export class AddonsController {
 
     await this.meterService.syncAddonModuleMeters(row);
     await this.catalogPriceViews.save(CatalogPriceTargetType.ADDON, row.id, dto.prices);
+    this.notificationPublisher?.publishCatalogAddon('addon.created', row);
 
     return await this.mapToResponse(row, true);
   }
@@ -256,6 +260,7 @@ export class AddonsController {
 
     await this.meterService.syncAddonModuleMeters(row);
     await this.catalogPriceViews.save(CatalogPriceTargetType.ADDON, row.id, dto.prices);
+    this.notificationPublisher?.publishCatalogAddon('addon.updated', row);
 
     return await this.mapToResponse(row, true);
   }
@@ -274,6 +279,7 @@ export class AddonsController {
       CatalogPriceTargetType.ADDON_METER,
       meterLinks.map((link) => link.attachmentId),
     );
+    this.notificationPublisher?.publishCatalogAddon('addon.deleted', { id });
   }
 
   private assertScriptTemplateInterpolable(

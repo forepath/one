@@ -2,11 +2,20 @@ import { randomBytes } from 'crypto';
 
 import { GitRepositorySetupMode } from '@forepath/agenstra/backend/feature-agent-manager';
 import { AuthenticationType, UserRole } from '@forepath/identity/backend';
-import { BadRequestException, forwardRef, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  forwardRef,
+  Inject,
+  Injectable,
+  Logger,
+  NotFoundException,
+  Optional,
+} from '@nestjs/common';
 
 import { ProvisionServerDto } from '../dto/provision-server.dto';
 import { ProvisionedServerResponseDto } from '../dto/provisioned-server-response.dto';
 import { StatisticsEntityType } from '../entities/statistics-entity-event.entity';
+import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { ProvisioningProviderFactory } from '../providers/provisioning-provider.factory';
 import { ProvisioningReferencesRepository } from '../repositories/provisioning-references.repository';
 
@@ -39,6 +48,7 @@ export class ProvisioningService {
     private readonly clientsService: ClientsService,
     private readonly provisioningReferencesRepository: ProvisioningReferencesRepository,
     private readonly statisticsService: StatisticsService,
+    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
   ) {}
 
   /**
@@ -505,6 +515,12 @@ DOCKER_COMPOSE_EOF
       this.logger.warn(
         `Provider type '${reference.providerType}' is not available. Skipping server deletion, but will delete client and reference.`,
       );
+      this.notificationPublisher?.publishClientDeprovisionFailed({
+        clientId,
+        providerType: reference.providerType,
+        serverId: reference.serverId,
+        reason: 'provider_unavailable',
+      });
     } else {
       // Delete server from provider
       const provider = this.provisioningProviderFactory.getProvider(reference.providerType);
@@ -514,6 +530,13 @@ DOCKER_COMPOSE_EOF
         this.logger.log(`Deleted server ${reference.serverId} from ${reference.providerType}`);
       } catch (error) {
         this.logger.error(`Failed to delete server from provider: ${(error as Error).message}`);
+        // The provider error is never published; the server may still be running and billed.
+        this.notificationPublisher?.publishClientDeprovisionFailed({
+          clientId,
+          providerType: reference.providerType,
+          serverId: reference.serverId,
+          reason: 'delete_failed',
+        });
         // Continue with client deletion even if server deletion fails
       }
     }
