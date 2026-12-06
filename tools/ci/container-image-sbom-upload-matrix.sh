@@ -1,15 +1,12 @@
 #!/usr/bin/env bash
 # Build a GitHub Actions matrix for Dependency-Track uploads (one SBOM per container image file).
+# Each entry names the production environment variable that holds its Dependency-Track parent
+# project UUID: DEPENDENCY_TRACK_PARENT_<PROJECTNAME> (upper case, "-" -> "_"),
+# e.g. container-agenstra-manager-api -> DEPENDENCY_TRACK_PARENT_CONTAINER_AGENSTRA_MANAGER_API.
 set -euo pipefail
 
 SBOM_DIR="${1:-dist/sboms}"
 PROJECT_VERSION="${2:-0.0.0-SNAPSHOT}"
-# Set CONTAINER_IMAGE_SBOM_PARENT in release.yml (prepare-container-image-sbom-uploads job) for CI.
-CONTAINER_IMAGE_SBOM_PARENT="${CONTAINER_IMAGE_SBOM_PARENT:-}"
-if [ -z "$CONTAINER_IMAGE_SBOM_PARENT" ]; then
-  echo "CONTAINER_IMAGE_SBOM_PARENT is not set (configure in .github/workflows/release.yml)." >&2
-  exit 1
-fi
 
 # Longest names first so multi-segment image names match correctly.
 KNOWN_IMAGE_NAMES=(
@@ -17,6 +14,9 @@ KNOWN_IMAGE_NAMES=(
   decabill-billing-api
   decabill-landingpage-server
   decabill-docs-server
+  forepath-billing-console-server
+  forepath-communication-api
+  forepath-landingpage-server
   agenstra-billing-console-server
   agenstra-console-server
   agenstra-controller-api
@@ -27,6 +27,7 @@ KNOWN_IMAGE_NAMES=(
   agenstra-manager-api
   agenstra-manager-vnc
   agenstra-manager-ssh
+  agenstra-landingpage-server
   agenstra-portal-server
   agenstra-docs-server
 )
@@ -50,6 +51,8 @@ for bom_path in "${SBOM_DIR}"/container-*.cdx.json; do
     projectname="container-${image_part}"
   fi
 
+  parentvar="DEPENDENCY_TRACK_PARENT_$(printf '%s' "$projectname" | tr 'a-z-' 'A-Z_')"
+
   # Basename only: publish-container-image-sboms downloads the artifact flat to workspace root.
   bom_basename="$(basename "$bom_path")"
   include+=("$(
@@ -57,8 +60,8 @@ for bom_path in "${SBOM_DIR}"/container-*.cdx.json; do
       --arg bomfilename "$bom_basename" \
       --arg projectname "$projectname" \
       --arg projectversion "$PROJECT_VERSION" \
-      --arg parent "$CONTAINER_IMAGE_SBOM_PARENT" \
-      '{bomfilename: $bomfilename, projectname: $projectname, projectversion: $projectversion, parent: $parent}'
+      --arg parentvar "$parentvar" \
+      '{bomfilename: $bomfilename, projectname: $projectname, projectversion: $projectversion, parentvar: $parentvar}'
   )")
 done
 
