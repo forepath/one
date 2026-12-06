@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-05T20:37:44.237Z",
+  "generatedAt": "2026-12-06T12:02:16.888Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -47176,6 +47176,11 @@
     {
       "from": "project:agenstra-backend-feature-agent-controller",
       "to": "project:shared-shared-util-security",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "project:agenstra-shared-util-opencode-providers",
       "type": "depends_on"
     },
     {
@@ -95316,6 +95321,11 @@
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/opencode-config.service.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/opencode-mcp-servers-catalog.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/opencode-config.service.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/opencode-providers-catalog.service.ts",
       "type": "injects"
     },
     {

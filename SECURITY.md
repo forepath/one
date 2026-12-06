@@ -6,14 +6,18 @@ This policy applies to the **ForePath One** monorepo, which contains multiple pr
 
 We provide security updates for the following versions of this framework:
 
-| Version             | Supported | Support period (manufacturer statement)                         |
-| ------------------- | --------- | --------------------------------------------------------------- |
-| 2.x.x               | Yes       | Through **May 2031** (5 years from `v2.0.0`, released May 2026) |
-| 1.x.x               | No        | Ended                                                           |
-| 0.x.x               | No        | Ended                                                           |
-| Earlier major lines | No        | Ended                                                           |
+| Version             | Supported | Support period (manufacturer statement)                                   |
+| ------------------- | --------- | ------------------------------------------------------------------------- |
+| 6.x.x               | Yes       | Through **December 2031** (5 years from `v6.0.0`, released December 2026) |
+| 5.x.x               | No        | Ended with the `v6.0.0` release                                           |
+| 4.x.x               | No        | Ended with the `v6.0.0` release                                           |
+| 3.x.x               | No        | Ended with the `v6.0.0` release                                           |
+| 2.x.x               | No        | Ended with the `v6.0.0` release                                           |
+| 1.x.x               | No        | Ended                                                                     |
+| 0.x.x               | No        | Ended                                                                     |
+| Earlier major lines | No        | Ended                                                                     |
 
-Security updates are intended for supported **2.x.x** releases and are provided **free of charge** during the stated support period. Security-update artifacts remain available for at least **10 years** or the support period, whichever is longer.
+Security updates are intended for supported **6.x.x** releases and are provided **free of charge** during the stated support period. Support for **2.x.x** through **5.x.x** ended with the `v6.0.0` release as a one-time exception to the usual 5-year period; upgrade to **6.x.x** to keep receiving security updates. Security-update artifacts remain available for at least **10 years** or the support period, whichever is longer.
 
 Full disclosure and CRA-oriented context:
 
