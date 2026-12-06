@@ -189,6 +189,41 @@ describe('create-delegating-server', () => {
       }
     });
 
+    it('discovers its locales from the locale server folders and honours the URL prefix', async () => {
+      // fr ships a locale server, so it is served without being configured; es (no server.mjs) and the shared
+      // browser/ tree are not locales.
+      mkdirSync(join(serverRoot, 'fr'), { recursive: true });
+      writeFileSync(join(serverRoot, 'fr', 'server.mjs'), '// placeholder for existsSync\n');
+      mkdirSync(join(serverRoot, 'es'), { recursive: true });
+
+      const frHandler: LocaleExpressHandler = (req, res) => {
+        res.writeHead(200, { 'Content-Type': 'text/plain' });
+        res.end(`ssr-fr:${req.url || ''}`);
+      };
+      const handle = createDelegatingServer({
+        serverRoot,
+        defaultLocale: 'en',
+        port: 0,
+        loadLocaleServerModule: createLocaleLoader({ en: enHandler, de: deHandler, fr: frHandler }),
+      });
+
+      await handle.listen();
+      const address = handle.server.address();
+      const port = typeof address === 'object' && address ? address.port : 0;
+      // Typical German browser: also lists English, which must not override an explicit /de/ URL.
+      const germanBrowser = { 'accept-language': 'de-DE,de;q=0.9,en-US;q=0.8,en;q=0.7' };
+
+      try {
+        expect((await httpGet(port, '/de/checkout', germanBrowser)).body).toBe('ssr-de:/checkout');
+        expect((await httpGet(port, '/en/checkout', germanBrowser)).body).toBe('ssr-en:/checkout');
+        expect((await httpGet(port, '/fr/checkout', germanBrowser)).body).toBe('ssr-fr:/checkout');
+        // es was not discovered: no prefix match, so the visitor preference decides and the path stays as is.
+        expect((await httpGet(port, '/es/checkout', germanBrowser)).body).toBe('ssr-de:/es/checkout');
+      } finally {
+        await closeServer(handle.server);
+      }
+    });
+
     it('lets proxies discover content changes at stable URLs after a deploy', async () => {
       writeFileSync(join(serverRoot, 'browser', 'en', 'monaco-editor.js'), '/* monaco v1 */');
 

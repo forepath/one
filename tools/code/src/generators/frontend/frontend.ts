@@ -117,7 +117,7 @@ export async function frontendGenerator(tree: Tree, options: FrontendGeneratorSc
             executor: 'nx:run-commands',
             outputs: [`{workspaceRoot}/dist/${appRoot}-delegating-server`],
             options: {
-              command: `mkdir -p dist/${appRoot}-delegating-server/server && npx tsc ${appRoot}/src/delegating-server.ts --outDir dist/${appRoot}-delegating-server/server --target es2022 --module esnext --moduleResolution node --allowSyntheticDefaultImports --esModuleInterop --skipLibCheck --declaration false --sourceMap false --removeComments true`,
+              command: `mkdir -p dist/${appRoot}-delegating-server/server && npx esbuild ${appRoot}/src/delegating-server.ts --bundle --platform=node --format=esm --outfile=dist/${appRoot}-delegating-server/server/delegating-server.js --alias:@forepath/shared/frontend/util-express-server/delegating-server=./libs/domains/shared/frontend/util-express-server/src/delegating-server.ts --alias:@forepath/shared/shared/util-otel-core=./libs/domains/shared/shared/util-otel-core/src/index.ts --banner:js="import { createRequire as __forepathCreateRequire } from 'node:module'; globalThis.require ??= __forepathCreateRequire(import.meta.url);"`,
               cwd: '.',
             },
           };

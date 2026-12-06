@@ -1,37 +1,25 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { IsActiveMatchOptions, RouterLink, RouterLinkActive } from '@angular/router';
 
 /**
  * Menu row for `fpc-dropdown` (action, `routerLink`, or `href` menuitem with optional icon / end actions).
  *
- * Projected label + end-slot content use a single pair of `<ng-content>` nodes (never inside `@if`) -
- * Angular does not project into duplicate/default slots across `@if` / `@else` branches.
+ * Projected label + end-slot content use a single pair of `<ng-content>` nodes inside one `<ng-template>`
+ * (never directly inside `@if`) - Angular does not project into duplicate/default slots across `@if` / `@else`
+ * branches. `href` rows render a plain anchor: `RouterLink` binds `[attr.href]` itself and would clear it.
  */
 @Component({
   selector: 'fpc-dropdown-item',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [NgTemplateOutlet, RouterLink, RouterLinkActive],
   host: {
     class: 'fpc-dropdown-item',
   },
   template: `
-    <a
-      [href]="anchorHref()"
-      [attr.target]="href() ? target() : null"
-      [attr.rel]="href() ? rel() : null"
-      [class]="rowClasses()"
-      [attr.title]="title() || null"
-      role="menuitem"
-      [attr.aria-current]="active() ? 'true' : null"
-      [attr.aria-disabled]="disabled() ? 'true' : null"
-      [attr.tabindex]="disabled() ? -1 : 0"
-      [routerLink]="routerLinkForRow()"
-      routerLinkActive="active"
-      [routerLinkActiveOptions]="resolvedRouterLinkActiveOptions()"
-      (click)="onActivate($event)"
-      (keydown.enter)="onActivate($event)"
-    >
+    <!-- Projected label + end slot live once, here; both row variants render this template. -->
+    <ng-template #rowContent>
       @if (icon()) {
         <i class="bi bi-{{ icon() }}" aria-hidden="true"></i>
       }
@@ -39,7 +27,42 @@ import { IsActiveMatchOptions, RouterLink, RouterLinkActive } from '@angular/rou
       <div class="fpc-dropdown-item__end" (click)="$event.stopPropagation()">
         <ng-content select="[fpcDropdownItemEnd]" />
       </div>
-    </a>
+    </ng-template>
+
+    @if (href()) {
+      <!-- No RouterLink here: its href host binding would replace ours with null. -->
+      <a
+        [attr.href]="anchorHref()"
+        [attr.target]="target()"
+        [attr.rel]="rel()"
+        [class]="rowClasses()"
+        [attr.title]="title() || null"
+        role="menuitem"
+        [attr.aria-current]="active() ? 'true' : null"
+        [attr.aria-disabled]="disabled() ? 'true' : null"
+        [attr.tabindex]="disabled() ? -1 : 0"
+        (click)="onActivate($event)"
+        (keydown.enter)="onActivate($event)"
+      >
+        <ng-container [ngTemplateOutlet]="rowContent" />
+      </a>
+    } @else {
+      <a
+        [class]="rowClasses()"
+        [attr.title]="title() || null"
+        role="menuitem"
+        [attr.aria-current]="active() ? 'true' : null"
+        [attr.aria-disabled]="disabled() ? 'true' : null"
+        [attr.tabindex]="disabled() ? -1 : 0"
+        [routerLink]="routerLink()"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="resolvedRouterLinkActiveOptions()"
+        (click)="onActivate($event)"
+        (keydown.enter)="onActivate($event)"
+      >
+        <ng-container [ngTemplateOutlet]="rowContent" />
+      </a>
+    }
   `,
   styleUrl: './dropdown-item.component.scss',
 })
@@ -75,14 +98,6 @@ export class FpcDropdownItemComponent {
     }
 
     return url;
-  });
-
-  protected readonly routerLinkForRow = computed(() => {
-    if (this.href()) {
-      return null;
-    }
-
-    return this.routerLink();
   });
 
   protected readonly rowClasses = computed(() => {

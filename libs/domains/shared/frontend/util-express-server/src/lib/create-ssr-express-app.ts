@@ -68,6 +68,10 @@ export function createSsrExpressApp(options: CreateSsrExpressAppOptions): SsrExp
   const diskStaticMiddleware = express.static(browserDistFolder, {
     maxAge: 0,
     index: false,
+    // No trailing-slash redirect for folders (e.g. `/docs` → `/docs/`): this app sees locale-stripped paths
+    // behind the delegating server, so the redirect would drop the `/de` prefix and switch the language.
+    // Folders without a warmed index are app routes: let SSR render them.
+    redirect: false,
     setHeaders(res, filePath) {
       // Override serve-static defaults so HTML/stable URLs revalidate and hashed assets stay immutable.
       res.setHeader('Cache-Control', getStaticCacheControlHeader(filePath));

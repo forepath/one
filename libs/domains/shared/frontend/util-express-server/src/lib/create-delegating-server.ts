@@ -3,6 +3,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { discoverLocalesFromDirectory, resolveLocaleFromRequest } from './locales';
 import { stripLocalePrefixFromPath } from './localized-browser-dist';
 import { createFrontendOtelRequestHandler } from './otel-metrics';
 import { markOtelRouteGroup } from './otel-route-group';
@@ -22,6 +23,8 @@ import {
   writeCachedStaticFileToNodeResponse,
 } from './static-memory-cache';
 
+export { resolveLocaleFromRequest } from './locales';
+
 export type LocaleExpressHandler = (req: IncomingMessage, res: ServerResponse) => unknown;
 
 export type LocaleServerModuleLoader = (serverPath: string) => Promise<{ default?: unknown }>;
@@ -32,6 +35,10 @@ export interface CreateDelegatingServerOptions {
    * and the shared `browser/` tree (typically the compiled `server/` output dir).
    */
   serverRoot: string;
+  /**
+   * Locales to serve. Default: discovered from the build, every `serverRoot` folder holding a locale
+   * `server.mjs` (the same folder discovery the console servers run on their `browser/` output).
+   */
   availableLocales?: readonly string[];
   defaultLocale?: string;
   port?: number | string;
@@ -121,32 +128,6 @@ export function resolveLocalizedStaticFilePath(browserLocaleRoot: string, pathna
   return null;
 }
 
-export function resolveLocaleFromRequest(
-  req: IncomingMessage,
-  availableLocales: readonly string[],
-  defaultLocale: string,
-): string {
-  // The Host header is irrelevant for the path; a fixed base keeps malformed hosts from throwing.
-  const url = new URL(req.url || '/', 'http://localhost');
-  const pathSegments = url.pathname.split('/').filter(Boolean);
-
-  if (pathSegments.length > 0 && availableLocales.includes(pathSegments[0])) {
-    return pathSegments[0];
-  }
-
-  const acceptLanguage = req.headers['accept-language'];
-
-  if (acceptLanguage) {
-    for (const locale of availableLocales) {
-      if (acceptLanguage.toLowerCase().includes(locale.toLowerCase())) {
-        return locale;
-      }
-    }
-  }
-
-  return defaultLocale;
-}
-
 function sendStaticFile(res: ServerResponse, filePath: string, req?: IncomingMessage): void {
   markOtelRouteGroup(res, 'static');
 
@@ -185,7 +166,7 @@ function sendStaticFile(res: ServerResponse, filePath: string, req?: IncomingMes
 }
 
 export const defaultLoadLocaleServerModule: LocaleServerModuleLoader = async (serverPath) => {
-  // eslint-disable-next-line no-unsanitized/method -- built locale bundle path from the fixed locale list
+  // eslint-disable-next-line no-unsanitized/method -- built locale bundle path from the discovered locale folders
   return import(pathToFileURL(serverPath).href) as Promise<{ default?: unknown }>;
 };
 
@@ -230,10 +211,15 @@ async function loadLocaleServers(
  * only delegates to per-locale Express SSR apps when no static file exists.
  */
 export function createDelegatingServer(options: CreateDelegatingServerOptions): DelegatingServerHandle {
-  const availableLocales = options.availableLocales ?? ['en', 'de'];
   const defaultLocale = options.defaultLocale ?? 'en';
   const port = options.port ?? process.env['PORT'] ?? 4000;
   const { serverRoot, shouldBypassStatic } = options;
+  const availableLocales =
+    options.availableLocales ??
+    discoverLocalesFromDirectory(serverRoot, {
+      defaultLocale,
+      isLocaleDirectory: (localeDir) => existsSync(join(localeDir, 'server.mjs')),
+    });
   const loadLocaleServerModule = options.loadLocaleServerModule ?? defaultLoadLocaleServerModule;
   const otelRequestHandler = createFrontendOtelRequestHandler({
     applicationId: options.otelApplicationId ?? 'frontend-server',

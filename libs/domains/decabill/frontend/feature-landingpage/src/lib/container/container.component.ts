@@ -82,10 +82,15 @@ export class PortalContainerComponent {
 
   readonly comparisonNavItems = PORTAL_COMPARISON_NAV_ITEMS;
 
-  readonly footerLocales: readonly FpcLocaleOption[] = this.localeService.getAvailableLocales().map((locale) => ({
-    ...locale,
-    href: this.localeService.getLanguageSwitchUrl(locale.code),
-  }));
+  /** Footer locale links; recomputed per navigation so the switch keeps the current route. */
+  readonly footerLocales = computed<readonly FpcLocaleOption[]>(() => {
+    this.navUrl();
+
+    return this.localeService.getAvailableLocales().map((locale) => ({
+      ...locale,
+      href: this.localeService.getLanguageSwitchUrl(locale.code),
+    }));
+  });
 
   private readonly navUrl = toSignal(
     this.router.events.pipe(

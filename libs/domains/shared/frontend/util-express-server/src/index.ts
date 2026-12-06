@@ -74,6 +74,12 @@ export {
 } from './lib/otel-route-group';
 export { resolveLocalizedBrowserDistFolder, stripLocalePrefixFromPath } from './lib/localized-browser-dist';
 export {
+  discoverLocalesFromDirectory,
+  matchAcceptLanguage,
+  resolveLocaleFromRequest,
+  type DiscoverLocalesOptions,
+} from './lib/locales';
+export {
   buildStaticCacheHeaders,
   buildStaticCacheHeadersFor304,
   clearStaticMemoryCache,

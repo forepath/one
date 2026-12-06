@@ -101,10 +101,15 @@ export class ForepathContainerComponent {
     ? `${this.environment.landing.urls.portal}/${this.locale}/withdrawal`
     : `${this.environment.landing.urls.portal}/withdrawal`;
 
-  readonly footerLocales: readonly FpcLocaleOption[] = this.localeService.getAvailableLocales().map((locale) => ({
-    ...locale,
-    href: this.localeService.getLanguageSwitchUrl(locale.code),
-  }));
+  /** Footer locale links; recomputed per navigation so the switch keeps the current route. */
+  readonly footerLocales = computed<readonly FpcLocaleOption[]>(() => {
+    this.navUrl();
+
+    return this.localeService.getAvailableLocales().map((locale) => ({
+      ...locale,
+      href: this.localeService.getLanguageSwitchUrl(locale.code),
+    }));
+  });
 
   private readonly navUrl = toSignal(
     this.router.events.pipe(

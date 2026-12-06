@@ -4,7 +4,6 @@ import {
 } from '@forepath/shared/frontend/util-express-server/delegating-server';
 
 startDelegatingServerFromImportMetaUrl(import.meta.url, {
-  availableLocales: ['en', 'de'],
   defaultLocale: process.env['DEFAULT_LOCALE'] || 'en',
   otelApplicationId: 'frontend-docs',
   // index.html embeds Google Tag Manager.
