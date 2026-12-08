@@ -50,29 +50,31 @@
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 1.25rem;
   min-height: 0;
-  padding: 1rem;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
+// Empty and loading states keep the breathing room the rows do not need.
+.action-center__body > fpc-empty-state {
+  padding: 1rem;
+}
+
+// Sections and their rows run edge to edge; rows are separated by their bottom border only.
 .action-center__section {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
 }
 
 .action-center__section-title {
-  // Sticky while its section scrolls through the panel; full-bleed so cards pass underneath it.
+  // Sticky while its section scrolls through the panel.
   position: sticky;
-  // The body's top padding (1rem) is part of the scrollport: stick into it, so no card shows above the heading.
-  top: -1rem;
+  top: 0;
   z-index: 2;
   display: flex;
   align-items: center;
   gap: 0.375rem;
-  margin: -1rem -1rem 0;
+  margin: 0;
   padding: 0.75rem 1rem;
   border-bottom: var(--bs-border-width) solid var(--bs-border-color);
   background-color: var(--bs-tertiary-bg);
@@ -95,7 +97,6 @@
 .action-center__silences {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -105,10 +106,8 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.625rem 0.75rem;
-  border: var(--bs-border-width) solid var(--bs-border-color-translucent);
-  border-radius: var(--bs-border-radius-lg);
-  background-color: var(--bs-body-bg);
+  padding: 0.625rem 1rem;
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
 }
 
 .action-center__silence-text {
