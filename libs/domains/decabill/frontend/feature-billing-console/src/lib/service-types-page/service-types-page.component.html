@@ -554,15 +554,18 @@
                 i18n-label="@@featureServiceTypes-meterUnitPriceOverride"
                 label="Unit price override (net)"
               >
-                <fpc-form-control
-                  #serviceTypeMeterOverride
-                  inputType="number"
-                  min="0"
-                  step="0.0001"
-                  [controlId]="mode + 'ServiceTypeMeterOverride' + attached.meterId"
-                  [value]="attachedMeterOverrideInput(attached)"
-                  [disabled]="disabled || (mode === 'edit' && meterAttachLoading)"
-                />
+                <fpc-input-group>
+                  <fpc-form-control
+                    #serviceTypeMeterOverride
+                    inputType="number"
+                    min="0"
+                    step="0.0001"
+                    [controlId]="mode + 'ServiceTypeMeterOverride' + attached.meterId"
+                    [value]="attachedMeterOverrideInput(attached)"
+                    [disabled]="disabled || (mode === 'edit' && meterAttachLoading)"
+                  />
+                  <span class="input-group-text" fpcInputGroupSuffix>EUR</span>
+                </fpc-input-group>
               </fpc-form-field>
             </div>
             <div class="col-12 col-sm-6">
@@ -689,15 +692,18 @@
                       label="Price override"
                     >
                       @if (mode === 'create') {
-                        <fpc-form-control
-                          inputType="number"
-                          min="0"
-                          step="0.0001"
-                          [controlId]="mode + 'AttachServiceTypeMeterPrice'"
-                          [(ngModel)]="createMeterAttachUnitPrice"
-                          [name]="mode + 'AttachServiceTypeMeterPrice'"
-                          [disabled]="disabled"
-                        />
+                        <fpc-input-group>
+                          <fpc-form-control
+                            inputType="number"
+                            min="0"
+                            step="0.0001"
+                            [controlId]="mode + 'AttachServiceTypeMeterPrice'"
+                            [(ngModel)]="createMeterAttachUnitPrice"
+                            [name]="mode + 'AttachServiceTypeMeterPrice'"
+                            [disabled]="disabled"
+                          />
+                          <span class="input-group-text" fpcInputGroupSuffix>EUR</span>
+                        </fpc-input-group>
                       } @else {
                         <fpc-form-control
                           inputType="number"

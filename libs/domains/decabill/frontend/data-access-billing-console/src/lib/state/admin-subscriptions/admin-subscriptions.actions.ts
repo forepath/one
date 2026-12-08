@@ -66,3 +66,30 @@ export const adminResumeSubscriptionFailure = createAction(
   '[AdminSubscriptions] Resume Subscription Failure',
   props<{ error: string }>(),
 );
+
+/** Plan orders with confirmation handling (status `pending_confirmation`). */
+export const adminConfirmSubscription = createAction(
+  '[AdminSubscriptions] Confirm Subscription',
+  props<{ id: string }>(),
+);
+export const adminConfirmSubscriptionSuccess = createAction(
+  '[AdminSubscriptions] Confirm Subscription Success',
+  props<{ subscription: AdminSubscriptionListItem }>(),
+);
+export const adminConfirmSubscriptionFailure = createAction(
+  '[AdminSubscriptions] Confirm Subscription Failure',
+  props<{ error: string }>(),
+);
+
+export const adminDeclineSubscription = createAction(
+  '[AdminSubscriptions] Decline Subscription',
+  props<{ id: string; note?: string | null }>(),
+);
+export const adminDeclineSubscriptionSuccess = createAction(
+  '[AdminSubscriptions] Decline Subscription Success',
+  props<{ subscription: AdminSubscriptionListItem }>(),
+);
+export const adminDeclineSubscriptionFailure = createAction(
+  '[AdminSubscriptions] Decline Subscription Failure',
+  props<{ error: string }>(),
+);

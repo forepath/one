@@ -1,0 +1,498 @@
+<fpc-modal
+  [(open)]="open"
+  size="xl"
+  [title]="modalTitle"
+  [closable]="!placing()"
+  [closeOnBackdrop]="!placing()"
+  [closeOnEscape]="!placing()"
+>
+  @if (step() === 'success') {
+    <div class="text-center py-4 d-flex flex-column align-items-center gap-2" data-testid="article-order-success">
+      <i class="bi bi-check-circle-fill text-primary fs-1" aria-hidden="true"></i>
+      <h6 class="mb-0" i18n="@@featureSubscriptions-orderConfirmationTitle">Order placed successfully</h6>
+      @if (placedOrder(); as order) {
+        <div class="article-order__badges justify-content-center">
+          <fpc-badge tone="neutral">{{ order.orderNumber }}</fpc-badge>
+          <fpc-badge [tone]="placedOrderStatusTone(order.status)">{{ placedOrderStatusLabel(order.status) }}</fpc-badge>
+        </div>
+        <p class="text-body-secondary small mb-0">{{ placedOrderMessage(order.status) }}</p>
+      }
+    </div>
+
+    <div *fpcModalFooter class="d-flex justify-content-end gap-2 w-100">
+      <fpc-button-group>
+        <fpc-button variant="outline-secondary" (clicked)="backToCatalog()" i18n="@@featureShop-continueShopping">
+          Continue shopping
+        </fpc-button>
+        <fpc-button variant="primary" (clicked)="close()" i18n="@@featureShop-close">Close</fpc-button>
+      </fpc-button-group>
+    </div>
+  } @else {
+    <div class="row g-4 order-wizard__layout">
+      <div class="order-wizard__main" [class.col-lg-8]="showPricing()" [class.col-12]="!showPricing()">
+        <nav class="order-stepper mb-4" aria-label="Order steps" i18n-aria-label="@@featureShop-orderStepsAria">
+          <fpc-step-strip>
+            <ol class="order-stepper__steps px-3" fpcStepStrip>
+              @for (wizardStep of wizardSteps; track wizardStep.id; let stepIndex = $index) {
+                <li class="order-stepper__step">
+                  <span
+                    class="order-stepper__step-button"
+                    [class.order-stepper__step-button--active]="activeStepIndex() === stepIndex"
+                    [class.order-stepper__step-button--complete]="activeStepIndex() > stepIndex"
+                    [attr.aria-current]="activeStepIndex() === stepIndex ? 'step' : null"
+                  >
+                    <span class="order-stepper__step-indicator">{{ stepIndex + 1 }}</span>
+                    <span class="order-stepper__step-label">{{ wizardStep.label }}</span>
+                  </span>
+                </li>
+              }
+            </ol>
+          </fpc-step-strip>
+        </nav>
+        @if (previewError(); as previewMessage) {
+          <fpc-alert class="mb-3" [flush]="true" variant="warning" [message]="previewMessage" />
+        }
+        @switch (step()) {
+          @case ('catalog') {
+            <div class="d-flex flex-column gap-3" data-testid="article-order-catalog">
+              @if (articlesError$ | async; as err) {
+                <fpc-alert class="mb-0" variant="danger" [message]="err" />
+              }
+              <fpc-search-field
+                [value]="search()"
+                (valueChange)="search.set($event)"
+                [placeholder]="searchPlaceholder"
+                [ariaLabel]="searchPlaceholder"
+              />
+              @if (articlesLoading() && articles().length === 0) {
+                <div class="d-flex justify-content-center py-4"><fpc-spinner /></div>
+              } @else if (articles().length === 0) {
+                <fpc-empty-state
+                  size="sm"
+                  icon="shop"
+                  message="No articles available"
+                  i18n-message="@@featureShop-noArticles"
+                />
+              } @else {
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-xxl-3 g-3">
+                  @for (article of articles(); track article.id) {
+                    <div class="col">
+                      <div
+                        class="article-order__card card h-100 border overflow-hidden"
+                        role="button"
+                        tabindex="0"
+                        [attr.aria-label]="article.title"
+                        (click)="openArticle(article)"
+                        (keydown.enter)="openArticle(article)"
+                        (keydown.space)="$event.preventDefault(); openArticle(article)"
+                        [attr.data-testid]="'article-card-' + article.id"
+                      >
+                        <framework-shop-article-cover [article]="article" />
+                        <div class="card-body d-flex flex-column gap-2">
+                          <div class="article-order__card-title fw-semibold small">{{ article.title }}</div>
+                          <div class="article-order__badges">
+                            <fpc-badge [tone]="stockTone(article)">{{ stockLabel(article) }}</fpc-badge>
+                          </div>
+                          <div class="mt-auto">
+                            <span class="fw-semibold">{{ formatPrice(article) }}</span>
+                            <span class="small text-body-secondary ms-1">{{ perUnitLabel(article) }}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+                @if (catalogPageCount() > 1) {
+                  <div class="d-flex align-items-center justify-content-center gap-2">
+                    <fpc-button
+                      variant="outline-secondary"
+                      iconOnly
+                      [disabled]="catalogPage() <= 1 || articlesLoading()"
+                      (clicked)="goToCatalogPage(catalogPage() - 1)"
+                      title="Previous page"
+                      i18n-title="@@featureShop-previousPage"
+                      ariaLabel="Previous page"
+                      i18n-ariaLabel="@@featureShop-previousPage"
+                    >
+                      <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                    </fpc-button>
+                    <span class="small text-body-secondary">{{ catalogPage() }} / {{ catalogPageCount() }}</span>
+                    <fpc-button
+                      variant="outline-secondary"
+                      iconOnly
+                      [disabled]="catalogPage() >= catalogPageCount() || articlesLoading()"
+                      (clicked)="goToCatalogPage(catalogPage() + 1)"
+                      title="Next page"
+                      i18n-title="@@featureShop-nextPage"
+                      ariaLabel="Next page"
+                      i18n-ariaLabel="@@featureShop-nextPage"
+                    >
+                      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                    </fpc-button>
+                  </div>
+                }
+              }
+            </div>
+          }
+          @case ('detail') {
+            @if (selectedArticle(); as article) {
+              <div class="d-flex flex-column gap-3" data-testid="article-order-detail">
+                <div class="card bg-body-tertiary border">
+                  <div class="card-body">
+                    <framework-shop-article-info [article]="article" />
+                  </div>
+                </div>
+                @if (!isOrderable(article)) {
+                  <fpc-alert class="mb-0" variant="warning">
+                    <span i18n="@@featureShop-articleNotOrderable">This article cannot be ordered right now.</span>
+                  </fpc-alert>
+                } @else {
+                  <div class="card bg-body-tertiary border">
+                    <div class="card-body d-flex flex-column gap-2">
+                      <div>
+                        <div class="d-flex align-items-center justify-content-between gap-3">
+                          <label class="form-label mb-0" for="articleOrderQuantity" i18n="@@featureShop-quantity"
+                            >Quantity</label
+                          >
+                          <fpc-form-control
+                            class="article-order__quantity-input"
+                            controlId="articleOrderQuantity"
+                            name="quantity"
+                            inputType="number"
+                            [min]="minimumQuantity(article)"
+                            [max]="article.maxQuantityPerOrder"
+                            [step]="quantityStep(article)"
+                            [value]="detailQuantity()"
+                            (valueChange)="detailQuantity.set($event)"
+                            [invalid]="detailQuantityError() !== null"
+                          />
+                        </div>
+                        @if (detailQuantityError(); as quantityError) {
+                          <p class="invalid-feedback d-block text-end mb-0" role="alert">{{ quantityError }}</p>
+                        }
+                      </div>
+                      @if (cartQuantity(article) > 0) {
+                        <span class="small text-body-secondary" i18n="@@featureShop-alreadyInCart"
+                          >Already in the cart: {{ cartQuantity(article) }}</span
+                        >
+                      }
+                      @if (article.stockStatus === 'backorder') {
+                        <fpc-alert class="mb-0" variant="info">
+                          <span i18n="@@featureShop-articleBackorderHint"
+                            >This article is not in stock. It can be ordered as a backorder and ships as soon as stock
+                            is available.</span
+                          >
+                        </fpc-alert>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          }
+          @case ('cart') {
+            <div class="d-flex flex-column gap-3" data-testid="article-order-cart">
+              @if (cart().length === 0) {
+                <p class="text-body-secondary small mb-0" i18n="@@featureShop-cartEmpty">The cart is empty.</p>
+              } @else {
+                @for (line of cart(); track line.article.id) {
+                  <div class="card bg-body-tertiary border">
+                    <div class="card-body d-flex flex-wrap align-items-start gap-3">
+                      <div class="article-order__cart-cover border rounded overflow-hidden">
+                        <framework-shop-article-cover [article]="line.article" />
+                      </div>
+                      <div class="article-order__cart-info flex-grow-1 d-flex flex-column gap-1">
+                        <span class="fw-semibold">{{ line.article.title }}</span>
+                        <span class="small text-body-secondary font-monospace">{{ line.article.articleNumber }}</span>
+                        <div class="article-order__badges">
+                          <fpc-badge [tone]="stockTone(line.article)">{{ stockLabel(line.article) }}</fpc-badge>
+                        </div>
+                        <span class="small">
+                          {{ formatPrice(line.article) }}
+                          <span class="text-body-secondary">{{ perUnitLabel(line.article) }}</span>
+                        </span>
+                      </div>
+                      <fpc-form-field
+                        class="article-order__quantity mb-0"
+                        [forId]="'cartQuantity_' + line.article.id"
+                        i18n-label="@@featureShop-quantity"
+                        label="Quantity"
+                        [error]="lineQuantityError(line)"
+                      >
+                        <fpc-form-control
+                          [controlId]="'cartQuantity_' + line.article.id"
+                          inputType="number"
+                          [min]="minimumQuantity(line.article)"
+                          [max]="line.article.maxQuantityPerOrder"
+                          [step]="quantityStep(line.article)"
+                          [value]="line.quantityInput"
+                          (valueChange)="setLineQuantity(line.article.id, $event)"
+                          [invalid]="lineQuantityError(line) !== null"
+                        />
+                      </fpc-form-field>
+                      <div class="article-order__cart-total d-flex align-items-center justify-content-end gap-3">
+                        <span class="fw-semibold text-nowrap">{{ lineTotal(line) }}</span>
+                        <fpc-button
+                          variant="outline-danger"
+                          iconOnly
+                          (clicked)="removeLine(line.article.id)"
+                          title="Remove from cart"
+                          i18n-title="@@featureShop-removeFromCart"
+                          ariaLabel="Remove from cart"
+                          i18n-ariaLabel="@@featureShop-removeFromCart"
+                        >
+                          <i class="bi bi-trash" aria-hidden="true"></i>
+                        </fpc-button>
+                      </div>
+                    </div>
+                  </div>
+                }
+              }
+            </div>
+          }
+          @case ('checkout') {
+            <form class="d-flex flex-column gap-3" (ngSubmit)="placeOrder()" data-testid="article-order-checkout-form">
+              @if (placeError$ | async; as err) {
+                <fpc-alert class="mb-0" variant="danger" [message]="err" />
+              }
+              @if (!deliveryAddressesComplete()) {
+                <fpc-alert class="mb-0" variant="warning">
+                  <span i18n="@@featureShop-deliveryAddressRequired"
+                    >A default delivery address is required to order articles and plans that ship goods.</span
+                  >
+                </fpc-alert>
+              }
+              @if (cartNeedsConfirmation()) {
+                <fpc-alert class="mb-0" variant="info">
+                  <span i18n="@@featureShop-orderNeedsConfirmation"
+                    >Some articles need a confirmation by the provider. The order is invoiced and shipped once it is
+                    confirmed.</span
+                  >
+                </fpc-alert>
+              }
+              @if (cartHasOutOfStockArticles()) {
+                <fpc-alert class="mb-0" variant="danger">
+                  <span i18n="@@featureShop-cartHasOutOfStock"
+                    >The cart contains articles that are out of stock. Remove them to place the order.</span
+                  >
+                </fpc-alert>
+              }
+
+              <div class="card bg-body-tertiary border">
+                <div class="card-body d-flex flex-column gap-3">
+                  <fpc-form-field
+                    class="mb-0"
+                    forId="articleOrderDeliveryAddress"
+                    i18n-label="@@featureShop-deliveryAddress"
+                    label="Delivery address"
+                    required
+                  >
+                    <div class="d-flex gap-2">
+                      <fpc-form-control
+                        class="flex-grow-1"
+                        controlType="select"
+                        controlId="articleOrderDeliveryAddress"
+                        name="deliveryAddressId"
+                        [ngModel]="deliveryAddressId()"
+                        (ngModelChange)="deliveryAddressId.set($event)"
+                        [disabled]="placing() || deliveryAddresses().length === 0"
+                        required
+                      >
+                        @if (deliveryAddresses().length === 0) {
+                          <option value="" i18n="@@featureShop-noDeliveryAddressOption">
+                            No delivery address saved
+                          </option>
+                        }
+                        @for (address of deliveryAddresses(); track address.id) {
+                          <option [value]="address.id">{{ addressOptionLabel(address) }}</option>
+                        }
+                      </fpc-form-control>
+                      <fpc-button
+                        variant="outline-secondary"
+                        iconOnly
+                        [disabled]="placing()"
+                        (clicked)="openDeliveryAddresses()"
+                        title="Manage delivery addresses"
+                        i18n-title="@@featureShop-manageDeliveryAddresses"
+                        ariaLabel="Manage delivery addresses"
+                        i18n-ariaLabel="@@featureShop-manageDeliveryAddresses"
+                        data-testid="article-order-manage-addresses"
+                      >
+                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                      </fpc-button>
+                    </div>
+                  </fpc-form-field>
+                  @if (selectedDeliveryAddress(); as address) {
+                    <address class="small text-body-secondary mb-0 p-3 border rounded bg-body">
+                      <framework-delivery-address-lines [address]="address" />
+                    </address>
+                  }
+                </div>
+              </div>
+              <div class="card bg-body-tertiary border">
+                <div class="card-body d-flex flex-column gap-3">
+                  <fpc-form-field
+                    class="mb-0"
+                    forId="articleOrderNote"
+                    i18n-label="@@featureShop-customerNote"
+                    label="Note for the provider (optional)"
+                  >
+                    <fpc-form-control
+                      controlType="textarea"
+                      controlId="articleOrderNote"
+                      name="customerNote"
+                      [rows]="3"
+                      [maxLength]="2000"
+                      [(ngModel)]="customerNote"
+                      [disabled]="placing()"
+                    />
+                  </fpc-form-field>
+                </div>
+              </div>
+              <div class="card bg-body-tertiary border">
+                <div class="card-body d-flex flex-column gap-2">
+                  @if (cartHasBackorderArticles()) {
+                    <fpc-form-check
+                      checkId="articleOrderAutoBackorder"
+                      name="autoBackorder"
+                      [(ngModel)]="autoBackorder"
+                      [disabled]="placing()"
+                      i18n-label="@@featureSubscriptions-autoBackorder"
+                      label="Backorder if unavailable"
+                    />
+                  }
+                  <fpc-form-check
+                    checkId="articleOrderAcceptLegal"
+                    name="acceptLegal"
+                    [(ngModel)]="acceptLegal"
+                    required
+                    [disabled]="placing()"
+                  >
+                    <label class="form-check-label" for="articleOrderAcceptLegal">
+                      <span i18n="@@featureSubscriptions-acceptLegalPrefix">I have read and accept the</span>
+                      <a
+                        [href]="termsUrl"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="ms-1 text-decoration-none"
+                        i18n="@@featureSubscriptions-termsLink"
+                        >Terms and Conditions</a
+                      ><span> &amp; </span
+                      ><a
+                        [href]="privacyUrl"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="ms-1 text-decoration-none"
+                        i18n="@@featureSubscriptions-privacyLink"
+                        >Privacy Policy</a
+                      >.
+                    </label>
+                  </fpc-form-check>
+                </div>
+              </div>
+            </form>
+          }
+        }
+      </div>
+      @if (showPricing()) {
+        <div class="col-lg-4 order-wizard__sidebar">
+          <div class="order-wizard__sidebar-sticky">
+            <framework-pricing-totals-summary
+              variant="primary"
+              [loading]="previewLoading()"
+              [summary]="pricingSummary()"
+              [leadingRows]="pricingLeadingRows()"
+              [currency]="pricingCurrency()"
+            />
+            @if (previewTaxNote()) {
+              <p class="small text-body-secondary mb-0">{{ previewTaxNote() }}</p>
+            }
+          </div>
+        </div>
+      }
+    </div>
+    @switch (step()) {
+      @case ('catalog') {
+        @if (cartCount() > 0) {
+          <div *fpcModalFooter class="d-flex flex-wrap justify-content-between gap-2 w-100">
+            <div></div>
+            <fpc-button
+              variant="primary"
+              (clicked)="goToCart()"
+              data-testid="article-order-view-cart"
+              i18n="@@featureSubscriptions-orderStepNext"
+            >
+              Next
+            </fpc-button>
+          </div>
+        }
+      }
+      @case ('detail') {
+        @if (selectedArticle(); as article) {
+          <div *fpcModalFooter class="d-flex flex-wrap justify-content-between gap-2 w-100">
+            <div>
+              <fpc-button variant="dark" (clicked)="backToCatalog()" i18n="@@featureSubscriptions-orderStepBack">
+                Back
+              </fpc-button>
+            </div>
+            @if (isOrderable(article)) {
+              <fpc-button
+                variant="primary"
+                [disabled]="detailQuantityError() !== null"
+                (clicked)="addSelectedToCart()"
+                data-testid="article-order-add-to-cart"
+                i18n="@@featureShop-addToCart"
+              >
+                Add to cart
+              </fpc-button>
+            }
+          </div>
+        }
+      }
+      @case ('cart') {
+        <div *fpcModalFooter class="d-flex flex-wrap justify-content-between gap-2 w-100">
+          <div>
+            <fpc-button variant="dark" (clicked)="backToCatalog()" i18n="@@featureShop-continueShopping">
+              Continue shopping
+            </fpc-button>
+          </div>
+          <fpc-button
+            variant="primary"
+            (clicked)="goToCheckout()"
+            [disabled]="!cartValid()"
+            data-testid="article-order-checkout"
+            i18n="@@featureSubscriptions-orderStepNext"
+          >
+            Next
+          </fpc-button>
+        </div>
+      }
+      @case ('checkout') {
+        <div *fpcModalFooter class="d-flex flex-wrap justify-content-between gap-2 w-100">
+          <div>
+            <fpc-button
+              variant="dark"
+              (clicked)="goToCart()"
+              [disabled]="placing()"
+              i18n="@@featureSubscriptions-orderStepBack"
+            >
+              Back
+            </fpc-button>
+          </div>
+          <fpc-button
+            variant="primary"
+            type="button"
+            (clicked)="placeOrder()"
+            [disabled]="!canPlaceOrder()"
+            [loading]="placing()"
+            data-testid="article-order-place"
+          >
+            <span i18n="@@featureSubscriptions-submitOrder">Order</span>
+          </fpc-button>
+        </div>
+      }
+    }
+  }
+</fpc-modal>
+
+<framework-delivery-addresses-modal [(open)]="deliveryAddressesModalOpen" (closed)="onDeliveryAddressesClosed()" />

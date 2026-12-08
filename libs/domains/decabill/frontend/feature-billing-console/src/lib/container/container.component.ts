@@ -147,6 +147,7 @@ export class BillingConsoleContainerComponent implements OnInit {
           (url) =>
             url.includes('/dashboard') ||
             url.includes('/subscriptions') ||
+            url.includes('/orders') ||
             url.includes('/promotions') ||
             url.includes('/offers') ||
             url.includes('/invoices') ||
@@ -165,6 +166,7 @@ export class BillingConsoleContainerComponent implements OnInit {
       initialValue:
         this.router.url.includes('/dashboard') ||
         this.router.url.includes('/subscriptions') ||
+        this.router.url.includes('/orders') ||
         this.router.url.includes('/promotions') ||
         this.router.url.includes('/offers') ||
         this.router.url.includes('/invoices') ||
@@ -506,6 +508,20 @@ export class BillingConsoleContainerComponent implements OnInit {
         label: $localize`:@@featureContainer-adminSubscriptions:Subscriptions`,
       },
       {
+        routerLink: ['/administration/article-orders'],
+        activePaths: ['/administration/article-orders'],
+        icon: 'bi-bag-check',
+        title: $localize`:@@featureContainer-adminArticleOrdersTitle:Article orders`,
+        label: $localize`:@@featureContainer-adminArticleOrders:Article orders`,
+      },
+      {
+        routerLink: ['/administration/backorders'],
+        activePaths: ['/administration/backorders'],
+        icon: 'bi-box-seam',
+        title: $localize`:@@featureContainer-adminBackordersTitle:Backorders`,
+        label: $localize`:@@featureContainer-adminBackorders:Backorders`,
+      },
+      {
         routerLink: ['/administration/promotions'],
         activePaths: ['/administration/promotions'],
         icon: 'bi-tag',
@@ -579,6 +595,13 @@ export class BillingConsoleContainerComponent implements OnInit {
         icon: 'bi-box-seam',
         title: $localize`:@@featureContainer-adminInventoryTitle:Inventory`,
         label: $localize`:@@featureContainer-adminInventory:Inventory`,
+      },
+      {
+        routerLink: ['/administration/shipments'],
+        activePaths: ['/administration/shipments'],
+        icon: 'bi-send',
+        title: $localize`:@@featureContainer-adminShipmentsTitle:Shipments`,
+        label: $localize`:@@featureContainer-adminShipments:Shipments`,
       },
       {
         routerLink: ['/administration/vehicles'],
@@ -678,11 +701,13 @@ export class BillingConsoleContainerComponent implements OnInit {
       {
         key: 'sales',
         icon: 'bi-briefcase',
-        title: $localize`:@@featureContainer-navGroupSalesTitle:Sales: customers, subscriptions, offers and promotions`,
+        title: $localize`:@@featureContainer-navGroupSalesTitle:Sales: customers, subscriptions, article orders, offers and promotions`,
         label: $localize`:@@featureContainer-navGroupSales:Sales`,
         items: pick(
           '/administration/customer-profiles',
           '/administration/subscriptions',
+          '/administration/article-orders',
+          '/administration/backorders',
           '/administration/offers',
           '/administration/promotions',
         ),
@@ -710,6 +735,7 @@ export class BillingConsoleContainerComponent implements OnInit {
           '/administration/projects',
           '/administration/supplier-profiles',
           '/administration/inventory',
+          '/administration/shipments',
           '/administration/vehicles',
           '/administration/file-explorer',
           '/administration/spooler',
@@ -758,6 +784,9 @@ export class BillingConsoleContainerComponent implements OnInit {
     { initialValue: this.router.url },
   );
 
+  /** Orders entry: `/orders/…` and the service pages of a subscription (`/subscriptions/:id/services/:itemId`). */
+  readonly isOrdersRouteActive = computed(() => this.isOrdersNavUrl(this.currentUrl()));
+
   setNavGroupOpen(key: string, open: boolean): void {
     this.openNavGroup.update((current) => (open ? key : current === key ? null : current));
   }
@@ -778,6 +807,12 @@ export class BillingConsoleContainerComponent implements OnInit {
     if (mode === this.consoleMode()) return;
 
     void this.router.navigate(CONSOLE_MODE_HOME[mode]);
+  }
+
+  private isOrdersNavUrl(url: string): boolean {
+    const path = url.split(/[?#]/)[0] ?? url;
+
+    return path === '/orders' || path.startsWith('/orders/') || path.startsWith('/subscriptions/');
   }
 
   private isAccountNavUrl(url: string): boolean {

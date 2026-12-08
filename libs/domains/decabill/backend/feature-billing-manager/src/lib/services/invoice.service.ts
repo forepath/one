@@ -105,6 +105,23 @@ export class InvoiceService {
     return { invoiceRefId: issued.id, invoiceNumber: issued.invoiceNumber };
   }
 
+  /** Status of an invoice (null when it does not exist), e.g. to continue a half-finished issuance. */
+  async statusOf(invoiceId: string): Promise<InvoiceStatus | null> {
+    return (await this.invoicesRepository.findById(invoiceId))?.status ?? null;
+  }
+
+  /** Removes a draft its creator could not issue (no-op once issued: issued invoices are never deleted). */
+  async discardDraft(invoiceId: string): Promise<void> {
+    const invoice = await this.invoicesRepository.findById(invoiceId);
+
+    if (!invoice || invoice.status !== InvoiceStatus.DRAFT) {
+      return;
+    }
+
+    await this.invoiceLineItemsRepository.deleteByInvoiceId(invoiceId);
+    await this.invoicesRepository.delete(invoiceId);
+  }
+
   async createDraft(params: CreateInvoiceDraftParams): Promise<InvoiceEntity> {
     await assertInventoryArticlesExist(
       this.inventoryArticlesRepository,

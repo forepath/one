@@ -18,6 +18,7 @@ import {
   SubscriptionItemsService,
   SubscriptionServerInfoFacade,
   SubscriptionsFacade,
+  ShopFacade,
   type BackorderResponse,
   type InvoicesSummaryResponse,
   type ProjectListItem,
@@ -318,6 +319,10 @@ export class OverviewComponent implements OnInit {
   readonly isCustomerProfileComplete = toSignal(this.customerProfileFacade.isCustomerProfileComplete$(), {
     initialValue: false,
   });
+  private readonly shopFacade = inject(ShopFacade);
+  readonly deliveryAddressesComplete = toSignal(this.shopFacade.deliveryAddressesComplete$, { initialValue: false });
+  readonly deliveryAddressesLoaded = toSignal(this.shopFacade.deliveryAddressesLoaded$, { initialValue: false });
+  readonly deliveryAddressLabel = $localize`:@@featureShop-deliveryAddress:Delivery address`;
 
   readonly isServerOnline = isBillingServerOnline;
   readonly isServerOff = isBillingServerOff;
@@ -424,6 +429,7 @@ export class OverviewComponent implements OnInit {
     this.projectsFacade.loadProjects();
     this.projectsFacade.loadCatalogSummary();
     this.customerProfileFacade.loadCustomerProfile();
+    this.shopFacade.loadDeliveryAddresses();
     this.invoicesFacade.loadInvoicesSummary();
 
     const useBillingSocket = !!resolveApiWebsocketUrl(this.environment.billing.urls.websocket, 'default');

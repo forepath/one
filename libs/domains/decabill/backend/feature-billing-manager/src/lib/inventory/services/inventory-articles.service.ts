@@ -1,11 +1,15 @@
 import { parseSerialNumberInput } from '@forepath/shared/shared/util-barcode';
+import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
+import { CatalogPriceTargetType } from '../../constants/catalog-price.constants';
 import { toArticleWebhookPayload } from '../../notifications/billing-notification.payloads';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { SupplierProfilesRepository } from '../../repositories/supplier-profiles.repository';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
+import { CatalogPricesService } from '../../services/catalog-prices.service';
+import { InventoryReservationService } from '../../shop/services/inventory-reservation.service';
 import { INVENTORY_SERIALS_PER_MOVEMENT_MAX, InventoryMovementReason } from '../constants/inventory.constants';
 import type {
   CreateInventoryArticleDto,
@@ -23,7 +27,7 @@ import { InventoryStockRepository } from '../repositories/inventory-stock.reposi
 import { InventoryWarehousesRepository } from '../repositories/inventory-warehouses.repository';
 import { InventoryWithdrawalRequestsRepository } from '../repositories/inventory-withdrawal-requests.repository';
 import { mapArticle } from '../utils/inventory-mappers';
-import { inventoryPage } from '../utils/inventory-query.utils';
+import { inventoryPage, toNumberOrNull } from '../utils/inventory-query.utils';
 
 import { InventoryMovementsService } from './inventory-movements.service';
 import { InventoryRealtimeNotifier } from './inventory-realtime-notifier.service';
@@ -46,6 +50,8 @@ export class InventoryArticlesService {
     private readonly realtime: InventoryRealtimeNotifier,
     private readonly auditLog: BillingAuditLogService,
     private readonly notifications: BillingNotificationPublisher,
+    private readonly reservations: InventoryReservationService,
+    private readonly catalogPrices: CatalogPricesService,
   ) {}
 
   async list(
@@ -70,9 +76,20 @@ export class InventoryArticlesService {
    * quantity books a putaway (document) for it.
    */
   async create(dto: CreateInventoryArticleDto, adminUserId?: string): Promise<InventoryArticleResponseDto> {
-    const { placements, ...fields } = dto;
+    const { placements, prices, ...fields } = dto;
+    const currency = normalizeCurrency(fields.currency);
 
+    // Validated before anything is written (own currency excluded, each currency once).
+    prices?.forEach((price) =>
+      this.catalogPrices.validatePrice(
+        CatalogPriceTargetType.INVENTORY_ARTICLE,
+        price.currency,
+        price.amount,
+        currency,
+      ),
+    );
     await this.validateReferences(fields);
+    assertShopReady({ ...fields });
 
     // Validate every placement target before anything is written.
     const compartments = await Promise.all(
@@ -118,6 +135,16 @@ export class InventoryArticlesService {
       }
     }
 
+    if (prices?.length) {
+      await this.catalogPrices.replaceAll(
+        CatalogPriceTargetType.INVENTORY_ARTICLE,
+        article.id,
+        prices,
+        undefined,
+        currency,
+      );
+    }
+
     const response = await this.get(article.id);
 
     this.notifications.publish('article.created', toArticleWebhookPayload(response));
@@ -137,6 +164,10 @@ export class InventoryArticlesService {
     const current = await this.articlesRepository.findByIdOrThrow(id);
 
     await this.validateReferences(dto, current.id);
+    assertShopReady({
+      shopEnabled: dto.shopEnabled ?? current.shopEnabled,
+      salesPriceNet: dto.salesPriceNet !== undefined ? dto.salesPriceNet : toNumberOrNull(current.salesPriceNet),
+    });
 
     if (dto.serialTracking !== undefined && dto.serialTracking !== current.serialTracking) {
       const switched = await this.dataSource.transaction((manager) =>
@@ -150,7 +181,31 @@ export class InventoryArticlesService {
       }
     }
 
+    const currency = normalizeCurrency(dto.currency ?? current.currency);
+
+    dto.prices?.forEach((price) =>
+      this.catalogPrices.validatePrice(
+        CatalogPriceTargetType.INVENTORY_ARTICLE,
+        price.currency,
+        price.amount,
+        currency,
+      ),
+    );
     await this.articlesRepository.update(id, { ...this.toColumns(dto), ...(dto.name ? { name: dto.name } : {}) });
+
+    if (dto.prices !== undefined) {
+      await this.catalogPrices.replaceAll(
+        CatalogPriceTargetType.INVENTORY_ARTICLE,
+        id,
+        dto.prices,
+        undefined,
+        currency,
+      );
+    } else if (currency !== normalizeCurrency(current.currency)) {
+      // The new own currency must not keep an explicit price of its own.
+      await this.catalogPrices.delete(CatalogPriceTargetType.INVENTORY_ARTICLE, id, currency).catch(() => undefined);
+    }
+
     await this.auditLog.log({
       process: 'inventory.article.updated',
       level: 'info',
@@ -175,6 +230,7 @@ export class InventoryArticlesService {
     }
 
     await this.articlesRepository.delete(id);
+    await this.catalogPrices.deleteForTarget(CatalogPriceTargetType.INVENTORY_ARTICLE, id);
     await this.auditLog.log({
       process: 'inventory.article.deleted',
       level: 'info',
@@ -287,6 +343,15 @@ export class InventoryArticlesService {
       'hsCode',
       'countryOfOrigin',
       'isActive',
+      'minimumStock',
+      'allowBackorders',
+      'shopEnabled',
+      'shopTitle',
+      'shopDescription',
+      'shopHighlights',
+      'shopSpecifications',
+      'shopMaxQuantityPerOrder',
+      'orderHandling',
     ];
 
     for (const key of keys) {
@@ -303,9 +368,23 @@ export class InventoryArticlesService {
     const totals = await this.articlesRepository.stockTotalsFor(ids);
     const requested = await this.articlesRepository.pendingRequestQuantityFor(ids);
     const lent = await this.articlesRepository.lentQuantityFor(ids);
+    const positions = await this.reservations.positions(ids);
+    const imageCounts = await this.articlesRepository.imageCountFor(ids);
+    const prices = await this.catalogPrices.listForTargets(CatalogPriceTargetType.INVENTORY_ARTICLE, ids);
 
     return articles.map((article) =>
-      mapArticle(article, totals.get(article.id), requested.get(article.id) ?? 0, lent.get(article.id) ?? 0),
+      mapArticle(article, totals.get(article.id), requested.get(article.id) ?? 0, lent.get(article.id) ?? 0, {
+        reservedQuantity: positions.get(article.id)?.reserved,
+        imageCount: imageCounts.get(article.id) ?? 0,
+        prices: prices.get(article.id) ?? [],
+      }),
     );
+  }
+}
+
+/** Shop articles need a sales price (the shop never sells at an undefined price). */
+function assertShopReady(fields: { shopEnabled?: boolean; salesPriceNet?: number | null }): void {
+  if (fields.shopEnabled === true && (fields.salesPriceNet === null || fields.salesPriceNet === undefined)) {
+    throw new BadRequestException('Shop articles need a sales price');
   }
 }

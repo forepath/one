@@ -62,6 +62,14 @@ export class SubscriptionPeriodChargeService {
    */
   async processDueBilling(subscription: SubscriptionEntity, plan: ServicePlanEntity): Promise<SubscriptionEntity> {
     const now = new Date();
+
+    // One-time plans are charged once at activation; a stray due tick must never bill them again.
+    if (plan.billingIntervalType === BillingIntervalType.ONCE) {
+      return await this.subscriptionsRepository.update(subscription.id, {
+        nextBillingAt: null as unknown as undefined,
+      });
+    }
+
     const billInAdvance = plan.billInAdvance === true;
     // Arrear: advance from the closed period end so late ticks do not open a gap that drops meter samples.
     const scheduleAnchor = billInAdvance ? now : (subscription.nextBillingAt ?? now);
@@ -104,7 +112,9 @@ export class SubscriptionPeriodChargeService {
     });
 
     this.billingNotificationPublisher.publishSubscription('subscription.updated', updated, plan);
-    this.logger.log(`Billed subscription ${subscription.id}, next billing at ${schedule.nextBillingAt.toISOString()}`);
+    this.logger.log(
+      `Billed subscription ${subscription.id}, next billing at ${schedule.nextBillingAt?.toISOString() ?? 'never'}`,
+    );
 
     return updated;
   }

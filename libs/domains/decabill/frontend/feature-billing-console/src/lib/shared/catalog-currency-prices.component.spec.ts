@@ -21,12 +21,14 @@ import {
   template: `<framework-catalog-currency-prices
     [targetType]="targetType()"
     [eurAmount]="eurAmount()"
+    [baseCurrency]="baseCurrency()"
     [(rows)]="rows"
   />`,
 })
 class HostComponent {
   rows: CatalogPriceRow[] = [];
   readonly eurAmount = signal<number | string | null>(10);
+  readonly baseCurrency = signal('EUR');
   readonly targetType = signal<'service_plan' | 'meter'>('service_plan');
 }
 
@@ -47,6 +49,20 @@ describe('catalog price helpers', () => {
     ).toEqual([
       { currency: 'USD', amount: 12.5 },
       { currency: 'CHF', amount: 4.2 },
+    ]);
+  });
+
+  it('excludes the given base currency instead of EUR (EUR is kept when the base is another currency)', () => {
+    const rows: CatalogPriceRow[] = [
+      { currency: 'USD', amount: '12' },
+      { currency: 'EUR', amount: '10' },
+      { currency: 'CHF', amount: '9' },
+    ];
+
+    expect(catalogPricesPayload(rows, 'EUR')).toEqual(catalogPricesPayload(rows));
+    expect(catalogPricesPayload(rows, 'usd')).toEqual([
+      { currency: 'EUR', amount: 10 },
+      { currency: 'CHF', amount: 9 },
     ]);
   });
 
@@ -156,6 +172,27 @@ describe('CatalogCurrencyPricesComponent', () => {
 
     expect(preview).toHaveBeenCalledTimes(1);
     expect(el.querySelector('[data-testid="catalog-currency-prices-derived-list"]')).toBeNull();
+  }));
+
+  it('skips the EUR preview and derived hints for a base other than EUR and excludes that base', fakeAsync(() => {
+    preview.mockReturnValue(answer([{ currency: 'GBP', amount: 8.5, source: 'derived' }]));
+
+    const { fixture, el, editor } = render((h) => {
+      h.baseCurrency.set('USD');
+      h.rows = [
+        { currency: 'EUR', amount: '' },
+        { currency: 'GBP', amount: '9' },
+      ];
+    });
+
+    tick(300);
+    fixture.detectChanges();
+
+    expect(preview).not.toHaveBeenCalled();
+    expect(el.querySelector('[data-testid="catalog-currency-prices-derived-list"]')).toBeNull();
+    expect(el.querySelector('[data-testid="catalog-currency-price-derived"]')).toBeNull();
+    expect(editor.excludedFor(0)).toEqual(['USD', 'GBP']);
+    expect(editor.hint()).toContain('converted from the USD price');
   }));
 
   it('formats small unit prices with more decimals for meters', fakeAsync(() => {

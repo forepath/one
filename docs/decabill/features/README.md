@@ -40,6 +40,8 @@ Decabill provides a complete set of capabilities for subscription billing, invoi
 - **[Multi-currency](./multi-currency.md)** Customer billing currency, explicit or ECB-derived prices per currency, frozen subscription prices, per-currency invoices, converted reports, exchange rates and a landing currency switch (EUR by default)
 - **[E-invoice formats](./e-invoice-formats.md)** Factur-X profiles, XRechnung (CII/UBL), Peppol BIS 3.0 and UBL EN 16931 per issuer default or customer
 - **[Inventory](./inventory.md)** Warehouses, compartments, articles with barcodes, signed movement documents, and withdrawal requests from offers, invoices and subscriptions
+- **[Shop and orders](./shop-and-orders.md)** One-time plans, shop articles with pictures, article orders, delivery addresses, stock reservations with minimum stock, lending requests and order confirmation
+- **[Shipments](./shipments.md)** Simple shipment tracking: withdrawn articles grouped per customer and destination, delivery service and tracking number, customer view with tracking links
 - **[Ticket attachments](./ticket-attachments.md)** Upload, list, download, and file-explorer integration for project ticket files
 - **OpenTelemetry** Optional Prometheus metrics and OTLP export (disabled by default)
 

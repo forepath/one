@@ -852,7 +852,7 @@
         <source> Stock that follows the paperwork </source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-backOfficeTile4Desc" datatype="html">
-        <source> Warehouses, barcode labels, and lendings, with withdrawals raised from offers, invoices, and subscriptions </source>
+        <source> Warehouses, barcode labels, a customer shop with reserved stock and backorders, shipments with tracking numbers, and lendings or withdrawals raised from offers, invoices, subscriptions, and orders </source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-backOfficeTile5Title" datatype="html">
         <source> Supplier bills, same books </source>

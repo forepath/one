@@ -368,3 +368,22 @@ export * from './lib/services/admin-spooler.service';
 
 // Admin Dunning
 export * from './lib/services/admin-dunning.service';
+export * from './lib/types/shop.types';
+export * from './lib/services/shop.service';
+export * from './lib/state/shop/shop.actions';
+export * from './lib/state/shop/shop.effects';
+export * from './lib/state/shop/shop.facade';
+export * from './lib/state/shop/shop.reducer';
+export * from './lib/state/shop/shop.selectors';
+export * from './lib/state/admin-article-orders/admin-article-orders.state';
+
+// Shipments
+export * from './lib/types/shipments.types';
+export * from './lib/services/shipments.service';
+export * from './lib/state/shipments/shipments.state';
+export * from './lib/state/admin-shipments/admin-shipments.state';
+
+// Admin backorders (plan backorders and backordered article orders)
+export * from './lib/types/admin-backorders.types';
+export * from './lib/services/admin-backorders.service';
+export * from './lib/state/admin-backorders/admin-backorders.state';

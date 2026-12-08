@@ -19,7 +19,7 @@ import {
 export const publicWithdrawalAccessGuard: CanActivateFn = () => {
   const environment = inject<IdentityAuthEnvironment>(IDENTITY_AUTH_ENVIRONMENT);
   const router = inject(Router);
-  const subscriptionsUrl = router.createUrlTree(['/subscriptions']);
+  const subscriptionsUrl = router.createUrlTree(['/orders/subscriptions']);
   const type = environment.authentication.type;
 
   if (type === 'oidc') {

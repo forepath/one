@@ -173,6 +173,20 @@ export const WEBHOOK_SENSITIVE_EVENT_TYPES = new Set([
   'withdrawal_request.created',
   'withdrawal_request.accepted',
   'withdrawal_request.rejected',
+  'withdrawal_request.cancelled',
+  // Decabill shop: article orders and plan orders that wait for confirmation (customer and order data).
+  'article_order.created',
+  'article_order.confirmed',
+  'article_order.declined',
+  'article_order.cancelled',
+  'article_order.backordered',
+  'article_order.shipped',
+  // Decabill shipments: customer id, carrier and tracking number.
+  'shipment.shipped',
+  'shipment.delivered',
+  'subscription.confirmation_pending',
+  'subscription.confirmed',
+  'subscription.declined',
   // Agenstra: workspace / isolation events carry workspace or agent names, egress failures raw errors.
   'client.created',
   'client.updated',

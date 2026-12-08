@@ -4,6 +4,7 @@ import {
   IsArray,
   IsBoolean,
   IsEnum,
+  IsIn,
   IsInt,
   IsNumberString,
   IsObject,
@@ -17,6 +18,8 @@ import {
 
 import { TaxCategory } from '../constants/tax-category.constants';
 import { BillingIntervalType } from '../entities/service-plan.entity';
+import { ORDER_HANDLINGS, OrderHandling } from '../shop/constants/shop.constants';
+import { IsKnownCurrency } from '../utils/known-currency.validator';
 
 import { CatalogPriceInputDto } from './catalog-price.dto';
 import { DocumentTermsInputDto } from './document-terms.dto';
@@ -34,7 +37,7 @@ export class UpdateServicePlanDto extends DocumentTermsInputDto {
   description?: string;
 
   @IsOptional()
-  @IsEnum(BillingIntervalType, { message: 'Billing interval type must be hour, day, month, or year' })
+  @IsEnum(BillingIntervalType, { message: 'Billing interval type must be hour, day, month, year or once' })
   billingIntervalType?: BillingIntervalType;
 
   @IsOptional()
@@ -77,6 +80,14 @@ export class UpdateServicePlanDto extends DocumentTermsInputDto {
   @IsInt({ message: 'noticeDays must be an integer' })
   @Min(0)
   noticeDays?: number;
+
+  /**
+   * Currency of `basePrice` and `marginFixed` (default EUR). Other currencies: the canonical EUR prices are derived at
+   * today's ECB rate; customers billing in this currency pay the entered price exactly. Not for provider-priced plans.
+   */
+  @IsOptional()
+  @IsKnownCurrency()
+  baseCurrency?: string;
 
   @IsOptional()
   @IsNumberString({}, { message: 'Base price must be a numeric string' })
@@ -149,4 +160,9 @@ export class UpdateServicePlanDto extends DocumentTermsInputDto {
   @ValidateNested({ each: true })
   @Type(() => CatalogPriceInputDto)
   prices?: CatalogPriceInputDto[];
+
+  /** `confirmation`: orders wait in `pending_confirmation` until an administrator confirms them. */
+  @IsOptional()
+  @IsIn(ORDER_HANDLINGS, { message: 'orderHandling must be instant or confirmation' })
+  orderHandling?: OrderHandling;
 }

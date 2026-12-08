@@ -64,6 +64,8 @@ export function getSubscriptionStatusLabel(status: string | null | undefined): s
       return $localize`:@@featureBilling-subscriptionStatusPendingConfigChange:Applying configuration change`;
     case 'canceled':
       return $localize`:@@featureBilling-subscriptionStatusCanceled:Canceled`;
+    case 'pending_confirmation':
+      return $localize`:@@featureBilling-subscriptionStatusPendingConfirmation:Awaiting confirmation`;
     default:
       return $localize`:@@featureBilling-subscriptionStatusUnknown:Unknown (${status})`;
   }
@@ -244,6 +246,8 @@ export function getSubscriptionStatusBadgeTone(status: string | null | undefined
       return 'primary';
     case 'pending_backorder':
       return 'primary';
+    case 'pending_confirmation':
+      return 'warning';
     case 'canceled':
       return 'neutral';
     default:
@@ -653,6 +657,10 @@ export function getPromotionRedemptionStatusIconClass(
 }
 
 export function getBillingIntervalLabel(value: number, type: BillingIntervalType): string {
+  if (type === 'once') {
+    return $localize`:@@featureBilling-intervalOnce:One time`;
+  }
+
   if (value === 1 && type === 'month') {
     return $localize`:@@featureBilling-intervalMonthly:Monthly`;
   }
@@ -695,6 +703,8 @@ export function getBillingIntervalTypeLabel(type: BillingIntervalType | string |
       return $localize`:@@featureBilling-intervalTypeMonth:Months`;
     case 'year':
       return $localize`:@@featureBilling-intervalTypeYear:Years`;
+    case 'once':
+      return $localize`:@@featureBilling-intervalTypeOnce:One time`;
     default:
       return type ?? '';
   }
@@ -705,6 +715,8 @@ export function getBillingIntervalDurationLabel(value: number, type: BillingInte
   const one = value === 1;
 
   switch (type) {
+    case 'once':
+      return $localize`:@@featureBilling-durationOnce:Until cancelled (paid once)`;
     case 'hour':
       return one
         ? $localize`:@@featureBilling-durationHourOne:1 hour`

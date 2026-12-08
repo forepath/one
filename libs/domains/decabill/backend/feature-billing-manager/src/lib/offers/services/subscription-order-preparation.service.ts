@@ -238,9 +238,8 @@ export class SubscriptionOrderPreparationService {
       throw new BadRequestException('Addons are not supported for plans without a service type');
     }
 
-    if (dto.autoBackorder) {
-      throw new BadRequestException('Backorders are not supported for plans without a service type');
-    }
+    // Nothing is provisioned, so nothing can be backordered: the backorder preference is ignored, not rejected
+    // (order forms send it by default; the subscription is stored without it).
 
     const taxContext = await this.invoiceTaxContextService.resolveForUser(userId);
     const taxCategory = resolvePlanTaxCategory(plan);

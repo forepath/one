@@ -492,7 +492,7 @@
       </trans-unit>
       <trans-unit id="featureBillingAdminSubscriptionSelect-placeholder" datatype="html">
         <source>Search by number, plan, or ID</source>
-        <target>Nach Nummer, Plan oder ID suchen</target>
+        <target>Nach Nummer, Tarif oder ID suchen</target>
       </trans-unit>
       <trans-unit id="featureBillingAdminSubscriptionSelect-loadingPlaceholder" datatype="html">
         <source>Loading subscriptions...</source>
@@ -513,10 +513,6 @@
       <trans-unit id="featureContainer-overviewPage" datatype="html">
         <source>Overview</source>
         <target>Übersicht</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-subscriptionsPage" datatype="html">
-        <source>Plans</source>
-        <target>Pläne</target>
       </trans-unit>
       <trans-unit id="featureContainer-invoicesPage" datatype="html">
         <source>Invoices</source>
@@ -1088,7 +1084,7 @@
       </trans-unit>
       <trans-unit id="featureServicePlans-addonsHelp" datatype="html">
         <source> Choose which add-ons customers may add when ordering this plan. </source>
-        <target>Wählen Sie, welche Add-ons Kunden bei der Bestellung dieses Plans hinzufügen dürfen.</target>
+        <target>Wählen Sie, welche Add-ons Kunden bei der Bestellung dieses Tarifs hinzufügen dürfen.</target>
       </trans-unit>
       <trans-unit id="featureServicePlans-mandatoryAddon" datatype="html">
         <source>Mandatory</source>
@@ -1120,7 +1116,7 @@
       </trans-unit>
       <trans-unit id="featureSubscriptions-mandatoryAddonHint" datatype="html">
         <source>Included with this plan and cannot be removed.</source>
-        <target>In diesem Plan enthalten und kann nicht entfernt werden.</target>
+        <target>In diesem Tarif enthalten und kann nicht entfernt werden.</target>
       </trans-unit>
       <trans-unit id="featureSubscriptions-orderInvalidAddonLabel" datatype="html">
         <source>Not available for the selected provider</source>
@@ -1132,11 +1128,11 @@
       </trans-unit>
       <trans-unit id="featureSubscriptions-grandTotal" datatype="html">
         <source>Plan and add-ons</source>
-        <target>Plan und Add-ons</target>
+        <target>Tarif und Add-ons</target>
       </trans-unit>
       <trans-unit id="featureSubscriptions-orderStepPlanAddons" datatype="html">
         <source>Plan &amp; add-ons</source>
-        <target>Plan &amp; Add-ons</target>
+        <target>Tarif &amp; Add-ons</target>
       </trans-unit>
       <trans-unit id="featureCloudInitConfigs-title" datatype="html">
         <source>Cloud-init configs</source>
@@ -1266,14 +1262,6 @@
         <source>Overview</source>
         <target>Übersicht</target>
       </trans-unit>
-      <trans-unit id="featureContainer-subscriptionsTitle" datatype="html">
-        <source>Subscriptions</source>
-        <target>Abonnements</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-subscriptions" datatype="html">
-        <source>Plans</source>
-        <target>Pläne</target>
-      </trans-unit>
       <trans-unit id="featureContainer-invoicesTitle" datatype="html">
         <source>Invoices</source>
         <target>Rechnungen</target>
@@ -1300,11 +1288,11 @@
       </trans-unit>
       <trans-unit id="featureContainer-servicePlansTitle" datatype="html">
         <source>Plans</source>
-        <target>Pläne</target>
+        <target>Tarife</target>
       </trans-unit>
       <trans-unit id="featureContainer-servicePlans" datatype="html">
         <source>Plans</source>
-        <target>Pläne</target>
+        <target>Tarife</target>
       </trans-unit>
       <trans-unit id="featureContainer-userManagementTitle" datatype="html">
         <source>User Management</source>
@@ -2128,11 +2116,11 @@
       </trans-unit>
       <trans-unit id="featureOverview-activePlans" datatype="html">
         <source>Active plans</source>
-        <target>Aktive Pläne</target>
+        <target>Aktive Tarife</target>
       </trans-unit>
       <trans-unit id="featureOverview-viewPlansButtonTitle" datatype="html">
         <source>View plans</source>
-        <target>Pläne anzeigen</target>
+        <target>Tarife anzeigen</target>
       </trans-unit>
       <trans-unit id="featureOverview-orderPlanButtonTitle" datatype="html">
         <source>Place order</source>
@@ -2272,7 +2260,7 @@
       </trans-unit>
       <trans-unit id="featureServicePlans-searchPlaceholder" datatype="html">
         <source>Search plans</source>
-        <target>Pläne suchen</target>
+        <target>Tarife suchen</target>
       </trans-unit>
       <trans-unit id="featureServicePlans-empty" datatype="html">
         <source>No service plans.</source>
@@ -2400,7 +2388,7 @@
       </trans-unit>
       <trans-unit id="featureServicePlans-productDefaultsHelp" datatype="html">
         <source> Defaults for integrated stacks and cloud-init environment variables required by the selected customer options. </source>
-        <target> Standardwerte für integrierte Stacks und Cloud-init-Umgebungsvariablen, die dieser Plan benötigt.</target>
+        <target> Standardwerte für integrierte Stacks und Cloud-init-Umgebungsvariablen, die dieser Tarif benötigt.</target>
       </trans-unit>
       <trans-unit id="featureServicePlans-cancelAtPeriodEnd" datatype="html">
         <source>Cancel at period end</source>
@@ -2432,7 +2420,7 @@
       </trans-unit>
       <trans-unit id="featureServicePlans-inactiveCustomConfigWarning" datatype="html">
         <source>This plan referenced inactive cloud-init configs. They were removed from provisioning options. Save to apply the change.</source>
-        <target>Dieser Plan verwies auf inaktive Cloud-init-Konfigurationen. Sie wurden aus den Bereitstellungsoptionen entfernt.</target>
+        <target>Dieser Tarif verwies auf inaktive Cloud-init-Konfigurationen. Sie wurden aus den Bereitstellungsoptionen entfernt.</target>
       </trans-unit>
       <trans-unit id="featureServicePlans-save" datatype="html">
         <source> Save </source>
@@ -2554,10 +2542,6 @@
         <source>Delete</source>
         <target>Löschen</target>
       </trans-unit>
-      <trans-unit id="featureSubscriptions-title" datatype="html">
-        <source>Plans &amp; subscriptions</source>
-        <target>Pläne &amp; Abonnements</target>
-      </trans-unit>
       <trans-unit id="featureSubscriptions-orderPlanButton" datatype="html">
         <source>Order</source>
         <target>Bestellen</target>
@@ -2608,15 +2592,15 @@
       </trans-unit>
       <trans-unit id="featureSubscriptions-orderPlanTitle" datatype="html">
         <source>Order plan</source>
-        <target>Plan bestellen</target>
+        <target>Tarif bestellen</target>
       </trans-unit>
       <trans-unit id="featureSubscriptions-selectPlan" datatype="html">
         <source>Plan</source>
-        <target>Plan</target>
+        <target>Tarif</target>
       </trans-unit>
       <trans-unit id="featureSubscriptions-choosePlan" datatype="html">
         <source>Choose a plan</source>
-        <target>Plan wählen</target>
+        <target>Tarif wählen</target>
       </trans-unit>
       <trans-unit id="featureSubscriptions-loadingPrice" datatype="html">
         <source>Loading price...</source>
@@ -2644,7 +2628,7 @@
       </trans-unit>
       <trans-unit id="featureSubscriptions-provisioningOptionsError" datatype="html">
         <source>Could not load provisioning options for this plan.</source>
-        <target>Bereitstellungsoptionen für diesen Plan konnten nicht geladen werden.</target>
+        <target>Bereitstellungsoptionen für diesen Tarif konnten nicht geladen werden.</target>
       </trans-unit>
       <trans-unit id="featureSubscriptions-provisioningOption" datatype="html">
         <source>Provisioning option</source>
@@ -2664,7 +2648,7 @@
       </trans-unit>
       <trans-unit id="featureSubscriptions-customConfigNoFields" datatype="html">
         <source> No additional configuration is required for this plan. </source>
-        <target> Für diesen Plan sind keine zusätzlichen Konfigurationsfelder erforderlich. </target>
+        <target> Für diesen Tarif sind keine zusätzlichen Konfigurationsfelder erforderlich. </target>
       </trans-unit>
       <trans-unit id="featureSubscriptions-authMethod" datatype="html">
         <source>Authentication method</source>
@@ -4052,7 +4036,7 @@
       </trans-unit>
       <trans-unit id="featureSubscriptions-configChangeNoServerTypes" datatype="html">
         <source> No alternative server types are available for this plan. </source>
-        <target> Für diesen Plan sind keine alternativen Servertypen verfügbar. </target>
+        <target> Für diesen Tarif sind keine alternativen Servertypen verfügbar. </target>
       </trans-unit>
       <trans-unit id="featureSubscriptions-configChangeAddonActive" datatype="html">
         <source>Active</source>
@@ -4068,7 +4052,7 @@
       </trans-unit>
       <trans-unit id="featureSubscriptions-configChangeNoAddons" datatype="html">
         <source> No add-ons are available for this plan. </source>
-        <target> Für diesen Plan sind keine Add-ons verfügbar. </target>
+        <target> Für diesen Tarif sind keine Add-ons verfügbar. </target>
       </trans-unit>
       <trans-unit id="featureSubscriptions-configChangeSummaryTitle" datatype="html">
         <source>Your changes</source>
@@ -4356,7 +4340,7 @@
       </trans-unit>
       <trans-unit id="featureAdminPromotions-applicablePlans" datatype="html">
         <source>Applicable plans</source>
-        <target>Anwendbare Pläne</target>
+        <target>Anwendbare Tarife</target>
       </trans-unit>
       <trans-unit id="featureAdminPromotions-applicablePlansHint" datatype="html">
         <source>Leave empty to allow all products.</source>
@@ -5304,7 +5288,7 @@
       </trans-unit>
       <trans-unit id="featureSubscriptions-autoRecalculatePriceDailyIntro" datatype="html">
         <source> This plan may have its price adjusted automatically each day based on the provider catalog. </source>
-        <target>Der Preis dieses Plans kann täglich automatisch anhand des Anbieterkatalogs angepasst werden.</target>
+        <target>Der Preis dieses Tarifs kann täglich automatisch anhand des Anbieterkatalogs angepasst werden.</target>
       </trans-unit>
       <trans-unit id="featureSubscriptions-autoRecalculatePriceDailyEmail" datatype="html">
         <source> You will receive an email if the price changes. </source>
@@ -6710,11 +6694,11 @@
       </trans-unit>
       <trans-unit id="featureServicePlans-pinnedProvider" datatype="html">
         <source>Plan provider</source>
-        <target>Plan-Anbieter</target>
+        <target>Tarif-Anbieter</target>
       </trans-unit>
       <trans-unit id="featureServicePlans-pinnedProviderHelp" datatype="html">
         <source>Customers cannot choose a provider. This provider is used for all orders on this plan.</source>
-        <target>Kunden können keinen Anbieter wählen. Dieser Anbieter wird für alle Bestellungen dieses Plans verwendet.</target>
+        <target>Kunden können keinen Anbieter wählen. Dieser Anbieter wird für alle Bestellungen dieses Tarifs verwendet.</target>
       </trans-unit>
       <trans-unit id="featureServicePlans-serverTypeByProviderHelp" datatype="html">
         <source> Choose a default server type for each provider. Used when the customer picks that provider (or omits server type at checkout). </source>
@@ -6928,7 +6912,7 @@
       </trans-unit>
       <trans-unit id="featureBillingSubscriptionSelect-placeholder" datatype="html">
         <source>Search by number, plan, or ID</source>
-        <target>Nach Nummer, Plan oder ID suchen</target>
+        <target>Nach Nummer, Tarif oder ID suchen</target>
       </trans-unit>
       <trans-unit id="featureAdminOffers-title" datatype="html">
         <source>Offers</source>
@@ -7804,7 +7788,7 @@
       </trans-unit>
       <trans-unit id="featureAdminPromotions-colPlan" datatype="html">
         <source>Plan</source>
-        <target>Plan</target>
+        <target>Tarif</target>
       </trans-unit>
       <trans-unit id="featureAdminPromotions-colContext" datatype="html">
         <source>Context</source>
@@ -8028,7 +8012,7 @@
       </trans-unit>
       <trans-unit id="featureServicePlans-colName" datatype="html">
         <source>Plan</source>
-        <target>Plan</target>
+        <target>Tarif</target>
       </trans-unit>
       <trans-unit id="featureServicePlans-colInterval" datatype="html">
         <source>Billing interval</source>
@@ -8040,11 +8024,11 @@
       </trans-unit>
       <trans-unit id="featureServicePlans-bulkDeleteTitle" datatype="html">
         <source>Delete plans?</source>
-        <target>Pläne löschen?</target>
+        <target>Tarife löschen?</target>
       </trans-unit>
       <trans-unit id="featureServicePlans-bulkDeleteMessage" datatype="html">
         <source><x id="count" equiv-text="this.selectedPlans().length"/> selected plans will be deleted. Plans with subscriptions are reported and left as they are.</source>
-        <target><x id="count" equiv-text="this.selectedPlans().length"/> ausgewählte Pläne werden gelöscht. Pläne mit Abonnements werden gemeldet und bleiben unverändert.</target>
+        <target><x id="count" equiv-text="this.selectedPlans().length"/> ausgewählte Tarife werden gelöscht. Tarife mit Abonnements werden gemeldet und bleiben unverändert.</target>
       </trans-unit>
       <trans-unit id="featureServiceTypes-colStatus" datatype="html">
         <source>Status</source>
@@ -8604,7 +8588,7 @@
       </trans-unit>
       <trans-unit id="featureDataList-changePlan" datatype="html">
         <source>Change plan</source>
-        <target>Plan ändern</target>
+        <target>Tarif ändern</target>
       </trans-unit>
       <trans-unit id="featureDataList-retry" datatype="html">
         <source>Retry</source>
@@ -9804,7 +9788,7 @@
       </trans-unit>
       <trans-unit id="featureDocumentTerms-paymentDueDaysHintPlan" datatype="html">
         <source>Default if empty: plan or global</source>
-        <target>Standard, wenn leer: Plan oder global</target>
+        <target>Standard, wenn leer: Tarif oder global</target>
       </trans-unit>
       <trans-unit id="featureAdminOffers-lineTypeArticle" datatype="html">
         <source>Article</source>
@@ -9842,17 +9826,9 @@
         <source>This article is already listed.</source>
         <target>Dieser Artikel ist bereits aufgeführt.</target>
       </trans-unit>
-      <trans-unit id="featureServicePlans-inventoryArticles" datatype="html">
-        <source>Articles per billing period</source>
-        <target>Artikel pro Abrechnungszeitraum</target>
-      </trans-unit>
       <trans-unit id="featureServicePlans-addInventoryArticle" datatype="html">
         <source>Add article</source>
         <target>Artikel hinzufügen</target>
-      </trans-unit>
-      <trans-unit id="featureServicePlans-inventoryArticlesHint" datatype="html">
-        <source> Each issued period invoice raises withdrawal requests for these articles, which are accepted in the inventory. </source>
-        <target>Jede ausgestellte Periodenrechnung erstellt Entnahmeanforderungen für diese Artikel, die im Lager angenommen werden.</target>
       </trans-unit>
       <trans-unit id="featureServicePlans-inventoryArticle" datatype="html">
         <source>Article</source>
@@ -14436,7 +14412,7 @@
       </trans-unit>
       <trans-unit id="featureBillingSettings-description-BILLING_DEFAULT_PAYMENT_DUE_DAYS" datatype="html">
         <source>Invoices are payable within this many days unless plans or documents set terms.</source>
-        <target>Rechnungen sind innerhalb dieser Tage fällig, sofern Pläne oder Dokumente nichts anderes festlegen.</target>
+        <target>Rechnungen sind innerhalb dieser Tage fällig, sofern Tarife oder Dokumente nichts anderes festlegen.</target>
       </trans-unit>
       <trans-unit id="featureBillingSettings-title-BILLING_DEFAULT_DELIVERY_TERMS_CODE" datatype="html">
         <source>Delivery terms</source>
@@ -16579,8 +16555,8 @@
         <target>Info</target>
       </trans-unit>
       <trans-unit id="featureContainer-navGroupSalesTitle" datatype="html">
-        <source>Sales: customers, subscriptions, offers and promotions</source>
-        <target>Vertrieb: Kunden, Abonnements, Angebote und Aktionen</target>
+        <source>Sales: customers, subscriptions, article orders, offers and promotions</source>
+        <target>Vertrieb: Kunden, Abonnements, Artikelbestellungen, Angebote und Aktionen</target>
       </trans-unit>
       <trans-unit id="featureContainer-navGroupSales" datatype="html">
         <source>Sales</source>
@@ -23287,8 +23263,8 @@
         <target>Niedriger Artikelbestand</target>
       </trans-unit>
       <trans-unit id="webhookEvent-article-low_stock-description" datatype="html">
-        <source>The stock of an inventory article fell to or below its minimum stock.</source>
-        <target>Der Bestand eines Lagerartikels ist auf oder unter seinen Mindestbestand gefallen.</target>
+        <source>The stock of an inventory article fell to or below its reorder point.</source>
+        <target>Der Bestand eines Lagerartikels ist auf oder unter seinen Meldebestand gefallen.</target>
       </trans-unit>
       <trans-unit id="webhookEvent-article-updated-label" datatype="html">
         <source>Article updated</source>
@@ -25056,6 +25032,1614 @@
         <source>Required unless a separate console client ID is set (agent manager: unless the client ID is set).</source>
         <target>Erforderlich, sofern keine eigene Client-ID der Konsole gesetzt ist (Agent-Manager: sofern keine Client-ID gesetzt ist).</target>
       </trans-unit>
+      <trans-unit id="featureBillingActionCenter-planOrdersConfirmationTitle" datatype="html">
+        <source>Plan orders awaiting confirmation</source>
+        <target state="translated">Tarifbestellungen warten auf Bestätigung</target>
+        </trans-unit>
+      <trans-unit id="featureBillingActionCenter-planOrdersConfirmationDescription" datatype="html">
+        <source>Confirm or decline orders of plans that need your confirmation.</source>
+        <target state="translated">Bestätigen oder lehnen Sie Bestellungen von Tarifen ab, die Ihre Bestätigung benötigen.</target>
+        </trans-unit>
+      <trans-unit id="featureBillingActionCenter-articleOrdersConfirmationTitle" datatype="html">
+        <source>Article orders awaiting confirmation</source>
+        <target state="translated">Artikelbestellungen warten auf Bestätigung</target>
+        </trans-unit>
+      <trans-unit id="featureBillingActionCenter-articleOrdersConfirmationDescription" datatype="html">
+        <source>Confirm or decline shop orders of articles that need your confirmation.</source>
+        <target state="translated">Bestätigen oder lehnen Sie Shop-Bestellungen von Artikeln ab, die Ihre Bestätigung benötigen.</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-statusFilter" datatype="html">
+        <source>Status</source>
+        <target state="translated">Status</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-statusAll" datatype="html">
+        <source>All</source>
+        <target state="translated">Alle</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-articleOrdersEmpty" datatype="html">
+        <source>No article orders yet. Customers order articles that are available in the shop.</source>
+        <target state="translated">Noch keine Artikelbestellungen. Kunden bestellen Artikel, die im Shop verfügbar sind.</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-confirmArticleOrderTitle" datatype="html">
+        <source>Confirm order?</source>
+        <target state="translated">Bestellung bestätigen?</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-declineArticleOrderTitle" datatype="html">
+        <source>Decline order?</source>
+        <target state="translated">Bestellung ablehnen?</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-declineNote" datatype="html">
+        <source>Note to the customer (optional)</source>
+        <target state="translated">Hinweis an den Kunden (optional)</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-articleOrdersTitle" datatype="html">
+        <source>Article orders</source>
+        <target state="translated">Artikelbestellungen</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-articleOrdersSearch" datatype="html">
+        <source>Search order number, customer</source>
+        <target state="translated">Bestellnummer, Kunde suchen</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-summaryTotal" datatype="html">
+        <source>Orders</source>
+        <target state="translated">Bestellungen</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-summaryOpen" datatype="html">
+        <source>Open</source>
+        <target state="translated">Offen</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-summaryPending" datatype="html">
+        <source>Awaiting confirmation</source>
+        <target state="translated">Wartet auf Bestätigung</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-summaryBackordered" datatype="html">
+        <source>Backordered</source>
+        <target state="translated">Nachbestellt</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-orderLines" datatype="html">
+        <source>Articles</source>
+        <target state="translated">Artikel</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-confirmOrder" datatype="html">
+        <source>Confirm order</source>
+        <target state="translated">Bestellung bestätigen</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-declineOrder" datatype="html">
+        <source>Decline order</source>
+        <target state="translated">Bestellung ablehnen</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-colStatus" datatype="html">
+        <source>Status</source>
+        <target state="translated">Status</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-colOrderNumber" datatype="html">
+        <source>Order</source>
+        <target state="translated">Bestellung</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-colCustomer" datatype="html">
+        <source>Customer</source>
+        <target state="translated">Kunde</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-colDate" datatype="html">
+        <source>Ordered</source>
+        <target state="translated">Bestellt</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-colArticles" datatype="html">
+        <source>Articles</source>
+        <target state="translated">Artikel</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-colTotalNet" datatype="html">
+        <source>Total (net)</source>
+        <target state="translated">Summe (netto)</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-colFulfillment" datatype="html">
+        <source>Fulfilment</source>
+        <target state="translated">Ausführung</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-colArticle" datatype="html">
+        <source>Article</source>
+        <target state="translated">Artikel</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-colArticleNumber" datatype="html">
+        <source>Article number</source>
+        <target state="translated">Artikelnummer</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-colQuantity" datatype="html">
+        <source>Quantity</source>
+        <target state="translated">Menge</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-colUnitPrice" datatype="html">
+        <source>Unit price (net)</source>
+        <target state="translated">Einzelpreis (netto)</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-colLineNet" datatype="html">
+        <source>Amount (net)</source>
+        <target state="translated">Betrag (netto)</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-copyOrderNumber" datatype="html">
+        <source>Copy order number</source>
+        <target state="translated">Bestellnummer kopieren</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-confirmArticleOrderMessage" datatype="html">
+        <source>Order <x id="number" equiv-text="number"/> is invoiced and its articles are requested from the inventory.</source>
+        <target state="translated">Die Bestellung <x id="number" equiv-text="number"/> wird in Rechnung gestellt und ihre Artikel werden im Lager angefordert.</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-declineArticleOrderMessage" datatype="html">
+        <source>Order <x id="number" equiv-text="number"/> is declined and its reserved stock is released. Nothing was invoiced.</source>
+        <target state="translated">Die Bestellung <x id="number" equiv-text="number"/> wird abgelehnt und ihr reservierter Bestand freigegeben. Es wurde nichts in Rechnung gestellt.</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-deliveryAddress" datatype="html">
+        <source>Delivery address</source>
+        <target state="translated">Lieferadresse</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-customerNote" datatype="html">
+        <source>Customer note</source>
+        <target state="translated">Kundenhinweis</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-decisionNote" datatype="html">
+        <source>Decision note</source>
+        <target state="translated">Entscheidungshinweis</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-backorderReason" datatype="html">
+        <source>Backorder reason</source>
+        <target state="translated">Grund der Nachbestellung</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-invoiceId" datatype="html">
+        <source>Invoice ID</source>
+        <target state="translated">Rechnungs-ID</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-confirmedAt" datatype="html">
+        <source>Confirmed</source>
+        <target state="translated">Bestätigt</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-closedAt" datatype="html">
+        <source>Closed</source>
+        <target state="translated">Abgeschlossen</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-fulfillmentNotRequested" datatype="html">
+        <source>Not requested yet</source>
+        <target state="translated">Noch nicht angefordert</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-confirmPlanOrderTitle" datatype="html">
+        <source>Confirm order?</source>
+        <target state="translated">Bestellung bestätigen?</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-declinePlanOrderTitle" datatype="html">
+        <source>Decline order?</source>
+        <target state="translated">Bestellung ablehnen?</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-confirmPlanOrderMessage" datatype="html">
+        <source>The order of <x id="plan" equiv-text="plan"/> by <x id="customer" equiv-text="customer"/> is activated: the subscription starts, is billed and provisioned, and its articles are requested from the inventory.</source>
+        <target state="translated">Die Bestellung von <x id="plan" equiv-text="plan"/> durch <x id="customer" equiv-text="customer"/> wird aktiviert: Das Abonnement startet, wird abgerechnet und bereitgestellt, und seine Artikel werden im Lager angefordert.</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-declinePlanOrderMessage" datatype="html">
+        <source>The order of <x id="plan" equiv-text="plan"/> by <x id="customer" equiv-text="customer"/> is declined and the subscription is cancelled. Nothing was billed.</source>
+        <target state="translated">Die Bestellung von <x id="plan" equiv-text="plan"/> durch <x id="customer" equiv-text="customer"/> wird abgelehnt und das Abonnement storniert. Es wurde nichts abgerechnet.</target>
+        </trans-unit>
+      <trans-unit id="featureContainer-ordersPage" datatype="html">
+        <source>Orders</source>
+        <target state="translated">Bestellungen</target>
+        </trans-unit>
+      <trans-unit id="featureContainer-adminArticleOrdersPage" datatype="html">
+        <source>Article orders</source>
+        <target state="translated">Artikelbestellungen</target>
+        </trans-unit>
+      <trans-unit id="featureBilling-subscriptionStatusPendingConfirmation" datatype="html">
+        <source>Awaiting confirmation</source>
+        <target state="translated">Wartet auf Bestätigung</target>
+        </trans-unit>
+      <trans-unit id="featureBilling-intervalOnce" datatype="html">
+        <source>One time</source>
+        <target state="translated">Einmalig</target>
+        </trans-unit>
+      <trans-unit id="featureBilling-intervalTypeOnce" datatype="html">
+        <source>One time</source>
+        <target state="translated">Einmalig</target>
+        </trans-unit>
+      <trans-unit id="featureBilling-durationOnce" datatype="html">
+        <source>Until cancelled (paid once)</source>
+        <target state="translated">Bis zur Kündigung (einmalig bezahlt)</target>
+        </trans-unit>
+      <trans-unit id="featureContainer-ordersTitle" datatype="html">
+        <source>Orders</source>
+        <target state="translated">Bestellungen</target>
+        </trans-unit>
+      <trans-unit id="featureContainer-orders" datatype="html">
+        <source>Orders</source>
+        <target state="translated">Bestellungen</target>
+        </trans-unit>
+      <trans-unit id="featureContainer-adminArticleOrdersTitle" datatype="html">
+        <source>Article orders</source>
+        <target state="translated">Artikelbestellungen</target>
+        </trans-unit>
+      <trans-unit id="featureContainer-adminArticleOrders" datatype="html">
+        <source>Article orders</source>
+        <target state="translated">Artikelbestellungen</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-shopNeedsSalesPrice" datatype="html">
+        <source>Articles in the shop need a sales price.</source>
+        <target state="translated">Artikel im Shop benötigen einen Verkaufspreis.</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-shopSection" datatype="html">
+        <source>Shop</source>
+        <target state="translated">Shop</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-pictures" datatype="html">
+        <source>Pictures</source>
+        <target state="translated">Bilder</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-reserved" datatype="html">
+        <source>Reserved</source>
+        <target state="translated">Reserviert</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-reservedHint" datatype="html">
+        <source>Pending requests and orders awaiting confirmation</source>
+        <target state="translated">Offene Anforderungen und Bestellungen, die auf Bestätigung warten</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-available" datatype="html">
+        <source>Available</source>
+        <target state="translated">Verfügbar</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-minimumStock" datatype="html">
+        <source>Minimum stock</source>
+        <target state="translated">Mindestbestand</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-backorders" datatype="html">
+        <source>Backorders</source>
+        <target state="translated">Nachbestellungen</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-backordersAllowed" datatype="html">
+        <source>Allowed</source>
+        <target state="translated">Zugelassen</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-backordersNotAllowed" datatype="html">
+        <source>Not allowed</source>
+        <target state="translated">Nicht zugelassen</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-shopStatus" datatype="html">
+        <source>Shop</source>
+        <target state="translated">Shop</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-shopEnabled" datatype="html">
+        <source>Available in the shop</source>
+        <target state="translated">Im Shop verfügbar</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-shopDisabled" datatype="html">
+        <source>Not in the shop</source>
+        <target state="translated">Nicht im Shop</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-orderHandling" datatype="html">
+        <source>Order handling</source>
+        <target state="translated">Bestellabwicklung</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-shopTitle" datatype="html">
+        <source>Shop title</source>
+        <target state="translated">Shop-Titel</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-maxQuantityPerOrder" datatype="html">
+        <source>Maximum quantity per order</source>
+        <target state="translated">Höchstmenge pro Bestellung</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-noLimit" datatype="html">
+        <source>No limit</source>
+        <target state="translated">Keine Begrenzung</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-highlights" datatype="html">
+        <source>Highlights</source>
+        <target state="translated">Highlights</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-specifications" datatype="html">
+        <source>Specifications</source>
+        <target state="translated">Technische Daten</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-minimumStockHint" datatype="html">
+        <source>Orders stop when the available stock would drop below this.</source>
+        <target state="translated">Bestellungen werden gestoppt, wenn der verfügbare Bestand darunter fallen würde.</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-allowBackorders" datatype="html">
+        <source>Allow backorders</source>
+        <target state="translated">Nachbestellungen zulassen</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-shopTitleHint" datatype="html">
+        <source>Shown to customers instead of the name. Leave empty to use the name.</source>
+        <target state="translated">Wird Kunden statt des Namens angezeigt. Leer lassen, um den Namen zu verwenden.</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-shopDescription" datatype="html">
+        <source>Shop description</source>
+        <target state="translated">Shop-Beschreibung</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-shopDescriptionHint" datatype="html">
+        <source>Plain text; line breaks are kept.</source>
+        <target state="translated">Reiner Text; Zeilenumbrüche bleiben erhalten.</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-maxQuantityPerOrderHint" datatype="html">
+        <source>Leave empty for no limit.</source>
+        <target state="translated">Leer lassen für keine Begrenzung.</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-addHighlight" datatype="html">
+        <source>Add highlight</source>
+        <target state="translated">Highlight hinzufügen</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-highlightIcon" datatype="html">
+        <source>Icon</source>
+        <target state="translated">Symbol</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-highlightText" datatype="html">
+        <source>Text</source>
+        <target state="translated">Text</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-moveUp" datatype="html">
+        <source>Move up</source>
+        <target state="translated">Nach oben</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-moveDown" datatype="html">
+        <source>Move down</source>
+        <target state="translated">Nach unten</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-remove" datatype="html">
+        <source>Remove</source>
+        <target state="translated">Entfernen</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-addSpecification" datatype="html">
+        <source>Add specification</source>
+        <target state="translated">Angabe hinzufügen</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-specificationLabel" datatype="html">
+        <source>Label</source>
+        <target state="translated">Bezeichnung</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-specificationValue" datatype="html">
+        <source>Value</source>
+        <target state="translated">Wert</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-picturesOnDetail" datatype="html">
+        <source> Pictures are managed on the article page. </source>
+        <target state="translated">Bilder werden auf der Artikelseite verwaltet.</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-minimumStockInvalid" datatype="html">
+        <source>Enter 0 or more with at most three decimals.</source>
+        <target state="translated">Geben Sie 0 oder mehr mit höchstens drei Nachkommastellen ein.</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-maxQuantityInvalid" datatype="html">
+        <source>Enter more than 0 with at most three decimals.</source>
+        <target state="translated">Geben Sie mehr als 0 mit höchstens drei Nachkommastellen ein.</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-highlightsInvalid" datatype="html">
+        <source>Every highlight needs an icon and a text.</source>
+        <target state="translated">Jedes Highlight benötigt ein Symbol und einen Text.</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-specificationsInvalid" datatype="html">
+        <source>Every specification needs a label and a value.</source>
+        <target state="translated">Jede Angabe benötigt eine Bezeichnung und einen Wert.</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-picturesHint" datatype="html">
+        <source>PNG, JPEG or WebP, up to 5 MB each.</source>
+        <target state="translated">PNG, JPEG oder WebP, jeweils bis 5 MB.</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-picturesEmpty" datatype="html">
+        <source>No pictures yet.</source>
+        <target state="translated">Noch keine Bilder.</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-pictureCover" datatype="html">
+        <source>Cover</source>
+        <target state="translated">Titelbild</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-pictureAltText" datatype="html">
+        <source>Alternative text</source>
+        <target state="translated">Alternativtext</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-pictureAltTextHint" datatype="html">
+        <source>Describes the picture for screen readers.</source>
+        <target state="translated">Beschreibt das Bild für Screenreader.</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-pictureDeleteTitle" datatype="html">
+        <source>Delete picture?</source>
+        <target state="translated">Bild löschen?</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-pictureUpload" datatype="html">
+        <source>Upload picture</source>
+        <target state="translated">Bild hochladen</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-pictureMoveLeft" datatype="html">
+        <source>Move left</source>
+        <target state="translated">Nach links</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-pictureMoveRight" datatype="html">
+        <source>Move right</source>
+        <target state="translated">Nach rechts</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-pictureEditAlt" datatype="html">
+        <source>Edit alternative text</source>
+        <target state="translated">Alternativtext bearbeiten</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-pictureTypeInvalid" datatype="html">
+        <source>Only PNG, JPEG or WebP pictures can be uploaded.</source>
+        <target state="translated">Nur PNG-, JPEG- oder WebP-Bilder können hochgeladen werden.</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-pictureTooLarge" datatype="html">
+        <source>The picture is larger than 5 MB.</source>
+        <target state="translated">Das Bild ist größer als 5 MB.</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-pictureDeleteMessage" datatype="html">
+        <source>The picture <x id="name" equiv-text="name"/> will be removed from the shop.</source>
+        <target state="translated">Das Bild <x id="name" equiv-text="name"/> wird aus dem Shop entfernt.</target>
+        </trans-unit>
+      <trans-unit id="featureInventory-requestCancelled" datatype="html">
+        <source>Cancelled</source>
+        <target state="translated">Storniert</target>
+        </trans-unit>
+      <trans-unit id="featureInventory-sourceOrder" datatype="html">
+        <source>Order</source>
+        <target state="translated">Bestellung</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-acceptLendingHint" datatype="html">
+        <source> Accepting opens a lending to the customer. The goods stay inventory property until they are returned. </source>
+        <target state="translated">Mit der Annahme wird eine Ausleihe an den Kunden eröffnet. Die Ware bleibt bis zur Rückgabe Lagereigentum.</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-acceptLendingSubmit" datatype="html">
+        <source>Lend and create documents</source>
+        <target state="translated">Verleihen und Belege erstellen</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-acceptLending" datatype="html">
+        <source>Accept lending</source>
+        <target state="translated">Ausleihe annehmen</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-dueDatePast" datatype="html">
+        <source>The due date cannot be in the past.</source>
+        <target state="translated">Das Rückgabedatum darf nicht in der Vergangenheit liegen.</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-requestKind" datatype="html">
+        <source>Kind</source>
+        <target state="translated">Art</target>
+        </trans-unit>
+      <trans-unit id="featureShop-editDeliveryAddressesButtonTitle" datatype="html">
+        <source>Edit delivery addresses</source>
+        <target state="translated">Lieferadressen bearbeiten</target>
+        </trans-unit>
+      <trans-unit id="featureShop-deliveryAddress" datatype="html">
+        <source>Delivery address</source>
+        <target state="translated">Lieferadresse</target>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-orderHandling" datatype="html">
+        <source>Order handling</source>
+        <target state="translated">Bestellabwicklung</target>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-orderHandlingHelp" datatype="html">
+        <source> With confirmation, orders of this plan wait until an administrator confirms or declines them. </source>
+        <target state="translated">Mit Bestätigung warten Bestellungen dieses Tarifs, bis ein Administrator sie bestätigt oder ablehnt.</target>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-planArticles" datatype="html">
+        <source>Articles</source>
+        <target state="translated">Artikel</target>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-planArticlesHint" datatype="html">
+        <source> Per billing period: every issued period invoice raises a withdrawal request. One time: one withdrawal request when the subscription starts. Lending: one lending request when the subscription starts. Requests are accepted in the inventory. </source>
+        <target state="translated">Pro Abrechnungszeitraum: Jede ausgestellte Periodenrechnung erstellt eine Entnahmeanforderung. Einmalig: eine Entnahmeanforderung beim Start des Abonnements. Ausleihe: eine Ausleihanforderung beim Start des Abonnements. Anforderungen werden im Lager angenommen.</target>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-planArticleMode" datatype="html">
+        <source>Handed out</source>
+        <target state="translated">Ausgabe</target>
+        </trans-unit>
+      <trans-unit id="featureShop-noArticles" datatype="html">
+        <source>No articles available</source>
+        <target state="translated">Keine Artikel verfügbar</target>
+        </trans-unit>
+      <trans-unit id="featureShop-previousPage" datatype="html">
+        <source>Previous page</source>
+        <target state="translated">Vorherige Seite</target>
+        </trans-unit>
+      <trans-unit id="featureShop-nextPage" datatype="html">
+        <source>Next page</source>
+        <target state="translated">Nächste Seite</target>
+        </trans-unit>
+      <trans-unit id="featureShop-articleNotOrderable" datatype="html">
+        <source>This article cannot be ordered right now.</source>
+        <target state="translated">Dieser Artikel kann derzeit nicht bestellt werden.</target>
+        </trans-unit>
+      <trans-unit id="featureShop-articleBackorderHint" datatype="html">
+        <source>This article is not in stock. It can be ordered as a backorder and ships as soon as stock is available.</source>
+        <target state="translated">Dieser Artikel ist nicht auf Lager. Er kann nachbestellt werden und wird versandt, sobald Bestand vorhanden ist.</target>
+        </trans-unit>
+      <trans-unit id="featureShop-quantity" datatype="html">
+        <source>Quantity</source>
+        <target state="translated">Menge</target>
+        </trans-unit>
+      <trans-unit id="featureShop-alreadyInCart" datatype="html">
+        <source>Already in the cart: <x id="INTERPOLATION" equiv-text="{{ cartQuantity(article) }}"/></source>
+        <target state="translated">Bereits im Warenkorb: <x id="INTERPOLATION" equiv-text="{{ cartQuantity(article) }}"/></target>
+        </trans-unit>
+      <trans-unit id="featureShop-addToCart" datatype="html">
+        <source>Add to cart</source>
+        <target state="translated">In den Warenkorb</target>
+        </trans-unit>
+      <trans-unit id="featureShop-cartEmpty" datatype="html">
+        <source>The cart is empty.</source>
+        <target state="translated">Der Warenkorb ist leer.</target>
+        </trans-unit>
+      <trans-unit id="featureShop-removeFromCart" datatype="html">
+        <source>Remove from cart</source>
+        <target state="translated">Aus dem Warenkorb entfernen</target>
+        </trans-unit>
+      <trans-unit id="featureShop-continueShopping" datatype="html">
+        <source> Continue shopping </source>
+        <target state="translated">Weiter einkaufen</target>
+        </trans-unit>
+      <trans-unit id="featureShop-deliveryAddressRequired" datatype="html">
+        <source>A default delivery address is required to order articles and plans that ship goods.</source>
+        <target state="translated">Für die Bestellung von Artikeln und Tarifen mit Warenversand ist eine Standard-Lieferadresse erforderlich.</target>
+        </trans-unit>
+      <trans-unit id="featureShop-orderNeedsConfirmation" datatype="html">
+        <source>Some articles need a confirmation by the provider. The order is invoiced and shipped once it is confirmed.</source>
+        <target state="translated">Einige Artikel müssen vom Anbieter bestätigt werden. Die Bestellung wird nach der Bestätigung berechnet und versandt.</target>
+        </trans-unit>
+      <trans-unit id="featureShop-cartHasOutOfStock" datatype="html">
+        <source>The cart contains articles that are out of stock. Remove them to place the order.</source>
+        <target state="translated">Der Warenkorb enthält Artikel, die nicht vorrätig sind. Bitte entfernen, um die Bestellung aufzugeben.</target>
+        </trans-unit>
+      <trans-unit id="featureShop-noDeliveryAddressOption" datatype="html">
+        <source>No delivery address saved</source>
+        <target state="translated">Keine Lieferadresse gespeichert</target>
+        </trans-unit>
+      <trans-unit id="featureShop-manageDeliveryAddresses" datatype="html">
+        <source>Manage delivery addresses</source>
+        <target state="translated">Lieferadressen verwalten</target>
+        </trans-unit>
+      <trans-unit id="featureShop-customerNote" datatype="html">
+        <source>Note for the provider (optional)</source>
+        <target state="translated">Hinweis an den Anbieter (optional)</target>
+        </trans-unit>
+      <trans-unit id="featureShop-close" datatype="html">
+        <source>Close</source>
+        <target state="translated">Schließen</target>
+        </trans-unit>
+      <trans-unit id="featureShop-searchArticles" datatype="html">
+        <source>Search articles</source>
+        <target state="translated">Artikel suchen</target>
+        </trans-unit>
+      <trans-unit id="featureShop-orderArticlesTitle" datatype="html">
+        <source>Order articles</source>
+        <target state="translated">Artikel bestellen</target>
+        </trans-unit>
+      <trans-unit id="featureShop-pricePerUnitNet" datatype="html">
+        <source>net per <x id="unit" equiv-text="inventoryUnitLabel(article.unit)"/></source>
+        <target state="translated">netto pro <x id="unit" equiv-text="inventoryUnitLabel(article.unit)"/></target>
+        </trans-unit>
+      <trans-unit id="featureShop-quantityInvalid" datatype="html">
+        <source>Enter a quantity greater than zero.</source>
+        <target state="translated">Bitte eine Menge größer als null angeben.</target>
+        </trans-unit>
+      <trans-unit id="featureShop-quantityWholeUnits" datatype="html">
+        <source>Enter whole units.</source>
+        <target state="translated">Bitte ganze Einheiten angeben.</target>
+        </trans-unit>
+      <trans-unit id="featureShop-quantityMax" datatype="html">
+        <source>At most <x id="quantity" equiv-text="formatInventoryQuantity(article.maxQuantityPerOrder, article.unit)"/> per order.</source>
+        <target state="translated">Höchstens <x id="quantity" equiv-text="formatInventoryQuantity(article.maxQuantityPerOrder, article.unit)"/> pro Bestellung.</target>
+        </trans-unit>
+      <trans-unit id="featureShop-orderPlacedPendingConfirmation" datatype="html">
+        <source>The order awaits confirmation by the provider. The invoice follows once it is confirmed.</source>
+        <target state="translated">Die Bestellung wartet auf die Bestätigung durch den Anbieter. Die Rechnung folgt nach der Bestätigung.</target>
+        </trans-unit>
+      <trans-unit id="featureShop-orderPlacedBackordered" datatype="html">
+        <source>Some articles are not available right now. The order is backordered and placed automatically as soon as stock is available.</source>
+        <target state="translated">Einige Artikel sind derzeit nicht verfügbar. Die Bestellung wird nachbestellt und automatisch ausgelöst, sobald Bestand vorhanden ist.</target>
+        </trans-unit>
+      <trans-unit id="featureShop-orderPlacedConfirmed" datatype="html">
+        <source>The order is confirmed. The invoice is issued and the articles are prepared for shipping.</source>
+        <target state="translated">Die Bestellung ist bestätigt. Die Rechnung ist erstellt und die Artikel werden für den Versand vorbereitet.</target>
+        </trans-unit>
+      <trans-unit id="featureShop-deliveryAddressesHint" datatype="html">
+        <source> Goods ship to the default delivery address unless another saved address is chosen when ordering. </source>
+        <target state="translated">Waren werden an die Standard-Lieferadresse versandt, sofern bei der Bestellung keine andere gespeicherte Adresse gewählt wird.</target>
+        </trans-unit>
+      <trans-unit id="featureShop-noDeliveryAddresses" datatype="html">
+        <source> No delivery addresses saved yet. </source>
+        <target state="translated">Noch keine Lieferadressen gespeichert.</target>
+        </trans-unit>
+      <trans-unit id="featureShop-defaultBadge" datatype="html">
+        <source>Default</source>
+        <target state="translated">Standard</target>
+        </trans-unit>
+      <trans-unit id="featureShop-setDefaultAddress" datatype="html">
+        <source> Set as default </source>
+        <target state="translated">Als Standard festlegen</target>
+        </trans-unit>
+      <trans-unit id="featureShop-editAddress" datatype="html">
+        <source>Edit address</source>
+        <target state="translated">Adresse bearbeiten</target>
+        </trans-unit>
+      <trans-unit id="featureShop-deleteAddress" datatype="html">
+        <source>Delete address</source>
+        <target state="translated">Adresse löschen</target>
+        </trans-unit>
+      <trans-unit id="featureShop-deleteAddressConfirm" datatype="html">
+        <source>Delete this delivery address?</source>
+        <target state="translated">Diese Lieferadresse löschen?</target>
+        </trans-unit>
+      <trans-unit id="featureShop-deleteAddressAction" datatype="html">
+        <source> Delete </source>
+        <target state="translated">Löschen</target>
+        </trans-unit>
+      <trans-unit id="featureShop-keepAddress" datatype="html">
+        <source> Keep </source>
+        <target state="translated">Behalten</target>
+        </trans-unit>
+      <trans-unit id="featureShop-addDeliveryAddress" datatype="html">
+        <source>Add address</source>
+        <target state="translated">Adresse hinzufügen</target>
+        </trans-unit>
+      <trans-unit id="featureShop-copyFromBillingProfile" datatype="html">
+        <source>Copy from billing profile</source>
+        <target state="translated">Aus Rechnungsprofil übernehmen</target>
+        </trans-unit>
+      <trans-unit id="featureShop-addressLabel" datatype="html">
+        <source>Label</source>
+        <target state="translated">Bezeichnung</target>
+        </trans-unit>
+      <trans-unit id="featureShop-addressLabelPlaceholder" datatype="html">
+        <source>e.g. Office</source>
+        <target state="translated">z. B. Büro</target>
+        </trans-unit>
+      <trans-unit id="featureShop-recipientName" datatype="html">
+        <source>Recipient name</source>
+        <target state="translated">Name des Empfängers</target>
+        </trans-unit>
+      <trans-unit id="featureShop-makeDefaultAddress" datatype="html">
+        <source>Use as default delivery address</source>
+        <target state="translated">Als Standard-Lieferadresse verwenden</target>
+        </trans-unit>
+      <trans-unit id="featureShop-editDeliveryAddressTitle" datatype="html">
+        <source>Edit delivery address</source>
+        <target state="translated">Lieferadresse bearbeiten</target>
+        </trans-unit>
+      <trans-unit id="featureShop-addDeliveryAddressTitle" datatype="html">
+        <source>Add delivery address</source>
+        <target state="translated">Lieferadresse hinzufügen</target>
+        </trans-unit>
+      <trans-unit id="featureShop-deliveryAddressesTitle" datatype="html">
+        <source>Delivery addresses</source>
+        <target state="translated">Lieferadressen</target>
+        </trans-unit>
+      <trans-unit id="featureShop-articleNumber" datatype="html">
+        <source>Article number</source>
+        <target state="translated">Artikelnummer</target>
+        </trans-unit>
+      <trans-unit id="featureShop-specifications" datatype="html">
+        <source>Specifications</source>
+        <target state="translated">Technische Daten</target>
+        </trans-unit>
+      <trans-unit id="featureShop-includedQuantity" datatype="html">
+        <source>Quantity <x id="quantity" equiv-text="formatInventoryQuantity(this.quantity(), this.article().unit)"/></source>
+        <target state="translated">Menge <x id="quantity" equiv-text="formatInventoryQuantity(this.quantity(), this.article().unit)"/></target>
+        </trans-unit>
+      <trans-unit id="featureShop-manufacturer" datatype="html">
+        <source>Manufacturer</source>
+        <target state="translated">Hersteller</target>
+        </trans-unit>
+      <trans-unit id="featureShop-manufacturerPartNumber" datatype="html">
+        <source>Manufacturer part number</source>
+        <target state="translated">Herstellerartikelnummer</target>
+        </trans-unit>
+      <trans-unit id="featureShop-weight" datatype="html">
+        <source>Weight</source>
+        <target state="translated">Gewicht</target>
+        </trans-unit>
+      <trans-unit id="featureShop-length" datatype="html">
+        <source>Length</source>
+        <target state="translated">Länge</target>
+        </trans-unit>
+      <trans-unit id="featureShop-width" datatype="html">
+        <source>Width</source>
+        <target state="translated">Breite</target>
+        </trans-unit>
+      <trans-unit id="featureShop-height" datatype="html">
+        <source>Height</source>
+        <target state="translated">Höhe</target>
+        </trans-unit>
+      <trans-unit id="featureShop-orderStatusPendingConfirmation" datatype="html">
+        <source>Awaiting confirmation</source>
+        <target state="translated">Wartet auf Bestätigung</target>
+        </trans-unit>
+      <trans-unit id="featureShop-orderStatusBackordered" datatype="html">
+        <source>Backordered</source>
+        <target state="translated">Nachbestellt</target>
+        </trans-unit>
+      <trans-unit id="featureShop-orderStatusConfirmed" datatype="html">
+        <source>Confirmed</source>
+        <target state="translated">Bestätigt</target>
+        </trans-unit>
+      <trans-unit id="featureShop-orderStatusShipped" datatype="html">
+        <source>Shipped</source>
+        <target state="translated">Versandt</target>
+        </trans-unit>
+      <trans-unit id="featureShop-orderStatusPartiallyRejected" datatype="html">
+        <source>Partially rejected</source>
+        <target state="translated">Teilweise abgelehnt</target>
+        </trans-unit>
+      <trans-unit id="featureShop-orderStatusDeclined" datatype="html">
+        <source>Declined</source>
+        <target state="translated">Abgelehnt</target>
+        </trans-unit>
+      <trans-unit id="featureShop-orderStatusCancelled" datatype="html">
+        <source>Cancelled</source>
+        <target state="translated">Storniert</target>
+        </trans-unit>
+      <trans-unit id="featureShop-stockInStock" datatype="html">
+        <source>In stock</source>
+        <target state="translated">Auf Lager</target>
+        </trans-unit>
+      <trans-unit id="featureShop-stockBackorder" datatype="html">
+        <source>Available on backorder</source>
+        <target state="translated">Nachbestellbar</target>
+        </trans-unit>
+      <trans-unit id="featureShop-stockOutOfStock" datatype="html">
+        <source>Out of stock</source>
+        <target state="translated">Nicht vorrätig</target>
+        </trans-unit>
+      <trans-unit id="featureShop-planArticleModeOnce" datatype="html">
+        <source>One time</source>
+        <target state="translated">Einmalig</target>
+        </trans-unit>
+      <trans-unit id="featureShop-planArticleModeLending" datatype="html">
+        <source>Lending</source>
+        <target state="translated">Ausleihe</target>
+        </trans-unit>
+      <trans-unit id="featureShop-planArticleModePerPeriod" datatype="html">
+        <source>Per billing period</source>
+        <target state="translated">Pro Abrechnungszeitraum</target>
+        </trans-unit>
+      <trans-unit id="featureShop-planArticleModeOnceDescription" datatype="html">
+        <source>Shipped once when the subscription starts.</source>
+        <target state="translated">Wird einmalig beim Start des Abonnements versandt.</target>
+        </trans-unit>
+      <trans-unit id="featureShop-planArticleModeLendingDescription" datatype="html">
+        <source>Lent for the duration of the subscription; return it when the subscription ends.</source>
+        <target state="translated">Wird für die Dauer des Abonnements verliehen und ist bei Vertragsende zurückzugeben.</target>
+        </trans-unit>
+      <trans-unit id="featureShop-planArticleModePerPeriodDescription" datatype="html">
+        <source>Shipped with every billing period.</source>
+        <target state="translated">Wird mit jedem Abrechnungszeitraum versandt.</target>
+        </trans-unit>
+      <trans-unit id="featureShop-orderHandlingConfirmation" datatype="html">
+        <source>Confirmation by an administrator</source>
+        <target state="translated">Bestätigung durch einen Administrator</target>
+        </trans-unit>
+      <trans-unit id="featureShop-orderHandlingInstant" datatype="html">
+        <source>Instant</source>
+        <target state="translated">Sofort</target>
+        </trans-unit>
+      <trans-unit id="featureShop-requestKindLending" datatype="html">
+        <source>Lending</source>
+        <target state="translated">Ausleihe</target>
+        </trans-unit>
+      <trans-unit id="featureShop-requestKindWithdrawal" datatype="html">
+        <source>Withdrawal</source>
+        <target state="translated">Entnahme</target>
+        </trans-unit>
+      <trans-unit id="featureShop-addDeliveryAddressAction" datatype="html">
+        <source> Add delivery address </source>
+        <target state="translated">Lieferadresse hinzufügen</target>
+        </trans-unit>
+      <trans-unit id="featureShop-noOrders" datatype="html">
+        <source>No article orders yet</source>
+        <target state="translated">Noch keine Artikelbestellungen</target>
+        </trans-unit>
+      <trans-unit id="featureShop-customerNoteTitle" datatype="html">
+        <source>Your note</source>
+        <target state="translated">Eigener Hinweis</target>
+        </trans-unit>
+      <trans-unit id="featureShop-backorderReason" datatype="html">
+        <source>Backorder reason</source>
+        <target state="translated">Grund der Nachbestellung</target>
+        </trans-unit>
+      <trans-unit id="featureShop-decisionNote" datatype="html">
+        <source>Note from the provider</source>
+        <target state="translated">Hinweis des Anbieters</target>
+        </trans-unit>
+      <trans-unit id="featureShop-cancelOrderTitle" datatype="html">
+        <source>Cancel order?</source>
+        <target state="translated">Bestellung stornieren?</target>
+        </trans-unit>
+      <trans-unit id="featureShop-cancelOrderConfirm" datatype="html">
+        <source>Are you sure you want to cancel this order? Reserved articles are released.</source>
+        <target state="translated">Diese Bestellung wirklich stornieren? Reservierte Artikel werden freigegeben.</target>
+        </trans-unit>
+      <trans-unit id="featureShop-cancelOrder" datatype="html">
+        <source>Cancel order</source>
+        <target state="translated">Bestellung stornieren</target>
+        </trans-unit>
+      <trans-unit id="featureShop-planOrderAwaitsConfirmation" datatype="html">
+        <source> The order awaits confirmation by the provider. The subscription starts once it is confirmed. </source>
+        <target state="translated">Die Bestellung wartet auf die Bestätigung durch den Anbieter. Das Abonnement startet nach der Bestätigung.</target>
+        </trans-unit>
+      <trans-unit id="featureShop-includedGoods" datatype="html">
+        <source>Included goods</source>
+        <target state="translated">Enthaltene Waren</target>
+        </trans-unit>
+      <trans-unit id="featureShop-includedGoodsHint" datatype="html">
+        <source> This plan ships goods to your delivery address. </source>
+        <target state="translated">Zu diesem Tarif werden Waren an die Lieferadresse versandt.</target>
+        </trans-unit>
+      <trans-unit id="featureShop-planGoodsOutOfStock" datatype="html">
+        <source>Goods of this plan are out of stock. The plan cannot be ordered right now.</source>
+        <target state="translated">Waren dieses Tarifs sind nicht vorrätig. Der Tarif kann derzeit nicht bestellt werden.</target>
+        </trans-unit>
+      <trans-unit id="featureShop-planGoodsBackorder" datatype="html">
+        <source>Goods of this plan are not in stock. With &quot;Backorder if unavailable&quot; the order becomes a backorder and starts as soon as stock is available.</source>
+        <target state="translated">Waren dieses Tarifs sind nicht auf Lager. Mit „Nachbestellen, wenn nicht verfügbar“ wird die Bestellung nachbestellt und startet, sobald Bestand vorhanden ist.</target>
+        </trans-unit>
+      <trans-unit id="featureShop-planNeedsConfirmation" datatype="html">
+        <source>The provider confirms this order before it starts. Nothing is billed until then.</source>
+        <target state="translated">Der Anbieter bestätigt diese Bestellung vor dem Start. Bis dahin wird nichts berechnet.</target>
+        </trans-unit>
+      <trans-unit id="featureShop-orderSummaryBilling" datatype="html">
+        <source>Billing</source>
+        <target state="translated">Abrechnung</target>
+        </trans-unit>
+      <trans-unit id="featureShop-planGoodsBackorderShort" datatype="html">
+        <source> Goods of this plan are not in stock: with this option the order becomes a backorder. </source>
+        <target state="translated">Waren dieses Tarifs sind nicht auf Lager: Mit dieser Option wird die Bestellung nachbestellt.</target>
+        </trans-unit>
+      <trans-unit id="featureShop-fulfillmentNotStarted" datatype="html">
+        <source>Not started</source>
+        <target state="translated">Nicht begonnen</target>
+        </trans-unit>
+      <trans-unit id="featureShop-articleOrders" datatype="html">
+        <source>Article orders</source>
+        <target state="translated">Artikelbestellungen</target>
+        </trans-unit>
+      <trans-unit id="featureShop-searchArticleOrders" datatype="html">
+        <source>Search article orders</source>
+        <target state="translated">Artikelbestellungen suchen</target>
+        </trans-unit>
+      <trans-unit id="featureShop-orderLines" datatype="html">
+        <source>Order lines</source>
+        <target state="translated">Bestellpositionen</target>
+        </trans-unit>
+      <trans-unit id="featureShop-orderArticlesButton" datatype="html">
+        <source>Order articles</source>
+        <target state="translated">Artikel bestellen</target>
+        </trans-unit>
+      <trans-unit id="featureShop-summaryOpenArticleOrders" datatype="html">
+        <source>Open article orders</source>
+        <target state="translated">Offene Artikelbestellungen</target>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-summaryActiveSubscriptions" datatype="html">
+        <source>Active subscriptions</source>
+        <target state="translated">Aktive Abonnements</target>
+        </trans-unit>
+      <trans-unit id="featureShop-colOrderNumber" datatype="html">
+        <source>Order number</source>
+        <target state="translated">Bestellnummer</target>
+        </trans-unit>
+      <trans-unit id="featureShop-colOrderDate" datatype="html">
+        <source>Date</source>
+        <target state="translated">Datum</target>
+        </trans-unit>
+      <trans-unit id="featureShop-colArticles" datatype="html">
+        <source>Articles</source>
+        <target state="translated">Artikel</target>
+        </trans-unit>
+      <trans-unit id="featureShop-colTotalNet" datatype="html">
+        <source>Total (net)</source>
+        <target state="translated">Summe (netto)</target>
+        </trans-unit>
+      <trans-unit id="featureShop-colType" datatype="html">
+        <source>Type</source>
+        <target state="translated">Typ</target>
+        </trans-unit>
+      <trans-unit id="featureShop-backorderTypePlan" datatype="html">
+        <source>Plan</source>
+        <target state="translated">Tarif</target>
+        </trans-unit>
+      <trans-unit id="featureShop-backorderTypeArticles" datatype="html">
+        <source>Articles</source>
+        <target state="translated">Artikel</target>
+        </trans-unit>
+      <trans-unit id="featureShop-ordersPageTitle" datatype="html">
+        <source>Orders</source>
+        <target state="translated">Bestellungen</target>
+        </trans-unit>
+      <trans-unit id="featureShop-tabArticleOrders" datatype="html">
+        <source>Article orders</source>
+        <target state="translated">Artikelbestellungen</target>
+        </trans-unit>
+      <trans-unit id="featureShop-articlesAndMore" datatype="html">
+        <source><x id="first" equiv-text="lines[0].name"/> and <x id="count" equiv-text="lines.length - 1"/> more</source>
+        <target state="translated"><x id="first" equiv-text="lines[0].name"/> und <x id="count" equiv-text="lines.length - 1"/> weitere</target>
+        </trans-unit>
+      <trans-unit id="featureShop-colFulfillment" datatype="html">
+        <source>Fulfilment</source>
+        <target state="translated">Abwicklung</target>
+        </trans-unit>
+      <trans-unit id="featureShop-colArticle" datatype="html">
+        <source>Article</source>
+        <target state="translated">Artikel</target>
+        </trans-unit>
+      <trans-unit id="featureShop-colArticleNumber" datatype="html">
+        <source>Article number</source>
+        <target state="translated">Artikelnummer</target>
+        </trans-unit>
+      <trans-unit id="featureShop-colQuantity" datatype="html">
+        <source>Quantity</source>
+        <target state="translated">Menge</target>
+        </trans-unit>
+      <trans-unit id="featureShop-colUnitPriceNet" datatype="html">
+        <source>Unit price (net)</source>
+        <target state="translated">Einzelpreis (netto)</target>
+        </trans-unit>
+      <trans-unit id="featureShop-colLineTotalNet" datatype="html">
+        <source>Line total (net)</source>
+        <target state="translated">Positionssumme (netto)</target>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-cancelPendingConfirmation" datatype="html">
+        <source>This order has not been confirmed yet. Cancelling withdraws it immediately.</source>
+        <target state="translated">Diese Bestellung wurde noch nicht bestätigt. Eine Kündigung zieht sie sofort zurück.</target>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-cancelOncePlan" datatype="html">
+        <source>This one-time plan ends immediately when cancelled. The one-time charge is not refunded.</source>
+        <target state="translated">Dieser einmalige Tarif endet mit der Kündigung sofort. Die einmalige Zahlung wird nicht erstattet.</target>
+        </trans-unit>
+      <trans-unit id="identityPatScope-orders-label" datatype="html">
+        <source>Article orders</source>
+        <target state="translated">Artikelbestellungen</target>
+        </trans-unit>
+      <trans-unit id="identityPatScope-orders-description" datatype="html">
+        <source>Shop article orders; admin: confirm and decline</source>
+        <target state="translated">Shop-Artikelbestellungen; Admin: bestätigen und ablehnen</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-backordered-label" datatype="html">
+        <source>Article order backordered</source>
+        <target state="translated">Artikelbestellung nachbestellt</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-backordered-description" datatype="html">
+        <source>Sent when a shop order waits for stock (backorder).</source>
+        <target state="translated">Wird gesendet, wenn eine Shop-Bestellung auf Bestand wartet (Nachbestellung).</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-cancelled-label" datatype="html">
+        <source>Article order cancelled</source>
+        <target state="translated">Artikelbestellung storniert</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-cancelled-description" datatype="html">
+        <source>Sent when a customer cancels a shop order before it was invoiced.</source>
+        <target state="translated">Wird gesendet, wenn ein Kunde eine Shop-Bestellung storniert, bevor sie berechnet wurde.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-confirmed-label" datatype="html">
+        <source>Article order confirmed</source>
+        <target state="translated">Artikelbestellung bestätigt</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-confirmed-description" datatype="html">
+        <source>Sent when a shop order is confirmed and invoiced.</source>
+        <target state="translated">Wird gesendet, wenn eine Shop-Bestellung bestätigt und berechnet wird.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-created-label" datatype="html">
+        <source>Article order created</source>
+        <target state="translated">Artikelbestellung erstellt</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-created-description" datatype="html">
+        <source>Sent when a customer places a shop order.</source>
+        <target state="translated">Wird gesendet, wenn ein Kunde eine Shop-Bestellung aufgibt.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-declined-label" datatype="html">
+        <source>Article order declined</source>
+        <target state="translated">Artikelbestellung abgelehnt</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-declined-description" datatype="html">
+        <source>Sent when an administrator declines a shop order.</source>
+        <target state="translated">Wird gesendet, wenn ein Administrator eine Shop-Bestellung ablehnt.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-shipped-label" datatype="html">
+        <source>Article order shipped</source>
+        <target state="translated">Artikelbestellung versandt</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-shipped-description" datatype="html">
+        <source>Sent when every article of a shop order is in a dispatched shipment.</source>
+        <target state="translated">Wird gesendet, wenn alle Artikel einer Shop-Bestellung in einer versandten Sendung sind.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-confirmation_pending-label" datatype="html">
+        <source>Subscription awaiting confirmation</source>
+        <target state="translated">Abonnement wartet auf Bestätigung</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-confirmation_pending-description" datatype="html">
+        <source>Sent when a plan order waits for an administrator to confirm it.</source>
+        <target state="translated">Wird gesendet, wenn eine Tarifbestellung auf die Bestätigung durch einen Administrator wartet.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-confirmed-label" datatype="html">
+        <source>Subscription confirmed</source>
+        <target state="translated">Abonnement bestätigt</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-confirmed-description" datatype="html">
+        <source>Sent when an administrator confirms a plan order; the subscription starts.</source>
+        <target state="translated">Wird gesendet, wenn ein Administrator eine Tarifbestellung bestätigt; das Abonnement startet.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-declined-label" datatype="html">
+        <source>Subscription declined</source>
+        <target state="translated">Abonnement abgelehnt</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-declined-description" datatype="html">
+        <source>Sent when an administrator declines a plan order.</source>
+        <target state="translated">Wird gesendet, wenn ein Administrator eine Tarifbestellung ablehnt.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-withdrawal_request-cancelled-label" datatype="html">
+        <source>Withdrawal request cancelled</source>
+        <target state="translated">Entnahmeanforderung storniert</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-withdrawal_request-cancelled-description" datatype="html">
+        <source>Sent when a pending request is cancelled because its subscription or order ended.</source>
+        <target state="translated">Wird gesendet, wenn eine offene Anforderung storniert wird, weil ihr Abonnement oder ihre Bestellung endete.</target>
+        </trans-unit>
+      <trans-unit id="featureAddons-baseCurrency" datatype="html">
+        <source>Price currency</source>
+        <target state="translated">Preiswährung</target>
+        </trans-unit>
+      <trans-unit id="featureAddons-baseCurrencyHint" datatype="html">
+        <source>The base price is in this currency.</source>
+        <target state="translated">Der Grundpreis ist in dieser Währung angegeben.</target>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-baseCurrency" datatype="html">
+        <source>Price currency</source>
+        <target state="translated">Preiswährung</target>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-baseCurrencyHint" datatype="html">
+        <source>Base price and fixed margin are in this currency.</source>
+        <target state="translated">Grundpreis und feste Marge sind in dieser Währung angegeben.</target>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-baseCurrencyProviderPriced" datatype="html">
+        <source>Plans priced by the provider stay in EUR.</source>
+        <target state="translated">Vom Anbieter bepreiste Tarife bleiben in EUR.</target>
+        </trans-unit>
+      <trans-unit id="featureCatalogPrices-hintBase" datatype="html">
+        <source>Optional. Currencies without a price here are converted from the <x id="base" equiv-text="base"/> price at today&apos;s ECB rate.</source>
+        <target state="translated">Optional. Währungen ohne Preis hier werden aus dem <x id="base" equiv-text="base"/>-Preis zum heutigen EZB-Kurs umgerechnet.</target>
+        </trans-unit>
+      <trans-unit id="featureCatalogPrices-emptyBase" datatype="html">
+        <source>No prices in other currencies: all currencies are converted from <x id="base" equiv-text="base"/>.</source>
+        <target state="translated">Keine Preise in anderen Währungen: alle Währungen werden aus <x id="base" equiv-text="base"/> umgerechnet.</target>
+        </trans-unit>
+      <trans-unit id="featureShop-orderStepsAria" datatype="html">
+        <source>Order steps</source>
+        <target state="translated">Bestellschritte</target>
+        </trans-unit>
+      <trans-unit id="featureShop-stepArticles" datatype="html">
+        <source>Articles</source>
+        <target state="translated">Artikel</target>
+        </trans-unit>
+      <trans-unit id="featureShop-stepCart" datatype="html">
+        <source>Cart</source>
+        <target state="translated">Warenkorb</target>
+        </trans-unit>
+      <trans-unit id="featureShop-stepCheckout" datatype="html">
+        <source>Delivery and checkout</source>
+        <target state="translated">Lieferung und Kasse</target>
+        </trans-unit>
+      <trans-unit id="featureShop-previewFailed" datatype="html">
+        <source>The price could not be calculated.</source>
+        <target state="translated">Der Preis konnte nicht berechnet werden.</target>
+        </trans-unit>
+      <trans-unit id="featureShop-description" datatype="html">
+        <source>Description</source>
+        <target state="translated">Beschreibung</target>
+        </trans-unit>
+      <trans-unit id="featureShop-features" datatype="html">
+        <source>Features</source>
+        <target state="translated">Merkmale</target>
+        </trans-unit>
+      <trans-unit id="featureContainer-adminShipments" datatype="html">
+        <source>Shipments</source>
+        <target state="translated">Sendungen</target>
+        </trans-unit>
+      <trans-unit id="featureContainer-adminShipmentsTitle" datatype="html">
+        <source>Shipments</source>
+        <target state="translated">Sendungen</target>
+        </trans-unit>
+      <trans-unit id="featureContainer-adminShipmentsPage" datatype="html">
+        <source>Shipments</source>
+        <target state="translated">Sendungen</target>
+        </trans-unit>
+      <trans-unit id="featureShipments-tabShipments" datatype="html">
+        <source>Shipments</source>
+        <target state="translated">Sendungen</target>
+        </trans-unit>
+      <trans-unit id="featureShipments-title" datatype="html">
+        <source>Shipments</source>
+        <target state="translated">Sendungen</target>
+        </trans-unit>
+      <trans-unit id="featureShipments-detailsTitle" datatype="html">
+        <source>Shipment details</source>
+        <target state="translated">Sendungsdetails</target>
+        </trans-unit>
+      <trans-unit id="featureShipments-articles" datatype="html">
+        <source>Articles</source>
+        <target state="translated">Artikel</target>
+        </trans-unit>
+      <trans-unit id="featureShipments-carrierOther" datatype="html">
+        <source>Other</source>
+        <target state="translated">Andere</target>
+        </trans-unit>
+      <trans-unit id="featureShipments-statusOpen" datatype="html">
+        <source>Open</source>
+        <target state="translated">Offen</target>
+        </trans-unit>
+      <trans-unit id="featureShipments-statusShipped" datatype="html">
+        <source>Shipped</source>
+        <target state="translated">Versandt</target>
+        </trans-unit>
+      <trans-unit id="featureShipments-statusDelivered" datatype="html">
+        <source>Delivered</source>
+        <target state="translated">Zugestellt</target>
+        </trans-unit>
+      <trans-unit id="featureShipments-trackParcel" datatype="html">
+        <source>Track parcel</source>
+        <target state="translated">Sendung verfolgen</target>
+        </trans-unit>
+      <trans-unit id="featureShipments-empty" datatype="html">
+        <source>No shipments yet. Shipped articles appear here with their tracking link.</source>
+        <target state="translated">Noch keine Sendungen. Versandte Artikel erscheinen hier mit ihrem Link zur Sendungsverfolgung.</target>
+        </trans-unit>
+      <trans-unit id="featureShipments-colStatus" datatype="html">
+        <source>Status</source>
+        <target state="translated">Status</target>
+        </trans-unit>
+      <trans-unit id="featureShipments-colNumber" datatype="html">
+        <source>Shipment</source>
+        <target state="translated">Sendung</target>
+        </trans-unit>
+      <trans-unit id="featureShipments-colCarrier" datatype="html">
+        <source>Delivery service</source>
+        <target state="translated">Versanddienstleister</target>
+        </trans-unit>
+      <trans-unit id="featureShipments-colTrackingNumber" datatype="html">
+        <source>Tracking number</source>
+        <target state="translated">Sendungsnummer</target>
+        </trans-unit>
+      <trans-unit id="featureShipments-colShipped" datatype="html">
+        <source>Shipped</source>
+        <target state="translated">Versandt</target>
+        </trans-unit>
+      <trans-unit id="featureShipments-colDelivered" datatype="html">
+        <source>Delivered</source>
+        <target state="translated">Zugestellt</target>
+        </trans-unit>
+      <trans-unit id="featureShipments-colItems" datatype="html">
+        <source>Articles</source>
+        <target state="translated">Artikel</target>
+        </trans-unit>
+      <trans-unit id="featureShipments-colArticle" datatype="html">
+        <source>Article</source>
+        <target state="translated">Artikel</target>
+        </trans-unit>
+      <trans-unit id="featureShipments-colArticleNumber" datatype="html">
+        <source>Article number</source>
+        <target state="translated">Artikelnummer</target>
+        </trans-unit>
+      <trans-unit id="featureShipments-colQuantity" datatype="html">
+        <source>Quantity</source>
+        <target state="translated">Menge</target>
+        </trans-unit>
+      <trans-unit id="featureShipments-colSource" datatype="html">
+        <source>Order</source>
+        <target state="translated">Bestellung</target>
+        </trans-unit>
+      <trans-unit id="featureShipments-details" datatype="html">
+        <source>Details</source>
+        <target state="translated">Details</target>
+        </trans-unit>
+      <trans-unit id="featureShipments-tracking" datatype="html">
+        <source>Tracking</source>
+        <target state="translated">Sendungsverfolgung</target>
+        </trans-unit>
+      <trans-unit id="featureShipments-deliveryAddress" datatype="html">
+        <source>Delivery address</source>
+        <target state="translated">Lieferadresse</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-title" datatype="html">
+        <source>Shipments</source>
+        <target state="translated">Sendungen</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-search" datatype="html">
+        <source>Search shipment number, customer, tracking number</source>
+        <target state="translated">Sendung, Kunde oder Sendungsnummer suchen</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-summaryOpen" datatype="html">
+        <source>Open</source>
+        <target state="translated">Offen</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-summaryShipped" datatype="html">
+        <source>Shipped</source>
+        <target state="translated">Versandt</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-summaryDelivered" datatype="html">
+        <source>Delivered</source>
+        <target state="translated">Zugestellt</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-contents" datatype="html">
+        <source>Contents</source>
+        <target state="translated">Inhalt</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-contentsEmpty" datatype="html">
+        <source>This shipment has no articles.</source>
+        <target state="translated">Diese Sendung enthält keine Artikel.</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-candidates" datatype="html">
+        <source>Withdrawn articles of this customer and address</source>
+        <target state="translated">Entnommene Artikel dieses Kunden und dieser Adresse</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-candidatesEmpty" datatype="html">
+        <source>No other withdrawn articles of this customer and delivery address are waiting for shipment.</source>
+        <target state="translated">Keine weiteren entnommenen Artikel dieses Kunden und dieser Lieferadresse warten auf den Versand.</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-editCarrier" datatype="html">
+        <source>Edit carrier and tracking</source>
+        <target state="translated">Versand und Sendungsverfolgung bearbeiten</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-addRequests" datatype="html">
+        <source>Add requests</source>
+        <target state="translated">Anforderungen hinzufügen</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-addSubmit" datatype="html">
+        <source>Add</source>
+        <target state="translated">Hinzufügen</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-markShipped" datatype="html">
+        <source>Mark as shipped</source>
+        <target state="translated">Als versandt markieren</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-markDelivered" datatype="html">
+        <source>Mark as delivered</source>
+        <target state="translated">Als zugestellt markieren</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-delete" datatype="html">
+        <source>Delete shipment</source>
+        <target state="translated">Sendung löschen</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-removeItem" datatype="html">
+        <source>Remove from shipment</source>
+        <target state="translated">Aus Sendung entfernen</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-copyNumber" datatype="html">
+        <source>Copy shipment number</source>
+        <target state="translated">Sendungsnummer kopieren</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-statusFilter" datatype="html">
+        <source>Status</source>
+        <target state="translated">Status</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-statusAll" datatype="html">
+        <source>All</source>
+        <target state="translated">Alle</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-empty" datatype="html">
+        <source>No shipments yet. Add accepted withdrawal requests with a delivery address to a shipment from the inventory requests.</source>
+        <target state="translated">Noch keine Sendungen. Fügen Sie angenommene Entnahmeanforderungen mit Lieferadresse über die Lageranforderungen einer Sendung hinzu.</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-colStatus" datatype="html">
+        <source>Status</source>
+        <target state="translated">Status</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-colNumber" datatype="html">
+        <source>Shipment</source>
+        <target state="translated">Sendung</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-colCustomer" datatype="html">
+        <source>Customer</source>
+        <target state="translated">Kunde</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-colDestination" datatype="html">
+        <source>Destination</source>
+        <target state="translated">Ziel</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-colCarrier" datatype="html">
+        <source>Delivery service</source>
+        <target state="translated">Versanddienstleister</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-colTrackingNumber" datatype="html">
+        <source>Tracking number</source>
+        <target state="translated">Sendungsnummer</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-colItems" datatype="html">
+        <source>Articles</source>
+        <target state="translated">Artikel</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-colShipped" datatype="html">
+        <source>Shipped</source>
+        <target state="translated">Versandt</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-colArticle" datatype="html">
+        <source>Article</source>
+        <target state="translated">Artikel</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-colArticleNumber" datatype="html">
+        <source>Article number</source>
+        <target state="translated">Artikelnummer</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-colQuantity" datatype="html">
+        <source>Quantity</source>
+        <target state="translated">Menge</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-colSource" datatype="html">
+        <source>Source</source>
+        <target state="translated">Herkunft</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-colKind" datatype="html">
+        <source>Kind</source>
+        <target state="translated">Art</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-deliveryAddress" datatype="html">
+        <source>Delivery address</source>
+        <target state="translated">Lieferadresse</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-createdAt" datatype="html">
+        <source>Created</source>
+        <target state="translated">Erstellt</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-deliveredAt" datatype="html">
+        <source>Delivered</source>
+        <target state="translated">Zugestellt</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-deliverTitle" datatype="html">
+        <source>Mark shipment as delivered?</source>
+        <target state="translated">Sendung als zugestellt markieren?</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-deliverMessage" datatype="html">
+        <source>Shipment <x id="number" equiv-text="number"/> is marked as delivered.</source>
+        <target state="translated">Die Sendung <x id="number" equiv-text="number"/> wird als zugestellt markiert.</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-deleteTitle" datatype="html">
+        <source>Delete shipment?</source>
+        <target state="translated">Sendung löschen?</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-deleteMessage" datatype="html">
+        <source>Shipment <x id="number" equiv-text="number"/> is deleted. Its articles can be added to another shipment.</source>
+        <target state="translated">Die Sendung <x id="number" equiv-text="number"/> wird gelöscht. Ihre Artikel können einer anderen Sendung hinzugefügt werden.</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-removeTitle" datatype="html">
+        <source>Remove from shipment?</source>
+        <target state="translated">Aus Sendung entfernen?</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-removeMessage" datatype="html">
+        <source><x id="article" equiv-text="name"/> is removed from shipment <x id="number" equiv-text="number"/>. It can be added to another shipment.</source>
+        <target state="translated"><x id="article" equiv-text="name"/> wird aus der Sendung <x id="number" equiv-text="number"/> entfernt. Der Artikel kann einer anderen Sendung hinzugefügt werden.</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-shipHint" datatype="html">
+        <source> The shipment is locked afterwards. The customer receives an e-mail with the tracking link. </source>
+        <target state="translated"> Die Sendung ist danach gesperrt. Der Kunde erhält eine E-Mail mit dem Link zur Sendungsverfolgung. </target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-save" datatype="html">
+        <source>Save</source>
+        <target state="translated">Speichern</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-carrier" datatype="html">
+        <source>Delivery service</source>
+        <target state="translated">Versanddienstleister</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-carrierNone" datatype="html">
+        <source>Not set</source>
+        <target state="translated">Nicht festgelegt</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-carrierName" datatype="html">
+        <source>Name of the delivery service</source>
+        <target state="translated">Name des Versanddienstleisters</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-trackingNumber" datatype="html">
+        <source>Tracking number</source>
+        <target state="translated">Sendungsnummer</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-trackingNumberOptional" datatype="html">
+        <source>Optional for other delivery services (for example own delivery).</source>
+        <target state="translated">Optional bei anderen Versanddienstleistern (zum Beispiel eigene Zustellung).</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-trackingUrl" datatype="html">
+        <source>Tracking link</source>
+        <target state="translated">Link zur Sendungsverfolgung</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-trackingUrlHint" datatype="html">
+        <source>Optional. An https link where the customer follows the parcel.</source>
+        <target state="translated">Optional. Ein https-Link, unter dem der Kunde die Sendung verfolgt.</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-note" datatype="html">
+        <source>Internal note</source>
+        <target state="translated">Interne Notiz</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-noteHint" datatype="html">
+        <source>Only visible to administrators.</source>
+        <target state="translated">Nur für Administratoren sichtbar.</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-carrierRequired" datatype="html">
+        <source>Select the delivery service.</source>
+        <target state="translated">Wählen Sie den Versanddienstleister aus.</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-carrierNameRequired" datatype="html">
+        <source>Enter the name of the delivery service.</source>
+        <target state="translated">Geben Sie den Namen des Versanddienstleisters ein.</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-carrierNameTooLong" datatype="html">
+        <source>The name is too long (at most 120 characters).</source>
+        <target state="translated">Der Name ist zu lang (höchstens 120 Zeichen).</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-trackingNumberTooLong" datatype="html">
+        <source>The tracking number is too long (at most 120 characters).</source>
+        <target state="translated">Die Sendungsnummer ist zu lang (höchstens 120 Zeichen).</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-trackingNumberInvalid" datatype="html">
+        <source>Use letters, digits, spaces, hyphens and underscores only.</source>
+        <target state="translated">Verwenden Sie nur Buchstaben, Ziffern, Leerzeichen, Bindestriche und Unterstriche.</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-trackingNumberRequired" datatype="html">
+        <source>Enter the tracking number.</source>
+        <target state="translated">Geben Sie die Sendungsnummer ein.</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-trackingUrlInvalid" datatype="html">
+        <source>Enter an https link of at most 500 characters.</source>
+        <target state="translated">Geben Sie einen https-Link mit höchstens 500 Zeichen ein.</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-noteTooLong" datatype="html">
+        <source>The note is too long (at most 2000 characters).</source>
+        <target state="translated">Die Notiz ist zu lang (höchstens 2000 Zeichen).</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-addToShipment" datatype="html">
+        <source>Add to shipment</source>
+        <target state="translated">Zu Sendung hinzufügen</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-addToShipmentSubmit" datatype="html">
+        <source>Add</source>
+        <target state="translated">Hinzufügen</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-newShipment" datatype="html">
+        <source>New shipment</source>
+        <target state="translated">Neue Sendung</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-oneArticle" datatype="html">
+        <source>1 article</source>
+        <target state="translated">1 Artikel</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-articleCount" datatype="html">
+        <source><x id="count" equiv-text="count"/> articles</source>
+        <target state="translated"><x id="count" equiv-text="count"/> Artikel</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-openShipment" datatype="html">
+        <source>Open shipment</source>
+        <target state="translated">Sendung öffnen</target>
+        </trans-unit>
+      <trans-unit id="featureShop-fulfillmentWithdrawn" datatype="html">
+        <source>Withdrawn</source>
+        <target state="translated">Entnommen</target>
+        </trans-unit>
+      <trans-unit id="featureShop-fulfillmentShipped" datatype="html">
+        <source>Shipped</source>
+        <target state="translated">Versandt</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-shipment-delivered-label" datatype="html">
+        <source>Shipment delivered</source>
+        <target state="translated">Sendung zugestellt</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-shipment-delivered-description" datatype="html">
+        <source>Sent when an administrator marks a shipment as delivered.</source>
+        <target state="translated">Wird gesendet, wenn ein Administrator eine Sendung als zugestellt markiert.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-shipment-shipped-label" datatype="html">
+        <source>Shipment shipped</source>
+        <target state="translated">Sendung versandt</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-shipment-shipped-description" datatype="html">
+        <source>Sent when a shipment is handed to the delivery service, with carrier and tracking number.</source>
+        <target state="translated">Wird gesendet, wenn eine Sendung an den Versanddienstleister übergeben wird, mit Versanddienstleister und Sendungsnummer.</target>
+        </trans-unit>
+      <trans-unit id="featureShipments-summaryInTransit" datatype="html">
+        <source>Shipments in transit</source>
+        <target state="translated">Sendungen unterwegs</target>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-search" datatype="html">
+        <source>Search customer, plan, order number, article</source>
+        <target state="translated">Kunde, Tarif, Bestellnummer, Artikel suchen</target>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-summaryPlanWaiting" datatype="html">
+        <source>Plan backorders waiting</source>
+        <target state="translated">Wartende Tarif-Nachbestellungen</target>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-summaryArticleBackordered" datatype="html">
+        <source>Article backorders</source>
+        <target state="translated">Artikel-Nachbestellungen</target>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-retryNow" datatype="html">
+        <source>Retry now</source>
+        <target state="translated">Jetzt erneut versuchen</target>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-cancelBackorder" datatype="html">
+        <source>Cancel backorder</source>
+        <target state="translated">Nachbestellung stornieren</target>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-colItem" datatype="html">
+        <source>Item</source>
+        <target state="translated">Position</target>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-colWaitingSince" datatype="html">
+        <source>Waiting since</source>
+        <target state="translated">Wartet seit</target>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-openArticleOrder" datatype="html">
+        <source>Open article order</source>
+        <target state="translated">Artikelbestellung öffnen</target>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-cancelMessage" datatype="html">
+        <source>The backorder of <x id="plan" equiv-text="title"/> for <x id="customer" equiv-text="customer"/> is cancelled. No subscription is created.</source>
+        <target state="translated">Die Nachbestellung von <x id="plan" equiv-text="title"/> für <x id="customer" equiv-text="customer"/> wird storniert. Es wird kein Abonnement angelegt.</target>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-typeArticleOrder" datatype="html">
+        <source>Article order</source>
+        <target state="translated">Artikelbestellung</target>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-itemAndMore" datatype="html">
+        <source><x id="first" equiv-text="first"/> and <x id="count" equiv-text="count"/> more</source>
+        <target state="translated"><x id="first" equiv-text="first"/> und <x id="count" equiv-text="count"/> weitere</target>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-planFulfilled" datatype="html">
+        <source>The backorder of <x id="name" equiv-text="name"/> was fulfilled.</source>
+        <target state="translated">Die Nachbestellung von <x id="name" equiv-text="name"/> wurde ausgeführt.</target>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-planStillWaiting" datatype="html">
+        <source>The backorder of <x id="name" equiv-text="name"/> could not be fulfilled yet.</source>
+        <target state="translated">Die Nachbestellung von <x id="name" equiv-text="name"/> konnte noch nicht ausgeführt werden.</target>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-articleStillShort" datatype="html">
+        <source>Order <x id="name" equiv-text="name"/> is still short of stock.</source>
+        <target state="translated">Für die Bestellung <x id="name" equiv-text="name"/> ist weiterhin nicht genügend Bestand vorhanden.</target>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-articleReserved" datatype="html">
+        <source>The stock of order <x id="name" equiv-text="name"/> is reserved.</source>
+        <target state="translated">Der Bestand der Bestellung <x id="name" equiv-text="name"/> ist reserviert.</target>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-planCancelled" datatype="html">
+        <source>The backorder of <x id="name" equiv-text="name"/> was cancelled.</source>
+        <target state="translated">Die Nachbestellung von <x id="name" equiv-text="name"/> wurde storniert.</target>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-articleDeclined" datatype="html">
+        <source>Order <x id="name" equiv-text="name"/> was declined.</source>
+        <target state="translated">Die Bestellung <x id="name" equiv-text="name"/> wurde abgelehnt.</target>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-empty" datatype="html">
+        <source>No backorders. Plans and articles that cannot be delivered yet are listed here.</source>
+        <target state="translated">Keine Nachbestellungen. Hier erscheinen Tarife und Artikel, die noch nicht geliefert werden können.</target>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-cancelTitle" datatype="html">
+        <source>Cancel backorder?</source>
+        <target state="translated">Nachbestellung stornieren?</target>
+        </trans-unit>
+      <trans-unit id="featureContainer-adminBackordersTitle" datatype="html">
+        <source>Backorders</source>
+        <target state="translated">Nachbestellungen</target>
+        </trans-unit>
+      <trans-unit id="featureContainer-adminBackorders" datatype="html">
+        <source>Backorders</source>
+        <target state="translated">Nachbestellungen</target>
+        </trans-unit>
+      <trans-unit id="featureContainer-adminBackordersPage" datatype="html">
+        <source>Backorders</source>
+        <target state="translated">Nachbestellungen</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-closeWithoutShipment" datatype="html">
+        <source>Close without shipment</source>
+        <target state="translated">Ohne Sendung abschließen</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-closeArticleOrderTitle" datatype="html">
+        <source>Close order without shipment?</source>
+        <target state="translated">Bestellung ohne Sendung abschließen?</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-closeArticleOrderMessage" datatype="html">
+        <source>Order <x id="number" equiv-text="number"/> is marked as shipped: its articles left without a shipment, for example picked up or handed over. Every article must be withdrawn and none may wait in an open shipment.</source>
+        <target state="translated">Die Bestellung <x id="number" equiv-text="number"/> wird als versandt markiert: Ihre Artikel wurden ohne Sendung übergeben, zum Beispiel abgeholt oder persönlich ausgehändigt. Alle Artikel müssen entnommen sein und keiner darf in einer offenen Sendung warten.</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-closeNote" datatype="html">
+        <source>Internal note (optional)</source>
+        <target state="translated">Interne Notiz (optional)</target>
+        </trans-unit>
+      <trans-unit id="featureBillingActionCenter-awaitingShipmentTitle" datatype="html">
+        <source>Goods waiting for shipment</source>
+        <target state="translated">Waren warten auf Versand</target>
+        </trans-unit>
+      <trans-unit id="featureBillingActionCenter-awaitingShipmentDescription" datatype="html">
+        <source>Withdrawn articles with a delivery address are not in a dispatched shipment yet. Add them to a shipment, or close orders picked up in person without a shipment.</source>
+        <target state="translated">Entnommene Artikel mit Lieferadresse sind noch in keiner versandten Sendung. Fügen Sie sie einer Sendung hinzu oder schließen Sie persönlich abgeholte Bestellungen ohne Sendung ab.</target>
+        </trans-unit>
     </body>
   </file>
 </xliff>

@@ -42,6 +42,8 @@ export const BillingJobName = {
   SUBSCRIPTION_ITEM_UPDATE_UNIT: 'subscription-item-update.unit',
   BACKORDER_RETRY_COORDINATOR: 'backorder-retry.coordinator',
   BACKORDER_RETRY_UNIT: 'backorder-retry.unit',
+  ARTICLE_ORDER_BACKORDER_COORDINATOR: 'article-order-backorder.coordinator',
+  ARTICLE_ORDER_BACKORDER_UNIT: 'article-order-backorder.unit',
   ADMIN_BILL_NOW_COORDINATOR: AdminBillNowJobName.COORDINATOR,
   ADMIN_BILL_NOW_UNIT: AdminBillNowJobName.UNIT,
   DATEV_EXPORT_COORDINATOR: DatevExportJobName.COORDINATOR,
@@ -218,6 +220,11 @@ export function getBillingRepeatableJobs(): BillingRepeatableJobDefinition[] {
       name: BillingJobName.BACKORDER_RETRY_COORDINATOR,
       coordinatorJobId: buildCoordinatorJobId('backorder-retry'),
       everyMs: parseIntervalMs('BACKORDER_RETRY_INTERVAL_MS', 60_000),
+    },
+    {
+      name: BillingJobName.ARTICLE_ORDER_BACKORDER_COORDINATOR,
+      coordinatorJobId: buildCoordinatorJobId('article-order-backorder'),
+      everyMs: parseIntervalMs('ARTICLE_ORDER_BACKORDER_INTERVAL_MS', 300_000),
     },
     {
       name: BillingJobName.WEBHOOK_DELIVERY_RETENTION_COORDINATOR,

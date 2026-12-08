@@ -45,6 +45,15 @@ describe('BackorderService cancel', () => {
     expect(result.status).toBe(BackorderStatus.CANCELLED);
   });
 
+  it('cancels failed backorders (they are never retried again)', async () => {
+    backordersRepository.findByIdOrThrow = jest.fn().mockResolvedValue({ id: 'bo-1', status: BackorderStatus.FAILED });
+    backordersRepository.update = jest.fn().mockResolvedValue({ id: 'bo-1', status: BackorderStatus.CANCELLED });
+
+    await expect(service.cancel('bo-1')).resolves.toEqual(
+      expect.objectContaining({ status: BackorderStatus.CANCELLED }),
+    );
+  });
+
   it('rejects cancelling fulfilled backorders', async () => {
     backordersRepository.findByIdOrThrow = jest
       .fn()

@@ -13,6 +13,11 @@ export function calculateProratedAmount(
     return 0;
   }
 
+  // A one-time charge is not divisible: it is due in full once (never prorated).
+  if (plan.billingIntervalType === BillingIntervalType.ONCE) {
+    return fullPeriodPrice;
+  }
+
   let remainingMs = until.getTime() - from.getTime();
   let cursor = new Date(from);
   let amount = 0;

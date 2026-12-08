@@ -592,6 +592,7 @@ export class AdminFileManagerService {
       FileStorageScope.costCenterExports,
       FileStorageScope.vehicleDocuments,
       FileStorageScope.vehicleReports,
+      FileStorageScope.inventoryImages,
     ]) {
       const registryRows: Array<{ storage_key: string; created_at: Date }> = await this.dataSource.query(
         `SELECT f.storage_key, f.created_at FROM billing_stored_files f

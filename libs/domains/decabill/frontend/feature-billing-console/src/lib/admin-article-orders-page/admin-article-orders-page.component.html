@@ -1,0 +1,160 @@
+<div class="border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="admin-article-orders-page">
+  <fpc-page-header [title]="pageTitle" />
+
+  <fpc-summary-bar [columns]="4" data-testid="admin-article-orders-summary">
+    <fpc-summary-card icon="bag" [label]="summaryTotalLabel" [value]="'' + (summary()?.total ?? 0)" />
+    <fpc-summary-card icon="inbox" [label]="summaryOpenLabel" [value]="'' + (summary()?.open ?? 0)" />
+    <fpc-summary-card
+      icon="hourglass-split"
+      [label]="summaryPendingLabel"
+      [value]="'' + (summary()?.pendingConfirmation ?? 0)"
+      [tone]="(summary()?.pendingConfirmation ?? 0) > 0 ? 'warning' : 'default'"
+    />
+    <fpc-summary-card
+      icon="clock-history"
+      [label]="summaryBackorderedLabel"
+      [value]="'' + (summary()?.backordered ?? 0)"
+    />
+  </fpc-summary-bar>
+
+  <fpc-data-table
+    class="flex-grow-1 min-h-0"
+    [ariaLabel]="pageTitle"
+    [columns]="columns"
+    [rows]="orders()"
+    paging="server"
+    [total]="total()"
+    [(page)]="paging.page"
+    [(pageSize)]="paging.pageSize"
+    persistKey="decabill-admin-article-orders"
+    [(query)]="paging.search"
+    [searchPlaceholder]="searchPlaceholder"
+    showFilterButton
+    [(filtersOpen)]="filtersOpen"
+    [filtersActive]="status() === 'all' ? 0 : 1"
+    (filtersApplied)="applyFilters()"
+    (filtersCleared)="clearFilters()"
+    [loading]="loading()"
+    refreshable
+    (refresh)="onRefresh()"
+    [error]="error()"
+    [rowMenu]="rowMenu"
+    (rowAction)="onRowAction($event.row, $event.item.id)"
+    [expandedRowId]="expandedId()"
+    (rowActivate)="toggleExpanded($event)"
+    emptyIcon="bag-check"
+    data-testid="admin-article-orders-table"
+  >
+    <fpc-form-field
+      fpcDataTableFilters
+      forId="adminArticleOrdersStatusFilter"
+      i18n-label="@@featureShopAdmin-statusFilter"
+      label="Status"
+    >
+      <fpc-form-control
+        controlType="select"
+        controlId="adminArticleOrdersStatusFilter"
+        [(ngModel)]="statusDraft"
+        name="adminArticleOrdersStatusFilter"
+        data-testid="admin-article-orders-status-filter"
+      >
+        <option value="all" i18n="@@featureShopAdmin-statusAll">All</option>
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ statusLabel(status) }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+    <span fpcDataTableEmpty>
+      <fpc-empty-state
+        size="sm"
+        icon="bag-check"
+        i18n-message="@@featureShopAdmin-articleOrdersEmpty"
+        message="No article orders yet. Customers order articles that are available in the shop."
+      />
+    </span>
+
+    <ng-template fpcTableRowDetail let-row>
+      <div class="d-flex flex-column gap-3 pb-2" data-testid="admin-article-order-detail">
+        <fpc-data-table
+          nested
+          [ariaLabel]="linesLabel"
+          [columns]="lineColumns(row)"
+          [rows]="row.lines"
+          [searchable]="false"
+          [showColumnChooser]="false"
+          data-testid="admin-article-order-lines"
+          style="
+            --fpc-flush-bleed: var(--fpc-edge-inset, 1rem);
+            margin-top: calc(-1 * var(--fpc-table-cell-padding-y, 0.5rem));
+          "
+        />
+        <fpc-key-value-list [items]="detailItems(row)" [columns]="2">
+          <ng-template fpcKeyValue="deliveryAddress">
+            <framework-delivery-address-lines [address]="row.deliveryAddress" />
+          </ng-template>
+        </fpc-key-value-list>
+      </div>
+    </ng-template>
+  </fpc-data-table>
+</div>
+
+<fpc-confirm-dialog
+  [(open)]="confirmOpen"
+  i18n-title="@@featureShopAdmin-confirmArticleOrderTitle"
+  title="Confirm order?"
+  [message]="error() ?? confirmMessage()"
+  [confirmLabel]="confirmLabel"
+  [busy]="deciding()"
+  (confirmed)="runConfirm()"
+/>
+
+<fpc-confirm-dialog
+  [(open)]="declineOpen"
+  i18n-title="@@featureShopAdmin-declineArticleOrderTitle"
+  title="Decline order?"
+  [message]="error() ?? declineMessage()"
+  [confirmLabel]="declineLabel"
+  danger
+  [busy]="deciding()"
+  (confirmed)="runDecline()"
+>
+  <fpc-form-field
+    class="d-block mt-3"
+    forId="adminArticleOrderDeclineNote"
+    i18n-label="@@featureShopAdmin-declineNote"
+    label="Note to the customer (optional)"
+  >
+    <fpc-form-control
+      controlType="textarea"
+      controlId="adminArticleOrderDeclineNote"
+      name="adminArticleOrderDeclineNote"
+      [(ngModel)]="declineNote"
+      [maxLength]="2000"
+    />
+  </fpc-form-field>
+</fpc-confirm-dialog>
+
+<fpc-confirm-dialog
+  [(open)]="closeOpen"
+  i18n-title="@@featureShopAdmin-closeArticleOrderTitle"
+  title="Close order without shipment?"
+  [message]="error() ?? closeMessage()"
+  [confirmLabel]="closeLabel"
+  [busy]="deciding()"
+  (confirmed)="runClose()"
+>
+  <fpc-form-field
+    class="d-block mt-3"
+    forId="adminArticleOrderCloseNote"
+    i18n-label="@@featureShopAdmin-closeNote"
+    label="Internal note (optional)"
+  >
+    <fpc-form-control
+      controlType="textarea"
+      controlId="adminArticleOrderCloseNote"
+      name="adminArticleOrderCloseNote"
+      [(ngModel)]="closeNote"
+      [maxLength]="2000"
+    />
+  </fpc-form-field>
+</fpc-confirm-dialog>

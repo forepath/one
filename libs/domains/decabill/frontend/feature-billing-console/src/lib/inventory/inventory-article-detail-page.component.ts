@@ -51,8 +51,10 @@ import { map } from 'rxjs';
 
 import { formatBillingDateTime } from '../billing-format';
 import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
+import { getOrderHandlingLabel } from '../shop/shop-labels';
 
 import { InventoryArticleFormComponent } from './inventory-article-form.component';
+import { InventoryArticleImagesComponent } from './inventory-article-images.component';
 import { InventoryBarcodeComponent } from './inventory-barcode.component';
 import { InventoryCompartmentSelectComponent } from './inventory-compartment-select.component';
 import { InventoryLabelPrintDialogComponent } from './inventory-label-print-dialog.component';
@@ -100,6 +102,7 @@ import { InventoryRouteCellComponent } from './inventory-route-cell.component';
     FpcPanelComponent,
     FpcPanelGridComponent,
     InventoryArticleFormComponent,
+    InventoryArticleImagesComponent,
     InventoryBarcodeComponent,
     InventoryPropertyStickerComponent,
     InventoryCompartmentSelectComponent,
@@ -133,11 +136,14 @@ export class InventoryArticleDetailPageComponent implements OnInit, OnDestroy {
   readonly addLocationLabel = $localize`:@@featureInventoryArticleForm-addLocation:Add location`;
   readonly deleteLabel = $localize`:@@featureDataList-delete:Delete`;
   readonly movementTypeLabels = INVENTORY_MOVEMENT_TYPE_LABELS;
+  readonly shopTitle = $localize`:@@featureShopAdmin-shopSection:Shop`;
+  readonly picturesTitle = $localize`:@@featureShopAdmin-pictures:Pictures`;
 
   readonly articleId = toSignal(this.route.paramMap.pipe(map((params) => params.get('articleId') ?? '')), {
     initialValue: this.route.snapshot.paramMap.get('articleId') ?? '',
   });
   readonly article = toSignal(this.facade.selectedArticle$, { initialValue: null });
+  readonly formatPrice = formatInventoryPrice;
   readonly locations = toSignal(this.facade.articleStock$, { requireSync: true });
   readonly movements = toSignal(this.facade.movements$, { requireSync: true });
   readonly mutating = toSignal(this.facade.mutating$, { initialValue: false });
@@ -226,6 +232,29 @@ export class InventoryArticleDetailPageComponent implements OnInit, OnDestroy {
             : null,
       },
       {
+        key: 'reserved',
+        label: $localize`:@@featureShopAdmin-reserved:Reserved`,
+        value: formatInventoryQuantity(article.reservedQuantity ?? 0, article.unit),
+        hint: $localize`:@@featureShopAdmin-reservedHint:Pending requests and orders awaiting confirmation`,
+      },
+      {
+        key: 'available',
+        label: $localize`:@@featureShopAdmin-available:Available`,
+        value: formatInventoryQuantity(article.availableQuantity ?? 0, article.unit),
+      },
+      {
+        key: 'minimumStock',
+        label: $localize`:@@featureShopAdmin-minimumStock:Minimum stock`,
+        value: article.minimumStock == null ? '—' : formatInventoryQuantity(article.minimumStock, article.unit),
+      },
+      {
+        key: 'allowBackorders',
+        label: $localize`:@@featureShopAdmin-backorders:Backorders`,
+        value: article.allowBackorders
+          ? $localize`:@@featureShopAdmin-backordersAllowed:Allowed`
+          : $localize`:@@featureShopAdmin-backordersNotAllowed:Not allowed`,
+      },
+      {
         key: 'lent',
         label: $localize`:@@featureInventoryLendings-outstanding:On loan`,
         value: formatInventoryQuantity(article.lentQuantity, article.unit),
@@ -303,6 +332,51 @@ export class InventoryArticleDetailPageComponent implements OnInit, OnDestroy {
         key: 'origin',
         label: $localize`:@@featureInventoryArticleForm-origin:Country of origin`,
         value: article.countryOfOrigin ?? '—',
+      },
+    ];
+  });
+
+  /** Shop presentation of the article (edited in the article form; pictures below). */
+  readonly shopItems = computed((): FpcKeyValueItem[] => {
+    const article = this.article();
+
+    if (!article) return [];
+
+    return [
+      {
+        key: 'shopEnabled',
+        label: $localize`:@@featureShopAdmin-shopStatus:Shop`,
+        value: article.shopEnabled
+          ? $localize`:@@featureShopAdmin-shopEnabled:Available in the shop`
+          : $localize`:@@featureShopAdmin-shopDisabled:Not in the shop`,
+      },
+      {
+        key: 'orderHandling',
+        label: $localize`:@@featureShopAdmin-orderHandling:Order handling`,
+        value: getOrderHandlingLabel(article.orderHandling),
+      },
+      {
+        key: 'shopTitle',
+        label: $localize`:@@featureShopAdmin-shopTitle:Shop title`,
+        value: article.shopTitle || article.name,
+      },
+      {
+        key: 'maxQuantity',
+        label: $localize`:@@featureShopAdmin-maxQuantityPerOrder:Maximum quantity per order`,
+        value:
+          article.shopMaxQuantityPerOrder == null
+            ? $localize`:@@featureShopAdmin-noLimit:No limit`
+            : formatInventoryQuantity(article.shopMaxQuantityPerOrder, article.unit),
+      },
+      {
+        key: 'highlights',
+        label: $localize`:@@featureShopAdmin-highlights:Highlights`,
+        value: String(article.shopHighlights?.length ?? 0),
+      },
+      {
+        key: 'specifications',
+        label: $localize`:@@featureShopAdmin-specifications:Specifications`,
+        value: String(article.shopSpecifications?.length ?? 0),
       },
     ];
   });

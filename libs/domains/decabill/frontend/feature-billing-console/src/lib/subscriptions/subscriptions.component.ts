@@ -63,6 +63,14 @@ import {
   type ProviderLocationCatalog,
   type ValidatePromotionRequest,
   type PromotionValidationResponse,
+  ShipmentsFacade,
+  ShopFacade,
+  ShopService,
+  type ArticleOrder,
+  type ArticleOrderLine,
+  type ArticleOrderStatus,
+  type DeliveryAddress,
+  type ShopPlanArticles,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT, type Environment } from '@forepath/decabill/frontend/util-configuration';
 import {
@@ -93,6 +101,7 @@ import {
   FpcTabComponent,
   FpcTabGroupComponent,
   type FpcBadgeTone,
+  type FpcTableState,
   FpcStepStripComponent,
   FpcStepStripDirective,
   FpcFormTextDirective,
@@ -110,6 +119,7 @@ import {
   switchMap,
   take,
   withLatestFrom,
+  type Subscription,
 } from 'rxjs';
 
 import {
@@ -125,7 +135,13 @@ import {
   formatBillingDateTime,
   formatBillingMoney,
 } from '../billing-format';
-import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
+import {
+  restoreUnderlyingBillingModal,
+  showBillingModal,
+  swapToOverlayBillingModal,
+  watchBillingMutationModalClose,
+  type BillingModalSwapState,
+} from '../billing-modal';
 import {
   getBackorderStatusBadgeTone,
   getBackorderStatusLabel,
@@ -153,6 +169,7 @@ import { DeliveryPreferenceFieldComponent } from '../document-delivery/delivery-
 import { DocumentTermsSummaryComponent } from '../document-terms/document-terms-summary.component';
 import { EinvoiceSettingsFieldsComponent } from '../einvoice/einvoice-settings-fields.component';
 import { einvoiceSettingsPayload, isEinvoiceEndpointValid } from '../einvoice/einvoice-settings.util';
+import { formatInventoryQuantity, INVENTORY_REQUEST_STATUS_LABELS } from '../inventory/inventory-labels';
 import { requiredNumberInput } from '../optional-number-input.util';
 import { resolvePlanCustomerPrice } from '../plan-customer-price.util';
 import {
@@ -185,8 +202,78 @@ import {
 import { dbPagerTotal, dbServerPaging } from '../shared/server-paging';
 import { suspendedServiceMessage } from '../shared/service-suspension';
 import { backorderState, provisioningState, subscriptionState } from '../shared/table-states';
+import { CustomerShipmentsTabComponent } from '../shipments/customer-shipments-tab.component';
+import { ArticleOrderModalComponent } from '../shop/article-order-modal.component';
+import { DeliveryAddressLinesComponent } from '../shop/delivery-address-lines.component';
+import { DeliveryAddressesModalComponent } from '../shop/delivery-addresses-modal.component';
+import { ShopArticleInfoComponent } from '../shop/shop-article-info.component';
+import {
+  getArticleOrderLineShippedLabel,
+  getArticleOrderLineWithdrawnLabel,
+  getArticleOrderStatusBadgeTone,
+  getArticleOrderStatusLabel,
+  isArticleOrderCancellable,
+} from '../shop/shop-labels';
 
-type CustomerPlansMobilePanel = 'subscriptions' | 'backorders';
+/** Routed tabs of the Orders page (route data `ordersTab`). */
+type CustomerPlansMobilePanel = 'subscriptions' | 'articles' | 'backorders' | 'shipments';
+
+const ORDERS_TABS: readonly CustomerPlansMobilePanel[] = ['subscriptions', 'articles', 'backorders', 'shipments'];
+
+function ordersTabFromRoute(route: ActivatedRoute): CustomerPlansMobilePanel {
+  const tab = route.snapshot?.data?.['ordersTab'] as CustomerPlansMobilePanel | undefined;
+
+  return tab && ORDERS_TABS.includes(tab) ? tab : 'subscriptions';
+}
+
+/** Backorders tab: plan backorders and backordered article orders in one table. */
+type CombinedBackorderRow =
+  | { kind: 'plan'; id: string; backorder: BackorderResponse }
+  | { kind: 'article'; id: string; order: ArticleOrder };
+
+/** State column of an article order (status label and tone from the shop labels). */
+function articleOrderState(status: ArticleOrderStatus | string | null | undefined): FpcTableState {
+  const icons: Record<string, string> = {
+    pending_confirmation: 'hourglass-split',
+    backordered: 'box-seam',
+    confirmed: 'check2-circle',
+    shipped: 'truck',
+    partially_rejected: 'exclamation-triangle-fill',
+    declined: 'x-circle',
+    cancelled: 'slash-circle',
+  };
+
+  return {
+    label: getArticleOrderStatusLabel(status),
+    tone: getArticleOrderStatusBadgeTone(status),
+    icon: icons[status ?? ''],
+  };
+}
+
+/**
+ * State column of an article order line (status of its withdrawal request, `shipped` once in a dispatched shipment;
+ * none before confirmation).
+ */
+function articleOrderLineState(status: string | null | undefined): FpcTableState {
+  switch (status) {
+    case 'pending':
+      return { label: INVENTORY_REQUEST_STATUS_LABELS.pending, tone: 'warning', icon: 'hourglass-split' };
+    case 'accepted':
+      return { label: getArticleOrderLineWithdrawnLabel(), tone: 'info', icon: 'box-arrow-up' };
+    case 'shipped':
+      return { label: getArticleOrderLineShippedLabel(), tone: 'success', icon: 'truck' };
+    case 'rejected':
+      return { label: INVENTORY_REQUEST_STATUS_LABELS.rejected, tone: 'danger', icon: 'x-circle' };
+    case 'cancelled':
+      return { label: getArticleOrderStatusLabel('cancelled'), tone: 'neutral', icon: 'slash-circle' };
+    default:
+      return {
+        label: $localize`:@@featureShop-fulfillmentNotStarted:Not started`,
+        tone: 'neutral',
+        icon: 'circle',
+      };
+  }
+}
 
 type AutoBillingSetupFeedback = 'waiting' | 'confirmed' | 'canceled';
 
@@ -211,6 +298,7 @@ type SubscriptionMeterRow = SubscriptionMeterSummary & { currency?: string };
   selector: 'framework-billing-subscriptions',
   standalone: true,
   imports: [
+    DeliveryAddressLinesComponent,
     DocumentTermsSummaryComponent,
     EinvoiceSettingsFieldsComponent,
     DeliveryPreferenceFieldComponent,
@@ -244,6 +332,10 @@ type SubscriptionMeterRow = SubscriptionMeterSummary & { currency?: string };
     FpcTabComponent,
     FpcTabGroupComponent,
     PricingTotalsSummaryComponent,
+    ArticleOrderModalComponent,
+    CustomerShipmentsTabComponent,
+    DeliveryAddressesModalComponent,
+    ShopArticleInfoComponent,
   ],
   providers: [DatePipe],
   templateUrl: './subscriptions.component.html',
@@ -251,7 +343,8 @@ type SubscriptionMeterRow = SubscriptionMeterSummary & { currency?: string };
   styleUrls: ['./subscriptions.component.scss'],
 })
 export class SubscriptionsComponent implements OnInit {
-  readonly mobilePanel = signal<CustomerPlansMobilePanel>('subscriptions');
+  /** Active routed tab (Orders page): from the route data, set at once on a tab change (navigation follows). */
+  readonly mobilePanel = signal<CustomerPlansMobilePanel>(ordersTabFromRoute(inject(ActivatedRoute)));
   readonly orderPlanModalOpen = signal(false);
   readonly modifyConfigModalOpen = signal(false);
   readonly cancelSubscriptionModalOpen = signal(false);
@@ -286,31 +379,43 @@ export class SubscriptionsComponent implements OnInit {
   readonly subscriptionsSummaryLoading$ = this.subscriptionsFacade.getSubscriptionsSummaryLoading$();
   readonly subscriptionsError$ = this.subscriptionsFacade.getSubscriptionsError$();
   readonly subscriptionsHasMore = toSignal(this.subscriptionsFacade.getHasMore$(), { initialValue: false });
+  private readonly shopFacade = inject(ShopFacade);
+  private readonly shipmentsFacade = inject(ShipmentsFacade);
+  private readonly shopService = inject(ShopService);
   /** Search + page + page size → `GET /subscriptions?limit&offset&search` (replace-page; the API has no total). */
-  /**
-   * Backorders tab → `GET /backorders?status=pending,retrying,fulfilling&limit&offset&search` (replace-page,
-   * `hasNext`). A retry queues the backorder (`retrying`); the retry job claims it (`fulfilling`) and fulfils it.
-   */
-  readonly backordersPaging = dbServerPaging(
-    (query) => {
-      if (untracked(this.mobilePanel) !== 'backorders') return;
+  readonly paging = dbServerPaging((query) => {
+    if (untracked(this.mobilePanel) !== 'subscriptions') return;
 
-      this.backordersFacade.loadBackorders({
-        search: query.search,
-        limit: query.pageSize,
-        offset: (query.page - 1) * query.pageSize,
-        status: ['pending', 'retrying', 'fulfilling'],
-      });
-    },
-    { url: 'bo-' },
-  );
-  readonly paging = dbServerPaging((query) =>
     this.subscriptionsFacade.loadSubscriptions({
       search: query.search,
       limit: query.pageSize,
       offset: (query.page - 1) * query.pageSize,
-    }),
+    });
+  });
+  /** Article orders tab → `GET /article-orders?limit&offset&search` (replace-page with total). */
+  readonly articleOrdersPaging = dbServerPaging(
+    (query) => {
+      if (untracked(this.mobilePanel) !== 'articles') return;
+
+      this.shopFacade.loadOrders({
+        search: query.search,
+        limit: query.pageSize,
+        offset: (query.page - 1) * query.pageSize,
+      });
+    },
+    { url: 'ao-' },
   );
+  /**
+   * Backorders tab: plan backorders (`GET /backorders?status=pending,retrying,fulfilling`) and backordered article
+   * orders (`GET /article-orders?status=backordered`) in one client-paged table (both capped at the API maximum of 100;
+   * pending backorders stay few). A retry queues a plan backorder (`retrying`); the retry job claims it (`fulfilling`).
+   */
+  readonly backordersSearch = signal('');
+  readonly backordersPage = signal(1);
+  readonly backordersPageSize = signal(25);
+  readonly articleBackorders = signal<ArticleOrder[]>([]);
+  readonly articleBackordersLoading = signal(false);
+  private articleBackordersSubscription: Subscription | null = null;
   private readonly subscriptionsService = inject(SubscriptionsService);
   private readonly backordersService = inject(BackordersService);
 
@@ -321,6 +426,14 @@ export class SubscriptionsComponent implements OnInit {
   readonly usageMetersLabel = $localize`:@@featureSubscriptions-usageMeters:Usage meters`;
   readonly resumeLabel = $localize`:@@featureSubscriptions-resumeButtonTitle:Resume subscription`;
   readonly retryBackorderLabel = $localize`:@@featureSubscriptions-retryButtonTitle:Retry backorder`;
+  readonly articleOrdersLabel = $localize`:@@featureShop-articleOrders:Article orders`;
+  readonly searchArticleOrdersLabel = $localize`:@@featureShop-searchArticleOrders:Search article orders`;
+  readonly orderLinesLabel = $localize`:@@featureShop-orderLines:Order lines`;
+  readonly orderArticlesLabel = $localize`:@@featureShop-orderArticlesButton:Order articles`;
+  readonly deliveryAddressLabel = $localize`:@@featureShop-deliveryAddress:Delivery address`;
+  readonly openArticleOrdersLabel = $localize`:@@featureShop-summaryOpenArticleOrders:Open article orders`;
+  readonly shipmentsInTransitLabel = $localize`:@@featureShipments-summaryInTransit:Shipments in transit`;
+  readonly activeSubscriptionsLabel = $localize`:@@featureSubscriptions-summaryActiveSubscriptions:Active subscriptions`;
 
   /** Subscriptions: State · Subscription · number · period · next billing · price; services + meters in the row detail. */
   readonly subscriptionColumns: FpcTableColumn<SubscriptionResponse>[] = [
@@ -424,7 +537,91 @@ export class SubscriptionsComponent implements OnInit {
     },
   ];
 
+  /** Article orders: State, order number, date, articles, total (net); lines and delivery address in the row detail. */
+  readonly articleOrderColumns: FpcTableColumn<ArticleOrder>[] = [
+    {
+      id: 'status',
+      label: $localize`:@@featureSubscriptions-colStatus:Status`,
+      type: 'state',
+      state: (order) => articleOrderState(order.status),
+    },
+    {
+      id: 'number',
+      label: $localize`:@@featureShop-colOrderNumber:Order number`,
+      value: (order) => order.orderNumber,
+      required: true,
+      priority: 1,
+    },
+    {
+      id: 'date',
+      label: $localize`:@@featureShop-colOrderDate:Date`,
+      value: (order) => this.formatDate(order.createdAt),
+      priority: 2,
+    },
+    {
+      id: 'articles',
+      label: $localize`:@@featureShop-colArticles:Articles`,
+      value: (order) => this.articleOrderArticlesText(order),
+      priority: 1,
+    },
+    {
+      id: 'total',
+      label: $localize`:@@featureShop-colTotalNet:Total (net)`,
+      value: (order) => formatBillingMoney(order.totalNet, order.currency),
+      align: 'end',
+      priority: 1,
+    },
+  ];
+
+  /** Backorders tab (plans and article orders): State, type, order, price. */
+  readonly combinedBackorderColumns: FpcTableColumn<CombinedBackorderRow>[] = [
+    {
+      id: 'status',
+      label: $localize`:@@featureSubscriptions-colStatus:Status`,
+      type: 'state',
+      state: (row) =>
+        row.kind === 'plan' ? backorderState(row.backorder.status) : articleOrderState(row.order.status),
+    },
+    {
+      id: 'type',
+      label: $localize`:@@featureShop-colType:Type`,
+      value: (row) =>
+        row.kind === 'plan'
+          ? $localize`:@@featureShop-backorderTypePlan:Plan`
+          : $localize`:@@featureShop-backorderTypeArticles:Articles`,
+      priority: 2,
+    },
+    {
+      id: 'order',
+      label: $localize`:@@featureSubscriptions-colOrder:Order`,
+      value: (row) =>
+        row.kind === 'plan'
+          ? this.backorderDisplayTitle(row.backorder, this.servicePlans())
+          : this.articleOrderArticlesText(row.order),
+      required: true,
+      priority: 1,
+    },
+    {
+      id: 'number',
+      label: $localize`:@@featureShop-colOrderNumber:Order number`,
+      value: (row) => (row.kind === 'article' ? row.order.orderNumber : ''),
+      priority: 3,
+    },
+    {
+      id: 'price',
+      label: $localize`:@@featureAdminSubscriptions-colPrice:Price`,
+      value: (row) =>
+        row.kind === 'plan'
+          ? this.formatBackorderPeriodPrice(row.backorder, this.servicePlans())
+          : formatBillingMoney(row.order.totalNet, row.order.currency),
+      align: 'end',
+      priority: 1,
+    },
+  ];
+  readonly combinedBackorderRowId = (row: CombinedBackorderRow): string => row.id;
+
   readonly expandedSubscriptionId = signal<string | null>(null);
+  readonly expandedArticleOrderId = signal<string | null>(null);
   readonly selectedSubscriptions = signal<readonly string[]>([]);
   readonly selectedBackorders = signal<readonly string[]>([]);
   readonly bulkResult = signal<DbBulkResult | null>(null);
@@ -465,7 +662,7 @@ export class SubscriptionsComponent implements OnInit {
             },
           ]
         : []),
-      ...(sub.status === 'active'
+      ...(sub.status === 'active' || sub.status === 'pending_confirmation'
         ? [{ id: 'cancel', label: DB_DL_CANCEL_SUBSCRIPTION, icon: 'x-circle', danger: true }]
         : []),
       dbCopyIdItem(),
@@ -481,6 +678,23 @@ export class SubscriptionsComponent implements OnInit {
     { id: 'withdraw-order', label: DB_DL_WITHDRAW, icon: 'box-arrow-left', danger: true, dividerBefore: true },
     dbCopyIdItem(),
   ];
+
+  readonly articleOrderMenu = (order: ArticleOrder): FpcMenuItem[] => [
+    ...(isArticleOrderCancellable(order.status, order.invoiceId)
+      ? [
+          {
+            id: 'cancel-order',
+            label: $localize`:@@featureShop-cancelOrder:Cancel order`,
+            icon: 'x-circle',
+            danger: true,
+          },
+        ]
+      : []),
+    dbCopyIdItem(),
+  ];
+
+  readonly combinedBackorderMenu = (row: CombinedBackorderRow): FpcMenuItem[] =>
+    row.kind === 'plan' ? this.backorderMenu() : this.articleOrderMenu(row.order);
   readonly subscriptionsCreating$ = this.subscriptionsFacade.getSubscriptionsCreating$();
   readonly subscriptionsCreating = toSignal(this.subscriptionsFacade.getSubscriptionsCreating$(), {
     initialValue: false,
@@ -507,7 +721,7 @@ export class SubscriptionsComponent implements OnInit {
   readonly subscriptionsTotal = computed(() =>
     dbPagerTotal(this.paging.search(), this.summarySubscriptionsTotal() > 0 ? this.summarySubscriptionsTotal() : null),
   );
-  readonly pageTitle = $localize`:@@featureSubscriptions-title:Plans & subscriptions`;
+  readonly pageTitle = $localize`:@@featureShop-ordersPageTitle:Orders`;
 
   advantageText(preview: PromotionValidationResponse): string {
     return getPromotionAdvantageText(preview);
@@ -539,6 +753,59 @@ export class SubscriptionsComponent implements OnInit {
   readonly backordersLoading$ = this.backordersFacade.getBackordersLoading$();
   readonly backordersError$ = this.backordersFacade.getBackordersError$();
 
+  readonly articleOrders = toSignal(this.shopFacade.orders$, { initialValue: [] as ArticleOrder[] });
+  readonly articleOrdersTotal = toSignal(this.shopFacade.ordersTotal$, { initialValue: 0 });
+  readonly articleOrdersLoading$ = this.shopFacade.ordersLoading$;
+  readonly articleOrdersError$ = this.shopFacade.ordersError$;
+  readonly articleOrdersCanceling$ = this.shopFacade.canceling$;
+  readonly articleOrdersSummary = toSignal(this.shopFacade.ordersSummary$, { initialValue: null });
+  readonly shipmentsSummary = toSignal(this.shipmentsFacade.summary$, { initialValue: null });
+  /** `GET /shipments/summary` failed: the card shows a dash instead of spinning. */
+  readonly shipmentsSummaryFailed = toSignal(this.shipmentsFacade.summaryFailed$, { initialValue: false });
+  readonly deliveryAddresses = toSignal(this.shopFacade.deliveryAddresses$, {
+    initialValue: [] as DeliveryAddress[],
+  });
+  readonly deliveryAddressesComplete = toSignal(this.shopFacade.deliveryAddressesComplete$, { initialValue: false });
+  readonly deliveryAddressesLoaded = toSignal(this.shopFacade.deliveryAddressesLoaded$, { initialValue: false });
+  readonly deliveryAddressesLoading = toSignal(this.shopFacade.deliveryAddressesLoading$, { initialValue: false });
+
+  readonly articleOrderModalOpen = signal(false);
+  readonly deliveryAddressesModalOpen = signal(false);
+  readonly cancelArticleOrderModalOpen = signal(false);
+  articleOrderToCancel: ArticleOrder | null = null;
+  /** The plan order wizard is swapped away while the delivery address manager is open on top of it. */
+  private readonly orderModalSwap: BillingModalSwapState = { suspended: false };
+
+  /** Backorders tab rows: plan backorders first, then backordered article orders; filtered by the search. */
+  readonly combinedBackorders = computed<CombinedBackorderRow[]>(() => {
+    const plans = this.servicePlans();
+    const query = this.backordersSearch().trim().toLowerCase();
+    const rows: CombinedBackorderRow[] = [
+      ...this.backorders().map((backorder) => ({ kind: 'plan' as const, id: backorder.id, backorder })),
+      ...this.articleBackorders().map((order) => ({ kind: 'article' as const, id: `order:${order.id}`, order })),
+    ];
+
+    if (!query) {
+      return rows;
+    }
+
+    return rows.filter((row) => {
+      const text =
+        row.kind === 'plan'
+          ? this.backorderDisplayTitle(row.backorder, plans)
+          : [row.order.orderNumber, ...row.order.lines.map((line) => `${line.name} ${line.articleNumber}`)].join(' ');
+
+      return text.toLowerCase().includes(query);
+    });
+  });
+  /** Selected plan backorders (article order rows carry an `order:` id prefix). */
+  readonly selectedPlanBackorderIds = computed(() =>
+    this.selectedBackorders().filter((id) => !id.startsWith('order:')),
+  );
+  readonly backordersTotalCount = computed(
+    () => this.summaryBackordersCount() + (this.articleOrdersSummary()?.backordered ?? 0),
+  );
+
   readonly customerProfile$ = this.customerProfileFacade.getCustomerProfile$();
   readonly customerProfileUpdating$ = this.customerProfileFacade.getCustomerProfileUpdating$();
   readonly customerProfileError$ = this.customerProfileFacade.getCustomerProfileError$();
@@ -557,19 +824,31 @@ export class SubscriptionsComponent implements OnInit {
     this.registerQueryParamModalOpeners();
     this.registerModalCloseWatchers();
 
-    // The Backorders tab loads its current page when shown (the hidden tab does not query).
+    // Each tab loads its list when shown (hidden tabs do not query). The paging effects load the initial tab's page;
+    // the Backorders tab has no paging effect and loads here.
     let firstPanel = true;
 
     effect(() => {
       const panel = this.mobilePanel();
+      const initial = firstPanel;
 
-      if (firstPanel) {
-        firstPanel = false;
+      firstPanel = false;
 
-        return;
-      }
+      untracked(() => {
+        if (panel === 'backorders') {
+          this.reloadBackorders();
+        } else if (!initial && panel === 'subscriptions') {
+          this.paging.reload();
+        } else if (!initial && panel === 'articles') {
+          this.articleOrdersPaging.reload();
+        }
+      });
+    });
 
-      if (panel === 'backorders') untracked(() => this.backordersPaging.reload());
+    // Delivery addresses arrive after the wizard opened (or change in the manager): keep a valid selection.
+    effect(() => {
+      this.deliveryAddresses();
+      untracked(() => this.ensureOrderDeliveryAddress());
     });
   }
 
@@ -649,6 +928,14 @@ export class SubscriptionsComponent implements OnInit {
   );
   orderAutoBackorder = false;
   orderAcceptLegal = false;
+  /** Delivery address of a plan that ships goods (the default address is preselected). */
+  orderDeliveryAddressId = '';
+  /** Goods of the selected plan (`requiresDeliveryAddress` plans only): presentation and stock status. */
+  readonly orderPlanArticles = signal<ShopPlanArticles | null>(null);
+  readonly orderPlanArticlesLoading = signal(false);
+  private orderPlanArticlesSubscription: Subscription | null = null;
+  /** The submitted plan waits for confirmation by an administrator (success message). */
+  orderSubmittedNeedsConfirmation = false;
   /** Canonical schema key for geography when customer may choose (region or location). */
   orderGeographyFieldKey: 'region' | 'location' | null = null;
   orderLocationOptions: string[] = [];
@@ -868,19 +1155,190 @@ export class SubscriptionsComponent implements OnInit {
     return getVatIdValidationStatusLabel(status);
   }
 
+  /** Routed tabs: `/orders/subscriptions`, `/orders/articles`, `/orders/backorders`, `/orders/shipments`. */
   onMobilePanelTabChange(tabId: string | null): void {
-    if (tabId === 'subscriptions' || tabId === 'backorders') {
-      this.mobilePanel.set(tabId);
+    const tab = ORDERS_TABS.find((entry) => entry === tabId);
+
+    if (!tab || tab === this.mobilePanel()) {
+      return;
     }
+
+    this.mobilePanel.set(tab);
+    void this.router.navigate(['/orders', tab]);
   }
 
   mobilePanelLabel(panel: CustomerPlansMobilePanel): string {
     switch (panel) {
       case 'subscriptions':
         return $localize`:@@featureSubscriptions-mobilePanelSubscriptions:Subscriptions`;
+      case 'articles':
+        return $localize`:@@featureShop-tabArticleOrders:Article orders`;
       case 'backorders':
         return $localize`:@@featureSubscriptions-mobilePanelBackorders:Backorders`;
+      case 'shipments':
+        return $localize`:@@featureShipments-tabShipments:Shipments`;
     }
+  }
+
+  /** Backorders tab: plan backorders and backordered article orders (both at the API maximum page size). */
+  reloadBackorders(): void {
+    if (untracked(this.mobilePanel) !== 'backorders') return;
+
+    this.backordersFacade.loadBackorders({
+      limit: 100,
+      offset: 0,
+      status: ['pending', 'retrying', 'fulfilling'],
+    });
+    this.loadArticleBackorders();
+  }
+
+  private loadArticleBackorders(): void {
+    this.articleBackordersSubscription?.unsubscribe();
+    this.articleBackordersLoading.set(true);
+    this.articleBackordersSubscription = this.shopService
+      .listArticleOrders({ status: 'backordered', limit: 100, offset: 0 })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (page) => {
+          this.articleBackorders.set(page.items ?? []);
+          this.articleBackordersLoading.set(false);
+        },
+        error: () => {
+          this.articleBackorders.set([]);
+          this.articleBackordersLoading.set(false);
+        },
+      });
+  }
+
+  /** "2 x Widget", or the first name and how many more articles the order has. */
+  articleOrderArticlesText(order: ArticleOrder): string {
+    const lines = order.lines ?? [];
+
+    if (lines.length === 0) {
+      return '-';
+    }
+
+    if (lines.length === 1) {
+      return `${formatInventoryQuantity(lines[0].quantity, lines[0].unit)} ${lines[0].name}`;
+    }
+
+    return $localize`:@@featureShop-articlesAndMore:${lines[0].name}:first: and ${lines.length - 1}:count: more`;
+  }
+
+  toggleArticleOrder(order: ArticleOrder): void {
+    this.expandedArticleOrderId.update((id) => (id === order.id ? null : order.id));
+  }
+
+  /** Line columns per order (cached: the row detail re-renders on every check; prices use the order currency). */
+  articleOrderLineColumns(order: ArticleOrder): FpcTableColumn<ArticleOrderLine>[] {
+    let columns = this.articleOrderLineColumnsCache.get(order);
+
+    if (!columns) {
+      columns = [
+        {
+          id: 'fulfillment',
+          label: $localize`:@@featureShop-colFulfillment:Fulfilment`,
+          type: 'state',
+          state: (line) => articleOrderLineState(line.fulfillmentStatus),
+        },
+        {
+          id: 'name',
+          label: $localize`:@@featureShop-colArticle:Article`,
+          value: (line) => line.name,
+          required: true,
+          priority: 1,
+        },
+        {
+          id: 'articleNumber',
+          label: $localize`:@@featureShop-colArticleNumber:Article number`,
+          value: (line) => line.articleNumber,
+          mono: true,
+          priority: 2,
+        },
+        {
+          id: 'quantity',
+          label: $localize`:@@featureShop-colQuantity:Quantity`,
+          value: (line) => formatInventoryQuantity(line.quantity, line.unit),
+          align: 'end',
+          priority: 1,
+        },
+        {
+          id: 'unitPrice',
+          label: $localize`:@@featureShop-colUnitPriceNet:Unit price (net)`,
+          value: (line) => formatBillingMoney(line.unitPriceNet, order.currency),
+          align: 'end',
+          priority: 2,
+        },
+        {
+          id: 'lineTotal',
+          label: $localize`:@@featureShop-colLineTotalNet:Line total (net)`,
+          value: (line) => formatBillingMoney(line.lineNet, order.currency),
+          align: 'end',
+          priority: 1,
+        },
+      ];
+      this.articleOrderLineColumnsCache.set(order, columns);
+    }
+
+    return columns;
+  }
+
+  private readonly articleOrderLineColumnsCache = new WeakMap<ArticleOrder, FpcTableColumn<ArticleOrderLine>[]>();
+
+  onArticleOrderAction(order: ArticleOrder, action: string): void {
+    if (action === 'cancel-order' && isArticleOrderCancellable(order.status, order.invoiceId))
+      this.openCancelArticleOrderConfirm(order);
+    else if (action === 'copy-id') fpcCopyText(order.id);
+  }
+
+  onCombinedBackorderAction(row: CombinedBackorderRow, action: string): void {
+    if (row.kind === 'plan') this.onBackorderAction(row.backorder, action);
+    else this.onArticleOrderAction(row.order, action);
+  }
+
+  openCancelArticleOrderConfirm(order: ArticleOrder): void {
+    this.articleOrderToCancel = order;
+    showBillingModal(this.cancelArticleOrderModalOpen);
+  }
+
+  confirmCancelArticleOrder(): void {
+    if (!this.articleOrderToCancel) return;
+
+    this.shopFacade.cancelOrder(this.articleOrderToCancel.id);
+  }
+
+  canOrderArticles(): boolean {
+    return this.isCustomerProfileComplete() && this.deliveryAddressesComplete();
+  }
+
+  openArticleOrderModal(): void {
+    if (!this.canOrderArticles()) return;
+
+    showBillingModal(this.articleOrderModalOpen);
+  }
+
+  /** After an article order: reload the current list (the summary reloads through the shop effects). */
+  onArticleOrderPlaced(): void {
+    if (this.mobilePanel() === 'articles') {
+      this.articleOrdersPaging.reload();
+    } else if (this.mobilePanel() === 'backorders') {
+      this.reloadBackorders();
+    }
+  }
+
+  /** Confirmation text of the cancel dialog: plans awaiting confirmation and one-time plans end at once. */
+  cancelSubscriptionMessage(): string {
+    const sub = this.subscriptionToCancel;
+
+    if (sub?.status === 'pending_confirmation') {
+      return $localize`:@@featureSubscriptions-cancelPendingConfirmation:This order has not been confirmed yet. Cancelling withdraws it immediately.`;
+    }
+
+    if (sub && this.isOncePlan(this.getSelectedPlan(this.servicePlans(), sub.planId))) {
+      return $localize`:@@featureSubscriptions-cancelOncePlan:This one-time plan ends immediately when cancelled. The one-time charge is not refunded.`;
+    }
+
+    return $localize`:@@featureSubscriptions-cancelSubscriptionConfirm:Are you sure you want to cancel this subscription? It will remain active until the end of the current period.`;
   }
 
   formatDate(value: string | null | undefined): string {
@@ -932,7 +1390,7 @@ export class SubscriptionsComponent implements OnInit {
 
   /** Bulk Retry: one `POST /backorders/:id/retry` per selected backorder. */
   async retrySelectedBackorders(): Promise<void> {
-    const ids = new Set(this.selectedBackorders());
+    const ids = new Set(this.selectedPlanBackorderIds());
     const targets = this.backorders().filter((bo) => ids.has(bo.id));
 
     if (targets.length === 0) return;
@@ -941,7 +1399,7 @@ export class SubscriptionsComponent implements OnInit {
 
     this.bulkResult.set(dbBulkSummary(result, (bo) => this.backorderDisplayTitle(bo, this.servicePlans())));
     this.selectedBackorders.set([]);
-    this.backordersPaging.reload();
+    this.reloadBackorders();
   }
 
   /** Columns per subscription (cached: the row detail re-renders on every check). */
@@ -1276,6 +1734,11 @@ export class SubscriptionsComponent implements OnInit {
     return this.formatEntryPeriodPrice(bo.periodTotalPrice, this.getSelectedPlan(plans, bo.planId), bo.currency);
   }
 
+  /** Summary row: "One time" for one-time plans, else the interval ("Monthly", "Every 3 months"). */
+  billingIntervalLabel(plan: ServicePlanResponse): string {
+    return getBillingIntervalLabel(plan.billingIntervalValue, plan.billingIntervalType);
+  }
+
   durationLabel(value: number, type: string): string {
     return getBillingIntervalDurationLabel(value, type);
   }
@@ -1316,6 +1779,9 @@ export class SubscriptionsComponent implements OnInit {
     this.serviceTypesFacade.loadServiceTypes();
     this.serviceTypesFacade.loadProviderDetails();
     this.customerProfileFacade.loadCustomerProfile();
+    this.shopFacade.loadDeliveryAddresses();
+    this.shopFacade.loadOrdersSummary();
+    this.shipmentsFacade.loadSummary();
 
     this.subscriptionsFacade
       .getSubscriptionsSummary$()
@@ -1373,6 +1839,7 @@ export class SubscriptionsComponent implements OnInit {
           plan: typeof params['plan'] === 'string' ? params['plan'].trim() || null : null,
           order: params['order'] === 'true',
           profile: params['profile'] === 'true',
+          deliveryAddresses: params['deliveryAddresses'] === 'true',
           autoBilling: typeof params['autoBilling'] === 'string' ? params['autoBilling'] : null,
         })),
         distinctUntilChanged(
@@ -1380,11 +1847,12 @@ export class SubscriptionsComponent implements OnInit {
             previous.plan === next.plan &&
             previous.order === next.order &&
             previous.profile === next.profile &&
+            previous.deliveryAddresses === next.deliveryAddresses &&
             previous.autoBilling === next.autoBilling,
         ),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(({ plan, order, profile, autoBilling }) => {
+      .subscribe(({ plan, order, profile, deliveryAddresses, autoBilling }) => {
         if (plan) {
           this.initialPlanIdFromQuery = plan;
         }
@@ -1410,6 +1878,11 @@ export class SubscriptionsComponent implements OnInit {
         if (profile) {
           this.openEditProfileModal();
           clearParams['profile'] = null;
+        }
+
+        if (deliveryAddresses) {
+          this.openDeliveryAddressesModal();
+          clearParams['deliveryAddresses'] = null;
         }
 
         if (Object.keys(clearParams).length > 0) {
@@ -1445,6 +1918,7 @@ export class SubscriptionsComponent implements OnInit {
             this.syncOrderServerTypeState();
             this.syncOrderProvisioningOptions();
             this.syncOrderAddons();
+            this.syncOrderPlanArticles();
             this.syncOrderPricingPreview();
 
             return;
@@ -1457,6 +1931,7 @@ export class SubscriptionsComponent implements OnInit {
         this.syncOrderServerTypeState();
         this.syncOrderProvisioningOptions();
         this.syncOrderAddons();
+        this.syncOrderPlanArticles();
         this.syncOrderPricingPreview();
       });
     showBillingModal(this.orderPlanModalOpen);
@@ -1470,7 +1945,149 @@ export class SubscriptionsComponent implements OnInit {
     this.syncOrderServerTypeState();
     this.syncOrderProvisioningOptions();
     this.syncOrderAddons();
+    this.syncOrderPlanArticles();
     this.syncOrderPricingPreview();
+  }
+
+  /** Plan ships goods: `GET /shop/plan-articles/{planId}` (included goods with stock status) and a delivery address. */
+  private syncOrderPlanArticles(): void {
+    this.orderPlanArticlesSubscription?.unsubscribe();
+    this.orderPlanArticlesSubscription = null;
+    this.orderPlanArticles.set(null);
+    this.orderPlanArticlesLoading.set(false);
+
+    const plan = this.getCurrentOrderPlan();
+
+    if (!plan?.requiresDeliveryAddress) {
+      return;
+    }
+
+    this.ensureOrderDeliveryAddress();
+    this.orderPlanArticlesLoading.set(true);
+    this.shopFacade.loadPlanArticles(plan.id);
+    this.orderPlanArticlesSubscription = combineLatest([
+      this.shopFacade.planArticles$(plan.id),
+      this.shopFacade.planArticlesLoading$(plan.id),
+    ])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(([planArticles, loading]) => {
+        this.orderPlanArticles.set(planArticles ?? null);
+        this.orderPlanArticlesLoading.set(loading);
+        this.cdr.markForCheck();
+      });
+  }
+
+  /** Keeps a valid delivery address selection: the default address (or the first) when nothing valid is chosen. */
+  private ensureOrderDeliveryAddress(): void {
+    const addresses = this.deliveryAddresses();
+
+    if (addresses.some((address) => address.id === this.orderDeliveryAddressId)) {
+      return;
+    }
+
+    this.orderDeliveryAddressId = (addresses.find((address) => address.isDefault) ?? addresses[0])?.id ?? '';
+  }
+
+  orderPlanRequiresDelivery(plan: ServicePlanResponse | null | undefined): boolean {
+    return plan?.requiresDeliveryAddress === true;
+  }
+
+  orderPlanNeedsConfirmation(plan: ServicePlanResponse | null | undefined): boolean {
+    return plan?.orderHandling === 'confirmation';
+  }
+
+  isOncePlan(plan: ServicePlanResponse | null | undefined): boolean {
+    return plan?.billingIntervalType === 'once';
+  }
+
+  /**
+   * A good of the plan cannot be delivered, not even as a backorder (also when it is short and the plan cannot be
+   * backordered: confirmation-first plans and plans without a service type): the order is blocked.
+   */
+  orderGoodsOutOfStock(): boolean {
+    const planArticles = this.orderPlanArticles();
+
+    return (
+      (!!planArticles &&
+        (planArticles.stockStatus === 'out_of_stock' ||
+          planArticles.articles.some((entry) => entry.article.stockStatus === 'out_of_stock'))) ||
+      (this.orderGoodsShort() && !this.orderGoodsBackorderable())
+    );
+  }
+
+  /** A good of the plan is short and the order may become a backorder. */
+  orderGoodsOnBackorder(): boolean {
+    return this.orderGoodsShort() && this.orderGoodsBackorderable();
+  }
+
+  /** A good of the plan is short (the articles allow backorders). */
+  private orderGoodsShort(): boolean {
+    const planArticles = this.orderPlanArticles();
+
+    return (
+      !!planArticles &&
+      (planArticles.stockStatus === 'backorder' ||
+        planArticles.articles.some((entry) => entry.article.stockStatus === 'backorder'))
+    );
+  }
+
+  /** Short goods are backordered only for instant plans with a service type (as the backend decides). */
+  private orderGoodsBackorderable(): boolean {
+    return this.orderSupportsBackorder() && !this.orderPlanNeedsConfirmation(this.getCurrentOrderPlan());
+  }
+
+  /** Backorders need a service type: billing-only plans provision nothing, so the option is hidden and not sent. */
+  orderSupportsBackorder(): boolean {
+    const plan = this.getCurrentOrderPlan();
+
+    return !!plan && !!plan.serviceTypeId?.trim() && !isNoneServiceTypeId(plan.serviceTypeId);
+  }
+
+  /** Plans that ship goods need loaded goods in stock (or backorder) and a saved delivery address. */
+  isOrderGoodsReady(): boolean {
+    const plan = this.getCurrentOrderPlan();
+
+    if (!plan?.requiresDeliveryAddress) {
+      return true;
+    }
+
+    if (this.orderPlanArticlesLoading() || this.orderGoodsOutOfStock()) {
+      return false;
+    }
+
+    return (
+      this.deliveryAddressesComplete() &&
+      this.deliveryAddresses().some((address) => address.id === this.orderDeliveryAddressId)
+    );
+  }
+
+  deliveryAddressOptionLabel(address: DeliveryAddress): string {
+    const title = address.label?.trim() || address.recipientName;
+    const place = [address.postalCode, address.city].filter((part) => part?.trim()).join(' ');
+
+    return place ? `${title} (${place})` : title;
+  }
+
+  selectedOrderDeliveryAddress(): DeliveryAddress | null {
+    return this.deliveryAddresses().find((address) => address.id === this.orderDeliveryAddressId) ?? null;
+  }
+
+  openDeliveryAddressesModal(): void {
+    showBillingModal(this.deliveryAddressesModalOpen);
+  }
+
+  /** From the plan order wizard: the wizard is swapped away and restored when the manager closes. */
+  openDeliveryAddressesFromOrder(): void {
+    swapToOverlayBillingModal({
+      underlyingOpen: this.orderPlanModalOpen,
+      overlayOpen: this.deliveryAddressesModalOpen,
+      swapState: this.orderModalSwap,
+    });
+  }
+
+  onDeliveryAddressesModalClosed(): void {
+    restoreUnderlyingBillingModal({ underlyingOpen: this.orderPlanModalOpen, swapState: this.orderModalSwap });
+    this.ensureOrderDeliveryAddress();
   }
 
   isOrderAddonSelected(addonId: string): boolean {
@@ -1834,6 +2451,11 @@ export class SubscriptionsComponent implements OnInit {
     this.orderPricingLoading = false;
     this.orderWizardStepIndex.set(0);
     this.orderOrderComplete.set(false);
+    this.orderSubmittedNeedsConfirmation = false;
+    this.orderPlanArticlesSubscription?.unsubscribe();
+    this.orderPlanArticlesSubscription = null;
+    this.orderPlanArticles.set(null);
+    this.orderPlanArticlesLoading.set(false);
   }
 
   formatOrderServerTypeSummary(): string {
@@ -1899,6 +2521,13 @@ export class SubscriptionsComponent implements OnInit {
     this.orderAddonConfigs = {};
 
     if (!planId) {
+      this.orderAddonsLoading = false;
+
+      return;
+    }
+
+    // One-time plans offer no add-ons (add-ons always recur; the API rejects them).
+    if (this.isOncePlan(this.getCurrentOrderPlan())) {
       this.orderAddonsLoading = false;
 
       return;
@@ -2529,7 +3158,8 @@ export class SubscriptionsComponent implements OnInit {
       !this.areOrderAddonConfigsReady() ||
       !this.isOrderProvisioningReady() ||
       !this.canSubmitOrderWithPromotion() ||
-      this.isOrderPriceUnavailable()
+      this.isOrderPriceUnavailable() ||
+      !this.isOrderGoodsReady()
     ) {
       return;
     }
@@ -2569,10 +3199,10 @@ export class SubscriptionsComponent implements OnInit {
         addonIds: mergeMandatoryOrderAddonIds(this.orderAddonIds, this.orderAddons),
         addonConfigs: this.buildOrderAddonConfigs(),
         requestedConfig,
-        autoBackorder: this.orderAutoBackorder,
+        autoBackorder: this.orderSupportsBackorder() && this.orderAutoBackorder,
       });
 
-      this.subscriptionsFacade.createSubscription(dto);
+      this.submitOrderDto(dto);
 
       return;
     }
@@ -2598,10 +3228,10 @@ export class SubscriptionsComponent implements OnInit {
         addonIds: mergeMandatoryOrderAddonIds(this.orderAddonIds, this.orderAddons),
         addonConfigs: this.buildOrderAddonConfigs(),
         requestedConfig,
-        autoBackorder: this.orderAutoBackorder,
+        autoBackorder: this.orderSupportsBackorder() && this.orderAutoBackorder,
       });
 
-      this.subscriptionsFacade.createSubscription(dto);
+      this.submitOrderDto(dto);
 
       return;
     }
@@ -2679,10 +3309,20 @@ export class SubscriptionsComponent implements OnInit {
       addonIds: mergeMandatoryOrderAddonIds(this.orderAddonIds, this.orderAddons),
       addonConfigs: this.buildOrderAddonConfigs(),
       requestedConfig,
-      autoBackorder: this.orderAutoBackorder,
+      autoBackorder: this.orderSupportsBackorder() && this.orderAutoBackorder,
     });
 
-    this.subscriptionsFacade.createSubscription(dto);
+    this.submitOrderDto(dto);
+  }
+
+  /** Adds the delivery address (plans that ship goods) and remembers whether the order waits for confirmation. */
+  private submitOrderDto(dto: CreateSubscriptionDto): void {
+    const plan = this.getCurrentOrderPlan();
+
+    this.orderSubmittedNeedsConfirmation = plan?.orderHandling === 'confirmation';
+    this.subscriptionsFacade.createSubscription(
+      plan?.requiresDeliveryAddress === true ? { ...dto, deliveryAddressId: this.orderDeliveryAddressId || null } : dto,
+    );
   }
 
   onOrderPromotionChange(): void {
@@ -3411,6 +4051,8 @@ export class SubscriptionsComponent implements OnInit {
       .pipe(
         pairwise(),
         filter(([wasOpen, isOpen]) => wasOpen && !isOpen),
+        // Swapped away for the delivery address manager: keep the wizard state.
+        filter(() => !this.orderModalSwap.suspended),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(() => this.onOrderPlanModalHidden());
@@ -3488,6 +4130,18 @@ export class SubscriptionsComponent implements OnInit {
       destroyRef: this.destroyRef,
       onSuccess: () => {
         this.backorderToCancel = null;
+      },
+    });
+    watchBillingMutationModalClose({
+      loading$: this.articleOrdersCanceling$,
+      error$: this.articleOrdersError$,
+      open: this.cancelArticleOrderModalOpen,
+      destroyRef: this.destroyRef,
+      onSuccess: () => {
+        this.articleOrderToCancel = null;
+
+        // A cancelled backorder leaves the Backorders tab (the Article orders tab updates the row in place).
+        if (this.mobilePanel() === 'backorders') this.loadArticleBackorders();
       },
     });
   }

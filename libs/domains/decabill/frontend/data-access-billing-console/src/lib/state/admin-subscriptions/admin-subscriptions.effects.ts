@@ -21,6 +21,12 @@ import {
   adminResumeSubscription,
   adminResumeSubscriptionFailure,
   adminResumeSubscriptionSuccess,
+  adminConfirmSubscription,
+  adminConfirmSubscriptionFailure,
+  adminConfirmSubscriptionSuccess,
+  adminDeclineSubscription,
+  adminDeclineSubscriptionFailure,
+  adminDeclineSubscriptionSuccess,
 } from './admin-subscriptions.actions';
 
 function normalizeError(error: unknown): string {
@@ -99,6 +105,34 @@ export const adminResumeSubscription$ = createEffect(
         service.resumeSubscription(id).pipe(
           map((subscription) => adminResumeSubscriptionSuccess({ subscription })),
           catchError((error) => of(adminResumeSubscriptionFailure({ error: normalizeError(error) }))),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+
+export const adminConfirmSubscription$ = createEffect(
+  (actions$ = inject(Actions), service = inject(AdminBillingService)) =>
+    actions$.pipe(
+      ofType(adminConfirmSubscription),
+      switchMap(({ id }) =>
+        service.confirmSubscription(id).pipe(
+          map((subscription) => adminConfirmSubscriptionSuccess({ subscription })),
+          catchError((error) => of(adminConfirmSubscriptionFailure({ error: normalizeError(error) }))),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+
+export const adminDeclineSubscription$ = createEffect(
+  (actions$ = inject(Actions), service = inject(AdminBillingService)) =>
+    actions$.pipe(
+      ofType(adminDeclineSubscription),
+      switchMap(({ id, note }) =>
+        service.declineSubscription(id, note).pipe(
+          map((subscription) => adminDeclineSubscriptionSuccess({ subscription })),
+          catchError((error) => of(adminDeclineSubscriptionFailure({ error: normalizeError(error) }))),
         ),
       ),
     ),

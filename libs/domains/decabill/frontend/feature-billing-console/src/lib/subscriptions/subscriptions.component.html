@@ -8,8 +8,11 @@
     @if (backordersError$ | async; as err) {
       <fpc-alert [flush]="true" variant="danger" [message]="err" />
     }
+    @if (articleOrdersError$ | async; as err) {
+      <fpc-alert [flush]="true" variant="danger" [message]="err" />
+    }
 
-    <fpc-summary-bar [columns]="4">
+    <fpc-summary-bar [columns]="7">
       <fpc-summary-card icon="stack" [label]="summaryTotalLabel">
         <span fpcSummaryCardValue>
           @if ((subscriptionsSummaryLoading$ | async) && summarySubscriptionsTotal() === 0) {
@@ -19,12 +22,32 @@
           }
         </span>
       </fpc-summary-card>
-      <fpc-summary-card icon="check2-circle" [label]="summaryActiveLabel">
+      <fpc-summary-card icon="check2-circle" [label]="activeSubscriptionsLabel">
         <span fpcSummaryCardValue>
           @if ((subscriptionsSummaryLoading$ | async) && summaryActiveCount() === 0) {
             <fpc-spinner size="sm" />
           } @else {
             {{ summaryActiveCount() }}
+          }
+        </span>
+      </fpc-summary-card>
+      <fpc-summary-card icon="bag" [label]="openArticleOrdersLabel">
+        <span fpcSummaryCardValue>
+          @if (articleOrdersSummary(); as ordersSummary) {
+            {{ ordersSummary.open }}
+          } @else {
+            <fpc-spinner size="sm" />
+          }
+        </span>
+      </fpc-summary-card>
+      <fpc-summary-card icon="truck" [label]="shipmentsInTransitLabel">
+        <span fpcSummaryCardValue>
+          @if (shipmentsSummary(); as shipments) {
+            {{ shipments.shipped }}
+          } @else if (shipmentsSummaryFailed()) {
+            <span data-testid="shipments-summary-failed">—</span>
+          } @else {
+            <fpc-spinner size="sm" />
           }
         </span>
       </fpc-summary-card>
@@ -44,21 +67,42 @@
           <i class="bi bi-pencil" aria-hidden="true"></i>
         </fpc-button>
       </fpc-summary-card>
+      <fpc-summary-card icon="truck" [label]="deliveryAddressLabel" data-testid="orders-delivery-address-card">
+        <span fpcSummaryCardValue>
+          @if (!deliveryAddressesLoaded() && deliveryAddressesLoading()) {
+            <fpc-spinner size="sm" />
+          } @else {
+            {{ profileCompleteLabel(deliveryAddressesComplete()) }}
+          }
+        </span>
+        <fpc-button
+          variant="outline-secondary"
+          iconOnly
+          fpcSummaryCardActions
+          (clicked)="openDeliveryAddressesModal()"
+          title="Edit delivery addresses"
+          i18n-title="@@featureShop-editDeliveryAddressesButtonTitle"
+        >
+          <i class="bi bi-pencil" aria-hidden="true"></i>
+        </fpc-button>
+      </fpc-summary-card>
       <fpc-summary-card icon="box-seam" [label]="backordersLabel">
         <span fpcSummaryCardValue>
           @if ((subscriptionsSummaryLoading$ | async) && summaryBackordersCount() === 0) {
             <fpc-spinner size="sm" />
           } @else {
-            {{ summaryBackordersCount() }}
+            {{ backordersTotalCount() }}
           }
         </span>
       </fpc-summary-card>
     </fpc-summary-bar>
 
-    <!-- Summary first: it is the same for both tabs (user, 2026-10-29). -->
+    <!-- Summary first: it is the same for all tabs (user, 2026-10-29). Tabs are routes (/orders/<tab>). -->
     <fpc-tab-group class="flex-shrink-0" [activeId]="mobilePanel()" (activeIdChange)="onMobilePanelTabChange($event)">
       <fpc-tab id="subscriptions" [label]="mobilePanelLabel('subscriptions')" />
+      <fpc-tab id="articles" [label]="mobilePanelLabel('articles')" />
       <fpc-tab id="backorders" [label]="mobilePanelLabel('backorders')" />
+      <fpc-tab id="shipments" [label]="mobilePanelLabel('shipments')" />
     </fpc-tab-group>
 
     @if ((isCustomerProfileComplete$ | async) !== true) {
@@ -68,6 +112,21 @@
           and country.
         </span></fpc-alert
       >
+    }
+    @if (mobilePanel() === 'articles' && deliveryAddressesLoaded() && !deliveryAddressesComplete()) {
+      <fpc-alert [flush]="true" variant="warning" data-testid="orders-delivery-address-hint">
+        <span i18n="@@featureShop-deliveryAddressRequired"
+          >A default delivery address is required to order articles and plans that ship goods.</span
+        >
+        <fpc-button
+          fpcAlertActions
+          variant="warning"
+          (clicked)="openDeliveryAddressesModal()"
+          i18n="@@featureShop-addDeliveryAddressAction"
+        >
+          Add delivery address
+        </fpc-button>
+      </fpc-alert>
     }
 
     @if (bulkResult(); as result) {
@@ -80,7 +139,7 @@
         data-testid="subscriptions-bulk-result"
       />
     }
-    <!-- Tabs instead of two stacked lanes: Subscriptions (server paging) | Backorders. -->
+    <!-- Routed tabs: Subscriptions | Article orders (both server paging) | Backorders (plans and articles) | Shipments. -->
     @switch (mobilePanel()) {
       @case ('subscriptions') {
         <fpc-data-table
@@ -167,32 +226,117 @@
           </ng-template>
         </fpc-data-table>
       }
+      @case ('articles') {
+        <fpc-data-table
+          class="flex-grow-1 min-h-0"
+          [ariaLabel]="articleOrdersLabel"
+          [columns]="articleOrderColumns"
+          [rows]="articleOrders()"
+          paging="server"
+          [total]="articleOrdersTotal()"
+          [(page)]="articleOrdersPaging.page"
+          [(pageSize)]="articleOrdersPaging.pageSize"
+          persistKey="decabill-article-orders"
+          [(query)]="articleOrdersPaging.search"
+          [searchPlaceholder]="searchArticleOrdersLabel"
+          [loading]="!!(articleOrdersLoading$ | async)"
+          refreshable
+          (refresh)="articleOrdersPaging.reload()"
+          [rowMenu]="articleOrderMenu"
+          (rowAction)="onArticleOrderAction($event.row, $event.item.id)"
+          [expandedRowId]="expandedArticleOrderId()"
+          (rowActivate)="toggleArticleOrder($event)"
+          emptyIcon="bag"
+          data-testid="article-orders-list"
+        >
+          <fpc-button
+            fpcDataTableToolbar
+            variant="primary"
+            iconOnly
+            (clicked)="openArticleOrderModal()"
+            [disabled]="!canOrderArticles()"
+            [title]="orderArticlesLabel"
+            [ariaLabel]="orderArticlesLabel"
+            data-testid="article-orders-order"
+          >
+            <i class="bi bi-cart" aria-hidden="true"></i>
+          </fpc-button>
+          <span fpcDataTableEmpty>
+            <fpc-empty-state
+              size="sm"
+              icon="bag"
+              message="No article orders yet"
+              i18n-message="@@featureShop-noOrders"
+            />
+          </span>
+          <ng-template fpcTableRowDetail let-row>
+            <div class="d-flex flex-column gap-3 py-2">
+              <fpc-data-table
+                nested
+                [ariaLabel]="orderLinesLabel"
+                [columns]="articleOrderLineColumns(row)"
+                [rows]="row.lines"
+                [searchable]="false"
+                data-testid="article-order-lines"
+              />
+              <div class="row g-3 small">
+                <div class="col-md-6">
+                  <div class="fw-semibold mb-1" i18n="@@featureShop-deliveryAddress">Delivery address</div>
+                  <address class="text-body-secondary mb-0">
+                    <framework-delivery-address-lines [address]="row.deliveryAddress" />
+                  </address>
+                </div>
+                <div class="col-md-6 d-flex flex-column gap-2">
+                  @if (row.customerNote) {
+                    <div>
+                      <div class="fw-semibold mb-1" i18n="@@featureShop-customerNoteTitle">Your note</div>
+                      <div class="text-body-secondary subscriptions__pre-wrap">{{ row.customerNote }}</div>
+                    </div>
+                  }
+                  @if (row.backorderReason) {
+                    <div>
+                      <div class="fw-semibold mb-1" i18n="@@featureShop-backorderReason">Backorder reason</div>
+                      <div class="text-body-secondary subscriptions__pre-wrap">{{ row.backorderReason }}</div>
+                    </div>
+                  }
+                  @if (row.decisionNote) {
+                    <div>
+                      <div class="fw-semibold mb-1" i18n="@@featureShop-decisionNote">Note from the provider</div>
+                      <div class="text-body-secondary subscriptions__pre-wrap">{{ row.decisionNote }}</div>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          </ng-template>
+        </fpc-data-table>
+      }
       @case ('backorders') {
         <fpc-data-table
           class="flex-grow-1 min-h-0"
           [ariaLabel]="backordersLabel"
-          [columns]="backorderColumns"
-          [rows]="backorders()"
-          paging="server"
-          [hasNext]="backordersHasMore()"
-          [(page)]="backordersPaging.page"
-          [(pageSize)]="backordersPaging.pageSize"
+          [columns]="combinedBackorderColumns"
+          [rows]="combinedBackorders()"
+          [rowId]="combinedBackorderRowId"
+          paging="client"
+          [(page)]="backordersPage"
+          [(pageSize)]="backordersPageSize"
           persistKey="decabill-backorders"
-          [(query)]="backordersPaging.search"
+          [(query)]="backordersSearch"
           [searchPlaceholder]="searchBackordersLabel"
-          [loading]="!!(backordersLoading$ | async)"
+          [loading]="!!(backordersLoading$ | async) || articleBackordersLoading()"
           refreshable
-          (refresh)="backordersPaging.reload()"
+          (refresh)="reloadBackorders()"
           selectable
           [(selected)]="selectedBackorders"
-          [rowMenu]="backorderMenu"
-          (rowAction)="onBackorderAction($event.row, $event.item.id)"
+          [rowMenu]="combinedBackorderMenu"
+          (rowAction)="onCombinedBackorderAction($event.row, $event.item.id)"
           data-testid="backorders-list"
         >
           <fpc-button
             fpcDataTableBatch
             variant="dark"
-            [disabled]="selectedBackorders().length === 0"
+            [disabled]="selectedPlanBackorderIds().length === 0"
             (clicked)="retrySelectedBackorders()"
             data-testid="backorders-bulk-retry"
             iconOnly
@@ -211,9 +355,30 @@
           </span>
         </fpc-data-table>
       }
+      @case ('shipments') {
+        <framework-customer-shipments-tab class="flex-grow-1 min-h-0" />
+      }
     }
   </fpc-section-container>
 </div>
+
+<framework-article-order-modal [(open)]="articleOrderModalOpen" (orderPlaced)="onArticleOrderPlaced()" />
+
+<framework-delivery-addresses-modal [(open)]="deliveryAddressesModalOpen" (closed)="onDeliveryAddressesModalClosed()" />
+
+<!-- Cancel article order confirm -->
+<fpc-confirm-dialog
+  [(open)]="cancelArticleOrderModalOpen"
+  i18n-title="@@featureShop-cancelOrderTitle"
+  title="Cancel order?"
+  i18n-message="@@featureShop-cancelOrderConfirm"
+  message="Are you sure you want to cancel this order? Reserved articles are released."
+  i18n-confirmLabel="@@featureShop-cancelOrder"
+  confirmLabel="Cancel order"
+  [danger]="true"
+  [busy]="(articleOrdersCanceling$ | async) === true"
+  (confirmed)="confirmCancelArticleOrder()"
+/>
 
 <!-- Order plan modal -->
 <fpc-modal
@@ -230,10 +395,16 @@
       <div class="order-wizard__confirmation-content text-center py-4">
         <i class="bi bi-check-circle-fill text-primary order-wizard__confirmation-icon" aria-hidden="true"></i>
         <h6 class="mt-3 mb-2" i18n="@@featureSubscriptions-orderConfirmationTitle">Order placed successfully</h6>
-        <p class="text-body-secondary small mb-0" i18n="@@featureSubscriptions-orderConfirmationMessage">
-          Your subscription is being provisioned. You can close this dialog and track progress in your subscriptions
-          list.
-        </p>
+        @if (orderSubmittedNeedsConfirmation) {
+          <p class="text-body-secondary small mb-0" i18n="@@featureShop-planOrderAwaitsConfirmation">
+            The order awaits confirmation by the provider. The subscription starts once it is confirmed.
+          </p>
+        } @else {
+          <p class="text-body-secondary small mb-0" i18n="@@featureSubscriptions-orderConfirmationMessage">
+            Your subscription is being provisioned. You can close this dialog and track progress in your subscriptions
+            list.
+          </p>
+        }
       </div>
     </div>
   } @else {
@@ -376,6 +547,53 @@
                         <div class="subscriptions__pre-wrap mt-3 text-body-secondary small p-3 bg-body border rounded">
                           {{ selectedPlan!.description }}
                         </div>
+                      }
+                      @if (orderPlanRequiresDelivery(selectedPlan)) {
+                        <div
+                          class="mt-3 border rounded bg-body p-3 d-flex flex-column gap-3"
+                          data-testid="order-plan-goods"
+                        >
+                          <div>
+                            <div class="fw-semibold mb-1" i18n="@@featureShop-includedGoods">Included goods</div>
+                            <p class="small text-body-secondary mb-0" i18n="@@featureShop-includedGoodsHint">
+                              This plan ships goods to your delivery address.
+                            </p>
+                          </div>
+                          @if (orderPlanArticlesLoading() && !orderPlanArticles()) {
+                            <div class="d-flex justify-content-center py-2"><fpc-spinner size="sm" /></div>
+                          } @else if (orderPlanArticles(); as planArticles) {
+                            @for (entry of planArticles.articles; track entry.article.id) {
+                              <div class="border rounded p-3">
+                                <framework-shop-article-info
+                                  [article]="entry.article"
+                                  [quantity]="entry.quantity"
+                                  [mode]="entry.mode"
+                                />
+                              </div>
+                            }
+                          }
+                          @if (orderGoodsOutOfStock()) {
+                            <fpc-alert class="mb-0" variant="danger">
+                              <span i18n="@@featureShop-planGoodsOutOfStock"
+                                >Goods of this plan are out of stock. The plan cannot be ordered right now.</span
+                              >
+                            </fpc-alert>
+                          } @else if (orderGoodsOnBackorder()) {
+                            <fpc-alert class="mb-0" variant="info">
+                              <span i18n="@@featureShop-planGoodsBackorder"
+                                >Goods of this plan are not in stock. With "Backorder if unavailable" the order becomes
+                                a backorder and starts as soon as stock is available.</span
+                              >
+                            </fpc-alert>
+                          }
+                        </div>
+                      }
+                      @if (orderPlanNeedsConfirmation(selectedPlan)) {
+                        <fpc-alert class="mt-3 mb-0" variant="info">
+                          <span i18n="@@featureShop-planNeedsConfirmation"
+                            >The provider confirms this order before it starts. Nothing is billed until then.</span
+                          >
+                        </fpc-alert>
                       }
                       @if (selectedPlan?.meters?.length) {
                         <div class="mt-3 border rounded bg-body p-3">
@@ -1205,6 +1423,10 @@
                             <dt class="text-body-secondary" i18n="@@featureSubscriptions-selectPlan">Plan</dt>
                             <dd class="mb-0 text-end fw-medium">{{ plan.name }}</dd>
                           </div>
+                          <div class="d-flex justify-content-between gap-3 border-bottom pb-2 mb-2">
+                            <dt class="text-body-secondary" i18n="@@featureShop-orderSummaryBilling">Billing</dt>
+                            <dd class="mb-0 text-end">{{ billingIntervalLabel(plan) }}</dd>
+                          </div>
                           @if (orderHasProviderSelection()) {
                             <div class="d-flex justify-content-between gap-3 border-bottom pb-2 mb-2">
                               <dt class="text-body-secondary" i18n="@@featureSubscriptions-orderProvider">Provider</dt>
@@ -1436,16 +1658,97 @@
                             }
                           </div>
                         }
+                        @if (orderPlanRequiresDelivery(plan)) {
+                          <div
+                            class="p-3 bg-body border rounded mb-3 d-flex flex-column gap-3"
+                            data-testid="order-delivery-address"
+                          >
+                            <fpc-form-field
+                              forId="orderDeliveryAddressId"
+                              i18n-label="@@featureShop-deliveryAddress"
+                              label="Delivery address"
+                              required
+                            >
+                              <div class="d-flex gap-2">
+                                <fpc-form-control
+                                  class="flex-grow-1"
+                                  controlType="select"
+                                  controlId="orderDeliveryAddressId"
+                                  name="orderDeliveryAddressId"
+                                  [(ngModel)]="orderDeliveryAddressId"
+                                  [disabled]="
+                                    (subscriptionsCreating$ | async) === true || deliveryAddresses().length === 0
+                                  "
+                                >
+                                  @if (deliveryAddresses().length === 0) {
+                                    <option value="" i18n="@@featureShop-noDeliveryAddressOption">
+                                      No delivery address saved
+                                    </option>
+                                  }
+                                  @for (address of deliveryAddresses(); track address.id) {
+                                    <option [value]="address.id">{{ deliveryAddressOptionLabel(address) }}</option>
+                                  }
+                                </fpc-form-control>
+                                <fpc-button
+                                  variant="outline-secondary"
+                                  iconOnly
+                                  [disabled]="(subscriptionsCreating$ | async) === true"
+                                  (clicked)="openDeliveryAddressesFromOrder()"
+                                  title="Manage delivery addresses"
+                                  i18n-title="@@featureShop-manageDeliveryAddresses"
+                                  ariaLabel="Manage delivery addresses"
+                                  i18n-ariaLabel="@@featureShop-manageDeliveryAddresses"
+                                >
+                                  <i class="bi bi-pencil" aria-hidden="true"></i>
+                                </fpc-button>
+                              </div>
+                            </fpc-form-field>
+                            @if (selectedOrderDeliveryAddress(); as address) {
+                              <address class="small text-body-secondary mb-0">
+                                <framework-delivery-address-lines [address]="address" />
+                              </address>
+                            }
+                            @if (!deliveryAddressesComplete()) {
+                              <fpc-alert class="mb-0" variant="warning">
+                                <span i18n="@@featureShop-deliveryAddressRequired"
+                                  >A default delivery address is required to order articles and plans that ship
+                                  goods.</span
+                                >
+                              </fpc-alert>
+                            }
+                            @if (orderGoodsOutOfStock()) {
+                              <fpc-alert class="mb-0" variant="danger">
+                                <span i18n="@@featureShop-planGoodsOutOfStock"
+                                  >Goods of this plan are out of stock. The plan cannot be ordered right now.</span
+                                >
+                              </fpc-alert>
+                            }
+                          </div>
+                        }
+                        @if (orderPlanNeedsConfirmation(plan)) {
+                          <fpc-alert class="mb-3" variant="info">
+                            <span i18n="@@featureShop-planNeedsConfirmation"
+                              >The provider confirms this order before it starts. Nothing is billed until then.</span
+                            >
+                          </fpc-alert>
+                        }
+                        @if (orderSupportsBackorder()) {
+                          <fpc-form-check
+                            checkId="orderAutoBackorder"
+                            name="autoBackorder"
+                            [(ngModel)]="orderAutoBackorder"
+                            [disabled]="(subscriptionsCreating$ | async) === true"
+                            i18n-label="@@featureSubscriptions-autoBackorder"
+                            label="Backorder if unavailable"
+                          />
+                          @if (orderGoodsOnBackorder() && !orderGoodsOutOfStock()) {
+                            <div class="form-text" i18n="@@featureShop-planGoodsBackorderShort">
+                              Goods of this plan are not in stock: with this option the order becomes a backorder.
+                            </div>
+                          }
+                        }
                         <fpc-form-check
-                          checkId="orderAutoBackorder"
-                          name="autoBackorder"
-                          [(ngModel)]="orderAutoBackorder"
-                          [disabled]="(subscriptionsCreating$ | async) === true"
-                          i18n-label="@@featureSubscriptions-autoBackorder"
-                          label="Backorder if unavailable"
-                        />
-                        <fpc-form-check
-                          class="mt-3"
+                          [class.mt-3]="orderSupportsBackorder()"
                           checkId="orderAcceptLegal"
                           name="acceptLegal"
                           [(ngModel)]="orderAcceptLegal"
@@ -1478,7 +1781,7 @@
                               >Complete your billing profile to place an order.</span
                             >
                             <a
-                              routerLink="/subscriptions"
+                              routerLink="/orders/subscriptions"
                               [queryParams]="{ profile: 'true' }"
                               class="alert-link ms-1"
                               i18n="@@featureSubscriptions-completeBillingDetails"
@@ -1515,14 +1818,16 @@
                           durationLabel(selectedPlan.billingIntervalValue, selectedPlan.billingIntervalType)
                         }}</strong>
                       </div>
-                      <div class="text-body-secondary small mt-2">
-                        <span i18n="@@featureSubscriptions-minCommitment">Min. commitment</span>
-                        <strong class="ms-2">{{ durationLabel(selectedPlan.minCommitmentDays, 'day') }}</strong>
-                      </div>
-                      <div class="text-body-secondary small mt-2">
-                        <span i18n="@@featureSubscriptions-noticeDays">Notice period</span>
-                        <strong class="ms-2">{{ durationLabel(selectedPlan.noticeDays, 'day') }}</strong>
-                      </div>
+                      @if (!isOncePlan(selectedPlan)) {
+                        <div class="text-body-secondary small mt-2">
+                          <span i18n="@@featureSubscriptions-minCommitment">Min. commitment</span>
+                          <strong class="ms-2">{{ durationLabel(selectedPlan.minCommitmentDays, 'day') }}</strong>
+                        </div>
+                        <div class="text-body-secondary small mt-2">
+                          <span i18n="@@featureSubscriptions-noticeDays">Notice period</span>
+                          <strong class="ms-2">{{ durationLabel(selectedPlan.noticeDays, 'day') }}</strong>
+                        </div>
+                      }
                     </div>
                   </div>
                 }
@@ -1600,8 +1905,9 @@
                 orderForm.invalid ||
                 subscriptionsCreating() ||
                 isOrderPriceUnavailable() ||
+                !isOrderGoodsReady() ||
                 (isCustomerProfileComplete$ | async) !== true ||
-                (orderPromotionCode().trim() && !orderPromotionCanProceed())
+                (orderPromotionCode().trim() !== '' && !orderPromotionCanProceed())
               "
               class="d-inline-flex align-items-center gap-2"
             >
@@ -2081,8 +2387,7 @@
   [(open)]="cancelSubscriptionModalOpen"
   i18n-title="@@featureSubscriptions-cancelSubscriptionTitle"
   title="Cancel subscription?"
-  i18n-message="@@featureSubscriptions-cancelSubscriptionConfirm"
-  message="Are you sure you want to cancel this subscription? It will remain active until the end of the current period."
+  [message]="cancelSubscriptionMessage()"
   i18n-confirmLabel="@@featureSubscriptions-cancel"
   confirmLabel="Cancel subscription"
   [busy]="(subscriptionsCanceling$ | async) === true"

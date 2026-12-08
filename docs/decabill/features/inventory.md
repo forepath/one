@@ -19,21 +19,29 @@ An article can be placed in any number of compartments (also across warehouses),
 
 ### Article fields
 
-| Field                                         | Notes                                                                                        |
-| --------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `articleNumber`                               | `ART-{nnnnnn}`, allocated like customer numbers; the internal identifier, shown as Code 128  |
-| `name`, `description`                         |                                                                                              |
-| `ean`                                         | GTIN-8, UPC-A, EAN-13 or GTIN-14 with valid check digit, unique per tenant; shown as barcode |
-| `unit`                                        | `piece`, `pack`, `box`, `pallet`, `set`, `kg`, `g`, `l`, `ml`, `m`, `m2`, `m3`               |
-| `purchasePriceNet`, `salesPriceNet`           | Optional; the sales price is prefilled on offer / invoice article positions                  |
-| `currency`, `taxCategory`                     | `standard` or `reduced`; prefilled on positions                                              |
-| `manufacturer`, `manufacturerPartNumber`      |                                                                                              |
-| `supplierId`, `supplierArticleNumber`         | Supplier profile of the tenant                                                               |
-| `reorderPoint`, `reorderQuantity`             | Total stock at or below the reorder point is _low stock_ (`article.low_stock` webhook)       |
-| `weightKg`, `lengthCm`, `widthCm`, `heightCm` |                                                                                              |
-| `hsCode`, `countryOfOrigin`                   | Customs tariff number and ISO country                                                        |
-| `isActive`                                    | Inactive articles cannot be put away; stock can still leave                                  |
-| `serialTracking`                              | Every unit carries a serial number (see below); switchable only without stock and loans      |
+| Field                                         | Notes                                                                                                          |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `articleNumber`                               | `ART-{nnnnnn}`, allocated like customer numbers; the internal identifier, shown as Code 128                    |
+| `name`, `description`                         |                                                                                                                |
+| `ean`                                         | GTIN-8, UPC-A, EAN-13 or GTIN-14 with valid check digit, unique per tenant; shown as barcode                   |
+| `unit`                                        | `piece`, `pack`, `box`, `pallet`, `set`, `kg`, `g`, `l`, `ml`, `m`, `m2`, `m3`                                 |
+| `purchasePriceNet`, `salesPriceNet`           | Optional; the sales price is prefilled on offer / invoice article positions                                    |
+| `currency`, `taxCategory`                     | `standard` or `reduced`; prefilled on positions                                                                |
+| `manufacturer`, `manufacturerPartNumber`      |                                                                                                                |
+| `supplierId`, `supplierArticleNumber`         | Supplier profile of the tenant                                                                                 |
+| `reorderPoint`, `reorderQuantity`             | Total stock at or below the reorder point is _low stock_ (`article.low_stock` webhook)                         |
+| `weightKg`, `lengthCm`, `widthCm`, `heightCm` |                                                                                                                |
+| `hsCode`, `countryOfOrigin`                   | Customs tariff number and ISO country                                                                          |
+| `isActive`                                    | Inactive articles cannot be put away; stock can still leave                                                    |
+| `serialTracking`                              | Every unit carries a serial number (see below); switchable only without stock and loans                        |
+| `minimumStock`, `allowBackorders`             | Stop-selling level and backorder switch of shop orders and plans (see [Shop and orders](./shop-and-orders.md)) |
+| `shopEnabled`, `shopTitle`, `shopDescription` | Shop presentation; shop articles need a sales price                                                            |
+| `shopHighlights`, `shopSpecifications`        | Icon + text lines (max 12) and label / value rows (max 40) shown in the shop                                   |
+| `shopMaxQuantityPerOrder`, `orderHandling`    | Upper bound of one order line; `instant` or `confirmation` (an admin confirms shop orders)                     |
+
+Shop pictures (`billing_inventory_article_images`, at most 12 JPEG / PNG / WebP pictures of up to 5 MB, type detected from the content) are stored in the signed file registry under `inventory/images`. The first picture is the cover. Customers can only read pictures of active shop articles and of articles of active plans.
+
+**Reserved and available stock.** Pending withdrawal / lending requests, lines of article orders that wait for confirmation and the articles of subscriptions that wait for confirmation reserve stock. Articles report `reservedQuantity` and `availableQuantity` (on hand minus reserved).
 
 Articles with stock, movements or requests cannot be deleted (documents reference them); deactivate them instead. Warehouses and compartments can be deleted once they hold no stock; existing documents keep their location snapshot.
 
@@ -96,16 +104,20 @@ Requests are created by actions outside the inventory and never move stock by th
 | Offer        | An offer with `article` lines is accepted (lines are billed like standard lines) | `offer-line:{lineId}`                                           |
 | Invoice      | An invoice with article positions (`inventoryArticleId`) is issued               | `invoice-line:{lineId}`                                         |
 | Subscription | A subscription period invoice is issued and the plan lists per-period articles   | `subscription-invoice:{invoiceId}:{subscriptionId}:{articleId}` |
+| Subscription | A subscription becomes active and the plan lists `once` / `lending` articles     | `subscription-activation:{subscriptionId}:{articleId}:{mode}`   |
+| Order        | A shop article order is confirmed (one request per line, with delivery address)  | `order-line:{lineId}`                                           |
 
-Admins decide on **Inventory → Requests**: _Accept_ picks the source compartments (suggestions: compartments holding the article, most stock first, plus search) whose quantities must add up to the request (serial-tracked articles name the units per compartment); each compartment becomes one withdrawal document with reason `fulfillment`, all in one transaction. _Reject_ records a reason and moves nothing. A request can be decided only once (row lock).
+Requests have a `kind`: `withdrawal`, or `lending` for plan articles in `lending` mode. Requests of subscriptions and orders carry the delivery address snapshot. When the subscription ends or the order is cancelled before a decision, pending requests become `cancelled` (reservation released).
 
-Article positions are available in the offer editor (line type _Article_), the manual invoice editor and the project bill-time extra lines (position type _Article_), and as _Articles per billing period_ on service plans. Picking an article prefills the unit price from its net sales price (only when one is set), an empty description with the article name, and the VAT category.
+Admins decide on **Inventory → Requests**: _Accept_ picks the source compartments (suggestions: compartments holding the article, most stock first, plus search) whose quantities must add up to the request (serial-tracked articles name the units per compartment); each compartment becomes one withdrawal document with reason `fulfillment`, all in one transaction. Accepting a _lending_ request opens one lending per compartment to the requesting customer (optional `dueDate`), linked to the subscription; when the subscription ends, its open lendings become due. _Reject_ records a reason and moves nothing. A request can be decided only once (row lock).
+
+Article positions are available in the offer editor (line type _Article_), the manual invoice editor and the project bill-time extra lines (position type _Article_), and as _Articles_ on service plans (per billing period, one time or lending). Picking an article prefills the unit price from its net sales price (only when one is set), an empty description with the article name, and the VAT category.
 
 ## Console
 
 - **Inventory → Warehouses**: column browser _Warehouses → Compartments → Contents → Article in compartment_ (same layout as Agenstra's workspace / environment rails). Every column is server-paged (replace-page) and searchable; the selection is kept in the URL (`?warehouse=&compartment=&placement=`). An empty compartment offers _Add article_: map it (quantity 0), put new goods away, or take them from another compartment (transfer with suggestions).
 - **Inventory → Articles**: paged list (low-stock filter) and article detail with barcodes, master data, locations (putaway / transfer / withdraw / remove, add location with quantity 0, new goods or transfer) and movement documents. New articles can be mapped to locations with quantities right away.
-- **Inventory → Requests**: pending / accepted / rejected requests with accept and reject dialogs.
+- **Inventory → Requests**: pending / accepted / rejected requests with accept and reject dialogs; accepted requests with a delivery address can be added to a [shipment](./shipments.md) from their context menu.
 - **Inventory → Lendings**: open (by due date), overdue or returned lendings with return dialog and document download; the tab shows the overdue count.
 - **Inventory → Documents**: all movement documents with type filter and PDF download.
 
@@ -123,19 +135,20 @@ Base path `/admin/billing/inventory`, `ADMIN` role and PAT scope `inventory:admi
 - `GET|POST warehouses`, `GET|POST|DELETE warehouses/{id}`, `POST warehouses/{id}/compartments`
 - `GET compartments` (`warehouseId`, `activeOnly`), `GET|POST|DELETE compartments/{id}`, `GET compartments/{id}/stock`
 - `GET|POST articles` (`activeOnly`, `lowStockOnly`), `GET|POST|DELETE articles/{id}`, `GET articles/{id}/stock` (`withStockOnly`)
+- `GET|POST articles/{articleId}/images` (multipart `file`, `altText`), `PATCH|DELETE articles/{articleId}/images/{imageId}` (`altText`, `position`), `GET articles/{articleId}/images/{imageId}/content`
 - `POST stock` (map with quantity 0), `GET|DELETE stock/{id}`
 - `GET movements` (`type`, `articleId`, `compartmentId`, `warehouseId`, `requestId`, `lendingId`, `serialNumber`), `GET movements/{id}`, `GET movements/{id}/pdf`
 - `POST movements/putaway`, `POST movements/transfer`, `POST movements/withdrawal` (`serialNumbers`: singles and ranges)
 - `GET serial-units` (`articleId`, `status`, `compartmentId`, `lendingId`)
 - `GET|POST lendings` (`status`, `overdue`, `articleId`, `borrowerUserId`), `GET lendings/{id}`, `POST lendings/{id}/return`
 - `POST labels` (`kinds`, `articleIds`, `serialUnitIds`, `copies`, `layout`) → PDF, `GET labels/owner` (company on property stickers)
-- `GET withdrawal-requests` (`status`, `articleId`), `GET withdrawal-requests/{id}`, `POST withdrawal-requests/{id}/accept`, `POST withdrawal-requests/{id}/reject`
+- `GET withdrawal-requests` (`status`, `articleId`), `GET withdrawal-requests/{id}`, `POST withdrawal-requests/{id}/accept` (`allocations`, `note`, `dueDate` for lending requests), `POST withdrawal-requests/{id}/reject`
 
 All lists take `limit` (max 100), `offset` and `search` and return `{ items, total }`.
 
 ## Webhooks and audit
 
-Webhooks: `article.created`, `article.updated`, `article.deleted`, `article.low_stock`, `inventory_movement.created`, `withdrawal_request.created`, `withdrawal_request.accepted`, `withdrawal_request.rejected` (request events are routed to the customer as client), `inventory_lending.created`, `inventory_lending.returned`, `warehouse.created|updated|deleted`, `warehouse.compartment.created|updated|deleted`. Payloads are thin (ids, numbers, codes, quantities, states): borrower names and emails, customer emails, notes, references, serial numbers and performer emails are never included; borrowers and requesters appear as user ids. Lending, movement and withdrawal request events cannot be delivered to `GET` endpoints. Audit log processes: `inventory.warehouse.*`, `inventory.compartment.*`, `inventory.article.*`, `inventory.placement.*`, `inventory.movement.{putaway|transfer|withdrawal|lending|lending_return}`, `inventory.request.{created|accepted|rejected}`, `inventory.lending.{created|returned}`.
+Webhooks: `article.created`, `article.updated`, `article.deleted`, `article.low_stock`, `inventory_movement.created`, `withdrawal_request.created`, `withdrawal_request.accepted`, `withdrawal_request.rejected`, `withdrawal_request.cancelled` (request events are routed to the customer as client), `inventory_lending.created`, `inventory_lending.returned`, `warehouse.created|updated|deleted`, `warehouse.compartment.created|updated|deleted`. Payloads are thin (ids, numbers, codes, quantities, states): borrower names and emails, customer emails, notes, references, serial numbers and performer emails are never included; borrowers and requesters appear as user ids. Lending, movement and withdrawal request events cannot be delivered to `GET` endpoints. Audit log processes: `inventory.warehouse.*`, `inventory.compartment.*`, `inventory.article.*`, `inventory.placement.*`, `inventory.movement.{putaway|transfer|withdrawal|lending|lending_return}`, `inventory.request.{created|accepted|rejected|cancelled}`, `inventory.article.image_{added|removed}`, `inventory.lending.return_due`, `inventory.lending.{created|returned}`.
 
 ## Related documentation
 

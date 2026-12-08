@@ -18,11 +18,16 @@ import {
   type InventoryArticleInput,
   type InventoryCompartment,
   type InventoryTaxCategory,
+  type OrderHandling,
+  type ShopArticleHighlight,
+  type ShopArticleSpecification,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
   FpcFormControlComponent,
+  FpcFormCheckComponent,
+  FpcFormCheckGroupComponent,
   FpcFormFieldComponent,
   FpcInputGroupComponent,
   FpcFormSwitchComponent,
@@ -34,12 +39,32 @@ import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 
 import { BillingAdminSupplierSelectComponent } from '../billing-admin-supplier-select/billing-admin-supplier-select.component';
 import { watchBillingMutationModalClose } from '../billing-modal';
+import {
+  CatalogCurrencyPricesComponent,
+  catalogPriceRows,
+  catalogPricesPayload,
+  type CatalogPriceRow,
+} from '../shared/catalog-currency-prices.component';
 import { CurrencySelectComponent } from '../shared/currency-select.component';
+import { getOrderHandlingLabel } from '../shop/shop-labels';
 
 import { InventoryBarcodeComponent } from './inventory-barcode.component';
 import { InventoryCompartmentSelectComponent } from './inventory-compartment-select.component';
 import { inventoryUnitLabel } from './inventory-labels';
 import { InventorySerialInputComponent, type InventorySerialSelection } from './inventory-serial-input.component';
+import {
+  areShopHighlightsValid,
+  areShopSpecificationsValid,
+  isShopQuantity,
+  SHOP_HIGHLIGHT_ICONS,
+  SHOP_HIGHLIGHT_TEXT_MAX,
+  SHOP_HIGHLIGHTS_MAX,
+  SHOP_SPECIFICATION_LABEL_MAX,
+  SHOP_SPECIFICATION_VALUE_MAX,
+  SHOP_SPECIFICATIONS_MAX,
+  shopHighlightsForSubmit,
+  shopSpecificationsForSubmit,
+} from './inventory-shop.util';
 
 interface ArticleForm {
   name: string;
@@ -53,6 +78,8 @@ interface ArticleForm {
   purchasePriceNet: number | null;
   salesPriceNet: number | null;
   currency: string;
+  /** Explicit sales prices in other currencies (rows as typed). */
+  prices: CatalogPriceRow[];
   taxCategory: InventoryTaxCategory;
   reorderPoint: number | null;
   reorderQuantity: number | null;
@@ -64,6 +91,15 @@ interface ArticleForm {
   countryOfOrigin: string;
   isActive: boolean;
   serialTracking: boolean;
+  minimumStock: number | null;
+  allowBackorders: boolean;
+  shopEnabled: boolean;
+  shopTitle: string;
+  shopDescription: string;
+  shopHighlights: ShopArticleHighlight[];
+  shopSpecifications: ShopArticleSpecification[];
+  shopMaxQuantityPerOrder: number | null;
+  orderHandling: OrderHandling;
 }
 
 interface PlacementRow {
@@ -86,9 +122,12 @@ const NO_SERIALS: InventorySerialSelection = { serialNumbers: [], tokens: [], va
   imports: [
     FormsModule,
     BillingAdminSupplierSelectComponent,
+    CatalogCurrencyPricesComponent,
     CurrencySelectComponent,
     FpcAlertComponent,
     FpcButtonComponent,
+    FpcFormCheckComponent,
+    FpcFormCheckGroupComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
     FpcInputGroupComponent,
@@ -121,6 +160,20 @@ export class InventoryArticleFormComponent {
   readonly createTitle = $localize`:@@featureInventoryArticleForm-createTitle:New article`;
   readonly editTitle = $localize`:@@featureInventoryArticleForm-editTitle:Edit article`;
   readonly eanError = $localize`:@@featureInventoryArticleForm-eanInvalid:Not a valid EAN / GTIN (check digit).`;
+  readonly minimumStockError = $localize`:@@featureShopAdmin-minimumStockInvalid:Enter 0 or more with at most three decimals.`;
+  readonly maxQuantityError = $localize`:@@featureShopAdmin-maxQuantityInvalid:Enter more than 0 with at most three decimals.`;
+  readonly shopPriceError = $localize`:@@featureShopAdmin-shopNeedsSalesPrice:Articles in the shop need a sales price.`;
+  readonly highlightsError = $localize`:@@featureShopAdmin-highlightsInvalid:Every highlight needs an icon and a text.`;
+  readonly specificationsError = $localize`:@@featureShopAdmin-specificationsInvalid:Every specification needs a label and a value.`;
+  readonly highlightIcons = SHOP_HIGHLIGHT_ICONS;
+  readonly highlightsMax = SHOP_HIGHLIGHTS_MAX;
+  readonly specificationsMax = SHOP_SPECIFICATIONS_MAX;
+  readonly highlightTextMax = SHOP_HIGHLIGHT_TEXT_MAX;
+  readonly specificationLabelMax = SHOP_SPECIFICATION_LABEL_MAX;
+  readonly specificationValueMax = SHOP_SPECIFICATION_VALUE_MAX;
+  readonly orderHandlingOptions: ReadonlyArray<{ value: OrderHandling; label: string }> = (
+    ['instant', 'confirmation'] as const
+  ).map((value) => ({ value, label: getOrderHandlingLabel(value) }));
 
   /** Serial tracking only switches while the article has no stock and nothing is on loan. */
   serialTrackingLocked(): boolean {
@@ -150,6 +203,64 @@ export class InventoryArticleFormComponent {
         this.placements.set([]);
       });
     });
+  }
+
+  minimumStockValid(): boolean {
+    return isShopQuantity(this.form.minimumStock, 0);
+  }
+
+  maxQuantityValid(): boolean {
+    return isShopQuantity(this.form.shopMaxQuantityPerOrder, 0.001);
+  }
+
+  /** The shop sells at the sales price: switching the shop on needs one. */
+  shopPriceMissing(): boolean {
+    const price = this.form.salesPriceNet;
+
+    return this.form.shopEnabled && (price === null || (price as unknown) === '' || !Number.isFinite(Number(price)));
+  }
+
+  highlightsValid(): boolean {
+    return areShopHighlightsValid(this.form.shopHighlights);
+  }
+
+  specificationsValid(): boolean {
+    return areShopSpecificationsValid(this.form.shopSpecifications);
+  }
+
+  addHighlight(): void {
+    if (this.form.shopHighlights.length >= SHOP_HIGHLIGHTS_MAX) return;
+
+    this.form.shopHighlights = [...this.form.shopHighlights, { icon: SHOP_HIGHLIGHT_ICONS[0], text: '' }];
+  }
+
+  removeHighlight(index: number): void {
+    this.form.shopHighlights = this.form.shopHighlights.filter((_, i) => i !== index);
+  }
+
+  moveHighlight(index: number, direction: -1 | 1): void {
+    this.form.shopHighlights = moveRow(this.form.shopHighlights, index, direction);
+  }
+
+  addSpecification(): void {
+    if (this.form.shopSpecifications.length >= SHOP_SPECIFICATIONS_MAX) return;
+
+    this.form.shopSpecifications = [...this.form.shopSpecifications, { label: '', value: '' }];
+  }
+
+  removeSpecification(index: number): void {
+    this.form.shopSpecifications = this.form.shopSpecifications.filter((_, i) => i !== index);
+  }
+
+  moveSpecification(index: number, direction: -1 | 1): void {
+    this.form.shopSpecifications = moveRow(this.form.shopSpecifications, index, direction);
+  }
+
+  /** Icon keys offered in a highlight row (keeps a stored key that is not in the curated list). */
+  highlightIconOptions(current: string): readonly string[] {
+    return current && !SHOP_HIGHLIGHT_ICONS.includes(current)
+      ? [current, ...SHOP_HIGHLIGHT_ICONS]
+      : SHOP_HIGHLIGHT_ICONS;
   }
 
   eanValid(): boolean {
@@ -211,6 +322,11 @@ export class InventoryArticleFormComponent {
     return (
       Boolean(this.form.name.trim()) &&
       this.eanValid() &&
+      this.minimumStockValid() &&
+      this.maxQuantityValid() &&
+      !this.shopPriceMissing() &&
+      this.highlightsValid() &&
+      this.specificationsValid() &&
       compartmentIds.every(Boolean) &&
       new Set(compartmentIds).size === compartmentIds.length &&
       this.placements().every((row) => row.quantity === null || Number(row.quantity) >= 0) &&
@@ -236,6 +352,7 @@ export class InventoryArticleFormComponent {
       purchasePriceNet: number(this.form.purchasePriceNet),
       salesPriceNet: number(this.form.salesPriceNet),
       currency: normalizeCurrency(this.form.currency),
+      prices: catalogPricesPayload(this.form.prices, normalizeCurrency(this.form.currency)),
       taxCategory: this.form.taxCategory,
       reorderPoint: number(this.form.reorderPoint),
       reorderQuantity: number(this.form.reorderQuantity),
@@ -247,6 +364,15 @@ export class InventoryArticleFormComponent {
       countryOfOrigin: nullable(this.form.countryOfOrigin.toUpperCase()),
       isActive: this.form.isActive,
       serialTracking: this.form.serialTracking,
+      minimumStock: number(this.form.minimumStock),
+      allowBackorders: this.form.allowBackorders,
+      shopEnabled: this.form.shopEnabled,
+      shopTitle: nullable(this.form.shopTitle),
+      shopDescription: nullable(this.form.shopDescription),
+      shopHighlights: shopHighlightsForSubmit(this.form.shopHighlights),
+      shopSpecifications: shopSpecificationsForSubmit(this.form.shopSpecifications),
+      shopMaxQuantityPerOrder: number(this.form.shopMaxQuantityPerOrder),
+      orderHandling: this.form.orderHandling,
     };
     const article = this.article();
 
@@ -279,6 +405,7 @@ export class InventoryArticleFormComponent {
       purchasePriceNet: null,
       salesPriceNet: null,
       currency: 'EUR',
+      prices: [],
       taxCategory: 'standard',
       reorderPoint: null,
       reorderQuantity: null,
@@ -290,6 +417,15 @@ export class InventoryArticleFormComponent {
       countryOfOrigin: '',
       isActive: true,
       serialTracking: false,
+      minimumStock: null,
+      allowBackorders: false,
+      shopEnabled: false,
+      shopTitle: '',
+      shopDescription: '',
+      shopHighlights: [],
+      shopSpecifications: [],
+      shopMaxQuantityPerOrder: null,
+      orderHandling: 'instant',
     };
   }
 
@@ -306,6 +442,7 @@ export class InventoryArticleFormComponent {
       purchasePriceNet: article.purchasePriceNet,
       salesPriceNet: article.salesPriceNet,
       currency: article.currency,
+      prices: catalogPriceRows(article.prices),
       taxCategory: article.taxCategory,
       reorderPoint: article.reorderPoint,
       reorderQuantity: article.reorderQuantity,
@@ -317,6 +454,27 @@ export class InventoryArticleFormComponent {
       countryOfOrigin: article.countryOfOrigin ?? '',
       isActive: article.isActive,
       serialTracking: article.serialTracking,
+      minimumStock: article.minimumStock ?? null,
+      allowBackorders: article.allowBackorders === true,
+      shopEnabled: article.shopEnabled === true,
+      shopTitle: article.shopTitle ?? '',
+      shopDescription: article.shopDescription ?? '',
+      shopHighlights: (article.shopHighlights ?? []).map((row) => ({ icon: row.icon, text: row.text })),
+      shopSpecifications: (article.shopSpecifications ?? []).map((row) => ({ label: row.label, value: row.value })),
+      shopMaxQuantityPerOrder: article.shopMaxQuantityPerOrder ?? null,
+      orderHandling: article.orderHandling ?? 'instant',
     };
   }
+}
+
+function moveRow<T>(rows: T[], index: number, direction: -1 | 1): T[] {
+  const target = index + direction;
+
+  if (target < 0 || target >= rows.length) return rows;
+
+  const next = [...rows];
+
+  [next[index], next[target]] = [next[target], next[index]];
+
+  return next;
 }

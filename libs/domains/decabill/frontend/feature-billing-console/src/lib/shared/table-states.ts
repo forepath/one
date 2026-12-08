@@ -25,6 +25,7 @@ export function subscriptionState(status: string | null | undefined): FpcTableSt
   const icons: Record<string, string> = {
     active: 'check-circle-fill',
     pending_backorder: 'hourglass-split',
+    pending_confirmation: 'hourglass-split',
     pending_cancel: 'calendar-x',
     pending_withdrawal: 'arrow-counterclockwise',
     pending_instant_cancel: 'x-octagon-fill',

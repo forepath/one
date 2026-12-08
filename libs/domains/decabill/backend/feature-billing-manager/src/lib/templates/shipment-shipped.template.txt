@@ -1,0 +1,21 @@
+Your shipment is on its way
+
+Dear {{recipientName}},
+
+Your shipment {{shipmentNumber}} has been handed to the delivery service.
+{{#if carrierLabel}}
+Delivery service: {{{carrierLabel}}}
+{{/if}}
+{{#if trackingNumber}}
+Tracking number: {{trackingNumber}}
+{{/if}}
+{{#if trackingUrl}}
+Track your shipment: {{{trackingUrl}}}
+{{/if}}
+
+The shipment contains:
+{{#each items}}
+- {{quantity}} x {{{name}}} ({{articleNumber}})
+{{/each}}
+
+You can follow your shipments in your billing account under Orders, Shipments.

@@ -383,6 +383,18 @@ describe('InvoiceIssuanceService', () => {
     expect(invoicesRepository.update).not.toHaveBeenCalledWith('inv-1', { sentAt: expect.any(Date), sentVia: 'email' });
   });
 
+  it('raises withdrawal requests for the article lines of an issued invoice', async () => {
+    await service.issueDraft('inv-1');
+
+    expect(inventoryWithdrawalRequests.raiseForInvoiceLines).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves the withdrawal requests to the source when it raises them itself (article orders)', async () => {
+    await service.issueDraft('inv-1', { inventoryRequestsBySource: true });
+
+    expect(inventoryWithdrawalRequests.raiseForInvoiceLines).not.toHaveBeenCalled();
+  });
+
   it('records sentAt once the invoice email was queued', async () => {
     billingEmailPublisher.publishInvoiceIssued.mockResolvedValueOnce(true);
     // Third write: the sentAt update after the email was queued.

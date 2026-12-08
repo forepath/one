@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-06T17:26:49.631Z",
+  "generatedAt": "2026-12-08T19:47:27.999Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -3494,6 +3494,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-backorders.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-backorders.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-frontend-data-access-billing-console"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-billing.service.ts",
       "type": "service",
       "attrs": {
@@ -3759,6 +3768,24 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/service-types.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-frontend-data-access-billing-console"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/shipments.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/shipments.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-frontend-data-access-billing-console"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/shop.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/shop.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-frontend-data-access-billing-console"
       }
@@ -4391,6 +4418,23 @@
           "service-types.facade.ts",
           "service-types.reducer.ts",
           "service-types.selectors.ts"
+        ]
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/shop",
+      "type": "state",
+      "attrs": {
+        "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/shop",
+        "languageOrKind": "ts",
+        "projectName": "decabill-frontend-data-access-billing-console",
+        "sliceName": "shop",
+        "memberFiles": [
+          "shop.actions.ts",
+          "shop.effects.ts",
+          "shop.facade.ts",
+          "shop.reducer.ts",
+          "shop.selectors.ts"
         ]
       }
     },
@@ -9002,6 +9046,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-backorders.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-backorders.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing-settings.controller.ts",
       "type": "controller",
       "attrs": {
@@ -9429,6 +9482,15 @@
       "type": "dto",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/addon-response.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/admin-backorders.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/admin-backorders.dto.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -10811,6 +10873,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/controllers/admin-inventory-article-images.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/controllers/admin-inventory-article-images.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/controllers/admin-inventory-articles.controller.ts",
       "type": "controller",
       "attrs": {
@@ -10878,6 +10949,15 @@
       "type": "dto",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/dto/inventory.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/entities/inventory-article-image.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/entities/inventory-article-image.entity.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -11049,6 +11129,15 @@
       "type": "repository",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/repositories/inventory-withdrawal-requests.repository.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-article-images.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-article-images.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -12296,6 +12385,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-backorders.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-backorders.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-bill-now.service.ts",
       "type": "service",
       "attrs": {
@@ -12926,6 +13024,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-base-currency.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-base-currency.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/price-recalc.job-handler.ts",
       "type": "job",
       "attrs": {
@@ -13398,6 +13505,168 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/services/withdrawal-refund.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipments/dto/shipment.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shipments/dto/shipment.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipments/entities/shipment.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shipments/entities/shipment.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipments/repositories/shipments.repository.ts",
+      "type": "repository",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shipments/repositories/shipments.repository.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipments/services/shipments.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shipments/services/shipments.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/controllers/customer-delivery-addresses.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/controllers/customer-delivery-addresses.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/dto/delivery-address.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/dto/delivery-address.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/dto/shop.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/dto/shop.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/entities/article-order-line.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/entities/article-order-line.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/entities/article-order.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/entities/article-order.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/entities/customer-delivery-address.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/entities/customer-delivery-address.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/repositories/article-orders.repository.ts",
+      "type": "repository",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/repositories/article-orders.repository.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/repositories/customer-delivery-addresses.repository.ts",
+      "type": "repository",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/repositories/customer-delivery-addresses.repository.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/article-orders.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/article-orders.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/delivery-addresses.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/delivery-addresses.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/inventory-reservation.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/inventory-reservation.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/shop-catalog.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/shop-catalog.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-confirmation.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-confirmation.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-shop.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-shop.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -17801,6 +18070,20 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/templates/shipment-shipped",
+      "type": "email",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/templates/shipment-shipped",
+        "languageOrKind": "template",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "templateName": "shipment-shipped",
+        "memberFiles": [
+          "shipment-shipped.template.html",
+          "shipment-shipped.template.txt"
+        ]
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/templates/ssh-access-granted",
       "type": "email",
       "attrs": {
@@ -19097,6 +19380,22 @@
       "type": "doc",
       "attrs": {
         "path": "docs/decabill/features/service-types-and-plans.md",
+        "languageOrKind": "md"
+      }
+    },
+    {
+      "id": "file:docs/decabill/features/shipments.md",
+      "type": "doc",
+      "attrs": {
+        "path": "docs/decabill/features/shipments.md",
+        "languageOrKind": "md"
+      }
+    },
+    {
+      "id": "file:docs/decabill/features/shop-and-orders.md",
+      "type": "doc",
+      "attrs": {
+        "path": "docs/decabill/features/shop-and-orders.md",
         "languageOrKind": "md"
       }
     },
@@ -30248,6 +30547,512 @@
       }
     },
     {
+      "id": "api:HTTP:GET:/shop/articles",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/shop/articles",
+        "operationId": "listShopArticles",
+        "summary": "List shop articles",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/shop/articles/{id}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/shop/articles/{id}",
+        "operationId": "getShopArticle",
+        "summary": "Get shop article",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/shop/articles/{id}/images/{imageId}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/shop/articles/{id}/images/{imageId}",
+        "operationId": "getShopArticleImage",
+        "summary": "Get shop article picture",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/shop/plan-articles/{planId}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/shop/plan-articles/{planId}",
+        "operationId": "getShopPlanArticles",
+        "summary": "Get the articles of a plan",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/article-orders",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/article-orders",
+        "operationId": "listArticleOrders",
+        "summary": "List own article orders",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/article-orders",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/article-orders",
+        "operationId": "createArticleOrder",
+        "summary": "Place an article order",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/article-orders/preview",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/article-orders/preview",
+        "operationId": "previewArticleOrder",
+        "summary": "Price a cart",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/article-orders/summary",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/article-orders/summary",
+        "operationId": "getArticleOrdersSummary",
+        "summary": "Summary of own article orders",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/article-orders/{id}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/article-orders/{id}",
+        "operationId": "getArticleOrder",
+        "summary": "Get own article order",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/article-orders/{id}/cancel",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/article-orders/{id}/cancel",
+        "operationId": "cancelArticleOrder",
+        "summary": "Cancel own article order",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/customer-profile/delivery-addresses",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/customer-profile/delivery-addresses",
+        "operationId": "listDeliveryAddresses",
+        "summary": "List own delivery addresses",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/customer-profile/delivery-addresses",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/customer-profile/delivery-addresses",
+        "operationId": "createDeliveryAddress",
+        "summary": "Save a delivery address",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:PUT:/customer-profile/delivery-addresses/{id}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "PUT",
+        "pathOrChannel": "/customer-profile/delivery-addresses/{id}",
+        "operationId": "updateDeliveryAddress",
+        "summary": "Replace a delivery address",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:DELETE:/customer-profile/delivery-addresses/{id}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "DELETE",
+        "pathOrChannel": "/customer-profile/delivery-addresses/{id}",
+        "operationId": "deleteDeliveryAddress",
+        "summary": "Delete a delivery address",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/customer-profile/delivery-addresses/{id}/default",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/customer-profile/delivery-addresses/{id}/default",
+        "operationId": "setDefaultDeliveryAddress",
+        "summary": "Make a delivery address the default",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/shipments",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/shipments",
+        "operationId": "listShipments",
+        "summary": "List own shipments",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/shipments/summary",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/shipments/summary",
+        "operationId": "getShipmentsSummaryOwn",
+        "summary": "Own shipment counts",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/shipments/{id}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/shipments/{id}",
+        "operationId": "getShipment",
+        "summary": "Get own shipment",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/shipments",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/shipments",
+        "operationId": "listAdminShipments",
+        "summary": "List shipments",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/shipments",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/shipments",
+        "operationId": "createShipment",
+        "summary": "Create shipment",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/shipments/summary",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/shipments/summary",
+        "operationId": "getShipmentsSummary",
+        "summary": "Shipment counts",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/shipments/for-request/{requestId}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/shipments/for-request/{requestId}",
+        "operationId": "listShipmentsForRequest",
+        "summary": "Open shipments a request may join",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/shipments/{id}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/shipments/{id}",
+        "operationId": "getAdminShipment",
+        "summary": "Get shipment",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/shipments/{id}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/shipments/{id}",
+        "operationId": "updateShipment",
+        "summary": "Update carrier and tracking",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:DELETE:/admin/billing/shipments/{id}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "DELETE",
+        "pathOrChannel": "/admin/billing/shipments/{id}",
+        "operationId": "deleteShipment",
+        "summary": "Delete open shipment",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/shipments/{id}/candidates",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/shipments/{id}/candidates",
+        "operationId": "listShipmentCandidates",
+        "summary": "Requests that may join the shipment",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/shipments/{id}/requests",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/shipments/{id}/requests",
+        "operationId": "addShipmentRequests",
+        "summary": "Add requests",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/shipments/{id}/requests/{requestId}/remove",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/shipments/{id}/requests/{requestId}/remove",
+        "operationId": "removeShipmentRequest",
+        "summary": "Remove request",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/shipments/{id}/ship",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/shipments/{id}/ship",
+        "operationId": "shipShipment",
+        "summary": "Mark shipped",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/shipments/{id}/deliver",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/shipments/{id}/deliver",
+        "operationId": "deliverShipment",
+        "summary": "Mark delivered",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/article-orders",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/article-orders",
+        "operationId": "listAdminArticleOrders",
+        "summary": "List article orders",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/article-orders/summary",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/article-orders/summary",
+        "operationId": "getAdminArticleOrdersSummary",
+        "summary": "Summary of article orders",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/article-orders/{id}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/article-orders/{id}",
+        "operationId": "getAdminArticleOrder",
+        "summary": "Get article order",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/article-orders/{id}/confirm",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/article-orders/{id}/confirm",
+        "operationId": "confirmArticleOrder",
+        "summary": "Confirm article order",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/backorders",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/backorders",
+        "operationId": "listAdminBackorders",
+        "summary": "List open backorders of all customers",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/backorders/summary",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/backorders/summary",
+        "operationId": "getAdminBackordersSummary",
+        "summary": "Open backorder counts",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/article-orders/{id}/retry",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/article-orders/{id}/retry",
+        "operationId": "retryArticleOrderBackorder",
+        "summary": "Retry backordered article order now",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/article-orders/{id}/close",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/article-orders/{id}/close",
+        "operationId": "closeArticleOrder",
+        "summary": "Close article order without shipment",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/article-orders/{id}/decline",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/article-orders/{id}/decline",
+        "operationId": "declineArticleOrder",
+        "summary": "Decline article order",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/subscriptions/{id}/confirm",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/subscriptions/{id}/confirm",
+        "operationId": "confirmSubscription",
+        "summary": "Confirm plan order",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/subscriptions/{id}/decline",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/subscriptions/{id}/decline",
+        "operationId": "declineSubscription",
+        "summary": "Decline plan order",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/inventory/articles/{articleId}/images",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/inventory/articles/{articleId}/images",
+        "operationId": "listInventoryArticleImages",
+        "summary": "List shop pictures",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/inventory/articles/{articleId}/images",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/inventory/articles/{articleId}/images",
+        "operationId": "uploadInventoryArticleImage",
+        "summary": "Upload shop picture",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:PATCH:/admin/billing/inventory/articles/{articleId}/images/{imageId}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "PATCH",
+        "pathOrChannel": "/admin/billing/inventory/articles/{articleId}/images/{imageId}",
+        "operationId": "updateInventoryArticleImage",
+        "summary": "Update shop picture",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:DELETE:/admin/billing/inventory/articles/{articleId}/images/{imageId}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "DELETE",
+        "pathOrChannel": "/admin/billing/inventory/articles/{articleId}/images/{imageId}",
+        "operationId": "deleteInventoryArticleImage",
+        "summary": "Delete shop picture",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/inventory/articles/{articleId}/images/{imageId}/content",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/inventory/articles/{articleId}/images/{imageId}/content",
+        "operationId": "getInventoryArticleImageContent",
+        "summary": "Get shop picture content",
+        "specKind": "openapi"
+      }
+    },
+    {
       "id": "webhook-event:decabill-backend-feature-billing-manager:accounting.account.created",
       "type": "webhook-event",
       "attrs": {
@@ -30567,6 +31372,60 @@
       "type": "webhook-event",
       "attrs": {
         "eventName": "addon.updated",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:article_order.backordered",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "article_order.backordered",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:article_order.cancelled",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "article_order.cancelled",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:article_order.confirmed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "article_order.confirmed",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:article_order.created",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "article_order.created",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:article_order.declined",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "article_order.declined",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:article_order.shipped",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "article_order.shipped",
         "projectName": "decabill-backend-feature-billing-manager",
         "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
       }
@@ -31688,6 +32547,24 @@
       }
     },
     {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:shipment.delivered",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "shipment.delivered",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:shipment.shipped",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "shipment.shipped",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
       "id": "webhook-event:decabill-backend-feature-billing-manager:spool_job.canceled",
       "type": "webhook-event",
       "attrs": {
@@ -31760,10 +32637,37 @@
       }
     },
     {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:subscription.confirmation_pending",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "subscription.confirmation_pending",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:subscription.confirmed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "subscription.confirmed",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
       "id": "webhook-event:decabill-backend-feature-billing-manager:subscription.created",
       "type": "webhook-event",
       "attrs": {
         "eventName": "subscription.created",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:subscription.declined",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "subscription.declined",
         "projectName": "decabill-backend-feature-billing-manager",
         "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
       }
@@ -32448,6 +33352,15 @@
       "type": "webhook-event",
       "attrs": {
         "eventName": "withdrawal_request.accepted",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:withdrawal_request.cancelled",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "withdrawal_request.cancelled",
         "projectName": "decabill-backend-feature-billing-manager",
         "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
       }
@@ -42862,6 +43775,16 @@
       }
     },
     {
+      "id": "concept:decabill-delivery-addresses",
+      "type": "concept",
+      "attrs": {
+        "title": "Delivery addresses",
+        "docPath": "docs/decabill/features/customer-profiles.md",
+        "sectionAnchor": "delivery-addresses",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-preferred-delivery",
       "type": "concept",
       "attrs": {
@@ -45012,6 +45935,96 @@
       }
     },
     {
+      "id": "concept:decabill-shipments",
+      "type": "concept",
+      "attrs": {
+        "title": "Shipments",
+        "docPath": "docs/decabill/features/shipments.md",
+        "sectionAnchor": "shipments",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-concept",
+      "type": "concept",
+      "attrs": {
+        "title": "Concept",
+        "docPath": "docs/decabill/features/shipments.md",
+        "sectionAnchor": "concept",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-shop-and-orders",
+      "type": "concept",
+      "attrs": {
+        "title": "Shop and orders",
+        "docPath": "docs/decabill/features/shop-and-orders.md",
+        "sectionAnchor": "shop-and-orders",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-one-time-plans",
+      "type": "concept",
+      "attrs": {
+        "title": "One-time plans",
+        "docPath": "docs/decabill/features/shop-and-orders.md",
+        "sectionAnchor": "one-time-plans",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-plan-articles",
+      "type": "concept",
+      "attrs": {
+        "title": "Plan articles",
+        "docPath": "docs/decabill/features/shop-and-orders.md",
+        "sectionAnchor": "plan-articles",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-availability",
+      "type": "concept",
+      "attrs": {
+        "title": "Availability",
+        "docPath": "docs/decabill/features/shop-and-orders.md",
+        "sectionAnchor": "availability",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-article-orders",
+      "type": "concept",
+      "attrs": {
+        "title": "Article orders",
+        "docPath": "docs/decabill/features/shop-and-orders.md",
+        "sectionAnchor": "article-orders",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-plans-with-articles",
+      "type": "concept",
+      "attrs": {
+        "title": "Plans with articles",
+        "docPath": "docs/decabill/features/shop-and-orders.md",
+        "sectionAnchor": "plans-with-articles",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-plans-with-confirmation",
+      "type": "concept",
+      "attrs": {
+        "title": "Plans with confirmation",
+        "docPath": "docs/decabill/features/shop-and-orders.md",
+        "sectionAnchor": "plans-with-confirmation",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-spooler",
       "type": "concept",
       "attrs": {
@@ -45218,16 +46231,6 @@
         "title": "Config Change (Up-/Downgrade)",
         "docPath": "docs/decabill/features/subscriptions.md",
         "sectionAnchor": "config-change-up-downgrade",
-        "domain": "decabill"
-      }
-    },
-    {
-      "id": "concept:decabill-availability",
-      "type": "concept",
-      "attrs": {
-        "title": "Availability",
-        "docPath": "docs/decabill/features/subscriptions.md",
-        "sectionAnchor": "availability",
         "domain": "decabill"
       }
     },
@@ -51135,6 +52138,11 @@
     },
     {
       "from": "project:decabill-frontend-data-access-billing-console",
+      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-backorders.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-frontend-data-access-billing-console",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-billing.service.ts",
       "type": "contains"
     },
@@ -51281,6 +52289,16 @@
     {
       "from": "project:decabill-frontend-data-access-billing-console",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/service-types.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-frontend-data-access-billing-console",
+      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/shipments.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-frontend-data-access-billing-console",
+      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/shop.service.ts",
       "type": "contains"
     },
     {
@@ -51471,6 +52489,11 @@
     {
       "from": "project:decabill-frontend-data-access-billing-console",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/service-types",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-frontend-data-access-billing-console",
+      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/shop",
       "type": "contains"
     },
     {
@@ -53840,6 +54863,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-backorders.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing-settings.controller.ts",
       "type": "contains"
     },
@@ -54076,6 +55104,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/addon-response.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/admin-backorders.dto.ts",
       "type": "contains"
     },
     {
@@ -54845,6 +55878,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/controllers/admin-inventory-article-images.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/controllers/admin-inventory-articles.controller.ts",
       "type": "contains"
     },
@@ -54881,6 +55919,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/dto/inventory.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/entities/inventory-article-image.entity.ts",
       "type": "contains"
     },
     {
@@ -54976,6 +56019,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/repositories/inventory-withdrawal-requests.repository.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-article-images.service.ts",
       "type": "contains"
     },
     {
@@ -55670,6 +56718,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-backorders.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-bill-now.service.ts",
       "type": "contains"
     },
@@ -56020,6 +57073,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-base-currency.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/price-recalc.job-handler.ts",
       "type": "contains"
     },
@@ -56281,6 +57339,96 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/withdrawal-refund.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipments/dto/shipment.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipments/entities/shipment.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipments/repositories/shipments.repository.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipments/services/shipments.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/controllers/customer-delivery-addresses.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/dto/delivery-address.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/dto/shop.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/entities/article-order-line.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/entities/article-order.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/entities/customer-delivery-address.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/repositories/article-orders.repository.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/repositories/customer-delivery-addresses.repository.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/article-orders.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/delivery-addresses.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/inventory-reservation.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/shop-catalog.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-confirmation.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-shop.service.ts",
       "type": "contains"
     },
     {
@@ -58641,6 +59789,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/templates/price-change",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/templates/shipment-shipped",
       "type": "contains"
     },
     {
@@ -64099,6 +65252,236 @@
       "type": "contains"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/shop/articles",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/shop/articles/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/shop/articles/{id}/images/{imageId}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/shop/plan-articles/{planId}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/article-orders",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/article-orders",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/article-orders/preview",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/article-orders/summary",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/article-orders/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/article-orders/{id}/cancel",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/customer-profile/delivery-addresses",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/customer-profile/delivery-addresses",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:PUT:/customer-profile/delivery-addresses/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:DELETE:/customer-profile/delivery-addresses/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/customer-profile/delivery-addresses/{id}/default",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/shipments",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/shipments/summary",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/shipments/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/shipments",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/shipments",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/shipments/summary",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/shipments/for-request/{requestId}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/shipments/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:DELETE:/admin/billing/shipments/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/shipments/{id}/candidates",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/requests",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/requests/{requestId}/remove",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/ship",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/deliver",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/article-orders",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/article-orders/summary",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/article-orders/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/article-orders/{id}/confirm",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/backorders",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/backorders/summary",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/article-orders/{id}/retry",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/article-orders/{id}/close",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/article-orders/{id}/decline",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{id}/confirm",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{id}/decline",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/inventory/articles/{articleId}/images",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/inventory/articles/{articleId}/images",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:PATCH:/admin/billing/inventory/articles/{articleId}/images/{imageId}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:DELETE:/admin/billing/inventory/articles/{articleId}/images/{imageId}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/inventory/articles/{articleId}/images/{imageId}/content",
+      "type": "contains"
+    },
+    {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:accounting.account.created",
       "type": "contains"
@@ -64276,6 +65659,36 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:addon.updated",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:article_order.backordered",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:article_order.cancelled",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:article_order.confirmed",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:article_order.created",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:article_order.declined",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:article_order.shipped",
       "type": "contains"
     },
     {
@@ -64900,6 +66313,16 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:shipment.delivered",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:shipment.shipped",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:spool_job.canceled",
       "type": "contains"
     },
@@ -64940,7 +66363,22 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:subscription.confirmation_pending",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:subscription.confirmed",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:subscription.created",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:subscription.declined",
       "type": "contains"
     },
     {
@@ -65321,6 +66759,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:withdrawal_request.accepted",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:withdrawal_request.cancelled",
       "type": "contains"
     },
     {
@@ -71770,6 +73213,11 @@
     },
     {
       "from": "file:docs/decabill/features/backorders.md",
+      "to": "concept:decabill-admin-api",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/backorders.md",
       "to": "concept:decabill-customer-geography-on-retry",
       "type": "contains"
     },
@@ -72071,6 +73519,11 @@
     {
       "from": "file:docs/decabill/features/customer-profiles.md",
       "to": "concept:decabill-required-fields-for-ordering",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/customer-profiles.md",
+      "to": "concept:decabill-delivery-addresses",
       "type": "contains"
     },
     {
@@ -73546,6 +74999,96 @@
     {
       "from": "file:docs/decabill/features/service-types-and-plans.md",
       "to": "concept:decabill-related-documentation",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/shipments.md",
+      "to": "concept:decabill-shipments",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/shipments.md",
+      "to": "concept:decabill-concept",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/shipments.md",
+      "to": "concept:decabill-console",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/shipments.md",
+      "to": "concept:decabill-api",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/shipments.md",
+      "to": "concept:decabill-webhooks",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/shop-and-orders.md",
+      "to": "concept:decabill-shop-and-orders",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/shop-and-orders.md",
+      "to": "concept:decabill-concepts",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/shop-and-orders.md",
+      "to": "concept:decabill-one-time-plans",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/shop-and-orders.md",
+      "to": "concept:decabill-plan-articles",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/shop-and-orders.md",
+      "to": "concept:decabill-availability",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/shop-and-orders.md",
+      "to": "concept:decabill-currencies",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/shop-and-orders.md",
+      "to": "concept:decabill-article-orders",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/shop-and-orders.md",
+      "to": "concept:decabill-plans-with-articles",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/shop-and-orders.md",
+      "to": "concept:decabill-plans-with-confirmation",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/shop-and-orders.md",
+      "to": "concept:decabill-api",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/shop-and-orders.md",
+      "to": "concept:decabill-webhooks",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/shop-and-orders.md",
+      "to": "concept:decabill-console",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/shop-and-orders.md",
+      "to": "concept:decabill-action-center",
       "type": "contains"
     },
     {
@@ -78764,6 +80307,26 @@
       "type": "implements"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-backorders.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/backorders",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/backorders",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-backorders.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/backorders/summary",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/backorders/summary",
+      "type": "implements"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing-settings.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/settings",
       "type": "implements"
@@ -82371,6 +83934,276 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "api:HTTP:POST:/admin/billing/vehicle-telematics/positions",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipments",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/shipments",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipments",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/shipments",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipments/summary",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/shipments/summary",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipments/for-request/{requestId}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/shipments/for-request/{requestId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipments/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/shipments/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:DELETE:/admin/billing/shipments/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:DELETE:/admin/billing/shipments/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipments/{id}/candidates",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/shipments/{id}/candidates",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/requests",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/requests",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/requests/{requestId}/remove",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/requests/{requestId}/remove",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/ship",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/ship",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/deliver",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/deliver",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/article-orders",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/article-orders",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/article-orders/summary",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/article-orders/summary",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/article-orders/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/article-orders/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/article-orders/{id}/confirm",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/article-orders/{id}/confirm",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/backorders",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/backorders/summary",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/article-orders/{id}/retry",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/article-orders/{id}/retry",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/article-orders/{id}/close",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/article-orders/{id}/close",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/article-orders/{id}/decline",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/article-orders/{id}/decline",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{id}/confirm",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{id}/confirm",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{id}/decline",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{id}/decline",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/inventory/articles/{articleId}/images",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/inventory/articles/{articleId}/images",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/inventory/articles/{articleId}/images",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/inventory/articles/{articleId}/images",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:PATCH:/admin/billing/inventory/articles/{articleId}/images/{imageId}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:PATCH:/admin/billing/inventory/articles/{articleId}/images/{imageId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:DELETE:/admin/billing/inventory/articles/{articleId}/images/{imageId}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:DELETE:/admin/billing/inventory/articles/{articleId}/images/{imageId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/inventory/articles/{articleId}/images/{imageId}/content",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/inventory/articles/{articleId}/images/{imageId}/content",
       "type": "implements"
     },
     {
@@ -82689,6 +84522,16 @@
       "type": "implements"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-meters.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{id}/confirm",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-meters.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{id}/decline",
+      "type": "implements"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/meters/history",
       "type": "implements"
@@ -84694,6 +86537,146 @@
       "type": "implements"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipments",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipments",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipments/summary",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipments/for-request/{requestId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipments/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:DELETE:/admin/billing/shipments/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipments/{id}/candidates",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/requests",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/requests/{requestId}/remove",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/ship",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/deliver",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/article-orders",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/article-orders/summary",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/article-orders/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/article-orders/{id}/confirm",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/backorders",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/backorders/summary",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/article-orders/{id}/retry",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/article-orders/{id}/close",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/article-orders/{id}/decline",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{id}/confirm",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{id}/decline",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/inventory/articles/{articleId}/images",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/inventory/articles/{articleId}/images",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:PATCH:/admin/billing/inventory/articles/{articleId}/images/{imageId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:DELETE:/admin/billing/inventory/articles/{articleId}/images/{imageId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/inventory/articles/{articleId}/images/{imageId}/content",
+      "type": "implements"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-profiles.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/supplier-profiles",
       "type": "implements"
@@ -84946,6 +86929,56 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/customer-profiles.controller.ts",
       "to": "api:HTTP:POST:/customer-profile/auto-billing/disable",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/customer-profiles.controller.ts",
+      "to": "api:HTTP:GET:/customer-profile/delivery-addresses",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/customer-profile/delivery-addresses",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/customer-profiles.controller.ts",
+      "to": "api:HTTP:POST:/customer-profile/delivery-addresses",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/customer-profile/delivery-addresses",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/customer-profiles.controller.ts",
+      "to": "api:HTTP:PUT:/customer-profile/delivery-addresses/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:PUT:/customer-profile/delivery-addresses/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/customer-profiles.controller.ts",
+      "to": "api:HTTP:DELETE:/customer-profile/delivery-addresses/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:DELETE:/customer-profile/delivery-addresses/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/customer-profiles.controller.ts",
+      "to": "api:HTTP:POST:/customer-profile/delivery-addresses/{id}/default",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/customer-profile/delivery-addresses/{id}/default",
       "type": "implements"
     },
     {
@@ -87969,6 +90002,146 @@
       "type": "implements"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipments",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipments",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipments/summary",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipments/for-request/{requestId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipments/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:DELETE:/admin/billing/shipments/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipments/{id}/candidates",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/requests",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/requests/{requestId}/remove",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/ship",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/deliver",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/article-orders",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/article-orders/summary",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/article-orders/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/article-orders/{id}/confirm",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/backorders",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/backorders/summary",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/article-orders/{id}/retry",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/article-orders/{id}/close",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/article-orders/{id}/decline",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{id}/confirm",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{id}/decline",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/inventory/articles/{articleId}/images",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/inventory/articles/{articleId}/images",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:PATCH:/admin/billing/inventory/articles/{articleId}/images/{imageId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:DELETE:/admin/billing/inventory/articles/{articleId}/images/{imageId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/inventory/articles/{articleId}/images/{imageId}/content",
+      "type": "implements"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/meters/history",
       "type": "implements"
@@ -89974,6 +92147,146 @@
       "type": "implements"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipments",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipments",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipments/summary",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipments/for-request/{requestId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipments/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:DELETE:/admin/billing/shipments/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipments/{id}/candidates",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/requests",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/requests/{requestId}/remove",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/ship",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/deliver",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/article-orders",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/article-orders/summary",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/article-orders/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/article-orders/{id}/confirm",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/backorders",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/backorders/summary",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/article-orders/{id}/retry",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/article-orders/{id}/close",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/article-orders/{id}/decline",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{id}/confirm",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{id}/decline",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/inventory/articles/{articleId}/images",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/inventory/articles/{articleId}/images",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:PATCH:/admin/billing/inventory/articles/{articleId}/images/{imageId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:DELETE:/admin/billing/inventory/articles/{articleId}/images/{imageId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/inventory/articles/{articleId}/images/{imageId}/content",
+      "type": "implements"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/collection-webhook.controller.ts",
       "to": "api:HTTP:POST:/webhooks/collection/{provider}",
       "type": "implements"
@@ -90279,6 +92592,31 @@
       "type": "implements"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/controllers/admin-inventory-articles.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/inventory/articles/{articleId}/images",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/controllers/admin-inventory-articles.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/inventory/articles/{articleId}/images",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/controllers/admin-inventory-articles.controller.ts",
+      "to": "api:HTTP:PATCH:/admin/billing/inventory/articles/{articleId}/images/{imageId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/controllers/admin-inventory-articles.controller.ts",
+      "to": "api:HTTP:DELETE:/admin/billing/inventory/articles/{articleId}/images/{imageId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/controllers/admin-inventory-articles.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/inventory/articles/{articleId}/images/{imageId}/content",
+      "type": "implements"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/controllers/admin-inventory-labels.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/inventory/labels/owner",
       "type": "implements"
@@ -90511,6 +92849,31 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/controllers/admin-inventory-locations.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/inventory/labels/spool",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/controllers/admin-inventory-locations.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/inventory/articles/{articleId}/images",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/controllers/admin-inventory-locations.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/inventory/articles/{articleId}/images",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/controllers/admin-inventory-locations.controller.ts",
+      "to": "api:HTTP:PATCH:/admin/billing/inventory/articles/{articleId}/images/{imageId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/controllers/admin-inventory-locations.controller.ts",
+      "to": "api:HTTP:DELETE:/admin/billing/inventory/articles/{articleId}/images/{imageId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/controllers/admin-inventory-locations.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/inventory/articles/{articleId}/images/{imageId}/content",
       "type": "implements"
     },
     {
@@ -91041,6 +93404,31 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "api:HTTP:DELETE:/projects/{projectId}/time-entries/{timeEntryId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/controllers/customer-delivery-addresses.controller.ts",
+      "to": "api:HTTP:GET:/customer-profile/delivery-addresses",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/controllers/customer-delivery-addresses.controller.ts",
+      "to": "api:HTTP:POST:/customer-profile/delivery-addresses",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/controllers/customer-delivery-addresses.controller.ts",
+      "to": "api:HTTP:PUT:/customer-profile/delivery-addresses/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/controllers/customer-delivery-addresses.controller.ts",
+      "to": "api:HTTP:DELETE:/customer-profile/delivery-addresses/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/controllers/customer-delivery-addresses.controller.ts",
+      "to": "api:HTTP:POST:/customer-profile/delivery-addresses/{id}/default",
       "type": "implements"
     },
     {
@@ -96244,6 +98632,21 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/addons.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-base-currency.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/addons.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/catalog-prices.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-backorders.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-backorders.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing-settings.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-settings.service.ts",
       "type": "injects"
@@ -96789,6 +99192,16 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-plans.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-base-currency.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-plans.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/catalog-prices.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-types.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/service-types.repository.ts",
       "type": "injects"
@@ -97219,6 +99632,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/controllers/admin-inventory-article-images.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-article-images.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/controllers/admin-inventory-articles.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-articles.service.ts",
       "type": "injects"
@@ -97284,6 +99702,31 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-article-images.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/repositories/inventory-articles.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-article-images.service.ts",
+      "to": "file:libs/domains/shared/backend/util-file-storage/src/lib/file-storage.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-article-images.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-article-images.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-audit-log.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-article-images.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-realtime-notifier.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-articles.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/repositories/inventory-articles.repository.ts",
       "type": "injects"
@@ -97336,6 +99779,16 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-articles.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-audit-log.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-articles.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/inventory-reservation.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-articles.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/catalog-prices.service.ts",
       "type": "injects"
     },
     {
@@ -97581,6 +100034,16 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-withdrawal-requests.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-audit-log.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-withdrawal-requests.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-lendings.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-withdrawal-requests.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipments/repositories/shipments.repository.ts",
       "type": "injects"
     },
     {
@@ -98744,6 +101207,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/backorder.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-shop.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-admin.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscriptions.repository.ts",
       "type": "injects"
@@ -98786,6 +101254,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-admin.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/customer-profiles.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-admin.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-confirmation.service.ts",
       "type": "injects"
     },
     {
@@ -100024,6 +102497,21 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-base-currency.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/currency-pricing.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-base-currency.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/catalog-prices.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-base-currency.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/pricing.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/price-recalc.job-handler.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/service-plan-price-recalc.service.ts",
       "type": "injects"
@@ -100734,6 +103222,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-teardown.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-shop.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-withdrawal.job-handler.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscriptions.repository.ts",
       "type": "injects"
@@ -100916,6 +103409,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-currency-pricing.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-shop.service.ts",
       "type": "injects"
     },
     {
@@ -101221,6 +103719,216 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/withdrawal-refund.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-currency-pricing.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipments/services/shipments.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipments/repositories/shipments.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipments/services/shipments.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/repositories/inventory-number-sequences.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipments/services/shipments.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/users.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipments/services/shipments.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-audit-log.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipments/services/shipments.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/article-orders.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/controllers/customer-delivery-addresses.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/delivery-addresses.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/article-orders.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/repositories/article-orders.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/article-orders.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/shop-catalog.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/article-orders.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/inventory-reservation.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/article-orders.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/delivery-addresses.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/article-orders.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-withdrawal-requests.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/article-orders.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/invoice.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/article-orders.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/invoice-issuance.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/article-orders.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/customer-profiles.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/article-orders.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/repositories/inventory-number-sequences.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/article-orders.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/users.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/article-orders.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-audit-log.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/article-orders.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/tax-calculation.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/article-orders.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/invoice-tax-context.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/article-orders.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipments/repositories/shipments.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/delivery-addresses.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/repositories/customer-delivery-addresses.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/delivery-addresses.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-audit-log.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/shop-catalog.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/service-plans.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/shop-catalog.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/inventory-reservation.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/shop-catalog.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-article-images.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/shop-catalog.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/catalog-prices.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/shop-catalog.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/currency-pricing.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/shop-catalog.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/customer-currency.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-confirmation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscriptions.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-confirmation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/service-plans.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-confirmation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-schedule.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-confirmation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-period-charge.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-confirmation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-confirmation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-shop.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-confirmation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-audit-log.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-confirmation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscription-items.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-shop.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/inventory-reservation.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-shop.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/delivery-addresses.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-shop.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-withdrawal-requests.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-shop.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/repositories/inventory-lendings.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-shop.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-audit-log.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-shop.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/repositories/article-orders.repository.ts",
       "type": "injects"
     },
     {
@@ -102935,6 +105643,11 @@
     },
     {
       "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/article-orders.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/services/accounting-catch-up.service.ts",
       "type": "injects"
     },
@@ -103911,6 +106624,21 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/controllers/admin-inventory-withdrawal-requests.controller.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/controllers/admin-inventory-article-images.controller.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-backorders.controller.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/controllers/customer-delivery-addresses.controller.ts",
       "type": "provides"
     },
     {
@@ -104965,6 +107693,21 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/repositories/article-orders.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipments/repositories/shipments.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/repositories/customer-delivery-addresses.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/repositories/inventory-number-sequences.repository.ts",
       "type": "provides"
     },
@@ -105026,6 +107769,56 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-withdrawal-requests.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-article-images.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/inventory-reservation.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/delivery-addresses.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/shop-catalog.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/article-orders.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipments/services/shipments.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-backorders.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-shop.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-confirmation.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-base-currency.service.ts",
       "type": "provides"
     },
     {
@@ -106445,6 +109238,16 @@
     },
     {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-billing.service.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{id}/confirm",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-billing.service.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{id}/decline",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-billing.service.ts",
       "to": "api:HTTP:POST:/admin/billing/invoices/manual",
       "type": "calls"
     },
@@ -107266,6 +110069,81 @@
     {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/service-types.service.ts",
       "to": "api:HTTP:DELETE:/service-types/{id}/meters/{meterId}",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/shop.service.ts",
+      "to": "api:HTTP:GET:/shop/articles",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/shop.service.ts",
+      "to": "api:HTTP:GET:/shop/articles/{id}",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/shop.service.ts",
+      "to": "api:HTTP:GET:/shop/articles/{id}/images/{imageId}",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/shop.service.ts",
+      "to": "api:HTTP:GET:/shop/plan-articles/{planId}",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/shop.service.ts",
+      "to": "api:HTTP:GET:/article-orders",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/shop.service.ts",
+      "to": "api:HTTP:GET:/article-orders/summary",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/shop.service.ts",
+      "to": "api:HTTP:GET:/article-orders/{id}",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/shop.service.ts",
+      "to": "api:HTTP:POST:/article-orders/preview",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/shop.service.ts",
+      "to": "api:HTTP:POST:/article-orders",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/shop.service.ts",
+      "to": "api:HTTP:POST:/article-orders/{id}/cancel",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/shop.service.ts",
+      "to": "api:HTTP:GET:/customer-profile/delivery-addresses",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/shop.service.ts",
+      "to": "api:HTTP:POST:/customer-profile/delivery-addresses",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/shop.service.ts",
+      "to": "api:HTTP:PUT:/customer-profile/delivery-addresses/{id}",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/shop.service.ts",
+      "to": "api:HTTP:POST:/customer-profile/delivery-addresses/{id}/default",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/shop.service.ts",
+      "to": "api:HTTP:DELETE:/customer-profile/delivery-addresses/{id}",
       "type": "calls"
     },
     {
@@ -108476,6 +111354,11 @@
     {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/service-types",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/service-types.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/shop",
+      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/shop.service.ts",
       "type": "contains"
     },
     {
@@ -111865,12 +114748,32 @@
     },
     {
       "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:GET:/subscriptions",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:POST:/subscriptions",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:GET:/backorders",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
       "to": "api:HTTP:GET:/customer-profile",
       "type": "documents"
     },
     {
       "from": "concept:decabill-billing-manager-http-api",
       "to": "api:HTTP:POST:/customer-profile",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions",
       "type": "documents"
     },
     {
@@ -111961,6 +114864,101 @@
     {
       "from": "concept:decabill-billing-manager-http-api",
       "to": "api:HTTP:DELETE:/projects/{projectId}/time-entries/{timeEntryId}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:GET:/admin/billing/inventory/articles",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:POST:/admin/billing/inventory/articles",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:GET:/shop/articles",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:GET:/shop/plan-articles/{planId}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:GET:/article-orders",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:POST:/article-orders",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:GET:/article-orders/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:GET:/customer-profile/delivery-addresses",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:POST:/customer-profile/delivery-addresses",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:GET:/shipments",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:GET:/admin/billing/shipments",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:POST:/admin/billing/shipments",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:GET:/admin/billing/article-orders",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:GET:/admin/billing/article-orders/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:GET:/admin/billing/backorders",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:POST:/admin/billing/article-orders/{id}/retry",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{id}/confirm",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:GET:/admin/billing/inventory/articles/{articleId}/images",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:POST:/admin/billing/inventory/articles/{articleId}/images",
       "type": "documents"
     },
     {
@@ -113914,6 +116912,41 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-delivery-addresses",
+      "to": "api:HTTP:GET:/customer-profile",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-delivery-addresses",
+      "to": "api:HTTP:POST:/customer-profile",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-delivery-addresses",
+      "to": "api:HTTP:GET:/customer-profile/delivery-addresses",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-delivery-addresses",
+      "to": "api:HTTP:POST:/customer-profile/delivery-addresses",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-delivery-addresses",
+      "to": "api:HTTP:PUT:/customer-profile/delivery-addresses/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-delivery-addresses",
+      "to": "api:HTTP:DELETE:/customer-profile/delivery-addresses/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-delivery-addresses",
+      "to": "api:HTTP:POST:/customer-profile/delivery-addresses/{id}/default",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-preferred-delivery",
       "to": "api:HTTP:GET:/customer-profile",
       "type": "documents"
@@ -115525,7 +118558,12 @@
     },
     {
       "from": "concept:decabill-currencies",
-      "to": "api:HTTP:POST:/promotions/redeem",
+      "to": "api:HTTP:GET:/service-types",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-currencies",
+      "to": "api:HTTP:POST:/service-types",
       "type": "documents"
     },
     {
@@ -116140,7 +119178,22 @@
     },
     {
       "from": "concept:decabill-service-plans",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-service-plans",
       "to": "api:HTTP:GET:/admin/billing/catalog-prices/preview",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-service-plans",
+      "to": "api:HTTP:GET:/shop/plan-articles/{planId}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-service-plans",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{id}/confirm",
       "type": "documents"
     },
     {
@@ -116201,6 +119254,61 @@
     {
       "from": "concept:decabill-availability-and-pricing",
       "to": "api:HTTP:POST:/pricing/preview",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-shipments",
+      "to": "api:HTTP:GET:/shipments",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-concept",
+      "to": "api:HTTP:GET:/article-orders",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-concept",
+      "to": "api:HTTP:POST:/article-orders",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-concept",
+      "to": "api:HTTP:GET:/article-orders/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-concept",
+      "to": "api:HTTP:GET:/shipments",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-concept",
+      "to": "api:HTTP:GET:/admin/billing/article-orders",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-concept",
+      "to": "api:HTTP:GET:/admin/billing/article-orders/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-concept",
+      "to": "api:HTTP:POST:/admin/billing/article-orders/{id}/close",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-availability",
+      "to": "api:HTTP:POST:/availability/check",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-availability",
+      "to": "api:HTTP:POST:/availability/alternatives",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-article-orders",
+      "to": "api:HTTP:GET:/shipments",
       "type": "documents"
     },
     {
@@ -116754,6 +119862,16 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-subscription-lifecycle",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-subscription-lifecycle",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{id}/confirm",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-ordering-a-subscription",
       "to": "api:HTTP:GET:/service-types",
       "type": "documents"
@@ -116960,26 +120078,6 @@
     },
     {
       "from": "concept:decabill-config-change-up-downgrade",
-      "to": "api:HTTP:POST:/subscriptions",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-availability",
-      "to": "api:HTTP:POST:/availability/check",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-availability",
-      "to": "api:HTTP:POST:/availability/alternatives",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-availability",
-      "to": "api:HTTP:GET:/subscriptions",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-availability",
       "to": "api:HTTP:POST:/subscriptions",
       "type": "documents"
     },
@@ -117594,6 +120692,11 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-event-catalog",
+      "to": "api:HTTP:GET:/shipments",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-local-placeholder-credentials-are-included-replace-them-before-exposing-the-stack",
       "to": "project:decabill-backend-billing-manager",
       "type": "documents"
@@ -117636,16 +120739,6 @@
     {
       "from": "concept:decabill-verify-the-stack",
       "to": "api:HTTP:POST:/auth/login",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-verify-the-stack",
-      "to": "api:HTTP:GET:/subscriptions",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-verify-the-stack",
-      "to": "api:HTTP:POST:/subscriptions",
       "type": "documents"
     },
     {
@@ -119985,6 +123078,16 @@
     },
     {
       "from": "file:docs/decabill/features/service-types-and-plans.md",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "file:docs/decabill/features/shipments.md",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "file:docs/decabill/features/shop-and-orders.md",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -124419,6 +127522,11 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:decabill-delivery-addresses",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:decabill-preferred-delivery",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -125494,6 +128602,51 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:decabill-shipments",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-concept",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-shop-and-orders",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-one-time-plans",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-plan-articles",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-availability",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-article-orders",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-plans-with-articles",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-plans-with-confirmation",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:decabill-spooler",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -125595,11 +128748,6 @@
     },
     {
       "from": "concept:decabill-config-change-up-downgrade",
-      "to": "domain:decabill",
-      "type": "belongs_to"
-    },
-    {
-      "from": "concept:decabill-availability",
       "to": "domain:decabill",
       "type": "belongs_to"
     },

@@ -35,6 +35,7 @@ import {
   FpcFormCheckComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
+  FpcInputGroupComponent,
   FpcConfirmDialogComponent,
   fpcCopyText,
   FpcDataTableComponent,
@@ -51,6 +52,7 @@ import {
   type FpcMultiSelectOption,
   FpcFormTextDirective,
 } from '@forepath/shared/frontend/ui-components';
+import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import {
   catchError,
   debounceTime,
@@ -77,6 +79,7 @@ import {
   MeterOverridePriceRows,
   type CatalogPriceRow,
 } from '../shared/catalog-currency-prices.component';
+import { CurrencySelectComponent } from '../shared/currency-select.component';
 import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
 import { activeState } from '../shared/table-states';
 
@@ -101,6 +104,8 @@ interface AddonForm {
   deprovisionScriptTemplate: string;
   compatibleProviders: string[];
   basePrice: string;
+  /** Currency the base price is entered in (EUR by default). */
+  baseCurrency: string;
   priceIntervalType: BillingIntervalType;
   priceIntervalValue: number;
   isActive: boolean;
@@ -130,6 +135,7 @@ const MIN_RANDOM_DEFAULT_LENGTH = 21;
     FpcFormCheckComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
+    FpcInputGroupComponent,
     FpcConfirmDialogComponent,
     FpcFormSwitchComponent,
     FpcModalComponent,
@@ -137,6 +143,7 @@ const MIN_RANDOM_DEFAULT_LENGTH = 21;
     FpcEmptyStateComponent,
     FpcPageHeaderComponent,
     CatalogCurrencyPricesComponent,
+    CurrencySelectComponent,
   ],
   templateUrl: './addons-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -156,6 +163,7 @@ export class AddonsPageComponent implements OnInit {
   readonly pageTitle = $localize`:@@featureAddons-title:Add-ons`;
   readonly addAddonAriaLabel = $localize`:@@featureAddons-add:Add add-on`;
   readonly searchPlaceholder = $localize`:@@featureAddons-searchPlaceholder:Search add-ons`;
+  readonly baseCurrencyHint = $localize`:@@featureAddons-baseCurrencyHint:The base price is in this currency.`;
 
   readonly searchQuery = signal('');
   readonly searchQuery$ = toObservable(this.searchQuery);
@@ -316,7 +324,11 @@ export class AddonsPageComponent implements OnInit {
           scriptTemplate: detail.scriptTemplate ?? '',
           deprovisionScriptTemplate: detail.deprovisionScriptTemplate ?? '',
           compatibleProviders: [...detail.compatibleProviders],
-          basePrice: detail.basePrice ?? '',
+          baseCurrency: this.addonBaseCurrencyOf(detail),
+          basePrice:
+            (this.addonBaseCurrencyOf(detail) !== DEFAULT_CURRENCY
+              ? (detail.baseCurrencyBasePrice ?? detail.basePrice)
+              : detail.basePrice) ?? '',
           prices: catalogPriceRows(detail.prices),
           priceIntervalType: detail.priceIntervalType ?? 'month',
           priceIntervalValue: detail.priceIntervalValue ?? 1,
@@ -702,12 +714,33 @@ export class AddonsPageComponent implements OnInit {
       : $localize`:@@featureAddons-cloudInitScript:Cloud-init script`;
   }
 
+  /** Formats the add-on price for the list: in the add-on's base currency (non-EUR add-ons), else in EUR. */
   formatPrice(addon: AddonResponse): string {
     if (!addon.basePrice || !addon.priceIntervalType || !addon.priceIntervalValue) {
       return $localize`:@@featureAddons-free:Free`;
     }
 
-    return `${formatBillingMoney(addon.basePrice, undefined, { unitPrice: true })} / ${getBillingIntervalLabel(addon.priceIntervalValue, addon.priceIntervalType)}`;
+    const base = this.addonBaseCurrencyOf(addon);
+    const money =
+      base !== DEFAULT_CURRENCY && addon.baseCurrencyBasePrice != null
+        ? formatBillingMoney(addon.baseCurrencyBasePrice, base, { unitPrice: true })
+        : formatBillingMoney(addon.basePrice, undefined, { unitPrice: true });
+
+    return `${money} / ${getBillingIntervalLabel(addon.priceIntervalValue, addon.priceIntervalType)}`;
+  }
+
+  /** Currency the add-on is priced in (EUR unless set otherwise). */
+  addonBaseCurrencyOf(addon: AddonResponse): string {
+    return normalizeCurrency(addon.baseCurrency ?? '', DEFAULT_CURRENCY);
+  }
+
+  /** Base currency of an add-on form. */
+  addonBaseCurrency(form: AddonForm): string {
+    return normalizeCurrency(form.baseCurrency ?? '', DEFAULT_CURRENCY);
+  }
+
+  setAddonBaseCurrency(form: AddonForm, currency: string): void {
+    form.baseCurrency = normalizeCurrency(currency, DEFAULT_CURRENCY);
   }
 
   configFieldCount(addon: AddonResponse): number {
@@ -834,10 +867,11 @@ export class AddonsPageComponent implements OnInit {
         form.implementationType === 'cloud_init_script' ? form.deprovisionScriptTemplate.trim() : undefined,
       compatibleProviders: [...form.compatibleProviders],
       basePrice: price || undefined,
+      baseCurrency: this.addonBaseCurrency(form),
       priceIntervalType: price ? form.priceIntervalType : undefined,
       priceIntervalValue: price ? Math.max(1, Number(form.priceIntervalValue) || 1) : undefined,
       isActive: form.isActive,
-      prices: catalogPricesPayload(form.prices),
+      prices: catalogPricesPayload(form.prices, this.addonBaseCurrency(form)),
     };
 
     this.applyConfigPayload(dto, form);
@@ -859,6 +893,7 @@ export class AddonsPageComponent implements OnInit {
       defaultValues: createDto.defaultValues,
       compatibleProviders: createDto.compatibleProviders,
       basePrice: createDto.basePrice ?? null,
+      baseCurrency: createDto.baseCurrency,
       priceIntervalType: createDto.priceIntervalType ?? null,
       priceIntervalValue: createDto.priceIntervalValue ?? null,
       isActive: createDto.isActive,
@@ -963,6 +998,7 @@ export class AddonsPageComponent implements OnInit {
       deprovisionScriptTemplate: '',
       compatibleProviders: [],
       basePrice: '',
+      baseCurrency: DEFAULT_CURRENCY,
       prices: [],
       priceIntervalType: 'month',
       priceIntervalValue: 1,

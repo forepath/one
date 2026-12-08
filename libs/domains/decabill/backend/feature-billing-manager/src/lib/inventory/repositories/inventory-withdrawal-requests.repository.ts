@@ -1,9 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { EntityManager, Repository } from 'typeorm';
+import { EntityManager, In, Repository } from 'typeorm';
 
 import { getRequiredTenantId } from '../../utils/tenant-query.utils';
-import { InventoryWithdrawalRequestStatus } from '../constants/inventory.constants';
+import { InventoryWithdrawalRequestStatus, InventoryWithdrawalRequestKind } from '../constants/inventory.constants';
 import { InventoryWithdrawalRequestEntity } from '../entities/inventory-withdrawal-request.entity';
 import { inventoryLikeTerm } from '../utils/inventory-query.utils';
 
@@ -118,8 +118,80 @@ export class InventoryWithdrawalRequestsRepository {
   async decide(
     manager: EntityManager,
     id: string,
-    patch: Pick<InventoryWithdrawalRequestEntity, 'status' | 'decidedAt' | 'decidedByUserId' | 'decisionNote'>,
+    patch: Pick<InventoryWithdrawalRequestEntity, 'status' | 'decidedAt' | 'decidedByUserId' | 'decisionNote'> &
+      Partial<Pick<InventoryWithdrawalRequestEntity, 'lendingId'>>,
   ): Promise<void> {
     await manager.getRepository(InventoryWithdrawalRequestEntity).update({ id }, patch);
+  }
+
+  async findBySourceRef(sourceRef: string): Promise<InventoryWithdrawalRequestEntity | null> {
+    return await this.repository.findOne({ where: { sourceRef, tenantId: getRequiredTenantId() } });
+  }
+
+  async findByArticleOrderIds(orderIds: string[]): Promise<InventoryWithdrawalRequestEntity[]> {
+    if (orderIds.length === 0) {
+      return [];
+    }
+
+    return await this.repository.find({
+      where: { articleOrderId: In(orderIds), tenantId: getRequiredTenantId() },
+    });
+  }
+
+  /**
+   * Cancels the pending requests of a subscription / article order (row-locked, so a concurrent accept either wins
+   * or sees the cancellation). Returns the cancelled rows.
+   */
+  async cancelPending(
+    origin: { subscriptionId?: string; articleOrderId?: string },
+    reason: string,
+    onlyKind?: InventoryWithdrawalRequestKind,
+  ): Promise<InventoryWithdrawalRequestEntity[]> {
+    if (!origin.subscriptionId && !origin.articleOrderId) {
+      return [];
+    }
+
+    return await this.repository.manager.transaction(async (manager) => {
+      const qb = manager
+        .getRepository(InventoryWithdrawalRequestEntity)
+        .createQueryBuilder('request')
+        .setLock('pessimistic_write')
+        .where('request.tenant_id = :tenantId', { tenantId: getRequiredTenantId() })
+        .andWhere('request.status = :status', { status: InventoryWithdrawalRequestStatus.PENDING });
+
+      if (origin.subscriptionId) {
+        qb.andWhere('request.subscription_id = :subscriptionId', { subscriptionId: origin.subscriptionId });
+      }
+
+      if (origin.articleOrderId) {
+        qb.andWhere('request.article_order_id = :articleOrderId', { articleOrderId: origin.articleOrderId });
+      }
+
+      if (onlyKind) {
+        qb.andWhere('request.kind = :kind', { kind: onlyKind });
+      }
+
+      const rows = await qb.getMany();
+
+      if (rows.length === 0) {
+        return [];
+      }
+
+      const decidedAt = new Date();
+
+      await manager
+        .getRepository(InventoryWithdrawalRequestEntity)
+        .update(
+          { id: In(rows.map((row) => row.id)) },
+          { status: InventoryWithdrawalRequestStatus.CANCELLED, decidedAt, decisionNote: reason },
+        );
+
+      return rows.map((row) => ({
+        ...row,
+        status: InventoryWithdrawalRequestStatus.CANCELLED,
+        decidedAt,
+        decisionNote: reason,
+      }));
+    });
   }
 }

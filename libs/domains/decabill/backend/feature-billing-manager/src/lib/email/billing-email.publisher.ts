@@ -12,6 +12,7 @@ import type { InvoiceEntity } from '../entities/invoice.entity';
 import type { SubscriptionEntity } from '../entities/subscription.entity';
 import type { OfferEntity } from '../offers/entities/offer.entity';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
+import type { ShipmentResponseDto } from '../shipments/dto/shipment.dto';
 import { formatCurrencyAmount } from '../utils/currency-amount.util';
 
 @Injectable()
@@ -619,6 +620,37 @@ export class BillingEmailPublisher {
     });
   }
 
+  /** The shipment is on its way: carrier, tracking number / link and the articles in it. */
+  async publishShipmentShipped(shipment: ShipmentResponseDto): Promise<void> {
+    const profile = await this.customerProfilesRepository.findByUserId(shipment.userId);
+    const to = await this.resolveRecipientEmail(shipment.userId, profile);
+
+    if (!to) {
+      this.logger.warn(`No billing email for user ${shipment.userId}, skipping shipment email`);
+
+      return;
+    }
+
+    await this.emailDispatcher.publish({
+      eventType: 'shipment.shipped',
+      scopeKey: getTenantIdOrDefault(),
+      to,
+      templateKey: 'shipment-shipped',
+      templateContext: {
+        recipientName: this.greeting(profile),
+        shipmentNumber: shipment.shipmentNumber,
+        ...(shipment.carrierLabel ? { carrierLabel: shipment.carrierLabel } : {}),
+        ...(shipment.trackingNumber ? { trackingNumber: shipment.trackingNumber } : {}),
+        ...(shipment.trackingUrl ? { trackingUrl: shipment.trackingUrl } : {}),
+        items: shipment.items.map((item) => ({
+          name: item.name,
+          articleNumber: item.articleNumber,
+          quantity: formatShipmentQuantity(item.quantity),
+        })),
+      },
+    });
+  }
+
   async publishSubscriptionResumed(subscription: SubscriptionEntity, planName: string): Promise<void> {
     const profile = await this.customerProfilesRepository.findByUserId(subscription.userId);
     const to = await this.resolveRecipientEmail(subscription.userId, profile);
@@ -809,4 +841,9 @@ export class BillingEmailPublisher {
 
     return parsed.toLocaleDateString();
   }
+}
+
+/** Whole numbers without decimals, fractions with up to three. */
+function formatShipmentQuantity(quantity: number): string {
+  return Number.isInteger(quantity) ? String(quantity) : String(Number(quantity.toFixed(3)));
 }

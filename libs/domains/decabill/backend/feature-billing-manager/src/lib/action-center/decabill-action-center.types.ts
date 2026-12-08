@@ -41,8 +41,13 @@ export const DECABILL_ACTION_TYPES = {
   configChangesFailed: 'decabill.subscriptions.config_change_failed',
   backordersFailed: 'decabill.subscriptions.backorder_failed',
   servicesSuspended: 'decabill.subscriptions.services_suspended',
+  subscriptionsConfirmationPending: 'decabill.subscriptions.confirmation_pending',
+  // shop
+  articleOrdersConfirmationPending: 'decabill.orders.confirmation_pending',
   // inventory
   withdrawalRequestsPending: 'decabill.inventory.withdrawal_pending',
+  /** Withdrawn goods with a delivery address that no dispatched shipment carries yet. */
+  goodsAwaitingShipment: 'decabill.inventory.awaiting_shipment',
   lendingsOverdue: 'decabill.inventory.lending_overdue',
   articlesLowStock: 'decabill.inventory.low_stock',
   // accounting (only with BILLING_ACCOUNTING_ENABLED)

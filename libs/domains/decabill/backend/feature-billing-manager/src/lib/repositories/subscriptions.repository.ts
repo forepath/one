@@ -188,6 +188,27 @@ export class SubscriptionsRepository {
   }
 
   /**
+   * Compare-and-set of the status plus further columns (confirmation decisions): false when the subscription is no
+   * longer in one of `from`.
+   */
+  async transitionStatus(
+    id: string,
+    from: SubscriptionStatus[],
+    patch: Partial<SubscriptionEntity> & { status: SubscriptionStatus },
+  ): Promise<boolean> {
+    const result = await this.repository
+      .createQueryBuilder()
+      .update(SubscriptionEntity)
+      .set(patch)
+      .where('id = :id', { id })
+      .andWhere('status IN (:...from)', { from })
+      .andWhere('user_id IN (SELECT id FROM users WHERE tenant_id = :tenantId)', { tenantId: getRequiredTenantId() })
+      .execute();
+
+    return (result.affected ?? 0) > 0;
+  }
+
+  /**
    * Compare-and-set on status so concurrent requests cannot both move a subscription
    * out of the same state. Returns false when another writer won the race.
    */

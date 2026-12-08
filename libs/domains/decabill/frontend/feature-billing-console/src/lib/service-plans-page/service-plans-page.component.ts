@@ -41,6 +41,8 @@ import {
   type ProviderDetail,
   type ProviderLocation,
   type ServerType,
+  type OrderHandling,
+  type ServicePlanArticleMode,
   type ServicePlanOrderingHighlight,
   type ServicePlanResponse,
   type ServiceTypeResponse,
@@ -61,6 +63,7 @@ import {
   FpcFormCheckGroupComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
+  FpcInputGroupComponent,
   FpcFormSwitchComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
@@ -79,6 +82,7 @@ import {
   providerLocationCatalogFromList,
   type ProviderLocationCatalog,
 } from '@forepath/shared/frontend/util-provisioning-geography';
+import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import {
   combineLatest,
   catchError,
@@ -119,12 +123,15 @@ import {
   MeterOverridePriceRows,
   type CatalogPriceRow,
 } from '../shared/catalog-currency-prices.component';
+import { CurrencySelectComponent } from '../shared/currency-select.component';
 import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
 import { activeState } from '../shared/table-states';
+import { getOrderHandlingLabel, getPlanArticleModeLabel } from '../shop/shop-labels';
 
 import {
   areServicePlanInventoryArticleRowsValid,
   isDuplicateServicePlanInventoryArticle,
+  SERVICE_PLAN_ARTICLE_MODES,
   SERVICE_PLAN_INVENTORY_ARTICLES_MAX,
   servicePlanInventoryArticleRowsFromPlan,
   servicePlanInventoryArticlesForSubmit,
@@ -155,6 +162,7 @@ interface ServerTypeProviderGroup {
   standalone: true,
   imports: [
     CatalogCurrencyPricesComponent,
+    CurrencySelectComponent,
     FpcFormTextDirective,
     FpcMultiSelectComponent,
     FpcMoneyPipe,
@@ -170,6 +178,7 @@ interface ServerTypeProviderGroup {
     FpcFormCheckGroupComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
+    FpcInputGroupComponent,
     FpcFormSwitchComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
@@ -187,6 +196,8 @@ export class ServicePlansPageComponent implements OnInit {
   readonly deleteConfirmModalOpen = signal(false);
 
   readonly pageTitle = $localize`:@@featureServicePlans-title:Service plans`;
+  readonly baseCurrencyHint = $localize`:@@featureServicePlans-baseCurrencyHint:Base price and fixed margin are in this currency.`;
+  readonly providerPricedCurrencyHint = $localize`:@@featureServicePlans-baseCurrencyProviderPriced:Plans priced by the provider stay in EUR.`;
   readonly addServicePlanAriaLabel = $localize`:@@featureServicePlans-add:Add service plan`;
   readonly searchPlaceholder = $localize`:@@featureServicePlans-searchPlaceholder:Search plans`;
   /** Native multi-selects keep Bootstrap `form-select` (ngValue + compareWith). */
@@ -229,7 +240,12 @@ export class ServicePlansPageComponent implements OnInit {
   readonly updating$ = this.plansFacade.getServicePlansUpdating$();
   readonly deleting$ = this.plansFacade.getServicePlansDeleting$();
 
-  readonly billingIntervalTypes: BillingIntervalType[] = ['hour', 'day', 'month', 'year'];
+  readonly billingIntervalTypes: BillingIntervalType[] = ['hour', 'day', 'month', 'year', 'once'];
+  readonly orderHandlingOptions: ReadonlyArray<{ value: OrderHandling; label: string }> = (
+    ['instant', 'confirmation'] as const
+  ).map((value) => ({ value, label: getOrderHandlingLabel(value) }));
+  readonly planArticleModeOptions: ReadonlyArray<{ value: ServicePlanArticleMode; label: string }> =
+    SERVICE_PLAN_ARTICLE_MODES.map((value) => ({ value, label: getPlanArticleModeLabel(value) }));
   readonly taxRates = signal<TaxPreviewRates>({ standard: 19, reduced: 7 });
   /** Global default terms (inherited when a plan leaves its terms empty). */
   readonly documentTermsDefaults = signal<EffectiveDocumentTerms | null>(null);
@@ -376,6 +392,35 @@ export class ServicePlansPageComponent implements OnInit {
 
   intervalTypeLabel(type: BillingIntervalType): string {
     return getBillingIntervalTypeLabel(type);
+  }
+
+  /** One-time plans have no recurring settings (interval value, billing day, terms, add-ons). */
+  isOnceInterval(form: 'create' | 'edit'): boolean {
+    return (form === 'create' ? this.createForm : this.editForm).billingIntervalType === 'once';
+  }
+
+  /** Switching to a one-time interval resets the hidden recurring settings to the values the API enforces. */
+  onIntervalTypeChange(form: 'create' | 'edit', type: BillingIntervalType): void {
+    const target = form === 'create' ? this.createForm : this.editForm;
+
+    target.billingIntervalType = type;
+
+    if (type !== 'once') {
+      return;
+    }
+
+    target.billingIntervalValue = 1;
+    target.billingDayOfMonth = undefined;
+    target.cancelAtPeriodEnd = false;
+    target.billInAdvance = true;
+    target.minCommitmentDays = 0;
+    target.noticeDays = 0;
+    target.autoRecalculatePriceDaily = false;
+
+    if (target.providerConfigDefaults) {
+      delete target.providerConfigDefaults['allowedAddonIds'];
+      delete target.providerConfigDefaults['mandatoryAddonIds'];
+    }
   }
 
   billingIntervalLabel(plan: ServicePlanResponse): string {
@@ -1042,9 +1087,54 @@ export class ServicePlansPageComponent implements OnInit {
     );
   }
 
-  /** Formats plan price for display in list (e.g. "€4.51" or "-"). */
+  /** Currency the plan is priced in (EUR unless set otherwise). */
+  planBaseCurrencyOf(plan: ServicePlanResponse): string {
+    return normalizeCurrency(plan.baseCurrency ?? '', DEFAULT_CURRENCY);
+  }
+
+  /**
+   * Formats plan price for display in list (e.g. "€4.51" or "-"): in the plan's base currency from the amounts as
+   * entered (non-EUR plans), else the EUR price.
+   */
   formatPlanPrice(plan: ServicePlanResponse): string {
+    const base = this.planBaseCurrencyOf(plan);
+
+    if (base !== DEFAULT_CURRENCY && plan.baseCurrencyBasePrice != null) {
+      return this.formatEstimatedPrice(
+        this.getEstimatedPrice(
+          plan.baseCurrencyBasePrice,
+          plan.marginPercent ?? undefined,
+          plan.baseCurrencyMarginFixed ?? undefined,
+        ),
+        base,
+      );
+    }
+
     return this.formatEstimatedPrice(this.getPlanTotalPrice(plan));
+  }
+
+  /** Customer server type selection or daily recalculation: the provider sets the price, so the plan stays in EUR. */
+  isPlanProviderPriced(form: 'create' | 'edit'): boolean {
+    const target = form === 'create' ? this.createForm : this.editForm;
+
+    return target.allowCustomerServerTypeSelection === true || target.autoRecalculatePriceDaily === true;
+  }
+
+  /** Effective base currency of a plan form (forced to EUR while provider-priced). */
+  planBaseCurrency(form: 'create' | 'edit'): string {
+    if (this.isPlanProviderPriced(form)) {
+      return DEFAULT_CURRENCY;
+    }
+
+    const target = form === 'create' ? this.createForm : this.editForm;
+
+    return normalizeCurrency(target.baseCurrency ?? '', DEFAULT_CURRENCY);
+  }
+
+  setPlanBaseCurrency(form: 'create' | 'edit', currency: string): void {
+    const target = form === 'create' ? this.createForm : this.editForm;
+
+    target.baseCurrency = normalizeCurrency(currency, DEFAULT_CURRENCY);
   }
 
   /** Resolve provider config schema (properties) for a service type, or null. */
@@ -2476,7 +2566,7 @@ export class ServicePlansPageComponent implements OnInit {
 
     if (rows.length >= SERVICE_PLAN_INVENTORY_ARTICLES_MAX) return;
 
-    const next = [...rows, { articleId: null, quantity: 1 }];
+    const next: ServicePlanInventoryArticleRow[] = [...rows, { articleId: null, quantity: 1, mode: 'per_period' }];
 
     if (form === 'create') {
       this.createInventoryArticles = next;
@@ -2546,10 +2636,10 @@ export class ServicePlansPageComponent implements OnInit {
   }
 
   /** Formats estimated price for display (e.g. "€4.51" or "-"). */
-  formatEstimatedPrice(total: number | null): string {
+  formatEstimatedPrice(total: number | null, currency: string = DEFAULT_CURRENCY): string {
     if (total === null) return '-';
 
-    return formatBillingMoney(total);
+    return formatBillingMoney(total, currency);
   }
 
   getEstimatedPriceBreakdown(
@@ -2572,12 +2662,13 @@ export class ServicePlansPageComponent implements OnInit {
     marginPercent: string | number | undefined,
     marginFixed: string | number | undefined,
     taxCategory: TaxCategory = 'standard',
+    currency: string = DEFAULT_CURRENCY,
   ): string {
     const breakdown = this.getEstimatedPriceBreakdown(basePrice, marginPercent, marginFixed, taxCategory);
 
     if (!breakdown) return '-';
 
-    return `${formatBillingMoney(breakdown.net)} + ${formatBillingMoney(breakdown.tax)} VAT (${breakdown.taxRate}%) = ${formatBillingMoney(breakdown.gross)}`;
+    return `${formatBillingMoney(breakdown.net, currency)} + ${formatBillingMoney(breakdown.tax, currency)} VAT (${breakdown.taxRate}%) = ${formatBillingMoney(breakdown.gross, currency)}`;
   }
 
   private getDefaultCreateForm(): CreateServicePlanDto {
@@ -2593,6 +2684,7 @@ export class ServicePlansPageComponent implements OnInit {
       autoRecalculatePriceDaily: false,
       minCommitmentDays: 0,
       noticeDays: 0,
+      baseCurrency: DEFAULT_CURRENCY,
       basePrice: undefined,
       marginPercent: undefined,
       marginFixed: undefined,
@@ -2604,6 +2696,7 @@ export class ServicePlansPageComponent implements OnInit {
       allowCustomerProviderSelection: false,
       allowedProviders: [],
       taxCategory: 'standard',
+      orderHandling: 'instant',
       isActive: true,
     };
   }
@@ -2621,6 +2714,7 @@ export class ServicePlansPageComponent implements OnInit {
       autoRecalculatePriceDaily: false,
       minCommitmentDays: 0,
       noticeDays: 0,
+      baseCurrency: DEFAULT_CURRENCY,
       basePrice: undefined,
       marginPercent: undefined,
       marginFixed: undefined,
@@ -2632,6 +2726,7 @@ export class ServicePlansPageComponent implements OnInit {
       allowCustomerProviderSelection: false,
       allowedProviders: [],
       taxCategory: 'standard',
+      orderHandling: 'instant',
       migrateExistingSubscriptions: false,
       isActive: true,
     };
@@ -2721,6 +2816,9 @@ export class ServicePlansPageComponent implements OnInit {
     this.editProvisioningOptionKeys = new Set(planProvisioningOptionKeysFromDefaults(plan.providerConfigDefaults));
     this.editStaleCustomConfigIds = [];
     this.editTermsForm = documentTermsFormFromTerms(plan);
+    const baseCurrency = this.planBaseCurrencyOf(plan);
+    const enteredInBase = baseCurrency !== DEFAULT_CURRENCY;
+
     this.editForm = {
       id: plan.id,
       name: plan.name,
@@ -2733,9 +2831,11 @@ export class ServicePlansPageComponent implements OnInit {
       autoRecalculatePriceDaily: plan.autoRecalculatePriceDaily === true,
       minCommitmentDays: plan.minCommitmentDays,
       noticeDays: plan.noticeDays,
-      basePrice: plan.basePrice ?? undefined,
+      baseCurrency,
+      // Non-EUR plans: the amounts as entered in the base currency (basePrice / marginFixed are the derived EUR values).
+      basePrice: (enteredInBase ? (plan.baseCurrencyBasePrice ?? plan.basePrice) : plan.basePrice) ?? undefined,
       marginPercent: plan.marginPercent ?? undefined,
-      marginFixed: plan.marginFixed ?? undefined,
+      marginFixed: (enteredInBase ? (plan.baseCurrencyMarginFixed ?? plan.marginFixed) : plan.marginFixed) ?? undefined,
       providerConfigDefaults:
         plan.providerConfigDefaults && Object.keys(plan.providerConfigDefaults).length > 0
           ? { ...plan.providerConfigDefaults }
@@ -2749,6 +2849,7 @@ export class ServicePlansPageComponent implements OnInit {
       allowCustomerProviderSelection: plan.allowCustomerProviderSelection === true,
       allowedProviders: normalizeAllowedProviders(plan.allowedProviders),
       taxCategory: plan.taxCategory ?? 'standard',
+      orderHandling: plan.orderHandling ?? 'instant',
       migrateExistingSubscriptions: false,
       isActive: plan.isActive,
     };
@@ -2820,6 +2921,7 @@ export class ServicePlansPageComponent implements OnInit {
           autoRecalculatePriceDaily: isNone ? false : this.createForm.autoRecalculatePriceDaily === true,
           minCommitmentDays: requiredNumberInput(this.createForm.minCommitmentDays),
           noticeDays: requiredNumberInput(this.createForm.noticeDays),
+          baseCurrency: this.planBaseCurrency('create'),
           basePrice: this.createForm.basePrice?.trim() || undefined,
           marginPercent: this.createForm.marginPercent?.trim() || undefined,
           marginFixed: this.createForm.marginFixed?.trim() || undefined,
@@ -2838,10 +2940,11 @@ export class ServicePlansPageComponent implements OnInit {
               ? [...this.createAllowedProviders]
               : undefined,
           taxCategory: this.createForm.taxCategory ?? 'standard',
+          orderHandling: this.createForm.orderHandling ?? 'instant',
           inventoryArticles: inventoryArticles.length > 0 ? inventoryArticles : undefined,
           ...documentTermsFormToInput(this.createTermsForm),
           isActive: this.createForm.isActive ?? true,
-          prices: catalogPricesPayload(this.createCurrencyPrices),
+          prices: catalogPricesPayload(this.createCurrencyPrices, this.planBaseCurrency('create')),
         });
       });
     });
@@ -2884,6 +2987,7 @@ export class ServicePlansPageComponent implements OnInit {
           autoRecalculatePriceDaily: isNone ? false : this.editForm.autoRecalculatePriceDaily === true,
           minCommitmentDays: requiredNumberInput(this.editForm.minCommitmentDays),
           noticeDays: requiredNumberInput(this.editForm.noticeDays),
+          baseCurrency: this.planBaseCurrency('edit'),
           basePrice: this.editForm.basePrice?.trim() || undefined,
           marginPercent: this.editForm.marginPercent?.trim() || undefined,
           marginFixed: this.editForm.marginFixed?.trim() || undefined,
@@ -2900,12 +3004,13 @@ export class ServicePlansPageComponent implements OnInit {
               ? [...this.editAllowedProviders]
               : [],
           taxCategory: this.editForm.taxCategory ?? 'standard',
+          orderHandling: this.editForm.orderHandling ?? 'instant',
           // Always sent: an empty list clears the plan's articles.
           inventoryArticles: servicePlanInventoryArticlesForSubmit(this.editInventoryArticles),
           ...documentTermsFormToInput(this.editTermsForm),
           migrateExistingSubscriptions: this.editForm.migrateExistingSubscriptions === true,
           isActive: this.editForm.isActive,
-          prices: catalogPricesPayload(this.editCurrencyPrices),
+          prices: catalogPricesPayload(this.editCurrencyPrices, this.planBaseCurrency('edit')),
         });
       });
     });

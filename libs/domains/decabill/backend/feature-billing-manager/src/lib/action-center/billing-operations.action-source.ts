@@ -43,7 +43,10 @@ export class BillingOperationsActionSource implements ActionCenterSource {
     T.addonsFailed,
     T.configChangesFailed,
     T.backordersFailed,
+    T.subscriptionsConfirmationPending,
+    T.articleOrdersConfirmationPending,
     T.withdrawalRequestsPending,
+    T.goodsAwaitingShipment,
     T.lendingsOverdue,
     T.articlesLowStock,
   ];
@@ -89,6 +92,17 @@ export class BillingOperationsActionSource implements ActionCenterSource {
          )`,
       ),
       this.backorders(context),
+      this.subscriptionRows(
+        { type: T.subscriptionsConfirmationPending, category: 'subscriptions', severity: 'warning' },
+        context,
+        `SELECT s.id, s.id AS subscription_id, s.number, ${PROFILE_DISPLAY_NAME_SQL('cp')} AS customer,
+                p.name AS label, NULL AS error, s.created_at AS at
+           FROM billing_subscriptions s
+           JOIN billing_service_plans p ON p.id = s.plan_id`,
+        `s.status = 'pending_confirmation'`,
+      ),
+      this.articleOrders(context),
+      this.goodsAwaitingShipment(context),
       this.inventory(context),
     ]);
 
@@ -158,6 +172,93 @@ export class BillingOperationsActionSource implements ActionCenterSource {
         id: row.id,
         occurredAt: toIsoString(row.at),
         params: { customer: row.customer, plan: row.plan, error: shortError(row.error) },
+      })),
+    );
+  }
+
+  /**
+   * Withdrawn goods that should go out: accepted requests with a customer delivery address that are in no shipment or
+   * only in an open one (orders closed without a shipment, e.g. handed over, are done).
+   */
+  private async goodsAwaitingShipment(context: ActionCenterCollectContext): Promise<ActionCenterGroupDraft[]> {
+    const rows: Array<{
+      id: string;
+      article: string;
+      article_number: string;
+      quantity: string;
+      source_label: string;
+      customer: string | null;
+      shipment_number: string | null;
+      at: Date;
+      total: string;
+    }> = await this.sql.query(
+      `SELECT r.id, COALESCE(NULLIF(a.shop_title, ''), a.name) AS article, a.article_number, r.quantity, r.source_label,
+              ${PROFILE_DISPLAY_NAME_SQL('cp')} AS customer, s.shipment_number, COALESCE(r.decided_at, r.created_at) AS at,
+              COUNT(*) OVER () AS total
+         FROM billing_inventory_withdrawal_requests r
+         JOIN billing_inventory_articles a ON a.id = r.article_id
+         LEFT JOIN billing_shipments s ON s.id = r.shipment_id
+         LEFT JOIN billing_article_orders o ON o.id = r.article_order_id
+         LEFT JOIN billing_customer_profiles cp ON cp.user_id = r.user_id
+        WHERE r.tenant_id = $1 AND r.status = 'accepted' AND r.delivery_address IS NOT NULL AND r.user_id IS NOT NULL
+          AND (s.id IS NULL OR s.status = 'open')
+          AND (o.id IS NULL OR o.status = 'confirmed')
+        ORDER BY COALESCE(r.decided_at, r.created_at) ASC
+        LIMIT $2`,
+      [context.scopeKey, context.itemLimit],
+    );
+
+    return taskGroup(
+      { type: T.goodsAwaitingShipment, category: 'inventory', severity: 'info' },
+      toCount(rows[0]?.total),
+      rows.map((row) => ({
+        id: row.id,
+        occurredAt: toIsoString(row.at),
+        params: {
+          article: row.article,
+          articleNumber: row.article_number,
+          quantity: String(Number(row.quantity)),
+          source: row.source_label,
+          customer: row.customer,
+          shipment: row.shipment_number,
+        },
+      })),
+    );
+  }
+
+  /** Shop article orders that wait for an administrator (articles with confirmation handling). */
+  private async articleOrders(context: ActionCenterCollectContext): Promise<ActionCenterGroupDraft[]> {
+    const rows: Array<{
+      id: string;
+      order_number: string;
+      customer: string | null;
+      total_net: string;
+      currency: string;
+      at: Date;
+      total: string;
+    }> = await this.sql.query(
+      `SELECT o.id, o.order_number, ${PROFILE_DISPLAY_NAME_SQL('cp')} AS customer, o.total_net, o.currency,
+              o.created_at AS at, COUNT(*) OVER () AS total
+         FROM billing_article_orders o
+         LEFT JOIN billing_customer_profiles cp ON cp.user_id = o.user_id
+        WHERE o.tenant_id = $1 AND o.status = 'pending_confirmation'
+        ORDER BY o.created_at ASC
+        LIMIT $2`,
+      [context.scopeKey, context.itemLimit],
+    );
+
+    return taskGroup(
+      { type: T.articleOrdersConfirmationPending, category: 'inventory', severity: 'warning' },
+      toCount(rows[0]?.total),
+      rows.map((row) => ({
+        id: row.id,
+        occurredAt: toIsoString(row.at),
+        params: {
+          number: row.order_number,
+          customer: row.customer,
+          totalNet: Number(row.total_net),
+          currency: row.currency,
+        },
       })),
     );
   }

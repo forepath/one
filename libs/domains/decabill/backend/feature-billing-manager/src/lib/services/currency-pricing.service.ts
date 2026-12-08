@@ -165,6 +165,43 @@ export class CurrencyPricingService {
   }
 
   /**
+   * Converts an amount between two currencies at the ECB cross rate of the day (`from` → `to`, both via EUR), rounded
+   * to the target's catalog decimals of `targetType`. Same currency returns the amount unchanged.
+   *
+   * @throws CurrencyPriceUnavailableException (400) when no rate exists for either currency.
+   */
+  async convert(
+    amount: number,
+    from: string | null | undefined,
+    to: string | null | undefined,
+    targetType: CatalogPriceTargetType,
+    options: CurrencyPricingOptions = {},
+  ): Promise<CurrencyPrice> {
+    const source = normalizeCurrency(from);
+    const target = normalizeCurrency(to);
+
+    if (source === target) {
+      return { amount: Number(amount), currency: target, source: target === DEFAULT_CURRENCY ? 'eur' : 'explicit' };
+    }
+
+    const date = toBookingDate(options.date ?? null);
+    // Units of `target` per 1 `source` (AccountingFxService resolves cross rates through EUR).
+    const rate = await this.fx.findRate(target, date, source, options.manager);
+
+    if (!rate) {
+      throw new CurrencyPriceUnavailableException(target === DEFAULT_CURRENCY ? source : target, date);
+    }
+
+    return {
+      amount: roundToDecimals(Number(amount) * rate.rate, catalogPriceDecimals(targetType, target)),
+      currency: target,
+      source: 'derived',
+      rate: rate.rate,
+      rateDate: rate.rateDate,
+    };
+  }
+
+  /**
    * Converts an EUR amount that is not a catalog price (e.g. a minimum charge) into `currency` at the ECB rate,
    * rounded to the currency's minor units (or `decimals`, at most 4). EUR returns the amount unchanged.
    *

@@ -146,6 +146,8 @@ export class AdminSubscriptionsPageComponent implements OnInit {
   readonly withdrawSubscriptionModalOpen = signal(false);
   readonly instantCancelSubscriptionModalOpen = signal(false);
   readonly resumeConfirmModalOpen = signal(false);
+  readonly confirmOrderModalOpen = signal(false);
+  readonly declineOrderModalOpen = signal(false);
   readonly metersModalOpen = signal(false);
   readonly deleteEntryModalOpen = signal(false);
 
@@ -200,6 +202,8 @@ export class AdminSubscriptionsPageComponent implements OnInit {
   readonly usageMetersLabel = $localize`:@@featureAdminSubscriptions-usageMeters:Usage meters`;
   readonly cancelSubscriptionLabel = $localize`:@@featureSubscriptions-cancelButtonTitle:Cancel subscription`;
   readonly resumeLabel = $localize`:@@featureSubscriptions-resumeButtonTitle:Resume subscription`;
+  readonly confirmOrderLabel = $localize`:@@featureShopAdmin-confirmOrder:Confirm order`;
+  readonly declineOrderLabel = $localize`:@@featureShopAdmin-declineOrder:Decline order`;
 
   /** Contracts: State · Contract · customer · number · period · next billing · price. */
   readonly columns: FpcTableColumn<AdminSubscriptionListItem>[] = [
@@ -365,12 +369,19 @@ export class AdminSubscriptionsPageComponent implements OnInit {
       ? [{ id: 'cancel', label: DB_DL_CANCEL_SUBSCRIPTION, icon: 'x-circle', danger: true }]
       : []),
     ...(sub.status === 'pending_cancel' ? [{ id: 'resume', label: DB_DL_RESUME, icon: 'arrow-counterclockwise' }] : []),
+    ...(sub.status === 'pending_confirmation'
+      ? [
+          { id: 'confirm-order', label: this.confirmOrderLabel, icon: 'check-lg', dividerBefore: true },
+          { id: 'decline-order', label: this.declineOrderLabel, icon: 'x-lg', danger: true },
+        ]
+      : []),
     dbCopyIdItem(),
   ];
   readonly canceling$ = this.facade.canceling$;
   readonly withdrawing$ = this.facade.withdrawing$;
   readonly instantCanceling$ = this.facade.instantCanceling$;
   readonly resuming$ = this.facade.resuming$;
+  readonly deciding$ = this.facade.deciding$;
   readonly error$ = this.facade.error$;
   readonly metersError$ = this.subscriptionMetersFacade.error$;
   readonly creatingEntry$ = this.subscriptionMetersFacade.creating$;
@@ -380,6 +391,9 @@ export class AdminSubscriptionsPageComponent implements OnInit {
   subscriptionToWithdraw: AdminSubscriptionListItem | null = null;
   subscriptionToInstantCancel: AdminSubscriptionListItem | null = null;
   subscriptionToResume: AdminSubscriptionListItem | null = null;
+  /** Plan order that waits for confirmation (confirm / decline dialogs). */
+  subscriptionToDecide: AdminSubscriptionListItem | null = null;
+  declineNote = '';
   subscriptionForMeters: AdminSubscriptionListItem | null = null;
   entryToDelete: UsageMeterEntryResponse | null = null;
   entryForm: MeterEntryForm = this.defaultEntryForm();
@@ -420,6 +434,8 @@ export class AdminSubscriptionsPageComponent implements OnInit {
     else if (action === 'instant-cancel') this.openInstantCancelConfirm(sub);
     else if (action === 'cancel') this.openCancelConfirm(sub);
     else if (action === 'resume') this.openResumeConfirm(sub);
+    else if (action === 'confirm-order') this.openConfirmOrder(sub);
+    else if (action === 'decline-order') this.openDeclineOrder(sub);
     else if (action === 'copy-id') fpcCopyText(sub.id);
   }
 
@@ -754,6 +770,43 @@ export class AdminSubscriptionsPageComponent implements OnInit {
     this.facade.resumeSubscription(this.subscriptionToResume.id);
   }
 
+  confirmPlanOrderMessage(sub: AdminSubscriptionListItem): string {
+    const plan = this.subscriptionTitle(sub);
+    const customer = this.subscriptionUserLabel(sub);
+
+    return $localize`:@@featureShopAdmin-confirmPlanOrderMessage:The order of ${plan}:plan: by ${customer}:customer: is activated: the subscription starts, is billed and provisioned, and its articles are requested from the inventory.`;
+  }
+
+  declinePlanOrderMessage(sub: AdminSubscriptionListItem): string {
+    const plan = this.subscriptionTitle(sub);
+    const customer = this.subscriptionUserLabel(sub);
+
+    return $localize`:@@featureShopAdmin-declinePlanOrderMessage:The order of ${plan}:plan: by ${customer}:customer: is declined and the subscription is cancelled. Nothing was billed.`;
+  }
+
+  openConfirmOrder(sub: AdminSubscriptionListItem): void {
+    this.subscriptionToDecide = sub;
+    showBillingModal(this.confirmOrderModalOpen);
+  }
+
+  confirmOrder(): void {
+    if (!this.subscriptionToDecide) return;
+
+    this.facade.confirmSubscription(this.subscriptionToDecide.id);
+  }
+
+  openDeclineOrder(sub: AdminSubscriptionListItem): void {
+    this.subscriptionToDecide = sub;
+    this.declineNote = '';
+    showBillingModal(this.declineOrderModalOpen);
+  }
+
+  declineOrder(): void {
+    if (!this.subscriptionToDecide) return;
+
+    this.facade.declineSubscription(this.subscriptionToDecide.id, this.declineNote.trim() || null);
+  }
+
   subscriptionTitle(sub: AdminSubscriptionListItem): string {
     return resolveNamedLabel(sub.planName);
   }
@@ -861,6 +914,25 @@ export class AdminSubscriptionsPageComponent implements OnInit {
       destroyRef: this.destroyRef,
       onSuccess: () => {
         this.subscriptionToResume = null;
+      },
+    });
+    watchBillingMutationModalClose({
+      loading$: this.deciding$,
+      error$: this.error$,
+      open: this.confirmOrderModalOpen,
+      destroyRef: this.destroyRef,
+      onSuccess: () => {
+        this.subscriptionToDecide = null;
+      },
+    });
+    watchBillingMutationModalClose({
+      loading$: this.deciding$,
+      error$: this.error$,
+      open: this.declineOrderModalOpen,
+      destroyRef: this.destroyRef,
+      onSuccess: () => {
+        this.subscriptionToDecide = null;
+        this.declineNote = '';
       },
     });
     watchBillingMutationModalClose({

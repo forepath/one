@@ -100,14 +100,14 @@
           <span class="small" i18n="@@featureContainer-overview">Overview</span>
         </a>
         <a
-          routerLink="/subscriptions"
-          routerLinkActive="active"
+          routerLink="/orders"
           class="sidebar__item"
-          i18n-title="@@featureContainer-subscriptionsTitle"
-          title="Subscriptions"
+          [class.active]="isOrdersRouteActive()"
+          i18n-title="@@featureContainer-ordersTitle"
+          title="Orders"
         >
-          <i class="bi bi-list-check"></i>
-          <span class="small" i18n="@@featureContainer-subscriptions">Plans</span>
+          <i class="bi bi-bag"></i>
+          <span class="small" i18n="@@featureContainer-orders">Orders</span>
         </a>
         <a
           routerLink="/promotions"

@@ -60,6 +60,16 @@ export class AddonEntity {
   @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'base_price' })
   basePrice?: string | null;
 
+  /**
+   * Currency the admin prices the addon in (default EUR). Other: `baseCurrencyBasePrice` holds the entered price, the
+   * canonical EUR `basePrice` is derived at the ECB rate on save and the entered price is kept as managed explicit price.
+   */
+  @Column({ type: 'varchar', length: 3, name: 'base_currency', default: 'EUR' })
+  baseCurrency!: string;
+
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'base_currency_base_price' })
+  baseCurrencyBasePrice?: string | null;
+
   @Column({ type: 'varchar', length: 16, nullable: true, name: 'price_interval_type' })
   priceIntervalType?: BillingIntervalType | null;
 

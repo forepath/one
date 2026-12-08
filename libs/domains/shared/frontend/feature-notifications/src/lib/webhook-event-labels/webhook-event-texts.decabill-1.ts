@@ -157,11 +157,35 @@ export function decabillWebhookEventTextsPart1(): Record<string, WebhookEventTex
     },
     'article.low_stock': {
       label: $localize`:@@webhookEvent-article-low_stock-label:Article stock low`,
-      description: $localize`:@@webhookEvent-article-low_stock-description:The stock of an inventory article fell to or below its minimum stock.`,
+      description: $localize`:@@webhookEvent-article-low_stock-description:The stock of an inventory article fell to or below its reorder point.`,
     },
     'article.updated': {
       label: $localize`:@@webhookEvent-article-updated-label:Article updated`,
       description: $localize`:@@webhookEvent-article-updated-description:An inventory article was changed.`,
+    },
+    'article_order.backordered': {
+      label: $localize`:@@webhookEvent-article_order-backordered-label:Article order backordered`,
+      description: $localize`:@@webhookEvent-article_order-backordered-description:Sent when a shop order waits for stock (backorder).`,
+    },
+    'article_order.cancelled': {
+      label: $localize`:@@webhookEvent-article_order-cancelled-label:Article order cancelled`,
+      description: $localize`:@@webhookEvent-article_order-cancelled-description:Sent when a customer cancels a shop order before it was invoiced.`,
+    },
+    'article_order.confirmed': {
+      label: $localize`:@@webhookEvent-article_order-confirmed-label:Article order confirmed`,
+      description: $localize`:@@webhookEvent-article_order-confirmed-description:Sent when a shop order is confirmed and invoiced.`,
+    },
+    'article_order.created': {
+      label: $localize`:@@webhookEvent-article_order-created-label:Article order created`,
+      description: $localize`:@@webhookEvent-article_order-created-description:Sent when a customer places a shop order.`,
+    },
+    'article_order.declined': {
+      label: $localize`:@@webhookEvent-article_order-declined-label:Article order declined`,
+      description: $localize`:@@webhookEvent-article_order-declined-description:Sent when an administrator declines a shop order.`,
+    },
+    'article_order.shipped': {
+      label: $localize`:@@webhookEvent-article_order-shipped-label:Article order shipped`,
+      description: $localize`:@@webhookEvent-article_order-shipped-description:Sent when every article of a shop order is in a dispatched shipment.`,
     },
     'auto_billing.disabled': {
       label: $localize`:@@webhookEvent-auto_billing-disabled-label:Auto billing disabled`,

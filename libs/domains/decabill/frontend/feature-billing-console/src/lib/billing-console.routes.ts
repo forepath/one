@@ -1,4 +1,5 @@
-import { Route } from '@angular/router';
+import { inject } from '@angular/core';
+import { Route, Router } from '@angular/router';
 import {
   AccountingFacade,
   accountingReducer,
@@ -95,6 +96,8 @@ import {
   adminWithdrawSubscription$,
   adminInstantCancelSubscription$,
   adminResumeSubscription$,
+  adminConfirmSubscription$,
+  adminDeclineSubscription$,
   loadAdminInvoiceManager$,
   loadAdminInvoiceSettlements$,
   recomputeAdminCustomerProfileTrustScore$,
@@ -132,6 +135,31 @@ import {
   availabilityReducer,
   BackordersFacade,
   backordersReducer,
+  shopReducer,
+  loadShopArticles$,
+  loadShopArticle$,
+  loadShopPlanArticles$,
+  loadArticleOrders$,
+  loadArticleOrdersSummary$,
+  placeArticleOrder$,
+  cancelArticleOrder$,
+  loadDeliveryAddresses$,
+  mutateDeliveryAddress$,
+  adminArticleOrdersReducer,
+  ADMIN_ARTICLE_ORDERS_EFFECTS,
+  shipmentsReducer,
+  loadShipments$,
+  loadShipmentsSummary$,
+  adminShipmentsReducer,
+  loadAdminShipments$,
+  loadAdminShipmentsSummary$,
+  mutateAdminShipment$,
+  reloadAdminShipmentsAfterMutation$,
+  adminBackordersReducer,
+  loadAdminBackorders$,
+  loadAdminBackordersSummary$,
+  reloadAdminBackordersAfterMutation$,
+  mutateAdminBackorder$,
   billingDashboardSocketApplicationErrorFallback$,
   BillingDashboardSocketFacade,
   billingDashboardSocketReducer,
@@ -364,6 +392,8 @@ import {
   decabillActionCenterPresenters,
 } from './action-center/decabill-action-center.presenters';
 import { AddonsPageComponent } from './addons-page/addons-page.component';
+import { AdminArticleOrdersPageComponent } from './admin-article-orders-page/admin-article-orders-page.component';
+import { AdminBackordersPageComponent } from './admin-backorders-page/admin-backorders-page.component';
 import { AdminBillingPageComponent } from './admin-billing-page/admin-billing-page.component';
 import { AdminCustomerProfilesPageComponent } from './admin-customer-profiles-page/admin-customer-profiles-page.component';
 import { AdminDatevExportsPageComponent } from './admin-datev-exports-page/admin-datev-exports-page.component';
@@ -372,6 +402,7 @@ import { AdminOffersPageComponent } from './admin-offers-page/admin-offers-page.
 import { AdminOverviewPageComponent } from './admin-overview-page/admin-overview-page.component';
 import { AdminProjectsPageComponent } from './admin-projects-page/admin-projects-page.component';
 import { AdminPromotionsPageComponent } from './admin-promotions-page/admin-promotions-page.component';
+import { AdminShipmentsPageComponent } from './admin-shipments-page/admin-shipments-page.component';
 import { AdminSpoolerPageComponent } from './admin-spooler-page/admin-spooler-page.component';
 import { AdminSubscriptionsPageComponent } from './admin-subscriptions-page/admin-subscriptions-page.component';
 import { AdminSupplierProfilesPageComponent } from './admin-supplier-profiles-page/admin-supplier-profiles-page.component';
@@ -461,13 +492,48 @@ export const billingConsoleRoutes: Route[] = [
         title: () => buildPageTitle($localize`:@@featureContainer-overviewPage:Overview`),
       },
       {
+        // Orders page: routed tabs (subscriptions, articles, backorders, shipments), one page component (route data).
+        path: 'orders',
+        canActivate: [authGuard],
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'subscriptions' },
+          {
+            path: 'subscriptions',
+            component: SubscriptionsComponent,
+            data: { ordersTab: 'subscriptions' },
+            title: () => buildPageTitle($localize`:@@featureContainer-ordersPage:Orders`),
+          },
+          {
+            path: 'articles',
+            component: SubscriptionsComponent,
+            data: { ordersTab: 'articles' },
+            title: () => buildPageTitle($localize`:@@featureContainer-ordersPage:Orders`),
+          },
+          {
+            path: 'backorders',
+            component: SubscriptionsComponent,
+            data: { ordersTab: 'backorders' },
+            title: () => buildPageTitle($localize`:@@featureContainer-ordersPage:Orders`),
+          },
+          {
+            path: 'shipments',
+            component: SubscriptionsComponent,
+            data: { ordersTab: 'shipments' },
+            title: () => buildPageTitle($localize`:@@featureContainer-ordersPage:Orders`),
+          },
+        ],
+      },
+      {
         path: 'subscriptions',
         canActivate: [authGuard],
         children: [
+          // The plans list moved to the Orders page. An absolute string redirect would drop the query parameters, so a
+          // function carries them over (?profile=true, ?order=true, ?autoBilling=… from older links and e-mails).
           {
             path: '',
-            component: SubscriptionsComponent,
-            title: () => buildPageTitle($localize`:@@featureContainer-subscriptionsPage:Plans`),
+            pathMatch: 'full',
+            redirectTo: ({ queryParams, fragment }) =>
+              inject(Router).createUrlTree(['/orders/subscriptions'], { queryParams, fragment: fragment ?? undefined }),
           },
           {
             path: ':subscriptionId/services/:itemId',
@@ -632,6 +698,24 @@ export const billingConsoleRoutes: Route[] = [
                 ],
               },
             ],
+          },
+          {
+            path: 'article-orders',
+            canActivate: [authGuard, billingAdminGuard],
+            component: AdminArticleOrdersPageComponent,
+            title: () => buildPageTitle($localize`:@@featureContainer-adminArticleOrdersPage:Article orders`),
+          },
+          {
+            path: 'backorders',
+            canActivate: [authGuard, billingAdminGuard],
+            component: AdminBackordersPageComponent,
+            title: () => buildPageTitle($localize`:@@featureContainer-adminBackordersPage:Backorders`),
+          },
+          {
+            path: 'shipments',
+            canActivate: [authGuard, billingAdminGuard],
+            component: AdminShipmentsPageComponent,
+            title: () => buildPageTitle($localize`:@@featureContainer-adminShipmentsPage:Shipments`),
           },
           {
             path: 'projects',
@@ -1011,6 +1095,37 @@ export const billingConsoleRoutes: Route[] = [
       provideState('projectTimeEntries', projectTimeEntriesReducer),
       provideState('projectBoardSocket', projectBoardSocketReducer),
       provideState('backorders', backordersReducer),
+      provideState('shop', shopReducer),
+      provideState('adminArticleOrders', adminArticleOrdersReducer),
+      provideEffects({
+        loadShopArticles$,
+        loadShopArticle$,
+        loadShopPlanArticles$,
+        loadArticleOrders$,
+        loadArticleOrdersSummary$,
+        placeArticleOrder$,
+        cancelArticleOrder$,
+        loadDeliveryAddresses$,
+        mutateDeliveryAddress$,
+      }),
+      provideEffects(ADMIN_ARTICLE_ORDERS_EFFECTS),
+      provideState('shipments', shipmentsReducer),
+      provideState('adminShipments', adminShipmentsReducer),
+      provideEffects({
+        loadShipments$,
+        loadShipmentsSummary$,
+        loadAdminShipments$,
+        loadAdminShipmentsSummary$,
+        mutateAdminShipment$,
+        reloadAdminShipmentsAfterMutation$,
+      }),
+      provideState('adminBackorders', adminBackordersReducer),
+      provideEffects({
+        loadAdminBackorders$,
+        loadAdminBackordersSummary$,
+        reloadAdminBackordersAfterMutation$,
+        mutateAdminBackorder$,
+      }),
       provideState('customerProfile', customerProfileReducer),
       provideState('availability', availabilityReducer),
       provideState('subscriptionServerInfo', subscriptionServerInfoReducer),
@@ -1138,6 +1253,8 @@ export const billingConsoleRoutes: Route[] = [
         adminWithdrawSubscription$,
         adminInstantCancelSubscription$,
         adminResumeSubscription$,
+        adminConfirmSubscription$,
+        adminDeclineSubscription$,
         loadBillingCapabilities$,
         loadAdminDatevExports$,
         triggerDatevExport$,

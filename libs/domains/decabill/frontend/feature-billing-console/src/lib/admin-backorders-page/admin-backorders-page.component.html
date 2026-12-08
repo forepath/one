@@ -1,0 +1,180 @@
+<div class="border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="admin-backorders-page">
+  <fpc-page-header [title]="pageTitle" />
+
+  <fpc-summary-bar [columns]="4" data-testid="admin-backorders-summary">
+    <fpc-summary-card
+      icon="hourglass-split"
+      [label]="summaryPlanWaitingLabel"
+      [value]="'' + (summary()?.planWaiting ?? 0)"
+      [tone]="(summary()?.planWaiting ?? 0) > 0 ? 'warning' : 'default'"
+    />
+    <fpc-summary-card
+      icon="arrow-repeat"
+      [label]="summaryPlanRetryingLabel"
+      [value]="'' + (summary()?.planRetrying ?? 0)"
+    />
+    <fpc-summary-card
+      icon="exclamation-octagon"
+      [label]="summaryPlanFailedLabel"
+      [value]="'' + (summary()?.planFailed ?? 0)"
+      [tone]="(summary()?.planFailed ?? 0) > 0 ? 'danger' : 'default'"
+    />
+    <fpc-summary-card
+      icon="clock-history"
+      [label]="summaryArticleLabel"
+      [value]="'' + (summary()?.articleBackordered ?? 0)"
+      [tone]="(summary()?.articleBackordered ?? 0) > 0 ? 'warning' : 'default'"
+    />
+  </fpc-summary-bar>
+
+  @if (result(); as current) {
+    <fpc-alert
+      [flush]="true"
+      [variant]="current.tone"
+      [message]="current.message"
+      [dismissible]="true"
+      (closed)="result.set(null)"
+      data-testid="admin-backorders-result"
+    />
+  }
+
+  <fpc-data-table
+    class="flex-grow-1 min-h-0"
+    [ariaLabel]="pageTitle"
+    [columns]="columns"
+    [rows]="rows()"
+    [rowId]="rowId"
+    paging="server"
+    [total]="total()"
+    [(page)]="paging.page"
+    [(pageSize)]="paging.pageSize"
+    persistKey="decabill-admin-backorders"
+    [(query)]="paging.search"
+    [searchPlaceholder]="searchPlaceholder"
+    showFilterButton
+    [(filtersOpen)]="filtersOpen"
+    [filtersActive]="filtersActive()"
+    (filtersApplied)="applyFilters()"
+    (filtersCleared)="clearFilters()"
+    [loading]="loading()"
+    refreshable
+    (refresh)="onRefresh()"
+    [error]="error()"
+    selectable
+    [(selected)]="selected"
+    [rowMenu]="rowMenu"
+    (rowAction)="onRowAction($event.row, $event.item.id)"
+    emptyIcon="hourglass-split"
+    data-testid="admin-backorders-table"
+  >
+    <fpc-button
+      fpcDataTableBatch
+      variant="dark"
+      [disabled]="mutating() || retryableSelection().length === 0"
+      (clicked)="retrySelected()"
+      data-testid="admin-backorders-bulk-retry"
+      iconOnly
+      [ariaLabel]="retryLabel"
+      [title]="retryLabel"
+    >
+      <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+    </fpc-button>
+
+    <fpc-form-field
+      fpcDataTableFilters
+      forId="adminBackordersKindFilter"
+      i18n-label="@@featureShop-colType"
+      label="Type"
+    >
+      <fpc-form-control
+        controlType="select"
+        controlId="adminBackordersKindFilter"
+        [ngModel]="kindDraft"
+        (ngModelChange)="onKindDraftChange($event)"
+        name="adminBackordersKindFilter"
+        data-testid="admin-backorders-kind-filter"
+      >
+        <option value="all" i18n="@@featureShopAdmin-statusAll">All</option>
+        @for (kind of kinds; track kind) {
+          <option [value]="kind">{{ kindLabel(kind) }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+    <fpc-form-field
+      fpcDataTableFilters
+      forId="adminBackordersStatusFilter"
+      i18n-label="@@featureShopAdmin-statusFilter"
+      label="Status"
+    >
+      <fpc-form-control
+        controlType="select"
+        controlId="adminBackordersStatusFilter"
+        [(ngModel)]="statusDraft"
+        name="adminBackordersStatusFilter"
+        data-testid="admin-backorders-status-filter"
+      >
+        <option value="all" i18n="@@featureShopAdmin-statusAll">All</option>
+        @for (status of statusOptions(); track status) {
+          <option [value]="status">{{ statusLabel(status) }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+
+    <ng-template fpcTableCell="type" let-row
+      ><fpc-badge
+        [tone]="row.kind === 'plan' ? 'primary' : 'info'"
+        size="sm"
+        [icon]="row.kind === 'plan' ? 'collection' : 'bag-check'"
+        >{{ kindLabel(row.kind) }}</fpc-badge
+      ></ng-template
+    >
+    <ng-template fpcTableCell="reason" let-row
+      ><span class="small text-body-secondary text-wrap">{{ row.reason || '—' }}</span></ng-template
+    >
+    <span fpcDataTableEmpty>
+      <fpc-empty-state
+        size="sm"
+        icon="hourglass-split"
+        i18n-message="@@featureBackordersAdmin-empty"
+        message="No backorders. Plans and articles that cannot be delivered yet are listed here."
+      />
+    </span>
+  </fpc-data-table>
+</div>
+
+<fpc-confirm-dialog
+  [(open)]="cancelOpen"
+  i18n-title="@@featureBackordersAdmin-cancelTitle"
+  title="Cancel backorder?"
+  [message]="mutationError() ?? cancelMessage()"
+  [confirmLabel]="cancelPlanLabel"
+  danger
+  [busy]="mutating()"
+  (confirmed)="runCancel()"
+/>
+
+<fpc-confirm-dialog
+  [(open)]="declineOpen"
+  i18n-title="@@featureShopAdmin-declineArticleOrderTitle"
+  title="Decline order?"
+  [message]="mutationError() ?? declineMessage()"
+  [confirmLabel]="declineLabel"
+  danger
+  [busy]="mutating()"
+  (confirmed)="runDecline()"
+>
+  <fpc-form-field
+    class="d-block mt-3"
+    forId="adminBackorderDeclineNote"
+    i18n-label="@@featureShopAdmin-declineNote"
+    label="Note to the customer (optional)"
+  >
+    <fpc-form-control
+      controlType="textarea"
+      controlId="adminBackorderDeclineNote"
+      name="adminBackorderDeclineNote"
+      [(ngModel)]="declineNote"
+      [maxLength]="2000"
+    />
+  </fpc-form-field>
+</fpc-confirm-dialog>

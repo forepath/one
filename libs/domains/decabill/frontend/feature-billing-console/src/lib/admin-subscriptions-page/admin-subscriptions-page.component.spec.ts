@@ -168,4 +168,21 @@ describe('AdminSubscriptionsPageComponent (bulk actions)', () => {
     );
     expect(state?.(item({ suspended: false }))?.label).not.toContain('Suspended');
   });
+
+  it('offers confirm / decline for plan orders awaiting confirmation and dispatches them', () => {
+    const pending = sub('c1', 'pending_confirmation');
+    const ids = component.rowMenu(pending).map((item) => item.id);
+
+    expect(ids).toEqual(expect.arrayContaining(['confirm-order', 'decline-order']));
+    expect(component.rowMenu(sub('a1', 'active')).map((item) => item.id)).not.toContain('confirm-order');
+
+    component.onRowAction(pending, 'confirm-order');
+    component.confirmOrder();
+    expect(component.facade.confirmSubscription).toHaveBeenCalledWith('c1');
+
+    component.onRowAction(pending, 'decline-order');
+    component.declineNote = '  Out of stock  ';
+    component.declineOrder();
+    expect(component.facade.declineSubscription).toHaveBeenCalledWith('c1', 'Out of stock');
+  });
 });

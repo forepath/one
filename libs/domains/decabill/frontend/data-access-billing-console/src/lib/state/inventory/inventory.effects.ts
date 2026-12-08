@@ -343,7 +343,7 @@ function runMutation(service: AdminInventoryService, mutation: InventoryMutation
     case 'withdraw':
       return service.withdraw(mutation.dto);
     case 'acceptRequest':
-      return service.acceptRequest(mutation.id, mutation.allocations, mutation.note);
+      return service.acceptRequest(mutation.id, mutation.allocations, mutation.note, mutation.dueDate);
     case 'rejectRequest':
       return service.rejectRequest(mutation.id, mutation.note);
     case 'lend':

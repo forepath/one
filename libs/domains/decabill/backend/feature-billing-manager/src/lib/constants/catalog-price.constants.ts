@@ -9,6 +9,8 @@ import { currencyMinorUnits } from '@forepath/shared/shared/util-currency';
  * - `meter`: the meter default unit price (net).
  * - `service_plan_meter` / `service_type_meter` / `addon_meter`: the unit price (net) of the meter override row.
  * - `promotion`: the fixed amount (net) of a fixed-amount promotion.
+ * - `inventory_article`: the article sales price (net); the article's own currency is its base, every other currency
+ *   (EUR included) may carry an explicit price.
  */
 export enum CatalogPriceTargetType {
   SERVICE_PLAN = 'service_plan',
@@ -18,6 +20,7 @@ export enum CatalogPriceTargetType {
   SERVICE_TYPE_METER = 'service_type_meter',
   ADDON_METER = 'addon_meter',
   PROMOTION = 'promotion',
+  INVENTORY_ARTICLE = 'inventory_article',
 }
 
 export const CATALOG_PRICE_TARGET_TYPES: readonly CatalogPriceTargetType[] = Object.freeze(

@@ -1,6 +1,8 @@
 import { createJsonAes256GcmTransformer } from '@forepath/shared/backend';
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
+import type { DeliveryAddressSnapshot } from '../shop/constants/shop.constants';
+
 export enum BackorderStatus {
   PENDING = 'pending',
   RETRYING = 'retrying',
@@ -45,6 +47,10 @@ export class BackorderEntity {
 
   @Column({ type: 'jsonb', name: 'preferred_alternatives', default: () => "'{}'::jsonb" })
   preferredAlternatives!: Record<string, unknown>;
+
+  /** Where the plan's goods ship to (chosen at order time; null: the customer's default address at fulfilment). */
+  @Column({ type: 'jsonb', nullable: true, name: 'delivery_address' })
+  deliveryAddress?: DeliveryAddressSnapshot | null;
 
   @Column({ type: 'timestamp', nullable: true, name: 'retry_after' })
   retryAfter?: Date;

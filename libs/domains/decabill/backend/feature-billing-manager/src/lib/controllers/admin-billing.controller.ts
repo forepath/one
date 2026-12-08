@@ -69,6 +69,7 @@ import { ManualInvoiceService } from '../services/manual-invoice.service';
 import { StoredFileSigningConfigService } from '../services/stored-file-signing-config.service';
 import { TaxPreviewService } from '../services/tax-preview.service';
 import { TenantsGlobalViewsConfigService } from '../services/tenants-global-views-config.service';
+import { DecideArticleOrderDto } from '../shop/dto/shop.dto';
 import { InvoiceDocumentSpoolDto } from '../spooler/spool-download.dto';
 import { SpoolDownloadService } from '../spooler/spool-download.service';
 import { mapSpoolJob, type SpoolJobResponseDto } from '../spooler/spooler.dto';
@@ -209,6 +210,34 @@ export class AdminBillingController {
     @Body() _dto: InstantCancelSubscriptionDto,
   ): Promise<AdminSubscriptionListItemDto> {
     return await this.billingAdminService.instantCancelSubscriptionForAdmin(id);
+  }
+
+  /** Plan order with confirmation handling: start the subscription. */
+  @RequireScopes('subscriptions:admin')
+  @Post('subscriptions/:id/confirm')
+  async confirmSubscription(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<AdminSubscriptionListItemDto> {
+    return await this.billingAdminService.confirmSubscriptionForAdmin(
+      id,
+      getUserFromRequest(req || ({} as RequestWithUser)).userId,
+    );
+  }
+
+  /** Plan order with confirmation handling: decline it (nothing was provisioned or billed). */
+  @RequireScopes('subscriptions:admin')
+  @Post('subscriptions/:id/decline')
+  async declineSubscription(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Body() dto: DecideArticleOrderDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<AdminSubscriptionListItemDto> {
+    return await this.billingAdminService.declineSubscriptionForAdmin(
+      id,
+      getUserFromRequest(req || ({} as RequestWithUser)).userId,
+      dto.note,
+    );
   }
 
   @RequireScopes('subscriptions:admin')

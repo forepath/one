@@ -14,6 +14,10 @@ export const BILLING_PAT_SCOPES = [
   'subscriptions:read',
   'subscriptions:write',
   'subscriptions:admin',
+  // Article orders (shop goods); write: order / cancel own orders; admin: all orders, confirm / decline
+  'orders:read',
+  'orders:write',
+  'orders:admin',
   // Invoices; write: pay; admin: issue/void/manual invoices, send (email, spooled) and mark as sent
   'invoices:read',
   'invoices:write',

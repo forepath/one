@@ -1,5 +1,6 @@
 import { TaxCategory } from '../constants/tax-category.constants';
 import { BillingIntervalType, ServicePlanOrderingHighlight } from '../entities/service-plan.entity';
+import type { OrderHandling, ServicePlanArticleMode } from '../shop/constants/shop.constants';
 
 import type { CatalogCurrencyPriceDto, CatalogPriceDto } from './catalog-price.dto';
 import type { CustomerPricedAttachedMeterDto } from './customer-pricing.dto';
@@ -57,8 +58,17 @@ export class ServicePlanResponseDto extends DocumentTermsResponseDto {
    */
   allowedProviders!: string[];
   taxCategory!: TaxCategory;
-  /** Admins only: articles withdrawn per billing period (as requests raised by the period invoice). */
-  inventoryArticles?: Array<{ articleId: string; quantity: number }>;
+  /** Admins only: articles handed out with the plan (per period, once, or as lending). */
+  inventoryArticles?: Array<{ articleId: string; quantity: number; mode?: ServicePlanArticleMode }>;
+  /** `confirmation`: orders wait for an administrator. */
+  orderHandling!: OrderHandling;
+  /** The plan ships goods: ordering needs a default delivery address. */
+  requiresDeliveryAddress!: boolean;
+  /** Currency the plan is priced in by the admin (EUR prices derived from it on save). */
+  baseCurrency!: string;
+  /** Admins only: base price / fixed margin as entered in `baseCurrency` (null for EUR plans). */
+  baseCurrencyBasePrice?: string | null;
+  baseCurrencyMarginFixed?: string | null;
   /** Terms applied to this plan's invoices (plan override, else global default). */
   effectiveDocumentTerms!: EffectiveDocumentTermsResponseDto;
   withdrawalPolicy!: WithdrawalPolicyDto;

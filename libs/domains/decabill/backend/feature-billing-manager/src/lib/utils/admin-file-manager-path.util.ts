@@ -20,6 +20,7 @@ const SEGMENT_TO_SCOPE: Readonly<Record<string, FileStorageScopeType>> = {
   [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.datevExports]]: FileStorageScope.datevExports,
   [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.projectTicketAttachments]]: FileStorageScope.projectTicketAttachments,
   [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.inventoryDocuments]]: FileStorageScope.inventoryDocuments,
+  [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.inventoryImages]]: FileStorageScope.inventoryImages,
   [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.accountingImports]]: FileStorageScope.accountingImports,
   [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.accountingReceipts]]: FileStorageScope.accountingReceipts,
   [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.accountingExports]]: FileStorageScope.accountingExports,

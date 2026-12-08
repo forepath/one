@@ -40,4 +40,15 @@ describe('calculateProratedAmount', () => {
 
     expect(amount).toBe(5);
   });
+
+  it('never prorates one-time charges', () => {
+    const plan = { billingIntervalType: BillingIntervalType.ONCE, billingIntervalValue: 1 } as never;
+
+    expect(
+      calculateProratedAmount(plan, 120, new Date('2026-01-01'), new Date('2026-01-02'), new BillingScheduleService()),
+    ).toBe(120);
+    expect(
+      calculateProratedAmount(plan, 120, new Date('2026-01-02'), new Date('2026-01-01'), new BillingScheduleService()),
+    ).toBe(0);
+  });
 });

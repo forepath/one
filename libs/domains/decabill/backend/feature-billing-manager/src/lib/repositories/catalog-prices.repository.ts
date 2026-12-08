@@ -11,6 +11,7 @@ const TARGET_TENANT_SQL: Record<CatalogPriceTargetType, string> = {
   [CatalogPriceTargetType.ADDON]: `SELECT 1 FROM billing_addons WHERE id = $1 AND tenant_id = $2`,
   [CatalogPriceTargetType.METER]: `SELECT 1 FROM billing_meters WHERE id = $1 AND tenant_id = $2`,
   [CatalogPriceTargetType.PROMOTION]: `SELECT 1 FROM billing_promotions WHERE id = $1 AND tenant_id = $2`,
+  [CatalogPriceTargetType.INVENTORY_ARTICLE]: `SELECT 1 FROM billing_inventory_articles WHERE id = $1 AND tenant_id = $2`,
   [CatalogPriceTargetType.SERVICE_PLAN_METER]: `SELECT 1 FROM billing_service_plan_meters m
      JOIN billing_service_plans p ON p.id = m.service_plan_id WHERE m.id = $1 AND p.tenant_id = $2`,
   [CatalogPriceTargetType.SERVICE_TYPE_METER]: `SELECT 1 FROM billing_service_type_meters m

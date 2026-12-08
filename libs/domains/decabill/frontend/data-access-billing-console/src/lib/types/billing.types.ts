@@ -8,10 +8,12 @@ import type {
   EffectiveDocumentTerms,
 } from './document-terms.types';
 import type { ServicePlanInventoryArticle } from './inventory.types';
+import type { DeliveryAddressSnapshot, OrderHandling } from './shop.types';
 import type { CustomerDeliveryPreference, DocumentDeliveryChannel, PostalDeliveryCapability } from './spooler.types';
 
 // Enums
-export type BillingIntervalType = 'hour' | 'day' | 'month' | 'year';
+/** `once`: charged a single time at activation; the plan runs until cancelled. */
+export type BillingIntervalType = 'hour' | 'day' | 'month' | 'year' | 'once';
 
 export type SubscriptionStatus =
   | 'active'
@@ -20,7 +22,9 @@ export type SubscriptionStatus =
   | 'pending_config_change'
   | 'pending_withdrawal'
   | 'pending_instant_cancel'
-  | 'canceled';
+  | 'canceled'
+  /** Plan with confirmation handling: waits for an administrator. */
+  | 'pending_confirmation';
 
 export type BackorderStatus = 'pending' | 'retrying' | 'fulfilling' | 'fulfilled' | 'cancelled' | 'failed';
 
@@ -313,7 +317,12 @@ export interface AddonResponse {
   /** Decrypted defaults; only on admin GET by id / create / update. */
   defaultValues?: Record<string, string>;
   compatibleProviders: string[];
+  /** Base price in EUR (derived from baseCurrencyBasePrice when baseCurrency is not EUR). */
   basePrice?: string | null;
+  /** Currency the base price was entered in (EUR by default). */
+  baseCurrency?: string;
+  /** Entered base price in baseCurrency; null when baseCurrency is EUR. */
+  baseCurrencyBasePrice?: string | null;
   priceIntervalType?: BillingIntervalType | null;
   priceIntervalValue?: number | null;
   isActive: boolean;
@@ -558,6 +567,8 @@ export interface CreateAddonDto {
   defaultValues?: Record<string, string>;
   compatibleProviders?: string[];
   basePrice?: string;
+  /** Currency basePrice is entered in (default EUR); prices may not list it. */
+  baseCurrency?: string;
   priceIntervalType?: BillingIntervalType;
   priceIntervalValue?: number;
   isActive?: boolean;
@@ -576,6 +587,8 @@ export interface UpdateAddonDto {
   defaultValues?: Record<string, string>;
   compatibleProviders?: string[];
   basePrice?: string | null;
+  /** Currency basePrice is entered in (default EUR); prices may not list it. */
+  baseCurrency?: string;
   priceIntervalType?: BillingIntervalType | null;
   priceIntervalValue?: number | null;
   isActive?: boolean;
@@ -610,6 +623,12 @@ export interface ServicePlanResponse extends DocumentTerms {
   marginPercent?: string | null;
   /** Admins only (internal). */
   marginFixed?: string | null;
+  /** Currency the plan is priced in (ISO code; EUR by default). `basePrice`/`marginFixed` stay the derived EUR values. */
+  baseCurrency?: string;
+  /** Admins only: base price as entered in `baseCurrency` (null for EUR plans). */
+  baseCurrencyBasePrice?: string | null;
+  /** Admins only: fixed margin as entered in `baseCurrency` (null for EUR plans). */
+  baseCurrencyMarginFixed?: string | null;
   /**
    * Final net period price for the plan's own base price (server-computed; also sent to customers), in `currency`.
    * `null` with `priceUnavailable`.
@@ -629,8 +648,12 @@ export interface ServicePlanResponse extends DocumentTerms {
   /** Provider ids customers may select when allowCustomerProviderSelection is true. */
   allowedProviders: string[];
   taxCategory?: TaxCategory;
-  /** Admins only: articles withdrawn per billing period (each issued period invoice raises withdrawal requests). */
+  /** Admins only: articles handed out with the plan (per period, once, or lent). */
   inventoryArticles?: ServicePlanInventoryArticle[];
+  /** `confirmation`: orders wait for an administrator. */
+  orderHandling?: OrderHandling;
+  /** The plan ships goods: ordering needs a default delivery address. */
+  requiresDeliveryAddress?: boolean;
   /** Terms applied to this plan's invoices (plan override, else global default). */
   effectiveDocumentTerms?: EffectiveDocumentTerms;
   withdrawalPolicy: WithdrawalPolicy;
@@ -657,6 +680,8 @@ export interface CreateServicePlanDto extends DocumentTermsInput {
   autoRecalculatePriceDaily?: boolean;
   minCommitmentDays?: number;
   noticeDays?: number;
+  /** ISO code (default EUR). Not EUR: `basePrice`/`marginFixed` are amounts in this currency. Provider-priced plans stay EUR. */
+  baseCurrency?: string;
   basePrice?: string;
   marginPercent?: string;
   marginFixed?: string;
@@ -670,6 +695,7 @@ export interface CreateServicePlanDto extends DocumentTermsInput {
   taxCategory?: TaxCategory;
   /** Max 50, unique article ids, quantity > 0 with at most 3 decimals; null / empty clears. */
   inventoryArticles?: ServicePlanInventoryArticle[] | null;
+  orderHandling?: OrderHandling;
   isActive?: boolean;
   /** Explicit customer prices per period in other currencies (replaces all when sent). */
   prices?: CatalogPrice[];
@@ -686,6 +712,8 @@ export interface UpdateServicePlanDto extends DocumentTermsInput {
   autoRecalculatePriceDaily?: boolean;
   minCommitmentDays?: number;
   noticeDays?: number;
+  /** ISO code (default EUR). Not EUR: `basePrice`/`marginFixed` are amounts in this currency. Provider-priced plans stay EUR. */
+  baseCurrency?: string;
   basePrice?: string;
   marginPercent?: string;
   marginFixed?: string;
@@ -698,6 +726,7 @@ export interface UpdateServicePlanDto extends DocumentTermsInput {
   allowedProviders?: string[];
   taxCategory?: TaxCategory;
   /** Max 50, unique article ids, quantity > 0 with at most 3 decimals; null / empty clears. */
+  orderHandling?: OrderHandling;
   inventoryArticles?: ServicePlanInventoryArticle[] | null;
   /** Request-only: migrate eligible subscriptions when commercial pricing fields change. */
   migrateExistingSubscriptions?: boolean;
@@ -724,6 +753,10 @@ export interface SubscriptionResponse {
   withdrawnAt?: string | null;
   instantRemoval?: boolean;
   instantCanceledAt?: string | null;
+  /** Where the plan's articles ship to (plans that ship goods). */
+  deliveryAddress?: DeliveryAddressSnapshot | null;
+  /** When an administrator confirmed / declined an order waiting for confirmation. */
+  confirmationDecidedAt?: string | null;
   withdrawalEligibility?: WithdrawalEligibility;
   withdrawalResult?: WithdrawalResult;
   /** Gross price per billing period in `currency`. */
@@ -813,6 +846,8 @@ export interface CreateSubscriptionDto {
   autoBackorder?: boolean;
   promotionCode?: string;
   promotionBenefitStartsAt?: string;
+  /** Plans that ship goods: saved delivery address (default: the default delivery address). */
+  deliveryAddressId?: string | null;
 }
 
 export interface CancelSubscriptionDto {

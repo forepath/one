@@ -49,6 +49,12 @@ export interface IssueDraftOptions {
    * subscription's service plan, then the global default.
    */
   terms?: DocumentTermsLayer;
+  /**
+   * The source raises the withdrawal requests of its article lines itself (shop article orders: one request per order
+   * line with the delivery address). The lines keep their article reference (cost center, reporting) but issuing the
+   * invoice does not raise a second request per line.
+   */
+  inventoryRequestsBySource?: boolean;
 }
 
 @Injectable()
@@ -254,7 +260,9 @@ export class InvoiceIssuanceService {
     this.customerTrustScoreService.triggerRecomputeForUser(invoice.userId);
 
     // Article positions request their withdrawal (accepted separately in the inventory; never moves stock here).
-    await this.inventoryWithdrawalRequests.raiseForInvoiceLines(issued, lineItems);
+    if (!options?.inventoryRequestsBySource) {
+      await this.inventoryWithdrawalRequests.raiseForInvoiceLines(issued, lineItems);
+    }
 
     return issued;
   }

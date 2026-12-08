@@ -1608,4 +1608,37 @@ describe('SubscriptionService', () => {
       expect(itemsRepository.updateProvisioningStatus).toHaveBeenCalledWith('item-1', 'active');
     });
   });
+  describe('orders that wait for confirmation', () => {
+    const subscriptionShop = {
+      assertMayAwaitConfirmation: jest.fn(),
+      shipsGoods: jest.fn().mockReturnValue(false),
+      withReservationLock: jest.fn((fn: () => unknown) => fn()),
+    };
+
+    it('checks the cap again under the reservation lock before creating the subscription', async () => {
+      // The service with the (optional) plan shop wired in, sharing every other dependency of the suite.
+      const withShop = Object.assign(Object.create(Object.getPrototypeOf(service)), service, {
+        subscriptionShop,
+      }) as SubscriptionService;
+      const plan = { id: 'plan-c', orderHandling: 'confirmation', billingIntervalType: BillingIntervalType.MONTH };
+
+      jest
+        .spyOn(subscriptionOrderPreparationService, 'prepareForUser')
+        .mockResolvedValue({ plan, selectedAddons: [] } as never);
+      const create = jest.spyOn(withShop, 'createSubscriptionFromPrepared').mockResolvedValue({ id: 'sub-c' } as never);
+
+      // Fast check passes; a parallel order took the last slot before the lock.
+      subscriptionShop.assertMayAwaitConfirmation
+        .mockResolvedValueOnce(undefined)
+        .mockRejectedValueOnce(new Error('At most 5 orders may wait for confirmation at a time'));
+
+      await expect(withShop.createSubscription('user-1', 'plan-c')).rejects.toThrow('At most 5');
+      expect(subscriptionShop.withReservationLock).toHaveBeenCalledTimes(1);
+      expect(create).not.toHaveBeenCalled();
+
+      subscriptionShop.assertMayAwaitConfirmation.mockResolvedValue(undefined);
+      await expect(withShop.createSubscription('user-1', 'plan-c')).resolves.toEqual({ id: 'sub-c' });
+      expect(create).toHaveBeenCalledTimes(1);
+    });
+  });
 });

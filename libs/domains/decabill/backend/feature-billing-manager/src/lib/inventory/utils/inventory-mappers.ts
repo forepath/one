@@ -1,4 +1,6 @@
-import { InventoryLendingStatus } from '../constants/inventory.constants';
+import type { ShipmentStatus } from '../../shipments/constants/shipment.constants';
+import { OrderHandling } from '../../shop/constants/shop.constants';
+import { InventoryLendingStatus, InventoryWithdrawalRequestKind } from '../constants/inventory.constants';
 import type {
   InventoryArticleResponseDto,
   InventoryCompartmentResponseDto,
@@ -71,6 +73,7 @@ export function mapArticle(
   totals?: InventoryArticleStockTotals,
   requestedQuantity = 0,
   lentQuantity = 0,
+  shop: { reservedQuantity?: number; imageCount?: number; prices?: Array<{ currency: string; amount: number }> } = {},
 ): InventoryArticleResponseDto {
   const totalQuantity = totals?.totalQuantity ?? 0;
   const reorderPoint = toNumberOrNull(article.reorderPoint);
@@ -106,6 +109,19 @@ export function mapArticle(
     locationCount: totals?.locationCount ?? 0,
     requestedQuantity,
     lowStock: reorderPoint !== null && totalQuantity <= reorderPoint,
+    minimumStock: toNumberOrNull(article.minimumStock),
+    allowBackorders: article.allowBackorders === true,
+    reservedQuantity: shop.reservedQuantity ?? requestedQuantity,
+    availableQuantity: Math.round((totalQuantity - (shop.reservedQuantity ?? requestedQuantity)) * 1000) / 1000,
+    shopEnabled: article.shopEnabled === true,
+    shopTitle: article.shopTitle ?? null,
+    shopDescription: article.shopDescription ?? null,
+    shopHighlights: article.shopHighlights ?? [],
+    shopSpecifications: article.shopSpecifications ?? [],
+    shopMaxQuantityPerOrder: toNumberOrNull(article.shopMaxQuantityPerOrder),
+    orderHandling: article.orderHandling ?? OrderHandling.INSTANT,
+    imageCount: shop.imageCount ?? 0,
+    prices: shop.prices ?? [],
     createdAt: article.createdAt.toISOString(),
     updatedAt: article.updatedAt.toISOString(),
   };
@@ -187,11 +203,17 @@ export function mapMovement(movement: InventoryMovementEntity): InventoryMovemen
 export function mapWithdrawalRequest(
   request: InventoryWithdrawalRequestEntity,
   article: InventoryArticleEntity,
-  extras: { availableQuantity: number; customerEmail: string | null; movementIds: string[] },
+  extras: {
+    availableQuantity: number;
+    customerEmail: string | null;
+    movementIds: string[];
+    shipment?: { shipmentNumber: string; status: ShipmentStatus } | null;
+  },
 ): InventoryWithdrawalRequestResponseDto {
   return {
     id: request.id,
     status: request.status,
+    kind: request.kind ?? InventoryWithdrawalRequestKind.WITHDRAWAL,
     sourceType: request.sourceType,
     sourceLabel: request.sourceLabel,
     quantity: Number(request.quantity),
@@ -209,6 +231,12 @@ export function mapWithdrawalRequest(
     offerId: request.offerId ?? null,
     invoiceId: request.invoiceId ?? null,
     subscriptionId: request.subscriptionId ?? null,
+    articleOrderId: request.articleOrderId ?? null,
+    deliveryAddress: request.deliveryAddress ?? null,
+    lendingId: request.lendingId ?? null,
+    shipmentId: request.shipmentId ?? null,
+    shipmentNumber: extras.shipment?.shipmentNumber ?? null,
+    shipmentStatus: extras.shipment?.status ?? null,
     decidedAt: request.decidedAt?.toISOString() ?? null,
     decisionNote: request.decisionNote ?? null,
     movementIds: extras.movementIds,

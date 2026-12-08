@@ -1,0 +1,49 @@
+@use '../shared/order-wizard';
+
+.article-order__card {
+  cursor: pointer;
+  transition: border-color 0.15s ease-in-out;
+}
+
+.article-order__card:hover,
+.article-order__card:focus-visible {
+  border-color: var(--bs-primary) !important;
+}
+
+.article-order__card-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.article-order__badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.article-order__cart-cover {
+  width: 4rem;
+  flex-shrink: 0;
+}
+
+.article-order__quantity {
+  max-width: 9rem;
+}
+
+// Detail step: label and input share one row.
+.article-order__quantity-input {
+  display: block;
+  flex: 0 0 9rem;
+}
+
+// Cart lines: fixed-width columns so quantity, total and remove line up across lines.
+.article-order__cart-info {
+  min-width: 12rem;
+}
+
+.article-order__cart-total {
+  min-width: 9rem;
+}

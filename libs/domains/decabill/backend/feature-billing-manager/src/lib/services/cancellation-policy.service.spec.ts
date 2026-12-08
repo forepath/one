@@ -39,4 +39,14 @@ describe('CancellationPolicyService', () => {
     expect(decision.canCancel).toBe(true);
     expect(decision.effectiveAt).toEqual(periodEnd);
   });
+
+  it('cancels one-time plans immediately', () => {
+    const now = new Date('2026-03-15T10:00:00Z');
+    const decision = new CancellationPolicyService().evaluate(now, undefined, false, 0, 0, now, {
+      billInAdvance: true,
+      oneTime: true,
+    });
+
+    expect(decision).toEqual({ canCancel: true, effectiveAt: now });
+  });
 });

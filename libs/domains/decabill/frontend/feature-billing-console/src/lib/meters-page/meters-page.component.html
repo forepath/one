@@ -195,16 +195,19 @@
         label="Default unit price (net)"
         required
       >
-        <fpc-form-control
-          inputType="number"
-          min="0"
-          step="0.0001"
-          [controlId]="prefix + 'MeterDefaultPrice'"
-          [(ngModel)]="form.defaultUnitPriceNet"
-          [name]="prefix + 'MeterDefaultPrice'"
-          [disabled]="disabled"
-          required
-        />
+        <fpc-input-group>
+          <fpc-form-control
+            inputType="number"
+            min="0"
+            step="0.0001"
+            [controlId]="prefix + 'MeterDefaultPrice'"
+            [(ngModel)]="form.defaultUnitPriceNet"
+            [name]="prefix + 'MeterDefaultPrice'"
+            [disabled]="disabled"
+            required
+          />
+          <span class="input-group-text" fpcInputGroupSuffix>EUR</span>
+        </fpc-input-group>
       </fpc-form-field>
     </div>
     <div class="col-md-4">

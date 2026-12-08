@@ -1,6 +1,6 @@
 import { BillingIntervalType } from '../entities/service-plan.entity';
 
-import { BillingScheduleService } from './billing-schedule.service';
+import { BillingScheduleService, scheduleColumns } from './billing-schedule.service';
 
 describe('BillingScheduleService', () => {
   const service = new BillingScheduleService();
@@ -50,5 +50,13 @@ describe('BillingScheduleService', () => {
     const result = service.calculateSchedule(BillingIntervalType.YEAR, 2, undefined, now);
 
     expect(result.currentPeriodEnd.getUTCFullYear()).toBe(2026);
+  });
+
+  it('gives one-time plans no period end and no next billing', () => {
+    const now = new Date('2026-03-15T10:00:00Z');
+    const schedule = new BillingScheduleService().calculateSchedule(BillingIntervalType.ONCE, 1, 15, now);
+
+    expect(schedule).toEqual({ currentPeriodStart: now, currentPeriodEnd: now, nextBillingAt: null, oneTime: true });
+    expect(scheduleColumns(schedule)).toEqual({ currentPeriodStart: now, currentPeriodEnd: null, nextBillingAt: null });
   });
 });
