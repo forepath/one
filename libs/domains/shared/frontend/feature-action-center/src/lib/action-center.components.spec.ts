@@ -143,8 +143,8 @@ describe('ActionCenterStackComponent', () => {
   const host = () => fixture.nativeElement as HTMLElement;
   const query = (testId: string) => host().querySelector(`[data-testid="${testId}"]`) as HTMLElement | null;
 
-  it('renders a stack of cards with the open count and the newest record', () => {
-    expect(host().classList).toContain('ac-stack--stacked');
+  it('renders a row with the open count and the newest record', () => {
+    expect(host().classList).not.toContain('ac-stack--expanded');
     expect(host().getAttribute('data-severity')).toBe('warning');
     expect(query('action-center-stack-title')?.textContent).toContain('Invoices not sent yet');
     expect(query('action-center-stack-count')?.textContent?.trim()).toBe('2');
@@ -160,7 +160,7 @@ describe('ActionCenterStackComponent', () => {
 
     const items = host().querySelectorAll('[data-testid="action-center-item"]');
 
-    expect(host().classList).not.toContain('ac-stack--stacked');
+    expect(host().classList).toContain('ac-stack--expanded');
     expect(query('action-center-stack-toggle')?.querySelector('button')?.className).toContain('btn-secondary');
     expect(items).toHaveLength(2);
     (items[1] as HTMLElement).click();
@@ -186,7 +186,7 @@ describe('ActionCenterStackComponent', () => {
     ]);
   });
 
-  it('renders setup suggestions as a single highlighted card', () => {
+  it('renders setup suggestions as a single highlighted row', () => {
     fixture.componentRef.setInput(
       'group',
       group({ type: 'test.setup.issuer', kind: 'setup', total: 1, openCount: 1, items: [] }),
@@ -195,7 +195,6 @@ describe('ActionCenterStackComponent', () => {
     fixture.detectChanges();
 
     expect(host().classList).toContain('ac-stack--highlight');
-    expect(host().classList).not.toContain('ac-stack--stacked');
     expect(query('action-center-stack-count')).toBeNull();
     expect(query('action-center-stack-open')?.querySelector('button')?.getAttribute('title')).toBe('Set up');
     expect(query('action-center-stack-open')?.querySelector('.bi-eye')).not.toBeNull();

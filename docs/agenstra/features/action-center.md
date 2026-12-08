@@ -8,7 +8,7 @@ A light bulb in the top bar (`bi-lightbulb`) shows the number of open to-dos as 
 
 - **Docked** next to the content from 1200 px width, **overlaid** on narrower screens. It never covers the top bar, and it is never wider than the content area (the navigation rail stays visible). The open state is remembered per browser.
 - **Suggested next steps** (highlighted) on top, e.g. connecting the first workspace or setting up email.
-- **To-dos per area** below (Workspaces, Tickets, Agent automation, Deployments, Integrations, Platform). Each type is one card; several records of the same type are shown as a **stack of cards** with their number, **Show all** expands it (up to 25 records).
+- **To-dos per area** below (Workspaces, Tickets, Agent automation, Deployments, Integrations, Platform). Each type is one row of the list, separated by a border; several records of the same type are summarized in that row with their number, **Show all** expands it (up to 25 records).
 - A to-do leads to its page in the right workspace (e.g. `/tickets/<workspace>?openTicketId=<ticket>` opens the ticket). Choosing a to-do switches the console into the mode of the target page, so admins and managers can use the action center in user mode too.
 - The list updates live without reloading. The bulb (or Escape) closes the panel again; on phones it also closes after choosing a to-do.
 
@@ -40,7 +40,7 @@ The bulb and the sidebar are shown to admins and managers in both console modes,
 
 ## Silencing
 
-The bell menu of a card or record silences it:
+The bell menu of a row or record silences it:
 
 - **Silence for me**, **Snooze for 1 day**, **Snooze for 1 week**: only for the current user (admins and managers).
 - **Silence for everyone**: hides it for every admin and manager (admins only).

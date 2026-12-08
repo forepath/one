@@ -1,63 +1,16 @@
-// A to-do type as a stack of cards: the card on top plus up to two offset "cards" underneath while more than one
-// record is open (`--stacked`). Severity shows in the count badge only; setup suggestions
-// (`--highlight`) get a primary-tinted border so they stand out at the top of the panel.
+// A to-do type as a flat row of the panel list: rows are separated by a bottom border only (no card, no stacking).
+// Severity shows in the count badge only; setup suggestions (`--highlight`) get a faint primary tint so they stand out
+// at the top of the panel.
 :host {
-  --ac-card-bg: var(--bs-body-bg);
-  --ac-card-border: var(--bs-border-color-translucent);
-  display: block;
-  position: relative;
-  // Own stacking context: the lowest card (`::after`, z-index -1) stays above the panel background. Menus are
-  // portaled to <body>, so they are not clipped by it.
-  isolation: isolate;
-  // Room for the cards peeking out below the top card (see `--stacked`).
-  padding-bottom: 0;
-  transition: padding-bottom 0.15s ease;
-}
-
-:host(.ac-stack--stacked) {
-  padding-bottom: 0.625rem;
-}
-
-// The cards below the top one.
-:host(.ac-stack--stacked)::before,
-:host(.ac-stack--stacked)::after {
-  content: '';
-  position: absolute;
-  top: 0.5rem;
-  border: var(--bs-border-width) solid var(--ac-card-border);
-  border-radius: var(--bs-border-radius-lg);
-  background-color: var(--bs-tertiary-bg);
-  pointer-events: none;
-}
-
-:host(.ac-stack--stacked)::before {
-  inset-inline: 0.5rem;
-  bottom: 0.3125rem;
-  z-index: 0;
-}
-
-:host(.ac-stack--stacked)::after {
-  inset-inline: 1rem;
-  bottom: 0;
-  z-index: -1;
-  opacity: 0.7;
-}
-
-.ac-stack__card {
-  position: relative;
-  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  padding: 0.75rem;
-  border: var(--bs-border-width) solid var(--ac-card-border);
-  border-radius: var(--bs-border-radius-lg);
-  background-color: var(--ac-card-bg);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+  padding: 0.75rem 1rem;
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
 }
 
-:host(.ac-stack--highlight) .ac-stack__card {
-  border-color: rgba(var(--bs-primary-rgb), 0.35);
+:host(.ac-stack--highlight) {
+  background-color: rgba(var(--bs-primary-rgb), 0.04);
 }
 
 .ac-stack__head {
@@ -100,6 +53,7 @@
 }
 
 // Shared look of the preview row and the item rows: a quiet, full-width button.
+// Preview and expanded list share one box look (border + faint background), so expanding keeps the frame.
 %ac-row {
   display: flex;
   flex-wrap: wrap;
@@ -116,11 +70,6 @@
 
   &:not(:disabled) {
     cursor: pointer;
-
-    &:hover,
-    &:focus-visible {
-      background-color: var(--bs-tertiary-bg);
-    }
   }
 
   &:focus-visible {
@@ -129,27 +78,42 @@
   }
 }
 
-.ac-stack__preview {
-  @extend %ac-row;
-
+%ac-box {
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
   background-color: rgba(var(--bs-body-color-rgb), 0.03);
 }
 
+// The preview keeps its look on hover; only the records of the expanded list highlight.
+.ac-stack__preview {
+  @extend %ac-row;
+  @extend %ac-box;
+}
+
 .ac-stack__items {
+  @extend %ac-box;
+
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
   margin: 0;
-  padding: 0;
+  padding: 0.125rem;
   list-style: none;
   max-height: 22rem;
   overflow-y: auto;
 }
 
+// The hover covers the whole record row, the silence menu included.
 .ac-stack__item {
   display: flex;
   align-items: center;
   gap: 0.25rem;
+  border-radius: var(--bs-border-radius);
+
+  &:has(.ac-stack__item-main:not(:disabled)):hover,
+  &:has(.ac-stack__item-main:focus-visible) {
+    background-color: rgba(var(--bs-body-color-rgb), 0.06);
+  }
 }
 
 .ac-stack__item-main {
@@ -190,10 +154,4 @@
 
 .ac-stack__spacer {
   flex: 1 1 auto;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :host {
-    transition: none;
-  }
 }

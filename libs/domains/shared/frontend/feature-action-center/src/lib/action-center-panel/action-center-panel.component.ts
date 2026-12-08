@@ -46,7 +46,7 @@ export const ACTION_CENTER_PANEL_ID = 'fpc-action-center-panel';
 
 /**
  * The action center sidebar on the right: suggested next steps (setup) on top, then the open to-dos per category as
- * card stacks, and a "Silenced" tab to review and lift silences. It spans the full height below the top bar; on
+ * rows separated by borders, and a "Silenced" tab to review and lift silences. It spans the full height below the top bar; on
  * narrow screens it overlays the content (never the top bar), its width capped by the content area.
  */
 @Component({

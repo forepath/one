@@ -22,9 +22,9 @@ const SEVERITY_COLOR: Record<ActionCenterGroup['severity'], FpcBadgeColor> = {
 };
 
 /**
- * One item type of the action center as a stack of cards: the top card shows the type, its count and the newest
- * record; more records sit visibly "below" it. Expanding lists the records with their own links and silence menus.
- * Setup suggestions (`highlight`) render as a single highlighted card.
+ * One item type of the action center as a row of the panel list: it shows the type, its count and the newest
+ * record. Expanding lists the records with their own links and silence menus. Setup suggestions (`highlight`) render
+ * as a single highlighted row.
  */
 @Component({
   selector: 'shared-action-center-stack',
@@ -35,7 +35,6 @@ const SEVERITY_COLOR: Record<ActionCenterGroup['severity'], FpcBadgeColor> = {
   styleUrl: './action-center-stack.component.scss',
   host: {
     class: 'ac-stack',
-    '[class.ac-stack--stacked]': 'stacked()',
     '[class.ac-stack--expanded]': 'expanded()',
     '[class.ac-stack--highlight]': 'highlight()',
     '[attr.data-severity]': 'group().severity',
@@ -68,7 +67,6 @@ export class ActionCenterStackComponent {
   protected readonly topItem = computed(() => this.openItems()[0] ?? null);
   /** Records beyond the listed ones (the panel lists up to 25; the linked page shows all). */
   protected readonly hiddenCount = computed(() => Math.max(0, this.group().openCount - this.openItems().length));
-  protected readonly stacked = computed(() => !this.highlight() && this.group().openCount > 1 && !this.expanded());
   protected readonly badgeColor = computed(() => SEVERITY_COLOR[this.group().severity]);
   protected readonly canExpand = computed(() => !this.highlight() && this.openItems().length > 1);
   protected readonly actionLabel = computed(
