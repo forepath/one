@@ -64,6 +64,7 @@ export class CatalogPricesService {
     manager?: EntityManager,
   ): Promise<CatalogPriceView> {
     const tenantId = await this.assertTarget(targetType, targetId, manager);
+    // Managed base-currency prices of plans (non-EUR base) are written here too: only EUR stays reserved.
     const price = this.validatePrice(targetType, currency, amount);
 
     return toView(await this.repository.upsert(tenantId, targetType, targetId, price.currency, price.amount, manager));
@@ -78,8 +79,9 @@ export class CatalogPricesService {
     targetId: string,
     prices: Array<{ currency: string; amount: number }>,
     manager?: EntityManager,
+    baseCurrency: string = DEFAULT_CURRENCY,
   ): Promise<CatalogPriceView[]> {
-    const validated = prices.map((p) => this.validatePrice(targetType, p.currency, p.amount));
+    const validated = prices.map((p) => this.validatePrice(targetType, p.currency, p.amount, baseCurrency));
     const seen = new Set<string>();
 
     for (const p of validated) {
@@ -140,6 +142,8 @@ export class CatalogPricesService {
     targetType: CatalogPriceTargetType,
     currency: string,
     amount: number,
+    /** Currency of the item's own price (EUR for most items; an article's or a plan's base currency). */
+    baseCurrency: string = DEFAULT_CURRENCY,
   ): { currency: string; amount: number } {
     if (!isCatalogPriceTargetType(targetType)) {
       throw new BadRequestException(`Unknown price target type ${String(targetType)}`);
@@ -151,8 +155,14 @@ export class CatalogPricesService {
       throw new BadRequestException(`Unknown currency ${code || '(empty)'}`);
     }
 
-    if (code === DEFAULT_CURRENCY) {
-      throw new BadRequestException('The EUR price is set on the item itself, not as a currency price');
+    if (code === normalizeCurrency(baseCurrency)) {
+      throw new BadRequestException(`The ${code} price is set on the item itself, not as a currency price`);
+    }
+
+    // EUR is the canonical price of every other item (derived from a non-EUR base currency): only articles store an
+    // explicit EUR price row (the database enforces the same rule).
+    if (code === DEFAULT_CURRENCY && targetType !== CatalogPriceTargetType.INVENTORY_ARTICLE) {
+      throw new BadRequestException('The EUR price is derived from the base currency, not set as a currency price');
     }
 
     const value = typeof amount === 'string' ? Number(amount) : amount;

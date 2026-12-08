@@ -10710,7 +10710,7 @@
         <source>Article stock low</source>
         </trans-unit>
       <trans-unit id="webhookEvent-article-low_stock-description" datatype="html">
-        <source>The stock of an inventory article fell to or below its minimum stock.</source>
+        <source>The stock of an inventory article fell to or below its reorder point.</source>
         </trans-unit>
       <trans-unit id="webhookEvent-article-updated-label" datatype="html">
         <source>Article updated</source>
@@ -12044,6 +12044,84 @@
         </trans-unit>
       <trans-unit id="featureAgentConfig-unavailableModelNotOffered" datatype="html">
         <source>Not offered</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-orders-label" datatype="html">
+        <source>Article orders</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-orders-description" datatype="html">
+        <source>Shop article orders; admin: confirm and decline</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-backordered-label" datatype="html">
+        <source>Article order backordered</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-backordered-description" datatype="html">
+        <source>Sent when a shop order waits for stock (backorder).</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-cancelled-label" datatype="html">
+        <source>Article order cancelled</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-cancelled-description" datatype="html">
+        <source>Sent when a customer cancels a shop order before it was invoiced.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-confirmed-label" datatype="html">
+        <source>Article order confirmed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-confirmed-description" datatype="html">
+        <source>Sent when a shop order is confirmed and invoiced.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-created-label" datatype="html">
+        <source>Article order created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-created-description" datatype="html">
+        <source>Sent when a customer places a shop order.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-declined-label" datatype="html">
+        <source>Article order declined</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-declined-description" datatype="html">
+        <source>Sent when an administrator declines a shop order.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-shipped-label" datatype="html">
+        <source>Article order shipped</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-shipped-description" datatype="html">
+        <source>Sent when every article of a shop order is in a dispatched shipment.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-confirmation_pending-label" datatype="html">
+        <source>Subscription awaiting confirmation</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-confirmation_pending-description" datatype="html">
+        <source>Sent when a plan order waits for an administrator to confirm it.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-confirmed-label" datatype="html">
+        <source>Subscription confirmed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-confirmed-description" datatype="html">
+        <source>Sent when an administrator confirms a plan order; the subscription starts.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-declined-label" datatype="html">
+        <source>Subscription declined</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-declined-description" datatype="html">
+        <source>Sent when an administrator declines a plan order.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-withdrawal_request-cancelled-label" datatype="html">
+        <source>Withdrawal request cancelled</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-withdrawal_request-cancelled-description" datatype="html">
+        <source>Sent when a pending request is cancelled because its subscription or order ended.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-shipment-delivered-label" datatype="html">
+        <source>Shipment delivered</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-shipment-delivered-description" datatype="html">
+        <source>Sent when an administrator marks a shipment as delivered.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-shipment-shipped-label" datatype="html">
+        <source>Shipment shipped</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-shipment-shipped-description" datatype="html">
+        <source>Sent when a shipment is handed to the delivery service, with carrier and tracking number.</source>
         </trans-unit>
     </body>
   </file>

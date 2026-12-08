@@ -112,7 +112,7 @@ describe('ServicePlansPageComponent (data list)', () => {
   it('articles per billing period: add / remove rows, validate and restore them when editing', () => {
     expect(component.inventoryArticleRows('create')).toEqual([]);
     component.addInventoryArticleRow('create');
-    expect(component.inventoryArticleRows('create')).toEqual([{ articleId: null, quantity: 1 }]);
+    expect(component.inventoryArticleRows('create')).toEqual([{ articleId: null, quantity: 1, mode: 'per_period' }]);
     expect(component.isInventoryArticlesValid('create')).toBe(false);
 
     component.createInventoryArticles[0].articleId = 'a1';
@@ -133,6 +133,40 @@ describe('ServicePlansPageComponent (data list)', () => {
       ...plan('p1'),
       inventoryArticles: [{ articleId: 'a2', quantity: 0.5 }],
     } as ServicePlanResponse);
-    expect(component.inventoryArticleRows('edit')).toEqual([{ articleId: 'a2', quantity: 0.5 }]);
+    expect(component.inventoryArticleRows('edit')).toEqual([{ articleId: 'a2', quantity: 0.5, mode: 'per_period' }]);
+  });
+
+  it('price currency: edits non-EUR plans with the entered amounts and forces EUR while provider-priced', () => {
+    expect(component.planBaseCurrency('create')).toBe('EUR');
+    component.setPlanBaseCurrency('create', 'usd');
+    expect(component.planBaseCurrency('create')).toBe('USD');
+    component.createForm.autoRecalculatePriceDaily = true;
+    expect(component.isPlanProviderPriced('create')).toBe(true);
+    expect(component.planBaseCurrency('create')).toBe('EUR');
+    component.createForm.autoRecalculatePriceDaily = false;
+    component.createForm.allowCustomerServerTypeSelection = true;
+    expect(component.planBaseCurrency('create')).toBe('EUR');
+
+    (TestBed.inject(ServicePlansService) as unknown as Record<string, jest.Mock>)['listPlanMeters'] = jest.fn(() =>
+      of([]),
+    );
+    const usdPlan = {
+      ...plan('p1'),
+      basePrice: '9.20',
+      marginFixed: '0.92',
+      baseCurrency: 'USD',
+      baseCurrencyBasePrice: '10.00',
+      baseCurrencyMarginFixed: '1.00',
+    } as unknown as ServicePlanResponse;
+
+    component.openEditModal(usdPlan);
+    expect(component.planBaseCurrency('edit')).toBe('USD');
+    expect(component.editForm.basePrice).toBe('10.00');
+    expect(component.editForm.marginFixed).toBe('1.00');
+    expect(component.formatPlanPrice(usdPlan)).toContain('11');
+
+    component.openEditModal({ ...plan('p2'), basePrice: '5', marginFixed: '1' } as unknown as ServicePlanResponse);
+    expect(component.planBaseCurrency('edit')).toBe('EUR');
+    expect(component.editForm.basePrice).toBe('5');
   });
 });

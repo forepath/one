@@ -12,6 +12,9 @@ import {
   ServicePlansService,
   ServiceTypesFacade,
   ServiceTypesService,
+  ShipmentsFacade,
+  ShopFacade,
+  ShopService,
   SubscriptionConfigChangeFacade,
   SubscriptionServerInfoFacade,
   SubscriptionsFacade,
@@ -74,13 +77,16 @@ describe('SubscriptionsComponent (bulk actions)', () => {
         { provide: ENVIRONMENT, useValue: { billing: {}, cookieConsent: { urls: { terms: '', privacyPolicy: '' } } } },
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { queryParamMap: convertToParamMap({}) }, queryParamMap: of(convertToParamMap({})) },
+          useValue: {
+            snapshot: { queryParamMap: convertToParamMap({}), data: { ordersTab: 'subscriptions' } },
+            queryParamMap: of(convertToParamMap({})),
+          },
         },
         {
           provide: Router,
           useValue: {
             events: EMPTY,
-            url: '/subscriptions',
+            url: '/orders/subscriptions',
             parseUrl: () => ({ queryParams: {} }),
             navigate: jest.fn(() => Promise.resolve(true)),
           },
@@ -119,6 +125,9 @@ describe('SubscriptionsComponent (bulk actions)', () => {
         { provide: AvailabilityService, useValue: stub() },
         { provide: CustomerProfileFacade, useValue: stub() },
         { provide: PromotionsFacade, useValue: stub() },
+        { provide: ShipmentsFacade, useValue: stub({ summary$: of(null), summaryFailed$: of(false) }) },
+        { provide: ShopFacade, useValue: stub() },
+        { provide: ShopService, useValue: stub() },
       ],
     });
     component = TestBed.runInInjectionContext(() => new SubscriptionsComponent());
@@ -152,27 +161,45 @@ describe('SubscriptionsComponent (bulk actions)', () => {
     expect(component.bulkResult()?.message).toContain('1 not allowed');
   });
 
-  it('loads the pending backorders page only on the Backorders tab and reloads that page after a bulk Retry', async () => {
+  it('loads plan backorders and backordered article orders only on the Backorders tab, reloads after a bulk Retry', async () => {
     const appRef = TestBed.inject(ApplicationRef);
+    const shopService = TestBed.inject(ShopService) as unknown as Record<string, jest.Mock>;
+    const router = TestBed.inject(Router) as unknown as Record<string, jest.Mock>;
 
     appRef.tick();
     expect(backordersFacade['loadBackorders']).not.toHaveBeenCalled();
 
     component.onMobilePanelTabChange('backorders');
     appRef.tick();
-    component.backordersPaging.page.set(2);
-    appRef.tick();
+    expect(router['navigate']).toHaveBeenCalledWith(['/orders', 'backorders']);
     expect(backordersFacade['loadBackorders']).toHaveBeenLastCalledWith({
-      search: undefined,
-      limit: 25,
-      offset: 25,
+      limit: 100,
+      offset: 0,
       status: ['pending', 'retrying', 'fulfilling'],
     });
+    expect(shopService['listArticleOrders']).toHaveBeenCalledWith({ status: 'backordered', limit: 100, offset: 0 });
+
+    const loads = backordersFacade['loadBackorders'].mock.calls.length;
 
     backordersService['retryBackorder'].mockReturnValue(of({}));
-    component.selectedBackorders.set(['b1']);
+    component.selectedBackorders.set(['b1', 'order:o1']);
     await component.retrySelectedBackorders();
-    expect(backordersFacade['loadBackorders']).toHaveBeenLastCalledWith(expect.objectContaining({ offset: 25 }));
+    expect(backordersService['retryBackorder']).toHaveBeenCalledTimes(1);
+    expect(backordersFacade['loadBackorders'].mock.calls.length).toBe(loads + 1);
+  });
+
+  it('offers Cancel for subscriptions awaiting confirmation and for cancellable article orders only', () => {
+    const ids = (items: { id: string }[]) => items.map((item) => item.id);
+
+    expect(
+      ids(component.subscriptionMenu({ id: 's4', status: 'pending_confirmation', planId: 'p' } as never)),
+    ).toContain('cancel');
+    expect(ids(component.articleOrderMenu({ id: 'o1', status: 'backordered', lines: [] } as never))).toContain(
+      'cancel-order',
+    );
+    expect(ids(component.articleOrderMenu({ id: 'o2', status: 'confirmed', lines: [] } as never))).not.toContain(
+      'cancel-order',
+    );
   });
 
   it('profile: saves the buyer reference / e-invoice address normalized and blocks an invalid address', () => {

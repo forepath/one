@@ -29,6 +29,14 @@ Pass `autoBackorder: true` on `POST /subscriptions`:
 
 Without `autoBackorder`, unavailable capacity returns an error to the client.
 
+### Stock of plan articles
+
+Plans that ship articles are also checked for stock (on hand minus reserved minus requested must stay at or above each article's minimum stock). With `autoBackorder` on a plan with a service type, and every short article allowing backorders, the order becomes a backorder; the retry checks the stock again and fulfils the backorder once the articles are available (with the customer's default delivery address). Plans without a service type and plans with confirmation handling are rejected with 409 instead. Plans without a service type provision nothing: `autoBackorder` is ignored for them (the order goes through; the console order form hides the option).
+
+### Article orders
+
+Shop article orders keep their own backorder state (`backordered` on the order, no row in `billing_backorders`): the `article-order-backorder` job (`ARTICLE_ORDER_BACKORDER_INTERVAL_MS`, default 5 minutes) places them again oldest first once every line is in stock. The console lists both kinds on **Orders → Backorders**. See [Shop and orders](./shop-and-orders.md#article-orders).
+
 ### Snapshot Contents
 
 Each backorder stores:
@@ -81,6 +89,16 @@ Fulfillment follows the same hostname reservation, provisioning, and DNS A recor
 
 **Admin / manager retry** (any backorder) fulfils inline as before, also for deactivated plans, and goes through the same atomic claim.
 
+## Admin API
+
+| Method | Path                                       | Scope                                 | Purpose                                                                                        |
+| ------ | ------------------------------------------ | ------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| GET    | `/admin/billing/backorders`                | `subscriptions:admin`, `orders:admin` | Open backorders of all customers, oldest first (`kind`, `status`, `search`, `limit`, `offset`) |
+| GET    | `/admin/billing/backorders/summary`        | `subscriptions:admin`, `orders:admin` | Counts: plan backorders waiting / retrying / failed, backordered article orders                |
+| POST   | `/admin/billing/article-orders/{id}/retry` | `orders:admin`                        | Check the stock of a backordered article order now (instead of waiting for the job)            |
+
+The list combines plan backorders (`pending`, `retrying`, `fulfilling`, `failed`) and backordered article orders (`backordered`). Plan backorders are retried and cancelled with `POST /backorders/{id}/retry|cancel` (any backorder for administrators; failed backorders can be cancelled, not retried), article backorders are declined with `POST /admin/billing/article-orders/{id}/decline`.
+
 ## Customer Geography on Retry
 
 When the original plan allowed customer location selection, the encrypted snapshot preserves geography overrides. Retry merges the snapshot with current plan defaults before provisioning.
@@ -91,7 +109,9 @@ When the original plan allowed customer location selection, the encrypted snapsh
 
 ## UI
 
-The billing console lists backorders on the customer subscriptions flow with status, plan name, and retry or cancel actions where permitted.
+The billing console lists backorders on **Orders → Backorders** (plan backorders and backordered article orders) with status, plan or articles, and retry or cancel actions where permitted.
+
+Administrators and managers see every customer's open backorders on **Administration → Sales → Backorders**: a summary bar (plan backorders waiting, retrying, failed, article backorders), search and filters (kind, status), and per row _Retry now_ and _Cancel_ (plan) or _Retry now_ and _Decline_ (article order), also as a bulk retry. The action center's failed-backorders item links there.
 
 ## Related documentation
 

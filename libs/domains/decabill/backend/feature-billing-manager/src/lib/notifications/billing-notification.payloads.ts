@@ -4,6 +4,8 @@ import type {
   InventoryMovementResponseDto,
   InventoryWithdrawalRequestResponseDto,
 } from '../inventory/dto/inventory.dto';
+import type { ShipmentResponseDto } from '../shipments/dto/shipment.dto';
+import type { ArticleOrderResponseDto } from '../shop/dto/shop.dto';
 import type {
   VehicleAccidentResponseDto,
   VehicleAttachmentResponseDto,
@@ -291,6 +293,7 @@ export function toWithdrawalRequestWebhookPayload(
   return {
     id: request.id,
     status: request.status,
+    kind: request.kind,
     sourceType: request.sourceType,
     articleId: request.article?.id ?? null,
     quantity: request.quantity,
@@ -298,8 +301,58 @@ export function toWithdrawalRequestWebhookPayload(
     offerId: request.offerId,
     invoiceId: request.invoiceId,
     subscriptionId: request.subscriptionId,
+    articleOrderId: request.articleOrderId ?? null,
+    lendingId: request.lendingId ?? null,
     decidedAt: request.decidedAt,
     movementIds: [...(request.movementIds ?? [])],
     createdAt: request.createdAt,
+  };
+}
+
+/** Thin article order payload: ids, number, status, amounts and article references (no delivery address). */
+export function toArticleOrderWebhookPayload(order: ArticleOrderResponseDto): Record<string, unknown> {
+  return {
+    id: order.id,
+    orderNumber: order.orderNumber,
+    userId: order.userId,
+    status: order.status,
+    currency: order.currency,
+    totalNet: order.totalNet,
+    invoiceId: order.invoiceId,
+    confirmedAt: order.confirmedAt,
+    closedAt: order.closedAt,
+    lines: order.lines.map((line) => ({
+      articleId: line.articleId,
+      articleNumber: line.articleNumber,
+      quantity: line.quantity,
+      unitPriceNet: line.unitPriceNet,
+      withdrawalRequestId: line.withdrawalRequestId,
+    })),
+    createdAt: order.createdAt,
+  };
+}
+
+/** Thin shipment payload: carrier and tracking data and the contents as ids (no address, no e-mail). */
+export function toShipmentWebhookPayload(shipment: ShipmentResponseDto): Record<string, unknown> {
+  return {
+    id: shipment.id,
+    shipmentNumber: shipment.shipmentNumber,
+    userId: shipment.userId,
+    status: shipment.status,
+    carrier: shipment.carrier,
+    carrierLabel: shipment.carrierLabel,
+    trackingNumber: shipment.trackingNumber,
+    trackingUrl: shipment.trackingUrl,
+    shippedAt: shipment.shippedAt,
+    deliveredAt: shipment.deliveredAt,
+    items: shipment.items.map((item) => ({
+      withdrawalRequestId: item.requestId,
+      articleId: item.articleId,
+      articleNumber: item.articleNumber,
+      quantity: item.quantity,
+      articleOrderId: item.articleOrderId,
+      subscriptionId: item.subscriptionId,
+    })),
+    createdAt: shipment.createdAt,
   };
 }

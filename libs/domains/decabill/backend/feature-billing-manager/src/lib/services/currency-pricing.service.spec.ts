@@ -180,4 +180,26 @@ describe('CurrencyPricingService', () => {
 
     await expect(service.deriveFromEur(0.5, 'JPY', { date: '2026-03-06' })).resolves.toMatchObject({ amount: 81 });
   });
+
+  describe('convert', () => {
+    it('converts between two currencies at the cross rate and rounds to the target decimals', async () => {
+      fx.findRate.mockResolvedValue({ rate: 1.0839, rateDate: '2026-12-07', source: 'ecb' });
+
+      await expect(
+        service.convert(99.99, 'eur', 'USD', CatalogPriceTargetType.INVENTORY_ARTICLE, { date: '2026-12-07' }),
+      ).resolves.toEqual(expect.objectContaining({ amount: 108.38, currency: 'USD', source: 'derived', rate: 1.0839 }));
+      expect(fx.findRate).toHaveBeenCalledWith('USD', '2026-12-07', 'EUR', undefined);
+    });
+
+    it('returns the same currency unchanged and throws without a rate', async () => {
+      await expect(service.convert(5, 'USD', 'usd', CatalogPriceTargetType.INVENTORY_ARTICLE)).resolves.toEqual(
+        expect.objectContaining({ amount: 5, currency: 'USD' }),
+      );
+
+      fx.findRate.mockResolvedValue(null);
+      await expect(
+        service.convert(5, 'USD', 'EUR', CatalogPriceTargetType.SERVICE_PLAN, { date: '2026-12-07' }),
+      ).rejects.toBeInstanceOf(CurrencyPriceUnavailableException);
+    });
+  });
 });

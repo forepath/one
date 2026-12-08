@@ -79,6 +79,14 @@ export class InventoryLendingEntity {
   @Column({ type: 'text', nullable: true, name: 'note' })
   note?: string | null;
 
+  /** Subscription whose plan lends the article (lending request accepted); its end makes the return due. */
+  @Index('idx_billing_inventory_lendings_subscription')
+  @Column({ type: 'uuid', nullable: true, name: 'subscription_id' })
+  subscriptionId?: string | null;
+
+  @Column({ type: 'uuid', nullable: true, name: 'withdrawal_request_id' })
+  withdrawalRequestId?: string | null;
+
   @Column({ type: 'uuid', nullable: true, name: 'lent_by_user_id' })
   lentByUserId?: string | null;
 

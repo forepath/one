@@ -848,7 +848,7 @@
       </trans-unit>
       <trans-unit id="featureDecabillHome-solutionAdvantageUnifiedBenefit1Desc" datatype="html">
         <source> Project milestones, recurring plans, and infrastructure products bill through one catalog instead of three disconnected workflows. </source>
-        <target state="translated">Projektmeilensteine, wiederkehrende Pläne und Infrastrukturprodukte werden über einen Katalog abgerechnet statt über drei getrennte Workflows.</target>
+        <target state="translated">Projektmeilensteine, wiederkehrende Tarife und Infrastrukturprodukte werden über einen Katalog abgerechnet statt über drei getrennte Workflows.</target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-solutionAdvantageUnifiedBenefit2Title" datatype="html">
         <source> Consistent customer records </source>
@@ -856,7 +856,7 @@
       </trans-unit>
       <trans-unit id="featureDecabillHome-solutionAdvantageUnifiedBenefit2Desc" datatype="html">
         <source> The same profile powers orders, invoices, and support context whether the customer buys a retainer or a hosting plan. </source>
-        <target state="translated">Dasselbe Profil steuert Bestellungen, Rechnungen und Support-Kontext, ob der Kunde einen Retainer oder einen Hosting-Plan kauft.</target>
+        <target state="translated">Dasselbe Profil steuert Bestellungen, Rechnungen und Support-Kontext, ob der Kunde einen Retainer oder einen Hosting-Tarif kauft.</target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-solutionAdvantageUnifiedBenefit3Title" datatype="html">
         <source> Less integration debt </source>
@@ -912,7 +912,7 @@
       </trans-unit>
       <trans-unit id="featureDecabillHome-solutionAdvantageCustomersBenefit1Desc" datatype="html">
         <source> Plans, status, and lifecycle actions live in one place so customers are not chasing email threads for basic account changes. </source>
-        <target state="translated">Pläne, Status und Lifecycle-Aktionen an einem Ort, damit Kunden für einfache Kontowechsel keine E-Mail-Ketten verfolgen müssen.</target>
+        <target state="translated">Tarife, Status und Lifecycle-Aktionen an einem Ort, damit Kunden für einfache Kontowechsel keine E-Mail-Ketten verfolgen müssen.</target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-solutionAdvantageCustomersBenefit2Title" datatype="html">
         <source> Invoices they understand </source>
@@ -1111,8 +1111,8 @@
         <target state="translated"> Lager, das den Belegen folgt </target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-backOfficeTile4Desc" datatype="html">
-        <source> Warehouses, barcode labels, and lendings, with withdrawals raised from offers, invoices, and subscriptions </source>
-        <target state="translated"> Lagerorte, Barcode-Etiketten und Ausleihen, mit Entnahmeanforderungen aus Angeboten, Rechnungen und Abonnements </target>
+        <source> Warehouses, barcode labels, a customer shop with reserved stock and backorders, shipments with tracking numbers, and lendings or withdrawals raised from offers, invoices, subscriptions, and orders </source>
+        <target state="translated"> Lagerorte, Barcode-Etiketten, ein Kundenshop mit reserviertem Bestand und Nachbestellungen, Sendungen mit Sendungsnummern sowie Ausleihen und Entnahmen aus Angeboten, Rechnungen, Abonnements und Bestellungen </target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-backOfficeTile5Title" datatype="html">
         <source> Supplier bills, same books </source>
@@ -1152,7 +1152,7 @@
       </trans-unit>
       <trans-unit id="featureDecabillHome-compliancePoint2Desc" datatype="html">
         <source> Our own subscriptions, plan changes, and customer billing run through Decabill. That is living proof the workflows you sell with actually hold up in production. </source>
-        <target state="translated">Unsere eigenen Abonnements, Planwechsel und Kundenabrechnung laufen über Decabill. Das ist lebendiger Beweis dafür, dass die Workflows, mit denen Sie verkaufen, in Produktion bestehen.</target>
+        <target state="translated">Unsere eigenen Abonnements, Tarifwechsel und Kundenabrechnung laufen über Decabill. Das ist lebendiger Beweis dafür, dass die Workflows, mit denen Sie verkaufen, in Produktion bestehen.</target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-compliancePoint3Title" datatype="html">
         <source>Maintained where it counts</source>
@@ -1176,7 +1176,7 @@
       </trans-unit>
       <trans-unit id="featureDecabillHome-sellProductConfigAlt" datatype="html">
         <source>Decabill service plan configuration</source>
-        <target state="translated">Decabill Service-Plan-Konfiguration</target>
+        <target state="translated">Decabill Tarifkonfiguration</target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-sellTile1Title" datatype="html">
         <source>One revenue home</source>
@@ -1188,7 +1188,7 @@
       </trans-unit>
       <trans-unit id="featureDecabillHome-sellTile2Title" datatype="html">
         <source>Plans customers trust</source>
-        <target state="translated">Pläne, denen Kunden vertrauen</target>
+        <target state="translated">Tarife, denen Kunden vertrauen</target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-sellItem2" datatype="html">
         <source> Publish offerings and checkout flows that match how you price without custom glue code </source>
@@ -1296,7 +1296,7 @@
       </trans-unit>
       <trans-unit id="featureDecabillHome-ecosystemCloudExplore" datatype="html">
         <source>View plans</source>
-        <target state="translated">Pläne ansehen</target>
+        <target state="translated">Tarife ansehen</target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-ctaTitle" datatype="html">
         <source> Ready to bill services, SaaS, and hosting on Decabill? </source>
@@ -2032,7 +2032,7 @@
       </trans-unit>
       <trans-unit id="featureDecabillLegalTerms-termDesc1" datatype="html">
         <source> Subscriptions and Cloud Service run for the term selected at order (e.g., monthly or annual) and renew for equivalent periods unless terminated with notice. Unless otherwise agreed in your order, ordinary termination of recurring plans may require fourteen (14) days&apos; notice to the end of the current billing period, in line with the arrangements published on our pricing pages. </source>
-        <target state="translated">Abonnements und der Cloud-Dienst laufen für die bei der Bestellung gewählte Laufzeit (z. B. monatlich oder jährlich) und verlängern sich um gleiche Zeiträume, sofern nicht gekündigt wird. Sofern in Ihrer Bestellung nichts anderes vereinbart ist, kann die ordentliche Kündigung wiederkehrender Pläne eine Frist von vierzehn (14) Tagen zum Ende der laufenden Abrechnungsperiode erfordern, entsprechend den auf unseren Preisseiten veröffentlichten Regelungen.</target>
+        <target state="translated">Abonnements und der Cloud-Dienst laufen für die bei der Bestellung gewählte Laufzeit (z. B. monatlich oder jährlich) und verlängern sich um gleiche Zeiträume, sofern nicht gekündigt wird. Sofern in Ihrer Bestellung nichts anderes vereinbart ist, kann die ordentliche Kündigung wiederkehrender Tarife eine Frist von vierzehn (14) Tagen zum Ende der laufenden Abrechnungsperiode erfordern, entsprechend den auf unseren Preisseiten veröffentlichten Regelungen.</target>
       </trans-unit>
       <trans-unit id="featureDecabillLegalTerms-termDesc2" datatype="html">
         <source> Either party may terminate for cause (außerordentliche Kündigung) where good cause exists under Section 314 BGB or applicable special provisions. Good cause for us includes persistent payment default, serious acceptable-use violations, or legally required shutdown. </source>
@@ -2144,15 +2144,15 @@
       </trans-unit>
       <trans-unit id="featureDecabillPricing-tiersLead" datatype="html">
         <source> Compare self-hosted plans from open source through enterprise. Swipe or use the arrows to review Startup, Business, and Enterprise. </source>
-        <target state="translated">Vergleichen Sie selbst gehostete Pläne von Open Source bis Enterprise. Wischen Sie oder nutzen Sie die Pfeile, um Startup, Business und Enterprise zu prüfen.</target>
+        <target state="translated">Vergleichen Sie selbst gehostete Tarife von Open Source bis Enterprise. Wischen Sie oder nutzen Sie die Pfeile, um Startup, Business und Enterprise zu prüfen.</target>
       </trans-unit>
       <trans-unit id="featureDecabillPricing-scrollPrev" datatype="html">
         <source>Previous plans</source>
-        <target state="translated">Vorherige Pläne</target>
+        <target state="translated">Vorherige Tarife</target>
       </trans-unit>
       <trans-unit id="featureDecabillPricing-scrollNext" datatype="html">
         <source>Next plans</source>
-        <target state="translated">Nächste Pläne</target>
+        <target state="translated">Nächste Tarife</target>
       </trans-unit>
       <trans-unit id="featureDecabillPricing-openSourceTitle" datatype="html">
         <source>Open Source</source>
@@ -3020,7 +3020,7 @@
       </trans-unit>
       <trans-unit id="featureDecabillCloud-infraDigitalOceanHw" datatype="html">
         <source>SSD-backed Droplets from shared vCPU sizes for typical workloads to dedicated vCPU plans when you need steady CPU performance.</source>
-        <target> SSD-basierte Droplets von geteilten vCPU-Größen für typische Workloads bis zu dedizierten vCPU-Plänen, wenn Sie gleichmäßige CPU-Leistung benötigen. </target>
+        <target> SSD-basierte Droplets von geteilten vCPU-Größen für typische Workloads bis zu dedizierten vCPU-Tarifen, wenn Sie gleichmäßige CPU-Leistung benötigen. </target>
       </trans-unit>
       <trans-unit id="featureDecabillCloud-infraDigitalOceanName" datatype="html">
         <source>DigitalOcean</source>

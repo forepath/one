@@ -83,7 +83,7 @@ export const FPC_BULK_SUMMARY_LABELS: FpcBulkSummaryLabels = {
   failed: '{count} failed',
 };
 
-/** "3 done · 1 not allowed · 1 failed: name (message)" for the page's result alert. */
+/** "3 done. 1 not allowed. 1 failed: name (message)" for the page's result alert (one short sentence per count). */
 export function fpcBulkSummary<T>(
   result: FpcBulkResult<T>,
   name: (item: T) => string,
@@ -105,7 +105,7 @@ export function fpcBulkSummary<T>(
   const tone =
     result.failed.length || result.denied.length ? (result.succeeded.length ? 'warning' : 'danger') : 'success';
 
-  return { tone, message: parts.join(' · ') + (problems.length ? `: ${problems.join(', ')}` : '') };
+  return { tone, message: parts.join('. ') + (problems.length ? `: ${problems.join(', ')}` : '') };
 }
 
 /** ⋮ entry "Copy ID" (3.38 D11: ids are never shown as data, only copied on request). */

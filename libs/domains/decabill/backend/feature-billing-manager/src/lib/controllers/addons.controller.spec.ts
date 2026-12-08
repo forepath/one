@@ -5,7 +5,9 @@ import { BillingIntervalType } from '../entities/service-plan.entity';
 import { AddonsRepository } from '../repositories/addons.repository';
 import { AddonService } from '../services/addon.service';
 import { CatalogPriceViewsService } from '../services/catalog-price-views.service';
+import { CatalogPricesService } from '../services/catalog-prices.service';
 import { MeterService } from '../services/meter.service';
+import { PlanBaseCurrencyService } from '../services/plan-base-currency.service';
 
 import { AddonsController } from './addons.controller';
 
@@ -61,6 +63,18 @@ describe('AddonsController', () => {
           }),
         },
         { provide: CatalogPriceViewsService, useValue: catalogPriceViews },
+        {
+          provide: PlanBaseCurrencyService,
+          useValue: {
+            resolveAddon: jest.fn(async (input: { baseCurrency?: string; basePrice?: string | null }) => ({
+              baseCurrency: input.baseCurrency ?? 'EUR',
+              basePrice: input.basePrice,
+              baseCurrencyBasePrice: null,
+            })),
+            syncAddonManagedPrice: jest.fn(),
+          },
+        },
+        { provide: CatalogPricesService, useValue: { delete: jest.fn(), set: jest.fn() } },
       ],
     }).compile();
 
@@ -381,8 +395,8 @@ describe('AddonsController', () => {
 
       await controller.update(sampleRow.id, { prices });
 
-      expect(catalogPriceViews.validateInput).toHaveBeenCalledWith('addon', prices);
-      expect(catalogPriceViews.save).toHaveBeenCalledWith('addon', sampleRow.id, prices);
+      expect(catalogPriceViews.validateInput).toHaveBeenCalledWith('addon', prices, 'EUR');
+      expect(catalogPriceViews.save).toHaveBeenCalledWith('addon', sampleRow.id, prices, undefined);
     });
 
     it('remove deletes the addon prices and the prices of its meter overrides', async () => {

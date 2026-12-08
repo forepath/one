@@ -86,6 +86,15 @@ export enum InventoryWithdrawalRequestStatus {
   PENDING = 'pending',
   ACCEPTED = 'accepted',
   REJECTED = 'rejected',
+  /** The originating subscription / order ended before the request was decided (reservation released). */
+  CANCELLED = 'cancelled',
+}
+
+/** What accepting a request books. */
+export enum InventoryWithdrawalRequestKind {
+  WITHDRAWAL = 'withdrawal',
+  /** Opens a lending to the customer (plan article in `lending` mode). */
+  LENDING = 'lending',
 }
 
 /** Where a withdrawal request comes from (requests are created outside the inventory pages only). */
@@ -94,8 +103,10 @@ export enum InventoryWithdrawalRequestSource {
   OFFER = 'offer',
   /** Issued invoice line referencing an article. */
   INVOICE = 'invoice',
-  /** Issued subscription period invoice; articles configured on the service plan. */
+  /** Subscription (period invoice or activation); articles configured on the service plan. */
   SUBSCRIPTION = 'subscription',
+  /** Confirmed shop article order line. */
+  ORDER = 'order',
 }
 
 /** Units of measure offered in the article editor (free text is not allowed to keep documents consistent). */

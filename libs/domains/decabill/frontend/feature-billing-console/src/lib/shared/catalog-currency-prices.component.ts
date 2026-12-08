@@ -40,12 +40,16 @@ export function catalogPriceRows(prices: readonly CatalogPrice[] | null | undefi
 
 /**
  * Explicit prices of the editor rows for a save payload: rows without a currency or amount are left out (those
- * currencies stay derived from EUR), EUR is never sent (the EUR price is the item's own field), each currency once
- * (the first row wins).
+ * currencies stay derived from the base price), the base currency (EUR by default) is never sent (the base price is
+ * the item's own field), each currency once (the first row wins).
  */
-export function catalogPricesPayload(rows: readonly CatalogPriceRow[] | null | undefined): CatalogPrice[] {
+export function catalogPricesPayload(
+  rows: readonly CatalogPriceRow[] | null | undefined,
+  baseCurrency: string = DEFAULT_CURRENCY,
+): CatalogPrice[] {
   const out: CatalogPrice[] = [];
   const seen = new Set<string>();
+  const base = normalizeCurrency(baseCurrency, DEFAULT_CURRENCY);
 
   for (const row of rows ?? []) {
     const currency = normalizeCurrency(row.currency, '');
@@ -54,7 +58,7 @@ export function catalogPricesPayload(rows: readonly CatalogPriceRow[] | null | u
       .replace(',', '.');
     const amount = Number(text);
 
-    if (!currency || currency === DEFAULT_CURRENCY || seen.has(currency) || text === '' || !Number.isFinite(amount)) {
+    if (!currency || currency === base || seen.has(currency) || text === '' || !Number.isFinite(amount)) {
       continue;
     }
 
@@ -123,8 +127,9 @@ interface PreviewRequest {
  * "Prices in other currencies" of a catalog item (plan customer price, addon base price, meter unit price, meter
  * override, fixed promotion amount): rows of currency + amount with add / remove (`[(rows)]`). Currencies without an
  * explicit price are derived from the EUR price at today's ECB rate; the component shows that derived price as a
- * read-only hint for rows without an amount and for the currencies in use by the tenant (customer currencies). EUR is
- * the item's own price and cannot be chosen; every currency once.
+ * read-only hint for rows without an amount and for the currencies in use by the tenant (customer currencies). The
+ * base currency (`baseCurrency`, EUR by default) is the item's own price and cannot be chosen; every currency once.
+ * With a base other than EUR the derived preview is skipped (it converts from EUR only).
  */
 @Component({
   selector: 'framework-catalog-currency-prices',
@@ -143,9 +148,9 @@ interface PreviewRequest {
       [reorderable]="false"
       [disabled]="disabled()"
       [label]="label"
-      [hint]="hint"
+      [hint]="hint()"
       [addLabel]="addLabel"
-      [emptyText]="emptyText"
+      [emptyText]="emptyText()"
       [labels]="editorLabels"
       [itemLabel]="rowLabel"
       [newItem]="newRow"
@@ -222,11 +227,28 @@ export class CatalogCurrencyPricesComponent {
   readonly eurAmount = input<number | string | null | undefined>(null);
   readonly idPrefix = input('catalogPrices');
   readonly disabled = input(false);
+  /** Currency of the item's own price; excluded from the rows. Not EUR: no derived preview (it converts from EUR). */
+  readonly baseCurrency = input<string | null | undefined>(DEFAULT_CURRENCY);
+
+  readonly base = computed(() => normalizeCurrency(this.baseCurrency() ?? '', DEFAULT_CURRENCY));
+  private readonly baseIsEur = computed(() => this.base() === DEFAULT_CURRENCY);
 
   readonly label = $localize`:@@featureCatalogPrices-label:Prices in other currencies`;
-  readonly hint = $localize`:@@featureCatalogPrices-hint:Optional. Currencies without a price here are derived from the EUR price at today's ECB rate.`;
+  readonly hint = computed(() => {
+    const base = this.base();
+
+    return this.baseIsEur()
+      ? $localize`:@@featureCatalogPrices-hint:Optional. Currencies without a price here are derived from the EUR price at today's ECB rate.`
+      : $localize`:@@featureCatalogPrices-hintBase:Optional. Currencies without a price here are converted from the ${base}:base: price at today's ECB rate.`;
+  });
   readonly addLabel = $localize`:@@featureCatalogPrices-add:Add currency`;
-  readonly emptyText = $localize`:@@featureCatalogPrices-empty:No prices in other currencies: all currencies are derived from EUR.`;
+  readonly emptyText = computed(() => {
+    const base = this.base();
+
+    return this.baseIsEur()
+      ? $localize`:@@featureCatalogPrices-empty:No prices in other currencies: all currencies are derived from EUR.`
+      : $localize`:@@featureCatalogPrices-emptyBase:No prices in other currencies: all currencies are converted from ${base}:base:.`;
+  });
   readonly currencyLabel = $localize`:@@featureCatalogPrices-currency:Currency`;
   readonly amountLabel = $localize`:@@featureCatalogPrices-amount:Amount (net)`;
   readonly editorLabels = {
@@ -242,7 +264,12 @@ export class CatalogCurrencyPricesComponent {
   readonly isUnitPrice = computed(() => UNIT_PRICE_TARGETS.has(this.targetType()));
   readonly step = computed(() => (this.isUnitPrice() ? '0.0001' : '0.01'));
 
+  /** EUR amount for the preview; null (no preview, no derived hints) without one or with a base other than EUR. */
   private readonly numericEurAmount = computed(() => {
+    if (!this.baseIsEur()) {
+      return null;
+    }
+
     const raw = this.eurAmount();
     const text = raw === null || raw === undefined ? '' : String(raw).trim();
     const value = Number(text);
@@ -285,6 +312,10 @@ export class CatalogCurrencyPricesComponent {
   private readonly derivedByCurrency = computed(() => {
     const out = new Map<string, CatalogCurrencyPrice>();
 
+    if (!this.baseIsEur()) {
+      return out;
+    }
+
     for (const item of this.preview()?.items ?? []) {
       if (item.source !== 'explicit') {
         out.set(item.currency, item);
@@ -317,10 +348,10 @@ export class CatalogCurrencyPricesComponent {
     this.rows.update((rows) => rows.map((row, i) => (i === index ? { ...row, amount } : row)));
   }
 
-  /** EUR and the currencies of the other rows cannot be chosen. */
+  /** The base currency and the currencies of the other rows cannot be chosen. */
   excludedFor(index: number): string[] {
     return [
-      DEFAULT_CURRENCY,
+      this.base(),
       ...this.rows()
         .filter((_, i) => i !== index)
         .map((row) => normalizeCurrency(row.currency, ''))

@@ -1,5 +1,5 @@
 import { UsersRepository } from '@forepath/identity/backend';
-import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { AccountingFxService } from '../accounting/services/accounting-fx.service';
 import type {
@@ -14,6 +14,7 @@ import { InvoicesRepository } from '../repositories/invoices.repository';
 import { OpenPositionsRepository } from '../repositories/open-positions.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
+import { SubscriptionConfirmationService } from '../shop/services/subscription-confirmation.service';
 import { resolveCustomerNamesByUserId } from '../utils/customer-display-name.util';
 import { mergeUnconverted } from '../utils/fx-report.util';
 
@@ -32,6 +33,7 @@ export class BillingAdminService {
     private readonly servicePlansRepository: ServicePlansRepository,
     private readonly fx: AccountingFxService,
     @Optional() private readonly customerProfilesRepository?: CustomerProfilesRepository,
+    @Optional() private readonly subscriptionConfirmations?: SubscriptionConfirmationService,
   ) {}
 
   /**
@@ -123,6 +125,34 @@ export class BillingAdminService {
     );
 
     return (await this.mapEntitiesToAdminListItems([updated]))[0];
+  }
+
+  /** Plan order with confirmation handling: start it (provisioning, billing, article requests). */
+  async confirmSubscriptionForAdmin(
+    subscriptionId: string,
+    adminUserId?: string,
+  ): Promise<AdminSubscriptionListItemDto> {
+    const confirmed = await this.requireConfirmations().confirm(subscriptionId, adminUserId);
+
+    return (await this.mapEntitiesToAdminListItems([confirmed]))[0];
+  }
+
+  async declineSubscriptionForAdmin(
+    subscriptionId: string,
+    adminUserId?: string,
+    note?: string | null,
+  ): Promise<AdminSubscriptionListItemDto> {
+    const declined = await this.requireConfirmations().decline(subscriptionId, adminUserId, note);
+
+    return (await this.mapEntitiesToAdminListItems([declined]))[0];
+  }
+
+  private requireConfirmations(): SubscriptionConfirmationService {
+    if (!this.subscriptionConfirmations) {
+      throw new BadRequestException('Order confirmation is not available');
+    }
+
+    return this.subscriptionConfirmations;
   }
 
   async resumeSubscriptionForAdmin(subscriptionId: string): Promise<AdminSubscriptionListItemDto> {

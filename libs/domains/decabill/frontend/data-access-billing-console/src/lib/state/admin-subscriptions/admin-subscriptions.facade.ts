@@ -4,6 +4,8 @@ import { take } from 'rxjs';
 
 import {
   adminCancelSubscription,
+  adminConfirmSubscription,
+  adminDeclineSubscription,
   adminInstantCancelSubscription,
   adminResumeSubscription,
   adminWithdrawSubscription,
@@ -12,6 +14,7 @@ import {
 import {
   selectAdminSubscriptions,
   selectAdminSubscriptionsCanceling,
+  selectAdminSubscriptionsDeciding,
   selectAdminSubscriptionsError,
   selectAdminSubscriptionsInstantCanceling,
   selectAdminSubscriptionsLoading,
@@ -33,6 +36,8 @@ export class AdminSubscriptionsFacade {
   readonly withdrawing$ = this.store.select(selectAdminSubscriptionsWithdrawing);
   readonly instantCanceling$ = this.store.select(selectAdminSubscriptionsInstantCanceling);
   readonly resuming$ = this.store.select(selectAdminSubscriptionsResuming);
+  /** Confirming or declining a plan order that waits for confirmation. */
+  readonly deciding$ = this.store.select(selectAdminSubscriptionsDeciding);
   readonly error$ = this.store.select(selectAdminSubscriptionsError);
   readonly total$ = this.store.select(selectAdminSubscriptionsTotal);
   readonly page$ = this.store.select(selectAdminSubscriptionsPage);
@@ -74,5 +79,15 @@ export class AdminSubscriptionsFacade {
 
   resumeSubscription(id: string): void {
     this.store.dispatch(adminResumeSubscription({ id }));
+  }
+
+  /** Plan order waiting for confirmation: activate it (schedule, advance charge, provisioning, articles). */
+  confirmSubscription(id: string): void {
+    this.store.dispatch(adminConfirmSubscription({ id }));
+  }
+
+  /** Plan order waiting for confirmation: decline it (cancels the subscription; nothing was billed). */
+  declineSubscription(id: string, note?: string | null): void {
+    this.store.dispatch(adminDeclineSubscription({ id, note: note ?? null }));
   }
 }

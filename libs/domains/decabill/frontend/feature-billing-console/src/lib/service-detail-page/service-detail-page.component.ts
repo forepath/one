@@ -544,7 +544,7 @@ export class ServiceDetailPageComponent implements OnInit {
       return '/administration/subscriptions';
     }
 
-    return this.backTarget() === 'subscriptions' ? '/subscriptions' : '/dashboard';
+    return this.backTarget() === 'subscriptions' ? '/orders/subscriptions' : '/dashboard';
   }
 
   backLink(): string[] {
@@ -552,7 +552,7 @@ export class ServiceDetailPageComponent implements OnInit {
       return ['/administration/subscriptions'];
     }
 
-    return this.backTarget() === 'subscriptions' ? ['/subscriptions'] : ['/dashboard'];
+    return this.backTarget() === 'subscriptions' ? ['/orders/subscriptions'] : ['/dashboard'];
   }
 
   private resolveBackTarget(viewMode: ServiceViewMode): ServiceDetailBackTarget {

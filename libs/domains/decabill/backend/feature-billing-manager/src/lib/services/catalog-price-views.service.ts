@@ -183,8 +183,11 @@ export class CatalogPriceViewsService {
   validateInput(
     targetType: CatalogPriceTargetType,
     prices: CatalogPriceInputDto[] | null | undefined,
+    baseCurrency?: string,
   ): Array<{ currency: string; amount: number }> {
-    const validated = (prices ?? []).map((p) => this.catalogPrices.validatePrice(targetType, p.currency, p.amount));
+    const validated = (prices ?? []).map((p) =>
+      this.catalogPrices.validatePrice(targetType, p.currency, p.amount, baseCurrency),
+    );
     const seen = new Set<string>();
 
     for (const price of validated) {
@@ -203,12 +206,13 @@ export class CatalogPriceViewsService {
     targetType: CatalogPriceTargetType,
     targetId: string,
     prices: CatalogPriceInputDto[] | null | undefined,
+    baseCurrency?: string,
   ): Promise<void> {
     if (prices === undefined) {
       return;
     }
 
-    await this.catalogPrices.replaceAll(targetType, targetId, prices ?? []);
+    await this.catalogPrices.replaceAll(targetType, targetId, prices ?? [], undefined, baseCurrency);
   }
 
   /** Removes all explicit prices of deleted items (no foreign key on `billing_catalog_prices`). */

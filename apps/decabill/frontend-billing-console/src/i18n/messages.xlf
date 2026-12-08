@@ -4278,9 +4278,6 @@
       <trans-unit id="featureContainer-overviewPage" datatype="html">
         <source>Overview</source>
         </trans-unit>
-      <trans-unit id="featureContainer-subscriptionsPage" datatype="html">
-        <source>Plans</source>
-        </trans-unit>
       <trans-unit id="featureContainer-serviceDetailPage" datatype="html">
         <source>Service</source>
         </trans-unit>
@@ -4907,12 +4904,6 @@
         </trans-unit>
       <trans-unit id="featureContainer-overview" datatype="html">
         <source>Overview</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-subscriptionsTitle" datatype="html">
-        <source>Subscriptions</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-subscriptions" datatype="html">
-        <source>Plans</source>
         </trans-unit>
       <trans-unit id="featureContainer-promotionsTitle" datatype="html">
         <source>Promotions</source>
@@ -7912,14 +7903,8 @@
       <trans-unit id="featureServicePlans-metersCatalogLoading" datatype="html">
         <source> Loading meter catalog... </source>
         </trans-unit>
-      <trans-unit id="featureServicePlans-inventoryArticles" datatype="html">
-        <source>Articles per billing period</source>
-        </trans-unit>
       <trans-unit id="featureServicePlans-addInventoryArticle" datatype="html">
         <source>Add article</source>
-        </trans-unit>
-      <trans-unit id="featureServicePlans-inventoryArticlesHint" datatype="html">
-        <source> Each issued period invoice raises withdrawal requests for these articles, which are accepted in the inventory. </source>
         </trans-unit>
       <trans-unit id="featureServicePlans-inventoryArticle" datatype="html">
         <source>Article</source>
@@ -9684,9 +9669,6 @@
         </trans-unit>
       <trans-unit id="featureSubscriptions-colOrder" datatype="html">
         <source>Order</source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-title" datatype="html">
-        <source>Plans &amp; subscriptions</source>
         </trans-unit>
       <trans-unit id="featureSubscriptions-orderPlanButton" datatype="html">
         <source>Order</source>
@@ -12435,7 +12417,7 @@
         <source>Info</source>
         </trans-unit>
       <trans-unit id="featureContainer-navGroupSalesTitle" datatype="html">
-        <source>Sales: customers, subscriptions, offers and promotions</source>
+        <source>Sales: customers, subscriptions, article orders, offers and promotions</source>
         </trans-unit>
       <trans-unit id="featureContainer-navGroupSales" datatype="html">
         <source>Sales</source>
@@ -17466,7 +17448,7 @@
         <source>Article stock low</source>
         </trans-unit>
       <trans-unit id="webhookEvent-article-low_stock-description" datatype="html">
-        <source>The stock of an inventory article fell to or below its minimum stock.</source>
+        <source>The stock of an inventory article fell to or below its reorder point.</source>
         </trans-unit>
       <trans-unit id="webhookEvent-article-updated-label" datatype="html">
         <source>Article updated</source>
@@ -18791,6 +18773,1212 @@
         </trans-unit>
       <trans-unit id="featureSubscriptions-oidcAudienceHint" datatype="html">
         <source>Required unless a separate console client ID is set (agent manager: unless the client ID is set).</source>
+        </trans-unit>
+      <trans-unit id="featureBillingActionCenter-planOrdersConfirmationTitle" datatype="html">
+        <source>Plan orders awaiting confirmation</source>
+        </trans-unit>
+      <trans-unit id="featureBillingActionCenter-planOrdersConfirmationDescription" datatype="html">
+        <source>Confirm or decline orders of plans that need your confirmation.</source>
+        </trans-unit>
+      <trans-unit id="featureBillingActionCenter-articleOrdersConfirmationTitle" datatype="html">
+        <source>Article orders awaiting confirmation</source>
+        </trans-unit>
+      <trans-unit id="featureBillingActionCenter-articleOrdersConfirmationDescription" datatype="html">
+        <source>Confirm or decline shop orders of articles that need your confirmation.</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-statusFilter" datatype="html">
+        <source>Status</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-statusAll" datatype="html">
+        <source>All</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-articleOrdersEmpty" datatype="html">
+        <source>No article orders yet. Customers order articles that are available in the shop.</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-confirmArticleOrderTitle" datatype="html">
+        <source>Confirm order?</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-declineArticleOrderTitle" datatype="html">
+        <source>Decline order?</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-declineNote" datatype="html">
+        <source>Note to the customer (optional)</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-articleOrdersTitle" datatype="html">
+        <source>Article orders</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-articleOrdersSearch" datatype="html">
+        <source>Search order number, customer</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-summaryTotal" datatype="html">
+        <source>Orders</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-summaryOpen" datatype="html">
+        <source>Open</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-summaryPending" datatype="html">
+        <source>Awaiting confirmation</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-summaryBackordered" datatype="html">
+        <source>Backordered</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-orderLines" datatype="html">
+        <source>Articles</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-confirmOrder" datatype="html">
+        <source>Confirm order</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-declineOrder" datatype="html">
+        <source>Decline order</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-colStatus" datatype="html">
+        <source>Status</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-colOrderNumber" datatype="html">
+        <source>Order</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-colCustomer" datatype="html">
+        <source>Customer</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-colDate" datatype="html">
+        <source>Ordered</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-colArticles" datatype="html">
+        <source>Articles</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-colTotalNet" datatype="html">
+        <source>Total (net)</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-colFulfillment" datatype="html">
+        <source>Fulfilment</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-colArticle" datatype="html">
+        <source>Article</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-colArticleNumber" datatype="html">
+        <source>Article number</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-colQuantity" datatype="html">
+        <source>Quantity</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-colUnitPrice" datatype="html">
+        <source>Unit price (net)</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-colLineNet" datatype="html">
+        <source>Amount (net)</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-copyOrderNumber" datatype="html">
+        <source>Copy order number</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-confirmArticleOrderMessage" datatype="html">
+        <source>Order <x id="number" equiv-text="number"/> is invoiced and its articles are requested from the inventory.</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-declineArticleOrderMessage" datatype="html">
+        <source>Order <x id="number" equiv-text="number"/> is declined and its reserved stock is released. Nothing was invoiced.</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-deliveryAddress" datatype="html">
+        <source>Delivery address</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-customerNote" datatype="html">
+        <source>Customer note</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-decisionNote" datatype="html">
+        <source>Decision note</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-backorderReason" datatype="html">
+        <source>Backorder reason</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-invoiceId" datatype="html">
+        <source>Invoice ID</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-confirmedAt" datatype="html">
+        <source>Confirmed</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-closedAt" datatype="html">
+        <source>Closed</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-fulfillmentNotRequested" datatype="html">
+        <source>Not requested yet</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-confirmPlanOrderTitle" datatype="html">
+        <source>Confirm order?</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-declinePlanOrderTitle" datatype="html">
+        <source>Decline order?</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-confirmPlanOrderMessage" datatype="html">
+        <source>The order of <x id="plan" equiv-text="plan"/> by <x id="customer" equiv-text="customer"/> is activated: the subscription starts, is billed and provisioned, and its articles are requested from the inventory.</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-declinePlanOrderMessage" datatype="html">
+        <source>The order of <x id="plan" equiv-text="plan"/> by <x id="customer" equiv-text="customer"/> is declined and the subscription is cancelled. Nothing was billed.</source>
+        </trans-unit>
+      <trans-unit id="featureContainer-ordersPage" datatype="html">
+        <source>Orders</source>
+        </trans-unit>
+      <trans-unit id="featureContainer-adminArticleOrdersPage" datatype="html">
+        <source>Article orders</source>
+        </trans-unit>
+      <trans-unit id="featureBilling-subscriptionStatusPendingConfirmation" datatype="html">
+        <source>Awaiting confirmation</source>
+        </trans-unit>
+      <trans-unit id="featureBilling-intervalOnce" datatype="html">
+        <source>One time</source>
+        </trans-unit>
+      <trans-unit id="featureBilling-intervalTypeOnce" datatype="html">
+        <source>One time</source>
+        </trans-unit>
+      <trans-unit id="featureBilling-durationOnce" datatype="html">
+        <source>Until cancelled (paid once)</source>
+        </trans-unit>
+      <trans-unit id="featureContainer-ordersTitle" datatype="html">
+        <source>Orders</source>
+        </trans-unit>
+      <trans-unit id="featureContainer-orders" datatype="html">
+        <source>Orders</source>
+        </trans-unit>
+      <trans-unit id="featureContainer-adminArticleOrdersTitle" datatype="html">
+        <source>Article orders</source>
+        </trans-unit>
+      <trans-unit id="featureContainer-adminArticleOrders" datatype="html">
+        <source>Article orders</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-shopNeedsSalesPrice" datatype="html">
+        <source>Articles in the shop need a sales price.</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-shopSection" datatype="html">
+        <source>Shop</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-pictures" datatype="html">
+        <source>Pictures</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-reserved" datatype="html">
+        <source>Reserved</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-reservedHint" datatype="html">
+        <source>Pending requests and orders awaiting confirmation</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-available" datatype="html">
+        <source>Available</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-minimumStock" datatype="html">
+        <source>Minimum stock</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-backorders" datatype="html">
+        <source>Backorders</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-backordersAllowed" datatype="html">
+        <source>Allowed</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-backordersNotAllowed" datatype="html">
+        <source>Not allowed</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-shopStatus" datatype="html">
+        <source>Shop</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-shopEnabled" datatype="html">
+        <source>Available in the shop</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-shopDisabled" datatype="html">
+        <source>Not in the shop</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-orderHandling" datatype="html">
+        <source>Order handling</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-shopTitle" datatype="html">
+        <source>Shop title</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-maxQuantityPerOrder" datatype="html">
+        <source>Maximum quantity per order</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-noLimit" datatype="html">
+        <source>No limit</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-highlights" datatype="html">
+        <source>Highlights</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-specifications" datatype="html">
+        <source>Specifications</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-minimumStockHint" datatype="html">
+        <source>Orders stop when the available stock would drop below this.</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-allowBackorders" datatype="html">
+        <source>Allow backorders</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-shopTitleHint" datatype="html">
+        <source>Shown to customers instead of the name. Leave empty to use the name.</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-shopDescription" datatype="html">
+        <source>Shop description</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-shopDescriptionHint" datatype="html">
+        <source>Plain text; line breaks are kept.</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-maxQuantityPerOrderHint" datatype="html">
+        <source>Leave empty for no limit.</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-addHighlight" datatype="html">
+        <source>Add highlight</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-highlightIcon" datatype="html">
+        <source>Icon</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-highlightText" datatype="html">
+        <source>Text</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-moveUp" datatype="html">
+        <source>Move up</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-moveDown" datatype="html">
+        <source>Move down</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-remove" datatype="html">
+        <source>Remove</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-addSpecification" datatype="html">
+        <source>Add specification</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-specificationLabel" datatype="html">
+        <source>Label</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-specificationValue" datatype="html">
+        <source>Value</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-picturesOnDetail" datatype="html">
+        <source> Pictures are managed on the article page. </source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-minimumStockInvalid" datatype="html">
+        <source>Enter 0 or more with at most three decimals.</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-maxQuantityInvalid" datatype="html">
+        <source>Enter more than 0 with at most three decimals.</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-highlightsInvalid" datatype="html">
+        <source>Every highlight needs an icon and a text.</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-specificationsInvalid" datatype="html">
+        <source>Every specification needs a label and a value.</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-picturesHint" datatype="html">
+        <source>PNG, JPEG or WebP, up to 5 MB each.</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-picturesEmpty" datatype="html">
+        <source>No pictures yet.</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-pictureCover" datatype="html">
+        <source>Cover</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-pictureAltText" datatype="html">
+        <source>Alternative text</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-pictureAltTextHint" datatype="html">
+        <source>Describes the picture for screen readers.</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-pictureDeleteTitle" datatype="html">
+        <source>Delete picture?</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-pictureUpload" datatype="html">
+        <source>Upload picture</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-pictureMoveLeft" datatype="html">
+        <source>Move left</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-pictureMoveRight" datatype="html">
+        <source>Move right</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-pictureEditAlt" datatype="html">
+        <source>Edit alternative text</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-pictureTypeInvalid" datatype="html">
+        <source>Only PNG, JPEG or WebP pictures can be uploaded.</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-pictureTooLarge" datatype="html">
+        <source>The picture is larger than 5 MB.</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-pictureDeleteMessage" datatype="html">
+        <source>The picture <x id="name" equiv-text="name"/> will be removed from the shop.</source>
+        </trans-unit>
+      <trans-unit id="featureInventory-requestCancelled" datatype="html">
+        <source>Cancelled</source>
+        </trans-unit>
+      <trans-unit id="featureInventory-sourceOrder" datatype="html">
+        <source>Order</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-acceptLendingHint" datatype="html">
+        <source> Accepting opens a lending to the customer. The goods stay inventory property until they are returned. </source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-acceptLendingSubmit" datatype="html">
+        <source>Lend and create documents</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-acceptLending" datatype="html">
+        <source>Accept lending</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-dueDatePast" datatype="html">
+        <source>The due date cannot be in the past.</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-requestKind" datatype="html">
+        <source>Kind</source>
+        </trans-unit>
+      <trans-unit id="featureShop-editDeliveryAddressesButtonTitle" datatype="html">
+        <source>Edit delivery addresses</source>
+        </trans-unit>
+      <trans-unit id="featureShop-deliveryAddress" datatype="html">
+        <source>Delivery address</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-orderHandling" datatype="html">
+        <source>Order handling</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-orderHandlingHelp" datatype="html">
+        <source> With confirmation, orders of this plan wait until an administrator confirms or declines them. </source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-planArticles" datatype="html">
+        <source>Articles</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-planArticlesHint" datatype="html">
+        <source> Per billing period: every issued period invoice raises a withdrawal request. One time: one withdrawal request when the subscription starts. Lending: one lending request when the subscription starts. Requests are accepted in the inventory. </source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-planArticleMode" datatype="html">
+        <source>Handed out</source>
+        </trans-unit>
+      <trans-unit id="featureShop-noArticles" datatype="html">
+        <source>No articles available</source>
+        </trans-unit>
+      <trans-unit id="featureShop-previousPage" datatype="html">
+        <source>Previous page</source>
+        </trans-unit>
+      <trans-unit id="featureShop-nextPage" datatype="html">
+        <source>Next page</source>
+        </trans-unit>
+      <trans-unit id="featureShop-articleNotOrderable" datatype="html">
+        <source>This article cannot be ordered right now.</source>
+        </trans-unit>
+      <trans-unit id="featureShop-articleBackorderHint" datatype="html">
+        <source>This article is not in stock. It can be ordered as a backorder and ships as soon as stock is available.</source>
+        </trans-unit>
+      <trans-unit id="featureShop-quantity" datatype="html">
+        <source>Quantity</source>
+        </trans-unit>
+      <trans-unit id="featureShop-alreadyInCart" datatype="html">
+        <source>Already in the cart: <x id="INTERPOLATION" equiv-text="{{ cartQuantity(article) }}"/></source>
+        </trans-unit>
+      <trans-unit id="featureShop-addToCart" datatype="html">
+        <source>Add to cart</source>
+        </trans-unit>
+      <trans-unit id="featureShop-cartEmpty" datatype="html">
+        <source>The cart is empty.</source>
+        </trans-unit>
+      <trans-unit id="featureShop-removeFromCart" datatype="html">
+        <source>Remove from cart</source>
+        </trans-unit>
+      <trans-unit id="featureShop-continueShopping" datatype="html">
+        <source> Continue shopping </source>
+        </trans-unit>
+      <trans-unit id="featureShop-deliveryAddressRequired" datatype="html">
+        <source>A default delivery address is required to order articles and plans that ship goods.</source>
+        </trans-unit>
+      <trans-unit id="featureShop-orderNeedsConfirmation" datatype="html">
+        <source>Some articles need a confirmation by the provider. The order is invoiced and shipped once it is confirmed.</source>
+        </trans-unit>
+      <trans-unit id="featureShop-cartHasOutOfStock" datatype="html">
+        <source>The cart contains articles that are out of stock. Remove them to place the order.</source>
+        </trans-unit>
+      <trans-unit id="featureShop-noDeliveryAddressOption" datatype="html">
+        <source>No delivery address saved</source>
+        </trans-unit>
+      <trans-unit id="featureShop-manageDeliveryAddresses" datatype="html">
+        <source>Manage delivery addresses</source>
+        </trans-unit>
+      <trans-unit id="featureShop-customerNote" datatype="html">
+        <source>Note for the provider (optional)</source>
+        </trans-unit>
+      <trans-unit id="featureShop-close" datatype="html">
+        <source>Close</source>
+        </trans-unit>
+      <trans-unit id="featureShop-searchArticles" datatype="html">
+        <source>Search articles</source>
+        </trans-unit>
+      <trans-unit id="featureShop-orderArticlesTitle" datatype="html">
+        <source>Order articles</source>
+        </trans-unit>
+      <trans-unit id="featureShop-pricePerUnitNet" datatype="html">
+        <source>net per <x id="unit" equiv-text="inventoryUnitLabel(article.unit)"/></source>
+        </trans-unit>
+      <trans-unit id="featureShop-quantityInvalid" datatype="html">
+        <source>Enter a quantity greater than zero.</source>
+        </trans-unit>
+      <trans-unit id="featureShop-quantityWholeUnits" datatype="html">
+        <source>Enter whole units.</source>
+        </trans-unit>
+      <trans-unit id="featureShop-quantityMax" datatype="html">
+        <source>At most <x id="quantity" equiv-text="formatInventoryQuantity(article.maxQuantityPerOrder, article.unit)"/> per order.</source>
+        </trans-unit>
+      <trans-unit id="featureShop-orderPlacedPendingConfirmation" datatype="html">
+        <source>The order awaits confirmation by the provider. The invoice follows once it is confirmed.</source>
+        </trans-unit>
+      <trans-unit id="featureShop-orderPlacedBackordered" datatype="html">
+        <source>Some articles are not available right now. The order is backordered and placed automatically as soon as stock is available.</source>
+        </trans-unit>
+      <trans-unit id="featureShop-orderPlacedConfirmed" datatype="html">
+        <source>The order is confirmed. The invoice is issued and the articles are prepared for shipping.</source>
+        </trans-unit>
+      <trans-unit id="featureShop-deliveryAddressesHint" datatype="html">
+        <source> Goods ship to the default delivery address unless another saved address is chosen when ordering. </source>
+        </trans-unit>
+      <trans-unit id="featureShop-noDeliveryAddresses" datatype="html">
+        <source> No delivery addresses saved yet. </source>
+        </trans-unit>
+      <trans-unit id="featureShop-defaultBadge" datatype="html">
+        <source>Default</source>
+        </trans-unit>
+      <trans-unit id="featureShop-setDefaultAddress" datatype="html">
+        <source> Set as default </source>
+        </trans-unit>
+      <trans-unit id="featureShop-editAddress" datatype="html">
+        <source>Edit address</source>
+        </trans-unit>
+      <trans-unit id="featureShop-deleteAddress" datatype="html">
+        <source>Delete address</source>
+        </trans-unit>
+      <trans-unit id="featureShop-deleteAddressConfirm" datatype="html">
+        <source>Delete this delivery address?</source>
+        </trans-unit>
+      <trans-unit id="featureShop-deleteAddressAction" datatype="html">
+        <source> Delete </source>
+        </trans-unit>
+      <trans-unit id="featureShop-keepAddress" datatype="html">
+        <source> Keep </source>
+        </trans-unit>
+      <trans-unit id="featureShop-addDeliveryAddress" datatype="html">
+        <source>Add address</source>
+        </trans-unit>
+      <trans-unit id="featureShop-copyFromBillingProfile" datatype="html">
+        <source>Copy from billing profile</source>
+        </trans-unit>
+      <trans-unit id="featureShop-addressLabel" datatype="html">
+        <source>Label</source>
+        </trans-unit>
+      <trans-unit id="featureShop-addressLabelPlaceholder" datatype="html">
+        <source>e.g. Office</source>
+        </trans-unit>
+      <trans-unit id="featureShop-recipientName" datatype="html">
+        <source>Recipient name</source>
+        </trans-unit>
+      <trans-unit id="featureShop-makeDefaultAddress" datatype="html">
+        <source>Use as default delivery address</source>
+        </trans-unit>
+      <trans-unit id="featureShop-editDeliveryAddressTitle" datatype="html">
+        <source>Edit delivery address</source>
+        </trans-unit>
+      <trans-unit id="featureShop-addDeliveryAddressTitle" datatype="html">
+        <source>Add delivery address</source>
+        </trans-unit>
+      <trans-unit id="featureShop-deliveryAddressesTitle" datatype="html">
+        <source>Delivery addresses</source>
+        </trans-unit>
+      <trans-unit id="featureShop-articleNumber" datatype="html">
+        <source>Article number</source>
+        </trans-unit>
+      <trans-unit id="featureShop-specifications" datatype="html">
+        <source>Specifications</source>
+        </trans-unit>
+      <trans-unit id="featureShop-includedQuantity" datatype="html">
+        <source>Quantity <x id="quantity" equiv-text="formatInventoryQuantity(this.quantity(), this.article().unit)"/></source>
+        </trans-unit>
+      <trans-unit id="featureShop-manufacturer" datatype="html">
+        <source>Manufacturer</source>
+        </trans-unit>
+      <trans-unit id="featureShop-manufacturerPartNumber" datatype="html">
+        <source>Manufacturer part number</source>
+        </trans-unit>
+      <trans-unit id="featureShop-weight" datatype="html">
+        <source>Weight</source>
+        </trans-unit>
+      <trans-unit id="featureShop-length" datatype="html">
+        <source>Length</source>
+        </trans-unit>
+      <trans-unit id="featureShop-width" datatype="html">
+        <source>Width</source>
+        </trans-unit>
+      <trans-unit id="featureShop-height" datatype="html">
+        <source>Height</source>
+        </trans-unit>
+      <trans-unit id="featureShop-orderStatusPendingConfirmation" datatype="html">
+        <source>Awaiting confirmation</source>
+        </trans-unit>
+      <trans-unit id="featureShop-orderStatusBackordered" datatype="html">
+        <source>Backordered</source>
+        </trans-unit>
+      <trans-unit id="featureShop-orderStatusConfirmed" datatype="html">
+        <source>Confirmed</source>
+        </trans-unit>
+      <trans-unit id="featureShop-orderStatusShipped" datatype="html">
+        <source>Shipped</source>
+        </trans-unit>
+      <trans-unit id="featureShop-orderStatusPartiallyRejected" datatype="html">
+        <source>Partially rejected</source>
+        </trans-unit>
+      <trans-unit id="featureShop-orderStatusDeclined" datatype="html">
+        <source>Declined</source>
+        </trans-unit>
+      <trans-unit id="featureShop-orderStatusCancelled" datatype="html">
+        <source>Cancelled</source>
+        </trans-unit>
+      <trans-unit id="featureShop-stockInStock" datatype="html">
+        <source>In stock</source>
+        </trans-unit>
+      <trans-unit id="featureShop-stockBackorder" datatype="html">
+        <source>Available on backorder</source>
+        </trans-unit>
+      <trans-unit id="featureShop-stockOutOfStock" datatype="html">
+        <source>Out of stock</source>
+        </trans-unit>
+      <trans-unit id="featureShop-planArticleModeOnce" datatype="html">
+        <source>One time</source>
+        </trans-unit>
+      <trans-unit id="featureShop-planArticleModeLending" datatype="html">
+        <source>Lending</source>
+        </trans-unit>
+      <trans-unit id="featureShop-planArticleModePerPeriod" datatype="html">
+        <source>Per billing period</source>
+        </trans-unit>
+      <trans-unit id="featureShop-planArticleModeOnceDescription" datatype="html">
+        <source>Shipped once when the subscription starts.</source>
+        </trans-unit>
+      <trans-unit id="featureShop-planArticleModeLendingDescription" datatype="html">
+        <source>Lent for the duration of the subscription; return it when the subscription ends.</source>
+        </trans-unit>
+      <trans-unit id="featureShop-planArticleModePerPeriodDescription" datatype="html">
+        <source>Shipped with every billing period.</source>
+        </trans-unit>
+      <trans-unit id="featureShop-orderHandlingConfirmation" datatype="html">
+        <source>Confirmation by an administrator</source>
+        </trans-unit>
+      <trans-unit id="featureShop-orderHandlingInstant" datatype="html">
+        <source>Instant</source>
+        </trans-unit>
+      <trans-unit id="featureShop-requestKindLending" datatype="html">
+        <source>Lending</source>
+        </trans-unit>
+      <trans-unit id="featureShop-requestKindWithdrawal" datatype="html">
+        <source>Withdrawal</source>
+        </trans-unit>
+      <trans-unit id="featureShop-addDeliveryAddressAction" datatype="html">
+        <source> Add delivery address </source>
+        </trans-unit>
+      <trans-unit id="featureShop-noOrders" datatype="html">
+        <source>No article orders yet</source>
+        </trans-unit>
+      <trans-unit id="featureShop-customerNoteTitle" datatype="html">
+        <source>Your note</source>
+        </trans-unit>
+      <trans-unit id="featureShop-backorderReason" datatype="html">
+        <source>Backorder reason</source>
+        </trans-unit>
+      <trans-unit id="featureShop-decisionNote" datatype="html">
+        <source>Note from the provider</source>
+        </trans-unit>
+      <trans-unit id="featureShop-cancelOrderTitle" datatype="html">
+        <source>Cancel order?</source>
+        </trans-unit>
+      <trans-unit id="featureShop-cancelOrderConfirm" datatype="html">
+        <source>Are you sure you want to cancel this order? Reserved articles are released.</source>
+        </trans-unit>
+      <trans-unit id="featureShop-cancelOrder" datatype="html">
+        <source>Cancel order</source>
+        </trans-unit>
+      <trans-unit id="featureShop-planOrderAwaitsConfirmation" datatype="html">
+        <source> The order awaits confirmation by the provider. The subscription starts once it is confirmed. </source>
+        </trans-unit>
+      <trans-unit id="featureShop-includedGoods" datatype="html">
+        <source>Included goods</source>
+        </trans-unit>
+      <trans-unit id="featureShop-includedGoodsHint" datatype="html">
+        <source> This plan ships goods to your delivery address. </source>
+        </trans-unit>
+      <trans-unit id="featureShop-planGoodsOutOfStock" datatype="html">
+        <source>Goods of this plan are out of stock. The plan cannot be ordered right now.</source>
+        </trans-unit>
+      <trans-unit id="featureShop-planGoodsBackorder" datatype="html">
+        <source>Goods of this plan are not in stock. With &quot;Backorder if unavailable&quot; the order becomes a backorder and starts as soon as stock is available.</source>
+        </trans-unit>
+      <trans-unit id="featureShop-planNeedsConfirmation" datatype="html">
+        <source>The provider confirms this order before it starts. Nothing is billed until then.</source>
+        </trans-unit>
+      <trans-unit id="featureShop-orderSummaryBilling" datatype="html">
+        <source>Billing</source>
+        </trans-unit>
+      <trans-unit id="featureShop-planGoodsBackorderShort" datatype="html">
+        <source> Goods of this plan are not in stock: with this option the order becomes a backorder. </source>
+        </trans-unit>
+      <trans-unit id="featureShop-fulfillmentNotStarted" datatype="html">
+        <source>Not started</source>
+        </trans-unit>
+      <trans-unit id="featureShop-articleOrders" datatype="html">
+        <source>Article orders</source>
+        </trans-unit>
+      <trans-unit id="featureShop-searchArticleOrders" datatype="html">
+        <source>Search article orders</source>
+        </trans-unit>
+      <trans-unit id="featureShop-orderLines" datatype="html">
+        <source>Order lines</source>
+        </trans-unit>
+      <trans-unit id="featureShop-orderArticlesButton" datatype="html">
+        <source>Order articles</source>
+        </trans-unit>
+      <trans-unit id="featureShop-summaryOpenArticleOrders" datatype="html">
+        <source>Open article orders</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-summaryActiveSubscriptions" datatype="html">
+        <source>Active subscriptions</source>
+        </trans-unit>
+      <trans-unit id="featureShop-colOrderNumber" datatype="html">
+        <source>Order number</source>
+        </trans-unit>
+      <trans-unit id="featureShop-colOrderDate" datatype="html">
+        <source>Date</source>
+        </trans-unit>
+      <trans-unit id="featureShop-colArticles" datatype="html">
+        <source>Articles</source>
+        </trans-unit>
+      <trans-unit id="featureShop-colTotalNet" datatype="html">
+        <source>Total (net)</source>
+        </trans-unit>
+      <trans-unit id="featureShop-colType" datatype="html">
+        <source>Type</source>
+        </trans-unit>
+      <trans-unit id="featureShop-backorderTypePlan" datatype="html">
+        <source>Plan</source>
+        </trans-unit>
+      <trans-unit id="featureShop-backorderTypeArticles" datatype="html">
+        <source>Articles</source>
+        </trans-unit>
+      <trans-unit id="featureShop-ordersPageTitle" datatype="html">
+        <source>Orders</source>
+        </trans-unit>
+      <trans-unit id="featureShop-tabArticleOrders" datatype="html">
+        <source>Article orders</source>
+        </trans-unit>
+      <trans-unit id="featureShop-articlesAndMore" datatype="html">
+        <source><x id="first" equiv-text="lines[0].name"/> and <x id="count" equiv-text="lines.length - 1"/> more</source>
+        </trans-unit>
+      <trans-unit id="featureShop-colFulfillment" datatype="html">
+        <source>Fulfilment</source>
+        </trans-unit>
+      <trans-unit id="featureShop-colArticle" datatype="html">
+        <source>Article</source>
+        </trans-unit>
+      <trans-unit id="featureShop-colArticleNumber" datatype="html">
+        <source>Article number</source>
+        </trans-unit>
+      <trans-unit id="featureShop-colQuantity" datatype="html">
+        <source>Quantity</source>
+        </trans-unit>
+      <trans-unit id="featureShop-colUnitPriceNet" datatype="html">
+        <source>Unit price (net)</source>
+        </trans-unit>
+      <trans-unit id="featureShop-colLineTotalNet" datatype="html">
+        <source>Line total (net)</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-cancelPendingConfirmation" datatype="html">
+        <source>This order has not been confirmed yet. Cancelling withdraws it immediately.</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-cancelOncePlan" datatype="html">
+        <source>This one-time plan ends immediately when cancelled. The one-time charge is not refunded.</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-orders-label" datatype="html">
+        <source>Article orders</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-orders-description" datatype="html">
+        <source>Shop article orders; admin: confirm and decline</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-backordered-label" datatype="html">
+        <source>Article order backordered</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-backordered-description" datatype="html">
+        <source>Sent when a shop order waits for stock (backorder).</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-cancelled-label" datatype="html">
+        <source>Article order cancelled</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-cancelled-description" datatype="html">
+        <source>Sent when a customer cancels a shop order before it was invoiced.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-confirmed-label" datatype="html">
+        <source>Article order confirmed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-confirmed-description" datatype="html">
+        <source>Sent when a shop order is confirmed and invoiced.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-created-label" datatype="html">
+        <source>Article order created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-created-description" datatype="html">
+        <source>Sent when a customer places a shop order.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-declined-label" datatype="html">
+        <source>Article order declined</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-declined-description" datatype="html">
+        <source>Sent when an administrator declines a shop order.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-shipped-label" datatype="html">
+        <source>Article order shipped</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-shipped-description" datatype="html">
+        <source>Sent when every article of a shop order is in a dispatched shipment.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-confirmation_pending-label" datatype="html">
+        <source>Subscription awaiting confirmation</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-confirmation_pending-description" datatype="html">
+        <source>Sent when a plan order waits for an administrator to confirm it.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-confirmed-label" datatype="html">
+        <source>Subscription confirmed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-confirmed-description" datatype="html">
+        <source>Sent when an administrator confirms a plan order; the subscription starts.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-declined-label" datatype="html">
+        <source>Subscription declined</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-declined-description" datatype="html">
+        <source>Sent when an administrator declines a plan order.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-withdrawal_request-cancelled-label" datatype="html">
+        <source>Withdrawal request cancelled</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-withdrawal_request-cancelled-description" datatype="html">
+        <source>Sent when a pending request is cancelled because its subscription or order ended.</source>
+        </trans-unit>
+      <trans-unit id="featureAddons-baseCurrency" datatype="html">
+        <source>Price currency</source>
+        </trans-unit>
+      <trans-unit id="featureAddons-baseCurrencyHint" datatype="html">
+        <source>The base price is in this currency.</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-baseCurrency" datatype="html">
+        <source>Price currency</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-baseCurrencyHint" datatype="html">
+        <source>Base price and fixed margin are in this currency.</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-baseCurrencyProviderPriced" datatype="html">
+        <source>Plans priced by the provider stay in EUR.</source>
+        </trans-unit>
+      <trans-unit id="featureCatalogPrices-hintBase" datatype="html">
+        <source>Optional. Currencies without a price here are converted from the <x id="base" equiv-text="base"/> price at today&apos;s ECB rate.</source>
+        </trans-unit>
+      <trans-unit id="featureCatalogPrices-emptyBase" datatype="html">
+        <source>No prices in other currencies: all currencies are converted from <x id="base" equiv-text="base"/>.</source>
+        </trans-unit>
+      <trans-unit id="featureShop-orderStepsAria" datatype="html">
+        <source>Order steps</source>
+        </trans-unit>
+      <trans-unit id="featureShop-stepArticles" datatype="html">
+        <source>Articles</source>
+        </trans-unit>
+      <trans-unit id="featureShop-stepCart" datatype="html">
+        <source>Cart</source>
+        </trans-unit>
+      <trans-unit id="featureShop-stepCheckout" datatype="html">
+        <source>Delivery and checkout</source>
+        </trans-unit>
+      <trans-unit id="featureShop-previewFailed" datatype="html">
+        <source>The price could not be calculated.</source>
+        </trans-unit>
+      <trans-unit id="featureShop-description" datatype="html">
+        <source>Description</source>
+        </trans-unit>
+      <trans-unit id="featureShop-features" datatype="html">
+        <source>Features</source>
+        </trans-unit>
+      <trans-unit id="featureContainer-adminShipments" datatype="html">
+        <source>Shipments</source>
+        </trans-unit>
+      <trans-unit id="featureContainer-adminShipmentsTitle" datatype="html">
+        <source>Shipments</source>
+        </trans-unit>
+      <trans-unit id="featureContainer-adminShipmentsPage" datatype="html">
+        <source>Shipments</source>
+        </trans-unit>
+      <trans-unit id="featureShipments-tabShipments" datatype="html">
+        <source>Shipments</source>
+        </trans-unit>
+      <trans-unit id="featureShipments-title" datatype="html">
+        <source>Shipments</source>
+        </trans-unit>
+      <trans-unit id="featureShipments-detailsTitle" datatype="html">
+        <source>Shipment details</source>
+        </trans-unit>
+      <trans-unit id="featureShipments-articles" datatype="html">
+        <source>Articles</source>
+        </trans-unit>
+      <trans-unit id="featureShipments-carrierOther" datatype="html">
+        <source>Other</source>
+        </trans-unit>
+      <trans-unit id="featureShipments-statusOpen" datatype="html">
+        <source>Open</source>
+        </trans-unit>
+      <trans-unit id="featureShipments-statusShipped" datatype="html">
+        <source>Shipped</source>
+        </trans-unit>
+      <trans-unit id="featureShipments-statusDelivered" datatype="html">
+        <source>Delivered</source>
+        </trans-unit>
+      <trans-unit id="featureShipments-trackParcel" datatype="html">
+        <source>Track parcel</source>
+        </trans-unit>
+      <trans-unit id="featureShipments-empty" datatype="html">
+        <source>No shipments yet. Shipped articles appear here with their tracking link.</source>
+        </trans-unit>
+      <trans-unit id="featureShipments-colStatus" datatype="html">
+        <source>Status</source>
+        </trans-unit>
+      <trans-unit id="featureShipments-colNumber" datatype="html">
+        <source>Shipment</source>
+        </trans-unit>
+      <trans-unit id="featureShipments-colCarrier" datatype="html">
+        <source>Delivery service</source>
+        </trans-unit>
+      <trans-unit id="featureShipments-colTrackingNumber" datatype="html">
+        <source>Tracking number</source>
+        </trans-unit>
+      <trans-unit id="featureShipments-colShipped" datatype="html">
+        <source>Shipped</source>
+        </trans-unit>
+      <trans-unit id="featureShipments-colDelivered" datatype="html">
+        <source>Delivered</source>
+        </trans-unit>
+      <trans-unit id="featureShipments-colItems" datatype="html">
+        <source>Articles</source>
+        </trans-unit>
+      <trans-unit id="featureShipments-colArticle" datatype="html">
+        <source>Article</source>
+        </trans-unit>
+      <trans-unit id="featureShipments-colArticleNumber" datatype="html">
+        <source>Article number</source>
+        </trans-unit>
+      <trans-unit id="featureShipments-colQuantity" datatype="html">
+        <source>Quantity</source>
+        </trans-unit>
+      <trans-unit id="featureShipments-colSource" datatype="html">
+        <source>Order</source>
+        </trans-unit>
+      <trans-unit id="featureShipments-details" datatype="html">
+        <source>Details</source>
+        </trans-unit>
+      <trans-unit id="featureShipments-tracking" datatype="html">
+        <source>Tracking</source>
+        </trans-unit>
+      <trans-unit id="featureShipments-deliveryAddress" datatype="html">
+        <source>Delivery address</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-title" datatype="html">
+        <source>Shipments</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-search" datatype="html">
+        <source>Search shipment number, customer, tracking number</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-summaryOpen" datatype="html">
+        <source>Open</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-summaryShipped" datatype="html">
+        <source>Shipped</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-summaryDelivered" datatype="html">
+        <source>Delivered</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-contents" datatype="html">
+        <source>Contents</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-contentsEmpty" datatype="html">
+        <source>This shipment has no articles.</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-candidates" datatype="html">
+        <source>Withdrawn articles of this customer and address</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-candidatesEmpty" datatype="html">
+        <source>No other withdrawn articles of this customer and delivery address are waiting for shipment.</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-editCarrier" datatype="html">
+        <source>Edit carrier and tracking</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-addRequests" datatype="html">
+        <source>Add requests</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-addSubmit" datatype="html">
+        <source>Add</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-markShipped" datatype="html">
+        <source>Mark as shipped</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-markDelivered" datatype="html">
+        <source>Mark as delivered</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-delete" datatype="html">
+        <source>Delete shipment</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-removeItem" datatype="html">
+        <source>Remove from shipment</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-copyNumber" datatype="html">
+        <source>Copy shipment number</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-statusFilter" datatype="html">
+        <source>Status</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-statusAll" datatype="html">
+        <source>All</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-empty" datatype="html">
+        <source>No shipments yet. Add accepted withdrawal requests with a delivery address to a shipment from the inventory requests.</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-colStatus" datatype="html">
+        <source>Status</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-colNumber" datatype="html">
+        <source>Shipment</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-colCustomer" datatype="html">
+        <source>Customer</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-colDestination" datatype="html">
+        <source>Destination</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-colCarrier" datatype="html">
+        <source>Delivery service</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-colTrackingNumber" datatype="html">
+        <source>Tracking number</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-colItems" datatype="html">
+        <source>Articles</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-colShipped" datatype="html">
+        <source>Shipped</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-colArticle" datatype="html">
+        <source>Article</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-colArticleNumber" datatype="html">
+        <source>Article number</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-colQuantity" datatype="html">
+        <source>Quantity</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-colSource" datatype="html">
+        <source>Source</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-colKind" datatype="html">
+        <source>Kind</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-deliveryAddress" datatype="html">
+        <source>Delivery address</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-createdAt" datatype="html">
+        <source>Created</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-deliveredAt" datatype="html">
+        <source>Delivered</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-deliverTitle" datatype="html">
+        <source>Mark shipment as delivered?</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-deliverMessage" datatype="html">
+        <source>Shipment <x id="number" equiv-text="number"/> is marked as delivered.</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-deleteTitle" datatype="html">
+        <source>Delete shipment?</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-deleteMessage" datatype="html">
+        <source>Shipment <x id="number" equiv-text="number"/> is deleted. Its articles can be added to another shipment.</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-removeTitle" datatype="html">
+        <source>Remove from shipment?</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-removeMessage" datatype="html">
+        <source><x id="article" equiv-text="name"/> is removed from shipment <x id="number" equiv-text="number"/>. It can be added to another shipment.</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-shipHint" datatype="html">
+        <source> The shipment is locked afterwards. The customer receives an e-mail with the tracking link. </source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-save" datatype="html">
+        <source>Save</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-carrier" datatype="html">
+        <source>Delivery service</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-carrierNone" datatype="html">
+        <source>Not set</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-carrierName" datatype="html">
+        <source>Name of the delivery service</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-trackingNumber" datatype="html">
+        <source>Tracking number</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-trackingNumberOptional" datatype="html">
+        <source>Optional for other delivery services (for example own delivery).</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-trackingUrl" datatype="html">
+        <source>Tracking link</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-trackingUrlHint" datatype="html">
+        <source>Optional. An https link where the customer follows the parcel.</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-note" datatype="html">
+        <source>Internal note</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-noteHint" datatype="html">
+        <source>Only visible to administrators.</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-carrierRequired" datatype="html">
+        <source>Select the delivery service.</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-carrierNameRequired" datatype="html">
+        <source>Enter the name of the delivery service.</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-carrierNameTooLong" datatype="html">
+        <source>The name is too long (at most 120 characters).</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-trackingNumberTooLong" datatype="html">
+        <source>The tracking number is too long (at most 120 characters).</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-trackingNumberInvalid" datatype="html">
+        <source>Use letters, digits, spaces, hyphens and underscores only.</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-trackingNumberRequired" datatype="html">
+        <source>Enter the tracking number.</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-trackingUrlInvalid" datatype="html">
+        <source>Enter an https link of at most 500 characters.</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-noteTooLong" datatype="html">
+        <source>The note is too long (at most 2000 characters).</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-addToShipment" datatype="html">
+        <source>Add to shipment</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-addToShipmentSubmit" datatype="html">
+        <source>Add</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-newShipment" datatype="html">
+        <source>New shipment</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-oneArticle" datatype="html">
+        <source>1 article</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-articleCount" datatype="html">
+        <source><x id="count" equiv-text="count"/> articles</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-openShipment" datatype="html">
+        <source>Open shipment</source>
+        </trans-unit>
+      <trans-unit id="featureShop-fulfillmentWithdrawn" datatype="html">
+        <source>Withdrawn</source>
+        </trans-unit>
+      <trans-unit id="featureShop-fulfillmentShipped" datatype="html">
+        <source>Shipped</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-shipment-delivered-label" datatype="html">
+        <source>Shipment delivered</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-shipment-delivered-description" datatype="html">
+        <source>Sent when an administrator marks a shipment as delivered.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-shipment-shipped-label" datatype="html">
+        <source>Shipment shipped</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-shipment-shipped-description" datatype="html">
+        <source>Sent when a shipment is handed to the delivery service, with carrier and tracking number.</source>
+        </trans-unit>
+      <trans-unit id="featureShipments-summaryInTransit" datatype="html">
+        <source>Shipments in transit</source>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-search" datatype="html">
+        <source>Search customer, plan, order number, article</source>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-summaryPlanWaiting" datatype="html">
+        <source>Plan backorders waiting</source>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-summaryArticleBackordered" datatype="html">
+        <source>Article backorders</source>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-retryNow" datatype="html">
+        <source>Retry now</source>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-cancelBackorder" datatype="html">
+        <source>Cancel backorder</source>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-colItem" datatype="html">
+        <source>Item</source>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-colWaitingSince" datatype="html">
+        <source>Waiting since</source>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-openArticleOrder" datatype="html">
+        <source>Open article order</source>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-cancelMessage" datatype="html">
+        <source>The backorder of <x id="plan" equiv-text="title"/> for <x id="customer" equiv-text="customer"/> is cancelled. No subscription is created.</source>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-typeArticleOrder" datatype="html">
+        <source>Article order</source>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-itemAndMore" datatype="html">
+        <source><x id="first" equiv-text="first"/> and <x id="count" equiv-text="count"/> more</source>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-planFulfilled" datatype="html">
+        <source>The backorder of <x id="name" equiv-text="name"/> was fulfilled.</source>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-planStillWaiting" datatype="html">
+        <source>The backorder of <x id="name" equiv-text="name"/> could not be fulfilled yet.</source>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-articleStillShort" datatype="html">
+        <source>Order <x id="name" equiv-text="name"/> is still short of stock.</source>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-articleReserved" datatype="html">
+        <source>The stock of order <x id="name" equiv-text="name"/> is reserved.</source>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-planCancelled" datatype="html">
+        <source>The backorder of <x id="name" equiv-text="name"/> was cancelled.</source>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-articleDeclined" datatype="html">
+        <source>Order <x id="name" equiv-text="name"/> was declined.</source>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-empty" datatype="html">
+        <source>No backorders. Plans and articles that cannot be delivered yet are listed here.</source>
+        </trans-unit>
+      <trans-unit id="featureBackordersAdmin-cancelTitle" datatype="html">
+        <source>Cancel backorder?</source>
+        </trans-unit>
+      <trans-unit id="featureContainer-adminBackordersTitle" datatype="html">
+        <source>Backorders</source>
+        </trans-unit>
+      <trans-unit id="featureContainer-adminBackorders" datatype="html">
+        <source>Backorders</source>
+        </trans-unit>
+      <trans-unit id="featureContainer-adminBackordersPage" datatype="html">
+        <source>Backorders</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-closeWithoutShipment" datatype="html">
+        <source>Close without shipment</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-closeArticleOrderTitle" datatype="html">
+        <source>Close order without shipment?</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-closeArticleOrderMessage" datatype="html">
+        <source>Order <x id="number" equiv-text="number"/> is marked as shipped: its articles left without a shipment, for example picked up or handed over. Every article must be withdrawn and none may wait in an open shipment.</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-closeNote" datatype="html">
+        <source>Internal note (optional)</source>
+        </trans-unit>
+      <trans-unit id="featureBillingActionCenter-awaitingShipmentTitle" datatype="html">
+        <source>Goods waiting for shipment</source>
+        </trans-unit>
+      <trans-unit id="featureBillingActionCenter-awaitingShipmentDescription" datatype="html">
+        <source>Withdrawn articles with a delivery address are not in a dispatched shipment yet. Add them to a shipment, or close orders picked up in person without a shipment.</source>
         </trans-unit>
     </body>
   </file>

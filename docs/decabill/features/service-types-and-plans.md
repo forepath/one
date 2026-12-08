@@ -119,7 +119,9 @@ No dedicated webhook events are emitted for plan CRUD or for “non-provision fu
 
 - **`serviceTypeId`** UUID of a catalog service type, or **`null`** for no deployment
 - Title, description, and active flag
-- Billing interval (hourly, daily, monthly, **yearly**)
+- Billing interval (hourly, daily, monthly, **yearly**, **one time**). One-time plans (`once`) are charged once at activation and run until cancelled; the recurring settings (interval value, billing day, cancel at period end, bill in advance, commitment, notice, daily recalculation) are reset and add-ons are refused. A plan with subscriptions cannot switch between one time and a recurring interval (create a new plan instead). See [Shop and orders](./shop-and-orders.md#one-time-plans).
+- **`orderHandling`** `instant` (default) or `confirmation`: orders wait in `pending_confirmation` until an admin confirms them (`POST /admin/billing/subscriptions/{id}/confirm|decline`)
+- **`inventoryArticles`** articles handed out with the plan, each with a `mode`: `per_period` (withdrawal request per period invoice), `once` (one withdrawal request on activation) or `lending` (one lending request on activation). Plans with articles need a delivery address to be ordered and are orderable only while every article stays at or above its minimum stock; customers see the articles via `GET /shop/plan-articles/{planId}` (`ServicePlanResponse.requiresDeliveryAddress`).
 - **`billInAdvance`** when true, charge at period start (prepaid); default false (arrear). Incompatible with usage-based metering. See [Advance billing and yearly interval](./advance-billing-and-yearly-interval.md) and [Usage meters](./usage-meters.md).
 - **Plan meters** attach via `GET/POST /service-plans/{id}/meters` (optional unit-price and included-usage overrides). Embedded on `ServicePlanResponse.meters` as the effective set: explicit plan attachments plus meters inherited from the plan’s service type (`inherited=true`). Inherited meters are fixed in the plan UI.
 - **Service-type meters** attach via `GET/POST /service-types/{id}/meters`. Provider-declared meters sync as required (`source=provider`); admins may attach extra manual meters. See [Usage meters](./usage-meters.md).
@@ -145,13 +147,15 @@ Customers receive only the preselection keys of `providerConfigDefaults` (`serve
 
 EUR is the canonical catalog currency: the customer price per period (base price plus margins) stays on the plan. For customers billed in another currency the price is either **explicit** (set by hand per currency) or **derived** from the EUR customer price at the ECB rate of the day, rounded to the currency's minor units. EUR-only tenants are unaffected.
 
-- `POST /service-plans` and `POST /service-plans/{id}` accept `prices: [{ currency, amount }]` (known ISO 4217 codes other than EUR, each once, amount at least 0 with the currency's decimals). Sending the list replaces all explicit prices of the plan; omitting it keeps them. Invalid prices fail with 400 before the plan is stored. With `migrateExistingSubscriptions`, a change of these prices migrates subscriptions like an EUR price change.
+- `POST /service-plans` and `POST /service-plans/{id}` accept `prices: [{ currency, amount }]` (known ISO 4217 codes other than the base currency and EUR, each once, amount at least 0 with the currency's decimals). Sending the list replaces all explicit prices of the plan; omitting it keeps them. Invalid prices fail with 400 before the plan is stored. With `migrateExistingSubscriptions`, a change of these prices migrates subscriptions like an EUR price change.
 - Admin responses carry `prices` (explicit) and `currencyPrices`: the effective price per relevant currency (explicit currencies plus the tenant's currencies in use, i.e. its default customer currency and its customers' billing currencies) with `source` `explicit` or `derived` (`rate`, `rateDate`), or `amount: null` when no rate exists. Customers do not get these fields.
 - Meter overrides of plans and service types take their own `prices` (see [Usage meters](./usage-meters.md)).
 - `GET /admin/billing/catalog-prices/preview?targetType=&eurAmount=&currencies=` returns what an EUR amount costs in those currencies (used by the console editors before saving).
 - Deleting a plan removes its explicit prices and those of its meter overrides.
 
-The console plan editor has a **Prices in other currencies** section: currency and amount per row, and a read-only hint with the derived price (today's ECB rate) for rows without an amount and for the currencies in use.
+**Base currency.** A plan can be priced in another currency than EUR (`baseCurrency` on create / update): `basePrice` and `marginFixed` are then entered in that currency (stored as `baseCurrencyBasePrice` / `baseCurrencyMarginFixed`). On save the canonical EUR columns are derived at the ECB rate of that day, and the customer price in the base currency is kept as a managed explicit price, so customers billing in it pay exactly the entered price; every other currency follows the rules above (explicit price, else derived from EUR). The base currency cannot be listed in `prices`. Provider-priced plans (customer server-type selection, daily price recalculation) stay in EUR (400 otherwise).
+
+The console plan editor has a price currency select next to the base price and a **Prices in other currencies** section: currency and amount per row, and a read-only hint with the derived price (today's ECB rate) for rows without an amount and for the currencies in use.
 
 ### Customer Geography Selection
 

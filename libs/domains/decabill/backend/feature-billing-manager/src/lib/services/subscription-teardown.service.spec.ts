@@ -43,6 +43,7 @@ describe('SubscriptionTeardownService', () => {
   const addonLifecycleService = {
     teardownForSubscription: jest.fn().mockResolvedValue(undefined),
   };
+  const subscriptionShop = { onEnded: jest.fn() };
   const service = new SubscriptionTeardownService(
     subscriptionsRepository as never,
     subscriptionItemsRepository as never,
@@ -55,6 +56,7 @@ describe('SubscriptionTeardownService', () => {
     billingNotificationPublisher as never,
     billingEmailPublisher as never,
     addonLifecycleService as never,
+    subscriptionShop as never,
   );
 
   beforeEach(() => {
@@ -119,6 +121,14 @@ describe('SubscriptionTeardownService', () => {
       expect.objectContaining({ id: 'plan-1' }),
     );
     expect(billingEmailPublisher.publishSubscriptionCanceled).toHaveBeenCalled();
+  });
+
+  it('keeps paid deliveries at a regular end and releases everything after a statutory withdrawal', async () => {
+    await service.teardownImmediate('sub-1');
+    expect(subscriptionShop.onEnded).toHaveBeenLastCalledWith(expect.anything(), { releaseAll: false });
+
+    await service.teardownImmediate('sub-1', { withdrawn: true, billUntil: new Date('2024-06-01T12:00:00Z') });
+    expect(subscriptionShop.onEnded).toHaveBeenLastCalledWith(expect.anything(), { releaseAll: true });
   });
 
   it('marks withdrawnAt when withdrawn option is set', async () => {

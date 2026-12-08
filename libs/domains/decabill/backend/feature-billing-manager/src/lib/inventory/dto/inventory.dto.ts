@@ -29,6 +29,17 @@ import {
 } from 'class-validator';
 
 import { TaxCategory } from '../../constants/tax-category.constants';
+import { CatalogPriceInputDto } from '../../dto/catalog-price.dto';
+import type { ShipmentStatus } from '../../shipments/constants/shipment.constants';
+import {
+  ORDER_HANDLINGS,
+  OrderHandling,
+  SHOP_ARTICLE_HIGHLIGHTS_MAX,
+  SHOP_ARTICLE_SPECIFICATIONS_MAX,
+  type DeliveryAddressSnapshot,
+  type ShopArticleHighlight,
+  type ShopArticleSpecification,
+} from '../../shop/constants/shop.constants';
 import { IsKnownCurrency } from '../../utils/known-currency.validator';
 import {
   INVENTORY_ARTICLE_UNITS,
@@ -42,6 +53,7 @@ import {
   InventoryMovementReason,
   InventoryMovementType,
   InventorySerialUnitStatus,
+  InventoryWithdrawalRequestKind,
   InventoryWithdrawalRequestSource,
   InventoryWithdrawalRequestStatus,
   type InventoryLabelKind,
@@ -128,6 +140,31 @@ function IsSerialNumberInput() {
       },
     });
   };
+}
+
+/** Shop highlight line: icon key (client-defined) and text. */
+export class ShopArticleHighlightDto implements ShopArticleHighlight {
+  @IsString()
+  @Matches(/^[a-z0-9-]{1,64}$/, { message: 'Highlight icon must be a lowercase icon key' })
+  icon!: string;
+
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @Length(1, 200)
+  text!: string;
+}
+
+/** Shop specification row (label and value, e.g. "Ports" / "4 x Gigabit Ethernet"). */
+export class ShopArticleSpecificationDto implements ShopArticleSpecification {
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @Length(1, 100)
+  label!: string;
+
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @Length(1, 500)
+  value!: string;
 }
 
 // ---- Warehouses ----
@@ -460,6 +497,75 @@ class InventoryArticleFieldsDto {
   @IsOptional()
   @IsBoolean()
   serialTracking?: boolean;
+
+  /** Stop-selling level for shop orders and plans with this article (null = 0). */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 3 })
+  @Min(0)
+  @Max(INVENTORY_QUANTITY_MAX)
+  minimumStock?: number | null;
+
+  /** Short orders become backorders instead of being rejected. */
+  @IsOptional()
+  @IsBoolean()
+  allowBackorders?: boolean;
+
+  /** Customers can buy the article in the shop (requires a sales price). */
+  @IsOptional()
+  @IsBoolean()
+  shopEnabled?: boolean;
+
+  @IsOptional()
+  @Transform(trimToNull)
+  @IsString()
+  @MaxLength(255)
+  shopTitle?: string | null;
+
+  @IsOptional()
+  @Transform(trimToNull)
+  @IsString()
+  @MaxLength(20000)
+  shopDescription?: string | null;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(SHOP_ARTICLE_HIGHLIGHTS_MAX)
+  @ValidateNested({ each: true })
+  @Type(() => ShopArticleHighlightDto)
+  shopHighlights?: ShopArticleHighlightDto[];
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(SHOP_ARTICLE_SPECIFICATIONS_MAX)
+  @ValidateNested({ each: true })
+  @Type(() => ShopArticleSpecificationDto)
+  shopSpecifications?: ShopArticleSpecificationDto[];
+
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 3 })
+  @Min(0.001)
+  @Max(INVENTORY_QUANTITY_MAX)
+  shopMaxQuantityPerOrder?: number | null;
+
+  /** `confirmation`: shop orders with this article wait for an administrator. */
+  @IsOptional()
+  @IsIn(ORDER_HANDLINGS)
+  orderHandling?: OrderHandling;
+
+  /**
+   * Explicit sales prices in other currencies (EUR included, never the article's own `currency`; replaces all when
+   * sent). Customers billing in a currency without one get the sales price converted at the ECB rate.
+   */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(50)
+  @ValidateNested({ each: true })
+  @Type(() => CatalogPriceInputDto)
+  prices?: CatalogPriceInputDto[];
 }
 
 export class InventoryInitialPlacementDto {
@@ -537,6 +643,22 @@ export interface InventoryArticleResponseDto {
   requestedQuantity: number;
   /** Stock at or below the reorder point. */
   lowStock: boolean;
+  minimumStock: number | null;
+  allowBackorders: boolean;
+  /** Reserved by pending withdrawal / lending requests and orders that wait for confirmation. */
+  reservedQuantity: number;
+  /** On hand minus reserved (what new orders can take, down to the minimum stock). */
+  availableQuantity: number;
+  shopEnabled: boolean;
+  shopTitle: string | null;
+  shopDescription: string | null;
+  shopHighlights: ShopArticleHighlight[];
+  shopSpecifications: ShopArticleSpecification[];
+  shopMaxQuantityPerOrder: number | null;
+  orderHandling: OrderHandling;
+  imageCount: number;
+  /** Explicit sales prices in other currencies (`currency` is the article's base). */
+  prices: Array<{ currency: string; amount: number }>;
   createdAt: string;
   updatedAt: string;
 }
@@ -879,6 +1001,12 @@ export class InventoryRequestAllocationDto {
 }
 
 export class AcceptInventoryWithdrawalRequestDto {
+  /** Lending requests: agreed return date (`YYYY-MM-DD`, optional). */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'Due date must be YYYY-MM-DD' })
+  dueDate?: string | null;
+
   /** Source compartments and quantities; they must add up to the requested quantity. */
   @IsArray()
   @ArrayMinSize(1)
@@ -905,6 +1033,8 @@ export class RejectInventoryWithdrawalRequestDto {
 export interface InventoryWithdrawalRequestResponseDto {
   id: string;
   status: InventoryWithdrawalRequestStatus;
+  /** `lending`: accepting opens a lending to the customer instead of a withdrawal. */
+  kind: InventoryWithdrawalRequestKind;
   sourceType: InventoryWithdrawalRequestSource;
   sourceLabel: string;
   quantity: number;
@@ -916,6 +1046,15 @@ export interface InventoryWithdrawalRequestResponseDto {
   offerId: string | null;
   invoiceId: string | null;
   subscriptionId: string | null;
+  articleOrderId: string | null;
+  /** Where the goods ship to (orders and plans with articles). */
+  deliveryAddress: DeliveryAddressSnapshot | null;
+  /** Lending opened when a lending request was accepted. */
+  lendingId: string | null;
+  /** Shipment carrying the withdrawn goods (accepted requests only). */
+  shipmentId: string | null;
+  shipmentNumber: string | null;
+  shipmentStatus: ShipmentStatus | null;
   decidedAt: string | null;
   decisionNote: string | null;
   movementIds: string[];

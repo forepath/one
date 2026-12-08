@@ -1,5 +1,5 @@
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { PromotionRedemptionContext } from '../constants/promotion.constants';
 import type { SubscriptionResponseDto } from '../dto/subscription-response.dto';
@@ -21,6 +21,9 @@ import { SubscriptionNumberSequencesRepository } from '../repositories/subscript
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { mapSubscriptionToSearchDocument } from '../search/billing-search-document.mapper';
 import { BillingSearchIndexService } from '../search/billing-search-index.service';
+import { type DeliveryAddressSnapshot, OrderHandling } from '../shop/constants/shop.constants';
+import { describeShortages } from '../shop/services/inventory-reservation.service';
+import { SubscriptionShopService } from '../shop/services/subscription-shop.service';
 import { CustomerTrustScoreService } from '../trust-score/customer-trust-score.service';
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
 import { normalizeCloudInitService } from '../utils/cloud-init/cloud-init-dispatch.utils';
@@ -41,7 +44,7 @@ import { AddonLifecycleService } from './addon-lifecycle.service';
 import { AddonService } from './addon.service';
 import { AvailabilityService } from './availability.service';
 import { BackorderService } from './backorder.service';
-import { BillingScheduleService } from './billing-schedule.service';
+import { BillingScheduleService, scheduleColumns } from './billing-schedule.service';
 import { CancellationPolicyService } from './cancellation-policy.service';
 import { CloudInitConfigService } from './cloud-init-config.service';
 import { CloudInitDispatchService } from './cloud-init-dispatch.service';
@@ -114,6 +117,7 @@ export class SubscriptionService {
     private readonly subscriptionOrderPreparationService: SubscriptionOrderPreparationService,
     @Optional() private readonly customerCurrencyService?: CustomerCurrencyService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
+    @Optional() private readonly subscriptionShop?: SubscriptionShopService,
   ) {}
 
   async createSubscription(
@@ -125,6 +129,7 @@ export class SubscriptionService {
     promotionBenefitStartsAt?: string,
     addonIds?: string[],
     addonConfigs?: Record<string, Record<string, string>>,
+    deliveryAddressId?: string | null,
   ) {
     const prepared = await this.subscriptionOrderPreparationService.prepareForUser(
       userId,
@@ -139,11 +144,79 @@ export class SubscriptionService {
       },
       { throwOnUnavailable: !autoBackorder },
     );
+    const plan = prepared.plan;
 
-    return this.createSubscriptionFromPrepared(userId, prepared, {
+    if (plan.billingIntervalType === BillingIntervalType.ONCE && prepared.selectedAddons.length > 0) {
+      throw new BadRequestException('One-time plans cannot be ordered with add-ons');
+    }
+
+    const orderOptions = {
       autoBackorder,
       promotionCode,
       promotionBenefitStartsAt,
+      awaitConfirmation: plan.orderHandling === OrderHandling.CONFIRMATION,
+    };
+
+    if (orderOptions.awaitConfirmation) {
+      // Fast fail; checked again under the reservation lock, where the count and the insert are atomic.
+      await this.subscriptionShop?.assertMayAwaitConfirmation(userId);
+    }
+
+    if (!this.subscriptionShop?.shipsGoods(plan)) {
+      const shopService = this.subscriptionShop;
+
+      if (orderOptions.awaitConfirmation && shopService) {
+        return await shopService.withReservationLock(async () => {
+          await shopService.assertMayAwaitConfirmation(userId);
+
+          return this.createSubscriptionFromPrepared(userId, prepared, orderOptions);
+        });
+      }
+
+      return this.createSubscriptionFromPrepared(userId, prepared, orderOptions);
+    }
+
+    // The plan ships goods: a delivery address is required and the articles must be in stock (above minimum stock).
+    // Check and the reserving write (pending confirmation / activation requests) run under the reservation lock.
+    const shop = this.subscriptionShop;
+    const deliveryAddress = await shop.resolveDeliveryAddress(userId, deliveryAddressId);
+
+    return await shop.withReservationLock(async () => {
+      if (orderOptions.awaitConfirmation) {
+        await shop.assertMayAwaitConfirmation(userId);
+      }
+
+      const shortages = await shop.shortages(plan);
+
+      if (shortages.length > 0) {
+        const reason = describeShortages(shortages);
+        const backorderable =
+          autoBackorder &&
+          plan.serviceTypeId !== null &&
+          !orderOptions.awaitConfirmation &&
+          shortages.every((shortage) => shortage.allowBackorders);
+
+        if (!backorderable) {
+          throw new ConflictException(reason);
+        }
+
+        await this.backorderService.create({
+          userId,
+          serviceTypeId: plan.serviceTypeId!,
+          planId: plan.id,
+          requestedConfigSnapshot: buildBackorderRequestedConfigSnapshot(
+            prepared.sanitizedRequested,
+            prepared.effectiveConfig,
+          ),
+          providerErrors: { reason, stock: true },
+          preferredAlternatives: {},
+          deliveryAddress,
+        });
+
+        throw new BadRequestException(reason);
+      }
+
+      return this.createSubscriptionFromPrepared(userId, prepared, { ...orderOptions, deliveryAddress });
     });
   }
 
@@ -161,9 +234,15 @@ export class SubscriptionService {
        * currency other than EUR. Ignored for EUR (EUR subscriptions always bill the catalog price).
        */
       fixedPeriodNet?: number;
+      /** Plan with confirmation handling ordered by the customer: wait in `pending_confirmation`. */
+      awaitConfirmation?: boolean;
+      /** Where the plan's articles ship to (default: the customer's default delivery address, if any). */
+      deliveryAddress?: DeliveryAddressSnapshot | null;
     },
   ): Promise<SubscriptionEntity> {
     const autoBackorder = options?.autoBackorder ?? false;
+    const awaitConfirmation = options?.awaitConfirmation === true;
+    const deliveryAddress = await this.resolveSubscriptionDeliveryAddress(userId, prepared.plan, options);
     const promotionCode = options?.promotionCode;
     const promotionBenefitStartsAt = options?.promotionBenefitStartsAt;
     const currency = await this.resolveOrderCurrency(userId, options?.currency);
@@ -172,6 +251,8 @@ export class SubscriptionService {
       return this.createSubscriptionWithoutServiceType(userId, prepared, promotionCode, promotionBenefitStartsAt, {
         currency,
         fixedPeriodNet: options?.fixedPeriodNet,
+        awaitConfirmation,
+        deliveryAddress,
       });
     }
 
@@ -187,6 +268,7 @@ export class SubscriptionService {
           ),
           providerErrors: { reason: prepared.availability.reason },
           preferredAlternatives: prepared.availability.alternatives ?? {},
+          deliveryAddress: options?.deliveryAddress ?? null,
         });
       }
 
@@ -216,11 +298,10 @@ export class SubscriptionService {
       planId: plan.id,
       number: allocatedNumber.number,
       numberScope: allocatedNumber.numberScope,
-      status: SubscriptionStatus.ACTIVE,
+      status: awaitConfirmation ? SubscriptionStatus.PENDING_CONFIRMATION : SubscriptionStatus.ACTIVE,
       autoBackorder,
-      currentPeriodStart: schedule.currentPeriodStart,
-      currentPeriodEnd: schedule.currentPeriodEnd,
-      nextBillingAt: schedule.nextBillingAt,
+      ...scheduleColumns(schedule),
+      deliveryAddress,
       ...(currency !== DEFAULT_CURRENCY ? { currency } : {}),
     });
 
@@ -259,15 +340,7 @@ export class SubscriptionService {
     // Reload so relations and any DB-side defaults are fully populated on the returned entity.
     const created = await this.subscriptionsRepository.findByIdOrThrow(subscription.id);
 
-    if (plan.billInAdvance === true) {
-      await this.subscriptionPeriodChargeService.recordOpenPositionForPeriod(
-        created,
-        plan,
-        schedule.currentPeriodEnd,
-        schedule.currentPeriodStart,
-        schedule.currentPeriodEnd,
-      );
-    }
+    await this.afterSubscriptionCreated(created, plan, schedule, awaitConfirmation);
 
     // Addon prices in the subscription currency: the frozen row prices (EUR: the EUR base price as before).
     const addonRowPrices = new Map((addonRows ?? []).map((row) => [row.addonId, Number(row.unitPriceSnapshot ?? 0)]));
@@ -303,10 +376,16 @@ export class SubscriptionService {
     prepared: PreparedPlanOrderContext,
     promotionCode?: string,
     promotionBenefitStartsAt?: string,
-    pricing: { currency: string; fixedPeriodNet?: number } = { currency: DEFAULT_CURRENCY },
+    pricing: {
+      currency: string;
+      fixedPeriodNet?: number;
+      awaitConfirmation?: boolean;
+      deliveryAddress?: DeliveryAddressSnapshot | null;
+    } = { currency: DEFAULT_CURRENCY },
   ) {
     const plan = prepared.plan;
     const { currency } = pricing;
+    const awaitConfirmation = pricing.awaitConfirmation === true;
     const currencyPricing = await this.prepareCurrencyPricing(plan, currency, {}, [], pricing.fixedPeriodNet);
     const schedule = this.billingScheduleService.calculateSchedule(
       plan.billingIntervalType as BillingIntervalType,
@@ -319,11 +398,10 @@ export class SubscriptionService {
       planId: plan.id,
       number: allocatedNumber.number,
       numberScope: allocatedNumber.numberScope,
-      status: SubscriptionStatus.ACTIVE,
+      status: awaitConfirmation ? SubscriptionStatus.PENDING_CONFIRMATION : SubscriptionStatus.ACTIVE,
       autoBackorder: false,
-      currentPeriodStart: schedule.currentPeriodStart,
-      currentPeriodEnd: schedule.currentPeriodEnd,
-      nextBillingAt: schedule.nextBillingAt,
+      ...scheduleColumns(schedule),
+      deliveryAddress: pricing.deliveryAddress ?? null,
       ...(currency !== DEFAULT_CURRENCY ? { currency } : {}),
     });
     const item = await this.subscriptionItemsRepository.create({
@@ -332,7 +410,11 @@ export class SubscriptionService {
       configSnapshot: currencyPricing.configSnapshot,
     });
 
-    await this.subscriptionItemsRepository.updateProvisioningStatus(item.id, 'active');
+    // Nothing to provision: the item is active right away, or once an administrator confirms the order (the
+    // withdrawal period starts with the active service, never while the order waits).
+    if (!awaitConfirmation) {
+      await this.subscriptionItemsRepository.updateProvisioningStatus(item.id, 'active');
+    }
 
     if (promotionCode?.trim()) {
       try {
@@ -351,15 +433,7 @@ export class SubscriptionService {
 
     const created = await this.subscriptionsRepository.findByIdOrThrow(subscription.id);
 
-    if (plan.billInAdvance === true) {
-      await this.subscriptionPeriodChargeService.recordOpenPositionForPeriod(
-        created,
-        plan,
-        schedule.currentPeriodEnd,
-        schedule.currentPeriodStart,
-        schedule.currentPeriodEnd,
-      );
-    }
+    await this.afterSubscriptionCreated(created, plan, schedule, awaitConfirmation);
 
     this.billingNotificationPublisher.publishSubscription('subscription.created', created, plan, {
       addons: [],
@@ -372,6 +446,52 @@ export class SubscriptionService {
     this.customerTrustScoreService.triggerRecomputeForUser(created.userId);
 
     return created;
+  }
+
+  /**
+   * After the subscription row exists: the advance charge and the one-time / lending article requests run for active
+   * subscriptions only; a subscription waiting for confirmation gets them when an administrator confirms it.
+   */
+  private async afterSubscriptionCreated(
+    created: SubscriptionEntity,
+    plan: ServicePlanEntity,
+    schedule: ReturnType<BillingScheduleService['calculateSchedule']>,
+    awaitConfirmation: boolean,
+  ): Promise<void> {
+    if (awaitConfirmation) {
+      this.billingNotificationPublisher.publishSubscription('subscription.confirmation_pending', created, plan);
+
+      return;
+    }
+
+    if (plan.billInAdvance === true || schedule.oneTime) {
+      await this.subscriptionPeriodChargeService.recordOpenPositionForPeriod(
+        created,
+        plan,
+        schedule.oneTime ? new Date() : schedule.currentPeriodEnd,
+        schedule.currentPeriodStart,
+        schedule.currentPeriodEnd,
+      );
+    }
+
+    await this.subscriptionShop?.onActivated(created, plan);
+  }
+
+  /** Delivery address of a new subscription of a plan that ships goods (given, else the customer's default). */
+  private async resolveSubscriptionDeliveryAddress(
+    userId: string,
+    plan: ServicePlanEntity,
+    options?: { deliveryAddress?: DeliveryAddressSnapshot | null },
+  ): Promise<DeliveryAddressSnapshot | null> {
+    if (options?.deliveryAddress) {
+      return options.deliveryAddress;
+    }
+
+    if (!this.subscriptionShop?.shipsGoods(plan)) {
+      return null;
+    }
+
+    return await this.subscriptionShop.defaultDeliveryAddress(userId);
   }
 
   /** Billing currency of a new subscription: the given one, else the customer's billing currency (EUR default). */
@@ -735,6 +855,11 @@ export class SubscriptionService {
   async cancelSubscription(subscriptionId: string, userId: string): Promise<SubscriptionEntity> {
     const subscription = await this.getSubscription(subscriptionId, userId);
     const plan = await this.servicePlansRepository.findByIdOrThrow(subscription.planId);
+
+    if (subscription.status === SubscriptionStatus.PENDING_CONFIRMATION) {
+      return await this.cancelUnconfirmed(subscription, plan, 'Cancelled by the customer before confirmation');
+    }
+
     const decision = this.cancellationPolicyService.evaluate(
       subscription.createdAt,
       subscription.currentPeriodEnd,
@@ -742,7 +867,10 @@ export class SubscriptionService {
       plan.minCommitmentDays,
       plan.noticeDays,
       new Date(),
-      { billInAdvance: plan.billInAdvance === true },
+      {
+        billInAdvance: plan.billInAdvance === true,
+        oneTime: plan.billingIntervalType === BillingIntervalType.ONCE,
+      },
     );
 
     if (!decision.canCancel) {
@@ -759,6 +887,44 @@ export class SubscriptionService {
     this.indexSubscription(canceled, plan.name);
     this.customerTrustScoreService.triggerRecomputeForUser(canceled.userId);
     await this.billingEmailPublisher.publishSubscriptionCancelScheduled(canceled, plan.name);
+
+    return canceled;
+  }
+
+  /**
+   * Ends a subscription that was never confirmed: nothing was provisioned, billed or withdrawn, so it is cancelled
+   * right away and its reservation released. Used by customer cancellation and administrator decline.
+   */
+  async cancelUnconfirmed(
+    subscription: SubscriptionEntity,
+    plan: ServicePlanEntity,
+    reason: string,
+    event: 'subscription.canceled' | 'subscription.declined' = 'subscription.canceled',
+  ): Promise<SubscriptionEntity> {
+    const now = new Date();
+    const moved = await this.subscriptionsRepository.transitionStatus(
+      subscription.id,
+      [SubscriptionStatus.PENDING_CONFIRMATION],
+      {
+        status: SubscriptionStatus.CANCELED,
+        cancelRequestedAt: now,
+        cancelEffectiveAt: now,
+        confirmationDecidedAt: now,
+        nextBillingAt: null as unknown as undefined,
+      },
+    );
+
+    if (!moved) {
+      throw new ConflictException('The order was already decided');
+    }
+
+    const canceled = await this.subscriptionsRepository.findByIdOrThrow(subscription.id);
+
+    this.logger.log(`Subscription ${subscription.id} ended before confirmation: ${reason}`);
+    this.billingNotificationPublisher.publishSubscription(event, canceled, plan);
+    this.indexSubscription(canceled, plan.name);
+    // Never confirmed: nothing was charged, every reservation is released.
+    await this.subscriptionShop?.onEnded(canceled, { releaseAll: true });
 
     return canceled;
   }
@@ -975,6 +1141,8 @@ export class SubscriptionService {
       withdrawnAt: subscription.withdrawnAt,
       instantRemoval: subscription.instantRemoval,
       instantCanceledAt: subscription.instantCanceledAt,
+      deliveryAddress: subscription.deliveryAddress ?? null,
+      confirmationDecidedAt: subscription.confirmationDecidedAt ?? null,
       withdrawalEligibility: eligibility,
       withdrawalResult,
       periodTotalPrice,

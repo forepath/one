@@ -15,8 +15,13 @@ export class CancellationPolicyService {
     minCommitmentDays: number,
     noticeDays: number,
     now: Date = new Date(),
-    options?: { billInAdvance?: boolean },
+    options?: { billInAdvance?: boolean; oneTime?: boolean },
   ): CancellationDecision {
+    // One-time plans were paid once and run until cancelled: cancellation takes effect immediately.
+    if (options?.oneTime === true) {
+      return { canCancel: true, effectiveAt: now };
+    }
+
     const commitmentEnd = new Date(createdAt);
 
     commitmentEnd.setDate(commitmentEnd.getDate() + minCommitmentDays);

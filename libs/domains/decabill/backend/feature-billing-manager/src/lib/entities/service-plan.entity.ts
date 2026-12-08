@@ -10,6 +10,7 @@ import {
 
 import { DeliveryTermsCode } from '../constants/document-terms.constants';
 import { TaxCategory } from '../constants/tax-category.constants';
+import { OrderHandling, ServicePlanArticleMode } from '../shop/constants/shop.constants';
 
 import { ServiceTypeEntity } from './service-type.entity';
 
@@ -24,7 +25,17 @@ export enum BillingIntervalType {
   DAY = 'day',
   MONTH = 'month',
   YEAR = 'year',
+  /** Charged once at activation (billed in advance); no further periods. The plan runs until cancelled. */
+  ONCE = 'once',
 }
+
+/** Recurring intervals (everything except `once`); add-ons and usage meters require one. */
+export const RECURRING_BILLING_INTERVAL_TYPES: readonly BillingIntervalType[] = [
+  BillingIntervalType.HOUR,
+  BillingIntervalType.DAY,
+  BillingIntervalType.MONTH,
+  BillingIntervalType.YEAR,
+];
 
 @Entity('billing_service_plans')
 export class ServicePlanEntity {
@@ -87,6 +98,21 @@ export class ServicePlanEntity {
   @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'margin_fixed' })
   marginFixed?: string;
 
+  /**
+   * Currency the admin prices the plan in. EUR (default): `basePrice` / `marginFixed` are entered directly. Other:
+   * the entered amounts live in `baseCurrencyBasePrice` / `baseCurrencyMarginFixed`; the canonical EUR columns are
+   * derived at the ECB rate when the plan is saved and the customer price in the base currency is kept as explicit
+   * catalog price (customers in other currencies get prices derived from EUR, explicit prices win).
+   */
+  @Column({ type: 'varchar', length: 3, name: 'base_currency', default: 'EUR' })
+  baseCurrency!: string;
+
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'base_currency_base_price' })
+  baseCurrencyBasePrice?: string | null;
+
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'base_currency_margin_fixed' })
+  baseCurrencyMarginFixed?: string | null;
+
   @Column({ type: 'jsonb', name: 'provider_config_defaults', default: () => "'{}'::jsonb" })
   providerConfigDefaults!: Record<string, unknown>;
 
@@ -139,11 +165,16 @@ export class ServicePlanEntity {
   deliveryTermsText?: string | null;
 
   /**
-   * Articles withdrawn per billing period. Each issued subscription period invoice raises one withdrawal request per
-   * entry (accepted separately in the inventory).
+   * Articles handed out with the plan. `per_period` entries raise one withdrawal request per issued period invoice;
+   * `once` / `lending` entries raise one withdrawal / lending request when the subscription becomes active (accepted
+   * separately in the inventory). Open requests reserve stock.
    */
   @Column({ type: 'jsonb', nullable: true, name: 'inventory_articles' })
   inventoryArticles?: ServicePlanInventoryArticle[] | null;
+
+  /** `confirmation`: orders wait in `pending_confirmation` until an administrator confirms them. */
+  @Column({ type: 'varchar', length: 16, name: 'order_handling', default: OrderHandling.INSTANT })
+  orderHandling!: OrderHandling;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
@@ -155,4 +186,10 @@ export class ServicePlanEntity {
 export interface ServicePlanInventoryArticle {
   articleId: string;
   quantity: number;
+  /** Absent on entries saved before modes existed: `per_period`. */
+  mode?: ServicePlanArticleMode;
+}
+
+export function servicePlanArticleMode(entry: Pick<ServicePlanInventoryArticle, 'mode'>): ServicePlanArticleMode {
+  return entry.mode ?? ServicePlanArticleMode.PER_PERIOD;
 }

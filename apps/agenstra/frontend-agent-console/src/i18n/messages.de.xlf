@@ -14291,8 +14291,8 @@
         <target>Niedriger Artikelbestand</target>
       </trans-unit>
       <trans-unit id="webhookEvent-article-low_stock-description" datatype="html">
-        <source>The stock of an inventory article fell to or below its minimum stock.</source>
-        <target>Der Bestand eines Lagerartikels ist auf oder unter seinen Mindestbestand gefallen.</target>
+        <source>The stock of an inventory article fell to or below its reorder point.</source>
+        <target>Der Bestand eines Lagerartikels ist auf oder unter seinen Meldebestand gefallen.</target>
       </trans-unit>
       <trans-unit id="webhookEvent-article-updated-label" datatype="html">
         <source>Article updated</source>
@@ -16072,6 +16072,110 @@
         <source>Not offered</source>
         <target>Nicht angeboten</target>
       </trans-unit>
+      <trans-unit id="identityPatScope-orders-label" datatype="html">
+        <source>Article orders</source>
+        <target state="translated">Artikelbestellungen</target>
+        </trans-unit>
+      <trans-unit id="identityPatScope-orders-description" datatype="html">
+        <source>Shop article orders; admin: confirm and decline</source>
+        <target state="translated">Shop-Artikelbestellungen; Admin: bestätigen und ablehnen</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-backordered-label" datatype="html">
+        <source>Article order backordered</source>
+        <target state="translated">Artikelbestellung nachbestellt</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-backordered-description" datatype="html">
+        <source>Sent when a shop order waits for stock (backorder).</source>
+        <target state="translated">Wird gesendet, wenn eine Shop-Bestellung auf Bestand wartet (Nachbestellung).</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-cancelled-label" datatype="html">
+        <source>Article order cancelled</source>
+        <target state="translated">Artikelbestellung storniert</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-cancelled-description" datatype="html">
+        <source>Sent when a customer cancels a shop order before it was invoiced.</source>
+        <target state="translated">Wird gesendet, wenn ein Kunde eine Shop-Bestellung storniert, bevor sie berechnet wurde.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-confirmed-label" datatype="html">
+        <source>Article order confirmed</source>
+        <target state="translated">Artikelbestellung bestätigt</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-confirmed-description" datatype="html">
+        <source>Sent when a shop order is confirmed and invoiced.</source>
+        <target state="translated">Wird gesendet, wenn eine Shop-Bestellung bestätigt und berechnet wird.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-created-label" datatype="html">
+        <source>Article order created</source>
+        <target state="translated">Artikelbestellung erstellt</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-created-description" datatype="html">
+        <source>Sent when a customer places a shop order.</source>
+        <target state="translated">Wird gesendet, wenn ein Kunde eine Shop-Bestellung aufgibt.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-declined-label" datatype="html">
+        <source>Article order declined</source>
+        <target state="translated">Artikelbestellung abgelehnt</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-declined-description" datatype="html">
+        <source>Sent when an administrator declines a shop order.</source>
+        <target state="translated">Wird gesendet, wenn ein Administrator eine Shop-Bestellung ablehnt.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-shipped-label" datatype="html">
+        <source>Article order shipped</source>
+        <target state="translated">Artikelbestellung versandt</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-shipped-description" datatype="html">
+        <source>Sent when every article of a shop order is in a dispatched shipment.</source>
+        <target state="translated">Wird gesendet, wenn alle Artikel einer Shop-Bestellung in einer versandten Sendung sind.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-confirmation_pending-label" datatype="html">
+        <source>Subscription awaiting confirmation</source>
+        <target state="translated">Abonnement wartet auf Bestätigung</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-confirmation_pending-description" datatype="html">
+        <source>Sent when a plan order waits for an administrator to confirm it.</source>
+        <target state="translated">Wird gesendet, wenn eine Tarifbestellung auf die Bestätigung durch einen Administrator wartet.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-confirmed-label" datatype="html">
+        <source>Subscription confirmed</source>
+        <target state="translated">Abonnement bestätigt</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-confirmed-description" datatype="html">
+        <source>Sent when an administrator confirms a plan order; the subscription starts.</source>
+        <target state="translated">Wird gesendet, wenn ein Administrator eine Tarifbestellung bestätigt; das Abonnement startet.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-declined-label" datatype="html">
+        <source>Subscription declined</source>
+        <target state="translated">Abonnement abgelehnt</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-subscription-declined-description" datatype="html">
+        <source>Sent when an administrator declines a plan order.</source>
+        <target state="translated">Wird gesendet, wenn ein Administrator eine Tarifbestellung ablehnt.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-withdrawal_request-cancelled-label" datatype="html">
+        <source>Withdrawal request cancelled</source>
+        <target state="translated">Entnahmeanforderung storniert</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-withdrawal_request-cancelled-description" datatype="html">
+        <source>Sent when a pending request is cancelled because its subscription or order ended.</source>
+        <target state="translated">Wird gesendet, wenn eine offene Anforderung storniert wird, weil ihr Abonnement oder ihre Bestellung endete.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-shipment-delivered-label" datatype="html">
+        <source>Shipment delivered</source>
+        <target state="translated">Sendung zugestellt</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-shipment-delivered-description" datatype="html">
+        <source>Sent when an administrator marks a shipment as delivered.</source>
+        <target state="translated">Wird gesendet, wenn ein Administrator eine Sendung als zugestellt markiert.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-shipment-shipped-label" datatype="html">
+        <source>Shipment shipped</source>
+        <target state="translated">Sendung versandt</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-shipment-shipped-description" datatype="html">
+        <source>Sent when a shipment is handed to the delivery service, with carrier and tracking number.</source>
+        <target state="translated">Wird gesendet, wenn eine Sendung an den Versanddienstleister übergeben wird, mit Versanddienstleister und Sendungsnummer.</target>
+        </trans-unit>
     </body>
   </file>
 </xliff>

@@ -16,12 +16,14 @@ import {
 } from 'class-validator';
 
 import type { AddonImplementationType } from '../entities/addon.entity';
-import { BillingIntervalType } from '../entities/service-plan.entity';
+import { BillingIntervalType, RECURRING_BILLING_INTERVAL_TYPES } from '../entities/service-plan.entity';
+import { IsKnownCurrency } from '../utils/known-currency.validator';
 
 import { CatalogPriceInputDto } from './catalog-price.dto';
 
 const IMPLEMENTATION_TYPES: AddonImplementationType[] = ['module', 'cloud_init_script'];
-const INTERVAL_TYPES = Object.values(BillingIntervalType);
+/** Add-ons always bill per recurring interval (`once` is a plan-only interval). */
+const INTERVAL_TYPES = [...RECURRING_BILLING_INTERVAL_TYPES];
 
 export class CreateAddonDto {
   @IsNotEmpty({ message: 'Key is required' })
@@ -67,6 +69,11 @@ export class CreateAddonDto {
   @ArrayUnique()
   @IsString({ each: true, message: 'Each compatible provider must be a string' })
   compatibleProviders?: string[];
+
+  /** Currency of `basePrice` (default EUR); other currencies derive the EUR price at today's ECB rate on save. */
+  @IsOptional()
+  @IsKnownCurrency()
+  baseCurrency?: string;
 
   @IsOptional()
   @IsNumberString({}, { message: 'Base price must be a numeric string' })

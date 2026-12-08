@@ -44,6 +44,8 @@ The cost center of a booking is resolved **at booking time** with the first matc
 | 7. Tenant default    | The tenant's default cost center                                                          | `tenant_default`    |
 | 8. Unassigned        | No cost center (`costCenterId: null`)                                                     | `unassigned`        |
 
+Shop article orders: each invoice line references its article, so the revenue goes to the article's cost center (the order raises the withdrawal requests itself, the invoice none). The withdrawal of the goods is cost of goods on the same cost center; lending hand-outs and returns of plan articles are not cost of goods. Shipments carry no amounts.
+
 Customer invoices use steps 1 to 5 and 7; supplier invoices use 1, vehicle, 5, 6 and 7; [fleet](./vehicles.md) fuel entries use 1, vehicle and 7; stock movements use 5 and 7. Invoice lines remember the billed service plan and addon, so accumulated invoices that span several subscriptions resolve each line separately.
 
 Other origins: `document` (split along the invoice's booked cost centers), `journal` (cost center number on an accounting journal line), `manual` (reallocations) and `allocation` (allocation runs).

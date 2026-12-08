@@ -95,6 +95,7 @@ import { DigitalOceanContributorModule } from './contributors/digital-ocean/digi
 import { HetznerContributorModule } from './contributors/hetzner/hetzner.contributor.module';
 import { AddonsController } from './controllers/addons.controller';
 import { AdminActionCenterController } from './controllers/admin-action-center.controller';
+import { AdminBackordersController } from './controllers/admin-backorders.controller';
 import { AdminBillingSettingsController } from './controllers/admin-billing-settings.controller';
 import { AdminBillingController } from './controllers/admin-billing.controller';
 import { AdminCatalogPricesController } from './controllers/admin-catalog-prices.controller';
@@ -232,6 +233,7 @@ import { BillingMeterRealtimeService } from './gateways/billing-meter-realtime.s
 import { BillingStatusGateway } from './gateways/billing-status.gateway';
 import { DatevExportEnabledGuard } from './guards/datev-export-enabled.guard';
 import { TenantUserGuard } from './guards/tenant-user.guard';
+import { AdminInventoryArticleImagesController } from './inventory/controllers/admin-inventory-article-images.controller';
 import { AdminInventoryArticlesController } from './inventory/controllers/admin-inventory-articles.controller';
 import { AdminInventoryLabelsController } from './inventory/controllers/admin-inventory-labels.controller';
 import { AdminInventoryLendingsController } from './inventory/controllers/admin-inventory-lendings.controller';
@@ -258,6 +260,7 @@ import { InventorySerialUnitsRepository } from './inventory/repositories/invento
 import { InventoryStockRepository } from './inventory/repositories/inventory-stock.repository';
 import { InventoryWarehousesRepository } from './inventory/repositories/inventory-warehouses.repository';
 import { InventoryWithdrawalRequestsRepository } from './inventory/repositories/inventory-withdrawal-requests.repository';
+import { InventoryArticleImagesService } from './inventory/services/inventory-article-images.service';
 import { InventoryArticlesService } from './inventory/services/inventory-articles.service';
 import { InventoryLabelsService } from './inventory/services/inventory-labels.service';
 import { InventoryLendingsService } from './inventory/services/inventory-lendings.service';
@@ -402,6 +405,7 @@ import { AddonLifecycleService } from './services/addon-lifecycle.service';
 import type { BillingAddonModule } from './services/addon-module-registry.service';
 import { AddonModuleRegistryService } from './services/addon-module-registry.service';
 import { AddonService } from './services/addon.service';
+import { AdminBackordersService } from './services/admin-backorders.service';
 import { AdminBillNowService } from './services/admin-bill-now.service';
 import { AdminFileManagerService } from './services/admin-file-manager.service';
 import { AdminOverviewService } from './services/admin-overview.service';
@@ -475,6 +479,7 @@ import { MeterService } from './services/meter.service';
 import { OpenPositionInvoiceJobHandler } from './services/open-position-invoice.job-handler';
 import { OssThresholdService } from './services/oss-threshold.service';
 import { PaymentOrchestrationService } from './services/payment-orchestration.service';
+import { PlanBaseCurrencyService } from './services/plan-base-currency.service';
 import { PriceRecalcJobHandler } from './services/price-recalc.job-handler';
 import { PricingService } from './services/pricing.service';
 import { PromotionAdminService } from './services/promotion-admin.service';
@@ -528,6 +533,24 @@ import { VatIdValidationJobHandler } from './services/vat-id-validation.job-hand
 import { VatIdValidationService } from './services/vat-id-validation.service';
 import { WithdrawalPolicyService } from './services/withdrawal-policy.service';
 import { WithdrawalRefundService } from './services/withdrawal-refund.service';
+import { AdminShipmentsController, ShipmentsController } from './shipments/controllers/shipments.controllers';
+import { ShipmentsRepository } from './shipments/repositories/shipments.repository';
+import { ShipmentsService } from './shipments/services/shipments.service';
+import { CustomerDeliveryAddressesController } from './shop/controllers/customer-delivery-addresses.controller';
+import {
+  AdminArticleOrdersController,
+  ArticleOrdersController,
+  ShopCatalogController,
+} from './shop/controllers/shop.controllers';
+import { SHOP_ENTITIES } from './shop/entities';
+import { ArticleOrdersRepository } from './shop/repositories/article-orders.repository';
+import { CustomerDeliveryAddressesRepository } from './shop/repositories/customer-delivery-addresses.repository';
+import { ArticleOrdersService } from './shop/services/article-orders.service';
+import { DeliveryAddressesService } from './shop/services/delivery-addresses.service';
+import { InventoryReservationService } from './shop/services/inventory-reservation.service';
+import { ShopCatalogService } from './shop/services/shop-catalog.service';
+import { SubscriptionConfirmationService } from './shop/services/subscription-confirmation.service';
+import { SubscriptionShopService } from './shop/services/subscription-shop.service';
 import { AdminSpoolerController } from './spooler/admin-spooler.controller';
 import { DocumentDeliveryService } from './spooler/document-delivery.service';
 import { SpoolJobOutputEntity } from './spooler/entities/spool-job-output.entity';
@@ -690,6 +713,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       CostCenterAllocationKeyEntity,
       CostCenterAllocationRunEntity,
       ...VEHICLE_ENTITIES,
+      ...SHOP_ENTITIES,
       CatalogPriceEntity,
       SupplierInvoiceLineItemEntity,
       SupplierNumberSequenceEntity,
@@ -745,6 +769,14 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     AdminInventoryArticlesController,
     AdminInventoryMovementsController,
     AdminInventoryWithdrawalRequestsController,
+    AdminInventoryArticleImagesController,
+    ShopCatalogController,
+    ArticleOrdersController,
+    AdminArticleOrdersController,
+    ShipmentsController,
+    AdminShipmentsController,
+    AdminBackordersController,
+    CustomerDeliveryAddressesController,
     AdminInventoryLendingsController,
     AdminInventorySerialUnitsController,
     AdminInventoryLabelsController,
@@ -1139,6 +1171,9 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     InventoryStockRepository,
     InventoryMovementsRepository,
     InventoryWithdrawalRequestsRepository,
+    ArticleOrdersRepository,
+    ShipmentsRepository,
+    CustomerDeliveryAddressesRepository,
     InventoryNumberSequencesRepository,
     InventorySerialUnitsRepository,
     InventoryLendingsRepository,
@@ -1152,6 +1187,16 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     InventorySerialUnitsService,
     InventoryLabelsService,
     InventoryWithdrawalRequestsService,
+    InventoryArticleImagesService,
+    InventoryReservationService,
+    DeliveryAddressesService,
+    ShopCatalogService,
+    ArticleOrdersService,
+    ShipmentsService,
+    AdminBackordersService,
+    SubscriptionShopService,
+    SubscriptionConfirmationService,
+    PlanBaseCurrencyService,
     InventoryGateway,
     SubscriptionOrderPreparationService,
     OffersAdminService,
@@ -1342,6 +1387,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     SubscriptionRenewalReminderJobHandler,
     OpenPositionInvoiceJobHandler,
     OfferExpirationJobHandler,
+    ArticleOrdersService,
     OfferFulfillmentJobHandler,
     SubscriptionItemUpdateJobHandler,
     EmailService,

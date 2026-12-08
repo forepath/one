@@ -110,6 +110,16 @@
             </div>
           </div>
           <fpc-key-value-list [items]="items()" [columns]="2">
+            <ng-template fpcKeyValue="sales">
+              <div class="d-flex flex-wrap align-items-center gap-1">
+                <span>{{ formatPrice(current.salesPriceNet, current.currency) }}</span>
+                @for (price of current.prices; track price.currency) {
+                  <fpc-badge color="light" size="sm" data-testid="inventory-article-explicit-price">{{
+                    formatPrice(price.amount, price.currency)
+                  }}</fpc-badge>
+                }
+              </div>
+            </ng-template>
             <ng-template fpcKeyValue="lent">
               {{ lentLabel() }}
               @if (current.lentQuantity > 0) {
@@ -129,6 +139,26 @@
               }
             </ng-template>
           </fpc-key-value-list>
+        </fpc-panel>
+
+        <fpc-panel [title]="shopTitle" data-testid="inventory-article-shop-panel">
+          <div class="d-flex flex-column gap-3">
+            @if (current.shopEnabled && current.salesPriceNet === null) {
+              <fpc-alert
+                variant="warning"
+                i18n-message="@@featureShopAdmin-shopNeedsSalesPrice"
+                message="Articles in the shop need a sales price."
+              />
+            }
+            <fpc-key-value-list [items]="shopItems()" [columns]="2" />
+            @if (current.shopDescription) {
+              <p class="small mb-0 inventory-shop-description">{{ current.shopDescription }}</p>
+            }
+            <div class="d-flex flex-column gap-2">
+              <span class="fw-semibold small">{{ picturesTitle }}</span>
+              <framework-inventory-article-images [articleId]="current.id" />
+            </div>
+          </div>
         </fpc-panel>
 
         <fpc-panel flush [title]="locationsTitle">

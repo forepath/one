@@ -1,3 +1,13 @@
+import type { CatalogPrice } from './catalog-prices.types';
+import type { ShipmentStatus } from './shipments.types';
+import type {
+  DeliveryAddressSnapshot,
+  OrderHandling,
+  ServicePlanArticleMode,
+  ShopArticleHighlight,
+  ShopArticleSpecification,
+} from './shop.types';
+
 /** Inventory (admin-only): warehouses → compartments → article placements, movements and withdrawal requests. */
 
 export type InventoryMovementType = 'putaway' | 'transfer' | 'withdrawal' | 'lending' | 'lending_return';
@@ -15,8 +25,10 @@ export type InventoryMovementReason =
   | 'loss'
   | 'correction'
   | 'other';
-export type InventoryWithdrawalRequestStatus = 'pending' | 'accepted' | 'rejected';
-export type InventoryWithdrawalRequestSource = 'offer' | 'invoice' | 'subscription';
+export type InventoryWithdrawalRequestStatus = 'pending' | 'accepted' | 'rejected' | 'cancelled';
+export type InventoryWithdrawalRequestSource = 'offer' | 'invoice' | 'subscription' | 'order';
+/** `lending`: accepting opens a lending to the customer instead of a withdrawal. */
+export type InventoryWithdrawalRequestKind = 'withdrawal' | 'lending';
 export type InventoryTaxCategory = 'standard' | 'reduced';
 
 export const INVENTORY_ARTICLE_UNITS = [
@@ -125,7 +137,10 @@ export interface InventoryArticle {
   supplierArticleNumber: string | null;
   purchasePriceNet: number | null;
   salesPriceNet: number | null;
+  /** Base currency of `salesPriceNet`. */
   currency: string;
+  /** Explicit sales prices in other currencies (never `currency`); others are converted at the ECB rate of the day. */
+  prices: CatalogPrice[];
   taxCategory: InventoryTaxCategory;
   reorderPoint: number | null;
   reorderQuantity: number | null;
@@ -146,8 +161,35 @@ export interface InventoryArticle {
   locationCount: number;
   requestedQuantity: number;
   lowStock: boolean;
+  /** Stop-selling level of shop orders and plans with this article (null = 0). */
+  minimumStock: number | null;
+  allowBackorders: boolean;
+  /** Pending withdrawal / lending requests and orders that wait for confirmation. */
+  reservedQuantity: number;
+  /** On hand minus reserved. */
+  availableQuantity: number;
+  shopEnabled: boolean;
+  shopTitle: string | null;
+  shopDescription: string | null;
+  shopHighlights: ShopArticleHighlight[];
+  shopSpecifications: ShopArticleSpecification[];
+  shopMaxQuantityPerOrder: number | null;
+  orderHandling: OrderHandling;
+  imageCount: number;
   createdAt: string;
   updatedAt: string;
+}
+
+/** Shop picture of an article (admin). */
+export interface InventoryArticleImage {
+  id: string;
+  articleId: string;
+  fileName: string;
+  contentType: string;
+  byteSize: number;
+  altText: string | null;
+  position: number;
+  createdAt: string;
 }
 
 export interface InventoryArticleInput {
@@ -162,6 +204,8 @@ export interface InventoryArticleInput {
   purchasePriceNet?: number | null;
   salesPriceNet?: number | null;
   currency?: string;
+  /** Explicit sales prices in other currencies (EUR allowed, never `currency`); replaces all when sent. */
+  prices?: CatalogPrice[];
   taxCategory?: InventoryTaxCategory;
   reorderPoint?: number | null;
   reorderQuantity?: number | null;
@@ -174,6 +218,15 @@ export interface InventoryArticleInput {
   isActive?: boolean;
   /** Only switchable while the article has no stock and nothing is on loan. */
   serialTracking?: boolean;
+  minimumStock?: number | null;
+  allowBackorders?: boolean;
+  shopEnabled?: boolean;
+  shopTitle?: string | null;
+  shopDescription?: string | null;
+  shopHighlights?: ShopArticleHighlight[];
+  shopSpecifications?: ShopArticleSpecification[];
+  shopMaxQuantityPerOrder?: number | null;
+  orderHandling?: OrderHandling;
   /** Create only: locations (quantity > 0 books a putaway; serial-tracked: one serial number per unit). */
   placements?: Array<{ compartmentId: string; quantity?: number; serialNumbers?: string[] }>;
 }
@@ -277,6 +330,7 @@ export interface InventoryWithdrawalInput {
 export interface InventoryWithdrawalRequest {
   id: string;
   status: InventoryWithdrawalRequestStatus;
+  kind: InventoryWithdrawalRequestKind;
   sourceType: InventoryWithdrawalRequestSource;
   sourceLabel: string;
   quantity: number;
@@ -287,6 +341,15 @@ export interface InventoryWithdrawalRequest {
   offerId: string | null;
   invoiceId: string | null;
   subscriptionId: string | null;
+  articleOrderId: string | null;
+  /** Where the goods ship to (orders and plans with articles). */
+  deliveryAddress: DeliveryAddressSnapshot | null;
+  /** Lending opened when a lending request was accepted. */
+  lendingId: string | null;
+  /** Shipment the request belongs to (accepted requests with a delivery address). */
+  shipmentId: string | null;
+  shipmentNumber: string | null;
+  shipmentStatus: ShipmentStatus | null;
   decidedAt: string | null;
   decisionNote: string | null;
   movementIds: string[];
@@ -400,10 +463,11 @@ export interface InventorySummary {
   overdueLendingCount: number;
 }
 
-/** Per-period plan articles (service plan editor). */
+/** Articles of a service plan (service plan editor); `mode` absent = `per_period`. */
 export interface ServicePlanInventoryArticle {
   articleId: string;
   quantity: number;
+  mode?: ServicePlanArticleMode;
 }
 
 /** Owner printed on property stickers (billing issuer); `name` null when not configured. */

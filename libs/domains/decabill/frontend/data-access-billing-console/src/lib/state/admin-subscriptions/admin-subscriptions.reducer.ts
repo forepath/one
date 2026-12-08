@@ -9,6 +9,12 @@ import {
   adminCancelSubscription,
   adminCancelSubscriptionFailure,
   adminCancelSubscriptionSuccess,
+  adminConfirmSubscription,
+  adminConfirmSubscriptionFailure,
+  adminConfirmSubscriptionSuccess,
+  adminDeclineSubscription,
+  adminDeclineSubscriptionFailure,
+  adminDeclineSubscriptionSuccess,
   adminResumeSubscription,
   adminResumeSubscriptionFailure,
   adminResumeSubscriptionSuccess,
@@ -30,6 +36,8 @@ export interface AdminSubscriptionsState {
   withdrawing: boolean;
   instantCanceling: boolean;
   resuming: boolean;
+  /** Confirming or declining a plan order that waits for confirmation. */
+  deciding: boolean;
   error: string | null;
   /** Replace-page paging: total of the server list, 1-based page and its size. */
   total: number;
@@ -46,6 +54,7 @@ export const initialAdminSubscriptionsState: AdminSubscriptionsState = {
   withdrawing: false,
   instantCanceling: false,
   resuming: false,
+  deciding: false,
   error: null,
   total: 0,
   page: 1,
@@ -158,6 +167,22 @@ export const adminSubscriptionsReducer = createReducer(
   on(adminResumeSubscriptionFailure, (state, { error }) => ({
     ...state,
     resuming: false,
+    error,
+  })),
+  on(adminConfirmSubscription, adminDeclineSubscription, (state) => ({
+    ...state,
+    deciding: true,
+    error: null,
+  })),
+  on(adminConfirmSubscriptionSuccess, adminDeclineSubscriptionSuccess, (state, { subscription }) => ({
+    ...state,
+    deciding: false,
+    subscriptions: upsertSubscription(state.subscriptions, subscription),
+    error: null,
+  })),
+  on(adminConfirmSubscriptionFailure, adminDeclineSubscriptionFailure, (state, { error }) => ({
+    ...state,
+    deciding: false,
     error,
   })),
   on(updateDisplayNameSuccess, (state, { subscriptionId, itemId, displayName }) => ({

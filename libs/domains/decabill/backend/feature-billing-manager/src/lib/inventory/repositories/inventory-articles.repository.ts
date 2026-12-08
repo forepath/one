@@ -137,6 +137,31 @@ export class InventoryArticlesRepository {
   }
 
   /** Quantity currently on loan (open lendings, not yet returned) per article. */
+  /** Number of shop pictures per article. */
+  async imageCountFor(ids: string[]): Promise<Map<string, number>> {
+    const counts = new Map<string, number>();
+
+    if (ids.length === 0) {
+      return counts;
+    }
+
+    const rows: Array<{ article_id: string; count: string }> = await this.repository.query(
+      `
+      SELECT i.article_id, COUNT(*) AS count
+      FROM billing_inventory_article_images i
+      WHERE i.article_id = ANY($1::uuid[]) AND i.tenant_id = $2
+      GROUP BY i.article_id
+      `,
+      [ids, getRequiredTenantId()],
+    );
+
+    for (const row of rows) {
+      counts.set(row.article_id, Number(row.count));
+    }
+
+    return counts;
+  }
+
   async lentQuantityFor(ids: string[]): Promise<Map<string, number>> {
     const totals = new Map<string, number>();
 
@@ -233,6 +258,7 @@ export class InventoryArticlesRepository {
         EXISTS (SELECT 1 FROM billing_inventory_movements m WHERE m.article_id = $1)
         OR EXISTS (SELECT 1 FROM billing_inventory_withdrawal_requests r WHERE r.article_id = $1)
         OR EXISTS (SELECT 1 FROM billing_inventory_stock s WHERE s.article_id = $1 AND s.quantity > 0)
+        OR EXISTS (SELECT 1 FROM billing_article_order_lines l WHERE l.article_id = $1)
       ) AS used
       `,
       [id],

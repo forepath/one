@@ -1,6 +1,11 @@
 import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
 import { TaxCategory } from '../../constants/tax-category.constants';
+import {
+  OrderHandling,
+  type ShopArticleHighlight,
+  type ShopArticleSpecification,
+} from '../../shop/constants/shop.constants';
 
 /** Article master data. The article number is allocated like invoice numbers and doubles as internal barcode. */
 @Entity('billing_inventory_articles')
@@ -64,6 +69,44 @@ export class InventoryArticleEntity {
 
   @Column({ type: 'decimal', precision: 14, scale: 3, nullable: true, name: 'reorder_quantity' })
   reorderQuantity?: number | string | null;
+
+  /**
+   * Stop-selling level: shop articles and plans with this article stay orderable while
+   * `on hand - reserved - requested >= minimumStock` (null = 0). Reserved = pending withdrawal / lending requests and
+   * orders that wait for confirmation.
+   */
+  @Column({ type: 'decimal', precision: 14, scale: 3, nullable: true, name: 'minimum_stock' })
+  minimumStock?: number | string | null;
+
+  /** Short orders become backorders instead of being rejected. */
+  @Column({ type: 'boolean', default: false, name: 'allow_backorders' })
+  allowBackorders!: boolean;
+
+  /** Customers can buy the article in the shop (needs a sales price). */
+  @Column({ type: 'boolean', default: false, name: 'shop_enabled' })
+  shopEnabled!: boolean;
+
+  /** Shop title (falls back to the name). */
+  @Column({ type: 'varchar', length: 255, nullable: true, name: 'shop_title' })
+  shopTitle?: string | null;
+
+  /** Customer-facing description (plain text, paragraphs separated by blank lines). */
+  @Column({ type: 'text', nullable: true, name: 'shop_description' })
+  shopDescription?: string | null;
+
+  @Column({ type: 'jsonb', name: 'shop_highlights', default: () => "'[]'::jsonb" })
+  shopHighlights!: ShopArticleHighlight[];
+
+  @Column({ type: 'jsonb', name: 'shop_specifications', default: () => "'[]'::jsonb" })
+  shopSpecifications!: ShopArticleSpecification[];
+
+  /** Upper bound of one order line (null = no article-specific limit). */
+  @Column({ type: 'decimal', precision: 14, scale: 3, nullable: true, name: 'shop_max_quantity_per_order' })
+  shopMaxQuantityPerOrder?: number | string | null;
+
+  /** `confirmation`: shop orders with this article wait for an administrator. */
+  @Column({ type: 'varchar', length: 16, name: 'order_handling', default: OrderHandling.INSTANT })
+  orderHandling!: OrderHandling;
 
   @Column({ type: 'decimal', precision: 12, scale: 4, nullable: true, name: 'weight_kg' })
   weightKg?: number | string | null;

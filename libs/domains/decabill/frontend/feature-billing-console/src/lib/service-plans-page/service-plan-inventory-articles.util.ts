@@ -1,18 +1,29 @@
-import type { ServicePlanInventoryArticle } from '@forepath/decabill/frontend/data-access-billing-console';
+import type {
+  ServicePlanArticleMode,
+  ServicePlanInventoryArticle,
+} from '@forepath/decabill/frontend/data-access-billing-console';
 
 /** Matches the backend limit on articles per plan. */
 export const SERVICE_PLAN_INVENTORY_ARTICLES_MAX = 50;
 
-/** Editable row of the "articles per billing period" list (incomplete while the admin is typing). */
+/** Modes offered per article row (per billing period is the default). */
+export const SERVICE_PLAN_ARTICLE_MODES: readonly ServicePlanArticleMode[] = ['per_period', 'once', 'lending'];
+
+/** Editable row of the plan "articles" list (incomplete while the admin is typing). */
 export interface ServicePlanInventoryArticleRow {
   articleId: string | null;
   quantity: number | null;
+  mode: ServicePlanArticleMode;
 }
 
 export function servicePlanInventoryArticleRowsFromPlan(
   articles: ServicePlanInventoryArticle[] | null | undefined,
 ): ServicePlanInventoryArticleRow[] {
-  return (articles ?? []).map((entry) => ({ articleId: entry.articleId, quantity: Number(entry.quantity) }));
+  return (articles ?? []).map((entry) => ({
+    articleId: entry.articleId,
+    quantity: Number(entry.quantity),
+    mode: entry.mode ?? 'per_period',
+  }));
 }
 
 /** Quantity > 0 with at most three decimals (backend rule). */
@@ -63,6 +74,9 @@ export function servicePlanInventoryArticlesForSubmit(
   rows: ServicePlanInventoryArticleRow[],
 ): ServicePlanInventoryArticle[] {
   return rows
-    .filter((row): row is { articleId: string; quantity: number } => !!row.articleId && row.quantity != null)
-    .map((row) => ({ articleId: row.articleId, quantity: Number(row.quantity) }));
+    .filter(
+      (row): row is { articleId: string; quantity: number; mode: ServicePlanArticleMode } =>
+        !!row.articleId && row.quantity != null,
+    )
+    .map((row) => ({ articleId: row.articleId, quantity: Number(row.quantity), mode: row.mode ?? 'per_period' }));
 }

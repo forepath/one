@@ -126,7 +126,14 @@ export type InventoryMutation =
   | { kind: 'putaway'; dto: InventoryPutawayInput }
   | { kind: 'transfer'; dto: InventoryTransferInput }
   | { kind: 'withdraw'; dto: InventoryWithdrawalInput }
-  | { kind: 'acceptRequest'; id: string; allocations: InventoryRequestAllocation[]; note?: string | null }
+  | {
+      kind: 'acceptRequest';
+      id: string;
+      allocations: InventoryRequestAllocation[];
+      note?: string | null;
+      /** Lending requests: agreed return date (YYYY-MM-DD). */
+      dueDate?: string | null;
+    }
   | { kind: 'rejectRequest'; id: string; note?: string | null }
   | { kind: 'lend'; dto: InventoryLendingInput }
   | { kind: 'returnLending'; id: string; dto: InventoryLendingReturnInput };

@@ -16702,6 +16702,1803 @@ paths:
           description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
         '404':
           description: Vehicle not found
+  /shop/articles:
+    get:
+      summary: 'List shop articles'
+      operationId: listShopArticles
+      security:
+        - bearerAuth: [catalog:read]
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100 }
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0 }
+        - name: search
+          in: query
+          required: false
+          schema: { type: string, maxLength: 200 }
+      responses:
+        '200':
+          description: "Active shop articles with a sales price in the caller's billing currency"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShopArticlesPage'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /shop/articles/{id}:
+    get:
+      summary: 'Get shop article'
+      operationId: getShopArticle
+      security:
+        - bearerAuth: [catalog:read]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: 'Shop article'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShopArticle'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /shop/articles/{id}/images/{imageId}:
+    get:
+      summary: 'Get shop article picture'
+      operationId: getShopArticleImage
+      security:
+        - bearerAuth: [catalog:read]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: imageId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: 'Picture (attachment, detected type, nosniff); only for shop articles and articles of active plans'
+          content:
+            image/*:
+              schema: { type: string, format: binary }
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /shop/plan-articles/{planId}:
+    get:
+      summary: 'Get the articles of a plan'
+      operationId: getShopPlanArticles
+      security:
+        - bearerAuth: [catalog:read]
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: 'Article presentation, stock status and delivery requirement of an active plan'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShopPlanArticles'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /article-orders:
+    get:
+      summary: 'List own article orders'
+      operationId: listArticleOrders
+      security:
+        - bearerAuth: [orders:read]
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100 }
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0 }
+        - name: search
+          in: query
+          required: false
+          schema: { type: string, maxLength: 200 }
+        - name: status
+          in: query
+          required: false
+          schema:
+            {
+              type: string,
+              enum:
+                [
+                  pending_confirmation,
+                  backordered,
+                  confirmed,
+                  shipped,
+                  partially_rejected,
+                  declined,
+                  cancelled,
+                ],
+            }
+      responses:
+        '200':
+          description: "Page of the caller's article orders"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleOrdersPage'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      summary: 'Place an article order'
+      operationId: createArticleOrder
+      description: "Stock is checked under a per-tenant lock: available (on hand minus reserved) minus the requested quantity must stay at or above each article's minimum stock. Instant orders are invoiced right away and raise one withdrawal request per line (source order, with the delivery address)."
+      security:
+        - bearerAuth: [orders:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateArticleOrder'
+      responses:
+        '201':
+          description: 'Order placed (confirmed, pending_confirmation or backordered)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleOrder'
+        '400':
+          description: 'Invalid lines, incomplete billing profile or missing delivery address'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Ordering blocked by dunning'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not enough stock'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /article-orders/preview:
+    post:
+      summary: Price a cart
+      operationId: previewArticleOrder
+      description: "Lines in the caller's billing currency and the taxes the invoice will carry (same validation as placing the order; nothing is stored)."
+      security:
+        - bearerAuth: [catalog:read]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lines]
+              properties:
+                lines:
+                  type: array
+                  minItems: 1
+                  maxItems: 50
+                  items:
+                    type: object
+                    required: [articleId, quantity]
+                    properties:
+                      articleId: { type: string, format: uuid }
+                      quantity: { type: number, exclusiveMinimum: 0 }
+      responses:
+        '201':
+          description: Price breakdown
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleOrderPreview'
+        '400':
+          description: Invalid lines (not in the shop, quantity rules)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /article-orders/summary:
+    get:
+      summary: 'Summary of own article orders'
+      operationId: getArticleOrdersSummary
+      security:
+        - bearerAuth: [orders:read]
+      responses:
+        '200':
+          description: 'Counters'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleOrdersSummary'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /article-orders/{id}:
+    get:
+      summary: 'Get own article order'
+      operationId: getArticleOrder
+      security:
+        - bearerAuth: [orders:read]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: 'Article order'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleOrder'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /article-orders/{id}/cancel:
+    post:
+      summary: 'Cancel own article order'
+      operationId: cancelArticleOrder
+      security:
+        - bearerAuth: [orders:write]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '201':
+          description: 'Cancelled'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleOrder'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Only orders that wait for confirmation or stock can be cancelled'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /customer-profile/delivery-addresses:
+    get:
+      summary: 'List own delivery addresses'
+      operationId: listDeliveryAddresses
+      security:
+        - bearerAuth: [customer_profile:read]
+      responses:
+        '200':
+          description: 'Saved delivery addresses (default first)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryAddressesResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      summary: 'Save a delivery address'
+      operationId: createDeliveryAddress
+      security:
+        - bearerAuth: [customer_profile:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryAddressInput'
+      responses:
+        '201':
+          description: 'Saved'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryAddress'
+        '400':
+          description: 'Invalid input or more than 20 addresses'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /customer-profile/delivery-addresses/{id}:
+    put:
+      summary: 'Replace a delivery address'
+      operationId: updateDeliveryAddress
+      security:
+        - bearerAuth: [customer_profile:write]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryAddressInput'
+      responses:
+        '200':
+          description: 'Saved'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryAddress'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: 'Delete a delivery address'
+      operationId: deleteDeliveryAddress
+      security:
+        - bearerAuth: [customer_profile:write]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: 'Deleted (the oldest remaining address becomes the default)'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /customer-profile/delivery-addresses/{id}/default:
+    post:
+      summary: 'Make a delivery address the default'
+      operationId: setDefaultDeliveryAddress
+      security:
+        - bearerAuth: [customer_profile:write]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '201':
+          description: 'Default changed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryAddress'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /shipments:
+    get:
+      summary: 'List own shipments'
+      operationId: listShipments
+      security:
+        - bearerAuth: [orders:read]
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100 }
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0 }
+      responses:
+        '200':
+          description: 'Shipped and delivered shipments of the caller'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShipmentsPage'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /shipments/summary:
+    get:
+      summary: 'Own shipment counts'
+      operationId: getShipmentsSummaryOwn
+      security:
+        - bearerAuth: [orders:read]
+      responses:
+        '200':
+          description: 'Shipped and delivered shipments of the caller (open is always 0)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShipmentsSummary'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /shipments/{id}:
+    get:
+      summary: 'Get own shipment'
+      operationId: getShipment
+      security:
+        - bearerAuth: [orders:read]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shipment'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/shipments:
+    get:
+      summary: 'List shipments'
+      operationId: listAdminShipments
+      security:
+        - bearerAuth: [inventory:admin]
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100 }
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0 }
+        - name: status
+          in: query
+          required: false
+          schema: { type: string, enum: [open, shipped, delivered] }
+        - name: search
+          in: query
+          required: false
+          schema: { type: string, maxLength: 200 }
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShipmentsPage'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '400':
+          description: 'Validation failed or the request cannot ship'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      summary: 'Create shipment'
+      operationId: createShipment
+      security:
+        - bearerAuth: [inventory:admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateShipment'
+      responses:
+        '201':
+          description: 'Open shipment with the requests'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shipment'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '400':
+          description: 'Validation failed or the request cannot ship'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Changed in the meantime or not open'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/shipments/summary:
+    get:
+      summary: 'Shipment counts'
+      operationId: getShipmentsSummary
+      security:
+        - bearerAuth: [inventory:admin]
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShipmentsSummary'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/shipments/for-request/{requestId}:
+    get:
+      summary: 'Open shipments a request may join'
+      operationId: listShipmentsForRequest
+      security:
+        - bearerAuth: [inventory:admin]
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: 'Open shipments of the same customer and destination'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Shipment'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '400':
+          description: 'Validation failed or the request cannot ship'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/shipments/{id}:
+    get:
+      summary: 'Get shipment'
+      operationId: getAdminShipment
+      security:
+        - bearerAuth: [inventory:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shipment'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      summary: 'Update carrier and tracking'
+      operationId: updateShipment
+      security:
+        - bearerAuth: [inventory:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShipmentCarrierData'
+      responses:
+        '201':
+          description: 'Updated (open shipments only)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shipment'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '400':
+          description: 'Validation failed or the request cannot ship'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Changed in the meantime or not open'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: 'Delete open shipment'
+      operationId: deleteShipment
+      security:
+        - bearerAuth: [inventory:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: 'Deleted; its requests can ship again'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Changed in the meantime or not open'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/shipments/{id}/candidates:
+    get:
+      summary: 'Requests that may join the shipment'
+      operationId: listShipmentCandidates
+      security:
+        - bearerAuth: [inventory:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: 'Accepted, unshipped requests of the same customer and destination'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/InventoryWithdrawalRequest'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/shipments/{id}/requests:
+    post:
+      summary: 'Add requests'
+      operationId: addShipmentRequests
+      security:
+        - bearerAuth: [inventory:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddShipmentRequests'
+      responses:
+        '201':
+          description: 'Requests added'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shipment'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '400':
+          description: 'Validation failed or the request cannot ship'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Changed in the meantime or not open'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/shipments/{id}/requests/{requestId}/remove:
+    post:
+      summary: 'Remove request'
+      operationId: removeShipmentRequest
+      security:
+        - bearerAuth: [inventory:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: requestId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '201':
+          description: 'Request removed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shipment'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '400':
+          description: 'Validation failed or the request cannot ship'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Changed in the meantime or not open'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/shipments/{id}/ship:
+    post:
+      summary: 'Mark shipped'
+      operationId: shipShipment
+      security:
+        - bearerAuth: [inventory:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShipmentCarrierData'
+      responses:
+        '201':
+          description: 'Shipped (locked; e-mail and webhook sent)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shipment'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '400':
+          description: 'Validation failed or the request cannot ship'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Changed in the meantime or not open'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/shipments/{id}/deliver:
+    post:
+      summary: 'Mark delivered'
+      operationId: deliverShipment
+      security:
+        - bearerAuth: [inventory:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '201':
+          description: 'Delivered'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shipment'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Changed in the meantime or not open'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/article-orders:
+    get:
+      summary: 'List article orders'
+      operationId: listAdminArticleOrders
+      security:
+        - bearerAuth: [orders:admin]
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100 }
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0 }
+        - name: search
+          in: query
+          required: false
+          schema: { type: string, maxLength: 200 }
+        - name: status
+          in: query
+          required: false
+          schema:
+            {
+              type: string,
+              enum:
+                [
+                  pending_confirmation,
+                  backordered,
+                  confirmed,
+                  shipped,
+                  partially_rejected,
+                  declined,
+                  cancelled,
+                ],
+            }
+      responses:
+        '200':
+          description: 'Page of article orders of the tenant'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleOrdersPage'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/article-orders/summary:
+    get:
+      summary: 'Summary of article orders'
+      operationId: getAdminArticleOrdersSummary
+      security:
+        - bearerAuth: [orders:admin]
+      responses:
+        '200':
+          description: 'Counters'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleOrdersSummary'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/article-orders/{id}:
+    get:
+      summary: 'Get article order'
+      operationId: getAdminArticleOrder
+      security:
+        - bearerAuth: [orders:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: 'Article order'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleOrder'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/article-orders/{id}/confirm:
+    post:
+      summary: 'Confirm article order'
+      operationId: confirmArticleOrder
+      security:
+        - bearerAuth: [orders:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecideOrder'
+      responses:
+        '201':
+          description: 'Confirmed: invoice issued, withdrawal requests raised'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleOrder'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not waiting for confirmation'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/backorders:
+    get:
+      summary: 'List open backorders of all customers'
+      description: 'Plan backorders (pending, retrying, fulfilling, failed) and backordered article orders, oldest first'
+      operationId: listAdminBackorders
+      security:
+        - bearerAuth: [subscriptions:admin, orders:admin]
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100 }
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0 }
+        - name: kind
+          in: query
+          required: false
+          schema: { type: string, enum: [plan, article] }
+        - name: status
+          in: query
+          required: false
+          schema:
+            {
+              type: string,
+              enum: [pending, retrying, fulfilling, failed, backordered],
+            }
+        - name: search
+          in: query
+          required: false
+          schema: { type: string, maxLength: 200 }
+      responses:
+        '200':
+          description: 'Page of open backorders'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminBackordersPage'
+        '400':
+          description: 'Invalid query'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/backorders/summary:
+    get:
+      summary: 'Open backorder counts'
+      operationId: getAdminBackordersSummary
+      security:
+        - bearerAuth: [subscriptions:admin, orders:admin]
+      responses:
+        '200':
+          description: 'Counts per kind and status'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminBackordersSummary'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/article-orders/{id}/retry:
+    post:
+      summary: 'Retry backordered article order now'
+      description: 'Checks the stock now instead of waiting for the backorder job; a still short order stays backordered'
+      operationId: retryArticleOrderBackorder
+      security:
+        - bearerAuth: [orders:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '201':
+          description: 'The order after the attempt'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleOrder'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The order is not backordered'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/article-orders/{id}/close:
+    post:
+      summary: 'Close article order without shipment'
+      description: 'Goods left without a shipment (picked up, handed over): every line withdrawn, none in an open shipment; the order becomes shipped'
+      operationId: closeArticleOrder
+      security:
+        - bearerAuth: [orders:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecideOrder'
+      responses:
+        '201':
+          description: 'Closed (status shipped)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleOrder'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not confirmed, articles not withdrawn yet or in an open shipment'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/article-orders/{id}/decline:
+    post:
+      summary: 'Decline article order'
+      operationId: declineArticleOrder
+      security:
+        - bearerAuth: [orders:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecideOrder'
+      responses:
+        '201':
+          description: 'Declined (reservation released)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleOrder'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not waiting for confirmation or stock'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{id}/confirm:
+    post:
+      summary: 'Confirm plan order'
+      operationId: confirmSubscription
+      security:
+        - bearerAuth: [subscriptions:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '201':
+          description: 'Subscription active: schedule started, advance charge recorded, provisioning queued, one-time / lending requests raised'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSubscriptionListItem'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not waiting for confirmation'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{id}/decline:
+    post:
+      summary: 'Decline plan order'
+      operationId: declineSubscription
+      security:
+        - bearerAuth: [subscriptions:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecideOrder'
+      responses:
+        '201':
+          description: 'Subscription canceled (nothing was provisioned or billed)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSubscriptionListItem'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not waiting for confirmation'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/inventory/articles/{articleId}/images:
+    get:
+      summary: 'List shop pictures'
+      operationId: listInventoryArticleImages
+      security:
+        - bearerAuth: [inventory:admin]
+      parameters:
+        - name: articleId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: 'Pictures (position order; the first is the cover)'
+          content:
+            application/json:
+              schema:
+                {
+                  type: array,
+                  items: { $ref: '#/components/schemas/InventoryArticleImage' },
+                }
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      summary: 'Upload shop picture'
+      operationId: uploadInventoryArticleImage
+      security:
+        - bearerAuth: [inventory:admin]
+      parameters:
+        - name: articleId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  {
+                    type: string,
+                    format: binary,
+                    description: 'JPEG, PNG or WebP, at most 5 MB (detected from the content)',
+                  }
+                altText: { type: string, maxLength: 255 }
+      responses:
+        '201':
+          description: 'Uploaded'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryArticleImage'
+        '400':
+          description: 'No file or more than 12 pictures'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: 'Picture too large'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '415':
+          description: 'Unsupported picture type'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/inventory/articles/{articleId}/images/{imageId}:
+    patch:
+      summary: 'Update shop picture'
+      operationId: updateInventoryArticleImage
+      security:
+        - bearerAuth: [inventory:admin]
+      parameters:
+        - name: articleId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: imageId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                altText: { type: string, maxLength: 255, nullable: true }
+                position: { type: integer, minimum: 0 }
+      responses:
+        '200':
+          description: 'All pictures of the article in their new order'
+          content:
+            application/json:
+              schema:
+                {
+                  type: array,
+                  items: { $ref: '#/components/schemas/InventoryArticleImage' },
+                }
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: 'Delete shop picture'
+      operationId: deleteInventoryArticleImage
+      security:
+        - bearerAuth: [inventory:admin]
+      parameters:
+        - name: articleId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: imageId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: 'Removed from the article (the signed file stays archived)'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/inventory/articles/{articleId}/images/{imageId}/content:
+    get:
+      summary: 'Get shop picture content'
+      operationId: getInventoryArticleImageContent
+      security:
+        - bearerAuth: [inventory:admin]
+      parameters:
+        - name: articleId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: imageId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: 'Picture (attachment, detected type, nosniff)'
+          content:
+            image/*:
+              schema: { type: string, format: binary }
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 components:
   securitySchemes:
     bearerAuth:
@@ -18399,7 +20196,7 @@ components:
           description: Display name of the service type (no config schema); empty when serviceTypeId is null
         billingIntervalType:
           type: string
-          enum: [hour, day, month, year]
+          enum: [hour, day, month, year, once]
         billingIntervalValue:
           type: integer
           minimum: 1
@@ -18461,13 +20258,34 @@ components:
           type: array
           nullable: true
           maxItems: 50
-          description: Articles withdrawn per billing period; each issued period invoice raises withdrawal requests (null / empty clears).
+          description: Articles handed out with the plan (per period, once or lent; null / empty clears). Open requests reserve stock; plans whose articles would fall below their minimum stock cannot be ordered.
           items:
             type: object
             required: [articleId, quantity]
             properties:
               articleId: { type: string, format: uuid }
               quantity: { type: number, exclusiveMinimum: 0 }
+              mode:
+                {
+                  type: string,
+                  enum: [per_period, once, lending],
+                  default: per_period,
+                  description: 'per_period: one withdrawal request per issued period invoice; once: one withdrawal request when the subscription becomes active; lending: one lending request when it becomes active',
+                }
+        orderHandling:
+          {
+            type: string,
+            enum: [instant, confirmation],
+            description: 'confirmation: customer orders wait in pending_confirmation until an administrator confirms them',
+          }
+        baseCurrency:
+          {
+            type: string,
+            minLength: 3,
+            maxLength: 3,
+            default: EUR,
+            description: 'Currency of basePrice / marginFixed. Not EUR: the EUR prices are derived at the ECB rate of the save day and customers billing in this currency pay the entered price (managed explicit price); not allowed for provider-priced plans',
+          }
         serviceTypeId:
           type: string
           format: uuid
@@ -18481,7 +20299,7 @@ components:
           type: string
         billingIntervalType:
           type: string
-          enum: [hour, day, month, year]
+          enum: [hour, day, month, year, once]
         billingIntervalValue:
           type: integer
           minimum: 1
@@ -18574,16 +20392,38 @@ components:
           type: array
           nullable: true
           maxItems: 50
-          description: Articles withdrawn per billing period; each issued period invoice raises withdrawal requests (null / empty clears).
+          description: Articles handed out with the plan (per period, once or lent; null / empty clears). Open requests reserve stock; plans whose articles would fall below their minimum stock cannot be ordered.
           items:
             type: object
             required: [articleId, quantity]
             properties:
               articleId: { type: string, format: uuid }
               quantity: { type: number, exclusiveMinimum: 0 }
+              mode:
+                {
+                  type: string,
+                  enum: [per_period, once, lending],
+                  default: per_period,
+                  description: 'per_period: one withdrawal request per issued period invoice; once: one withdrawal request when the subscription becomes active; lending: one lending request when it becomes active',
+                }
+        orderHandling:
+          {
+            type: string,
+            enum: [instant, confirmation],
+            description: 'confirmation: customer orders wait in pending_confirmation until an administrator confirms them',
+          }
+        baseCurrency:
+          {
+            type: string,
+            minLength: 3,
+            maxLength: 3,
+            default: EUR,
+            description: 'Currency of basePrice / marginFixed. Not EUR: the EUR prices are derived at the ECB rate of the save day and customers billing in this currency pay the entered price (managed explicit price); not allowed for provider-priced plans',
+          }
         name: { type: string }
         description: { type: string }
-        billingIntervalType: { type: string, enum: [hour, day, month, year] }
+        billingIntervalType:
+          { type: string, enum: [hour, day, month, year, once] }
         billingIntervalValue: { type: integer, minimum: 1 }
         billingDayOfMonth: { type: integer, minimum: 1, maximum: 31 }
         cancelAtPeriodEnd: { type: boolean }
@@ -18661,13 +20501,45 @@ components:
           type: array
           nullable: true
           maxItems: 50
-          description: Admins only. Articles withdrawn per billing period; each issued period invoice raises withdrawal requests.
+          description: Admins only. Articles handed out with the plan (per period, once or lent).
           items:
             type: object
             required: [articleId, quantity]
             properties:
               articleId: { type: string, format: uuid }
               quantity: { type: number, exclusiveMinimum: 0 }
+              mode:
+                {
+                  type: string,
+                  enum: [per_period, once, lending],
+                  default: per_period,
+                  description: 'per_period: one withdrawal request per issued period invoice; once: one withdrawal request when the subscription becomes active; lending: one lending request when it becomes active',
+                }
+        orderHandling:
+          {
+            type: string,
+            enum: [instant, confirmation],
+            description: 'confirmation: customer orders wait in pending_confirmation until an administrator confirms them',
+          }
+        baseCurrency:
+          { type: string, description: Currency the plan is priced in }
+        baseCurrencyBasePrice:
+          {
+            type: string,
+            nullable: true,
+            description: 'Admins only: base price as entered in baseCurrency (null for EUR plans)',
+          }
+        baseCurrencyMarginFixed:
+          {
+            type: string,
+            nullable: true,
+            description: 'Admins only: fixed margin as entered in baseCurrency',
+          }
+        requiresDeliveryAddress:
+          {
+            type: boolean,
+            description: The plan ships goods; ordering needs a default delivery address,
+          }
         id: { type: string, format: uuid }
         serviceTypeId:
           type: string
@@ -18676,7 +20548,8 @@ components:
           description: Service type UUID, or null when the plan has no service type / no deployment
         name: { type: string }
         description: { type: string, nullable: true }
-        billingIntervalType: { type: string, enum: [hour, day, month, year] }
+        billingIntervalType:
+          { type: string, enum: [hour, day, month, year, once] }
         billingIntervalValue: { type: integer }
         billingDayOfMonth: { type: integer, nullable: true }
         cancelAtPeriodEnd: { type: boolean }
@@ -18937,9 +20810,20 @@ components:
             type: object
             additionalProperties: { type: string }
         preferredAlternatives: { type: object }
-        autoBackorder: { type: boolean }
+        autoBackorder:
+          {
+            type: boolean,
+            description: 'Backorder instead of failing when the plan is unavailable; ignored for plans without a service type',
+          }
         promotionCode: { type: string }
         promotionBenefitStartsAt: { type: string, format: date-time }
+        deliveryAddressId:
+          {
+            type: string,
+            format: uuid,
+            nullable: true,
+            description: 'Plans that ship goods: saved delivery address of the customer (default: the default delivery address; 400 without one)',
+          }
     SubscriptionResponse:
       type: object
       properties:
@@ -18960,6 +20844,7 @@ components:
                 pending_instant_cancel,
                 pending_config_change,
                 canceled,
+                pending_confirmation,
               ],
           }
         currentPeriodStart: { type: string, format: date-time, nullable: true }
@@ -18971,6 +20856,12 @@ components:
         withdrawnAt: { type: string, format: date-time, nullable: true }
         instantRemoval: { type: boolean }
         instantCanceledAt: { type: string, format: date-time, nullable: true }
+        deliveryAddress:
+          allOf: [{ $ref: '#/components/schemas/DeliveryAddressSnapshot' }]
+          nullable: true
+          description: Where the plan's articles ship to (plans that ship goods)
+        confirmationDecidedAt:
+          { type: string, format: date-time, nullable: true }
         withdrawalEligibility:
           $ref: '#/components/schemas/WithdrawalEligibility'
         withdrawalResult:
@@ -19700,6 +21591,14 @@ components:
           type: array
           items: { type: string }
         basePrice: { type: string, nullable: true }
+        baseCurrency:
+          { type: string, description: Currency the addon is priced in }
+        baseCurrencyBasePrice:
+          {
+            type: string,
+            nullable: true,
+            description: 'Admins: base price as entered in baseCurrency (null for EUR addons)',
+          }
         priceIntervalType:
           { type: string, enum: [hour, day, month, year], nullable: true }
         priceIntervalValue: { type: integer, nullable: true }
@@ -19790,6 +21689,14 @@ components:
           type: array
           items: { type: string }
         basePrice: { type: string }
+        baseCurrency:
+          {
+            type: string,
+            minLength: 3,
+            maxLength: 3,
+            default: EUR,
+            description: 'Currency of basePrice. Not EUR: the EUR basePrice is derived at the ECB rate of the save day and the entered price is kept as explicit price of that currency',
+          }
         priceIntervalType: { type: string, enum: [hour, day, month, year] }
         priceIntervalValue: { type: integer, minimum: 1 }
         isActive: { type: boolean }
@@ -19813,6 +21720,14 @@ components:
           type: array
           items: { type: string }
         basePrice: { type: string, nullable: true }
+        baseCurrency:
+          {
+            type: string,
+            minLength: 3,
+            maxLength: 3,
+            default: EUR,
+            description: 'Currency of basePrice. Not EUR: the EUR basePrice is derived at the ECB rate of the save day and the entered price is kept as explicit price of that currency',
+          }
         priceIntervalType:
           { type: string, enum: [hour, day, month, year], nullable: true }
         priceIntervalValue: { type: integer, nullable: true }
@@ -24244,6 +26159,9 @@ components:
         - subscription.created
         - subscription.updated
         - subscription.cancel_scheduled
+        - subscription.confirmation_pending
+        - subscription.confirmed
+        - subscription.declined
         - subscription.canceled
         - subscription.resumed
         - subscription.period_charged
@@ -24344,6 +26262,15 @@ components:
         - withdrawal_request.created
         - withdrawal_request.accepted
         - withdrawal_request.rejected
+        - withdrawal_request.cancelled
+        - article_order.created
+        - article_order.confirmed
+        - article_order.declined
+        - article_order.cancelled
+        - article_order.backordered
+        - article_order.shipped
+        - shipment.shipped
+        - shipment.delivered
         - inventory_lending.created
         - inventory_lending.returned
         - cost_center.created
@@ -24799,6 +26726,62 @@ components:
             type: boolean,
             description: 'Every unit carries a serial number. Switchable only while the article has no stock and no open lendings (409 otherwise).',
           }
+        minimumStock:
+          {
+            type: number,
+            minimum: 0,
+            nullable: true,
+            description: 'Stop-selling level: shop articles and plans with this article are orderable while on hand - reserved - requested >= minimumStock (null = 0)',
+          }
+        allowBackorders:
+          {
+            type: boolean,
+            description: Short orders become backorders instead of being rejected,
+          }
+        shopEnabled:
+          {
+            type: boolean,
+            description: Customers can buy the article in the shop (requires salesPriceNet),
+          }
+        shopTitle: { type: string, maxLength: 255, nullable: true }
+        shopDescription:
+          {
+            type: string,
+            maxLength: 20000,
+            nullable: true,
+            description: Plain text; blank lines separate paragraphs,
+          }
+        shopHighlights:
+          type: array
+          maxItems: 12
+          items:
+            type: object
+            required: [icon, text]
+            properties:
+              icon: { type: string, pattern: '^[a-z0-9-]{1,64}$' }
+              text: { type: string, maxLength: 200 }
+        shopSpecifications:
+          type: array
+          maxItems: 40
+          items:
+            type: object
+            required: [label, value]
+            properties:
+              label: { type: string, maxLength: 100 }
+              value: { type: string, maxLength: 500 }
+        shopMaxQuantityPerOrder:
+          { type: number, exclusiveMinimum: 0, nullable: true }
+        orderHandling: { type: string, enum: [instant, confirmation] }
+        prices:
+          type: array
+          maxItems: 50
+          description: Explicit sales prices in other currencies (EUR included, never the article's own currency; replaces all when sent). Other currencies are converted from the sales price at the ECB rate.
+          items:
+            type: object
+            required: [currency, amount]
+            properties:
+              currency: { type: string, minLength: 3, maxLength: 3 }
+              amount: { type: number, minimum: 0 }
         placements:
           type: array
           maxItems: 50
@@ -24841,8 +26824,27 @@ components:
                 description: Quantity of pending withdrawal requests,
               }
             lowStock: { type: boolean }
+            reservedQuantity:
+              {
+                type: number,
+                description: Reserved by pending withdrawal / lending requests and orders that wait for confirmation,
+              }
+            availableQuantity:
+              { type: number, description: On hand minus reserved }
+            imageCount: { type: integer }
             createdAt: { type: string, format: date-time }
             updatedAt: { type: string, format: date-time }
+    InventoryArticleImage:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        articleId: { type: string, format: uuid }
+        fileName: { type: string }
+        contentType: { type: string, enum: [image/png, image/jpeg, image/webp] }
+        byteSize: { type: integer }
+        altText: { type: string, nullable: true }
+        position: { type: integer, description: 0 = cover picture }
+        createdAt: { type: string, format: date-time }
     InventoryPlacementInput:
       type: object
       required: [articleId, compartmentId]
@@ -24958,6 +26960,14 @@ components:
       type: object
       required: [allocations]
       properties:
+        dueDate:
+          {
+            type: string,
+            format: date,
+            nullable: true,
+            description: Lending requests only (400 otherwise); agreed return date,
+            not in the past,
+          }
         allocations:
           type: array
           minItems: 1
@@ -24983,8 +26993,20 @@ components:
       type: object
       properties:
         id: { type: string, format: uuid }
-        status: { type: string, enum: [pending, accepted, rejected] }
-        sourceType: { type: string, enum: [offer, invoice, subscription] }
+        status:
+          {
+            type: string,
+            enum: [pending, accepted, rejected, cancelled],
+            description: 'cancelled: the subscription / order ended before a decision (reservation released)',
+          }
+        kind:
+          {
+            type: string,
+            enum: [withdrawal, lending],
+            description: 'lending: accepting opens a lending to the customer instead of a withdrawal',
+          }
+        sourceType:
+          { type: string, enum: [offer, invoice, subscription, order] }
         sourceLabel: { type: string, example: 'INV-2026-00012, pos. 2' }
         quantity: { type: number }
         article: { type: object, additionalProperties: true }
@@ -24994,10 +27016,190 @@ components:
         offerId: { type: string, format: uuid, nullable: true }
         invoiceId: { type: string, format: uuid, nullable: true }
         subscriptionId: { type: string, format: uuid, nullable: true }
+        articleOrderId: { type: string, format: uuid, nullable: true }
+        deliveryAddress:
+          allOf: [{ $ref: '#/components/schemas/DeliveryAddressSnapshot' }]
+          nullable: true
+        lendingId:
+          {
+            type: string,
+            format: uuid,
+            nullable: true,
+            description: Lending opened by an accepted lending request,
+          }
+        shipmentId: { type: string, format: uuid, nullable: true }
+        shipmentNumber: { type: string, nullable: true }
+        shipmentStatus:
+          { type: string, nullable: true, enum: [open, shipped, delivered] }
         decidedAt: { type: string, format: date-time, nullable: true }
         decisionNote: { type: string, nullable: true }
         movementIds: { type: array, items: { type: string, format: uuid } }
         createdAt: { type: string, format: date-time }
+    ShipmentCarrierData:
+      type: object
+      description: 'Omitted fields stay as they are; null clears a field'
+      properties:
+        carrier:
+          {
+            type: string,
+            nullable: true,
+            enum: [dhl, dpd, gls, ups, hermes, fedex, deutsche_post, other],
+          }
+        carrierName:
+          {
+            type: string,
+            nullable: true,
+            maxLength: 120,
+            description: 'Name of the delivery service (carrier other)',
+          }
+        trackingNumber:
+          {
+            type: string,
+            nullable: true,
+            maxLength: 120,
+            pattern: '^[A-Za-z0-9][A-Za-z0-9 _-]*$',
+          }
+        trackingUrl:
+          {
+            type: string,
+            nullable: true,
+            maxLength: 500,
+            description: 'https tracking link (carrier other only)',
+          }
+        note: { type: string, nullable: true, maxLength: 2000 }
+    CreateShipment:
+      allOf:
+        - $ref: '#/components/schemas/ShipmentCarrierData'
+        - type: object
+          required: [requestIds]
+          properties:
+            requestIds:
+              {
+                type: array,
+                minItems: 1,
+                maxItems: 100,
+                items: { type: string, format: uuid },
+              }
+    AddShipmentRequests:
+      type: object
+      required: [requestIds]
+      properties:
+        requestIds:
+          {
+            type: array,
+            minItems: 1,
+            maxItems: 100,
+            items: { type: string, format: uuid },
+          }
+    ShipmentItem:
+      type: object
+      properties:
+        requestId: { type: string, format: uuid }
+        articleId: { type: string, format: uuid }
+        articleNumber: { type: string }
+        name: { type: string }
+        unit: { type: string }
+        quantity: { type: number }
+        kind: { type: string, enum: [withdrawal, lending] }
+        sourceLabel: { type: string, example: 'ORD-2026-00012, pos. 1' }
+        articleOrderId: { type: string, format: uuid, nullable: true }
+        subscriptionId: { type: string, format: uuid, nullable: true }
+    Shipment:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        shipmentNumber: { type: string, example: 'SHP-2026-00001' }
+        status: { type: string, enum: [open, shipped, delivered] }
+        userId: { type: string, format: uuid }
+        customerEmail:
+          { type: string, nullable: true, description: 'Administrators only' }
+        deliveryAddress:
+          $ref: '#/components/schemas/DeliveryAddressSnapshot'
+        carrier:
+          {
+            type: string,
+            nullable: true,
+            enum: [dhl, dpd, gls, ups, hermes, fedex, deutsche_post, other],
+          }
+        carrierName: { type: string, nullable: true }
+        carrierLabel:
+          {
+            type: string,
+            nullable: true,
+            description: 'Display name of the delivery service',
+          }
+        trackingNumber: { type: string, nullable: true }
+        trackingUrl:
+          {
+            type: string,
+            nullable: true,
+            description: 'Tracking page (computed for known carriers)',
+          }
+        note:
+          {
+            type: string,
+            nullable: true,
+            description: 'Internal note, administrators only',
+          }
+        shippedAt: { type: string, format: date-time, nullable: true }
+        deliveredAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        items:
+          { type: array, items: { $ref: '#/components/schemas/ShipmentItem' } }
+    ShipmentsPage:
+      type: object
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Shipment' } }
+        total: { type: integer }
+    ShipmentsSummary:
+      type: object
+      properties:
+        open: { type: integer }
+        shipped: { type: integer }
+        delivered: { type: integer }
+    AdminBackorderRow:
+      type: object
+      properties:
+        kind: { type: string, enum: [plan, article] }
+        id:
+          {
+            type: string,
+            format: uuid,
+            description: 'Backorder id (plan) or article order id (article)',
+          }
+        number:
+          { type: string, nullable: true, description: 'Article order number' }
+        userId: { type: string, format: uuid }
+        customerEmail: { type: string, nullable: true }
+        customerName: { type: string, nullable: true }
+        title: { type: string, description: 'Plan name or first article' }
+        itemCount: { type: integer }
+        status:
+          {
+            type: string,
+            enum: [pending, retrying, fulfilling, failed, backordered],
+          }
+        reason: { type: string, nullable: true }
+        planId: { type: string, format: uuid, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    AdminBackordersPage:
+      type: object
+      properties:
+        items:
+          {
+            type: array,
+            items: { $ref: '#/components/schemas/AdminBackorderRow' },
+          }
+        total: { type: integer }
+    AdminBackordersSummary:
+      type: object
+      properties:
+        planWaiting: { type: integer }
+        planRetrying: { type: integer }
+        planFailed: { type: integer }
+        articleBackordered: { type: integer }
     PaginatedInventorySerialUnits:
       type: object
       properties:
@@ -28763,3 +30965,266 @@ components:
         attribution: { type: string }
         maxZoom: { type: integer }
         geocodingEnabled: { type: boolean }
+    DeliveryAddressSnapshot:
+      type: object
+      required: [recipientName, addressLine1, postalCode, city, country]
+      properties:
+        recipientName: { type: string, maxLength: 255 }
+        company: { type: string, maxLength: 255, nullable: true }
+        addressLine1: { type: string, maxLength: 255 }
+        addressLine2: { type: string, maxLength: 255, nullable: true }
+        postalCode: { type: string, maxLength: 30 }
+        city: { type: string, maxLength: 255 }
+        state: { type: string, maxLength: 255, nullable: true }
+        country:
+          {
+            type: string,
+            minLength: 2,
+            maxLength: 2,
+            description: ISO 3166-1 alpha-2,
+          }
+        phone: { type: string, maxLength: 50, nullable: true }
+    DeliveryAddressInput:
+      allOf:
+        - $ref: '#/components/schemas/DeliveryAddressSnapshot'
+        - type: object
+          properties:
+            label: { type: string, maxLength: 100, nullable: true }
+            isDefault:
+              {
+                type: boolean,
+                description: Make this the default (the first saved address always becomes the default),
+              }
+    DeliveryAddress:
+      allOf:
+        - $ref: '#/components/schemas/DeliveryAddressSnapshot'
+        - type: object
+          properties:
+            id: { type: string, format: uuid }
+            label: { type: string, nullable: true }
+            isDefault: { type: boolean }
+            createdAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+    DeliveryAddressesResponse:
+      type: object
+      properties:
+        items:
+          {
+            type: array,
+            items: { $ref: '#/components/schemas/DeliveryAddress' },
+          }
+        isComplete:
+          {
+            type: boolean,
+            description: A default delivery address exists (required to order articles and plans that ship goods),
+          }
+    ShopArticle:
+      type: object
+      description: Customer view of an article; never exposes stock quantities, purchase prices or supplier data.
+      properties:
+        id: { type: string, format: uuid }
+        articleNumber: { type: string }
+        title: { type: string }
+        description: { type: string, nullable: true }
+        unit: { type: string }
+        ean: { type: string, nullable: true }
+        manufacturer: { type: string, nullable: true }
+        manufacturerPartNumber: { type: string, nullable: true }
+        weightKg: { type: number, nullable: true }
+        lengthCm: { type: number, nullable: true }
+        widthCm: { type: number, nullable: true }
+        heightCm: { type: number, nullable: true }
+        highlights:
+          type: array
+          items:
+            type: object
+            properties: { icon: { type: string }, text: { type: string } }
+        specifications:
+          type: array
+          items:
+            type: object
+            properties: { label: { type: string }, value: { type: string } }
+        images:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              altText: { type: string, nullable: true }
+              contentType: { type: string }
+        priceNet:
+          {
+            type: number,
+            nullable: true,
+            description: "In the caller's billing currency (explicit price, else converted from the article currency at the ECB rate); null for plan articles not sold separately or without an exchange rate",
+          }
+        currency: { type: string, description: "The caller's billing currency" }
+        taxCategory: { type: string, enum: [standard, reduced] }
+        maxQuantityPerOrder: { type: number, nullable: true }
+        orderHandling: { type: string, enum: [instant, confirmation] }
+        stockStatus: { type: string, enum: [in_stock, backorder, out_of_stock] }
+        shopEnabled: { type: boolean }
+    ShopArticlesPage:
+      type: object
+      properties:
+        items:
+          { type: array, items: { $ref: '#/components/schemas/ShopArticle' } }
+        total: { type: integer }
+    ShopPlanArticles:
+      type: object
+      properties:
+        planId: { type: string, format: uuid }
+        requiresDeliveryAddress: { type: boolean }
+        stockStatus: { type: string, enum: [in_stock, backorder, out_of_stock] }
+        orderHandling: { type: string, enum: [instant, confirmation] }
+        articles:
+          type: array
+          items:
+            type: object
+            properties:
+              mode: { type: string, enum: [per_period, once, lending] }
+              quantity: { type: number }
+              article: { $ref: '#/components/schemas/ShopArticle' }
+    CreateArticleOrder:
+      type: object
+      required: [lines]
+      properties:
+        lines:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            type: object
+            required: [articleId, quantity]
+            properties:
+              articleId: { type: string, format: uuid }
+              quantity:
+                {
+                  type: number,
+                  exclusiveMinimum: 0,
+                  maximum: 10000,
+                  description: Whole numbers for countable units; at most the article's maxQuantityPerOrder,
+                }
+        deliveryAddressId:
+          {
+            type: string,
+            format: uuid,
+            nullable: true,
+            description: 'Saved delivery address (default: the default delivery address)',
+          }
+        autoBackorder:
+          {
+            type: boolean,
+            description: Short articles become a backorder instead of 409 (every short article must allow backorders),
+          }
+        customerNote: { type: string, maxLength: 2000, nullable: true }
+    DecideOrder:
+      type: object
+      properties:
+        note: { type: string, maxLength: 2000, nullable: true }
+    ArticleOrderLine:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        position: { type: integer }
+        articleId: { type: string, format: uuid }
+        articleNumber: { type: string }
+        name: { type: string }
+        unit: { type: string }
+        quantity: { type: number }
+        unitPriceNet: { type: number }
+        lineNet: { type: number }
+        taxCategory: { type: string, enum: [standard, reduced] }
+        withdrawalRequestId: { type: string, format: uuid, nullable: true }
+        fulfillmentStatus:
+          {
+            type: string,
+            nullable: true,
+            enum: [pending, accepted, shipped, rejected, cancelled, null],
+            description: 'accepted: withdrawn, not shipped yet; shipped: in a dispatched shipment',
+          }
+    ArticleOrder:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        orderNumber: { type: string, example: ORD-2026-00001 }
+        userId: { type: string, format: uuid }
+        customerEmail:
+          { type: string, nullable: true, description: Admin endpoints only }
+        status:
+          type: string
+          enum:
+            [
+              pending_confirmation,
+              backordered,
+              confirmed,
+              shipped,
+              partially_rejected,
+              declined,
+              cancelled,
+            ]
+        deliveryAddress:
+          { $ref: '#/components/schemas/DeliveryAddressSnapshot' }
+        currency: { type: string }
+        totalNet: { type: number }
+        customerNote: { type: string, nullable: true }
+        invoiceId: { type: string, format: uuid, nullable: true }
+        confirmedAt: { type: string, format: date-time, nullable: true }
+        decisionNote: { type: string, nullable: true }
+        backorderReason: { type: string, nullable: true }
+        closedAt: { type: string, format: date-time, nullable: true }
+        lines:
+          {
+            type: array,
+            items: { $ref: '#/components/schemas/ArticleOrderLine' },
+          }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    ArticleOrdersPage:
+      type: object
+      properties:
+        items:
+          { type: array, items: { $ref: '#/components/schemas/ArticleOrder' } }
+        total: { type: integer }
+    ArticleOrdersSummary:
+      type: object
+      properties:
+        total: { type: integer }
+        open:
+          {
+            type: integer,
+            description: Pending confirmation,
+            backordered or confirmed,
+          }
+        pendingConfirmation: { type: integer }
+        backordered: { type: integer }
+    ArticleOrderPreview:
+      type: object
+      properties:
+        currency: { type: string }
+        lines:
+          type: array
+          items:
+            type: object
+            properties:
+              articleId: { type: string, format: uuid }
+              name: { type: string }
+              quantity: { type: number }
+              unitPriceNet: { type: number }
+              lineNet: { type: number }
+              taxRate: { type: number }
+              stockStatus:
+                type: string
+                enum: [in_stock, backorder, out_of_stock]
+                description: 'Stock status for the requested quantity; backorder means the order needs autoBackorder'
+        subtotalNet: { type: number }
+        taxTotal: { type: number }
+        totalGross: { type: number }
+        taxBreakdown:
+          type: array
+          items:
+            type: object
+            properties:
+              taxRate: { type: number }
+              taxAmount: { type: number }
+        taxNote: { type: string, nullable: true }

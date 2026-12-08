@@ -51,7 +51,10 @@ The bulb and the sidebar are shown to admins and managers in both console modes 
 | Subscriptions   | `decabill.subscriptions.config_change_failed` | The latest configuration change of a live subscription failed                                                     | all    |
 | Subscriptions   | `decabill.subscriptions.backorder_failed`     | Backorders that could not be fulfilled                                                                            | all    |
 | Subscriptions   | `decabill.subscriptions.services_suspended`   | Suspended services (by an admin or by dunning) of subscriptions that are not canceled (info)                      | all    |
+| Subscriptions   | `decabill.subscriptions.confirmation_pending` | Plan orders that wait for an admin's confirmation (plans with confirmation handling)                              | all    |
+| Inventory       | `decabill.orders.confirmation_pending`        | Shop article orders that wait for an admin's confirmation                                                         | all    |
 | Inventory       | `decabill.inventory.withdrawal_pending`       | Withdrawal requests waiting for a decision                                                                        | all    |
+| Inventory       | `decabill.inventory.awaiting_shipment`        | Withdrawn articles with a delivery address not in a dispatched shipment yet                                       | all    |
 | Inventory       | `decabill.inventory.lending_overdue`          | Open lendings past their due date                                                                                 | all    |
 | Inventory       | `decabill.inventory.low_stock`                | Active articles at or below their reorder point                                                                   | all    |
 | Cost accounting | `decabill.cost_centers.no_default`            | Cost centers exist but none is the default, so bookings without an assignment stay unassigned                     | all    |

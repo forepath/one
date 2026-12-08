@@ -69,6 +69,8 @@ Optional `basePrice` (non-negative) with `priceIntervalType` / `priceIntervalVal
 
 `basePrice` is the EUR price. Other currencies use an explicit base price (`prices: [{ currency, amount }]` on create / update; replaces all when sent) or are derived from `basePrice` at the ECB rate of the day. Admin responses carry `prices` and `currencyPrices` (effective price per relevant currency, `amount: null` without a rate); addon meter overrides take their own `prices`. Deleting an addon removes its explicit prices. See [Service types and plans](./service-types-and-plans.md#prices-in-other-currencies).
 
+Like plans, an addon can be priced in a **base currency** other than EUR (`baseCurrency`): `basePrice` is then entered in that currency (`baseCurrencyBasePrice` in admin responses), the EUR `basePrice` is derived at the ECB rate of the save day and the entered price is kept as the explicit price of the base currency.
+
 ## Plan linkage
 
 Stored in `providerConfigDefaults`:

@@ -13,6 +13,8 @@ export const FileStorageScope = {
   projectTicketAttachments: 'projectTicketAttachments',
   agenstraAttachments: 'agenstraAttachments',
   inventoryDocuments: 'inventoryDocuments',
+  /** Shop pictures of inventory articles (customer-visible once the article is in the shop). */
+  inventoryImages: 'inventoryImages',
   accountingImports: 'accountingImports',
   accountingReceipts: 'accountingReceipts',
   /** Accounting exports produced through the spooler (journal / trial balance CSV, GDPdU, FEC, SAF-T, XAF, VAT returns). */
@@ -40,6 +42,7 @@ export const FILE_STORAGE_SCOPE_SEGMENTS: Readonly<Record<FileStorageScope, stri
   [FileStorageScope.projectTicketAttachments]: 'project/tickets/attachments',
   [FileStorageScope.agenstraAttachments]: 'agenstra/attachments',
   [FileStorageScope.inventoryDocuments]: 'inventory/documents',
+  [FileStorageScope.inventoryImages]: 'inventory/images',
   [FileStorageScope.accountingImports]: 'accounting/imports',
   [FileStorageScope.accountingReceipts]: 'accounting/receipts',
   [FileStorageScope.accountingExports]: 'export/accounting',
@@ -59,6 +62,7 @@ export const FILE_STORAGE_SCOPES: readonly FileStorageScope[] = [
   FileStorageScope.projectTicketAttachments,
   FileStorageScope.agenstraAttachments,
   FileStorageScope.inventoryDocuments,
+  FileStorageScope.inventoryImages,
   FileStorageScope.accountingImports,
   FileStorageScope.accountingReceipts,
   FileStorageScope.accountingExports,

@@ -75,6 +75,6 @@ describe('publicWithdrawalAccessGuard', () => {
     });
 
     await expect(run({ type: 'mtls' })).resolves.toBe(subscriptionsUrl);
-    expect(router.createUrlTree).toHaveBeenCalledWith(['/subscriptions']);
+    expect(router.createUrlTree).toHaveBeenCalledWith(['/orders/subscriptions']);
   });
 });

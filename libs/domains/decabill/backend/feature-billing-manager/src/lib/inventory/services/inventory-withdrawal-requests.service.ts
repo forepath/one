@@ -1,19 +1,25 @@
 import { UsersRepository } from '@forepath/identity/backend';
-import { BadRequestException, ConflictException, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Logger, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import type { InvoiceLineItemEntity } from '../../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../../entities/invoice.entity';
-import type { ServicePlanEntity } from '../../entities/service-plan.entity';
+import { servicePlanArticleMode, type ServicePlanEntity } from '../../entities/service-plan.entity';
+import type { SubscriptionEntity } from '../../entities/subscription.entity';
 import { toWithdrawalRequestWebhookPayload } from '../../notifications/billing-notification.payloads';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import type { OfferLineItemEntity } from '../../offers/entities/offer-line-item.entity';
 import type { OfferEntity } from '../../offers/entities/offer.entity';
 import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
+import { ShipmentsRepository } from '../../shipments/repositories/shipments.repository';
+import { ServicePlanArticleMode, type DeliveryAddressSnapshot } from '../../shop/constants/shop.constants';
+import type { ArticleOrderLineEntity } from '../../shop/entities/article-order-line.entity';
+import type { ArticleOrderEntity } from '../../shop/entities/article-order.entity';
 import {
   InventoryMovementReason,
   InventoryMovementType,
+  InventoryWithdrawalRequestKind,
   InventoryWithdrawalRequestSource,
   InventoryWithdrawalRequestStatus,
 } from '../constants/inventory.constants';
@@ -23,6 +29,7 @@ import type {
   PaginatedInventoryResponseDto,
   RejectInventoryWithdrawalRequestDto,
 } from '../dto/inventory.dto';
+import type { InventoryLendingEntity } from '../entities/inventory-lending.entity';
 import type { InventoryMovementEntity } from '../entities/inventory-movement.entity';
 import type { InventoryWithdrawalRequestEntity } from '../entities/inventory-withdrawal-request.entity';
 import { InventoryArticlesRepository } from '../repositories/inventory-articles.repository';
@@ -31,12 +38,14 @@ import { InventoryWithdrawalRequestsRepository } from '../repositories/inventory
 import { mapWithdrawalRequest } from '../utils/inventory-mappers';
 import { inventoryPage } from '../utils/inventory-query.utils';
 
+import { InventoryLendingsService, type Borrower } from './inventory-lendings.service';
 import { InventoryMovementsService } from './inventory-movements.service';
 import { InventoryRealtimeNotifier } from './inventory-realtime-notifier.service';
 
 interface NewRequest {
   articleId: string;
   quantity: number;
+  kind?: InventoryWithdrawalRequestKind;
   sourceType: InventoryWithdrawalRequestSource;
   sourceRef: string;
   sourceLabel: string;
@@ -44,6 +53,8 @@ interface NewRequest {
   offerId?: string | null;
   invoiceId?: string | null;
   subscriptionId?: string | null;
+  articleOrderId?: string | null;
+  deliveryAddress?: DeliveryAddressSnapshot | null;
 }
 
 /**
@@ -54,6 +65,7 @@ interface NewRequest {
 @Injectable()
 export class InventoryWithdrawalRequestsService {
   private readonly logger = new Logger(InventoryWithdrawalRequestsService.name);
+  private readonly decisionListeners: Array<(request: InventoryWithdrawalRequestResponseDto) => Promise<void>> = [];
 
   constructor(
     private readonly dataSource: DataSource,
@@ -66,7 +78,14 @@ export class InventoryWithdrawalRequestsService {
     private readonly realtime: InventoryRealtimeNotifier,
     private readonly auditLog: BillingAuditLogService,
     private readonly notifications: BillingNotificationPublisher,
+    private readonly lendingsService: InventoryLendingsService,
+    @Optional() private readonly shipmentsRepository?: ShipmentsRepository,
   ) {}
+
+  /** Called after every decision (accepted / rejected); listeners must not throw into the decision. */
+  onDecided(listener: (request: InventoryWithdrawalRequestResponseDto) => Promise<void>): void {
+    this.decisionListeners.push(listener);
+  }
 
   // ---- Raising requests (hooks of offers / invoices / subscriptions) ----
 
@@ -111,12 +130,17 @@ export class InventoryWithdrawalRequestsService {
    */
   async raiseForSubscriptionPeriod(
     invoice: Pick<InvoiceEntity, 'id' | 'invoiceNumber' | 'userId'>,
-    subscription: { id: string; number?: string | null },
+    subscription: { id: string; number?: string | null; deliveryAddress?: DeliveryAddressSnapshot | null },
     plan: Pick<ServicePlanEntity, 'inventoryArticles' | 'name'>,
   ): Promise<void> {
     await this.raiseMany(
       (plan.inventoryArticles ?? [])
-        .filter((entry) => entry.articleId && Number(entry.quantity) > 0)
+        .filter(
+          (entry) =>
+            entry.articleId &&
+            Number(entry.quantity) > 0 &&
+            servicePlanArticleMode(entry) === ServicePlanArticleMode.PER_PERIOD,
+        )
         .map((entry) => ({
           articleId: entry.articleId,
           quantity: Number(entry.quantity),
@@ -126,8 +150,133 @@ export class InventoryWithdrawalRequestsService {
           userId: invoice.userId,
           invoiceId: invoice.id,
           subscriptionId: subscription.id,
+          deliveryAddress: subscription.deliveryAddress ?? null,
         })),
     );
+  }
+
+  /**
+   * Subscription became active (ordered instantly, confirmed by an administrator, or fulfilled from a backorder): one
+   * request per `once` (withdrawal) and `lending` (lending) article. Keyed by subscription + article + mode, so a
+   * repeated activation raises nothing twice.
+   */
+  async raiseForSubscriptionActivation(
+    subscription: Pick<SubscriptionEntity, 'id' | 'number' | 'userId' | 'deliveryAddress'>,
+    plan: Pick<ServicePlanEntity, 'inventoryArticles' | 'name'>,
+  ): Promise<void> {
+    await this.raiseMany(
+      (plan.inventoryArticles ?? [])
+        .filter((entry) => entry.articleId && Number(entry.quantity) > 0)
+        .filter((entry) => servicePlanArticleMode(entry) !== ServicePlanArticleMode.PER_PERIOD)
+        .map((entry) => {
+          const mode = servicePlanArticleMode(entry);
+
+          return {
+            articleId: entry.articleId,
+            quantity: Number(entry.quantity),
+            kind:
+              mode === ServicePlanArticleMode.LENDING
+                ? InventoryWithdrawalRequestKind.LENDING
+                : InventoryWithdrawalRequestKind.WITHDRAWAL,
+            sourceType: InventoryWithdrawalRequestSource.SUBSCRIPTION,
+            sourceRef: `subscription-activation:${subscription.id}:${entry.articleId}:${mode}`,
+            sourceLabel: `${subscription.number ?? subscription.id}, ${plan.name}`,
+            userId: subscription.userId,
+            subscriptionId: subscription.id,
+            deliveryAddress: subscription.deliveryAddress ?? null,
+          };
+        }),
+    );
+  }
+
+  /**
+   * Confirmed article order: one request per line. Unlike the hooks above this must succeed (the order is confirmed
+   * only with its requests); returns the request id per line.
+   */
+  async raiseForArticleOrder(
+    order: Pick<ArticleOrderEntity, 'id' | 'orderNumber' | 'userId' | 'deliveryAddress' | 'invoiceId'>,
+    lines: Array<Pick<ArticleOrderLineEntity, 'id' | 'articleId' | 'quantity' | 'position'>>,
+  ): Promise<Map<string, string>> {
+    const ids = new Map<string, string>();
+
+    for (const line of lines) {
+      const request: NewRequest = {
+        articleId: line.articleId,
+        quantity: Number(line.quantity),
+        sourceType: InventoryWithdrawalRequestSource.ORDER,
+        sourceRef: `order-line:${line.id}`,
+        sourceLabel: `${order.orderNumber}, pos. ${line.position + 1}`,
+        userId: order.userId,
+        invoiceId: order.invoiceId ?? null,
+        articleOrderId: order.id,
+        deliveryAddress: order.deliveryAddress,
+      };
+      const created = await this.requestsRepository.createIfAbsent(request);
+      const row = created ?? (await this.requestsRepository.findBySourceRef(request.sourceRef));
+
+      if (!row) {
+        throw new ConflictException(`Withdrawal request for ${request.sourceRef} could not be raised`);
+      }
+
+      ids.set(line.id, row.id);
+
+      if (created) {
+        await this.afterRaised(created, request);
+      }
+    }
+
+    return ids;
+  }
+
+  /**
+   * The originating subscription / order ended: its still pending requests are cancelled (reservation released).
+   * Decided requests stay as they are. Never throws (teardown must not fail on inventory bookkeeping).
+   */
+  async cancelPendingFor(
+    origin: { subscriptionId?: string; articleOrderId?: string },
+    reason: string,
+    onlyKind?: InventoryWithdrawalRequestKind,
+  ): Promise<number> {
+    try {
+      const cancelled = await this.requestsRepository.cancelPending(origin, reason, onlyKind);
+
+      for (const request of cancelled) {
+        const response = await this.toResponse(request);
+
+        await this.auditLog.log({
+          process: 'inventory.request.cancelled',
+          level: 'info',
+          message: `Withdrawal request ${request.sourceLabel} cancelled (${reason})`,
+          userId: request.userId ?? undefined,
+          invoiceId: request.invoiceId ?? undefined,
+          context: { requestId: request.id, ...origin },
+        });
+        this.notifications.publish(
+          'withdrawal_request.cancelled',
+          toWithdrawalRequestWebhookPayload(response),
+          request.userId ?? undefined,
+        );
+        this.realtime.requestChanged(response);
+      }
+
+      if (cancelled.length > 0) {
+        await this.realtime.articlesChanged([...new Set(cancelled.map((request) => request.articleId))]);
+      }
+
+      return cancelled.length;
+    } catch (error) {
+      this.logger.error(
+        `Cancelling withdrawal requests of ${JSON.stringify(origin)} failed: ${(error as Error).message}`,
+        (error as Error).stack,
+      );
+
+      return 0;
+    }
+  }
+
+  /** Requests of an article order (fulfilment status of its lines). */
+  async findForArticleOrders(orderIds: string[]): Promise<InventoryWithdrawalRequestEntity[]> {
+    return await this.requestsRepository.findByArticleOrderIds(orderIds);
   }
 
   /**
@@ -137,32 +286,13 @@ export class InventoryWithdrawalRequestsService {
   private async raiseMany(requests: NewRequest[]): Promise<void> {
     for (const request of requests) {
       try {
-        const article = await this.articlesRepository.findByIdOrThrow(request.articleId);
+        await this.articlesRepository.findByIdOrThrow(request.articleId);
+
         const created = await this.requestsRepository.createIfAbsent({ ...request, quantity: request.quantity });
 
-        if (!created) {
-          continue;
+        if (created) {
+          await this.afterRaised(created, request);
         }
-
-        await this.auditLog.log({
-          process: 'inventory.request.created',
-          level: 'info',
-          message: `Withdrawal of ${request.quantity} × ${article.articleNumber} requested (${request.sourceLabel})`,
-          userId: request.userId ?? undefined,
-          offerId: request.offerId ?? undefined,
-          invoiceId: request.invoiceId ?? undefined,
-          context: { requestId: created.id, articleId: article.id, sourceRef: request.sourceRef },
-        });
-
-        const response = await this.toResponse(created);
-
-        this.notifications.publish(
-          'withdrawal_request.created',
-          toWithdrawalRequestWebhookPayload(response),
-          request.userId ?? undefined,
-        );
-        this.realtime.requestChanged(response);
-        await this.realtime.articlesChanged([article.id]);
       } catch (error) {
         this.logger.error(
           `Raising withdrawal request ${request.sourceRef} failed: ${(error as Error).message}`,
@@ -170,6 +300,31 @@ export class InventoryWithdrawalRequestsService {
         );
       }
     }
+  }
+
+  private async afterRaised(created: InventoryWithdrawalRequestEntity, request: NewRequest): Promise<void> {
+    const article = await this.articlesRepository.findByIdOrThrow(request.articleId);
+    const verb = request.kind === InventoryWithdrawalRequestKind.LENDING ? 'Lending' : 'Withdrawal';
+
+    await this.auditLog.log({
+      process: 'inventory.request.created',
+      level: 'info',
+      message: `${verb} of ${request.quantity} × ${article.articleNumber} requested (${request.sourceLabel})`,
+      userId: request.userId ?? undefined,
+      offerId: request.offerId ?? undefined,
+      invoiceId: request.invoiceId ?? undefined,
+      context: { requestId: created.id, articleId: article.id, sourceRef: request.sourceRef, kind: created.kind },
+    });
+
+    const response = await this.toResponse(created);
+
+    this.notifications.publish(
+      'withdrawal_request.created',
+      toWithdrawalRequestWebhookPayload(response),
+      request.userId ?? undefined,
+    );
+    this.realtime.requestChanged(response);
+    await this.realtime.articlesChanged([article.id]);
   }
 
   // ---- Administration ----
@@ -216,8 +371,20 @@ export class InventoryWithdrawalRequestsService {
       throw new BadRequestException(`Allocations must add up to the requested quantity (${Number(request.quantity)})`);
     }
 
+    const lending = request.kind === InventoryWithdrawalRequestKind.LENDING;
+
+    if (lending && !request.userId) {
+      throw new BadRequestException('Lending requests need a customer');
+    }
+
+    if (!lending && dto.dueDate) {
+      throw new BadRequestException('A due date only applies to lending requests');
+    }
+
     const before = await this.movementsService.articleTotal(request.articleId);
     const requestSnapshot = await this.requestSnapshot(request);
+    const lendings: Array<{ lending: InventoryLendingEntity; movement: InventoryMovementEntity; borrower: Borrower }> =
+      [];
     const movements = await this.dataSource.transaction(async (manager) => {
       // Re-check under lock: a concurrent decision must not book twice.
       const locked = await this.requestsRepository.lockPending(manager, id);
@@ -229,6 +396,30 @@ export class InventoryWithdrawalRequestsService {
       const booked: InventoryMovementEntity[] = [];
 
       for (const allocation of dto.allocations) {
+        if (lending) {
+          // Lending request (plan article in lending mode): one lending to the customer per source compartment.
+          const opened = await this.lendingsService.lendForRequest(
+            manager,
+            {
+              articleId: request.articleId,
+              quantity: allocation.quantity,
+              sourceCompartmentId: allocation.compartmentId,
+              serialNumbers: allocation.serialNumbers,
+              borrowerUserId: request.userId!,
+              dueDate: dto.dueDate ?? null,
+              reference: request.sourceLabel,
+              note: dto.note ?? null,
+              subscriptionId: request.subscriptionId ?? null,
+              withdrawalRequestId: request.id,
+            },
+            adminUserId,
+          );
+
+          lendings.push(opened);
+          booked.push(opened.movement);
+          continue;
+        }
+
         booked.push(
           await this.movementsService.book(manager, {
             type: InventoryMovementType.WITHDRAWAL,
@@ -251,12 +442,17 @@ export class InventoryWithdrawalRequestsService {
         decidedAt: new Date(),
         decidedByUserId: adminUserId ?? null,
         decisionNote: dto.note ?? null,
+        ...(lendings[0] ? { lendingId: lendings[0].lending.id } : {}),
       });
 
       return booked;
     });
 
     await this.movementsService.afterCommit(movements, { [request.articleId]: before });
+
+    for (const opened of lendings) {
+      await this.lendingsService.afterLending(opened.lending.id, opened.movement, opened.borrower, adminUserId);
+    }
 
     return await this.afterDecision(id, 'accepted', adminUserId, {
       movementIds: movements.map((movement) => movement.id),
@@ -311,6 +507,12 @@ export class InventoryWithdrawalRequestsService {
     this.realtime.requestChanged(response);
     await this.realtime.articlesChanged([response.article.id]);
 
+    for (const listener of this.decisionListeners) {
+      await listener(response).catch((error: Error) =>
+        this.logger.error(`Decision listener for request ${id} failed: ${error.message}`),
+      );
+    }
+
     return response;
   }
 
@@ -330,6 +532,11 @@ export class InventoryWithdrawalRequestsService {
     };
   }
 
+  /** Responses of already loaded requests (e.g. the shipment candidates). */
+  async responsesFor(requests: InventoryWithdrawalRequestEntity[]): Promise<InventoryWithdrawalRequestResponseDto[]> {
+    return await this.toResponses(requests);
+  }
+
   private async toResponse(request: InventoryWithdrawalRequestEntity): Promise<InventoryWithdrawalRequestResponseDto> {
     const [response] = await this.toResponses([request]);
 
@@ -344,6 +551,12 @@ export class InventoryWithdrawalRequestsService {
       (await this.articlesRepository.findByIds(articleIds)).map((article) => [article.id, article]),
     );
     const totals = await this.articlesRepository.stockTotalsFor(articleIds);
+    const shipmentIds = [...new Set(requests.map((request) => request.shipmentId).filter((id): id is string => !!id))];
+    const shipments = new Map(
+      ((shipmentIds.length > 0 ? await this.shipmentsRepository?.findByIds(shipmentIds) : undefined) ?? []).map(
+        (shipment) => [shipment.id, shipment],
+      ),
+    );
     const emails = new Map<string, string | null>();
     const responses: InventoryWithdrawalRequestResponseDto[] = [];
 
@@ -370,6 +583,7 @@ export class InventoryWithdrawalRequestsService {
           availableQuantity: totals.get(article.id)?.totalQuantity ?? 0,
           customerEmail: request.userId ? (emails.get(request.userId) ?? null) : null,
           movementIds,
+          shipment: request.shipmentId ? (shipments.get(request.shipmentId) ?? null) : null,
         }),
       );
     }

@@ -35,12 +35,17 @@ const addon = (id: string, isActive = true): AddonResponse =>
   }) as unknown as AddonResponse;
 
 describe('AddonsPageComponent (data list)', () => {
-  let service: { updateAddon: jest.Mock; deleteAddon: jest.Mock };
+  let service: { updateAddon: jest.Mock; deleteAddon: jest.Mock; getAddon: jest.Mock; listAddonMeters: jest.Mock };
   let facade: Record<string, jest.Mock>;
   let component: AddonsPageComponent;
 
   beforeEach(() => {
-    service = { updateAddon: jest.fn(), deleteAddon: jest.fn() };
+    service = {
+      updateAddon: jest.fn(),
+      deleteAddon: jest.fn(),
+      getAddon: jest.fn(),
+      listAddonMeters: jest.fn(() => of([])),
+    };
     facade = {
       getAddons$: jest.fn(() => of([addon('a1'), addon('a2'), addon('a3', false)])),
       getAddonsLoading$: jest.fn(() => of(false)),
@@ -50,6 +55,8 @@ describe('AddonsPageComponent (data list)', () => {
       getAddonsDeleting$: jest.fn(() => of(false)),
       getAddonsError$: jest.fn(() => of(null)),
       loadAddons: jest.fn(),
+      createAddon: jest.fn(),
+      updateAddon: jest.fn(),
     };
     TestBed.configureTestingModule({
       providers: [
@@ -103,5 +110,63 @@ describe('AddonsPageComponent (data list)', () => {
     expect(component.bulkResult()?.message).toContain('1 done');
     expect(component.bulkResult()?.message).toContain('1 not allowed');
     expect(facade['loadAddons']).toHaveBeenCalled();
+  });
+
+  it('shows non-EUR add-ons in their own currency in the list', () => {
+    const chf = { ...addon('a4'), baseCurrency: 'CHF', baseCurrencyBasePrice: '9', basePrice: '10' } as AddonResponse;
+
+    expect(component.formatPrice(chf)).toContain('9.00');
+    expect(component.formatPrice(chf)).toContain('CHF');
+  });
+
+  it('sends the base currency and leaves it out of the explicit prices on create', () => {
+    component.createForm = {
+      ...component.createForm,
+      key: 'backup',
+      name: 'Backup',
+      moduleKey: 'backup',
+      basePrice: '9',
+      prices: [
+        { currency: 'CHF', amount: '8' },
+        { currency: 'EUR', amount: '10' },
+      ],
+    };
+    component.setAddonBaseCurrency(component.createForm, 'chf');
+    component.onSubmitCreate();
+
+    expect(facade['createAddon']).toHaveBeenCalledWith(
+      expect.objectContaining({ basePrice: '9', baseCurrency: 'CHF', prices: [{ currency: 'EUR', amount: 10 }] }),
+    );
+  });
+
+  it('prefills the edit form with the entered base currency price and sends it back', () => {
+    jest.useFakeTimers();
+
+    try {
+      service.getAddon.mockReturnValue(
+        of({
+          ...addon('a1'),
+          configSchema: {},
+          moduleKey: 'backup',
+          basePrice: '10.00',
+          baseCurrency: 'CHF',
+          baseCurrencyBasePrice: '9.00',
+          prices: [],
+        }),
+      );
+      component.openEditModal(addon('a1'));
+
+      expect(component.editForm.baseCurrency).toBe('CHF');
+      expect(component.editForm.basePrice).toBe('9.00');
+
+      component.onSubmitEdit();
+      expect(facade['updateAddon']).toHaveBeenCalledWith(
+        'a1',
+        expect.objectContaining({ basePrice: '9.00', baseCurrency: 'CHF' }),
+      );
+      jest.clearAllTimers();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });

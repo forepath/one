@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import type { ServicePlanEntity } from '../entities/service-plan.entity';
+import { BillingIntervalType, type ServicePlanEntity } from '../entities/service-plan.entity';
 import type { SubscriptionEntity } from '../entities/subscription.entity';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
@@ -37,6 +37,10 @@ export class SubscriptionChargePeriodService {
     billUntil: Date,
     now: Date = new Date(),
   ): Promise<SubscriptionChargePeriod | null> {
+    if (plan.billingIntervalType === BillingIntervalType.ONCE) {
+      return await this.resolveOneTimeCharge(subscription, fullPeriodPrice, now);
+    }
+
     const subscriptionEndOrToday =
       subscription.cancelEffectiveAt && subscription.cancelEffectiveAt < now ? subscription.cancelEffectiveAt : now;
     let effectiveUntil = billUntil;
@@ -127,6 +131,32 @@ export class SubscriptionChargePeriodService {
       periodEnd: effectiveUntil,
       meterPeriodStart,
     };
+  }
+
+  /**
+   * One-time plans: the full price, exactly once (no invoice for the subscription yet). A withdrawal before anything
+   * was provisioned charges nothing.
+   */
+  private async resolveOneTimeCharge(
+    subscription: SubscriptionEntity,
+    fullPeriodPrice: number,
+    now: Date,
+  ): Promise<SubscriptionChargePeriod | null> {
+    if (await this.invoicesRepository.findLatestBySubscription(subscription.id)) {
+      return null;
+    }
+
+    if (subscription.withdrawnAt) {
+      const items = await this.subscriptionItemsRepository.findBySubscription(subscription.id);
+
+      if (!getEarliestProvisionedAt(items)) {
+        return null;
+      }
+    }
+
+    const start = subscription.createdAt ?? now;
+
+    return { baseAmount: fullPeriodPrice, periodStart: start, periodEnd: now, meterPeriodStart: start };
   }
 
   private resolveMeterPeriodStart(params: {

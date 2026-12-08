@@ -136,6 +136,31 @@ describe('SubscriptionOrderPreparationService.prepareForUser plan activity', () 
       }),
     ).rejects.toThrow(/Addons are not supported/);
   });
+
+  it('ignores the backorder preference for a billing-only plan instead of rejecting the order', async () => {
+    servicePlansRepository.findByIdOrThrow.mockResolvedValue({ id: 'plan-1', isActive: true, serviceTypeId: null });
+    // The tax context is the next step after the old rejection: reaching it proves the order went on.
+    const invoiceTaxContextService = { resolveForUser: jest.fn().mockRejectedValue(new Error('reached tax context')) };
+    const prep = new SubscriptionOrderPreparationService(
+      customerProfilesService as never,
+      servicePlansRepository as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      invoiceTaxContextService as never,
+      {} as never,
+      {} as never,
+    );
+
+    await expect(prep.prepareForUser('user-1', { planId: 'plan-1', autoBackorder: true } as never)).rejects.toThrow(
+      'reached tax context',
+    );
+    expect(invoiceTaxContextService.resolveForUser).toHaveBeenCalledWith('user-1');
+  });
 });
 
 describe('SubscriptionOrderPreparationService.prepareForUser identity provider settings', () => {

@@ -94,8 +94,8 @@ export class AutoBillingService {
     const profile = await this.requireCompleteProfile(userId);
     const tenantId = getTenantIdOrDefault();
     const baseUrl = resolveTenantFrontendBaseUrl(tenantId);
-    const successUrl = `${baseUrl}/subscriptions?profile=true&autoBilling=setup_success`;
-    const cancelUrl = `${baseUrl}/subscriptions?profile=true&autoBilling=setup_cancel`;
+    const successUrl = `${baseUrl}/orders/subscriptions?profile=true&autoBilling=setup_success`;
+    const cancelUrl = `${baseUrl}/orders/subscriptions?profile=true&autoBilling=setup_cancel`;
     const idempotencyKey = `auto-setup-${userId}-${Date.now()}`;
     const session = await processor.createSetupSession({
       customerEmail: profile.email,

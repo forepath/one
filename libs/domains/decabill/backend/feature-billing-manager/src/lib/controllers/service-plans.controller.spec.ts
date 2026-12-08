@@ -18,14 +18,17 @@ import { SubscriptionsRepository } from '../repositories/subscriptions.repositor
 import { AddonService } from '../services/addon.service';
 import { BillingDocumentTermsConfigService } from '../services/billing-document-terms-config.service';
 import { CatalogPriceViewsService } from '../services/catalog-price-views.service';
+import { CatalogPricesService } from '../services/catalog-prices.service';
 import { CloudInitConfigService } from '../services/cloud-init-config.service';
 import { CurrencyPricingService } from '../services/currency-pricing.service';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { CustomerCurrencyService } from '../services/customer-currency.service';
 import { MeterService } from '../services/meter.service';
+import { PlanBaseCurrencyService } from '../services/plan-base-currency.service';
 import { PricingService } from '../services/pricing.service';
 import { ProviderRegistryService } from '../services/provider-registry.service';
 import { WithdrawalPolicyService } from '../services/withdrawal-policy.service';
+import { OrderHandling } from '../shop/constants/shop.constants';
 
 import { ServicePlansController } from './service-plans.controller';
 
@@ -33,6 +36,7 @@ describe('ServicePlansController', () => {
   const planPriceMigrateEnqueueStub = {
     enqueueUnit: jest.fn().mockResolvedValue(undefined),
   };
+  const catalogPricesStub = { delete: jest.fn(), set: jest.fn() };
   const basePlanRow: ServicePlanEntity = {
     id: '11111111-1111-4111-8111-111111111111',
     serviceTypeId: '22222222-2222-4222-8222-222222222222',
@@ -42,6 +46,8 @@ describe('ServicePlansController', () => {
     billingIntervalType: BillingIntervalType.MONTH,
     billingIntervalValue: 1,
     billingDayOfMonth: undefined,
+    orderHandling: OrderHandling.INSTANT,
+    baseCurrency: 'EUR',
     cancelAtPeriodEnd: true,
     billInAdvance: false,
     autoRecalculatePriceDaily: false,
@@ -180,6 +186,20 @@ describe('ServicePlansController', () => {
         { provide: CurrencyPricingService, useValue: currencyPricingStub },
         { provide: CustomerCurrencyService, useValue: customerCurrencyStub },
         { provide: CatalogPriceViewsService, useValue: catalogPriceViewsStub },
+        { provide: CatalogPricesService, useValue: catalogPricesStub },
+        {
+          provide: PlanBaseCurrencyService,
+          useValue: {
+            resolve: jest.fn(async (input: { baseCurrency?: string; basePrice?: string; marginFixed?: string }) => ({
+              baseCurrency: input.baseCurrency ?? 'EUR',
+              basePrice: input.basePrice,
+              marginFixed: input.marginFixed,
+              baseCurrencyBasePrice: null,
+              baseCurrencyMarginFixed: null,
+            })),
+            syncManagedPrice: jest.fn(),
+          },
+        },
       ],
     }).compile();
   }
@@ -509,6 +529,33 @@ describe('ServicePlansController', () => {
         }),
       );
     });
+  });
+
+  it('update refuses switching a plan with subscriptions between one time and a recurring interval', async () => {
+    const update = jest.fn().mockResolvedValue(basePlanRow);
+    const moduleRef = await setupRepositoryMock({
+      findAll: jest.fn(),
+      findByIdOrThrow: jest.fn().mockResolvedValue(basePlanRow),
+      create: jest.fn(),
+      update,
+      delete: jest.fn(),
+    });
+    const controller = moduleRef.get(ServicePlansController);
+    const toOnce = { billingIntervalType: BillingIntervalType.ONCE } as UpdateServicePlanDto;
+
+    subscriptionsRepositoryStub.countByPlanId.mockResolvedValue(2);
+    await expect(controller.update('11111111-1111-4111-8111-111111111111', toOnce)).rejects.toThrow(
+      'cannot switch between a one-time and a recurring interval',
+    );
+    expect(update).not.toHaveBeenCalled();
+
+    // Recurring to recurring stays allowed; so does any switch while the plan has no subscriptions.
+    await controller.update('11111111-1111-4111-8111-111111111111', {
+      billingIntervalType: BillingIntervalType.YEAR,
+    } as UpdateServicePlanDto);
+    subscriptionsRepositoryStub.countByPlanId.mockResolvedValue(0);
+    await controller.update('11111111-1111-4111-8111-111111111111', toOnce);
+    expect(update).toHaveBeenCalledTimes(2);
   });
 
   it('update omits orderingHighlights when dto does not include it', async () => {
@@ -1113,7 +1160,7 @@ describe('ServicePlansController', () => {
       } as CreateServicePlanDto);
 
       expect(order).toEqual(['validate', 'create', 'save']);
-      expect(catalogPriceViewsStub.save).toHaveBeenCalledWith('service_plan', basePlanRow.id, prices);
+      expect(catalogPriceViewsStub.save).toHaveBeenCalledWith('service_plan', basePlanRow.id, prices, 'EUR');
     });
 
     it('create rejects invalid prices without storing the plan', async () => {
@@ -1164,9 +1211,12 @@ describe('ServicePlansController', () => {
         migrateExistingSubscriptions: true,
       } as UpdateServicePlanDto);
 
-      expect(catalogPriceViewsStub.save).toHaveBeenCalledWith('service_plan', basePlanRow.id, [
-        { currency: 'USD', amount: 15 },
-      ]);
+      expect(catalogPriceViewsStub.save).toHaveBeenCalledWith(
+        'service_plan',
+        basePlanRow.id,
+        [{ currency: 'USD', amount: 15 }],
+        'EUR',
+      );
       expect(planPriceMigrateEnqueueStub.enqueueUnit).toHaveBeenCalledTimes(1);
     });
 
@@ -1194,7 +1244,7 @@ describe('ServicePlansController', () => {
       catalogPriceViewsStub.forTarget.mockClear();
       await controller.update(basePlanRow.id, { name: 'Renamed' } as UpdateServicePlanDto);
       expect(catalogPriceViewsStub.forTarget).not.toHaveBeenCalled();
-      expect(catalogPriceViewsStub.save).toHaveBeenLastCalledWith('service_plan', basePlanRow.id, undefined);
+      expect(catalogPriceViewsStub.save).toHaveBeenLastCalledWith('service_plan', basePlanRow.id, undefined, 'EUR');
     });
 
     it('remove deletes the plan prices and the prices of its meter overrides', async () => {

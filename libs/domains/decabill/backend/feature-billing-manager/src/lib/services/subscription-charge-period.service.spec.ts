@@ -177,4 +177,34 @@ describe('SubscriptionChargePeriodService', () => {
     expect(result?.periodEnd).toEqual(new Date('2026-01-10T00:00:00Z'));
     expect(result?.baseAmount).toBe(90);
   });
+
+  it('charges one-time plans in full exactly once', async () => {
+    const latest = jest.fn().mockResolvedValueOnce(null).mockResolvedValueOnce({ id: 'inv-1' });
+    const service = new SubscriptionChargePeriodService(
+      { findLatestBySubscription: latest } as never,
+      { findBySubscription: jest.fn().mockResolvedValue([]) } as never,
+      billingScheduleService,
+    );
+    const createdAt = new Date('2026-02-01T00:00:00Z');
+    const subscription = { id: 'sub-1', createdAt, currentPeriodStart: createdAt } as never;
+    const plan = { billingIntervalType: 'once', billInAdvance: true, billingIntervalValue: 1 } as never;
+    const now = new Date('2026-02-01T00:00:00Z');
+
+    await expect(service.resolveChargePeriod(subscription, plan, 499, now, now)).resolves.toEqual(
+      expect.objectContaining({ baseAmount: 499, periodStart: createdAt }),
+    );
+    await expect(service.resolveChargePeriod(subscription, plan, 499, now, now)).resolves.toBeNull();
+  });
+
+  it('charges nothing for a one-time plan withdrawn before provisioning', async () => {
+    const service = new SubscriptionChargePeriodService(
+      { findLatestBySubscription: jest.fn().mockResolvedValue(null) } as never,
+      { findBySubscription: jest.fn().mockResolvedValue([{ provisioningStatus: 'pending' }]) } as never,
+      billingScheduleService,
+    );
+    const subscription = { id: 'sub-1', createdAt: new Date(), withdrawnAt: new Date() } as never;
+    const plan = { billingIntervalType: 'once', billInAdvance: true, billingIntervalValue: 1 } as never;
+
+    await expect(service.resolveChargePeriod(subscription, plan, 499, new Date())).resolves.toBeNull();
+  });
 });

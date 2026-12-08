@@ -68,7 +68,7 @@ describe('ProjectMilestonesPanelComponent (nested table)', () => {
 
     expect(service.lock).toHaveBeenCalledTimes(2);
     expect(service.lock).toHaveBeenCalledWith('p1', 'm1');
-    expect(component.bulkResult()?.message).toMatch(/1 done · 1 not allowed/);
+    expect(component.bulkResult()?.message).toMatch(/1 done\. 1 not allowed/);
     expect(facade.load).toHaveBeenCalledWith('p1');
   });
 });

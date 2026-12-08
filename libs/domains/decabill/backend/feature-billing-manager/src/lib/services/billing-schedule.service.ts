@@ -4,8 +4,25 @@ import { BillingIntervalType } from '../entities/service-plan.entity';
 
 export interface BillingSchedule {
   currentPeriodStart: Date;
+  /** One-time plans: equal to the start (there is no period); store null on the subscription. */
   currentPeriodEnd: Date;
-  nextBillingAt: Date;
+  /** Null for one-time plans: they are never billed again. */
+  nextBillingAt: Date | null;
+  /** `once` interval: charged a single time at activation. */
+  oneTime: boolean;
+}
+
+/** Subscription columns of a schedule (one-time plans have no period end and no next billing). */
+export function scheduleColumns(schedule: BillingSchedule): {
+  currentPeriodStart: Date;
+  currentPeriodEnd: Date | undefined;
+  nextBillingAt: Date | undefined;
+} {
+  return {
+    currentPeriodStart: schedule.currentPeriodStart,
+    currentPeriodEnd: schedule.oneTime ? (null as unknown as undefined) : schedule.currentPeriodEnd,
+    nextBillingAt: schedule.nextBillingAt ?? (null as unknown as undefined),
+  };
 }
 
 @Injectable()
@@ -18,6 +35,10 @@ export class BillingScheduleService {
   ): BillingSchedule {
     const periodStart = new Date(now);
     let periodEnd: Date;
+
+    if (intervalType === BillingIntervalType.ONCE) {
+      return { currentPeriodStart: periodStart, currentPeriodEnd: periodStart, nextBillingAt: null, oneTime: true };
+    }
 
     if (intervalType === BillingIntervalType.HOUR) {
       periodEnd = new Date(periodStart.getTime() + intervalValue * 60 * 60 * 1000);
@@ -36,6 +57,7 @@ export class BillingScheduleService {
       currentPeriodStart: periodStart,
       currentPeriodEnd: periodEnd,
       nextBillingAt: periodEnd,
+      oneTime: false,
     };
   }
 

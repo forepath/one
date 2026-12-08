@@ -2,7 +2,7 @@ import { randomUUID } from 'crypto';
 
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
-import { DEFAULT_CURRENCY } from '@forepath/shared/shared/util-currency';
+import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import {
   BadRequestException,
   Body,
@@ -37,7 +37,11 @@ import { OrderProvisioningOptionDto } from '../dto/order-provisioning-option.dto
 import { ServicePlanInventoryArticleDto } from '../dto/service-plan-inventory-article.dto';
 import { ServicePlanResponseDto } from '../dto/service-plan-response.dto';
 import { UpdateServicePlanDto } from '../dto/update-service-plan.dto';
-import { ServicePlanEntity, type ServicePlanInventoryArticle } from '../entities/service-plan.entity';
+import {
+  BillingIntervalType,
+  ServicePlanEntity,
+  type ServicePlanInventoryArticle,
+} from '../entities/service-plan.entity';
 import { InventoryArticlesRepository } from '../inventory/repositories/inventory-articles.repository';
 import { assertInventoryArticlesExist } from '../inventory/utils/inventory-article-references.util';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
@@ -56,12 +60,16 @@ import {
   sameCatalogPrices,
   type CatalogPriceViews,
 } from '../services/catalog-price-views.service';
+import { CatalogPricesService } from '../services/catalog-prices.service';
 import { CloudInitConfigService } from '../services/cloud-init-config.service';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { MeterService } from '../services/meter.service';
+import { PlanBaseCurrencyService } from '../services/plan-base-currency.service';
 import { PricingService } from '../services/pricing.service';
 import { ProviderRegistryService } from '../services/provider-registry.service';
 import { WithdrawalPolicyService } from '../services/withdrawal-policy.service';
+import { OrderHandling, ServicePlanArticleMode } from '../shop/constants/shop.constants';
+import { planShipsGoods } from '../shop/services/shop-catalog.service';
 import { isAddonCompatibleWithProvider } from '../utils/addon-compatibility.utils';
 import type { RequestWithUser } from '../utils/billing-access.utils';
 import { normalizePlanProviderConfigDefaults } from '../utils/cloud-init/plan-provisioning-options.utils';
@@ -113,6 +121,8 @@ export class ServicePlansController {
     private readonly pricingService: PricingService,
     private readonly catalogPriceViews: CatalogPriceViewsService,
     private readonly customerCatalogPricing: CustomerCatalogPricingService,
+    private readonly planBaseCurrency: PlanBaseCurrencyService,
+    private readonly catalogPrices: CatalogPricesService,
   ) {}
 
   @RequireScopes('catalog:read')
@@ -324,7 +334,7 @@ export class ServicePlansController {
     const dbServiceTypeId = fromApiServiceTypeId(dto.serviceTypeId);
     const isNone = dbServiceTypeId == null;
 
-    this.catalogPriceViews.validateInput(CatalogPriceTargetType.SERVICE_PLAN, dto.prices);
+    this.catalogPriceViews.validateInput(CatalogPriceTargetType.SERVICE_PLAN, dto.prices, dto.baseCurrency);
 
     if (isNone) {
       this.assertNonePlanConstraints(dto);
@@ -363,6 +373,13 @@ export class ServicePlansController {
       );
     }
 
+    assertOneTimePlanWithoutAddons(dto.billingIntervalType, normalizedDefaults);
+
+    // Entered in the base currency; the canonical EUR columns are derived at today's rate.
+    const priceColumns = await this.planBaseCurrency.resolve({
+      ...dto,
+      autoRecalculatePriceDaily: isNone ? false : dto.autoRecalculatePriceDaily,
+    });
     const row = await this.servicePlansRepository.create({
       serviceTypeId: dbServiceTypeId,
       tenantId: getTenantIdOrDefault(),
@@ -391,6 +408,9 @@ export class ServicePlansController {
       paymentDueDays: normalizePaymentDueDaysInput(dto.paymentDueDays),
       ...toDeliveryTermsColumns(normalizeDeliveryTermsInput(dto)),
       isActive: dto.isActive ?? true,
+      orderHandling: dto.orderHandling ?? OrderHandling.INSTANT,
+      ...oneTimeIntervalDefaults(dto.billingIntervalType),
+      ...priceColumns,
     });
 
     this.notificationPublisher.publishServicePlanAllowedProvidersChanged({
@@ -405,7 +425,8 @@ export class ServicePlansController {
     });
     this.notificationPublisher.publishServicePlan('service_plan.created', row);
 
-    await this.catalogPriceViews.save(CatalogPriceTargetType.SERVICE_PLAN, row.id, dto.prices);
+    await this.catalogPriceViews.save(CatalogPriceTargetType.SERVICE_PLAN, row.id, dto.prices, row.baseCurrency);
+    await this.planBaseCurrency.syncManagedPrice(row);
 
     return await this.mapToResponse(row);
   }
@@ -424,10 +445,74 @@ export class ServicePlansController {
       this.assertNonePlanUpdateConstraints(dto);
     }
 
-    const nextPrices = this.catalogPriceViews.validateInput(CatalogPriceTargetType.SERVICE_PLAN, dto.prices);
+    // One-time and recurring plans bill differently (a once subscription has no next billing date): switching an
+    // existing plan between them would stop or break the billing of its subscriptions.
+    if (
+      dto.billingIntervalType !== undefined &&
+      dto.billingIntervalType !== existing.billingIntervalType &&
+      (dto.billingIntervalType === BillingIntervalType.ONCE ||
+        existing.billingIntervalType === BillingIntervalType.ONCE) &&
+      (await this.subscriptionsRepository.countByPlanId(id)) > 0
+    ) {
+      throw new BadRequestException(
+        'A plan with subscriptions cannot switch between a one-time and a recurring interval: create a new plan',
+      );
+    }
+
+    // Base currency: amounts in the request are in the (new) base currency; from here on dto.basePrice / marginFixed
+    // carry the derived EUR values so the change detection and price migration below compare EUR with EUR.
+    const baseCurrency = normalizeCurrency(dto.baseCurrency ?? existing.baseCurrency);
+    const baseTouched = dto.baseCurrency !== undefined || dto.basePrice !== undefined || dto.marginFixed !== undefined;
+    let baseColumns: Partial<ServicePlanEntity> = {};
+
+    if (baseTouched) {
+      const keepsBase = baseCurrency === normalizeCurrency(existing.baseCurrency) && baseCurrency !== DEFAULT_CURRENCY;
+      const resolved = await this.planBaseCurrency.resolve({
+        baseCurrency,
+        basePrice:
+          dto.basePrice !== undefined
+            ? dto.basePrice
+            : keepsBase
+              ? (existing.baseCurrencyBasePrice ?? null)
+              : (existing.basePrice ?? null),
+        marginFixed:
+          dto.marginFixed !== undefined
+            ? dto.marginFixed
+            : keepsBase
+              ? (existing.baseCurrencyMarginFixed ?? null)
+              : (existing.marginFixed ?? null),
+        allowCustomerServerTypeSelection:
+          dto.allowCustomerServerTypeSelection ?? existing.allowCustomerServerTypeSelection,
+        autoRecalculatePriceDaily: dto.autoRecalculatePriceDaily ?? existing.autoRecalculatePriceDaily,
+      });
+
+      dto.basePrice = resolved.basePrice;
+      dto.marginFixed = resolved.marginFixed;
+      baseColumns = {
+        baseCurrency: resolved.baseCurrency,
+        baseCurrencyBasePrice: resolved.baseCurrencyBasePrice,
+        baseCurrencyMarginFixed: resolved.baseCurrencyMarginFixed,
+      };
+    } else if (
+      baseCurrency !== DEFAULT_CURRENCY &&
+      (dto.allowCustomerServerTypeSelection === true || dto.autoRecalculatePriceDaily === true)
+    ) {
+      throw new BadRequestException('Plans priced by the provider stay in EUR');
+    }
+
+    const nextPrices = this.catalogPriceViews.validateInput(
+      CatalogPriceTargetType.SERVICE_PLAN,
+      dto.prices,
+      baseCurrency,
+    );
+    // The managed row of a (previous or new) base currency is never part of the submitted prices: leave it out of the
+    // comparison, else every save with prices looks like a price change (and may queue a price migration).
+    const managedCurrencies = new Set([normalizeCurrency(existing.baseCurrency ?? DEFAULT_CURRENCY), baseCurrency]);
     const previousPrices =
       dto.prices !== undefined
-        ? (await this.catalogPriceViews.forTarget(CatalogPriceTargetType.SERVICE_PLAN, id, null, [])).prices
+        ? (await this.catalogPriceViews.forTarget(CatalogPriceTargetType.SERVICE_PLAN, id, null, [])).prices.filter(
+            (price) => !managedCurrencies.has(normalizeCurrency(price.currency)),
+          )
         : [];
     const currencyPricesChanged = dto.prices !== undefined && !sameCatalogPrices(previousPrices, nextPrices);
 
@@ -519,6 +604,12 @@ export class ServicePlansController {
           }),
         )
       : {};
+
+    assertOneTimePlanWithoutAddons(
+      dto.billingIntervalType ?? existing.billingIntervalType,
+      providerConfigDefaultsUpdate ?? existing.providerConfigDefaults,
+    );
+
     const row = await this.servicePlansRepository.update(id, {
       ...(dto.name !== undefined ? { name: dto.name } : {}),
       ...(dto.description !== undefined ? { description: dto.description } : {}),
@@ -557,6 +648,10 @@ export class ServicePlansController {
       ...(dto.paymentDueDays !== undefined ? { paymentDueDays: normalizePaymentDueDaysInput(dto.paymentDueDays) } : {}),
       ...deliveryTermsUpdate,
       ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
+      ...(dto.orderHandling !== undefined ? { orderHandling: dto.orderHandling } : {}),
+      ...baseColumns,
+      // One-time plans: the recurring settings are reset whatever the request sends.
+      ...oneTimeIntervalDefaults(dto.billingIntervalType ?? existing.billingIntervalType),
     });
     const previousAllowCustomerProviderSelection = existing.allowCustomerProviderSelection === true;
     const previousAllowedProviders = normalizeAllowedProviders(existing.allowedProviders);
@@ -583,7 +678,23 @@ export class ServicePlansController {
     this.notificationPublisher.publishServicePlan('service_plan.updated', row);
 
     // Before the migration is enqueued: it prices subscriptions with the new explicit currency prices.
-    await this.catalogPriceViews.save(CatalogPriceTargetType.SERVICE_PLAN, id, dto.prices);
+    await this.catalogPriceViews.save(CatalogPriceTargetType.SERVICE_PLAN, id, dto.prices, row.baseCurrency);
+
+    if (
+      normalizeCurrency(existing.baseCurrency) !== DEFAULT_CURRENCY &&
+      normalizeCurrency(existing.baseCurrency) !== normalizeCurrency(row.baseCurrency) &&
+      // An explicit price the admin submitted for the former base currency in this save stays.
+      !(dto.prices ?? []).some(
+        (price) => normalizeCurrency(price.currency) === normalizeCurrency(existing.baseCurrency),
+      )
+    ) {
+      // The former base currency is derived from EUR again.
+      await this.catalogPrices
+        .delete(CatalogPriceTargetType.SERVICE_PLAN, id, existing.baseCurrency)
+        .catch(() => undefined);
+    }
+
+    await this.planBaseCurrency.syncManagedPrice(row);
 
     if (shouldMigrate && previousPricing) {
       const changeId = randomUUID();
@@ -731,6 +842,11 @@ export class ServicePlansController {
       allowedProviders: normalizeAllowedProviders(row.allowedProviders),
       taxCategory: row.taxCategory ?? TaxCategory.STANDARD,
       inventoryArticles: row.inventoryArticles ?? [],
+      orderHandling: row.orderHandling ?? OrderHandling.INSTANT,
+      requiresDeliveryAddress: planShipsGoods(row),
+      baseCurrency: normalizeCurrency(row.baseCurrency),
+      baseCurrencyBasePrice: row.baseCurrencyBasePrice ?? null,
+      baseCurrencyMarginFixed: row.baseCurrencyMarginFixed ?? null,
       ...mapDocumentTermsToResponse(row),
       effectiveDocumentTerms: mapEffectiveDocumentTermsToResponse(
         this.documentTermsConfig.resolve(documentTermsLayerFromFields(row)),
@@ -748,6 +864,8 @@ export class ServicePlansController {
       delete response.marginPercent;
       delete response.marginFixed;
       delete response.inventoryArticles;
+      delete response.baseCurrencyBasePrice;
+      delete response.baseCurrencyMarginFixed;
       response.providerConfigDefaults = customerVisibleProviderConfigDefaults(row.providerConfigDefaults);
     }
 
@@ -778,7 +896,11 @@ export class ServicePlansController {
       entries.map((entry) => entry.articleId),
     );
 
-    return entries.map((entry) => ({ articleId: entry.articleId, quantity: Number(entry.quantity) }));
+    return entries.map((entry) => ({
+      articleId: entry.articleId,
+      quantity: Number(entry.quantity),
+      mode: entry.mode ?? ServicePlanArticleMode.PER_PERIOD,
+    }));
   }
 
   private assertNonePlanConstraints(dto: CreateServicePlanDto): void {
@@ -938,5 +1060,36 @@ export class ServicePlansController {
     }
 
     return normalized;
+  }
+}
+
+/** One-time plans: recurring settings have no meaning and are reset (the console hides them). */
+function oneTimeIntervalDefaults(intervalType: BillingIntervalType | undefined): Partial<ServicePlanEntity> {
+  if (intervalType !== BillingIntervalType.ONCE) {
+    return {};
+  }
+
+  return {
+    billingIntervalValue: 1,
+    billingDayOfMonth: null as unknown as undefined,
+    cancelAtPeriodEnd: false,
+    billInAdvance: true,
+    autoRecalculatePriceDaily: false,
+    minCommitmentDays: 0,
+    noticeDays: 0,
+  };
+}
+
+/** Add-ons bill per recurring interval: one-time plans cannot offer them. */
+function assertOneTimePlanWithoutAddons(
+  intervalType: BillingIntervalType | undefined,
+  providerConfigDefaults: Record<string, unknown> | null | undefined,
+): void {
+  if (
+    intervalType === BillingIntervalType.ONCE &&
+    (parsePlanAllowedAddonIds(providerConfigDefaults ?? {}).length > 0 ||
+      parsePlanMandatoryAddonIds(providerConfigDefaults ?? {}).length > 0)
+  ) {
+    throw new BadRequestException('One-time plans cannot offer add-ons');
   }
 }

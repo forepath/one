@@ -328,6 +328,18 @@ export class AdminBillingService {
     return this.http.post<AdminSubscriptionListItem>(`${this.apiUrl}/admin/billing/subscriptions/${id}/resume`, {});
   }
 
+  /** Plan order with confirmation handling: start the subscription. */
+  confirmSubscription(id: string): Observable<AdminSubscriptionListItem> {
+    return this.http.post<AdminSubscriptionListItem>(`${this.apiUrl}/admin/billing/subscriptions/${id}/confirm`, {});
+  }
+
+  /** Plan order with confirmation handling: decline it (nothing was provisioned or billed). */
+  declineSubscription(id: string, note?: string | null): Observable<AdminSubscriptionListItem> {
+    return this.http.post<AdminSubscriptionListItem>(`${this.apiUrl}/admin/billing/subscriptions/${id}/decline`, {
+      note: note ?? null,
+    });
+  }
+
   createManualInvoice(dto: CreateManualInvoiceDto): Observable<ManualInvoiceDetailResponse> {
     return this.http.post<ManualInvoiceDetailResponse>(`${this.apiUrl}/admin/billing/invoices/manual`, dto);
   }

@@ -62,7 +62,10 @@ export type SubscriptionWebhookEventType =
   | 'subscription.config_change_failed'
   | 'subscription.ssh_access_granted'
   | 'subscription.provisioned'
-  | 'subscription.provision_failed';
+  | 'subscription.provision_failed'
+  | 'subscription.confirmation_pending'
+  | 'subscription.confirmed'
+  | 'subscription.declined';
 
 /**
  * Config-change webhook context. Only identifiers and status live here: the requested payload can

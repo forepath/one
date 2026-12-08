@@ -48,3 +48,8 @@
   letter-spacing: 0.04em;
   color: var(--bs-secondary-color);
 }
+
+// Shop description on the article page: plain text, keep the line breaks.
+.inventory-shop-description {
+  white-space: pre-line;
+}

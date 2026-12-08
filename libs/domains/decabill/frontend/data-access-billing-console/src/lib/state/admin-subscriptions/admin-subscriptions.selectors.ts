@@ -28,6 +28,11 @@ export const selectAdminSubscriptionsResuming = createSelector(
   (state) => state.resuming,
 );
 
+export const selectAdminSubscriptionsDeciding = createSelector(
+  selectAdminSubscriptionsState,
+  (state) => state.deciding,
+);
+
 export const selectAdminSubscriptionsError = createSelector(selectAdminSubscriptionsState, (state) => state.error);
 
 export const selectAdminSubscriptionsTotal = createSelector(selectAdminSubscriptionsState, (state) => state.total);

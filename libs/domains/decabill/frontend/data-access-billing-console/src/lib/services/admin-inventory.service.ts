@@ -31,6 +31,7 @@ import type {
   InventoryWithdrawalRequest,
   InventoryWithdrawalRequestStatus,
   PaginatedInventoryResponse,
+  InventoryArticleImage,
 } from '../types/inventory.types';
 import type { SpoolJob } from '../types/spooler.types';
 
@@ -218,15 +219,53 @@ export class AdminInventoryService {
     );
   }
 
+  /** `dueDate` (YYYY-MM-DD) only applies to lending requests. */
   acceptRequest(
     id: string,
     allocations: InventoryRequestAllocation[],
     note?: string | null,
+    dueDate?: string | null,
   ): Observable<InventoryWithdrawalRequest> {
     return this.http.post<InventoryWithdrawalRequest>(`${this.baseUrl}/withdrawal-requests/${id}/accept`, {
       allocations,
       note: note ?? null,
+      ...(dueDate ? { dueDate } : {}),
     });
+  }
+
+  // ---- Shop pictures ----
+
+  listArticleImages(articleId: string): Observable<InventoryArticleImage[]> {
+    return this.http.get<InventoryArticleImage[]>(`${this.baseUrl}/articles/${articleId}/images`);
+  }
+
+  uploadArticleImage(articleId: string, file: File, altText?: string | null): Observable<InventoryArticleImage> {
+    const body = new FormData();
+
+    body.append('file', file);
+
+    if (altText?.trim()) {
+      body.append('altText', altText.trim());
+    }
+
+    return this.http.post<InventoryArticleImage>(`${this.baseUrl}/articles/${articleId}/images`, body);
+  }
+
+  updateArticleImage(
+    articleId: string,
+    imageId: string,
+    patch: { altText?: string | null; position?: number },
+  ): Observable<InventoryArticleImage[]> {
+    return this.http.patch<InventoryArticleImage[]>(`${this.baseUrl}/articles/${articleId}/images/${imageId}`, patch);
+  }
+
+  deleteArticleImage(articleId: string, imageId: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/articles/${articleId}/images/${imageId}`);
+  }
+
+  /** Picture content (blob) for previews in the article editor. */
+  articleImageContent(articleId: string, imageId: string): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/articles/${articleId}/images/${imageId}/content`, { responseType: 'blob' });
   }
 
   rejectRequest(id: string, note?: string | null): Observable<InventoryWithdrawalRequest> {

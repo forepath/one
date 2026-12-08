@@ -422,6 +422,42 @@
 />
 
 <fpc-confirm-dialog
+  [(open)]="confirmOrderModalOpen"
+  i18n-title="@@featureShopAdmin-confirmPlanOrderTitle"
+  title="Confirm order?"
+  [message]="(error$ | async) ?? (subscriptionToDecide ? confirmPlanOrderMessage(subscriptionToDecide) : null)"
+  [confirmLabel]="confirmOrderLabel"
+  [busy]="(deciding$ | async) === true"
+  (confirmed)="confirmOrder()"
+/>
+
+<fpc-confirm-dialog
+  [(open)]="declineOrderModalOpen"
+  i18n-title="@@featureShopAdmin-declinePlanOrderTitle"
+  title="Decline order?"
+  [message]="(error$ | async) ?? (subscriptionToDecide ? declinePlanOrderMessage(subscriptionToDecide) : null)"
+  [confirmLabel]="declineOrderLabel"
+  danger
+  [busy]="(deciding$ | async) === true"
+  (confirmed)="declineOrder()"
+>
+  <fpc-form-field
+    class="d-block mt-3"
+    forId="adminSubscriptionDeclineNote"
+    i18n-label="@@featureShopAdmin-declineNote"
+    label="Note to the customer (optional)"
+  >
+    <fpc-form-control
+      controlType="textarea"
+      controlId="adminSubscriptionDeclineNote"
+      name="adminSubscriptionDeclineNote"
+      [(ngModel)]="declineNote"
+      [maxLength]="2000"
+    />
+  </fpc-form-field>
+</fpc-confirm-dialog>
+
+<fpc-confirm-dialog
   [(open)]="confirmBulkEntryDelete"
   [title]="bulkEntryDeleteTitle"
   [message]="bulkEntryDeleteMessage()"

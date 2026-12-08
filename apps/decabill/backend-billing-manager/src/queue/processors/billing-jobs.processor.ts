@@ -4,6 +4,7 @@ import {
   AccountingFxService,
   AccountingProcessorSyncService,
   AdminBillNowService,
+  ArticleOrdersService,
   BackorderRetryJobHandler,
   BillingTenantService,
   CostCenterAllocationService,
@@ -102,6 +103,7 @@ export class BillingJobsProcessor extends WorkerHost {
     private readonly storedFilesBackfillJobHandler: StoredFilesBackfillJobHandler,
     private readonly offerExpiration: OfferExpirationJobHandler,
     private readonly offerFulfillment: OfferFulfillmentJobHandler,
+    private readonly articleOrders: ArticleOrdersService,
     private readonly accountingCatchUp: AccountingCatchUpService,
     private readonly accountingFx: AccountingFxService,
     private readonly accountingProcessorSync: AccountingProcessorSyncService,
@@ -188,6 +190,9 @@ export class BillingJobsProcessor extends WorkerHost {
         break;
       case BillingJobName.BACKORDER_RETRY_COORDINATOR:
         await this.runBackorderRetryCoordinator();
+        break;
+      case BillingJobName.ARTICLE_ORDER_BACKORDER_COORDINATOR:
+        await this.runArticleOrderBackorderCoordinator();
         break;
       case BillingJobName.DATEV_EXPORT_COORDINATOR:
         await this.runDatevExportCoordinator();
@@ -317,6 +322,9 @@ export class BillingJobsProcessor extends WorkerHost {
               break;
             case BillingJobName.BACKORDER_RETRY_UNIT:
               await this.backorderRetry.retryBackorder((job.data as { backorderId: string }).backorderId);
+              break;
+            case BillingJobName.ARTICLE_ORDER_BACKORDER_UNIT:
+              await this.runArticleOrderBackorderUnit();
               break;
             case BillingJobName.ADMIN_BILL_NOW_UNIT:
               await this.runOpenPositionInvoiceUnit(job.data as AdminBillNowCoordinatorPayload & { userId: string });
@@ -670,6 +678,45 @@ export class BillingJobsProcessor extends WorkerHost {
         });
       }
     });
+  }
+
+  /** One unit per tenant: backordered article orders are retried oldest first (first come, first served). */
+  private async runArticleOrderBackorderCoordinator(): Promise<void> {
+    await this.forEachConfiguredTenant(async (tenantId) => {
+      if (
+        (await this.articleOrders.findBackorderedIds()).length === 0 &&
+        (await this.articleOrders.findUnsyncedConfirmedIds()).length === 0
+      ) {
+        return;
+      }
+
+      await this.enqueueBillingUnitJob({
+        queue: this.billingQueue,
+        jobName: BillingJobName.ARTICLE_ORDER_BACKORDER_UNIT,
+        payload: { tenantId },
+        jobIdNamespace: 'article-order-backorder',
+        jobIdParts: [tenantId],
+      });
+    });
+  }
+
+  private async runArticleOrderBackorderUnit(): Promise<void> {
+    for (const orderId of await this.articleOrders.findBackorderedIds()) {
+      try {
+        await this.articleOrders.retryBackorder(orderId);
+      } catch (error) {
+        this.logger.warn(`Retrying backordered article order ${orderId} failed: ${(error as Error).message}`);
+      }
+    }
+
+    // Repair: confirmed orders whose status sync failed after a request decision or shipping.
+    for (const orderId of await this.articleOrders.findUnsyncedConfirmedIds()) {
+      try {
+        await this.articleOrders.syncFulfilment(orderId);
+      } catch (error) {
+        this.logger.warn(`Syncing article order ${orderId} failed: ${(error as Error).message}`);
+      }
+    }
   }
 
   private async runDatevExportCoordinator(): Promise<void> {

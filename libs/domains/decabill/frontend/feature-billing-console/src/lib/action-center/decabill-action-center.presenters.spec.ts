@@ -130,4 +130,23 @@ describe('decabillActionCenterPresenters', () => {
       queryParams: { accidentId: 'acc-1' },
     });
   });
+
+  it('presents orders awaiting confirmation', () => {
+    const format = { money: jest.fn((value: string, currency: string) => `${currency} ${value}`) };
+    const item = (params: Record<string, string>) => ({ id: 'o', params, occurredAt: null, silencedBy: null });
+    const plans = set.types['decabill.subscriptions.confirmation_pending'];
+    const orders = set.types['decabill.orders.confirmation_pending'];
+    const planItem = item({ customer: 'ACME', label: 'Router', number: 'SUB-1', subscriptionId: 's-1' });
+    const orderItem = item({ number: 'ORD-2026-00001', customer: 'ACME', totalNet: '99.00', currency: 'EUR' });
+
+    expect(plans.itemTitle?.(planItem, format as never)).toBe('ACME, Router');
+    expect(plans.itemMeta?.(planItem, format as never)).toBe('SUB-1');
+    expect(plans.link?.({} as never)).toEqual({ commands: ['/administration/subscriptions'], queryParams: undefined });
+    expect(orders.itemTitle?.(orderItem, format as never)).toBe('ORD-2026-00001, ACME');
+    expect(orders.itemMeta?.(orderItem, format as never)).toBe('EUR 99.00');
+    expect(orders.itemLink?.(orderItem, {} as never)).toEqual({
+      commands: ['/administration/article-orders'],
+      queryParams: { 'ord-q': 'ORD-2026-00001' },
+    });
+  });
 });

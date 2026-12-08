@@ -251,8 +251,9 @@ export class FpcModalComponent implements OnDestroy {
       onCleanup(() => observer.disconnect());
     });
 
-    // After footer templates render, bind submit controls back to their owning form.
-    effect(() => {
+    // Bind footer submit controls back to their owning form: once the footer renders, and again whenever its content
+    // changes (a submit button inside `@if` appears later, e.g. on the last step of a wizard).
+    effect((onCleanup) => {
       const list = this.footers();
       const slot = this.footerSlot()?.nativeElement;
 
@@ -260,22 +261,21 @@ export class FpcModalComponent implements OnDestroy {
         return;
       }
 
-      afterNextRender(
-        () => {
-          for (const footer of list) {
-            if (!footer.formId) {
-              continue;
-            }
+      const formId = list.find((footer) => footer.formId)?.formId;
 
-            slot.querySelectorAll('button[type="submit"], input[type="submit"]').forEach((control) => {
-              if (!control.getAttribute('form')) {
-                control.setAttribute('form', footer.formId!);
-              }
-            });
-          }
-        },
-        { injector: this.injector },
-      );
+      if (!formId) {
+        return;
+      }
+
+      const link = () => fpcLinkFooterSubmitControls(slot, formId);
+      const view = this.document.defaultView;
+      const observer =
+        view && typeof view.MutationObserver !== 'undefined' ? new view.MutationObserver(() => link()) : null;
+
+      afterNextRender(() => link(), { injector: this.injector });
+      // `type` is bound after the element is inserted, so attribute changes count too.
+      observer?.observe(slot, { childList: true, subtree: true, attributes: true, attributeFilter: ['type'] });
+      onCleanup(() => observer?.disconnect());
     });
   }
 
@@ -360,4 +360,13 @@ export class FpcModalComponent implements OnDestroy {
       this.transitionTimer = null;
     }
   }
+}
+
+/** Points submit controls in a modal footer (rendered outside the form) at the owning form, keeping explicit targets. */
+function fpcLinkFooterSubmitControls(slot: HTMLElement, formId: string): void {
+  slot.querySelectorAll('button[type="submit"], input[type="submit"]').forEach((control) => {
+    if (!control.getAttribute('form')) {
+      control.setAttribute('form', formId);
+    }
+  });
 }

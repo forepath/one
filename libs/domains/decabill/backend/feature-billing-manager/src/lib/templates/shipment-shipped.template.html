@@ -1,0 +1,19 @@
+{{#> email-layout}}
+<h1 class="email-title">Your shipment is on its way</h1>
+<p>Dear {{recipientName}},</p>
+<p>Your shipment <strong>{{shipmentNumber}}</strong> has been handed to the delivery service.</p>
+{{#if carrierLabel}}
+<p>Delivery service: <strong>{{carrierLabel}}</strong></p>
+{{/if}} {{#if trackingNumber}}
+<p>Tracking number: <strong>{{trackingNumber}}</strong></p>
+{{/if}} {{#if trackingUrl}}
+<p><a href="{{trackingUrl}}">Track your shipment</a></p>
+{{/if}}
+<p>The shipment contains:</p>
+<ul>
+  {{#each items}}
+  <li>{{quantity}} × {{name}} ({{articleNumber}})</li>
+  {{/each}}
+</ul>
+<p>You can follow your shipments in your billing account under Orders, Shipments.</p>
+{{/email-layout}}

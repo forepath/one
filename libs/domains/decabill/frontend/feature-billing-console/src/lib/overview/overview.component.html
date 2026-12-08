@@ -12,7 +12,7 @@
       <fpc-alert [flush]="true" variant="danger" [message]="error" />
     }
 
-    <fpc-summary-bar [columns]="5">
+    <fpc-summary-bar [columns]="6">
       <fpc-summary-card icon="stack" [label]="activePlansLabel">
         <span fpcSummaryCardValue>
           @if (subscriptionsSummaryLoading$ | async) {
@@ -23,7 +23,7 @@
         </span>
         <ng-container ngProjectAs="[fpcSummaryCardActions]">
           <fpc-button
-            routerLink="/subscriptions"
+            routerLink="/orders/subscriptions"
             variant="outline-secondary"
             iconOnly
             title="View plans"
@@ -33,7 +33,7 @@
           </fpc-button>
           @if ((isCustomerProfileComplete$ | async) === true) {
             <fpc-button
-              routerLink="/subscriptions"
+              routerLink="/orders/subscriptions"
               [queryParams]="{ order: 'true' }"
               variant="outline-secondary"
               iconOnly
@@ -114,12 +114,32 @@
         </span>
         <fpc-button
           fpcSummaryCardActions
-          routerLink="/subscriptions"
+          routerLink="/orders/subscriptions"
           [queryParams]="{ profile: 'true' }"
           variant="outline-secondary"
           iconOnly
           title="Edit billing profile"
           i18n-title="@@featureOverview-editProfileButtonTitle"
+        >
+          <i class="bi bi-pencil" aria-hidden="true"></i>
+        </fpc-button>
+      </fpc-summary-card>
+      <fpc-summary-card icon="truck" [label]="deliveryAddressLabel" data-testid="overview-delivery-address-card">
+        <span fpcSummaryCardValue>
+          @if (!deliveryAddressesLoaded()) {
+            <fpc-spinner size="sm" />
+          } @else {
+            {{ profileCompleteLabel(deliveryAddressesComplete()) }}
+          }
+        </span>
+        <fpc-button
+          fpcSummaryCardActions
+          routerLink="/orders/subscriptions"
+          [queryParams]="{ deliveryAddresses: 'true' }"
+          variant="outline-secondary"
+          iconOnly
+          title="Edit delivery addresses"
+          i18n-title="@@featureShop-editDeliveryAddressesButtonTitle"
         >
           <i class="bi bi-pencil" aria-hidden="true"></i>
         </fpc-button>
@@ -133,7 +153,7 @@
         >
         <fpc-button
           fpcAlertActions
-          routerLink="/subscriptions"
+          routerLink="/orders/subscriptions"
           [queryParams]="{ profile: 'true' }"
           variant="warning"
           i18n="@@featureOverview-editProfile"

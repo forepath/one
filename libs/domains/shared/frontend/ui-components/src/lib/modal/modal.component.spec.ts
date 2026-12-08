@@ -89,6 +89,68 @@ describe('FpcModalComponent footer contract', () => {
   });
 });
 
+@Component({
+  standalone: true,
+  imports: [FpcModalComponent, FpcModalFooterDirective, FpcButtonComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: `
+    <fpc-modal [(open)]="open" title="Wizard">
+      <form>
+        <p>Step</p>
+        <ng-template fpcModalFooter>
+          <fpc-button class="next">Next</fpc-button>
+          @if (lastStep()) {
+            <fpc-button class="submit" type="submit">Order</fpc-button>
+          }
+        </ng-template>
+      </form>
+    </fpc-modal>
+  `,
+})
+class WizardModalHostComponent {
+  readonly open = signal(true);
+  readonly lastStep = signal(false);
+}
+
+describe('FpcModalComponent footer submit linking', () => {
+  afterEach(() => document.querySelectorAll('fpc-modal, .modal').forEach((el) => el.remove()));
+
+  it('links a submit button rendered with the footer to the owning form', async () => {
+    const fixture = TestBed.createComponent(WizardModalHostComponent);
+
+    fixture.componentInstance.lastStep.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const form = document.body.querySelector('fpc-modal form') as HTMLFormElement | null;
+    const submit = document.body.querySelector('.modal-footer .submit button') as HTMLButtonElement | null;
+
+    expect(submit?.getAttribute('type')).toBe('submit');
+    expect(submit?.getAttribute('form')).toBe(form?.id);
+  });
+
+  it('links a submit button that only appears later (wizard last step) to the owning form', async () => {
+    const fixture = TestBed.createComponent(WizardModalHostComponent);
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.componentInstance.lastStep.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    // The MutationObserver callback runs after the DOM change: let it run before reading the attribute.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const form = document.body.querySelector('fpc-modal form') as HTMLFormElement | null;
+    const submit = document.body.querySelector('.modal-footer .submit button') as HTMLButtonElement | null;
+
+    expect(form?.id).toBeTruthy();
+    expect(submit?.getAttribute('form')).toBe(form?.id);
+    expect(submit?.form).toBe(form);
+  });
+});
+
 describe('fpcModalContentAtCap', () => {
   const box = (height: number): HTMLElement =>
     ({ getBoundingClientRect: () => ({ height }) as DOMRect }) as unknown as HTMLElement;

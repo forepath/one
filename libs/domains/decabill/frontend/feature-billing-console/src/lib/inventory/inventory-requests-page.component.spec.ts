@@ -10,6 +10,9 @@ import { BehaviorSubject, of } from 'rxjs';
 
 import { InventoryRequestsPageComponent } from './inventory-requests-page.component';
 
+// The country list registers i18n-iso-countries locales (JSON import), not needed here.
+jest.mock('../billing-country-options', () => ({ getCountryDisplayName: (code: string) => code }));
+
 describe('InventoryRequestsPageComponent allocation', () => {
   const facade = {
     requests$: new BehaviorSubject({ items: [], total: 0, loading: false, error: null }),
@@ -55,6 +58,23 @@ describe('InventoryRequestsPageComponent allocation', () => {
 
   beforeEach(() => facade.mutate.mockClear());
 
+  it('offers adding accepted, unshipped requests with a customer and delivery address to a shipment', () => {
+    const page = create();
+    const shippable = {
+      ...request,
+      status: 'accepted',
+      userId: 'u1',
+      deliveryAddress: { recipientName: 'Jane', addressLine1: 'Main St 1', postalCode: '1', city: 'B', country: 'DE' },
+      shipmentId: null,
+    } as InventoryWithdrawalRequest;
+
+    expect(page.canAddToShipment(shippable)).toBe(true);
+    expect(page.rowMenu(shippable).some((item) => item.id === 'add-to-shipment')).toBe(true);
+    expect(page.canAddToShipment({ ...shippable, shipmentId: 's1' })).toBe(false);
+    expect(page.canAddToShipment({ ...shippable, deliveryAddress: null })).toBe(false);
+    expect(page.canAddToShipment({ ...shippable, status: 'pending' })).toBe(false);
+  });
+
   it('fills suggested sources greedily up to the requested quantity', () => {
     const page = create();
 
@@ -93,6 +113,28 @@ describe('InventoryRequestsPageComponent allocation', () => {
       id: 'r1',
       allocations: [{ compartmentId: 'c1', quantity: 5 }],
       note: null,
+    });
+  });
+
+  it('passes the due date of lending requests and refuses past dates', () => {
+    const page = create();
+    const lending = { ...request, kind: 'lending' } as InventoryWithdrawalRequest;
+
+    page.openAccept(lending);
+    page.addSource(stock('c1', 5));
+    page.dueDate = '2000-01-01';
+    expect(page.dueDateValid()).toBe(false);
+    page.submitAccept();
+    expect(facade.mutate).not.toHaveBeenCalled();
+
+    page.dueDate = '2999-12-31';
+    page.submitAccept();
+    expect(facade.mutate).toHaveBeenCalledWith({
+      kind: 'acceptRequest',
+      id: 'r1',
+      allocations: [{ compartmentId: 'c1', quantity: 5 }],
+      note: null,
+      dueDate: '2999-12-31',
     });
   });
 });

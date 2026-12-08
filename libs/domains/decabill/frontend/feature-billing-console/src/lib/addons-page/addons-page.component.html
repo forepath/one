@@ -438,14 +438,33 @@
         </fpc-item-card>
       </div>
     }
+    <div class="col-12">
+      <fpc-form-field
+        [forId]="prefix + 'AddonBaseCurrency'"
+        i18n-label="@@featureAddons-baseCurrency"
+        label="Price currency"
+        [hint]="baseCurrencyHint"
+      >
+        <framework-currency-select
+          [inputId]="prefix + 'AddonBaseCurrency'"
+          [currency]="addonBaseCurrency(form)"
+          (currencyChange)="setAddonBaseCurrency(form, $event)"
+          [disabled]="disabled === true"
+          data-testid="addon-base-currency"
+        />
+      </fpc-form-field>
+    </div>
     <div class="col-md-4">
       <fpc-form-field [forId]="prefix + 'AddonBasePrice'" i18n-label="@@featureAddons-basePrice" label="Base price">
-        <fpc-form-control
-          [controlId]="prefix + 'AddonBasePrice'"
-          [(ngModel)]="form.basePrice"
-          [name]="prefix + 'AddonBasePrice'"
-          [disabled]="disabled"
-        />
+        <fpc-input-group>
+          <fpc-form-control
+            [controlId]="prefix + 'AddonBasePrice'"
+            [(ngModel)]="form.basePrice"
+            [name]="prefix + 'AddonBasePrice'"
+            [disabled]="disabled"
+          />
+          <span class="input-group-text" fpcInputGroupSuffix>{{ addonBaseCurrency(form) }}</span>
+        </fpc-input-group>
       </fpc-form-field>
     </div>
     <div class="col-md-4">
@@ -488,6 +507,7 @@
         <framework-catalog-currency-prices
           targetType="addon"
           [idPrefix]="prefix + 'AddonPrices'"
+          [baseCurrency]="addonBaseCurrency(form)"
           [eurAmount]="form.basePrice"
           [(rows)]="form.prices"
           [disabled]="disabled === true"
@@ -528,15 +548,18 @@
                     i18n-label="@@featureAddons-meterUnitPriceOverride"
                     label="Unit price override (net)"
                   >
-                    <fpc-form-control
-                      #addonMeterOverride
-                      inputType="number"
-                      min="0"
-                      step="0.0001"
-                      [controlId]="prefix + 'AddonMeterOverride' + attached.meterId"
-                      [value]="attachedMeterOverrideInput(attached)"
-                      [disabled]="disabled || (prefix === 'edit' && addonMeterAttachLoading)"
-                    />
+                    <fpc-input-group>
+                      <fpc-form-control
+                        #addonMeterOverride
+                        inputType="number"
+                        min="0"
+                        step="0.0001"
+                        [controlId]="prefix + 'AddonMeterOverride' + attached.meterId"
+                        [value]="attachedMeterOverrideInput(attached)"
+                        [disabled]="disabled || (prefix === 'edit' && addonMeterAttachLoading)"
+                      />
+                      <span class="input-group-text" fpcInputGroupSuffix>EUR</span>
+                    </fpc-input-group>
                   </fpc-form-field>
                 </div>
                 <div class="col-12 col-md-6">
@@ -665,15 +688,18 @@
                         label="Override price (optional)"
                       >
                         @if (prefix === 'create') {
-                          <fpc-form-control
-                            inputType="number"
-                            min="0"
-                            step="0.0001"
-                            [controlId]="prefix + 'AttachAddonMeterPrice'"
-                            [(ngModel)]="createAddonMeterAttachUnitPrice"
-                            [name]="prefix + 'AttachAddonMeterPrice'"
-                            [disabled]="disabled"
-                          />
+                          <fpc-input-group>
+                            <fpc-form-control
+                              inputType="number"
+                              min="0"
+                              step="0.0001"
+                              [controlId]="prefix + 'AttachAddonMeterPrice'"
+                              [(ngModel)]="createAddonMeterAttachUnitPrice"
+                              [name]="prefix + 'AttachAddonMeterPrice'"
+                              [disabled]="disabled"
+                            />
+                            <span class="input-group-text" fpcInputGroupSuffix>EUR</span>
+                          </fpc-input-group>
                         } @else {
                           <fpc-form-control
                             inputType="number"

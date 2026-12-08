@@ -144,10 +144,16 @@ describe('CatalogPriceViewsService', () => {
       expect(replaceAll).not.toHaveBeenCalled();
 
       await service.save(CatalogPriceTargetType.ADDON, 'addon-1', [{ currency: 'USD', amount: 1 }]);
-      expect(replaceAll).toHaveBeenCalledWith('addon', 'addon-1', [{ currency: 'USD', amount: 1 }]);
+      expect(replaceAll).toHaveBeenCalledWith(
+        'addon',
+        'addon-1',
+        [{ currency: 'USD', amount: 1 }],
+        undefined,
+        undefined,
+      );
 
       await service.save(CatalogPriceTargetType.ADDON, 'addon-1', null as never);
-      expect(replaceAll).toHaveBeenLastCalledWith('addon', 'addon-1', []);
+      expect(replaceAll).toHaveBeenLastCalledWith('addon', 'addon-1', [], undefined, undefined);
       replaceAll.mockRestore();
     });
 

@@ -71,6 +71,7 @@ export class SubscriptionsController {
       dto.promotionBenefitStartsAt,
       dto.addonIds,
       dto.addonConfigs,
+      dto.deliveryAddressId,
     );
 
     return (await this.subscriptionService.mapManyToResponses([subscription]))[0];

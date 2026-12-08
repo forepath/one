@@ -32,6 +32,7 @@ const DUNNING_PROPOSALS = ['/administration/dunning', 'proposals'];
 const DUNNING_CASES = ['/administration/dunning', 'cases'];
 const DUNNING_COLLECTION = ['/administration/dunning', 'collection'];
 const VEHICLES = '/administration/vehicles';
+const ARTICLE_ORDERS = ['/administration/article-orders'];
 /** Search a customer invoice by number on the billing page. */
 const invoiceLink = (item: ActionCenterItem) =>
   paramText(item.params, 'number') ? link(INVOICES, { 'inv-q': paramText(item.params, 'number') }) : link(INVOICES);
@@ -432,9 +433,19 @@ export function decabillActionCenterPresenters(): ActionCenterPresenterSet {
         icon: 'box-seam',
         title: $localize`:@@featureBillingActionCenter-backorderFailedTitle:Backorders failed`,
         description: $localize`:@@featureBillingActionCenter-backorderFailedDescription:Orders waiting for capacity could not be fulfilled.`,
-        link: () => link(['/administration/subscriptions']),
+        link: () => link(['/administration/backorders']),
         itemTitle: (item) => joinParts(paramText(item.params, 'customer'), paramText(item.params, 'plan')) ?? '',
         itemMeta: (item) => paramText(item.params, 'error') || null,
+      },
+      'decabill.subscriptions.confirmation_pending': {
+        icon: 'hourglass-split',
+        title: $localize`:@@featureBillingActionCenter-planOrdersConfirmationTitle:Plan orders awaiting confirmation`,
+        description: $localize`:@@featureBillingActionCenter-planOrdersConfirmationDescription:Confirm or decline orders of plans that need your confirmation.`,
+        link: () => link(['/administration/subscriptions']),
+        itemTitle: (item) =>
+          joinParts(paramText(item.params, 'customer'), paramText(item.params, 'label')) ??
+          paramText(item.params, 'number'),
+        itemMeta: (item) => paramText(item.params, 'number') || null,
       },
       'decabill.subscriptions.services_suspended': {
         icon: 'pause-circle',
@@ -462,6 +473,19 @@ export function decabillActionCenterPresenters(): ActionCenterPresenterSet {
             : link(['/administration/subscriptions']),
       },
       // --- inventory -----------------------------------------------------------------------------------------------------
+      // --- shop orders --------------------------------------------------------------------------------------------------
+      'decabill.orders.confirmation_pending': {
+        icon: 'bag-check',
+        title: $localize`:@@featureBillingActionCenter-articleOrdersConfirmationTitle:Article orders awaiting confirmation`,
+        description: $localize`:@@featureBillingActionCenter-articleOrdersConfirmationDescription:Confirm or decline shop orders of articles that need your confirmation.`,
+        link: () => link(ARTICLE_ORDERS),
+        itemTitle: (item) => joinParts(paramText(item.params, 'number'), paramText(item.params, 'customer')) ?? '',
+        itemMeta: (item, format) => money(item, format, 'totalNet') || null,
+        itemLink: (item) =>
+          paramText(item.params, 'number')
+            ? link(ARTICLE_ORDERS, { 'ord-q': paramText(item.params, 'number') })
+            : link(ARTICLE_ORDERS),
+      },
       'decabill.inventory.withdrawal_pending': {
         icon: 'box-arrow-up-right',
         title: $localize`:@@featureBillingActionCenter-withdrawalPendingTitle:Withdrawal requests to decide`,
@@ -470,6 +494,15 @@ export function decabillActionCenterPresenters(): ActionCenterPresenterSet {
         itemTitle: (item) =>
           joinParts(paramText(item.params, 'quantity') + ' x', paramText(item.params, 'article')) ?? '',
         itemMeta: (item) => joinParts(paramText(item.params, 'articleNumber'), paramText(item.params, 'source')),
+      },
+      'decabill.inventory.awaiting_shipment': {
+        icon: 'truck',
+        title: $localize`:@@featureBillingActionCenter-awaitingShipmentTitle:Goods waiting for shipment`,
+        description: $localize`:@@featureBillingActionCenter-awaitingShipmentDescription:Withdrawn articles with a delivery address are not in a dispatched shipment yet. Add them to a shipment, or close orders picked up in person without a shipment.`,
+        link: () => link(['/administration/inventory/requests']),
+        itemTitle: (item) =>
+          joinParts(paramText(item.params, 'quantity') + ' x', paramText(item.params, 'article')) ?? '',
+        itemMeta: (item) => joinParts(paramText(item.params, 'source'), paramText(item.params, 'customer')),
       },
       'decabill.inventory.lending_overdue': {
         icon: 'arrow-return-left',

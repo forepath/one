@@ -131,6 +131,14 @@ export function decabillWebhookEventTextsPart2(): Record<string, WebhookEventTex
       label: $localize`:@@webhookEvent-service_type-updated-label:Service type updated`,
       description: $localize`:@@webhookEvent-service_type-updated-description:Sent when the settings of a service type are changed.`,
     },
+    'shipment.delivered': {
+      label: $localize`:@@webhookEvent-shipment-delivered-label:Shipment delivered`,
+      description: $localize`:@@webhookEvent-shipment-delivered-description:Sent when an administrator marks a shipment as delivered.`,
+    },
+    'shipment.shipped': {
+      label: $localize`:@@webhookEvent-shipment-shipped-label:Shipment shipped`,
+      description: $localize`:@@webhookEvent-shipment-shipped-description:Sent when a shipment is handed to the delivery service, with carrier and tracking number.`,
+    },
     'spool_job.canceled': {
       label: $localize`:@@webhookEvent-spool_job-canceled-label:Spooler job canceled`,
       description: $localize`:@@webhookEvent-spool_job-canceled-description:Sent when a spooler job for sending or printing a document is canceled.`,
@@ -163,6 +171,14 @@ export function decabillWebhookEventTextsPart2(): Record<string, WebhookEventTex
       label: $localize`:@@webhookEvent-subscription-config_changed-label:Subscription configuration changed`,
       description: $localize`:@@webhookEvent-subscription-config_changed-description:Sent when a configuration change of a subscription has been applied.`,
     },
+    'subscription.confirmation_pending': {
+      label: $localize`:@@webhookEvent-subscription-confirmation_pending-label:Subscription awaiting confirmation`,
+      description: $localize`:@@webhookEvent-subscription-confirmation_pending-description:Sent when a plan order waits for an administrator to confirm it.`,
+    },
+    'subscription.confirmed': {
+      label: $localize`:@@webhookEvent-subscription-confirmed-label:Subscription confirmed`,
+      description: $localize`:@@webhookEvent-subscription-confirmed-description:Sent when an administrator confirms a plan order; the subscription starts.`,
+    },
     'subscription.created': {
       label: $localize`:@@webhookEvent-subscription-created-label:Subscription created`,
       description: $localize`:@@webhookEvent-subscription-created-description:Sent when a subscription is created for a customer.`,
@@ -182,6 +198,10 @@ export function decabillWebhookEventTextsPart2(): Record<string, WebhookEventTex
     'subscription.provisioned': {
       label: $localize`:@@webhookEvent-subscription-provisioned-label:Subscription provisioned`,
       description: $localize`:@@webhookEvent-subscription-provisioned-description:Sent when the services of a subscription have been provisioned.`,
+    },
+    'subscription.declined': {
+      label: $localize`:@@webhookEvent-subscription-declined-label:Subscription declined`,
+      description: $localize`:@@webhookEvent-subscription-declined-description:Sent when an administrator declines a plan order.`,
     },
     'subscription.resumed': {
       label: $localize`:@@webhookEvent-subscription-resumed-label:Subscription resumed`,
@@ -450,6 +470,10 @@ export function decabillWebhookEventTextsPart2(): Record<string, WebhookEventTex
     'withdrawal_request.accepted': {
       label: $localize`:@@webhookEvent-withdrawal_request-accepted-label:Withdrawal request accepted`,
       description: $localize`:@@webhookEvent-withdrawal_request-accepted-description:Sent when a request to withdraw stock from a warehouse is accepted.`,
+    },
+    'withdrawal_request.cancelled': {
+      label: $localize`:@@webhookEvent-withdrawal_request-cancelled-label:Withdrawal request cancelled`,
+      description: $localize`:@@webhookEvent-withdrawal_request-cancelled-description:Sent when a pending request is cancelled because its subscription or order ended.`,
     },
     'withdrawal_request.created': {
       label: $localize`:@@webhookEvent-withdrawal_request-created-label:Withdrawal request created`,

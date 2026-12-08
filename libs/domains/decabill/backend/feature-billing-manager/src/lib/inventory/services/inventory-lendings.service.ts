@@ -1,6 +1,6 @@
 import { isAdministrativeRole, UsersRepository } from '@forepath/identity/backend';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { DataSource, type EntityManager } from 'typeorm';
 
 import { toInventoryLendingWebhookPayload } from '../../notifications/billing-notification.payloads';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
@@ -29,7 +29,7 @@ import { inventoryPage, inventoryToday } from '../utils/inventory-query.utils';
 import { InventoryMovementsService } from './inventory-movements.service';
 import { InventoryRealtimeNotifier } from './inventory-realtime-notifier.service';
 
-interface Borrower {
+export interface Borrower {
   userId: string | null;
   name: string;
   email: string | null;
@@ -91,49 +91,117 @@ export class InventoryLendingsService {
     }
 
     const before = await this.movementsService.articleTotal(dto.articleId);
-    const { lending, movement } = await this.dataSource.transaction(async (manager) => {
-      const created = await this.lendingsRepository.insert(manager, {
-        articleId: dto.articleId,
-        quantity: dto.quantity,
-        returnedQuantity: 0,
-        status: InventoryLendingStatus.OPEN,
-        borrowerUserId: borrower.userId,
-        borrowerName: borrower.name,
-        borrowerEmail: borrower.email,
-        borrowerCustomerNumber: borrower.customerNumber,
-        borrowerKind: borrower.kind,
-        sourceCompartmentId: dto.sourceCompartmentId,
-        dueDate: dto.dueDate ?? null,
-        note: dto.note ?? null,
-        lentByUserId: adminUserId ?? null,
-      });
-      const booked = await this.movementsService.book(manager, {
-        type: InventoryMovementType.LENDING,
-        articleId: dto.articleId,
-        quantity: dto.quantity,
-        sourceCompartmentId: dto.sourceCompartmentId,
-        serialNumbers: dto.serialNumbers,
-        reference: dto.reference,
-        note: dto.note,
-        performedByUserId: adminUserId ?? null,
-        lendingId: created.id,
-        lendingSnapshot: this.snapshot(borrower, dto.dueDate ?? null, null),
-      });
-
-      // The lending carries its document number; the snapshot of its own document names it too.
-      booked.snapshot.lending = this.snapshot(borrower, dto.dueDate ?? null, booked.documentNumber);
-      await manager.query(`UPDATE billing_inventory_movements SET snapshot = $2 WHERE id = $1`, [
-        booked.id,
-        JSON.stringify(booked.snapshot),
-      ]);
-      await this.lendingsRepository.update(manager, created.id, { documentNumber: booked.documentNumber });
-
-      return { lending: created, movement: booked };
-    });
+    const { lending, movement } = await this.dataSource.transaction((manager) =>
+      this.book(manager, dto, borrower, adminUserId),
+    );
 
     await this.movementsService.afterCommit([movement], { [dto.articleId]: before });
 
-    const response = await this.get(lending.id);
+    return await this.afterLending(lending.id, movement, borrower, adminUserId);
+  }
+
+  /**
+   * Opens a lending for an accepted lending request (plan article in `lending` mode) inside the request's
+   * transaction. The borrower is the requesting customer; call {@link afterLending} after the commit.
+   */
+  async lendForRequest(
+    manager: EntityManager,
+    input: {
+      articleId: string;
+      quantity: number;
+      sourceCompartmentId: string;
+      serialNumbers?: string[];
+      borrowerUserId: string;
+      dueDate?: string | null;
+      reference: string;
+      note?: string | null;
+      subscriptionId?: string | null;
+      withdrawalRequestId: string;
+    },
+    adminUserId?: string,
+  ): Promise<{ lending: InventoryLendingEntity; movement: InventoryMovementEntity; borrower: Borrower }> {
+    if (input.dueDate && (input.dueDate < inventoryToday() || Number.isNaN(Date.parse(`${input.dueDate}T00:00:00Z`)))) {
+      throw new BadRequestException('The due date must be a valid date that is not in the past');
+    }
+
+    const borrower = await this.resolveBorrower({ borrowerUserId: input.borrowerUserId } as CreateInventoryLendingDto);
+    const booked = await this.book(
+      manager,
+      {
+        articleId: input.articleId,
+        quantity: input.quantity,
+        sourceCompartmentId: input.sourceCompartmentId,
+        serialNumbers: input.serialNumbers,
+        dueDate: input.dueDate ?? null,
+        reference: input.reference,
+        note: input.note ?? null,
+      } as CreateInventoryLendingDto,
+      borrower,
+      adminUserId,
+      { subscriptionId: input.subscriptionId ?? null, withdrawalRequestId: input.withdrawalRequestId },
+    );
+
+    return { ...booked, borrower };
+  }
+
+  /** Books the lending document and opens the lending (caller's transaction). */
+  private async book(
+    manager: EntityManager,
+    dto: CreateInventoryLendingDto,
+    borrower: Borrower,
+    adminUserId?: string,
+    links: { subscriptionId?: string | null; withdrawalRequestId?: string | null } = {},
+  ): Promise<{ lending: InventoryLendingEntity; movement: InventoryMovementEntity }> {
+    const created = await this.lendingsRepository.insert(manager, {
+      articleId: dto.articleId,
+      quantity: dto.quantity,
+      returnedQuantity: 0,
+      status: InventoryLendingStatus.OPEN,
+      borrowerUserId: borrower.userId,
+      borrowerName: borrower.name,
+      borrowerEmail: borrower.email,
+      borrowerCustomerNumber: borrower.customerNumber,
+      borrowerKind: borrower.kind,
+      sourceCompartmentId: dto.sourceCompartmentId,
+      dueDate: dto.dueDate ?? null,
+      note: dto.note ?? null,
+      lentByUserId: adminUserId ?? null,
+      subscriptionId: links.subscriptionId ?? null,
+      withdrawalRequestId: links.withdrawalRequestId ?? null,
+    });
+    const booked = await this.movementsService.book(manager, {
+      type: InventoryMovementType.LENDING,
+      articleId: dto.articleId,
+      quantity: dto.quantity,
+      sourceCompartmentId: dto.sourceCompartmentId,
+      serialNumbers: dto.serialNumbers,
+      reference: dto.reference,
+      note: dto.note,
+      performedByUserId: adminUserId ?? null,
+      lendingId: created.id,
+      lendingSnapshot: this.snapshot(borrower, dto.dueDate ?? null, null),
+      withdrawalRequestId: links.withdrawalRequestId ?? undefined,
+    });
+
+    // The lending carries its document number; the snapshot of its own document names it too.
+    booked.snapshot.lending = this.snapshot(borrower, dto.dueDate ?? null, booked.documentNumber);
+    await manager.query(`UPDATE billing_inventory_movements SET snapshot = $2 WHERE id = $1`, [
+      booked.id,
+      JSON.stringify(booked.snapshot),
+    ]);
+    await this.lendingsRepository.update(manager, created.id, { documentNumber: booked.documentNumber });
+
+    return { lending: created, movement: booked };
+  }
+
+  /** Audit, webhook and realtime update of a committed lending. */
+  async afterLending(
+    lendingId: string,
+    movement: InventoryMovementEntity,
+    borrower: Borrower,
+    adminUserId?: string,
+  ): Promise<InventoryLendingResponseDto> {
+    const response = await this.get(lendingId);
 
     await this.auditLog.log({
       process: 'inventory.lending.created',
@@ -141,7 +209,7 @@ export class InventoryLendingsService {
       message: `Lent ${response.quantity} × ${response.article.articleNumber} to ${borrower.name} (${movement.documentNumber})`,
       userId: borrower.userId ?? undefined,
       context: {
-        lendingId: lending.id,
+        lendingId,
         movementId: movement.id,
         borrowerKind: borrower.kind,
         serialNumbers: movement.serialNumbers ?? [],

@@ -1,4 +1,5 @@
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
+import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import {
   BadRequestException,
   Body,
@@ -27,7 +28,9 @@ import { BillingNotificationPublisher } from '../notifications/billing-notificat
 import { AddonsRepository } from '../repositories/addons.repository';
 import { AddonService } from '../services/addon.service';
 import { CatalogPriceViewsService, type CatalogPriceViews } from '../services/catalog-price-views.service';
+import { CatalogPricesService } from '../services/catalog-prices.service';
 import { MeterService } from '../services/meter.service';
+import { PlanBaseCurrencyService } from '../services/plan-base-currency.service';
 import { interpolateAddonScriptTemplate, parseAddonConfigFields } from '../utils/addon-config.utils';
 
 @Controller('addons')
@@ -38,6 +41,8 @@ export class AddonsController {
     private readonly addonService: AddonService,
     private readonly meterService: MeterService,
     private readonly catalogPriceViews: CatalogPriceViewsService,
+    private readonly baseCurrency: PlanBaseCurrencyService,
+    private readonly catalogPrices: CatalogPricesService,
     @Optional() private readonly notificationPublisher?: BillingNotificationPublisher,
   ) {}
 
@@ -130,8 +135,9 @@ export class AddonsController {
   @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)
   async create(@Body() dto: CreateAddonDto): Promise<AddonResponseDto> {
     this.addonService.validateCreatePayload(dto);
-    this.catalogPriceViews.validateInput(CatalogPriceTargetType.ADDON, dto.prices);
+    this.catalogPriceViews.validateInput(CatalogPriceTargetType.ADDON, dto.prices, dto.baseCurrency);
 
+    const priceColumns = await this.baseCurrency.resolveAddon(dto);
     const sanitized = this.addonService.resolveConfigForWrite({
       implementationType: dto.implementationType,
       moduleKey: dto.moduleKey,
@@ -156,14 +162,17 @@ export class AddonsController {
       configDefaultValues:
         Object.keys(sanitized.configDefaultValues).length > 0 ? sanitized.configDefaultValues : undefined,
       compatibleProviders: (dto.compatibleProviders ?? []).map((p) => p.trim()).filter(Boolean),
-      basePrice: dto.basePrice ?? null,
+      basePrice: priceColumns.basePrice ?? null,
+      baseCurrency: priceColumns.baseCurrency,
+      baseCurrencyBasePrice: priceColumns.baseCurrencyBasePrice,
       priceIntervalType: (dto.priceIntervalType as BillingIntervalType) ?? null,
       priceIntervalValue: dto.priceIntervalValue ?? null,
       isActive: dto.isActive ?? true,
     });
 
     await this.meterService.syncAddonModuleMeters(row);
-    await this.catalogPriceViews.save(CatalogPriceTargetType.ADDON, row.id, dto.prices);
+    await this.catalogPriceViews.save(CatalogPriceTargetType.ADDON, row.id, dto.prices, row.baseCurrency);
+    await this.baseCurrency.syncAddonManagedPrice(row);
     this.notificationPublisher?.publishCatalogAddon('addon.created', row);
 
     return await this.mapToResponse(row, true);
@@ -177,8 +186,9 @@ export class AddonsController {
   ): Promise<AddonResponseDto> {
     const existing = await this.addonsRepository.findByIdOrThrow(id);
     const validated = this.addonService.validateUpdatePayload(existing, dto);
+    const baseCurrency = normalizeCurrency(dto.baseCurrency ?? existing.baseCurrency);
 
-    this.catalogPriceViews.validateInput(CatalogPriceTargetType.ADDON, dto.prices);
+    this.catalogPriceViews.validateInput(CatalogPriceTargetType.ADDON, dto.prices, baseCurrency);
     const updatePayload: Partial<AddonEntity> = {};
 
     if (dto.name !== undefined) {
@@ -236,8 +246,21 @@ export class AddonsController {
       updatePayload.compatibleProviders = dto.compatibleProviders.map((p) => p.trim()).filter(Boolean);
     }
 
-    if (dto.basePrice !== undefined) {
-      updatePayload.basePrice = dto.basePrice;
+    if (dto.basePrice !== undefined || dto.baseCurrency !== undefined) {
+      const keepsBase = baseCurrency === normalizeCurrency(existing.baseCurrency) && baseCurrency !== DEFAULT_CURRENCY;
+      const resolved = await this.baseCurrency.resolveAddon({
+        baseCurrency,
+        basePrice:
+          dto.basePrice !== undefined
+            ? dto.basePrice
+            : keepsBase
+              ? (existing.baseCurrencyBasePrice ?? null)
+              : (existing.basePrice ?? null),
+      });
+
+      updatePayload.basePrice = resolved.basePrice ?? null;
+      updatePayload.baseCurrency = resolved.baseCurrency;
+      updatePayload.baseCurrencyBasePrice = resolved.baseCurrencyBasePrice;
     }
 
     if (dto.priceIntervalType !== undefined) {
@@ -259,7 +282,20 @@ export class AddonsController {
     const row = await this.addonsRepository.update(id, updatePayload);
 
     await this.meterService.syncAddonModuleMeters(row);
-    await this.catalogPriceViews.save(CatalogPriceTargetType.ADDON, row.id, dto.prices);
+    await this.catalogPriceViews.save(CatalogPriceTargetType.ADDON, row.id, dto.prices, row.baseCurrency);
+
+    if (
+      normalizeCurrency(existing.baseCurrency) !== DEFAULT_CURRENCY &&
+      normalizeCurrency(existing.baseCurrency) !== normalizeCurrency(row.baseCurrency) &&
+      // An explicit price the admin submitted for the former base currency in this save stays.
+      !(dto.prices ?? []).some(
+        (price) => normalizeCurrency(price.currency) === normalizeCurrency(existing.baseCurrency),
+      )
+    ) {
+      await this.catalogPrices.delete(CatalogPriceTargetType.ADDON, id, existing.baseCurrency).catch(() => undefined);
+    }
+
+    await this.baseCurrency.syncAddonManagedPrice(row);
     this.notificationPublisher?.publishCatalogAddon('addon.updated', row);
 
     return await this.mapToResponse(row, true);
@@ -334,6 +370,8 @@ export class AddonsController {
       ...(includeDefaults && row.configDefaultValues ? { defaultValues: { ...row.configDefaultValues } } : {}),
       compatibleProviders: row.compatibleProviders ?? [],
       basePrice: row.basePrice ?? null,
+      baseCurrency: normalizeCurrency(row.baseCurrency),
+      baseCurrencyBasePrice: row.baseCurrencyBasePrice ?? null,
       priceIntervalType: row.priceIntervalType ?? null,
       priceIntervalValue: row.priceIntervalValue ?? null,
       meters: await this.meterService.listAddonMeters(row.id),

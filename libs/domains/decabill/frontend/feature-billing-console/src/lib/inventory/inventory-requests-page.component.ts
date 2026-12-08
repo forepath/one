@@ -23,6 +23,7 @@ import {
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
   FpcAlertComponent,
+  FpcBadgeComponent,
   FpcButtonComponent,
   fpcCopyText,
   FpcDataTableComponent,
@@ -31,6 +32,7 @@ import {
   FpcFormControlComponent,
   FpcFormFieldComponent,
   FpcInputGroupComponent,
+  FpcKeyValueDirective,
   FpcKeyValueListComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
@@ -44,8 +46,13 @@ import { catchError, of } from 'rxjs';
 
 import { formatBillingDateTime } from '../billing-format';
 import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
+import { todayIsoDate } from '../dunning/dunning.util';
 import { dbCopyIdItem } from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
+import { AddToShipmentDialogComponent } from '../shipments/add-to-shipment-dialog.component';
+import { getShipmentStatusBadgeTone, getShipmentStatusLabel } from '../shipments/shipment-labels';
+import { DeliveryAddressLinesComponent } from '../shop/delivery-address-lines.component';
+import { getWithdrawalRequestKindLabel } from '../shop/shop-labels';
 
 import { InventoryCompartmentSelectComponent } from './inventory-compartment-select.component';
 import {
@@ -81,8 +88,11 @@ const milli = (value: number | null | undefined) => Math.round(Number(value ?? 0
   selector: 'framework-inventory-requests-page',
   standalone: true,
   imports: [
+    AddToShipmentDialogComponent,
+    DeliveryAddressLinesComponent,
     FormsModule,
     FpcAlertComponent,
+    FpcBadgeComponent,
     FpcButtonComponent,
     FpcDataTableComponent,
     FpcTableCellDirective,
@@ -90,6 +100,7 @@ const milli = (value: number | null | undefined) => Math.round(Number(value ?? 0
     FpcFormControlComponent,
     FpcFormFieldComponent,
     FpcInputGroupComponent,
+    FpcKeyValueDirective,
     FpcKeyValueListComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
@@ -111,6 +122,14 @@ export class InventoryRequestsPageComponent implements OnInit, OnDestroy {
   readonly requestsTitle = $localize`:@@featureInventoryNav-requests:Requests`;
   readonly acceptLabel = $localize`:@@featureInventoryRequests-accept:Accept`;
   readonly rejectLabel = $localize`:@@featureInventoryRequests-reject:Reject`;
+  readonly acceptLendingLabel = $localize`:@@featureShopAdmin-acceptLending:Accept lending`;
+  readonly lendingLabel = getWithdrawalRequestKindLabel('lending');
+  readonly addToShipmentLabel = $localize`:@@featureShipmentsAdmin-addToShipment:Add to shipment`;
+  readonly shipmentStatusLabel = getShipmentStatusLabel;
+  readonly shipmentStatusTone = getShipmentStatusBadgeTone;
+  /** Local date (a UTC date would reject today in the evening west of UTC). */
+  readonly today = todayIsoDate();
+  readonly dueDatePastError = $localize`:@@featureShopAdmin-dueDatePast:The due date cannot be in the past.`;
 
   readonly requests = toSignal(this.facade.requests$, { requireSync: true });
   readonly mutating = toSignal(this.facade.mutating$, { initialValue: false });
@@ -188,6 +207,16 @@ export class InventoryRequestsPageComponent implements OnInit, OnDestroy {
             icon: 'file-earmark-text',
           },
         ]),
+    ...(this.canAddToShipment(row) ? [{ id: 'add-to-shipment', label: this.addToShipmentLabel, icon: 'send' }] : []),
+    ...(row.shipmentNumber
+      ? [
+          {
+            id: 'shipment',
+            label: $localize`:@@featureShipmentsAdmin-openShipment:Open shipment`,
+            icon: 'box-arrow-up-right',
+          },
+        ]
+      : []),
     {
       id: 'article',
       label: $localize`:@@featureInventory-openArticle:Open article`,
@@ -196,6 +225,15 @@ export class InventoryRequestsPageComponent implements OnInit, OnDestroy {
     },
     dbCopyIdItem(),
   ];
+
+  /** Accepted requests that ship goods to a customer and are in no shipment yet. */
+  canAddToShipment(row: InventoryWithdrawalRequest): boolean {
+    return row.status === 'accepted' && Boolean(row.deliveryAddress) && Boolean(row.userId) && !row.shipmentId;
+  }
+
+  // ---- Add to shipment ----
+
+  readonly shipmentOpen = signal(false);
 
   // ---- Accept / reject ----
 
@@ -210,6 +248,14 @@ export class InventoryRequestsPageComponent implements OnInit, OnDestroy {
   readonly sourcesLoading = signal(false);
   readonly extraCompartment = signal<InventoryCompartment | null>(null);
   note = '';
+  /** Lending requests: agreed return date (YYYY-MM-DD, optional). */
+  dueDate = '';
+
+  readonly isLending = computed(() => this.current()?.kind === 'lending');
+
+  dueDateValid(): boolean {
+    return !this.isLending() || !this.dueDate || this.dueDate >= this.today;
+  }
 
   /** Summary of the request in the accept / reject dialogs. */
   readonly requestItems = computed((): FpcKeyValueItem[] => {
@@ -240,6 +286,20 @@ export class InventoryRequestsPageComponent implements OnInit, OnDestroy {
         label: $localize`:@@featureInventory-colQuantity:Quantity`,
         value: formatInventoryQuantity(request.quantity, request.article.unit),
       },
+      {
+        key: 'kind',
+        label: $localize`:@@featureShopAdmin-requestKind:Kind`,
+        value: getWithdrawalRequestKindLabel(request.kind),
+      },
+      ...(request.deliveryAddress
+        ? [
+            {
+              key: 'deliveryAddress',
+              label: $localize`:@@featureShopAdmin-deliveryAddress:Delivery address`,
+              value: '',
+            },
+          ]
+        : []),
     ];
   });
 
@@ -346,6 +406,14 @@ export class InventoryRequestsPageComponent implements OnInit, OnDestroy {
       case 'documents':
         void this.router.navigate(['/administration/inventory/documents'], { queryParams: { request: row.id } });
         break;
+      case 'add-to-shipment':
+        this.current.set(row);
+        showBillingModal(this.shipmentOpen);
+        break;
+      case 'shipment':
+        // The shipments list syncs its search with `?ashp-q=`.
+        void this.router.navigate(['/administration/shipments'], { queryParams: { 'ashp-q': row.shipmentNumber } });
+        break;
       case 'article':
         void this.router.navigate(['/administration/inventory/articles', row.article.id]);
         break;
@@ -365,6 +433,7 @@ export class InventoryRequestsPageComponent implements OnInit, OnDestroy {
     this.allocations.set([]);
     this.extraCompartment.set(null);
     this.note = '';
+    this.dueDate = '';
     this.sourcesPage.set(1);
     showBillingModal(this.acceptOpen);
   }
@@ -475,7 +544,7 @@ export class InventoryRequestsPageComponent implements OnInit, OnDestroy {
   submitAccept(): void {
     const request = this.current();
 
-    if (!request || !this.allocationValid()) return;
+    if (!request || !this.allocationValid() || !this.dueDateValid()) return;
 
     this.facade.mutate({
       kind: 'acceptRequest',
@@ -486,6 +555,7 @@ export class InventoryRequestsPageComponent implements OnInit, OnDestroy {
         ...(this.serialTracking() ? { serialNumbers: row.serials.tokens } : {}),
       })),
       note: this.note.trim() || null,
+      ...(request.kind === 'lending' && this.dueDate ? { dueDate: this.dueDate } : {}),
     });
   }
 

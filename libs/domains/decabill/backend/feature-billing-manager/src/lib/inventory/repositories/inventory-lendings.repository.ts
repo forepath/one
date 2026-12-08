@@ -130,6 +130,26 @@ export class InventoryLendingsRepository {
       .getCount();
   }
 
+  /**
+   * The subscription that lent the articles ended: its open lendings become due on `dueDate` (an earlier agreed due
+   * date stays). Returns the affected lending ids.
+   */
+  async markDueForSubscription(subscriptionId: string, dueDate: string): Promise<string[]> {
+    const rows: Array<{ id: string }> = await this.repository.query(
+      `
+      UPDATE billing_inventory_lendings
+         SET due_date = $3, updated_at = now()
+       WHERE tenant_id = $1 AND subscription_id = $2 AND status = 'open'
+         AND (due_date IS NULL OR due_date > $3)
+      RETURNING id
+      `,
+      [getRequiredTenantId(), subscriptionId, dueDate],
+    );
+    const updated = Array.isArray(rows[0]) ? (rows[0] as Array<{ id: string }>) : rows;
+
+    return updated.map((row) => row.id);
+  }
+
   async countOpen(): Promise<number> {
     return await this.repository.count({
       where: { tenantId: getRequiredTenantId(), status: InventoryLendingStatus.OPEN },

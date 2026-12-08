@@ -20,6 +20,9 @@ export class AddonResponseDto {
   defaultValues?: Record<string, string>;
   compatibleProviders!: string[];
   basePrice?: string | null;
+  /** Admins: currency the addon is priced in and the price as entered in it (null for EUR addons). */
+  baseCurrency?: string;
+  baseCurrencyBasePrice?: string | null;
   priceIntervalType?: BillingIntervalType | null;
   priceIntervalValue?: number | null;
   meters!: AttachedMeterResponseDto[];

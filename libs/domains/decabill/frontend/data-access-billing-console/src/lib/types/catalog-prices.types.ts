@@ -11,9 +11,10 @@ export type CatalogPriceTargetType =
   | 'service_plan_meter'
   | 'service_type_meter'
   | 'addon_meter'
-  | 'promotion';
+  | 'promotion'
+  | 'inventory_article';
 
-/** Explicit price in a currency other than EUR. */
+/** Explicit price in a currency other than the item's base currency (EUR unless the item says otherwise). */
 export interface CatalogPrice {
   currency: string;
   amount: number;

@@ -38,14 +38,19 @@ Subscription ended. No further recurring charges. Provisioned items may be decom
 
 Capacity was unavailable at order time or provisioning failed with `autoBackorder`. See [Backorders](./backorders.md).
 
+### Pending Confirmation
+
+The plan has `orderHandling = confirmation`: nothing is provisioned, billed or withdrawn until an admin confirms the order (`POST /admin/billing/subscriptions/{id}/confirm`; the schedule starts then). Declining (`…/decline`) or a customer cancellation ends it immediately. See [Shop and orders](./shop-and-orders.md#plans-with-confirmation).
+
 ## Ordering a Subscription
 
 ### Prerequisites
 
 1. Authenticated user in the current tenant
 2. Complete customer billing profile (name, email, address, city, country)
-3. Active service plan selected
-4. No dunning order block: with `DUNNING_ORDER_BLOCK_THRESHOLD` set, customers with an invoice at that dunning level or higher (or in collection) get 403 on `POST /subscriptions`, configuration changes and offer acceptance until the invoice is settled; admin flows are not affected (see [Dunning and collection](./dunning.md#order-block-and-service-suspension))
+3. Plans that ship goods (`requiresDeliveryAddress`): a default delivery address (or `deliveryAddressId`), and every plan article in stock above its minimum stock (409 otherwise; service-type plans with `autoBackorder` and articles that allow backorders become a backorder)
+4. Active service plan selected
+5. No dunning order block: with `DUNNING_ORDER_BLOCK_THRESHOLD` set, customers with an invoice at that dunning level or higher (or in collection) get 403 on `POST /subscriptions`, configuration changes and offer acceptance until the invoice is settled; admin flows are not affected (see [Dunning and collection](./dunning.md#order-block-and-service-suspension))
 
 ### Order Flow
 

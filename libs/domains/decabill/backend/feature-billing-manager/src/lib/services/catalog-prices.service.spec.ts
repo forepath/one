@@ -81,6 +81,17 @@ describe('CatalogPricesService', () => {
       }
     });
 
+    it('accepts an explicit EUR price only for articles (EUR is derived for every other item)', () => {
+      expect(() => service.validatePrice(CatalogPriceTargetType.SERVICE_PLAN, 'EUR', 10, 'CHF')).toThrow(
+        BadRequestException,
+      );
+      expect(() => service.validatePrice(CatalogPriceTargetType.ADDON, 'EUR', 10, 'USD')).toThrow(BadRequestException);
+      expect(service.validatePrice(CatalogPriceTargetType.INVENTORY_ARTICLE, 'EUR', 10, 'USD')).toEqual({
+        currency: 'EUR',
+        amount: 10,
+      });
+    });
+
     it('rejects unknown target types', () => {
       expect(() => service.validatePrice('plan' as CatalogPriceTargetType, 'USD', 1)).toThrow(BadRequestException);
     });

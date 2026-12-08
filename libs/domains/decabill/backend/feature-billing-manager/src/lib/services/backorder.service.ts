@@ -10,6 +10,9 @@ import { ServicePlansRepository } from '../repositories/service-plans.repository
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
+import type { DeliveryAddressSnapshot } from '../shop/constants/shop.constants';
+import { describeShortages } from '../shop/services/inventory-reservation.service';
+import { SubscriptionShopService } from '../shop/services/subscription-shop.service';
 import { normalizeCloudInitService } from '../utils/cloud-init/cloud-init-dispatch.utils';
 import { CloudInitServiceType } from '../utils/cloud-init/integrated-provisioning-service';
 import {
@@ -50,7 +53,7 @@ import { generateSshKeyPair } from '../utils/ssh-key.utils';
 import { resolvePeriodTotalPriceInCurrency } from '../utils/subscription-period-price-display.util';
 
 import { AvailabilityService } from './availability.service';
-import { BillingScheduleService } from './billing-schedule.service';
+import { BillingScheduleService, scheduleColumns } from './billing-schedule.service';
 import { CloudInitConfigService } from './cloud-init-config.service';
 import { CloudInitDispatchService } from './cloud-init-dispatch.service';
 import { CloudflareDnsService } from './cloudflare-dns.service';
@@ -93,6 +96,7 @@ export class BackorderService {
     @Optional() private readonly customerCurrencyService?: CustomerCurrencyService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
     @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly subscriptionShop?: SubscriptionShopService,
   ) {}
 
   async create(data: {
@@ -102,6 +106,8 @@ export class BackorderService {
     requestedConfigSnapshot: Record<string, unknown>;
     providerErrors?: Record<string, unknown>;
     preferredAlternatives?: Record<string, unknown>;
+    /** Plans that ship goods: the address chosen at order time. */
+    deliveryAddress?: DeliveryAddressSnapshot | null;
   }): Promise<BackorderEntity> {
     const backorder = await this.backordersRepository.create({
       userId: data.userId,
@@ -110,6 +116,7 @@ export class BackorderService {
       requestedConfigSnapshot: data.requestedConfigSnapshot,
       providerErrors: data.providerErrors ?? {},
       preferredAlternatives: data.preferredAlternatives ?? {},
+      deliveryAddress: data.deliveryAddress ?? null,
       status: BackorderStatus.PENDING,
     });
 
@@ -131,8 +138,13 @@ export class BackorderService {
   async cancel(backorderId: string): Promise<BackorderEntity> {
     const backorder = await this.backordersRepository.findByIdOrThrow(backorderId);
 
-    if (backorder.status !== BackorderStatus.PENDING && backorder.status !== BackorderStatus.RETRYING) {
-      throw new BadRequestException('Only pending backorders can be cancelled');
+    // Failed backorders are never retried again: cancelling closes them (admin backorders page).
+    if (
+      backorder.status !== BackorderStatus.PENDING &&
+      backorder.status !== BackorderStatus.RETRYING &&
+      backorder.status !== BackorderStatus.FAILED
+    ) {
+      throw new BadRequestException('Only pending, retrying or failed backorders can be cancelled');
     }
 
     const cancelled = await this.backordersRepository.update(backorderId, { status: BackorderStatus.CANCELLED });
@@ -203,6 +215,18 @@ export class BackorderService {
         status: BackorderStatus.RETRYING,
         failureReason: 'This plan is no longer available for ordering',
       });
+    }
+
+    // Plans that ship goods wait until their articles are in stock again (above minimum stock).
+    if (this.subscriptionShop?.shipsGoods(plan)) {
+      const shortages = await this.subscriptionShop.shortages(plan);
+
+      if (shortages.length > 0) {
+        return await this.backordersRepository.update(backorderId, {
+          status: BackorderStatus.RETRYING,
+          failureReason: describeShortages(shortages),
+        });
+      }
     }
 
     const serviceType = await this.serviceTypesRepository.findByIdOrThrow(plan.serviceTypeId);
@@ -384,20 +408,59 @@ export class BackorderService {
       plan.billingIntervalValue,
       plan.billingDayOfMonth,
     );
-    const subscription = await this.subscriptionsRepository.create({
-      userId: backorder.userId,
-      planId: backorder.planId,
-      status: SubscriptionStatus.ACTIVE,
-      currentPeriodStart: schedule.currentPeriodStart,
-      currentPeriodEnd: schedule.currentPeriodEnd,
-      nextBillingAt: schedule.nextBillingAt,
-      ...(currency !== DEFAULT_CURRENCY ? { currency } : {}),
-    });
-    const baseItem = await this.subscriptionItemsRepository.create({
-      subscriptionId: subscription.id,
-      serviceTypeId: plan.serviceTypeId,
-      configSnapshot: itemConfigSnapshot,
-    });
+    const shop = this.subscriptionShop;
+    const shipsGoods = shop?.shipsGoods(plan) === true;
+    // The address chosen at order time; older backorders (and plans without goods) use the current default.
+    const deliveryAddress =
+      shipsGoods && shop ? (backorder.deliveryAddress ?? (await shop.defaultDeliveryAddress(backorder.userId))) : null;
+    const createRecords = async () => {
+      const created = await this.subscriptionsRepository.create({
+        userId: backorder.userId,
+        planId: backorder.planId,
+        status: SubscriptionStatus.ACTIVE,
+        ...scheduleColumns(schedule),
+        ...(shipsGoods ? { deliveryAddress } : {}),
+        ...(currency !== DEFAULT_CURRENCY ? { currency } : {}),
+      });
+      const item = await this.subscriptionItemsRepository.create({
+        subscriptionId: created.id,
+        serviceTypeId: plan.serviceTypeId,
+        configSnapshot: itemConfigSnapshot,
+      });
+
+      // Goods are reserved right away (like a regular order), before provisioning runs outside the lock.
+      await shop?.onActivated(created, plan);
+
+      return { created, item };
+    };
+    let records: Awaited<ReturnType<typeof createRecords>> | null;
+    let shortageReason: string | null = null;
+
+    if (shipsGoods && shop) {
+      // Stock check and the reserving writes are atomic with every other reservation of the tenant.
+      records = await shop.withReservationLock(async () => {
+        const shortages = await shop.shortages(plan);
+
+        if (shortages.length > 0) {
+          shortageReason = describeShortages(shortages);
+
+          return null;
+        }
+
+        return await createRecords();
+      });
+    } else {
+      records = await createRecords();
+    }
+
+    if (!records) {
+      return await this.backordersRepository.update(backorderId, {
+        status: BackorderStatus.RETRYING,
+        failureReason: shortageReason,
+      });
+    }
+
+    const { created: subscription, item: baseItem } = records;
 
     if (provider && this.providerCatalogDispatchService.requiresProvisioning(provider)) {
       let hostname: string | null = null;
@@ -466,19 +529,21 @@ export class BackorderService {
         }
 
         await this.subscriptionItemsRepository.updateProvisioningStatus(baseItem.id, 'failed');
+        // The backorder is retried later: release the goods this attempt reserved (never throws).
+        await shop?.onEnded(subscription, { releaseAll: true });
         throw error;
       }
     }
 
     // Charge prepaid debt only after provisioning succeeds so a failed fulfill does not leave
     // an open position for a server the customer never received.
-    if (plan.billInAdvance === true) {
+    if (plan.billInAdvance === true || schedule.oneTime) {
       const createdSubscription = await this.subscriptionsRepository.findByIdOrThrow(subscription.id);
 
       await this.subscriptionPeriodChargeService.recordOpenPositionForPeriod(
         createdSubscription,
         plan,
-        schedule.currentPeriodEnd,
+        schedule.oneTime ? new Date() : schedule.currentPeriodEnd,
         schedule.currentPeriodStart,
         schedule.currentPeriodEnd,
       );

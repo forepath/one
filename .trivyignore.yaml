@@ -10,6 +10,26 @@
 # Trivy has used both the `DS-0002` and the `AVD-DS-0002` form for Dockerfile check IDs, so both are listed.
 
 vulnerabilities:
+  - id: CVE-2026-140118
+    paths:
+      - '**/lib/node_modules/npm/node_modules/tar/package.json'
+    statement: >-
+      tar bundled inside the npm CLI of the container images (npm 11.21.3 ships tar 7.5.22; the fix exists only in
+      tar 8.0.0, which no npm release bundles yet, including npm 12.2.3). Swapping npm's bundled tar for 8.0.4 was
+      tested on 2026-12-08 and breaks package extraction in npm 11.21.3, so it cannot be patched in the images. The
+      images' application dependencies do not use it; npm only extracts the provider plugin packages an operator
+      configures explicitly. Remove once npm bundles a fixed tar.
+    expired_at: 2027-01-31
+  - id: CVE-2026-140119
+    paths:
+      - '**/lib/node_modules/npm/node_modules/tar/package.json'
+    statement: >-
+      tar bundled inside the npm CLI of the container images (npm 11.21.3 ships tar 7.5.22; the fix exists only in
+      tar 8.0.0, which no npm release bundles yet, including npm 12.2.3). Swapping npm's bundled tar for 8.0.4 was
+      tested on 2026-12-08 and breaks package extraction in npm 11.21.3, so it cannot be patched in the images. The
+      images' application dependencies do not use it; npm only extracts the provider plugin packages an operator
+      configures explicitly. Remove once npm bundles a fixed tar.
+    expired_at: 2027-01-31
   - id: CVE-2026-140229
     paths:
       - '**/lib/node_modules/npm/node_modules/tar/package.json'

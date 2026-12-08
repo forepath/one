@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { SubscriptionStatus } from '../entities/subscription.entity';
@@ -7,6 +7,7 @@ import { OpenPositionsRepository } from '../repositories/open-positions.reposito
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
+import { SubscriptionShopService } from '../shop/services/subscription-shop.service';
 import { openPositionCurrency } from '../utils/currency-amount.util';
 import { getProvisioningCredentials } from '../utils/provider-env-defaults.utils';
 import { resolveItemProvider as resolveSubscriptionItemProvider } from '../utils/provider-selection.utils';
@@ -39,6 +40,7 @@ export class SubscriptionTeardownService {
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
     private readonly billingEmailPublisher: BillingEmailPublisher,
     private readonly addonLifecycleService: AddonLifecycleService,
+    @Optional() private readonly subscriptionShop?: SubscriptionShopService,
   ) {}
 
   /**
@@ -201,6 +203,8 @@ export class SubscriptionTeardownService {
     });
 
     this.billingNotificationPublisher.publishSubscription('subscription.canceled', canceled, plan);
+    // Open lendings become due for return; paid goods still ship unless the customer withdrew (refunded).
+    await this.subscriptionShop?.onEnded(canceled, { releaseAll: options.withdrawn === true });
 
     if (options.withdrawn) {
       await this.billingEmailPublisher.publishSubscriptionWithdrawn(canceled, plan.name);

@@ -9,6 +9,8 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+import type { DeliveryAddressSnapshot } from '../shop/constants/shop.constants';
+
 import { ServicePlanEntity } from './service-plan.entity';
 
 export enum SubscriptionStatus {
@@ -19,6 +21,8 @@ export enum SubscriptionStatus {
   PENDING_INSTANT_CANCEL = 'pending_instant_cancel',
   PENDING_CONFIG_CHANGE = 'pending_config_change',
   CANCELED = 'canceled',
+  /** Plan with confirmation handling: nothing is provisioned, billed or withdrawn until an administrator confirms. */
+  PENDING_CONFIRMATION = 'pending_confirmation',
 }
 
 /** Teardown phase recorded on withdrawal so the queued job knows how to bill and refund. */
@@ -99,6 +103,14 @@ export class SubscriptionEntity {
   /** Currency the subscription bills in (snapshot of the customer currency at order time; ISO 4217, default EUR). */
   @Column({ type: 'varchar', length: 3, name: 'currency', default: 'EUR' })
   currency!: string;
+
+  /** Where the plan's articles ship to (snapshot at order time; null for plans without articles). */
+  @Column({ type: 'jsonb', nullable: true, name: 'delivery_address' })
+  deliveryAddress?: DeliveryAddressSnapshot | null;
+
+  /** When an administrator confirmed or declined a `pending_confirmation` order. */
+  @Column({ type: 'timestamp', nullable: true, name: 'confirmation_decided_at' })
+  confirmationDecidedAt?: Date | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;

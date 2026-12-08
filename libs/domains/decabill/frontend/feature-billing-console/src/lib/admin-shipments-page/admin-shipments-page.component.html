@@ -1,0 +1,256 @@
+<div class="border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="admin-shipments-page">
+  <fpc-page-header [title]="pageTitle" />
+
+  <fpc-summary-bar [columns]="3" data-testid="admin-shipments-summary">
+    <fpc-summary-card
+      icon="box-seam"
+      [label]="summaryOpenLabel"
+      [value]="'' + (summary()?.open ?? 0)"
+      [tone]="(summary()?.open ?? 0) > 0 ? 'warning' : 'default'"
+    />
+    <fpc-summary-card icon="truck" [label]="summaryShippedLabel" [value]="'' + (summary()?.shipped ?? 0)" />
+    <fpc-summary-card icon="house-check" [label]="summaryDeliveredLabel" [value]="'' + (summary()?.delivered ?? 0)" />
+  </fpc-summary-bar>
+
+  <fpc-data-table
+    class="flex-grow-1 min-h-0"
+    [ariaLabel]="pageTitle"
+    [columns]="columns"
+    [rows]="shipments()"
+    paging="server"
+    [total]="total()"
+    [(page)]="paging.page"
+    [(pageSize)]="paging.pageSize"
+    persistKey="decabill-admin-shipments"
+    [(query)]="paging.search"
+    [searchPlaceholder]="searchPlaceholder"
+    showFilterButton
+    [(filtersOpen)]="filtersOpen"
+    [filtersActive]="status() === 'all' ? 0 : 1"
+    (filtersApplied)="applyFilters()"
+    (filtersCleared)="clearFilters()"
+    [loading]="loading()"
+    refreshable
+    (refresh)="onRefresh()"
+    [error]="error()"
+    [rowMenu]="rowMenu"
+    (rowAction)="onRowAction($event.row, $event.item.id)"
+    [expandedRowId]="expandedId()"
+    (rowActivate)="toggleExpanded($event)"
+    emptyIcon="send"
+    data-testid="admin-shipments-table"
+  >
+    <fpc-form-field
+      fpcDataTableFilters
+      forId="adminShipmentsStatusFilter"
+      i18n-label="@@featureShipmentsAdmin-statusFilter"
+      label="Status"
+    >
+      <fpc-form-control
+        controlType="select"
+        controlId="adminShipmentsStatusFilter"
+        [(ngModel)]="statusDraft"
+        name="adminShipmentsStatusFilter"
+        data-testid="admin-shipments-status-filter"
+      >
+        <option value="all" i18n="@@featureShipmentsAdmin-statusAll">All</option>
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ statusLabel(status) }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+    <ng-template fpcTableCell="destination" let-row
+      ><span class="d-inline-flex flex-nowrap align-items-center gap-2 text-nowrap"
+        >{{ row.deliveryAddress?.recipientName
+        }}<span class="small text-body-secondary">{{ row.deliveryAddress?.city }}</span></span
+      ></ng-template
+    >
+    <span fpcDataTableEmpty>
+      <fpc-empty-state
+        size="sm"
+        icon="send"
+        i18n-message="@@featureShipmentsAdmin-empty"
+        message="No shipments yet. Add accepted withdrawal requests with a delivery address to a shipment from the inventory requests."
+      />
+    </span>
+
+    <ng-template fpcTableRowDetail let-row>
+      <div class="d-flex flex-column gap-3 pb-2" data-testid="admin-shipment-detail">
+        <fpc-data-table
+          nested
+          [ariaLabel]="contentsLabel"
+          [columns]="contentColumns"
+          [rows]="row.items"
+          [rowId]="contentRowId"
+          [searchable]="false"
+          [showColumnChooser]="false"
+          [rowMenu]="contentMenu(row)"
+          (rowAction)="onContentAction(row, $event.row, $event.item.id)"
+          data-testid="admin-shipment-contents"
+          style="
+            --fpc-flush-bleed: var(--fpc-edge-inset, 1rem);
+            margin-top: calc(-1 * var(--fpc-table-cell-padding-y, 0.5rem));
+          "
+        >
+          <ng-template fpcTableCell="kind" let-item
+            ><fpc-badge
+              [tone]="item.kind === 'lending' ? 'info' : 'neutral'"
+              size="sm"
+              [icon]="item.kind === 'lending' ? 'person-up' : 'box-arrow-up'"
+              >{{ kindLabel(item.kind) }}</fpc-badge
+            ></ng-template
+          >
+          <span fpcDataTableEmpty i18n="@@featureShipmentsAdmin-contentsEmpty">This shipment has no articles.</span>
+        </fpc-data-table>
+        <fpc-key-value-list [items]="detailItems(row)" [columns]="2">
+          <ng-template fpcKeyValue="deliveryAddress">
+            <framework-delivery-address-lines [address]="row.deliveryAddress" />
+          </ng-template>
+          <ng-template fpcKeyValue="trackingNumber">
+            @if (row.trackingNumber) {
+              @if (row.trackingUrl) {
+                <a
+                  class="font-monospace"
+                  [href]="row.trackingUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="admin-shipment-tracking-link"
+                  >{{ row.trackingNumber }}</a
+                >
+              } @else {
+                <span class="font-monospace">{{ row.trackingNumber }}</span>
+              }
+            } @else if (row.trackingUrl) {
+              <a
+                [href]="row.trackingUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                i18n="@@featureShipments-trackParcel"
+                >Track parcel</a
+              >
+            } @else {
+              <span>—</span>
+            }
+          </ng-template>
+        </fpc-key-value-list>
+      </div>
+    </ng-template>
+  </fpc-data-table>
+</div>
+
+<!-- Edit carrier and tracking (open shipments) -->
+<fpc-modal [(open)]="carrierOpen" [title]="editCarrierLabel" data-testid="admin-shipment-carrier-modal">
+  <div class="d-flex flex-column gap-3">
+    @if (mutationError(); as message) {
+      <fpc-alert class="d-block" variant="danger" [message]="message" />
+    }
+    <framework-shipment-carrier-fields idPrefix="shipmentEdit" [(form)]="carrierForm" />
+  </div>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="mutating() || !carrierFormValid()"
+      [loading]="mutating()"
+      (clicked)="saveCarrier()"
+      data-testid="admin-shipment-carrier-save"
+      i18n="@@featureShipmentsAdmin-save"
+      >Save</fpc-button
+    >
+  </div>
+</fpc-modal>
+
+<!-- Mark as shipped (open shipments): carrier data prefilled, ship rules apply -->
+<fpc-modal [(open)]="shipOpen" [title]="shipLabel" data-testid="admin-shipment-ship-modal">
+  <div class="d-flex flex-column gap-3">
+    @if (mutationError(); as message) {
+      <fpc-alert class="d-block" variant="danger" [message]="message" />
+    }
+    <p class="small text-body-secondary mb-0" i18n="@@featureShipmentsAdmin-shipHint">
+      The shipment is locked afterwards. The customer receives an e-mail with the tracking link.
+    </p>
+    <framework-shipment-carrier-fields idPrefix="shipmentShip" forShipping [(form)]="carrierForm" />
+  </div>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="mutating() || !shipFormValid()"
+      [loading]="mutating()"
+      (clicked)="markShipped()"
+      data-testid="admin-shipment-ship-submit"
+      >{{ shipLabel }}</fpc-button
+    >
+  </div>
+</fpc-modal>
+
+<!-- Add requests (open shipments): accepted, unshipped requests of the same customer and address -->
+<fpc-modal [(open)]="addOpen" size="lg" [title]="addRequestsLabel" data-testid="admin-shipment-add-modal">
+  <div class="d-flex flex-column gap-3">
+    @if (mutationError(); as message) {
+      <fpc-alert class="d-block" variant="danger" [message]="message" />
+    }
+    @if (candidatesError(); as message) {
+      <fpc-alert class="d-block" variant="danger" [message]="message" data-testid="admin-shipment-candidates-error" />
+    } @else {
+      <fpc-data-table
+        nested
+        [ariaLabel]="candidatesLabel"
+        [columns]="candidateColumns"
+        [rows]="candidates()"
+        [searchable]="false"
+        [showColumnChooser]="false"
+        selectable
+        [(selected)]="selectedCandidates"
+        [loading]="candidatesLoading()"
+        emptyIcon="inbox"
+        data-testid="admin-shipment-candidates"
+      >
+        <span fpcDataTableEmpty i18n="@@featureShipmentsAdmin-candidatesEmpty"
+          >No other withdrawn articles of this customer and delivery address are waiting for shipment.</span
+        >
+      </fpc-data-table>
+    }
+  </div>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="mutating() || candidatesError() !== null || selectedCandidates().length === 0"
+      [loading]="mutating()"
+      (clicked)="addSelected()"
+      data-testid="admin-shipment-add-submit"
+      i18n="@@featureShipmentsAdmin-addSubmit"
+      >Add</fpc-button
+    >
+  </div>
+</fpc-modal>
+
+<fpc-confirm-dialog
+  [(open)]="deliverOpen"
+  i18n-title="@@featureShipmentsAdmin-deliverTitle"
+  title="Mark shipment as delivered?"
+  [message]="mutationError() ?? deliverMessage()"
+  [confirmLabel]="deliverLabel"
+  [busy]="mutating()"
+  (confirmed)="runDeliver()"
+/>
+
+<fpc-confirm-dialog
+  [(open)]="deleteOpen"
+  i18n-title="@@featureShipmentsAdmin-deleteTitle"
+  title="Delete shipment?"
+  [message]="mutationError() ?? deleteMessage()"
+  [confirmLabel]="deleteLabel"
+  danger
+  [busy]="mutating()"
+  (confirmed)="runDelete()"
+/>
+
+<fpc-confirm-dialog
+  [(open)]="removeOpen"
+  i18n-title="@@featureShipmentsAdmin-removeTitle"
+  title="Remove from shipment?"
+  [message]="mutationError() ?? removeMessage()"
+  [confirmLabel]="removeLabel"
+  danger
+  [busy]="mutating()"
+  (confirmed)="runRemove()"
+/>

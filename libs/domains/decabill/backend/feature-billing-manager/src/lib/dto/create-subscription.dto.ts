@@ -1,4 +1,4 @@
-import { IsArray, IsBoolean, IsNotEmpty, IsObject, IsOptional, IsString, IsUUID } from 'class-validator';
+import { IsArray, IsBoolean, IsNotEmpty, IsObject, IsOptional, IsString, IsUUID, ValidateIf } from 'class-validator';
 
 export class CreateSubscriptionDto {
   @IsNotEmpty({ message: 'Plan ID is required' })
@@ -40,4 +40,10 @@ export class CreateSubscriptionDto {
   @IsOptional()
   @IsString({ message: 'Promotion benefit start must be an ISO date string' })
   promotionBenefitStartsAt?: string;
+
+  /** Plans that ship goods: saved delivery address of the customer (default: the default delivery address). */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsUUID('4', { message: 'Delivery address ID must be a UUID' })
+  deliveryAddressId?: string | null;
 }

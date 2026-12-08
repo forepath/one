@@ -15,7 +15,7 @@ describe('fpcRunBulk', () => {
     expect(result.failed).toEqual(['c']);
     expect(fpcBulkSummary(result, (item) => item)).toEqual({
       tone: 'warning',
-      message: '2 done · 1 not allowed · 1 failed: b (Forbidden), c (Boom)',
+      message: '2 done. 1 not allowed. 1 failed: b (Forbidden), c (Boom)',
     });
   });
 

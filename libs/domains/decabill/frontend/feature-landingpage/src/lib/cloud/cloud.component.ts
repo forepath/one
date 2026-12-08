@@ -74,8 +74,8 @@ export class PortalCloudComponent implements OnInit, AfterViewInit {
   @ViewChild('plansCarousel') plansCarousel!: ElementRef<HTMLDivElement>;
 
   readonly billingBaseUrl = this.environment.application.production
-    ? `${this.environment.landing.urls.portal}/${this.locale}/subscriptions?order=true`
-    : `${this.environment.landing.urls.portal}/subscriptions?order=true`;
+    ? `${this.environment.landing.urls.portal}/${this.locale}/orders/subscriptions?order=true`
+    : `${this.environment.landing.urls.portal}/orders/subscriptions?order=true`;
 
   readonly cheapestOffering = toSignal(this.servicePlansFacade.getCheapestServicePlanOffering$(), {
     initialValue: null,

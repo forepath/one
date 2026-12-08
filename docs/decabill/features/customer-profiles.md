@@ -27,6 +27,10 @@ Optional fields may include company name, customer type (business/consumer), VAT
 
 See [VAT and tax treatment](./vat-and-tax-treatment.md) for reverse-charge eligibility and cross-border rules.
 
+## Delivery addresses
+
+Goods (shop article orders and plans that ship articles) go to a saved **delivery address**, separate from the billing address: `GET|POST /customer-profile/delivery-addresses`, `PUT|DELETE /customer-profile/delivery-addresses/{id}`, `POST /customer-profile/delivery-addresses/{id}/default` (`customer_profile:read` / `customer_profile:write`). At most 20 addresses per customer; the first saved address and every address saved with `isDefault` becomes the default, deleting the default promotes the oldest remaining one. Ordering goods without a default delivery address returns 400. Orders, subscriptions and withdrawal requests keep a snapshot of the address they ship to. See [Shop and orders](./shop-and-orders.md).
+
 ## Preferred delivery
 
 `preferredDeliveryChannel` chooses how documents reach the customer: `email` (default) or `letter`, which additionally posts every emailed invoice, credit note, offer and dunning notice through the tenant's postal provider (the email is still sent). Customers and admins can set it; it is offered only while a postal provider is configured and needs a complete postal address. See [Postal delivery](./postal-delivery.md#customer-preference).

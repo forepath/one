@@ -67,12 +67,14 @@ export const INVENTORY_REQUEST_STATUS_LABELS: Record<InventoryWithdrawalRequestS
   pending: $localize`:@@featureInventory-requestPending:Pending`,
   accepted: $localize`:@@featureInventory-requestAccepted:Accepted`,
   rejected: $localize`:@@featureInventory-requestRejected:Rejected`,
+  cancelled: $localize`:@@featureInventory-requestCancelled:Cancelled`,
 };
 
 export const INVENTORY_REQUEST_SOURCE_LABELS: Record<InventoryWithdrawalRequestSource, string> = {
   offer: $localize`:@@featureInventory-sourceOffer:Offer`,
   invoice: $localize`:@@featureInventory-sourceInvoice:Invoice`,
   subscription: $localize`:@@featureInventory-sourceSubscription:Subscription`,
+  order: $localize`:@@featureInventory-sourceOrder:Order`,
 };
 
 export function inventoryUnitLabel(unit: string | null | undefined): string {
@@ -119,6 +121,8 @@ export function inventoryRequestState(status: InventoryWithdrawalRequestStatus):
       return { label: INVENTORY_REQUEST_STATUS_LABELS.pending, tone: 'warning', icon: 'hourglass-split' };
     case 'accepted':
       return { label: INVENTORY_REQUEST_STATUS_LABELS.accepted, tone: 'success', icon: 'check-circle-fill' };
+    case 'cancelled':
+      return { label: INVENTORY_REQUEST_STATUS_LABELS.cancelled, tone: 'neutral', icon: 'slash-circle' };
     default:
       return { label: INVENTORY_REQUEST_STATUS_LABELS.rejected, tone: 'neutral', icon: 'x-circle' };
   }
