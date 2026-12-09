@@ -20,6 +20,8 @@ export interface DatevTenantExportConfig {
   revenueAccountReverseCharge: string;
   revenueAccountOss: string;
   revenueAccountThirdCountry: string;
+  /** Revenue account of shipping charges (domestic VAT); empty: the regular revenue account of their rate. */
+  revenueAccountShipping?: string;
   expenseAccountStandard: string;
   expenseAccountReduced: string;
   expenseAccountReverseCharge: string;
@@ -53,6 +55,7 @@ interface DatevTenantConfigOverrides {
   revenueAccountReverseCharge?: string;
   revenueAccountOss?: string;
   revenueAccountThirdCountry?: string;
+  revenueAccountShipping?: string;
   expenseAccountStandard?: string;
   expenseAccountReduced?: string;
   expenseAccountReverseCharge?: string;
@@ -147,6 +150,12 @@ export class DatevExportConfigService implements OnModuleInit {
           ? 'BILLING_DATEV_REVENUE_ACCOUNT_STANDARD'
           : 'BILLING_DATEV_REVENUE_ACCOUNT_STANDARD',
         chartOfAccounts === 'SKR04' ? '4400' : '8400',
+      ),
+      revenueAccountShipping: this.resolveString(
+        tenantId,
+        'revenueAccountShipping',
+        'BILLING_SHIPPING_REVENUE_ACCOUNT',
+        '',
       ),
       revenueAccountReduced: this.resolveString(
         tenantId,

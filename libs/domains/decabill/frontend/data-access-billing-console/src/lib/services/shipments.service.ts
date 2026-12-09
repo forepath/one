@@ -9,6 +9,7 @@ import type {
   AddShipmentRequestsDto,
   CreateShipmentDto,
   Shipment,
+  ShipmentCarrierCostDto,
   ShipmentCarrierDataDto,
   ShipmentsListParams,
   ShipmentsPage,
@@ -104,6 +105,11 @@ export class AdminShipmentsService {
   /** Carrier, carrier name, tracking number, tracking URL and note (open shipments only). */
   update(id: string, dto: ShipmentCarrierDataDto): Observable<Shipment> {
     return this.http.post<Shipment>(`${this.baseUrl}/${id}`, dto);
+  }
+
+  /** What the carrier charged (any status; booked as an expense in cost accounting). */
+  setCarrierCost(id: string, dto: ShipmentCarrierCostDto): Observable<Shipment> {
+    return this.http.post<Shipment>(`${this.baseUrl}/${id}/carrier-cost`, dto);
   }
 
   addRequests(id: string, dto: AddShipmentRequestsDto): Observable<Shipment> {

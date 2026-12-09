@@ -62,6 +62,21 @@ export class ShipmentEntity {
   @Column({ type: 'uuid', nullable: true, name: 'created_by_user_id' })
   createdByUserId?: string | null;
 
+  /** What the carrier charged (net; controlling only: booked as an expense on the goods' cost center). */
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'carrier_cost_net' })
+  carrierCostNet?: string | null;
+
+  @Column({ type: 'varchar', length: 3, nullable: true, name: 'carrier_cost_currency' })
+  carrierCostCurrency?: string | null;
+
+  /** Explicit cost center of the carrier cost (else the goods' cost center). */
+  @Column({ type: 'uuid', nullable: true, name: 'carrier_cost_center_id' })
+  carrierCostCenterId?: string | null;
+
+  /** Raised on every carrier cost change: the cost center ledger books revision by revision. */
+  @Column({ type: 'integer', name: 'carrier_cost_revision', default: 0 })
+  carrierCostRevision!: number;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 

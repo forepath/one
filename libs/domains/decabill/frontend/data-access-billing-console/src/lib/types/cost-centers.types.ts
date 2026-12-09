@@ -9,6 +9,7 @@ export type CostCenterSourceType =
   | 'inventory_movement'
   | 'collection_commission'
   | 'vehicle_fuel'
+  | 'shipment_carrier_cost'
   | 'journal'
   | 'reallocation'
   | 'allocation';

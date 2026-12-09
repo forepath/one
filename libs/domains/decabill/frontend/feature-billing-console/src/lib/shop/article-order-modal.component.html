@@ -1,5 +1,6 @@
 <fpc-modal
   [(open)]="open"
+  (closed)="closed.emit()"
   size="xl"
   [title]="modalTitle"
   [closable]="!adding()"
@@ -12,15 +13,19 @@
   @switch (step()) {
     @case ('catalog') {
       <div class="d-flex flex-column gap-3" data-testid="article-order-catalog">
+        <!-- Sticky while the catalog scrolls in the modal body. -->
+        <div class="article-order__search" data-testid="article-order-search">
+          <fpc-search-field
+            [value]="search()"
+            (valueChange)="search.set($event)"
+            [placeholder]="searchPlaceholder"
+            [ariaLabel]="searchPlaceholder"
+          />
+        </div>
         @if (articlesError$ | async; as err) {
           <fpc-alert class="mb-0" variant="danger" [message]="err" />
         }
-        <fpc-search-field
-          [value]="search()"
-          (valueChange)="search.set($event)"
-          [placeholder]="searchPlaceholder"
-          [ariaLabel]="searchPlaceholder"
-        />
+        <framework-shipping-preview mode="terms" />
         @if (articlesLoading() && articles().length === 0) {
           <div class="d-flex justify-content-center py-4"><fpc-spinner /></div>
         } @else if (articles().length === 0) {
@@ -49,6 +54,9 @@
                     <div class="article-order__card-title fw-semibold small">{{ article.title }}</div>
                     <div class="article-order__badges">
                       <fpc-badge [tone]="stockTone(article)">{{ stockLabel(article) }}</fpc-badge>
+                      @if (availableLabel(article); as available) {
+                        <span class="small text-body-secondary">{{ available }}</span>
+                      }
                     </div>
                     <div class="mt-auto">
                       <span class="fw-semibold">{{ formatPrice(article) }}</span>
@@ -60,9 +68,13 @@
             }
           </div>
           @if (catalogPageCount() > 1) {
-            <div class="d-flex align-items-center justify-content-center gap-2">
+            <!-- Sticky at the bottom while the catalog scrolls in the modal body. -->
+            <div
+              class="article-order__pager d-flex align-items-center justify-content-center gap-2"
+              data-testid="article-order-pager"
+            >
               <fpc-button
-                variant="outline-secondary"
+                variant="link"
                 iconOnly
                 [disabled]="catalogPage() <= 1 || articlesLoading()"
                 (clicked)="goToCatalogPage(catalogPage() - 1)"
@@ -75,7 +87,7 @@
               </fpc-button>
               <span class="small text-body-secondary">{{ catalogPage() }} / {{ catalogPageCount() }}</span>
               <fpc-button
-                variant="outline-secondary"
+                variant="link"
                 iconOnly
                 [disabled]="catalogPage() >= catalogPageCount() || articlesLoading()"
                 (clicked)="goToCatalogPage(catalogPage() + 1)"
@@ -128,10 +140,23 @@
                     <p class="invalid-feedback d-block text-end mb-0" role="alert">{{ quantityError }}</p>
                   }
                 </div>
+                <framework-shipping-preview
+                  [articleId]="article.id"
+                  [quantity]="detailQuantity()"
+                  (unavailableChange)="shippingBlocked.set($event)"
+                />
                 @if (cartQuantity(article) > 0) {
                   <span class="small text-body-secondary" i18n="@@featureShop-alreadyInCart"
                     >Already in the cart: {{ cartQuantity(article) }}</span
                   >
+                }
+                @if (detailExceedsStock()) {
+                  <fpc-alert class="mb-0" variant="info" data-testid="article-order-exceeds-stock">
+                    <span i18n="@@featureShop-articleExceedsStockHint"
+                      >More than is in stock: the order becomes a backorder and ships as soon as stock is
+                      available.</span
+                    >
+                  </fpc-alert>
                 }
                 @if (article.stockStatus === 'backorder') {
                   <fpc-alert class="mb-0" variant="info">
@@ -164,7 +189,7 @@
         @if (isOrderable(article)) {
           <fpc-button
             variant="primary"
-            [disabled]="detailQuantityError() !== null || adding()"
+            [disabled]="detailQuantityError() !== null || shippingBlocked() || adding()"
             [loading]="adding()"
             (clicked)="addSelectedToCart()"
             data-testid="article-order-add-to-cart"

@@ -458,6 +458,15 @@ export class AdminArticleOrdersPageComponent implements OnInit {
         label: $localize`:@@featureShopAdmin-customerNote:Customer note`,
         value: order.customerNote || '—',
       },
+      ...(order.shippingNet !== null && order.shippingNet !== undefined
+        ? [
+            {
+              key: 'shipping',
+              label: $localize`:@@featureShopAdmin-shipping:Shipping (net)`,
+              value: formatBillingMoney(order.shippingNet, order.currency),
+            },
+          ]
+        : []),
       ...(order.decisionNote
         ? [
             {

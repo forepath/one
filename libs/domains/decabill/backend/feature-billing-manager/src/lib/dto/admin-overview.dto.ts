@@ -34,6 +34,20 @@ export interface AdminOverviewMetricsDto {
   pendingWithdrawalRequestCount: number;
   openLendingCount: number;
   overdueLendingCount: number;
+  /** Goods (article) orders placed in the period. */
+  articleOrderCountInPeriod: number;
+  /** Goods orders waiting for an administrator's confirmation. */
+  articleOrdersAwaitingConfirmationCount: number;
+  /** Goods orders backordered (stock short). */
+  articleOrdersBackorderedCount: number;
+  /** Goods orders not dispatched yet (awaiting confirmation, backordered or confirmed). */
+  ordersToShipCount: number;
+  /** Shipments being put together (not dispatched yet). */
+  shipmentsOpenCount: number;
+  /** Dispatched shipments not delivered yet. */
+  shipmentsInTransitCount: number;
+  /** Shipments marked delivered in the period. */
+  shipmentsDeliveredInPeriodCount: number;
 }
 
 /** Revenue (issued customer invoices) and expenses (supplier invoices) of one period bucket. */

@@ -4,6 +4,7 @@ import type { Environment } from '@forepath/decabill/frontend/util-configuration
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
 import { Observable } from 'rxjs';
 
+import type { ShippingPreview, ShippingPreviewParams } from '../types/shipping.types';
 import type {
   ArticleOrder,
   ArticleOrderPreview,
@@ -64,6 +65,19 @@ export class ShopService {
 
   getPlanArticles(planId: string): Observable<ShopPlanArticles> {
     return this.http.get<ShopPlanArticles>(`${this.apiUrl}/shop/plan-articles/${planId}`);
+  }
+
+  /** Shipping before ordering: an article with the goods in the cart, or a plan (customer currency and address). */
+  getShippingPreview(params: ShippingPreviewParams = {}): Observable<ShippingPreview> {
+    let query = new HttpParams();
+
+    for (const [key, value] of Object.entries(params)) {
+      if (value !== undefined && value !== null && value !== '') {
+        query = query.set(key, String(value));
+      }
+    }
+
+    return this.http.get<ShippingPreview>(`${this.apiUrl}/shop/shipping-preview`, { params: query });
   }
 
   // ---- Article orders ----

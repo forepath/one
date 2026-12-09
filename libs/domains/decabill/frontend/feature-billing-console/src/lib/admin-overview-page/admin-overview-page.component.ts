@@ -132,8 +132,8 @@ export class AdminOverviewPageComponent implements OnInit {
   private readonly datePipe = inject(DatePipe);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly pageTitle = $localize`:@@featureAdminOverview-title:Overview`;
-  readonly filtersPanelTitle = $localize`:@@featureAdminOverview-filtersTitle:Overview filters`;
+  readonly pageTitle = $localize`:@@featureAdminOverview-title:Dashboard`;
+  readonly filtersPanelTitle = $localize`:@@featureAdminOverview-filtersTitle:Dashboard filters`;
   readonly loadingLabel = $localize`:@@featureAdminOverview-loading:Loading overview…`;
   readonly customersLabel = $localize`:@@featureAdminOverview-kpiCustomers:Customers`;
   readonly activeSubscriptionsLabel = $localize`:@@featureAdminOverview-kpiActiveSubscriptions:Active subscriptions`;
@@ -141,6 +141,9 @@ export class AdminOverviewPageComponent implements OnInit {
   readonly expensesLabel = $localize`:@@featureAdminOverview-kpiExpenses:Expenses in period`;
   readonly receivablesLabel = $localize`:@@featureAdminOverview-kpiReceivables:Open receivables`;
   readonly payablesLabel = $localize`:@@featureAdminOverview-kpiPayables:Open payables`;
+  readonly deliveriesLabel = $localize`:@@featureAdminOverview-kpiDeliveries:Deliveries`;
+  readonly toShipLabel = $localize`:@@featureAdminOverview-toShip:To ship`;
+  readonly onTheWayLabel = $localize`:@@featureAdminOverview-onTheWay:On the way`;
   readonly cashflowChartTitle = $localize`:@@featureAdminOverview-chartCashflow:Revenue and expenses`;
   readonly resultChartTitle = $localize`:@@featureAdminOverview-chartResult:Result in period`;
   readonly tenantRevenueChartTitle = $localize`:@@featureAdminOverview-chartTenantRevenue:Revenue by tenant`;
@@ -523,6 +526,47 @@ export class AdminOverviewPageComponent implements OnInit {
               m.overdueLendingCount > 0
                 ? $localize`:@@featureAdminOverview-overdueLendingsHint:${m.overdueLendingCount}:count: overdue`
                 : null,
+          },
+        ],
+      },
+      {
+        id: 'goods',
+        title: $localize`:@@featureAdminOverview-sectionGoods:Goods orders`,
+        link: '/administration/article-orders',
+        items: [
+          {
+            key: 'goodsOrdersInPeriod',
+            label: $localize`:@@featureAdminOverview-goodsOrdersInPeriod:Placed in period`,
+            value: count(m.articleOrderCountInPeriod),
+          },
+          {
+            key: 'goodsAwaitingConfirmation',
+            label: $localize`:@@featureAdminOverview-goodsAwaitingConfirmation:Awaiting confirmation`,
+            value: count(m.articleOrdersAwaitingConfirmationCount),
+          },
+          {
+            key: 'goodsBackordered',
+            label: $localize`:@@featureAdminOverview-goodsBackordered:Backordered`,
+            value: count(m.articleOrdersBackorderedCount),
+          },
+          { key: 'goodsToShip', label: this.toShipLabel, value: count(m.ordersToShipCount) },
+        ],
+      },
+      {
+        id: 'shipments',
+        title: $localize`:@@featureAdminOverview-sectionShipments:Shipments`,
+        link: '/administration/shipments',
+        items: [
+          {
+            key: 'shipmentsOpen',
+            label: $localize`:@@featureAdminOverview-shipmentsOpen:Being packed`,
+            value: count(m.shipmentsOpenCount),
+          },
+          { key: 'shipmentsInTransit', label: this.onTheWayLabel, value: count(m.shipmentsInTransitCount) },
+          {
+            key: 'shipmentsDelivered',
+            label: $localize`:@@featureAdminOverview-shipmentsDelivered:Delivered in period`,
+            value: count(m.shipmentsDeliveredInPeriodCount),
           },
         ],
       },

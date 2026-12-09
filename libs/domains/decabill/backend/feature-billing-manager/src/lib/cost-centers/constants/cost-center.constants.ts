@@ -29,6 +29,8 @@ export enum CostCenterSourceType {
   COLLECTION_COMMISSION = 'collection_commission',
   /** Vehicle fuel / charging entries not covered by a supplier invoice. */
   VEHICLE_FUEL = 'vehicle_fuel',
+  /** Actual carrier cost of a shipment (source id `<shipment id>:<revision>`; a new revision reverses the previous). */
+  SHIPMENT_CARRIER_COST = 'shipment_carrier_cost',
   /** P&L lines of accounting entries without a document of their own (manual, bank, processor fees, depreciation …). */
   JOURNAL = 'journal',
   REALLOCATION = 'reallocation',
@@ -45,6 +47,7 @@ export const COST_CENTER_AUTOMATIC_SOURCE_TYPES: readonly CostCenterSourceType[]
   CostCenterSourceType.INVENTORY_MOVEMENT,
   CostCenterSourceType.COLLECTION_COMMISSION,
   CostCenterSourceType.VEHICLE_FUEL,
+  CostCenterSourceType.SHIPMENT_CARRIER_COST,
   CostCenterSourceType.JOURNAL,
 ];
 

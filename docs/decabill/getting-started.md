@@ -223,7 +223,7 @@ See **[Authentication](./features/authentication.md)** for flows, roles, and sec
 
 After login (users, OIDC or SAML) or API key verification:
 
-1. Open **Overview** at `/dashboard` to see subscriptions and server status.
+1. Open **Dashboard** at `/dashboard` to see subscriptions and server status.
 2. Open **Orders** at `/orders` to order service plans (tab **Subscriptions**) or shop articles (tab **Goods**); admin users manage the catalog and inventory under **Administration**.
 3. Open **Invoices** at `/invoices` for billing history and Stripe checkout when configured.
 4. Admins can open **Administration** routes for service types, plans, manual billing, and customer profiles.

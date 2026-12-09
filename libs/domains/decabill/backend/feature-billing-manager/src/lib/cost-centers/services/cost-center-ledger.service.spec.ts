@@ -40,6 +40,11 @@ describe('CostCenterLedgerService', () => {
       origin: CostCenterOrigin.JOURNAL,
     })),
     tenantDefault: jest.fn(async () => null),
+    resolveShipment: jest.fn(async () => ({
+      costCenterId: 'cc-s',
+      number: '400',
+      origin: CostCenterOrigin.INVENTORY_ARTICLE,
+    })),
   } as unknown as CostCenterResolverService;
   const ledger = new CostCenterLedgerService({} as DataSource, resolver);
 
@@ -231,6 +236,83 @@ describe('CostCenterLedgerService', () => {
     const m = manager([[/FROM billing_accounting_journal_entries WHERE id/, [{ id: 'e', tenant_id: null }]]]);
 
     await expect(ledger.bookJournalEntry(m, 'e')).resolves.toBeNull();
+  });
+
+  describe('shipment carrier cost', () => {
+    const shipment = {
+      id: 'shp',
+      tenant_id: 'acme',
+      shipment_number: 'SHP-2026-00001',
+      carrier_cost_net: '12.40',
+      carrier_cost_currency: 'EUR',
+      carrier_cost_center_id: null,
+      carrier_cost_revision: 2,
+      updated_at: new Date('2026-12-09T10:00:00Z'),
+      article_id: 'art',
+      plan_id: null,
+    };
+
+    it('books the cost as an expense of the goods and reverses the previous revision', async () => {
+      const m = manager([
+        [/FROM billing_shipments s WHERE s.id/, [shipment]],
+        [
+          /FROM billing_cost_center_bookings WHERE source_type/,
+          [
+            {
+              tenant_id: 'acme',
+              cost_center_id: 'cc-old',
+              direction: 'expense',
+              amount: '10.00',
+              currency: 'EUR',
+              origin: 'inventory_article',
+              description: 'Carrier cost SHP-2026-00001',
+            },
+          ],
+        ],
+      ]);
+      const event = await ledger.bookShipmentCarrierCost(m, 'shp:2');
+
+      expect(event?.bookingDate).toBe('2026-12-09');
+      expect(event?.rows.map((r) => [r.sourceId, r.costCenterId, r.direction, r.amount])).toEqual([
+        ['shp:2', 'cc-old', CostCenterDirection.EXPENSE, -10],
+        ['shp:2', 'cc-s', CostCenterDirection.EXPENSE, 12.4],
+      ]);
+      expect(event?.rows[1]?.sourceType).toBe(CostCenterSourceType.SHIPMENT_CARRIER_COST);
+      expect(resolver.resolveShipment).toHaveBeenCalledWith(
+        m,
+        'acme',
+        null,
+        { planId: null, articleId: 'art' },
+        '2026-12-09',
+      );
+    });
+
+    it('books nothing for a stale revision and only reverses a cleared cost', async () => {
+      const stale = manager([[/FROM billing_shipments s WHERE s.id/, [shipment]]]);
+
+      expect(await ledger.bookShipmentCarrierCost(stale, 'shp:1')).toBeNull();
+
+      const cleared = manager([
+        [/FROM billing_shipments s WHERE s.id/, [{ ...shipment, carrier_cost_net: null, carrier_cost_currency: null }]],
+        [
+          /FROM billing_cost_center_bookings WHERE source_type/,
+          [
+            {
+              tenant_id: 'acme',
+              cost_center_id: 'cc-s',
+              direction: 'expense',
+              amount: '12.40',
+              currency: 'EUR',
+              origin: 'line',
+              description: 'x',
+            },
+          ],
+        ],
+      ]);
+      const event = await ledger.bookShipmentCarrierCost(cleared, 'shp:2');
+
+      expect(event?.rows.map((r) => r.amount)).toEqual([-12.4]);
+    });
   });
 
   describe('functional currency', () => {

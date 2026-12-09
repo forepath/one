@@ -53,7 +53,9 @@ Requests of a subscription carry the delivery address snapshot taken at order ti
 
 When an order needs `q` units of an article, it passes if `on hand − reserved − q ≥ minimum stock` (minimum stock defaults to 0). The check runs under a per-tenant advisory lock, so two parallel orders cannot both take the last unit.
 
-Customers only see a coarse stock status (`in_stock`, `backorder`, `out_of_stock`), never quantities.
+Customers see a stock status (`in_stock`, `backorder`, `out_of_stock`) and the quantity they can buy from stock right now: `availableQuantity = max(0, on hand − reserved − minimum stock)` (catalog articles and cart lines, shown as "12 pcs available"), plus `allowsBackorder`. The minimum stock itself, the reservations and the on-hand quantity stay internal.
+
+Quantity inputs (article detail, cart sidebar, checkout page) check against it before anything is sent: articles without backorders reject a larger quantity right at the input ("Only 3 pcs available.", counting what is in the cart already); articles with backorders accept it and say that the order becomes a backorder. The server applies the same rule when a cart line is added or raised (lowering is always possible).
 
 ## Currencies
 
@@ -64,7 +66,7 @@ Plans and articles follow one rule: an item has a base currency; customers billi
 
 ## Article orders
 
-1. The customer opens **Orders → Goods → Order articles**: the catalog (pictures, description, highlights, specifications, price, stock status) with a detail view per article. **Add to cart** puts the quantity into the [cart](./cart-and-checkout.md), where articles and plans are ordered together: one checkout with the delivery address, the promotion codes and one acceptance of the terms (needs a complete billing profile and a delivery address).
+1. The customer opens **Orders → Goods → Order articles**: the catalog (pictures, description, highlights, specifications, price, stock status, available quantity; the search stays on top while the catalog scrolls) with a detail view per article. **Add to cart** puts the quantity into the [cart](./cart-and-checkout.md), where articles and plans are ordered together: one checkout with the delivery address, the promotion codes and one acceptance of the terms (needs a complete billing profile and a delivery address).
 2. The order is placed as follows:
    - All lines are available and no article needs confirmation: the order is **confirmed**. The invoice is issued right away, and every line raises a withdrawal request (source `order`) with the delivery address.
    - One article needs confirmation: the order **awaits confirmation**, and its lines reserve stock. An administrator confirms it (which runs the step above) or declines it (which releases the reservation).
@@ -77,6 +79,10 @@ A customer has at most 5 orders waiting for confirmation (article and plan order
 Statuses: `pending_confirmation`, `backordered`, `confirmed`, `shipped`, `partially_rejected`, `declined`, `cancelled`, `withdrawn`.
 
 The `article-order-backorder` job also repairs the status of confirmed orders whose update was missed (the update runs when a request is decided and when a shipment ships; a failure there is only logged). Voiding an order's invoice by hand (Invoices) does not touch the inventory: its withdrawal requests stay; decline the order instead to void the invoice and cancel its pending requests together.
+
+## Shipping costs
+
+Goods orders and plans that ship goods pay shipping by destination zone and weight once shipping zones are configured (VAT follows the goods; free from a threshold). See [Shipping costs](./shipping-costs.md).
 
 ## Statutory withdrawal
 
@@ -113,7 +119,7 @@ A plan with `order_handling = confirmation` creates the subscription in status `
 
 | Method and path                                                                   | Scope                 | Purpose                                                                                    |
 | --------------------------------------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------ |
-| `GET /shop/articles`, `GET /shop/articles/{id}`                                   | `catalog:read`        | Shop catalog with stock status                                                             |
+| `GET /shop/articles`, `GET /shop/articles/{id}`                                   | `catalog:read`        | Shop catalog with stock status and the quantity available from stock                       |
 | `GET /shop/articles/{id}/images/{imageId}`                                        | `catalog:read`        | Article picture                                                                            |
 | `GET /shop/plan-articles/{planId}`                                                | `catalog:read`        | Article presentation of a plan's articles                                                  |
 | `GET/POST /article-orders`, `GET /article-orders/{id}`                            | `orders:read`/`write` | Customer article orders                                                                    |
@@ -140,7 +146,7 @@ Payloads stay thin: ids, numbers, statuses and amounts. They contain no delivery
 
 ## Console
 
-- Customer: **Orders** (`/orders/subscriptions`, `/orders/articles`, `/orders/backorders`; `/subscriptions` redirects) with a summary bar including the billing profile and the delivery address. The plan order wizard shows the plan's articles with the same article view as the shop. Both the plan wizard and the article catalog end in **Add to cart**; the cart sidebar (top bar) and the checkout page (`/orders/checkout`) complete the order. **Overview** shows the delivery address status too.
+- Customer: **Orders** (`/orders/subscriptions`, `/orders/articles`, `/orders/backorders`; `/subscriptions` redirects) with a summary bar including the billing profile and the delivery address. The plan order wizard shows the plan's articles with the same article view as the shop. Both the plan wizard and the article catalog end in **Add to cart**; the cart sidebar (top bar) and the checkout page (`/orders/checkout`) complete the order. The **Dashboard** shows the delivery address status too.
 - Admin: **Goods** (`/administration/article-orders`, all article orders), confirm / decline on **Subscriptions**, the article editor's shop section and pictures, lending requests on **Inventory → Requests**.
 
 ## Action center

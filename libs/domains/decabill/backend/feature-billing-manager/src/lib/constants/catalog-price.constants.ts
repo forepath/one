@@ -11,6 +11,9 @@ import { currencyMinorUnits } from '@forepath/shared/shared/util-currency';
  * - `promotion`: the fixed amount (net) of a fixed-amount promotion.
  * - `inventory_article`: the article sales price (net); the article's own currency is its base, every other currency
  *   (EUR included) may carry an explicit price.
+ * - `shipping_rate`: the price (net) of a shipping rate; its zone's currency is the base, every other currency (EUR
+ *   included) may carry an explicit price.
+ * - `shipping_zone`: the free-shipping threshold (net goods value) of a shipping zone; same base rule as its rates.
  */
 export enum CatalogPriceTargetType {
   SERVICE_PLAN = 'service_plan',
@@ -21,7 +24,16 @@ export enum CatalogPriceTargetType {
   ADDON_METER = 'addon_meter',
   PROMOTION = 'promotion',
   INVENTORY_ARTICLE = 'inventory_article',
+  SHIPPING_RATE = 'shipping_rate',
+  SHIPPING_ZONE = 'shipping_zone',
 }
+
+/** Targets priced in their own base currency: an explicit EUR price is allowed for them (the database agrees). */
+export const CATALOG_PRICE_OWN_BASE_TARGET_TYPES: ReadonlySet<CatalogPriceTargetType> = new Set([
+  CatalogPriceTargetType.INVENTORY_ARTICLE,
+  CatalogPriceTargetType.SHIPPING_RATE,
+  CatalogPriceTargetType.SHIPPING_ZONE,
+]);
 
 export const CATALOG_PRICE_TARGET_TYPES: readonly CatalogPriceTargetType[] = Object.freeze(
   Object.values(CatalogPriceTargetType),

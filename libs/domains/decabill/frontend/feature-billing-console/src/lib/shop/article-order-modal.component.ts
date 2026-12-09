@@ -7,6 +7,7 @@ import {
   effect,
   inject,
   model,
+  output,
   signal,
   untracked,
 } from '@angular/core';
@@ -29,10 +30,17 @@ import { formatBillingMoney } from '../billing-format';
 import { inventoryUnitLabel } from '../inventory/inventory-labels';
 import { numberInputValue } from '../optional-number-input.util';
 
+import { ShippingPreviewComponent } from './shipping-preview.component';
 import { ShopArticleCoverComponent } from './shop-article-cover.component';
 import { ShopArticleInfoComponent } from './shop-article-info.component';
 import { getShopStockStatusBadgeTone, getShopStockStatusLabel } from './shop-labels';
-import { shopMinimumQuantity, shopQuantityError, shopQuantityStep } from './shop-quantity.util';
+import {
+  shopAvailableLabel,
+  shopExceedsStockAsBackorder,
+  shopMinimumQuantity,
+  shopQuantityError,
+  shopQuantityStep,
+} from './shop-quantity.util';
 
 type ArticleOrderStep = 'catalog' | 'detail';
 
@@ -48,6 +56,7 @@ const CATALOG_PAGE_SIZE = 24;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ShippingPreviewComponent,
     AsyncPipe,
     FpcAlertComponent,
     FpcBadgeComponent,
@@ -70,6 +79,8 @@ export class ArticleOrderModalComponent {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly open = model(false);
+  /** Closed by the user (close button, Escape, backdrop); not after adding to the cart. */
+  readonly closed = output<void>();
 
   readonly articles = toSignal(this.shopFacade.articles$, { initialValue: [] as ShopArticle[] });
   readonly articlesTotal = toSignal(this.shopFacade.articlesTotal$, { initialValue: 0 });
@@ -82,6 +93,8 @@ export class ArticleOrderModalComponent {
   readonly catalogPage = signal(1);
   readonly selectedArticle = signal<ShopArticle | null>(null);
   readonly detailQuantity = signal('1');
+  /** The goods cannot be shipped to the delivery address (adding them would give an unavailable cart line). */
+  readonly shippingBlocked = signal(false);
   /** "Add to cart" is in flight (the modal closes once the line is saved). */
   readonly adding = signal(false);
   readonly addError = signal<string | null>(null);
@@ -156,6 +169,7 @@ export class ArticleOrderModalComponent {
     this.selectedArticle.set(article);
     this.detailQuantity.set(String(this.minimumQuantity(article)));
     this.addError.set(null);
+    this.shippingBlocked.set(false);
     this.step.set('detail');
   }
 
@@ -204,14 +218,42 @@ export class ArticleOrderModalComponent {
     const article = this.selectedArticle();
 
     return article
-      ? shopQuantityError(article.unit, this.detailQuantity(), article.maxQuantityPerOrder, this.cartQuantity(article))
+      ? shopQuantityError(
+          article.unit,
+          this.detailQuantity(),
+          article.maxQuantityPerOrder,
+          this.cartQuantity(article),
+          article,
+        )
       : null;
+  }
+
+  /** "12 pcs available" on the catalog cards (articles sold in the shop). */
+  availableLabel(article: ShopArticle): string | null {
+    return shopAvailableLabel(article, article.unit);
+  }
+
+  /** More than in stock of an article that allows backorders: the order becomes a backorder. */
+  detailExceedsStock(): boolean {
+    const article = this.selectedArticle();
+
+    return (
+      !!article &&
+      article.stockStatus !== 'backorder' &&
+      shopExceedsStockAsBackorder(article, this.detailQuantity(), this.cartQuantity(article))
+    );
   }
 
   addSelectedToCart(): void {
     const article = this.selectedArticle();
 
-    if (!article || !this.isOrderable(article) || this.detailQuantityError() !== null || this.adding()) {
+    if (
+      !article ||
+      !this.isOrderable(article) ||
+      this.detailQuantityError() !== null ||
+      this.shippingBlocked() ||
+      this.adding()
+    ) {
       return;
     }
 

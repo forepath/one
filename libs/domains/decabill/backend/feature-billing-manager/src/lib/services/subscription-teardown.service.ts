@@ -7,6 +7,7 @@ import { OpenPositionsRepository } from '../repositories/open-positions.reposito
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
+import { SubscriptionShippingService } from '../shipping/services/subscription-shipping.service';
 import { SubscriptionShopService } from '../shop/services/subscription-shop.service';
 import { openPositionCurrency } from '../utils/currency-amount.util';
 import { getProvisioningCredentials } from '../utils/provider-env-defaults.utils';
@@ -41,6 +42,7 @@ export class SubscriptionTeardownService {
     private readonly billingEmailPublisher: BillingEmailPublisher,
     private readonly addonLifecycleService: AddonLifecycleService,
     @Optional() private readonly subscriptionShop?: SubscriptionShopService,
+    @Optional() private readonly subscriptionShipping?: SubscriptionShippingService,
   ) {}
 
   /**
@@ -54,6 +56,9 @@ export class SubscriptionTeardownService {
     const plan = await this.servicePlansRepository.findByIdOrThrow(subscription.planId);
     const withdrawnAt = subscription.withdrawnAt ?? new Date();
     const billInAdvance = plan.billInAdvance === true;
+
+    // Shipping of the goods is refunded (dropped before it is billed, credited once billed).
+    await this.subscriptionShipping?.refundOnWithdrawal(subscription, plan, withdrawnAt);
 
     if (billInAdvance) {
       const unbilled = await this.openPositionsRepository.findUnbilledBySubscription(subscription.id);

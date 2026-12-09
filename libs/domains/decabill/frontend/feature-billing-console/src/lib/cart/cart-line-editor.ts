@@ -73,7 +73,7 @@ export class CartLineEditor {
   }
 
   quantityError(item: CartItem): string | null {
-    return item.article ? shopQuantityError(item.article.unit, this.quantityText(item), null) : null;
+    return item.article ? shopQuantityError(item.article.unit, this.quantityText(item), null, 0, item.article) : null;
   }
 
   onQuantityInput(item: CartItem, value: string): void {
@@ -102,7 +102,7 @@ export class CartLineEditor {
   private saveQuantity(id: string, value: string): void {
     const item = this.items().find((entry) => entry.id === id);
 
-    if (!item?.article || shopQuantityError(item.article.unit, value, null) !== null) {
+    if (!item?.article || shopQuantityError(item.article.unit, value, null, 0, item.article) !== null) {
       return;
     }
 

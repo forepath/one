@@ -7,6 +7,7 @@ import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../constants/settlement.constants';
 import { TaxCategory } from '../constants/tax-category.constants';
 import { BillingEmailPublisher } from '../email/billing-email.publisher';
+import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import { PaymentRefundStatus } from '../entities/payment-refund.entity';
 import type { SubscriptionEntity } from '../entities/subscription.entity';
@@ -263,14 +264,28 @@ export class WithdrawalRefundService {
     orderNumber: string;
     taxCategoryByArticle: Map<string, TaxCategory>;
     withdrawnAt: Date;
+    /** Only these lines (default: the whole invoice), e.g. the shipping lines of a withdrawn subscription. */
+    lineFilter?: (line: InvoiceLineItemEntity) => boolean;
+    /** What is credited: an article order (default) or the shipping of a withdrawn subscription. */
+    subject?: 'article_order' | 'subscription_shipping';
+    /** Tax category of the credited lines when no article tells it (subscription shipping: the plan's). */
+    fallbackTaxCategory?: TaxCategory;
   }): Promise<WithdrawalRefundResult & { creditNoteNumbers: string[] }> {
     const { invoice, withdrawnAt } = params;
+    const shipping = params.subject === 'subscription_shipping';
 
     if (!invoice.invoiceNumber) {
       return { paymentRefundStatus: 'not_applicable', creditNoteNumbers: [] };
     }
 
-    const lines = await this.invoiceLineItemsRepository.findByInvoiceId(invoice.id);
+    const lines = (await this.invoiceLineItemsRepository.findByInvoiceId(invoice.id)).filter(
+      (line) => !params.lineFilter || params.lineFilter(line),
+    );
+
+    if (lines.length === 0) {
+      return { paymentRefundStatus: 'not_applicable', creditNoteNumbers: [] };
+    }
+
     const groups = new Map<number, { net: number; tax: number; category: TaxCategory | null }>();
 
     for (const line of lines) {
@@ -307,9 +322,11 @@ export class WithdrawalRefundService {
         continue;
       }
 
-      const taxCategory = group.category ?? TaxCategory.STANDARD;
+      const taxCategory = group.category ?? params.fallbackTaxCategory ?? TaxCategory.STANDARD;
       const suffix = `${withdrawnAt.getTime().toString(36)}${index > 0 ? `-${index}` : ''}`;
-      const description = `Withdrawal of order ${params.orderNumber}`;
+      const description = shipping
+        ? `Shipping refund, withdrawal of ${params.orderNumber}`
+        : `Withdrawal of order ${params.orderNumber}`;
 
       index += 1;
 
@@ -326,7 +343,7 @@ export class WithdrawalRefundService {
         suffix,
         taxCategory,
       );
-      const sourceRef = `withdrawal:order:${params.orderId}:${withdrawnAt.getTime()}:${rate}`;
+      const sourceRef = `withdrawal:${shipping ? 'shipping' : 'order'}:${params.orderId}:${withdrawnAt.getTime()}:${rate}`;
 
       settled = await this.dataSource.transaction(async (manager) => {
         const credit = await this.invoiceCreditDocumentsRepository.create(
@@ -415,13 +432,15 @@ export class WithdrawalRefundService {
     }
 
     await this.auditLog.log({
-      process: 'article_order.withdraw.refund',
+      process: shipping ? 'subscription.withdraw.shipping_refund' : 'article_order.withdraw.refund',
       level: 'info',
-      message: 'Credited the invoice of a withdrawn article order',
+      message: shipping
+        ? 'Credited the shipping of a withdrawn subscription'
+        : 'Credited the invoice of a withdrawn article order',
       userId: invoice.userId,
       invoiceId: invoice.id,
       context: {
-        articleOrderId: params.orderId,
+        ...(shipping ? { subscriptionId: params.orderId } : { articleOrderId: params.orderId }),
         refundNet: roundCurrencyAmount(creditedNet, invoice.currency),
         refundGross: roundCurrencyAmount(creditedGross, invoice.currency),
         creditNoteNumbers,

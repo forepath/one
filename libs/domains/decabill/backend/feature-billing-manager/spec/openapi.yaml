@@ -17041,6 +17041,57 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /shop/shipping-preview:
+    get:
+      summary: 'Shipping before ordering'
+      description: "Shipping of an article together with the goods already in the cart (they become one goods order), of a plan that ships goods, or (no parameter) the zone terms for the cart's goods; to the cart's delivery address, else the default address, in the caller's currency. Nothing is stored."
+      operationId: getShippingPreview
+      security:
+        - bearerAuth: [catalog:read]
+      parameters:
+        - {
+            name: articleId,
+            in: query,
+            required: false,
+            schema: { type: string, format: uuid },
+          }
+        - {
+            name: quantity,
+            in: query,
+            required: false,
+            schema: { type: number, minimum: 0 },
+          }
+        - {
+            name: planId,
+            in: query,
+            required: false,
+            schema: { type: string, format: uuid },
+          }
+      responses:
+        '200':
+          description: 'Preview'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShippingPreview'
+        '400':
+          description: 'Invalid input or plan not orderable'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /shop/plan-articles/{planId}:
     get:
       summary: 'Get the articles of a plan'
@@ -18076,6 +18127,223 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '409':
           description: 'Changed in the meantime or not open'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/shipments/{id}/carrier-cost:
+    post:
+      summary: 'Set the carrier cost of a shipment'
+      description: "What the delivery service charged (net, any status). Controlling only: booked by the cost center ledger as an expense of the goods' cost center (explicit cost center, else the plan or article of its first goods, else the tenant default); every change reverses the previous booking. An empty amount clears it."
+      operationId: setShipmentCarrierCost
+      security:
+        - bearerAuth: [inventory:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShipmentCarrierCostInput'
+      responses:
+        '201':
+          description: 'Saved'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shipment'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/shipping-zones:
+    get:
+      summary: 'List shipping zones'
+      description: 'Shipping zones with their weight brackets. Without any active zone no shipping is charged; once zones exist, goods ship only to the countries they cover.'
+      operationId: listShippingZones
+      security:
+        - bearerAuth: [inventory:admin]
+      responses:
+        '200':
+          description: 'Zones'
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ShippingZone' }
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      summary: 'Create a shipping zone'
+      operationId: createShippingZone
+      security:
+        - bearerAuth: [inventory:admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShippingZoneInput'
+      responses:
+        '201':
+          description: 'Created'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShippingZone'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/shipping-zones/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      summary: 'Get a shipping zone'
+      operationId: getShippingZone
+      security:
+        - bearerAuth: [inventory:admin]
+      responses:
+        '200':
+          description: 'Zone'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShippingZone'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      summary: 'Replace a shipping zone'
+      description: 'Sends the whole zone; rates with an id keep their currency prices, rates left out are removed.'
+      operationId: updateShippingZone
+      security:
+        - bearerAuth: [inventory:admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShippingZoneInput'
+      responses:
+        '200':
+          description: 'Saved'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShippingZone'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: 'Delete a shipping zone'
+      operationId: deleteShippingZone
+      security:
+        - bearerAuth: [inventory:admin]
+      responses:
+        '204':
+          description: 'Deleted'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
           content:
             application/json:
               schema:
@@ -24412,6 +24680,13 @@ components:
           pendingWithdrawalRequestCount,
           openLendingCount,
           overdueLendingCount,
+          articleOrderCountInPeriod,
+          articleOrdersAwaitingConfirmationCount,
+          articleOrdersBackorderedCount,
+          ordersToShipCount,
+          shipmentsOpenCount,
+          shipmentsInTransitCount,
+          shipmentsDeliveredInPeriodCount,
         ]
       properties:
         customerCount: { type: integer }
@@ -24439,6 +24714,27 @@ components:
         pendingWithdrawalRequestCount: { type: integer }
         openLendingCount: { type: integer }
         overdueLendingCount: { type: integer }
+        articleOrderCountInPeriod:
+          { type: integer, description: 'Goods orders placed in the period' }
+        articleOrdersAwaitingConfirmationCount: { type: integer }
+        articleOrdersBackorderedCount: { type: integer }
+        ordersToShipCount:
+          {
+            type: integer,
+            description: 'Goods orders not dispatched yet (awaiting confirmation, backordered or confirmed)',
+          }
+        shipmentsOpenCount:
+          { type: integer, description: 'Shipments being put together' }
+        shipmentsInTransitCount:
+          {
+            type: integer,
+            description: 'Dispatched shipments not delivered yet',
+          }
+        shipmentsDeliveredInPeriodCount:
+          {
+            type: integer,
+            description: 'Shipments marked delivered in the period',
+          }
     AdminOverviewSeriesPoint:
       type: object
       required: [period, revenueGross, expenseGross]
@@ -27519,6 +27815,151 @@ components:
         sourceLabel: { type: string, example: 'ORD-2026-00012, pos. 1' }
         articleOrderId: { type: string, format: uuid, nullable: true }
         subscriptionId: { type: string, format: uuid, nullable: true }
+    ShipmentCarrierCostInput:
+      type: object
+      properties:
+        carrierCostNet:
+          {
+            type: number,
+            nullable: true,
+            minimum: 0,
+            description: 'Net amount; null or omitted clears the cost',
+          }
+        carrierCostCurrency:
+          {
+            type: string,
+            nullable: true,
+            description: 'ISO 4217 (required with an amount)',
+          }
+        carrierCostCenterId:
+          {
+            type: string,
+            format: uuid,
+            nullable: true,
+            description: "Explicit cost center (else the goods' one)",
+          }
+    ShippingRate:
+      type: object
+      required: [id, maxWeightKg, priceNet, prices]
+      properties:
+        id: { type: string, format: uuid }
+        maxWeightKg:
+          {
+            type: number,
+            nullable: true,
+            description: 'Up to this total weight (kg); null: any weight',
+          }
+        priceNet: { type: number, description: 'In the zone currency' }
+        prices:
+          type: array
+          description: 'Explicit prices in other currencies (else converted at the ECB rate)'
+          items: { $ref: '#/components/schemas/CatalogPrice' }
+    ShippingRateInput:
+      type: object
+      required: [priceNet]
+      properties:
+        id:
+          {
+            type: string,
+            format: uuid,
+            description: 'Keeps an existing rate (and its currency prices)',
+          }
+        maxWeightKg: { type: number, nullable: true, minimum: 0.001 }
+        priceNet: { type: number, minimum: 0 }
+        prices:
+          type: array
+          description: 'Sent: replaces the explicit currency prices (EUR allowed when the zone currency is another)'
+          items: { $ref: '#/components/schemas/CatalogPriceInput' }
+    ShippingPreview:
+      type: object
+      properties:
+        status:
+          {
+            type: string,
+            enum: [not_configured, free, charged, unavailable, no_address],
+          }
+        net: { type: number }
+        currency: { type: string }
+        country: { type: string, nullable: true }
+        zoneName: { type: string, nullable: true }
+        freeFromNet:
+          {
+            type: number,
+            nullable: true,
+            description: 'Free from this net goods value (caller currency)',
+          }
+        fromNet:
+          {
+            type: number,
+            nullable: true,
+            description: 'Cheapest rate of the zone',
+          }
+        missingForFreeNet:
+          {
+            type: number,
+            nullable: true,
+            description: 'What the goods still lack for free shipping',
+          }
+        includesCart:
+          {
+            type: boolean,
+            description: 'Article quote includes the goods in the cart',
+          }
+        reason: { type: string, enum: [country, weight, currency] }
+        message: { type: string }
+    ShippingZone:
+      type: object
+      required:
+        [id, name, countries, currency, freeFromNet, isActive, position, rates]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        countries: { type: array, items: { type: string, example: 'DE' } }
+        currency:
+          {
+            type: string,
+            description: 'Base currency of the rates and of the threshold',
+          }
+        freeFromNet:
+          {
+            type: number,
+            nullable: true,
+            description: 'Net goods value from which shipping is free; null: never',
+          }
+        freeFromPrices:
+          type: array
+          description: 'Fixed thresholds in other currencies (else converted at the ECB rate)'
+          items: { $ref: '#/components/schemas/CatalogPrice' }
+        isActive: { type: boolean }
+        position: { type: integer }
+        rates:
+          { type: array, items: { $ref: '#/components/schemas/ShippingRate' } }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    ShippingZoneInput:
+      type: object
+      required: [name, countries, currency, rates]
+      properties:
+        name: { type: string, maxLength: 120 }
+        countries:
+          type: array
+          minItems: 1
+          description: 'ISO 3166-1 alpha-2; each country in at most one zone'
+          items: { type: string, pattern: '^[A-Z]{2}$' }
+        currency: { type: string }
+        freeFromNet: { type: number, nullable: true, minimum: 0 }
+        freeFromPrices:
+          type: array
+          description: 'Sent: replaces the fixed thresholds in other currencies (EUR allowed when the zone currency is another); removed with the threshold'
+          items: { $ref: '#/components/schemas/CatalogPriceInput' }
+        isActive: { type: boolean, default: true }
+        position: { type: integer, minimum: 0 }
+        rates:
+          type: array
+          minItems: 1
+          maxItems: 50
+          description: 'Unique maximum weights, at most one open bracket (any weight)'
+          items: { $ref: '#/components/schemas/ShippingRateInput' }
     Shipment:
       type: object
       properties:
@@ -27537,6 +27978,21 @@ components:
             enum: [dhl, dpd, gls, ups, hermes, fedex, deutsche_post, other],
           }
         carrierName: { type: string, nullable: true }
+        carrierCostNet:
+          {
+            type: number,
+            nullable: true,
+            description: 'Administrators only: what the carrier charged (net)',
+          }
+        carrierCostCurrency:
+          { type: string, nullable: true, description: 'Administrators only' }
+        carrierCostCenterId:
+          {
+            type: string,
+            format: uuid,
+            nullable: true,
+            description: 'Administrators only',
+          }
         carrierLabel:
           {
             type: string,
@@ -27569,10 +28025,21 @@ components:
         total: { type: integer }
     ShipmentsSummary:
       type: object
+      description: Counts of shipments (own ones for customers, which never include open shipments) and of the deliveries still to arrive.
       properties:
         open: { type: integer }
         shipped: { type: integer }
         delivered: { type: integer }
+        toShip:
+          {
+            type: integer,
+            description: 'Goods (article) orders not dispatched yet: awaiting confirmation, backordered or confirmed',
+          }
+        awaitingDelivery:
+          {
+            type: integer,
+            description: 'Deliveries still to arrive: toShip plus dispatched shipments not delivered yet',
+          }
     AdminBackorderRow:
       type: object
       properties:
@@ -29435,13 +29902,15 @@ components:
           inventory_movement,
           collection_commission,
           vehicle_fuel,
+          shipment_carrier_cost,
           journal,
           reallocation,
           allocation,
         ]
       description: |
         Where a cost center booking comes from. `vehicle_fuel` = fleet fuel / charging entries not covered by a
-        supplier invoice (expense). `journal` = revenue / expense lines of accounting entries of source type
+        supplier invoice (expense). `shipment_carrier_cost` = actual carrier cost of a shipment (expense; a change
+        reverses the previous booking). `journal` = revenue / expense lines of accounting entries of source type
         manual, bank_transaction, processor_transaction, fixed_asset or settlement (accounting enabled only).
     CostCenterOrigin:
       type: string
@@ -31478,6 +31947,16 @@ components:
         maxQuantityPerOrder: { type: number, nullable: true }
         orderHandling: { type: string, enum: [instant, confirmation] }
         stockStatus: { type: string, enum: [in_stock, backorder, out_of_stock] }
+        availableQuantity:
+          {
+            type: number,
+            description: 'Quantity that can be bought from stock right now (available above the minimum stock, 0 when none)',
+          }
+        allowsBackorder:
+          {
+            type: boolean,
+            description: 'Quantities beyond availableQuantity are accepted as a backorder',
+          }
         shopEnabled: { type: boolean }
     ShopArticlesPage:
       type: object
@@ -31583,6 +32062,12 @@ components:
           { $ref: '#/components/schemas/DeliveryAddressSnapshot' }
         currency: { type: string }
         totalNet: { type: number }
+        shippingNet:
+          {
+            type: number,
+            nullable: true,
+            description: 'Shipping charge (net) on the order invoice; null: free or not configured',
+          }
         customerNote: { type: string, nullable: true }
         invoiceId: { type: string, format: uuid, nullable: true }
         confirmedAt: { type: string, format: date-time, nullable: true }
@@ -31779,6 +32264,16 @@ components:
             unitPriceNet: { type: number, nullable: true }
             stockStatus:
               { type: string, enum: [in_stock, backorder, out_of_stock] }
+            availableQuantity:
+              {
+                type: number,
+                description: 'Quantity that can be bought from stock right now',
+              }
+            allowsBackorder:
+              {
+                type: boolean,
+                description: 'Quantities beyond availableQuantity become a backorder',
+              }
             needsConfirmation: { type: boolean }
         plan:
           type: object
@@ -31862,6 +32357,13 @@ components:
         currency: { type: string }
         subtotalNet: { type: number }
         discountNet: { type: number }
+        shippingNet:
+          {
+            type: number,
+            description: 'Shipping charged with the order (article order and plans that ship goods), taxed like the goods',
+          }
+        shippingFree:
+          { type: boolean, description: 'Shipping is free (threshold reached)' }
         taxBreakdown:
           type: array
           items:

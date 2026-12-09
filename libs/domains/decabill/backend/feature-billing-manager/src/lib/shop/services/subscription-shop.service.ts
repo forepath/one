@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, Logger } from '@nestjs/common';
+import { ConflictException, Injectable, Logger, Optional } from '@nestjs/common';
 
 import type { ServicePlanEntity } from '../../entities/service-plan.entity';
 import type { SubscriptionEntity } from '../../entities/subscription.entity';
@@ -7,6 +7,7 @@ import { InventoryLendingsRepository } from '../../inventory/repositories/invent
 import { InventoryWithdrawalRequestsService } from '../../inventory/services/inventory-withdrawal-requests.service';
 import { inventoryToday } from '../../inventory/utils/inventory-query.utils';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
+import { SubscriptionShippingService } from '../../shipping/services/subscription-shipping.service';
 import { UNCONFIRMED_ORDERS_MAX_PER_USER, type DeliveryAddressSnapshot } from '../constants/shop.constants';
 import { ArticleOrdersRepository } from '../repositories/article-orders.repository';
 
@@ -29,6 +30,7 @@ export class SubscriptionShopService {
     private readonly lendingsRepository: InventoryLendingsRepository,
     private readonly auditLog: BillingAuditLogService,
     private readonly articleOrders: ArticleOrdersRepository,
+    @Optional() private readonly shipping?: SubscriptionShippingService,
   ) {}
 
   /** Caps unconfirmed orders per customer (they reserve stock); throws 409 at the limit. */
@@ -47,6 +49,15 @@ export class SubscriptionShopService {
   /** Customer order: the chosen (or default) delivery address; throws 400 when the customer has none. */
   async resolveDeliveryAddress(userId: string, addressId?: string | null): Promise<DeliveryAddressSnapshot> {
     return await this.deliveryAddresses.resolveForOrder(userId, addressId);
+  }
+
+  /** Customer order: throws when the plan's goods cannot be shipped to the address (shipping zones). */
+  async assertShippable(
+    userId: string,
+    plan: Pick<ServicePlanEntity, 'inventoryArticles'>,
+    deliveryAddress: DeliveryAddressSnapshot,
+  ): Promise<void> {
+    await this.shipping?.assertShippable(userId, plan, deliveryAddress.country);
   }
 
   /** Admin-driven flows (offers, backorders): the default address, or null without failing. */
@@ -69,9 +80,12 @@ export class SubscriptionShopService {
     return await this.reservations.withReservationLock(fn);
   }
 
-  /** The subscription is active (ordered, confirmed or fulfilled from a backorder): raise once / lending requests. */
+  /**
+   * The subscription is active (ordered, confirmed or fulfilled from a backorder): raise once / lending requests and
+   * charge shipping once (next invoice).
+   */
   async onActivated(
-    subscription: Pick<SubscriptionEntity, 'id' | 'number' | 'userId' | 'deliveryAddress'>,
+    subscription: Pick<SubscriptionEntity, 'id' | 'number' | 'userId' | 'deliveryAddress' | 'currency'>,
     plan: Pick<ServicePlanEntity, 'inventoryArticles' | 'name'>,
   ): Promise<void> {
     if (!planShipsGoods(plan)) {
@@ -79,6 +93,7 @@ export class SubscriptionShopService {
     }
 
     await this.withdrawalRequests.raiseForSubscriptionActivation(subscription, plan);
+    await this.shipping?.chargeOnce(subscription, plan);
   }
 
   /**

@@ -11,7 +11,7 @@
     }
   </fpc-page-header>
 
-  <fpc-summary-bar [columns]="6">
+  <fpc-summary-bar [columns]="7">
     <fpc-summary-card icon="people" [label]="customersLabel">
       <span fpcSummaryCardValue data-testid="admin-overview-kpi-customers">
         @if (loading()) {
@@ -67,6 +67,22 @@
           <fpc-spinner size="sm" />
         } @else if (metrics(); as m) {
           {{ money(m.openPayableTotal) }}
+        }
+      </span>
+    </fpc-summary-card>
+    <fpc-summary-card icon="boxes" [label]="deliveriesLabel">
+      <span fpcSummaryCardValue data-testid="admin-overview-kpi-deliveries">
+        @if (loading()) {
+          <fpc-spinner size="sm" />
+        } @else if (metrics(); as m) {
+          <span class="admin-overview__split">
+            <span class="admin-overview__split-part" data-testid="admin-overview-kpi-to-ship">
+              {{ m.ordersToShipCount }} <span class="admin-overview__split-label">{{ toShipLabel }}</span>
+            </span>
+            <span class="admin-overview__split-part" data-testid="admin-overview-kpi-on-the-way">
+              {{ m.shipmentsInTransitCount }} <span class="admin-overview__split-label">{{ onTheWayLabel }}</span>
+            </span>
+          </span>
         }
       </span>
     </fpc-summary-card>

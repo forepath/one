@@ -9,6 +9,7 @@ describe('SubscriptionShopService', () => {
   const lendingsRepository = { markDueForSubscription: jest.fn() };
   const articleOrders = { countUnconfirmedOrders: jest.fn() };
   const auditLog = { log: jest.fn() };
+  const shipping = { chargeOnce: jest.fn(), assertShippable: jest.fn() };
   const service = new SubscriptionShopService(
     { shortages: jest.fn(), withReservationLock: jest.fn() } as never,
     { resolveForOrder: jest.fn(), defaultSnapshot: jest.fn() } as never,
@@ -16,6 +17,7 @@ describe('SubscriptionShopService', () => {
     lendingsRepository as never,
     auditLog as never,
     articleOrders as never,
+    shipping as never,
   );
   const plan = { name: 'Fiber', inventoryArticles: [{ articleId: 'a1', quantity: 1 }] };
 
@@ -29,13 +31,25 @@ describe('SubscriptionShopService', () => {
   });
 
   it('raises activation requests only for plans with articles', async () => {
-    const subscription = { id: 's1', number: 'SUB-1', userId: 'u1', deliveryAddress: null };
+    const subscription = { id: 's1', number: 'SUB-1', userId: 'u1', deliveryAddress: null, currency: 'EUR' };
 
     await service.onActivated(subscription, { name: 'Plain', inventoryArticles: [] });
     expect(withdrawalRequests.raiseForSubscriptionActivation).not.toHaveBeenCalled();
+    expect(shipping.chargeOnce).not.toHaveBeenCalled();
 
     await service.onActivated(subscription, plan);
     expect(withdrawalRequests.raiseForSubscriptionActivation).toHaveBeenCalledWith(subscription, plan);
+    // Shipping is charged once on activation (ordered, confirmed or fulfilled from a backorder).
+    expect(shipping.chargeOnce).toHaveBeenCalledWith(subscription, plan);
+  });
+
+  it('checks that the goods can be shipped to the order address', async () => {
+    const address = { country: 'US' } as never;
+
+    shipping.assertShippable.mockRejectedValue(new Error('We do not ship goods to this country'));
+
+    await expect(service.assertShippable('u1', plan, address)).rejects.toThrow('do not ship');
+    expect(shipping.assertShippable).toHaveBeenCalledWith('u1', plan, 'US');
   });
 
   it('releases reservations and makes lendings due when a subscription ends, without throwing', async () => {

@@ -544,6 +544,13 @@ import { WithdrawalRefundService } from './services/withdrawal-refund.service';
 import { AdminShipmentsController, ShipmentsController } from './shipments/controllers/shipments.controllers';
 import { ShipmentsRepository } from './shipments/repositories/shipments.repository';
 import { ShipmentsService } from './shipments/services/shipments.service';
+import { AdminShippingZonesController } from './shipping/controllers/admin-shipping.controller';
+import { SHIPPING_ENTITIES } from './shipping/entities';
+import { ShippingZonesRepository } from './shipping/repositories/shipping-zones.repository';
+import { ShippingAdminService } from './shipping/services/shipping-admin.service';
+import { ShippingPreviewService } from './shipping/services/shipping-preview.service';
+import { ShippingQuoteService } from './shipping/services/shipping-quote.service';
+import { SubscriptionShippingService } from './shipping/services/subscription-shipping.service';
 import { CustomerDeliveryAddressesController } from './shop/controllers/customer-delivery-addresses.controller';
 import {
   AdminArticleOrdersController,
@@ -724,6 +731,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       ...VEHICLE_ENTITIES,
       ...SHOP_ENTITIES,
       ...CART_ENTITIES,
+      ...SHIPPING_ENTITIES,
       CatalogPriceEntity,
       SupplierInvoiceLineItemEntity,
       SupplierNumberSequenceEntity,
@@ -786,6 +794,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     CartController,
     ShipmentsController,
     AdminShipmentsController,
+    AdminShippingZonesController,
     AdminBackordersController,
     CustomerDeliveryAddressesController,
     AdminInventoryLendingsController,
@@ -1206,6 +1215,11 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     ArticleOrdersService,
     ArticleOrderWithdrawalService,
     ShipmentsService,
+    ShippingZonesRepository,
+    ShippingQuoteService,
+    ShippingAdminService,
+    SubscriptionShippingService,
+    ShippingPreviewService,
     AdminBackordersService,
     SubscriptionShopService,
     SubscriptionConfirmationService,

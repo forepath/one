@@ -45,6 +45,13 @@ export enum ArticleOrderStatus {
  * Statuses a statutory withdrawal is possible from, like an unprovisioned plan: as long as no goods were taken from
  * stock (confirmed orders additionally need every withdrawal request still pending).
  */
+/** Goods orders that wait for dispatch (not all lines left in a dispatched shipment yet): "to ship" on the dashboards. */
+export const ARTICLE_ORDER_AWAITING_DISPATCH_STATUSES: readonly ArticleOrderStatus[] = [
+  ArticleOrderStatus.PENDING_CONFIRMATION,
+  ArticleOrderStatus.BACKORDERED,
+  ArticleOrderStatus.CONFIRMED,
+];
+
 export const ARTICLE_ORDER_WITHDRAWABLE_STATUSES: readonly ArticleOrderStatus[] = [
   ArticleOrderStatus.PENDING_CONFIRMATION,
   ArticleOrderStatus.BACKORDERED,

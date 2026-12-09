@@ -6,6 +6,7 @@ import { catchError, concatMap, map, type Observable, of, switchMap, withLatestF
 import { AdminShipmentsService } from '../../services/shipments.service';
 import type {
   Shipment,
+  ShipmentCarrierCostDto,
   ShipmentCarrierDataDto,
   ShipmentsListParams,
   ShipmentsPage,
@@ -23,6 +24,7 @@ export type AdminShipmentMutation =
   | { kind: 'removeRequest'; id: string; requestId: string }
   | { kind: 'ship'; id: string; dto?: ShipmentCarrierDataDto }
   | { kind: 'deliver'; id: string }
+  | { kind: 'carrierCost'; id: string; dto: ShipmentCarrierCostDto }
   | { kind: 'delete'; id: string };
 
 export const loadAdminShipments = createAction('[Admin Shipments] Load', props<{ params?: ShipmentsListParams }>());
@@ -143,6 +145,8 @@ function runAdminShipmentMutation(
       return service.ship(mutation.id, mutation.dto);
     case 'deliver':
       return service.deliver(mutation.id);
+    case 'carrierCost':
+      return service.setCarrierCost(mutation.id, mutation.dto);
     case 'delete':
       return service.delete(mutation.id).pipe(map(() => null));
   }

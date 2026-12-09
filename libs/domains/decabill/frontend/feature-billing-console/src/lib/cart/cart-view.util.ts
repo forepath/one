@@ -102,28 +102,44 @@ export function cartRecurringLabel(item: CartItem): string | null {
 
 export function cartTotalsSummary(totals: CartTotals): PricingTotalsSummary {
   return {
-    // The invoices tax the discounted amounts: the subtotal is after the discount.
-    subtotalNet: Math.round((totals.subtotalNet - totals.discountNet) * 100) / 100,
+    // The invoices tax the discounted amounts plus shipping: the subtotal is after the discount, with shipping.
+    subtotalNet: Math.round((totals.subtotalNet - totals.discountNet + (totals.shippingNet ?? 0)) * 100) / 100,
     taxRows: totals.taxBreakdown.map((row) => ({ taxRate: row.taxRate, taxAmount: row.taxAmount })),
     totalGross: totals.totalGross,
   };
 }
 
-/** With a discount: the products before it and the discount, above the (discounted) subtotal. */
+/**
+ * With a discount or shipping: the products, the discount and the shipping (amount, or "Free" once the threshold is
+ * reached), above the subtotal they add up to.
+ */
 export function cartTotalsLeadingRows(totals: CartTotals): PricingTotalsLeadingRow[] {
-  return totals.discountNet > 0
-    ? [
-        {
-          label: $localize`:@@featureSubscriptions-productBase:Product total (net)`,
-          amount: totals.subtotalNet,
-        },
-        {
-          label: $localize`:@@featureCart-discount:Discount`,
-          amount: -totals.discountNet,
-          borderBottom: true,
-        },
-      ]
-    : [];
+  const shipping = totals.shippingNet ?? 0;
+  const showShipping = shipping > 0 || totals.shippingFree === true;
+
+  if (totals.discountNet <= 0 && !showShipping) {
+    return [];
+  }
+
+  const rows: PricingTotalsLeadingRow[] = [
+    { label: $localize`:@@featureSubscriptions-productBase:Product total (net)`, amount: totals.subtotalNet },
+  ];
+
+  if (totals.discountNet > 0) {
+    rows.push({ label: $localize`:@@featureCart-discount:Discount`, amount: -totals.discountNet });
+  }
+
+  if (showShipping) {
+    rows.push({
+      label: $localize`:@@featureCart-shipping:Shipping (net)`,
+      amount: shipping,
+      ...(shipping > 0 ? {} : { text: $localize`:@@featureCart-shippingFree:Free` }),
+    });
+  }
+
+  rows[rows.length - 1]!.borderBottom = true;
+
+  return rows;
 }
 
 export function checkoutStatusBadge(status: CheckoutComponentStatus): CartBadge {

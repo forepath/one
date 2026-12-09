@@ -23,6 +23,19 @@ export class OpenPositionsRepository {
     return await this.repository.save(entity);
   }
 
+  /** Removes a position that was not billed yet (no-op once billed); true when it was removed. */
+  async deleteUnbilled(id: string): Promise<boolean> {
+    const result = await this.repository
+      .createQueryBuilder()
+      .delete()
+      .from(OpenPositionEntity)
+      .where('id = :id', { id })
+      .andWhere('invoice_ref_id IS NULL')
+      .execute();
+
+    return (result.affected ?? 0) > 0;
+  }
+
   async findBySourceRef(sourceRef: string): Promise<OpenPositionEntity | null> {
     const qb = this.repository
       .createQueryBuilder('pos')

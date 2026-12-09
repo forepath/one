@@ -39,6 +39,17 @@ export interface AdminOverviewMetrics {
   pendingWithdrawalRequestCount: number;
   openLendingCount: number;
   overdueLendingCount: number;
+  /** Goods orders placed in the period. */
+  articleOrderCountInPeriod: number;
+  articleOrdersAwaitingConfirmationCount: number;
+  articleOrdersBackorderedCount: number;
+  /** Goods orders not dispatched yet (awaiting confirmation, backordered or confirmed). */
+  ordersToShipCount: number;
+  /** Shipments being put together. */
+  shipmentsOpenCount: number;
+  /** Dispatched shipments not delivered yet. */
+  shipmentsInTransitCount: number;
+  shipmentsDeliveredInPeriodCount: number;
 }
 
 export interface AdminOverviewSeriesPoint {

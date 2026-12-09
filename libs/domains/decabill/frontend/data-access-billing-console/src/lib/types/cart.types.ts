@@ -87,6 +87,10 @@ export interface CartArticleLine {
   imageId: string | null;
   unitPriceNet: number | null;
   stockStatus: ShopStockStatus;
+  /** Quantity that can be bought from stock right now. */
+  availableQuantity?: number;
+  /** Quantities beyond `availableQuantity` become a backorder. */
+  allowsBackorder?: boolean;
   needsConfirmation: boolean;
 }
 
@@ -143,6 +147,10 @@ export interface CartTotals {
   currency: string;
   subtotalNet: number;
   discountNet: number;
+  /** Shipping charged with the order (taxed like the goods); 0 when free or not configured. */
+  shippingNet?: number;
+  /** Shipping is free (threshold reached) for every component that ships goods. */
+  shippingFree?: boolean;
   taxBreakdown: Array<{ taxRate: number; taxAmount: number }>;
   taxTotal: number;
   totalGross: number;

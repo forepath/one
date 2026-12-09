@@ -50,7 +50,7 @@
             [class.text-body-secondary]="!isPrimary && row.invalid === true"
             [class.opacity-75]="isPrimary && row.invalid === true"
           >
-            {{ row.unavailable === true ? priceUnavailableLabel : formatAmount(row.amount) }}
+            {{ row.text ?? (row.unavailable === true ? priceUnavailableLabel : formatAmount(row.amount)) }}
           </dd>
         </div>
       }

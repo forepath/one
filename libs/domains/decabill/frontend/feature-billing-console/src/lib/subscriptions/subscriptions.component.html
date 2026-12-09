@@ -297,6 +297,12 @@
                   </address>
                 </div>
                 <div class="col-md-6 d-flex flex-column gap-2">
+                  @if (row.shippingNet !== null && row.shippingNet !== undefined) {
+                    <div data-testid="article-order-shipping">
+                      <div class="fw-semibold mb-1" i18n="@@featureShop-shippingTitle">Shipping (net)</div>
+                      <div class="text-body-secondary">{{ shippingText(row) }}</div>
+                    </div>
+                  }
                   @if (row.customerNote) {
                     <div>
                       <div class="fw-semibold mb-1" i18n="@@featureShop-customerNoteTitle">Your note</div>
@@ -378,7 +384,15 @@
   </fpc-section-container>
 </div>
 
-<framework-article-order-modal [(open)]="articleOrderModalOpen" />
+<framework-article-order-modal [(open)]="articleOrderModalOpen" (closed)="onOrderModalDismissed('goods')" />
+
+<framework-order-type-modal
+  [(open)]="orderTypeModalOpen"
+  [goodsAvailable]="canOrderArticles()"
+  (services)="onOrderTypeChosen('services')"
+  (goods)="onOrderTypeChosen('goods')"
+  (deliveryAddresses)="onOrderTypeChosen('deliveryAddresses')"
+/>
 
 <framework-delivery-addresses-modal [(open)]="deliveryAddressesModalOpen" (closed)="onDeliveryAddressesModalClosed()" />
 
@@ -420,6 +434,7 @@
 <!-- Order plan modal -->
 <fpc-modal
   [(open)]="orderPlanModalOpen"
+  (closed)="onOrderModalDismissed('services')"
   size="xl"
   [closable]="!orderCartSubmitting()"
   [closeOnBackdrop]="!orderCartSubmitting()"
@@ -1624,6 +1639,10 @@
                   [currency]="orderCurrency()"
                   [unavailableHint]="orderPricingPreview()?.priceUnavailable ? priceUnavailableHint : null"
                 />
+                @if (orderPlanRequiresDelivery(selectedPlan) && orderPlanId) {
+                  <!-- Shipping of the plan's goods (charged once on its next invoice), on every wizard step. -->
+                  <framework-shipping-preview class="d-block mt-2" [planId]="orderPlanId" />
+                }
                 @if (selectedPlan) {
                   <div class="card bg-body border mt-3">
                     <div class="card-body">

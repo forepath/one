@@ -318,6 +318,7 @@ export function toArticleOrderWebhookPayload(order: ArticleOrderResponseDto): Re
     status: order.status,
     currency: order.currency,
     totalNet: order.totalNet,
+    shippingNet: order.shippingNet,
     invoiceId: order.invoiceId,
     confirmedAt: order.confirmedAt,
     closedAt: order.closedAt,

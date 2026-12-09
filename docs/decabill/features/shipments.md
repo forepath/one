@@ -33,6 +33,8 @@ The action center lists **Goods waiting for shipment**: withdrawn articles with 
 
 An article order is `confirmed` while its lines are being picked. Each line shows its fulfilment: `pending` (waiting for the warehouse), `accepted` (withdrawn, not shipped yet), `shipped` (in a dispatched shipment), `rejected` or `cancelled`. The order becomes `shipped` once every line is in a dispatched shipment, and `partially_rejected` when a line was rejected (once no line is pending any more).
 
+Each shipment can carry the **carrier cost** (net, any status), booked as an expense in cost accounting. See [Shipping costs](./shipping-costs.md#carrier-cost-per-shipment).
+
 ## Console
 
 - **Administration → Inventory → Requests**: the context menu of an accepted request with a delivery address offers **Add to shipment**. A dialog lists the open shipments of the same customer and address and offers a new shipment. The request detail shows its shipment.

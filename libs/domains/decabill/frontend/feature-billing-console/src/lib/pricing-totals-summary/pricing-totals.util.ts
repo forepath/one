@@ -21,6 +21,8 @@ export interface PricingTotalsLeadingRow {
   invalid?: boolean;
   invalidLabel?: string;
   borderBottom?: boolean;
+  /** Shown instead of the amount (e.g. "Free" for free shipping). */
+  text?: string;
 }
 
 function roundMoney(value: number): number {

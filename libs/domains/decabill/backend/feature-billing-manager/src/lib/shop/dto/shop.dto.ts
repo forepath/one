@@ -72,6 +72,10 @@ export interface ShopArticleResponseDto {
   maxQuantityPerOrder: number | null;
   orderHandling: OrderHandling;
   stockStatus: ShopStockStatus;
+  /** Quantity that can be bought from stock right now (available above the minimum stock; 0 when none). */
+  availableQuantity: number;
+  /** Quantities beyond `availableQuantity` are accepted as a backorder. */
+  allowsBackorder: boolean;
   /** Sold separately in the shop (plan articles can be presented without being for sale). */
   shopEnabled: boolean;
 }
@@ -247,6 +251,8 @@ export interface ArticleOrderResponseDto {
   deliveryAddress: DeliveryAddressSnapshot;
   currency: string;
   totalNet: number;
+  /** Shipping charge (net) on the order's invoice; null: free or no shipping costs configured. */
+  shippingNet: number | null;
   customerNote: string | null;
   invoiceId: string | null;
   confirmedAt: string | null;

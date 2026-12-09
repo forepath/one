@@ -28,6 +28,7 @@ import {
   getShopStockStatusBadgeTone,
   getShopStockStatusLabel,
 } from './shop-labels';
+import { shopAvailableLabel } from './shop-quantity.util';
 
 /** One fact of the article (manufacturer, EAN, weight, ...): label and value. */
 interface ShopArticleFact {
@@ -132,7 +133,12 @@ interface ShopArticleFact {
               } @else {
                 <span></span>
               }
-              <fpc-badge [tone]="stockTone()">{{ stockLabel() }}</fpc-badge>
+              <div class="d-flex align-items-center gap-2">
+                @if (availableLabel(); as available) {
+                  <span class="small text-body-secondary" data-testid="shop-article-available">{{ available }}</span>
+                }
+                <fpc-badge [tone]="stockTone()">{{ stockLabel() }}</fpc-badge>
+              </div>
             </div>
           </div>
         </div>
@@ -208,6 +214,12 @@ export class ShopArticleInfoComponent {
 
   readonly stockLabel = computed(() => getShopStockStatusLabel(this.article().stockStatus));
   readonly stockTone = computed(() => getShopStockStatusBadgeTone(this.article().stockStatus));
+  /** "12 pcs available" for articles sold in the shop (plan-only articles show the status alone). */
+  readonly availableLabel = computed(() => {
+    const article = this.article();
+
+    return article.shopEnabled ? shopAvailableLabel(article, article.unit) : null;
+  });
   readonly priceLabel = computed(() => {
     const article = this.article();
 

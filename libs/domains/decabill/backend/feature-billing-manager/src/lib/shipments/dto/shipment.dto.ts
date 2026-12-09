@@ -17,6 +17,7 @@ import {
 } from 'class-validator';
 
 import type { DeliveryAddressSnapshot } from '../../shop/constants/shop.constants';
+import { IsKnownCurrency } from '../../utils/known-currency.validator';
 import {
   SHIPMENT_CARRIER_NAME_MAX_LENGTH,
   SHIPMENT_CARRIERS,
@@ -153,6 +154,24 @@ export interface ShipmentItemResponseDto {
   subscriptionId: string | null;
 }
 
+/** Actual carrier cost of a shipment (any status; empty amount clears it). */
+export class ShipmentCarrierCostDto {
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ allowNaN: false, allowInfinity: false, maxDecimalPlaces: 4 })
+  @Min(0)
+  @Max(1_000_000)
+  carrierCostNet?: number | null;
+
+  @IsOptional()
+  @IsKnownCurrency()
+  carrierCostCurrency?: string | null;
+
+  @IsOptional()
+  @IsUUID('4')
+  carrierCostCenterId?: string | null;
+}
+
 export interface ShipmentResponseDto {
   id: string;
   shipmentNumber: string;
@@ -172,6 +191,10 @@ export interface ShipmentResponseDto {
   note: string | null;
   shippedAt: string | null;
   deliveredAt: string | null;
+  /** Administrators only (null for customers): what the carrier charged (net) and its cost center. */
+  carrierCostNet: number | null;
+  carrierCostCurrency: string | null;
+  carrierCostCenterId: string | null;
   createdAt: string;
   updatedAt: string;
   items: ShipmentItemResponseDto[];
@@ -186,4 +209,8 @@ export interface ShipmentsSummaryDto {
   open: number;
   shipped: number;
   delivered: number;
+  /** Goods orders not dispatched yet (awaiting confirmation, backordered or confirmed). */
+  toShip: number;
+  /** Deliveries still to arrive: goods orders not dispatched yet plus dispatched shipments not delivered yet. */
+  awaitingDelivery: number;
 }

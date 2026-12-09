@@ -103,6 +103,29 @@ describe('AdminOverviewService', () => {
       overdueLendingCount: 1,
     })),
   };
+  const articleOrdersRepository = {
+    countByStatus: jest.fn(
+      async () =>
+        new Map([
+          ['pending_confirmation', 1],
+          ['backordered', 2],
+          ['confirmed', 3],
+          ['shipped', 9],
+        ]),
+    ),
+    countCreatedInPeriod: jest.fn(async () => 5),
+  };
+  const shipmentsRepository = {
+    countByStatus: jest.fn(
+      async () =>
+        new Map([
+          ['open', 1],
+          ['shipped', 2],
+          ['delivered', 7],
+        ]),
+    ),
+    countDeliveredInPeriod: jest.fn(async () => 4),
+  };
   const service = new AdminOverviewService(
     globalViews as never,
     tenants as never,
@@ -117,6 +140,8 @@ describe('AdminOverviewService', () => {
     projectTicketsRepository as never,
     inventoryArticlesService as never,
     { functionalCurrency: () => CURRENCIES[getTenantIdOrDefault()] ?? 'EUR' } as never,
+    articleOrdersRepository as never,
+    shipmentsRepository as never,
   );
 
   beforeEach(() => {
@@ -172,6 +197,14 @@ describe('AdminOverviewService', () => {
       pendingWithdrawalRequestCount: 2,
       openLendingCount: 3,
       overdueLendingCount: 1,
+      // Orders and shipments: to ship = awaiting confirmation + backordered + confirmed (shipped orders are not).
+      articleOrderCountInPeriod: 5,
+      articleOrdersAwaitingConfirmationCount: 1,
+      articleOrdersBackorderedCount: 2,
+      ordersToShipCount: 6,
+      shipmentsOpenCount: 1,
+      shipmentsInTransitCount: 2,
+      shipmentsDeliveredInPeriodCount: 4,
     });
     expect(result.tenants[0]?.series).toEqual([
       { period: '2026-11-01', revenueGross: 0, expenseGross: 0 },
@@ -249,6 +282,8 @@ describe('AdminOverviewService', () => {
     expect(result.combined.metrics.revenueInPeriod).toBe(150.3);
     expect(result.combined.metrics.expenseInPeriod).toBe(50);
     expect(result.combined.metrics.openTicketCount).toBe(24);
+    expect(result.combined.metrics.ordersToShipCount).toBe(12);
+    expect(result.combined.metrics.shipmentsInTransitCount).toBe(4);
     expect(result.combined.series).toEqual([
       { period: '2026-10-01', revenueGross: 0, expenseGross: 0 },
       { period: '2026-11-01', revenueGross: 150.3, expenseGross: 50 },

@@ -5,6 +5,7 @@ export * from './lib/interceptors/tenant.interceptor';
 export * from './lib/types/billing.types';
 export * from './lib/types/suppliers.types';
 export * from './lib/types/promotions.types';
+export * from './lib/types/shipping.types';
 export * from './lib/types/projects.types';
 export * from './lib/types/config-change.types';
 export * from './lib/types/offers.types';
@@ -50,6 +51,7 @@ export * from './lib/services/admin-supplier-profiles.service';
 export * from './lib/services/admin-supplier-invoices.service';
 export * from './lib/services/promotions.service';
 export * from './lib/services/admin-promotions.service';
+export * from './lib/services/admin-shipping-zones.service';
 export * from './lib/services/offers.service';
 export * from './lib/services/admin-offers.service';
 export * from './lib/services/usage.service';
@@ -223,6 +225,13 @@ export * from './lib/state/admin-promotions/admin-promotions.effects';
 export * from './lib/state/admin-promotions/admin-promotions.facade';
 export * from './lib/state/admin-promotions/admin-promotions.reducer';
 export * from './lib/state/admin-promotions/admin-promotions.selectors';
+
+// Admin Shipping Zones State
+export * from './lib/state/admin-shipping-zones/admin-shipping-zones.actions';
+export * from './lib/state/admin-shipping-zones/admin-shipping-zones.effects';
+export * from './lib/state/admin-shipping-zones/admin-shipping-zones.facade';
+export * from './lib/state/admin-shipping-zones/admin-shipping-zones.reducer';
+export * from './lib/state/admin-shipping-zones/admin-shipping-zones.selectors';
 
 // Offers State
 export * from './lib/state/offers/offers.actions';

@@ -8,6 +8,7 @@ import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import type { SupplierInvoiceLineItemEntity } from '../entities/supplier-invoice-line-item.entity';
 import type { SupplierInvoiceEntity } from '../entities/supplier-invoice.entity';
+import { SHIPPING_LINE_KIND } from '../shipping/constants/shipping.constants';
 import { datevFreeText, formatDatevAmount, formatDatevDate, truncateDatevText } from '../utils/datev-format.util';
 
 import type { DatevTenantExportConfig } from './datev-export-config.service';
@@ -68,7 +69,12 @@ export class DatevBookingMapperService {
       documentLink?: string;
     } & DatevRowCurrency,
   ): string[] {
-    const { revenueAccount, buKey } = this.resolveAccounts(params.invoice, params.line.taxCategory, params.config);
+    const { revenueAccount, buKey } = this.resolveAccounts(
+      params.invoice,
+      params.line.taxCategory,
+      params.config,
+      params.line.lineKind,
+    );
 
     return this.toRow({
       amountGross: Number(params.line.lineGross),
@@ -102,7 +108,12 @@ export class DatevBookingMapperService {
       documentLink?: string;
     } & DatevRowCurrency,
   ): string[] {
-    const { revenueAccount, buKey } = this.resolveAccounts(params.invoice, params.line.taxCategory, params.config);
+    const { revenueAccount, buKey } = this.resolveAccounts(
+      params.invoice,
+      params.line.taxCategory,
+      params.config,
+      params.line.lineKind,
+    );
     const creditNoteNumber = params.invoice.invoiceNumber
       ? buildCreditNoteNumber(params.invoice.invoiceNumber)
       : `${params.invoice.id}-CN`;
@@ -331,6 +342,23 @@ export class DatevBookingMapperService {
   }
 
   private resolveAccounts(
+    invoice: InvoiceEntity,
+    taxCategory: TaxCategory | string,
+    config: DatevTenantExportConfig,
+    lineKind?: string | null,
+  ): { revenueAccount: string; buKey: string } {
+    const mode = invoice.taxMode;
+    const accounts = this.resolveRegularAccounts(invoice, taxCategory, config);
+
+    // Shipping charges with domestic VAT go to their own revenue account when one is set (same BU key: same VAT).
+    if (lineKind === SHIPPING_LINE_KIND && config.revenueAccountShipping && (!mode || mode === TaxMode.DOMESTIC_VAT)) {
+      return { ...accounts, revenueAccount: config.revenueAccountShipping };
+    }
+
+    return accounts;
+  }
+
+  private resolveRegularAccounts(
     invoice: InvoiceEntity,
     taxCategory: TaxCategory | string,
     config: DatevTenantExportConfig,
