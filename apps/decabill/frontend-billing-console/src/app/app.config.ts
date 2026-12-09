@@ -1,6 +1,6 @@
 import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
-import { provideRouter, withRouterConfig } from '@angular/router';
+import { PreloadAllModules, provideRouter, withPreloading, withRouterConfig } from '@angular/router';
 import {
   getBillingTenantInterceptor,
   resolveBillingTenantId,
@@ -211,6 +211,9 @@ export const appConfig: ApplicationConfig = {
           : []),
       ],
       withRouterConfig({ paramsInheritanceStrategy: 'always' }),
+      // Pages are lazy (`loadComponent`) so the first route renders without every page and its editors;
+      // preloading fetches the rest in the background after that, keeping in-app navigation instant.
+      withPreloading(PreloadAllModules),
     ),
     provideLocale(),
   ],
