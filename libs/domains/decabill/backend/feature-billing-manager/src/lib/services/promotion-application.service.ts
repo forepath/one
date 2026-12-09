@@ -1,5 +1,5 @@
-import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { Injectable, Logger } from '@nestjs/common';
+import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import {
   PromotionAdvantageType,
@@ -11,8 +11,15 @@ import type { InvoicePromotionApplicationDraft } from '../dto/promotion.dto';
 import type { PromotionRedemptionEntity } from '../entities/promotion-redemption.entity';
 import { InvoicePromotionApplicationsRepository } from '../repositories/invoice-promotion-applications.repository';
 import { PromotionRedemptionsRepository } from '../repositories/promotion-redemptions.repository';
-import { calculatePromotionOverlapDiscount, isPlanEligible, roundMoney } from '../utils/promotion-advantage.util';
+import {
+  calculatePromotionOverlapDiscount,
+  estimateArticleDiscounts,
+  isPlanEligible,
+  percentageConfig,
+  roundMoney,
+} from '../utils/promotion-advantage.util';
 
+import { CurrencyPricingService } from './currency-pricing.service';
 import type { LineItemInput } from './tax-calculation.service';
 
 export interface PromotionApplicationResult {
@@ -29,6 +36,13 @@ export interface PromotionRedemptionUpdate {
   status?: PromotionRedemptionStatus;
 }
 
+/** Article order line the promotions of the order are applied to (net = quantity x unit price). */
+export interface ArticleOrderPromotionLine {
+  articleId: string;
+  lineNet: number;
+  taxCategory: TaxCategory;
+}
+
 export interface RedemptionUpdateRollback {
   redemptionId: string;
   previousRemainingAmountNet?: number | null;
@@ -43,6 +57,7 @@ export class PromotionApplicationService {
   constructor(
     private readonly promotionRedemptionsRepository: PromotionRedemptionsRepository,
     private readonly invoicePromotionApplicationsRepository: InvoicePromotionApplicationsRepository,
+    @Optional() private readonly currencyPricing?: CurrencyPricingService,
   ) {}
 
   async calculatePromotions(params: {
@@ -99,8 +114,9 @@ export class PromotionApplicationService {
         continue;
       }
 
+      const chargeCurrency = normalizeCurrency(params.currency ?? redemption.subscription?.currency);
+
       if (promotion.advantageType === PromotionAdvantageType.FIXED_AMOUNT_NET) {
-        const chargeCurrency = normalizeCurrency(params.currency ?? redemption.subscription?.currency);
         const redemptionCurrency = normalizeCurrency(redemption.currency);
 
         if (chargeCurrency !== redemptionCurrency) {
@@ -111,12 +127,19 @@ export class PromotionApplicationService {
         }
       }
 
+      const maxDiscount = await this.resolveMaxDiscount(redemption, chargeCurrency);
+
+      if (maxDiscount === undefined) {
+        continue;
+      }
+
       const calculated = this.calculateSingleRedemption(
         redemption,
         remainingCharge,
         params.defaultTaxCategory,
         params.chargePeriod,
         params.subscriptionChargeNet,
+        maxDiscount,
       );
 
       if (calculated.application.amountAppliedNet <= 0) {
@@ -205,9 +228,22 @@ export class PromotionApplicationService {
       const patch: Partial<PromotionRedemptionEntity> = {};
       const amountAppliedNet = Number(application.amountAppliedNet ?? 0);
       const periodsConsumed = application.periodsConsumed ?? 0;
+      // Lifetime percentage discounts have no period counter: nothing to give back.
+      const lifetimePercentage =
+        redemption.promotion?.advantageType === PromotionAdvantageType.PERCENTAGE &&
+        redemption.remainingBillingPeriods == null;
 
-      if (periodsConsumed > 0) {
+      if (periodsConsumed > 0 && !lifetimePercentage) {
         patch.remainingBillingPeriods = (redemption.remainingBillingPeriods ?? 0) + periodsConsumed;
+        patch.status = PromotionRedemptionStatus.ACTIVE;
+      }
+
+      // Article orders: the one-time discount becomes usable again (a cancelled order cancels it afterwards).
+      if (
+        redemption.articleOrderId &&
+        amountAppliedNet > 0 &&
+        redemption.status !== PromotionRedemptionStatus.CANCELLED
+      ) {
         patch.status = PromotionRedemptionStatus.ACTIVE;
       }
 
@@ -232,6 +268,7 @@ export class PromotionApplicationService {
     defaultTaxCategory: TaxCategory,
     chargePeriod?: { start: Date; end: Date },
     subscriptionChargeNet?: number,
+    maxDiscountNet: number | null = null,
   ): { application: InvoicePromotionApplicationDraft; redemptionUpdate?: PromotionRedemptionUpdate } {
     const promotion = redemption.promotion!;
 
@@ -242,6 +279,14 @@ export class PromotionApplicationService {
         return this.calculateFreeDays(redemption, chargeNet, defaultTaxCategory, chargePeriod, subscriptionChargeNet);
       case PromotionAdvantageType.FIXED_AMOUNT_NET:
         return this.calculateFixedAmount(redemption, chargeNet, defaultTaxCategory);
+      case PromotionAdvantageType.PERCENTAGE:
+        return this.calculatePercentage(
+          redemption,
+          chargeNet,
+          defaultTaxCategory,
+          subscriptionChargeNet,
+          maxDiscountNet,
+        );
       default:
         return { application: this.emptyApplication(redemption, defaultTaxCategory) };
     }
@@ -344,6 +389,217 @@ export class PromotionApplicationService {
     };
   }
 
+  /**
+   * Percent of the period charge (`subscriptionChargeNet`, else the whole charge), capped per invoice and at the
+   * charge. Limited discounts count down `remainingBillingPeriods` (exhausted at 0); lifetime discounts have none.
+   */
+  private calculatePercentage(
+    redemption: PromotionRedemptionEntity,
+    chargeNet: number,
+    taxCategory: TaxCategory,
+    subscriptionChargeNet?: number,
+    maxDiscountNet: number | null = null,
+  ): { application: InvoicePromotionApplicationDraft; redemptionUpdate?: PromotionRedemptionUpdate } {
+    const periods = redemption.remainingBillingPeriods;
+
+    if (periods != null && periods <= 0) {
+      return {
+        application: this.emptyApplication(redemption, taxCategory),
+        redemptionUpdate: { redemptionId: redemption.id, status: PromotionRedemptionStatus.EXHAUSTED },
+      };
+    }
+
+    const { percent } = percentageConfig(redemption.promotion!);
+    const base = subscriptionChargeNet ?? chargeNet;
+    let amountAppliedNet = (Math.max(0, base) * percent) / 100;
+
+    if (maxDiscountNet != null) {
+      amountAppliedNet = Math.min(amountAppliedNet, maxDiscountNet);
+    }
+
+    amountAppliedNet = roundMoney(Math.min(amountAppliedNet, chargeNet));
+
+    if (amountAppliedNet <= 0) {
+      return { application: this.emptyApplication(redemption, taxCategory) };
+    }
+
+    const remaining = periods != null ? periods - 1 : undefined;
+
+    return {
+      application: {
+        redemptionId: redemption.id,
+        amountAppliedNet,
+        periodsConsumed: 1,
+        description: `Promotion ${redemption.codeSnapshot} (${formatPercent(percent)}% discount)`,
+        taxCategory,
+      },
+      redemptionUpdate:
+        remaining !== undefined
+          ? {
+              redemptionId: redemption.id,
+              remainingBillingPeriods: remaining,
+              status: remaining <= 0 ? PromotionRedemptionStatus.EXHAUSTED : PromotionRedemptionStatus.ACTIVE,
+            }
+          : undefined,
+    };
+  }
+
+  /**
+   * Promotions of an article order (applied once, on the order's invoice): each active redemption discounts only the
+   * lines of the articles it covers, never below zero. Fixed amounts are the order credit split proportionally across
+   * those lines; percentages take the percent of each line (total capped per invoice). Discounts are grouped per tax
+   * category into negative lines. Every applied redemption is exhausted afterwards (reverted when the invoice is
+   * voided or discarded).
+   */
+  async calculateArticleOrderPromotions(params: {
+    articleOrderId: string;
+    currency: string;
+    lines: ArticleOrderPromotionLine[];
+  }): Promise<{
+    discountLines: LineItemInput[];
+    applications: InvoicePromotionApplicationDraft[];
+    redemptionUpdates: PromotionRedemptionUpdate[];
+  }> {
+    const discountLines: LineItemInput[] = [];
+    const applications: InvoicePromotionApplicationDraft[] = [];
+    const redemptionUpdates: PromotionRedemptionUpdate[] = [];
+    const redemptions = await this.promotionRedemptionsRepository.findActiveByArticleOrder(params.articleOrderId);
+
+    if (redemptions.length === 0) {
+      return { discountLines, applications, redemptionUpdates };
+    }
+
+    const chargeCurrency = normalizeCurrency(params.currency);
+    // Net still discountable per line (one code per line in the cart; guards against overlapping codes anyway).
+    const remainingNet = params.lines.map((line) => roundMoney(Math.max(0, Number(line.lineNet))));
+
+    for (const redemption of redemptions) {
+      const promotion = redemption.promotion;
+
+      if (!promotion || promotion.isActive === false) {
+        continue;
+      }
+
+      if (
+        promotion.advantageType !== PromotionAdvantageType.FIXED_AMOUNT_NET &&
+        promotion.advantageType !== PromotionAdvantageType.PERCENTAGE
+      ) {
+        continue;
+      }
+
+      if (normalizeCurrency(redemption.currency) !== chargeCurrency) {
+        this.logger.warn(
+          `Promotion redemption ${redemption.id} was redeemed in ${normalizeCurrency(redemption.currency)}; not applied to an order in ${chargeCurrency}`,
+        );
+        continue;
+      }
+
+      const maxDiscount = await this.resolveMaxDiscount(redemption, chargeCurrency);
+
+      if (maxDiscount === undefined) {
+        continue;
+      }
+
+      const covered = new Set(redemption.articleIds ?? []);
+      const eligible = params.lines
+        .map((line, index) => ({ key: String(index), net: remainingNet[index]!, line }))
+        .filter((entry) => covered.has(entry.line.articleId) && entry.net > 0);
+      const discounts = estimateArticleDiscounts(
+        promotion,
+        eligible.map(({ key, net }) => ({ key, net })),
+        {
+          fixedAmountNet:
+            promotion.advantageType === PromotionAdvantageType.FIXED_AMOUNT_NET
+              ? Number(redemption.remainingAmountNet ?? 0)
+              : undefined,
+          maxDiscountNet: maxDiscount,
+        },
+      );
+      const byCategory = new Map<TaxCategory, number>();
+      let applied = 0;
+
+      for (const entry of eligible) {
+        const discount = discounts.get(entry.key) ?? 0;
+
+        if (discount <= 0) {
+          continue;
+        }
+
+        const index = Number(entry.key);
+
+        remainingNet[index] = roundMoney(remainingNet[index]! - discount);
+        byCategory.set(entry.line.taxCategory, roundMoney((byCategory.get(entry.line.taxCategory) ?? 0) + discount));
+        applied = roundMoney(applied + discount);
+      }
+
+      const isFixed = promotion.advantageType === PromotionAdvantageType.FIXED_AMOUNT_NET;
+      const label = isFixed ? 'credit' : `${formatPercent(percentageConfig(promotion).percent)}% discount`;
+      const description = `Promotion ${redemption.codeSnapshot} (${label})`;
+
+      for (const [taxCategory, amount] of byCategory) {
+        discountLines.push({ description, quantity: 1, unitPriceNet: -amount, taxCategory });
+      }
+
+      if (applied > 0) {
+        applications.push({
+          redemptionId: redemption.id,
+          amountAppliedNet: applied,
+          periodsConsumed: 0,
+          description,
+          taxCategory: [...byCategory.keys()][0],
+        });
+      }
+
+      // One-time benefit: the order is invoiced once, so the redemption is used up (leftover credit included).
+      redemptionUpdates.push({
+        redemptionId: redemption.id,
+        ...(isFixed
+          ? { remainingAmountNet: roundMoney(Math.max(0, Number(redemption.remainingAmountNet ?? 0) - applied)) }
+          : {}),
+        status: PromotionRedemptionStatus.EXHAUSTED,
+      });
+    }
+
+    return { discountLines, applications, redemptionUpdates };
+  }
+
+  /**
+   * Per-invoice cap of a percentage redemption in the charge currency: `null` without a cap (or for other types);
+   * `undefined` when it cannot be converted (no rate): the redemption is skipped for this invoice and stays unused.
+   * The EUR cap is converted at the ECB rate of the redemption day, so it stays the same for the redemption's life.
+   */
+  private async resolveMaxDiscount(
+    redemption: PromotionRedemptionEntity,
+    currency: string,
+  ): Promise<number | null | undefined> {
+    const promotion = redemption.promotion;
+
+    if (!promotion || promotion.advantageType !== PromotionAdvantageType.PERCENTAGE) {
+      return null;
+    }
+
+    const { maxDiscountNet } = percentageConfig(promotion);
+
+    if (maxDiscountNet == null) {
+      return null;
+    }
+
+    if (currency === DEFAULT_CURRENCY || !this.currencyPricing) {
+      return maxDiscountNet;
+    }
+
+    try {
+      return (await this.currencyPricing.deriveFromEur(maxDiscountNet, currency, { date: redemption.redeemedAt }))
+        .amount;
+    } catch (error) {
+      this.logger.warn(
+        `Promotion redemption ${redemption.id}: discount cap not convertible into ${currency} (${(error as Error).message}); not applied`,
+      );
+
+      return undefined;
+    }
+  }
+
   private calculateFixedAmount(
     redemption: PromotionRedemptionEntity,
     chargeNet: number,
@@ -414,4 +670,9 @@ export class PromotionApplicationService {
       taxCategory,
     };
   }
+}
+
+/** Percent without trailing zeros (15, 12.5). */
+function formatPercent(percent: number): string {
+  return String(Math.round(percent * 100) / 100);
 }

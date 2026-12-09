@@ -355,4 +355,80 @@ describe('WithdrawalRefundService', () => {
     );
     expect(result).toBe(5.35);
   });
+  describe('applyArticleOrderWithdrawalCredit', () => {
+    const invoice = {
+      id: 'inv-o',
+      userId: 'user-1',
+      invoiceNumber: 'INV-2026-00001',
+      currency: 'EUR',
+      totalGross: 134.25,
+      balanceDue: 0,
+      status: InvoiceStatus.PAID,
+      issuedAt: new Date('2026-12-01T00:00:00Z'),
+      createdAt: new Date('2026-12-01T00:00:00Z'),
+    };
+
+    it('credits the invoice in full, one credit note per tax rate (discounts included), and refunds the payment', async () => {
+      invoiceLineItemsRepository.findByInvoiceId.mockResolvedValue([
+        { lineNet: 100, lineTax: 19, taxRate: 19, inventoryArticleId: 'a1' },
+        { lineNet: -10, lineTax: -1.9, taxRate: 19, inventoryArticleId: null },
+        { lineNet: 25, lineTax: 1.75, taxRate: 7, inventoryArticleId: 'a2' },
+      ]);
+      invoicePdfService.generatePartialCreditDocumentAndStore
+        .mockResolvedValueOnce({ storageKey: 'c1.pdf', documentNumber: 'CN-1' })
+        .mockResolvedValueOnce({ storageKey: 'c2.pdf', documentNumber: 'CN-2' });
+      documentSettlementService.apply.mockResolvedValue({
+        document: { ...invoice, balanceDue: -134.85 },
+        becameSettled: false,
+      });
+      paymentAttemptsRepository.findLatestSucceededByInvoiceId.mockResolvedValue({ externalId: 'pi_1' });
+      paymentProcessorFactory.getProcessor.mockReturnValue({
+        refundPayment: jest.fn().mockResolvedValue({ externalRefundId: 're_1' }),
+      });
+
+      const result = await service.applyArticleOrderWithdrawalCredit({
+        invoice: invoice as never,
+        orderId: 'order-1',
+        orderNumber: 'ORD-2026-00001',
+        taxCategoryByArticle: new Map([
+          ['a1', 'standard' as never],
+          ['a2', 'reduced' as never],
+        ]),
+        withdrawnAt: new Date('2026-12-09T10:00:00Z'),
+      });
+      const calls = invoicePdfService.generatePartialCreditDocumentAndStore.mock.calls;
+
+      expect(calls).toHaveLength(2);
+      // 19 %: 100 - 10 net, 17.10 tax; 7 %: 25 net, 1.75 tax (reduced category from the article).
+      expect([calls[0][6], calls[0][7], calls[0][10]]).toEqual([90, 107.1, 'standard']);
+      expect([calls[1][6], calls[1][7], calls[1][10]]).toEqual([25, 26.75, 'reduced']);
+      expect(invoiceCreditDocumentsRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ invoiceId: 'inv-o', reason: 'withdrawal', taxRate: 19, creditGross: 107.1 }),
+        expect.anything(),
+      );
+      expect(result).toEqual(
+        expect.objectContaining({
+          refundNet: 115,
+          refundGross: 133.85,
+          creditNoteNumbers: ['CN-1', 'CN-2'],
+          paymentRefundStatus: 'succeeded',
+        }),
+      );
+      expect(paymentRefundsRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ invoiceId: 'inv-o', amount: 133.85, reason: 'withdrawal' }),
+      );
+    });
+
+    it('does nothing for an invoice without number', async () => {
+      await expect(
+        service.applyArticleOrderWithdrawalCredit({
+          invoice: { ...invoice, invoiceNumber: null } as never,
+          orderId: 'order-1',
+          orderNumber: 'ORD-1',
+          taxCategoryByArticle: new Map(),
+          withdrawnAt: new Date(),
+        }),
+      ).resolves.toEqual({ paymentRefundStatus: 'not_applicable', creditNoteNumbers: [] });
+    });
+  });
 });

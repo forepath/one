@@ -18,6 +18,7 @@ describe('PromotionRedemptionService', () => {
   };
   const promotionValidationService = {
     validatePromotion: jest.fn(),
+    validateForCart: jest.fn(),
     resolvePromotion: jest.fn(),
   };
   const promotionsRepository = {
@@ -197,7 +198,7 @@ describe('PromotionRedemptionService', () => {
   });
 
   describe('currencies', () => {
-    const currencyPricing = { price: jest.fn() };
+    const currencyPricing = { price: jest.fn(), deriveFromEur: jest.fn() };
     const customerCurrency = { resolve: jest.fn() };
     let multi: PromotionRedemptionService;
 
@@ -378,6 +379,158 @@ describe('PromotionRedemptionService', () => {
       // Without a rate the remaining amount (already in USD) is shown, never the EUR amount under USD.
       expect(await multi.mapRedemptionEntity(redemption as never)).toEqual(
         expect.objectContaining({ amountNet: 4, currency: 'USD' }),
+      );
+    });
+
+    it('converts the percentage cap into other currencies at the ECB rate', async () => {
+      const percentage = {
+        ...basePromotion,
+        advantageType: PromotionAdvantageType.PERCENTAGE,
+        advantageConfig: { percent: 20, maxDiscountNet: 50 },
+      };
+
+      currencyPricing.deriveFromEur.mockResolvedValue({ amount: 55.25, currency: 'USD', source: 'derived' });
+
+      expect(await multi.maxDiscountIn(percentage as never, 'EUR')).toBe(50);
+      expect(await multi.maxDiscountIn(percentage as never, 'usd')).toBe(55.25);
+      expect(currencyPricing.deriveFromEur).toHaveBeenCalledWith(50, 'USD', {});
+      expect(await multi.maxDiscountIn({ ...percentage, advantageConfig: { percent: 20 } } as never, 'USD')).toBeNull();
+      expect(await multi.maxDiscountIn(basePromotion as never, 'USD')).toBeNull();
+
+      currencyPricing.deriveFromEur.mockRejectedValue(new CurrencyPriceUnavailableException('USD', '2026-12-03'));
+
+      await expect(multi.maxDiscountIn(percentage as never, 'USD')).rejects.toBeInstanceOf(
+        CurrencyPriceUnavailableException,
+      );
+    });
+  });
+
+  describe('article orders', () => {
+    const notifications = { publishPromotionRedemptionCreated: jest.fn() };
+    let withNotifications: PromotionRedemptionService;
+
+    beforeEach(() => {
+      withNotifications = new PromotionRedemptionService(
+        dataSource as never,
+        promotionValidationService as never,
+        promotionsRepository as never,
+        promotionRedemptionsRepository as never,
+        subscriptionsRepository as never,
+        servicePlansRepository as never,
+        pricingService as never,
+        subscriptionChargePeriodService as never,
+        auditLog as never,
+        undefined,
+        undefined,
+        notifications as never,
+      );
+      promotionValidationService.validateForCart.mockResolvedValue({
+        promotion: basePromotion,
+        eligibleKeys: ['article-1'],
+        remainingRedemptions: 1,
+      });
+      promotionRedemptionsRepository.create.mockImplementation(async (data: Record<string, unknown>) => ({
+        id: 'red-9',
+        ...data,
+      }));
+    });
+
+    it('redeems for the eligible articles of an order with the fixed amount in the order currency', async () => {
+      const response = await withNotifications.redeemForArticleOrder(
+        'user-1',
+        'save10',
+        'order-1',
+        ['article-1', 'article-2', 'article-1'],
+        'eur',
+      );
+
+      expect(promotionValidationService.validateForCart).toHaveBeenCalledWith('user-1', 'SAVE10', [
+        { key: 'article-1', articleId: 'article-1' },
+        { key: 'article-2', articleId: 'article-2' },
+      ]);
+      expect(promotionRedemptionsRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          subscriptionId: null,
+          articleOrderId: 'order-1',
+          articleIds: ['article-1'],
+          redemptionContext: PromotionRedemptionContext.NEW,
+          remainingAmountNet: 10,
+          currency: 'EUR',
+        }),
+        { id: 'tx-manager' },
+      );
+      expect(notifications.publishPromotionRedemptionCreated).toHaveBeenCalledWith(
+        expect.objectContaining({ redemptionId: 'red-9', subscriptionId: null, articleOrderId: 'order-1' }),
+      );
+      expect(response).toEqual(
+        expect.objectContaining({ subscriptionId: null, articleOrderId: 'order-1', articleIds: ['article-1'] }),
+      );
+    });
+
+    it('stores no credit for percentage codes', async () => {
+      const percentage = {
+        ...basePromotion,
+        advantageType: PromotionAdvantageType.PERCENTAGE,
+        advantageConfig: { percent: 10 },
+      };
+
+      promotionsRepository.findByIdForUpdate.mockResolvedValue(percentage);
+
+      const response = await withNotifications.redeemForArticleOrder(
+        'user-1',
+        'SAVE10',
+        'order-1',
+        ['article-1'],
+        'EUR',
+      );
+
+      expect(promotionRedemptionsRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ remainingAmountNet: undefined, articleIds: ['article-1'] }),
+        expect.anything(),
+      );
+      expect(response).toEqual(expect.objectContaining({ percent: 10, advantageSummary: '10% off' }));
+    });
+
+    it('does not redeem when the code covers none of the articles', async () => {
+      promotionValidationService.validateForCart.mockRejectedValue(
+        new BadRequestException(PROMOTION_INVALID_CODE_MESSAGE),
+      );
+
+      await expect(
+        withNotifications.redeemForArticleOrder('user-1', 'SAVE10', 'order-1', ['article-3'], 'EUR'),
+      ).rejects.toThrow(PROMOTION_INVALID_CODE_MESSAGE);
+      expect(promotionRedemptionsRepository.create).not.toHaveBeenCalled();
+      expect(notifications.publishPromotionRedemptionCreated).not.toHaveBeenCalled();
+    });
+
+    it('maps article order redemptions with the order number and no subscription', async () => {
+      subscriptionsRepository.findById.mockClear();
+
+      const mapped = await withNotifications.mapRedemptionEntity({
+        id: 'red-9',
+        codeSnapshot: 'SAVE10',
+        subscriptionId: null,
+        articleOrderId: 'order-1',
+        articleOrder: { orderNumber: 'ORD-2026-00001' },
+        articleIds: ['article-1'],
+        redemptionContext: PromotionRedemptionContext.NEW,
+        status: PromotionRedemptionStatus.ACTIVE,
+        redeemedAt: new Date('2026-01-01T00:00:00Z'),
+        benefitStartsAt: new Date('2026-01-01T00:00:00Z'),
+        remainingAmountNet: 10,
+        currency: 'EUR',
+        promotion: basePromotion,
+      } as never);
+
+      expect(subscriptionsRepository.findById).not.toHaveBeenCalled();
+      expect(mapped).toEqual(
+        expect.objectContaining({
+          subscriptionId: null,
+          subscriptionNumber: undefined,
+          articleOrderId: 'order-1',
+          articleOrderNumber: 'ORD-2026-00001',
+          articleIds: ['article-1'],
+        }),
       );
     });
   });

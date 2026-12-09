@@ -6,8 +6,9 @@ import {
   AvailabilityService,
   BackordersFacade,
   BackordersService,
+  CART_SECRET_PLACEHOLDER,
+  CartFacade,
   CustomerProfileFacade,
-  PromotionsFacade,
   ServicePlansFacade,
   ServicePlansService,
   ServiceTypesFacade,
@@ -21,7 +22,7 @@ import {
   SubscriptionsService,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
-import { EMPTY, of, throwError } from 'rxjs';
+import { EMPTY, of, Subject, throwError } from 'rxjs';
 
 import { SubscriptionsComponent } from './subscriptions.component';
 
@@ -65,11 +66,13 @@ describe('SubscriptionsComponent (bulk actions)', () => {
   let subscriptionsService: Record<string, jest.Mock>;
   let backordersService: Record<string, jest.Mock>;
   let backordersFacade: Record<string, jest.Mock>;
+  let orderWithdrawn$: Subject<unknown>;
   let component: SubscriptionsComponent;
 
   beforeEach(() => {
     subscriptionsService = { resumeSubscription: jest.fn() };
     backordersService = { retryBackorder: jest.fn() };
+    orderWithdrawn$ = new Subject();
     TestBed.configureTestingModule({
       providers: [
         DatePipe,
@@ -124,9 +127,9 @@ describe('SubscriptionsComponent (bulk actions)', () => {
         { provide: ServiceTypesService, useValue: stub() },
         { provide: AvailabilityService, useValue: stub() },
         { provide: CustomerProfileFacade, useValue: stub() },
-        { provide: PromotionsFacade, useValue: stub() },
+        { provide: CartFacade, useValue: stub() },
         { provide: ShipmentsFacade, useValue: stub({ summary$: of(null), summaryFailed$: of(false) }) },
-        { provide: ShopFacade, useValue: stub() },
+        { provide: ShopFacade, useValue: stub({ orderWithdrawn$ }) },
         { provide: ShopService, useValue: stub() },
       ],
     });
@@ -200,6 +203,138 @@ describe('SubscriptionsComponent (bulk actions)', () => {
     expect(ids(component.articleOrderMenu({ id: 'o2', status: 'confirmed', lines: [] } as never))).not.toContain(
       'cancel-order',
     );
+  });
+
+  it('offers Withdraw for article orders the server marks withdrawable, next to Cancel when both apply', () => {
+    const ids = (items: { id: string }[]) => items.map((item) => item.id);
+    const withdrawable = { canWithdraw: true, phase: 'unfulfilled' };
+
+    expect(
+      ids(
+        component.articleOrderMenu({
+          id: 'o1',
+          status: 'pending_confirmation',
+          lines: [],
+          withdrawalEligibility: withdrawable,
+        } as never),
+      ),
+    ).toEqual(expect.arrayContaining(['withdraw-article-order', 'cancel-order']));
+    expect(
+      ids(
+        component.articleOrderMenu({
+          id: 'o2',
+          status: 'confirmed',
+          invoiceId: 'inv-1',
+          lines: [],
+          withdrawalEligibility: withdrawable,
+        } as never),
+      ),
+    ).toEqual(['withdraw-article-order', 'copy-id']);
+    expect(
+      ids(
+        component.articleOrderMenu({
+          id: 'o3',
+          status: 'shipped',
+          lines: [],
+          withdrawalEligibility: { canWithdraw: false, phase: 'fulfillment_started' },
+        } as never),
+      ),
+    ).not.toContain('withdraw-article-order');
+    expect(ids(component.articleOrderMenu({ id: 'o4', status: 'confirmed', lines: [] } as never))).not.toContain(
+      'withdraw-article-order',
+    );
+  });
+
+  it('withdraws an article order after confirmation and shows what happened to the invoice', () => {
+    const shopFacade = TestBed.inject(ShopFacade) as unknown as Record<string, jest.Mock>;
+    const order = {
+      id: 'o1',
+      orderNumber: 'ORD-2026-00001',
+      status: 'confirmed',
+      currency: 'EUR',
+      lines: [],
+      withdrawalEligibility: { canWithdraw: true, phase: 'unfulfilled' },
+    };
+
+    component.onArticleOrderAction(order as never, 'withdraw-article-order');
+    expect(component.withdrawArticleOrderModalOpen()).toBe(true);
+
+    component.confirmWithdrawArticleOrder();
+    expect(shopFacade['withdrawOrder']).toHaveBeenCalledWith('o1');
+
+    orderWithdrawn$.next({
+      ...order,
+      status: 'withdrawn',
+      withdrawalResult: {
+        invoiceOutcome: 'credited',
+        creditNoteNumbers: ['CN-2026-00001'],
+        paymentRefundStatus: 'succeeded',
+      },
+    });
+
+    const notice = component.articleOrderWithdrawalNotice() ?? '';
+
+    expect(notice).toContain('ORD-2026-00001');
+    expect(notice).toContain('CN-2026-00001');
+    expect(notice).toContain('refunded');
+  });
+
+  it('does not withdraw article orders the server does not mark withdrawable', () => {
+    component.onArticleOrderAction(
+      { id: 'o1', status: 'shipped', lines: [], withdrawalEligibility: { canWithdraw: false } } as never,
+      'withdraw-article-order',
+    );
+
+    expect(component.withdrawArticleOrderModalOpen()).toBe(false);
+  });
+
+  it('plan wizard: adds the configured plan to the cart instead of ordering it', () => {
+    const cartFacade = TestBed.inject(CartFacade) as unknown as Record<string, jest.Mock>;
+    const subscriptionsFacade = TestBed.inject(SubscriptionsFacade) as unknown as Record<string, jest.Mock>;
+
+    component.orderPlanId = 'p1';
+    component.onSubmitOrderPlan();
+
+    expect(cartFacade['addPlan']).toHaveBeenCalledWith(
+      expect.objectContaining({
+        planId: 'p1',
+        addonIds: [],
+        requestedConfig: expect.objectContaining({ service: 'agenstra-controller' }),
+      }),
+    );
+    expect(subscriptionsFacade['createSubscription']).not.toHaveBeenCalled();
+    expect(component.orderCartSubmitting()).toBe(true);
+  });
+
+  it('plan wizard: updates an edited cart line and sends masked secrets back unchanged', () => {
+    const cartFacade = TestBed.inject(CartFacade) as unknown as Record<string, jest.Mock>;
+
+    component.openOrderPlanModal(null, {
+      id: 'i1',
+      kind: 'plan',
+      plan: {
+        planId: 'p1',
+        requestedConfig: { service: 'agenstra-controller', smtp: { password: CART_SECRET_PLACEHOLDER } },
+        addonIds: [],
+        addonConfigs: {},
+      },
+    } as never);
+    component.orderPlanId = 'p1';
+
+    expect(component.orderEditingCartItemId()).toBe('i1');
+    expect(component.orderSecretPlaceholder('smtp.password')).toBe('Unchanged');
+
+    component.onSubmitOrderPlan();
+
+    expect(cartFacade['updateItem']).toHaveBeenCalledWith(
+      'i1',
+      expect.objectContaining({
+        requestedConfig: expect.objectContaining({
+          smtp: expect.objectContaining({ password: CART_SECRET_PLACEHOLDER }),
+        }),
+      }),
+    );
+    expect(cartFacade['addPlan']).not.toHaveBeenCalled();
   });
 
   it('profile: saves the buyer reference / e-invoice address normalized and blocks an invalid address', () => {

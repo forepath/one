@@ -85,6 +85,24 @@ describe('PublicWithdrawalService', () => {
       expect(req.request.body).toEqual(dto);
       req.flush(mockResponse);
     });
+
+    it('should POST an article order withdrawal with targetType and orderNumber', () => {
+      const dto = {
+        targetType: 'article_order' as const,
+        orderNumber: 'ORD-2026-00001',
+        customerName: 'Jane Doe',
+        email: 'jane@example.com',
+        orderedOn: '2026-12-01',
+      };
+
+      service.requestWithdrawal(dto).subscribe();
+
+      const req = httpMock.expectOne(`${apiUrl}/public/withdrawal/request`);
+
+      expect(req.request.body).toEqual(dto);
+      expect(req.request.body).not.toHaveProperty('subscriptionNumber');
+      req.flush({ requestId: 'req-2', resumed: false, resumeStep: 'code', message: 'Check your email' });
+    });
   });
 
   describe('verifyCode', () => {

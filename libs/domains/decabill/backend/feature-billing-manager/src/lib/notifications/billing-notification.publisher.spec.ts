@@ -937,12 +937,15 @@ describe('BillingNotificationPublisher', () => {
       expect(Object.keys(last().data).sort()).toEqual(
         [
           'advantageType',
+          'applicableArticleIds',
           'applicablePlanIds',
+          'articleScope',
           'code',
           'id',
           'isActive',
           'maxPerUserRedemptions',
           'maxTotalRedemptions',
+          'planScope',
           'redeemableFrom',
           'redeemableTo',
           'subscriptionEligibility',
@@ -967,11 +970,26 @@ describe('BillingNotificationPublisher', () => {
             promotionId: 'promo-1',
             redemptionId: 'red-1',
             subscriptionId: 'sub-1',
+            articleOrderId: null,
             code: 'SPRING',
             userId: 'user-1',
             currency: 'EUR',
           },
         }),
+      );
+
+      publisher.publishPromotionRedemptionCreated({
+        promotionId: 'promo-1',
+        redemptionId: 'red-2',
+        subscriptionId: null,
+        articleOrderId: 'order-1',
+        code: 'SPRING',
+        userId: 'user-1',
+        currency: 'EUR',
+      });
+
+      expect(last().data).toEqual(
+        expect.objectContaining({ redemptionId: 'red-2', subscriptionId: null, articleOrderId: 'order-1' }),
       );
     });
 

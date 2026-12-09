@@ -10,9 +10,10 @@ import {
   untracked,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
+  AdminInventoryService,
   AdminPromotionsFacade,
   AdminPromotionsService,
   ServicePlansFacade,
@@ -20,6 +21,7 @@ import {
   type AdminPromotionResponse,
   type CreateAdminPromotionDto,
   type PromotionAdvantageType,
+  type PromotionProductScope,
   type PromotionRedemptionResponse,
   type PromotionSubscriptionEligibility,
 } from '@forepath/decabill/frontend/data-access-billing-console';
@@ -43,7 +45,7 @@ import {
   type FpcMultiSelectOption,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
-import { combineLatest, firstValueFrom, map } from 'rxjs';
+import { catchError, combineLatest, firstValueFrom, map, of } from 'rxjs';
 
 import { formatBillingDateRange, formatBillingDateTime, formatBillingMoney } from '../billing-format';
 import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
@@ -51,9 +53,11 @@ import { BILLING_MULTI_SELECT_LABELS } from '../billing-multi-select';
 import {
   getPromotionFreeDaysLabel,
   getPromotionFreePeriodsLabel,
+  getPromotionPercentLabel,
   getPromotionRedemptionContextLabel,
-  resolveNamedLabel,
+  getPromotionRedemptionTargetLabel,
 } from '../billing-status-labels';
+import { numberInputValue, requiredNumberInput } from '../optional-number-input.util';
 import {
   CatalogCurrencyPricesComponent,
   catalogPriceRows,
@@ -103,6 +107,7 @@ export class AdminPromotionsPageComponent implements OnInit {
   private readonly promotionsService = inject(AdminPromotionsService);
   private readonly servicePlansFacade = inject(ServicePlansFacade);
   private readonly serviceTypesFacade = inject(ServiceTypesFacade);
+  private readonly inventoryService = inject(AdminInventoryService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly datePipe = inject(DatePipe);
 
@@ -137,6 +142,10 @@ export class AdminPromotionsPageComponent implements OnInit {
   ]).pipe(map(([plans, types]) => ({ plans, types })));
   /** Applicable-plan options of the shared multi-select (DB-08): plan name, service type as hint (catalog order). */
   readonly planOptions$ = this.servicePlans$.pipe(map(({ plans, types }) => promotionPlanOptions(plans, types)));
+  /** Shop articles (active, shop enabled) for the article scope; articles of the edited promotion stay listed. */
+  private readonly shopArticles = signal<FpcMultiSelectOption[]>([]);
+  private readonly selectedArticleOptions = signal<FpcMultiSelectOption[]>([]);
+  readonly articleOptions = computed(() => mergeArticleOptions(this.shopArticles(), this.selectedArticleOptions()));
   readonly multiSelectSearchLabel = BILLING_MULTI_SELECT_LABELS.search;
   readonly multiSelectRemoveLabel = BILLING_MULTI_SELECT_LABELS.remove;
   readonly multiSelectEmptyLabel = BILLING_MULTI_SELECT_LABELS.empty;
@@ -258,8 +267,15 @@ export class AdminPromotionsPageComponent implements OnInit {
   editCurrencyPrices: CatalogPriceRow[] = [];
   selectedPromotion: AdminPromotionResponse | null = null;
 
-  readonly advantageTypes: PromotionAdvantageType[] = ['fixed_amount_net', 'free_days', 'free_billing_periods'];
+  readonly advantageTypes: PromotionAdvantageType[] = [
+    'fixed_amount_net',
+    'percentage',
+    'free_days',
+    'free_billing_periods',
+  ];
   readonly eligibilityOptions: PromotionSubscriptionEligibility[] = ['new', 'existing', 'both'];
+  readonly planScopeOptions: PromotionProductScope[] = ['all', 'selected', 'none'];
+  readonly articleScopeOptions: PromotionProductScope[] = ['none', 'all', 'selected'];
 
   constructor() {
     effect(() => {
@@ -276,6 +292,7 @@ export class AdminPromotionsPageComponent implements OnInit {
   ngOnInit(): void {
     this.servicePlansFacade.loadServicePlans();
     this.serviceTypesFacade.loadServiceTypes();
+    this.loadShopArticles();
 
     watchBillingMutationModalClose({
       loading$: this.creating$,
@@ -298,6 +315,7 @@ export class AdminPromotionsPageComponent implements OnInit {
 
   openCreateModal(): void {
     this.createForm = this.emptyForm();
+    this.selectedArticleOptions.set([]);
     this.createCurrencyPrices = [];
     showBillingModal(this.createModalOpen);
   }
@@ -328,9 +346,19 @@ export class AdminPromotionsPageComponent implements OnInit {
       isActive: promotion.isActive,
       advantageType: promotion.advantageType,
       advantageConfig: { ...promotion.advantageConfig },
+      planScope: promotion.planScope ?? (promotion.applicablePlanIds?.length ? 'selected' : 'all'),
       applicablePlanIds: [...(promotion.applicablePlanIds ?? [])],
+      articleScope: promotion.articleScope ?? 'none',
+      applicableArticleIds: [...(promotion.applicableArticleIds ?? [])],
       subscriptionEligibility: promotion.subscriptionEligibility,
     };
+    this.selectedArticleOptions.set(
+      (promotion.applicableArticles ?? []).map((article) => ({
+        value: article.id,
+        label: article.name,
+        hint: article.articleNumber,
+      })),
+    );
     this.editCurrencyPrices = catalogPriceRows(promotion.prices);
     this.onAdvantageTypeChange(this.editForm);
     showBillingModal(this.editModalOpen);
@@ -389,8 +417,19 @@ export class AdminPromotionsPageComponent implements OnInit {
   }
 
   onAdvantageTypeChange(form: CreateAdminPromotionDto): void {
+    if (!this.supportsArticles(form.advantageType)) {
+      // Free days and free billing periods are plan-only.
+      form.articleScope = 'none';
+    }
+
     if (form.advantageType === 'fixed_amount_net') {
       form.advantageConfig = { amountNet: Number(form.advantageConfig['amountNet'] ?? 0) };
+    } else if (form.advantageType === 'percentage') {
+      form.advantageConfig = {
+        percent: form.advantageConfig['percent'] ?? '',
+        billingPeriods: form.advantageConfig['billingPeriods'] ?? '',
+        maxDiscountNet: form.advantageConfig['maxDiscountNet'] ?? '',
+      };
     } else if (form.advantageType === 'free_days') {
       form.advantageConfig = { days: Number(form.advantageConfig['days'] ?? 0) };
     } else {
@@ -400,6 +439,41 @@ export class AdminPromotionsPageComponent implements OnInit {
 
   onApplicablePlansChange(planIds: readonly string[] | null, form: CreateAdminPromotionDto): void {
     form.applicablePlanIds = [...(planIds ?? [])];
+  }
+
+  onApplicableArticlesChange(articleIds: readonly string[] | null, form: CreateAdminPromotionDto): void {
+    form.applicableArticleIds = [...(articleIds ?? [])];
+  }
+
+  /** Fixed amounts and percentages can apply to shop articles; free days / periods are plan-only. */
+  supportsArticles(type: PromotionAdvantageType): boolean {
+    return type === 'fixed_amount_net' || type === 'percentage';
+  }
+
+  planScopeLabel(scope: PromotionProductScope): string {
+    switch (scope) {
+      case 'all':
+        return $localize`:@@featureAdminPromotions-planScopeAll:All plans`;
+      case 'selected':
+        return $localize`:@@featureAdminPromotions-planScopeSelected:Selected plans`;
+      case 'none':
+        return $localize`:@@featureAdminPromotions-planScopeNone:No plans`;
+      default:
+        return scope;
+    }
+  }
+
+  articleScopeLabel(scope: PromotionProductScope): string {
+    switch (scope) {
+      case 'all':
+        return $localize`:@@featureAdminPromotions-articleScopeAll:All shop articles`;
+      case 'selected':
+        return $localize`:@@featureAdminPromotions-articleScopeSelected:Selected articles`;
+      case 'none':
+        return $localize`:@@featureAdminPromotions-articleScopeNone:No articles`;
+      default:
+        return scope;
+    }
   }
 
   formatDate(value?: string): string {
@@ -433,6 +507,8 @@ export class AdminPromotionsPageComponent implements OnInit {
         return $localize`:@@featureAdminPromotions-advantageTypeFreeDays:Free days`;
       case 'free_billing_periods':
         return $localize`:@@featureAdminPromotions-advantageTypeFreeBillingPeriods:Free billing periods`;
+      case 'percentage':
+        return $localize`:@@featureAdminPromotions-advantageTypePercentage:Percentage`;
       default:
         return type;
     }
@@ -452,22 +528,32 @@ export class AdminPromotionsPageComponent implements OnInit {
         return getPromotionFreeDaysLabel(Number(config['days'] ?? 0));
       case 'free_billing_periods':
         return getPromotionFreePeriodsLabel(Number(config['periods'] ?? 0));
+      case 'percentage':
+        return getPromotionPercentLabel(
+          Number(config['percent'] ?? 0),
+          numberInputValue(config['billingPeriods'] as string | number | null | undefined),
+        );
       default:
         return promotion.advantageType;
     }
   }
 
+  /** Subscription number, or the order number of article order redemptions. */
   redemptionSubscriptionLabel(item: PromotionRedemptionResponse): string {
-    return resolveNamedLabel(item.subscriptionNumber);
+    return getPromotionRedemptionTargetLabel(item);
   }
 
   private buildDto(form: CreateAdminPromotionDto, currencyPrices: CatalogPriceRow[] = []): CreateAdminPromotionDto {
     const maxTotalRaw = form.maxTotalRedemptions as number | string | null | undefined;
     const maxTotal =
       maxTotalRaw === null || maxTotalRaw === undefined || maxTotalRaw === '' ? undefined : Number(maxTotalRaw);
+    const planScope = form.planScope ?? 'all';
+    const articleScope = this.supportsArticles(form.advantageType) ? (form.articleScope ?? 'none') : 'none';
 
     return {
       ...form,
+      planScope,
+      articleScope,
       code: form.code.trim(),
       description: form.description?.trim() || undefined,
       redeemableFrom: new Date(form.redeemableFrom).toISOString(),
@@ -475,7 +561,10 @@ export class AdminPromotionsPageComponent implements OnInit {
       maxPerUserRedemptions: Number(form.maxPerUserRedemptions),
       maxTotalRedemptions: maxTotal != null && Number.isFinite(maxTotal) && maxTotal >= 1 ? maxTotal : undefined,
       advantageConfig: this.normalizeAdvantageConfig(form.advantageType, form.advantageConfig),
-      applicablePlanIds: form.applicablePlanIds?.length ? form.applicablePlanIds : undefined,
+      applicablePlanIds:
+        planScope === 'selected' && form.applicablePlanIds?.length ? form.applicablePlanIds : undefined,
+      applicableArticleIds:
+        articleScope === 'selected' && form.applicableArticleIds?.length ? form.applicableArticleIds : undefined,
       // Fixed amounts only; other advantage types keep no currency amounts (the API removes them).
       prices: form.advantageType === 'fixed_amount_net' ? catalogPricesPayload(currencyPrices) : undefined,
     };
@@ -494,7 +583,36 @@ export class AdminPromotionsPageComponent implements OnInit {
       return { days: Number(config['days'] ?? 0) };
     }
 
+    if (type === 'percentage') {
+      // Empty billing periods: the whole subscription lifetime; empty cap: no maximum.
+      return {
+        percent: requiredNumberInput(config['percent'] as string | number | null | undefined),
+        billingPeriods: numberInputValue(config['billingPeriods'] as string | number | null | undefined),
+        maxDiscountNet: numberInputValue(config['maxDiscountNet'] as string | number | null | undefined),
+      };
+    }
+
     return { periods: Number(config['periods'] ?? 0) };
+  }
+
+  /** Active shop articles for the article scope (best effort: without inventory access the list stays empty). */
+  private loadShopArticles(): void {
+    this.inventoryService
+      .listArticles({ activeOnly: true, limit: 100 })
+      .pipe(
+        map((response) =>
+          response.items
+            .filter((article) => article.shopEnabled)
+            .map((article) => ({
+              value: article.id,
+              label: article.shopTitle?.trim() || article.name,
+              hint: article.articleNumber,
+            })),
+        ),
+        catchError(() => of([] as FpcMultiSelectOption[])),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((options) => this.shopArticles.set(options));
   }
 
   private emptyForm(): CreateAdminPromotionDto {
@@ -513,7 +631,10 @@ export class AdminPromotionsPageComponent implements OnInit {
       isActive: true,
       advantageType: 'fixed_amount_net',
       advantageConfig: { amountNet: 0 },
+      planScope: 'all',
       applicablePlanIds: [],
+      articleScope: 'none',
+      applicableArticleIds: [],
       subscriptionEligibility: 'both',
     };
   }
@@ -529,4 +650,14 @@ export function promotionPlanOptions(
 
     return typeName ? { value: plan.id, label: plan.name, hint: typeName } : { value: plan.id, label: plan.name };
   });
+}
+
+/** Shop article options plus the already selected articles that are not in the list (inactive, beyond the page). */
+export function mergeArticleOptions(
+  shopArticles: readonly FpcMultiSelectOption[],
+  selected: readonly FpcMultiSelectOption[],
+): FpcMultiSelectOption[] {
+  const known = new Set(shopArticles.map((option) => option.value));
+
+  return [...shopArticles, ...selected.filter((option) => !known.has(option.value))];
 }

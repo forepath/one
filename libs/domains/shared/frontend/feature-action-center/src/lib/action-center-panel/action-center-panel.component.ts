@@ -19,8 +19,10 @@ import {
   FpcListToolbarComponent,
   FpcPageHeaderComponent,
   FpcSearchFieldComponent,
+  FpcSidePanelComponent,
   FpcTabComponent,
   FpcTabGroupComponent,
+  FPC_SIDE_PANEL_OVERLAY_QUERY,
 } from '@forepath/shared/frontend/ui-components';
 
 import {
@@ -39,13 +41,13 @@ import {
 } from './action-center-filter';
 
 /** Below this width the panel overlays the content instead of docking beside it. */
-export const ACTION_CENTER_OVERLAY_QUERY = '(max-width: 1199.98px)';
+export const ACTION_CENTER_OVERLAY_QUERY = FPC_SIDE_PANEL_OVERLAY_QUERY;
 
 /** DOM id of the panel (`aria-controls` of the top-bar toggle). */
 export const ACTION_CENTER_PANEL_ID = 'fpc-action-center-panel';
 
 /**
- * The action center sidebar on the right: suggested next steps (setup) on top, then the open to-dos per category as
+ * The action center sidebar on the right (`fpc-side-panel`): suggested next steps (setup) on top, then the open to-dos per category as
  * rows separated by borders, and a "Silenced" tab to review and lift silences. It spans the full height below the top bar; on
  * narrow screens it overlays the content (never the top bar), its width capped by the content area.
  */
@@ -62,6 +64,7 @@ export const ACTION_CENTER_PANEL_ID = 'fpc-action-center-panel';
     FpcListToolbarComponent,
     FpcPageHeaderComponent,
     FpcSearchFieldComponent,
+    FpcSidePanelComponent,
     FpcTabComponent,
     FpcTabGroupComponent,
     FormsModule,
@@ -70,11 +73,9 @@ export const ACTION_CENTER_PANEL_ID = 'fpc-action-center-panel';
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './action-center-panel.component.html',
   styleUrl: './action-center-panel.component.scss',
+  // Role, id and label sit on the shared side panel (this host has no box of its own).
   host: {
     class: 'action-center',
-    role: 'complementary',
-    '[id]': 'panelId',
-    '[attr.aria-label]': 'panelTitle',
     'data-testid': 'action-center-panel',
     '(keydown.escape)': 'onEscape()',
   },
@@ -88,6 +89,7 @@ export class ActionCenterPanelComponent {
 
   protected readonly panelId = ACTION_CENTER_PANEL_ID;
   protected readonly panelTitle = $localize`:@@featureActionCenter-title:To-dos`;
+  protected readonly closeLabel = $localize`:@@featureActionCenter-close:Close to-dos`;
   protected readonly openTabLabel = $localize`:@@featureActionCenter-tabOpen:Open`;
   protected readonly silencedTabLabel = $localize`:@@featureActionCenter-tabSilenced:Silenced`;
   protected readonly tabsLabel = $localize`:@@featureActionCenter-tabsLabel:To-do views`;

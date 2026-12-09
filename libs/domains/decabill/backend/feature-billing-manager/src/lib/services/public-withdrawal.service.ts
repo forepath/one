@@ -1,6 +1,13 @@
 import { createHash, randomBytes, timingSafeEqual } from 'crypto';
 
-import { BadRequestException, Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  Logger,
+  Optional,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 
 import { computePublicWithdrawalExpiresAt } from '../constants/public-withdrawal.config';
 import type { ConfirmPublicWithdrawalDto } from '../dto/confirm-public-withdrawal.dto';
@@ -15,9 +22,12 @@ import type { RequestPublicWithdrawalDto } from '../dto/request-public-withdrawa
 import type { VerifyPublicWithdrawalCodeDto } from '../dto/verify-public-withdrawal-code.dto';
 import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { PUBLIC_WITHDRAWAL_MAX_CODE_ATTEMPTS } from '../entities/public-withdrawal-request.entity';
+import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { PublicWithdrawalRequestsRepository } from '../repositories/public-withdrawal-requests.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
+import { ArticleOrdersRepository } from '../shop/repositories/article-orders.repository';
+import { ArticleOrderWithdrawalService } from '../shop/services/article-order-withdrawal.service';
 import {
   isBillingIssuerConfiguredForPublicDisplay,
   mapBillingIssuerToAddressee,
@@ -28,7 +38,7 @@ import {
   normalizeSubscriptionNumber,
   PUBLIC_WITHDRAWAL_MATCH_ERROR,
 } from '../utils/customer-profile-match.utils';
-import { matchesSubscriptionDates } from '../utils/subscription-date-match.utils';
+import { matchesSubscriptionDates, toUtcCalendarDate } from '../utils/subscription-date-match.utils';
 import {
   generateWithdrawalConfirmationCode,
   validateWithdrawalConfirmationCode,
@@ -39,6 +49,10 @@ import { SubscriptionService } from './subscription.service';
 
 const INVALID_CODE_MESSAGE = 'Invalid or expired confirmation code';
 const WITHDRAWAL_NOT_PERMITTED_MESSAGE = 'Withdrawal is not permitted for this subscription.';
+const ORDER_WITHDRAWAL_NOT_PERMITTED_MESSAGE =
+  'Withdrawal is not possible for this order anymore: its fulfilment has started or it is closed.';
+
+export const PUBLIC_ORDER_WITHDRAWAL_MATCH_ERROR = 'We could not find an order matching the details provided.';
 const ADDRESSEE_UNAVAILABLE_MESSAGE = 'Withdrawal addressee information is temporarily unavailable.';
 const TOO_MANY_ATTEMPTS_MESSAGE = 'Too many invalid confirmation codes. Please start a new withdrawal request.';
 
@@ -69,6 +83,9 @@ export class PublicWithdrawalService {
     private readonly subscriptionService: SubscriptionService,
     private readonly billingIssuerConfig: BillingIssuerConfigService,
     private readonly billingEmailPublisher: BillingEmailPublisher,
+    @Optional() private readonly articleOrdersRepository?: ArticleOrdersRepository,
+    @Optional() private readonly customerProfilesRepository?: CustomerProfilesRepository,
+    @Optional() private readonly articleOrderWithdrawal?: ArticleOrderWithdrawalService,
   ) {}
 
   getAddressee(): PublicWithdrawalAddresseeDto {
@@ -82,7 +99,11 @@ export class PublicWithdrawalService {
   }
 
   async requestWithdrawal(dto: RequestPublicWithdrawalDto): Promise<PublicWithdrawalRequestResponseDto> {
-    const subscriptionNumber = normalizeSubscriptionNumber(dto.subscriptionNumber);
+    if (dto.targetType === 'article_order') {
+      return await this.requestArticleOrderWithdrawal(dto);
+    }
+
+    const subscriptionNumber = normalizeSubscriptionNumber(dto.subscriptionNumber ?? '');
 
     if (!isValidSubscriptionNumber(subscriptionNumber)) {
       throw new BadRequestException(PUBLIC_WITHDRAWAL_MATCH_ERROR);
@@ -138,6 +159,60 @@ export class PublicWithdrawalService {
     const expiresAt = computePublicWithdrawalExpiresAt(now);
     const request = await this.publicWithdrawalRequestsRepository.createRequest(match.subscription.id, code, expiresAt);
     const profileEmail = match.profile.email?.trim();
+
+    if (profileEmail) {
+      await this.billingEmailPublisher.publishWithdrawalConfirmation(profileEmail, code, expiresAt);
+    }
+
+    return {
+      requestId: request.id,
+      resumed: false,
+      resumeStep: 'code',
+      message: 'Check your email for a confirmation code.',
+    };
+  }
+
+  /**
+   * Article orders: matched by order number, the customer's name / e-mail (/ company) and the order date (the goods
+   * were not received yet: withdrawal is possible until fulfilment started, checked when confirming). Same code flow.
+   */
+  private async requestArticleOrderWithdrawal(
+    dto: RequestPublicWithdrawalDto,
+  ): Promise<PublicWithdrawalRequestResponseDto> {
+    const orderNumber = (dto.orderNumber ?? '').trim().toUpperCase();
+    const order = orderNumber ? await this.articleOrdersRepository?.findByNumber(orderNumber) : null;
+    const profile = order ? await this.customerProfilesRepository?.findByUserId(order.userId) : null;
+
+    if (
+      !order ||
+      !profile ||
+      !matchesCustomerProfile(profile, { customerName: dto.customerName, email: dto.email, company: dto.company }) ||
+      toUtcCalendarDate(order.createdAt) !== dto.orderedOn
+    ) {
+      throw new BadRequestException(PUBLIC_ORDER_WITHDRAWAL_MATCH_ERROR);
+    }
+
+    const now = new Date();
+    const activePending = await this.publicWithdrawalRequestsRepository.findActivePendingByArticleOrderId(
+      order.id,
+      now,
+    );
+
+    if (activePending) {
+      return {
+        requestId: activePending.id,
+        resumed: true,
+        resumeStep: 'code',
+        message: 'Enter the confirmation code from your email to continue.',
+      };
+    }
+
+    await this.publicWithdrawalRequestsRepository.invalidateExpiredForArticleOrder(order.id, now);
+
+    const code = generateWithdrawalConfirmationCode();
+    const expiresAt = computePublicWithdrawalExpiresAt(now);
+    const request = await this.publicWithdrawalRequestsRepository.createArticleOrderRequest(order.id, code, expiresAt);
+    const profileEmail = profile.email?.trim();
 
     if (profileEmail) {
       await this.billingEmailPublisher.publishWithdrawalConfirmation(profileEmail, code, expiresAt);
@@ -211,10 +286,20 @@ export class PublicWithdrawalService {
     }
 
     try {
-      await this.subscriptionService.executeWithdrawal(request.subscriptionId);
+      if (request.articleOrderId) {
+        if (!this.articleOrderWithdrawal) {
+          throw new BadRequestException(ORDER_WITHDRAWAL_NOT_PERMITTED_MESSAGE);
+        }
+
+        await this.articleOrderWithdrawal.withdraw(request.articleOrderId, { source: 'public' });
+      } else {
+        await this.subscriptionService.executeWithdrawal(request.subscriptionId!);
+      }
     } catch (error) {
-      if (error instanceof BadRequestException) {
-        throw new BadRequestException(WITHDRAWAL_NOT_PERMITTED_MESSAGE);
+      if (error instanceof BadRequestException || error instanceof ConflictException) {
+        throw new BadRequestException(
+          request.articleOrderId ? ORDER_WITHDRAWAL_NOT_PERMITTED_MESSAGE : WITHDRAWAL_NOT_PERMITTED_MESSAGE,
+        );
       }
 
       throw error;

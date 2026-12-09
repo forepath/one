@@ -104,7 +104,8 @@ Events are published from the **billing** service after successful mutations. Ch
 - `collection_case.created`, `collection_case.submitted`, `collection_case.failed`, `collection_case.payout_recorded`, `collection_case.closed`
 - `offer.created`, `offer.updated` (draft edited), `offer.deleted` (draft deleted; `offerId`, `offerNumber`), `offer.sent`, `offer.archived`, `offer.revoked`, `offer.accepted`, `offer.declined`, `offer.expired`, `offer.line.fulfilled`, `offer.line.fulfillment_failed` (see [Offers](./offers.md))
 - `article.created`, `article.updated`, `article.deleted`, `article.low_stock`, `inventory_movement.created`, `withdrawal_request.created`, `withdrawal_request.accepted`, `withdrawal_request.rejected`, `withdrawal_request.cancelled` (the subscription / order ended before a decision), `inventory_lending.created`, `inventory_lending.returned` (see [Inventory](./inventory.md)); withdrawal request payloads carry `kind` (`withdrawal` | `lending`), `articleOrderId` and `lendingId`
-- `article_order.created`, `article_order.confirmed`, `article_order.declined`, `article_order.cancelled`, `article_order.backordered`, `article_order.shipped`: shop article orders (`id`, `orderNumber`, `userId`, `status`, `currency`, `totalNet`, `invoiceId`, line article ids / quantities / prices; never the delivery address or notes; see [Shop and orders](./shop-and-orders.md))
+- `article_order.created`, `article_order.confirmed`, `article_order.declined`, `article_order.cancelled`, `article_order.backordered`, `article_order.shipped`, `article_order.withdrawn` (statutory withdrawal before fulfilment): shop article orders (`id`, `orderNumber`, `userId`, `status`, `currency`, `totalNet`, `invoiceId`, line article ids / quantities / prices; never the delivery address or notes; see [Shop and orders](./shop-and-orders.md))
+- `checkout.completed`: a customer ordered the cart (`checkoutId`, `userId`, `articleOrderId`, `subscriptionIds`, per component `kind`, `status` (`placed`, `awaiting_confirmation`, `backordered`, `failed`), `articleOrderId` / `subscriptionId` and `promotionLost`; no prices, configuration or addresses). Not deliverable via GET webhooks. See [Cart and checkout](./cart-and-checkout.md)
 - `shipment.shipped`, `shipment.delivered`: shipments of withdrawn goods (`id`, `shipmentNumber`, `userId`, `status`, carrier, tracking number and link, dates, contents as request ids, article ids and quantities; never the delivery address; see [Shipments](./shipments.md))
 - `subscription.confirmation_pending`, `subscription.confirmed`, `subscription.declined`: orders of plans with confirmation handling (same payload as the other `subscription.*` events)
 - `warehouse.created`, `warehouse.updated`, `warehouse.deleted`, `warehouse.compartment.created`, `warehouse.compartment.updated`, `warehouse.compartment.deleted`: storage locations (`id`, `code`, `warehouseId`, `isActive`; never names, descriptions or addresses)
@@ -588,13 +589,16 @@ Other accounting payloads: `posting_issue.*` (`issueId`, `sourceType`, `sourceId
   "promotionId": "0b5c4d3e-2f1a-4b9c-8d7e-6f5a4b3c2d1e",
   "redemptionId": "9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d",
   "subscriptionId": "3d2c1b0a-9f8e-4d7c-8b6a-5f4e3d2c1b0a",
+  "articleOrderId": null,
   "code": "SPRING26",
   "userId": "7e6d5c4b-3a2f-4e1d-9c8b-7a6f5e4d3c2b",
   "currency": "EUR"
 }
 ```
 
-`promotion.created|updated|deactivated` carry `id`, `code`, `isActive`, `advantageType`, `redeemableFrom`, `redeemableTo`, `maxTotalRedemptions`, `maxPerUserRedemptions`, `applicablePlanIds` and `subscriptionEligibility` (never the description or the advantage configuration).
+A redemption belongs to a subscription or to an article order (checkout codes on shop articles): exactly one of `subscriptionId` and `articleOrderId` is set, the other one is `null`.
+
+`promotion.created|updated|deactivated` carry `id`, `code`, `isActive`, `advantageType` (`fixed_amount_net`, `free_days`, `free_billing_periods` or `percentage`), `redeemableFrom`, `redeemableTo`, `maxTotalRedemptions`, `maxPerUserRedemptions`, `planScope`, `applicablePlanIds`, `articleScope`, `applicableArticleIds` and `subscriptionEligibility` (never the description or the advantage configuration).
 
 ### `backorder.fulfilled`
 

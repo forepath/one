@@ -20,6 +20,9 @@
         <span>{{ customerNumber }}</span>
       </fpc-badge>
     }
+    @if (signedIn()) {
+      <framework-cart-toggle />
+    }
     @if (actionCenterAvailable()) {
       <shared-action-center-toggle />
     }
@@ -332,6 +335,9 @@
   @if (actionCenterAvailable() && actionCenterOpen() && !fileOnlyMode()) {
     <!-- Overlay on narrow screens: never wider than the content area (the rail stays visible). -->
     <shared-action-center-panel [style.--action-center-inset-start]="sidebarInset()" />
+  }
+  @if (signedIn() && cartOpen() && !fileOnlyMode() && !onCheckoutPage()) {
+    <framework-cart-panel [style.--fpc-side-panel-inset-start]="sidebarInset()" />
   }
 </div>
 

@@ -5,6 +5,7 @@ import { DataSource } from 'typeorm';
 import { ACCOUNTING_POSTING_PORT, type AccountingPostingPort } from '../accounting/ports/accounting-posting.port';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../constants/settlement.constants';
+import { TaxCategory } from '../constants/tax-category.constants';
 import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import { PaymentRefundStatus } from '../entities/payment-refund.entity';
@@ -248,6 +249,195 @@ export class WithdrawalRefundService {
    * zero-rated modes) and caps it at the invoiced net, so a credit never exceeds what was charged.
    */
   /** Credit notes reduce the OSS cross-border B2C total the invoice added. */
+  /**
+   * Statutory withdrawal of an article order whose invoice was paid (fully or in part) before fulfilment started:
+   * the whole invoice is credited (one credit note per tax rate, mirroring the invoice's lines incl. discounts, its
+   * tax snapshot) and the customer credit that results is refunded through the payment processor, like the partial
+   * credit of a plan withdrawal.
+   *
+   * @param taxCategoryByArticle Tax category of the order's articles (invoice lines only carry the rate).
+   */
+  async applyArticleOrderWithdrawalCredit(params: {
+    invoice: InvoiceEntity;
+    orderId: string;
+    orderNumber: string;
+    taxCategoryByArticle: Map<string, TaxCategory>;
+    withdrawnAt: Date;
+  }): Promise<WithdrawalRefundResult & { creditNoteNumbers: string[] }> {
+    const { invoice, withdrawnAt } = params;
+
+    if (!invoice.invoiceNumber) {
+      return { paymentRefundStatus: 'not_applicable', creditNoteNumbers: [] };
+    }
+
+    const lines = await this.invoiceLineItemsRepository.findByInvoiceId(invoice.id);
+    const groups = new Map<number, { net: number; tax: number; category: TaxCategory | null }>();
+
+    for (const line of lines) {
+      const rate = Number(line.taxRate ?? 0);
+      const group = groups.get(rate) ?? { net: 0, tax: 0, category: null };
+      const category = line.inventoryArticleId ? params.taxCategoryByArticle.get(line.inventoryArticleId) : undefined;
+
+      group.net += Number(line.lineNet ?? 0);
+      group.tax += Number(line.lineTax ?? 0);
+      group.category = group.category ?? category ?? null;
+      groups.set(rate, group);
+    }
+
+    const buyer = await this.customerProfilesRepository.findByUserId(invoice.userId);
+
+    if (!buyer) {
+      throw new Error('Customer profile not found for withdrawal refund');
+    }
+
+    const issuer = this.billingIssuerConfig.getConfig();
+    const purchaseOrderReference = resolvePurchaseOrderReference(params.orderNumber, params.orderId);
+    const invoicingPeriod = resolveInvoicingPeriod(invoice);
+    const creditNoteNumbers: string[] = [];
+    let creditedNet = 0;
+    let creditedGross = 0;
+    let settled: Awaited<ReturnType<DocumentSettlementService['apply']>> | null = null;
+    let index = 0;
+
+    for (const [rate, group] of [...groups.entries()].sort((a, b) => b[0] - a[0])) {
+      const net = roundCurrencyAmount(group.net, invoice.currency);
+      const gross = roundCurrencyAmount(group.net + group.tax, invoice.currency);
+
+      if (net <= 0 || gross <= 0) {
+        continue;
+      }
+
+      const taxCategory = group.category ?? TaxCategory.STANDARD;
+      const suffix = `${withdrawnAt.getTime().toString(36)}${index > 0 ? `-${index}` : ''}`;
+      const description = `Withdrawal of order ${params.orderNumber}`;
+
+      index += 1;
+
+      const { storageKey, documentNumber } = await this.invoicePdfService.generatePartialCreditDocumentAndStore(
+        invoice,
+        withdrawnAt,
+        issuer,
+        buyer,
+        purchaseOrderReference,
+        invoicingPeriod,
+        net,
+        gross,
+        description,
+        suffix,
+        taxCategory,
+      );
+      const sourceRef = `withdrawal:order:${params.orderId}:${withdrawnAt.getTime()}:${rate}`;
+
+      settled = await this.dataSource.transaction(async (manager) => {
+        const credit = await this.invoiceCreditDocumentsRepository.create(
+          {
+            invoiceId: invoice.id,
+            documentNumber,
+            creditNet: net,
+            creditGross: gross,
+            creditTax: roundCurrencyAmount(gross - net, invoice.currency),
+            taxRate: rate,
+            pdfStorageKey: storageKey,
+            reason: 'withdrawal',
+            withdrawnAt,
+            taxCategory,
+            description,
+            sourceRef,
+            settlementComplete: true,
+          },
+          manager,
+        );
+
+        await this.postingPort?.onCreditDocumentCreated(manager, credit.id);
+
+        return await this.documentSettlementService.apply(
+          {
+            documentType: SettlementDocumentType.INVOICE,
+            documentId: invoice.id,
+            type: SettlementType.CREDIT,
+            amount: gross,
+            currency: invoice.currency,
+            occurredAt: withdrawnAt,
+            source: SettlementSource.CREDIT_DOCUMENT,
+            sourceRef: `credit:${credit.id}`,
+            creditDocumentId: credit.id,
+          },
+          manager,
+        );
+      });
+
+      await this.reverseOssShare(invoice, net);
+      await this.billingEmailPublisher.publishPartialCreditDocument(invoice, storageKey, documentNumber, gross);
+      this.billingNotificationPublisher?.publishInvoice(
+        'invoice.settlement_recorded',
+        settled.document as InvoiceEntity,
+      );
+      recordDocumentIssued('credit_document');
+      this.billingNotificationPublisher?.publish(
+        'credit_note.created',
+        {
+          invoiceId: invoice.id,
+          invoiceNumber: invoice.invoiceNumber,
+          creditNoteNumber: documentNumber,
+          creditNet: net,
+          creditGross: gross,
+          reason: 'withdrawal',
+        },
+        invoice.userId,
+      );
+      creditNoteNumbers.push(documentNumber);
+      creditedNet += net;
+      creditedGross += gross;
+    }
+
+    if (!settled) {
+      return { paymentRefundStatus: 'not_applicable', creditNoteNumbers };
+    }
+
+    let paymentRefundStatus: PaymentRefundOutcome = 'not_applicable';
+    // What the customer paid comes back through the processor (the credit leaves a negative balance).
+    const customerCredit = Math.max(0, -Number(settled.document.balanceDue));
+    const refundPaymentAmount = roundCurrencyAmount(Math.min(creditedGross, customerCredit), invoice.currency);
+
+    if (refundPaymentAmount >= minBillableAmount(invoice.currency)) {
+      paymentRefundStatus = await this.attemptPaymentRefund(invoice, refundPaymentAmount, withdrawnAt);
+    }
+
+    if (settled.becameSettled) {
+      const finalInvoice = await this.invoicesRepository.findById(invoice.id);
+
+      if (finalInvoice) {
+        this.billingNotificationPublisher?.publishInvoice(
+          finalInvoice.status === InvoiceStatus.PAID ? 'invoice.paid' : 'invoice.credited',
+          finalInvoice,
+        );
+      }
+    }
+
+    await this.auditLog.log({
+      process: 'article_order.withdraw.refund',
+      level: 'info',
+      message: 'Credited the invoice of a withdrawn article order',
+      userId: invoice.userId,
+      invoiceId: invoice.id,
+      context: {
+        articleOrderId: params.orderId,
+        refundNet: roundCurrencyAmount(creditedNet, invoice.currency),
+        refundGross: roundCurrencyAmount(creditedGross, invoice.currency),
+        creditNoteNumbers,
+        paymentRefundStatus,
+      },
+    });
+
+    return {
+      refundNet: roundCurrencyAmount(creditedNet, invoice.currency),
+      refundGross: roundCurrencyAmount(creditedGross, invoice.currency),
+      creditNoteNumber: creditNoteNumbers[0],
+      creditNoteNumbers,
+      paymentRefundStatus,
+    };
+  }
+
   private async reverseOssShare(invoice: InvoiceEntity, creditNet: number): Promise<void> {
     if (this.ossThresholdService && invoice.issuedAt && invoiceCountsTowardOssLedger(invoice)) {
       await this.ossThresholdService.reverseCrossBorderB2cNet({

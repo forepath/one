@@ -161,6 +161,8 @@ export const BILLING_NOTIFICATION_EVENTS = [
   'article_order.cancelled',
   'article_order.backordered',
   'article_order.shipped',
+  'article_order.withdrawn',
+  'checkout.completed',
   'shipment.shipped',
   'shipment.delivered',
   'inventory_lending.created',

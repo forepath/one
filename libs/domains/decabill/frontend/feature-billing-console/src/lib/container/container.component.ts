@@ -14,6 +14,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterModule } from '@angular/router';
 import {
   BillingCapabilitiesFacade,
+  CartFacade,
   CustomerProfileFacade,
   OffersFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
@@ -49,6 +50,8 @@ import {
 import { StandaloneLoadingService } from '@forepath/shared/frontend/util-loading-indicator';
 import { combineLatest, distinctUntilChanged, filter, map, startWith } from 'rxjs';
 
+import { CartPanelComponent } from '../cart/cart-panel.component';
+import { CartToggleComponent } from '../cart/cart-toggle.component';
 import { collectContributorNavItems } from '../contributors/contributor-ui.registry';
 import type { ContributorNavItem } from '../contributors/contributor-ui.types';
 import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
@@ -74,6 +77,8 @@ import { CONSOLE_MODE_HOME, isAppsAdminUrl, nextConsoleMode, type ConsoleMode } 
     FpcThemeSwitcherComponent,
     ActionCenterPanelComponent,
     ActionCenterToggleComponent,
+    CartPanelComponent,
+    CartToggleComponent,
   ],
   styleUrls: ['./container.component.scss'],
   templateUrl: './container.component.html',
@@ -88,6 +93,7 @@ export class BillingConsoleContainerComponent implements OnInit {
   private readonly offersFacade = inject(OffersFacade);
   private readonly adminUpdatesFacade = inject(AdminUpdatesFacade);
   private readonly actionCenterFacade = inject(ActionCenterFacade);
+  private readonly cartFacade = inject(CartFacade);
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -221,6 +227,18 @@ export class BillingConsoleContainerComponent implements OnInit {
     initialValue: false,
   });
   readonly actionCenterOpen = toSignal(this.actionCenterFacade.panelOpen$, { initialValue: false });
+  /** The cart (top-bar toggle + right sidebar) for every signed-in user; it never shares the sidebar with the to-dos. */
+  readonly signedIn = toSignal(this.authenticationFacade.isAuthenticated$, { initialValue: false });
+  readonly cartOpen = toSignal(this.cartFacade.panelOpen$, { initialValue: false });
+  /** The checkout page shows the whole cart: the cart sidebar never shows there. */
+  private readonly onCheckoutPage$ = this.router.events.pipe(
+    filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+    map(() => this.router.url),
+    startWith(this.router.url),
+    map((url) => isCheckoutUrl(url)),
+    distinctUntilChanged(),
+  );
+  readonly onCheckoutPage = toSignal(this.onCheckoutPage$, { initialValue: isCheckoutUrl(this.router.url) });
   /** Admins only: settings and identity apps (managers share the rest of the administration). */
   readonly canAccessAdminOnlyAdministration = toSignal(this.authenticationFacade.canAccessAdminOnlyAdministration$, {
     initialValue: false,
@@ -417,6 +435,44 @@ export class BillingConsoleContainerComponent implements OnInit {
       });
     this.destroyRef.onDestroy(() => this.actionCenterFacade.disconnect());
 
+    // Live cart counter for every signed-in user; the cart is forgotten on sign-out.
+    this.authenticationFacade.isAuthenticated$
+      .pipe(distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .subscribe((isAuthenticated) => {
+        if (isAuthenticated) {
+          this.cartFacade.connect();
+        } else {
+          this.cartFacade.disconnect();
+        }
+      });
+    this.destroyRef.onDestroy(() => this.cartFacade.disconnect());
+
+    // Cart and to-dos share the right-hand sidebar: the one opened last closes the other.
+    let cartWasOpen = false;
+
+    combineLatest([this.cartFacade.panelOpen$, this.actionCenterFacade.panelOpen$])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(([cartOpen, actionCenterOpen]) => {
+        if (cartOpen && actionCenterOpen) {
+          if (cartWasOpen) {
+            this.cartFacade.close();
+          } else {
+            this.actionCenterFacade.setPanelOpen(false);
+          }
+        }
+
+        cartWasOpen = cartOpen;
+      });
+
+    // On the checkout page the cart sidebar stays closed (opening it there, e.g. from the top bar, does nothing).
+    combineLatest([this.cartFacade.panelOpen$, this.onCheckoutPage$])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(([cartOpen, onCheckout]) => {
+        if (cartOpen && onCheckout) {
+          this.cartFacade.close();
+        }
+      });
+
     // Check initial query params immediately
     const initialParams = this.route.snapshot.queryParams;
     const isStandalone = !!initialParams['standalone'];
@@ -511,8 +567,8 @@ export class BillingConsoleContainerComponent implements OnInit {
         routerLink: ['/administration/article-orders'],
         activePaths: ['/administration/article-orders'],
         icon: 'bi-bag-check',
-        title: $localize`:@@featureContainer-adminArticleOrdersTitle:Article orders`,
-        label: $localize`:@@featureContainer-adminArticleOrders:Article orders`,
+        title: $localize`:@@featureContainer-adminArticleOrdersTitle:Goods`,
+        label: $localize`:@@featureContainer-adminArticleOrders:Goods`,
       },
       {
         routerLink: ['/administration/backorders'],
@@ -822,4 +878,9 @@ export class BillingConsoleContainerComponent implements OnInit {
       item.activePaths.some((active) => path === active || path.startsWith(`${active}/`)),
     );
   }
+}
+
+/** `/orders/checkout` (any query string or fragment), the page that shows the whole cart. */
+export function isCheckoutUrl(url: string): boolean {
+  return /\/orders\/checkout\/?$/.test(url.split(/[?#]/)[0] ?? '');
 }

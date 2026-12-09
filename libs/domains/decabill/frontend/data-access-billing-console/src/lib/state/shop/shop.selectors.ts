@@ -26,6 +26,7 @@ export const selectArticleOrderPlacing = createSelector(selectShopState, (state)
 export const selectArticleOrderPlaceError = createSelector(selectShopState, (state) => state.placeError);
 export const selectPlacedArticleOrder = createSelector(selectShopState, (state) => state.placedOrder);
 export const selectArticleOrderCanceling = createSelector(selectShopState, (state) => state.canceling);
+export const selectArticleOrderWithdrawing = createSelector(selectShopState, (state) => state.withdrawing);
 export const selectDeliveryAddresses = createSelector(selectShopState, (state) => state.deliveryAddresses);
 export const selectDefaultDeliveryAddress = createSelector(
   selectShopState,

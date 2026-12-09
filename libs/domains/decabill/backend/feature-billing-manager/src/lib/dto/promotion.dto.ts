@@ -15,6 +15,7 @@ import {
 
 import {
   PromotionAdvantageType,
+  PromotionProductScope,
   PromotionRedemptionContext,
   PromotionRedemptionStatus,
   PromotionSubscriptionEligibility,
@@ -34,12 +35,18 @@ export class PromotionValidationResponseDto {
   amountNet?: number;
   currency?: string;
   days?: number;
+  /** Free billing periods, or the billing periods of a percentage discount (absent: whole subscription). */
   periods?: number;
+  /** Percentage promotions: percent off. */
+  percent?: number;
+  /** Percentage promotions: cap of the discount per invoice (net, in `currency`). */
+  maxDiscountNet?: number;
   benefitStartsAt?: string;
   benefitEndsAt?: string;
   chargePeriodStart?: string;
   chargePeriodEnd?: string;
   applicablePlanIds?: string[] | null;
+  planScope?: PromotionProductScope;
 }
 
 export class ValidatePromotionDto {
@@ -62,19 +69,26 @@ export class PromotionRedemptionResponseDto {
   id!: string;
   code!: string;
   promotionName!: string;
-  subscriptionId!: string;
+  /** Set for subscription redemptions (`null` for article orders). */
+  subscriptionId!: string | null;
   subscriptionNumber?: string;
   planName?: string;
+  /** Set for article order redemptions (`null` for subscriptions). */
+  articleOrderId?: string | null;
+  articleOrderNumber?: string;
+  /** Article order redemptions: the articles the discount covers. */
+  articleIds?: string[] | null;
   redemptionContext!: PromotionRedemptionContext;
   status!: PromotionRedemptionStatus;
   redeemedAt!: string;
   advantageType!: PromotionAdvantageType;
   advantageSummary!: string;
-  /** Structured advantage (additive): fixed amount (net) + currency, free days or free billing periods. */
+  /** Structured advantage (additive): fixed amount (net) + currency, free days, free billing periods or percent. */
   amountNet?: number;
   currency?: string;
   days?: number;
   periods?: number;
+  percent?: number;
   validFrom!: string;
   validTo?: string;
   remainingMonetaryNet?: number;
@@ -94,6 +108,12 @@ export class ApplicablePlanSummaryDto {
   serviceTypeName!: string;
 }
 
+export class ApplicableArticleSummaryDto {
+  id!: string;
+  articleNumber!: string;
+  name!: string;
+}
+
 export class AdminPromotionResponseDto {
   id!: string;
   code!: string;
@@ -106,8 +126,12 @@ export class AdminPromotionResponseDto {
   isActive!: boolean;
   advantageType!: PromotionAdvantageType;
   advantageConfig!: PromotionAdvantageConfig;
+  planScope!: PromotionProductScope;
   applicablePlanIds?: string[] | null;
   applicablePlans!: ApplicablePlanSummaryDto[];
+  articleScope!: PromotionProductScope;
+  applicableArticleIds?: string[] | null;
+  applicableArticles!: ApplicableArticleSummaryDto[];
   subscriptionEligibility!: PromotionSubscriptionEligibility;
   redemptionCount!: number;
   createdAt!: string;
@@ -164,9 +188,25 @@ export class CreateAdminPromotionDto {
   @IsObject()
   advantageConfig!: PromotionAdvantageConfig;
 
+  /** Which plans the code applies to. Omitted: inferred from `applicablePlanIds` (none or empty: all, else selected). */
+  @IsOptional()
+  @IsEnum(PromotionProductScope)
+  planScope?: PromotionProductScope;
+
   @IsOptional()
   @IsUUID('4', { each: true })
   applicablePlanIds?: string[];
+
+  /** Which shop articles the code applies to (default none). Fixed-amount and percentage promotions only. */
+  @IsOptional()
+  @IsEnum(PromotionProductScope)
+  articleScope?: PromotionProductScope;
+
+  /** Article scope `selected`: the inventory articles the code applies to. */
+  @IsOptional()
+  @IsArray()
+  @IsUUID('4', { each: true })
+  applicableArticleIds?: string[];
 
   @IsEnum(PromotionSubscriptionEligibility)
   subscriptionEligibility!: PromotionSubscriptionEligibility;

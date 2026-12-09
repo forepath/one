@@ -37,7 +37,22 @@ export enum ArticleOrderStatus {
   PARTIALLY_REJECTED = 'partially_rejected',
   DECLINED = 'declined',
   CANCELLED = 'cancelled',
+  /** Statutory withdrawal by the customer before fulfilment started (invoice voided or credited and refunded). */
+  WITHDRAWN = 'withdrawn',
 }
+
+/**
+ * Statuses a statutory withdrawal is possible from, like an unprovisioned plan: as long as no goods were taken from
+ * stock (confirmed orders additionally need every withdrawal request still pending).
+ */
+export const ARTICLE_ORDER_WITHDRAWABLE_STATUSES: readonly ArticleOrderStatus[] = [
+  ArticleOrderStatus.PENDING_CONFIRMATION,
+  ArticleOrderStatus.BACKORDERED,
+  ArticleOrderStatus.CONFIRMED,
+];
+
+/** Withdrawal phase of an article order (`unfulfilled`: withdrawable; the others say why not). */
+export type ArticleOrderWithdrawalPhase = 'unfulfilled' | 'fulfillment_started' | 'not_eligible';
 
 /** Statuses a customer may cancel from (nothing was invoiced yet). */
 export const ARTICLE_ORDER_CANCELLABLE_STATUSES: readonly ArticleOrderStatus[] = [

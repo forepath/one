@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import type { Observable } from 'rxjs';
+import { map, type Observable } from 'rxjs';
 
 import type {
   ArticleOrdersListParams,
@@ -25,6 +25,8 @@ import {
   placeArticleOrder,
   placeArticleOrderFailure,
   placeArticleOrderSuccess,
+  withdrawArticleOrder,
+  withdrawArticleOrderSuccess,
 } from './shop.actions';
 import {
   selectArticleOrderCanceling,
@@ -35,6 +37,7 @@ import {
   selectArticleOrdersLoading,
   selectArticleOrdersSummary,
   selectArticleOrdersTotal,
+  selectArticleOrderWithdrawing,
   selectDefaultDeliveryAddress,
   selectDeliveryAddresses,
   selectDeliveryAddressesComplete,
@@ -76,6 +79,7 @@ export class ShopFacade {
   readonly placeError$ = this.store.select(selectArticleOrderPlaceError);
   readonly placedOrder$ = this.store.select(selectPlacedArticleOrder);
   readonly canceling$ = this.store.select(selectArticleOrderCanceling);
+  readonly withdrawing$ = this.store.select(selectArticleOrderWithdrawing);
   readonly deliveryAddresses$ = this.store.select(selectDeliveryAddresses);
   readonly defaultDeliveryAddress$ = this.store.select(selectDefaultDeliveryAddress);
   readonly deliveryAddressesComplete$ = this.store.select(selectDeliveryAddressesComplete);
@@ -86,6 +90,11 @@ export class ShopFacade {
 
   /** Emits after a placed order succeeded / failed (modals close or show the error). */
   readonly orderPlaced$ = this.actions$.pipe(ofType(placeArticleOrderSuccess, placeArticleOrderFailure));
+  /** Emits the response of every successful withdrawal (order and what happened to its invoice). */
+  readonly orderWithdrawn$ = this.actions$.pipe(
+    ofType(withdrawArticleOrderSuccess),
+    map(({ response }) => response),
+  );
   /** Emits after a delivery address mutation succeeded / failed. */
   readonly deliveryAddressMutated$ = this.actions$.pipe(
     ofType(mutateDeliveryAddressSuccess, mutateDeliveryAddressFailure),
@@ -129,6 +138,11 @@ export class ShopFacade {
 
   cancelOrder(id: string): void {
     this.store.dispatch(cancelArticleOrder({ id }));
+  }
+
+  /** Statutory withdrawal (until fulfilment started). */
+  withdrawOrder(id: string): void {
+    this.store.dispatch(withdrawArticleOrder({ id }));
   }
 
   loadDeliveryAddresses(): void {

@@ -10,6 +10,7 @@ import type {
   ArticleOrdersListParams,
   ArticleOrdersPage,
   ArticleOrdersSummary,
+  ArticleOrderWithdrawResponse,
   CreateArticleOrderDto,
   DeliveryAddress,
   DeliveryAddressesResponse,
@@ -99,6 +100,11 @@ export class ShopService {
     return this.http.post<ArticleOrder>(`${this.apiUrl}/article-orders/${id}/cancel`, {});
   }
 
+  /** Statutory withdrawal (until fulfilment started): an unpaid invoice is voided, a paid one credited and refunded. */
+  withdrawArticleOrder(id: string): Observable<ArticleOrderWithdrawResponse> {
+    return this.http.post<ArticleOrderWithdrawResponse>(`${this.apiUrl}/article-orders/${id}/withdraw`, {});
+  }
+
   // ---- Delivery addresses ----
 
   listDeliveryAddresses(): Observable<DeliveryAddressesResponse> {
@@ -169,5 +175,10 @@ export class AdminArticleOrdersService {
   /** Tries to reserve the stock of a backordered order now; a still short order stays backordered. */
   retry(id: string): Observable<ArticleOrder> {
     return this.http.post<ArticleOrder>(`${this.baseUrl}/${id}/retry`, {});
+  }
+
+  /** Statutory withdrawal on behalf of the customer (e.g. received by letter). */
+  withdraw(id: string, note?: string | null): Observable<ArticleOrderWithdrawResponse> {
+    return this.http.post<ArticleOrderWithdrawResponse>(`${this.baseUrl}/${id}/withdraw`, { note: note ?? null });
   }
 }

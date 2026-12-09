@@ -244,6 +244,7 @@ export type { FpcSectionColumnVariant } from './lib/section-column/section-colum
 export { FpcSectionContainerComponent } from './lib/section-container/section-container.component';
 export { FpcSectionRowComponent } from './lib/section-row/section-row.component';
 export { FpcDockPanelComponent } from './lib/dock-panel/dock-panel.component';
+export { FPC_SIDE_PANEL_OVERLAY_QUERY, FpcSidePanelComponent } from './lib/side-panel/side-panel.component';
 export { FpcObjectHeaderComponent } from './lib/object-header/object-header.component';
 export type { FpcCrumb } from './lib/object-header/object-header.component';
 export { FpcSplitPaneComponent } from './lib/split-pane/split-pane.component';

@@ -5,6 +5,7 @@ import type {
   ArticleOrdersListParams,
   ArticleOrdersPage,
   ArticleOrdersSummary,
+  ArticleOrderWithdrawResponse,
   CreateArticleOrderDto,
   DeliveryAddress,
   DeliveryAddressesResponse,
@@ -75,6 +76,17 @@ export const cancelArticleOrderSuccess = createAction(
 );
 export const cancelArticleOrderFailure = createAction(
   '[Shop] Cancel Article Order Failure',
+  props<{ error: string }>(),
+);
+
+/** Statutory withdrawal (until fulfilment started). */
+export const withdrawArticleOrder = createAction('[Shop] Withdraw Article Order', props<{ id: string }>());
+export const withdrawArticleOrderSuccess = createAction(
+  '[Shop] Withdraw Article Order Success',
+  props<{ response: ArticleOrderWithdrawResponse }>(),
+);
+export const withdrawArticleOrderFailure = createAction(
+  '[Shop] Withdraw Article Order Failure',
   props<{ error: string }>(),
 );
 

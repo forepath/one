@@ -5,7 +5,7 @@ Customers order two kinds of products in the billing console:
 - **Service plans** become subscriptions. They are billed per interval or once, and can deploy a service.
 - **Shop articles** are physical goods from the inventory. They are bought as **article orders**.
 
-Both are handled on one **Orders** page (`/orders`) with three tabs: **Subscriptions**, **Article orders** and **Backorders**. The page keeps the previous plan order flow and adds a webshop-style order flow for articles. Stock is reserved by open withdrawal and lending requests, so products whose articles would drop below their minimum stock can no longer be ordered. They go to backorder instead, if the article allows that.
+Both are handled on one **Orders** page (`/orders`) with the tabs **Subscriptions**, **Goods** (article orders), **Backorders** and **Shipments**. The page keeps the previous plan order flow and adds a webshop-style order flow for articles. Stock is reserved by open withdrawal and lending requests, so products whose articles would drop below their minimum stock can no longer be ordered. They go to backorder instead, if the article allows that.
 
 ## Concepts
 
@@ -64,25 +64,43 @@ Plans and articles follow one rule: an item has a base currency; customers billi
 
 ## Article orders
 
-1. The customer opens **Orders → Article orders → Order articles** (needs a complete billing profile and a default delivery address): a three-step wizard (articles, cart, delivery and checkout) with the price breakdown of the cart next to it (net per line, taxes per rate, gross, as the invoice will carry them), like the plan order wizard. They browse the catalog (pictures, description, highlights, specifications, price, stock status), add quantities, pick a delivery address and accept the terms.
+1. The customer opens **Orders → Goods → Order articles**: the catalog (pictures, description, highlights, specifications, price, stock status) with a detail view per article. **Add to cart** puts the quantity into the [cart](./cart-and-checkout.md), where articles and plans are ordered together: one checkout with the delivery address, the promotion codes and one acceptance of the terms (needs a complete billing profile and a delivery address).
 2. The order is placed as follows:
    - All lines are available and no article needs confirmation: the order is **confirmed**. The invoice is issued right away, and every line raises a withdrawal request (source `order`) with the delivery address.
    - One article needs confirmation: the order **awaits confirmation**, and its lines reserve stock. An administrator confirms it (which runs the step above) or declines it (which releases the reservation).
-   - A line is short, every short article allows backorders and the customer opted in (`autoBackorder`): the order is **backordered**. The `article-order-backorder` job (every 5 minutes, `ARTICLE_ORDER_BACKORDER_INTERVAL_MS`) places it again, oldest first, once every line is in stock and the customer is below the cap of unconfirmed orders. The customer can cancel it. The cart preview reports each line's stock status for the requested quantity, so the wizard offers the backorder option whenever a line needs it.
+   - A line is short and every short article allows backorders: the order is **backordered** (the cart checkout always applies this rule; API clients of `POST /article-orders` opt in with `autoBackorder`). The `article-order-backorder` job (every 5 minutes, `ARTICLE_ORDER_BACKORDER_INTERVAL_MS`) places it again, oldest first, once every line is in stock and the customer is below the cap of unconfirmed orders. The customer can cancel it. The cart shows each line's stock status for the requested quantity (`backorder` lines are ordered as backorders).
    - Otherwise the order is rejected (409).
 3. Accepted requests are withdrawn goods; the warehouse puts them into [shipments](./shipments.md). When every line is in a dispatched shipment, the order becomes **shipped**, and the customer follows the parcel (carrier, tracking number) under **Orders → Shipments**. A rejected request marks the order **partially rejected**, which leaves crediting to the administrator.
 
 A customer has at most 5 orders waiting for confirmation (article and plan orders together); the limit is checked under the reservation lock, so parallel orders cannot exceed it. If a confirmation fails after the invoice was issued, the order stays pending with that invoice: the customer can no longer cancel it, confirming it again reuses the invoice, and declining it voids the invoice.
 
-Statuses: `pending_confirmation`, `backordered`, `confirmed`, `shipped`, `partially_rejected`, `declined`, `cancelled`.
+Statuses: `pending_confirmation`, `backordered`, `confirmed`, `shipped`, `partially_rejected`, `declined`, `cancelled`, `withdrawn`.
 
 The `article-order-backorder` job also repairs the status of confirmed orders whose update was missed (the update runs when a request is decided and when a shipment ships; a failure there is only logged). Voiding an order's invoice by hand (Invoices) does not touch the inventory: its withdrawal requests stay; decline the order instead to void the invoice and cancel its pending requests together.
+
+## Statutory withdrawal
+
+Customers may withdraw an article order (statutory withdrawal) **until its fulfilment started**, like a plan before provisioning:
+
+- possible while the order waits for confirmation, is backordered, or is confirmed while every line is still in stock (no withdrawal request accepted yet);
+- refused once an article was taken from stock (a request accepted), for shipped and partially rejected orders and for closed ones (declined, cancelled, withdrawn); returns after that are handled by an administrator.
+
+Paths: the customer's **Orders → Goods** row menu (`POST /article-orders/{id}/withdraw`, `orders:write`), the public withdrawal form with the type **Article order** (order number, name, e-mail, order date and the e-mailed code; see [Public withdrawal](./public-withdrawal.md)), and administrators on the customer's behalf (`POST /admin/billing/article-orders/{id}/withdraw`, `orders:admin`, optional note). It is not blocked by dunning (a contract right).
+
+Effects (`withdrawn`, `withdrawn_at`):
+
+- pending withdrawal requests are cancelled (reserved stock is released);
+- the invoice: a draft is discarded; an unpaid invoice is voided (void document); a (partly) paid invoice is credited in full, one credit note per tax rate mirroring its lines incl. discounts, and the paid amount is refunded through the payment processor like a plan withdrawal (a failed refund stays visible under payment refunds);
+- promotion redemptions of the order are cancelled;
+- `article_order.withdrawn` is sent; the response reports the invoice outcome, the credit note numbers and the refund status.
+
+If the invoice cannot be voided or credited (e.g. after manual changes), the withdrawal stands and an audit warning asks an administrator to resolve the invoice.
 
 ## Plans with articles
 
 A plan with articles requires a default delivery address (or a chosen saved address) and is orderable only while every article stays at or above its minimum stock. This also applies to plans that had articles before this release (mode `per_period`): new orders of them need a delivery address and enough stock; existing subscriptions are not affected. A plan order that becomes a backorder keeps the chosen delivery address for its fulfilment. When an article is short:
 
-- plans with a service type and `autoBackorder` become a regular backorder if every short article allows backorders (the retry checks the stock again);
+- plans with a service type become a regular backorder if every short article allows backorders (the cart checkout always applies this rule; `POST /subscriptions` needs `autoBackorder`; the retry checks the stock again);
 - plans without a service type and plans with confirmation handling are rejected (409).
 
 The articles' one-time and lending requests are raised when the subscription becomes active (instantly, after confirmation, or when the backorder is fulfilled).
@@ -93,35 +111,37 @@ A plan with `order_handling = confirmation` creates the subscription in status `
 
 ## API
 
-| Method and path                                                                   | Scope                 | Purpose                                         |
-| --------------------------------------------------------------------------------- | --------------------- | ----------------------------------------------- |
-| `GET /shop/articles`, `GET /shop/articles/{id}`                                   | `catalog:read`        | Shop catalog with stock status                  |
-| `GET /shop/articles/{id}/images/{imageId}`                                        | `catalog:read`        | Article picture                                 |
-| `GET /shop/plan-articles/{planId}`                                                | `catalog:read`        | Article presentation of a plan's articles       |
-| `GET/POST /article-orders`, `GET /article-orders/{id}`                            | `orders:read`/`write` | Customer article orders                         |
-| `POST /article-orders/preview`                                                    | `catalog:read`        | Price breakdown of a cart (net, taxes, gross)   |
-| `POST /article-orders/{id}/cancel`                                                | `orders:write`        | Cancel while pending confirmation / backordered |
-| `GET/POST/PUT/DELETE /customer-profile/delivery-addresses[/{id}]`                 | `customer_profile:*`  | Delivery addresses                              |
-| `GET /admin/billing/article-orders[/{id}]`                                        | `orders:admin`        | All article orders                              |
-| `POST /admin/billing/article-orders/{id}/confirm`, `…/decline`                    | `orders:admin`        | Decide orders that wait for confirmation        |
-| `POST /admin/billing/subscriptions/{id}/confirm`, `…/decline`                     | `subscriptions:admin` | Decide plan orders that wait for confirmation   |
-| `GET/POST/PATCH/DELETE /admin/billing/inventory/articles/{id}/images[/{imageId}]` | `inventory:admin`     | Manage shop pictures                            |
+| Method and path                                                                   | Scope                 | Purpose                                                                                    |
+| --------------------------------------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------ |
+| `GET /shop/articles`, `GET /shop/articles/{id}`                                   | `catalog:read`        | Shop catalog with stock status                                                             |
+| `GET /shop/articles/{id}/images/{imageId}`                                        | `catalog:read`        | Article picture                                                                            |
+| `GET /shop/plan-articles/{planId}`                                                | `catalog:read`        | Article presentation of a plan's articles                                                  |
+| `GET/POST /article-orders`, `GET /article-orders/{id}`                            | `orders:read`/`write` | Customer article orders                                                                    |
+| `POST /article-orders/preview`                                                    | `catalog:read`        | Price breakdown of article lines (net, taxes, gross)                                       |
+| `/cart`, `/cart/items`, `/cart/checkout`, ...                                     | `cart:read`/`write`   | Cart of articles and plans, one checkout (see [Cart and checkout](./cart-and-checkout.md)) |
+| `POST /article-orders/{id}/cancel`                                                | `orders:write`        | Cancel while pending confirmation / backordered                                            |
+| `GET/POST/PUT/DELETE /customer-profile/delivery-addresses[/{id}]`                 | `customer_profile:*`  | Delivery addresses                                                                         |
+| `GET /admin/billing/article-orders[/{id}]`                                        | `orders:admin`        | All article orders                                                                         |
+| `POST /admin/billing/article-orders/{id}/confirm`, `…/decline`                    | `orders:admin`        | Decide orders that wait for confirmation                                                   |
+| `POST /admin/billing/subscriptions/{id}/confirm`, `…/decline`                     | `subscriptions:admin` | Decide plan orders that wait for confirmation                                              |
+| `GET/POST/PATCH/DELETE /admin/billing/inventory/articles/{id}/images[/{imageId}]` | `inventory:admin`     | Manage shop pictures                                                                       |
 
 ## Webhooks
 
 The new events are listed below.
 
-- `article_order.created`, `article_order.confirmed`, `article_order.declined`, `article_order.cancelled`, `article_order.backordered`, `article_order.shipped`
+- `article_order.created`, `article_order.confirmed`, `article_order.declined`, `article_order.cancelled`, `article_order.backordered`, `article_order.shipped`, `article_order.withdrawn`
 - `shipment.shipped`, `shipment.delivered` (see [Shipments](./shipments.md))
 - `subscription.confirmation_pending`, `subscription.confirmed`, `subscription.declined`
 - `withdrawal_request.cancelled`
+- `checkout.completed` (see [Cart and checkout](./cart-and-checkout.md))
 
 Payloads stay thin: ids, numbers, statuses and amounts. They contain no delivery address.
 
 ## Console
 
-- Customer: **Orders** (`/orders/subscriptions`, `/orders/articles`, `/orders/backorders`; `/subscriptions` redirects) with a summary bar including the billing profile and the delivery address. The plan order wizard shows the plan's articles with the same article view as the shop. **Overview** shows the delivery address status too.
-- Admin: **Article orders** (`/administration/article-orders`), confirm / decline on **Subscriptions**, the article editor's shop section and pictures, lending requests on **Inventory → Requests**.
+- Customer: **Orders** (`/orders/subscriptions`, `/orders/articles`, `/orders/backorders`; `/subscriptions` redirects) with a summary bar including the billing profile and the delivery address. The plan order wizard shows the plan's articles with the same article view as the shop. Both the plan wizard and the article catalog end in **Add to cart**; the cart sidebar (top bar) and the checkout page (`/orders/checkout`) complete the order. **Overview** shows the delivery address status too.
+- Admin: **Goods** (`/administration/article-orders`, all article orders), confirm / decline on **Subscriptions**, the article editor's shop section and pictures, lending requests on **Inventory → Requests**.
 
 ## Action center
 

@@ -2,9 +2,11 @@ import { BadRequestException } from '@nestjs/common';
 
 import {
   PromotionAdvantageType,
+  PromotionProductScope,
   type FixedAmountAdvantageConfig,
   type FreeBillingPeriodsAdvantageConfig,
   type FreeDaysAdvantageConfig,
+  type PercentageAdvantageConfig,
   type PromotionAdvantageConfig,
 } from '../constants/promotion.constants';
 import type { PromotionRedemptionEntity } from '../entities/promotion-redemption.entity';
@@ -37,14 +39,81 @@ export function resolveValidatedBenefitStart(validatedBenefitStartsAt?: string, 
   return parsed;
 }
 
-export function isPlanEligible(promotion: PromotionEntity, planId: string): boolean {
+/**
+ * Whether the promotion applies to a plan: scope `all` → every plan, `none` → no plan, `selected` → the listed plans.
+ * Rows without a plan scope (older data, partial test objects) keep the old rule: no list = all plans.
+ */
+export function isPlanEligible(
+  promotion: Pick<PromotionEntity, 'planScope' | 'applicablePlanIds'>,
+  planId: string,
+): boolean {
   const applicable = promotion.applicablePlanIds;
 
-  if (!applicable || applicable.length === 0) {
-    return true;
+  switch (promotion.planScope) {
+    case PromotionProductScope.ALL:
+      return true;
+    case PromotionProductScope.NONE:
+      return false;
+    case PromotionProductScope.SELECTED:
+      return !!applicable && applicable.includes(planId);
+    default:
+      return !applicable || applicable.length === 0 || applicable.includes(planId);
+  }
+}
+
+/** Plan scope of a promotion; rows without one (older data) follow the plan list: none or empty = all plans. */
+export function resolvePlanScope(
+  promotion: Pick<PromotionEntity, 'planScope' | 'applicablePlanIds'>,
+): PromotionProductScope {
+  if (promotion.planScope) {
+    return promotion.planScope;
   }
 
-  return applicable.includes(planId);
+  return promotion.applicablePlanIds && promotion.applicablePlanIds.length > 0
+    ? PromotionProductScope.SELECTED
+    : PromotionProductScope.ALL;
+}
+
+/**
+ * Whether the promotion applies to a shop article: scope `all` → every article, `selected` → the listed articles,
+ * `none` or missing → no article (existing codes never start to apply to articles).
+ */
+export function isArticleEligible(
+  promotion: Pick<PromotionEntity, 'articleScope' | 'applicableArticleIds' | 'advantageType'>,
+  articleId: string,
+): boolean {
+  if (
+    promotion.advantageType !== PromotionAdvantageType.FIXED_AMOUNT_NET &&
+    promotion.advantageType !== PromotionAdvantageType.PERCENTAGE
+  ) {
+    return false;
+  }
+
+  switch (promotion.articleScope) {
+    case PromotionProductScope.ALL:
+      return true;
+    case PromotionProductScope.SELECTED:
+      return !!promotion.applicableArticleIds && promotion.applicableArticleIds.includes(articleId);
+    default:
+      return false;
+  }
+}
+
+/** Percentage config with numbers (jsonb may hold strings from older form submits). */
+export function percentageConfig(promotion: Pick<PromotionEntity, 'advantageConfig'>): {
+  percent: number;
+  billingPeriods: number | null;
+  maxDiscountNet: number | null;
+} {
+  const config = promotion.advantageConfig as PercentageAdvantageConfig;
+  const periods = config.billingPeriods == null ? null : Number(config.billingPeriods);
+  const cap = config.maxDiscountNet == null ? null : Number(config.maxDiscountNet);
+
+  return {
+    percent: Number(config.percent ?? 0),
+    billingPeriods: periods != null && Number.isFinite(periods) && periods > 0 ? periods : null,
+    maxDiscountNet: cap != null && Number.isFinite(cap) && cap > 0 ? cap : null,
+  };
 }
 
 /**
@@ -73,6 +142,17 @@ export function buildAdvantageSummary(promotion: PromotionEntity, currency = 'EU
       return periods === 1 ? '1 billing period free' : `${periods} billing periods free`;
     }
 
+    case PromotionAdvantageType.PERCENTAGE: {
+      const { percent, billingPeriods } = percentageConfig(promotion);
+      const base = `${formatPercent(percent)}% off`;
+
+      if (billingPeriods == null) {
+        return base;
+      }
+
+      return billingPeriods === 1 ? `${base} for 1 billing period` : `${base} for ${billingPeriods} billing periods`;
+    }
+
     default:
       return 'Promotion benefit';
   }
@@ -86,7 +166,7 @@ export function buildAdvantageAmounts(
   promotion: PromotionEntity,
   currency = 'EUR',
   amountNet?: number,
-): { amountNet?: number; currency?: string; days?: number; periods?: number } {
+): { amountNet?: number; currency?: string; days?: number; periods?: number; percent?: number } {
   const config = promotion.advantageConfig;
 
   switch (promotion.advantageType) {
@@ -96,6 +176,13 @@ export function buildAdvantageAmounts(
       return { days: Number((config as FreeDaysAdvantageConfig).days) };
     case PromotionAdvantageType.FREE_BILLING_PERIODS:
       return { periods: Number((config as FreeBillingPeriodsAdvantageConfig).periods) };
+
+    case PromotionAdvantageType.PERCENTAGE: {
+      const { percent, billingPeriods } = percentageConfig(promotion);
+
+      return billingPeriods == null ? { percent } : { percent, periods: billingPeriods };
+    }
+
     default:
       return {};
   }
@@ -130,6 +217,15 @@ export function computeBenefitWindow(
       const periods = (promotion.advantageConfig as FreeBillingPeriodsAdvantageConfig).periods;
 
       return { benefitStartsAt: now, remainingBillingPeriods: periods };
+    }
+
+    case PromotionAdvantageType.PERCENTAGE: {
+      // Lifetime discounts carry no period counter (`remainingBillingPeriods` stays empty).
+      const { billingPeriods } = percentageConfig(promotion);
+
+      return billingPeriods == null
+        ? { benefitStartsAt: now }
+        : { benefitStartsAt: now, remainingBillingPeriods: billingPeriods };
     }
 
     default:
@@ -179,6 +275,35 @@ export function validateAdvantageConfig(type: PromotionAdvantageType, config: Pr
       return;
     }
 
+    case PromotionAdvantageType.PERCENTAGE: {
+      const percentage = config as PercentageAdvantageConfig;
+      const percent = Number(percentage.percent);
+
+      if (!Number.isFinite(percent) || percent <= 0 || percent > 100) {
+        throw new BadRequestException('Percent must be greater than zero and at most 100');
+      }
+
+      const rawPeriods = percentage.billingPeriods as unknown;
+      const periods = isEmptyInput(rawPeriods) ? null : Number(rawPeriods);
+
+      if (periods !== null && (!Number.isInteger(periods) || periods <= 0)) {
+        throw new BadRequestException('Billing periods must be a positive integer (empty: whole subscription)');
+      }
+
+      const rawCap = percentage.maxDiscountNet as unknown;
+      const cap = isEmptyInput(rawCap) ? null : Number(rawCap);
+
+      if (cap !== null && (!Number.isFinite(cap) || cap <= 0)) {
+        throw new BadRequestException('Maximum discount per invoice must be greater than zero');
+      }
+
+      percentage.percent = percent;
+      percentage.billingPeriods = periods;
+      percentage.maxDiscountNet = cap;
+
+      return;
+    }
+
     default:
       throw new BadRequestException('Unsupported advantage type');
   }
@@ -223,4 +348,144 @@ export function calculatePromotionOverlapDiscount(
   const overlapMs = Math.max(0, overlapEnd - overlapStart);
 
   return roundMoney(chargeNet * (overlapMs / periodMs));
+}
+
+function isEmptyInput(value: unknown): boolean {
+  return value === null || value === undefined || (typeof value === 'string' && value.trim() === '');
+}
+
+/** Percent without trailing zeros (15, 12.5). */
+function formatPercent(percent: number): string {
+  return String(Math.round(percent * 100) / 100);
+}
+
+/**
+ * Cart preview: estimated discount per line of an article order for one promotion (key → discount, net, rounded to
+ * cents, never more than the line). Fixed amounts are one credit for the whole group (one redemption per article
+ * order), split proportionally across the lines and capped at their sum; percentages take the percent of each line,
+ * the total capped by `maxDiscountNet` (proportional reduction). Other advantage types do not apply to articles.
+ *
+ * @param opts.fixedAmountNet fixed amount in the order currency (default: the EUR amount of the promotion).
+ * @param opts.maxDiscountNet percentage cap in the order currency (default: none).
+ */
+export function estimateArticleDiscounts(
+  promotion: Pick<PromotionEntity, 'advantageType' | 'advantageConfig'>,
+  lines: Array<{ key: string; net: number }>,
+  opts: { fixedAmountNet?: number; maxDiscountNet?: number | null } = {},
+): Map<string, number> {
+  const result = new Map<string, number>(lines.map((line) => [line.key, 0]));
+  const positive = lines.filter((line) => Number(line.net) > 0);
+  const totalNet = positive.reduce((sum, line) => sum + Number(line.net), 0);
+
+  if (positive.length === 0 || totalNet <= 0) {
+    return result;
+  }
+
+  let raw: Array<{ key: string; net: number; discount: number }>;
+
+  if (promotion.advantageType === PromotionAdvantageType.FIXED_AMOUNT_NET) {
+    const amount = Number(opts.fixedAmountNet ?? (promotion.advantageConfig as FixedAmountAdvantageConfig).amountNet);
+    const total = Math.min(Math.max(0, Number.isFinite(amount) ? amount : 0), totalNet);
+
+    raw = positive.map((line) => ({ key: line.key, net: Number(line.net), discount: (total * line.net) / totalNet }));
+  } else if (promotion.advantageType === PromotionAdvantageType.PERCENTAGE) {
+    const { percent } = percentageConfig(promotion);
+    const cap = opts.maxDiscountNet != null && opts.maxDiscountNet > 0 ? Number(opts.maxDiscountNet) : null;
+    const uncapped = positive.map((line) => ({
+      key: line.key,
+      net: Number(line.net),
+      discount: (Number(line.net) * percent) / 100,
+    }));
+    const sum = uncapped.reduce((total, line) => total + line.discount, 0);
+    const factor = cap != null && sum > cap ? cap / sum : 1;
+
+    raw = uncapped.map((line) => ({ ...line, discount: line.discount * factor }));
+  } else {
+    return result;
+  }
+
+  for (const [key, discount] of allocateCents(raw)) {
+    result.set(key, discount);
+  }
+
+  return result;
+}
+
+/**
+ * Cart preview: estimated discount of a promotion on the first billing period of a new subscription (net, in the
+ * period currency). Fixed: the amount up to the period price; percentage: the percent, capped; free billing periods:
+ * the whole period; free days: the share of the period they cover (`periodDays`, default 30).
+ */
+export function estimatePlanFirstPeriodDiscount(
+  promotion: Pick<PromotionEntity, 'advantageType' | 'advantageConfig'>,
+  opts: { periodNet: number; fixedAmountNet?: number; maxDiscountNet?: number | null; periodDays?: number },
+): number {
+  const periodNet = Math.max(0, Number(opts.periodNet) || 0);
+
+  if (periodNet <= 0) {
+    return 0;
+  }
+
+  switch (promotion.advantageType) {
+    case PromotionAdvantageType.FIXED_AMOUNT_NET: {
+      const amount = Number(
+        opts.fixedAmountNet ?? (promotion.advantageConfig as FixedAmountAdvantageConfig).amountNet ?? 0,
+      );
+
+      return roundMoney(Math.min(Math.max(0, amount), periodNet));
+    }
+
+    case PromotionAdvantageType.PERCENTAGE: {
+      const { percent } = percentageConfig(promotion);
+      let discount = (periodNet * percent) / 100;
+
+      if (opts.maxDiscountNet != null && opts.maxDiscountNet > 0) {
+        discount = Math.min(discount, Number(opts.maxDiscountNet));
+      }
+
+      return roundMoney(Math.min(discount, periodNet));
+    }
+
+    case PromotionAdvantageType.FREE_BILLING_PERIODS:
+      return roundMoney(periodNet);
+
+    case PromotionAdvantageType.FREE_DAYS: {
+      const days = Number((promotion.advantageConfig as FreeDaysAdvantageConfig).days ?? 0);
+      const periodDays = opts.periodDays && opts.periodDays > 0 ? opts.periodDays : 30;
+
+      return roundMoney(periodNet * Math.min(1, Math.max(0, days) / periodDays));
+    }
+
+    default:
+      return 0;
+  }
+}
+
+/**
+ * Rounds per-line discounts to cents so that they add up to the rounded total (largest remainder), never more than a
+ * line's net amount.
+ */
+function allocateCents(lines: Array<{ key: string; net: number; discount: number }>): Map<string, number> {
+  const totalCents = Math.round(lines.reduce((sum, line) => sum + line.discount, 0) * 100);
+  const entries = lines.map((line) => {
+    const exactCents = line.discount * 100;
+    const maxCents = Math.floor(line.net * 100 + 1e-6);
+    const cents = Math.min(Math.floor(exactCents + 1e-9), maxCents);
+
+    return { key: line.key, cents, maxCents, remainder: exactCents - Math.floor(exactCents + 1e-9) };
+  });
+  let missing = totalCents - entries.reduce((sum, entry) => sum + entry.cents, 0);
+
+  for (const entry of [...entries].sort((a, b) => b.remainder - a.remainder)) {
+    if (missing <= 0) {
+      break;
+    }
+
+    if (entry.cents < entry.maxCents) {
+      entry.cents += 1;
+      missing -= 1;
+    }
+  }
+
+  return new Map(entries.map((entry) => [entry.key, entry.cents / 100]));
 }

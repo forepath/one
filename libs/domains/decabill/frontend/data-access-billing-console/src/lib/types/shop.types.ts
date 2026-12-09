@@ -18,7 +18,28 @@ export type ArticleOrderStatus =
   | 'shipped'
   | 'partially_rejected'
   | 'declined'
-  | 'cancelled';
+  | 'cancelled'
+  /** Statutory withdrawal by the customer before fulfilment started (terminal). */
+  | 'withdrawn';
+
+/** Withdrawal phase of an article order (`unfulfilled`: withdrawable; the others say why not). */
+export type ArticleOrderWithdrawalPhase = 'unfulfilled' | 'fulfillment_started' | 'not_eligible';
+
+/** Whether the customer may withdraw an article order now (until fulfilment started) and, if not, why. */
+export interface ArticleOrderWithdrawalEligibility {
+  canWithdraw: boolean;
+  phase: ArticleOrderWithdrawalPhase;
+  reason?: string;
+}
+
+/** What a withdrawal did with the order's invoice and payment. */
+export interface ArticleOrderWithdrawalResult {
+  /** `voided`: the unpaid invoice was voided; `credited`: credit note(s) issued (paid invoice); `none`: not invoiced. */
+  invoiceOutcome: 'none' | 'discarded' | 'voided' | 'credited';
+  refundGross?: number;
+  creditNoteNumbers?: string[];
+  paymentRefundStatus: 'not_applicable' | 'pending' | 'succeeded' | 'failed';
+}
 
 /** Fulfilment of an article order line (`accepted`: withdrawn, not shipped yet). */
 export type ArticleOrderLineFulfillmentStatus = 'pending' | 'accepted' | 'shipped' | 'rejected' | 'cancelled';
@@ -156,9 +177,18 @@ export interface ArticleOrder {
   decisionNote: string | null;
   backorderReason: string | null;
   closedAt: string | null;
+  /** Statutory withdrawal (status `withdrawn`). */
+  withdrawnAt?: string | null;
+  /** Missing on responses of older APIs: treated as not withdrawable. */
+  withdrawalEligibility?: ArticleOrderWithdrawalEligibility | null;
   lines: ArticleOrderLine[];
   createdAt: string;
   updatedAt: string;
+}
+
+/** Response of a withdrawal (customer or administrator): the withdrawn order and what happened to its invoice. */
+export interface ArticleOrderWithdrawResponse extends ArticleOrder {
+  withdrawalResult: ArticleOrderWithdrawalResult;
 }
 
 export interface ArticleOrdersPage {

@@ -446,4 +446,151 @@ describe('ArticleOrdersService', () => {
       'backorder',
     );
   });
+
+  describe('promotions', () => {
+    const calls: string[] = [];
+    const promotionRedemptions = {
+      redeemForArticleOrder: jest.fn(),
+      cancelForArticleOrder: jest.fn(),
+    };
+    const discountLine = {
+      description: 'Promotion SHOP (credit)',
+      quantity: 1,
+      unitPriceNet: -10,
+      taxCategory: 'standard',
+    };
+    const promotionApplications = {
+      calculateArticleOrderPromotions: jest.fn(),
+      commitRedemptionUpdatesWithRollback: jest.fn(),
+      rollbackRedemptionUpdates: jest.fn(),
+      revertPromotionApplicationsForInvoice: jest.fn(),
+    };
+    const withPromotions = new ArticleOrdersService(
+      dataSource as never,
+      ordersRepository as never,
+      catalog as never,
+      reservations as never,
+      deliveryAddresses as never,
+      withdrawalRequests as never,
+      invoiceService as never,
+      invoiceIssuance as never,
+      customerProfiles as never,
+      numberSequences as never,
+      { findByIdForTenant: jest.fn().mockResolvedValue({ email: 'c@example.com' }) } as never,
+      notifications as never,
+      { log: jest.fn() } as never,
+      new TaxCalculationService(new TaxRateConfigService()),
+      taxContext as never,
+      shipmentsRepository as never,
+      promotionRedemptions as never,
+      promotionApplications as never,
+    );
+    const updates = [{ redemptionId: 'red-1', remainingAmountNet: 0, status: 'exhausted' }];
+    const rollback = [{ redemptionId: 'red-1', previousRemainingAmountNet: 10, previousStatus: 'active' }];
+
+    beforeEach(() => {
+      calls.length = 0;
+      promotionRedemptions.redeemForArticleOrder.mockImplementation(async (_u: string, code: string) => {
+        calls.push(`redeem:${code}`);
+
+        if (code === 'GONE') {
+          throw new BadRequestException('Invalid or expired promotion code');
+        }
+
+        return {};
+      });
+      promotionRedemptions.cancelForArticleOrder.mockResolvedValue(undefined);
+      promotionApplications.calculateArticleOrderPromotions.mockImplementation(async () => {
+        calls.push('calculate');
+
+        return {
+          discountLines: [discountLine],
+          applications: [{ redemptionId: 'red-1', amountAppliedNet: 10, periodsConsumed: 0, description: 'x' }],
+          redemptionUpdates: updates,
+        };
+      });
+      promotionApplications.commitRedemptionUpdatesWithRollback.mockResolvedValue(rollback);
+      promotionApplications.rollbackRedemptionUpdates.mockResolvedValue(undefined);
+      promotionApplications.revertPromotionApplicationsForInvoice.mockResolvedValue(undefined);
+    });
+
+    it('redeems the codes before the instant confirmation and discounts the invoice', async () => {
+      const result = await withPromotions.placeWithPromotions('u1', dto, [
+        { code: 'SHOP', articleIds: ['a1'] },
+        { code: 'GONE', articleIds: ['a1'] },
+      ]);
+
+      expect(result.order.status).toBe(ArticleOrderStatus.CONFIRMED);
+      // Undiscounted net of the lines; the invoice carries the discount.
+      expect(result.order.totalNet).toBe(199);
+      expect(result.lostPromotionCodes).toEqual(['GONE']);
+      expect(calls).toEqual(['redeem:SHOP', 'redeem:GONE', 'calculate']);
+      expect(promotionRedemptions.redeemForArticleOrder).toHaveBeenCalledWith('u1', 'SHOP', 'o1', ['a1'], 'EUR');
+      expect(promotionApplications.calculateArticleOrderPromotions).toHaveBeenCalledWith({
+        articleOrderId: 'o1',
+        currency: 'EUR',
+        lines: [{ articleId: 'a1', lineNet: 199, taxCategory: 'standard' }],
+      });
+      expect(promotionApplications.commitRedemptionUpdatesWithRollback).toHaveBeenCalledWith(updates);
+      expect(invoiceService.createDraft).toHaveBeenCalledWith(
+        expect.objectContaining({
+          lineInputs: [expect.objectContaining({ inventoryArticleId: 'a1' }), discountLine],
+          promotionApplications: [expect.objectContaining({ redemptionId: 'red-1', amountAppliedNet: 10 })],
+        }),
+      );
+    });
+
+    it('place delegates without codes', async () => {
+      const order = await withPromotions.place('u1', dto);
+
+      expect(order.status).toBe(ArticleOrderStatus.CONFIRMED);
+      expect(promotionRedemptions.redeemForArticleOrder).not.toHaveBeenCalled();
+    });
+
+    it('redeems codes for backordered orders too (invoiced once the backorder is fulfilled)', async () => {
+      reservations.shortages.mockResolvedValue([
+        { articleId: 'a1', name: 'Router', requested: 2, available: 0, allowBackorders: true },
+      ]);
+
+      const result = await withPromotions.placeWithPromotions('u1', { ...dto, autoBackorder: true }, [
+        { code: 'SHOP', articleIds: ['a1'] },
+      ]);
+
+      expect(result.order.status).toBe(ArticleOrderStatus.BACKORDERED);
+      expect(result.lostPromotionCodes).toEqual([]);
+      expect(promotionApplications.calculateArticleOrderPromotions).not.toHaveBeenCalled();
+    });
+
+    it('gives the discount back when the draft cannot be created', async () => {
+      invoiceService.createDraft.mockRejectedValueOnce(new Error('draft failed'));
+
+      const result = await withPromotions.placeWithPromotions('u1', dto, [{ code: 'SHOP', articleIds: ['a1'] }]);
+
+      expect(result.order.status).toBe(ArticleOrderStatus.PENDING_CONFIRMATION);
+      expect(promotionApplications.rollbackRedemptionUpdates).toHaveBeenCalledWith(rollback);
+    });
+
+    it('gives the discount back when issuing fails and the draft is discarded', async () => {
+      invoiceIssuance.issueDraft.mockRejectedValueOnce(new Error('Billing issuer is not configured'));
+
+      await withPromotions.placeWithPromotions('u1', dto, [{ code: 'SHOP', articleIds: ['a1'] }]);
+
+      expect(promotionApplications.revertPromotionApplicationsForInvoice).toHaveBeenCalledWith('draft1');
+      expect(invoiceService.discardDraft).toHaveBeenCalledWith('draft1');
+    });
+
+    it('cancels the redemptions of cancelled and declined orders', async () => {
+      catalog.sellableArticles.mockResolvedValue(sellable({ ...article, orderHandling: OrderHandling.CONFIRMATION }));
+      await withPromotions.placeWithPromotions('u1', dto, [{ code: 'SHOP', articleIds: ['a1'] }]);
+      await withPromotions.cancel('o1', 'u1');
+
+      expect(promotionRedemptions.cancelForArticleOrder).toHaveBeenCalledWith('o1');
+
+      promotionRedemptions.cancelForArticleOrder.mockClear();
+      await withPromotions.placeWithPromotions('u1', dto, [{ code: 'SHOP', articleIds: ['a1'] }]);
+      await withPromotions.decline('o1', 'admin1');
+
+      expect(promotionRedemptions.cancelForArticleOrder).toHaveBeenCalledWith('o1');
+    });
+  });
 });

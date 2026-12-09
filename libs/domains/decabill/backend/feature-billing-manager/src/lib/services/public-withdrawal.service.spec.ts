@@ -22,7 +22,13 @@ describe('PublicWithdrawalService', () => {
     markCodeVerified: jest.fn(),
     markConfirmed: jest.fn(),
     registerFailedCodeAttempt: jest.fn(),
+    createArticleOrderRequest: jest.fn(),
+    findActivePendingByArticleOrderId: jest.fn(),
+    invalidateExpiredForArticleOrder: jest.fn(),
   };
+  const articleOrdersRepository = { findByNumber: jest.fn() };
+  const customerProfilesRepository = { findByUserId: jest.fn() };
+  const articleOrderWithdrawal = { withdraw: jest.fn() };
   const sha256 = (value: string) => createHash('sha256').update(value, 'utf8').digest('hex');
   const subscriptionService = {
     executeWithdrawal: jest.fn(),
@@ -51,6 +57,9 @@ describe('PublicWithdrawalService', () => {
       subscriptionService as never,
       billingIssuerConfig as never,
       billingEmailPublisher as never,
+      articleOrdersRepository as never,
+      customerProfilesRepository as never,
+      articleOrderWithdrawal as never,
     );
 
     subscriptionsRepository.findByNumberWithBillingProfile.mockResolvedValue({
@@ -316,5 +325,91 @@ describe('PublicWithdrawalService', () => {
     await expect(service.requestWithdrawal({ ...baseDto, receivedOn: '2024-03-01' })).rejects.toThrow(
       BadRequestException,
     );
+  });
+  describe('article orders', () => {
+    const orderDto = {
+      targetType: 'article_order' as const,
+      orderNumber: 'ord-2026-00001',
+      customerName: 'Jane Doe',
+      email: 'billing@example.com',
+      orderedOn: '2026-12-09',
+    };
+
+    beforeEach(() => {
+      articleOrdersRepository.findByNumber.mockResolvedValue({
+        id: 'order-1',
+        userId: 'user-1',
+        createdAt: new Date('2026-12-09T10:00:00Z'),
+      });
+      customerProfilesRepository.findByUserId.mockResolvedValue({
+        firstName: 'Jane',
+        lastName: 'Doe',
+        company: 'Acme GmbH',
+        email: 'billing@example.com',
+      });
+      publicWithdrawalRequestsRepository.createArticleOrderRequest.mockResolvedValue({ id: 'req-o' });
+    });
+
+    it('matches the order by number, name, e-mail and order date and e-mails a code', async () => {
+      const result = await service.requestWithdrawal(orderDto);
+
+      expect(articleOrdersRepository.findByNumber).toHaveBeenCalledWith('ORD-2026-00001');
+      expect(publicWithdrawalRequestsRepository.createArticleOrderRequest).toHaveBeenCalledWith(
+        'order-1',
+        expect.any(String),
+        expect.any(Date),
+      );
+      expect(billingEmailPublisher.publishWithdrawalConfirmation).toHaveBeenCalledWith(
+        'billing@example.com',
+        expect.any(String),
+        expect.any(Date),
+      );
+      expect(result).toEqual(expect.objectContaining({ requestId: 'req-o', resumeStep: 'code' }));
+      expect(subscriptionsRepository.findByNumberWithBillingProfile).not.toHaveBeenCalled();
+    });
+
+    it.each<[string, () => unknown, Record<string, string>]>([
+      ['an unknown number', () => articleOrdersRepository.findByNumber.mockResolvedValue(null), {}],
+      ['another name', () => undefined, { customerName: 'John Doe' }],
+      ['another order date', () => undefined, { orderedOn: '2026-12-08' }],
+    ])('answers one generic error for %s', async (_case, arrange, overrides) => {
+      arrange();
+
+      await expect(service.requestWithdrawal({ ...orderDto, ...overrides })).rejects.toThrow(
+        'We could not find an order matching the details provided.',
+      );
+      expect(publicWithdrawalRequestsRepository.createArticleOrderRequest).not.toHaveBeenCalled();
+    });
+
+    it('resumes a pending request (the code is needed again)', async () => {
+      publicWithdrawalRequestsRepository.findActivePendingByArticleOrderId.mockResolvedValue({ id: 'req-old' });
+
+      await expect(service.requestWithdrawal(orderDto)).resolves.toEqual(
+        expect.objectContaining({ requestId: 'req-old', resumed: true, resumeStep: 'code' }),
+      );
+    });
+
+    it('confirms with the order withdrawal and maps refusals to one message', async () => {
+      const token = 'token-1';
+      const request = {
+        id: 'req-o',
+        articleOrderId: 'order-1',
+        subscriptionId: null,
+        codeVerifiedAt: new Date(),
+        failedCodeAttempts: 0,
+        confirmationTokenHash: sha256(token),
+      };
+
+      publicWithdrawalRequestsRepository.findPendingById.mockResolvedValue(request);
+      await service.confirmWithdrawal({ requestId: 'req-o', confirmationToken: token, acknowledgeWithdrawal: true });
+      expect(articleOrderWithdrawal.withdraw).toHaveBeenCalledWith('order-1', { source: 'public' });
+      expect(subscriptionService.executeWithdrawal).not.toHaveBeenCalled();
+      expect(publicWithdrawalRequestsRepository.markConfirmed).toHaveBeenCalledWith('req-o', expect.any(Date));
+
+      articleOrderWithdrawal.withdraw.mockRejectedValue(new BadRequestException('Fulfilment has started'));
+      await expect(
+        service.confirmWithdrawal({ requestId: 'req-o', confirmationToken: token, acknowledgeWithdrawal: true }),
+      ).rejects.toThrow('Withdrawal is not possible for this order anymore');
+    });
   });
 });

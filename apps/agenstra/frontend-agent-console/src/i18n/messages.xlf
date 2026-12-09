@@ -9779,6 +9779,9 @@
       <trans-unit id="featureActionCenter-title" datatype="html">
         <source>To-dos</source>
         </trans-unit>
+      <trans-unit id="featureActionCenter-close" datatype="html">
+        <source>Close to-dos</source>
+        </trans-unit>
       <trans-unit id="featureActionCenter-tabOpen" datatype="html">
         <source>Open</source>
         </trans-unit>
@@ -12051,6 +12054,12 @@
       <trans-unit id="identityPatScope-orders-description" datatype="html">
         <source>Shop article orders; admin: confirm and decline</source>
         </trans-unit>
+      <trans-unit id="identityPatScope-cart-label" datatype="html">
+        <source>Shopping cart</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-cart-description" datatype="html">
+        <source>Own shopping cart; write: change it and check out</source>
+        </trans-unit>
       <trans-unit id="webhookEvent-article_order-backordered-label" datatype="html">
         <source>Article order backordered</source>
         </trans-unit>
@@ -12086,6 +12095,18 @@
         </trans-unit>
       <trans-unit id="webhookEvent-article_order-shipped-description" datatype="html">
         <source>Sent when every article of a shop order is in a dispatched shipment.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-withdrawn-label" datatype="html">
+        <source>Article order withdrawn</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-withdrawn-description" datatype="html">
+        <source>Sent when a customer withdraws a shop order before its fulfilment started.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-checkout-completed-label" datatype="html">
+        <source>Checkout completed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-checkout-completed-description" datatype="html">
+        <source>Sent when a customer orders the cart, with the article order and subscriptions placed.</source>
         </trans-unit>
       <trans-unit id="webhookEvent-subscription-confirmation_pending-label" datatype="html">
         <source>Subscription awaiting confirmation</source>

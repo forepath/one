@@ -1,5 +1,7 @@
 import type {
+  ArticleOrder,
   ArticleOrderStatus,
+  ArticleOrderWithdrawResponse,
   DeliveryAddressSnapshot,
   InventoryWithdrawalRequestKind,
   OrderHandling,
@@ -9,6 +11,7 @@ import type {
 import type { FpcBadgeTone } from '@forepath/shared/frontend/ui-components';
 
 import { getCountryDisplayName } from '../billing-country-options';
+import { formatBillingMoney } from '../billing-format';
 
 /** Labels and badge tones of the shop (article orders, plan articles, stock status, delivery addresses). */
 
@@ -28,6 +31,8 @@ export function getArticleOrderStatusLabel(status: ArticleOrderStatus | string |
       return $localize`:@@featureShop-orderStatusDeclined:Declined`;
     case 'cancelled':
       return $localize`:@@featureShop-orderStatusCancelled:Cancelled`;
+    case 'withdrawn':
+      return $localize`:@@featureShop-orderStatusWithdrawn:Withdrawn`;
     default:
       return status ?? '';
   }
@@ -46,6 +51,8 @@ export function getArticleOrderStatusBadgeTone(status: ArticleOrderStatus | stri
     case 'partially_rejected':
     case 'declined':
       return 'danger';
+    case 'withdrawn':
+    case 'cancelled':
     default:
       return 'neutral';
   }
@@ -70,6 +77,74 @@ export function isArticleOrderCancellable(
   invoiceId?: string | null,
 ): boolean {
   return (status === 'pending_confirmation' || status === 'backordered') && !invoiceId;
+}
+
+/**
+ * Statutory withdrawal is possible until fulfilment started (waiting for confirmation, backordered, or confirmed with
+ * nothing taken from stock yet); the server decides and sends it as `withdrawalEligibility`.
+ */
+export function isArticleOrderWithdrawable(
+  order: Pick<ArticleOrder, 'withdrawalEligibility'> | null | undefined,
+): boolean {
+  return order?.withdrawalEligibility?.canWithdraw === true;
+}
+
+/**
+ * What a withdrawal did, as sentences for the success alert (customer and administrator views): the voided invoice, or
+ * the credit note(s) of a paid invoice and the state of the automatic refund.
+ */
+export function formatArticleOrderWithdrawalResult(response: ArticleOrderWithdrawResponse): string {
+  const number = response.orderNumber;
+  const result = response.withdrawalResult;
+  const sentences = [$localize`:@@featureShop-withdrawResultWithdrawn:Order ${number}:number: was withdrawn.`];
+
+  if (result?.invoiceOutcome === 'voided') {
+    sentences.push($localize`:@@featureShop-withdrawResultVoided:The open invoice was voided.`);
+  }
+
+  if (result?.invoiceOutcome === 'credited') {
+    const creditNotes = (result.creditNoteNumbers ?? []).join(', ');
+    const amount =
+      result.refundGross !== undefined && result.refundGross !== null
+        ? formatBillingMoney(result.refundGross, response.currency)
+        : null;
+
+    if (amount && creditNotes) {
+      sentences.push(
+        $localize`:@@featureShop-withdrawResultCreditedAmountNumbers:The paid amount of ${amount}:amount: was credited (credit note ${creditNotes}:creditNotes:).`,
+      );
+    } else if (amount) {
+      sentences.push(
+        $localize`:@@featureShop-withdrawResultCreditedAmount:The paid amount of ${amount}:amount: was credited.`,
+      );
+    } else if (creditNotes) {
+      sentences.push(
+        $localize`:@@featureShop-withdrawResultCreditedNumbers:The paid amount was credited (credit note ${creditNotes}:creditNotes:).`,
+      );
+    } else {
+      sentences.push($localize`:@@featureShop-withdrawResultCredited:The paid amount was credited.`);
+    }
+  }
+
+  switch (result?.paymentRefundStatus) {
+    case 'pending':
+      sentences.push(
+        $localize`:@@featureShop-withdrawResultRefundPending:The refund to the original payment method is being processed.`,
+      );
+      break;
+    case 'succeeded':
+      sentences.push(
+        $localize`:@@featureShop-withdrawResultRefundSucceeded:The amount was refunded to the original payment method.`,
+      );
+      break;
+    case 'failed':
+      sentences.push(
+        $localize`:@@featureShop-withdrawResultRefundFailed:The automatic refund could not be completed: the credited amount stays on your customer account and is used for open invoices. Contact us to have it paid out instead.`,
+      );
+      break;
+  }
+
+  return sentences.join(' ');
 }
 
 export function getShopStockStatusLabel(status: ShopStockStatus | string | null | undefined): string {

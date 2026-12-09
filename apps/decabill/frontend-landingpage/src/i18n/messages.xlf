@@ -852,7 +852,7 @@
         <source> Stock that follows the paperwork </source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-backOfficeTile4Desc" datatype="html">
-        <source> Warehouses, barcode labels, a customer shop with reserved stock and backorders, shipments with tracking numbers, and lendings or withdrawals raised from offers, invoices, subscriptions, and orders </source>
+        <source> Warehouses, barcode labels, a customer shop with one cart for goods and plans, reserved stock and backorders, shipments with tracking numbers, and lendings or withdrawals raised from offers, invoices, subscriptions, and orders </source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-backOfficeTile5Title" datatype="html">
         <source> Supplier bills, same books </source>
@@ -912,7 +912,7 @@
         <source>Plans customers trust</source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-sellItem2" datatype="html">
-        <source> Publish offerings and checkout flows that match how you price without custom glue code </source>
+        <source> Publish plans and shop articles that customers collect in one cart and order in one checkout, with promotion codes for both </source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-sellTile3Title" datatype="html">
         <source>Self-service by default</source>

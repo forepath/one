@@ -1,32 +1,8 @@
-// The action center: a right-hand sidebar the full height below the top bar, wider than the navigation rail.
-// From xl it docks beside the content; below it overlays the content (the host's parent must be positioned),
-// never wider than the content area (`--action-center-inset-start` = width of the left rail) and never over the top
-// bar (it lives below it).
+// The action center: the shared right-hand sidebar (`fpc-side-panel`: width, full height, overlay below xl). The
+// host only passes the consoles' rail width on (`--action-center-inset-start`) and leaves the layout to the panel.
 :host {
-  --action-center-width: 24rem;
-  position: relative;
-  // Above content, below the top bar and its menus (same layer as the left rail).
-  z-index: var(--fpc-z-chrome, 1030);
-  display: flex;
-  flex: 0 0 auto;
-  flex-direction: column;
-  width: var(--action-center-width);
-  max-width: 100%;
-  height: 100%;
-  min-height: 0;
-  overflow: hidden;
-  background-color: var(--bs-tertiary-bg);
-  border-inline-start: var(--bs-border-width) solid var(--bs-border-color);
-}
-
-@media (max-width: 1199.98px) {
-  :host {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-end: 0;
-    width: min(var(--action-center-width), calc(100% - var(--action-center-inset-start, 0px)));
-    box-shadow: -0.5rem 0 1.5rem rgb(0 0 0 / 0.18);
-  }
+  display: contents;
+  --fpc-side-panel-inset-start: var(--action-center-inset-start, 0px);
 }
 
 .action-center__header {

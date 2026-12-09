@@ -24,6 +24,11 @@ export class ArticleOrdersRepository {
   ) {}
 
   /** `userId` restricts to the customer's own orders (others are "not found"). */
+  /** Order of the request tenant by its number (public withdrawal form), or null. */
+  async findByNumber(orderNumber: string): Promise<ArticleOrderEntity | null> {
+    return await this.repository.findOne({ where: { orderNumber, tenantId: getRequiredTenantId() } });
+  }
+
   async findByIdOrThrow(id: string, userId?: string): Promise<ArticleOrderEntity> {
     const row = await this.repository.findOne({
       where: { id, tenantId: getRequiredTenantId(), ...(userId ? { userId } : {}) },

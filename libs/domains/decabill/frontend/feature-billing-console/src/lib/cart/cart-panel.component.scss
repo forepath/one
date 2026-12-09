@@ -1,0 +1,131 @@
+// The cart: the shared right-hand sidebar (`fpc-side-panel`), laid out like the to-dos next to it. The host only
+// passes the rail width on; rows run edge to edge and are separated by their bottom border only.
+:host {
+  display: contents;
+}
+
+.cart-panel__header {
+  flex: 0 0 auto;
+  // Top line like the content area's top border next to it: the bottom edge then lines up with the page headers.
+  border-top: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+.cart-panel__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+// Empty and loading states keep the breathing room the rows do not need.
+.cart-panel__body > fpc-empty-state {
+  padding: 1rem;
+}
+
+.cart-panel__lines {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cart-panel__line {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+.cart-panel__line-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.cart-panel__plan-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  background-color: var(--bs-body-bg);
+  color: var(--bs-secondary-color);
+}
+
+.cart-panel__line-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cart-panel__line-title {
+  font-size: 0.875rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.cart-panel__line-meta {
+  margin-top: 0.125rem;
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color);
+}
+
+.cart-panel__line-actions {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 0.125rem;
+}
+
+.cart-panel__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.cart-panel__issue {
+  overflow-wrap: anywhere;
+}
+
+.cart-panel__quantity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.cart-panel__quantity-input {
+  display: block;
+  flex: 0 0 7rem;
+}
+
+.cart-panel__prices > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.cart-panel__prices dt {
+  font-weight: 400;
+  color: var(--bs-secondary-color);
+}
+
+.cart-panel__prices dd {
+  margin: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+// Totals and the checkout button stay visible at the bottom.
+.cart-panel__footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-top: var(--bs-border-width) solid var(--bs-border-color);
+  background-color: var(--bs-tertiary-bg);
+}

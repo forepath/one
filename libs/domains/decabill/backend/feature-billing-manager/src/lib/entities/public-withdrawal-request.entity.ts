@@ -11,8 +11,12 @@ export class PublicWithdrawalRequestEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'id' })
   id!: string;
 
-  @Column({ type: 'uuid', name: 'subscription_id' })
-  subscriptionId!: string;
+  /** What is withdrawn: a subscription OR an article order (exactly one is set). */
+  @Column({ type: 'uuid', nullable: true, name: 'subscription_id' })
+  subscriptionId?: string | null;
+
+  @Column({ type: 'uuid', nullable: true, name: 'article_order_id' })
+  articleOrderId?: string | null;
 
   @ManyToOne(() => SubscriptionEntity, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'subscription_id' })

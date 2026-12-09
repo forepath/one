@@ -84,6 +84,13 @@ import { BillingOperationsActionSource } from './action-center/billing-operation
 import { BillingPartnersActionSource } from './action-center/billing-partners.action-source';
 import { BillingSetupActionSource } from './action-center/billing-setup.action-source';
 import { BillingVehiclesActionSource } from './action-center/billing-vehicles.action-source';
+import { CartController } from './cart/controllers/cart.controller';
+import { CART_ENTITIES } from './cart/entities';
+import { CartsRepository } from './cart/repositories/carts.repository';
+import { CartPricingService } from './cart/services/cart-pricing.service';
+import { CartRealtimeService } from './cart/services/cart-realtime.service';
+import { CartService } from './cart/services/cart.service';
+import { CheckoutService } from './cart/services/checkout.service';
 import { PAYMENT_PROCESSOR_INIT } from './constants/payment-processor-init.token';
 import { POSTAL_PROVIDER_INIT } from './constants/postal-provider-init.token';
 import { AgenstraControllerContributorModule } from './contributors/agenstra-controller/agenstra-controller.contributor.module';
@@ -480,6 +487,7 @@ import { OpenPositionInvoiceJobHandler } from './services/open-position-invoice.
 import { OssThresholdService } from './services/oss-threshold.service';
 import { PaymentOrchestrationService } from './services/payment-orchestration.service';
 import { PlanBaseCurrencyService } from './services/plan-base-currency.service';
+import { PlanPricingPreviewService } from './services/plan-pricing-preview.service';
 import { PriceRecalcJobHandler } from './services/price-recalc.job-handler';
 import { PricingService } from './services/pricing.service';
 import { PromotionAdminService } from './services/promotion-admin.service';
@@ -545,6 +553,7 @@ import {
 import { SHOP_ENTITIES } from './shop/entities';
 import { ArticleOrdersRepository } from './shop/repositories/article-orders.repository';
 import { CustomerDeliveryAddressesRepository } from './shop/repositories/customer-delivery-addresses.repository';
+import { ArticleOrderWithdrawalService } from './shop/services/article-order-withdrawal.service';
 import { ArticleOrdersService } from './shop/services/article-orders.service';
 import { DeliveryAddressesService } from './shop/services/delivery-addresses.service';
 import { InventoryReservationService } from './shop/services/inventory-reservation.service';
@@ -714,6 +723,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       CostCenterAllocationRunEntity,
       ...VEHICLE_ENTITIES,
       ...SHOP_ENTITIES,
+      ...CART_ENTITIES,
       CatalogPriceEntity,
       SupplierInvoiceLineItemEntity,
       SupplierNumberSequenceEntity,
@@ -773,6 +783,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     ShopCatalogController,
     ArticleOrdersController,
     AdminArticleOrdersController,
+    CartController,
     ShipmentsController,
     AdminShipmentsController,
     AdminBackordersController,
@@ -1149,6 +1160,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     ProviderCatalogDispatchService,
     SubscriptionItemServerService,
     PricingService,
+    PlanPricingPreviewService,
     ProviderPricingService,
     SubscriptionService,
     SubscriptionConfigChangeService,
@@ -1192,10 +1204,16 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     DeliveryAddressesService,
     ShopCatalogService,
     ArticleOrdersService,
+    ArticleOrderWithdrawalService,
     ShipmentsService,
     AdminBackordersService,
     SubscriptionShopService,
     SubscriptionConfirmationService,
+    CartsRepository,
+    CartPricingService,
+    CartRealtimeService,
+    CartService,
+    CheckoutService,
     PlanBaseCurrencyService,
     InventoryGateway,
     SubscriptionOrderPreparationService,

@@ -1111,8 +1111,8 @@
         <target state="translated"> Lager, das den Belegen folgt </target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-backOfficeTile4Desc" datatype="html">
-        <source> Warehouses, barcode labels, a customer shop with reserved stock and backorders, shipments with tracking numbers, and lendings or withdrawals raised from offers, invoices, subscriptions, and orders </source>
-        <target state="translated"> Lagerorte, Barcode-Etiketten, ein Kundenshop mit reserviertem Bestand und Nachbestellungen, Sendungen mit Sendungsnummern sowie Ausleihen und Entnahmen aus Angeboten, Rechnungen, Abonnements und Bestellungen </target>
+        <source> Warehouses, barcode labels, a customer shop with one cart for goods and plans, reserved stock and backorders, shipments with tracking numbers, and lendings or withdrawals raised from offers, invoices, subscriptions, and orders </source>
+        <target state="translated"> Lagerorte, Barcode-Etiketten, ein Kundenshop mit einem Warenkorb für Waren und Tarife, reserviertem Bestand und Nachbestellungen, Sendungen mit Sendungsnummern sowie Ausleihen und Entnahmen aus Angeboten, Rechnungen, Abonnements und Bestellungen </target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-backOfficeTile5Title" datatype="html">
         <source> Supplier bills, same books </source>
@@ -1191,8 +1191,8 @@
         <target state="translated">Tarife, denen Kunden vertrauen</target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-sellItem2" datatype="html">
-        <source> Publish offerings and checkout flows that match how you price without custom glue code </source>
-        <target>Angebote und Checkout-Flows veröffentlichen, die zu Ihrer Preislogik passen, ohne individuelle Klebelösungen</target>
+        <source> Publish plans and shop articles that customers collect in one cart and order in one checkout, with promotion codes for both </source>
+        <target>Tarife und Shop-Artikel veröffentlichen, die Kunden in einem Warenkorb sammeln und in einem Checkout bestellen, mit Aktionscodes für beides</target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-sellTile3Title" datatype="html">
         <source>Self-service by default</source>

@@ -1,5 +1,3 @@
-@use '../shared/order-wizard';
-
 .article-order__card {
   cursor: pointer;
   transition: border-color 0.15s ease-in-out;
@@ -24,26 +22,8 @@
   gap: 0.25rem;
 }
 
-.article-order__cart-cover {
-  width: 4rem;
-  flex-shrink: 0;
-}
-
-.article-order__quantity {
-  max-width: 9rem;
-}
-
 // Detail step: label and input share one row.
 .article-order__quantity-input {
   display: block;
   flex: 0 0 9rem;
-}
-
-// Cart lines: fixed-width columns so quantity, total and remove line up across lines.
-.article-order__cart-info {
-  min-width: 12rem;
-}
-
-.article-order__cart-total {
-  min-width: 9rem;
 }

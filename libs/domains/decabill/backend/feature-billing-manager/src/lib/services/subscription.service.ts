@@ -61,6 +61,7 @@ import { ProviderRegistryService } from './provider-registry.service';
 import { ProviderServerTypesService } from './provider-server-types.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
 import { SshExecutorService } from './ssh-executor.service';
+import { SubscriptionBackorderedException } from './subscription-backordered.exception';
 import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
 import { SubscriptionPeriodChargeService } from './subscription-period-charge.service';
 import { TaxCalculationService } from './tax-calculation.service';
@@ -200,7 +201,7 @@ export class SubscriptionService {
           throw new ConflictException(reason);
         }
 
-        await this.backorderService.create({
+        const backorder = await this.backorderService.create({
           userId,
           serviceTypeId: plan.serviceTypeId!,
           planId: plan.id,
@@ -213,7 +214,7 @@ export class SubscriptionService {
           deliveryAddress,
         });
 
-        throw new BadRequestException(reason);
+        throw new SubscriptionBackorderedException(reason, backorder.id);
       }
 
       return this.createSubscriptionFromPrepared(userId, prepared, { ...orderOptions, deliveryAddress });
@@ -257,8 +258,10 @@ export class SubscriptionService {
     }
 
     if (prepared.availability && !prepared.availability.isAvailable) {
+      const reason = prepared.availability.reason || 'Configuration not available';
+
       if (autoBackorder) {
-        await this.backorderService.create({
+        const backorder = await this.backorderService.create({
           userId,
           serviceTypeId: prepared.plan.serviceTypeId!,
           planId: prepared.plan.id,
@@ -270,9 +273,11 @@ export class SubscriptionService {
           preferredAlternatives: prepared.availability.alternatives ?? {},
           deliveryAddress: options?.deliveryAddress ?? null,
         });
+
+        throw new SubscriptionBackorderedException(reason, backorder.id);
       }
 
-      throw new BadRequestException(prepared.availability.reason || 'Configuration not available');
+      throw new BadRequestException(reason);
     }
 
     const plan = prepared.plan;

@@ -10,14 +10,17 @@ import {
   ListArticleOrdersQueryDto,
   ListShopArticlesQueryDto,
   PreviewArticleOrderDto,
+  WithdrawArticleOrderDto,
   type ArticleOrderPreviewDto,
   type ArticleOrderResponseDto,
   type ArticleOrdersPageDto,
   type ArticleOrdersSummaryDto,
+  type ArticleOrderWithdrawResponseDto,
   type ShopArticleResponseDto,
   type ShopArticlesPageDto,
   type ShopPlanArticlesResponseDto,
 } from '../dto/shop.dto';
+import { ArticleOrderWithdrawalService } from '../services/article-order-withdrawal.service';
 import { ArticleOrdersService } from '../services/article-orders.service';
 import { ShopCatalogService } from '../services/shop-catalog.service';
 
@@ -80,6 +83,7 @@ export class ArticleOrdersController {
   constructor(
     private readonly orders: ArticleOrdersService,
     private readonly dunningOrderGate: DunningOrderGateService,
+    private readonly withdrawal: ArticleOrderWithdrawalService,
   ) {}
 
   @RequireScopes('orders:write')
@@ -122,13 +126,31 @@ export class ArticleOrdersController {
   async cancel(@Param('id', UUID) id: string, @Req() req?: RequestWithUser): Promise<ArticleOrderResponseDto> {
     return await this.orders.cancel(id, requireUserId(req));
   }
+
+  /**
+   * Statutory withdrawal before fulfilment started (no article taken from stock): unpaid invoice voided, paid one
+   * credited and refunded. A contract right: not blocked by dunning.
+   */
+  @RequireScopes('orders:write')
+  @Post(':id/withdraw')
+  async withdraw(
+    @Param('id', UUID) id: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<ArticleOrderWithdrawResponseDto> {
+    const userId = requireUserId(req);
+
+    return await this.withdrawal.withdraw(id, { source: 'customer', customerUserId: userId });
+  }
 }
 
 /** All article orders of the tenant (administrators and managers). */
 @Controller('admin/billing/article-orders')
 @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)
 export class AdminArticleOrdersController {
-  constructor(private readonly orders: ArticleOrdersService) {}
+  constructor(
+    private readonly orders: ArticleOrdersService,
+    private readonly withdrawal: ArticleOrderWithdrawalService,
+  ) {}
 
   @RequireScopes('orders:admin')
   @Get()
@@ -186,6 +208,17 @@ export class AdminArticleOrdersController {
     @Req() req?: RequestWithUser,
   ): Promise<ArticleOrderResponseDto> {
     return await this.orders.decline(id, adminId(req), dto.note);
+  }
+
+  /** Statutory withdrawal on the customer's behalf (e.g. received by letter), before fulfilment started. */
+  @RequireScopes('orders:admin')
+  @Post(':id/withdraw')
+  async withdraw(
+    @Param('id', UUID) id: string,
+    @Body() dto: WithdrawArticleOrderDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<ArticleOrderWithdrawResponseDto> {
+    return await this.withdrawal.withdraw(id, { source: 'admin', adminUserId: adminId(req), note: dto.note });
   }
 }
 

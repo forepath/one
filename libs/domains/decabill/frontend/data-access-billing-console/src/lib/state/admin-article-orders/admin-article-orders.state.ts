@@ -9,6 +9,7 @@ import type {
   ArticleOrdersListParams,
   ArticleOrdersPage,
   ArticleOrdersSummary,
+  ArticleOrderWithdrawResponse,
 } from '../../types/shop.types';
 import { normalizeInventoryError } from '../inventory/inventory.effects';
 
@@ -41,6 +42,20 @@ export const decideAdminArticleOrderSuccess = createAction(
 );
 export const decideAdminArticleOrderFailure = createAction(
   '[Admin Article Orders] Decide Failure',
+  props<{ error: string }>(),
+);
+
+/** Statutory withdrawal on behalf of the customer (shares the `deciding` flag and error with the decisions). */
+export const withdrawAdminArticleOrder = createAction(
+  '[Admin Article Orders] Withdraw',
+  props<{ id: string; note?: string | null }>(),
+);
+export const withdrawAdminArticleOrderSuccess = createAction(
+  '[Admin Article Orders] Withdraw Success',
+  props<{ response: ArticleOrderWithdrawResponse }>(),
+);
+export const withdrawAdminArticleOrderFailure = createAction(
+  '[Admin Article Orders] Withdraw Failure',
   props<{ error: string }>(),
 );
 
@@ -82,6 +97,13 @@ export const adminArticleOrdersReducer = createReducer(
     items: state.items.map((item) => (item.id === order.id ? order : item)),
   })),
   on(decideAdminArticleOrderFailure, (state, { error }) => ({ ...state, deciding: false, error })),
+  on(withdrawAdminArticleOrder, (state) => ({ ...state, deciding: true, error: null })),
+  on(withdrawAdminArticleOrderSuccess, (state, { response }) => ({
+    ...state,
+    deciding: false,
+    items: state.items.map((item) => (item.id === response.id ? response : item)),
+  })),
+  on(withdrawAdminArticleOrderFailure, (state, { error }) => ({ ...state, deciding: false, error })),
 );
 
 // ---- Selectors ----
@@ -116,7 +138,7 @@ export const loadAdminArticleOrders$ = createEffect(
 export const loadAdminArticleOrdersSummary$ = createEffect(
   (actions$ = inject(Actions), service = inject(AdminArticleOrdersService)) =>
     actions$.pipe(
-      ofType(loadAdminArticleOrdersSummary, decideAdminArticleOrderSuccess),
+      ofType(loadAdminArticleOrdersSummary, decideAdminArticleOrderSuccess, withdrawAdminArticleOrderSuccess),
       switchMap(() =>
         service.summary().pipe(
           map((summary) => loadAdminArticleOrdersSummarySuccess({ summary })),
@@ -146,10 +168,25 @@ export const decideAdminArticleOrder$ = createEffect(
   { functional: true },
 );
 
+export const withdrawAdminArticleOrder$ = createEffect(
+  (actions$ = inject(Actions), service = inject(AdminArticleOrdersService)) =>
+    actions$.pipe(
+      ofType(withdrawAdminArticleOrder),
+      exhaustMap(({ id, note }) =>
+        service.withdraw(id, note).pipe(
+          map((response) => withdrawAdminArticleOrderSuccess({ response })),
+          catchError((error) => of(withdrawAdminArticleOrderFailure({ error: normalizeInventoryError(error) }))),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+
 export const ADMIN_ARTICLE_ORDERS_EFFECTS = {
   loadAdminArticleOrders$,
   loadAdminArticleOrdersSummary$,
   decideAdminArticleOrder$,
+  withdrawAdminArticleOrder$,
 };
 
 // ---- Facade ----
@@ -169,6 +206,11 @@ export class AdminArticleOrdersFacade {
   readonly summary$ = this.store.select(selectAdminArticleOrdersSummary);
   /** Emits when a decision finished (success or failure). */
   readonly decided$ = this.actions$.pipe(ofType(decideAdminArticleOrderSuccess, decideAdminArticleOrderFailure));
+  /** Emits the response of every successful withdrawal (order and what happened to its invoice). */
+  readonly withdrawn$ = this.actions$.pipe(
+    ofType(withdrawAdminArticleOrderSuccess),
+    map(({ response }) => response),
+  );
 
   load(params?: ArticleOrdersListParams): void {
     this.store.dispatch(loadAdminArticleOrders({ params }));
@@ -188,5 +230,10 @@ export class AdminArticleOrdersFacade {
 
   decline(id: string, note?: string | null): void {
     this.store.dispatch(decideAdminArticleOrder({ id, decision: 'decline', note }));
+  }
+
+  /** Statutory withdrawal on behalf of the customer (until fulfilment started). */
+  withdraw(id: string, note?: string | null): void {
+    this.store.dispatch(withdrawAdminArticleOrder({ id, note }));
   }
 }

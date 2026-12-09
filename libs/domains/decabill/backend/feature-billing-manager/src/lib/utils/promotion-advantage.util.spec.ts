@@ -1,5 +1,6 @@
 import {
   PromotionAdvantageType,
+  PromotionProductScope,
   type FixedAmountAdvantageConfig,
   type FreeBillingPeriodsAdvantageConfig,
   type FreeDaysAdvantageConfig,
@@ -11,9 +12,13 @@ import {
   buildAdvantageSummary,
   calculatePromotionOverlapDiscount,
   computeBenefitWindow,
+  estimateArticleDiscounts,
+  estimatePlanFirstPeriodDiscount,
+  isArticleEligible,
   isPlanEligible,
   normalizePromotionCode,
   PROMOTION_VALIDATION_REDEEM_MAX_DRIFT_MS,
+  resolvePlanScope,
   resolveValidatedBenefitStart,
   roundMoney,
   validateAdvantageConfig,
@@ -250,5 +255,221 @@ describe('fixed amounts in other currencies', () => {
     expect(
       buildActivePromotionDisplay({ ...(redemption as object), currency: undefined } as never).advantageLabel,
     ).toBe('10.00 EUR credit');
+  });
+});
+
+describe('product scopes', () => {
+  it('honours the plan scope', () => {
+    expect(isPlanEligible({ planScope: PromotionProductScope.ALL, applicablePlanIds: ['p2'] } as never, 'p1')).toBe(
+      true,
+    );
+    expect(isPlanEligible({ planScope: PromotionProductScope.NONE, applicablePlanIds: null } as never, 'p1')).toBe(
+      false,
+    );
+    expect(
+      isPlanEligible({ planScope: PromotionProductScope.SELECTED, applicablePlanIds: ['p1'] } as never, 'p1'),
+    ).toBe(true);
+    expect(isPlanEligible({ planScope: PromotionProductScope.SELECTED, applicablePlanIds: [] } as never, 'p1')).toBe(
+      false,
+    );
+  });
+
+  it('infers the plan scope of rows without one', () => {
+    expect(resolvePlanScope({ applicablePlanIds: null } as never)).toBe(PromotionProductScope.ALL);
+    expect(resolvePlanScope({ applicablePlanIds: ['p1'] } as never)).toBe(PromotionProductScope.SELECTED);
+    expect(resolvePlanScope({ planScope: PromotionProductScope.NONE } as never)).toBe(PromotionProductScope.NONE);
+  });
+
+  it('applies to articles only with an article scope and an article advantage type', () => {
+    const base = { advantageType: PromotionAdvantageType.PERCENTAGE, applicableArticleIds: ['a1'] };
+
+    expect(isArticleEligible({ ...base, articleScope: PromotionProductScope.ALL } as never, 'a2')).toBe(true);
+    expect(isArticleEligible({ ...base, articleScope: PromotionProductScope.SELECTED } as never, 'a1')).toBe(true);
+    expect(isArticleEligible({ ...base, articleScope: PromotionProductScope.SELECTED } as never, 'a2')).toBe(false);
+    expect(isArticleEligible({ ...base, articleScope: PromotionProductScope.NONE } as never, 'a1')).toBe(false);
+    expect(isArticleEligible({ ...base } as never, 'a1')).toBe(false);
+    expect(
+      isArticleEligible(
+        { ...base, advantageType: PromotionAdvantageType.FREE_DAYS, articleScope: PromotionProductScope.ALL } as never,
+        'a1',
+      ),
+    ).toBe(false);
+  });
+});
+
+describe('percentage advantage', () => {
+  const percentage = (config: Record<string, unknown>) =>
+    ({ advantageType: PromotionAdvantageType.PERCENTAGE, advantageConfig: config }) as never;
+
+  it('summarizes and structures percent and periods', () => {
+    expect(buildAdvantageSummary(percentage({ percent: 15 }))).toBe('15% off');
+    expect(buildAdvantageSummary(percentage({ percent: 12.5, billingPeriods: 3 }))).toBe(
+      '12.5% off for 3 billing periods',
+    );
+    expect(buildAdvantageSummary(percentage({ percent: 10, billingPeriods: 1 }))).toBe('10% off for 1 billing period');
+    expect(buildAdvantageAmounts(percentage({ percent: 15 }))).toEqual({ percent: 15 });
+    expect(buildAdvantageAmounts(percentage({ percent: 15, billingPeriods: 2 }))).toEqual({ percent: 15, periods: 2 });
+  });
+
+  it('counts billing periods only when limited', () => {
+    const now = new Date('2026-01-01T00:00:00.000Z');
+
+    expect(computeBenefitWindow(percentage({ percent: 15 }), now)).toEqual({ benefitStartsAt: now });
+    expect(computeBenefitWindow(percentage({ percent: 15, billingPeriods: 3 }), now)).toEqual({
+      benefitStartsAt: now,
+      remainingBillingPeriods: 3,
+    });
+  });
+
+  it('validates and coerces the config from form strings', () => {
+    const config = { percent: '20', billingPeriods: '', maxDiscountNet: '50' } as never;
+
+    validateAdvantageConfig(PromotionAdvantageType.PERCENTAGE, config);
+
+    expect(config).toEqual({ percent: 20, billingPeriods: null, maxDiscountNet: 50 });
+
+    const limited = { percent: 5, billingPeriods: '6' } as never;
+
+    validateAdvantageConfig(PromotionAdvantageType.PERCENTAGE, limited);
+
+    expect(limited).toEqual({ percent: 5, billingPeriods: 6, maxDiscountNet: null });
+  });
+
+  it('rejects invalid percentage configs', () => {
+    for (const config of [
+      { percent: 0 },
+      { percent: 101 },
+      { percent: 'x' },
+      { percent: 10, billingPeriods: 1.5 },
+      { percent: 10, billingPeriods: 0 },
+      { percent: 10, maxDiscountNet: -1 },
+    ]) {
+      expect(() => validateAdvantageConfig(PromotionAdvantageType.PERCENTAGE, config as never)).toThrow();
+    }
+  });
+});
+
+describe('estimateArticleDiscounts', () => {
+  const lines = [
+    { key: 'a', net: 30 },
+    { key: 'b', net: 70 },
+  ];
+
+  it('splits one fixed amount proportionally across the lines', () => {
+    const result = estimateArticleDiscounts(
+      { advantageType: PromotionAdvantageType.FIXED_AMOUNT_NET, advantageConfig: { amountNet: 10 } } as never,
+      lines,
+    );
+
+    expect(result.get('a')).toBe(3);
+    expect(result.get('b')).toBe(7);
+  });
+
+  it('caps a fixed amount at the lines and uses the currency amount', () => {
+    const result = estimateArticleDiscounts(
+      { advantageType: PromotionAdvantageType.FIXED_AMOUNT_NET, advantageConfig: { amountNet: 10 } } as never,
+      lines,
+      { fixedAmountNet: 500 },
+    );
+
+    expect(result.get('a')).toBe(30);
+    expect(result.get('b')).toBe(70);
+  });
+
+  it('rounds to cents and keeps the total', () => {
+    const result = estimateArticleDiscounts(
+      { advantageType: PromotionAdvantageType.FIXED_AMOUNT_NET, advantageConfig: { amountNet: 10 } } as never,
+      [
+        { key: 'a', net: 1 },
+        { key: 'b', net: 1 },
+        { key: 'c', net: 1 },
+      ],
+    );
+    const values = [...result.values()];
+
+    expect(Math.round(values.reduce((sum, value) => sum + value, 0) * 100) / 100).toBe(3);
+
+    const third = estimateArticleDiscounts(
+      { advantageType: PromotionAdvantageType.FIXED_AMOUNT_NET, advantageConfig: { amountNet: 1 } } as never,
+      [
+        { key: 'a', net: 10 },
+        { key: 'b', net: 10 },
+        { key: 'c', net: 10 },
+      ],
+    );
+
+    expect([...third.values()].sort()).toEqual([0.33, 0.33, 0.34]);
+  });
+
+  it('takes the percent of each line and caps the total proportionally', () => {
+    const promotion = {
+      advantageType: PromotionAdvantageType.PERCENTAGE,
+      advantageConfig: { percent: 10 },
+    } as never;
+
+    expect([...estimateArticleDiscounts(promotion, lines).entries()]).toEqual([
+      ['a', 3],
+      ['b', 7],
+    ]);
+    expect([...estimateArticleDiscounts(promotion, lines, { maxDiscountNet: 5 }).entries()]).toEqual([
+      ['a', 1.5],
+      ['b', 3.5],
+    ]);
+  });
+
+  it('gives nothing for plan-only types and zero lines', () => {
+    const result = estimateArticleDiscounts(
+      { advantageType: PromotionAdvantageType.FREE_DAYS, advantageConfig: { days: 3 } } as never,
+      lines,
+    );
+
+    expect([...result.values()]).toEqual([0, 0]);
+    expect(
+      estimateArticleDiscounts(
+        { advantageType: PromotionAdvantageType.PERCENTAGE, advantageConfig: { percent: 10 } } as never,
+        [{ key: 'z', net: 0 }],
+      ).get('z'),
+    ).toBe(0);
+  });
+});
+
+describe('estimatePlanFirstPeriodDiscount', () => {
+  it('estimates each advantage type on the first period', () => {
+    expect(
+      estimatePlanFirstPeriodDiscount(
+        { advantageType: PromotionAdvantageType.FIXED_AMOUNT_NET, advantageConfig: { amountNet: 50 } } as never,
+        { periodNet: 20 },
+      ),
+    ).toBe(20);
+    expect(
+      estimatePlanFirstPeriodDiscount(
+        { advantageType: PromotionAdvantageType.FIXED_AMOUNT_NET, advantageConfig: { amountNet: 50 } } as never,
+        { periodNet: 100, fixedAmountNet: 40 },
+      ),
+    ).toBe(40);
+    expect(
+      estimatePlanFirstPeriodDiscount(
+        { advantageType: PromotionAdvantageType.PERCENTAGE, advantageConfig: { percent: 25 } } as never,
+        { periodNet: 80, maxDiscountNet: 15 },
+      ),
+    ).toBe(15);
+    expect(
+      estimatePlanFirstPeriodDiscount(
+        { advantageType: PromotionAdvantageType.FREE_BILLING_PERIODS, advantageConfig: { periods: 1 } } as never,
+        { periodNet: 80 },
+      ),
+    ).toBe(80);
+    expect(
+      estimatePlanFirstPeriodDiscount(
+        { advantageType: PromotionAdvantageType.FREE_DAYS, advantageConfig: { days: 15 } } as never,
+        { periodNet: 60 },
+      ),
+    ).toBe(30);
+    expect(
+      estimatePlanFirstPeriodDiscount(
+        { advantageType: PromotionAdvantageType.FREE_DAYS, advantageConfig: { days: 90 } } as never,
+        { periodNet: 60, periodDays: 30 },
+      ),
+    ).toBe(60);
   });
 });

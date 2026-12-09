@@ -19,6 +19,8 @@ import {
   getPromotionAdvantageText,
   getPromotionFreeDaysLabel,
   getPromotionFreePeriodsLabel,
+  getPromotionPercentLabel,
+  getPromotionRedemptionTargetLabel,
 } from './billing-status-labels';
 import { nextBillingDate, NextBillingDayPipe } from './pipes/next-billing-day.pipe';
 
@@ -87,6 +89,21 @@ describe('interval and plural labels (DB-04 / DB-08 b / DB-27)', () => {
         advantageSummary: '5.00 EUR credit',
       }),
     ).toBe('€5.00 credit');
+    expect(getPromotionAdvantageText({ advantageType: 'percentage', percent: 15, advantageSummary: 'x' })).toBe(
+      '15% off',
+    );
+    expect(getPromotionAdvantageText({ advantageType: 'percentage', percent: 12.5, periods: 3 })).toBe(
+      '12.5% off for 3 billing periods',
+    );
+    expect(getPromotionPercentLabel(10, 1)).toBe('10% off for 1 billing period');
+  });
+
+  it('labels article order redemptions with the order number', () => {
+    expect(getPromotionRedemptionTargetLabel({ articleOrderId: 'o1', articleOrderNumber: 'ORD-2026-00001' })).toBe(
+      'Order ORD-2026-00001',
+    );
+    expect(getPromotionRedemptionTargetLabel({ subscriptionNumber: 'SUB-1' })).toBe('SUB-1');
+    expect(getPromotionRedemptionTargetLabel({ articleOrderId: 'o1' })).toBe('N/A');
   });
 
   it('formats project rates and amounts with the one money format (DB-03)', () => {

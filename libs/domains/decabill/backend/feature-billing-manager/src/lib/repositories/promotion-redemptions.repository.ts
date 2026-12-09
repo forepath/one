@@ -20,7 +20,7 @@ export class PromotionRedemptionsRepository {
   async findById(id: string): Promise<PromotionRedemptionEntity | null> {
     return await this.repository.findOne({
       where: { id },
-      relations: { promotion: true, subscription: true },
+      relations: { promotion: true, subscription: true, articleOrder: true },
     });
   }
 
@@ -80,6 +80,28 @@ export class PromotionRedemptionsRepository {
     });
   }
 
+  /** Active redemptions of an article order (applied once, on the order's invoice). */
+  async findActiveByArticleOrder(articleOrderId: string): Promise<PromotionRedemptionEntity[]> {
+    return await this.repository.find({
+      where: { articleOrderId, status: PromotionRedemptionStatus.ACTIVE },
+      relations: { promotion: true },
+      order: { redeemedAt: 'ASC' },
+    });
+  }
+
+  /** Cancels every not yet cancelled redemption of an article order (declined or cancelled order). */
+  async cancelForArticleOrder(articleOrderId: string, manager?: EntityManager): Promise<number> {
+    const result = await this.resolveRepository(manager)
+      .createQueryBuilder()
+      .update(PromotionRedemptionEntity)
+      .set({ status: PromotionRedemptionStatus.CANCELLED })
+      .where('article_order_id = :articleOrderId', { articleOrderId })
+      .andWhere('status != :cancelled', { cancelled: PromotionRedemptionStatus.CANCELLED })
+      .execute();
+
+    return result.affected ?? 0;
+  }
+
   async findActiveByUser(
     userId: string,
     limit = 10,
@@ -91,6 +113,7 @@ export class PromotionRedemptionsRepository {
       .innerJoinAndSelect('redemption.promotion', 'promotion')
       .innerJoin('users', 'user', 'user.id = redemption.user_id')
       .leftJoinAndSelect('redemption.subscription', 'subscription')
+      .leftJoinAndSelect('redemption.articleOrder', 'articleOrder')
       .where('redemption.user_id = :userId', { userId })
       .andWhere('redemption.status = :status', { status: PromotionRedemptionStatus.ACTIVE })
       .orderBy('redemption.redeemedAt', 'DESC')
@@ -116,6 +139,7 @@ export class PromotionRedemptionsRepository {
       .innerJoinAndSelect('redemption.promotion', 'promotion')
       .innerJoin('users', 'user', 'user.id = redemption.user_id')
       .leftJoinAndSelect('redemption.subscription', 'subscription')
+      .leftJoinAndSelect('redemption.articleOrder', 'articleOrder')
       .where('redemption.user_id = :userId', { userId })
       .orderBy('redemption.redeemedAt', 'DESC')
       .take(limit)
@@ -143,7 +167,9 @@ export class PromotionRedemptionsRepository {
         OR LOWER(redemption.status::text) LIKE :term
         OR CAST(redemption.id AS text) LIKE :term
         OR CAST(redemption.promotion_id AS text) LIKE :term
-        OR CAST(redemption.subscription_id AS text) LIKE :term)`,
+        OR CAST(redemption.subscription_id AS text) LIKE :term
+        OR CAST(redemption.article_order_id AS text) LIKE :term
+        OR LOWER(COALESCE(articleOrder.order_number, '')) LIKE :term)`,
       { term: `%${term.toLowerCase()}%` },
     );
   }
@@ -157,6 +183,7 @@ export class PromotionRedemptionsRepository {
       .createQueryBuilder('redemption')
       .innerJoinAndSelect('redemption.promotion', 'promotion')
       .leftJoinAndSelect('redemption.subscription', 'subscription')
+      .leftJoinAndSelect('redemption.articleOrder', 'articleOrder')
       .where('redemption.promotion_id = :promotionId', { promotionId })
       .orderBy('redemption.redeemedAt', 'DESC')
       .take(limit)

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -7,6 +7,7 @@ import { PublicWithdrawalFacade } from '@forepath/decabill/frontend/data-access-
 import type {
   PublicWithdrawalAddressee,
   PublicWithdrawalStep,
+  PublicWithdrawalTargetType,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
 import {
@@ -18,6 +19,7 @@ import {
   FpcAlertComponent,
   FpcButtonComponent,
   FpcFormCheckComponent,
+  FpcFormCheckGroupComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
   FpcLaneHeaderComponent,
@@ -29,8 +31,14 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import type { Observable } from 'rxjs';
 
+/** Subscription numbers (SUB-123456) and article order numbers (ORD-2026-00001), as the server validates them. */
+const SUBSCRIPTION_NUMBER_PATTERN = /^SUB-\d{6}$/i;
+/** Order number; surrounding spaces (pasted) are allowed, the request trims them. */
+const ORDER_NUMBER_PATTERN = /^\s*ORD-\d{4}-\d{5,}\s*$/i;
+
 type DetailsForm = {
   subscriptionNumber: string;
+  orderNumber: string;
   customerName: string;
   email: string;
   company: string;
@@ -54,6 +62,7 @@ type DetailsForm = {
     FpcAlertComponent,
     FpcButtonComponent,
     FpcFormCheckComponent,
+    FpcFormCheckGroupComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
     FpcLaneHeaderComponent,
@@ -75,6 +84,15 @@ export class PublicWithdrawalComponent implements OnInit {
   acknowledgeForm!: FormGroup;
   formSubmitted = false;
 
+  /** What is withdrawn: a subscription or an article order (switches the number field and the texts). */
+  readonly targetType = signal<PublicWithdrawalTargetType>('subscription');
+
+  readonly orderedOnHint = $localize`:@@featurePublicWithdrawal-orderedOnHelp:The date you placed the order (see your order confirmation).`;
+  readonly subscriptionReceivedOnHint = $localize`:@@featurePublicWithdrawal-receivedOnHelp:Required only if your service was already received or deployed.`;
+  readonly articleOrderReceivedOnHint = $localize`:@@featurePublicWithdrawal-articleOrderReceivedOnHelp:Required only if you already received articles of the order.`;
+  readonly subscriptionAcknowledgeLabel = $localize`:@@featurePublicWithdrawal-acknowledgeLabel:I hereby withdraw from the contract for the subscription I provided in accordance with applicable statutory withdrawal rights.`;
+  readonly articleOrderAcknowledgeLabel = $localize`:@@featurePublicWithdrawal-acknowledgeArticleOrderLabel:I hereby withdraw from the contract for the order of goods I provided in accordance with applicable statutory withdrawal rights.`;
+
   protected readonly requestId = toSignal(this.publicWithdrawalFacade.requestId$, { initialValue: null });
   protected readonly confirmationToken = toSignal(this.publicWithdrawalFacade.confirmationToken$, {
     initialValue: null,
@@ -95,7 +113,9 @@ export class PublicWithdrawalComponent implements OnInit {
     this.publicWithdrawalFacade.loadAddressee();
 
     this.detailsForm = this.fb.group({
-      subscriptionNumber: ['', [Validators.required, Validators.pattern(/^SUB-\d{6}$/i)]],
+      subscriptionNumber: ['', [Validators.required, Validators.pattern(SUBSCRIPTION_NUMBER_PATTERN)]],
+      // Enabled only for article orders (a disabled control does not count for the form's validity).
+      orderNumber: [{ value: '', disabled: true }, [Validators.required, Validators.pattern(ORDER_NUMBER_PATTERN)]],
       customerName: ['', [Validators.required, Validators.maxLength(255)]],
       email: ['', [Validators.required, Validators.email]],
       company: ['', [Validators.maxLength(255)]],
@@ -120,6 +140,27 @@ export class PublicWithdrawalComponent implements OnInit {
     });
   }
 
+  onTargetTypeSelect(value: string): void {
+    const targetType: PublicWithdrawalTargetType = value === 'article_order' ? 'article_order' : 'subscription';
+
+    if (targetType === this.targetType()) {
+      return;
+    }
+
+    this.targetType.set(targetType);
+
+    const subscriptionNumber = this.detailsForm.get('subscriptionNumber');
+    const orderNumber = this.detailsForm.get('orderNumber');
+
+    if (targetType === 'article_order') {
+      subscriptionNumber?.disable();
+      orderNumber?.enable();
+    } else {
+      orderNumber?.disable();
+      subscriptionNumber?.enable();
+    }
+  }
+
   onSubmitDetails(): void {
     this.formSubmitted = true;
 
@@ -130,9 +171,13 @@ export class PublicWithdrawalComponent implements OnInit {
     }
 
     const value = this.detailsForm.getRawValue() as DetailsForm;
+    const targetType = this.targetType();
 
     this.publicWithdrawalFacade.requestWithdrawal({
-      subscriptionNumber: value.subscriptionNumber.trim().toUpperCase(),
+      targetType,
+      ...(targetType === 'article_order'
+        ? { orderNumber: value.orderNumber.trim().toUpperCase() }
+        : { subscriptionNumber: value.subscriptionNumber.trim().toUpperCase() }),
       customerName: value.customerName.trim(),
       email: value.email.trim(),
       company: value.company?.trim() || undefined,

@@ -44,6 +44,8 @@ The plan has `orderHandling = confirmation`: nothing is provisioned, billed or w
 
 ## Ordering a Subscription
 
+In the console, plans are configured in the plan order wizard and put into the [cart](./cart-and-checkout.md); the checkout creates one subscription per plan line with `POST /subscriptions`' logic (fixed backorder rule, the line's promotion code, the cart's delivery address). API clients can still order directly with `POST /subscriptions`.
+
 ### Prerequisites
 
 1. Authenticated user in the current tenant

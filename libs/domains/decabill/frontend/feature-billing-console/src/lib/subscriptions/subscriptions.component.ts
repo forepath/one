@@ -19,8 +19,8 @@ import { ActivatedRoute, NavigationEnd, Router, RouterLink } from '@angular/rout
 import {
   AvailabilityService,
   BackordersFacade,
+  CartFacade,
   CustomerProfileFacade,
-  PromotionsFacade,
   ServicePlansFacade,
   ServicePlansService,
   ServiceTypesFacade,
@@ -33,7 +33,9 @@ import {
   type ConfigChangeEligibility,
   type ConfigChangeErrorCode,
   type ConfigChangeRequest,
-  type CreateSubscriptionDto,
+  type AddCartPlanItemDto,
+  CART_SECRET_PLACEHOLDER,
+  type CartItem,
   type CustomerCurrencyBlocker,
   type CustomerProfileDto,
   type OrderProvisioningOption,
@@ -61,8 +63,6 @@ import {
   BackordersService,
   SubscriptionsService,
   type ProviderLocationCatalog,
-  type ValidatePromotionRequest,
-  type PromotionValidationResponse,
   ShipmentsFacade,
   ShopFacade,
   ShopService,
@@ -84,7 +84,6 @@ import {
   FpcFormCheckComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
-  FpcInputGroupComponent,
   FpcConfirmDialogComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
@@ -113,10 +112,9 @@ import {
   firstValueFrom,
   interval,
   map,
-  of,
+  merge,
   pairwise,
   startWith,
-  switchMap,
   take,
   withLatestFrom,
   type Subscription,
@@ -138,7 +136,6 @@ import {
 import {
   restoreUnderlyingBillingModal,
   showBillingModal,
-  swapToOverlayBillingModal,
   watchBillingMutationModalClose,
   type BillingModalSwapState,
 } from '../billing-modal';
@@ -148,7 +145,6 @@ import {
   getBillingIntervalDurationLabel,
   getBillingIntervalLabel,
   formatSubscriptionPriceCell,
-  getPromotionAdvantageText,
   getMeterAggregatorLabel,
   getProfileCompleteLabel,
   getProviderDisplayName,
@@ -166,7 +162,6 @@ import {
   priceUnavailableLabel,
 } from '../customer-price.util';
 import { DeliveryPreferenceFieldComponent } from '../document-delivery/delivery-preference-field.component';
-import { DocumentTermsSummaryComponent } from '../document-terms/document-terms-summary.component';
 import { EinvoiceSettingsFieldsComponent } from '../einvoice/einvoice-settings-fields.component';
 import { einvoiceSettingsPayload, isEinvoiceEndpointValid } from '../einvoice/einvoice-settings.util';
 import { formatInventoryQuantity, INVENTORY_REQUEST_STATUS_LABELS } from '../inventory/inventory-labels';
@@ -187,7 +182,6 @@ import {
   type PricingTotalsLeadingRow,
   type PricingTotalsSummary,
 } from '../pricing-totals-summary/pricing-totals.util';
-import { buildPromotionAdjustedOrderPricing } from '../promotion-pricing-preview.util';
 import { BillingCurrencyFieldComponent } from '../shared/billing-currency-field.component';
 import {
   dbBulkSummary,
@@ -208,12 +202,21 @@ import { DeliveryAddressLinesComponent } from '../shop/delivery-address-lines.co
 import { DeliveryAddressesModalComponent } from '../shop/delivery-addresses-modal.component';
 import { ShopArticleInfoComponent } from '../shop/shop-article-info.component';
 import {
+  formatArticleOrderWithdrawalResult,
   getArticleOrderLineShippedLabel,
   getArticleOrderLineWithdrawnLabel,
   getArticleOrderStatusBadgeTone,
   getArticleOrderStatusLabel,
   isArticleOrderCancellable,
+  isArticleOrderWithdrawable,
 } from '../shop/shop-labels';
+
+import {
+  collectSecretPlaceholderPaths,
+  integratedOrderFormFromRequestedConfig,
+  restoreSecretPlaceholders,
+  stripSecretPlaceholders,
+} from './cart-plan-prefill.util';
 
 /** Routed tabs of the Orders page (route data `ordersTab`). */
 type CustomerPlansMobilePanel = 'subscriptions' | 'articles' | 'backorders' | 'shipments';
@@ -241,6 +244,7 @@ function articleOrderState(status: ArticleOrderStatus | string | null | undefine
     partially_rejected: 'exclamation-triangle-fill',
     declined: 'x-circle',
     cancelled: 'slash-circle',
+    withdrawn: 'box-arrow-left',
   };
 
   return {
@@ -299,7 +303,6 @@ type SubscriptionMeterRow = SubscriptionMeterSummary & { currency?: string };
   standalone: true,
   imports: [
     DeliveryAddressLinesComponent,
-    DocumentTermsSummaryComponent,
     EinvoiceSettingsFieldsComponent,
     DeliveryPreferenceFieldComponent,
     BillingCurrencyFieldComponent,
@@ -318,7 +321,6 @@ type SubscriptionMeterRow = SubscriptionMeterSummary & { currency?: string };
     FpcFormCheckComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
-    FpcInputGroupComponent,
     FpcConfirmDialogComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
@@ -366,10 +368,9 @@ export class SubscriptionsComponent implements OnInit {
   private readonly availabilityService = inject(AvailabilityService);
   private readonly backordersFacade = inject(BackordersFacade);
   private readonly customerProfileFacade = inject(CustomerProfileFacade);
-  private readonly promotionsFacade = inject(PromotionsFacade);
+  private readonly cartFacade = inject(CartFacade);
   private readonly environment = inject<Environment>(ENVIRONMENT);
   private readonly cdr = inject(ChangeDetectorRef);
-  private readonly datePipe = inject(DatePipe);
 
   readonly subscriptions$ = this.subscriptionsFacade.getSubscriptions$();
   readonly subscriptions = toSignal(this.subscriptionsFacade.getSubscriptions$(), {
@@ -426,7 +427,7 @@ export class SubscriptionsComponent implements OnInit {
   readonly usageMetersLabel = $localize`:@@featureSubscriptions-usageMeters:Usage meters`;
   readonly resumeLabel = $localize`:@@featureSubscriptions-resumeButtonTitle:Resume subscription`;
   readonly retryBackorderLabel = $localize`:@@featureSubscriptions-retryButtonTitle:Retry backorder`;
-  readonly articleOrdersLabel = $localize`:@@featureShop-articleOrders:Article orders`;
+  readonly articleOrdersLabel = $localize`:@@featureShop-articleOrders:Goods`;
   readonly searchArticleOrdersLabel = $localize`:@@featureShop-searchArticleOrders:Search article orders`;
   readonly orderLinesLabel = $localize`:@@featureShop-orderLines:Order lines`;
   readonly orderArticlesLabel = $localize`:@@featureShop-orderArticlesButton:Order articles`;
@@ -680,6 +681,18 @@ export class SubscriptionsComponent implements OnInit {
   ];
 
   readonly articleOrderMenu = (order: ArticleOrder): FpcMenuItem[] => [
+    // Statutory withdrawal (until fulfilment started) and the pre-invoice cancellation are separate rights: both show
+    // when both apply.
+    ...(isArticleOrderWithdrawable(order)
+      ? [
+          {
+            id: 'withdraw-article-order',
+            label: $localize`:@@featureShop-withdrawOrder:Withdraw order`,
+            icon: 'box-arrow-left',
+            danger: true,
+          },
+        ]
+      : []),
     ...(isArticleOrderCancellable(order.status, order.invoiceId)
       ? [
           {
@@ -723,9 +736,6 @@ export class SubscriptionsComponent implements OnInit {
   );
   readonly pageTitle = $localize`:@@featureShop-ordersPageTitle:Orders`;
 
-  advantageText(preview: PromotionValidationResponse): string {
-    return getPromotionAdvantageText(preview);
-  }
   readonly orderPlanAriaLabel = $localize`:@@featureSubscriptions-orderPlanButton:Order`;
   readonly summaryTotalLabel = $localize`:@@featureSubscriptions-summaryTotal:Subscriptions`;
   readonly summaryActiveLabel = $localize`:@@featureSubscriptions-summaryActive:Active`;
@@ -758,6 +768,7 @@ export class SubscriptionsComponent implements OnInit {
   readonly articleOrdersLoading$ = this.shopFacade.ordersLoading$;
   readonly articleOrdersError$ = this.shopFacade.ordersError$;
   readonly articleOrdersCanceling$ = this.shopFacade.canceling$;
+  readonly articleOrdersWithdrawing$ = this.shopFacade.withdrawing$;
   readonly articleOrdersSummary = toSignal(this.shopFacade.ordersSummary$, { initialValue: null });
   readonly shipmentsSummary = toSignal(this.shipmentsFacade.summary$, { initialValue: null });
   /** `GET /shipments/summary` failed: the card shows a dash instead of spinning. */
@@ -773,6 +784,10 @@ export class SubscriptionsComponent implements OnInit {
   readonly deliveryAddressesModalOpen = signal(false);
   readonly cancelArticleOrderModalOpen = signal(false);
   articleOrderToCancel: ArticleOrder | null = null;
+  readonly withdrawArticleOrderModalOpen = signal(false);
+  articleOrderToWithdraw: ArticleOrder | null = null;
+  /** What the last withdrawal did (voided invoice, credit notes, refund), shown above the tables until dismissed. */
+  readonly articleOrderWithdrawalNotice = signal<string | null>(null);
   /** The plan order wizard is swapped away while the delivery address manager is open on top of it. */
   private readonly orderModalSwap: BillingModalSwapState = { suspended: false };
 
@@ -844,12 +859,6 @@ export class SubscriptionsComponent implements OnInit {
         }
       });
     });
-
-    // Delivery addresses arrive after the wizard opened (or change in the manager): keep a valid selection.
-    effect(() => {
-      this.deliveryAddresses();
-      untracked(() => this.ensureOrderDeliveryAddress());
-    });
   }
 
   private initialPlanIdFromQuery: string | null = null;
@@ -862,74 +871,24 @@ export class SubscriptionsComponent implements OnInit {
   orderAddonConfigs: Record<string, Record<string, string>> = {};
   orderAddonsLoading = false;
   readonly orderInvalidAddonLabel = $localize`:@@featureSubscriptions-orderInvalidAddonLabel:Not available for the selected provider`;
-  orderPromotionCode = signal('');
-  readonly orderPromotionValidationPreview = toSignal(this.promotionsFacade.getValidationPreview$('new'), {
-    initialValue: null,
-  });
-  readonly orderPromotionValidationError = toSignal(this.promotionsFacade.getValidationError$('new'), {
-    initialValue: null,
-  });
-  readonly orderPromotionValidationLoading$ = this.promotionsFacade.getValidationLoading$('new');
   readonly orderPricingPreview = signal<PricingPreviewResponse | null>(null);
-  readonly orderPromotionPricingAdjustment = computed(() => {
-    const preview = this.orderPromotionValidationPreview();
-    const pricing = this.orderPricingPreview();
-
-    if (!preview?.valid || !pricing) {
-      return null;
-    }
-
-    const benefitEndsLabel = preview.benefitEndsAt
-      ? (this.datePipe.transform(preview.benefitEndsAt, 'mediumDate') ?? undefined)
-      : undefined;
-    const plan = this.servicePlans().find((entry) => entry.id === this.orderPlanId.trim()) ?? null;
-
-    return buildPromotionAdjustedOrderPricing(
-      preview,
-      { ...pricing, totalPrice: pricing.grandTotal ?? pricing.totalPrice },
-      {
-        benefitEndsLabel,
-        billing: plan
-          ? {
-              billingIntervalType: plan.billingIntervalType,
-              billingIntervalValue: plan.billingIntervalValue,
-              billingDayOfMonth: plan.billingDayOfMonth,
-            }
-          : undefined,
-        periodStart: preview.benefitStartsAt ? new Date(preview.benefitStartsAt) : undefined,
-      },
-    );
-  });
-  readonly hasOrderPromotionCheckResult = computed(
-    () => this.orderPromotionValidationPreview() != null || this.orderPromotionValidationError() != null,
-  );
-  readonly orderPromotionSimulationLocked = computed(() => {
-    const preview = this.orderPromotionValidationPreview();
-
-    return Boolean(preview?.valid && this.orderPromotionCode().trim());
-  });
-  private readonly orderPromotionValidateRequest = computed<ValidatePromotionRequest | null>(() => {
-    const code = this.orderPromotionCode().trim();
-    const planId = this.orderPlanId.trim();
-
-    if (!code || !planId) return null;
-
-    return {
-      code,
-      redemptionContext: 'new',
-      planId,
-    };
-  });
-  readonly orderPromotionCanProceed = toSignal(
-    toObservable(this.orderPromotionValidateRequest).pipe(
-      switchMap((request) => (request ? this.promotionsFacade.canRedeem$(request) : of(true))),
-    ),
-    { initialValue: true },
-  );
-  orderAutoBackorder = false;
-  orderAcceptLegal = false;
-  /** Delivery address of a plan that ships goods (the default address is preselected). */
-  orderDeliveryAddressId = '';
+  /** Editing a plan line of the cart (null: a new line). The plan of the line cannot change. */
+  readonly orderEditingCartItemId = signal<string | null>(null);
+  /** Stored configuration of the edited line, applied as the wizard's options load. */
+  private orderCartPrefill: {
+    requestedConfig: Record<string, unknown>;
+    addonIds: string[];
+  } | null = null;
+  /**
+   * Secrets of the edited line kept as stored (`requestedConfig` paths, `addon:<id>.<key>` for add-on fields): their
+   * fields start empty and send the placeholder back unless the customer enters a new value.
+   */
+  private orderKeptSecrets = new Set<string>();
+  /** "Add to cart" / "Update cart item" is in flight. */
+  readonly orderCartSubmitting = signal(false);
+  readonly orderCartError = signal<string | null>(null);
+  private orderAddedToCart = false;
+  readonly unchangedSecretPlaceholder = $localize`:@@featureSubscriptions-secretUnchanged:Unchanged`;
   /** Goods of the selected plan (`requiresDeliveryAddress` plans only): presentation and stock status. */
   readonly orderPlanArticles = signal<ShopPlanArticles | null>(null);
   readonly orderPlanArticlesLoading = signal(false);
@@ -1172,7 +1131,7 @@ export class SubscriptionsComponent implements OnInit {
       case 'subscriptions':
         return $localize`:@@featureSubscriptions-mobilePanelSubscriptions:Subscriptions`;
       case 'articles':
-        return $localize`:@@featureShop-tabArticleOrders:Article orders`;
+        return $localize`:@@featureShop-tabArticleOrders:Goods`;
       case 'backorders':
         return $localize`:@@featureSubscriptions-mobilePanelBackorders:Backorders`;
       case 'shipments':
@@ -1288,6 +1247,8 @@ export class SubscriptionsComponent implements OnInit {
   onArticleOrderAction(order: ArticleOrder, action: string): void {
     if (action === 'cancel-order' && isArticleOrderCancellable(order.status, order.invoiceId))
       this.openCancelArticleOrderConfirm(order);
+    else if (action === 'withdraw-article-order' && isArticleOrderWithdrawable(order))
+      this.openWithdrawArticleOrderConfirm(order);
     else if (action === 'copy-id') fpcCopyText(order.id);
   }
 
@@ -1307,6 +1268,18 @@ export class SubscriptionsComponent implements OnInit {
     this.shopFacade.cancelOrder(this.articleOrderToCancel.id);
   }
 
+  openWithdrawArticleOrderConfirm(order: ArticleOrder): void {
+    this.articleOrderToWithdraw = order;
+    showBillingModal(this.withdrawArticleOrderModalOpen);
+  }
+
+  confirmWithdrawArticleOrder(): void {
+    if (!this.articleOrderToWithdraw) return;
+
+    this.articleOrderWithdrawalNotice.set(null);
+    this.shopFacade.withdrawOrder(this.articleOrderToWithdraw.id);
+  }
+
   canOrderArticles(): boolean {
     return this.isCustomerProfileComplete() && this.deliveryAddressesComplete();
   }
@@ -1315,15 +1288,6 @@ export class SubscriptionsComponent implements OnInit {
     if (!this.canOrderArticles()) return;
 
     showBillingModal(this.articleOrderModalOpen);
-  }
-
-  /** After an article order: reload the current list (the summary reloads through the shop effects). */
-  onArticleOrderPlaced(): void {
-    if (this.mobilePanel() === 'articles') {
-      this.articleOrdersPaging.reload();
-    } else if (this.mobilePanel() === 'backorders') {
-      this.reloadBackorders();
-    }
   }
 
   /** Confirmation text of the cancel dialog: plans awaiting confirmation and one-time plans end at once. */
@@ -1541,7 +1505,6 @@ export class SubscriptionsComponent implements OnInit {
       return [];
     }
 
-    const promo = this.orderPromotionPricingAdjustment();
     const rows: PricingTotalsLeadingRow[] = [
       {
         label: $localize`:@@featureSubscriptions-productBase:Product total (net)`,
@@ -1568,21 +1531,6 @@ export class SubscriptionsComponent implements OnInit {
         strong: true,
         borderBottom: true,
       });
-
-      if (promo) {
-        rows.push({
-          label: $localize`:@@featureSubscriptions-grandTotal:Plan and add-ons`,
-          amount: pricing.grandTotal ?? pricing.totalPrice,
-          borderBottom: true,
-        });
-      }
-    }
-
-    if (promo && promo.duringBenefit.discountNet > 0) {
-      rows.push({
-        label: `${$localize`:@@featurePromotions-orderDiscountLabel:Promotion`} (${promo.promotionLabel})`,
-        amount: -promo.duringBenefit.discountNet,
-      });
     }
 
     return rows;
@@ -1593,17 +1541,6 @@ export class SubscriptionsComponent implements OnInit {
 
     if (!pricing) {
       return null;
-    }
-
-    const promo = this.orderPromotionPricingAdjustment();
-
-    if (promo) {
-      return buildPricingTotalsSummary({
-        net: promo.duringBenefit.subtotalNet,
-        tax: promo.duringBenefit.taxTotal,
-        taxRate: promo.taxRate,
-        gross: promo.duringBenefit.totalGross,
-      });
     }
 
     return buildPricingTotalsSummary({
@@ -1841,6 +1778,7 @@ export class SubscriptionsComponent implements OnInit {
           profile: params['profile'] === 'true',
           deliveryAddresses: params['deliveryAddresses'] === 'true',
           autoBilling: typeof params['autoBilling'] === 'string' ? params['autoBilling'] : null,
+          editCartItem: typeof params['editCartItem'] === 'string' ? params['editCartItem'].trim() || null : null,
         })),
         distinctUntilChanged(
           (previous, next) =>
@@ -1848,11 +1786,12 @@ export class SubscriptionsComponent implements OnInit {
             previous.order === next.order &&
             previous.profile === next.profile &&
             previous.deliveryAddresses === next.deliveryAddresses &&
-            previous.autoBilling === next.autoBilling,
+            previous.autoBilling === next.autoBilling &&
+            previous.editCartItem === next.editCartItem,
         ),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(({ plan, order, profile, deliveryAddresses, autoBilling }) => {
+      .subscribe(({ plan, order, profile, deliveryAddresses, autoBilling, editCartItem }) => {
         if (plan) {
           this.initialPlanIdFromQuery = plan;
         }
@@ -1885,6 +1824,11 @@ export class SubscriptionsComponent implements OnInit {
           clearParams['deliveryAddresses'] = null;
         }
 
+        if (editCartItem) {
+          this.openCartItemForEdit(editCartItem);
+          clearParams['editCartItem'] = null;
+        }
+
         if (Object.keys(clearParams).length > 0) {
           void this.router.navigate([], {
             relativeTo: this.route,
@@ -1896,11 +1840,33 @@ export class SubscriptionsComponent implements OnInit {
       });
   }
 
-  openOrderPlanModal(preferredPlanId?: string | null): void {
+  /**
+   * Opens the plan order wizard; with a plan line of the cart it edits that line (plan fixed, configuration prefilled,
+   * the final button updates the line).
+   */
+  openOrderPlanModal(preferredPlanId?: string | null, cartItem?: CartItem | null): void {
     this.resetOrderFormState();
     this.resetOrderRequestedConfig();
 
-    const effectivePreferredPlanId = (preferredPlanId ?? this.initialPlanIdFromQuery)?.trim();
+    if (cartItem?.plan) {
+      const plan = cartItem.plan;
+
+      this.orderEditingCartItemId.set(cartItem.id);
+      this.orderCartPrefill = {
+        requestedConfig: stripSecretPlaceholders(plan.requestedConfig ?? {}),
+        addonIds: plan.addonIds ?? [],
+      };
+      this.orderKeptSecrets = new Set([
+        ...collectSecretPlaceholderPaths(plan.requestedConfig ?? {}),
+        ...Object.entries(plan.addonConfigs ?? {}).flatMap(([addonId, values]) =>
+          Object.entries(values)
+            .filter(([, value]) => value === CART_SECRET_PLACEHOLDER)
+            .map(([key]) => `addon:${addonId}.${key}`),
+        ),
+      ]);
+    }
+
+    const effectivePreferredPlanId = (cartItem?.plan?.planId ?? preferredPlanId ?? this.initialPlanIdFromQuery)?.trim();
 
     this.servicePlans$
       .pipe(
@@ -1913,6 +1879,7 @@ export class SubscriptionsComponent implements OnInit {
 
           if (matchingPlan) {
             this.orderPlanId = matchingPlan.id;
+            this.orderProvisioningProvider = this.cartPrefillString('provider') ?? '';
             this.syncOrderProviderState();
             this.syncOrderProvisioningLocationState();
             this.syncOrderServerTypeState();
@@ -1925,6 +1892,10 @@ export class SubscriptionsComponent implements OnInit {
           }
         }
 
+        // The plan of an edited line is no longer offered: the wizard starts a new line instead.
+        this.orderEditingCartItemId.set(null);
+        this.orderCartPrefill = null;
+        this.orderKeptSecrets = new Set();
         this.orderPlanId = plans[0].id;
         this.syncOrderProviderState();
         this.syncOrderProvisioningLocationState();
@@ -1937,8 +1908,94 @@ export class SubscriptionsComponent implements OnInit {
     showBillingModal(this.orderPlanModalOpen);
   }
 
+  /** Edits a plan line of the cart (`?editCartItem=<id>` from the cart sidebar). */
+  private openCartItemForEdit(itemId: string): void {
+    this.cartFacade.load();
+    combineLatest([this.cartFacade.cart$, this.cartFacade.loading$])
+      .pipe(
+        filter(([cart, loading]) => !loading && cart !== null),
+        take(1),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(([cart]) => {
+        const item = cart?.items.find((entry) => entry.id === itemId);
+
+        if (item?.plan) {
+          this.openOrderPlanModal(item.plan.planId, item);
+        }
+      });
+  }
+
+  /** A text value of the edited line's stored configuration (provider, region, server type, ...). */
+  private cartPrefillString(key: string): string | null {
+    const value = this.orderCartPrefill?.requestedConfig[key];
+
+    return typeof value === 'string' && value.trim() ? value.trim() : null;
+  }
+
+  private cartPrefillEnv(key: string): string {
+    const env = this.orderCartPrefill?.requestedConfig['env'];
+    const value = env && typeof env === 'object' ? (env as Record<string, unknown>)[key] : undefined;
+
+    return typeof value === 'string' ? value : '';
+  }
+
+  /** The provisioning option of the edited line: its stored key, else the one of its stored service. */
+  private cartPrefillProvisioningOption(options: OrderProvisioningOption[]): OrderProvisioningOption | null {
+    if (!this.orderCartPrefill) {
+      return null;
+    }
+
+    const key = this.cartPrefillString('provisioningOptionKey');
+    const service = this.cartPrefillString('service');
+
+    return (
+      (key ? options.find((option) => option.optionKey === key) : undefined) ??
+      options.find((option) =>
+        service === 'none'
+          ? option.type === 'none'
+          : service === 'custom'
+            ? option.type === 'custom'
+            : option.type === 'integrated' && option.service === service,
+      ) ??
+      null
+    );
+  }
+
+  /** Integrated stacks: authentication, mail, git and provider tokens of the edited line. */
+  private applyCartPrefillIntegratedConfig(option: OrderProvisioningOption): void {
+    if (!this.orderCartPrefill || option.type !== 'integrated') {
+      return;
+    }
+
+    this.orderRequestedConfig = integratedOrderFormFromRequestedConfig(
+      this.orderRequestedConfig,
+      this.orderCartPrefill.requestedConfig,
+    );
+    this.authMethod.set(this.orderRequestedConfig.authenticationMethod);
+  }
+
+  /** Add-ons of the edited line (their field values are masked: they start empty and keep the stored values). */
+  private applyCartPrefillAddons(): void {
+    if (!this.orderCartPrefill) {
+      return;
+    }
+
+    const available = this.orderCartPrefill.addonIds.filter((id) => this.orderAddons.some((addon) => addon.id === id));
+
+    this.orderAddonIds = new Set(available);
+
+    for (const addon of this.orderAddons) {
+      if (this.orderAddonIds.has(addon.id) && addon.orderFields?.length) {
+        this.orderAddonConfigs = {
+          ...this.orderAddonConfigs,
+          [addon.id]: Object.fromEntries(addon.orderFields.map((field) => [field.key, ''])),
+        };
+      }
+    }
+  }
+
   onOrderPlanIdChange(): void {
-    this.promotionsFacade.clearValidation();
     this.orderWizardStepIndex.set(0);
     this.syncOrderProviderState();
     this.syncOrderProvisioningLocationState();
@@ -1962,7 +2019,6 @@ export class SubscriptionsComponent implements OnInit {
       return;
     }
 
-    this.ensureOrderDeliveryAddress();
     this.orderPlanArticlesLoading.set(true);
     this.shopFacade.loadPlanArticles(plan.id);
     this.orderPlanArticlesSubscription = combineLatest([
@@ -1975,17 +2031,6 @@ export class SubscriptionsComponent implements OnInit {
         this.orderPlanArticlesLoading.set(loading);
         this.cdr.markForCheck();
       });
-  }
-
-  /** Keeps a valid delivery address selection: the default address (or the first) when nothing valid is chosen. */
-  private ensureOrderDeliveryAddress(): void {
-    const addresses = this.deliveryAddresses();
-
-    if (addresses.some((address) => address.id === this.orderDeliveryAddressId)) {
-      return;
-    }
-
-    this.orderDeliveryAddressId = (addresses.find((address) => address.isDefault) ?? addresses[0])?.id ?? '';
   }
 
   orderPlanRequiresDelivery(plan: ServicePlanResponse | null | undefined): boolean {
@@ -2051,43 +2096,16 @@ export class SubscriptionsComponent implements OnInit {
       return true;
     }
 
-    if (this.orderPlanArticlesLoading() || this.orderGoodsOutOfStock()) {
-      return false;
-    }
-
-    return (
-      this.deliveryAddressesComplete() &&
-      this.deliveryAddresses().some((address) => address.id === this.orderDeliveryAddressId)
-    );
-  }
-
-  deliveryAddressOptionLabel(address: DeliveryAddress): string {
-    const title = address.label?.trim() || address.recipientName;
-    const place = [address.postalCode, address.city].filter((part) => part?.trim()).join(' ');
-
-    return place ? `${title} (${place})` : title;
-  }
-
-  selectedOrderDeliveryAddress(): DeliveryAddress | null {
-    return this.deliveryAddresses().find((address) => address.id === this.orderDeliveryAddressId) ?? null;
+    // The delivery address is chosen once for the whole cart on the checkout page.
+    return !this.orderPlanArticlesLoading() && !this.orderGoodsOutOfStock();
   }
 
   openDeliveryAddressesModal(): void {
     showBillingModal(this.deliveryAddressesModalOpen);
   }
 
-  /** From the plan order wizard: the wizard is swapped away and restored when the manager closes. */
-  openDeliveryAddressesFromOrder(): void {
-    swapToOverlayBillingModal({
-      underlyingOpen: this.orderPlanModalOpen,
-      overlayOpen: this.deliveryAddressesModalOpen,
-      swapState: this.orderModalSwap,
-    });
-  }
-
   onDeliveryAddressesModalClosed(): void {
     restoreUnderlyingBillingModal({ underlyingOpen: this.orderPlanModalOpen, swapState: this.orderModalSwap });
-    this.ensureOrderDeliveryAddress();
   }
 
   isOrderAddonSelected(addonId: string): boolean {
@@ -2430,7 +2448,8 @@ export class SubscriptionsComponent implements OnInit {
   }
 
   onOrderPlanModalHidden(): void {
-    if (this.orderOrderComplete()) {
+    if (this.orderOrderComplete() || this.orderAddedToCart) {
+      this.orderAddedToCart = false;
       this.resetOrderFormState();
     }
 
@@ -2439,11 +2458,12 @@ export class SubscriptionsComponent implements OnInit {
 
   private resetOrderFormState(): void {
     this.orderPlanId = '';
-    this.orderPromotionCode.set('');
-    this.promotionsFacade.clearValidation();
-    this.orderAutoBackorder = true;
-    this.orderAcceptLegal = false;
     this.orderPricingPreview.set(null);
+    this.orderEditingCartItemId.set(null);
+    this.orderCartPrefill = null;
+    this.orderKeptSecrets = new Set();
+    this.orderCartSubmitting.set(false);
+    this.orderCartError.set(null);
     this.orderAddons = [];
     this.orderAddonIds = new Set();
     this.orderAddonConfigs = {};
@@ -2547,6 +2567,7 @@ export class SubscriptionsComponent implements OnInit {
             mandatory: addon.mandatory === true,
             compatibleProviders: addon.compatibleProviders ?? [],
           }));
+          this.applyCartPrefillAddons();
           this.syncMandatoryOrderAddonSelection();
           this.orderAddonsLoading = false;
           this.cdr.detectChanges();
@@ -2588,7 +2609,11 @@ export class SubscriptionsComponent implements OnInit {
       }
 
       for (const field of addon.orderFields) {
-        if (field.required && !(this.orderAddonConfigs[addonId]?.[field.key] ?? '').trim()) {
+        if (
+          field.required &&
+          !(this.orderAddonConfigs[addonId]?.[field.key] ?? '').trim() &&
+          !this.isKeptOrderSecret(`addon:${addonId}.${field.key}`)
+        ) {
           return false;
         }
       }
@@ -2669,7 +2694,11 @@ export class SubscriptionsComponent implements OnInit {
       }
 
       for (const field of this.orderCustomOrderFields) {
-        if (field.required && !(this.orderCustomEnv[field.key] ?? '').trim()) {
+        if (
+          field.required &&
+          !(this.orderCustomEnv[field.key] ?? '').trim() &&
+          !this.isKeptOrderSecret(`env.${field.key}`)
+        ) {
           return false;
         }
       }
@@ -2730,8 +2759,11 @@ export class SubscriptionsComponent implements OnInit {
         this.orderProvisioningOptionsError = false;
 
         if (options.length > 0) {
-          this.orderProvisioningOptionKey = options[0].optionKey;
-          this.applyOrderProvisioningOption(options[0]);
+          const option = this.cartPrefillProvisioningOption(options) ?? options[0];
+
+          this.orderProvisioningOptionKey = option.optionKey;
+          this.applyOrderProvisioningOption(option);
+          this.applyCartPrefillIntegratedConfig(option);
         }
 
         this.clampOrderWizardStepIndex();
@@ -2807,7 +2839,7 @@ export class SubscriptionsComponent implements OnInit {
         }
 
         this.orderCustomOrderFields = fields;
-        this.orderCustomEnv = Object.fromEntries(fields.map((field) => [field.key, '']));
+        this.orderCustomEnv = Object.fromEntries(fields.map((field) => [field.key, this.cartPrefillEnv(field.key)]));
         this.orderCustomOrderFieldsLoading = false;
         this.orderCustomOrderFieldsError = false;
         this.cdr.detectChanges();
@@ -3065,10 +3097,14 @@ export class SubscriptionsComponent implements OnInit {
         this.orderLocationOptions = resolved.options;
         const defaults = plan.providerConfigDefaults ?? {};
         const fromPlanStr = this.resolvePlanDefaultGeography(defaults, providerId, resolved.field);
+        const prefilled = this.cartPrefillString(resolved.field);
 
-        this.orderProvisioningLocation = resolved.options.includes(fromPlanStr)
-          ? fromPlanStr
-          : (resolved.options[0] ?? '');
+        this.orderProvisioningLocation =
+          prefilled && resolved.options.includes(prefilled)
+            ? prefilled
+            : resolved.options.includes(fromPlanStr)
+              ? fromPlanStr
+              : (resolved.options[0] ?? '');
 
         if (providerId) {
           this.serviceTypesService.getProviderLocations(providerId, plan.serviceTypeId ?? undefined).subscribe({
@@ -3127,8 +3163,14 @@ export class SubscriptionsComponent implements OnInit {
               const defaults = plan.providerConfigDefaults ?? {};
               const fromPlanStr = this.resolvePlanDefaultServerType(defaults, providerId);
               const options = this.orderServerTypeOptions.map((st) => st.id);
+              const prefilled = this.cartPrefillString('serverType');
 
-              this.orderProvisioningServerType = options.includes(fromPlanStr) ? fromPlanStr : (options[0] ?? '');
+              this.orderProvisioningServerType =
+                prefilled && options.includes(prefilled)
+                  ? prefilled
+                  : options.includes(fromPlanStr)
+                    ? fromPlanStr
+                    : (options[0] ?? '');
               this.orderServerTypesLoading = false;
               this.clampOrderWizardStepIndex();
               this.syncOrderPricingPreview();
@@ -3157,8 +3199,8 @@ export class SubscriptionsComponent implements OnInit {
       !this.orderPlanId?.trim() ||
       !this.areOrderAddonConfigsReady() ||
       !this.isOrderProvisioningReady() ||
-      !this.canSubmitOrderWithPromotion() ||
       this.isOrderPriceUnavailable() ||
+      this.orderCartSubmitting() ||
       !this.isOrderGoodsReady()
     ) {
       return;
@@ -3194,15 +3236,7 @@ export class SubscriptionsComponent implements OnInit {
 
       this.attachProvisioningOptionKey(requestedConfig);
 
-      const dto: CreateSubscriptionDto = this.withPromotionCode({
-        planId: this.orderPlanId.trim(),
-        addonIds: mergeMandatoryOrderAddonIds(this.orderAddonIds, this.orderAddons),
-        addonConfigs: this.buildOrderAddonConfigs(),
-        requestedConfig,
-        autoBackorder: this.orderSupportsBackorder() && this.orderAutoBackorder,
-      });
-
-      this.submitOrderDto(dto);
+      this.submitOrderToCart(requestedConfig);
 
       return;
     }
@@ -3223,15 +3257,7 @@ export class SubscriptionsComponent implements OnInit {
 
       this.attachProvisioningOptionKey(requestedConfig);
 
-      const dto: CreateSubscriptionDto = this.withPromotionCode({
-        planId: this.orderPlanId.trim(),
-        addonIds: mergeMandatoryOrderAddonIds(this.orderAddonIds, this.orderAddons),
-        addonConfigs: this.buildOrderAddonConfigs(),
-        requestedConfig,
-        autoBackorder: this.orderSupportsBackorder() && this.orderAutoBackorder,
-      });
-
-      this.submitOrderDto(dto);
+      this.submitOrderToCart(requestedConfig);
 
       return;
     }
@@ -3304,62 +3330,77 @@ export class SubscriptionsComponent implements OnInit {
 
     this.attachProvisioningOptionKey(requestedConfig);
 
-    const dto: CreateSubscriptionDto = this.withPromotionCode({
-      planId: this.orderPlanId.trim(),
-      addonIds: mergeMandatoryOrderAddonIds(this.orderAddonIds, this.orderAddons),
-      addonConfigs: this.buildOrderAddonConfigs(),
+    this.submitOrderToCart(requestedConfig);
+  }
+
+  /**
+   * The configured plan goes into the cart (a new line, or the edited line is replaced); kept secrets of an edited line
+   * send the placeholder back. The modal closes and the cart sidebar opens once the line is saved.
+   */
+  private submitOrderToCart(requestedConfig: Record<string, unknown>): void {
+    const addonIds = mergeMandatoryOrderAddonIds(this.orderAddonIds, this.orderAddons);
+    const addonConfigs = this.buildOrderAddonConfigs();
+    const editingId = this.orderEditingCartItemId();
+
+    restoreSecretPlaceholders(
       requestedConfig,
-      autoBackorder: this.orderSupportsBackorder() && this.orderAutoBackorder,
-    });
-
-    this.submitOrderDto(dto);
-  }
-
-  /** Adds the delivery address (plans that ship goods) and remembers whether the order waits for confirmation. */
-  private submitOrderDto(dto: CreateSubscriptionDto): void {
-    const plan = this.getCurrentOrderPlan();
-
-    this.orderSubmittedNeedsConfirmation = plan?.orderHandling === 'confirmation';
-    this.subscriptionsFacade.createSubscription(
-      plan?.requiresDeliveryAddress === true ? { ...dto, deliveryAddressId: this.orderDeliveryAddressId || null } : dto,
+      [...this.orderKeptSecrets].filter((path) => !path.startsWith('addon:')),
     );
-  }
 
-  onOrderPromotionChange(): void {
-    this.promotionsFacade.clearValidation();
-  }
-
-  clearOrderPromotionCheck(): void {
-    this.promotionsFacade.clearValidation();
-    this.orderPromotionCode.set('');
-  }
-
-  checkOrderPromotionCode(): void {
-    const request = this.orderPromotionValidateRequest();
-
-    if (!request) return;
-
-    this.promotionsFacade.validatePromotion(request);
-  }
-
-  private canSubmitOrderWithPromotion(): boolean {
-    if (!this.orderPromotionCode().trim()) return true;
-
-    return this.orderPromotionCanProceed() === true;
-  }
-
-  private withPromotionCode(dto: CreateSubscriptionDto): CreateSubscriptionDto {
-    const code = this.orderPromotionCode().trim();
-
-    if (!code || !this.orderPromotionCanProceed()) return dto;
-
-    const preview = this.orderPromotionValidationPreview();
-
-    return {
-      ...dto,
-      promotionCode: code,
-      promotionBenefitStartsAt: preview?.benefitStartsAt,
+    const dto: Omit<AddCartPlanItemDto, 'kind'> = {
+      planId: this.orderPlanId.trim(),
+      addonIds,
+      addonConfigs: this.withKeptAddonSecrets(addonConfigs, addonIds),
+      requestedConfig,
     };
+
+    this.orderCartError.set(null);
+    this.orderCartSubmitting.set(true);
+
+    if (editingId) {
+      this.cartFacade.updateItem(editingId, {
+        addonIds: dto.addonIds,
+        addonConfigs: dto.addonConfigs ?? {},
+        requestedConfig: dto.requestedConfig,
+      });
+    } else {
+      this.cartFacade.addPlan(dto);
+    }
+  }
+
+  /** Add-on fields of an edited line left empty keep their stored (masked) value. */
+  private withKeptAddonSecrets(
+    addonConfigs: Record<string, Record<string, string>> | undefined,
+    addonIds: string[],
+  ): Record<string, Record<string, string>> | undefined {
+    const result: Record<string, Record<string, string>> = { ...(addonConfigs ?? {}) };
+
+    for (const path of this.orderKeptSecrets) {
+      const match = /^addon:([^.]+)\.(.+)$/.exec(path);
+
+      if (!match || !addonIds.includes(match[1])) {
+        continue;
+      }
+
+      const [, addonId, key] = match;
+      const current = result[addonId]?.[key] ?? '';
+
+      if (!current.trim()) {
+        result[addonId] = { ...(result[addonId] ?? {}), [key]: CART_SECRET_PLACEHOLDER };
+      }
+    }
+
+    return Object.keys(result).length > 0 ? result : undefined;
+  }
+
+  /** The field keeps the stored secret of the edited cart line while it stays empty. */
+  isKeptOrderSecret(path: string): boolean {
+    return this.orderKeptSecrets.has(path);
+  }
+
+  /** Placeholder of a secret field: "Unchanged" while the stored value is kept, else the given one. */
+  orderSecretPlaceholder(path: string, fallback: string | null = null): string | null {
+    return this.orderKeptSecrets.has(path) ? this.unchangedSecretPlaceholder : fallback;
   }
 
   canModifyConfiguration(sub: SubscriptionResponse): boolean {
@@ -4065,17 +4106,29 @@ export class SubscriptionsComponent implements OnInit {
       )
       .subscribe(() => this.onModifyConfigModalHidden());
 
-    this.subscriptionsCreating$
+    // "Add to cart" / "Update cart item": close the wizard and show the cart, or keep it open with the error.
+    merge(
+      this.cartFacade.addItemResult$,
+      this.cartFacade.updateItemResult$.pipe(filter(({ id }) => id === this.orderEditingCartItemId())),
+    )
       .pipe(
-        pairwise(),
-        filter(([wasLoading, loading]) => wasLoading && !loading),
-        withLatestFrom(this.subscriptionsError$),
-        filter(([, error]) => !error),
+        filter(() => this.orderCartSubmitting()),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(() => {
-        this.orderOrderComplete.set(true);
-        this.cdr.detectChanges();
+      .subscribe(({ error }) => {
+        this.orderCartSubmitting.set(false);
+
+        if (error) {
+          this.orderCartError.set(error);
+          this.cdr.markForCheck();
+
+          return;
+        }
+
+        this.orderAddedToCart = true;
+        this.orderPlanModalOpen.set(false);
+        this.cartFacade.open();
+        this.cdr.markForCheck();
       });
     this.configChangeSubmitting$
       .pipe(
@@ -4143,6 +4196,22 @@ export class SubscriptionsComponent implements OnInit {
         // A cancelled backorder leaves the Backorders tab (the Article orders tab updates the row in place).
         if (this.mobilePanel() === 'backorders') this.loadArticleBackorders();
       },
+    });
+    watchBillingMutationModalClose({
+      loading$: this.articleOrdersWithdrawing$,
+      error$: this.articleOrdersError$,
+      open: this.withdrawArticleOrderModalOpen,
+      destroyRef: this.destroyRef,
+      onSuccess: () => {
+        this.articleOrderToWithdraw = null;
+
+        // A withdrawn backorder leaves the Backorders tab (the Article orders tab updates the row in place).
+        if (this.mobilePanel() === 'backorders') this.loadArticleBackorders();
+      },
+    });
+    this.shopFacade.orderWithdrawn$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((response) => {
+      this.articleOrderWithdrawalNotice.set(formatArticleOrderWithdrawalResult(response));
+      this.cdr.markForCheck();
     });
   }
 

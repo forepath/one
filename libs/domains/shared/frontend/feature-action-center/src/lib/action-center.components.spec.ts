@@ -233,7 +233,6 @@ describe('ActionCenterPanelComponent', () => {
     expect(host.querySelector('[data-testid="action-center-setup"]')).not.toBeNull();
     expect(stacks).toEqual(['test.setup.issuer', 'test.invoices.unsent']);
     expect(host.querySelector('[data-testid="action-center-connection"]')).toBeNull();
-    expect(host.querySelector('[data-testid="action-center-close"]')).toBeNull();
     expect(host.querySelector('[data-testid="action-center-open-count"]')).toBeNull();
   });
 
@@ -333,6 +332,13 @@ describe('ActionCenterPanelComponent', () => {
     const { host } = setup({ ...view, counts: { open: 0, setup: 0, silenced: 0 }, groups: [], silences: [] });
 
     expect(host.textContent).toContain('All done');
+  });
+
+  it('closes with the close button in the header', () => {
+    const { host, facade } = setup(view);
+
+    (host.querySelector('[data-testid="action-center-close"] button') as HTMLButtonElement).click();
+    expect(facade.setPanelOpen).toHaveBeenCalledWith(false);
   });
 
   it('closes on Escape, but not while a menu inside it is open', () => {

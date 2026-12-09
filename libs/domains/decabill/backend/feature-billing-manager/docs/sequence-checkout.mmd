@@ -1,0 +1,45 @@
+sequenceDiagram
+    participant User
+    participant CartAPI as BillingAPI (/cart)
+    participant CheckoutService
+    participant ArticleOrdersService
+    participant SubscriptionService
+    participant Database
+    participant Webhooks
+
+    User->>CartAPI: POST /cart/items (article quantity or configured plan)
+    CartAPI->>Database: lock cart row, insert/merge line, revision + 1
+    CartAPI-->>User: cart (live prices, states, totals due now)
+    CartAPI--)User: socket cartUpdated { revision, count }
+
+    User->>CartAPI: POST /cart/promotion-code (code)
+    alt lines carry another code and no resolution
+        CartAPI-->>User: conflicts (keep current codes / use new code)
+    else
+        CartAPI->>Database: assign code to eligible lines within usage limits
+        CartAPI-->>User: applied lines, limited lines, cart
+    end
+
+    User->>CartAPI: POST /cart/checkout (revision, acceptLegal: true, document links)
+    CartAPI->>CheckoutService: checkout(userId, dto)
+    CheckoutService->>Database: pg_try_advisory_lock(checkout, tenant, user)
+    alt lock taken (double submit)
+        CheckoutService-->>User: 409 checkout already running
+    else
+        note over CheckoutService: pre-checks before any write: revision, dunning gate, billing profile, every line orderable, delivery address, confirmation cap
+        opt article lines
+            CheckoutService->>ArticleOrdersService: placeWithPromotions(lines, address, autoBackorder: true, codes)
+            ArticleOrdersService-->>CheckoutService: order (confirmed / pending confirmation / backordered) or error
+        end
+        loop each plan line
+            CheckoutService->>SubscriptionService: createSubscription(plan, config, autoBackorder: true, code, address)
+            alt code used up meanwhile
+                SubscriptionService-->>CheckoutService: 400 invalid code
+                CheckoutService->>SubscriptionService: createSubscription(without code)
+            end
+            SubscriptionService-->>CheckoutService: subscription, SubscriptionBackorderedException or error
+        end
+        CheckoutService->>Database: remove placed and backordered lines, insert billing_checkouts (legal acceptance, outcome)
+        CheckoutService->>Webhooks: checkout.completed
+        CheckoutService-->>User: outcome per component (placed, awaiting_confirmation, backordered, failed)
+    end

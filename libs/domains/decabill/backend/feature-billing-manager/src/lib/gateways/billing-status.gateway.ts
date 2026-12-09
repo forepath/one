@@ -10,7 +10,7 @@ import {
 import { UsersRepository } from '@forepath/identity/backend';
 import { getOrInitSocketTenantId, readIncomingTenantIdFromHandshake, runWithTenantId } from '@forepath/shared/backend';
 import { resolveWebsocketCorsOrigin } from '@forepath/shared/shared/util-network-address';
-import { Logger } from '@nestjs/common';
+import { Logger, Optional } from '@nestjs/common';
 import {
   ConnectedSocket,
   MessageBody,
@@ -29,6 +29,7 @@ import {
   BILLING_SOCKET_OUTBOUND_SCOPES,
   BILLING_WEBSOCKETS,
 } from '../auth/billing-websocket.scopes';
+import { CartRealtimeService } from '../cart/services/cart-realtime.service';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { SubscriptionItemServerService } from '../services/subscription-item-server.service';
 import { SubscriptionService } from '../services/subscription.service';
@@ -129,10 +130,12 @@ export class BillingStatusGateway implements OnGatewayInit, OnGatewayConnection,
     private readonly usersRepository: UsersRepository,
     private readonly billingMeterRealtime: BillingMeterRealtimeService,
     private readonly subscriptionsRepository: SubscriptionsRepository,
+    @Optional() private readonly cartRealtime?: CartRealtimeService,
   ) {}
 
   afterInit(server: Server): void {
     this.billingMeterRealtime.attachServer(server);
+    this.cartRealtime?.attachServer(server);
     server.use(async (socket, next) => {
       const authHeader = socket.handshake?.headers?.authorization ?? socket.handshake?.auth?.Authorization;
       const tenantId = readIncomingTenantIdFromHandshake(
@@ -290,6 +293,31 @@ export class BillingStatusGateway implements OnGatewayInit, OnGatewayConnection,
         socket.emit('meterSummaryUpdate', payload);
       }
     });
+  }
+
+  /**
+   * Joins the socket to its owner's cart room: `cartUpdated` ({ revision, count }) arrives on every change of the
+   * caller's own cart. No payload; the room is derived from the authenticated user and the handshake tenant only.
+   */
+  @SubscribeMessage('subscribeCart')
+  async handleSubscribeCart(@ConnectedSocket() socket: Socket): Promise<void> {
+    const billingSocket = socket as BillingSocket;
+    const tenantId = this.resolveSocketTenantId(billingSocket);
+    const userInfo = billingSocket.data?.userInfo;
+    const userId = getBillingUserIdFromSocketUser(userInfo);
+
+    if (!tenantId || !userId) {
+      socket.emit('error', { message: 'Access denied' });
+
+      return;
+    }
+
+    const room = CartRealtimeService.userRoom(tenantId, userId);
+
+    // PAT / app token sockets join only the per-event rooms they may receive (left automatically on disconnect).
+    for (const target of socketRoomsForUser(userInfo, room, BILLING_SOCKET_OUTBOUND_SCOPES)) {
+      await socket.join(target);
+    }
   }
 
   @SubscribeMessage('unsubscribeSubscriptionMeters')
