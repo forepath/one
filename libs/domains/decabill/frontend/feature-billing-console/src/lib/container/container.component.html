@@ -8,16 +8,30 @@
     [brandAlt]="productName"
   >
     @if (headerCustomerNumber(); as customerNumber) {
+      <!-- Hover / focus shows the copy icon; click (or Enter / Space) copies, then a check mark shows for a moment. -->
       <fpc-badge
         variant="info"
         color="secondary"
         size="sm"
-        class="fpc-top-bar__chip"
-        [attr.title]="customerNumber"
-        [attr.aria-label]="getCustomerNumberAriaLabel(customerNumber)"
+        class="fpc-top-bar__chip fpc-top-bar__chip--copy"
+        role="button"
+        tabindex="0"
+        [attr.title]="customerNumberCopied() ? customerNumberCopiedLabel : copyCustomerNumberLabel"
+        [attr.aria-label]="getCustomerNumberAriaLabel(customerNumber) + '. ' + copyCustomerNumberLabel"
+        (click)="copyCustomerNumber(customerNumber)"
+        (keydown.enter)="copyCustomerNumber(customerNumber)"
+        (keydown.space)="$event.preventDefault(); copyCustomerNumber(customerNumber)"
+        (mouseenter)="customerNumberHovered.set(true)"
+        (mouseleave)="customerNumberHovered.set(false)"
+        (focus)="onCustomerNumberFocus($event)"
+        (blur)="customerNumberFocused.set(false)"
+        data-testid="top-bar-customer-number"
       >
-        <i class="bi bi-person-badge" aria-hidden="true"></i>
+        <i class="bi" [class]="customerNumberIcon()" aria-hidden="true"></i>
         <span>{{ customerNumber }}</span>
+        @if (customerNumberCopied()) {
+          <span class="visually-hidden" role="status">{{ customerNumberCopiedLabel }}</span>
+        }
       </fpc-badge>
     }
     @if (signedIn()) {
@@ -53,16 +67,30 @@
 } @else {
   <fpc-top-bar [compact]="true">
     @if (headerCustomerNumber(); as customerNumber) {
+      <!-- Hover / focus shows the copy icon; click (or Enter / Space) copies, then a check mark shows for a moment. -->
       <fpc-badge
         variant="info"
         color="secondary"
         size="sm"
-        class="fpc-top-bar__chip"
-        [attr.title]="customerNumber"
-        [attr.aria-label]="getCustomerNumberAriaLabel(customerNumber)"
+        class="fpc-top-bar__chip fpc-top-bar__chip--copy"
+        role="button"
+        tabindex="0"
+        [attr.title]="customerNumberCopied() ? customerNumberCopiedLabel : copyCustomerNumberLabel"
+        [attr.aria-label]="getCustomerNumberAriaLabel(customerNumber) + '. ' + copyCustomerNumberLabel"
+        (click)="copyCustomerNumber(customerNumber)"
+        (keydown.enter)="copyCustomerNumber(customerNumber)"
+        (keydown.space)="$event.preventDefault(); copyCustomerNumber(customerNumber)"
+        (mouseenter)="customerNumberHovered.set(true)"
+        (mouseleave)="customerNumberHovered.set(false)"
+        (focus)="onCustomerNumberFocus($event)"
+        (blur)="customerNumberFocused.set(false)"
+        data-testid="top-bar-customer-number"
       >
-        <i class="bi bi-person-badge" aria-hidden="true"></i>
+        <i class="bi" [class]="customerNumberIcon()" aria-hidden="true"></i>
         <span>{{ customerNumber }}</span>
+        @if (customerNumberCopied()) {
+          <span class="visually-hidden" role="status">{{ customerNumberCopiedLabel }}</span>
+        }
       </fpc-badge>
     }
     <fpc-language-switcher
@@ -333,7 +361,7 @@
     <router-outlet></router-outlet>
   </fpc-section-container>
   @if (actionCenterAvailable() && actionCenterOpen() && !fileOnlyMode()) {
-    <!-- Overlay on narrow screens: never wider than the content area (the rail stays visible). -->
+    <!-- Overlays the content: never wider than the content area (the rail stays visible). -->
     <shared-action-center-panel [style.--action-center-inset-start]="sidebarInset()" />
   }
   @if (signedIn() && cartOpen() && !fileOnlyMode() && !onCheckoutPage()) {

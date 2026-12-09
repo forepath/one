@@ -14,7 +14,7 @@
     @case ('catalog') {
       <div class="d-flex flex-column gap-3" data-testid="article-order-catalog">
         <!-- Sticky while the catalog scrolls in the modal body. -->
-        <div class="article-order__search" data-testid="article-order-search">
+        <div class="order-catalog__search" data-testid="article-order-search">
           <fpc-search-field
             [value]="search()"
             (valueChange)="search.set($event)"
@@ -40,7 +40,7 @@
             @for (article of articles(); track article.id) {
               <div class="col">
                 <div
-                  class="article-order__card card h-100 border overflow-hidden"
+                  class="order-catalog__card card h-100 border overflow-hidden"
                   role="button"
                   tabindex="0"
                   [attr.aria-label]="article.title"
@@ -51,8 +51,8 @@
                 >
                   <framework-shop-article-cover [article]="article" />
                   <div class="card-body d-flex flex-column gap-2">
-                    <div class="article-order__card-title fw-semibold small">{{ article.title }}</div>
-                    <div class="article-order__badges">
+                    <div class="order-catalog__card-title fw-semibold small">{{ article.title }}</div>
+                    <div class="order-catalog__badges">
                       <fpc-badge [tone]="stockTone(article)">{{ stockLabel(article) }}</fpc-badge>
                       @if (availableLabel(article); as available) {
                         <span class="small text-body-secondary">{{ available }}</span>
@@ -70,7 +70,7 @@
           @if (catalogPageCount() > 1) {
             <!-- Sticky at the bottom while the catalog scrolls in the modal body. -->
             <div
-              class="article-order__pager d-flex align-items-center justify-content-center gap-2"
+              class="order-catalog__pager d-flex align-items-center justify-content-center gap-2"
               data-testid="article-order-pager"
             >
               <fpc-button

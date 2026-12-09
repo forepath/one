@@ -75,45 +75,11 @@
   background-color: var(--bs-tertiary-bg);
 }
 
-// Plan lines get an icon in the size of the article thumbnails (as in the cart sidebar).
-.checkout-page__plan-icon {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  width: 3rem;
-  height: 3rem;
-  border: var(--bs-border-width) solid var(--bs-border-color);
-  border-radius: var(--bs-border-radius);
-  background-color: var(--bs-body-bg);
-  color: var(--bs-secondary-color);
-}
-
 // The icon buttons keep their click area; the negative margin lines the icons up with the box's padding edge.
 .checkout-page__line-actions {
   display: flex;
   flex: 0 0 auto;
   margin-right: -0.5rem;
-}
-
-// Results are separated by a border only (no colored edges).
-.checkout-page__results {
-  display: flex;
-  flex-direction: column;
-}
-
-.checkout-page__result {
-  padding-block: 0.75rem;
-  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
-
-  &:first-child {
-    padding-top: 0;
-  }
-
-  &:last-child {
-    padding-bottom: 0;
-    border-bottom: 0;
-  }
 }
 
 .checkout-page__prices {
@@ -133,4 +99,56 @@
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
+}
+
+// Titled cards (items, order result): a tinted card header strip with the title above the list on the page
+// background, like the totals cards and the line boxes (header 0.75 rem / 1 rem like the line heads).
+.checkout-page__card {
+  background-color: var(--bs-body-bg);
+}
+
+.checkout-page__card-header {
+  padding: 0.75rem 1rem;
+  background-color: var(--bs-tertiary-bg);
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+// "Terms and withdrawal" in a plan line: muted small text like the line's labels (no link colour, no underline), flush
+// with them; it brightens on hover / focus.
+:host ::ng-deep .checkout-page__terms-toggle .fpc-button__btn {
+  --bs-btn-padding-x: 0;
+  --bs-btn-padding-y: 0;
+  --bs-btn-color: var(--bs-secondary-color);
+  --bs-btn-hover-color: var(--bs-body-color);
+  --bs-btn-active-color: var(--bs-body-color);
+  // Small text like the line's labels: through the button token (the button sizes its text from it).
+  --bs-btn-font-size: 0.875em;
+  --bs-btn-line-height: 1.5;
+  padding: 0;
+  font-size: var(--bs-btn-font-size) !important;
+  line-height: var(--bs-btn-line-height);
+  color: var(--bs-secondary-color);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--bs-body-color);
+    text-decoration: none;
+  }
+
+  .bi {
+    font-size: 0.75rem;
+  }
+}
+
+// Plan line footer with the plan's terms: tinted like the line head, below a full-width border; the terms open in it.
+.checkout-page__line-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-top: var(--bs-border-width) solid var(--bs-border-color);
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+  background-color: var(--bs-tertiary-bg);
 }

@@ -1,54 +1,7 @@
-.article-order__card {
-  cursor: pointer;
-  transition: border-color 0.15s ease-in-out;
-}
-
-.article-order__card:hover,
-.article-order__card:focus-visible {
-  border-color: var(--bs-primary) !important;
-}
-
-.article-order__card-title {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.article-order__badges {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem;
-}
+@use '../shared/order-catalog';
 
 // Detail step: label and input share one row.
 .article-order__quantity-input {
   display: block;
   flex: 0 0 9rem;
-}
-
-// The search stays at the top of the scrolling modal body: it covers the body's top padding and the gap below it, so
-// the cards scroll underneath without showing above or right below the field.
-.article-order__search {
-  position: sticky;
-  top: calc(-1 * var(--bs-modal-padding, 1rem));
-  z-index: 2;
-  margin-top: calc(-1 * var(--bs-modal-padding, 1rem));
-  margin-bottom: -1rem;
-  padding-top: var(--bs-modal-padding, 1rem);
-  padding-bottom: 1rem;
-  background-color: var(--bs-modal-bg, var(--bs-body-bg));
-}
-
-// The pager stays at the bottom of the scrolling modal body (same covering as the search at the top).
-.article-order__pager {
-  position: sticky;
-  bottom: calc(-1 * var(--bs-modal-padding, 1rem));
-  z-index: 2;
-  margin-top: -1rem;
-  margin-bottom: calc(-1 * var(--bs-modal-padding, 1rem));
-  padding-top: 1rem;
-  padding-bottom: var(--bs-modal-padding, 1rem);
-  background-color: var(--bs-modal-bg, var(--bs-body-bg));
 }

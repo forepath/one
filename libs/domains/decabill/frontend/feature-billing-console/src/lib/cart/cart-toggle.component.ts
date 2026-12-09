@@ -5,7 +5,7 @@ import { FpcBadgeComponent, FpcButtonComponent, fpcPlural } from '@forepath/shar
 
 import { CART_PANEL_ID } from './cart-panel.component';
 
-/** Top-bar toggle of the cart sidebar: a cart with the number of lines as a badge (left of the to-dos bulb). */
+/** Top-bar toggle of the cart sidebar: a chip like the customer number with a cart, the number of lines on its corner. */
 @Component({
   selector: 'framework-cart-toggle',
   standalone: true,
@@ -15,7 +15,7 @@ import { CART_PANEL_ID } from './cart-panel.component';
     <fpc-button
       variant="link"
       size="sm"
-      class="fpc-top-bar__action cart-toggle"
+      class="fpc-top-bar__action fpc-top-bar__action--chip cart-toggle"
       [class.active]="open()"
       [title]="title()"
       [ariaLabel]="title()"
@@ -26,30 +26,18 @@ import { CART_PANEL_ID } from './cart-panel.component';
     >
       <i class="bi bi-cart3" aria-hidden="true"></i>
       @if (count() > 0) {
-        <fpc-badge [pill]="true" size="sm" color="primary" data-testid="top-bar-cart-count">{{
-          countText()
-        }}</fpc-badge>
+        <fpc-badge
+          class="fpc-top-bar__action-count"
+          [pill]="true"
+          size="sm"
+          color="primary"
+          data-testid="top-bar-cart-count"
+          >{{ countText() }}</fpc-badge
+        >
       }
     </fpc-button>
   `,
-  styles: [
-    `
-      :host {
-        display: inline-flex;
-      }
-
-      /* No inline padding: next to the To-dos toggle it would add up, so the visible gaps come from the bar only. */
-      :host ::ng-deep .cart-toggle .fpc-button__btn {
-        padding-inline: 0;
-      }
-
-      :host ::ng-deep .cart-toggle .fpc-button__content {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.375rem;
-      }
-    `,
-  ],
+  styles: [':host { display: inline-flex; }'],
 })
 export class CartToggleComponent {
   private readonly facade = inject(CartFacade);

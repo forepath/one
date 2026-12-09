@@ -8,6 +8,25 @@
   }
 }
 
+// The stepper stays at the top of the scrolling modal body (like the catalog search): it covers the body's top padding
+// and the gap below it, so the steps scroll underneath without showing above or right below it.
+.order-stepper {
+  position: sticky;
+  top: calc(-1 * var(--bs-modal-padding, 1rem));
+  z-index: 3;
+  margin-top: calc(-1 * var(--bs-modal-padding, 1rem));
+  margin-bottom: 0;
+  padding-top: var(--bs-modal-padding, 1rem);
+  padding-bottom: 1.5rem;
+  background-color: var(--bs-modal-bg, var(--bs-body-bg));
+}
+
+// The sidebar column runs the full height of the row (the main column keeps `flex-start`), so its sticky content has
+// room to stay in view while the steps scroll (modal body or page).
+.order-wizard__sidebar {
+  align-self: stretch;
+}
+
 .order-wizard__sidebar-sticky {
   position: sticky;
   top: 0;
@@ -91,4 +110,13 @@
   .order-wizard__sidebar-sticky {
     position: static;
   }
+}
+
+// Runtime & terms in the sidebar: rows like the pricing breakdown (0.5 rem apart, none after the last).
+.order-wizard__terms dd {
+  margin-bottom: 0.5rem;
+}
+
+.order-wizard__terms > div:last-child dd {
+  margin-bottom: 0;
 }

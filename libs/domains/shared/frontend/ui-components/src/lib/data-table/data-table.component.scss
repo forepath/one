@@ -254,8 +254,17 @@
   font-size: 0.625rem;
 }
 
-// Expanded row detail: wraps, spans the row, tertiary like a drawer under the row.
+// Expanded row detail: wraps, spans the row, tertiary like a drawer under the row. Tables in it (nested line / service
+// tables) bleed over the cell's inline padding to its edges (`--fpc-flush-bleed`, styles/_utilities.scss); the scroller
+// around it resets the bleed, so the cell sets it again. A table that comes first / last in the cell (directly or in
+// one wrapper without block padding on that side) also bleeds over the cell's top / bottom padding. Other detail
+// content keeps the padding.
 .fpc-data-table__table > tbody > tr.fpc-data-table__detail > td {
+  --fpc-data-table-detail-padding-x: var(--fpc-table-cell-padding-x, 0.5rem);
+  --fpc-data-table-detail-padding-y: var(--fpc-table-cell-padding-y, 0.5rem);
+  --fpc-flush-bleed: var(--fpc-data-table-detail-padding-x);
+  padding-block: var(--fpc-data-table-detail-padding-y);
+  padding-inline: var(--fpc-data-table-detail-padding-x);
   white-space: normal;
   overflow: visible;
   max-width: none;

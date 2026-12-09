@@ -209,7 +209,7 @@
             />
           </span>
           <ng-template fpcTableRowDetail let-row>
-            <div class="d-flex flex-column gap-3 py-2">
+            <div class="d-flex flex-column gap-3">
               @if (subscriptionItems(row).length > 0) {
                 <fpc-data-table
                   nested
@@ -280,7 +280,7 @@
             />
           </span>
           <ng-template fpcTableRowDetail let-row>
-            <div class="d-flex flex-column gap-3 py-2">
+            <div class="d-flex flex-column gap-3 pb-2">
               <fpc-data-table
                 nested
                 [ariaLabel]="orderLinesLabel"
@@ -289,44 +289,47 @@
                 [searchable]="false"
                 data-testid="article-order-lines"
               />
-              <div class="row g-3 small">
-                <div class="col-md-6">
-                  <div class="fw-semibold mb-1" i18n="@@featureShop-deliveryAddress">Delivery address</div>
-                  <address class="text-body-secondary mb-0">
-                    <framework-delivery-address-lines [address]="row.deliveryAddress" />
-                  </address>
-                </div>
-                <div class="col-md-6 d-flex flex-column gap-2">
-                  @if (row.shippingNet !== null && row.shippingNet !== undefined) {
-                    <div data-testid="article-order-shipping">
-                      <div class="fw-semibold mb-1" i18n="@@featureShop-shippingTitle">Shipping (net)</div>
-                      <div class="text-body-secondary">{{ shippingText(row) }}</div>
-                    </div>
-                  }
-                  @if (row.customerNote) {
-                    <div>
-                      <div class="fw-semibold mb-1" i18n="@@featureShop-customerNoteTitle">Your note</div>
-                      <div class="text-body-secondary subscriptions__pre-wrap">{{ row.customerNote }}</div>
-                    </div>
-                  }
-                  @if (row.backorderReason) {
-                    <div>
-                      <div class="fw-semibold mb-1" i18n="@@featureShop-backorderReason">Backorder reason</div>
-                      <div class="text-body-secondary subscriptions__pre-wrap">{{ row.backorderReason }}</div>
-                    </div>
-                  }
-                  @if (row.decisionNote) {
-                    <div>
-                      <div class="fw-semibold mb-1" i18n="@@featureShop-decisionNote">Note from the provider</div>
-                      <div class="text-body-secondary subscriptions__pre-wrap">{{ row.decisionNote }}</div>
-                    </div>
-                  }
-                  @if (row.status === 'withdrawn' && row.withdrawnAt) {
-                    <div data-testid="article-order-withdrawn-at">
-                      <div class="fw-semibold mb-1" i18n="@@featureShop-withdrawnAt">Withdrawn on</div>
-                      <div class="text-body-secondary">{{ formatDate(row.withdrawnAt) }}</div>
-                    </div>
-                  }
+              <!-- Inset from the edges (the row's negative gutters would cancel the cell padding). -->
+              <div class="px-3">
+                <div class="row g-3 small">
+                  <div class="col-md-6">
+                    <div class="fw-semibold mb-1" i18n="@@featureShop-deliveryAddress">Delivery address</div>
+                    <address class="text-body-secondary mb-0">
+                      <framework-delivery-address-lines [address]="row.deliveryAddress" />
+                    </address>
+                  </div>
+                  <div class="col-md-6 d-flex flex-column gap-2">
+                    @if (row.shippingNet !== null && row.shippingNet !== undefined) {
+                      <div data-testid="article-order-shipping">
+                        <div class="fw-semibold mb-1" i18n="@@featureShop-shippingTitle">Shipping (net)</div>
+                        <div class="text-body-secondary">{{ shippingText(row) }}</div>
+                      </div>
+                    }
+                    @if (row.customerNote) {
+                      <div>
+                        <div class="fw-semibold mb-1" i18n="@@featureShop-customerNoteTitle">Your note</div>
+                        <div class="text-body-secondary subscriptions__pre-wrap">{{ row.customerNote }}</div>
+                      </div>
+                    }
+                    @if (row.backorderReason) {
+                      <div>
+                        <div class="fw-semibold mb-1" i18n="@@featureShop-backorderReason">Backorder reason</div>
+                        <div class="text-body-secondary subscriptions__pre-wrap">{{ row.backorderReason }}</div>
+                      </div>
+                    }
+                    @if (row.decisionNote) {
+                      <div>
+                        <div class="fw-semibold mb-1" i18n="@@featureShop-decisionNote">Note from the provider</div>
+                        <div class="text-body-secondary subscriptions__pre-wrap">{{ row.decisionNote }}</div>
+                      </div>
+                    }
+                    @if (row.status === 'withdrawn' && row.withdrawnAt) {
+                      <div data-testid="article-order-withdrawn-at">
+                        <div class="fw-semibold mb-1" i18n="@@featureShop-withdrawnAt">Withdrawn on</div>
+                        <div class="text-body-secondary">{{ formatDate(row.withdrawnAt) }}</div>
+                      </div>
+                    }
+                  </div>
                 </div>
               </div>
             </div>
@@ -467,1127 +470,1218 @@
         }
         @if (servicePlans$ | async; as plans) {
           @let selectedPlan = getSelectedPlan(plans, orderPlanId);
-          <div class="row g-4 order-wizard__layout">
-            <div class="col-lg-8 order-wizard__main">
-              <nav class="order-stepper mb-4" aria-label="Order steps">
-                <fpc-step-strip>
-                  <ol class="order-stepper__steps px-3" fpcStepStrip>
-                    @for (step of getOrderWizardSteps(); track step.id; let stepIndex = $index) {
-                      <li class="order-stepper__step">
-                        <span
-                          class="order-stepper__step-button"
-                          [class.order-stepper__step-button--active]="isOrderWizardStepActive(stepIndex)"
-                          [class.order-stepper__step-button--complete]="isOrderWizardStepComplete(stepIndex)"
-                          [attr.aria-current]="isOrderWizardStepActive(stepIndex) ? 'step' : null"
-                        >
-                          <span class="order-stepper__step-indicator">{{ stepIndex + 1 }}</span>
-                          <span class="order-stepper__step-label">{{ step.label }}</span>
-                        </span>
-                      </li>
-                    }
-                  </ol>
-                </fpc-step-strip>
-              </nav>
-
-              @switch (getActiveOrderWizardStepId()) {
-                @case ('plan') {
-                  <div class="card bg-body-tertiary border">
-                    <div class="card-body">
-                      <fpc-form-field
-                        class="mb-0"
-                        forId="orderPlanId"
-                        i18n-label="@@featureSubscriptions-selectPlan"
-                        label="Plan"
-                        required
+          @if (showOrderPlanCatalog()) {
+            <div class="d-flex flex-column gap-3" data-testid="order-plan-catalog">
+              <!-- Sticky while the catalog scrolls in the modal body (as in the article catalog). -->
+              <div class="order-catalog__search" data-testid="order-plan-search">
+                <fpc-search-field
+                  [value]="orderPlanSearch()"
+                  (valueChange)="onOrderPlanSearch($event)"
+                  [placeholder]="orderPlanSearchPlaceholder"
+                  [ariaLabel]="orderPlanSearchPlaceholder"
+                />
+              </div>
+              @if ((servicePlansLoading$ | async) === true && plans.length === 0) {
+                <div class="d-flex justify-content-center py-4"><fpc-spinner /></div>
+              } @else if (orderPlanCatalogPlans().length === 0) {
+                @if (orderPlanSearch().trim()) {
+                  <fpc-empty-state
+                    size="sm"
+                    icon="search"
+                    message="No search results"
+                    i18n-message="@@featureSubscriptions-noPlanSearchResults"
+                  />
+                } @else {
+                  <fpc-empty-state
+                    size="sm"
+                    icon="hdd-stack"
+                    message="No plans available"
+                    i18n-message="@@featureSubscriptions-noPlansAvailable"
+                  />
+                }
+              } @else {
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-xxl-3 g-3">
+                  @for (plan of orderPlanCatalogPagePlans(); track plan.id) {
+                    <div class="col">
+                      <div
+                        class="order-catalog__card card h-100 border overflow-hidden"
+                        [class.order-catalog__card--selected]="plan.id === orderPlanId"
+                        [class.order-catalog__card--disabled]="!isOrderPlanSelectable(plan)"
+                        role="button"
+                        [attr.tabindex]="isOrderPlanSelectable(plan) ? 0 : -1"
+                        [attr.aria-disabled]="isOrderPlanSelectable(plan) ? null : true"
+                        [attr.aria-label]="plan.name"
+                        (click)="selectOrderPlanFromCatalog(plan)"
+                        (keydown.enter)="selectOrderPlanFromCatalog(plan)"
+                        (keydown.space)="$event.preventDefault(); selectOrderPlanFromCatalog(plan)"
+                        [attr.data-testid]="'plan-card-' + plan.id"
                       >
-                        <fpc-form-control
-                          controlType="select"
-                          controlId="orderPlanId"
-                          name="planId"
-                          [(ngModel)]="orderPlanId"
-                          (ngModelChange)="onOrderPlanIdChange()"
-                          required
-                          [disabled]="
-                            orderEditingCartItemId() !== null ||
-                            (subscriptionsCreating$ | async) === true ||
-                            (servicePlansLoading$ | async) === true
-                          "
-                        >
-                          @if ((servicePlansLoading$ | async) || plans.length === 0) {
-                            <option value="" i18n="@@featureSubscriptions-choosePlan">Choose a plan</option>
-                          }
-                          @for (plan of plans; track plan.id) {
-                            <option [value]="plan.id" [disabled]="plan.priceUnavailable === true">
-                              {{ formatPlanOptionLabel(plan) }}
-                            </option>
-                          }
-                        </fpc-form-control>
-                      </fpc-form-field>
-                      @if (orderAddonsLoading) {
-                        <div class="mt-3 text-body-secondary small d-flex align-items-center gap-2">
-                          <fpc-spinner size="sm" />
-                          <span i18n="@@featureSubscriptions-loadingAddons">Loading add-ons...</span>
-                        </div>
-                      } @else if (orderAddons.length > 0) {
-                        <fieldset class="mt-3 border rounded bg-body p-3">
-                          <legend class="fs-6 mb-2" i18n="@@featureSubscriptions-addons">Add-ons</legend>
-                          @for (addon of orderAddons; track addon.id) {
-                            <div class="mb-2">
-                              <fpc-form-check
-                                [checkId]="'orderAddon_' + addon.id"
-                                [checked]="isOrderAddonSelected(addon.id)"
-                                (checkedChange)="toggleOrderAddon(addon.id, $event)"
-                                [disabled]="
-                                  isOrderAddonMandatory(addon.id) || (subscriptionsCreating$ | async) === true
-                                "
-                              >
-                                <label class="form-check-label w-100" [for]="'orderAddon_' + addon.id">
-                                  <span class="d-flex justify-content-between gap-3">
-                                    <span>
-                                      @if (isOrderAddonInvalid(addon.id)) {
-                                        <i
-                                          class="bi bi-exclamation-circle text-danger me-1"
-                                          aria-hidden="true"
-                                          [title]="orderInvalidAddonLabel"
-                                        ></i>
-                                        <span class="visually-hidden">{{ orderInvalidAddonLabel }}</span>
-                                      }
-                                      {{ addon.name }}
-                                      @if (addon.mandatory) {
-                                        <fpc-badge
-                                          class="ms-1"
-                                          color="secondary"
-                                          i18n="@@featureSubscriptions-mandatoryAddonBadge"
-                                          >Required</fpc-badge
-                                        >
-                                      }
-                                    </span>
-                                    <span
-                                      class="text-nowrap"
-                                      [class.text-decoration-line-through]="isOrderAddonInvalid(addon.id)"
-                                      [class.text-body-secondary]="isOrderAddonInvalid(addon.id)"
-                                      >{{ formatOrderAddonPrice(addon) }}</span
-                                    >
-                                  </span>
-                                </label>
-                                @if (addon.description) {
-                                  <div class="form-text">{{ addon.description }}</div>
-                                }
-                                @if (addon.mandatory) {
-                                  <div class="form-text" i18n="@@featureSubscriptions-mandatoryAddonHint">
-                                    Included with this plan and cannot be removed.
-                                  </div>
-                                }
-                              </fpc-form-check>
-                              @if (addon.meters?.length) {
-                                <ul class="list-unstyled small text-body-secondary ms-4 mb-0 mt-1">
-                                  @for (meter of addon.meters!; track meter.meterId) {
-                                    <li class="d-flex flex-wrap align-items-center gap-2">
-                                      <fpc-badge variant="info" color="secondary">{{ meter.name }}</fpc-badge>
-                                      <span>{{ meterAggregatorLabel(meter.aggregator) }}</span>
-                                      <span class="ms-auto text-nowrap">{{ formatOrderMeterPrice(meter) }}</span>
-                                    </li>
-                                  }
-                                </ul>
+                        <framework-service-plan-cover [plan]="plan" />
+                        <div class="card-body d-flex flex-column gap-2">
+                          <div class="order-catalog__card-title fw-semibold small">{{ plan.name }}</div>
+                          @if (plan.requiresDeliveryAddress || orderPlanNeedsConfirmation(plan)) {
+                            <div class="order-catalog__badges">
+                              @if (plan.requiresDeliveryAddress) {
+                                <fpc-badge tone="info" i18n="@@featureSubscriptions-planShipsGoodsBadge"
+                                  >Includes goods</fpc-badge
+                                >
+                              }
+                              @if (orderPlanNeedsConfirmation(plan)) {
+                                <fpc-badge tone="neutral" i18n="@@featureSubscriptions-planNeedsConfirmationBadge"
+                                  >Needs confirmation</fpc-badge
+                                >
                               }
                             </div>
                           }
-                        </fieldset>
-                        @if (hasInvalidSelectedOrderAddons()) {
-                          <p class="small text-danger mt-2 mb-0" i18n="@@featureSubscriptions-orderInvalidAddonsHint">
-                            Some selected add-ons are not available for the chosen provider and will be omitted from the
-                            order.
-                          </p>
-                        }
-                      }
-                      @if (selectedPlan?.description?.trim()) {
-                        <div class="subscriptions__pre-wrap mt-3 text-body-secondary small p-3 bg-body border rounded">
-                          {{ selectedPlan!.description }}
-                        </div>
-                      }
-                      @if (orderPlanRequiresDelivery(selectedPlan)) {
-                        <div
-                          class="mt-3 border rounded bg-body p-3 d-flex flex-column gap-3"
-                          data-testid="order-plan-goods"
-                        >
-                          <div>
-                            <div class="fw-semibold mb-1" i18n="@@featureShop-includedGoods">Included goods</div>
-                            <p class="small text-body-secondary mb-0" i18n="@@featureShop-includedGoodsHint">
-                              This plan ships goods to your delivery address.
-                            </p>
+                          @if (plan.description?.trim()) {
+                            <div class="order-catalog__card-text small text-body-secondary">{{ plan.description }}</div>
+                          }
+                          <div class="mt-auto">
+                            @if (isOrderPlanSelectable(plan)) {
+                              <span class="fw-semibold">{{ formatPlanPriceLabel(plan) }}</span>
+                            } @else {
+                              <span class="small text-body-secondary" i18n="@@featureSubscriptions-planPriceUnavailable"
+                                >Not available in your currency</span
+                              >
+                            }
                           </div>
-                          @if (orderPlanArticlesLoading() && !orderPlanArticles()) {
-                            <div class="d-flex justify-content-center py-2"><fpc-spinner size="sm" /></div>
-                          } @else if (orderPlanArticles(); as planArticles) {
-                            @for (entry of planArticles.articles; track entry.article.id) {
-                              <div class="border rounded p-3">
-                                <framework-shop-article-info
-                                  [article]="entry.article"
-                                  [quantity]="entry.quantity"
-                                  [mode]="entry.mode"
-                                />
-                              </div>
-                            }
-                          }
-                          @if (orderGoodsOutOfStock()) {
-                            <fpc-alert class="mb-0" variant="danger">
-                              <span i18n="@@featureShop-planGoodsOutOfStock"
-                                >Goods of this plan are out of stock. The plan cannot be ordered right now.</span
-                              >
-                            </fpc-alert>
-                          } @else if (orderGoodsOnBackorder()) {
-                            <fpc-alert class="mb-0" variant="info">
-                              <span i18n="@@featureShop-planGoodsBackorderCart"
-                                >Goods of this plan are not in stock. The order becomes a backorder and starts as soon
-                                as stock is available.</span
-                              >
-                            </fpc-alert>
-                          }
                         </div>
-                      }
-                      @if (orderPlanNeedsConfirmation(selectedPlan)) {
-                        <fpc-alert class="mt-3 mb-0" variant="info">
-                          <span i18n="@@featureShop-planNeedsConfirmation"
-                            >The provider confirms this order before it starts. Nothing is billed until then.</span
-                          >
-                        </fpc-alert>
-                      }
-                      @if (selectedPlan?.meters?.length) {
-                        <div class="mt-3 border rounded bg-body p-3">
-                          <div class="fw-semibold mb-2" i18n="@@featureSubscriptions-planMeters">Plan usage meters</div>
-                          <p class="small text-body-secondary mb-2" i18n="@@featureSubscriptions-planMetersHelp">
-                            Usage for these meters is recorded in arrears and billed separately from the base plan
-                            price.
-                          </p>
-                          <ul class="list-unstyled mb-0 small d-flex flex-column gap-1">
-                            @for (meter of selectedPlan!.meters!; track meter.meterId) {
-                              <li class="d-flex flex-wrap align-items-center gap-2">
-                                <fpc-badge variant="info" color="secondary">{{ meter.name }}</fpc-badge>
-                                <span class="text-body-secondary">{{ meterAggregatorLabel(meter.aggregator) }}</span>
-                                <span class="ms-auto text-nowrap">{{ formatOrderMeterPrice(meter) }}</span>
-                              </li>
-                            }
-                          </ul>
-                        </div>
-                      }
-                      @if (selectedPlan?.orderingHighlights?.length) {
-                        <div class="subscriptions__pre-wrap mt-3 text-body-secondary small p-3 bg-body border rounded">
-                          <ul class="list-unstyled d-flex flex-column gap-2 mt-0 mb-0 small">
-                            @for (line of selectedPlan!.orderingHighlights; track $index) {
-                              <li class="d-flex gap-3 align-items-center justify-content-start lh-1">
-                                <i class="fs-7 p-2 bg-body-tertiary border rounded" [class]="line.icon"></i>
-                                <span>{{ line.text }}</span>
-                              </li>
-                            }
-                          </ul>
-                        </div>
-                      }
-                      @if (selectedPlan?.autoRecalculatePriceDaily === true && selectedPlan?.withdrawalPolicy) {
-                        <div class="mt-3 p-3 bg-body border rounded">
-                          <h6 class="mb-2" i18n="@@featureSubscriptions-autoRecalculatePriceDailyTitle">
-                            Automatic price adjustment
-                          </h6>
-                          <p
-                            class="text-body-secondary small mb-2"
-                            i18n="@@featureSubscriptions-autoRecalculatePriceDailyIntro"
-                          >
-                            This plan may have its price adjusted automatically each day based on the provider catalog.
-                          </p>
-                          <p
-                            class="text-body-secondary small mb-2"
-                            i18n="@@featureSubscriptions-autoRecalculatePriceDailyEmail"
-                          >
-                            You will receive an email if the price changes.
-                          </p>
-                          <p class="text-body-secondary small mb-0">
-                            <span i18n="@@featureSubscriptions-autoRecalculatePriceDailyWithdrawalPrefix"
-                              >From then on, you have</span
-                            >
-                            <strong class="mx-1">{{ selectedPlan!.withdrawalPolicy!.periodDays }}</strong>
-                            <span i18n="@@featureSubscriptions-autoRecalculatePriceDailyWithdrawalSuffix"
-                              >days to withdraw without negative impact.</span
-                            >
-                          </p>
-                        </div>
-                      }
+                      </div>
                     </div>
+                  }
+                </div>
+                @if (orderPlanCatalogPageCount() > 1) {
+                  <!-- Sticky at the bottom while the catalog scrolls in the modal body. -->
+                  <div
+                    class="order-catalog__pager d-flex align-items-center justify-content-center gap-2"
+                    data-testid="order-plan-pager"
+                  >
+                    <fpc-button
+                      variant="link"
+                      iconOnly
+                      [disabled]="orderPlanCatalogPage() <= 1"
+                      (clicked)="goToOrderPlanCatalogPage(orderPlanCatalogPage() - 1)"
+                      title="Previous page"
+                      i18n-title="@@featureShop-previousPage"
+                      ariaLabel="Previous page"
+                      i18n-ariaLabel="@@featureShop-previousPage"
+                    >
+                      <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                    </fpc-button>
+                    <span class="small text-body-secondary"
+                      >{{ orderPlanCatalogPage() }} / {{ orderPlanCatalogPageCount() }}</span
+                    >
+                    <fpc-button
+                      variant="link"
+                      iconOnly
+                      [disabled]="orderPlanCatalogPage() >= orderPlanCatalogPageCount()"
+                      (clicked)="goToOrderPlanCatalogPage(orderPlanCatalogPage() + 1)"
+                      title="Next page"
+                      i18n-title="@@featureShop-nextPage"
+                      ariaLabel="Next page"
+                      i18n-ariaLabel="@@featureShop-nextPage"
+                    >
+                      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                    </fpc-button>
                   </div>
                 }
-                @case ('infrastructure') {
-                  <div class="card bg-body-tertiary border">
-                    <div class="card-body">
-                      @if (orderHasProviderSelection()) {
-                        <fpc-form-field
-                          forId="orderProvisioningProvider"
-                          i18n-label="@@featureSubscriptions-orderProvider"
-                          label="Provider"
-                          i18n-hint="@@featureSubscriptions-orderProviderHelp"
-                          hint="Choose which cloud provider provisions this subscription."
-                        >
-                          <fpc-form-control
-                            controlType="select"
-                            controlId="orderProvisioningProvider"
-                            name="orderProvisioningProvider"
-                            [(ngModel)]="orderProvisioningProvider"
-                            (ngModelChange)="onOrderProviderChange()"
-                            [disabled]="(subscriptionsCreating$ | async) === true"
+              }
+            </div>
+          } @else {
+            <div class="row g-4 order-wizard__layout">
+              <div class="col-lg-8 order-wizard__main">
+                <nav class="order-stepper" aria-label="Order steps">
+                  <fpc-step-strip>
+                    <ol class="order-stepper__steps px-3" fpcStepStrip>
+                      @for (step of getOrderWizardSteps(); track step.id; let stepIndex = $index) {
+                        <li class="order-stepper__step">
+                          <span
+                            class="order-stepper__step-button"
+                            [class.order-stepper__step-button--active]="isOrderWizardStepActive(stepIndex)"
+                            [class.order-stepper__step-button--complete]="isOrderWizardStepComplete(stepIndex)"
+                            [attr.aria-current]="isOrderWizardStepActive(stepIndex) ? 'step' : null"
                           >
-                            @if (providerDetails$ | async; as providers) {
-                              @for (providerId of orderProviderOptions(); track providerId) {
-                                <option [value]="providerId">
-                                  {{ orderProviderLabel(providerId, providers) }}
-                                </option>
-                              }
-                            }
-                          </fpc-form-control>
-                        </fpc-form-field>
+                            <span class="order-stepper__step-indicator">{{ stepIndex + 1 }}</span>
+                            <span class="order-stepper__step-label">{{ step.label }}</span>
+                          </span>
+                        </li>
                       }
-                      @if (orderServerTypesLoading) {
-                        <div class="text-body-secondary small d-flex align-items-center gap-2">
-                          <fpc-spinner size="sm" />
-                          <span>Loading server types...</span>
-                        </div>
-                      } @else if (orderServerTypeOptions.length > 0) {
-                        <fpc-form-field
-                          forId="orderProvisioningServerType"
-                          label="Server type"
-                          hint="Choose the server size for this subscription. Price updates based on your selection."
-                        >
-                          <fpc-form-control
-                            controlType="select"
-                            controlId="orderProvisioningServerType"
-                            name="orderProvisioningServerType"
-                            [(ngModel)]="orderProvisioningServerType"
-                            (ngModelChange)="onOrderServerTypeChange()"
-                            [disabled]="(subscriptionsCreating$ | async) === true"
-                          >
-                            @for (st of orderServerTypeOptions; track st.id) {
-                              <option [value]="st.id">{{ formatServerTypeOptionLabel(st) }}</option>
-                            }
-                          </fpc-form-control>
-                        </fpc-form-field>
-                      }
-                      @if (orderGeographyFieldKey && orderLocationOptions.length > 0) {
-                        <fpc-form-field
-                          class="mb-0"
-                          forId="orderProvisioningLocation"
-                          label="Region / location"
-                          hint="Choose where the server is provisioned. Options come from the product configuration."
-                        >
-                          <fpc-form-control
-                            controlType="select"
-                            controlId="orderProvisioningLocation"
-                            name="orderProvisioningLocation"
-                            [(ngModel)]="orderProvisioningLocation"
-                            (ngModelChange)="onOrderLocationChange()"
-                            [disabled]="(subscriptionsCreating$ | async) === true"
-                          >
-                            @for (opt of orderLocationOptions; track opt) {
-                              <option [value]="opt">{{ formatOrderLocationLabel(opt) }}</option>
-                            }
-                          </fpc-form-control>
-                        </fpc-form-field>
-                      }
-                    </div>
-                  </div>
-                }
-                @case ('configuration') {
-                  @if (orderHasProvisioningConfigurationContent()) {
+                    </ol>
+                  </fpc-step-strip>
+                </nav>
+
+                @switch (getActiveOrderWizardStepId()) {
+                  @case ('plan') {
                     <div class="card bg-body-tertiary border">
                       <div class="card-body">
-                        <h6 class="mb-3" i18n="@@featureSubscriptions-cloudInitConfig">Instance configuration</h6>
-                        @if (orderProvisioningOptionsLoading) {
-                          <div class="d-flex align-items-center gap-2 text-body-secondary small" aria-live="polite">
-                            <fpc-spinner size="sm" />
-                            <span i18n="@@featureSubscriptions-loadingProvisioningOptions"
-                              >Loading provisioning options...</span
-                            >
+                        @if (selectedPlan) {
+                          <div class="d-flex align-items-center gap-3" data-testid="order-plan-selected">
+                            @let cover = selectedPlan.images?.[0];
+                            <framework-cart-article-thumbnail
+                              kind="plan"
+                              [articleId]="cover?.articleId ?? null"
+                              [planId]="cover && !cover.articleId ? selectedPlan.id : null"
+                              [imageId]="cover?.id ?? null"
+                              [alt]="cover?.altText || selectedPlan.name"
+                            />
+                            <div class="min-w-0">
+                              <div class="fw-semibold text-truncate">{{ selectedPlan.name }}</div>
+                              <div class="small text-body-secondary">{{ formatPlanPriceLabel(selectedPlan) }}</div>
+                            </div>
                           </div>
-                        } @else if (orderProvisioningOptionsError) {
-                          <fpc-alert class="py-2 mb-0 small" variant="danger"
-                            ><span i18n="@@featureSubscriptions-provisioningOptionsError"
-                              >Could not load provisioning options for this plan. Choose another plan or try
-                              again.</span
-                            ></fpc-alert
+                        }
+                        @if (orderAddonsLoading) {
+                          <div class="mt-3 text-body-secondary small d-flex align-items-center gap-2">
+                            <fpc-spinner size="sm" />
+                            <span i18n="@@featureSubscriptions-loadingAddons">Loading add-ons...</span>
+                          </div>
+                        } @else if (orderAddons.length > 0) {
+                          <fieldset class="mt-3 border rounded bg-body p-3">
+                            <legend class="fs-6 mb-2" i18n="@@featureSubscriptions-addons">Add-ons</legend>
+                            @for (addon of orderAddons; track addon.id) {
+                              <div class="mb-2">
+                                <fpc-form-check
+                                  [checkId]="'orderAddon_' + addon.id"
+                                  [checked]="isOrderAddonSelected(addon.id)"
+                                  (checkedChange)="toggleOrderAddon(addon.id, $event)"
+                                  [disabled]="
+                                    isOrderAddonMandatory(addon.id) || (subscriptionsCreating$ | async) === true
+                                  "
+                                >
+                                  <label class="form-check-label w-100" [for]="'orderAddon_' + addon.id">
+                                    <span class="d-flex justify-content-between gap-3">
+                                      <span>
+                                        @if (isOrderAddonInvalid(addon.id)) {
+                                          <i
+                                            class="bi bi-exclamation-circle text-danger me-1"
+                                            aria-hidden="true"
+                                            [title]="orderInvalidAddonLabel"
+                                          ></i>
+                                          <span class="visually-hidden">{{ orderInvalidAddonLabel }}</span>
+                                        }
+                                        {{ addon.name }}
+                                        @if (addon.mandatory) {
+                                          <fpc-badge
+                                            class="ms-1"
+                                            color="secondary"
+                                            i18n="@@featureSubscriptions-mandatoryAddonBadge"
+                                            >Required</fpc-badge
+                                          >
+                                        }
+                                      </span>
+                                      <span
+                                        class="text-nowrap"
+                                        [class.text-decoration-line-through]="isOrderAddonInvalid(addon.id)"
+                                        [class.text-body-secondary]="isOrderAddonInvalid(addon.id)"
+                                        >{{ formatOrderAddonPrice(addon) }}</span
+                                      >
+                                    </span>
+                                  </label>
+                                  @if (addon.description) {
+                                    <div class="form-text">{{ addon.description }}</div>
+                                  }
+                                  @if (addon.mandatory) {
+                                    <div class="form-text" i18n="@@featureSubscriptions-mandatoryAddonHint">
+                                      Included with this plan and cannot be removed.
+                                    </div>
+                                  }
+                                </fpc-form-check>
+                                @if (addon.meters?.length) {
+                                  <ul class="list-unstyled small text-body-secondary ms-4 mb-0 mt-1">
+                                    @for (meter of addon.meters!; track meter.meterId) {
+                                      <li class="d-flex flex-wrap align-items-center gap-2">
+                                        <fpc-badge variant="info" color="secondary">{{ meter.name }}</fpc-badge>
+                                        <span>{{ meterAggregatorLabel(meter.aggregator) }}</span>
+                                        <span class="ms-auto text-nowrap">{{ formatOrderMeterPrice(meter) }}</span>
+                                      </li>
+                                    }
+                                  </ul>
+                                }
+                              </div>
+                            }
+                          </fieldset>
+                          @if (hasInvalidSelectedOrderAddons()) {
+                            <p class="small text-danger mt-2 mb-0" i18n="@@featureSubscriptions-orderInvalidAddonsHint">
+                              Some selected add-ons are not available for the chosen provider and will be omitted from
+                              the order.
+                            </p>
+                          }
+                        }
+                        @if (selectedPlan?.description?.trim()) {
+                          <div
+                            class="subscriptions__pre-wrap mt-3 text-body-secondary small p-3 bg-body border rounded"
                           >
-                        } @else {
-                          @if (showOrderProvisioningPicker()) {
-                            <fpc-form-field
-                              forId="orderProvisioningOption"
-                              i18n-label="@@featureSubscriptions-provisioningOption"
-                              label="Provisioning option"
-                              required
+                            {{ selectedPlan!.description }}
+                          </div>
+                        }
+                        @if (orderPlanRequiresDelivery(selectedPlan)) {
+                          <div
+                            class="mt-3 border rounded bg-body p-3 d-flex flex-column gap-3"
+                            data-testid="order-plan-goods"
+                          >
+                            <div>
+                              <div class="fw-semibold mb-1" i18n="@@featureShop-includedGoods">Included goods</div>
+                              <p class="small text-body-secondary mb-0" i18n="@@featureShop-includedGoodsHint">
+                                This plan ships goods to your delivery address.
+                              </p>
+                            </div>
+                            @if (orderPlanArticlesLoading() && !orderPlanArticles()) {
+                              <div class="d-flex justify-content-center py-2"><fpc-spinner size="sm" /></div>
+                            } @else if (orderPlanArticles(); as planArticles) {
+                              <framework-plan-goods-list [articles]="planArticles.articles" />
+                            }
+                            @if (orderGoodsOutOfStock()) {
+                              <fpc-alert class="mb-0" variant="danger">
+                                <span i18n="@@featureShop-planGoodsOutOfStock"
+                                  >Goods of this plan are out of stock. The plan cannot be ordered right now.</span
+                                >
+                              </fpc-alert>
+                            } @else if (orderGoodsOnBackorder()) {
+                              <fpc-alert class="mb-0" variant="info">
+                                <span i18n="@@featureShop-planGoodsBackorderCart"
+                                  >Goods of this plan are not in stock. The order becomes a backorder and starts as soon
+                                  as stock is available.</span
+                                >
+                              </fpc-alert>
+                            }
+                          </div>
+                        }
+                        @if (orderPlanNeedsConfirmation(selectedPlan)) {
+                          <fpc-alert class="mt-3 mb-0" variant="info">
+                            <span i18n="@@featureShop-planNeedsConfirmation"
+                              >The provider confirms this order before it starts. Nothing is billed until then.</span
                             >
-                              <fpc-form-control
-                                controlType="select"
-                                controlId="orderProvisioningOption"
-                                name="orderProvisioningOption"
-                                [ngModel]="orderProvisioningOptionKey"
-                                (ngModelChange)="onOrderProvisioningOptionKeyChange($event)"
-                                [disabled]="(subscriptionsCreating$ | async) === true"
+                          </fpc-alert>
+                        }
+                        @if (selectedPlan?.meters?.length) {
+                          <div class="mt-3 border rounded bg-body p-3">
+                            <div class="fw-semibold mb-2" i18n="@@featureSubscriptions-planMeters">
+                              Plan usage meters
+                            </div>
+                            <p class="small text-body-secondary mb-2" i18n="@@featureSubscriptions-planMetersHelp">
+                              Usage for these meters is recorded in arrears and billed separately from the base plan
+                              price.
+                            </p>
+                            <ul class="list-unstyled mb-0 small d-flex flex-column gap-1">
+                              @for (meter of selectedPlan!.meters!; track meter.meterId) {
+                                <li class="d-flex flex-wrap align-items-center gap-2">
+                                  <fpc-badge variant="info" color="secondary">{{ meter.name }}</fpc-badge>
+                                  <span class="text-body-secondary">{{ meterAggregatorLabel(meter.aggregator) }}</span>
+                                  <span class="ms-auto text-nowrap">{{ formatOrderMeterPrice(meter) }}</span>
+                                </li>
+                              }
+                            </ul>
+                          </div>
+                        }
+                        @if (selectedPlan?.orderingHighlights?.length) {
+                          <div
+                            class="subscriptions__pre-wrap mt-3 text-body-secondary small p-3 bg-body border rounded"
+                          >
+                            <ul class="list-unstyled d-flex flex-column gap-2 mt-0 mb-0 small">
+                              @for (line of selectedPlan!.orderingHighlights; track $index) {
+                                <li class="d-flex gap-3 align-items-center justify-content-start lh-1">
+                                  <i class="fs-7 p-2 bg-body-tertiary border rounded" [class]="line.icon"></i>
+                                  <span>{{ line.text }}</span>
+                                </li>
+                              }
+                            </ul>
+                          </div>
+                        }
+                        @if (selectedPlan?.autoRecalculatePriceDaily === true && selectedPlan?.withdrawalPolicy) {
+                          <div class="mt-3 p-3 bg-body border rounded">
+                            <h6 class="mb-2" i18n="@@featureSubscriptions-autoRecalculatePriceDailyTitle">
+                              Automatic price adjustment
+                            </h6>
+                            <p
+                              class="text-body-secondary small mb-2"
+                              i18n="@@featureSubscriptions-autoRecalculatePriceDailyIntro"
+                            >
+                              This plan may have its price adjusted automatically each day based on the provider
+                              catalog.
+                            </p>
+                            <p
+                              class="text-body-secondary small mb-2"
+                              i18n="@@featureSubscriptions-autoRecalculatePriceDailyEmail"
+                            >
+                              You will receive an email if the price changes.
+                            </p>
+                            <p class="text-body-secondary small mb-0">
+                              <span i18n="@@featureSubscriptions-autoRecalculatePriceDailyWithdrawalPrefix"
+                                >From then on, you have</span
+                              >
+                              <strong class="mx-1">{{ selectedPlan!.withdrawalPolicy!.periodDays }}</strong>
+                              <span i18n="@@featureSubscriptions-autoRecalculatePriceDailyWithdrawalSuffix"
+                                >days to withdraw without negative impact.</span
+                              >
+                            </p>
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  }
+                  @case ('infrastructure') {
+                    <div class="card bg-body-tertiary border">
+                      <div class="card-body">
+                        @if (orderHasProviderSelection()) {
+                          <fpc-form-field
+                            forId="orderProvisioningProvider"
+                            i18n-label="@@featureSubscriptions-orderProvider"
+                            label="Provider"
+                            i18n-hint="@@featureSubscriptions-orderProviderHelp"
+                            hint="Choose which cloud provider provisions this subscription."
+                          >
+                            <fpc-form-control
+                              controlType="select"
+                              controlId="orderProvisioningProvider"
+                              name="orderProvisioningProvider"
+                              [(ngModel)]="orderProvisioningProvider"
+                              (ngModelChange)="onOrderProviderChange()"
+                              [disabled]="(subscriptionsCreating$ | async) === true"
+                            >
+                              @if (providerDetails$ | async; as providers) {
+                                @for (providerId of orderProviderOptions(); track providerId) {
+                                  <option [value]="providerId">
+                                    {{ orderProviderLabel(providerId, providers) }}
+                                  </option>
+                                }
+                              }
+                            </fpc-form-control>
+                          </fpc-form-field>
+                        }
+                        @if (orderServerTypesLoading) {
+                          <div class="text-body-secondary small d-flex align-items-center gap-2">
+                            <fpc-spinner size="sm" />
+                            <span>Loading server types...</span>
+                          </div>
+                        } @else if (orderServerTypeOptions.length > 0) {
+                          <fpc-form-field
+                            forId="orderProvisioningServerType"
+                            label="Server type"
+                            hint="Choose the server size for this subscription. Price updates based on your selection."
+                          >
+                            <fpc-form-control
+                              controlType="select"
+                              controlId="orderProvisioningServerType"
+                              name="orderProvisioningServerType"
+                              [(ngModel)]="orderProvisioningServerType"
+                              (ngModelChange)="onOrderServerTypeChange()"
+                              [disabled]="(subscriptionsCreating$ | async) === true"
+                            >
+                              @for (st of orderServerTypeOptions; track st.id) {
+                                <option [value]="st.id">{{ formatServerTypeOptionLabel(st) }}</option>
+                              }
+                            </fpc-form-control>
+                          </fpc-form-field>
+                        }
+                        @if (orderGeographyFieldKey && orderLocationOptions.length > 0) {
+                          <fpc-form-field
+                            class="mb-0"
+                            forId="orderProvisioningLocation"
+                            label="Region / location"
+                            hint="Choose where the server is provisioned. Options come from the product configuration."
+                          >
+                            <fpc-form-control
+                              controlType="select"
+                              controlId="orderProvisioningLocation"
+                              name="orderProvisioningLocation"
+                              [(ngModel)]="orderProvisioningLocation"
+                              (ngModelChange)="onOrderLocationChange()"
+                              [disabled]="(subscriptionsCreating$ | async) === true"
+                            >
+                              @for (opt of orderLocationOptions; track opt) {
+                                <option [value]="opt">{{ formatOrderLocationLabel(opt) }}</option>
+                              }
+                            </fpc-form-control>
+                          </fpc-form-field>
+                        }
+                      </div>
+                    </div>
+                  }
+                  @case ('configuration') {
+                    @if (orderHasProvisioningConfigurationContent()) {
+                      <div class="card bg-body-tertiary border">
+                        <div class="card-body">
+                          <h6 class="mb-3" i18n="@@featureSubscriptions-cloudInitConfig">Instance configuration</h6>
+                          @if (orderProvisioningOptionsLoading) {
+                            <div class="d-flex align-items-center gap-2 text-body-secondary small" aria-live="polite">
+                              <fpc-spinner size="sm" />
+                              <span i18n="@@featureSubscriptions-loadingProvisioningOptions"
+                                >Loading provisioning options...</span
+                              >
+                            </div>
+                          } @else if (orderProvisioningOptionsError) {
+                            <fpc-alert class="py-2 mb-0 small" variant="danger"
+                              ><span i18n="@@featureSubscriptions-provisioningOptionsError"
+                                >Could not load provisioning options for this plan. Choose another plan or try
+                                again.</span
+                              ></fpc-alert
+                            >
+                          } @else {
+                            @if (showOrderProvisioningPicker()) {
+                              <fpc-form-field
+                                forId="orderProvisioningOption"
+                                i18n-label="@@featureSubscriptions-provisioningOption"
+                                label="Provisioning option"
                                 required
                               >
-                                @for (option of orderProvisioningOptions; track option.optionKey) {
-                                  <option [value]="option.optionKey">{{ option.label }}</option>
-                                }
-                              </fpc-form-control>
-                              @if (getSelectedOrderProvisioningOption()?.description?.trim(); as optionDescription) {
-                                <div fpcFormFieldHint>{{ optionDescription }}</div>
-                              }
-                            </fpc-form-field>
-                          }
-                          @if (showCustomOrderConfiguration(selectedPlan)) {
-                            @if (orderCustomOrderFieldsLoading) {
-                              <div class="d-flex align-items-center gap-2 text-body-secondary small" aria-live="polite">
-                                <fpc-spinner size="sm" />
-                                <span i18n="@@featureSubscriptions-loadingCustomOrderFields"
-                                  >Loading configuration fields...</span
+                                <fpc-form-control
+                                  controlType="select"
+                                  controlId="orderProvisioningOption"
+                                  name="orderProvisioningOption"
+                                  [ngModel]="orderProvisioningOptionKey"
+                                  (ngModelChange)="onOrderProvisioningOptionKeyChange($event)"
+                                  [disabled]="(subscriptionsCreating$ | async) === true"
+                                  required
                                 >
-                              </div>
-                            } @else if (orderCustomOrderFieldsError) {
-                              <fpc-alert class="py-2 mb-0 small" variant="danger"
-                                ><span i18n="@@featureSubscriptions-customOrderFieldsError"
-                                  >Could not load configuration fields for this option.</span
-                                ></fpc-alert
-                              >
-                            } @else if (orderCustomOrderFields.length === 0) {
-                              <p
-                                class="text-body-secondary small mb-0"
-                                i18n="@@featureSubscriptions-customConfigNoFields"
-                              >
-                                No additional configuration is required for this plan.
-                              </p>
-                            } @else {
-                              @for (field of orderCustomOrderFields; track field.key) {
-                                <fpc-form-field
-                                  [forId]="'orderCustomEnv_' + field.key"
-                                  [label]="field.label"
-                                  [required]="field.required"
-                                >
-                                  <fpc-form-control
-                                    [inputType]="
-                                      field.key.toLowerCase().includes('password') ||
-                                      field.key.toLowerCase().includes('secret') ||
-                                      field.key.toLowerCase().includes('token')
-                                        ? 'password'
-                                        : 'text'
-                                    "
-                                    [controlId]="'orderCustomEnv_' + field.key"
-                                    [name]="'orderCustomEnv_' + field.key"
-                                    [(ngModel)]="orderCustomEnv[field.key]"
-                                    [required]="field.required && !isKeptOrderSecret('env.' + field.key)"
-                                    [placeholder]="
-                                      orderSecretPlaceholder(
-                                        'env.' + field.key,
-                                        field.hasDefault ? orderFieldDefaultPlaceholder : ''
-                                      )
-                                    "
-                                    [disabled]="(subscriptionsCreating$ | async) === true"
-                                    autocomplete="off"
-                                  />
-                                  @if (showOrderFieldDescription(field)) {
-                                    <div fpcFormFieldHint>{{ field.description }}</div>
+                                  @for (option of orderProvisioningOptions; track option.optionKey) {
+                                    <option [value]="option.optionKey">{{ option.label }}</option>
                                   }
-                                </fpc-form-field>
-                              }
+                                </fpc-form-control>
+                                @if (getSelectedOrderProvisioningOption()?.description?.trim(); as optionDescription) {
+                                  <div fpcFormFieldHint>{{ optionDescription }}</div>
+                                }
+                              </fpc-form-field>
                             }
-                          } @else if (showIntegratedOrderConfiguration(selectedPlan)) {
-                            <fpc-form-field
-                              forId="orderAuthMethod"
-                              i18n-label="@@featureSubscriptions-authMethod"
-                              label="Authentication method"
-                              i18n-hint="@@featureSubscriptions-authMethodHelp"
-                              hint="How users authenticate to the agent instance."
-                            >
-                              <fpc-form-control
-                                controlType="select"
-                                controlId="orderAuthMethod"
-                                name="authMethod"
-                                [ngModel]="orderRequestedConfig.authenticationMethod"
-                                (ngModelChange)="onAuthMethodChange($event)"
-                                [disabled]="(subscriptionsCreating$ | async) === true"
+                            @if (showCustomOrderConfiguration(selectedPlan)) {
+                              @if (orderCustomOrderFieldsLoading) {
+                                <div
+                                  class="d-flex align-items-center gap-2 text-body-secondary small"
+                                  aria-live="polite"
+                                >
+                                  <fpc-spinner size="sm" />
+                                  <span i18n="@@featureSubscriptions-loadingCustomOrderFields"
+                                    >Loading configuration fields...</span
+                                  >
+                                </div>
+                              } @else if (orderCustomOrderFieldsError) {
+                                <fpc-alert class="py-2 mb-0 small" variant="danger"
+                                  ><span i18n="@@featureSubscriptions-customOrderFieldsError"
+                                    >Could not load configuration fields for this option.</span
+                                  ></fpc-alert
+                                >
+                              } @else if (orderCustomOrderFields.length === 0) {
+                                <p
+                                  class="text-body-secondary small mb-0"
+                                  i18n="@@featureSubscriptions-customConfigNoFields"
+                                >
+                                  No additional configuration is required for this plan.
+                                </p>
+                              } @else {
+                                @for (field of orderCustomOrderFields; track field.key) {
+                                  <fpc-form-field
+                                    [forId]="'orderCustomEnv_' + field.key"
+                                    [label]="field.label"
+                                    [required]="field.required"
+                                  >
+                                    <fpc-form-control
+                                      [inputType]="
+                                        field.key.toLowerCase().includes('password') ||
+                                        field.key.toLowerCase().includes('secret') ||
+                                        field.key.toLowerCase().includes('token')
+                                          ? 'password'
+                                          : 'text'
+                                      "
+                                      [controlId]="'orderCustomEnv_' + field.key"
+                                      [name]="'orderCustomEnv_' + field.key"
+                                      [(ngModel)]="orderCustomEnv[field.key]"
+                                      [required]="field.required && !isKeptOrderSecret('env.' + field.key)"
+                                      [placeholder]="
+                                        orderSecretPlaceholder(
+                                          'env.' + field.key,
+                                          field.hasDefault ? orderFieldDefaultPlaceholder : ''
+                                        )
+                                      "
+                                      [disabled]="(subscriptionsCreating$ | async) === true"
+                                      autocomplete="off"
+                                    />
+                                    @if (showOrderFieldDescription(field)) {
+                                      <div fpcFormFieldHint>{{ field.description }}</div>
+                                    }
+                                  </fpc-form-field>
+                                }
+                              }
+                            } @else if (showIntegratedOrderConfiguration(selectedPlan)) {
+                              <fpc-form-field
+                                forId="orderAuthMethod"
+                                i18n-label="@@featureSubscriptions-authMethod"
+                                label="Authentication method"
+                                i18n-hint="@@featureSubscriptions-authMethodHelp"
+                                hint="How users authenticate to the agent instance."
                               >
-                                @if (
-                                  orderRequestedConfig.service === 'agenstra-controller' ||
-                                  orderRequestedConfig.service === 'decabill-billing'
-                                ) {
-                                  <option value="users" i18n="@@featureSubscriptions-authUsers">Users</option>
-                                }
-                                <option value="api-key" i18n="@@featureSubscriptions-authApiKey">API Key</option>
-                                <option value="oidc" i18n="@@featureSubscriptions-authOidc">OpenID Connect</option>
-                                @if (
-                                  orderRequestedConfig.service === 'agenstra-controller' ||
-                                  orderRequestedConfig.service === 'decabill-billing'
-                                ) {
-                                  <option value="saml" i18n="@@featureSubscriptions-authSaml">SAML 2.0</option>
-                                }
-                              </fpc-form-control>
-                            </fpc-form-field>
-                            <div>
-                              @switch (authMethod()) {
-                                @case ('users') {
+                                <fpc-form-control
+                                  controlType="select"
+                                  controlId="orderAuthMethod"
+                                  name="authMethod"
+                                  [ngModel]="orderRequestedConfig.authenticationMethod"
+                                  (ngModelChange)="onAuthMethodChange($event)"
+                                  [disabled]="(subscriptionsCreating$ | async) === true"
+                                >
                                   @if (
                                     orderRequestedConfig.service === 'agenstra-controller' ||
                                     orderRequestedConfig.service === 'decabill-billing'
                                   ) {
-                                    <fpc-form-check
-                                      class="mb-3"
-                                      checkId="orderDisableSignup"
-                                      name="disableSignup"
-                                      [(ngModel)]="orderRequestedConfig.disableSignup"
-                                      [disabled]="(subscriptionsCreating$ | async) === true"
-                                      i18n-label="@@featureSubscriptions-disableSignup"
-                                      label="Disable signup"
-                                    >
-                                      <span
-                                        id="orderDisableSignupHelp"
-                                        class="form-text d-block"
-                                        i18n="@@featureSubscriptions-disableSignupHelp"
+                                    <option value="users" i18n="@@featureSubscriptions-authUsers">Users</option>
+                                  }
+                                  <option value="api-key" i18n="@@featureSubscriptions-authApiKey">API Key</option>
+                                  <option value="oidc" i18n="@@featureSubscriptions-authOidc">OpenID Connect</option>
+                                  @if (
+                                    orderRequestedConfig.service === 'agenstra-controller' ||
+                                    orderRequestedConfig.service === 'decabill-billing'
+                                  ) {
+                                    <option value="saml" i18n="@@featureSubscriptions-authSaml">SAML 2.0</option>
+                                  }
+                                </fpc-form-control>
+                              </fpc-form-field>
+                              <div>
+                                @switch (authMethod()) {
+                                  @case ('users') {
+                                    @if (
+                                      orderRequestedConfig.service === 'agenstra-controller' ||
+                                      orderRequestedConfig.service === 'decabill-billing'
+                                    ) {
+                                      <fpc-form-check
+                                        class="mb-3"
+                                        checkId="orderDisableSignup"
+                                        name="disableSignup"
+                                        [(ngModel)]="orderRequestedConfig.disableSignup"
+                                        [disabled]="(subscriptionsCreating$ | async) === true"
+                                        i18n-label="@@featureSubscriptions-disableSignup"
+                                        label="Disable signup"
                                       >
-                                        Prevents new user registration on this instance.
-                                      </span>
-                                    </fpc-form-check>
+                                        <span
+                                          id="orderDisableSignupHelp"
+                                          class="form-text d-block"
+                                          i18n="@@featureSubscriptions-disableSignupHelp"
+                                        >
+                                          Prevents new user registration on this instance.
+                                        </span>
+                                      </fpc-form-check>
+                                    }
+                                  }
+                                  @case ('api-key') {
+                                    <fpc-form-field
+                                      forId="orderStaticApiKey"
+                                      i18n-label="@@featureSubscriptions-staticApiKey"
+                                      label="Static API key"
+                                      i18n-hint="@@featureSubscriptions-staticApiKeyHelp"
+                                      hint="API key for authenticating requests. Required when using api-key authentication."
+                                    >
+                                      <fpc-form-control
+                                        inputType="password"
+                                        controlId="orderStaticApiKey"
+                                        name="staticApiKey"
+                                        [(ngModel)]="orderRequestedConfig.staticApiKey"
+                                        [placeholder]="orderSecretPlaceholder('staticApiKey')"
+                                        [disabled]="(subscriptionsCreating$ | async) === true"
+                                      />
+                                    </fpc-form-field>
+                                  }
+                                  @case ('oidc') {
+                                    <fieldset class="mb-3">
+                                      <legend class="fs-6" i18n="@@featureSubscriptions-oidcSection">
+                                        OpenID Connect
+                                      </legend>
+                                      <fpc-form-field
+                                        forId="orderOidcIssuer"
+                                        i18n-label="@@featureSubscriptions-oidcIssuerLabel"
+                                        label="Issuer"
+                                      >
+                                        <fpc-form-control
+                                          controlId="orderOidcIssuer"
+                                          inputType="url"
+                                          name="oidcIssuer"
+                                          [(ngModel)]="orderRequestedConfig.oidc.issuer"
+                                          [disabled]="(subscriptionsCreating$ | async) === true"
+                                          placeholder="https://idp.example.com/realms/agenstra"
+                                        />
+                                      </fpc-form-field>
+                                      <fpc-form-field
+                                        forId="orderOidcClientId"
+                                        i18n-label="@@featureSubscriptions-oidcClientIdLabel"
+                                        label="Client ID (API)"
+                                      >
+                                        <fpc-form-control
+                                          controlId="orderOidcClientId"
+                                          name="oidcClientId"
+                                          [(ngModel)]="orderRequestedConfig.oidc.clientId"
+                                          [disabled]="(subscriptionsCreating$ | async) === true"
+                                        />
+                                      </fpc-form-field>
+                                      <fpc-form-field
+                                        forId="orderOidcClientSecret"
+                                        i18n-label="@@featureSubscriptions-oidcClientSecretLabel"
+                                        label="Client secret"
+                                      >
+                                        <fpc-form-control
+                                          controlId="orderOidcClientSecret"
+                                          inputType="password"
+                                          name="oidcClientSecret"
+                                          [(ngModel)]="orderRequestedConfig.oidc.clientSecret"
+                                          [placeholder]="orderSecretPlaceholder('oidc.clientSecret')"
+                                          [disabled]="(subscriptionsCreating$ | async) === true"
+                                        />
+                                      </fpc-form-field>
+                                      <fpc-form-field
+                                        forId="orderOidcAudience"
+                                        i18n-label="@@featureSubscriptions-oidcAudienceLabel"
+                                        label="Audience (optional)"
+                                      >
+                                        <fpc-form-control
+                                          controlId="orderOidcAudience"
+                                          name="oidcAudience"
+                                          [(ngModel)]="orderRequestedConfig.oidc.audience"
+                                          [disabled]="(subscriptionsCreating$ | async) === true"
+                                        />
+                                        <span fpcFormFieldHint i18n="@@featureSubscriptions-oidcAudienceHint"
+                                          >Required unless a separate console client ID is set (agent manager: unless
+                                          the client ID is set).</span
+                                        >
+                                      </fpc-form-field>
+                                      <fpc-form-field
+                                        forId="orderOidcFrontendClientId"
+                                        i18n-label="@@featureSubscriptions-oidcFrontendClientIdLabel"
+                                        label="Console client ID (optional)"
+                                      >
+                                        <fpc-form-control
+                                          controlId="orderOidcFrontendClientId"
+                                          name="oidcFrontendClientId"
+                                          [(ngModel)]="orderRequestedConfig.oidc.frontendClientId"
+                                          [disabled]="(subscriptionsCreating$ | async) === true"
+                                        />
+                                        <span fpcFormFieldHint i18n="@@featureSubscriptions-oidcFrontendClientIdHint"
+                                          >Public client used by the console; defaults to the API client ID.</span
+                                        >
+                                      </fpc-form-field>
+                                    </fieldset>
+                                  }
+                                  @case ('saml') {
+                                    <fieldset class="mb-3">
+                                      <legend class="fs-6" i18n="@@featureSubscriptions-samlSection">SAML 2.0</legend>
+                                      <fpc-form-field
+                                        forId="orderSamlIdpSsoUrl"
+                                        i18n-label="@@featureSubscriptions-samlIdpSsoUrlLabel"
+                                        label="IdP sign-in URL"
+                                      >
+                                        <fpc-form-control
+                                          controlId="orderSamlIdpSsoUrl"
+                                          inputType="url"
+                                          name="samlIdpSsoUrl"
+                                          [(ngModel)]="orderRequestedConfig.saml.idpSsoUrl"
+                                          [disabled]="(subscriptionsCreating$ | async) === true"
+                                          placeholder="https://idp.example.com/realms/agenstra/protocol/saml"
+                                        />
+                                      </fpc-form-field>
+                                      <fpc-form-field
+                                        forId="orderSamlIdpCert"
+                                        i18n-label="@@featureSubscriptions-samlIdpCertLabel"
+                                        label="IdP signing certificate (PEM)"
+                                      >
+                                        <fpc-form-control
+                                          controlId="orderSamlIdpCert"
+                                          controlType="textarea"
+                                          name="samlIdpCert"
+                                          [(ngModel)]="orderRequestedConfig.saml.idpCert"
+                                          [disabled]="(subscriptionsCreating$ | async) === true"
+                                        />
+                                      </fpc-form-field>
+                                      <fpc-form-field
+                                        forId="orderSamlIdpIssuer"
+                                        i18n-label="@@featureSubscriptions-samlIdpIssuerLabel"
+                                        label="IdP entity ID"
+                                      >
+                                        <fpc-form-control
+                                          controlId="orderSamlIdpIssuer"
+                                          name="samlIdpIssuer"
+                                          [(ngModel)]="orderRequestedConfig.saml.idpIssuer"
+                                          [disabled]="(subscriptionsCreating$ | async) === true"
+                                        />
+                                      </fpc-form-field>
+                                      <fpc-form-field
+                                        forId="orderSamlSpEntityId"
+                                        i18n-label="@@featureSubscriptions-samlSpEntityIdLabel"
+                                        label="SP entity ID (optional)"
+                                      >
+                                        <fpc-form-control
+                                          controlId="orderSamlSpEntityId"
+                                          name="samlSpEntityId"
+                                          [(ngModel)]="orderRequestedConfig.saml.spEntityId"
+                                          [disabled]="(subscriptionsCreating$ | async) === true"
+                                        />
+                                        <span fpcFormFieldHint i18n="@@featureSubscriptions-samlSpEntityIdHint"
+                                          >Defaults to the instance URL.</span
+                                        >
+                                      </fpc-form-field>
+                                      <fpc-form-field
+                                        forId="orderSamlNameIdFormat"
+                                        i18n-label="@@featureSubscriptions-samlNameIdFormatLabel"
+                                        label="NameID format (optional)"
+                                      >
+                                        <fpc-form-control
+                                          controlId="orderSamlNameIdFormat"
+                                          name="samlNameIdFormat"
+                                          [(ngModel)]="orderRequestedConfig.saml.nameIdFormat"
+                                          [disabled]="(subscriptionsCreating$ | async) === true"
+                                          placeholder="urn:oasis:names:tc:SAML:2.0:nameid-format:persistent"
+                                        />
+                                      </fpc-form-field>
+                                      <fpc-form-field
+                                        forId="orderSamlEmailAttribute"
+                                        i18n-label="@@featureSubscriptions-samlEmailAttributeLabel"
+                                        label="Email attribute (optional)"
+                                      >
+                                        <fpc-form-control
+                                          controlId="orderSamlEmailAttribute"
+                                          name="samlEmailAttribute"
+                                          [(ngModel)]="orderRequestedConfig.saml.emailAttribute"
+                                          [disabled]="(subscriptionsCreating$ | async) === true"
+                                        />
+                                      </fpc-form-field>
+                                    </fieldset>
                                   }
                                 }
-                                @case ('api-key') {
-                                  <fpc-form-field
-                                    forId="orderStaticApiKey"
-                                    i18n-label="@@featureSubscriptions-staticApiKey"
-                                    label="Static API key"
-                                    i18n-hint="@@featureSubscriptions-staticApiKeyHelp"
-                                    hint="API key for authenticating requests. Required when using api-key authentication."
-                                  >
-                                    <fpc-form-control
-                                      inputType="password"
-                                      controlId="orderStaticApiKey"
-                                      name="staticApiKey"
-                                      [(ngModel)]="orderRequestedConfig.staticApiKey"
-                                      [placeholder]="orderSecretPlaceholder('staticApiKey')"
-                                      [disabled]="(subscriptionsCreating$ | async) === true"
-                                    />
-                                  </fpc-form-field>
-                                }
-                                @case ('oidc') {
-                                  <fieldset class="mb-3">
-                                    <legend class="fs-6" i18n="@@featureSubscriptions-oidcSection">
-                                      OpenID Connect
-                                    </legend>
-                                    <fpc-form-field
-                                      forId="orderOidcIssuer"
-                                      i18n-label="@@featureSubscriptions-oidcIssuerLabel"
-                                      label="Issuer"
-                                    >
-                                      <fpc-form-control
-                                        controlId="orderOidcIssuer"
-                                        inputType="url"
-                                        name="oidcIssuer"
-                                        [(ngModel)]="orderRequestedConfig.oidc.issuer"
-                                        [disabled]="(subscriptionsCreating$ | async) === true"
-                                        placeholder="https://idp.example.com/realms/agenstra"
-                                      />
-                                    </fpc-form-field>
-                                    <fpc-form-field
-                                      forId="orderOidcClientId"
-                                      i18n-label="@@featureSubscriptions-oidcClientIdLabel"
-                                      label="Client ID (API)"
-                                    >
-                                      <fpc-form-control
-                                        controlId="orderOidcClientId"
-                                        name="oidcClientId"
-                                        [(ngModel)]="orderRequestedConfig.oidc.clientId"
-                                        [disabled]="(subscriptionsCreating$ | async) === true"
-                                      />
-                                    </fpc-form-field>
-                                    <fpc-form-field
-                                      forId="orderOidcClientSecret"
-                                      i18n-label="@@featureSubscriptions-oidcClientSecretLabel"
-                                      label="Client secret"
-                                    >
-                                      <fpc-form-control
-                                        controlId="orderOidcClientSecret"
-                                        inputType="password"
-                                        name="oidcClientSecret"
-                                        [(ngModel)]="orderRequestedConfig.oidc.clientSecret"
-                                        [placeholder]="orderSecretPlaceholder('oidc.clientSecret')"
-                                        [disabled]="(subscriptionsCreating$ | async) === true"
-                                      />
-                                    </fpc-form-field>
-                                    <fpc-form-field
-                                      forId="orderOidcAudience"
-                                      i18n-label="@@featureSubscriptions-oidcAudienceLabel"
-                                      label="Audience (optional)"
-                                    >
-                                      <fpc-form-control
-                                        controlId="orderOidcAudience"
-                                        name="oidcAudience"
-                                        [(ngModel)]="orderRequestedConfig.oidc.audience"
-                                        [disabled]="(subscriptionsCreating$ | async) === true"
-                                      />
-                                      <span fpcFormFieldHint i18n="@@featureSubscriptions-oidcAudienceHint"
-                                        >Required unless a separate console client ID is set (agent manager: unless the
-                                        client ID is set).</span
-                                      >
-                                    </fpc-form-field>
-                                    <fpc-form-field
-                                      forId="orderOidcFrontendClientId"
-                                      i18n-label="@@featureSubscriptions-oidcFrontendClientIdLabel"
-                                      label="Console client ID (optional)"
-                                    >
-                                      <fpc-form-control
-                                        controlId="orderOidcFrontendClientId"
-                                        name="oidcFrontendClientId"
-                                        [(ngModel)]="orderRequestedConfig.oidc.frontendClientId"
-                                        [disabled]="(subscriptionsCreating$ | async) === true"
-                                      />
-                                      <span fpcFormFieldHint i18n="@@featureSubscriptions-oidcFrontendClientIdHint"
-                                        >Public client used by the console; defaults to the API client ID.</span
-                                      >
-                                    </fpc-form-field>
-                                  </fieldset>
-                                }
-                                @case ('saml') {
-                                  <fieldset class="mb-3">
-                                    <legend class="fs-6" i18n="@@featureSubscriptions-samlSection">SAML 2.0</legend>
-                                    <fpc-form-field
-                                      forId="orderSamlIdpSsoUrl"
-                                      i18n-label="@@featureSubscriptions-samlIdpSsoUrlLabel"
-                                      label="IdP sign-in URL"
-                                    >
-                                      <fpc-form-control
-                                        controlId="orderSamlIdpSsoUrl"
-                                        inputType="url"
-                                        name="samlIdpSsoUrl"
-                                        [(ngModel)]="orderRequestedConfig.saml.idpSsoUrl"
-                                        [disabled]="(subscriptionsCreating$ | async) === true"
-                                        placeholder="https://idp.example.com/realms/agenstra/protocol/saml"
-                                      />
-                                    </fpc-form-field>
-                                    <fpc-form-field
-                                      forId="orderSamlIdpCert"
-                                      i18n-label="@@featureSubscriptions-samlIdpCertLabel"
-                                      label="IdP signing certificate (PEM)"
-                                    >
-                                      <fpc-form-control
-                                        controlId="orderSamlIdpCert"
-                                        controlType="textarea"
-                                        name="samlIdpCert"
-                                        [(ngModel)]="orderRequestedConfig.saml.idpCert"
-                                        [disabled]="(subscriptionsCreating$ | async) === true"
-                                      />
-                                    </fpc-form-field>
-                                    <fpc-form-field
-                                      forId="orderSamlIdpIssuer"
-                                      i18n-label="@@featureSubscriptions-samlIdpIssuerLabel"
-                                      label="IdP entity ID"
-                                    >
-                                      <fpc-form-control
-                                        controlId="orderSamlIdpIssuer"
-                                        name="samlIdpIssuer"
-                                        [(ngModel)]="orderRequestedConfig.saml.idpIssuer"
-                                        [disabled]="(subscriptionsCreating$ | async) === true"
-                                      />
-                                    </fpc-form-field>
-                                    <fpc-form-field
-                                      forId="orderSamlSpEntityId"
-                                      i18n-label="@@featureSubscriptions-samlSpEntityIdLabel"
-                                      label="SP entity ID (optional)"
-                                    >
-                                      <fpc-form-control
-                                        controlId="orderSamlSpEntityId"
-                                        name="samlSpEntityId"
-                                        [(ngModel)]="orderRequestedConfig.saml.spEntityId"
-                                        [disabled]="(subscriptionsCreating$ | async) === true"
-                                      />
-                                      <span fpcFormFieldHint i18n="@@featureSubscriptions-samlSpEntityIdHint"
-                                        >Defaults to the instance URL.</span
-                                      >
-                                    </fpc-form-field>
-                                    <fpc-form-field
-                                      forId="orderSamlNameIdFormat"
-                                      i18n-label="@@featureSubscriptions-samlNameIdFormatLabel"
-                                      label="NameID format (optional)"
-                                    >
-                                      <fpc-form-control
-                                        controlId="orderSamlNameIdFormat"
-                                        name="samlNameIdFormat"
-                                        [(ngModel)]="orderRequestedConfig.saml.nameIdFormat"
-                                        [disabled]="(subscriptionsCreating$ | async) === true"
-                                        placeholder="urn:oasis:names:tc:SAML:2.0:nameid-format:persistent"
-                                      />
-                                    </fpc-form-field>
-                                    <fpc-form-field
-                                      forId="orderSamlEmailAttribute"
-                                      i18n-label="@@featureSubscriptions-samlEmailAttributeLabel"
-                                      label="Email attribute (optional)"
-                                    >
-                                      <fpc-form-control
-                                        controlId="orderSamlEmailAttribute"
-                                        name="samlEmailAttribute"
-                                        [(ngModel)]="orderRequestedConfig.saml.emailAttribute"
-                                        [disabled]="(subscriptionsCreating$ | async) === true"
-                                      />
-                                    </fpc-form-field>
-                                  </fieldset>
-                                }
-                              }
-                            </div>
-                            <fieldset class="mb-0">
-                              <legend class="fs-6" i18n="@@featureSubscriptions-smtpSection">SMTP (optional)</legend>
-                              <div class="row g-2 mb-2">
-                                <div class="col-md-8">
-                                  <fpc-form-field
-                                    class="mb-0"
-                                    forId="orderSmtpHost"
-                                    i18n-label="@@featureSubscriptions-smtpHostLabel"
-                                    label="SMTP host"
-                                  >
-                                    <fpc-form-control
-                                      controlId="orderSmtpHost"
-                                      name="smtpHost"
-                                      [(ngModel)]="orderRequestedConfig.smtp.host"
-                                      placeholder="mailhog"
-                                      [disabled]="(subscriptionsCreating$ | async) === true"
-                                    />
-                                  </fpc-form-field>
-                                </div>
-                                <div class="col-md-4">
-                                  <fpc-form-field
-                                    class="mb-0"
-                                    forId="orderSmtpPort"
-                                    i18n-label="@@featureSubscriptions-smtpPortLabel"
-                                    label="Port"
-                                  >
-                                    <fpc-form-control
-                                      inputType="number"
-                                      controlId="orderSmtpPort"
-                                      name="smtpPort"
-                                      [(ngModel)]="orderRequestedConfig.smtp.port"
-                                      placeholder="1025"
-                                      [min]="1"
-                                      [max]="65535"
-                                      [disabled]="(subscriptionsCreating$ | async) === true"
-                                    />
-                                  </fpc-form-field>
-                                </div>
                               </div>
-                              <div class="row g-2 mb-2">
-                                <div class="col-md-6">
-                                  <fpc-form-field
-                                    class="mb-0"
-                                    forId="orderSmtpUser"
-                                    i18n-label="@@featureSubscriptions-smtpUserLabel"
-                                    label="Username"
-                                  >
-                                    <fpc-form-control
-                                      controlId="orderSmtpUser"
-                                      name="smtpUser"
-                                      [(ngModel)]="orderRequestedConfig.smtp.user"
-                                      [disabled]="(subscriptionsCreating$ | async) === true"
-                                    />
-                                  </fpc-form-field>
-                                </div>
-                                <div class="col-md-6">
-                                  <fpc-form-field
-                                    class="mb-0"
-                                    forId="orderSmtpPassword"
-                                    i18n-label="@@featureSubscriptions-smtpPasswordLabel"
-                                    label="Password"
-                                  >
-                                    <fpc-form-control
-                                      inputType="password"
-                                      controlId="orderSmtpPassword"
-                                      name="smtpPassword"
-                                      [(ngModel)]="orderRequestedConfig.smtp.password"
-                                      [placeholder]="orderSecretPlaceholder('smtp.password')"
-                                      [disabled]="(subscriptionsCreating$ | async) === true"
-                                    />
-                                  </fpc-form-field>
-                                </div>
-                              </div>
-                              <div>
-                                <fpc-form-field
-                                  class="mb-0"
-                                  forId="orderSmtpFrom"
-                                  i18n-label="@@featureSubscriptions-smtpFromLabel"
-                                  label="Sender address"
-                                >
-                                  <fpc-form-control
-                                    controlId="orderSmtpFrom"
-                                    name="smtpFrom"
-                                    [(ngModel)]="orderRequestedConfig.smtp.from"
-                                    placeholder="noreply@localhost"
-                                    [disabled]="(subscriptionsCreating$ | async) === true"
-                                  />
-                                </fpc-form-field>
-                              </div>
-                            </fieldset>
-                            @if (orderRequestedConfig.service === 'agenstra-manager') {
-                              <fieldset class="mt-3 mb-0">
-                                <legend class="fs-6" i18n="@@featureSubscriptions-gitSection">Git (optional)</legend>
-                                <p class="form-text fpc-form-text--wrap mb-2" i18n="@@featureSubscriptions-gitHelp">
-                                  Git configuration for the agent manager (repository setup, credentials, commit
-                                  author). Leave clone fields empty if not using a remote repository.
-                                </p>
-                                <fpc-form-field
-                                  forId="orderGitSetupMode"
-                                  i18n-label="@@featureSubscriptions-gitSetupMode"
-                                  label="Repository setup"
-                                  i18n-hint="@@featureSubscriptions-gitSetupModeHelp"
-                                  hint="Choose whether agent workspaces start from a cloned remote or a new local Git repository."
-                                >
-                                  <fpc-form-control
-                                    controlType="select"
-                                    controlId="orderGitSetupMode"
-                                    name="gitSetupMode"
-                                    [ngModel]="orderRequestedConfig.git.setupMode"
-                                    (ngModelChange)="onGitSetupModeChange($event)"
-                                    [disabled]="(subscriptionsCreating$ | async) === true"
-                                  >
-                                    <option value="clone" i18n="@@featureSubscriptions-gitSetupModeClone">
-                                      Clone from remote
-                                    </option>
-                                    <option value="empty" i18n="@@featureSubscriptions-gitSetupModeEmpty">
-                                      Empty repository (git init)
-                                    </option>
-                                  </fpc-form-control>
-                                </fpc-form-field>
-                                @if (isOrderGitCloneMode()) {
-                                  <div class="mb-2">
+                              <fieldset class="mb-0">
+                                <legend class="fs-6" i18n="@@featureSubscriptions-smtpSection">SMTP (optional)</legend>
+                                <div class="row g-2 mb-2">
+                                  <div class="col-md-8">
                                     <fpc-form-field
                                       class="mb-0"
-                                      forId="orderGitRepositoryUrl"
-                                      i18n-label="@@featureSubscriptions-gitRepositoryUrlLabel"
-                                      label="Repository URL"
+                                      forId="orderSmtpHost"
+                                      i18n-label="@@featureSubscriptions-smtpHostLabel"
+                                      label="SMTP host"
                                     >
                                       <fpc-form-control
-                                        inputType="url"
-                                        controlId="orderGitRepositoryUrl"
-                                        name="gitRepositoryUrl"
-                                        [(ngModel)]="orderRequestedConfig.git.repositoryUrl"
-                                        placeholder="https://github.com/org/repo.git or git@github.com:org/repo.git"
+                                        controlId="orderSmtpHost"
+                                        name="smtpHost"
+                                        [(ngModel)]="orderRequestedConfig.smtp.host"
+                                        placeholder="mailhog"
                                         [disabled]="(subscriptionsCreating$ | async) === true"
                                       />
                                     </fpc-form-field>
                                   </div>
+                                  <div class="col-md-4">
+                                    <fpc-form-field
+                                      class="mb-0"
+                                      forId="orderSmtpPort"
+                                      i18n-label="@@featureSubscriptions-smtpPortLabel"
+                                      label="Port"
+                                    >
+                                      <fpc-form-control
+                                        inputType="number"
+                                        controlId="orderSmtpPort"
+                                        name="smtpPort"
+                                        [(ngModel)]="orderRequestedConfig.smtp.port"
+                                        placeholder="1025"
+                                        [min]="1"
+                                        [max]="65535"
+                                        [disabled]="(subscriptionsCreating$ | async) === true"
+                                      />
+                                    </fpc-form-field>
+                                  </div>
+                                </div>
+                                <div class="row g-2 mb-2">
+                                  <div class="col-md-6">
+                                    <fpc-form-field
+                                      class="mb-0"
+                                      forId="orderSmtpUser"
+                                      i18n-label="@@featureSubscriptions-smtpUserLabel"
+                                      label="Username"
+                                    >
+                                      <fpc-form-control
+                                        controlId="orderSmtpUser"
+                                        name="smtpUser"
+                                        [(ngModel)]="orderRequestedConfig.smtp.user"
+                                        [disabled]="(subscriptionsCreating$ | async) === true"
+                                      />
+                                    </fpc-form-field>
+                                  </div>
+                                  <div class="col-md-6">
+                                    <fpc-form-field
+                                      class="mb-0"
+                                      forId="orderSmtpPassword"
+                                      i18n-label="@@featureSubscriptions-smtpPasswordLabel"
+                                      label="Password"
+                                    >
+                                      <fpc-form-control
+                                        inputType="password"
+                                        controlId="orderSmtpPassword"
+                                        name="smtpPassword"
+                                        [(ngModel)]="orderRequestedConfig.smtp.password"
+                                        [placeholder]="orderSecretPlaceholder('smtp.password')"
+                                        [disabled]="(subscriptionsCreating$ | async) === true"
+                                      />
+                                    </fpc-form-field>
+                                  </div>
+                                </div>
+                                <div>
+                                  <fpc-form-field
+                                    class="mb-0"
+                                    forId="orderSmtpFrom"
+                                    i18n-label="@@featureSubscriptions-smtpFromLabel"
+                                    label="Sender address"
+                                  >
+                                    <fpc-form-control
+                                      controlId="orderSmtpFrom"
+                                      name="smtpFrom"
+                                      [(ngModel)]="orderRequestedConfig.smtp.from"
+                                      placeholder="noreply@localhost"
+                                      [disabled]="(subscriptionsCreating$ | async) === true"
+                                    />
+                                  </fpc-form-field>
+                                </div>
+                              </fieldset>
+                              @if (orderRequestedConfig.service === 'agenstra-manager') {
+                                <fieldset class="mt-3 mb-0">
+                                  <legend class="fs-6" i18n="@@featureSubscriptions-gitSection">Git (optional)</legend>
+                                  <p class="form-text fpc-form-text--wrap mb-2" i18n="@@featureSubscriptions-gitHelp">
+                                    Git configuration for the agent manager (repository setup, credentials, commit
+                                    author). Leave clone fields empty if not using a remote repository.
+                                  </p>
+                                  <fpc-form-field
+                                    forId="orderGitSetupMode"
+                                    i18n-label="@@featureSubscriptions-gitSetupMode"
+                                    label="Repository setup"
+                                    i18n-hint="@@featureSubscriptions-gitSetupModeHelp"
+                                    hint="Choose whether agent workspaces start from a cloned remote or a new local Git repository."
+                                  >
+                                    <fpc-form-control
+                                      controlType="select"
+                                      controlId="orderGitSetupMode"
+                                      name="gitSetupMode"
+                                      [ngModel]="orderRequestedConfig.git.setupMode"
+                                      (ngModelChange)="onGitSetupModeChange($event)"
+                                      [disabled]="(subscriptionsCreating$ | async) === true"
+                                    >
+                                      <option value="clone" i18n="@@featureSubscriptions-gitSetupModeClone">
+                                        Clone from remote
+                                      </option>
+                                      <option value="empty" i18n="@@featureSubscriptions-gitSetupModeEmpty">
+                                        Empty repository (git init)
+                                      </option>
+                                    </fpc-form-control>
+                                  </fpc-form-field>
+                                  @if (isOrderGitCloneMode()) {
+                                    <div class="mb-2">
+                                      <fpc-form-field
+                                        class="mb-0"
+                                        forId="orderGitRepositoryUrl"
+                                        i18n-label="@@featureSubscriptions-gitRepositoryUrlLabel"
+                                        label="Repository URL"
+                                      >
+                                        <fpc-form-control
+                                          inputType="url"
+                                          controlId="orderGitRepositoryUrl"
+                                          name="gitRepositoryUrl"
+                                          [(ngModel)]="orderRequestedConfig.git.repositoryUrl"
+                                          placeholder="https://github.com/org/repo.git or git@github.com:org/repo.git"
+                                          [disabled]="(subscriptionsCreating$ | async) === true"
+                                        />
+                                      </fpc-form-field>
+                                    </div>
+                                    <div class="row g-2 mb-2">
+                                      <div class="col-md-6">
+                                        <fpc-form-field
+                                          class="mb-0"
+                                          forId="orderGitUsername"
+                                          i18n-label="@@featureSubscriptions-gitUsernameLabel"
+                                          label="HTTPS username"
+                                        >
+                                          <fpc-form-control
+                                            controlId="orderGitUsername"
+                                            name="gitUsername"
+                                            [(ngModel)]="orderRequestedConfig.git.username"
+                                            [disabled]="(subscriptionsCreating$ | async) === true"
+                                          />
+                                        </fpc-form-field>
+                                      </div>
+                                      <div class="col-md-6">
+                                        <fpc-form-field
+                                          class="mb-0"
+                                          forId="orderGitToken"
+                                          i18n-label="@@featureSubscriptions-gitTokenLabel"
+                                          label="Access token"
+                                        >
+                                          <fpc-form-control
+                                            inputType="password"
+                                            controlId="orderGitToken"
+                                            name="gitToken"
+                                            [(ngModel)]="orderRequestedConfig.git.token"
+                                            [placeholder]="orderSecretPlaceholder('git.token')"
+                                            [disabled]="(subscriptionsCreating$ | async) === true"
+                                            autocomplete="off"
+                                          />
+                                        </fpc-form-field>
+                                      </div>
+                                    </div>
+                                    <div class="mb-2">
+                                      <fpc-form-field
+                                        class="mb-0"
+                                        forId="orderGitPassword"
+                                        i18n-label="@@featureSubscriptions-gitPasswordLabel"
+                                        label="Password"
+                                        i18n-hint="@@featureSubscriptions-gitPasswordHint"
+                                        hint="Alternative to the access token."
+                                      >
+                                        <fpc-form-control
+                                          inputType="password"
+                                          controlId="orderGitPassword"
+                                          name="gitPassword"
+                                          [(ngModel)]="orderRequestedConfig.git.password"
+                                          [placeholder]="orderSecretPlaceholder('git.password')"
+                                          [disabled]="(subscriptionsCreating$ | async) === true"
+                                          autocomplete="off"
+                                        />
+                                      </fpc-form-field>
+                                    </div>
+                                    <div class="mb-2">
+                                      <fpc-form-field
+                                        class="mb-0"
+                                        forId="orderGitPrivateKey"
+                                        i18n-label="@@featureSubscriptions-gitPrivateKeyLabel"
+                                        label="SSH private key"
+                                      >
+                                        <fpc-form-control
+                                          controlType="textarea"
+                                          controlId="orderGitPrivateKey"
+                                          name="gitPrivateKey"
+                                          controlClass="font-monospace small"
+                                          [rows]="4"
+                                          [(ngModel)]="orderRequestedConfig.git.privateKey"
+                                          [placeholder]="
+                                            orderSecretPlaceholder(
+                                              'git.privateKey',
+                                              '-----BEGIN OPENSSH PRIVATE KEY----- ... (for git@ URLs)'
+                                            )
+                                          "
+                                          [disabled]="(subscriptionsCreating$ | async) === true"
+                                        />
+                                      </fpc-form-field>
+                                    </div>
+                                    <div class="row g-2 mb-2">
+                                      <div class="col-md-6">
+                                        <fpc-form-field
+                                          class="mb-0"
+                                          forId="orderGitCommitAuthorName"
+                                          i18n-label="@@featureSubscriptions-gitCommitAuthorNameLabel"
+                                          label="Commit author name"
+                                        >
+                                          <fpc-form-control
+                                            controlId="orderGitCommitAuthorName"
+                                            name="gitCommitAuthorName"
+                                            [(ngModel)]="orderRequestedConfig.git.commitAuthorName"
+                                            [disabled]="(subscriptionsCreating$ | async) === true"
+                                          />
+                                        </fpc-form-field>
+                                      </div>
+                                      <div class="col-md-6">
+                                        <fpc-form-field
+                                          class="mb-0"
+                                          forId="orderGitCommitAuthorEmail"
+                                          i18n-label="@@featureSubscriptions-gitCommitAuthorEmailLabel"
+                                          label="Commit author email"
+                                        >
+                                          <fpc-form-control
+                                            inputType="email"
+                                            controlId="orderGitCommitAuthorEmail"
+                                            name="gitCommitAuthorEmail"
+                                            [(ngModel)]="orderRequestedConfig.git.commitAuthorEmail"
+                                            placeholder="author@example.com"
+                                            [disabled]="(subscriptionsCreating$ | async) === true"
+                                          />
+                                        </fpc-form-field>
+                                      </div>
+                                    </div>
+                                  }
+                                </fieldset>
+                              }
+                              @if (
+                                orderRequestedConfig.service === 'agenstra-controller' ||
+                                orderRequestedConfig.service === 'decabill-billing'
+                              ) {
+                                <fieldset class="mt-3 mb-0">
+                                  <legend class="fs-6" i18n="@@featureSubscriptions-provisioningSection">
+                                    Provisioning (optional)
+                                  </legend>
+                                  <p
+                                    class="form-text fpc-form-text--wrap mb-2"
+                                    i18n="@@featureSubscriptions-provisioningHelp"
+                                  >
+                                    If you want this instance to provision additional servers via Hetzner or
+                                    DigitalOcean, provide the API tokens. Leave empty otherwise.
+                                  </p>
                                   <div class="row g-2 mb-2">
                                     <div class="col-md-6">
                                       <fpc-form-field
                                         class="mb-0"
-                                        forId="orderGitUsername"
-                                        i18n-label="@@featureSubscriptions-gitUsernameLabel"
-                                        label="HTTPS username"
+                                        forId="orderHetznerApiToken"
+                                        i18n-label="@@featureSubscriptions-hetznerApiToken"
+                                        label="Hetzner API token"
                                       >
                                         <fpc-form-control
-                                          controlId="orderGitUsername"
-                                          name="gitUsername"
-                                          [(ngModel)]="orderRequestedConfig.git.username"
+                                          inputType="password"
+                                          controlId="orderHetznerApiToken"
+                                          name="hetznerApiToken"
+                                          [(ngModel)]="orderRequestedConfig.hetznerApiToken"
+                                          [placeholder]="orderSecretPlaceholder('hetznerApiToken')"
                                           [disabled]="(subscriptionsCreating$ | async) === true"
+                                          autocomplete="off"
                                         />
                                       </fpc-form-field>
                                     </div>
                                     <div class="col-md-6">
                                       <fpc-form-field
                                         class="mb-0"
-                                        forId="orderGitToken"
-                                        i18n-label="@@featureSubscriptions-gitTokenLabel"
-                                        label="Access token"
+                                        forId="orderDigitaloceanApiToken"
+                                        i18n-label="@@featureSubscriptions-digitaloceanApiToken"
+                                        label="DigitalOcean API token"
                                       >
                                         <fpc-form-control
                                           inputType="password"
-                                          controlId="orderGitToken"
-                                          name="gitToken"
-                                          [(ngModel)]="orderRequestedConfig.git.token"
-                                          [placeholder]="orderSecretPlaceholder('git.token')"
+                                          controlId="orderDigitaloceanApiToken"
+                                          name="digitaloceanApiToken"
+                                          [(ngModel)]="orderRequestedConfig.digitaloceanApiToken"
+                                          [placeholder]="orderSecretPlaceholder('digitaloceanApiToken')"
                                           [disabled]="(subscriptionsCreating$ | async) === true"
                                           autocomplete="off"
                                         />
                                       </fpc-form-field>
                                     </div>
                                   </div>
-                                  <div class="mb-2">
-                                    <fpc-form-field
-                                      class="mb-0"
-                                      forId="orderGitPassword"
-                                      i18n-label="@@featureSubscriptions-gitPasswordLabel"
-                                      label="Password"
-                                      i18n-hint="@@featureSubscriptions-gitPasswordHint"
-                                      hint="Alternative to the access token."
-                                    >
-                                      <fpc-form-control
-                                        inputType="password"
-                                        controlId="orderGitPassword"
-                                        name="gitPassword"
-                                        [(ngModel)]="orderRequestedConfig.git.password"
-                                        [placeholder]="orderSecretPlaceholder('git.password')"
-                                        [disabled]="(subscriptionsCreating$ | async) === true"
-                                        autocomplete="off"
-                                      />
-                                    </fpc-form-field>
-                                  </div>
-                                  <div class="mb-2">
-                                    <fpc-form-field
-                                      class="mb-0"
-                                      forId="orderGitPrivateKey"
-                                      i18n-label="@@featureSubscriptions-gitPrivateKeyLabel"
-                                      label="SSH private key"
-                                    >
-                                      <fpc-form-control
-                                        controlType="textarea"
-                                        controlId="orderGitPrivateKey"
-                                        name="gitPrivateKey"
-                                        controlClass="font-monospace small"
-                                        [rows]="4"
-                                        [(ngModel)]="orderRequestedConfig.git.privateKey"
-                                        [placeholder]="
-                                          orderSecretPlaceholder(
-                                            'git.privateKey',
-                                            '-----BEGIN OPENSSH PRIVATE KEY----- ... (for git@ URLs)'
-                                          )
-                                        "
-                                        [disabled]="(subscriptionsCreating$ | async) === true"
-                                      />
-                                    </fpc-form-field>
-                                  </div>
-                                  <div class="row g-2 mb-2">
-                                    <div class="col-md-6">
-                                      <fpc-form-field
-                                        class="mb-0"
-                                        forId="orderGitCommitAuthorName"
-                                        i18n-label="@@featureSubscriptions-gitCommitAuthorNameLabel"
-                                        label="Commit author name"
-                                      >
-                                        <fpc-form-control
-                                          controlId="orderGitCommitAuthorName"
-                                          name="gitCommitAuthorName"
-                                          [(ngModel)]="orderRequestedConfig.git.commitAuthorName"
-                                          [disabled]="(subscriptionsCreating$ | async) === true"
-                                        />
-                                      </fpc-form-field>
-                                    </div>
-                                    <div class="col-md-6">
-                                      <fpc-form-field
-                                        class="mb-0"
-                                        forId="orderGitCommitAuthorEmail"
-                                        i18n-label="@@featureSubscriptions-gitCommitAuthorEmailLabel"
-                                        label="Commit author email"
-                                      >
-                                        <fpc-form-control
-                                          inputType="email"
-                                          controlId="orderGitCommitAuthorEmail"
-                                          name="gitCommitAuthorEmail"
-                                          [(ngModel)]="orderRequestedConfig.git.commitAuthorEmail"
-                                          placeholder="author@example.com"
-                                          [disabled]="(subscriptionsCreating$ | async) === true"
-                                        />
-                                      </fpc-form-field>
-                                    </div>
-                                  </div>
-                                }
-                              </fieldset>
-                            }
-                            @if (
-                              orderRequestedConfig.service === 'agenstra-controller' ||
-                              orderRequestedConfig.service === 'decabill-billing'
-                            ) {
-                              <fieldset class="mt-3 mb-0">
-                                <legend class="fs-6" i18n="@@featureSubscriptions-provisioningSection">
-                                  Provisioning (optional)
-                                </legend>
-                                <p
-                                  class="form-text fpc-form-text--wrap mb-2"
-                                  i18n="@@featureSubscriptions-provisioningHelp"
-                                >
-                                  If you want this instance to provision additional servers via Hetzner or DigitalOcean,
-                                  provide the API tokens. Leave empty otherwise.
-                                </p>
-                                <div class="row g-2 mb-2">
-                                  <div class="col-md-6">
-                                    <fpc-form-field
-                                      class="mb-0"
-                                      forId="orderHetznerApiToken"
-                                      i18n-label="@@featureSubscriptions-hetznerApiToken"
-                                      label="Hetzner API token"
-                                    >
-                                      <fpc-form-control
-                                        inputType="password"
-                                        controlId="orderHetznerApiToken"
-                                        name="hetznerApiToken"
-                                        [(ngModel)]="orderRequestedConfig.hetznerApiToken"
-                                        [placeholder]="orderSecretPlaceholder('hetznerApiToken')"
-                                        [disabled]="(subscriptionsCreating$ | async) === true"
-                                        autocomplete="off"
-                                      />
-                                    </fpc-form-field>
-                                  </div>
-                                  <div class="col-md-6">
-                                    <fpc-form-field
-                                      class="mb-0"
-                                      forId="orderDigitaloceanApiToken"
-                                      i18n-label="@@featureSubscriptions-digitaloceanApiToken"
-                                      label="DigitalOcean API token"
-                                    >
-                                      <fpc-form-control
-                                        inputType="password"
-                                        controlId="orderDigitaloceanApiToken"
-                                        name="digitaloceanApiToken"
-                                        [(ngModel)]="orderRequestedConfig.digitaloceanApiToken"
-                                        [placeholder]="orderSecretPlaceholder('digitaloceanApiToken')"
-                                        [disabled]="(subscriptionsCreating$ | async) === true"
-                                        autocomplete="off"
-                                      />
-                                    </fpc-form-field>
-                                  </div>
-                                </div>
-                              </fieldset>
-                            }
-                          } @else if (showNoProvisioningOrderConfiguration(selectedPlan)) {
-                            <p
-                              class="form-text fpc-form-text--wrap mb-0"
-                              i18n="@@featureSubscriptions-noProvisioningHint"
-                            >
-                              This server is delivered without a preinstalled software stack. Access it with the SSH key
-                              from the service page once it is provisioned.
-                            </p>
-                          }
-                        }
-                      </div>
-                    </div>
-                  }
-                  @for (addon of selectedOrderAddonsWithConfigFields(); track addon.id) {
-                    <div
-                      class="card bg-body-tertiary border"
-                      [class.mt-3]="orderHasProvisioningConfigurationContent() || !$first"
-                    >
-                      <div class="card-body">
-                        <h6 class="mb-3">{{ orderAddonConfigCardTitle(addon.name) }}</h6>
-                        @for (field of addon.orderFields; track field.key) {
-                          <fpc-form-field
-                            [class.mb-0]="$last"
-                            [forId]="'orderAddonConfig_' + addon.id + '_' + field.key"
-                            [label]="field.label"
-                            [required]="field.required"
-                          >
-                            <fpc-form-control
-                              [inputType]="isSecretOrderField(field) ? 'password' : 'text'"
-                              [controlId]="'orderAddonConfig_' + addon.id + '_' + field.key"
-                              [name]="'orderAddonConfig_' + addon.id + '_' + field.key"
-                              [ngModel]="getOrderAddonConfigValue(addon.id, field.key)"
-                              (ngModelChange)="setOrderAddonConfigValue(addon.id, field.key, $event)"
-                              [required]="field.required && !isKeptOrderSecret('addon:' + addon.id + '.' + field.key)"
-                              [placeholder]="
-                                orderSecretPlaceholder(
-                                  'addon:' + addon.id + '.' + field.key,
-                                  field.hasDefault ? orderFieldDefaultPlaceholder : ''
-                                )
-                              "
-                              [disabled]="(subscriptionsCreating$ | async) === true"
-                              autocomplete="off"
-                            />
-                            @if (showOrderFieldDescription(field)) {
-                              <div fpcFormFieldHint>{{ field.description }}</div>
-                            }
-                          </fpc-form-field>
-                        }
-                      </div>
-                    </div>
-                  }
-                }
-                @case ('summary') {
-                  @if (selectedPlan; as plan) {
-                    <div class="card bg-body-tertiary border">
-                      <div class="card-body">
-                        <h6 class="mb-3" i18n="@@featureSubscriptions-orderSummaryTitle">Order summary</h6>
-                        <dl class="mb-4 small">
-                          <div class="d-flex justify-content-between gap-3 border-bottom pb-2 mb-2">
-                            <dt class="text-body-secondary" i18n="@@featureSubscriptions-selectPlan">Plan</dt>
-                            <dd class="mb-0 text-end fw-medium">{{ plan.name }}</dd>
-                          </div>
-                          <div class="d-flex justify-content-between gap-3 border-bottom pb-2 mb-2">
-                            <dt class="text-body-secondary" i18n="@@featureShop-orderSummaryBilling">Billing</dt>
-                            <dd class="mb-0 text-end">{{ billingIntervalLabel(plan) }}</dd>
-                          </div>
-                          @if (orderHasProviderSelection()) {
-                            <div class="d-flex justify-content-between gap-3 border-bottom pb-2 mb-2">
-                              <dt class="text-body-secondary" i18n="@@featureSubscriptions-orderProvider">Provider</dt>
-                              <dd class="mb-0 text-end">
-                                @if (providerDetails$ | async; as providers) {
-                                  {{ formatOrderProviderSummary(providers) }}
-                                }
-                              </dd>
-                            </div>
-                          }
-                          @if (orderServerTypeOptions.length > 0) {
-                            <div class="d-flex justify-content-between gap-3 border-bottom pb-2 mb-2">
-                              <dt class="text-body-secondary">Server type</dt>
-                              <dd class="mb-0 text-end">{{ formatOrderServerTypeSummary() }}</dd>
-                            </div>
-                          }
-                          @if (orderGeographyFieldKey && orderProvisioningLocation.trim()) {
-                            <div class="d-flex justify-content-between gap-3 border-bottom pb-2 mb-2">
-                              <dt class="text-body-secondary">Region / location</dt>
-                              <dd class="mb-0 text-end">
-                                {{ formatOrderLocationLabel(orderProvisioningLocation) }}
-                              </dd>
-                            </div>
-                          }
-                          @if (getSelectedOrderProvisioningOption(); as provisioningOption) {
-                            <div
-                              class="d-flex justify-content-between gap-3"
-                              [class.border-bottom]="selectedOrderAddons().length > 0"
-                              [class.pb-2]="selectedOrderAddons().length > 0"
-                              [class.mb-2]="selectedOrderAddons().length > 0"
-                            >
-                              <dt class="text-body-secondary" i18n="@@featureSubscriptions-provisioningOption">
-                                Provisioning option
-                              </dt>
-                              <dd class="mb-0 text-end">{{ provisioningOption.label }}</dd>
-                            </div>
-                          }
-                          @if (selectedOrderAddons().length > 0) {
-                            <div class="d-flex justify-content-between gap-3">
-                              <dt class="text-body-secondary" i18n="@@featureSubscriptions-addons">Add-ons</dt>
-                              <dd class="mb-0 text-end">{{ formatOrderAddonsSummary() }}</dd>
-                            </div>
-                          }
-                        </dl>
-                        @if (hasOrderSummaryMeters(plan)) {
-                          <div class="mb-4 border rounded bg-body p-3 d-flex flex-column gap-3">
-                            <div>
-                              <div class="fw-semibold mb-2" i18n="@@featureSubscriptions-orderSummaryMeters">
-                                Usage meters
-                              </div>
-                              <p class="small text-body-secondary mb-0" i18n="@@featureSubscriptions-planMetersHelp">
-                                Usage for these meters is recorded in arrears and billed separately from the base plan
-                                price.
+                                </fieldset>
+                              }
+                            } @else if (showNoProvisioningOrderConfiguration(selectedPlan)) {
+                              <p
+                                class="form-text fpc-form-text--wrap mb-0"
+                                i18n="@@featureSubscriptions-noProvisioningHint"
+                              >
+                                This server is delivered without a preinstalled software stack. Access it with the SSH
+                                key from the service page once it is provisioned.
                               </p>
+                            }
+                          }
+                        </div>
+                      </div>
+                    }
+                    @for (addon of selectedOrderAddonsWithConfigFields(); track addon.id) {
+                      <div
+                        class="card bg-body-tertiary border"
+                        [class.mt-3]="orderHasProvisioningConfigurationContent() || !$first"
+                      >
+                        <div class="card-body">
+                          <h6 class="mb-3">{{ orderAddonConfigCardTitle(addon.name) }}</h6>
+                          @for (field of addon.orderFields; track field.key) {
+                            <fpc-form-field
+                              [class.mb-0]="$last"
+                              [forId]="'orderAddonConfig_' + addon.id + '_' + field.key"
+                              [label]="field.label"
+                              [required]="field.required"
+                            >
+                              <fpc-form-control
+                                [inputType]="isSecretOrderField(field) ? 'password' : 'text'"
+                                [controlId]="'orderAddonConfig_' + addon.id + '_' + field.key"
+                                [name]="'orderAddonConfig_' + addon.id + '_' + field.key"
+                                [ngModel]="getOrderAddonConfigValue(addon.id, field.key)"
+                                (ngModelChange)="setOrderAddonConfigValue(addon.id, field.key, $event)"
+                                [required]="field.required && !isKeptOrderSecret('addon:' + addon.id + '.' + field.key)"
+                                [placeholder]="
+                                  orderSecretPlaceholder(
+                                    'addon:' + addon.id + '.' + field.key,
+                                    field.hasDefault ? orderFieldDefaultPlaceholder : ''
+                                  )
+                                "
+                                [disabled]="(subscriptionsCreating$ | async) === true"
+                                autocomplete="off"
+                              />
+                              @if (showOrderFieldDescription(field)) {
+                                <div fpcFormFieldHint>{{ field.description }}</div>
+                              }
+                            </fpc-form-field>
+                          }
+                        </div>
+                      </div>
+                    }
+                  }
+                  @case ('summary') {
+                    @if (selectedPlan; as plan) {
+                      <div class="card bg-body-tertiary border">
+                        <div class="card-body">
+                          <h6 class="mb-3" i18n="@@featureSubscriptions-orderSummaryTitle">Order summary</h6>
+                          <dl class="mb-4 small">
+                            <div class="d-flex justify-content-between gap-3 border-bottom pb-2 mb-2">
+                              <dt class="text-body-secondary" i18n="@@featureSubscriptions-selectPlan">Plan</dt>
+                              <dd class="mb-0 text-end fw-medium">{{ plan.name }}</dd>
                             </div>
-                            @if (plan.meters?.length) {
-                              <div>
-                                <div
-                                  class="small fw-semibold text-body-secondary mb-1"
-                                  i18n="@@featureSubscriptions-selectPlan"
-                                >
-                                  Plan
-                                </div>
-                                <ul class="list-unstyled mb-0 small d-flex flex-column gap-1">
-                                  @for (meter of plan.meters!; track meter.meterId) {
-                                    <li class="d-flex flex-wrap align-items-center gap-2">
-                                      <fpc-badge variant="info" color="secondary">{{ meter.name }}</fpc-badge>
-                                      <span class="text-body-secondary">{{
-                                        meterAggregatorLabel(meter.aggregator)
-                                      }}</span>
-                                      <span class="ms-auto text-nowrap">{{ formatOrderMeterPrice(meter) }}</span>
-                                    </li>
+                            <div class="d-flex justify-content-between gap-3 border-bottom pb-2 mb-2">
+                              <dt class="text-body-secondary" i18n="@@featureShop-orderSummaryBilling">Billing</dt>
+                              <dd class="mb-0 text-end">{{ billingIntervalLabel(plan) }}</dd>
+                            </div>
+                            @if (orderHasProviderSelection()) {
+                              <div class="d-flex justify-content-between gap-3 border-bottom pb-2 mb-2">
+                                <dt class="text-body-secondary" i18n="@@featureSubscriptions-orderProvider">
+                                  Provider
+                                </dt>
+                                <dd class="mb-0 text-end">
+                                  @if (providerDetails$ | async; as providers) {
+                                    {{ formatOrderProviderSummary(providers) }}
                                   }
-                                </ul>
+                                </dd>
                               </div>
                             }
-                            @for (addon of selectedOrderAddons(); track addon.id) {
-                              @if (addon.meters?.length) {
+                            @if (orderServerTypeOptions.length > 0) {
+                              <div class="d-flex justify-content-between gap-3 border-bottom pb-2 mb-2">
+                                <dt class="text-body-secondary">Server type</dt>
+                                <dd class="mb-0 text-end">{{ formatOrderServerTypeSummary() }}</dd>
+                              </div>
+                            }
+                            @if (orderGeographyFieldKey && orderProvisioningLocation.trim()) {
+                              <div class="d-flex justify-content-between gap-3 border-bottom pb-2 mb-2">
+                                <dt class="text-body-secondary">Region / location</dt>
+                                <dd class="mb-0 text-end">
+                                  {{ formatOrderLocationLabel(orderProvisioningLocation) }}
+                                </dd>
+                              </div>
+                            }
+                            @if (getSelectedOrderProvisioningOption(); as provisioningOption) {
+                              <div
+                                class="d-flex justify-content-between gap-3"
+                                [class.border-bottom]="selectedOrderAddons().length > 0"
+                                [class.pb-2]="selectedOrderAddons().length > 0"
+                                [class.mb-2]="selectedOrderAddons().length > 0"
+                              >
+                                <dt class="text-body-secondary" i18n="@@featureSubscriptions-provisioningOption">
+                                  Provisioning option
+                                </dt>
+                                <dd class="mb-0 text-end">{{ provisioningOption.label }}</dd>
+                              </div>
+                            }
+                            @if (selectedOrderAddons().length > 0) {
+                              <div class="d-flex justify-content-between gap-3">
+                                <dt class="text-body-secondary" i18n="@@featureSubscriptions-addons">Add-ons</dt>
+                                <dd class="mb-0 text-end">{{ formatOrderAddonsSummary() }}</dd>
+                              </div>
+                            }
+                          </dl>
+                          @if (hasOrderSummaryMeters(plan)) {
+                            <div class="mb-4 border rounded bg-body p-3 d-flex flex-column gap-3">
+                              <div>
+                                <div class="fw-semibold mb-2" i18n="@@featureSubscriptions-orderSummaryMeters">
+                                  Usage meters
+                                </div>
+                                <p class="small text-body-secondary mb-0" i18n="@@featureSubscriptions-planMetersHelp">
+                                  Usage for these meters is recorded in arrears and billed separately from the base plan
+                                  price.
+                                </p>
+                              </div>
+                              @if (plan.meters?.length) {
                                 <div>
-                                  <div class="small fw-semibold text-body-secondary mb-1">{{ addon.name }}</div>
+                                  <div
+                                    class="small fw-semibold text-body-secondary mb-1"
+                                    i18n="@@featureSubscriptions-selectPlan"
+                                  >
+                                    Plan
+                                  </div>
                                   <ul class="list-unstyled mb-0 small d-flex flex-column gap-1">
-                                    @for (meter of addon.meters!; track meter.meterId) {
+                                    @for (meter of plan.meters!; track meter.meterId) {
                                       <li class="d-flex flex-wrap align-items-center gap-2">
                                         <fpc-badge variant="info" color="secondary">{{ meter.name }}</fpc-badge>
                                         <span class="text-body-secondary">{{
@@ -1599,130 +1693,168 @@
                                   </ul>
                                 </div>
                               }
-                            }
+                              @for (addon of selectedOrderAddons(); track addon.id) {
+                                @if (addon.meters?.length) {
+                                  <div>
+                                    <div class="small fw-semibold text-body-secondary mb-1">{{ addon.name }}</div>
+                                    <ul class="list-unstyled mb-0 small d-flex flex-column gap-1">
+                                      @for (meter of addon.meters!; track meter.meterId) {
+                                        <li class="d-flex flex-wrap align-items-center gap-2">
+                                          <fpc-badge variant="info" color="secondary">{{ meter.name }}</fpc-badge>
+                                          <span class="text-body-secondary">{{
+                                            meterAggregatorLabel(meter.aggregator)
+                                          }}</span>
+                                          <span class="ms-auto text-nowrap">{{ formatOrderMeterPrice(meter) }}</span>
+                                        </li>
+                                      }
+                                    </ul>
+                                  </div>
+                                }
+                              }
+                            </div>
+                          }
+                          @if (orderPlanNeedsConfirmation(plan)) {
+                            <fpc-alert class="mb-3" variant="info">
+                              <span i18n="@@featureShop-planNeedsConfirmation"
+                                >The provider confirms this order before it starts. Nothing is billed until then.</span
+                              >
+                            </fpc-alert>
+                          }
+                          @if ((isCustomerProfileComplete$ | async) !== true) {
+                            <fpc-alert class="mb-0" variant="warning"
+                              ><span i18n="@@featureSubscriptions-completeProfileToOrder"
+                                >Complete your billing profile to place an order.</span
+                              >
+                              <a
+                                routerLink="/orders/subscriptions"
+                                [queryParams]="{ profile: 'true' }"
+                                class="alert-link ms-1"
+                                i18n="@@featureSubscriptions-completeBillingDetails"
+                                >Complete billing details</a
+                              ></fpc-alert
+                            >
+                          }
+                        </div>
+                      </div>
+                    }
+                  }
+                }
+              </div>
+              <div class="col-lg-4 order-wizard__sidebar">
+                <div class="order-wizard__sidebar-sticky">
+                  <framework-pricing-totals-summary
+                    variant="primary"
+                    [loading]="orderPricingLoading"
+                    [summary]="orderPricingTotalsSummary()"
+                    [leadingRows]="orderPricingLeadingRows()"
+                    [currency]="orderCurrency()"
+                    [unavailableHint]="orderPricingPreview()?.priceUnavailable ? priceUnavailableHint : null"
+                  />
+                  @if (orderPlanRequiresDelivery(selectedPlan) && orderPlanId) {
+                    <!-- Shipping of the plan's goods (charged once on its next invoice) is a row of the totals; the line
+                      below only explains what blocks it (no address, cannot be shipped). -->
+                    <framework-shipping-preview
+                      [planId]="orderPlanId"
+                      [chargeInTotals]="true"
+                      (previewChange)="orderShippingPreview.set($event)"
+                    />
+                  }
+                  @if (selectedPlan) {
+                    <div class="card bg-body border">
+                      <div class="card-body">
+                        <h6 class="mb-3" i18n="@@featureSubscriptions-orderTermsTitle">Runtime & terms</h6>
+                        <!-- Label left, value right, with the row spacing of the pricing breakdown above. -->
+                        <dl class="small mb-0 order-wizard__terms">
+                          <div class="d-flex justify-content-between gap-3">
+                            <dt class="fw-normal text-body-secondary">
+                              <span i18n="@@featureSubscriptions-billingInterval">Runtime</span>
+                            </dt>
+                            <dd class="text-nowrap fw-semibold">
+                              {{ durationLabel(selectedPlan.billingIntervalValue, selectedPlan.billingIntervalType) }}
+                            </dd>
                           </div>
-                        }
-                        @if (orderPlanNeedsConfirmation(plan)) {
-                          <fpc-alert class="mb-3" variant="info">
-                            <span i18n="@@featureShop-planNeedsConfirmation"
-                              >The provider confirms this order before it starts. Nothing is billed until then.</span
-                            >
-                          </fpc-alert>
-                        }
-                        @if ((isCustomerProfileComplete$ | async) !== true) {
-                          <fpc-alert class="mb-0" variant="warning"
-                            ><span i18n="@@featureSubscriptions-completeProfileToOrder"
-                              >Complete your billing profile to place an order.</span
-                            >
-                            <a
-                              routerLink="/orders/subscriptions"
-                              [queryParams]="{ profile: 'true' }"
-                              class="alert-link ms-1"
-                              i18n="@@featureSubscriptions-completeBillingDetails"
-                              >Complete billing details</a
-                            ></fpc-alert
-                          >
-                        }
+                          @if (!isOncePlan(selectedPlan)) {
+                            <div class="d-flex justify-content-between gap-3">
+                              <dt class="fw-normal text-body-secondary">
+                                <span i18n="@@featureSubscriptions-minCommitment">Min. commitment</span>
+                              </dt>
+                              <dd class="text-nowrap fw-semibold">
+                                {{ durationLabel(selectedPlan.minCommitmentDays, 'day') }}
+                              </dd>
+                            </div>
+                            <div class="d-flex justify-content-between gap-3">
+                              <dt class="fw-normal text-body-secondary">
+                                <span i18n="@@featureSubscriptions-noticeDays">Notice period</span>
+                              </dt>
+                              <dd class="text-nowrap fw-semibold">
+                                {{ durationLabel(selectedPlan.noticeDays, 'day') }}
+                              </dd>
+                            </div>
+                          }
+                        </dl>
                       </div>
                     </div>
                   }
-                }
-              }
-            </div>
-            <div class="col-lg-4 order-wizard__sidebar">
-              <div class="order-wizard__sidebar-sticky">
-                <framework-pricing-totals-summary
-                  variant="primary"
-                  [loading]="orderPricingLoading"
-                  [summary]="orderPricingTotalsSummary()"
-                  [leadingRows]="orderPricingLeadingRows()"
-                  [currency]="orderCurrency()"
-                  [unavailableHint]="orderPricingPreview()?.priceUnavailable ? priceUnavailableHint : null"
-                />
-                @if (orderPlanRequiresDelivery(selectedPlan) && orderPlanId) {
-                  <!-- Shipping of the plan's goods (charged once on its next invoice), on every wizard step. -->
-                  <framework-shipping-preview class="d-block mt-2" [planId]="orderPlanId" />
-                }
-                @if (selectedPlan) {
-                  <div class="card bg-body border mt-3">
-                    <div class="card-body">
-                      <h6 class="mb-3" i18n="@@featureSubscriptions-orderTermsTitle">Runtime & terms</h6>
-                      <div class="text-body-secondary small">
-                        <span i18n="@@featureSubscriptions-billingInterval">Runtime</span>
-                        <strong class="ms-2">{{
-                          durationLabel(selectedPlan.billingIntervalValue, selectedPlan.billingIntervalType)
-                        }}</strong>
-                      </div>
-                      @if (!isOncePlan(selectedPlan)) {
-                        <div class="text-body-secondary small mt-2">
-                          <span i18n="@@featureSubscriptions-minCommitment">Min. commitment</span>
-                          <strong class="ms-2">{{ durationLabel(selectedPlan.minCommitmentDays, 'day') }}</strong>
-                        </div>
-                        <div class="text-body-secondary small mt-2">
-                          <span i18n="@@featureSubscriptions-noticeDays">Notice period</span>
-                          <strong class="ms-2">{{ durationLabel(selectedPlan.noticeDays, 'day') }}</strong>
-                        </div>
-                      }
-                    </div>
-                  </div>
-                }
+                </div>
               </div>
             </div>
-          </div>
+          }
         }
       </div>
-      <div *fpcModalFooter class="d-flex flex-wrap justify-content-between gap-2 w-100">
-        <div>
-          @if (showOrderWizardBackButton()) {
-            <fpc-button
-              variant="dark"
-              (clicked)="goOrderWizardBack()"
-              [disabled]="orderCartSubmitting()"
-              i18n="@@featureSubscriptions-orderStepBack"
-            >
-              Back
-            </fpc-button>
-          }
+      @if (!showOrderPlanCatalog()) {
+        <div *fpcModalFooter class="d-flex flex-wrap justify-content-between gap-2 w-100">
+          <div>
+            @if (showOrderWizardBackButton()) {
+              <fpc-button
+                variant="dark"
+                (clicked)="goOrderWizardBack()"
+                [disabled]="orderCartSubmitting()"
+                i18n="@@featureSubscriptions-orderStepBack"
+              >
+                Back
+              </fpc-button>
+            }
+          </div>
+          <fpc-button-group>
+            @if (showOrderWizardNextButton()) {
+              <fpc-button
+                variant="primary"
+                (clicked)="goOrderWizardNext()"
+                [disabled]="!canAdvanceOrderWizardStep() || orderCartSubmitting()"
+                i18n="@@featureSubscriptions-orderStepNext"
+              >
+                Next
+              </fpc-button>
+            }
+            @if (showOrderWizardSubmitButton()) {
+              <fpc-button
+                variant="primary"
+                type="submit"
+                [disabled]="
+                  !orderPlanId.trim() ||
+                  !isOrderProvisioningReady() ||
+                  orderForm.invalid === true ||
+                  orderCartSubmitting() ||
+                  isOrderPriceUnavailable() ||
+                  !isOrderGoodsReady()
+                "
+                class="d-inline-flex align-items-center gap-2"
+                data-testid="order-plan-add-to-cart"
+              >
+                @if (orderCartSubmitting()) {
+                  <fpc-spinner size="sm" />
+                  <span class="visually-hidden" i18n="@@featureSubscriptions-savingToCart">Saving to the cart</span>
+                }
+                @if (orderEditingCartItemId()) {
+                  <span i18n="@@featureSubscriptions-updateCartItem">Update cart item</span>
+                } @else {
+                  <span i18n="@@featureShop-addToCart">Add to cart</span>
+                }
+              </fpc-button>
+            }
+          </fpc-button-group>
         </div>
-        <fpc-button-group>
-          @if (showOrderWizardNextButton()) {
-            <fpc-button
-              variant="primary"
-              (clicked)="goOrderWizardNext()"
-              [disabled]="!canAdvanceOrderWizardStep() || orderCartSubmitting()"
-              i18n="@@featureSubscriptions-orderStepNext"
-            >
-              Next
-            </fpc-button>
-          }
-          @if (showOrderWizardSubmitButton()) {
-            <fpc-button
-              variant="primary"
-              type="submit"
-              [disabled]="
-                !orderPlanId.trim() ||
-                !isOrderProvisioningReady() ||
-                orderForm.invalid === true ||
-                orderCartSubmitting() ||
-                isOrderPriceUnavailable() ||
-                !isOrderGoodsReady()
-              "
-              class="d-inline-flex align-items-center gap-2"
-              data-testid="order-plan-add-to-cart"
-            >
-              @if (orderCartSubmitting()) {
-                <fpc-spinner size="sm" />
-                <span class="visually-hidden" i18n="@@featureSubscriptions-savingToCart">Saving to the cart</span>
-              }
-              @if (orderEditingCartItemId()) {
-                <span i18n="@@featureSubscriptions-updateCartItem">Update cart item</span>
-              } @else {
-                <span i18n="@@featureShop-addToCart">Add to cart</span>
-              }
-            </fpc-button>
-          }
-        </fpc-button-group>
-      </div>
+      }
     </form>
   }
 </fpc-modal>
@@ -1763,7 +1895,7 @@
           <div class="row g-4 order-wizard__layout">
             <div class="col-lg-8 order-wizard__main">
               <nav
-                class="order-stepper mb-4"
+                class="order-stepper"
                 aria-label="Configuration change steps"
                 i18n-aria-label="@@featureSubscriptions-configChangeStepsAria"
               >

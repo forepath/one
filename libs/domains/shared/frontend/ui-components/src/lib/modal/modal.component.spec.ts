@@ -112,7 +112,48 @@ class WizardModalHostComponent {
   readonly lastStep = signal(false);
 }
 
+@Component({
+  standalone: true,
+  imports: [FpcModalComponent, FpcModalFooterDirective, FpcButtonComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: `
+    <fpc-modal [(open)]="open" title="Catalog then wizard">
+      <form>
+        <p>Step</p>
+        @if (showFooter()) {
+          <div *fpcModalFooter>
+            <fpc-button class="submit" type="submit">Order</fpc-button>
+          </div>
+        }
+      </form>
+    </fpc-modal>
+  `,
+})
+class ConditionalFooterHostComponent {
+  readonly open = signal(true);
+  readonly showFooter = signal(false);
+}
+
 describe('FpcModalComponent footer submit linking', () => {
+  it('links the submit button of a footer that sits inside a consumer @if (shown later)', async () => {
+    const fixture = TestBed.createComponent(ConditionalFooterHostComponent);
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.componentInstance.showFooter.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const form = document.body.querySelector('fpc-modal form') as HTMLFormElement | null;
+    const submit = document.body.querySelector('.modal-footer .submit button') as HTMLButtonElement | null;
+
+    expect(form?.id).toBeTruthy();
+    expect(submit?.form).toBe(form);
+    document.querySelectorAll('fpc-modal, .modal').forEach((el) => el.remove());
+  });
+
   afterEach(() => document.querySelectorAll('fpc-modal, .modal').forEach((el) => el.remove()));
 
   it('links a submit button rendered with the footer to the owning form', async () => {

@@ -7,9 +7,10 @@ import {
   type AdminOverviewResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
+import { AdminUpdatesFacade } from '@forepath/shared/frontend/data-access-updates';
 import { BehaviorSubject } from 'rxjs';
 
-import { AdminOverviewPageComponent } from './admin-overview-page.component';
+import { AdminOverviewPageComponent, systemHealthOf } from './admin-overview-page.component';
 
 jest.mock('ng-apexcharts', () => {
   const { Component, Input, NgModule } = jest.requireActual('@angular/core');
@@ -114,6 +115,8 @@ describe('AdminOverviewPageComponent', () => {
   let capabilitiesLoading$: BehaviorSubject<boolean>;
   let loadCapabilities: jest.Mock;
   let facade: { load: jest.Mock };
+  let updatesState$: BehaviorSubject<unknown>;
+  let loadFull: jest.Mock;
 
   function render() {
     TestBed.configureTestingModule({
@@ -134,6 +137,7 @@ describe('AdminOverviewPageComponent', () => {
           },
         },
         { provide: ENVIRONMENT, useValue: { billing: { tenantId: 'decabill', urls: { restApi: 'http://api' } } } },
+        { provide: AdminUpdatesFacade, useValue: { fullState$: updatesState$, loadFull } },
       ],
     });
 
@@ -166,6 +170,22 @@ describe('AdminOverviewPageComponent', () => {
     globalViewsAllowed$ = new BehaviorSubject(false);
     capabilitiesLoading$ = new BehaviorSubject(false);
     loadCapabilities = jest.fn();
+    loadFull = jest.fn();
+    updatesState$ = new BehaviorSubject<unknown>({
+      installedVersion: '1.4.0',
+      latestVersion: '1.5.0',
+      updateState: 'update_available',
+      lastCheckAt: '2026-12-09T08:00:00Z',
+      lastCheckStatus: 'success',
+      instanceCount: 2,
+      outdatedInstanceCount: 1,
+      release: null,
+      scopedChangelog: { product: [], shared: [] },
+      instances: [
+        { dependencies: { redis: 'healthy', queue: 'healthy', database: 'healthy', opensearch: 'not_applicable' } },
+        { dependencies: { redis: 'healthy', queue: 'degraded', database: 'healthy', opensearch: 'not_applicable' } },
+      ],
+    });
     facade = { load: jest.fn() };
   });
 
@@ -187,7 +207,7 @@ describe('AdminOverviewPageComponent', () => {
     const { el } = render();
 
     expect(el.querySelector('[data-testid="admin-overview-kpi-customers"]')?.textContent?.trim()).toBe('3');
-    expect(el.querySelectorAll('[data-testid^="admin-overview-section-"]')).toHaveLength(8);
+    expect(el.querySelectorAll('[data-testid^="admin-overview-section-"]')).toHaveLength(9);
     // Deliveries: two numbers in one card (goods orders to ship, shipments on the way).
     expect(el.querySelector('[data-testid="admin-overview-kpi-to-ship"]')?.textContent).toContain('6');
     expect(el.querySelector('[data-testid="admin-overview-kpi-to-ship"]')?.textContent).toContain('To ship');
@@ -359,5 +379,34 @@ describe('AdminOverviewPageComponent', () => {
     expect(page.resultTone(metrics({ revenueInPeriod: 10, expenseInPeriod: 20 }))).toBe('danger');
     expect(page.resultTone(metrics({ revenueInPeriod: 20, expenseInPeriod: 10 }))).toBe('success');
     expect(page.resultTone(metrics({ revenueInPeriod: 0, expenseInPeriod: 0 }))).toBe('default');
+  });
+
+  it('shows the system next to revenue and expenses: health, update state, versions, instances and the last check', () => {
+    const { el } = render();
+    const panels = [...el.querySelectorAll('[data-testid^="admin-overview-section-"]')].map((panel) =>
+      panel.getAttribute('data-testid'),
+    );
+    const system = el.querySelector('[data-testid="admin-overview-section-system"]');
+
+    expect(loadFull).toHaveBeenCalled();
+    expect(panels[0]).toBe('admin-overview-section-system');
+    expect(system?.querySelector('[data-testid="admin-overview-system-health"]')?.textContent).toContain('Degraded');
+    expect(system?.querySelector('[data-testid="admin-overview-system-update"]')?.textContent).toContain(
+      'Update available',
+    );
+    expect(system?.textContent).toContain('1.4.0');
+    expect(system?.textContent).toContain('1.5.0');
+  });
+
+  it('combines the dependency health of all instances', () => {
+    const instance = (dependencies: Record<string, string>) => ({ dependencies }) as never;
+
+    expect(systemHealthOf(null)).toBe('unknown');
+    expect(systemHealthOf({ instances: [instance({ redis: 'not_applicable' })] })).toBe('unknown');
+    expect(systemHealthOf({ instances: [instance({ redis: 'healthy', database: 'healthy' })] })).toBe('healthy');
+    expect(systemHealthOf({ instances: [instance({ redis: 'healthy' }), instance({ database: 'degraded' })] })).toBe(
+      'degraded',
+    );
+    expect(systemHealthOf({ instances: [instance({ redis: 'healthy', queue: 'unknown' })] })).toBe('unknown');
   });
 });

@@ -261,13 +261,14 @@ export class FpcModalComponent implements OnDestroy {
         return;
       }
 
-      const formId = list.find((footer) => footer.formId)?.formId;
+      // Resolved on every link: a footer anchor inside a consumer `@if` reaches its form only once it is attached.
+      const link = () => {
+        const formId = list.map((footer) => footer.formId).find((id): id is string => !!id);
 
-      if (!formId) {
-        return;
-      }
-
-      const link = () => fpcLinkFooterSubmitControls(slot, formId);
+        if (formId) {
+          fpcLinkFooterSubmitControls(slot, formId);
+        }
+      };
       const view = this.document.defaultView;
       const observer =
         view && typeof view.MutationObserver !== 'undefined' ? new view.MutationObserver(() => link()) : null;

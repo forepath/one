@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-09T16:12:23.122Z",
+  "generatedAt": "2026-12-09T20:16:20.968Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -13796,6 +13796,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/controllers/service-plan-images.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/controllers/service-plan-images.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/dto/delivery-address.dto.ts",
       "type": "dto",
       "attrs": {
@@ -13836,6 +13845,15 @@
       "type": "entity",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/entities/customer-delivery-address.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/entities/service-plan-image.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/entities/service-plan-image.entity.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -13890,6 +13908,15 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/inventory-reservation.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/service-plan-images.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/service-plan-images.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -25335,6 +25362,61 @@
         "pathOrChannel": "/service-plans/{id}/addons",
         "operationId": "listServicePlanAddons",
         "summary": "List orderable addons for a plan",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/service-plans/{planId}/images",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/service-plans/{planId}/images",
+        "operationId": "listServicePlanImages",
+        "summary": "List plan pictures (admins, managers)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/service-plans/{planId}/images",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/service-plans/{planId}/images",
+        "operationId": "uploadServicePlanImage",
+        "summary": "Upload plan picture (admins, managers)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:PATCH:/service-plans/{planId}/images/{imageId}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "PATCH",
+        "pathOrChannel": "/service-plans/{planId}/images/{imageId}",
+        "operationId": "updateServicePlanImage",
+        "summary": "Update plan picture: alternative text, position (admins, managers)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:DELETE:/service-plans/{planId}/images/{imageId}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "DELETE",
+        "pathOrChannel": "/service-plans/{planId}/images/{imageId}",
+        "operationId": "deleteServicePlanImage",
+        "summary": "Delete plan picture (admins, managers)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/service-plans/{planId}/images/{imageId}/content",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/service-plans/{planId}/images/{imageId}/content",
+        "operationId": "getServicePlanImageContent",
+        "summary": "Get plan picture content (customers: active plans only)",
         "specKind": "openapi"
       }
     },
@@ -48862,6 +48944,11 @@
     },
     {
       "from": "project:decabill-frontend-feature-billing-console",
+      "to": "project:shared-frontend-data-access-updates",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-feature-billing-console",
       "to": "project:shared-frontend-feature-notifications",
       "type": "depends_on"
     },
@@ -48873,11 +48960,6 @@
     {
       "from": "project:decabill-frontend-feature-billing-console",
       "to": "project:shared-frontend-feature-updates",
-      "type": "depends_on"
-    },
-    {
-      "from": "project:decabill-frontend-feature-billing-console",
-      "to": "project:shared-frontend-data-access-updates",
       "type": "depends_on"
     },
     {
@@ -58102,6 +58184,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/controllers/service-plan-images.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/dto/delivery-address.dto.ts",
       "type": "contains"
     },
@@ -58123,6 +58210,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/entities/customer-delivery-address.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/entities/service-plan-image.entity.ts",
       "type": "contains"
     },
     {
@@ -58153,6 +58245,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/inventory-reservation.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/service-plan-images.service.ts",
       "type": "contains"
     },
     {
@@ -63243,6 +63340,31 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:GET:/service-plans/{id}/addons",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/service-plans/{planId}/images",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/service-plans/{planId}/images",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:PATCH:/service-plans/{planId}/images/{imageId}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:DELETE:/service-plans/{planId}/images/{imageId}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/service-plans/{planId}/images/{imageId}/content",
       "type": "contains"
     },
     {
@@ -88651,6 +88773,56 @@
       "type": "implements"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-plans.controller.ts",
+      "to": "api:HTTP:GET:/service-plans/{planId}/images",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/service-plans/{planId}/images",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-plans.controller.ts",
+      "to": "api:HTTP:POST:/service-plans/{planId}/images",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/service-plans/{planId}/images",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-plans.controller.ts",
+      "to": "api:HTTP:PATCH:/service-plans/{planId}/images/{imageId}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:PATCH:/service-plans/{planId}/images/{imageId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-plans.controller.ts",
+      "to": "api:HTTP:DELETE:/service-plans/{planId}/images/{imageId}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:DELETE:/service-plans/{planId}/images/{imageId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-plans.controller.ts",
+      "to": "api:HTTP:GET:/service-plans/{planId}/images/{imageId}/content",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/service-plans/{planId}/images/{imageId}/content",
+      "type": "implements"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-types.controller.ts",
       "to": "api:HTTP:GET:/service-types",
       "type": "implements"
@@ -99836,6 +100008,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cart/services/cart-pricing.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/service-plan-images.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cart/services/cart.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cart/repositories/carts.repository.ts",
       "type": "injects"
@@ -100593,6 +100770,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-plans.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/catalog-prices.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-plans.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/service-plan-images.service.ts",
       "type": "injects"
     },
     {
@@ -105346,6 +105528,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/controllers/service-plan-images.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/service-plan-images.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/article-order-withdrawal.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/repositories/article-orders.repository.ts",
       "type": "injects"
@@ -105482,6 +105669,31 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/delivery-addresses.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-audit-log.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/service-plan-images.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/service-plans.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/service-plan-images.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-article-images.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/service-plan-images.service.ts",
+      "to": "file:libs/domains/shared/backend/util-file-storage/src/lib/file-storage.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/service-plan-images.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/service-plan-images.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-audit-log.service.ts",
       "type": "injects"
     },
@@ -108292,6 +108504,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/controllers/service-plan-images.controller.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cart/controllers/cart.controller.ts",
       "type": "provides"
     },
@@ -109448,6 +109665,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-article-images.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/service-plan-images.service.ts",
       "type": "provides"
     },
     {
@@ -111713,6 +111935,31 @@
     {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/service-plans.service.ts",
       "to": "api:HTTP:GET:/service-plans",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/service-plans.service.ts",
+      "to": "api:HTTP:GET:/service-plans/{planId}/images",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/service-plans.service.ts",
+      "to": "api:HTTP:POST:/service-plans/{planId}/images",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/service-plans.service.ts",
+      "to": "api:HTTP:PATCH:/service-plans/{planId}/images/{imageId}",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/service-plans.service.ts",
+      "to": "api:HTTP:DELETE:/service-plans/{planId}/images/{imageId}",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/service-plans.service.ts",
+      "to": "api:HTTP:GET:/service-plans/{planId}/images/{imageId}/content",
       "type": "calls"
     },
     {

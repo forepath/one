@@ -10,13 +10,15 @@ Administrators and managers open the admin mode (**Mode → Admin**); its home p
 - **Filter strip**: period (`From`, `To`, default the last 30 days) and grouping (`Day` or `Month`). The applied filters are kept in the URL (`?f=`), so a view can be shared or reloaded.
 - **Panels**:
   - **Revenue and expenses**: issued customer invoices (gross) and issued supplier invoices (gross) per day or month of the period.
-  - **Result in period**: revenue minus expenses (gross), green when positive, red when negative.
+  - **System**: the instance itself, the same for every tenant: health (the dependency checks of every instance combined: degraded when one is, healthy when all applicable ones are), update state, installed and latest version, instances, outdated instances and the last update check, with a link to **Updates**.
+  - **Result in period** (one tenant): revenue minus expenses (gross), green when positive, red when negative.
   - **Customers and subscriptions**, **Receivables**, **Payables**, **Offers**, **Projects**, **Inventory**, **Goods orders**, **Shipments**: the current figures of each area, each with a link to its administration page.
 
 All figures are the current state except those marked "in period" (revenue, expenses, paid invoices, accepted offers, goods orders placed, shipments delivered).
 
 | Area                        | Figures                                                                                                |
 | --------------------------- | ------------------------------------------------------------------------------------------------------ |
+| System                      | Health, update state, installed and latest version, instances, outdated instances, last update check   |
 | Customers and subscriptions | Customer profiles, subscriptions, active subscriptions, subscriptions waiting for capacity (backorder) |
 | Receivables                 | Open and overdue invoices (count, balance due), overdue invoices, not yet billed, revenue in period    |
 | Payables                    | Suppliers, open supplier invoices (count, balance due), expenses in period                             |
@@ -31,7 +33,7 @@ All figures are the current state except those marked "in period" (revenue, expe
 Without cross-tenant access the page shows the request tenant (`X-Tenant`). Admins of tenants listed in `TENANTS_ALLOW_GLOBAL_VIEWS` get a tenant chip in the page header, the same switch as on the accounting, DATEV and File Explorer pages, and the page starts on **All tenants**:
 
 - Any configured tenant: that tenant's figures.
-- **All tenants**: the combined numbers (sums over every configured tenant) in the summary bar and panels, plus a **Revenue by tenant** chart and a **Tenants** table that compares the tenants side by side. Selecting a row switches to that tenant.
+- **All tenants**: the combined numbers (sums over every configured tenant) in the summary bar and panels, plus a **Revenue by tenant** chart (after the areas, in place of **Result in period**) and a **Tenants** table that compares the tenants side by side. Selecting a row switches to that tenant.
 
 The links to the administration pages are only shown for the home tenant, because those pages show the home tenant.
 

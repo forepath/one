@@ -1,6 +1,12 @@
-import type { CartTotals } from '@forepath/decabill/frontend/data-access-billing-console';
+import type { CartItem, CartTotals } from '@forepath/decabill/frontend/data-access-billing-console';
 
-import { cartPromotionText, cartTotalsLeadingRows, cartTotalsSummary } from './cart-view.util';
+import {
+  cartPromotionText,
+  cartRecurringDueLabel,
+  cartRecurringGroups,
+  cartTotalsLeadingRows,
+  cartTotalsSummary,
+} from './cart-view.util';
 
 jest.mock('../billing-country-options', () => ({
   BILLING_COUNTRY_OPTIONS: [],
@@ -63,5 +69,59 @@ describe('cartPromotionText', () => {
 
   it('falls back to the server text without values', () => {
     expect(cartPromotionText({ promotion: null, promotionSummary: 'x' })).toBe('x');
+  });
+});
+
+describe('cartRecurringGroups', () => {
+  const planLine = (recurringNet: number | null, type: string, taxRate = 19, value = 1, currency = 'EUR') =>
+    ({
+      currency,
+      recurringNet,
+      taxRate,
+      plan: { billingIntervalType: type, billingIntervalValue: value },
+    }) as unknown as CartItem;
+
+  it('gives each interval its net subtotal, taxes per rate and gross total', () => {
+    const groups = cartRecurringGroups(
+      [
+        planLine(10, 'month'),
+        planLine(5, 'month', 7),
+        planLine(100, 'year'),
+        planLine(40, 'once'),
+        planLine(null, 'month'),
+        { currency: 'EUR', recurringNet: null, taxRate: 19, article: {} } as unknown as CartItem,
+        planLine(7, 'month', 19, 1, 'USD'),
+      ],
+      'EUR',
+    );
+
+    expect(groups).toHaveLength(2);
+    expect(groups[0].summary).toEqual({
+      subtotalNet: 15,
+      taxRows: [
+        { taxRate: 7, taxAmount: 0.35 },
+        { taxRate: 19, taxAmount: 1.9 },
+      ],
+      totalGross: 17.25,
+    });
+    expect(groups[1].summary).toEqual({ subtotalNet: 100, taxRows: [{ taxRate: 19, taxAmount: 19 }], totalGross: 119 });
+  });
+
+  it('has no groups without recurring plans', () => {
+    expect(cartRecurringGroups([planLine(40, 'once')], 'EUR')).toEqual([]);
+  });
+});
+
+describe('cartRecurringDueLabel', () => {
+  const line = (type: string, value = 1, recurringNet: number | null = 10) =>
+    ({ recurringNet, plan: { billingIntervalType: type, billingIntervalValue: value } }) as unknown as CartItem;
+
+  it('names the interval of the recurring price', () => {
+    expect(cartRecurringDueLabel(line('month'))).toBe('Monthly (net)');
+  });
+
+  it('has no label for one-time plans and lines without a recurring price', () => {
+    expect(cartRecurringDueLabel(line('once'))).toBeNull();
+    expect(cartRecurringDueLabel(line('month', 1, null))).toBeNull();
   });
 });

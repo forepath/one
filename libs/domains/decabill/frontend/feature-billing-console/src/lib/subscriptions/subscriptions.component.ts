@@ -43,6 +43,7 @@ import {
   type PricingPreviewResponse,
   type ProviderDetail,
   type ServicePlanResponse,
+  type ShippingPreview,
   type ServiceTypeResponse,
   type ServerType,
   type ServiceSuspensionCause,
@@ -89,6 +90,7 @@ import {
   FpcModalFooterDirective,
   FpcPageHeaderComponent,
   fpcRunBulk,
+  FpcSearchFieldComponent,
   FpcSectionContainerComponent,
   FpcTableRowDetailDirective,
   type FpcMenuItem,
@@ -156,6 +158,7 @@ import {
   getVatIdValidationStatusLabel,
   resolveNamedLabel,
 } from '../billing-status-labels';
+import { CartArticleThumbnailComponent } from '../cart/cart-article-thumbnail.component';
 import {
   formatCustomerMeterPrice,
   formatCustomerPrice,
@@ -201,8 +204,9 @@ import { CustomerShipmentsTabComponent } from '../shipments/customer-shipments-t
 import { ArticleOrderModalComponent } from '../shop/article-order-modal.component';
 import { DeliveryAddressLinesComponent } from '../shop/delivery-address-lines.component';
 import { DeliveryAddressesModalComponent } from '../shop/delivery-addresses-modal.component';
+import { PlanGoodsListComponent } from '../shop/plan-goods-list.component';
+import { ServicePlanCoverComponent } from '../shop/service-plan-cover.component';
 import { ShippingPreviewComponent } from '../shop/shipping-preview.component';
-import { ShopArticleInfoComponent } from '../shop/shop-article-info.component';
 import {
   formatArticleOrderWithdrawalResult,
   getArticleOrderLineShippedLabel,
@@ -286,6 +290,9 @@ type AutoBillingSetupFeedback = 'waiting' | 'confirmed' | 'canceled';
 
 type OrderWizardStepId = 'plan' | 'infrastructure' | 'configuration' | 'summary';
 
+/** Plans per page of the plan order catalog (same as the article catalog). */
+const PLAN_CATALOG_PAGE_SIZE = 24;
+
 type OrderWizardStep = {
   id: OrderWizardStepId;
   label: string;
@@ -338,11 +345,14 @@ type SubscriptionMeterRow = SubscriptionMeterSummary & { currency?: string };
     FpcTabGroupComponent,
     PricingTotalsSummaryComponent,
     ArticleOrderModalComponent,
+    CartArticleThumbnailComponent,
+    FpcSearchFieldComponent,
+    PlanGoodsListComponent,
+    ServicePlanCoverComponent,
     ShippingPreviewComponent,
     OrderTypeModalComponent,
     CustomerShipmentsTabComponent,
     DeliveryAddressesModalComponent,
-    ShopArticleInfoComponent,
   ],
   providers: [DatePipe],
   templateUrl: './subscriptions.component.html',
@@ -934,6 +944,41 @@ export class SubscriptionsComponent implements OnInit {
   authMethod = signal<IntegratedOrderAuthMethod>('users');
   readonly orderWizardStepIndex = signal(0);
   readonly orderOrderComplete = signal(false);
+  /**
+   * Plan order catalog (webshop-like, as the article catalog): cards with search and pages; the wizard (add-ons,
+   * server, configuration, summary) starts once a plan is clicked. Editing a cart line skips it (the plan is fixed).
+   */
+  readonly orderPlanCatalogOpen = signal(true);
+  /** Shipping quote of the chosen plan's goods (a row of the totals, as in the cart). */
+  readonly orderShippingPreview = signal<ShippingPreview | null>(null);
+  readonly orderPlanSearch = signal('');
+  readonly orderPlanCatalogPage = signal(1);
+  readonly orderPlanSearchPlaceholder = $localize`:@@featureSubscriptions-searchPlans:Search plans`;
+  /** Plans matching the search (name, description, highlights), in catalog order. */
+  readonly orderPlanCatalogPlans = computed(() => {
+    const terms = this.orderPlanSearch().trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    const plans = this.servicePlans();
+
+    if (terms.length === 0) {
+      return plans;
+    }
+
+    return plans.filter((plan) => {
+      const text = [plan.name, plan.description ?? '', ...(plan.orderingHighlights ?? []).map((line) => line.text)]
+        .join(' ')
+        .toLocaleLowerCase();
+
+      return terms.every((term) => text.includes(term));
+    });
+  });
+  readonly orderPlanCatalogPageCount = computed(() =>
+    Math.max(1, Math.ceil(this.orderPlanCatalogPlans().length / PLAN_CATALOG_PAGE_SIZE)),
+  );
+  readonly orderPlanCatalogPagePlans = computed(() => {
+    const page = Math.min(this.orderPlanCatalogPage(), this.orderPlanCatalogPageCount());
+
+    return this.orderPlanCatalogPlans().slice((page - 1) * PLAN_CATALOG_PAGE_SIZE, page * PLAN_CATALOG_PAGE_SIZE);
+  });
 
   subscriptionToModify: SubscriptionResponse | null = null;
   configChangeServerType = '';
@@ -1577,7 +1622,36 @@ export class SubscriptionsComponent implements OnInit {
       });
     }
 
+    const shipping = this.orderShippingCharge();
+
+    if (shipping !== null) {
+      rows.push({
+        label: $localize`:@@featureCart-shipping:Shipping (net)`,
+        amount: shipping,
+        ...(shipping > 0 ? {} : { text: $localize`:@@featureCart-shippingFree:Free` }),
+        borderBottom: true,
+      });
+    }
+
     return rows;
+  }
+
+  /**
+   * Shipping of the chosen plan's goods (charged once, with the plan's tax like its goods): the net amount, 0 when
+   * free, null without a charge to show (plan without goods, shipping not configured, no address, not shippable).
+   */
+  orderShippingCharge(): number | null {
+    const preview = this.orderShippingPreview();
+
+    if (!preview || !this.orderPlanRequiresDelivery(this.getCurrentOrderPlan())) {
+      return null;
+    }
+
+    if (preview.status === 'free') {
+      return 0;
+    }
+
+    return preview.status === 'charged' && Number.isFinite(Number(preview.net)) ? Number(preview.net) : null;
   }
 
   orderPricingTotalsSummary(): PricingTotalsSummary | null {
@@ -1587,12 +1661,23 @@ export class SubscriptionsComponent implements OnInit {
       return null;
     }
 
-    return buildPricingTotalsSummary({
-      net: Number(pricing.grandTotal ?? pricing.totalPrice),
-      tax: Number(pricing.taxTotal),
-      taxRate: Number(pricing.taxRate),
-      gross: Number(pricing.totalGross),
-    });
+    const shipping = this.orderShippingCharge() ?? 0;
+
+    if (shipping <= 0) {
+      return buildPricingTotalsSummary({
+        net: Number(pricing.grandTotal ?? pricing.totalPrice),
+        tax: Number(pricing.taxTotal),
+        taxRate: Number(pricing.taxRate),
+        gross: Number(pricing.totalGross),
+      });
+    }
+
+    // Shipping follows the goods' tax: the plan's rate (as on the invoice that charges it).
+    const taxRate = Number(pricing.taxRate);
+    const net = Number(pricing.grandTotal ?? pricing.totalPrice) + shipping;
+    const tax = Number(pricing.taxTotal) + Math.round(shipping * taxRate) / 100;
+
+    return buildPricingTotalsSummary({ net, tax, taxRate, gross: net + tax });
   }
 
   formatEntryPeriodPrice(
@@ -1724,12 +1809,55 @@ export class SubscriptionsComponent implements OnInit {
     return getBillingIntervalDurationLabel(value, type);
   }
 
-  /** Option label for plan select: name + price + billing interval. */
-  formatPlanOptionLabel(plan: ServicePlanResponse): string {
+  /** Price of a plan in the catalog and on the chosen plan: price + billing interval. */
+  formatPlanPriceLabel(plan: ServicePlanResponse): string {
     const price = this.formatPlanOptionPrice(plan);
     const interval = getBillingIntervalLabel(plan.billingIntervalValue, plan.billingIntervalType);
 
-    return `${plan.name}: ${price} / ${interval}`;
+    return `${price} / ${interval}`;
+  }
+
+  // ---- Plan order catalog ----
+
+  showOrderPlanCatalog(): boolean {
+    return this.orderPlanCatalogOpen() && this.orderEditingCartItemId() === null && !this.orderOrderComplete();
+  }
+
+  onOrderPlanSearch(value: string): void {
+    this.orderPlanSearch.set(value);
+    this.orderPlanCatalogPage.set(1);
+  }
+
+  goToOrderPlanCatalogPage(page: number): void {
+    this.orderPlanCatalogPage.set(Math.min(Math.max(1, page), this.orderPlanCatalogPageCount()));
+    this.scrollOrderPlanModalToTop();
+  }
+
+  /** A plan can be chosen when it has a price in the customer's currency. */
+  isOrderPlanSelectable(plan: ServicePlanResponse): boolean {
+    return plan.priceUnavailable !== true;
+  }
+
+  /** Opens the wizard for the clicked plan (a different plan starts over; the same plan keeps its choices). */
+  selectOrderPlanFromCatalog(plan: ServicePlanResponse): void {
+    if (!this.isOrderPlanSelectable(plan)) {
+      return;
+    }
+
+    if (plan.id !== this.orderPlanId.trim()) {
+      this.orderPlanId = plan.id;
+      this.onOrderPlanIdChange();
+    }
+
+    this.orderWizardStepIndex.set(0);
+    this.orderPlanCatalogOpen.set(false);
+    this.scrollOrderPlanModalToTop();
+  }
+
+  private resetOrderPlanCatalog(): void {
+    this.orderPlanCatalogOpen.set(true);
+    this.orderPlanSearch.set('');
+    this.orderPlanCatalogPage.set(1);
   }
 
   /**
@@ -1921,9 +2049,15 @@ export class SubscriptionsComponent implements OnInit {
 
     const effectivePreferredPlanId = (cartItem?.plan?.planId ?? preferredPlanId ?? this.initialPlanIdFromQuery)?.trim();
 
-    this.servicePlans$
+    this.resetOrderPlanCatalog();
+    this.orderShippingPreview.set(null);
+
+    // Wait for the complete plan list: the plans load in batches, and a partial batch may not hold the preferred plan
+    // (an edited cart line would then lose its plan and fall back to the catalog).
+    combineLatest([this.servicePlans$, this.servicePlansLoading$])
       .pipe(
-        filter((plans) => (plans?.length ?? 0) > 0),
+        filter(([plans, loading]) => !loading && (plans?.length ?? 0) > 0),
+        map(([plans]) => plans),
         take(1),
       )
       .subscribe((plans) => {
@@ -1932,6 +2066,7 @@ export class SubscriptionsComponent implements OnInit {
 
           if (matchingPlan) {
             this.orderPlanId = matchingPlan.id;
+            this.orderPlanCatalogOpen.set(false);
             this.orderProvisioningProvider = this.cartPrefillString('provider') ?? '';
             this.syncOrderProviderState();
             this.syncOrderProvisioningLocationState();
@@ -1945,18 +2080,10 @@ export class SubscriptionsComponent implements OnInit {
           }
         }
 
-        // The plan of an edited line is no longer offered: the wizard starts a new line instead.
+        // No (or no longer offered) plan: the catalog opens; an edited line becomes a new line.
         this.orderEditingCartItemId.set(null);
         this.orderCartPrefill = null;
         this.orderKeptSecrets = new Set();
-        this.orderPlanId = plans[0].id;
-        this.syncOrderProviderState();
-        this.syncOrderProvisioningLocationState();
-        this.syncOrderServerTypeState();
-        this.syncOrderProvisioningOptions();
-        this.syncOrderAddons();
-        this.syncOrderPlanArticles();
-        this.syncOrderPricingPreview();
       });
     showBillingModal(this.orderPlanModalOpen);
   }
@@ -2050,6 +2177,7 @@ export class SubscriptionsComponent implements OnInit {
 
   onOrderPlanIdChange(): void {
     this.orderWizardStepIndex.set(0);
+    this.orderShippingPreview.set(null);
     this.syncOrderProviderState();
     this.syncOrderProvisioningLocationState();
     this.syncOrderServerTypeState();
@@ -2399,8 +2527,9 @@ export class SubscriptionsComponent implements OnInit {
     return !this.orderOrderComplete() && stepIndex === this.orderWizardStepIndex();
   }
 
+  /** Back goes through the steps and from the first step back to the plan catalog (not when editing a cart line). */
   showOrderWizardBackButton(): boolean {
-    return !this.orderOrderComplete() && this.orderWizardStepIndex() > 0;
+    return !this.orderOrderComplete() && (this.orderWizardStepIndex() > 0 || this.orderEditingCartItemId() === null);
   }
 
   showOrderWizardNextButton(): boolean {
@@ -2450,6 +2579,13 @@ export class SubscriptionsComponent implements OnInit {
   goOrderWizardBack(): void {
     if (this.orderWizardStepIndex() > 0) {
       this.orderWizardStepIndex.update((index) => index - 1);
+      this.scrollOrderPlanModalToTop();
+
+      return;
+    }
+
+    if (this.orderEditingCartItemId() === null) {
+      this.orderPlanCatalogOpen.set(true);
       this.scrollOrderPlanModalToTop();
     }
   }
@@ -2513,6 +2649,8 @@ export class SubscriptionsComponent implements OnInit {
 
   private resetOrderFormState(): void {
     this.orderPlanId = '';
+    this.resetOrderPlanCatalog();
+    this.orderShippingPreview.set(null);
     this.orderPricingPreview.set(null);
     this.orderEditingCartItemId.set(null);
     this.orderCartPrefill = null;

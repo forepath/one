@@ -25,6 +25,12 @@ export interface PricingTotalsLeadingRow {
   text?: string;
 }
 
+/** A titled block after the total (e.g. the cart's recurring plan prices of one billing interval). */
+export interface PricingTotalsTrailingGroup {
+  title: string;
+  summary: PricingTotalsSummary;
+}
+
 function roundMoney(value: number): number {
   return Math.round(value * 100) / 100;
 }

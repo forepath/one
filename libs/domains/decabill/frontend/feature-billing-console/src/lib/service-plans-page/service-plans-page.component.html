@@ -1185,6 +1185,19 @@
           [disabled]="(updating$ | async) === true"
         />
       </fpc-form-field>
+      @if (editingPlan; as plan) {
+        <fpc-item-card
+          class="d-block mb-3"
+          title="Pictures"
+          i18n-title="@@featureServicePlans-pictures"
+          data-testid="service-plan-pictures"
+        >
+          <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureServicePlans-picturesHint">
+            Shown on the plan in the order catalog; the first picture is the cover.
+          </p>
+          <framework-inventory-article-images kind="plan" [articleId]="plan.id" />
+        </fpc-item-card>
+      }
       <fpc-item-card
         class="d-block mb-3"
         title="Ordering highlights"

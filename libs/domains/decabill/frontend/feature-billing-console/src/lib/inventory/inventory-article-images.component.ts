@@ -16,7 +16,9 @@ import { FormsModule } from '@angular/forms';
 import {
   AdminInventoryService,
   normalizeInventoryError,
+  ServicePlansService,
   type InventoryArticleImage,
+  type ServicePlanImage,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
   FpcAlertComponent,
@@ -46,10 +48,16 @@ function blobToDataUrl(blob: Blob): Promise<string> {
   });
 }
 
+/** A picture as the editor needs it (article and plan pictures share the shape). */
+type ShopImage = InventoryArticleImage | ServicePlanImage;
+
+/** Whose pictures the editor manages: a shop article (inventory) or a service plan (order catalog). */
+export type ShopImagesOwnerKind = 'article' | 'plan';
+
 /**
- * Shop pictures of an article (detail page): upload, previews, alt text, order (the first picture is the cover) and
- * delete. Calls the AdminInventoryService directly and keeps the list in local signals: the pictures are only used
- * here, so they have no NgRx slice.
+ * Shop pictures of an article (detail page) or a service plan (edit modal): upload, previews, alt text, order (the
+ * first picture is the cover) and delete. Calls the admin services directly and keeps the list in local signals: the
+ * pictures are only used here, so they have no NgRx slice.
  */
 @Component({
   selector: 'framework-inventory-article-images',
@@ -239,11 +247,14 @@ function blobToDataUrl(blob: Blob): Promise<string> {
   ],
 })
 export class InventoryArticleImagesComponent {
+  /** Id of the article or plan (see `kind`). */
   readonly articleId = input.required<string>();
-  /** Emitted after the list changed (the article's picture count). */
+  readonly kind = input<ShopImagesOwnerKind>('article');
+  /** Emitted after the list changed (the owner's picture count). */
   readonly changed = output<number>();
 
-  private readonly service = inject(AdminInventoryService);
+  private readonly inventoryService = inject(AdminInventoryService);
+  private readonly plansService = inject(ServicePlansService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
@@ -257,7 +268,7 @@ export class InventoryArticleImagesComponent {
   private readonly typeError = $localize`:@@featureShopAdmin-pictureTypeInvalid:Only PNG, JPEG or WebP pictures can be uploaded.`;
   private readonly sizeError = $localize`:@@featureShopAdmin-pictureTooLarge:The picture is larger than 5 MB.`;
 
-  readonly images = signal<InventoryArticleImage[]>([]);
+  readonly images = signal<ShopImage[]>([]);
   /** Previews by image id (`data:` URLs). */
   readonly previews = signal<Record<string, string>>({});
   readonly loading = signal(false);
@@ -265,10 +276,10 @@ export class InventoryArticleImagesComponent {
   readonly uploading = signal(false);
   readonly error = signal<string | null>(null);
   readonly altOpen = signal(false);
-  readonly altTarget = signal<InventoryArticleImage | null>(null);
+  readonly altTarget = signal<ShopImage | null>(null);
   altText = '';
   readonly confirmOpen = signal(false);
-  readonly deleteTarget = signal<InventoryArticleImage | null>(null);
+  readonly deleteTarget = signal<ShopImage | null>(null);
 
   constructor() {
     effect(() => {
@@ -287,7 +298,9 @@ export class InventoryArticleImagesComponent {
     const target = this.deleteTarget();
     const name = target?.altText || target?.fileName || '';
 
-    return $localize`:@@featureShopAdmin-pictureDeleteMessage:The picture ${name}:name: will be removed from the shop.`;
+    return this.kind() === 'plan'
+      ? $localize`:@@featureShopAdmin-planPictureDeleteMessage:The picture ${name}:name: will be removed from the plan.`
+      : $localize`:@@featureShopAdmin-pictureDeleteMessage:The picture ${name}:name: will be removed from the shop.`;
   }
 
   pickFile(): void {
@@ -316,22 +329,20 @@ export class InventoryArticleImagesComponent {
 
     this.error.set(null);
     this.uploading.set(true);
-    this.run(this.service.uploadArticleImage(this.articleId(), file), () => {
+    this.run(this.api().upload(this.articleId(), file), () => {
       this.uploading.set(false);
       this.load(this.articleId());
     });
   }
 
   /** Moves a picture to another position (0 = cover). */
-  move(image: InventoryArticleImage, position: number): void {
+  move(image: ShopImage, position: number): void {
     if (position < 0 || position >= this.images().length) return;
 
-    this.run(this.service.updateArticleImage(this.articleId(), image.id, { position }), (images) =>
-      this.setImages(images),
-    );
+    this.run(this.api().update(this.articleId(), image.id, { position }), (images) => this.setImages(images));
   }
 
-  openAltText(image: InventoryArticleImage): void {
+  openAltText(image: ShopImage): void {
     this.error.set(null);
     this.altTarget.set(image);
     this.altText = image.altText ?? '';
@@ -343,16 +354,13 @@ export class InventoryArticleImagesComponent {
 
     if (!target) return;
 
-    this.run(
-      this.service.updateArticleImage(this.articleId(), target.id, { altText: this.altText.trim() || null }),
-      (images) => {
-        this.altOpen.set(false);
-        this.setImages(images);
-      },
-    );
+    this.run(this.api().update(this.articleId(), target.id, { altText: this.altText.trim() || null }), (images) => {
+      this.altOpen.set(false);
+      this.setImages(images);
+    });
   }
 
-  askDelete(image: InventoryArticleImage): void {
+  askDelete(image: ShopImage): void {
     this.error.set(null);
     this.deleteTarget.set(image);
     this.confirmOpen.set(true);
@@ -363,7 +371,7 @@ export class InventoryArticleImagesComponent {
 
     if (!target) return;
 
-    this.run(this.service.deleteArticleImage(this.articleId(), target.id), () => {
+    this.run(this.api().delete(this.articleId(), target.id), () => {
       this.confirmOpen.set(false);
       this.deleteTarget.set(null);
       this.previews.update((previews) => {
@@ -379,8 +387,8 @@ export class InventoryArticleImagesComponent {
 
   private load(articleId: string): void {
     this.loading.set(true);
-    this.service
-      .listArticleImages(articleId)
+    this.api()
+      .list(articleId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (images) => {
@@ -394,7 +402,7 @@ export class InventoryArticleImagesComponent {
       });
   }
 
-  private setImages(images: InventoryArticleImage[]): void {
+  private setImages(images: ShopImage[]): void {
     const sorted = [...images].sort((a, b) => a.position - b.position);
 
     this.images.set(sorted);
@@ -405,9 +413,9 @@ export class InventoryArticleImagesComponent {
     }
   }
 
-  private loadPreview(image: InventoryArticleImage): void {
-    this.service
-      .articleImageContent(this.articleId(), image.id)
+  private loadPreview(image: ShopImage): void {
+    this.api()
+      .content(this.articleId(), image.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (blob) => {
@@ -418,6 +426,41 @@ export class InventoryArticleImagesComponent {
         // The tile keeps its placeholder icon.
         error: () => undefined,
       });
+  }
+
+  /** Calls of the owner kind (same endpoints shape for articles and plans). */
+  private api(): {
+    list: (ownerId: string) => Observable<ShopImage[]>;
+    upload: (ownerId: string, file: File) => Observable<ShopImage>;
+    update: (
+      ownerId: string,
+      imageId: string,
+      patch: { altText?: string | null; position?: number },
+    ) => Observable<ShopImage[]>;
+    delete: (ownerId: string, imageId: string) => Observable<void>;
+    content: (ownerId: string, imageId: string) => Observable<Blob>;
+  } {
+    if (this.kind() === 'plan') {
+      const plans = this.plansService;
+
+      return {
+        list: (id) => plans.listPlanImages(id),
+        upload: (id, file) => plans.uploadPlanImage(id, file),
+        update: (id, imageId, patch) => plans.updatePlanImage(id, imageId, patch),
+        delete: (id, imageId) => plans.deletePlanImage(id, imageId),
+        content: (id, imageId) => plans.planImageContent(id, imageId),
+      };
+    }
+
+    const inventory = this.inventoryService;
+
+    return {
+      list: (id) => inventory.listArticleImages(id),
+      upload: (id, file) => inventory.uploadArticleImage(id, file),
+      update: (id, imageId, patch) => inventory.updateArticleImage(id, imageId, patch),
+      delete: (id, imageId) => inventory.deleteArticleImage(id, imageId),
+      content: (id, imageId) => inventory.articleImageContent(id, imageId),
+    };
   }
 
   private run<T>(request: Observable<T>, onSuccess: (result: T) => void): void {

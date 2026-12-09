@@ -327,7 +327,7 @@
     <router-outlet></router-outlet>
   </fpc-section-container>
   @if (actionCenterAvailable() && actionCenterOpen() && !isToolWindowRoute()) {
-    <!-- Overlay on narrow screens: never wider than the content area (the rail stays visible). -->
+    <!-- Overlays the content: never wider than the content area (the rail stays visible). -->
     <shared-action-center-panel [style.--action-center-inset-start]="sidebarInset()" />
   }
 </div>

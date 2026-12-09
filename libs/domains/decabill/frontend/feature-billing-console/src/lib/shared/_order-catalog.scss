@@ -1,0 +1,62 @@
+// Webshop-like catalogs in the order modals (articles, plans): clickable cards, sticky search and pager.
+
+.order-catalog__card {
+  cursor: pointer;
+  transition: border-color 0.15s ease-in-out;
+}
+
+.order-catalog__card:hover,
+.order-catalog__card:focus-visible,
+.order-catalog__card--selected {
+  border-color: var(--bs-primary) !important;
+}
+
+// Not orderable (e.g. no price in the customer's currency): visible, not clickable.
+.order-catalog__card--disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.order-catalog__card--disabled:hover {
+  border-color: var(--bs-border-color) !important;
+}
+
+.order-catalog__card-title,
+.order-catalog__card-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.order-catalog__badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+// The search stays at the top of the scrolling modal body: it covers the body's top padding and the gap below it, so
+// the cards scroll underneath without showing above or right below the field.
+.order-catalog__search {
+  position: sticky;
+  top: calc(-1 * var(--bs-modal-padding, 1rem));
+  z-index: 2;
+  margin-top: calc(-1 * var(--bs-modal-padding, 1rem));
+  margin-bottom: -1rem;
+  padding-top: var(--bs-modal-padding, 1rem);
+  padding-bottom: 1rem;
+  background-color: var(--bs-modal-bg, var(--bs-body-bg));
+}
+
+// The pager stays at the bottom of the scrolling modal body (same covering as the search at the top).
+.order-catalog__pager {
+  position: sticky;
+  bottom: calc(-1 * var(--bs-modal-padding, 1rem));
+  z-index: 2;
+  margin-top: -1rem;
+  margin-bottom: calc(-1 * var(--bs-modal-padding, 1rem));
+  padding-top: 1rem;
+  padding-bottom: var(--bs-modal-padding, 1rem);
+  background-color: var(--bs-modal-bg, var(--bs-body-bg));
+}

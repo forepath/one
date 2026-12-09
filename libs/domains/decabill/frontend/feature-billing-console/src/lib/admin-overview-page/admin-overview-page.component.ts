@@ -16,11 +16,19 @@ import {
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT, type Environment } from '@forepath/decabill/frontend/util-configuration';
 import {
+  AdminUpdatesFacade,
+  type DependencyHealthStatus,
+  type UpdatesFullState,
+  type UpdateState,
+} from '@forepath/shared/frontend/data-access-updates';
+import {
   FpcAlertComponent,
+  FpcBadgeComponent,
   FpcDataTableComponent,
   FpcEmptyStateComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
+  FpcKeyValueDirective,
   FpcKeyValueListComponent,
   FpcListToolbarComponent,
   fpcListQueryState,
@@ -42,6 +50,7 @@ import {
   fpcChartCategorical,
   fpcChartColor,
   fpcChartValueAxis,
+  type FpcBadgeTone,
   type FpcKeyValueItem,
   type FpcSummaryCardTone,
   type FpcTableColumn,
@@ -105,10 +114,12 @@ const DEFAULT_RANGE_DAYS = 30;
     BillingTenantSwitchComponent,
     FxNoticeComponent,
     FpcAlertComponent,
+    FpcBadgeComponent,
     FpcDataTableComponent,
     FpcEmptyStateComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
+    FpcKeyValueDirective,
     FpcKeyValueListComponent,
     FpcListToolbarComponent,
     FpcPageHeaderComponent,
@@ -130,6 +141,7 @@ export class AdminOverviewPageComponent implements OnInit {
   private readonly environment = inject<Environment>(ENVIRONMENT);
   private readonly themeService = inject(ThemeService);
   private readonly datePipe = inject(DatePipe);
+  private readonly updatesFacade = inject(AdminUpdatesFacade);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly pageTitle = $localize`:@@featureAdminOverview-title:Dashboard`;
@@ -149,6 +161,51 @@ export class AdminOverviewPageComponent implements OnInit {
   readonly tenantRevenueChartTitle = $localize`:@@featureAdminOverview-chartTenantRevenue:Revenue by tenant`;
   readonly tenantsTableTitle = $localize`:@@featureAdminOverview-tenantsTable:Tenants`;
   readonly openLabel = $localize`:@@featureAdminOverview-openPage:Open`;
+
+  // ---- System (instance meta: health, versions, update check) ----
+
+  readonly systemTitle = $localize`:@@featureAdminOverview-sectionSystem:System`;
+  private readonly updatesState = toSignal(this.updatesFacade.fullState$, { initialValue: null });
+  /** Combined dependency health of every instance (database, queue, Redis, OpenSearch; checks that do not apply skipped). */
+  readonly systemHealth = computed<DependencyHealthStatus>(() => systemHealthOf(this.updatesState()));
+  readonly systemHealthBadge = computed(() => healthBadge(this.systemHealth()));
+  readonly systemUpdateBadge = computed(() => updateStateBadge(this.updatesState()?.updateState));
+  readonly systemItems = computed<FpcKeyValueItem[]>(() => {
+    const state = this.updatesState();
+    const dash = '-';
+
+    return [
+      { key: 'health', label: $localize`:@@featureAdminOverview-systemHealth:Health` },
+      { key: 'updateState', label: $localize`:@@featureAdminOverview-systemUpdateState:Update state` },
+      {
+        key: 'installedVersion',
+        label: $localize`:@@featureAdminOverview-systemInstalledVersion:Installed version`,
+        value: state?.installedVersion || dash,
+        mono: true,
+      },
+      {
+        key: 'latestVersion',
+        label: $localize`:@@featureAdminOverview-systemLatestVersion:Latest version`,
+        value: state?.latestVersion || dash,
+        mono: true,
+      },
+      {
+        key: 'instances',
+        label: $localize`:@@featureAdminOverview-systemInstances:Instances`,
+        value: state ? String(state.instanceCount) : dash,
+      },
+      {
+        key: 'outdatedInstances',
+        label: $localize`:@@featureAdminOverview-systemOutdatedInstances:Outdated instances`,
+        value: state ? String(state.outdatedInstanceCount) : dash,
+      },
+      {
+        key: 'lastCheck',
+        label: $localize`:@@featureAdminOverview-systemLastCheck:Last update check`,
+        value: state?.lastCheckAt ? (this.datePipe.transform(state.lastCheckAt, 'medium') ?? dash) : dash,
+      },
+    ];
+  });
   readonly allTenantsLabel = $localize`:@@featureAdminOverview-allTenants:All tenants`;
   private readonly revenueSeriesLabel = $localize`:@@featureAdminOverview-seriesRevenue:Revenue`;
   private readonly expenseSeriesLabel = $localize`:@@featureAdminOverview-seriesExpenses:Expenses`;
@@ -294,6 +351,7 @@ export class AdminOverviewPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.setDefaultDates();
+    this.updatesFacade.loadFull();
     // The start view depends on the capabilities (global views): refresh them and load once they are settled. A failed
     // request settles too and falls back to the home tenant.
     this.capabilities.loadCapabilities();
@@ -628,5 +686,40 @@ export class AdminOverviewPageComponent implements OnInit {
     const format = this.groupBy() === 'month' ? 'MMM y' : 'MMM d';
 
     return this.datePipe.transform(`${period}T12:00:00.000Z`, format, 'UTC') ?? period;
+  }
+}
+
+/** One health for the instance: degraded when any check of any instance is, healthy when every applicable one is. */
+export function systemHealthOf(state: Pick<UpdatesFullState, 'instances'> | null): DependencyHealthStatus {
+  const statuses = (state?.instances ?? [])
+    .flatMap((instance) => Object.values(instance.dependencies ?? {}) as DependencyHealthStatus[])
+    .filter((status) => status !== 'not_applicable');
+
+  if (statuses.length === 0) return 'unknown';
+
+  if (statuses.includes('degraded')) return 'degraded';
+
+  return statuses.every((status) => status === 'healthy') ? 'healthy' : 'unknown';
+}
+
+function healthBadge(status: DependencyHealthStatus): { label: string; tone: FpcBadgeTone } {
+  switch (status) {
+    case 'healthy':
+      return { label: $localize`:@@featureUpdates-dependencyHealthy:Healthy`, tone: 'success' };
+    case 'degraded':
+      return { label: $localize`:@@featureUpdates-dependencyDegraded:Degraded`, tone: 'warning' };
+    default:
+      return { label: $localize`:@@featureUpdates-dependencyUnknown:Unknown`, tone: 'neutral' };
+  }
+}
+
+function updateStateBadge(state: UpdateState | undefined): { label: string; tone: FpcBadgeTone } {
+  switch (state) {
+    case 'update_available':
+      return { label: $localize`:@@featureUpdates-statusUpdateAvailable:Update available`, tone: 'warning' };
+    case 'up_to_date':
+      return { label: $localize`:@@featureUpdates-statusUpToDate:Up to date`, tone: 'success' };
+    default:
+      return { label: $localize`:@@featureUpdates-statusUnknown:Unknown`, tone: 'neutral' };
   }
 }

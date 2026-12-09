@@ -29,6 +29,7 @@ import { PricingService } from '../services/pricing.service';
 import { ProviderRegistryService } from '../services/provider-registry.service';
 import { WithdrawalPolicyService } from '../services/withdrawal-policy.service';
 import { OrderHandling } from '../shop/constants/shop.constants';
+import { ServicePlanImagesService } from '../shop/services/service-plan-images.service';
 
 import { ServicePlansController } from './service-plans.controller';
 
@@ -37,6 +38,7 @@ describe('ServicePlansController', () => {
     enqueueUnit: jest.fn().mockResolvedValue(undefined),
   };
   const catalogPricesStub = { delete: jest.fn(), set: jest.fn() };
+  const planImagesStub = { refsFor: jest.fn(async () => new Map()) };
   const basePlanRow: ServicePlanEntity = {
     id: '11111111-1111-4111-8111-111111111111',
     serviceTypeId: '22222222-2222-4222-8222-222222222222',
@@ -187,6 +189,7 @@ describe('ServicePlansController', () => {
         { provide: CustomerCurrencyService, useValue: customerCurrencyStub },
         { provide: CatalogPriceViewsService, useValue: catalogPriceViewsStub },
         { provide: CatalogPricesService, useValue: catalogPricesStub },
+        { provide: ServicePlanImagesService, useValue: planImagesStub },
         {
           provide: PlanBaseCurrencyService,
           useValue: {
@@ -203,6 +206,24 @@ describe('ServicePlansController', () => {
       ],
     }).compile();
   }
+
+  it('lists the catalog pictures of the plans', async () => {
+    const moduleRef = await setupRepositoryMock({
+      findAll: jest.fn().mockResolvedValue([basePlanRow]),
+      findByIdOrThrow: jest.fn(),
+      create: jest.fn(),
+      update: jest.fn(),
+      delete: jest.fn(),
+    });
+    const picture = { id: 'img-1', altText: 'Cover', contentType: 'image/png' };
+
+    planImagesStub.refsFor.mockResolvedValueOnce(new Map([[basePlanRow.id, [picture]]]));
+
+    const result = await moduleRef.get(ServicePlansController).list();
+
+    expect(planImagesStub.refsFor).toHaveBeenCalledWith([basePlanRow]);
+    expect(result[0].images).toEqual([picture]);
+  });
 
   it('list maps orderingHighlights', async () => {
     const findAll = jest.fn().mockResolvedValue([basePlanRow]);

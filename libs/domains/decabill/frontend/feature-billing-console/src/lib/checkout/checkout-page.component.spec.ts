@@ -196,14 +196,30 @@ describe('CheckoutPageComponent', () => {
     expect(cartFacade['setPageActive']).toHaveBeenCalledWith(false);
   });
 
-  it('shows lines, the default delivery address, the plan terms and the totals', () => {
+  it('shows lines, the default delivery address and the totals', () => {
     const { host, component } = setup();
 
     expect(query(host, 'checkout-items')?.textContent).toContain('Server S');
     expect(query(host, 'checkout-delivery-address')).not.toBeNull();
     expect(component.deliveryAddressId()).toBe('d1');
-    expect(query(host, 'checkout-terms')?.textContent).toContain('Statutory withdrawal');
     expect(host.textContent).toContain('Subtotal (net)');
+  });
+
+  it('shows the plan terms in the plan line, collapsed until opened', () => {
+    const { fixture, host } = setup();
+    const terms = query(host, 'checkout-line-terms');
+    const toggle = host.querySelector('[data-testid="checkout-line-terms-toggle"] button') as HTMLButtonElement;
+
+    expect(terms).not.toBeNull();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(terms?.textContent).not.toContain('Statutory withdrawal');
+
+    toggle.click();
+    fixture.detectChanges();
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(query(host, 'checkout-line-terms')?.textContent).toContain('Statutory withdrawal');
+    expect(host.querySelector('[data-testid="checkout-terms"]')).toBeNull();
   });
 
   it('edits the lines right on the page: remove, plan wizard and article quantities', () => {
@@ -357,6 +373,10 @@ describe('CheckoutPageComponent', () => {
 
     expect(rows[0]?.textContent).toContain('Placed');
     expect(rows[0]?.textContent).toContain('ORD-2026-1');
+    expect(rows[0]?.querySelector('[data-testid="checkout-result-link"] button')?.getAttribute('aria-label')).toBe(
+      'Show in Goods',
+    );
+    expect(rows[1]?.querySelector('[data-testid="checkout-result-link"]')).toBeNull();
     expect(rows[0]?.querySelector('[data-testid="checkout-result-promotion-lost"]')).not.toBeNull();
     expect(rows[1]?.textContent).toContain('Not placed');
     expect(rows[1]?.textContent).toContain('Plan is no longer available');

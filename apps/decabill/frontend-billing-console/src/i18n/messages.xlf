@@ -9379,9 +9379,6 @@
       <trans-unit id="featureSubscriptions-selectPlan" datatype="html">
         <source>Plan</source>
         </trans-unit>
-      <trans-unit id="featureSubscriptions-choosePlan" datatype="html">
-        <source>Choose a plan</source>
-        </trans-unit>
       <trans-unit id="featureSubscriptions-mandatoryAddonHint" datatype="html">
         <source> Included with this plan and cannot be removed. </source>
         </trans-unit>
@@ -20127,14 +20124,8 @@
       <trans-unit id="featureCart-editLine" datatype="html">
         <source>Edit "<x id="name" equiv-text="this.title(item)"/>"</source>
         </trans-unit>
-      <trans-unit id="featureCart-dueNow" datatype="html">
-        <source>Due now (net)</source>
-        </trans-unit>
       <trans-unit id="featureCart-discount" datatype="html">
         <source>Discount</source>
-        </trans-unit>
-      <trans-unit id="featureCart-then" datatype="html">
-        <source>Then (net)</source>
         </trans-unit>
       <trans-unit id="featureCart-checkout" datatype="html">
         <source>Checkout</source>
@@ -20546,6 +20537,81 @@
         </trans-unit>
       <trans-unit id="featureShippingPreview-missingForFree" datatype="html">
         <source>Free shipping from <x id="missing" equiv-text="money(preview.missingForFreeNet)"/> more.</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-searchPlans" datatype="html">
+        <source>Search plans</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-noPlanSearchResults" datatype="html">
+        <source>No search results</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-noPlansAvailable" datatype="html">
+        <source>No plans available</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-planShipsGoodsBadge" datatype="html">
+        <source>Includes goods</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-planNeedsConfirmationBadge" datatype="html">
+        <source>Needs confirmation</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-planPriceUnavailable" datatype="html">
+        <source>Not available in your currency</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-pictures" datatype="html">
+        <source>Pictures</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-picturesHint" datatype="html">
+        <source>Shown on the plan in the order catalog; the first picture is the cover.</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-planPictureDeleteMessage" datatype="html">
+        <source>The picture <x id="name" equiv-text="name"/> will be removed from the plan.</source>
+        </trans-unit>
+      <trans-unit id="featureCart-emptyPlaceOrder" datatype="html">
+        <source>Place order</source>
+        </trans-unit>
+      <trans-unit id="featureContainer-copyCustomerNumber" datatype="html">
+        <source>Copy customer number</source>
+        </trans-unit>
+      <trans-unit id="featureContainer-customerNumberCopied" datatype="html">
+        <source>Customer number copied</source>
+        </trans-unit>
+      <trans-unit id="featureCart-totalNow" datatype="html">
+        <source>Now</source>
+        </trans-unit>
+      <trans-unit id="featureCart-nowNet" datatype="html">
+        <source>Now (net)</source>
+        </trans-unit>
+      <trans-unit id="featureCart-intervalNet" datatype="html">
+        <source><x id="interval" equiv-text="interval"/> (net)</source>
+        </trans-unit>
+      <trans-unit id="featureCart-planTermsToggle" datatype="html">
+        <source>Terms and withdrawal</source>
+        </trans-unit>
+      <trans-unit id="featureCart-resultShowIn" datatype="html">
+        <source>Show in <x id="page" equiv-text="link.label"/></source>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-sectionSystem" datatype="html">
+        <source>System</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-systemHealth" datatype="html">
+        <source>Health</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-systemUpdateState" datatype="html">
+        <source>Update state</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-systemInstalledVersion" datatype="html">
+        <source>Installed version</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-systemLatestVersion" datatype="html">
+        <source>Latest version</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-systemInstances" datatype="html">
+        <source>Instances</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-systemOutdatedInstances" datatype="html">
+        <source>Outdated instances</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-systemLastCheck" datatype="html">
+        <source>Last update check</source>
         </trans-unit>
     </body>
   </file>

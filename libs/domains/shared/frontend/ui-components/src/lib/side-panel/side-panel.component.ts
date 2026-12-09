@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, input, output } from '@angular/core';
 
-/** Below this width a side panel overlays the content instead of docking beside it. */
-export const FPC_SIDE_PANEL_OVERLAY_QUERY = '(max-width: 1199.98px)';
+/** When a side panel overlays the content: always (it never pushes the content aside). */
+export const FPC_SIDE_PANEL_OVERLAY_QUERY = 'all';
 
 /**
  * Right-hand sidebar of a console shell (to-dos, cart): the full height below the top bar, wider than the navigation
- * rail. From xl it docks beside the content; below it overlays the content (the parent must be positioned), never
+ * rail. It always overlays the content (the parent must be positioned), never
  * wider than the content area (`--fpc-side-panel-inset-start` = width of the left rail) and never over the top bar.
  * Width: `--fpc-side-panel-width` (default 24rem).
  *

@@ -40,7 +40,7 @@ import {
   type ActionCenterSearchTexts,
 } from './action-center-filter';
 
-/** Below this width the panel overlays the content instead of docking beside it. */
+/** When the panel overlays the content (always: it never pushes the content aside). */
 export const ACTION_CENTER_OVERLAY_QUERY = FPC_SIDE_PANEL_OVERLAY_QUERY;
 
 /** DOM id of the panel (`aria-controls` of the top-bar toggle). */
@@ -48,8 +48,8 @@ export const ACTION_CENTER_PANEL_ID = 'fpc-action-center-panel';
 
 /**
  * The action center sidebar on the right (`fpc-side-panel`): suggested next steps (setup) on top, then the open to-dos per category as
- * rows separated by borders, and a "Silenced" tab to review and lift silences. It spans the full height below the top bar; on
- * narrow screens it overlays the content (never the top bar), its width capped by the content area.
+ * rows separated by borders, and a "Silenced" tab to review and lift silences. It spans the full height below the top bar and
+ * overlays the content (never the top bar), its width capped by the content area.
  */
 @Component({
   selector: 'shared-action-center-panel',

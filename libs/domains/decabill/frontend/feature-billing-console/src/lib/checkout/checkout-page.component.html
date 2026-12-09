@@ -6,45 +6,59 @@
       @if (checkoutResult(); as result) {
         <!-- Result per component: the article order and one subscription per plan line. -->
         <div class="d-flex flex-column gap-3" data-testid="checkout-result">
-          <div class="card bg-body-tertiary border">
-            <div class="card-body d-flex flex-column gap-3">
+          <div class="checkout-page__card card border overflow-hidden">
+            <div class="checkout-page__card-header card-header">
               <h6 class="mb-0" i18n="@@featureCart-resultTitle">Your order</h6>
-              <ul class="checkout-page__results list-unstyled mb-0">
+            </div>
+            <div class="card-body d-flex flex-column gap-3">
+              <!-- One box per component like the item boxes: status and title in the tinted head, the way to it as an
+                icon action; the lines it holds, notes and errors below. -->
+              <ul class="checkout-page__lines list-unstyled mb-0">
                 @for (component of result.components; track $index) {
-                  <li class="checkout-page__result" data-testid="checkout-result-component">
-                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-                      <div class="d-flex flex-wrap align-items-center gap-2 min-w-0">
+                  <li class="checkout-page__line" data-testid="checkout-result-component">
+                    <div class="checkout-page__line-head">
+                      <div class="min-w-0 flex-grow-1 d-flex flex-wrap align-items-center gap-2">
                         @let badge = componentBadge(component);
-                        <fpc-badge [tone]="badge.tone">{{ badge.label }}</fpc-badge>
                         <span class="fw-semibold">{{ componentTitle(component) }}</span>
+                        <fpc-badge [tone]="badge.tone">{{ badge.label }}</fpc-badge>
                       </div>
                       @if (componentLink(component); as link) {
-                        <fpc-button
-                          variant="link"
-                          size="sm"
-                          (clicked)="openComponent(link)"
-                          data-testid="checkout-result-link"
-                          >{{ link.label }}</fpc-button
-                        >
+                        <div class="checkout-page__line-actions">
+                          <fpc-button
+                            variant="link"
+                            size="sm"
+                            iconOnly
+                            [title]="componentLinkLabel(link)"
+                            [ariaLabel]="componentLinkLabel(link)"
+                            (clicked)="openComponent(link)"
+                            data-testid="checkout-result-link"
+                          >
+                            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                          </fpc-button>
+                        </div>
                       }
                     </div>
-                    @if (componentItemTitles(component).length > 0) {
-                      <ul class="small text-body-secondary mb-0 mt-1 ps-3">
-                        @for (name of componentItemTitles(component); track $index) {
-                          <li>{{ name }}</li>
+                    @if (componentItemTitles(component).length > 0 || component.promotionLost || component.error) {
+                      <div class="checkout-page__line-body">
+                        @if (componentItemTitles(component).length > 0) {
+                          <ul class="list-unstyled small text-body-secondary mb-0 d-flex flex-column gap-1">
+                            @for (name of componentItemTitles(component); track $index) {
+                              <li>{{ name }}</li>
+                            }
+                          </ul>
                         }
-                      </ul>
-                    }
-                    @if (component.promotionLost) {
-                      <p class="small text-warning-emphasis mb-0 mt-1" data-testid="checkout-result-promotion-lost">
-                        <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>
-                        <span i18n="@@featureCart-resultPromotionLost"
-                          >Discount not applied: the code reached its usage limit in the meantime.</span
-                        >
-                      </p>
-                    }
-                    @if (component.error) {
-                      <p class="small text-danger mb-0 mt-1">{{ component.error }}</p>
+                        @if (component.promotionLost) {
+                          <p class="small text-warning-emphasis mb-0" data-testid="checkout-result-promotion-lost">
+                            <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>
+                            <span i18n="@@featureCart-resultPromotionLost"
+                              >Discount not applied: the code reached its usage limit in the meantime.</span
+                            >
+                          </p>
+                        }
+                        @if (component.error) {
+                          <p class="small text-danger mb-0">{{ component.error }}</p>
+                        }
+                      </div>
                     }
                   </li>
                 }
@@ -146,9 +160,11 @@
             }
 
             <!-- (a) Lines -->
-            <section class="card bg-body-tertiary border" data-testid="checkout-items">
-              <div class="card-body d-flex flex-column gap-3">
+            <section class="checkout-page__card card border overflow-hidden" data-testid="checkout-items">
+              <div class="checkout-page__card-header card-header">
                 <h6 class="mb-0" i18n="@@featureCart-itemsTitle">Items</h6>
+              </div>
+              <div class="card-body d-flex flex-column gap-3">
                 <ul class="checkout-page__lines list-unstyled mb-0">
                   @for (item of items(); track item.id) {
                     <li class="checkout-page__line" data-testid="checkout-line">
@@ -159,10 +175,14 @@
                             [imageId]="article.imageId"
                             [alt]="article.name"
                           />
-                        } @else {
-                          <span class="checkout-page__plan-icon" aria-hidden="true"
-                            ><i class="bi bi-hdd-stack"></i
-                          ></span>
+                        } @else if (item.plan; as plan) {
+                          <framework-cart-article-thumbnail
+                            kind="plan"
+                            [articleId]="plan.image?.articleId ?? null"
+                            [planId]="plan.image?.articleId ? null : plan.planId"
+                            [imageId]="plan.image?.id ?? null"
+                            [alt]="plan.planName"
+                          />
                         }
                         <div class="min-w-0 flex-grow-1">
                           <div class="fw-semibold">{{ title(item) }}</div>
@@ -245,7 +265,7 @@
                         }
                         <dl class="checkout-page__prices small mb-0">
                           <div>
-                            <dt i18n="@@featureCart-dueNow">Due now (net)</dt>
+                            <dt i18n="@@featureCart-nowNet">Now (net)</dt>
                             <dd>{{ amount(item.dueNowNet, item.currency) }}</dd>
                           </div>
                           @if (item.discountNet > 0) {
@@ -259,10 +279,10 @@
                               <dd>{{ amount(-item.discountNet, item.currency) }}</dd>
                             </div>
                           }
-                          @if (recurring(item); as recurringPrice) {
+                          @if (recurringDueLabel(item); as dueLabel) {
                             <div>
-                              <dt i18n="@@featureCart-then">Then (net)</dt>
-                              <dd>{{ recurringPrice }}</dd>
+                              <dt>{{ dueLabel }}</dt>
+                              <dd>{{ amount(item.recurringNet, item.currency) }}</dd>
                             </div>
                           }
                         </dl>
@@ -270,6 +290,34 @@
                           <p class="small text-body-secondary mb-0">{{ promotionText(item) }}</p>
                         }
                       </div>
+                      <!-- The plan's own terms (price adjustment, payment and delivery terms, withdrawal): per line,
+                          since plans differ; collapsed until asked for. -->
+                      @if (planFor(item); as plan) {
+                        <div class="checkout-page__line-foot" data-testid="checkout-line-terms">
+                          <div>
+                            <fpc-button
+                              variant="link"
+                              size="sm"
+                              class="checkout-page__terms-toggle"
+                              [ariaExpanded]="termsOpen(item.id)"
+                              [ariaControls]="'checkout-terms-' + item.id"
+                              (clicked)="toggleTerms(item.id)"
+                              data-testid="checkout-line-terms-toggle"
+                            >
+                              <i
+                                class="bi me-1"
+                                [class.bi-chevron-right]="!termsOpen(item.id)"
+                                [class.bi-chevron-down]="termsOpen(item.id)"
+                                aria-hidden="true"
+                              ></i
+                              ><span i18n="@@featureCart-planTermsToggle">Terms and withdrawal</span>
+                            </fpc-button>
+                          </div>
+                          @if (termsOpen(item.id)) {
+                            <framework-plan-order-terms [attr.id]="'checkout-terms-' + item.id" [plan]="plan" />
+                          }
+                        </div>
+                      }
                     </li>
                   }
                 </ul>
@@ -430,22 +478,6 @@
                 }
               </div>
             </section>
-
-            <!-- (e) Terms of the plans -->
-            @if (planTerms().length > 0) {
-              <section class="card bg-body-tertiary border" data-testid="checkout-terms">
-                <div class="card-body d-flex flex-column gap-3">
-                  @for (plan of planTerms(); track plan.id) {
-                    <div class="d-flex flex-column gap-2">
-                      @if (planTerms().length > 1) {
-                        <div class="fw-semibold small">{{ plan.name }}</div>
-                      }
-                      <framework-plan-order-terms [plan]="plan" />
-                    </div>
-                  }
-                </div>
-              </section>
-            }
           </div>
 
           <!-- (f) Totals, legal acceptance, place order -->
@@ -453,11 +485,15 @@
             <div class="order-wizard__sidebar-sticky">
               @for (total of totals(); track total.currency) {
                 <framework-pricing-totals-summary
-                  variant="primary"
+                  class="checkout-page__totals d-block"
+                  cardTitleClass="h6 mb-0"
                   [loading]="loading() && !cart()"
                   [summary]="summary(total)"
                   [leadingRows]="leadingRows(total)"
                   [currency]="total.currency"
+                  layout="cards"
+                  [totalLabel]="totalDueNowLabel"
+                  [trailingGroups]="recurringGroups(total)"
                 />
                 @if (total.taxNote) {
                   <p class="small text-body-secondary mb-0">{{ total.taxNote }}</p>

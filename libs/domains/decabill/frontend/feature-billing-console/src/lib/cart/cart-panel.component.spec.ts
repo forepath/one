@@ -3,6 +3,7 @@ import { provideRouter, Router } from '@angular/router';
 import {
   CartFacade,
   ServiceTypesFacade,
+  ServicePlansService,
   ShopService,
   type Cart,
   type CartItem,
@@ -123,6 +124,7 @@ describe('CartPanelComponent', () => {
         { provide: CartFacade, useValue: facade },
         { provide: ServiceTypesFacade, useValue: { getProviderDetails$: () => of([]) } },
         { provide: ShopService, useValue: { getArticleImage: jest.fn() } },
+        { provide: ServicePlansService, useValue: { planImageContent: jest.fn() } },
       ],
     });
 
@@ -226,6 +228,21 @@ describe('CartPanelComponent', () => {
 
     confirm.click();
     expect(facade['empty']).toHaveBeenCalledTimes(1);
+  });
+
+  it('empty cart: Place order closes the sidebar and opens the order type chooser', () => {
+    const { host, router } = setup(cartOf([]));
+
+    (host.querySelector('[data-testid="cart-place-order"] button') as HTMLButtonElement).click();
+
+    expect(facade['close']).toHaveBeenCalledTimes(1);
+    expect(router.navigate).toHaveBeenCalledWith(['/orders/subscriptions'], { queryParams: { order: 'choose' } });
+  });
+
+  it('offers Place order only for an empty cart', () => {
+    const { host } = setup(cartOf([articleLine]));
+
+    expect(host.querySelector('[data-testid="cart-place-order"]')).toBeNull();
   });
 
   it('offers no empty action for an empty cart', () => {

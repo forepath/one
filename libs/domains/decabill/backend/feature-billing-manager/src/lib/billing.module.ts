@@ -552,6 +552,7 @@ import { ShippingPreviewService } from './shipping/services/shipping-preview.ser
 import { ShippingQuoteService } from './shipping/services/shipping-quote.service';
 import { SubscriptionShippingService } from './shipping/services/subscription-shipping.service';
 import { CustomerDeliveryAddressesController } from './shop/controllers/customer-delivery-addresses.controller';
+import { ServicePlanImagesController } from './shop/controllers/service-plan-images.controller';
 import {
   AdminArticleOrdersController,
   ArticleOrdersController,
@@ -564,6 +565,7 @@ import { ArticleOrderWithdrawalService } from './shop/services/article-order-wit
 import { ArticleOrdersService } from './shop/services/article-orders.service';
 import { DeliveryAddressesService } from './shop/services/delivery-addresses.service';
 import { InventoryReservationService } from './shop/services/inventory-reservation.service';
+import { ServicePlanImagesService } from './shop/services/service-plan-images.service';
 import { ShopCatalogService } from './shop/services/shop-catalog.service';
 import { SubscriptionConfirmationService } from './shop/services/subscription-confirmation.service';
 import { SubscriptionShopService } from './shop/services/subscription-shop.service';
@@ -788,6 +790,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     AdminInventoryMovementsController,
     AdminInventoryWithdrawalRequestsController,
     AdminInventoryArticleImagesController,
+    ServicePlanImagesController,
     ShopCatalogController,
     ArticleOrdersController,
     AdminArticleOrdersController,
@@ -1209,6 +1212,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     InventoryLabelsService,
     InventoryWithdrawalRequestsService,
     InventoryArticleImagesService,
+    ServicePlanImagesService,
     InventoryReservationService,
     DeliveryAddressesService,
     ShopCatalogService,

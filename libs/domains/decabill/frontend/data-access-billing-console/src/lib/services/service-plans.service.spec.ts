@@ -299,4 +299,39 @@ describe('ServicePlansService', () => {
       req.flush(null);
     });
   });
+  describe('plan pictures', () => {
+    it('lists, uploads, reorders and deletes plan pictures', () => {
+      const file = new File(['png'], 'cover.png', { type: 'image/png' });
+
+      service.listPlanImages('sp-1').subscribe();
+      httpMock.expectOne(`${apiUrl}/service-plans/sp-1/images`).flush([]);
+
+      service.uploadPlanImage('sp-1', file, ' Cover ').subscribe();
+      const upload = httpMock.expectOne(`${apiUrl}/service-plans/sp-1/images`);
+
+      expect(upload.request.method).toBe('POST');
+      expect((upload.request.body as FormData).get('altText')).toBe('Cover');
+      upload.flush({});
+
+      service.updatePlanImage('sp-1', 'img-1', { position: 0 }).subscribe();
+      const update = httpMock.expectOne(`${apiUrl}/service-plans/sp-1/images/img-1`);
+
+      expect(update.request.method).toBe('PATCH');
+      update.flush([]);
+
+      service.deletePlanImage('sp-1', 'img-1').subscribe();
+      const remove = httpMock.expectOne(`${apiUrl}/service-plans/sp-1/images/img-1`);
+
+      expect(remove.request.method).toBe('DELETE');
+      remove.flush(null);
+    });
+
+    it('reads picture content as blob', () => {
+      service.planImageContent('sp-1', 'img-1').subscribe();
+      const request = httpMock.expectOne(`${apiUrl}/service-plans/sp-1/images/img-1/content`);
+
+      expect(request.request.responseType).toBe('blob');
+      request.flush(new Blob(['png']));
+    });
+  });
 });

@@ -2594,10 +2594,6 @@
         <source>Plan</source>
         <target>Tarif</target>
       </trans-unit>
-      <trans-unit id="featureSubscriptions-choosePlan" datatype="html">
-        <source>Choose a plan</source>
-        <target>Tarif wählen</target>
-      </trans-unit>
       <trans-unit id="featureSubscriptions-loadingPrice" datatype="html">
         <source>Loading price...</source>
         <target>Preis wird geladen...</target>
@@ -26836,17 +26832,9 @@
         <source>Edit "<x id="name" equiv-text="this.title(item)"/>"</source>
         <target state="translated">„<x id="name" equiv-text="this.title(item)"/>“ bearbeiten</target>
         </trans-unit>
-      <trans-unit id="featureCart-dueNow" datatype="html">
-        <source>Due now (net)</source>
-        <target state="translated">Jetzt fällig (netto)</target>
-        </trans-unit>
       <trans-unit id="featureCart-discount" datatype="html">
         <source>Discount</source>
         <target state="translated">Rabatt</target>
-        </trans-unit>
-      <trans-unit id="featureCart-then" datatype="html">
-        <source>Then (net)</source>
-        <target state="translated">Danach (netto)</target>
         </trans-unit>
       <trans-unit id="featureCart-checkout" datatype="html">
         <source>Checkout</source>
@@ -27395,6 +27383,106 @@
       <trans-unit id="featureShippingPreview-missingForFree" datatype="html">
         <source>Free shipping from <x id="missing" equiv-text="money(preview.missingForFreeNet)"/> more.</source>
         <target state="translated">Versandkostenfrei ab <x id="missing" equiv-text="money(preview.missingForFreeNet)"/> mehr.</target>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-searchPlans" datatype="html">
+        <source>Search plans</source>
+        <target state="translated">Tarife suchen</target>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-noPlanSearchResults" datatype="html">
+        <source>No search results</source>
+        <target state="translated">Keine Suchergebnisse</target>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-noPlansAvailable" datatype="html">
+        <source>No plans available</source>
+        <target state="translated">Keine Tarife verfügbar</target>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-planShipsGoodsBadge" datatype="html">
+        <source>Includes goods</source>
+        <target state="translated">Mit Waren</target>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-planNeedsConfirmationBadge" datatype="html">
+        <source>Needs confirmation</source>
+        <target state="translated">Bestätigung nötig</target>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-planPriceUnavailable" datatype="html">
+        <source>Not available in your currency</source>
+        <target state="translated">In Ihrer Währung nicht verfügbar</target>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-pictures" datatype="html">
+        <source>Pictures</source>
+        <target state="translated">Bilder</target>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-picturesHint" datatype="html">
+        <source>Shown on the plan in the order catalog; the first picture is the cover.</source>
+        <target state="translated">Werden beim Tarif im Bestellkatalog angezeigt; das erste Bild ist das Titelbild.</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-planPictureDeleteMessage" datatype="html">
+        <source>The picture <x id="name" equiv-text="name"/> will be removed from the plan.</source>
+        <target state="translated">Das Bild <x id="name" equiv-text="name"/> wird vom Tarif entfernt.</target>
+        </trans-unit>
+      <trans-unit id="featureCart-emptyPlaceOrder" datatype="html">
+        <source>Place order</source>
+        <target state="translated">Bestellung aufgeben</target>
+        </trans-unit>
+      <trans-unit id="featureContainer-copyCustomerNumber" datatype="html">
+        <source>Copy customer number</source>
+        <target state="translated">Kundennummer kopieren</target>
+        </trans-unit>
+      <trans-unit id="featureContainer-customerNumberCopied" datatype="html">
+        <source>Customer number copied</source>
+        <target state="translated">Kundennummer kopiert</target>
+        </trans-unit>
+      <trans-unit id="featureCart-totalNow" datatype="html">
+        <source>Now</source>
+        <target state="translated">Jetzt</target>
+        </trans-unit>
+      <trans-unit id="featureCart-nowNet" datatype="html">
+        <source>Now (net)</source>
+        <target state="translated">Jetzt (netto)</target>
+        </trans-unit>
+      <trans-unit id="featureCart-intervalNet" datatype="html">
+        <source><x id="interval" equiv-text="interval"/> (net)</source>
+        <target state="translated"><x id="interval" equiv-text="interval"/> (netto)</target>
+        </trans-unit>
+      <trans-unit id="featureCart-planTermsToggle" datatype="html">
+        <source>Terms and withdrawal</source>
+        <target state="translated">Bedingungen und Widerruf</target>
+        </trans-unit>
+      <trans-unit id="featureCart-resultShowIn" datatype="html">
+        <source>Show in <x id="page" equiv-text="link.label"/></source>
+        <target state="translated">In <x id="page" equiv-text="link.label"/> anzeigen</target>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-sectionSystem" datatype="html">
+        <source>System</source>
+        <target state="translated">System</target>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-systemHealth" datatype="html">
+        <source>Health</source>
+        <target state="translated">Zustand</target>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-systemUpdateState" datatype="html">
+        <source>Update state</source>
+        <target state="translated">Update-Status</target>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-systemInstalledVersion" datatype="html">
+        <source>Installed version</source>
+        <target state="translated">Installierte Version</target>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-systemLatestVersion" datatype="html">
+        <source>Latest version</source>
+        <target state="translated">Neueste Version</target>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-systemInstances" datatype="html">
+        <source>Instances</source>
+        <target state="translated">Instanzen</target>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-systemOutdatedInstances" datatype="html">
+        <source>Outdated instances</source>
+        <target state="translated">Veraltete Instanzen</target>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-systemLastCheck" datatype="html">
+        <source>Last update check</source>
+        <target state="translated">Letzte Update-Prüfung</target>
         </trans-unit>
     </body>
   </file>

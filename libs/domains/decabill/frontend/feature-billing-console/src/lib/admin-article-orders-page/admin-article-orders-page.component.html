@@ -94,10 +94,6 @@
           [searchable]="false"
           [showColumnChooser]="false"
           data-testid="admin-article-order-lines"
-          style="
-            --fpc-flush-bleed: var(--fpc-edge-inset, 1rem);
-            margin-top: calc(-1 * var(--fpc-table-cell-padding-y, 0.5rem));
-          "
         />
         <fpc-key-value-list [items]="detailItems(row)" [columns]="2">
           <ng-template fpcKeyValue="deliveryAddress">
