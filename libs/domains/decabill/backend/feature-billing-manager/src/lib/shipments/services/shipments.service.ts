@@ -1,7 +1,9 @@
 import { UsersRepository } from '@forepath/identity/backend';
+import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, ConflictException, Injectable, Logger, Optional } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 
+import { CostCenterResolverService } from '../../cost-centers/services/cost-center-resolver.service';
 import { BillingEmailPublisher } from '../../email/billing-email.publisher';
 import { InventoryWithdrawalRequestStatus } from '../../inventory/constants/inventory.constants';
 import type { InventoryWithdrawalRequestEntity } from '../../inventory/entities/inventory-withdrawal-request.entity';
@@ -11,6 +13,7 @@ import { toShipmentWebhookPayload } from '../../notifications/billing-notificati
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { ArticleOrdersService } from '../../shop/services/article-orders.service';
+import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import {
   DISPATCHED_SHIPMENT_STATUSES,
   SHIPMENT_NUMBER_PREFIX,
@@ -20,6 +23,7 @@ import {
   shipmentTrackingUrl,
 } from '../constants/shipment.constants';
 import type {
+  ShipmentCarrierCostDto,
   AddShipmentRequestsDto,
   CreateShipmentDto,
   ListOwnShipmentsQueryDto,
@@ -53,6 +57,7 @@ export class ShipmentsService {
     private readonly auditLog: BillingAuditLogService,
     private readonly articleOrders: ArticleOrdersService,
     @Optional() private readonly emails?: BillingEmailPublisher,
+    @Optional() private readonly costCenters?: CostCenterResolverService,
   ) {}
 
   // ---- Customer ----
@@ -68,12 +73,18 @@ export class ShipmentsService {
 
   /** Counts of the caller's dispatched shipments (open ones stay hidden: always 0). */
   async summaryOwn(userId: string): Promise<ShipmentsSummaryDto> {
-    const counts = await this.shipments.countByStatus(userId);
+    const [counts, toShip] = await Promise.all([
+      this.shipments.countByStatus(userId),
+      this.articleOrders.countAwaitingDispatch(userId),
+    ]);
+    const shipped = counts.get(ShipmentStatus.SHIPPED) ?? 0;
 
     return {
       open: 0,
-      shipped: counts.get(ShipmentStatus.SHIPPED) ?? 0,
+      shipped,
       delivered: counts.get(ShipmentStatus.DELIVERED) ?? 0,
+      toShip,
+      awaitingDelivery: toShip + shipped,
     };
   }
 
@@ -95,12 +106,18 @@ export class ShipmentsService {
   }
 
   async summary(): Promise<ShipmentsSummaryDto> {
-    const counts = await this.shipments.countByStatus();
+    const [counts, toShip] = await Promise.all([
+      this.shipments.countByStatus(),
+      this.articleOrders.countAwaitingDispatch(),
+    ]);
+    const shipped = counts.get(ShipmentStatus.SHIPPED) ?? 0;
 
     return {
       open: counts.get(ShipmentStatus.OPEN) ?? 0,
-      shipped: counts.get(ShipmentStatus.SHIPPED) ?? 0,
+      shipped,
       delivered: counts.get(ShipmentStatus.DELIVERED) ?? 0,
+      toShip,
+      awaitingDelivery: toShip + shipped,
     };
   }
 
@@ -234,6 +251,48 @@ export class ShipmentsService {
       if (Object.keys(patch).length > 0) {
         await this.shipments.update(id, patch, manager);
       }
+    });
+
+    return await this.get(id);
+  }
+
+  /**
+   * What the carrier charged for the shipment (any status, also after shipping): controlling only, booked by the cost
+   * center ledger as an expense of the goods' cost center. Every change raises the revision (the ledger reverses the
+   * previous booking). An empty amount clears it.
+   */
+  async setCarrierCost(id: string, dto: ShipmentCarrierCostDto, actorUserId: string): Promise<ShipmentResponseDto> {
+    const cleared = dto.carrierCostNet === null || dto.carrierCostNet === undefined;
+
+    if (!cleared && !dto.carrierCostCurrency) {
+      throw new BadRequestException('Choose the currency of the carrier cost');
+    }
+
+    if (!cleared && dto.carrierCostCenterId) {
+      await this.costCenters?.assertInTenant(getRequiredTenantId(), [dto.carrierCostCenterId]);
+    }
+
+    await this.dataSource.transaction(async (manager) => {
+      const shipment = await this.shipments.findByIdOrThrow(id, undefined, manager);
+
+      await this.shipments.update(
+        id,
+        {
+          carrierCostNet: cleared ? null : Number(dto.carrierCostNet).toFixed(4),
+          carrierCostCurrency: cleared ? null : normalizeCurrency(dto.carrierCostCurrency),
+          carrierCostCenterId: cleared ? null : (dto.carrierCostCenterId ?? null),
+          carrierCostRevision: (shipment.carrierCostRevision ?? 0) + 1,
+        },
+        manager,
+      );
+    });
+
+    await this.auditLog.log({
+      process: 'shipment.carrier_cost',
+      level: 'info',
+      message: cleared ? 'Carrier cost cleared' : `Carrier cost set: ${dto.carrierCostNet} ${dto.carrierCostCurrency}`,
+      userId: actorUserId,
+      context: { shipmentId: id },
     });
 
     return await this.get(id);
@@ -484,6 +543,9 @@ export class ShipmentsService {
       note: admin ? (shipment.note ?? null) : null,
       shippedAt: shipment.shippedAt?.toISOString() ?? null,
       deliveredAt: shipment.deliveredAt?.toISOString() ?? null,
+      carrierCostNet: admin && shipment.carrierCostNet != null ? Number(shipment.carrierCostNet) : null,
+      carrierCostCurrency: admin ? (shipment.carrierCostCurrency ?? null) : null,
+      carrierCostCenterId: admin ? (shipment.carrierCostCenterId ?? null) : null,
       createdAt: shipment.createdAt.toISOString(),
       updatedAt: shipment.updatedAt.toISOString(),
       items: items

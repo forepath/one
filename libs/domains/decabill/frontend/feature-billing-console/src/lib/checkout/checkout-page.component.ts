@@ -43,6 +43,7 @@ import {
   FpcPageHeaderComponent,
 } from '@forepath/shared/frontend/ui-components';
 
+import { CartArticleThumbnailComponent } from '../cart/cart-article-thumbnail.component';
 import { CartLineEditor } from '../cart/cart-line-editor';
 import {
   cartLineBadges,
@@ -86,6 +87,7 @@ function absoluteUrl(value: string | null | undefined): string | undefined {
   selector: 'framework-checkout-page',
   standalone: true,
   imports: [
+    CartArticleThumbnailComponent,
     AsyncPipe,
     DeliveryAddressLinesComponent,
     DeliveryAddressesModalComponent,

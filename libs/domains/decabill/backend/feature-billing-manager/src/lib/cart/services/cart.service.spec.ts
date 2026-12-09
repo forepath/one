@@ -61,6 +61,7 @@ describe('CartService', () => {
   let profiles: { isProfileComplete: jest.Mock; getByUserId: jest.Mock };
   let addresses: { findOwnedOrThrow: jest.Mock };
   let promotions: { validateForCart: jest.Mock };
+  let reservations: { positions: jest.Mock; stockStatus: jest.Mock; combinedStockStatus: jest.Mock };
   let service: CartService;
   const article = { id: 'art-1', unit: 'piece', name: 'Router', shopMaxQuantityPerOrder: 5 };
 
@@ -98,6 +99,11 @@ describe('CartService', () => {
     profiles = { isProfileComplete: jest.fn(() => true), getByUserId: jest.fn() };
     addresses = { findOwnedOrThrow: jest.fn() };
     promotions = { validateForCart: jest.fn() };
+    reservations = {
+      positions: jest.fn(async () => new Map()),
+      stockStatus: jest.fn(() => 'in_stock'),
+      combinedStockStatus: jest.fn(async () => 'in_stock'),
+    };
     service = new CartService(
       carts as never,
       pricing as never,
@@ -108,7 +114,80 @@ describe('CartService', () => {
       profiles as never,
       addresses as never,
       promotions as never,
+      reservations as never,
     );
+  });
+
+  describe('stock', () => {
+    it('rejects an article quantity that cannot be delivered, counting what is in the cart already', async () => {
+      cart.items = [item({ id: 'line-1', articleId: 'art-1', quantity: '2' })];
+      reservations.stockStatus.mockReturnValue('out_of_stock');
+
+      await expect(
+        service.addItem('user-1', { kind: CartItemKind.ARTICLE, articleId: 'art-1', quantity: 1 }),
+      ).rejects.toThrow('Not enough stock for this quantity');
+      expect(reservations.stockStatus).toHaveBeenCalledWith(undefined, 3);
+      expect(carts.saveItem).not.toHaveBeenCalled();
+    });
+
+    it('accepts a short quantity of an article that allows backorders', async () => {
+      reservations.stockStatus.mockReturnValue('backorder');
+
+      await service.addItem('user-1', { kind: CartItemKind.ARTICLE, articleId: 'art-1', quantity: 4 });
+
+      expect(carts.saveItem).toHaveBeenCalledWith({}, expect.objectContaining({ quantity: '4' }));
+    });
+
+    it('rejects raising a line quantity beyond stock but always allows lowering it', async () => {
+      cart.items = [item({ id: 'line-1', articleId: 'art-1', quantity: '3' })];
+      reservations.stockStatus.mockReturnValue('out_of_stock');
+
+      await expect(service.updateItem('user-1', 'line-1', { quantity: 4 })).rejects.toThrow(
+        'Not enough stock for this quantity',
+      );
+
+      await service.updateItem('user-1', 'line-1', { quantity: 2 });
+
+      expect(carts.saveItem).toHaveBeenCalledTimes(1);
+      expect(carts.saveItem).toHaveBeenCalledWith({}, { id: 'line-1', quantity: '2' });
+    });
+
+    it('rejects plans whose goods cannot be delivered, as the order wizard does', async () => {
+      const goods = { inventoryArticles: [{ articleId: 'art-1', quantity: 1 }] };
+
+      plans.findById.mockResolvedValue({ id: 'plan-1', isActive: true, billingIntervalType: 'month', ...goods });
+      reservations.combinedStockStatus.mockResolvedValue('out_of_stock');
+      await expect(service.addItem('user-1', { kind: CartItemKind.PLAN, planId: 'plan-1' })).rejects.toThrow(
+        'out of stock',
+      );
+
+      // Short, but confirmation-first plans cannot become a backorder.
+      plans.findById.mockResolvedValue({
+        id: 'plan-1',
+        isActive: true,
+        billingIntervalType: 'month',
+        serviceTypeId: 'st-1',
+        orderHandling: 'confirmation',
+        ...goods,
+      });
+      reservations.combinedStockStatus.mockResolvedValue('backorder');
+      await expect(service.addItem('user-1', { kind: CartItemKind.PLAN, planId: 'plan-1' })).rejects.toThrow(
+        'not in stock',
+      );
+
+      // Short instant plans with a service type are backordered at checkout.
+      plans.findById.mockResolvedValue({
+        id: 'plan-1',
+        isActive: true,
+        billingIntervalType: 'month',
+        serviceTypeId: 'st-1',
+        orderHandling: 'instant',
+        ...goods,
+      });
+      await service.addItem('user-1', { kind: CartItemKind.PLAN, planId: 'plan-1' });
+
+      expect(carts.saveItem).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('adds an article line and pushes the new revision to the owner', async () => {

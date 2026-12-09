@@ -13,6 +13,7 @@ import { SubscriptionAddonsRepository } from '../repositories/subscription-addon
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { UsageRecordsRepository } from '../repositories/usage-records.repository';
+import { SHIPPING_ADJUSTMENT_KIND, SHIPPING_LINE_KIND } from '../shipping/constants/shipping.constants';
 import { calculateProratedAmount } from '../utils/billing-proration.util';
 import { formatCurrencyAmount, minBillableAmount, roundCurrencyAmount } from '../utils/currency-amount.util';
 import { groupOpenPositionsBySubscription } from '../utils/open-position-grouping.util';
@@ -475,12 +476,15 @@ export class InvoiceCreationService {
 
       const subscription = await this.subscriptionsRepository.findByIdOrThrow(position.subscriptionId);
       const plan = await this.servicePlansRepository.findByIdOrThrow(subscription.planId);
+      // Shipping of a plan that ships goods: the plan's VAT (the main service), own line kind, plan cost center.
+      const shipping = position.adjustmentKind === SHIPPING_ADJUSTMENT_KIND;
 
       lines.push({
         description: position.description ?? 'Adjustment',
         quantity: 1,
         unitPriceNet: roundCurrencyAmount(amount, currency),
         taxCategory: resolvePlanTaxCategory(plan),
+        ...(shipping ? { lineKind: SHIPPING_LINE_KIND, servicePlanId: plan.id } : {}),
       });
     }
 

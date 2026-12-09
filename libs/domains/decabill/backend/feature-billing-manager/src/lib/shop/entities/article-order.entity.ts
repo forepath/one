@@ -39,6 +39,10 @@ export class ArticleOrderEntity {
   @Column({ type: 'numeric', precision: 14, scale: 4, name: 'total_net', default: 0 })
   totalNet!: string;
 
+  /** Shipping charge (net, order currency) quoted when the order was placed; null: none (free or not configured). */
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'shipping_net' })
+  shippingNet?: string | null;
+
   @Column({ type: 'text', nullable: true, name: 'customer_note' })
   customerNote?: string | null;
 

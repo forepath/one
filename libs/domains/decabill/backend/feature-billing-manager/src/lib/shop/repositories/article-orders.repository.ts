@@ -108,6 +108,16 @@ export class ArticleOrdersRepository {
     return new Map(rows.map((row) => [row.status, Number(row.count)]));
   }
 
+  /** Article orders placed in `from`–`to` (admin overview). */
+  async countCreatedInPeriod(from: Date, to: Date): Promise<number> {
+    const rows: Array<{ count: string }> = await this.repository.query(
+      `SELECT COUNT(*) AS count FROM billing_article_orders WHERE tenant_id = $1 AND created_at >= $2 AND created_at <= $3`,
+      [getRequiredTenantId(), from, to],
+    );
+
+    return Number(rows[0]?.count ?? 0);
+  }
+
   /** Article orders plus plan subscriptions of the customer that wait for confirmation (they reserve stock). */
   async countUnconfirmedOrders(userId: string): Promise<number> {
     const rows: Array<{ count: string }> = await this.repository.query(

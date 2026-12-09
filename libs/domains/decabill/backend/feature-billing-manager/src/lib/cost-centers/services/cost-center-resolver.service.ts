@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 
+import { SHIPPING_LINE_KIND } from '../../shipping/constants/shipping.constants';
 import { CostCenterAssignmentTarget, CostCenterOrigin } from '../constants/cost-center.constants';
 
 export interface ResolvedCostCenter {
@@ -20,6 +21,9 @@ export interface InvoiceLineRef {
   addonId?: string | null;
   servicePlanId?: string | null;
   inventoryArticleId?: string | null;
+  /** `shipping`: without an own article it takes the article of the invoice's largest goods line. */
+  lineKind?: string | null;
+  lineNet?: string | number | null;
 }
 
 export interface SupplierLineRef {
@@ -156,8 +160,14 @@ export class CostCenterResolverService {
         })
       : null;
     const result = new Map<string, ResolvedCostCenter>();
+    // Shipping follows the goods: the article of the largest goods line of the invoice (article orders).
+    const goodsArticleId =
+      [...lines]
+        .filter((line) => line.inventoryArticleId)
+        .sort((a, b) => Number(b.lineNet ?? 0) - Number(a.lineNet ?? 0))[0]?.inventoryArticleId ?? null;
 
     for (const line of lines) {
+      const articleId = line.inventoryArticleId ?? (line.lineKind === SHIPPING_LINE_KIND ? goodsArticleId : null);
       const steps: Array<[CostCenterOrigin, () => Promise<CenterRef | null>]> = [
         [
           CostCenterOrigin.LINE,
@@ -193,14 +203,8 @@ export class CostCenterResolverService {
         [
           CostCenterOrigin.INVENTORY_ARTICLE,
           () =>
-            cached(`article:${line.inventoryArticleId}`, () =>
-              this.assignment(
-                manager,
-                tenantId,
-                CostCenterAssignmentTarget.INVENTORY_ARTICLE,
-                line.inventoryArticleId,
-                date,
-              ),
+            cached(`article:${articleId}`, () =>
+              this.assignment(manager, tenantId, CostCenterAssignmentTarget.INVENTORY_ARTICLE, articleId, date),
             ),
         ],
         [CostCenterOrigin.TENANT_DEFAULT, () => cached('default', () => this.tenantDefault(manager, tenantId, date))],
@@ -282,6 +286,31 @@ export class CostCenterResolverService {
       [
         CostCenterOrigin.VEHICLE,
         () => this.assignment(manager, tenantId, CostCenterAssignmentTarget.VEHICLE, vehicleId, date),
+      ],
+      [CostCenterOrigin.TENANT_DEFAULT, () => this.tenantDefault(manager, tenantId, date)],
+    ]);
+  }
+
+  /**
+   * Carrier cost of a shipment: explicit cost center → plan of its first subscription goods → article of its first
+   * goods → tenant default (the costs follow the goods they deliver).
+   */
+  async resolveShipment(
+    manager: EntityManager,
+    tenantId: string,
+    costCenterId: string | null | undefined,
+    goods: { planId?: string | null; articleId?: string | null },
+    date: string,
+  ): Promise<ResolvedCostCenter> {
+    return await firstMatch([
+      [CostCenterOrigin.LINE, () => this.byId(manager, tenantId, costCenterId)],
+      [
+        CostCenterOrigin.SERVICE_PLAN,
+        () => this.assignment(manager, tenantId, CostCenterAssignmentTarget.SERVICE_PLAN, goods.planId, date),
+      ],
+      [
+        CostCenterOrigin.INVENTORY_ARTICLE,
+        () => this.assignment(manager, tenantId, CostCenterAssignmentTarget.INVENTORY_ARTICLE, goods.articleId, date),
       ],
       [CostCenterOrigin.TENANT_DEFAULT, () => this.tenantDefault(manager, tenantId, date)],
     ]);

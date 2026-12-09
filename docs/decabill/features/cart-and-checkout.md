@@ -41,6 +41,8 @@ Line states:
 - `backorder`: short on stock (or the plan's articles are), and the product allows backorders. The line is ordered as a backorder.
 - `unavailable`: cannot be ordered (no longer sold, plan deactivated, out of stock without backorders, invalid configuration, no price in the customer's currency). The checkout is blocked until the line is changed or removed.
 
+Shipping is quoted per checkout component (one for all goods lines, one per plan that ships goods) to the chosen delivery address and shown in the totals; lines whose goods cannot be shipped there are unavailable. See [Shipping costs](./shipping-costs.md).
+
 ## Backorders
 
 There is no backorder option for customers any more: one fixed rule applies.

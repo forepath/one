@@ -1,5 +1,37 @@
 <div class="overview-container border-top d-flex flex-column flex-grow-1 min-h-0">
-  <fpc-page-header [title]="pageTitle" />
+  <fpc-page-header [title]="pageTitle">
+    <!-- Ordering: the order type choice (subscriptions or goods) on the orders page. -->
+    @if ((isCustomerProfileComplete$ | async) === true) {
+      <fpc-button
+        fpcPageHeaderActions
+        routerLink="/orders/subscriptions"
+        [queryParams]="{ order: 'choose' }"
+        variant="primary"
+        iconOnly
+        title="Place order"
+        i18n-title="@@featureOverview-orderPlanButtonTitle"
+        ariaLabel="Place order"
+        i18n-ariaLabel="@@featureOverview-orderPlanButtonTitle"
+        data-testid="overview-place-order"
+      >
+        <i class="bi bi-cart" aria-hidden="true"></i>
+      </fpc-button>
+    } @else {
+      <fpc-button
+        fpcPageHeaderActions
+        variant="primary"
+        iconOnly
+        disabled
+        title="Complete your billing profile to place an order"
+        i18n-title="@@featureSubscriptions-completeProfileToOrder"
+        ariaLabel="Complete your billing profile to place an order"
+        i18n-ariaLabel="@@featureSubscriptions-completeProfileToOrder"
+        data-testid="overview-place-order"
+      >
+        <i class="bi bi-cart" aria-hidden="true"></i>
+      </fpc-button>
+    }
+  </fpc-page-header>
 
   <div class="flex-grow-1 d-flex flex-column min-h-0 w-100 h-100 overflow-hidden">
     @if (subscriptionsError$ | async; as error) {
@@ -12,7 +44,7 @@
       <fpc-alert [flush]="true" variant="danger" [message]="error" />
     }
 
-    <fpc-summary-bar [columns]="6">
+    <fpc-summary-bar [columns]="7">
       <fpc-summary-card icon="stack" [label]="activePlansLabel">
         <span fpcSummaryCardValue>
           @if (subscriptionsSummaryLoading$ | async) {
@@ -31,28 +63,6 @@
           >
             <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
           </fpc-button>
-          @if ((isCustomerProfileComplete$ | async) === true) {
-            <fpc-button
-              routerLink="/orders/subscriptions"
-              [queryParams]="{ order: 'true' }"
-              variant="outline-secondary"
-              iconOnly
-              title="Place order"
-              i18n-title="@@featureOverview-orderPlanButtonTitle"
-            >
-              <i class="bi bi-cart" aria-hidden="true"></i>
-            </fpc-button>
-          } @else {
-            <fpc-button
-              variant="outline-secondary"
-              iconOnly
-              disabled
-              title="Complete your billing profile to place an order"
-              i18n-title="@@featureSubscriptions-completeProfileToOrder"
-            >
-              <i class="bi bi-cart" aria-hidden="true"></i>
-            </fpc-button>
-          }
         </ng-container>
       </fpc-summary-card>
       <fpc-summary-card icon="kanban" [label]="activeProjectsLabel">
@@ -82,6 +92,27 @@
             {{ subscriptionsSummary()?.pendingBackorders ?? 0 }}
           }
         </span>
+      </fpc-summary-card>
+      <fpc-summary-card icon="boxes" [label]="awaitingDeliveryLabel" data-testid="overview-awaiting-delivery-card">
+        <span fpcSummaryCardValue>
+          @if (shipmentsSummary(); as summary) {
+            {{ summary.awaitingDelivery ?? 0 }}
+          } @else if (shipmentsSummaryFailed()) {
+            <span class="text-body-secondary">-</span>
+          } @else {
+            <fpc-spinner size="sm" />
+          }
+        </span>
+        <fpc-button
+          fpcSummaryCardActions
+          routerLink="/orders/shipments"
+          variant="outline-secondary"
+          iconOnly
+          title="View shipments"
+          i18n-title="@@featureOverview-viewShipmentsButtonTitle"
+        >
+          <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+        </fpc-button>
       </fpc-summary-card>
       <fpc-summary-card icon="exclamation-circle" [label]="openOverdueInvoicesLabel">
         <span fpcSummaryCardValue>

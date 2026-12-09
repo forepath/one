@@ -3,6 +3,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { DataSource, EntityManager } from 'typeorm';
 
 import {
+  CATALOG_PRICE_OWN_BASE_TARGET_TYPES,
   CatalogPriceTargetType,
   catalogPriceDecimals,
   isCatalogPriceTargetType,
@@ -159,9 +160,9 @@ export class CatalogPricesService {
       throw new BadRequestException(`The ${code} price is set on the item itself, not as a currency price`);
     }
 
-    // EUR is the canonical price of every other item (derived from a non-EUR base currency): only articles store an
-    // explicit EUR price row (the database enforces the same rule).
-    if (code === DEFAULT_CURRENCY && targetType !== CatalogPriceTargetType.INVENTORY_ARTICLE) {
+    // EUR is the canonical price of every other item (derived from a non-EUR base currency): only articles and
+    // shipping rates store an explicit EUR price row (the database enforces the same rule).
+    if (code === DEFAULT_CURRENCY && !CATALOG_PRICE_OWN_BASE_TARGET_TYPES.has(targetType)) {
       throw new BadRequestException('The EUR price is derived from the base currency, not set as a currency price');
     }
 

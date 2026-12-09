@@ -885,10 +885,12 @@ export function costAccountingLineFields(input: LineItemInput | undefined): {
   servicePlanId?: string;
   addonId?: string;
   costCenterId?: string;
+  lineKind?: string;
 } {
   return {
     ...(input?.servicePlanId ? { servicePlanId: input.servicePlanId } : {}),
     ...(input?.addonId ? { addonId: input.addonId } : {}),
     ...(input?.costCenterId ? { costCenterId: input.costCenterId } : {}),
+    ...(input?.lineKind ? { lineKind: input.lineKind } : {}),
   };
 }

@@ -13,6 +13,7 @@ import { SupplierInvoiceEntity } from '../../entities/supplier-invoice.entity';
 import { SupplierProfileEntity } from '../../entities/supplier-profile.entity';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { publishAfterCommit } from '../../notifications/publish-after-commit';
+import { SHIPPING_LINE_KIND } from '../../shipping/constants/shipping.constants';
 import {
   AccountingAccountRole as R,
   CounterpartyType,
@@ -526,6 +527,19 @@ export class AccountingPostingService implements AccountingPostingPort {
 
       return null;
     });
+  }
+
+  /** Tenant setting `BILLING_SHIPPING_REVENUE_ACCOUNT` (an active account of the chart), else null (regular revenue). */
+  private async shippingRevenueAccount(manager: EntityManager, chartId: string): Promise<string | null> {
+    const number = process.env.BILLING_SHIPPING_REVENUE_ACCOUNT?.trim();
+
+    if (!number) {
+      return null;
+    }
+
+    const account = await this.charts.findAccountByNumber(chartId, number, manager);
+
+    return account?.isActive ? account.id : null;
   }
 
   /** Vehicle's account → tenant setting → vehicle costs role (chart template) → default expense. */
@@ -1306,18 +1320,25 @@ export class AccountingPostingService implements AccountingPostingPort {
     centers: Map<string, { number: string | null }> | null = null,
   ): Promise<TaxGroup[]> {
     const groups = new Map<string, TaxGroup>();
+    // Shipping charges with domestic VAT: own revenue account when the tenant set one (same tax code, same VAT).
+    const shippingAccountId =
+      (!invoice.taxMode || invoice.taxMode === TaxMode.DOMESTIC_VAT) &&
+      lines.some((line) => line.lineKind === SHIPPING_LINE_KIND)
+        ? await this.shippingRevenueAccount(manager, chartId)
+        : null;
 
     for (const line of lines) {
       const rate = Number(line.taxRate);
       const taxCode = await this.outputTaxCode(manager, chartId, invoice.taxMode ?? null, rate);
       const costCenter = centers?.get(line.id)?.number ?? null;
-      const key = `${taxCode.id}:${rate}:${costCenter ?? ''}`;
+      const shippingAccount = line.lineKind === SHIPPING_LINE_KIND ? shippingAccountId : null;
+      const key = `${taxCode.id}:${rate}:${costCenter ?? ''}:${shippingAccount ?? ''}`;
       const group = groups.get(key) ?? {
         taxCode,
         rate,
         net: 0,
         tax: 0,
-        accountId: await this.revenueAccountFor(manager, chartId, taxCode),
+        accountId: shippingAccount ?? (await this.revenueAccountFor(manager, chartId, taxCode)),
         costCenter,
       };
 

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-09T09:06:01.253Z",
+  "generatedAt": "2026-12-09T16:12:23.122Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -3593,6 +3593,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-shipping-zones.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-shipping-zones.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-frontend-data-access-billing-console"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-spooler.service.ts",
       "type": "service",
       "attrs": {
@@ -3993,6 +4002,23 @@
           "admin-promotions.facade.ts",
           "admin-promotions.reducer.ts",
           "admin-promotions.selectors.ts"
+        ]
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/admin-shipping-zones",
+      "type": "state",
+      "attrs": {
+        "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/admin-shipping-zones",
+        "languageOrKind": "ts",
+        "projectName": "decabill-frontend-data-access-billing-console",
+        "sliceName": "admin-shipping-zones",
+        "memberFiles": [
+          "admin-shipping-zones.actions.ts",
+          "admin-shipping-zones.effects.ts",
+          "admin-shipping-zones.facade.ts",
+          "admin-shipping-zones.reducer.ts",
+          "admin-shipping-zones.selectors.ts"
         ]
       }
     },
@@ -13680,6 +13706,87 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/controllers/admin-shipping.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/controllers/admin-shipping.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/dto/shipping.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/dto/shipping.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/entities/shipping-rate.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/entities/shipping-rate.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/entities/shipping-zone.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/entities/shipping-zone.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/repositories/shipping-zones.repository.ts",
+      "type": "repository",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/repositories/shipping-zones.repository.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-admin.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-admin.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-preview.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-preview.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-quote.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-quote.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/subscription-shipping.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/subscription-shipping.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/controllers/customer-delivery-addresses.controller.ts",
       "type": "controller",
       "attrs": {
@@ -19539,6 +19646,14 @@
       "type": "doc",
       "attrs": {
         "path": "docs/decabill/features/shipments.md",
+        "languageOrKind": "md"
+      }
+    },
+    {
+      "id": "file:docs/decabill/features/shipping-costs.md",
+      "type": "doc",
+      "attrs": {
+        "path": "docs/decabill/features/shipping-costs.md",
         "languageOrKind": "md"
       }
     },
@@ -30867,6 +30982,17 @@
       }
     },
     {
+      "id": "api:HTTP:GET:/shop/shipping-preview",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/shop/shipping-preview",
+        "operationId": "getShippingPreview",
+        "summary": "Shipping before ordering",
+        "specKind": "openapi"
+      }
+    },
+    {
       "id": "api:HTTP:GET:/shop/plan-articles/{planId}",
       "type": "endpoint",
       "attrs": {
@@ -31171,6 +31297,72 @@
         "pathOrChannel": "/admin/billing/shipments/{id}/deliver",
         "operationId": "deliverShipment",
         "summary": "Mark delivered",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/shipments/{id}/carrier-cost",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/shipments/{id}/carrier-cost",
+        "operationId": "setShipmentCarrierCost",
+        "summary": "Set the carrier cost of a shipment",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/shipping-zones",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/shipping-zones",
+        "operationId": "listShippingZones",
+        "summary": "List shipping zones",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/shipping-zones",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/shipping-zones",
+        "operationId": "createShippingZone",
+        "summary": "Create a shipping zone",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/shipping-zones/{id}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/shipping-zones/{id}",
+        "operationId": "getShippingZone",
+        "summary": "Get a shipping zone",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:PUT:/admin/billing/shipping-zones/{id}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "PUT",
+        "pathOrChannel": "/admin/billing/shipping-zones/{id}",
+        "operationId": "updateShippingZone",
+        "summary": "Replace a shipping zone",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:DELETE:/admin/billing/shipping-zones/{id}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "DELETE",
+        "pathOrChannel": "/admin/billing/shipping-zones/{id}",
+        "operationId": "deleteShippingZone",
+        "summary": "Delete a shipping zone",
         "specKind": "openapi"
       }
     },
@@ -46332,6 +46524,56 @@
       }
     },
     {
+      "id": "concept:decabill-shipping-costs",
+      "type": "concept",
+      "attrs": {
+        "title": "Shipping Costs",
+        "docPath": "docs/decabill/features/shipping-costs.md",
+        "sectionAnchor": "shipping-costs",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-quote",
+      "type": "concept",
+      "attrs": {
+        "title": "Quote",
+        "docPath": "docs/decabill/features/shipping-costs.md",
+        "sectionAnchor": "quote",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-where-it-is-charged",
+      "type": "concept",
+      "attrs": {
+        "title": "Where it is charged",
+        "docPath": "docs/decabill/features/shipping-costs.md",
+        "sectionAnchor": "where-it-is-charged",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-tax-bookkeeping-and-controlling",
+      "type": "concept",
+      "attrs": {
+        "title": "Tax, bookkeeping and controlling",
+        "docPath": "docs/decabill/features/shipping-costs.md",
+        "sectionAnchor": "tax-bookkeeping-and-controlling",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-carrier-cost-per-shipment",
+      "type": "concept",
+      "attrs": {
+        "title": "Carrier cost per shipment",
+        "docPath": "docs/decabill/features/shipping-costs.md",
+        "sectionAnchor": "carrier-cost-per-shipment",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-shop-and-orders",
       "type": "concept",
       "attrs": {
@@ -52560,6 +52802,11 @@
     },
     {
       "from": "project:decabill-frontend-data-access-billing-console",
+      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-shipping-zones.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-frontend-data-access-billing-console",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-spooler.service.ts",
       "type": "contains"
     },
@@ -52736,6 +52983,11 @@
     {
       "from": "project:decabill-frontend-data-access-billing-console",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/admin-promotions",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-frontend-data-access-billing-console",
+      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/admin-shipping-zones",
       "type": "contains"
     },
     {
@@ -57796,6 +58048,51 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipments/services/shipments.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/controllers/admin-shipping.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/dto/shipping.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/entities/shipping-rate.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/entities/shipping-zone.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/repositories/shipping-zones.repository.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-admin.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-preview.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-quote.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/subscription-shipping.service.ts",
       "type": "contains"
     },
     {
@@ -65770,6 +66067,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/shop/shipping-preview",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:GET:/shop/plan-articles/{planId}",
       "type": "contains"
     },
@@ -65906,6 +66208,36 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:POST:/admin/billing/shipments/{id}/deliver",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/carrier-cost",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/shipping-zones",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/shipping-zones",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/shipping-zones/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:PUT:/admin/billing/shipping-zones/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:DELETE:/admin/billing/shipping-zones/{id}",
       "type": "contains"
     },
     {
@@ -75604,6 +75936,41 @@
       "type": "contains"
     },
     {
+      "from": "file:docs/decabill/features/shipping-costs.md",
+      "to": "concept:decabill-shipping-costs",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/shipping-costs.md",
+      "to": "concept:decabill-configuration",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/shipping-costs.md",
+      "to": "concept:decabill-quote",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/shipping-costs.md",
+      "to": "concept:decabill-where-it-is-charged",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/shipping-costs.md",
+      "to": "concept:decabill-tax-bookkeeping-and-controlling",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/shipping-costs.md",
+      "to": "concept:decabill-carrier-cost-per-shipment",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/shipping-costs.md",
+      "to": "concept:decabill-api",
+      "type": "contains"
+    },
+    {
       "from": "file:docs/decabill/features/shop-and-orders.md",
       "to": "concept:decabill-shop-and-orders",
       "type": "contains"
@@ -75636,6 +76003,11 @@
     {
       "from": "file:docs/decabill/features/shop-and-orders.md",
       "to": "concept:decabill-article-orders",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/shop-and-orders.md",
+      "to": "concept:decabill-shipping-costs",
       "type": "contains"
     },
     {
@@ -84740,6 +85112,66 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/carrier-cost",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/carrier-cost",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipping-zones",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/shipping-zones",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipping-zones",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/shipping-zones",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipping-zones/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/shipping-zones/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:PUT:/admin/billing/shipping-zones/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:PUT:/admin/billing/shipping-zones/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:DELETE:/admin/billing/shipping-zones/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:DELETE:/admin/billing/shipping-zones/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/article-orders",
       "type": "implements"
     },
@@ -87286,6 +87718,36 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/shipments/{id}/deliver",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/carrier-cost",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipping-zones",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipping-zones",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipping-zones/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:PUT:/admin/billing/shipping-zones/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:DELETE:/admin/billing/shipping-zones/{id}",
       "type": "implements"
     },
     {
@@ -90760,6 +91222,36 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/carrier-cost",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipping-zones",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipping-zones",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipping-zones/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:PUT:/admin/billing/shipping-zones/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:DELETE:/admin/billing/shipping-zones/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/article-orders",
       "type": "implements"
     },
@@ -92910,6 +93402,36 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipments/{id}/carrier-cost",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipping-zones",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipping-zones",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipping-zones/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:PUT:/admin/billing/shipping-zones/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:DELETE:/admin/billing/shipping-zones/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/article-orders",
       "type": "implements"
     },
@@ -94111,6 +94633,31 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "api:HTTP:DELETE:/projects/{projectId}/time-entries/{timeEntryId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/controllers/admin-shipping.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipping-zones",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/controllers/admin-shipping.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipping-zones",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/controllers/admin-shipping.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipping-zones/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/controllers/admin-shipping.controller.ts",
+      "to": "api:HTTP:PUT:/admin/billing/shipping-zones/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/controllers/admin-shipping.controller.ts",
+      "to": "api:HTTP:DELETE:/admin/billing/shipping-zones/{id}",
       "type": "implements"
     },
     {
@@ -99274,6 +99821,21 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cart/services/cart-pricing.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-quote.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cart/services/cart-pricing.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/subscription-shipping.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cart/services/cart-pricing.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/repositories/customer-delivery-addresses.repository.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cart/services/cart.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cart/repositories/carts.repository.ts",
       "type": "injects"
@@ -99316,6 +99878,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cart/services/cart.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/promotion-validation.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cart/services/cart.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/inventory-reservation.service.ts",
       "type": "injects"
     },
     {
@@ -101869,6 +102436,16 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-overview.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/repositories/article-orders.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-overview.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipments/repositories/shipments.repository.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/auto-billing.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/customer-profiles.repository.ts",
       "type": "injects"
@@ -104124,6 +104701,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-teardown.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/subscription-shipping.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-withdrawal.job-handler.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscriptions.repository.ts",
       "type": "injects"
@@ -104644,6 +105226,121 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipments/services/shipments.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cost-centers/services/cost-center-resolver.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/controllers/admin-shipping.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-admin.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-admin.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/repositories/shipping-zones.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-admin.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/catalog-prices.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-admin.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/catalog-prices.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-admin.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-audit-log.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-preview.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-quote.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-preview.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/subscription-shipping.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-preview.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/shop-catalog.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-preview.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cart/repositories/carts.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-preview.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/repositories/customer-delivery-addresses.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-preview.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/service-plans.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-preview.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/customer-currency.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-quote.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/repositories/shipping-zones.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-quote.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/catalog-prices.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-quote.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/currency-pricing.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/subscription-shipping.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-quote.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/subscription-shipping.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/shop-catalog.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/subscription-shipping.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/open-positions.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/subscription-shipping.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-audit-log.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/subscription-shipping.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/customer-currency.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/subscription-shipping.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/invoices.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/subscription-shipping.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/withdrawal-refund.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/controllers/customer-delivery-addresses.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/delivery-addresses.service.ts",
       "type": "injects"
@@ -104774,6 +105471,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/article-orders.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-quote.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/delivery-addresses.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/repositories/customer-delivery-addresses.repository.ts",
       "type": "injects"
@@ -104881,6 +105583,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-shop.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/repositories/article-orders.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-shop.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/subscription-shipping.service.ts",
       "type": "injects"
     },
     {
@@ -107590,6 +108297,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/controllers/admin-shipping.controller.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-backorders.controller.ts",
       "type": "provides"
     },
@@ -108766,6 +109478,31 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipments/services/shipments.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/repositories/shipping-zones.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-quote.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-admin.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/subscription-shipping.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/shipping-preview.service.ts",
       "type": "provides"
     },
     {
@@ -110584,6 +111321,31 @@
       "type": "calls"
     },
     {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-shipping-zones.service.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipping-zones",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-shipping-zones.service.ts",
+      "to": "api:HTTP:GET:/admin/billing/shipping-zones/{id}",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-shipping-zones.service.ts",
+      "to": "api:HTTP:POST:/admin/billing/shipping-zones",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-shipping-zones.service.ts",
+      "to": "api:HTTP:PUT:/admin/billing/shipping-zones/{id}",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-shipping-zones.service.ts",
+      "to": "api:HTTP:DELETE:/admin/billing/shipping-zones/{id}",
+      "type": "calls"
+    },
+    {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-supplier-invoices.service.ts",
       "to": "api:HTTP:GET:/admin/billing/supplier-invoices",
       "type": "calls"
@@ -111081,6 +111843,11 @@
     {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/shop.service.ts",
       "to": "api:HTTP:GET:/shop/plan-articles/{planId}",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/shop.service.ts",
+      "to": "api:HTTP:GET:/shop/shipping-preview",
       "type": "calls"
     },
     {
@@ -112266,6 +113033,11 @@
     {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/admin-promotions",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-promotions.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/admin-shipping-zones",
+      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-shipping-zones.service.ts",
       "type": "contains"
     },
     {
@@ -118499,6 +119271,16 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-overview-page",
+      "to": "api:HTTP:GET:/shipments",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-overview-page",
+      "to": "api:HTTP:GET:/shipments/summary",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-error-handling",
       "to": "api:HTTP:GET:/backorders",
       "type": "documents"
@@ -120426,6 +121208,11 @@
     {
       "from": "concept:decabill-concept",
       "to": "api:HTTP:POST:/admin/billing/article-orders/{id}/close",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-where-it-is-charged",
+      "to": "api:HTTP:GET:/shop/shipping-preview",
       "type": "documents"
     },
     {
@@ -124225,6 +125012,11 @@
     },
     {
       "from": "file:docs/decabill/features/shipments.md",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "file:docs/decabill/features/shipping-costs.md",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -129775,6 +130567,31 @@
     },
     {
       "from": "concept:decabill-concept",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-shipping-costs",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-quote",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-where-it-is-charged",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-tax-bookkeeping-and-controlling",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-carrier-cost-per-shipment",
       "to": "domain:decabill",
       "type": "belongs_to"
     },

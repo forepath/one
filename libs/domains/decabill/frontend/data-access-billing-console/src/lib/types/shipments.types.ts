@@ -41,9 +41,20 @@ export interface Shipment {
   note: string | null;
   shippedAt: string | null;
   deliveredAt: string | null;
+  /** Admin only: what the carrier charged (net, controlling), its currency and explicit cost center. */
+  carrierCostNet?: number | null;
+  carrierCostCurrency?: string | null;
+  carrierCostCenterId?: string | null;
   createdAt: string;
   updatedAt: string;
   items: ShipmentItem[];
+}
+
+/** Actual carrier cost of a shipment (any status); an empty amount clears it. */
+export interface ShipmentCarrierCostDto {
+  carrierCostNet: number | null;
+  carrierCostCurrency?: string | null;
+  carrierCostCenterId?: string | null;
 }
 
 export interface ShipmentsPage {
@@ -55,6 +66,10 @@ export interface ShipmentsSummary {
   open: number;
   shipped: number;
   delivered: number;
+  /** Goods orders not dispatched yet (awaiting confirmation, backordered or confirmed). */
+  toShip?: number;
+  /** Deliveries still to arrive: `toShip` plus dispatched shipments not delivered yet. */
+  awaitingDelivery?: number;
 }
 
 export interface ShipmentsListParams {

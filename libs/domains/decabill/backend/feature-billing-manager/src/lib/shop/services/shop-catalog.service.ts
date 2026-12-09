@@ -252,6 +252,11 @@ export function planShipsGoods(plan: Pick<ServicePlanEntity, 'inventoryArticles'
   return (plan.inventoryArticles ?? []).some((entry) => entry.articleId && Number(entry.quantity) > 0);
 }
 
+/** Short goods of a plan become a backorder only for instant plans with a service type (confirmation-first plans and plans without a service type cannot be backordered). */
+export function planGoodsBackorderable(plan: Pick<ServicePlanEntity, 'serviceTypeId' | 'orderHandling'>): boolean {
+  return plan.serviceTypeId !== null && plan.orderHandling !== OrderHandling.CONFIRMATION;
+}
+
 function toShopArticle(
   row: InventoryArticleEntity,
   position: ArticleStockPosition | undefined,
@@ -285,6 +290,8 @@ function toShopArticle(
     maxQuantityPerOrder: toNumberOrNull(row.shopMaxQuantityPerOrder),
     orderHandling: row.orderHandling ?? OrderHandling.INSTANT,
     stockStatus: reservations.stockStatus(position, 1),
+    availableQuantity: reservations.sellableQuantity(position),
+    allowsBackorder: position?.allowBackorders === true,
     shopEnabled: row.shopEnabled === true && row.isActive === true,
   };
 }

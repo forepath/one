@@ -10,6 +10,7 @@ import {
 import { DataSource } from 'typeorm';
 
 import { InvoiceStatus } from '../../constants/invoice-status.constants';
+import { TaxCategory } from '../../constants/tax-category.constants';
 import { InventoryWithdrawalRequestStatus } from '../../inventory/constants/inventory.constants';
 import type { InventoryArticleEntity } from '../../inventory/entities/inventory-article.entity';
 import { InventoryNumberSequencesRepository } from '../../inventory/repositories/inventory-number-sequences.repository';
@@ -30,7 +31,11 @@ import { PromotionRedemptionService } from '../../services/promotion-redemption.
 import { TaxCalculationService, type LineItemInput } from '../../services/tax-calculation.service';
 import { DISPATCHED_SHIPMENT_STATUSES, ShipmentStatus } from '../../shipments/constants/shipment.constants';
 import { ShipmentsRepository } from '../../shipments/repositories/shipments.repository';
+import { SHIPPING_LINE_DESCRIPTION, SHIPPING_LINE_KIND } from '../../shipping/constants/shipping.constants';
+import { ShippingQuoteService } from '../../shipping/services/shipping-quote.service';
+import { goodsWeightKg, splitShippingByTaxCategory } from '../../shipping/utils/shipping-split.util';
 import {
+  ARTICLE_ORDER_AWAITING_DISPATCH_STATUSES,
   ARTICLE_ORDER_CANCELLABLE_STATUSES,
   ARTICLE_ORDER_NUMBER_PREFIX,
   ArticleOrderStatus,
@@ -101,6 +106,7 @@ export class ArticleOrdersService implements OnModuleInit {
     @Optional() private readonly shipments?: ShipmentsRepository,
     @Optional() private readonly promotionRedemptions?: PromotionRedemptionService,
     @Optional() private readonly promotionApplications?: PromotionApplicationService,
+    @Optional() private readonly shippingQuotes?: ShippingQuoteService,
   ) {}
 
   onModuleInit(): void {
@@ -140,6 +146,8 @@ export class ArticleOrdersService implements OnModuleInit {
 
     const { currency, articles, lines } = await this.priceLines(userId, dto.lines);
     const totalNet = lines.reduce((sum, line) => sum + Number(line.quantity) * Number(line.unitPriceNet), 0);
+    // Shipping to the order's destination (frozen on the order, charged on its invoice); undeliverable goods fail here.
+    const shippingNet = await this.quoteShipping(currency, deliveryAddress?.country, lines, articles, totalNet);
     const needsConfirmation = dto.lines.some(
       (line) => articles.get(line.articleId)!.article.orderHandling === OrderHandling.CONFIRMATION,
     );
@@ -176,6 +184,7 @@ export class ArticleOrdersService implements OnModuleInit {
             deliveryAddress,
             currency,
             totalNet: totalNet.toFixed(4),
+            shippingNet: shippingNet > 0 ? shippingNet.toFixed(4) : null,
             customerNote: dto.customerNote ?? null,
             backorderReason,
           },
@@ -346,6 +355,13 @@ export class ArticleOrdersService implements OnModuleInit {
     );
 
     return response!;
+  }
+
+  /** Goods orders waiting for dispatch: the caller's own (`userId`) or the tenant's. */
+  async countAwaitingDispatch(userId?: string): Promise<number> {
+    const counts = await this.ordersRepository.countByStatus(userId);
+
+    return ARTICLE_ORDER_AWAITING_DISPATCH_STATUSES.reduce((sum, status) => sum + (counts.get(status) ?? 0), 0);
   }
 
   async summary(userId?: string): Promise<ArticleOrdersSummaryDto> {
@@ -795,7 +811,7 @@ export class ArticleOrdersService implements OnModuleInit {
         const draft = await this.invoiceService.createDraft({
           userId: order.userId,
           currency: order.currency,
-          lineInputs: [...articleLines, ...promotions.discountLines],
+          lineInputs: [...articleLines, ...promotions.discountLines, ...this.shippingLines(order, orderLines)],
           promotionApplications: promotions.applications,
           note: `Order ${order.orderNumber}`,
         });
@@ -828,6 +844,58 @@ export class ArticleOrdersService implements OnModuleInit {
     }
 
     return invoiceId;
+  }
+
+  /** Net shipping charge of an order (0 when free or not configured); throws when the goods cannot be shipped. */
+  private async quoteShipping(
+    currency: string,
+    country: string | null | undefined,
+    lines: Array<{ articleId: string; quantity: string; unitPriceNet: string }>,
+    articles: Map<string, { article: { weightKg?: string | number | null } }>,
+    goodsNet: number,
+  ): Promise<number> {
+    if (!this.shippingQuotes) {
+      return 0;
+    }
+
+    const quote = await this.shippingQuotes.quote({
+      currency,
+      country,
+      weightKg: goodsWeightKg(
+        lines.map((line) => ({
+          weightKg: articles.get(line.articleId)?.article.weightKg,
+          quantity: Number(line.quantity),
+        })),
+      ),
+      goodsNet,
+    });
+
+    this.shippingQuotes.assertShippable(quote);
+
+    return quote.net;
+  }
+
+  /** The order's shipping charge as invoice lines: shared over the goods' tax categories (VAT follows the goods). */
+  private shippingLines(
+    order: Pick<ArticleOrderEntity, 'shippingNet'>,
+    orderLines: Array<{ quantity: string; unitPriceNet: string; taxCategory: TaxCategory }>,
+  ): LineItemInput[] {
+    const net = Number(order.shippingNet ?? 0);
+
+    return splitShippingByTaxCategory(
+      net,
+      orderLines.map((line) => ({
+        taxCategory: line.taxCategory,
+        net: Number(line.quantity) * Number(line.unitPriceNet),
+      })),
+      TaxCategory.STANDARD,
+    ).map((share) => ({
+      description: SHIPPING_LINE_DESCRIPTION,
+      quantity: 1,
+      unitPriceNet: share.net,
+      taxCategory: share.taxCategory,
+      lineKind: SHIPPING_LINE_KIND,
+    }));
   }
 
   private async discardOrderDraft(order: Pick<ArticleOrderEntity, 'id' | 'orderNumber'>, invoiceId: string) {
@@ -891,6 +959,7 @@ export class ArticleOrdersService implements OnModuleInit {
       deliveryAddress: order.deliveryAddress,
       currency: order.currency,
       totalNet: Number(order.totalNet),
+      shippingNet: order.shippingNet === null || order.shippingNet === undefined ? null : Number(order.shippingNet),
       customerNote: order.customerNote ?? null,
       invoiceId: order.invoiceId ?? null,
       confirmedAt: order.confirmedAt?.toISOString() ?? null,

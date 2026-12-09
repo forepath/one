@@ -64,4 +64,8 @@ export class InvoiceLineItemEntity {
   /** Explicit cost center (internal controlling only; never rendered on customer documents). */
   @Column({ type: 'uuid', nullable: true, name: 'cost_center_id' })
   costCenterId?: string | null;
+
+  /** Kind of a generated line: `shipping` (own revenue account, refunded on withdrawal); null for regular lines. */
+  @Column({ type: 'varchar', length: 32, nullable: true, name: 'line_kind' })
+  lineKind?: string | null;
 }

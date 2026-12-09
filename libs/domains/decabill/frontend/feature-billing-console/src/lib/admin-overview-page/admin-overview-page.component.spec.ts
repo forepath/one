@@ -65,6 +65,13 @@ function metrics(overrides: Partial<AdminOverviewMetrics> = {}): AdminOverviewMe
     pendingWithdrawalRequestCount: 0,
     openLendingCount: 1,
     overdueLendingCount: 0,
+    articleOrderCountInPeriod: 5,
+    articleOrdersAwaitingConfirmationCount: 1,
+    articleOrdersBackorderedCount: 2,
+    ordersToShipCount: 6,
+    shipmentsOpenCount: 1,
+    shipmentsInTransitCount: 3,
+    shipmentsDeliveredInPeriodCount: 4,
     ...overrides,
   };
 }
@@ -180,7 +187,15 @@ describe('AdminOverviewPageComponent', () => {
     const { el } = render();
 
     expect(el.querySelector('[data-testid="admin-overview-kpi-customers"]')?.textContent?.trim()).toBe('3');
-    expect(el.querySelectorAll('[data-testid^="admin-overview-section-"]')).toHaveLength(6);
+    expect(el.querySelectorAll('[data-testid^="admin-overview-section-"]')).toHaveLength(8);
+    // Deliveries: two numbers in one card (goods orders to ship, shipments on the way).
+    expect(el.querySelector('[data-testid="admin-overview-kpi-to-ship"]')?.textContent).toContain('6');
+    expect(el.querySelector('[data-testid="admin-overview-kpi-to-ship"]')?.textContent).toContain('To ship');
+    expect(el.querySelector('[data-testid="admin-overview-kpi-on-the-way"]')?.textContent).toContain('3');
+    expect(el.querySelector('[data-testid="admin-overview-section-goods"] a')?.getAttribute('href')).toBe(
+      '/administration/article-orders',
+    );
+    expect(el.querySelector('[data-testid="admin-overview-section-shipments"]')?.textContent).toContain('Being packed');
     expect(el.querySelector('[data-testid="admin-overview-section-inventory"] a')?.getAttribute('href')).toBe(
       '/administration/inventory',
     );

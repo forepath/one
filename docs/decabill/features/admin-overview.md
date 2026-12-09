@@ -4,16 +4,16 @@ A dashboard of the key figures of a tenant for billing administrators, with opti
 
 ## Overview
 
-Administrators and managers open the admin mode (**Mode → Admin**); its home page is the **Overview** (`/administration/overview`) in the billing console. The page is laid out like the Agenstra audit overview:
+Administrators and managers open the admin mode (**Mode → Admin**); its home page is the **Dashboard** (`/administration/overview`) in the billing console. The page is laid out like the Agenstra audit overview:
 
-- **Summary bar**: customers, active subscriptions, revenue in period, expenses in period, open receivables, open payables. The receivables card turns to a warning when invoices are overdue.
+- **Summary bar**: customers, active subscriptions, revenue in period, expenses in period, open receivables, open payables, deliveries. The receivables card turns to a warning when invoices are overdue. The deliveries card shows two numbers: goods orders **to ship** (awaiting confirmation, backordered or confirmed) and shipments **on the way** (dispatched, not delivered yet).
 - **Filter strip**: period (`From`, `To`, default the last 30 days) and grouping (`Day` or `Month`). The applied filters are kept in the URL (`?f=`), so a view can be shared or reloaded.
 - **Panels**:
   - **Revenue and expenses**: issued customer invoices (gross) and issued supplier invoices (gross) per day or month of the period.
   - **Result in period**: revenue minus expenses (gross), green when positive, red when negative.
-  - **Customers and subscriptions**, **Receivables**, **Payables**, **Offers**, **Projects**, **Inventory**: the current figures of each area, each with a link to its administration page.
+  - **Customers and subscriptions**, **Receivables**, **Payables**, **Offers**, **Projects**, **Inventory**, **Goods orders**, **Shipments**: the current figures of each area, each with a link to its administration page.
 
-All figures are the current state except those marked "in period" (revenue, expenses, paid invoices, accepted offers).
+All figures are the current state except those marked "in period" (revenue, expenses, paid invoices, accepted offers, goods orders placed, shipments delivered).
 
 | Area                        | Figures                                                                                                |
 | --------------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -23,6 +23,8 @@ All figures are the current state except those marked "in period" (revenue, expe
 | Offers                      | Awaiting response (count, gross), drafts, accepted in period                                           |
 | Projects                    | Active projects, open tickets (to do, in progress, prototype)                                          |
 | Inventory                   | Articles, low stock, pending withdrawal requests, open and overdue lendings                            |
+| Goods orders                | Placed in period, awaiting confirmation, backordered, to ship                                          |
+| Shipments                   | Being packed (open), on the way (dispatched), delivered in period                                      |
 
 ## Tenants and combined numbers
 

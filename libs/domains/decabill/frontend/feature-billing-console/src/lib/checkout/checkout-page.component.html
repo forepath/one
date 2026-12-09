@@ -152,37 +152,20 @@
                 <ul class="checkout-page__lines list-unstyled mb-0">
                   @for (item of items(); track item.id) {
                     <li class="checkout-page__line" data-testid="checkout-line">
-                      <div class="d-flex flex-wrap justify-content-between gap-2">
+                      <div class="checkout-page__line-head">
+                        @if (item.article; as article) {
+                          <framework-cart-article-thumbnail
+                            [articleId]="article.articleId"
+                            [imageId]="article.imageId"
+                            [alt]="article.name"
+                          />
+                        } @else {
+                          <span class="checkout-page__plan-icon" aria-hidden="true"
+                            ><i class="bi bi-hdd-stack"></i
+                          ></span>
+                        }
                         <div class="min-w-0 flex-grow-1">
-                          <div class="d-flex align-items-start gap-1">
-                            <div class="fw-semibold flex-grow-1 min-w-0">{{ title(item) }}</div>
-                            @if (item.plan) {
-                              <fpc-button
-                                variant="link"
-                                size="sm"
-                                iconOnly
-                                [title]="lines.editLabel(item)"
-                                [ariaLabel]="lines.editLabel(item)"
-                                [disabled]="checkingOut()"
-                                (clicked)="lines.edit(item)"
-                                data-testid="checkout-line-edit"
-                              >
-                                <i class="bi bi-pencil" aria-hidden="true"></i>
-                              </fpc-button>
-                            }
-                            <fpc-button
-                              variant="link"
-                              size="sm"
-                              iconOnly
-                              [title]="lines.removeLabel(item)"
-                              [ariaLabel]="lines.removeLabel(item)"
-                              [disabled]="checkingOut()"
-                              (clicked)="lines.remove(item)"
-                              data-testid="checkout-line-remove"
-                            >
-                              <i class="bi bi-trash" aria-hidden="true"></i>
-                            </fpc-button>
-                          </div>
+                          <div class="fw-semibold">{{ title(item) }}</div>
                           <div class="small text-body-secondary">
                             @if (item.article; as article) {
                               <span class="font-monospace me-2">{{ article.articleNumber }}</span>
@@ -190,6 +173,76 @@
                             <span>{{ subtitle(item) }}</span>
                           </div>
                         </div>
+                        <div class="checkout-page__line-actions">
+                          @if (item.plan) {
+                            <fpc-button
+                              variant="link"
+                              size="sm"
+                              iconOnly
+                              [title]="lines.editLabel(item)"
+                              [ariaLabel]="lines.editLabel(item)"
+                              [disabled]="checkingOut()"
+                              (clicked)="lines.edit(item)"
+                              data-testid="checkout-line-edit"
+                            >
+                              <i class="bi bi-pencil" aria-hidden="true"></i>
+                            </fpc-button>
+                          }
+                          <fpc-button
+                            variant="link"
+                            size="sm"
+                            iconOnly
+                            [title]="lines.removeLabel(item)"
+                            [ariaLabel]="lines.removeLabel(item)"
+                            [disabled]="checkingOut()"
+                            (clicked)="lines.remove(item)"
+                            data-testid="checkout-line-remove"
+                          >
+                            <i class="bi bi-trash" aria-hidden="true"></i>
+                          </fpc-button>
+                        </div>
+                      </div>
+                      <div class="checkout-page__line-body">
+                        @if (badges(item).length > 0) {
+                          <div class="d-flex flex-wrap gap-1">
+                            @for (badge of badges(item); track badge.label) {
+                              <fpc-badge size="sm" [tone]="badge.tone">{{ badge.label }}</fpc-badge>
+                            }
+                          </div>
+                        }
+                        @if (item.issue) {
+                          <p
+                            class="small mb-0"
+                            [class.text-danger]="item.state === 'unavailable'"
+                            [class.text-body-secondary]="item.state !== 'unavailable'"
+                          >
+                            {{ item.issue }}
+                          </p>
+                        }
+                        @if (item.article) {
+                          <div class="checkout-page__quantity">
+                            <label class="small text-body-secondary mb-0" [attr.for]="'checkoutQuantity_' + item.id">{{
+                              quantityLabel
+                            }}</label>
+                            <fpc-form-control
+                              class="checkout-page__quantity-input"
+                              size="sm"
+                              [controlId]="'checkoutQuantity_' + item.id"
+                              [name]="'checkoutQuantity_' + item.id"
+                              inputType="number"
+                              [min]="lines.minimumQuantity(item)"
+                              [step]="lines.quantityStep(item)"
+                              [value]="lines.quantityText(item)"
+                              (valueChange)="lines.onQuantityInput(item, $event)"
+                              [invalid]="lines.quantityError(item) !== null"
+                              [disabled]="checkingOut()"
+                              data-testid="checkout-line-quantity"
+                            />
+                          </div>
+                          @if (lines.quantityError(item); as error) {
+                            <p class="invalid-feedback d-block text-end mb-0" role="alert">{{ error }}</p>
+                          }
+                        }
                         <dl class="checkout-page__prices small mb-0">
                           <div>
                             <dt i18n="@@featureCart-dueNow">Due now (net)</dt>
@@ -213,49 +266,10 @@
                             </div>
                           }
                         </dl>
-                      </div>
-                      @if (badges(item).length > 0) {
-                        <div class="d-flex flex-wrap gap-1 mt-2">
-                          @for (badge of badges(item); track badge.label) {
-                            <fpc-badge size="sm" [tone]="badge.tone">{{ badge.label }}</fpc-badge>
-                          }
-                        </div>
-                      }
-                      @if (item.issue) {
-                        <p
-                          class="small mb-0 mt-1"
-                          [class.text-danger]="item.state === 'unavailable'"
-                          [class.text-body-secondary]="item.state !== 'unavailable'"
-                        >
-                          {{ item.issue }}
-                        </p>
-                      }
-                      @if (item.promotionSummary) {
-                        <p class="small text-body-secondary mb-0 mt-1">{{ promotionText(item) }}</p>
-                      }
-                      @if (item.article) {
-                        <div class="checkout-page__quantity mt-2">
-                          <label class="small text-body-secondary mb-0" [attr.for]="'checkoutQuantity_' + item.id">{{
-                            quantityLabel
-                          }}</label>
-                          <fpc-form-control
-                            class="checkout-page__quantity-input"
-                            [controlId]="'checkoutQuantity_' + item.id"
-                            [name]="'checkoutQuantity_' + item.id"
-                            inputType="number"
-                            [min]="lines.minimumQuantity(item)"
-                            [step]="lines.quantityStep(item)"
-                            [value]="lines.quantityText(item)"
-                            (valueChange)="lines.onQuantityInput(item, $event)"
-                            [invalid]="lines.quantityError(item) !== null"
-                            [disabled]="checkingOut()"
-                            data-testid="checkout-line-quantity"
-                          />
-                        </div>
-                        @if (lines.quantityError(item); as error) {
-                          <p class="invalid-feedback d-block text-end mb-0" role="alert">{{ error }}</p>
+                        @if (item.promotionSummary) {
+                          <p class="small text-body-secondary mb-0">{{ promotionText(item) }}</p>
                         }
-                      }
+                      </div>
                     </li>
                   }
                 </ul>

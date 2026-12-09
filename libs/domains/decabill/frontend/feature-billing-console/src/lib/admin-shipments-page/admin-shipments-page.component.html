@@ -1,5 +1,6 @@
 <div class="border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="admin-shipments-page">
   <fpc-page-header [title]="pageTitle" />
+  <framework-shipments-nav active="shipments" />
 
   <fpc-summary-bar [columns]="3" data-testid="admin-shipments-summary">
     <fpc-summary-card
@@ -153,6 +154,77 @@
       [loading]="mutating()"
       (clicked)="saveCarrier()"
       data-testid="admin-shipment-carrier-save"
+      i18n="@@featureShipmentsAdmin-save"
+      >Save</fpc-button
+    >
+  </div>
+</fpc-modal>
+
+<!-- Carrier cost (any status): controlling only, booked as an expense of the goods' cost center -->
+<fpc-modal [(open)]="costOpen" [title]="carrierCostLabel" data-testid="admin-shipment-cost-modal">
+  <div class="d-flex flex-column gap-3">
+    @if (mutationError(); as message) {
+      <fpc-alert class="d-block" variant="danger" [message]="message" />
+    }
+    <p class="small text-body-secondary mb-0" i18n="@@featureShipmentsAdmin-carrierCostHint">
+      What the delivery service charged for this shipment (net). It is booked as an expense in cost accounting on the
+      cost center of the goods; the carrier's invoice is still entered as a supplier invoice. Leave the amount empty to
+      remove it.
+    </p>
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="shipmentCarrierCost"
+          i18n-label="@@featureShipmentsAdmin-carrierCostAmount"
+          label="Amount (net)"
+        >
+          <fpc-form-control
+            controlId="shipmentCarrierCost"
+            name="shipmentCarrierCost"
+            inputType="number"
+            min="0"
+            step="0.01"
+            [value]="costForm().amount"
+            (valueChange)="patchCostForm({ amount: $event })"
+            [invalid]="!costFormValid()"
+            data-testid="admin-shipment-cost-amount"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="shipmentCarrierCostCurrency"
+          i18n-label="@@featureShipmentsAdmin-carrierCostCurrency"
+          label="Currency"
+        >
+          <framework-currency-select
+            inputId="shipmentCarrierCostCurrency"
+            [currency]="costForm().currency"
+            (currencyChange)="patchCostForm({ currency: $event })"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+    <fpc-form-field
+      forId="shipmentCarrierCostCenter"
+      i18n-label="@@featureShipmentsAdmin-carrierCostCenter"
+      label="Cost center"
+    >
+      <framework-cost-center-select
+        inputId="shipmentCarrierCostCenter"
+        [costCenterId]="costForm().costCenterId"
+        (costCenterIdChange)="patchCostForm({ costCenterId: $event })"
+        [emptyLabel]="noCostCenterLabel"
+      />
+    </fpc-form-field>
+  </div>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="mutating() || !costFormValid()"
+      [loading]="mutating()"
+      (clicked)="saveCarrierCost()"
+      data-testid="admin-shipment-cost-save"
       i18n="@@featureShipmentsAdmin-save"
       >Save</fpc-button
     >

@@ -3,6 +3,8 @@ import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query, Req, Res, Str
 import type { Response } from 'express';
 
 import { DunningOrderGateService } from '../../dunning/services/dunning-order-gate.service';
+import { ShippingPreviewQueryDto, type ShippingPreviewDto } from '../../shipping/dto/shipping.dto';
+import { ShippingPreviewService } from '../../shipping/services/shipping-preview.service';
 import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import {
   CreateArticleOrderDto,
@@ -31,7 +33,10 @@ const UUID = new ParseUUIDPipe({ version: '4' });
 /** Customer shop catalog: sellable articles, article presentation of plans, pictures. */
 @Controller('shop')
 export class ShopCatalogController {
-  constructor(private readonly catalog: ShopCatalogService) {}
+  constructor(
+    private readonly catalog: ShopCatalogService,
+    private readonly shippingPreviews: ShippingPreviewService,
+  ) {}
 
   @RequireScopes('catalog:read')
   @Get('articles')
@@ -65,6 +70,16 @@ export class ShopCatalogController {
     res.setHeader('Cache-Control', 'private, max-age=300');
 
     return new StreamableFile(buffer, { type: row.contentType });
+  }
+
+  /** Shipping before ordering: an article together with the cart's goods, or a plan (own data only). */
+  @RequireScopes('catalog:read')
+  @Get('shipping-preview')
+  async shippingPreview(
+    @Query() query: ShippingPreviewQueryDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<ShippingPreviewDto> {
+    return await this.shippingPreviews.preview(requireUserId(req), query);
   }
 
   @RequireScopes('catalog:read')

@@ -31,17 +31,27 @@
 }
 
 .cart-panel__line {
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+// The head row acts as a card header (tinted, full-width border below; as on the checkout page). Title and number
+// sit in the vertical middle of the thumbnail; the actions too.
+.cart-panel__line-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+  background-color: var(--bs-tertiary-bg);
+}
+
+// The panel itself is tinted: the body gets the page background, so the tinted head stands out (as on the checkout page).
+.cart-panel__line-body {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
   padding: 0.75rem 1rem;
-  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
-}
-
-.cart-panel__line-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
+  background-color: var(--bs-body-bg);
 }
 
 .cart-panel__plan-icon {
@@ -98,9 +108,12 @@
   gap: 0.75rem;
 }
 
+// A small input that overhangs its row a little: the row is then as high as the text rows next to it, so the
+// "Quantity" label keeps their rhythm instead of floating in a taller row.
 .cart-panel__quantity-input {
   display: block;
   flex: 0 0 7rem;
+  margin-block: -0.25rem;
 }
 
 .cart-panel__prices > div {

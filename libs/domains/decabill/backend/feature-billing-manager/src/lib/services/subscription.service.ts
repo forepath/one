@@ -182,6 +182,8 @@ export class SubscriptionService {
     const shop = this.subscriptionShop;
     const deliveryAddress = await shop.resolveDeliveryAddress(userId, deliveryAddressId);
 
+    await shop.assertShippable(userId, plan, deliveryAddress);
+
     return await shop.withReservationLock(async () => {
       if (orderOptions.awaitConfirmation) {
         await shop.assertMayAwaitConfirmation(userId);

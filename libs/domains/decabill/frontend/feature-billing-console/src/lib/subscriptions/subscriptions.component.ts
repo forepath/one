@@ -134,6 +134,7 @@ import {
   formatBillingMoney,
 } from '../billing-format';
 import {
+  BILLING_MODAL_TRANSITION_MS,
   restoreUnderlyingBillingModal,
   showBillingModal,
   watchBillingMutationModalClose,
@@ -200,6 +201,7 @@ import { CustomerShipmentsTabComponent } from '../shipments/customer-shipments-t
 import { ArticleOrderModalComponent } from '../shop/article-order-modal.component';
 import { DeliveryAddressLinesComponent } from '../shop/delivery-address-lines.component';
 import { DeliveryAddressesModalComponent } from '../shop/delivery-addresses-modal.component';
+import { ShippingPreviewComponent } from '../shop/shipping-preview.component';
 import { ShopArticleInfoComponent } from '../shop/shop-article-info.component';
 import {
   formatArticleOrderWithdrawalResult,
@@ -217,6 +219,7 @@ import {
   restoreSecretPlaceholders,
   stripSecretPlaceholders,
 } from './cart-plan-prefill.util';
+import { OrderTypeModalComponent, type OrderTypeChoice } from './order-type-modal.component';
 
 /** Routed tabs of the Orders page (route data `ordersTab`). */
 type CustomerPlansMobilePanel = 'subscriptions' | 'articles' | 'backorders' | 'shipments';
@@ -335,6 +338,8 @@ type SubscriptionMeterRow = SubscriptionMeterSummary & { currency?: string };
     FpcTabGroupComponent,
     PricingTotalsSummaryComponent,
     ArticleOrderModalComponent,
+    ShippingPreviewComponent,
+    OrderTypeModalComponent,
     CustomerShipmentsTabComponent,
     DeliveryAddressesModalComponent,
     ShopArticleInfoComponent,
@@ -781,6 +786,13 @@ export class SubscriptionsComponent implements OnInit {
   readonly deliveryAddressesLoading = toSignal(this.shopFacade.deliveryAddressesLoading$, { initialValue: false });
 
   readonly articleOrderModalOpen = signal(false);
+  /** "What would you like to order?" (services or goods), opened by the dashboard's order button. */
+  readonly orderTypeModalOpen = signal(false);
+  /**
+   * The modal the order type chooser opened: closing it by hand (close button, Escape, backdrop) goes back to the
+   * chooser. Opening any of these modals directly resets it; adding to the cart closes programmatically (no return).
+   */
+  private orderTypeReturn: OrderTypeChoice | null = null;
   readonly deliveryAddressesModalOpen = signal(false);
   readonly cancelArticleOrderModalOpen = signal(false);
   articleOrderToCancel: ArticleOrder | null = null;
@@ -1285,9 +1297,36 @@ export class SubscriptionsComponent implements OnInit {
   }
 
   openArticleOrderModal(): void {
+    this.orderTypeReturn = null;
+
     if (!this.canOrderArticles()) return;
 
     showBillingModal(this.articleOrderModalOpen);
+  }
+
+  /** The choice of the order type modal: its close transition ends first, so no two backdrops stack. */
+  onOrderTypeChosen(kind: OrderTypeChoice): void {
+    setTimeout(() => {
+      if (kind === 'services') {
+        this.openOrderPlanModal();
+      } else if (kind === 'goods') {
+        this.openArticleOrderModal();
+      } else {
+        this.openDeliveryAddressesModal();
+      }
+
+      this.orderTypeReturn = kind;
+    }, BILLING_MODAL_TRANSITION_MS);
+  }
+
+  /** A modal opened from the order type chooser was closed by hand: swap back to the chooser. */
+  onOrderModalDismissed(kind: OrderTypeChoice): void {
+    if (this.orderTypeReturn !== kind) {
+      return;
+    }
+
+    this.orderTypeReturn = null;
+    setTimeout(() => showBillingModal(this.orderTypeModalOpen), BILLING_MODAL_TRANSITION_MS);
   }
 
   /** Confirmation text of the cancel dialog: plans awaiting confirmation and one-time plans end at once. */
@@ -1303,6 +1342,11 @@ export class SubscriptionsComponent implements OnInit {
     }
 
     return $localize`:@@featureSubscriptions-cancelSubscriptionConfirm:Are you sure you want to cancel this subscription? It will remain active until the end of the current period.`;
+  }
+
+  /** Shipping of a goods order as billed on its invoice (net; VAT like the goods). */
+  shippingText(order: ArticleOrder): string {
+    return formatBillingMoney(order.shippingNet ?? 0, order.currency);
   }
 
   formatDate(value: string | null | undefined): string {
@@ -1761,7 +1805,8 @@ export class SubscriptionsComponent implements OnInit {
   }
 
   /**
-   * Open order/profile modals from `?order=true` / `?profile=true` (and plan / autoBilling).
+   * Open order/profile modals from `?order=true` (plan wizard) / `?order=choose` (services or goods) / `?profile=true`
+   * (and plan / autoBilling).
    * Subscribes in the constructor so the first URL (deep link or dashboard CTA) is not missed.
    * Reads from the router URL so nested empty-path routes cannot hide query params. Clears the
    * flags after handling so the same CTA can open again.
@@ -1775,6 +1820,7 @@ export class SubscriptionsComponent implements OnInit {
         map((params) => ({
           plan: typeof params['plan'] === 'string' ? params['plan'].trim() || null : null,
           order: params['order'] === 'true',
+          orderChoice: params['order'] === 'choose',
           profile: params['profile'] === 'true',
           deliveryAddresses: params['deliveryAddresses'] === 'true',
           autoBilling: typeof params['autoBilling'] === 'string' ? params['autoBilling'] : null,
@@ -1784,6 +1830,7 @@ export class SubscriptionsComponent implements OnInit {
           (previous, next) =>
             previous.plan === next.plan &&
             previous.order === next.order &&
+            previous.orderChoice === next.orderChoice &&
             previous.profile === next.profile &&
             previous.deliveryAddresses === next.deliveryAddresses &&
             previous.autoBilling === next.autoBilling &&
@@ -1791,7 +1838,7 @@ export class SubscriptionsComponent implements OnInit {
         ),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(({ plan, order, profile, deliveryAddresses, autoBilling, editCartItem }) => {
+      .subscribe(({ plan, order, orderChoice, profile, deliveryAddresses, autoBilling, editCartItem }) => {
         if (plan) {
           this.initialPlanIdFromQuery = plan;
         }
@@ -1811,6 +1858,11 @@ export class SubscriptionsComponent implements OnInit {
 
         if (order) {
           this.openOrderPlanModal();
+          clearParams['order'] = null;
+        }
+
+        if (orderChoice) {
+          showBillingModal(this.orderTypeModalOpen);
           clearParams['order'] = null;
         }
 
@@ -1845,6 +1897,7 @@ export class SubscriptionsComponent implements OnInit {
    * the final button updates the line).
    */
   openOrderPlanModal(preferredPlanId?: string | null, cartItem?: CartItem | null): void {
+    this.orderTypeReturn = null;
     this.resetOrderFormState();
     this.resetOrderRequestedConfig();
 
@@ -2101,11 +2154,13 @@ export class SubscriptionsComponent implements OnInit {
   }
 
   openDeliveryAddressesModal(): void {
+    this.orderTypeReturn = null;
     showBillingModal(this.deliveryAddressesModalOpen);
   }
 
   onDeliveryAddressesModalClosed(): void {
     restoreUnderlyingBillingModal({ underlyingOpen: this.orderPlanModalOpen, swapState: this.orderModalSwap });
+    this.onOrderModalDismissed('deliveryAddresses');
   }
 
   isOrderAddonSelected(addonId: string): boolean {

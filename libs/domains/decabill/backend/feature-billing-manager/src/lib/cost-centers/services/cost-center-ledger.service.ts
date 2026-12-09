@@ -59,6 +59,7 @@ export interface CostCenterCatchUpResult {
   /** Fleet fuel / charging entries booked / reversed. */
   vehicleFuelEntries?: number;
   vehicleFuelEntriesVoided?: number;
+  shipmentCarrierCosts?: number;
   journalEntries: number;
   /** Documents rebooked because their bookings were not converted to the functional currency yet. */
   reconverted?: number;
@@ -218,6 +219,17 @@ export class CostCenterLedgerService {
         [CostCenterSourceType.VEHICLE_FUEL, 'voided'],
         (m, id) => this.bookVehicleFuelVoided(m, id),
       ),
+      shipmentCarrierCosts: await this.each(
+        `SELECT s.id || ':' || s.carrier_cost_revision AS id FROM billing_shipments s
+           WHERE s.carrier_cost_revision > 0 ${t ? 'AND s.tenant_id = $1' : ''}
+             AND NOT EXISTS (SELECT 1 FROM billing_cost_center_source_states st
+                             WHERE st.source_type = 'shipment_carrier_cost'
+                               AND st.source_id = s.id || ':' || s.carrier_cost_revision AND st.source_event = 'booked')
+           ORDER BY s.updated_at LIMIT ${BATCH}`,
+        t,
+        [CostCenterSourceType.SHIPMENT_CARRIER_COST, 'booked'],
+        (m, id) => this.bookShipmentCarrierCost(m, id),
+      ),
       journalEntries: accounting
         ? await this.each(
             `SELECT e.id FROM billing_accounting_journal_entries e
@@ -324,8 +336,9 @@ export class CostCenterLedgerService {
       service_plan_id: string | null;
       cost_center_id: string | null;
       inventory_article_id: string | null;
+      line_kind: string | null;
     }> = await manager.query(
-      `SELECT id, description, line_net, addon_id, service_plan_id, cost_center_id, inventory_article_id
+      `SELECT id, description, line_net, addon_id, service_plan_id, cost_center_id, inventory_article_id, line_kind
        FROM billing_invoice_line_items WHERE invoice_id = $1 ORDER BY position`,
       [invoiceId],
     );
@@ -339,6 +352,8 @@ export class CostCenterLedgerService {
         addonId: l.addon_id,
         servicePlanId: l.service_plan_id,
         inventoryArticleId: l.inventory_article_id,
+        lineKind: l.line_kind,
+        lineNet: l.line_net,
       })),
       date,
     );
@@ -640,6 +655,92 @@ export class CostCenterLedgerService {
                 description: `Fuel ${entry.license_plate} (${entry.energy_type})`.slice(0, 255),
               }),
             ],
+    };
+  }
+
+  /**
+   * Carrier cost of a shipment (`<shipment id>:<revision>`): reverses the bookings of earlier revisions and books the
+   * current cost (net) as an expense of the goods' cost center (explicit → plan → article → tenant default), dated on
+   * the day it was entered. A stale revision books nothing (a newer one follows).
+   */
+  async bookShipmentCarrierCost(manager: EntityManager, sourceId: string): Promise<SourceEvent | null> {
+    const [shipmentId, revisionText] = sourceId.split(':');
+    const revision = Number(revisionText);
+    const [shipment] = await manager.query(
+      `SELECT s.id, s.tenant_id, s.shipment_number, s.carrier_cost_net, s.carrier_cost_currency, s.carrier_cost_center_id,
+              s.carrier_cost_revision, s.updated_at,
+              (SELECT r.article_id FROM billing_inventory_withdrawal_requests r
+                 WHERE r.shipment_id = s.id ORDER BY r.created_at LIMIT 1) AS article_id,
+              (SELECT sub.plan_id FROM billing_inventory_withdrawal_requests r
+                 JOIN billing_subscriptions sub ON sub.id = r.subscription_id
+                 WHERE r.shipment_id = s.id ORDER BY r.created_at LIMIT 1) AS plan_id
+         FROM billing_shipments s WHERE s.id = $1`,
+      [shipmentId],
+    );
+
+    if (!shipment || Number(shipment.carrier_cost_revision) !== revision) {
+      return null;
+    }
+
+    const date = toBookingDate(shipment.updated_at);
+    const reversals: CostCenterBookingRow[] = [];
+
+    for (let previous = 1; previous < revision; previous++) {
+      const previousId = `${shipmentId}:${previous}`;
+
+      for (const booked of await this.bookingsOf(
+        manager,
+        CostCenterSourceType.SHIPMENT_CARRIER_COST,
+        previousId,
+        'booked',
+      )) {
+        reversals.push({
+          ...booked,
+          sourceId,
+          bookingDate: date,
+          amount: -booked.amount,
+          originalAmount:
+            booked.originalAmount === null || booked.originalAmount === undefined ? null : -booked.originalAmount,
+          sourceEvent: 'booked',
+          description: `Correction: ${booked.description}`.slice(0, 255),
+        });
+      }
+    }
+
+    const amount = fromCents(toCents(shipment.carrier_cost_net ?? 0));
+    const center =
+      toCents(amount) === 0
+        ? undefined
+        : await this.resolver.resolveShipment(
+            manager,
+            shipment.tenant_id,
+            shipment.carrier_cost_center_id,
+            { planId: shipment.plan_id, articleId: shipment.article_id },
+            date,
+          );
+
+    return {
+      tenantId: shipment.tenant_id,
+      bookingDate: date,
+      rows: [
+        ...reversals,
+        ...(toCents(amount) === 0 || !shipment.carrier_cost_currency
+          ? []
+          : [
+              this.row(center, {
+                tenantId: shipment.tenant_id,
+                bookingDate: date,
+                direction: CostCenterDirection.EXPENSE,
+                amount,
+                currency: shipment.carrier_cost_currency,
+                sourceType: CostCenterSourceType.SHIPMENT_CARRIER_COST,
+                sourceId,
+                sourceEvent: 'booked',
+                documentNumber: shipment.shipment_number,
+                description: `Carrier cost ${shipment.shipment_number}`.slice(0, 255),
+              }),
+            ]),
+      ],
     };
   }
 

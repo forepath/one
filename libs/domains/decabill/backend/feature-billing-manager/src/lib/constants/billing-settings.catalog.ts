@@ -208,6 +208,7 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   g('datev', 'BILLING_DATEV_EXPORT_TIMEZONE', 'timezone', { defaultValue: 'Europe/Berlin', ...restart }),
   g('datev', 'BILLING_DATEV_UNIFIED_EXPORT_ENABLED', 'boolean', { defaultValue: 'false' }),
   g('datev', 'BILLING_DATEV_TENANT_CONFIG', 'text', { maxLength: 65536, ...restart }),
+  t('datev', 'BILLING_SHIPPING_REVENUE_ACCOUNT', 'string', { maxLength: 16, pattern: '^[A-Za-z0-9._-]{1,16}$' }),
   t('datev', 'BILLING_DATEV_CONSULTANT_NUMBER', 'string', { maxLength: 16 }),
   t('datev', 'BILLING_DATEV_CLIENT_NUMBER', 'string', { maxLength: 16 }),
   t('datev', 'BILLING_DATEV_CHART_OF_ACCOUNTS', 'enum', { options: ['SKR03', 'SKR04'], defaultValue: 'SKR03' }),

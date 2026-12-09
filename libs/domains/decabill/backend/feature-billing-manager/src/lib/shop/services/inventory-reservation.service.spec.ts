@@ -81,6 +81,18 @@ describe('InventoryReservationService', () => {
     expect(service.stockStatus(undefined)).toBe(ShopStockStatus.OUT_OF_STOCK);
   });
 
+  it('sellable quantity is the available stock above the minimum stock, never negative', () => {
+    const position = { articleId: 'a1', onHand: 3, reserved: 1, available: 2, minimumStock: 1, allowBackorders: true };
+
+    expect(service.sellableQuantity(position)).toBe(1);
+    expect(service.sellableQuantity({ ...position, available: 2.5, minimumStock: 0.25 })).toBe(2.25);
+    expect(service.sellableQuantity({ ...position, available: 0, minimumStock: 1 })).toBe(0);
+    expect(service.sellableQuantity(undefined)).toBe(0);
+    // Ordering exactly the sellable quantity stays in stock, one more does not.
+    expect(service.stockStatus(position, service.sellableQuantity(position))).toBe(ShopStockStatus.IN_STOCK);
+    expect(service.stockStatus(position, service.sellableQuantity(position) + 1)).toBe(ShopStockStatus.BACKORDER);
+  });
+
   it('holds the tenant lock on one connection and always releases it', async () => {
     runner.query.mockImplementation(async (sql: string) => (sql.includes('pg_try') ? [{ locked: true }] : []));
 

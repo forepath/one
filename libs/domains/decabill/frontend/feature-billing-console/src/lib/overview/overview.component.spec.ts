@@ -6,6 +6,7 @@ import {
   BillingDashboardSocketFacade,
   CustomerProfileFacade,
   InvoicesFacade,
+  ShipmentsFacade,
   ShopFacade,
   ProjectsFacade,
   SubscriptionItemsService,
@@ -84,6 +85,7 @@ describe('OverviewComponent (cloud instances bulk actions)', () => {
         { provide: CustomerProfileFacade, useValue: stub() },
         { provide: InvoicesFacade, useValue: stub() },
         { provide: ShopFacade, useValue: stub() },
+        { provide: ShipmentsFacade, useValue: stub({ summary$: of(null), summaryFailed$: of(false) }) },
       ],
     });
     component = TestBed.runInInjectionContext(() => new OverviewComponent());
@@ -139,6 +141,7 @@ describe('OverviewComponent (instances pager, X-12)', () => {
         { provide: CustomerProfileFacade, useValue: stub() },
         { provide: InvoicesFacade, useValue: stub() },
         { provide: ShopFacade, useValue: stub() },
+        { provide: ShipmentsFacade, useValue: stub({ summary$: of(null), summaryFailed$: of(false) }) },
       ],
     });
 

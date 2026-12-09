@@ -22,6 +22,10 @@ import { InvoicesRepository } from '../repositories/invoices.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { SupplierInvoicesRepository } from '../repositories/supplier-invoices.repository';
 import { SupplierProfilesRepository } from '../repositories/supplier-profiles.repository';
+import { ShipmentStatus } from '../shipments/constants/shipment.constants';
+import { ShipmentsRepository } from '../shipments/repositories/shipments.repository';
+import { ARTICLE_ORDER_AWAITING_DISPATCH_STATUSES, ArticleOrderStatus } from '../shop/constants/shop.constants';
+import { ArticleOrdersRepository } from '../shop/repositories/article-orders.repository';
 import { resolveAdminViewTenant } from '../utils/admin-view-tenant.util';
 import { maxUnconverted, mergeUnconverted } from '../utils/fx-report.util';
 import { fillMeterHistoryPeriodSeries } from '../utils/meter-history-date.util';
@@ -70,6 +74,13 @@ const METRIC_KEYS: (keyof AdminOverviewMetricsDto)[] = [
   'pendingWithdrawalRequestCount',
   'openLendingCount',
   'overdueLendingCount',
+  'articleOrderCountInPeriod',
+  'articleOrdersAwaitingConfirmationCount',
+  'articleOrdersBackorderedCount',
+  'ordersToShipCount',
+  'shipmentsOpenCount',
+  'shipmentsInTransitCount',
+  'shipmentsDeliveredInPeriodCount',
 ];
 
 export interface AdminOverviewQuery {
@@ -131,6 +142,8 @@ export class AdminOverviewService {
     private readonly projectTicketsRepository: ProjectTicketsRepository,
     private readonly inventoryArticlesService: InventoryArticlesService,
     private readonly fx: AccountingFxService,
+    private readonly articleOrdersRepository: ArticleOrdersRepository,
+    private readonly shipmentsRepository: ShipmentsRepository,
   ) {}
 
   /**
@@ -259,6 +272,10 @@ export class AdminOverviewService {
       activeProjectCount,
       openTicketCounts,
       inventory,
+      articleOrderCounts,
+      shipmentCounts,
+      articleOrderCountInPeriod,
+      shipmentsDeliveredInPeriodCount,
     ] = await Promise.all([
       this.billingAdminService.getGlobalSummary(currency),
       this.subscriptionsRepository.countByStatus(SubscriptionStatus.PENDING_BACKORDER),
@@ -273,6 +290,10 @@ export class AdminOverviewService {
       this.projectsRepository.countByStatus(ProjectStatus.ACTIVE),
       Promise.all(OPEN_TICKET_STATUSES.map((status) => this.projectTicketsRepository.countByStatus(status))),
       this.inventoryArticlesService.summary(),
+      this.articleOrdersRepository.countByStatus(),
+      this.shipmentsRepository.countByStatus(),
+      this.articleOrdersRepository.countCreatedInPeriod(range.from, range.to),
+      this.shipmentsRepository.countDeliveredInPeriod(range.from, range.to),
     ]);
     const counts: AdminOverviewMetricsDto = {
       customerCount: customers.total,
@@ -300,6 +321,16 @@ export class AdminOverviewService {
       pendingWithdrawalRequestCount: inventory.pendingRequestCount,
       openLendingCount: inventory.openLendingCount,
       overdueLendingCount: inventory.overdueLendingCount,
+      articleOrderCountInPeriod,
+      articleOrdersAwaitingConfirmationCount: articleOrderCounts.get(ArticleOrderStatus.PENDING_CONFIRMATION) ?? 0,
+      articleOrdersBackorderedCount: articleOrderCounts.get(ArticleOrderStatus.BACKORDERED) ?? 0,
+      ordersToShipCount: ARTICLE_ORDER_AWAITING_DISPATCH_STATUSES.reduce(
+        (sum, status) => sum + (articleOrderCounts.get(status) ?? 0),
+        0,
+      ),
+      shipmentsOpenCount: shipmentCounts.get(ShipmentStatus.OPEN) ?? 0,
+      shipmentsInTransitCount: shipmentCounts.get(ShipmentStatus.SHIPPED) ?? 0,
+      shipmentsDeliveredInPeriodCount,
     };
     const own = await this.moneyFigures(range, currency, billingSummary, payables);
     const tenant = this.tenantRow(tenantId, counts, own, range);

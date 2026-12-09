@@ -3520,10 +3520,10 @@
         <source>No data yet</source>
         </trans-unit>
       <trans-unit id="featureAdminOverview-title" datatype="html">
-        <source>Overview</source>
+        <source>Dashboard</source>
         </trans-unit>
       <trans-unit id="featureAdminOverview-filtersTitle" datatype="html">
-        <source>Overview filters</source>
+        <source>Dashboard filters</source>
         </trans-unit>
       <trans-unit id="featureAdminOverview-loading" datatype="html">
         <source>Loading overview…</source>
@@ -4339,7 +4339,7 @@
         <source>Withdrawal</source>
         </trans-unit>
       <trans-unit id="featureContainer-overviewPage" datatype="html">
-        <source>Overview</source>
+        <source>Dashboard</source>
         </trans-unit>
       <trans-unit id="featureContainer-serviceDetailPage" datatype="html">
         <source>Service</source>
@@ -4360,7 +4360,7 @@
         <source>Project</source>
         </trans-unit>
       <trans-unit id="featureContainer-adminOverviewPage" datatype="html">
-        <source>Overview</source>
+        <source>Dashboard</source>
         </trans-unit>
       <trans-unit id="featureContainer-serviceTypesPage" datatype="html">
         <source>Service providers</source>
@@ -4963,10 +4963,10 @@
         <source>No image</source>
         </trans-unit>
       <trans-unit id="featureContainer-overviewTitle" datatype="html">
-        <source>Overview</source>
+        <source>Dashboard</source>
         </trans-unit>
       <trans-unit id="featureContainer-overview" datatype="html">
-        <source>Overview</source>
+        <source>Dashboard</source>
         </trans-unit>
       <trans-unit id="featureContainer-promotionsTitle" datatype="html">
         <source>Promotions</source>
@@ -5050,10 +5050,10 @@
         <source>Customer number <x id="customerNumber" equiv-text="customerNumber"/></source>
         </trans-unit>
       <trans-unit id="featureContainer-adminOverviewTitle" datatype="html">
-        <source>Overview</source>
+        <source>Dashboard</source>
         </trans-unit>
       <trans-unit id="featureContainer-adminOverview" datatype="html">
-        <source>Overview</source>
+        <source>Dashboard</source>
         </trans-unit>
       <trans-unit id="featureContainer-serviceTypesTitle" datatype="html">
         <source>Providers</source>
@@ -6523,7 +6523,7 @@
         <source><x id="count" equiv-text="this.bulkTargets(&apos;stop&apos;).length"/> selected servers will be stopped. Servers you may not stop are reported and left as they are.</source>
         </trans-unit>
       <trans-unit id="featureOverview-title" datatype="html">
-        <source>Overview</source>
+        <source>Dashboard</source>
         </trans-unit>
       <trans-unit id="featureOverview-searchInstances" datatype="html">
         <source>Search cloud instances</source>
@@ -20258,6 +20258,294 @@
         </trans-unit>
       <trans-unit id="featureShop-planGoodsBackorderCart" datatype="html">
         <source>Goods of this plan are not in stock. The order becomes a backorder and starts as soon as stock is available.</source>
+        </trans-unit>
+      <trans-unit id="featureOrderType-subscriptionsHint" datatype="html">
+        <source>Plans billed per period or once, configured in the order wizard.</source>
+        </trans-unit>
+      <trans-unit id="featureOrderType-goodsHint" datatype="html">
+        <source>Articles from the shop, delivered to your address.</source>
+        </trans-unit>
+      <trans-unit id="featureOrderType-goodsNeedsAddress" datatype="html">
+        <source>Add a delivery address to order goods.</source>
+        </trans-unit>
+      <trans-unit id="featureOrderType-manageAddresses" datatype="html">
+        <source>Manage delivery addresses</source>
+        </trans-unit>
+      <trans-unit id="featureOrderType-title" datatype="html">
+        <source>What would you like to order?</source>
+        </trans-unit>
+      <trans-unit id="featureOrderType-subscriptions" datatype="html">
+        <source>Subscriptions</source>
+        </trans-unit>
+      <trans-unit id="featureOrderType-goods" datatype="html">
+        <source>Goods</source>
+        </trans-unit>
+      <trans-unit id="featureOverview-awaitingDelivery" datatype="html">
+        <source>Awaiting delivery</source>
+        </trans-unit>
+      <trans-unit id="featureOverview-viewShipmentsButtonTitle" datatype="html">
+        <source>View shipments</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-kpiDeliveries" datatype="html">
+        <source>Deliveries</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-toShip" datatype="html">
+        <source>To ship</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-onTheWay" datatype="html">
+        <source>On the way</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-sectionGoods" datatype="html">
+        <source>Goods orders</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-goodsOrdersInPeriod" datatype="html">
+        <source>Placed in period</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-goodsAwaitingConfirmation" datatype="html">
+        <source>Awaiting confirmation</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-goodsBackordered" datatype="html">
+        <source>Backordered</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-sectionShipments" datatype="html">
+        <source>Shipments</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-shipmentsOpen" datatype="html">
+        <source>Being packed</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-shipmentsDelivered" datatype="html">
+        <source>Delivered in period</source>
+        </trans-unit>
+      <trans-unit id="featureShop-availableQuantity" datatype="html">
+        <source><x id="quantity" equiv-text="formatInventoryQuantity(stock.availableQuantity, unit)"/> available</source>
+        </trans-unit>
+      <trans-unit id="featureShop-quantityStock" datatype="html">
+        <source>Only <x id="quantity" equiv-text="formatInventoryQuantity(stock.availableQuantity, unit)"/> available.</source>
+        </trans-unit>
+      <trans-unit id="featureShop-quantityStockWithCart" datatype="html">
+        <source>Only <x id="quantity" equiv-text="formatInventoryQuantity(left, unit)"/> more available (<x id="inCart" equiv-text="formatInventoryQuantity(alreadyInCart, unit)"/> in the cart).</source>
+        </trans-unit>
+      <trans-unit id="featureShop-articleExceedsStockHint" datatype="html">
+        <source>More than is in stock: the order becomes a backorder and ships as soon as stock is available.</source>
+        </trans-unit>
+      <trans-unit id="featureContainer-adminShippingPage" datatype="html">
+        <source>Shipping zones</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-errorName" datatype="html">
+        <source>Enter a name for the zone.</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-errorCountries" datatype="html">
+        <source>Choose at least one country.</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-errorRates" datatype="html">
+        <source>Add at least one rate.</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-errorTooManyRates" datatype="html">
+        <source>A zone has at most <x id="max" equiv-text="SHIPPING_MAX_RATES_PER_ZONE"/> rates.</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-errorFreeFrom" datatype="html">
+        <source>The free shipping threshold must be a number of at least 0.</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-errorPrice" datatype="html">
+        <source>Every rate needs a net price of at least 0.</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-errorWeight" datatype="html">
+        <source>Maximum weights must be greater than 0 kg.</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-errorDuplicateWeight" datatype="html">
+        <source>Each maximum weight can be used once.</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-errorAnyWeight" datatype="html">
+        <source>Only one rate can apply to any weight (empty maximum weight).</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-countryInZone" datatype="html">
+        <source>In <x id="zone" equiv-text="zoneName"/></source>
+        </trans-unit>
+      <trans-unit id="featureShipping-addZone" datatype="html">
+        <source>Add zone</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-searchPlaceholder" datatype="html">
+        <source>Search zones or countries</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-summaryZones" datatype="html">
+        <source>Zones</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-summaryActive" datatype="html">
+        <source>Active zones</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-summaryCountries" datatype="html">
+        <source>Countries covered</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-activate" datatype="html">
+        <source>Activate</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-deactivate" datatype="html">
+        <source>Deactivate</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-deleteTitle" datatype="html">
+        <source>Delete shipping zone?</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-createTitle" datatype="html">
+        <source>Add shipping zone</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-editTitle" datatype="html">
+        <source>Edit shipping zone</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-removeRate" datatype="html">
+        <source>Remove rate</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-rateWeight" datatype="html">
+        <source>Up to (kg)</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-ratePrice" datatype="html">
+        <source>Price (net)</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-anyWeight" datatype="html">
+        <source>Any weight</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-colStatus" datatype="html">
+        <source>Status</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-colZone" datatype="html">
+        <source>Zone</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-colCountries" datatype="html">
+        <source>Countries</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-colCurrency" datatype="html">
+        <source>Currency</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-colFreeFrom" datatype="html">
+        <source>Free from</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-colRates" datatype="html">
+        <source>Rates</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-deleteMessage" datatype="html">
+        <source>The zone <x id="name" equiv-text="name"/> and its rates will be deleted. Its countries cannot receive goods until another zone covers them.</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-noActiveZone" datatype="html">
+        <source>No active shipping zone: shipping is not charged. Once zones exist, countries without a zone cannot receive goods.</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-empty" datatype="html">
+        <source>No shipping zones yet. Without an active zone shipping is not charged.</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-name" datatype="html">
+        <source>Name</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-countries" datatype="html">
+        <source>Countries</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-countriesHint" datatype="html">
+        <source>Each country belongs to one zone. Once zones exist, countries without a zone cannot receive goods.</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-currency" datatype="html">
+        <source>Currency</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-currencyHint" datatype="html">
+        <source>Currency of the rates and the free shipping threshold.</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-freeFrom" datatype="html">
+        <source>Free shipping from (net)</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-freeFromHint" datatype="html">
+        <source>Net goods value from which shipping is free. Leave empty to always charge shipping.</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-active" datatype="html">
+        <source>Active</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-rates" datatype="html">
+        <source>Rates</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-ratesHint" datatype="html">
+        <source>The smallest bracket whose maximum weight covers the order weight applies. Leave the weight empty for a rate that applies to any weight.</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-addRate" datatype="html">
+        <source>Add rate</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-save" datatype="html">
+        <source>Save</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-create" datatype="html">
+        <source>Create</source>
+        </trans-unit>
+      <trans-unit id="featureCart-shipping" datatype="html">
+        <source>Shipping (net)</source>
+        </trans-unit>
+      <trans-unit id="featureCart-shippingFree" datatype="html">
+        <source>Free</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-shipping" datatype="html">
+        <source>Shipping (net)</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-carrierCost" datatype="html">
+        <source>Carrier cost</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-carrierCostCenterDefault" datatype="html">
+        <source>Cost center of the goods</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-carrierCostHint" datatype="html">
+        <source>What the delivery service charged for this shipment (net). It is booked as an expense in cost accounting on the cost center of the goods; the carrier's invoice is still entered as a supplier invoice. Leave the amount empty to remove it.</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-carrierCostAmount" datatype="html">
+        <source>Amount (net)</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-carrierCostCurrency" datatype="html">
+        <source>Currency</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-carrierCostCenter" datatype="html">
+        <source>Cost center</source>
+        </trans-unit>
+      <trans-unit id="featureCostCenters-sourceShipmentCarrierCost" datatype="html">
+        <source>Carrier cost</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_SHIPPING_REVENUE_ACCOUNT" datatype="html">
+        <source>Shipping revenue account</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_SHIPPING_REVENUE_ACCOUNT" datatype="html">
+        <source>Revenue account for shipping charges with domestic VAT (bookkeeping and DATEV export). Empty books them like the goods.</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsNav-aria" datatype="html">
+        <source>Shipments sections</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsNav-shipments" datatype="html">
+        <source>Shipments</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsNav-zones" datatype="html">
+        <source>Shipping zones</source>
+        </trans-unit>
+      <trans-unit id="featureShop-shippingTitle" datatype="html">
+        <source>Shipping (net)</source>
+        </trans-unit>
+      <trans-unit id="featureShippingPreview-noAddress" datatype="html">
+        <source>Shipping is calculated with your delivery address.</source>
+        </trans-unit>
+      <trans-unit id="featureShippingPreview-tooHeavy" datatype="html">
+        <source>Too heavy to be shipped to <x id="country" equiv-text="country"/>.</source>
+        </trans-unit>
+      <trans-unit id="featureShippingPreview-noCurrency" datatype="html">
+        <source>Shipping to <x id="country" equiv-text="country"/> cannot be priced in your currency right now.</source>
+        </trans-unit>
+      <trans-unit id="featureShippingPreview-noCountry" datatype="html">
+        <source>We do not ship goods to <x id="country" equiv-text="country"/>.</source>
+        </trans-unit>
+      <trans-unit id="featureShippingPreview-termsFree" datatype="html">
+        <source>Shipping to <x id="country" equiv-text="country"/> from <x id="from" equiv-text="from"/> (net), free from <x id="freeFrom" equiv-text="freeFrom"/> (net).</source>
+        </trans-unit>
+      <trans-unit id="featureShippingPreview-terms" datatype="html">
+        <source>Shipping to <x id="country" equiv-text="country"/> from <x id="from" equiv-text="from"/> (net).</source>
+        </trans-unit>
+      <trans-unit id="featureShippingPreview-free" datatype="html">
+        <source>Free shipping to <x id="country" equiv-text="country"/>.</source>
+        </trans-unit>
+      <trans-unit id="featureShippingPreview-chargeWithCart" datatype="html">
+        <source>Shipping to <x id="country" equiv-text="country"/>, together with your cart: <x id="amount" equiv-text="charge"/> (net).</source>
+        </trans-unit>
+      <trans-unit id="featureShippingPreview-charge" datatype="html">
+        <source>Shipping to <x id="country" equiv-text="country"/>: <x id="amount" equiv-text="charge"/> (net).</source>
+        </trans-unit>
+      <trans-unit id="featureShippingPreview-missingForFree" datatype="html">
+        <source>Free shipping from <x id="missing" equiv-text="money(preview.missingForFreeNet)"/> more.</source>
         </trans-unit>
     </body>
   </file>

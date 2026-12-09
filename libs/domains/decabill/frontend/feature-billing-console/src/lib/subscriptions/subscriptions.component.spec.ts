@@ -24,6 +24,8 @@ import {
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
 import { EMPTY, of, Subject, throwError } from 'rxjs';
 
+import { BILLING_MODAL_TRANSITION_MS } from '../billing-modal';
+
 import { SubscriptionsComponent } from './subscriptions.component';
 
 jest.mock('../billing-country-options', () => ({
@@ -189,6 +191,58 @@ describe('SubscriptionsComponent (bulk actions)', () => {
     await component.retrySelectedBackorders();
     expect(backordersService['retryBackorder']).toHaveBeenCalledTimes(1);
     expect(backordersFacade['loadBackorders'].mock.calls.length).toBe(loads + 1);
+  });
+
+  it('?order=choose opens the order type chooser; its choice opens the next modal, closing that by hand returns', () => {
+    const router = TestBed.inject(Router) as unknown as { parseUrl: () => unknown; navigate: jest.Mock };
+
+    router.parseUrl = () => ({ queryParams: { order: 'choose' } });
+    const chooser = TestBed.runInInjectionContext(() => new SubscriptionsComponent());
+
+    expect(chooser.orderTypeModalOpen()).toBe(true);
+    expect(router.navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({ queryParams: expect.objectContaining({ order: null }) }),
+    );
+
+    jest.useFakeTimers();
+
+    try {
+      const openPlan = jest.spyOn(chooser, 'openOrderPlanModal').mockImplementation(() => undefined);
+
+      chooser.onOrderTypeChosen('services');
+      expect(openPlan).not.toHaveBeenCalled();
+      jest.advanceTimersByTime(BILLING_MODAL_TRANSITION_MS);
+      expect(openPlan).toHaveBeenCalledTimes(1);
+
+      // Closing the wizard by hand swaps back to the chooser (once).
+      chooser.orderTypeModalOpen.set(false);
+      chooser.onOrderModalDismissed('services');
+      jest.advanceTimersByTime(BILLING_MODAL_TRANSITION_MS);
+      expect(chooser.orderTypeModalOpen()).toBe(true);
+
+      chooser.orderTypeModalOpen.set(false);
+      chooser.onOrderModalDismissed('services');
+      jest.advanceTimersByTime(BILLING_MODAL_TRANSITION_MS);
+      expect(chooser.orderTypeModalOpen()).toBe(false);
+
+      chooser.onOrderTypeChosen('deliveryAddresses');
+      jest.advanceTimersByTime(BILLING_MODAL_TRANSITION_MS);
+      expect(chooser.deliveryAddressesModalOpen()).toBe(true);
+      chooser.deliveryAddressesModalOpen.set(false);
+      chooser.onDeliveryAddressesModalClosed();
+      jest.advanceTimersByTime(BILLING_MODAL_TRANSITION_MS);
+      expect(chooser.orderTypeModalOpen()).toBe(true);
+
+      // Opened directly (tab button), closing does not bring up the chooser.
+      chooser.orderTypeModalOpen.set(false);
+      chooser.openDeliveryAddressesModal();
+      chooser.onDeliveryAddressesModalClosed();
+      jest.advanceTimersByTime(BILLING_MODAL_TRANSITION_MS);
+      expect(chooser.orderTypeModalOpen()).toBe(false);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('offers Cancel for subscriptions awaiting confirmation and for cancellable article orders only', () => {

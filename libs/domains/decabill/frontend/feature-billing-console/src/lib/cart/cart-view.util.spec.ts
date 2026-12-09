@@ -34,6 +34,20 @@ describe('cart totals', () => {
     expect(cartTotalsLeadingRows({ ...totals, discountNet: 0 })).toEqual([]);
     expect(cartTotalsSummary({ ...totals, discountNet: 0 }).subtotalNet).toBe(70);
   });
+
+  it('adds shipping between the discount and the subtotal (the subtotal includes it)', () => {
+    const shipped = { ...totals, shippingNet: 4.9 };
+
+    expect(cartTotalsLeadingRows(shipped).map((row) => row.amount)).toEqual([70, -7, 4.9]);
+    expect(cartTotalsLeadingRows(shipped).at(-1)?.borderBottom).toBe(true);
+    expect(cartTotalsSummary(shipped).subtotalNet).toBe(67.9);
+  });
+
+  it('shows free shipping as text, also without a discount', () => {
+    const rows = cartTotalsLeadingRows({ ...totals, discountNet: 0, shippingNet: 0, shippingFree: true });
+
+    expect(rows.map((row) => row.text ?? row.amount)).toEqual([70, 'Free']);
+  });
 });
 
 describe('cartPromotionText', () => {

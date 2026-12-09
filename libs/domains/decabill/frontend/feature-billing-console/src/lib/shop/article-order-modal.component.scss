@@ -27,3 +27,28 @@
   display: block;
   flex: 0 0 9rem;
 }
+
+// The search stays at the top of the scrolling modal body: it covers the body's top padding and the gap below it, so
+// the cards scroll underneath without showing above or right below the field.
+.article-order__search {
+  position: sticky;
+  top: calc(-1 * var(--bs-modal-padding, 1rem));
+  z-index: 2;
+  margin-top: calc(-1 * var(--bs-modal-padding, 1rem));
+  margin-bottom: -1rem;
+  padding-top: var(--bs-modal-padding, 1rem);
+  padding-bottom: 1rem;
+  background-color: var(--bs-modal-bg, var(--bs-body-bg));
+}
+
+// The pager stays at the bottom of the scrolling modal body (same covering as the search at the top).
+.article-order__pager {
+  position: sticky;
+  bottom: calc(-1 * var(--bs-modal-padding, 1rem));
+  z-index: 2;
+  margin-top: -1rem;
+  margin-bottom: calc(-1 * var(--bs-modal-padding, 1rem));
+  padding-top: 1rem;
+  padding-bottom: var(--bs-modal-padding, 1rem);
+  background-color: var(--bs-modal-bg, var(--bs-body-bg));
+}

@@ -10,6 +10,7 @@ import {
   CreateShipmentDto,
   ListOwnShipmentsQueryDto,
   ListShipmentsQueryDto,
+  ShipmentCarrierCostDto,
   ShipmentCarrierDataDto,
   type ShipmentResponseDto,
   type ShipmentsPageDto,
@@ -122,6 +123,16 @@ export class AdminShipmentsController {
     @Req() req?: RequestWithUser,
   ): Promise<ShipmentResponseDto> {
     return await this.shipments.ship(id, dto, adminId(req));
+  }
+
+  @RequireScopes('inventory:admin')
+  @Post(':id/carrier-cost')
+  async setCarrierCost(
+    @Param('id', UUID) id: string,
+    @Body() dto: ShipmentCarrierCostDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<ShipmentResponseDto> {
+    return await this.shipments.setCarrierCost(id, dto, adminId(req));
   }
 
   @RequireScopes('inventory:admin')

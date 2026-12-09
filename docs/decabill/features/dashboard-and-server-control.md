@@ -4,7 +4,7 @@ Customer overview of subscriptions with live server status and power actions for
 
 ## Overview
 
-The billing console **Overview** page (`/overview`) lists live subscriptions with provisioned items
+The billing console **Dashboard** page (`/dashboard`) lists live subscriptions with provisioned items
 (`active`, `pending_cancel`, `pending_withdrawal`, `pending_instant_cancel`, and other non-terminal live statuses).
 Instances stay on the dashboard until deprovisioned (`canceled` or provider reference cleared).
 For each item, users see hostname, FQDN, IP addresses, provider status, and action buttons to start, stop, or restart the cloud server.
@@ -12,6 +12,14 @@ For each item, users see hostname, FQDN, IP addresses, provider status, and acti
 Status updates come from the [Real-time Status](./real-time-status.md) WebSocket when configured, or from REST polling via `GET .../server-info`.
 
 ## Overview Page
+
+### Summary Bar
+
+The page header carries the **Place order** button (cart icon, right): it opens the order type choice (subscriptions or goods) on the orders page and is disabled until the billing profile is complete.
+
+Active plans, active projects, backorders, **awaiting delivery**, open and overdue invoices, billing profile and delivery address.
+
+**Awaiting delivery** counts the customer's deliveries still to arrive: own goods orders not dispatched yet (awaiting confirmation, backordered or confirmed) plus own shipments on the way (dispatched, not delivered yet). It links to the **Shipments** tab of the orders page; the number comes from `GET /api/shipments/summary` (`awaitingDelivery`, scope `orders:read`, own data only).
 
 ### Displayed Information
 

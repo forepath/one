@@ -12,7 +12,9 @@ export type CatalogPriceTargetType =
   | 'service_type_meter'
   | 'addon_meter'
   | 'promotion'
-  | 'inventory_article';
+  | 'inventory_article'
+  | 'shipping_rate'
+  | 'shipping_zone';
 
 /** Explicit price in a currency other than the item's base currency (EUR unless the item says otherwise). */
 export interface CatalogPrice {

@@ -42,6 +42,7 @@ Decabill provides a complete set of capabilities for subscription billing, invoi
 - **[Inventory](./inventory.md)** Warehouses, compartments, articles with barcodes, signed movement documents, and withdrawal requests from offers, invoices and subscriptions
 - **[Shop and orders](./shop-and-orders.md)** One-time plans, shop articles with pictures, article orders, delivery addresses, stock reservations with minimum stock, lending requests and order confirmation
 - **[Cart and checkout](./cart-and-checkout.md)** Account-bound cart for articles and plans, one checkout with one legal acceptance, promotion codes per line, fixed backorder rule, partial success
+- **[Shipping costs](./shipping-costs.md)** Shipping zones with weight brackets and free-shipping thresholds, charged on goods orders and plans that ship goods (VAT follows the goods), own revenue account, refunded on withdrawal, carrier cost per shipment for cost accounting
 - **[Shipments](./shipments.md)** Simple shipment tracking: withdrawn articles grouped per customer and destination, delivery service and tracking number, customer view with tracking links
 - **[Ticket attachments](./ticket-attachments.md)** Upload, list, download, and file-explorer integration for project ticket files
 - **OpenTelemetry** Optional Prometheus metrics and OTLP export (disabled by default)

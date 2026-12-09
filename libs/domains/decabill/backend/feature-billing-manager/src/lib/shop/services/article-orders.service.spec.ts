@@ -447,6 +447,73 @@ describe('ArticleOrdersService', () => {
     );
   });
 
+  describe('shipping', () => {
+    const quotes = { quote: jest.fn(), assertShippable: jest.fn() };
+    const withShipping = new ArticleOrdersService(
+      dataSource as never,
+      ordersRepository as never,
+      catalog as never,
+      reservations as never,
+      deliveryAddresses as never,
+      withdrawalRequests as never,
+      invoiceService as never,
+      invoiceIssuance as never,
+      customerProfiles as never,
+      numberSequences as never,
+      { findByIdForTenant: jest.fn().mockResolvedValue({ email: 'c@example.com' }) } as never,
+      notifications as never,
+      { log: jest.fn() } as never,
+      new TaxCalculationService(new TaxRateConfigService()),
+      taxContext as never,
+      shipmentsRepository as never,
+      undefined,
+      undefined,
+      quotes as never,
+    );
+
+    it('quotes shipping to the order address, freezes it on the order and bills it as its own line', async () => {
+      catalog.sellableArticles.mockResolvedValue(sellable({ ...article, weightKg: '1.5' } as typeof article));
+      quotes.quote.mockResolvedValue({ status: 'charged', net: 4.9, zoneName: 'Domestic', zoneId: 'z1', rateId: 'r1' });
+
+      const order = await withShipping.place('u1', dto);
+
+      expect(quotes.quote).toHaveBeenCalledWith({ currency: 'EUR', country: 'DE', weightKg: 3, goodsNet: 199 });
+      expect(order.shippingNet).toBe(4.9);
+      expect(invoiceService.createDraft).toHaveBeenCalledWith(
+        expect.objectContaining({
+          lineInputs: [
+            expect.objectContaining({ inventoryArticleId: 'a1' }),
+            { description: 'Shipping', quantity: 1, unitPriceNet: 4.9, taxCategory: 'standard', lineKind: 'shipping' },
+          ],
+        }),
+      );
+    });
+
+    it('bills nothing for free shipping and refuses goods that cannot be shipped', async () => {
+      quotes.quote.mockResolvedValue({ status: 'free', net: 0, zoneName: 'Domestic', zoneId: 'z1', rateId: null });
+
+      const order = await withShipping.place('u1', dto);
+
+      expect(order.shippingNet).toBeNull();
+      expect(invoiceService.createDraft.mock.calls[0][0].lineInputs).toHaveLength(1);
+
+      jest.clearAllMocks();
+      quotes.quote.mockResolvedValue({
+        status: 'unavailable',
+        net: 0,
+        reason: 'country',
+        message: 'We do not ship goods to this country',
+      });
+      quotes.assertShippable.mockImplementation(() => {
+        throw new BadRequestException('We do not ship goods to this country');
+      });
+
+      await expect(withShipping.place('u1', dto)).rejects.toThrow('We do not ship goods to this country');
+      expect(ordersRepository.insert).not.toHaveBeenCalled();
+      quotes.assertShippable.mockReset();
+    });
+  });
+
   describe('promotions', () => {
     const calls: string[] = [];
     const promotionRedemptions = {

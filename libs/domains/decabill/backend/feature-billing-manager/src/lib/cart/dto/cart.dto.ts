@@ -176,6 +176,10 @@ export interface CartArticleLineDto {
   imageId: string | null;
   unitPriceNet: number | null;
   stockStatus: ShopStockStatus;
+  /** Quantity that can be bought from stock right now (as in the shop catalog). */
+  availableQuantity: number;
+  /** Quantities beyond `availableQuantity` become a backorder. */
+  allowsBackorder: boolean;
   needsConfirmation: boolean;
 }
 
@@ -234,6 +238,10 @@ export interface CartTotalsDto {
   currency: string;
   subtotalNet: number;
   discountNet: number;
+  /** Shipping charged with the order (article order and plans that ship goods; taxed like the goods). */
+  shippingNet: number;
+  /** Shipping is free (threshold reached) for every component that ships goods. */
+  shippingFree: boolean;
   taxBreakdown: Array<{ taxRate: number; taxAmount: number }>;
   taxTotal: number;
   totalGross: number;

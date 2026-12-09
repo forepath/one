@@ -1,13 +1,15 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 
 import { PROMOTION_INVALID_CODE_MESSAGE } from '../../constants/promotion.constants';
-import { BillingIntervalType } from '../../entities/service-plan.entity';
+import { BillingIntervalType, type ServicePlanEntity } from '../../entities/service-plan.entity';
 import { SubscriptionOrderPreparationService } from '../../offers/services/subscription-order-preparation.service';
 import { ServicePlansRepository } from '../../repositories/service-plans.repository';
 import { CustomerProfilesService } from '../../services/customer-profiles.service';
 import { PromotionValidationService } from '../../services/promotion-validation.service';
+import { ShopStockStatus } from '../../shop/constants/shop.constants';
 import { CustomerDeliveryAddressesRepository } from '../../shop/repositories/customer-delivery-addresses.repository';
-import { ShopCatalogService } from '../../shop/services/shop-catalog.service';
+import { InventoryReservationService } from '../../shop/services/inventory-reservation.service';
+import { planGoodsBackorderable, planShipsGoods, ShopCatalogService } from '../../shop/services/shop-catalog.service';
 import { assertShopQuantity } from '../../shop/utils/shop-quantity.util';
 import { CART_MAX_LINES, CART_MAX_PLAN_LINES, CartItemKind } from '../constants/cart.constants';
 import type {
@@ -49,6 +51,7 @@ export class CartService {
     private readonly customerProfiles: CustomerProfilesService,
     private readonly deliveryAddresses: CustomerDeliveryAddressesRepository,
     private readonly promotionValidation: PromotionValidationService,
+    private readonly reservations: InventoryReservationService,
   ) {}
 
   async get(userId: string): Promise<CartResponseDto> {
@@ -97,6 +100,7 @@ export class CartService {
       const quantity = (toMilli(existing?.quantity ?? 0) + toMilli(dto.quantity!)) / 1000;
 
       assertShopQuantity(entry.article, quantity);
+      await this.assertArticleStock(dto.articleId!, quantity);
 
       if (existing) {
         await this.carts.saveItem(manager, { id: existing.id, quantity: String(quantity) });
@@ -131,6 +135,11 @@ export class CartService {
 
       if (entry) {
         assertShopQuantity(entry.article, dto.quantity);
+      }
+
+      // Lowering the quantity is always possible (also when stock fell below the line's quantity meanwhile).
+      if (dto.quantity > Number(item.quantity)) {
+        await this.assertArticleStock(item.articleId!, dto.quantity);
       }
 
       await this.mutate(userId, async (manager, cart) => {
@@ -296,6 +305,39 @@ export class CartService {
    * billing profile is complete, the full order preparation (add-ons, configuration, provider) runs. Capacity of the
    * provider is not required (an unavailable configuration becomes a backorder at checkout).
    */
+  /**
+   * The quantity can be delivered: in stock or, for articles that allow backorders, as a backorder (the cart shows
+   * it). Same rule as the cart lines and the checkout; the message names no stock levels.
+   */
+  private async assertArticleStock(articleId: string, quantity: number): Promise<void> {
+    const positions = await this.reservations.positions([articleId]);
+
+    if (this.reservations.stockStatus(positions.get(articleId), quantity) === ShopStockStatus.OUT_OF_STOCK) {
+      throw new BadRequestException('Not enough stock for this quantity');
+    }
+  }
+
+  /** The goods of a plan can be delivered (in stock, or short and the plan can be backordered), as the order wizard checks. */
+  private async assertPlanGoodsStock(plan: ServicePlanEntity): Promise<void> {
+    if (!planShipsGoods(plan)) {
+      return;
+    }
+
+    const status = await this.reservations.combinedStockStatus(
+      (plan.inventoryArticles ?? [])
+        .filter((entry) => entry.articleId && Number(entry.quantity) > 0)
+        .map((entry) => ({ articleId: entry.articleId, quantity: Number(entry.quantity) })),
+    );
+
+    if (status === ShopStockStatus.OUT_OF_STOCK) {
+      throw new BadRequestException('The articles of this plan are out of stock');
+    }
+
+    if (status === ShopStockStatus.BACKORDER && !planGoodsBackorderable(plan)) {
+      throw new BadRequestException('The articles of this plan are not in stock');
+    }
+  }
+
   private async validatePlanLine(
     userId: string,
     planId: string,
@@ -313,6 +355,8 @@ export class CartService {
     if (plan.billingIntervalType === BillingIntervalType.ONCE && config.addonIds.length > 0) {
       throw new BadRequestException('One-time plans cannot be ordered with add-ons');
     }
+
+    await this.assertPlanGoodsStock(plan);
 
     if (containsCartSecretPlaceholder(config.requestedConfig) || containsCartSecretPlaceholder(config.addonConfigs)) {
       throw new BadRequestException('The configuration is incomplete');

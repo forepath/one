@@ -511,8 +511,8 @@
         <target>Nach E-Mail oder ID suchen</target>
       </trans-unit>
       <trans-unit id="featureContainer-overviewPage" datatype="html">
-        <source>Overview</source>
-        <target>Übersicht</target>
+        <source>Dashboard</source>
+        <target>Dashboard</target>
       </trans-unit>
       <trans-unit id="featureContainer-invoicesPage" datatype="html">
         <source>Invoices</source>
@@ -1251,12 +1251,12 @@
         <target>Abmelden</target>
       </trans-unit>
       <trans-unit id="featureContainer-overviewTitle" datatype="html">
-        <source>Overview</source>
-        <target>Übersicht</target>
+        <source>Dashboard</source>
+        <target>Dashboard</target>
       </trans-unit>
       <trans-unit id="featureContainer-overview" datatype="html">
-        <source>Overview</source>
-        <target>Übersicht</target>
+        <source>Dashboard</source>
+        <target>Dashboard</target>
       </trans-unit>
       <trans-unit id="featureContainer-invoicesTitle" datatype="html">
         <source>Invoices</source>
@@ -2107,8 +2107,8 @@
         <target>Server</target>
       </trans-unit>
       <trans-unit id="featureOverview-title" datatype="html">
-        <source>Overview</source>
-        <target>Übersicht</target>
+        <source>Dashboard</source>
+        <target>Dashboard</target>
       </trans-unit>
       <trans-unit id="featureOverview-activePlans" datatype="html">
         <source>Active plans</source>
@@ -15883,12 +15883,12 @@
         <target>Noch keine Daten</target>
       </trans-unit>
       <trans-unit id="featureAdminOverview-title" datatype="html">
-        <source>Overview</source>
-        <target>Übersicht</target>
+        <source>Dashboard</source>
+        <target>Dashboard</target>
       </trans-unit>
       <trans-unit id="featureAdminOverview-filtersTitle" datatype="html">
-        <source>Overview filters</source>
-        <target>Filter der Übersicht</target>
+        <source>Dashboard filters</source>
+        <target>Dashboard-Filter</target>
       </trans-unit>
       <trans-unit id="featureAdminOverview-loading" datatype="html">
         <source>Loading overview…</source>
@@ -16067,16 +16067,16 @@
         <target><x id="count" equiv-text="m.overdueLendingCount"/> überfällig</target>
       </trans-unit>
       <trans-unit id="featureContainer-adminOverviewPage" datatype="html">
-        <source>Overview</source>
-        <target>Übersicht</target>
+        <source>Dashboard</source>
+        <target>Dashboard</target>
       </trans-unit>
       <trans-unit id="featureContainer-adminOverviewTitle" datatype="html">
-        <source>Overview</source>
-        <target>Übersicht</target>
+        <source>Dashboard</source>
+        <target>Dashboard</target>
       </trans-unit>
       <trans-unit id="featureContainer-adminOverview" datatype="html">
-        <source>Overview</source>
-        <target>Übersicht</target>
+        <source>Dashboard</source>
+        <target>Dashboard</target>
       </trans-unit>
       <trans-unit id="featureContainer-mode" datatype="html">
         <source>Mode</source>
@@ -27011,6 +27011,390 @@
       <trans-unit id="featureShop-planGoodsBackorderCart" datatype="html">
         <source>Goods of this plan are not in stock. The order becomes a backorder and starts as soon as stock is available.</source>
         <target state="translated">Waren dieses Tarifs sind nicht auf Lager. Die Bestellung wird nachbestellt und startet, sobald Bestand vorhanden ist.</target>
+        </trans-unit>
+      <trans-unit id="featureOrderType-subscriptionsHint" datatype="html">
+        <source>Plans billed per period or once, configured in the order wizard.</source>
+        <target state="translated">Tarife mit Abrechnung pro Zeitraum oder einmalig, im Bestellassistenten konfiguriert.</target>
+        </trans-unit>
+      <trans-unit id="featureOrderType-goodsHint" datatype="html">
+        <source>Articles from the shop, delivered to your address.</source>
+        <target state="translated">Artikel aus dem Shop, an Ihre Adresse geliefert.</target>
+        </trans-unit>
+      <trans-unit id="featureOrderType-goodsNeedsAddress" datatype="html">
+        <source>Add a delivery address to order goods.</source>
+        <target state="translated">Fügen Sie eine Lieferadresse hinzu, um Waren zu bestellen.</target>
+        </trans-unit>
+      <trans-unit id="featureOrderType-manageAddresses" datatype="html">
+        <source>Manage delivery addresses</source>
+        <target state="translated">Lieferadressen verwalten</target>
+        </trans-unit>
+      <trans-unit id="featureOrderType-title" datatype="html">
+        <source>What would you like to order?</source>
+        <target state="translated">Was möchten Sie bestellen?</target>
+        </trans-unit>
+      <trans-unit id="featureOrderType-subscriptions" datatype="html">
+        <source>Subscriptions</source>
+        <target state="translated">Abonnements</target>
+        </trans-unit>
+      <trans-unit id="featureOrderType-goods" datatype="html">
+        <source>Goods</source>
+        <target state="translated">Waren</target>
+        </trans-unit>
+      <trans-unit id="featureOverview-awaitingDelivery" datatype="html">
+        <source>Awaiting delivery</source>
+        <target state="translated">Ausstehende Lieferungen</target>
+        </trans-unit>
+      <trans-unit id="featureOverview-viewShipmentsButtonTitle" datatype="html">
+        <source>View shipments</source>
+        <target state="translated">Sendungen anzeigen</target>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-kpiDeliveries" datatype="html">
+        <source>Deliveries</source>
+        <target state="translated">Lieferungen</target>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-toShip" datatype="html">
+        <source>To ship</source>
+        <target state="translated">Zu versenden</target>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-onTheWay" datatype="html">
+        <source>On the way</source>
+        <target state="translated">Unterwegs</target>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-sectionGoods" datatype="html">
+        <source>Goods orders</source>
+        <target state="translated">Warenbestellungen</target>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-goodsOrdersInPeriod" datatype="html">
+        <source>Placed in period</source>
+        <target state="translated">Im Zeitraum aufgegeben</target>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-goodsAwaitingConfirmation" datatype="html">
+        <source>Awaiting confirmation</source>
+        <target state="translated">Warten auf Bestätigung</target>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-goodsBackordered" datatype="html">
+        <source>Backordered</source>
+        <target state="translated">Nachbestellt</target>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-sectionShipments" datatype="html">
+        <source>Shipments</source>
+        <target state="translated">Sendungen</target>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-shipmentsOpen" datatype="html">
+        <source>Being packed</source>
+        <target state="translated">In Vorbereitung</target>
+        </trans-unit>
+      <trans-unit id="featureAdminOverview-shipmentsDelivered" datatype="html">
+        <source>Delivered in period</source>
+        <target state="translated">Im Zeitraum zugestellt</target>
+        </trans-unit>
+      <trans-unit id="featureShop-availableQuantity" datatype="html">
+        <source><x id="quantity" equiv-text="formatInventoryQuantity(stock.availableQuantity, unit)"/> available</source>
+        <target state="translated"><x id="quantity" equiv-text="formatInventoryQuantity(stock.availableQuantity, unit)"/> verfügbar</target>
+        </trans-unit>
+      <trans-unit id="featureShop-quantityStock" datatype="html">
+        <source>Only <x id="quantity" equiv-text="formatInventoryQuantity(stock.availableQuantity, unit)"/> available.</source>
+        <target state="translated">Nur <x id="quantity" equiv-text="formatInventoryQuantity(stock.availableQuantity, unit)"/> verfügbar.</target>
+        </trans-unit>
+      <trans-unit id="featureShop-quantityStockWithCart" datatype="html">
+        <source>Only <x id="quantity" equiv-text="formatInventoryQuantity(left, unit)"/> more available (<x id="inCart" equiv-text="formatInventoryQuantity(alreadyInCart, unit)"/> in the cart).</source>
+        <target state="translated">Nur noch <x id="quantity" equiv-text="formatInventoryQuantity(left, unit)"/> verfügbar (<x id="inCart" equiv-text="formatInventoryQuantity(alreadyInCart, unit)"/> im Warenkorb).</target>
+        </trans-unit>
+      <trans-unit id="featureShop-articleExceedsStockHint" datatype="html">
+        <source>More than is in stock: the order becomes a backorder and ships as soon as stock is available.</source>
+        <target state="translated">Mehr als auf Lager: Die Bestellung wird nachbestellt und versendet, sobald Bestand vorhanden ist.</target>
+        </trans-unit>
+      <trans-unit id="featureContainer-adminShippingPage" datatype="html">
+        <source>Shipping zones</source>
+        <target state="translated">Versandzonen</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-errorName" datatype="html">
+        <source>Enter a name for the zone.</source>
+        <target state="translated">Geben Sie einen Namen für die Zone ein.</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-errorCountries" datatype="html">
+        <source>Choose at least one country.</source>
+        <target state="translated">Wählen Sie mindestens ein Land.</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-errorRates" datatype="html">
+        <source>Add at least one rate.</source>
+        <target state="translated">Fügen Sie mindestens einen Tarif hinzu.</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-errorTooManyRates" datatype="html">
+        <source>A zone has at most <x id="max" equiv-text="SHIPPING_MAX_RATES_PER_ZONE"/> rates.</source>
+        <target state="translated">Eine Zone hat höchstens <x id="max" equiv-text="SHIPPING_MAX_RATES_PER_ZONE"/> Tarife.</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-errorFreeFrom" datatype="html">
+        <source>The free shipping threshold must be a number of at least 0.</source>
+        <target state="translated">Die Grenze für versandkostenfreie Lieferung muss eine Zahl von mindestens 0 sein.</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-errorPrice" datatype="html">
+        <source>Every rate needs a net price of at least 0.</source>
+        <target state="translated">Jeder Tarif braucht einen Nettopreis von mindestens 0.</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-errorWeight" datatype="html">
+        <source>Maximum weights must be greater than 0 kg.</source>
+        <target state="translated">Höchstgewichte müssen größer als 0 kg sein.</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-errorDuplicateWeight" datatype="html">
+        <source>Each maximum weight can be used once.</source>
+        <target state="translated">Jedes Höchstgewicht kann nur einmal verwendet werden.</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-errorAnyWeight" datatype="html">
+        <source>Only one rate can apply to any weight (empty maximum weight).</source>
+        <target state="translated">Nur ein Tarif kann für jedes Gewicht gelten (leeres Höchstgewicht).</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-countryInZone" datatype="html">
+        <source>In <x id="zone" equiv-text="zoneName"/></source>
+        <target state="translated">In <x id="zone" equiv-text="zoneName"/></target>
+        </trans-unit>
+      <trans-unit id="featureShipping-addZone" datatype="html">
+        <source>Add zone</source>
+        <target state="translated">Zone hinzufügen</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-searchPlaceholder" datatype="html">
+        <source>Search zones or countries</source>
+        <target state="translated">Zonen oder Länder suchen</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-summaryZones" datatype="html">
+        <source>Zones</source>
+        <target state="translated">Zonen</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-summaryActive" datatype="html">
+        <source>Active zones</source>
+        <target state="translated">Aktive Zonen</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-summaryCountries" datatype="html">
+        <source>Countries covered</source>
+        <target state="translated">Abgedeckte Länder</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-activate" datatype="html">
+        <source>Activate</source>
+        <target state="translated">Aktivieren</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-deactivate" datatype="html">
+        <source>Deactivate</source>
+        <target state="translated">Deaktivieren</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-deleteTitle" datatype="html">
+        <source>Delete shipping zone?</source>
+        <target state="translated">Versandzone löschen?</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-createTitle" datatype="html">
+        <source>Add shipping zone</source>
+        <target state="translated">Versandzone hinzufügen</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-editTitle" datatype="html">
+        <source>Edit shipping zone</source>
+        <target state="translated">Versandzone bearbeiten</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-removeRate" datatype="html">
+        <source>Remove rate</source>
+        <target state="translated">Tarif entfernen</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-rateWeight" datatype="html">
+        <source>Up to (kg)</source>
+        <target state="translated">Bis (kg)</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-ratePrice" datatype="html">
+        <source>Price (net)</source>
+        <target state="translated">Preis (netto)</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-anyWeight" datatype="html">
+        <source>Any weight</source>
+        <target state="translated">Jedes Gewicht</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-colStatus" datatype="html">
+        <source>Status</source>
+        <target state="translated">Status</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-colZone" datatype="html">
+        <source>Zone</source>
+        <target state="translated">Zone</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-colCountries" datatype="html">
+        <source>Countries</source>
+        <target state="translated">Länder</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-colCurrency" datatype="html">
+        <source>Currency</source>
+        <target state="translated">Währung</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-colFreeFrom" datatype="html">
+        <source>Free from</source>
+        <target state="translated">Versandkostenfrei ab</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-colRates" datatype="html">
+        <source>Rates</source>
+        <target state="translated">Tarife</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-deleteMessage" datatype="html">
+        <source>The zone <x id="name" equiv-text="name"/> and its rates will be deleted. Its countries cannot receive goods until another zone covers them.</source>
+        <target state="translated">Die Zone <x id="name" equiv-text="name"/> und ihre Tarife werden gelöscht. Ihre Länder können keine Waren erhalten, bis eine andere Zone sie abdeckt.</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-noActiveZone" datatype="html">
+        <source>No active shipping zone: shipping is not charged. Once zones exist, countries without a zone cannot receive goods.</source>
+        <target state="translated">Keine aktive Versandzone: Versandkosten werden nicht berechnet. Sobald Zonen existieren, können Länder ohne Zone keine Waren erhalten.</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-empty" datatype="html">
+        <source>No shipping zones yet. Without an active zone shipping is not charged.</source>
+        <target state="translated">Noch keine Versandzonen. Ohne aktive Zone werden keine Versandkosten berechnet.</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-name" datatype="html">
+        <source>Name</source>
+        <target state="translated">Name</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-countries" datatype="html">
+        <source>Countries</source>
+        <target state="translated">Länder</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-countriesHint" datatype="html">
+        <source>Each country belongs to one zone. Once zones exist, countries without a zone cannot receive goods.</source>
+        <target state="translated">Jedes Land gehört zu einer Zone. Sobald Zonen existieren, können Länder ohne Zone keine Waren erhalten.</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-currency" datatype="html">
+        <source>Currency</source>
+        <target state="translated">Währung</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-currencyHint" datatype="html">
+        <source>Currency of the rates and the free shipping threshold.</source>
+        <target state="translated">Währung der Tarife und der Grenze für versandkostenfreie Lieferung.</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-freeFrom" datatype="html">
+        <source>Free shipping from (net)</source>
+        <target state="translated">Versandkostenfrei ab (netto)</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-freeFromHint" datatype="html">
+        <source>Net goods value from which shipping is free. Leave empty to always charge shipping.</source>
+        <target state="translated">Nettowarenwert, ab dem der Versand kostenlos ist. Leer lassen, um Versandkosten immer zu berechnen.</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-active" datatype="html">
+        <source>Active</source>
+        <target state="translated">Aktiv</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-rates" datatype="html">
+        <source>Rates</source>
+        <target state="translated">Tarife</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-ratesHint" datatype="html">
+        <source>The smallest bracket whose maximum weight covers the order weight applies. Leave the weight empty for a rate that applies to any weight.</source>
+        <target state="translated">Es gilt die kleinste Staffel, deren Höchstgewicht das Gewicht der Bestellung abdeckt. Lassen Sie das Gewicht leer für einen Tarif, der für jedes Gewicht gilt.</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-addRate" datatype="html">
+        <source>Add rate</source>
+        <target state="translated">Tarif hinzufügen</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-save" datatype="html">
+        <source>Save</source>
+        <target state="translated">Speichern</target>
+        </trans-unit>
+      <trans-unit id="featureShipping-create" datatype="html">
+        <source>Create</source>
+        <target state="translated">Erstellen</target>
+        </trans-unit>
+      <trans-unit id="featureCart-shipping" datatype="html">
+        <source>Shipping (net)</source>
+        <target state="translated">Versand (netto)</target>
+        </trans-unit>
+      <trans-unit id="featureCart-shippingFree" datatype="html">
+        <source>Free</source>
+        <target state="translated">Kostenlos</target>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-shipping" datatype="html">
+        <source>Shipping (net)</source>
+        <target state="translated">Versand (netto)</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-carrierCost" datatype="html">
+        <source>Carrier cost</source>
+        <target state="translated">Frachtkosten</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-carrierCostCenterDefault" datatype="html">
+        <source>Cost center of the goods</source>
+        <target state="translated">Kostenstelle der Waren</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-carrierCostHint" datatype="html">
+        <source>What the delivery service charged for this shipment (net). It is booked as an expense in cost accounting on the cost center of the goods; the carrier's invoice is still entered as a supplier invoice. Leave the amount empty to remove it.</source>
+        <target state="translated">Was der Versanddienstleister für diese Sendung berechnet hat (netto). Der Betrag wird in der Kostenrechnung als Aufwand auf die Kostenstelle der Waren gebucht; die Rechnung des Dienstleisters wird weiterhin als Lieferantenrechnung erfasst. Lassen Sie den Betrag leer, um ihn zu entfernen.</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-carrierCostAmount" datatype="html">
+        <source>Amount (net)</source>
+        <target state="translated">Betrag (netto)</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-carrierCostCurrency" datatype="html">
+        <source>Currency</source>
+        <target state="translated">Währung</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-carrierCostCenter" datatype="html">
+        <source>Cost center</source>
+        <target state="translated">Kostenstelle</target>
+        </trans-unit>
+      <trans-unit id="featureCostCenters-sourceShipmentCarrierCost" datatype="html">
+        <source>Carrier cost</source>
+        <target state="translated">Frachtkosten</target>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_SHIPPING_REVENUE_ACCOUNT" datatype="html">
+        <source>Shipping revenue account</source>
+        <target state="translated">Erlöskonto Versandkosten</target>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_SHIPPING_REVENUE_ACCOUNT" datatype="html">
+        <source>Revenue account for shipping charges with domestic VAT (bookkeeping and DATEV export). Empty books them like the goods.</source>
+        <target state="translated">Erlöskonto für Versandkosten mit inländischer Umsatzsteuer (Buchhaltung und DATEV-Export). Leer bucht sie wie die Waren.</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsNav-aria" datatype="html">
+        <source>Shipments sections</source>
+        <target state="translated">Bereiche der Sendungen</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsNav-shipments" datatype="html">
+        <source>Shipments</source>
+        <target state="translated">Sendungen</target>
+        </trans-unit>
+      <trans-unit id="featureShipmentsNav-zones" datatype="html">
+        <source>Shipping zones</source>
+        <target state="translated">Versandzonen</target>
+        </trans-unit>
+      <trans-unit id="featureShop-shippingTitle" datatype="html">
+        <source>Shipping (net)</source>
+        <target state="translated">Versand (netto)</target>
+        </trans-unit>
+      <trans-unit id="featureShippingPreview-noAddress" datatype="html">
+        <source>Shipping is calculated with your delivery address.</source>
+        <target state="translated">Die Versandkosten werden mit Ihrer Lieferadresse berechnet.</target>
+        </trans-unit>
+      <trans-unit id="featureShippingPreview-tooHeavy" datatype="html">
+        <source>Too heavy to be shipped to <x id="country" equiv-text="country"/>.</source>
+        <target state="translated">Zu schwer für den Versand nach <x id="country" equiv-text="country"/>.</target>
+        </trans-unit>
+      <trans-unit id="featureShippingPreview-noCurrency" datatype="html">
+        <source>Shipping to <x id="country" equiv-text="country"/> cannot be priced in your currency right now.</source>
+        <target state="translated">Der Versand nach <x id="country" equiv-text="country"/> kann gerade nicht in Ihrer Währung berechnet werden.</target>
+        </trans-unit>
+      <trans-unit id="featureShippingPreview-noCountry" datatype="html">
+        <source>We do not ship goods to <x id="country" equiv-text="country"/>.</source>
+        <target state="translated">Wir versenden keine Waren nach <x id="country" equiv-text="country"/>.</target>
+        </trans-unit>
+      <trans-unit id="featureShippingPreview-termsFree" datatype="html">
+        <source>Shipping to <x id="country" equiv-text="country"/> from <x id="from" equiv-text="from"/> (net), free from <x id="freeFrom" equiv-text="freeFrom"/> (net).</source>
+        <target state="translated">Versand nach <x id="country" equiv-text="country"/> ab <x id="from" equiv-text="from"/> (netto), versandkostenfrei ab <x id="freeFrom" equiv-text="freeFrom"/> (netto).</target>
+        </trans-unit>
+      <trans-unit id="featureShippingPreview-terms" datatype="html">
+        <source>Shipping to <x id="country" equiv-text="country"/> from <x id="from" equiv-text="from"/> (net).</source>
+        <target state="translated">Versand nach <x id="country" equiv-text="country"/> ab <x id="from" equiv-text="from"/> (netto).</target>
+        </trans-unit>
+      <trans-unit id="featureShippingPreview-free" datatype="html">
+        <source>Free shipping to <x id="country" equiv-text="country"/>.</source>
+        <target state="translated">Versandkostenfrei nach <x id="country" equiv-text="country"/>.</target>
+        </trans-unit>
+      <trans-unit id="featureShippingPreview-chargeWithCart" datatype="html">
+        <source>Shipping to <x id="country" equiv-text="country"/>, together with your cart: <x id="amount" equiv-text="charge"/> (net).</source>
+        <target state="translated">Versand nach <x id="country" equiv-text="country"/>, zusammen mit Ihrem Warenkorb: <x id="amount" equiv-text="charge"/> (netto).</target>
+        </trans-unit>
+      <trans-unit id="featureShippingPreview-charge" datatype="html">
+        <source>Shipping to <x id="country" equiv-text="country"/>: <x id="amount" equiv-text="charge"/> (net).</source>
+        <target state="translated">Versand nach <x id="country" equiv-text="country"/>: <x id="amount" equiv-text="charge"/> (netto).</target>
+        </trans-unit>
+      <trans-unit id="featureShippingPreview-missingForFree" datatype="html">
+        <source>Free shipping from <x id="missing" equiv-text="money(preview.missingForFreeNet)"/> more.</source>
+        <target state="translated">Versandkostenfrei ab <x id="missing" equiv-text="money(preview.missingForFreeNet)"/> mehr.</target>
         </trans-unit>
     </body>
   </file>

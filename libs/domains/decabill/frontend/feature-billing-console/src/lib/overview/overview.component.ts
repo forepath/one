@@ -18,6 +18,7 @@ import {
   SubscriptionItemsService,
   SubscriptionServerInfoFacade,
   SubscriptionsFacade,
+  ShipmentsFacade,
   ShopFacade,
   type BackorderResponse,
   type InvoicesSummaryResponse,
@@ -323,13 +324,18 @@ export class OverviewComponent implements OnInit {
   readonly deliveryAddressesComplete = toSignal(this.shopFacade.deliveryAddressesComplete$, { initialValue: false });
   readonly deliveryAddressesLoaded = toSignal(this.shopFacade.deliveryAddressesLoaded$, { initialValue: false });
   readonly deliveryAddressLabel = $localize`:@@featureShop-deliveryAddress:Delivery address`;
+  private readonly shipmentsFacade = inject(ShipmentsFacade);
+  /** Deliveries still to arrive (goods orders not dispatched yet plus shipments on the way). */
+  readonly shipmentsSummary = toSignal(this.shipmentsFacade.summary$, { initialValue: null });
+  readonly shipmentsSummaryFailed = toSignal(this.shipmentsFacade.summaryFailed$, { initialValue: false });
+  readonly awaitingDeliveryLabel = $localize`:@@featureOverview-awaitingDelivery:Awaiting delivery`;
 
   readonly isServerOnline = isBillingServerOnline;
   readonly isServerOff = isBillingServerOff;
   readonly isServerStartable = isBillingServerStartable;
   readonly isServerStatusTransitional = isBillingServerStatusTransitional;
   readonly serverLocationLabel = getBillingServerLocationLabel;
-  readonly pageTitle = $localize`:@@featureOverview-title:Overview`;
+  readonly pageTitle = $localize`:@@featureOverview-title:Dashboard`;
   readonly searchInstancesPlaceholder = $localize`:@@featureOverview-searchInstances:Search cloud instances`;
   readonly activePlansLabel = $localize`:@@featureOverview-activePlans:Active plans`;
   readonly activeProjectsLabel = $localize`:@@featureOverview-projects:Active projects`;
@@ -430,6 +436,7 @@ export class OverviewComponent implements OnInit {
     this.projectsFacade.loadCatalogSummary();
     this.customerProfileFacade.loadCustomerProfile();
     this.shopFacade.loadDeliveryAddresses();
+    this.shipmentsFacade.loadSummary();
     this.invoicesFacade.loadInvoicesSummary();
 
     const useBillingSocket = !!resolveApiWebsocketUrl(this.environment.billing.urls.websocket, 'default');

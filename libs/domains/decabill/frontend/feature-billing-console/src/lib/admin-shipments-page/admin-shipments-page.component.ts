@@ -43,9 +43,12 @@ import {
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
 
-import { formatBillingDateTime } from '../billing-format';
+import { formatBillingDateTime, formatBillingMoney } from '../billing-format';
 import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
+import { CostCenterSelectComponent } from '../cost-centers/cost-center-select.component';
 import { formatInventoryQuantity } from '../inventory/inventory-labels';
+import { numberInputValue } from '../optional-number-input.util';
+import { CurrencySelectComponent } from '../shared/currency-select.component';
 import { dbCopyIdItem } from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
 import { ShipmentCarrierFieldsComponent } from '../shipments/shipment-carrier-fields.component';
@@ -60,6 +63,7 @@ import {
   shipmentState,
   type ShipmentCarrierForm,
 } from '../shipments/shipment-labels';
+import { ShipmentsNavComponent } from '../shipments/shipments-nav.component';
 import { DeliveryAddressLinesComponent } from '../shop/delivery-address-lines.component';
 import { getWithdrawalRequestKindLabel } from '../shop/shop-labels';
 
@@ -72,6 +76,9 @@ import { getWithdrawalRequestKindLabel } from '../shop/shop-labels';
   selector: 'framework-admin-shipments-page',
   standalone: true,
   imports: [
+    ShipmentsNavComponent,
+    CostCenterSelectComponent,
+    CurrencySelectComponent,
     DeliveryAddressLinesComponent,
     FormsModule,
     FpcAlertComponent,
@@ -109,6 +116,8 @@ export class AdminShipmentsPageComponent implements OnInit {
   readonly contentsLabel = $localize`:@@featureShipmentsAdmin-contents:Contents`;
   readonly candidatesLabel = $localize`:@@featureShipmentsAdmin-candidates:Withdrawn articles of this customer and address`;
   readonly editCarrierLabel = $localize`:@@featureShipmentsAdmin-editCarrier:Edit carrier and tracking`;
+  readonly carrierCostLabel = $localize`:@@featureShipmentsAdmin-carrierCost:Carrier cost`;
+  readonly noCostCenterLabel = $localize`:@@featureShipmentsAdmin-carrierCostCenterDefault:Cost center of the goods`;
   readonly addRequestsLabel = $localize`:@@featureShipmentsAdmin-addRequests:Add requests`;
   readonly shipLabel = $localize`:@@featureShipmentsAdmin-markShipped:Mark as shipped`;
   readonly deliverLabel = $localize`:@@featureShipmentsAdmin-markDelivered:Mark as delivered`;
@@ -281,6 +290,7 @@ export class AdminShipmentsPageComponent implements OnInit {
         ]
       : []),
     ...(row.status === 'shipped' ? [{ id: 'deliver', label: this.deliverLabel, icon: 'house-check' }] : []),
+    { id: 'carrier-cost', label: this.carrierCostLabel, icon: 'cash-coin' },
     ...(row.status === 'open'
       ? [{ id: 'delete', label: this.deleteLabel, icon: 'trash', danger: true, dividerBefore: true }]
       : []),
@@ -315,6 +325,13 @@ export class AdminShipmentsPageComponent implements OnInit {
 
   readonly target = signal<Shipment | null>(null);
   readonly carrierOpen = signal(false);
+  /** Carrier cost (any status): net amount (input text), currency and an optional explicit cost center. */
+  readonly costOpen = signal(false);
+  readonly costForm = signal<{ amount: string; currency: string; costCenterId: string | null }>({
+    amount: '',
+    currency: 'EUR',
+    costCenterId: null,
+  });
   readonly shipOpen = signal(false);
   readonly addOpen = signal(false);
   readonly deliverOpen = signal(false);
@@ -355,6 +372,7 @@ export class AdminShipmentsPageComponent implements OnInit {
   constructor() {
     for (const open of [
       this.carrierOpen,
+      this.costOpen,
       this.shipOpen,
       this.addOpen,
       this.deliverOpen,
@@ -403,6 +421,9 @@ export class AdminShipmentsPageComponent implements OnInit {
         break;
       case 'add':
         this.openAddRequests(shipment);
+        break;
+      case 'carrier-cost':
+        this.openCarrierCost(shipment);
         break;
       case 'deliver':
         this.facade.clearError();
@@ -460,6 +481,50 @@ export class AdminShipmentsPageComponent implements OnInit {
           this.candidatesLoading.set(false);
         },
       });
+  }
+
+  private openCarrierCost(shipment: Shipment): void {
+    this.facade.clearError();
+    this.target.set(shipment);
+    this.costForm.set({
+      amount:
+        shipment.carrierCostNet === null || shipment.carrierCostNet === undefined
+          ? ''
+          : String(shipment.carrierCostNet),
+      currency: shipment.carrierCostCurrency ?? 'EUR',
+      costCenterId: shipment.carrierCostCenterId ?? null,
+    });
+    showBillingModal(this.costOpen);
+  }
+
+  patchCostForm(patch: Partial<{ amount: string; currency: string; costCenterId: string | null }>): void {
+    this.costForm.update((form) => ({ ...form, ...patch }));
+  }
+
+  /** Empty amount clears the cost; otherwise a number of at least 0 with a currency. */
+  readonly costFormValid = computed(() => {
+    const form = this.costForm();
+    const amount = numberInputValue(form.amount);
+
+    return form.amount.trim() === '' || (amount !== null && amount >= 0 && !!form.currency);
+  });
+
+  saveCarrierCost(): void {
+    const shipment = this.target();
+    const form = this.costForm();
+
+    if (!shipment || !this.costFormValid()) return;
+
+    const amount = form.amount.trim() === '' ? null : numberInputValue(form.amount);
+
+    this.facade.mutate({
+      kind: 'carrierCost',
+      id: shipment.id,
+      dto:
+        amount === null
+          ? { carrierCostNet: null }
+          : { carrierCostNet: amount, carrierCostCurrency: form.currency, carrierCostCenterId: form.costCenterId },
+    });
   }
 
   saveCarrier(): void {
@@ -545,6 +610,14 @@ export class AdminShipmentsPageComponent implements OnInit {
         key: 'note',
         label: $localize`:@@featureShipmentsAdmin-note:Internal note`,
         value: shipment.note || '—',
+      },
+      {
+        key: 'carrierCost',
+        label: this.carrierCostLabel,
+        value:
+          shipment.carrierCostNet === null || shipment.carrierCostNet === undefined
+            ? '—'
+            : formatBillingMoney(shipment.carrierCostNet, shipment.carrierCostCurrency ?? 'EUR'),
       },
       {
         key: 'createdAt',

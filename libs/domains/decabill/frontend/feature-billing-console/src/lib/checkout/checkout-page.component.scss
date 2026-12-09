@@ -22,9 +22,12 @@
   gap: 0.75rem;
 }
 
+// A small input that overhangs its row a little: the row is then as high as the text rows next to it, so the
+// "Quantity" label keeps their rhythm instead of floating in a taller row.
 .checkout-page__quantity-input {
   display: block;
   flex: 0 0 7rem;
+  margin-block: -0.25rem;
 }
 
 // The body fills the scroll area, so the empty / loading state can sit in its vertical middle.
@@ -38,14 +41,67 @@
   margin-block: auto;
 }
 
-// Lines and results are separated by a border only (no colored edges).
-.checkout-page__lines,
+// Each cart line is a box of its own (like the selected delivery address).
+.checkout-page__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.checkout-page__line {
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  background-color: var(--bs-body-bg);
+}
+
+// Same order and spacing as the cart sidebar: badges, notes, quantity, prices.
+.checkout-page__line-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+}
+
+// Title and number sit in the vertical middle of the thumbnail; the actions too.
+// The head row acts as the box's card header: tinted, with a full-width border to the prices (as in the cart sidebar).
+.checkout-page__line-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  background-color: var(--bs-tertiary-bg);
+}
+
+// Plan lines get an icon in the size of the article thumbnails (as in the cart sidebar).
+.checkout-page__plan-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  background-color: var(--bs-body-bg);
+  color: var(--bs-secondary-color);
+}
+
+// The icon buttons keep their click area; the negative margin lines the icons up with the box's padding edge.
+.checkout-page__line-actions {
+  display: flex;
+  flex: 0 0 auto;
+  margin-right: -0.5rem;
+}
+
+// Results are separated by a border only (no colored edges).
 .checkout-page__results {
   display: flex;
   flex-direction: column;
 }
 
-.checkout-page__line,
 .checkout-page__result {
   padding-block: 0.75rem;
   border-bottom: var(--bs-border-width) solid var(--bs-border-color);
@@ -61,8 +117,6 @@
 }
 
 .checkout-page__prices {
-  min-width: 12rem;
-
   > div {
     display: flex;
     justify-content: space-between;

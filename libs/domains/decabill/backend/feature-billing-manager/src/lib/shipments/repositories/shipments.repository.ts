@@ -118,6 +118,16 @@ export class ShipmentsRepository {
     return new Map(rows.map((row) => [row.status, Number(row.count)]));
   }
 
+  /** Shipments marked delivered in `from`–`to` (admin overview). */
+  async countDeliveredInPeriod(from: Date, to: Date): Promise<number> {
+    const rows: Array<{ count: string }> = await this.repository.query(
+      `SELECT COUNT(*) AS count FROM billing_shipments WHERE tenant_id = $1 AND delivered_at >= $2 AND delivered_at <= $3`,
+      [getRequiredTenantId(), from, to],
+    );
+
+    return Number(rows[0]?.count ?? 0);
+  }
+
   async insert(manager: EntityManager, data: Partial<ShipmentEntity>): Promise<ShipmentEntity> {
     const repository = manager.getRepository(ShipmentEntity);
 

@@ -178,6 +178,13 @@ import {
   loadAdminShipmentsSummary$,
   mutateAdminShipment$,
   reloadAdminShipmentsAfterMutation$,
+  AdminShippingZonesFacade,
+  adminShippingZonesReducer,
+  ADMIN_SHIPPING_ZONES_FEATURE_KEY,
+  loadAdminShippingZones$,
+  createAdminShippingZone$,
+  updateAdminShippingZone$,
+  deleteAdminShippingZone$,
   adminBackordersReducer,
   loadAdminBackorders$,
   loadAdminBackordersSummary$,
@@ -458,7 +465,7 @@ export const billingConsoleRoutes: Route[] = [
         pathMatch: 'full',
         canActivate: [authGuard],
         loadComponent: () => import('./overview/overview.component').then((m) => m.OverviewComponent),
-        title: () => buildPageTitle($localize`:@@featureContainer-overviewPage:Overview`),
+        title: () => buildPageTitle($localize`:@@featureContainer-overviewPage:Dashboard`),
       },
       {
         // Orders page: routed tabs (subscriptions, articles, backorders, shipments), one page component (route data).
@@ -585,7 +592,7 @@ export const billingConsoleRoutes: Route[] = [
             canActivate: [authGuard, billingAdminGuard],
             loadComponent: () =>
               import('./admin-overview-page/admin-overview-page.component').then((m) => m.AdminOverviewPageComponent),
-            title: () => buildPageTitle($localize`:@@featureContainer-adminOverviewPage:Overview`),
+            title: () => buildPageTitle($localize`:@@featureContainer-adminOverviewPage:Dashboard`),
             providers: [
               AdminOverviewFacade,
               provideState('adminOverview', adminOverviewReducer),
@@ -735,6 +742,15 @@ export const billingConsoleRoutes: Route[] = [
               ),
             title: () => buildPageTitle($localize`:@@featureContainer-adminShipmentsPage:Shipments`),
           },
+          {
+            // Tab "Shipping zones" of the shipments section.
+            path: 'shipments/zones',
+            canActivate: [authGuard, billingAdminGuard],
+            loadComponent: () =>
+              import('./admin-shipping-page/admin-shipping-page.component').then((m) => m.AdminShippingPageComponent),
+            title: () => buildPageTitle($localize`:@@featureContainer-adminShippingPage:Shipping zones`),
+          },
+          { path: 'shipping', redirectTo: 'shipments/zones', pathMatch: 'full' },
           {
             path: 'projects',
             canActivate: [authGuard, billingAdminGuard],
@@ -1147,6 +1163,7 @@ export const billingConsoleRoutes: Route[] = [
       AdminSupplierInvoiceManagerFacade,
       AdminSubscriptionsFacade,
       AdminPromotionsFacade,
+      AdminShippingZonesFacade,
       AdminOffersFacade,
       OffersFacade,
       PromotionsFacade,
@@ -1235,6 +1252,13 @@ export const billingConsoleRoutes: Route[] = [
         loadAdminShipmentsSummary$,
         mutateAdminShipment$,
         reloadAdminShipmentsAfterMutation$,
+      }),
+      provideState(ADMIN_SHIPPING_ZONES_FEATURE_KEY, adminShippingZonesReducer),
+      provideEffects({
+        loadAdminShippingZones$,
+        createAdminShippingZone$,
+        updateAdminShippingZone$,
+        deleteAdminShippingZone$,
       }),
       provideState('adminBackorders', adminBackordersReducer),
       provideEffects({

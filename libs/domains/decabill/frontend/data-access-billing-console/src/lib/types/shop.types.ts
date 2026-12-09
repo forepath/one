@@ -114,6 +114,10 @@ export interface ShopArticle {
   maxQuantityPerOrder: number | null;
   orderHandling: OrderHandling;
   stockStatus: ShopStockStatus;
+  /** Quantity that can be bought from stock right now (available above the minimum stock). */
+  availableQuantity?: number;
+  /** Quantities beyond `availableQuantity` are accepted as a backorder. */
+  allowsBackorder?: boolean;
   shopEnabled: boolean;
 }
 
@@ -171,6 +175,8 @@ export interface ArticleOrder {
   deliveryAddress: DeliveryAddressSnapshot;
   currency: string;
   totalNet: number;
+  /** Shipping charge (net) on the order's invoice; null: free or no shipping costs configured. */
+  shippingNet?: number | null;
   customerNote: string | null;
   invoiceId: string | null;
   confirmedAt: string | null;

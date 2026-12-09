@@ -231,7 +231,19 @@ export class InventoryReservationService {
     return shortages;
   }
 
-  /** Customer-facing status for ordering `quantity` units (never exposes quantities). */
+  /**
+   * Quantity a customer can buy from stock right now: available (on hand minus reservations) above the minimum stock,
+   * never negative. Shown in the shop; larger quantities are a backorder (if allowed) or rejected.
+   */
+  sellableQuantity(position: ArticleStockPosition | undefined): number {
+    if (!position) {
+      return 0;
+    }
+
+    return Math.max(0, toMilli(position.available) - toMilli(position.minimumStock)) / 1000;
+  }
+
+  /** Customer-facing status for ordering `quantity` units. */
   stockStatus(position: ArticleStockPosition | undefined, quantity = 1): ShopStockStatus {
     if (position && toMilli(position.available) - toMilli(quantity) >= toMilli(position.minimumStock)) {
       return ShopStockStatus.IN_STOCK;

@@ -19,6 +19,8 @@ export interface LineItemInput {
   servicePlanId?: string | null;
   addonId?: string | null;
   costCenterId?: string | null;
+  /** Kind of a generated line (`shipping`); unset for regular lines. */
+  lineKind?: string | null;
 }
 
 export interface ComputedLineItem {

@@ -517,9 +517,9 @@ export class BillingConsoleContainerComponent implements OnInit {
       {
         routerLink: ['/administration/overview'],
         activePaths: ['/administration/overview'],
-        icon: 'bi-grid',
-        title: $localize`:@@featureContainer-adminOverviewTitle:Overview`,
-        label: $localize`:@@featureContainer-adminOverview:Overview`,
+        icon: 'bi-speedometer2',
+        title: $localize`:@@featureContainer-adminOverviewTitle:Dashboard`,
+        label: $localize`:@@featureContainer-adminOverview:Dashboard`,
       },
       {
         routerLink: ['/administration/service-types'],
@@ -749,7 +749,7 @@ export class BillingConsoleContainerComponent implements OnInit {
     const groups: FpcSidebarNavGroup<ContributorNavItem>[] = [
       {
         key: 'overview',
-        icon: 'bi-grid',
+        icon: 'bi-speedometer2',
         label: '',
         title: '',
         items: pick('/administration/overview'),

@@ -109,7 +109,7 @@ describe('ShipmentsService', () => {
   const users = { findByIdForTenant: jest.fn().mockResolvedValue({ email: 'jane@example.com' }) };
   const notifications = { publish: jest.fn() };
   const auditLog = { log: jest.fn() };
-  const articleOrders = { syncFulfilment: jest.fn() };
+  const articleOrders = { syncFulfilment: jest.fn(), countAwaitingDispatch: jest.fn(async () => 3) };
   const emails = { publishShipmentShipped: jest.fn() };
   const service = new ShipmentsService(
     dataSource as never,
@@ -258,5 +258,29 @@ describe('ShipmentsService', () => {
 
     expect(repository.releaseAll).toHaveBeenCalled();
     expect(requests.every((row) => row.shipmentId === null)).toBe(true);
+  });
+
+  it('summaries count deliveries still to arrive: goods orders to ship plus dispatched shipments', async () => {
+    repository.countByStatus.mockResolvedValue(
+      new Map([
+        [ShipmentStatus.OPEN, 2],
+        [ShipmentStatus.SHIPPED, 4],
+        [ShipmentStatus.DELIVERED, 5],
+      ]),
+    );
+
+    // Customers never see open shipments; their own orders and shipments only.
+    expect(await service.summaryOwn('u1')).toEqual({
+      open: 0,
+      shipped: 4,
+      delivered: 5,
+      toShip: 3,
+      awaitingDelivery: 7,
+    });
+    expect(repository.countByStatus).toHaveBeenLastCalledWith('u1');
+    expect(articleOrders.countAwaitingDispatch).toHaveBeenLastCalledWith('u1');
+
+    expect(await service.summary()).toEqual({ open: 2, shipped: 4, delivered: 5, toShip: 3, awaitingDelivery: 7 });
+    expect(articleOrders.countAwaitingDispatch).toHaveBeenLastCalledWith();
   });
 });

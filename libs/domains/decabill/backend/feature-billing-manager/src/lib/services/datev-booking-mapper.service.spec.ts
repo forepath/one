@@ -1,5 +1,6 @@
 import { DatevExportScope, DATEV_BOOKING_ROW_FIELD_COUNT } from '../constants/datev-export.constants';
 import { TaxCategory } from '../constants/tax-category.constants';
+import { TaxMode } from '../constants/tax-mode.constants';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 
@@ -82,6 +83,35 @@ describe('DatevBookingMapperService', () => {
     });
 
     expect(row[7]).toBe('8300');
+  });
+
+  it('maps shipping lines with domestic VAT to the shipping revenue account when one is set', () => {
+    const shipping = {
+      line: line({ lineKind: 'shipping' }),
+      invoice: invoice(),
+      debtorAccount: 10_001,
+      scope: DatevExportScope.TENANT,
+    };
+
+    expect(service.mapIssuedLineItem({ ...shipping, config })[7]).toBe('8400');
+    expect(service.mapIssuedLineItem({ ...shipping, config: { ...config, revenueAccountShipping: '8750' } })[7]).toBe(
+      '8750',
+    );
+    // Regular lines keep their account; reverse charge keeps its special account.
+    expect(
+      service.mapIssuedLineItem({
+        ...shipping,
+        line: line(),
+        config: { ...config, revenueAccountShipping: '8750' },
+      })[7],
+    ).toBe('8400');
+    expect(
+      service.mapIssuedLineItem({
+        ...shipping,
+        invoice: invoice({ taxMode: TaxMode.EU_REVERSE_CHARGE }),
+        config: { ...config, revenueAccountShipping: '8750' },
+      })[7],
+    ).toBe(config.revenueAccountReverseCharge);
   });
 
   it('maps voided line item with H and credit note number', () => {

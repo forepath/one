@@ -1,0 +1,23 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.admin-shipping-container {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.admin-shipping-rate {
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--bs-border-color-translucent);
+}
+
+.admin-shipping-rate__field {
+  flex: 1 1 10rem;
+  max-width: 14rem;
+}

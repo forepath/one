@@ -430,6 +430,10 @@ export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
       title: $localize`:@@featureBillingSettings-title-BILLING_DATEV_TENANT_CONFIG:Per-tenant JSON configuration`,
       description: $localize`:@@featureBillingSettings-description-BILLING_DATEV_TENANT_CONFIG:Legacy JSON map of per-tenant DATEV values; tenant settings here take precedence.`,
     },
+    BILLING_SHIPPING_REVENUE_ACCOUNT: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_SHIPPING_REVENUE_ACCOUNT:Shipping revenue account`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_SHIPPING_REVENUE_ACCOUNT:Revenue account for shipping charges with domestic VAT (bookkeeping and DATEV export). Empty books them like the goods.`,
+    },
     BILLING_DATEV_CONSULTANT_NUMBER: {
       title: $localize`:@@featureBillingSettings-title-BILLING_DATEV_CONSULTANT_NUMBER:Consultant number`,
       description: $localize`:@@featureBillingSettings-description-BILLING_DATEV_CONSULTANT_NUMBER:DATEV Beraternummer (required for exports).`,

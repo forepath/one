@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { DataSource, In } from 'typeorm';
 
 import { PromotionAdvantageType } from '../../constants/promotion.constants';
@@ -13,9 +13,17 @@ import { PlanPricingPreviewService } from '../../services/plan-pricing-preview.s
 import { PromotionRedemptionService } from '../../services/promotion-redemption.service';
 import { PromotionValidationService } from '../../services/promotion-validation.service';
 import { TaxCalculationService } from '../../services/tax-calculation.service';
+import { ShippingQuoteService, type ShippingQuote } from '../../shipping/services/shipping-quote.service';
+import { SubscriptionShippingService } from '../../shipping/services/subscription-shipping.service';
+import {
+  goodsWeightKg,
+  splitShippingByTaxCategory,
+  type ShippingShare,
+} from '../../shipping/utils/shipping-split.util';
 import { OrderHandling, ShopStockStatus } from '../../shop/constants/shop.constants';
+import { CustomerDeliveryAddressesRepository } from '../../shop/repositories/customer-delivery-addresses.repository';
 import { InventoryReservationService } from '../../shop/services/inventory-reservation.service';
-import { planShipsGoods, ShopCatalogService } from '../../shop/services/shop-catalog.service';
+import { planGoodsBackorderable, planShipsGoods, ShopCatalogService } from '../../shop/services/shop-catalog.service';
 import { assertShopQuantity } from '../../shop/utils/shop-quantity.util';
 import {
   buildAdvantageAmounts,
@@ -57,6 +65,17 @@ interface DraftLine {
   response: CartItemResponseDto;
   taxCategory: TaxCategory;
   plan?: ServicePlanEntity;
+  /** Article lines: weight of the line (kg). */
+  weightKg?: number;
+}
+
+/** Shipping charge of the cart per currency (article order and plans that ship goods), shared over tax categories. */
+interface ShippingDraft {
+  currency: string;
+  net: number;
+  shares: ShippingShare[];
+  /** A zone covers the destination and at least one component ships for free. */
+  free: boolean;
 }
 
 /** The line's code still grants something: the promotion is active and redeemable today. */
@@ -85,6 +104,9 @@ export class CartPricingService {
     private readonly promotionRedemption: PromotionRedemptionService,
     private readonly taxCalculation: TaxCalculationService,
     private readonly taxContext: InvoiceTaxContextService,
+    @Optional() private readonly shippingQuotes?: ShippingQuoteService,
+    @Optional() private readonly subscriptionShipping?: SubscriptionShippingService,
+    @Optional() private readonly deliveryAddresses?: CustomerDeliveryAddressesRepository,
   ) {}
 
   async build(userId: string, cart: CartEntity | null): Promise<CartResponseDto> {
@@ -114,7 +136,8 @@ export class CartPricingService {
 
     await this.applyPromotions(lines);
 
-    const totals = await this.totals(userId, lines);
+    const shipping = await this.shipping(userId, cart, lines);
+    const totals = await this.totals(userId, lines, shipping);
     const requiresDeliveryAddress = lines.some((line) =>
       line.item.kind === CartItemKind.ARTICLE ? true : line.response.plan?.shipsGoods === true,
     );
@@ -180,6 +203,7 @@ export class CartPricingService {
       return {
         item,
         taxCategory: (article?.taxCategory as TaxCategory | undefined) ?? TaxCategory.STANDARD,
+        weightKg: goodsWeightKg([{ weightKg: article?.weightKg, quantity }]),
         response: {
           id: item.id,
           kind: CartItemKind.ARTICLE,
@@ -195,6 +219,8 @@ export class CartPricingService {
             imageId: images.find((image) => image.articleId === item.articleId)?.id ?? null,
             unitPriceNet,
             stockStatus,
+            availableQuantity: this.reservations.sellableQuantity(positions.get(item.articleId!)),
+            allowsBackorder: positions.get(item.articleId!)?.allowBackorders === true,
             needsConfirmation: article?.orderHandling === OrderHandling.CONFIRMATION,
           },
           dueNowNet: lineNet,
@@ -282,8 +308,7 @@ export class CartPricingService {
           .map((entry) => ({ articleId: entry.articleId, quantity: Number(entry.quantity) })),
       );
 
-      // Plans waiting for confirmation and plans without a service type cannot become a backorder.
-      const backorderable = plan.serviceTypeId !== null && plan.orderHandling !== OrderHandling.CONFIRMATION;
+      const backorderable = planGoodsBackorderable(plan);
 
       if (state === 'ok' && stockStatus === ShopStockStatus.OUT_OF_STOCK) {
         state = 'unavailable';
@@ -412,9 +437,97 @@ export class CartPricingService {
     return {};
   }
 
+  // ---- Shipping ----
+
+  /**
+   * Shipping as the checkout will charge it: one charge for all article lines (they become one article order) and one
+   * per plan that ships goods, to the chosen delivery address (else the default one). Lines whose goods cannot be
+   * shipped there become unavailable with the reason. Without an address nothing is quoted (the checkout needs one).
+   */
+  private async shipping(userId: string, cart: CartEntity | null, lines: DraftLine[]): Promise<ShippingDraft[]> {
+    if (!this.shippingQuotes || !this.deliveryAddresses) {
+      return [];
+    }
+
+    const country = await this.destinationCountry(userId, cart);
+
+    if (!country) {
+      return [];
+    }
+
+    const drafts = new Map<string, ShippingDraft>();
+    const add = (currency: string, quote: ShippingQuote, shares: ShippingShare[]) => {
+      const draft = drafts.get(currency) ?? { currency, net: 0, shares: [], free: false };
+
+      draft.net = roundMoney(draft.net + quote.net);
+      draft.shares.push(...shares);
+      draft.free = draft.free || quote.status === 'free';
+      drafts.set(currency, draft);
+    };
+    const block = (line: DraftLine, quote: ShippingQuote) => {
+      line.response.state = 'unavailable';
+      line.response.issue = quote.message ?? 'The goods cannot be shipped to this address';
+    };
+    const articles = lines.filter(
+      (line) =>
+        line.item.kind === CartItemKind.ARTICLE && line.response.state !== 'unavailable' && line.response.currency,
+    );
+
+    if (articles.length > 0) {
+      const currency = articles[0]!.response.currency;
+      const goods = articles.map((line) => ({
+        taxCategory: line.taxCategory,
+        net: Math.max(0, line.response.dueNowNet ?? 0),
+      }));
+      const quote = await this.shippingQuotes.quote({
+        currency,
+        country,
+        weightKg: articles.reduce((sum, line) => sum + (line.weightKg ?? 0), 0),
+        goodsNet: goods.reduce((sum, line) => sum + line.net, 0),
+      });
+
+      if (quote.status === 'unavailable') {
+        articles.forEach((line) => block(line, quote));
+      } else {
+        add(currency, quote, splitShippingByTaxCategory(quote.net, goods, TaxCategory.STANDARD));
+      }
+    }
+
+    for (const line of lines) {
+      if (!line.plan || line.response.plan?.shipsGoods !== true || line.response.state === 'unavailable') {
+        continue;
+      }
+
+      const quote = this.subscriptionShipping
+        ? await this.subscriptionShipping.quoteForPlan(line.plan, line.response.currency, country)
+        : null;
+
+      if (!quote) {
+        continue;
+      }
+
+      if (quote.status === 'unavailable') {
+        block(line, quote);
+      } else {
+        add(line.response.currency, quote, quote.net > 0 ? [{ taxCategory: line.taxCategory, net: quote.net }] : []);
+      }
+    }
+
+    return [...drafts.values()];
+  }
+
+  /** Country of the cart's delivery address (else the customer's default address); null without one. */
+  private async destinationCountry(userId: string, cart: CartEntity | null): Promise<string | null> {
+    const address = cart?.deliveryAddressId
+      ? await this.deliveryAddresses!.findOwnedOrThrow(userId, cart.deliveryAddressId).catch(() => null)
+      : await this.deliveryAddresses!.findDefault(userId);
+
+    return address?.country ?? null;
+  }
+
   // ---- Totals ----
 
-  private async totals(userId: string, lines: DraftLine[]): Promise<CartTotalsDto[]> {
+  private async totals(userId: string, lines: DraftLine[], shipping: ShippingDraft[] = []): Promise<CartTotalsDto[]> {
     const priced = lines.filter((line) => line.response.dueNowNet !== null && line.response.currency);
 
     if (priced.length === 0) {
@@ -430,13 +543,23 @@ export class CartPricingService {
 
     return currencies.map((currency) => {
       const group = priced.filter((line) => line.response.currency === currency);
+      const charge = shipping.find((draft) => draft.currency === currency);
       const computed = this.taxCalculation.computeLines(
-        group.map((line) => ({
-          description: line.item.id,
-          quantity: 1,
-          unitPriceNet: roundMoney(Math.max(0, (line.response.dueNowNet ?? 0) - line.response.discountNet)),
-          taxCategory: line.taxCategory,
-        })),
+        [
+          ...group.map((line) => ({
+            description: line.item.id,
+            quantity: 1,
+            unitPriceNet: roundMoney(Math.max(0, (line.response.dueNowNet ?? 0) - line.response.discountNet)),
+            taxCategory: line.taxCategory,
+          })),
+          // Shipping shares follow the goods' tax categories (as on the invoices).
+          ...(charge?.shares ?? []).map((share) => ({
+            description: 'shipping',
+            quantity: 1,
+            unitPriceNet: share.net,
+            taxCategory: share.taxCategory,
+          })),
+        ],
         options,
       );
 
@@ -448,6 +571,8 @@ export class CartPricingService {
         currency,
         subtotalNet: roundMoney(group.reduce((sum, line) => sum + (line.response.dueNowNet ?? 0), 0)),
         discountNet: roundMoney(group.reduce((sum, line) => sum + line.response.discountNet, 0)),
+        shippingNet: charge?.net ?? 0,
+        shippingFree: charge !== undefined && charge.net === 0 && charge.free,
         taxBreakdown: computed.taxBreakdown.map((row) => ({ taxRate: row.taxRate, taxAmount: row.taxAmount })),
         taxTotal: computed.taxTotal,
         totalGross: computed.totalGross,
