@@ -1,4 +1,4 @@
-// The action center: the shared right-hand sidebar (`fpc-side-panel`: width, full height, overlay below xl). The
+// The action center: the shared right-hand sidebar (`fpc-side-panel`: width, full height, overlay). The
 // host only passes the consoles' rail width on (`--action-center-inset-start`) and leaves the layout to the panel.
 :host {
   display: contents;

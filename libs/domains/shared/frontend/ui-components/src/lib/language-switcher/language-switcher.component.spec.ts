@@ -69,11 +69,15 @@ describe('FpcLanguageSwitcherComponent', () => {
     expect(rows[1].getAttribute('aria-current')).toBe('true');
   });
 
-  it('default appearance keeps the upper-case code and the plain aria label', () => {
-    const { trigger } = render({ locales, locale: 'de', ariaLabel: 'Select language' });
+  it('default appearance: icon chip with the upper-case code as a corner pill, named with the current language', () => {
+    const { fixture, trigger } = render({ locales, locale: 'de', ariaLabel: 'Select language' });
+    const host = fixture.nativeElement as HTMLElement;
+    const code = trigger.querySelector('fpc-badge.fpc-language-switcher__code.fpc-top-bar__action-count');
 
     expect(trigger.querySelector('.bi-translate')).not.toBeNull();
-    expect(trigger.querySelector('.fpc-language-switcher__code')?.textContent?.trim()).toBe('DE');
-    expect(trigger.getAttribute('aria-label')).toBe('Select language');
+    expect(code?.textContent?.trim()).toBe('DE');
+    expect(code?.getAttribute('aria-hidden')).toBe('true');
+    expect(host.querySelector('.fpc-language-switcher__trigger.fpc-top-bar__action--chip')).not.toBeNull();
+    expect(trigger.getAttribute('aria-label')).toBe('Select language: Deutsch');
   });
 });

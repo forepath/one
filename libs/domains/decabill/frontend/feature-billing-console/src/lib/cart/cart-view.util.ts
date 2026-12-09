@@ -10,7 +10,11 @@ import type { FpcBadgeTone } from '@forepath/shared/frontend/ui-components';
 import { formatBillingMoney } from '../billing-format';
 import { getBillingIntervalLabel, getPromotionAdvantageText } from '../billing-status-labels';
 import { formatInventoryQuantity } from '../inventory/inventory-labels';
-import type { PricingTotalsLeadingRow, PricingTotalsSummary } from '../pricing-totals-summary/pricing-totals.util';
+import type {
+  PricingTotalsLeadingRow,
+  PricingTotalsSummary,
+  PricingTotalsTrailingGroup,
+} from '../pricing-totals-summary/pricing-totals.util';
 
 /** Shared view helpers of the cart sidebar and the checkout page. */
 
@@ -88,16 +92,18 @@ export function formatCartAmount(amount: number | null | undefined, currency: st
   return formatBillingMoney(amount ?? null, currency);
 }
 
-/** Recurring price of a plan line ("12.00 EUR / Monthly"); null for articles and one-time plans. */
-export function cartRecurringLabel(item: CartItem): string | null {
+/**
+ * Label of a plan line's recurring price, next to "Now (net)": "Monthly (net)", "Every 3 months (net)" ("Monatlich
+ * (netto)"); null for articles and one-time plans.
+ */
+export function cartRecurringDueLabel(item: CartItem): string | null {
   if (!item.plan || item.recurringNet === null || item.plan.billingIntervalType === 'once') {
     return null;
   }
 
-  return `${formatBillingMoney(item.recurringNet, item.currency)} / ${getBillingIntervalLabel(
-    item.plan.billingIntervalValue,
-    item.plan.billingIntervalType,
-  )}`;
+  const interval = getBillingIntervalLabel(item.plan.billingIntervalValue, item.plan.billingIntervalType);
+
+  return $localize`:@@featureCart-intervalNet:${interval}:interval: (net)`;
 }
 
 export function cartTotalsSummary(totals: CartTotals): PricingTotalsSummary {
@@ -107,6 +113,63 @@ export function cartTotalsSummary(totals: CartTotals): PricingTotalsSummary {
     taxRows: totals.taxBreakdown.map((row) => ({ taxRate: row.taxRate, taxAmount: row.taxAmount })),
     totalGross: totals.totalGross,
   };
+}
+
+/** Title of the card with what is due with the order (the recurring cards are titled by interval: "Monthly", ...). */
+export function cartTotalDueNowLabel(): string {
+  return $localize`:@@featureCart-totalNow:Now`;
+}
+
+/**
+ * Recurring plan prices of a currency after the order, per billing interval ("Monthly", "Every 3 months", in the order
+ * the intervals first appear): net, taxes per rate (the lines' rates) and gross. One-time plans and articles have none.
+ */
+export function cartRecurringGroups(items: CartItem[], currency: string): PricingTotalsTrailingGroup[] {
+  const groups = new Map<string, { title: string; net: number; taxByRate: Map<number, number> }>();
+
+  for (const item of items) {
+    if (
+      !item.plan ||
+      item.currency !== currency ||
+      item.recurringNet === null ||
+      item.recurringNet === undefined ||
+      item.plan.billingIntervalType === 'once'
+    ) {
+      continue;
+    }
+
+    const key = `${item.plan.billingIntervalValue}:${item.plan.billingIntervalType}`;
+    const group = groups.get(key) ?? {
+      title: getBillingIntervalLabel(item.plan.billingIntervalValue, item.plan.billingIntervalType),
+      net: 0,
+      taxByRate: new Map<number, number>(),
+    };
+    const rate = Number(item.taxRate) || 0;
+
+    group.net += item.recurringNet;
+    group.taxByRate.set(rate, (group.taxByRate.get(rate) ?? 0) + (item.recurringNet * rate) / 100);
+    groups.set(key, group);
+  }
+
+  return [...groups.values()].map((group) => {
+    const taxRows = [...group.taxByRate.entries()]
+      .map(([taxRate, taxAmount]) => ({ taxRate, taxAmount: roundCents(taxAmount) }))
+      .sort((a, b) => a.taxRate - b.taxRate);
+    const subtotalNet = roundCents(group.net);
+
+    return {
+      title: group.title,
+      summary: {
+        subtotalNet,
+        taxRows,
+        totalGross: roundCents(subtotalNet + taxRows.reduce((sum, row) => sum + row.taxAmount, 0)),
+      },
+    };
+  });
+}
+
+function roundCents(value: number): number {
+  return Math.round(value * 100) / 100;
 }
 
 /**

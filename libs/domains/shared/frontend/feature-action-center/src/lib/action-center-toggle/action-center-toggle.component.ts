@@ -6,7 +6,8 @@ import { FpcBadgeComponent, FpcButtonComponent, fpcPlural } from '@forepath/shar
 import { ACTION_CENTER_PANEL_ID } from '../action-center-panel/action-center-panel.component';
 
 /**
- * Top-bar toggle of the action center: a light bulb with the number of open to-dos as a badge.
+ * Top-bar toggle of the action center: a chip like the meta chips with a light bulb, the number of open to-dos on its
+ * corner.
  */
 @Component({
   selector: 'shared-action-center-toggle',
@@ -17,7 +18,7 @@ import { ACTION_CENTER_PANEL_ID } from '../action-center-panel/action-center-pan
     <fpc-button
       variant="link"
       size="sm"
-      class="fpc-top-bar__action action-center-toggle"
+      class="fpc-top-bar__action fpc-top-bar__action--chip action-center-toggle"
       [class.active]="open()"
       [title]="title()"
       [ariaLabel]="title()"
@@ -28,30 +29,18 @@ import { ACTION_CENTER_PANEL_ID } from '../action-center-panel/action-center-pan
     >
       <i class="bi" [class.bi-lightbulb]="!open()" [class.bi-lightbulb-fill]="open()" aria-hidden="true"></i>
       @if (count() > 0) {
-        <fpc-badge [pill]="true" size="sm" color="primary" data-testid="top-bar-action-center-count">{{
-          countText()
-        }}</fpc-badge>
+        <fpc-badge
+          class="fpc-top-bar__action-count"
+          [pill]="true"
+          size="sm"
+          color="primary"
+          data-testid="top-bar-action-center-count"
+          >{{ countText() }}</fpc-badge
+        >
       }
     </fpc-button>
   `,
-  styles: [
-    `
-      :host {
-        display: inline-flex;
-      }
-
-      /* No inline padding: next to another toggle it would add up, so the visible gaps come from the bar only. */
-      :host ::ng-deep .action-center-toggle .fpc-button__btn {
-        padding-inline: 0;
-      }
-
-      :host ::ng-deep .action-center-toggle .fpc-button__content {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.375rem;
-      }
-    `,
-  ],
+  styles: [':host { display: inline-flex; }'],
 })
 export class ActionCenterToggleComponent {
   private readonly facade = inject(ActionCenterFacade);

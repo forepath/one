@@ -90,6 +90,23 @@ fpc-data-table {
   margin-inline: calc(-1 * var(--fpc-flush-bleed, 0px));
 }
 
+// A nested table that comes first / last in an expanded row detail (directly or in one wrapper without block padding on
+// that side) also bleeds over the detail cell's top / bottom padding (`--fpc-data-table-detail-padding-y`, set by the
+// data table on the cell). Global: the detail content belongs to the consuming page's view.
+:is(
+  .fpc-data-table__detail > td > fpc-data-table,
+  .fpc-data-table__detail > td > :first-child > fpc-data-table
+):first-child {
+  margin-top: calc(-1 * var(--fpc-data-table-detail-padding-y));
+}
+
+:is(
+  .fpc-data-table__detail > td > fpc-data-table,
+  .fpc-data-table__detail > td > :last-child > fpc-data-table
+):last-child {
+  margin-bottom: calc(-1 * var(--fpc-data-table-detail-padding-y));
+}
+
 // A panel body holding a table becomes a flex column so the table can fill it (fill grids / scroll panels).
 .fpc-panel__body:has(> fpc-data-table:not(.fpc-data-table--nested)) {
   display: flex;

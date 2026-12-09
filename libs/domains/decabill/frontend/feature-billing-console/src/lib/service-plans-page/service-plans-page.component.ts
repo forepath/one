@@ -114,6 +114,7 @@ import {
   isDocumentTermsFormValid,
   type DocumentTermsFormModel,
 } from '../document-terms/document-terms.util';
+import { InventoryArticleImagesComponent } from '../inventory/inventory-article-images.component';
 import { InventoryArticleSelectComponent } from '../inventory/inventory-article-select.component';
 import { optionalNumberInput, optionalNumberInputValue, requiredNumberInput } from '../optional-number-input.util';
 import {
@@ -162,6 +163,7 @@ interface ServerTypeProviderGroup {
   standalone: true,
   imports: [
     CatalogCurrencyPricesComponent,
+    InventoryArticleImagesComponent,
     CurrencySelectComponent,
     FpcFormTextDirective,
     FpcMultiSelectComponent,

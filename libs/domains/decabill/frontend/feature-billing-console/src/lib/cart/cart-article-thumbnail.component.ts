@@ -8,12 +8,15 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { ShopService } from '@forepath/decabill/frontend/data-access-billing-console';
+import { ServicePlansService, ShopService } from '@forepath/decabill/frontend/data-access-billing-console';
 import { Subscription } from 'rxjs';
 
-import { loadShopArticleImageDataUrl } from '../shop/shop-article-image';
+import { loadServicePlanOwnImageDataUrl, loadShopArticleImageDataUrl } from '../shop/shop-article-image';
 
-/** Small square picture of an article cart line (first shop picture as a `data:` URL; a neutral icon without one). */
+/**
+ * Small square picture of a cart line or a chosen plan: an article picture (`articleId`) or a plan picture (`planId`),
+ * as a `data:` URL; a neutral icon without one (box for articles, server stack for plans).
+ */
 @Component({
   selector: 'framework-cart-article-thumbnail',
   standalone: true,
@@ -29,15 +32,26 @@ import { loadShopArticleImageDataUrl } from '../shop/shop-article-image';
       @if (url(); as src) {
         <img [src]="src" [alt]="alt()" />
       } @else {
-        <i class="bi bi-box-seam" aria-hidden="true"></i>
+        <i
+          class="bi"
+          [class.bi-box-seam]="kind() === 'article'"
+          [class.bi-hdd-stack]="kind() === 'plan'"
+          aria-hidden="true"
+        ></i>
       }
     </div>
   `,
 })
 export class CartArticleThumbnailComponent {
   private readonly shopService = inject(ShopService);
+  private readonly plansService = inject(ServicePlansService);
 
-  readonly articleId = input.required<string>();
+  /** Owner of an article picture (also for plan pictures taken from an included article). */
+  readonly articleId = input<string | null>(null);
+  /** Owner of a plan picture (used when `articleId` is not set). */
+  readonly planId = input<string | null>(null);
+  /** What the line is (decides the placeholder icon). */
+  readonly kind = input<'article' | 'plan'>('article');
   readonly imageId = input<string | null>(null);
   readonly alt = input('');
 
@@ -49,8 +63,9 @@ export class CartArticleThumbnailComponent {
   constructor() {
     effect(() => {
       const articleId = this.articleId();
+      const planId = this.planId();
       const imageId = this.imageId();
-      const key = `${articleId}:${imageId ?? '-'}`;
+      const key = `${articleId ?? '-'}:${planId ?? '-'}:${imageId ?? '-'}`;
 
       if (key === this.loadedKey) {
         return;
@@ -60,11 +75,15 @@ export class CartArticleThumbnailComponent {
       untracked(() => {
         this.release();
 
-        if (!imageId) {
+        if (!imageId || (!articleId && !planId)) {
           return;
         }
 
-        this.subscription = loadShopArticleImageDataUrl(this.shopService, articleId, imageId).subscribe({
+        const url$ = articleId
+          ? loadShopArticleImageDataUrl(this.shopService, articleId, imageId)
+          : loadServicePlanOwnImageDataUrl(this.plansService, planId as string, imageId);
+
+        this.subscription = url$.subscribe({
           next: (url) => this.url.set(url),
           error: () => this.url.set(null),
         });

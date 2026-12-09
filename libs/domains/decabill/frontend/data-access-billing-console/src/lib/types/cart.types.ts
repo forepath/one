@@ -110,6 +110,8 @@ export interface CartPlanLine {
   /** The plan ships articles (needs the delivery address). */
   shipsGoods: boolean;
   stockStatus: ShopStockStatus;
+  /** Cover picture of the plan (`articleId`: one of an included article), null without pictures. */
+  image?: { id: string; articleId?: string } | null;
 }
 
 export interface CartItem {

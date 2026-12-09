@@ -50,7 +50,9 @@ import {
   cartLineSubtitle,
   cartLineTitle,
   cartPromotionText,
-  cartRecurringLabel,
+  cartRecurringDueLabel,
+  cartRecurringGroups,
+  cartTotalDueNowLabel,
   cartTotalsLeadingRows,
   cartTotalsSummary,
   checkoutComponentTitle,
@@ -60,7 +62,11 @@ import {
 } from '../cart/cart-view.util';
 import { PlanOrderTermsComponent } from '../document-terms/plan-order-terms.component';
 import { PricingTotalsSummaryComponent } from '../pricing-totals-summary/pricing-totals-summary.component';
-import type { PricingTotalsLeadingRow, PricingTotalsSummary } from '../pricing-totals-summary/pricing-totals.util';
+import type {
+  PricingTotalsLeadingRow,
+  PricingTotalsSummary,
+  PricingTotalsTrailingGroup,
+} from '../pricing-totals-summary/pricing-totals.util';
 import { DeliveryAddressLinesComponent } from '../shop/delivery-address-lines.component';
 import { DeliveryAddressesModalComponent } from '../shop/delivery-addresses-modal.component';
 
@@ -156,22 +162,28 @@ export class CheckoutPageComponent implements OnInit, OnDestroy {
   /** Lines carrying a promotion code (the code can be removed per line). */
   readonly codedItems = computed(() => this.items().filter((item) => !!item.promotionCode));
   /** Plans of the cart with their terms (each plan once). */
-  readonly planTerms = computed(() => {
-    const seen = new Set<string>();
-    const result: ServicePlanResponse[] = [];
+  /** Plan of a plan line (its terms show in the line, collapsed until opened). */
+  private readonly plansById = computed(() => new Map(this.plans().map((plan) => [plan.id, plan])));
+  private readonly openTerms = signal<ReadonlySet<string>>(new Set());
 
-    for (const item of this.items()) {
-      const planId = item.plan?.planId;
-      const plan = planId ? this.plans().find((entry) => entry.id === planId) : undefined;
+  planFor(item: CartItem): ServicePlanResponse | null {
+    return item.plan ? (this.plansById().get(item.plan.planId) ?? null) : null;
+  }
 
-      if (plan && !seen.has(plan.id)) {
-        seen.add(plan.id);
-        result.push(plan);
-      }
-    }
+  termsOpen(itemId: string): boolean {
+    return this.openTerms().has(itemId);
+  }
 
-    return result;
-  });
+  toggleTerms(itemId: string): void {
+    this.openTerms.update((open) => {
+      const next = new Set(open);
+
+      if (next.has(itemId)) next.delete(itemId);
+      else next.add(itemId);
+
+      return next;
+    });
+  }
 
   readonly deliveryAddressId = signal('');
   readonly deliveryAddressesModalOpen = signal(false);
@@ -322,8 +334,9 @@ export class CheckoutPageComponent implements OnInit, OnDestroy {
     return cartLineBadges(item);
   }
 
-  recurring(item: CartItem): string | null {
-    return cartRecurringLabel(item);
+  /** "Monthly (net)", ... for plan lines with a recurring price (shown with `recurringNet`). */
+  recurringDueLabel(item: CartItem): string | null {
+    return cartRecurringDueLabel(item);
   }
 
   amount(value: number | null | undefined, currency: string): string {
@@ -336,6 +349,13 @@ export class CheckoutPageComponent implements OnInit, OnDestroy {
 
   leadingRows(totals: CartTotals): PricingTotalsLeadingRow[] {
     return cartTotalsLeadingRows(totals);
+  }
+
+  readonly totalDueNowLabel = cartTotalDueNowLabel();
+
+  /** Recurring plan prices after the order (per interval: net, taxes, gross), below the total due now. */
+  recurringGroups(totals: CartTotals): PricingTotalsTrailingGroup[] {
+    return cartRecurringGroups(this.items(), totals.currency);
   }
 
   // ---- Delivery address and note ----
@@ -454,6 +474,11 @@ export class CheckoutPageComponent implements OnInit, OnDestroy {
   }
 
   /** Where the placed component is listed (article orders open filtered to the order number). */
+  /** Title of a result's icon action: where it leads ("Show in Subscriptions"). */
+  componentLinkLabel(link: CheckoutResultLink): string {
+    return $localize`:@@featureCart-resultShowIn:Show in ${link.label}:page:`;
+  }
+
   componentLink(component: CheckoutComponentResult): CheckoutResultLink | null {
     if (component.status === 'failed') {
       return null;

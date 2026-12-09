@@ -23,6 +23,7 @@ import {
 import { OrderHandling, ShopStockStatus } from '../../shop/constants/shop.constants';
 import { CustomerDeliveryAddressesRepository } from '../../shop/repositories/customer-delivery-addresses.repository';
 import { InventoryReservationService } from '../../shop/services/inventory-reservation.service';
+import { ServicePlanImagesService } from '../../shop/services/service-plan-images.service';
 import { planGoodsBackorderable, planShipsGoods, ShopCatalogService } from '../../shop/services/shop-catalog.service';
 import { assertShopQuantity } from '../../shop/utils/shop-quantity.util';
 import {
@@ -107,6 +108,7 @@ export class CartPricingService {
     @Optional() private readonly shippingQuotes?: ShippingQuoteService,
     @Optional() private readonly subscriptionShipping?: SubscriptionShippingService,
     @Optional() private readonly deliveryAddresses?: CustomerDeliveryAddressesRepository,
+    @Optional() private readonly planImages?: ServicePlanImagesService,
   ) {}
 
   async build(userId: string, cart: CartEntity | null): Promise<CartResponseDto> {
@@ -323,6 +325,7 @@ export class CartPricingService {
 
     const oneTime = plan?.billingIntervalType === BillingIntervalType.ONCE;
     const chargedNow = oneTime || plan?.billInAdvance === true;
+    const cover = plan && this.planImages ? ((await this.planImages.refsFor([plan])).get(plan.id)?.[0] ?? null) : null;
 
     return {
       item,
@@ -347,6 +350,7 @@ export class CartPricingService {
           needsConfirmation: plan?.orderHandling === OrderHandling.CONFIRMATION,
           shipsGoods,
           stockStatus,
+          image: cover ? { id: cover.id, ...(cover.articleId ? { articleId: cover.articleId } : {}) } : null,
         },
         dueNowNet: periodNet === null ? null : chargedNow ? periodNet : 0,
         recurringNet: periodNet === null || oneTime ? null : periodNet,

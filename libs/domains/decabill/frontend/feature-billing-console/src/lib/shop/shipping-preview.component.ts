@@ -26,6 +26,8 @@ import { numberInputValue } from '../optional-number-input.util';
 @Component({
   selector: 'framework-shipping-preview',
   standalone: true,
+  // Without a message the element takes no room (no gap or margin in flex columns).
+  host: { '[class.d-none]': '!text()', '[class.d-block]': '!!text()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (text(); as message) {
@@ -57,8 +59,16 @@ export class ShippingPreviewComponent {
   readonly quantity = input<string | number | null>(null);
   readonly planId = input<string | null>(null);
 
+  /**
+   * The charge is a row of the surrounding totals (plan wizard): the component then only explains what blocks or is
+   * missing (no address, cannot be shipped).
+   */
+  readonly chargeInTotals = input(false);
+
   /** The goods cannot be shipped to the address (the order would be blocked). */
   readonly unavailableChange = output<boolean>();
+  /** The latest preview (null while loading or when it failed). */
+  readonly previewChange = output<ShippingPreview | null>();
 
   readonly preview = signal<ShippingPreview | null>(null);
   readonly blocked = computed(() => this.preview()?.status === 'unavailable');
@@ -81,6 +91,7 @@ export class ShippingPreviewComponent {
       .subscribe((preview) => this.preview.set(preview));
 
     effect(() => this.unavailableChange.emit(this.blocked()));
+    effect(() => this.previewChange.emit(this.preview()));
   }
 
   readonly text = computed((): string | null => {
@@ -102,6 +113,10 @@ export class ShippingPreviewComponent {
         : preview.reason === 'currency'
           ? $localize`:@@featureShippingPreview-noCurrency:Shipping to ${country}:country: cannot be priced in your currency right now.`
           : $localize`:@@featureShippingPreview-noCountry:We do not ship goods to ${country}:country:.`;
+    }
+
+    if (this.chargeInTotals() && this.mode() === 'quote') {
+      return null;
     }
 
     const money = (amount: number) => formatBillingMoney(amount, preview.currency);

@@ -34,6 +34,7 @@ import {
 import {
   FpcBadgeComponent,
   FpcButtonComponent,
+  fpcCopyText,
   FpcTopBarComponent,
   FpcLanguageSwitcherComponent,
   FpcLoadingOverlayComponent,
@@ -355,6 +356,46 @@ export class BillingConsoleContainerComponent implements OnInit {
 
   getRoleAriaLabel(role: string): string {
     return $localize`:@@featureContainer-ariaLabelRole:Role ${role}:role:`;
+  }
+
+  readonly copyCustomerNumberLabel = $localize`:@@featureContainer-copyCustomerNumber:Copy customer number`;
+  readonly customerNumberCopiedLabel = $localize`:@@featureContainer-customerNumberCopied:Customer number copied`;
+  /** The customer number was just copied: the chip shows a check mark for a moment. */
+  readonly customerNumberCopied = signal(false);
+  readonly customerNumberHovered = signal(false);
+  readonly customerNumberFocused = signal(false);
+  /** Hash at rest, the copy icon while hovered or focused, a check mark right after copying. */
+  readonly customerNumberIcon = computed(() =>
+    this.customerNumberCopied()
+      ? 'bi bi-check2'
+      : this.customerNumberHovered() || this.customerNumberFocused()
+        ? 'bi bi-copy'
+        : 'bi bi-hash',
+  );
+  private customerNumberCopiedTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly clearCustomerNumberCopiedTimer = inject(DestroyRef).onDestroy(() => {
+    if (this.customerNumberCopiedTimer) clearTimeout(this.customerNumberCopiedTimer);
+  });
+
+  /** Only keyboard focus shows the copy icon: a click also focuses the chip, which must not keep it after leaving. */
+  onCustomerNumberFocus(event: FocusEvent): void {
+    const target = event.target as HTMLElement | null;
+
+    this.customerNumberFocused.set(target?.matches?.(':focus-visible') ?? false);
+  }
+
+  copyCustomerNumber(customerNumber: string): void {
+    fpcCopyText(customerNumber);
+    this.customerNumberCopied.set(true);
+
+    if (this.customerNumberCopiedTimer) {
+      clearTimeout(this.customerNumberCopiedTimer);
+    }
+
+    this.customerNumberCopiedTimer = setTimeout(() => {
+      this.customerNumberCopiedTimer = null;
+      this.customerNumberCopied.set(false);
+    }, 1500);
   }
 
   getCustomerNumberAriaLabel(customerNumber: string): string {

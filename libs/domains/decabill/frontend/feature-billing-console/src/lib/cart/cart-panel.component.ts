@@ -21,7 +21,11 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 
 import { PricingTotalsSummaryComponent } from '../pricing-totals-summary/pricing-totals-summary.component';
-import type { PricingTotalsLeadingRow, PricingTotalsSummary } from '../pricing-totals-summary/pricing-totals.util';
+import type {
+  PricingTotalsLeadingRow,
+  PricingTotalsSummary,
+  PricingTotalsTrailingGroup,
+} from '../pricing-totals-summary/pricing-totals.util';
 
 import { CartArticleThumbnailComponent } from './cart-article-thumbnail.component';
 import { CartLineEditor } from './cart-line-editor';
@@ -31,7 +35,9 @@ import {
   cartLineTitle,
   cartPromotionText,
   cartPlanConfigFacts,
-  cartRecurringLabel,
+  cartRecurringDueLabel,
+  cartRecurringGroups,
+  cartTotalDueNowLabel,
   cartTotalsLeadingRows,
   cartTotalsSummary,
   formatCartAmount,
@@ -124,8 +130,9 @@ export class CartPanelComponent {
     return cartPlanConfigFacts(item, this.providers());
   }
 
-  protected recurring(item: CartItem): string | null {
-    return cartRecurringLabel(item);
+  /** "Monthly (net)", ... for plan lines with a recurring price (shown with `recurringNet`). */
+  protected recurringDueLabel(item: CartItem): string | null {
+    return cartRecurringDueLabel(item);
   }
 
   protected amount(value: number | null | undefined, currency: string): string {
@@ -138,6 +145,13 @@ export class CartPanelComponent {
 
   protected leadingRows(totals: CartTotals): PricingTotalsLeadingRow[] {
     return cartTotalsLeadingRows(totals);
+  }
+
+  protected readonly totalDueNowLabel = cartTotalDueNowLabel();
+
+  /** Recurring plan prices after the order (per interval: net, taxes, gross), below the total due now. */
+  protected recurringGroups(totals: CartTotals): PricingTotalsTrailingGroup[] {
+    return cartRecurringGroups(this.items(), totals.currency);
   }
 
   // ---- Lines ----
@@ -186,6 +200,12 @@ export class CartPanelComponent {
     // The checkout page shows everything the sidebar does: it closes on every screen size.
     void this.router.navigate(['/orders/checkout']);
     this.close();
+  }
+
+  /** Empty cart: closes the sidebar and opens the order type chooser (subscriptions or goods) on the orders page. */
+  protected placeOrder(): void {
+    this.close();
+    void this.router.navigate(['/orders/subscriptions'], { queryParams: { order: 'choose' } });
   }
 
   /** Removes every line (after the confirmation); the panel stays open and shows the empty state. */

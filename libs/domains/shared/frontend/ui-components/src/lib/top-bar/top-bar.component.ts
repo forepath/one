@@ -15,16 +15,19 @@ import { RouterLink } from '@angular/router';
  * running tasks, draft / state chips, primary Create, search trigger):
  * - actions: `fpc-button variant="link" size="sm" class="fpc-top-bar__action"` (light chrome in both
  *   themes; `active` for the current route; `fpc-top-bar__action--attention` = warning-tone state chip;
- *   a count is an `fpc-badge pill` inside the button). Never raw `.btn` / `btn-link`.
+ *   a count is an `fpc-badge pill` inside the button; `fpc-top-bar__action--chip` = panel toggle (cart, to-dos) as a
+ *   transparent outline chip with its count as an `fpc-badge pill .fpc-top-bar__action-count` on the top-right corner).
+ *   Never raw `.btn` / `btn-link`.
  * - primary actions (Create `+`): `fpc-button variant="primary" size="sm" iconOnly`.
  * - Logout: `fpc-button variant="primary" iconOnly [title]="…" [ariaLabel]="…"` (rightmost; the console's `sm` tier like
  *   every other button) with only `<i class="bi bi-power" aria-hidden="true"></i>`: a calm sign-out square at
  *   every width, the label lives in the tooltip / accessible name.
  *
- * Phones (< 576 px): meta chips collapse to their icon, the language switcher drops its glyph, every
+ * Phones (< 576 px): meta chips collapse to their icon, every
  * `.fpc-top-bar__label` becomes visually hidden (its button turns square, `.fpc-top-bar__phone-icon` shows)
  * and the gaps tighten, so the row fits at 360–390 px without clipping Logout.
- * - meta / context chips: `fpc-badge variant="info" color="secondary" size="sm" class="fpc-top-bar__chip"`.
+ * - meta / context chips: `fpc-badge variant="info" color="secondary" size="sm" class="fpc-top-bar__chip"` with an
+ *   icon and a `<span>` label: a square icon cell with the faint fill, a divider, the muted 0.75 rem label.
  * - global search trigger: `button.fpc-top-bar__search` (+ `.fpc-top-bar__search-text`, `kbd.fpc-top-bar__search-key`).
  * Gaps come from the actions container (1 rem ≥ md, .5 rem below); items carry no margins.
  */

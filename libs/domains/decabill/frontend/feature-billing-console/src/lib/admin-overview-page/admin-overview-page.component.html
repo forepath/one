@@ -168,20 +168,23 @@
             />
           }
         </fpc-panel>
-        @if (tenantRevenueChartOptions(); as chart) {
-          <fpc-panel [title]="tenantRevenueChartTitle">
-            <apx-chart
-              [series]="chart.series"
-              [chart]="chart.chart"
-              [labels]="chart.labels"
-              [colors]="chart.colors"
-              [dataLabels]="chart.dataLabels"
-              [legend]="chart.legend"
-              [tooltip]="chart.tooltip"
-              [responsive]="chart.responsive"
-            ></apx-chart>
-          </fpc-panel>
-        } @else {
+        <!-- Instance meta (same for every tenant): health of the dependencies, versions and the update check. -->
+        <fpc-panel [title]="systemTitle" data-testid="admin-overview-section-system">
+          <a fpcPanelActions class="small text-decoration-none" routerLink="/updates">{{ openLabel }}</a>
+          <fpc-key-value-list [items]="systemItems()">
+            <ng-template fpcKeyValue="health">
+              <fpc-badge [tone]="systemHealthBadge().tone" data-testid="admin-overview-system-health">{{
+                systemHealthBadge().label
+              }}</fpc-badge>
+            </ng-template>
+            <ng-template fpcKeyValue="updateState">
+              <fpc-badge [tone]="systemUpdateBadge().tone" data-testid="admin-overview-system-update">{{
+                systemUpdateBadge().label
+              }}</fpc-badge>
+            </ng-template>
+          </fpc-key-value-list>
+        </fpc-panel>
+        @if (!tenantRevenueChartOptions()) {
           <fpc-panel [title]="resultChartTitle">
             <div class="admin-overview__result d-flex flex-column justify-content-center h-100 gap-1">
               <span
@@ -204,6 +207,22 @@
               <a fpcPanelActions class="small text-decoration-none" [routerLink]="section.link">{{ openLabel }}</a>
             }
             <fpc-key-value-list [items]="section.items" />
+          </fpc-panel>
+        }
+
+        <!-- All tenants: revenue by tenant last, right above the tenants table. -->
+        @if (tenantRevenueChartOptions(); as chart) {
+          <fpc-panel [title]="tenantRevenueChartTitle">
+            <apx-chart
+              [series]="chart.series"
+              [chart]="chart.chart"
+              [labels]="chart.labels"
+              [colors]="chart.colors"
+              [dataLabels]="chart.dataLabels"
+              [legend]="chart.legend"
+              [tooltip]="chart.tooltip"
+              [responsive]="chart.responsive"
+            ></apx-chart>
           </fpc-panel>
         }
 

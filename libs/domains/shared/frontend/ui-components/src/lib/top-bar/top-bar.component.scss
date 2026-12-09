@@ -1,6 +1,7 @@
 :host {
-  // Outlined top-bar controls (chip, search, language switcher) carry a faint fill matching their edge, so they read as
+  // Outlined top-bar controls (chip, search) carry a faint fill matching their edge, so they read as
   // controls of the same size and weight as the filled buttons (user, 2026-10-29). Inherited by projected controls.
+  // The language switcher and the panel toggles (cart, to-dos) are outlines on a transparent background (2026-12-09).
   // The bar's ink (text, icons, control edges): white on the dark bar, the emphasis colour on the
   // light bar. Every control below is drawn from it, so both bars share one set of rules.
   --fpc-top-bar-ink-rgb: var(--bs-white-rgb);
@@ -128,25 +129,74 @@
   padding-inline-end: 0;
 }
 
-// Meta chips (e.g. customer number, cluster context): faint fill, muted ink label.
+// Meta chips (e.g. customer number, cluster context): a square icon cell with the faint fill, divided from the muted
+// ink label on the bar's background.
 // Exactly the sm control height of the other top-bar actions (shared tier; md from 768 px, `_controls.scss`), centred.
 :host ::ng-deep .fpc-top-bar__chip {
   display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
+  align-items: stretch;
+  // `!important`: the badge's own `info sm` gap (0.375 rem) is more specific and would widen the label's left side.
+  gap: 0 !important;
+  // The icon cell's fill stays inside the chip's rounded edge instead of running over its border at the corners.
+  overflow: hidden;
   box-sizing: border-box;
   height: var(--fpc-control-height-sm, 1.875rem);
-  padding-block: 0;
-  // `!important` like the chip colours: the badge's own `info sm` padding is more specific.
-  padding-inline: var(--fpc-top-bar-control-padding-x, 0.5rem) !important;
+  // The icon cell runs to the edges; only the label keeps the control padding (`!important` like the chip colours: the
+  // badge's own `info sm` padding is more specific).
+  padding: 0 !important;
+  // Smaller label than the badge's `sm` size (0.875 rem), in step with the icon chips and count pills beside it; the
+  // icon keeps the icon size of the neighbouring toggles.
+  font-size: 0.75rem !important;
   line-height: 1;
   color: rgba(var(--fpc-top-bar-ink-rgb), 0.5) !important;
-  background-color: var(--fpc-top-bar-control-bg) !important;
-  // The badge clips its fill to the padding box; like search / language the fill runs under the edge, so the chip gets
-  // the same visible border.
-  background-clip: border-box !important;
+  // Only the icon cell carries the faint fill (below); the label sits on the bar.
+  background-color: transparent !important;
   // Neutral ink edge: brand secondaries are tinted (Decabill's is green), so the edge follows the bar's ink.
   border-color: rgba(var(--fpc-top-bar-ink-rgb), 0.06) !important;
+}
+
+:host ::ng-deep .fpc-top-bar__chip > .bi {
+  // Square icon cell (1 : 1 with the chip's height), divided from the label by the chip's edge colour.
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  font-size: 0.875rem;
+  background-color: var(--fpc-top-bar-control-bg);
+  border-inline-end: var(--bs-border-width) solid rgba(var(--fpc-top-bar-ink-rgb), 0.06);
+}
+
+// Copyable chip (`.fpc-top-bar__chip--copy`, e.g. the customer number; the app copies on click / Enter / Space): a
+// primary edge and a primary-tinted icon cell while hovered or focused.
+:host ::ng-deep .fpc-top-bar__chip--copy {
+  cursor: pointer;
+  // No transitions: the icon glyph swaps instantly (hash, copy, check mark), so the colours switch with it.
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--bs-primary) !important;
+    outline: 0;
+
+    > .bi {
+      color: var(--bs-primary);
+      background-color: rgba(var(--bs-primary-rgb), 0.18);
+      border-inline-end-color: var(--bs-primary);
+    }
+  }
+}
+
+// The copy glyph is drawn larger than the hash: scaled down to the same visual size, the square cell stays as it is.
+:host ::ng-deep .fpc-top-bar__chip > .bi-copy::before {
+  display: inline-block;
+  transform: scale(0.8);
+}
+
+// The label sizes to its text.
+:host ::ng-deep .fpc-top-bar__chip > span:not(.visually-hidden) {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: var(--fpc-top-bar-control-padding-x, 0.5rem);
 }
 
 // Icon / link actions (e.g. security settings): drawn from the bar's ink, so `btn-link` never
@@ -172,6 +222,41 @@
 
 :host ::ng-deep .fpc-top-bar__action.active .fpc-button__btn {
   color: rgb(var(--fpc-top-bar-ink-rgb));
+}
+
+// Panel toggles (cart, to-dos; in every console that shows them) drawn like the meta chips: same height and ink edge,
+// the icon centred, on a transparent background like the language switcher (hover brightens the edge). A count sits on
+// the chip's top-right corner (`.fpc-top-bar__action-count` on an `fpc-badge pill`), in smaller text.
+:host ::ng-deep .fpc-top-bar__action--chip .fpc-button__btn {
+  position: relative;
+  box-sizing: border-box;
+  height: var(--fpc-control-height-sm, 1.875rem);
+  min-width: var(--fpc-control-height-sm, 1.875rem);
+  padding-block: 0;
+  padding-inline: var(--fpc-top-bar-control-padding-x, 0.5rem);
+  line-height: 1;
+  background-color: transparent;
+  border: var(--bs-border-width) solid rgba(var(--fpc-top-bar-ink-rgb), 0.06);
+  border-radius: var(--bs-border-radius-sm, var(--bs-border-radius));
+
+  &:hover,
+  &:focus-visible {
+    border-color: rgba(var(--fpc-top-bar-ink-rgb), 0.15);
+  }
+}
+
+:host ::ng-deep .fpc-top-bar__action--chip .fpc-top-bar__action-count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: translate(45%, -45%);
+  min-width: 1rem;
+  height: 1rem;
+  padding: 0 0.25rem !important;
+  font-size: 0.625rem !important;
+  font-weight: 600;
+  line-height: 1 !important;
+  pointer-events: none;
 }
 
 // Theme toggle (`fpc-theme-switcher variant="button"`): the same moon / sun icon button as the
@@ -265,7 +350,6 @@
 // The bar carries brand, context chip, search, Create, state chips, security, language, theme and Logout. Below sm the
 // labels give way to their icons so Logout is never clipped:
 // - meta chips (`.fpc-top-bar__chip`) show only their icon (the label stays the chip's `title` / accessible name);
-// - the language switcher drops its translate glyph (the locale code says it);
 // - `.fpc-top-bar__label` inside an action (e.g. Logout: `<i class="bi bi-box-arrow-right fpc-top-bar__phone-icon">`
 //   + `<span class="fpc-top-bar__label">Logout</span>`) becomes visually hidden, `.fpc-top-bar__phone-icon` shows,
 //   and the button turns square;
@@ -285,18 +369,20 @@
   }
 
   :host ::ng-deep .fpc-top-bar__chip {
+    // Only the icon cell remains: no divider next to it.
+    > .bi {
+      border-inline-end: 0;
+    }
+
     > span:not(.visually-hidden) {
       position: absolute;
+      padding: 0;
       width: 1px;
       height: 1px;
       overflow: hidden;
       clip: rect(0, 0, 0, 0);
       white-space: nowrap;
     }
-  }
-
-  :host ::ng-deep .fpc-language-switcher__trigger .fpc-button__btn > .fpc-button__content > i.bi {
-    display: none;
   }
 
   .fpc-top-bar__actions ::ng-deep .fpc-top-bar__phone-icon {

@@ -88,10 +88,6 @@
           [rowMenu]="contentMenu(row)"
           (rowAction)="onContentAction(row, $event.row, $event.item.id)"
           data-testid="admin-shipment-contents"
-          style="
-            --fpc-flush-bleed: var(--fpc-edge-inset, 1rem);
-            margin-top: calc(-1 * var(--fpc-table-cell-padding-y, 0.5rem));
-          "
         >
           <ng-template fpcTableCell="kind" let-item
             ><fpc-badge

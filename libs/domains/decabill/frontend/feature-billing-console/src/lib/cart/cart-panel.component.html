@@ -38,7 +38,16 @@
     @if (!cart()) {
       <fpc-empty-state icon="cart3" [title]="loadingLabel" size="sm" [loading]="loading()" />
     } @else if (items().length === 0) {
-      <fpc-empty-state icon="cart3" [title]="emptyTitle" [message]="emptyMessage" size="sm" />
+      <fpc-empty-state icon="cart3" [title]="emptyTitle" [message]="emptyMessage" size="sm">
+        <fpc-button
+          fpcEmptyStateActions
+          variant="primary"
+          (clicked)="placeOrder()"
+          data-testid="cart-place-order"
+          i18n="@@featureCart-emptyPlaceOrder"
+          >Place order</fpc-button
+        >
+      </fpc-empty-state>
     } @else {
       <ul class="cart-panel__lines" data-testid="cart-lines">
         @for (item of items(); track item.id) {
@@ -50,8 +59,14 @@
                   [imageId]="article.imageId"
                   [alt]="article.name"
                 />
-              } @else {
-                <span class="cart-panel__plan-icon" aria-hidden="true"><i class="bi bi-hdd-stack"></i></span>
+              } @else if (item.plan; as plan) {
+                <framework-cart-article-thumbnail
+                  kind="plan"
+                  [articleId]="plan.image?.articleId ?? null"
+                  [planId]="plan.image?.articleId ? null : plan.planId"
+                  [imageId]="plan.image?.id ?? null"
+                  [alt]="plan.planName"
+                />
               }
               <div class="cart-panel__line-text">
                 <div class="cart-panel__line-title">{{ title(item) }}</div>
@@ -148,7 +163,7 @@
 
               <dl class="cart-panel__prices small mb-0">
                 <div>
-                  <dt i18n="@@featureCart-dueNow">Due now (net)</dt>
+                  <dt i18n="@@featureCart-nowNet">Now (net)</dt>
                   <dd>{{ amount(item.dueNowNet, item.currency) }}</dd>
                 </div>
                 @if (item.discountNet > 0) {
@@ -162,10 +177,10 @@
                     <dd>{{ amount(-item.discountNet, item.currency) }}</dd>
                   </div>
                 }
-                @if (recurring(item); as recurringPrice) {
+                @if (recurringDueLabel(item); as dueLabel) {
                   <div>
-                    <dt i18n="@@featureCart-then">Then (net)</dt>
-                    <dd>{{ recurringPrice }}</dd>
+                    <dt>{{ dueLabel }}</dt>
+                    <dd>{{ amount(item.recurringNet, item.currency) }}</dd>
                   </div>
                 }
               </dl>
@@ -186,6 +201,9 @@
           [summary]="summary(total)"
           [leadingRows]="leadingRows(total)"
           [currency]="total.currency"
+          layout="cards"
+          [totalLabel]="totalDueNowLabel"
+          [trailingGroups]="recurringGroups(total)"
         />
         @if (total.taxNote) {
           <p class="small text-body-secondary mb-0">{{ total.taxNote }}</p>

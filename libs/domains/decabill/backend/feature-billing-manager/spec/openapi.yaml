@@ -1534,6 +1534,239 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/PlanAddonOption'
+  /service-plans/{planId}/images:
+    get:
+      summary: 'List plan pictures (admins, managers)'
+      operationId: listServicePlanImages
+      security:
+        - bearerAuth: [catalog:admin]
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: 'Pictures (position order; the first is the cover)'
+          content:
+            application/json:
+              schema:
+                {
+                  type: array,
+                  items: { $ref: '#/components/schemas/ServicePlanImage' },
+                }
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      summary: 'Upload plan picture (admins, managers)'
+      operationId: uploadServicePlanImage
+      security:
+        - bearerAuth: [catalog:admin]
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  {
+                    type: string,
+                    format: binary,
+                    description: 'JPEG, PNG or WebP, at most 5 MB (detected from the content)',
+                  }
+                altText: { type: string, maxLength: 255 }
+      responses:
+        '201':
+          description: 'Uploaded'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServicePlanImage'
+        '400':
+          description: 'No file or more than 12 pictures'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: 'Picture too large'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '415':
+          description: 'Unsupported picture type'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /service-plans/{planId}/images/{imageId}:
+    patch:
+      summary: 'Update plan picture: alternative text, position (admins, managers)'
+      operationId: updateServicePlanImage
+      security:
+        - bearerAuth: [catalog:admin]
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: imageId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                altText: { type: string, maxLength: 255, nullable: true }
+                position: { type: integer, minimum: 0 }
+      responses:
+        '200':
+          description: 'All pictures of the plan in their new order'
+          content:
+            application/json:
+              schema:
+                {
+                  type: array,
+                  items: { $ref: '#/components/schemas/ServicePlanImage' },
+                }
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: 'Delete plan picture (admins, managers)'
+      operationId: deleteServicePlanImage
+      security:
+        - bearerAuth: [catalog:admin]
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: imageId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: 'Removed from the plan (the signed file stays archived)'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /service-plans/{planId}/images/{imageId}/content:
+    get:
+      summary: 'Get plan picture content (customers: active plans only)'
+      operationId: getServicePlanImageContent
+      security:
+        - bearerAuth: [catalog:read]
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: imageId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: 'Picture (attachment, detected type, nosniff)'
+          content:
+            image/*:
+              schema: { type: string, format: binary }
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /availability/check:
     post:
       summary: Check availability
@@ -21129,6 +21362,10 @@ components:
             type: boolean,
             description: The plan ships goods; ordering needs a default delivery address,
           }
+        images:
+          type: array
+          description: "Catalog pictures (first = cover): the plan's own, else those of its first included article with pictures (articleId set: read through GET /shop/articles/{articleId}/images/{id})"
+          items: { $ref: '#/components/schemas/ServicePlanImageRef' }
         id: { type: string, format: uuid }
         serviceTypeId:
           type: string
@@ -27545,6 +27782,29 @@ components:
             imageCount: { type: integer }
             createdAt: { type: string, format: date-time }
             updatedAt: { type: string, format: date-time }
+    ServicePlanImageRef:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        altText: { type: string, nullable: true }
+        contentType: { type: string, enum: [image/png, image/jpeg, image/webp] }
+        articleId:
+          {
+            type: string,
+            format: uuid,
+            description: 'Set when the picture is one of an included article',
+          }
+    ServicePlanImage:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        planId: { type: string, format: uuid }
+        fileName: { type: string }
+        contentType: { type: string, enum: [image/png, image/jpeg, image/webp] }
+        byteSize: { type: integer }
+        altText: { type: string, nullable: true }
+        position: { type: integer, description: 0 = cover picture }
+        createdAt: { type: string, format: date-time }
     InventoryArticleImage:
       type: object
       properties:
@@ -32309,6 +32569,13 @@ components:
             shipsGoods: { type: boolean }
             stockStatus:
               { type: string, enum: [in_stock, backorder, out_of_stock] }
+            image:
+              type: object
+              nullable: true
+              description: 'Cover picture of the plan: GET /service-plans/{planId}/images/{id}/content; with articleId one of an included article (GET /shop/articles/{articleId}/images/{id})'
+              properties:
+                id: { type: string, format: uuid }
+                articleId: { type: string, format: uuid }
         dueNowNet:
           {
             type: number,

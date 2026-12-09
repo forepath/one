@@ -199,6 +199,11 @@ export interface CartPlanLineDto {
   /** The plan ships articles (needs the delivery address). */
   shipsGoods: boolean;
   stockStatus: ShopStockStatus;
+  /**
+   * Cover picture of the plan (`GET /service-plans/{planId}/images/{id}/content`; with `articleId` one of an included
+   * article: `GET /shop/articles/{articleId}/images/{id}`), null without pictures.
+   */
+  image?: { id: string; articleId?: string } | null;
 }
 
 export interface CartPromotionAdvantageDto {

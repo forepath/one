@@ -602,6 +602,27 @@ export interface ServicePlanOrderingHighlight {
   text: string;
 }
 
+/** Picture of a plan in the plan responses (catalog cards). */
+export interface ServicePlanImageRef {
+  id: string;
+  altText: string | null;
+  contentType: string;
+  /** Set when the picture is one of an included article (plan without own pictures). */
+  articleId?: string;
+}
+
+/** Catalog picture of a plan (admin management). */
+export interface ServicePlanImage {
+  id: string;
+  planId: string;
+  fileName: string;
+  contentType: string;
+  byteSize: number;
+  altText: string | null;
+  position: number;
+  createdAt: string;
+}
+
 export interface ServicePlanResponse extends DocumentTerms {
   id: string;
   serviceTypeId: string | null;
@@ -654,6 +675,11 @@ export interface ServicePlanResponse extends DocumentTerms {
   orderHandling?: OrderHandling;
   /** The plan ships goods: ordering needs a default delivery address. */
   requiresDeliveryAddress?: boolean;
+  /**
+   * Catalog pictures (first = cover): the plan's own, else those of its first included article with pictures
+   * (`articleId` set: read through the shop article pictures).
+   */
+  images?: ServicePlanImageRef[];
   /** Terms applied to this plan's invoices (plan override, else global default). */
   effectiveDocumentTerms?: EffectiveDocumentTerms;
   withdrawalPolicy: WithdrawalPolicy;

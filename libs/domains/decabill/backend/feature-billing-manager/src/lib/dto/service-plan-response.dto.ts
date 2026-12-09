@@ -1,6 +1,7 @@
 import { TaxCategory } from '../constants/tax-category.constants';
 import { BillingIntervalType, ServicePlanOrderingHighlight } from '../entities/service-plan.entity';
 import type { OrderHandling, ServicePlanArticleMode } from '../shop/constants/shop.constants';
+import type { ServicePlanImageRefDto } from '../shop/services/service-plan-images.service';
 
 import type { CatalogCurrencyPriceDto, CatalogPriceDto } from './catalog-price.dto';
 import type { CustomerPricedAttachedMeterDto } from './customer-pricing.dto';
@@ -64,6 +65,11 @@ export class ServicePlanResponseDto extends DocumentTermsResponseDto {
   orderHandling!: OrderHandling;
   /** The plan ships goods: ordering needs a default delivery address. */
   requiresDeliveryAddress!: boolean;
+  /**
+   * Catalog pictures (first = cover): the plan's own, else those of its first included article with pictures
+   * (`articleId` set; read through the shop article pictures).
+   */
+  images?: ServicePlanImageRefDto[];
   /** Currency the plan is priced in by the admin (EUR prices derived from it on save). */
   baseCurrency!: string;
   /** Admins only: base price / fixed margin as entered in `baseCurrency` (null for EUR plans). */

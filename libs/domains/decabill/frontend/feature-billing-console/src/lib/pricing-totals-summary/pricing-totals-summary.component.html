@@ -1,89 +1,186 @@
-<div
-  class="p-3 rounded border"
-  [class.bg-body-tertiary]="!isPrimary"
-  [class.bg-primary]="isPrimary"
-  [class.text-white]="isPrimary"
-  [class.border-primary]="isPrimary"
->
-  @if (loading) {
-    <div class="small d-flex align-items-center gap-2" [class.text-body-secondary]="!isPrimary">
-      <fpc-spinner size="sm" />
-      <span i18n="@@featureSubscriptions-loadingPrice">Loading price...</span>
-    </div>
-  } @else if (summary; as totals) {
-    <dl class="mb-0 small">
-      @for (row of leadingRows; track $index) {
-        <div
-          class="d-flex justify-content-between gap-3"
-          [class.border-bottom]="row.borderBottom === true"
-          [class.border-white]="isPrimary && row.borderBottom === true"
-          [class.border-opacity-25]="isPrimary && row.borderBottom === true"
-          [class.pb-2]="row.borderBottom === true"
-          [class.mb-2]="row.borderBottom === true"
-        >
-          <dt
-            [class.text-body-secondary]="!isPrimary"
-            [class.fw-semibold]="row.strong === true"
-            [class.fw-normal]="row.strong !== true"
-          >
-            @if (row.invalid === true) {
-              <i
-                class="bi bi-exclamation-circle me-1"
-                [class.text-danger]="!isPrimary"
-                [class.text-warning]="isPrimary"
-                aria-hidden="true"
-                [attr.title]="row.invalidLabel || null"
-              ></i>
-              @if (row.invalidLabel) {
-                <span class="visually-hidden">{{ row.invalidLabel }}</span>
-              }
-            }
-            {{ row.label }}
-          </dt>
-          <dd
-            class="text-nowrap"
-            [class.mb-0]="row.borderBottom === true"
-            [class.mb-2]="row.borderBottom !== true"
-            [class.fw-semibold]="row.strong === true"
-            [class.fw-normal]="row.strong !== true"
-            [class.text-decoration-line-through]="row.invalid === true"
-            [class.text-body-secondary]="!isPrimary && row.invalid === true"
-            [class.opacity-75]="isPrimary && row.invalid === true"
-          >
-            {{ row.text ?? (row.unavailable === true ? priceUnavailableLabel : formatAmount(row.amount)) }}
-          </dd>
-        </div>
-      }
-      <div class="d-flex justify-content-between gap-3">
-        <dt class="fw-semibold" [class.text-body-secondary]="!isPrimary" i18n="@@featureInvoices-subtotalNet">
-          Subtotal (net)
-        </dt>
-        <dd class="mb-2 text-nowrap fw-semibold">{{ formatAmount(totals.subtotalNet) }}</dd>
+@if (layout === 'cards') {
+  <!-- Card layout (cart, checkout): no surrounding box; "due now" and every trailing group (e.g. recurring prices per
+    interval) are mini cards with a tinted header, net, taxes and the total below a line. -->
+  <div class="pricing-totals__cards d-flex flex-column gap-2 small" data-testid="pricing-totals-cards">
+    @if (loading) {
+      <div class="d-flex align-items-center gap-2 text-body-secondary">
+        <fpc-spinner size="sm" />
+        <span i18n="@@featureSubscriptions-loadingPrice">Loading price...</span>
       </div>
-      @for (tax of totals.taxRows; track tax.taxRate) {
-        <div class="d-flex justify-content-between gap-3">
-          <dt class="fw-semibold" [class.text-body-secondary]="!isPrimary">
-            <span i18n="@@featureInvoices-taxTotal">Tax total</span>
-            <span> ({{ tax.taxRate | number: '1.0-1' }}%)</span>
-          </dt>
-          <dd class="mb-2 text-nowrap fw-semibold">{{ formatAmount(tax.taxAmount) }}</dd>
-        </div>
+    } @else if (summary; as totals) {
+      <ng-container
+        [ngTemplateOutlet]="totalsCard"
+        [ngTemplateOutletContext]="{ title: totalLabel, rows: leadingRows, totals: totals }"
+      />
+      @if (unavailableHint) {
+        <p class="mb-0 text-danger" data-testid="pricing-unavailable-hint">
+          <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ unavailableHint }}
+        </p>
       }
-      <div
-        class="d-flex justify-content-between gap-3 border-top pt-2"
-        [class.border-white]="isPrimary"
-        [class.border-opacity-25]="isPrimary"
-      >
-        <dt class="fw-semibold" [class.text-body-secondary]="!isPrimary" i18n="@@featureInvoices-totalGross">Total</dt>
-        <dd class="mb-0 text-nowrap fw-semibold">{{ formatAmount(totals.totalGross) }}</dd>
-      </div>
-    </dl>
-    @if (unavailableHint) {
-      <p class="small mb-0 mt-2" [class.text-danger]="!isPrimary" data-testid="pricing-unavailable-hint">
-        <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ unavailableHint }}
-      </p>
+      @if (trailingGroups.length > 0) {
+        @for (group of trailingGroups; track group.title) {
+          <ng-container
+            [ngTemplateOutlet]="totalsCard"
+            [ngTemplateOutletContext]="{ title: group.title, rows: [], totals: group.summary }"
+          />
+        }
+      }
+    } @else {
+      <p class="mb-0 text-body-secondary">-</p>
     }
-  } @else {
-    <p class="small mb-0" [class.text-body-secondary]="!isPrimary">-</p>
-  }
-</div>
+  </div>
+
+  <ng-template #totalsCard let-title="title" let-rows="rows" let-totals="totals">
+    <div class="rounded border overflow-hidden bg-body" data-testid="pricing-totals-card">
+      @if (title) {
+        <div class="pricing-totals__group-header border-bottom" [class]="cardTitleClass">{{ title }}</div>
+      }
+      <dl class="pricing-totals__card-body mb-0">
+        @for (row of rows; track $index) {
+          <div
+            class="d-flex justify-content-between gap-3"
+            [class.border-bottom]="row.borderBottom === true"
+            [class.pb-1]="row.borderBottom === true"
+            [class.mb-1]="row.borderBottom === true"
+          >
+            <dt class="fw-normal text-body-secondary">
+              @if (row.invalid === true) {
+                <i
+                  class="bi bi-exclamation-circle me-1 text-danger"
+                  aria-hidden="true"
+                  [attr.title]="row.invalidLabel || null"
+                ></i>
+              }
+              {{ row.label }}
+            </dt>
+            <dd
+              class="text-nowrap"
+              [class.mb-0]="row.borderBottom === true"
+              [class.mb-1]="row.borderBottom !== true"
+              [class.text-decoration-line-through]="row.invalid === true"
+            >
+              {{ row.text ?? (row.unavailable === true ? priceUnavailableLabel : formatAmount(row.amount)) }}
+            </dd>
+          </div>
+        }
+        <div class="d-flex justify-content-between gap-3">
+          <dt class="fw-normal text-body-secondary">
+            <span i18n="@@featureInvoices-subtotalNet">Subtotal (net)</span>
+          </dt>
+          <dd class="mb-1 text-nowrap">{{ formatAmount(totals.subtotalNet) }}</dd>
+        </div>
+        @for (tax of totals.taxRows; track tax.taxRate) {
+          <div class="d-flex justify-content-between gap-3">
+            <dt class="fw-normal text-body-secondary">
+              <span i18n="@@featureInvoices-taxTotal">Tax total</span>
+              <span> ({{ tax.taxRate | number: '1.0-1' }}%)</span>
+            </dt>
+            <dd class="mb-1 text-nowrap">{{ formatAmount(tax.taxAmount) }}</dd>
+          </div>
+        }
+        <div class="d-flex justify-content-between gap-3 border-top pt-1">
+          <dt class="fw-normal text-body-secondary">
+            <span i18n="@@featureInvoices-totalGross">Total</span>
+          </dt>
+          <dd class="mb-0 text-nowrap">{{ formatAmount(totals.totalGross) }}</dd>
+        </div>
+      </dl>
+    </div>
+  </ng-template>
+} @else {
+  <div
+    class="p-3 rounded border"
+    [class.bg-body-tertiary]="!isPrimary"
+    [class.bg-primary]="isPrimary"
+    [class.text-white]="isPrimary"
+    [class.border-primary]="isPrimary"
+  >
+    @if (loading) {
+      <div class="small d-flex align-items-center gap-2" [class.text-body-secondary]="!isPrimary">
+        <fpc-spinner size="sm" />
+        <span i18n="@@featureSubscriptions-loadingPrice">Loading price...</span>
+      </div>
+    } @else if (summary; as totals) {
+      <dl class="mb-0 small">
+        @for (row of leadingRows; track $index) {
+          <div
+            class="d-flex justify-content-between gap-3"
+            [class.border-bottom]="row.borderBottom === true"
+            [class.border-white]="isPrimary && row.borderBottom === true"
+            [class.border-opacity-25]="isPrimary && row.borderBottom === true"
+            [class.pb-2]="row.borderBottom === true"
+            [class.mb-2]="row.borderBottom === true"
+          >
+            <dt
+              [class.text-body-secondary]="!isPrimary"
+              [class.fw-semibold]="row.strong === true"
+              [class.fw-normal]="row.strong !== true"
+            >
+              @if (row.invalid === true) {
+                <i
+                  class="bi bi-exclamation-circle me-1"
+                  [class.text-danger]="!isPrimary"
+                  [class.text-warning]="isPrimary"
+                  aria-hidden="true"
+                  [attr.title]="row.invalidLabel || null"
+                ></i>
+                @if (row.invalidLabel) {
+                  <span class="visually-hidden">{{ row.invalidLabel }}</span>
+                }
+              }
+              {{ row.label }}
+            </dt>
+            <dd
+              class="text-nowrap"
+              [class.mb-0]="row.borderBottom === true"
+              [class.mb-2]="row.borderBottom !== true"
+              [class.fw-semibold]="row.strong === true"
+              [class.fw-normal]="row.strong !== true"
+              [class.text-decoration-line-through]="row.invalid === true"
+              [class.text-body-secondary]="!isPrimary && row.invalid === true"
+              [class.opacity-75]="isPrimary && row.invalid === true"
+            >
+              {{ row.text ?? (row.unavailable === true ? priceUnavailableLabel : formatAmount(row.amount)) }}
+            </dd>
+          </div>
+        }
+        <div class="d-flex justify-content-between gap-3">
+          <dt class="fw-semibold" [class.text-body-secondary]="!isPrimary" i18n="@@featureInvoices-subtotalNet">
+            Subtotal (net)
+          </dt>
+          <dd class="mb-2 text-nowrap fw-semibold">{{ formatAmount(totals.subtotalNet) }}</dd>
+        </div>
+        @for (tax of totals.taxRows; track tax.taxRate) {
+          <div class="d-flex justify-content-between gap-3">
+            <dt class="fw-semibold" [class.text-body-secondary]="!isPrimary">
+              <span i18n="@@featureInvoices-taxTotal">Tax total</span>
+              <span> ({{ tax.taxRate | number: '1.0-1' }}%)</span>
+            </dt>
+            <dd class="mb-2 text-nowrap fw-semibold">{{ formatAmount(tax.taxAmount) }}</dd>
+          </div>
+        }
+        <div
+          class="d-flex justify-content-between gap-3 border-top pt-2"
+          [class.border-white]="isPrimary"
+          [class.border-opacity-25]="isPrimary"
+        >
+          @if (totalLabel) {
+            <dt class="fw-semibold" [class.text-body-secondary]="!isPrimary">{{ totalLabel }}</dt>
+          } @else {
+            <dt class="fw-semibold" [class.text-body-secondary]="!isPrimary" i18n="@@featureInvoices-totalGross">
+              Total
+            </dt>
+          }
+          <dd class="mb-0 text-nowrap fw-semibold">{{ formatAmount(totals.totalGross) }}</dd>
+        </div>
+      </dl>
+      @if (unavailableHint) {
+        <p class="small mb-0 mt-2" [class.text-danger]="!isPrimary" data-testid="pricing-unavailable-hint">
+          <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ unavailableHint }}
+        </p>
+      }
+    } @else {
+      <p class="small mb-0" [class.text-body-secondary]="!isPrimary">-</p>
+    }
+  </div>
+}

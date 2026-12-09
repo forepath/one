@@ -9,19 +9,20 @@ Both are handled on one **Orders** page (`/orders`) with the tabs **Subscription
 
 ## Concepts
 
-| Concept                  | Where                                                   | Notes                                                                                                                                            |
-| ------------------------ | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| One-time interval        | `billing_service_plans.billing_interval_type = 'once'`  | Charged once in advance at activation, never billed again; runs until cancelled                                                                  |
-| Order handling           | `order_handling` on plans and articles                  | `instant` (default) or `confirmation` (an administrator confirms or declines each order)                                                         |
-| Plan article mode        | `billing_service_plans.inventory_articles[].mode`       | `per_period` (default, every period invoice), `once` (one withdrawal at activation), `lending` (one lending at activation)                       |
-| Request kind             | `billing_inventory_withdrawal_requests.kind`            | `withdrawal` or `lending`; accepting a lending request opens an inventory lending for the customer                                               |
-| Reservation              | computed                                                | Pending requests and lines of orders that wait for confirmation reserve stock                                                                    |
-| Minimum stock            | `billing_inventory_articles.minimum_stock`              | Stop-selling level: `available = on hand − reserved`; a product is orderable while `available − requested ≥ minimum stock`                       |
-| Backorders for articles  | `billing_inventory_articles.allow_backorders`           | Short articles that allow backorders turn the order into a backorder instead of rejecting it                                                     |
-| Shop article             | `billing_inventory_articles.shop_*`                     | `shop_enabled` switch, title, description, highlights, specifications, maximum quantity per order, pictures (`billing_inventory_article_images`) |
-| Delivery address         | `billing_customer_delivery_addresses`                   | Saved addresses per customer, one is the default. A complete default delivery address is required to order articles and plans that ship articles |
-| Article order            | `billing_article_orders`, `billing_article_order_lines` | Numbered `ORD-{year}-{nnnnn}`; delivery address snapshot; invoice on confirmation; one withdrawal request per line                               |
-| Article order backorders | `billing_article_orders.status = 'backordered'`         | Placed again oldest first by the `article-order-backorder` job once in stock; listed next to plan backorders                                     |
+| Concept                  | Where                                                   | Notes                                                                                                                                                           |
+| ------------------------ | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One-time interval        | `billing_service_plans.billing_interval_type = 'once'`  | Charged once in advance at activation, never billed again; runs until cancelled                                                                                 |
+| Order handling           | `order_handling` on plans and articles                  | `instant` (default) or `confirmation` (an administrator confirms or declines each order)                                                                        |
+| Plan article mode        | `billing_service_plans.inventory_articles[].mode`       | `per_period` (default, every period invoice), `once` (one withdrawal at activation), `lending` (one lending at activation)                                      |
+| Request kind             | `billing_inventory_withdrawal_requests.kind`            | `withdrawal` or `lending`; accepting a lending request opens an inventory lending for the customer                                                              |
+| Reservation              | computed                                                | Pending requests and lines of orders that wait for confirmation reserve stock                                                                                   |
+| Minimum stock            | `billing_inventory_articles.minimum_stock`              | Stop-selling level: `available = on hand − reserved`; a product is orderable while `available − requested ≥ minimum stock`                                      |
+| Backorders for articles  | `billing_inventory_articles.allow_backorders`           | Short articles that allow backorders turn the order into a backorder instead of rejecting it                                                                    |
+| Shop article             | `billing_inventory_articles.shop_*`                     | `shop_enabled` switch, title, description, highlights, specifications, maximum quantity per order, pictures (`billing_inventory_article_images`)                |
+| Plan pictures            | `billing_service_plan_images`                           | Pictures of a plan for the plan order catalog (same rules as article pictures); a plan without pictures shows those of its first included article with pictures |
+| Delivery address         | `billing_customer_delivery_addresses`                   | Saved addresses per customer, one is the default. A complete default delivery address is required to order articles and plans that ship articles                |
+| Article order            | `billing_article_orders`, `billing_article_order_lines` | Numbered `ORD-{year}-{nnnnn}`; delivery address snapshot; invoice on confirmation; one withdrawal request per line                                              |
+| Article order backorders | `billing_article_orders.status = 'backordered'`         | Placed again oldest first by the `article-order-backorder` job once in stock; listed next to plan backorders                                                    |
 
 ## One-time plans
 
@@ -122,6 +123,7 @@ A plan with `order_handling = confirmation` creates the subscription in status `
 | `GET /shop/articles`, `GET /shop/articles/{id}`                                   | `catalog:read`        | Shop catalog with stock status and the quantity available from stock                       |
 | `GET /shop/articles/{id}/images/{imageId}`                                        | `catalog:read`        | Article picture                                                                            |
 | `GET /shop/plan-articles/{planId}`                                                | `catalog:read`        | Article presentation of a plan's articles                                                  |
+| `GET /service-plans/{planId}/images/{imageId}/content`                            | `catalog:read`        | Plan picture (customers: active plans only)                                                |
 | `GET/POST /article-orders`, `GET /article-orders/{id}`                            | `orders:read`/`write` | Customer article orders                                                                    |
 | `POST /article-orders/preview`                                                    | `catalog:read`        | Price breakdown of article lines (net, taxes, gross)                                       |
 | `/cart`, `/cart/items`, `/cart/checkout`, ...                                     | `cart:read`/`write`   | Cart of articles and plans, one checkout (see [Cart and checkout](./cart-and-checkout.md)) |
@@ -131,6 +133,7 @@ A plan with `order_handling = confirmation` creates the subscription in status `
 | `POST /admin/billing/article-orders/{id}/confirm`, `…/decline`                    | `orders:admin`        | Decide orders that wait for confirmation                                                   |
 | `POST /admin/billing/subscriptions/{id}/confirm`, `…/decline`                     | `subscriptions:admin` | Decide plan orders that wait for confirmation                                              |
 | `GET/POST/PATCH/DELETE /admin/billing/inventory/articles/{id}/images[/{imageId}]` | `inventory:admin`     | Manage shop pictures                                                                       |
+| `GET/POST/PATCH/DELETE /service-plans/{planId}/images[/{imageId}]`                | `catalog:admin`       | Manage plan pictures (admins, managers)                                                    |
 
 ## Webhooks
 
@@ -146,7 +149,7 @@ Payloads stay thin: ids, numbers, statuses and amounts. They contain no delivery
 
 ## Console
 
-- Customer: **Orders** (`/orders/subscriptions`, `/orders/articles`, `/orders/backorders`; `/subscriptions` redirects) with a summary bar including the billing profile and the delivery address. The plan order wizard shows the plan's articles with the same article view as the shop. Both the plan wizard and the article catalog end in **Add to cart**; the cart sidebar (top bar) and the checkout page (`/orders/checkout`) complete the order. The **Dashboard** shows the delivery address status too.
+- Customer: **Orders** (`/orders/subscriptions`, `/orders/articles`, `/orders/backorders`; `/subscriptions` redirects) with a summary bar including the billing profile and the delivery address. The plan order modal opens on a plan catalog like the article catalog (cards with the cover picture, badges, description and price; client-side search over name, description and highlights that stays on top; a pager that stays at the bottom); clicking a plan opens the wizard (add-ons, server, configuration, summary), and **Back** on its first step returns to the catalog. A preselected plan (link, cart line) skips the catalog; editing a cart line keeps the plan fixed. The wizard shows the plan's articles with the same article view as the shop. Plan pictures are managed in the plan's edit modal (**Pictures**); the cart and checkout lines show the plan's cover. Both the plan wizard and the article catalog end in **Add to cart**; the cart sidebar (top bar) and the checkout page (`/orders/checkout`) complete the order. The **Dashboard** shows the delivery address status too.
 - Admin: **Goods** (`/administration/article-orders`, all article orders), confirm / decline on **Subscriptions**, the article editor's shop section and pictures, lending requests on **Inventory → Requests**.
 
 ## Action center

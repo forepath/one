@@ -69,6 +69,7 @@ import { PricingService } from '../services/pricing.service';
 import { ProviderRegistryService } from '../services/provider-registry.service';
 import { WithdrawalPolicyService } from '../services/withdrawal-policy.service';
 import { OrderHandling, ServicePlanArticleMode } from '../shop/constants/shop.constants';
+import { ServicePlanImagesService } from '../shop/services/service-plan-images.service';
 import { planShipsGoods } from '../shop/services/shop-catalog.service';
 import { isAddonCompatibleWithProvider } from '../utils/addon-compatibility.utils';
 import type { RequestWithUser } from '../utils/billing-access.utils';
@@ -123,6 +124,7 @@ export class ServicePlansController {
     private readonly customerCatalogPricing: CustomerCatalogPricingService,
     private readonly planBaseCurrency: PlanBaseCurrencyService,
     private readonly catalogPrices: CatalogPricesService,
+    private readonly planImages: ServicePlanImagesService,
   ) {}
 
   @RequireScopes('catalog:read')
@@ -145,7 +147,10 @@ export class ServicePlansController {
     }
 
     const views = internal ? await this.priceViews(rows) : undefined;
-    const responses = await Promise.all(rows.map((row) => this.mapToResponse(row, internal, views?.get(row.id))));
+    const responses = await this.withImages(
+      await Promise.all(rows.map((row) => this.mapToResponse(row, internal, views?.get(row.id)))),
+      rows,
+    );
 
     return await this.withCustomerCurrency(responses, rows, req);
   }
@@ -322,7 +327,11 @@ export class ServicePlansController {
       throw new NotFoundException(`Service plan with ID ${id} not found`);
     }
 
-    const [response] = await this.withCustomerCurrency([await this.mapToResponse(row, internal)], [row], req);
+    const [response] = await this.withCustomerCurrency(
+      await this.withImages([await this.mapToResponse(row, internal)], [row]),
+      [row],
+      req,
+    );
 
     return response;
   }
@@ -428,7 +437,9 @@ export class ServicePlansController {
     await this.catalogPriceViews.save(CatalogPriceTargetType.SERVICE_PLAN, row.id, dto.prices, row.baseCurrency);
     await this.planBaseCurrency.syncManagedPrice(row);
 
-    return await this.mapToResponse(row);
+    const [response] = await this.withImages([await this.mapToResponse(row)], [row]);
+
+    return response;
   }
 
   @RequireScopes('catalog:admin')
@@ -718,7 +729,19 @@ export class ServicePlansController {
       }
     }
 
-    return await this.mapToResponse(row);
+    const [response] = await this.withImages([await this.mapToResponse(row)], [row]);
+
+    return response;
+  }
+
+  /** Catalog pictures of the plans (one query for all plans of the page). */
+  private async withImages(
+    responses: ServicePlanResponseDto[],
+    rows: ServicePlanEntity[],
+  ): Promise<ServicePlanResponseDto[]> {
+    const images = await this.planImages.refsFor(rows);
+
+    return responses.map((response) => ({ ...response, images: images.get(response.id) ?? [] }));
   }
 
   @RequireScopes('catalog:admin')

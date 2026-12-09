@@ -22,7 +22,7 @@ import {
   SubscriptionsService,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
-import { EMPTY, of, Subject, throwError } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, Subject, throwError } from 'rxjs';
 
 import { BILLING_MODAL_TRANSITION_MS } from '../billing-modal';
 
@@ -69,12 +69,16 @@ describe('SubscriptionsComponent (bulk actions)', () => {
   let backordersService: Record<string, jest.Mock>;
   let backordersFacade: Record<string, jest.Mock>;
   let orderWithdrawn$: Subject<unknown>;
+  let activePlans$: BehaviorSubject<unknown[]>;
+  let plansLoading$: BehaviorSubject<boolean>;
   let component: SubscriptionsComponent;
 
   beforeEach(() => {
     subscriptionsService = { resumeSubscription: jest.fn() };
     backordersService = { retryBackorder: jest.fn() };
     orderWithdrawn$ = new Subject();
+    activePlans$ = new BehaviorSubject<unknown[]>([]);
+    plansLoading$ = new BehaviorSubject(false);
     TestBed.configureTestingModule({
       providers: [
         DatePipe,
@@ -123,7 +127,13 @@ describe('SubscriptionsComponent (bulk actions)', () => {
         { provide: BackordersService, useValue: stub(backordersService) },
         { provide: SubscriptionConfigChangeFacade, useValue: stub() },
         { provide: SubscriptionServerInfoFacade, useValue: stub() },
-        { provide: ServicePlansFacade, useValue: stub() },
+        {
+          provide: ServicePlansFacade,
+          useValue: stub({
+            getActiveServicePlans$: jest.fn(() => activePlans$),
+            getServicePlansLoading$: jest.fn(() => plansLoading$),
+          }),
+        },
         { provide: ServicePlansService, useValue: stub() },
         { provide: ServiceTypesFacade, useValue: stub() },
         { provide: ServiceTypesService, useValue: stub() },
@@ -340,6 +350,146 @@ describe('SubscriptionsComponent (bulk actions)', () => {
     );
 
     expect(component.withdrawArticleOrderModalOpen()).toBe(false);
+  });
+
+  describe('plan order catalog', () => {
+    const plan = (id: string, name: string, extra: Record<string, unknown> = {}) => ({
+      id,
+      name,
+      description: `${name} description`,
+      billingIntervalType: 'month',
+      billingIntervalValue: 1,
+      customerPrice: 10,
+      currency: 'EUR',
+      images: [],
+      ...extra,
+    });
+
+    beforeEach(() => {
+      activePlans$.next([
+        ...Array.from({ length: 30 }, (_, index) => plan(`p${index + 1}`, `Server ${index + 1}`)),
+        plan('db', 'Managed database', { description: 'Postgres with backups' }),
+        plan('fx', 'Foreign plan', { priceUnavailable: true }),
+      ]);
+    });
+
+    it('opens on the catalog without choosing a plan', () => {
+      component.openOrderPlanModal();
+
+      expect(component.showOrderPlanCatalog()).toBe(true);
+      expect(component.orderPlanId).toBe('');
+      expect(component.orderPlanCatalogPagePlans()).toHaveLength(24);
+      expect(component.orderPlanCatalogPageCount()).toBe(2);
+    });
+
+    it('searches name and description and starts on the first page again', () => {
+      component.openOrderPlanModal();
+      component.goToOrderPlanCatalogPage(2);
+      component.onOrderPlanSearch('postgres');
+
+      expect(component.orderPlanCatalogPage()).toBe(1);
+      expect(component.orderPlanCatalogPlans().map((entry) => entry.id)).toEqual(['db']);
+
+      component.onOrderPlanSearch('server 1');
+
+      expect(component.orderPlanCatalogPlans().map((entry) => entry.id)).toContain('p12');
+    });
+
+    it('keeps the page within the pages', () => {
+      component.openOrderPlanModal();
+      component.goToOrderPlanCatalogPage(9);
+
+      expect(component.orderPlanCatalogPage()).toBe(2);
+    });
+
+    it('opens the wizard for a clicked plan and Back returns to the catalog', () => {
+      component.openOrderPlanModal();
+      component.selectOrderPlanFromCatalog(component.orderPlanCatalogPlans()[1] as never);
+
+      expect(component.orderPlanId).toBe('p2');
+      expect(component.showOrderPlanCatalog()).toBe(false);
+      expect(component.getActiveOrderWizardStepId()).toBe('plan');
+      expect(component.showOrderWizardBackButton()).toBe(true);
+
+      component.goOrderWizardBack();
+
+      expect(component.showOrderPlanCatalog()).toBe(true);
+      expect(component.orderPlanId).toBe('p2');
+    });
+
+    it('does not open plans without a price in the customer currency', () => {
+      component.openOrderPlanModal();
+      component.selectOrderPlanFromCatalog(plan('fx', 'Foreign plan', { priceUnavailable: true }) as never);
+
+      expect(component.orderPlanId).toBe('');
+      expect(component.showOrderPlanCatalog()).toBe(true);
+    });
+
+    it('skips the catalog for a preselected plan', () => {
+      component.openOrderPlanModal('db');
+
+      expect(component.orderPlanId).toBe('db');
+      expect(component.showOrderPlanCatalog()).toBe(false);
+    });
+
+    it('adds the goods shipping as a totals row and taxes it with the plan', () => {
+      activePlans$.next([plan('goods', 'Goods plan', { requiresDeliveryAddress: true })]);
+      component.openOrderPlanModal('goods');
+      component.orderPricingPreview.set({
+        totalPrice: 10,
+        grandTotal: 10,
+        taxTotal: 1.9,
+        taxRate: 19,
+        totalGross: 11.9,
+      } as never);
+      component.orderShippingPreview.set({ status: 'charged', net: 4.95, currency: 'EUR' } as never);
+
+      const shippingRow = component.orderPricingLeadingRows().at(-1);
+
+      expect(shippingRow).toEqual(expect.objectContaining({ amount: 4.95, borderBottom: true }));
+      expect(component.orderPricingTotalsSummary()).toEqual({
+        subtotalNet: 14.95,
+        taxRows: [{ taxRate: 19, taxAmount: 2.84 }],
+        totalGross: 17.79,
+      });
+
+      component.orderShippingPreview.set({ status: 'free', net: 0, currency: 'EUR' } as never);
+      expect(component.orderPricingLeadingRows().at(-1)?.text).toBe('Free');
+      expect(component.orderPricingTotalsSummary()?.totalGross).toBe(11.9);
+
+      component.orderShippingPreview.set({ status: 'unavailable', net: 0, currency: 'EUR' } as never);
+      expect(component.orderPricingLeadingRows()).toHaveLength(1);
+    });
+
+    it('edits a cart line whose plan is only in a later batch of the plan list (no fallback to the catalog)', () => {
+      const all = activePlans$.value;
+
+      plansLoading$.next(true);
+      activePlans$.next(all.slice(0, 10));
+      component.openOrderPlanModal(null, {
+        id: 'i9',
+        kind: 'plan',
+        plan: { planId: 'db', requestedConfig: {}, addonIds: [], addonConfigs: {} },
+      } as never);
+      activePlans$.next(all);
+      plansLoading$.next(false);
+
+      expect(component.orderPlanId).toBe('db');
+      expect(component.orderEditingCartItemId()).toBe('i9');
+      expect(component.showOrderPlanCatalog()).toBe(false);
+    });
+
+    it('never shows the catalog when editing a cart line (the plan is fixed)', () => {
+      component.openOrderPlanModal(null, {
+        id: 'i1',
+        kind: 'plan',
+        plan: { planId: 'p3', requestedConfig: {}, addonIds: [], addonConfigs: {} },
+      } as never);
+
+      expect(component.orderEditingCartItemId()).toBe('i1');
+      expect(component.showOrderPlanCatalog()).toBe(false);
+      expect(component.showOrderWizardBackButton()).toBe(false);
+    });
   });
 
   it('plan wizard: adds the configured plan to the cart instead of ordering it', () => {

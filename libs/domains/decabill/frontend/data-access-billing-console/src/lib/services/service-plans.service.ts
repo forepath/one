@@ -12,6 +12,7 @@ import type {
   ListParams,
   OrderProvisioningOption,
   PlanAddonOptionDto,
+  ServicePlanImage,
   ServicePlanResponse,
   UpdateAttachedMeterDto,
   UpdateServicePlanDto,
@@ -52,6 +53,40 @@ export class ServicePlansService {
     return this.http.get<ServicePlanResponse[]>(`${this.apiUrl}/service-plans`, {
       params: httpParams,
     });
+  }
+
+  /** Catalog pictures of a plan (admin). */
+  listPlanImages(planId: string): Observable<ServicePlanImage[]> {
+    return this.http.get<ServicePlanImage[]>(`${this.apiUrl}/service-plans/${planId}/images`);
+  }
+
+  uploadPlanImage(planId: string, file: File, altText?: string | null): Observable<ServicePlanImage> {
+    const body = new FormData();
+
+    body.append('file', file);
+
+    if (altText?.trim()) {
+      body.append('altText', altText.trim());
+    }
+
+    return this.http.post<ServicePlanImage>(`${this.apiUrl}/service-plans/${planId}/images`, body);
+  }
+
+  updatePlanImage(
+    planId: string,
+    imageId: string,
+    patch: { altText?: string | null; position?: number },
+  ): Observable<ServicePlanImage[]> {
+    return this.http.patch<ServicePlanImage[]>(`${this.apiUrl}/service-plans/${planId}/images/${imageId}`, patch);
+  }
+
+  deletePlanImage(planId: string, imageId: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/service-plans/${planId}/images/${imageId}`);
+  }
+
+  /** Picture content (customers: active plans only), read as blob. */
+  planImageContent(planId: string, imageId: string): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/service-plans/${planId}/images/${imageId}/content`, { responseType: 'blob' });
   }
 
   /**

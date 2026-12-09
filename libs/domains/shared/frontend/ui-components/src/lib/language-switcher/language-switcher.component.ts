@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
 
+import { FpcBadgeComponent } from '../badge/badge.component';
 import { FpcButtonComponent, FpcButtonSize, FpcButtonVariant } from '../button/button.component';
 import { FpcDropdownComponent, FpcDropdownDirection } from '../dropdown/dropdown.component';
 import { FpcDropdownItemComponent } from '../dropdown-item/dropdown-item.component';
@@ -18,7 +19,8 @@ export type FpcLanguageSwitcherAppearance = 'default' | 'footer';
 /**
  * Locale picker built on `fpc-dropdown`.
  *
- * - `appearance="default"` (consoles): link-style trigger with optional translate icon + uppercase locale code.
+ * - `appearance="default"` (console / docs top bars): an icon chip like the panel toggles (`fpc-top-bar__action--chip`)
+ *   with the uppercase locale code as a small pill on its top-right corner (`fpc-top-bar__action-count`).
  * - `appearance="footer"` (landings): soft dark chip (footer-listing style; overridable via `--fpc-lang-footer-btn-*`)
  *   with an icon (globe by default, `icon` to change it) + the current value (`triggerLabel`, else the label of the
  *   current option, e.g. `English`); `ariaLabel` names the control (title, and `Language: English` for screen
@@ -31,7 +33,7 @@ export type FpcLanguageSwitcherAppearance = 'default' | 'footer';
   selector: 'fpc-language-switcher',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FpcButtonComponent, FpcDropdownComponent, FpcDropdownItemComponent],
+  imports: [FpcBadgeComponent, FpcButtonComponent, FpcDropdownComponent, FpcDropdownItemComponent],
   host: {
     class: 'fpc-language-switcher',
     '[class.fpc-language-switcher--footer]': 'appearance() === "footer"',
@@ -41,6 +43,7 @@ export type FpcLanguageSwitcherAppearance = 'default' | 'footer';
       <fpc-button
         fpcDropdownTrigger
         class="fpc-language-switcher__trigger"
+        [class.fpc-top-bar__action--chip]="appearance() === 'default'"
         [variant]="triggerVariant()"
         [size]="buttonSize()"
         [btnClass]="triggerBtnClass()"
@@ -54,7 +57,14 @@ export type FpcLanguageSwitcherAppearance = 'default' | 'footer';
         @if (appearance() === 'footer') {
           <span class="fpc-language-switcher__label">{{ resolvedTriggerLabel() }}</span>
         } @else {
-          <span class="fpc-language-switcher__code">{{ currentCode() }}</span>
+          <fpc-badge
+            class="fpc-language-switcher__code fpc-top-bar__action-count"
+            [pill]="true"
+            size="sm"
+            color="primary"
+            aria-hidden="true"
+            >{{ currentCode() }}</fpc-badge
+          >
         }
       </fpc-button>
 
@@ -103,12 +113,12 @@ export class FpcLanguageSwitcherComponent {
       this.triggerLabel() ?? this.locales().find((option) => option.code === this.locale())?.label ?? this.ariaLabel(),
   );
 
-  /** Footer chip: the control name with its current value (`Language: English`); default appearance: the name. */
+  /** The control name with its current value (`Language: English`): the code pill is decorative. */
   protected readonly triggerAriaLabel = computed(() => {
     const name = this.ariaLabel();
     const value = this.resolvedTriggerLabel();
 
-    return this.appearance() === 'footer' && value !== name ? `${name}: ${value}` : name;
+    return value !== name ? `${name}: ${value}` : name;
   });
 
   protected readonly currentCode = computed(() => {

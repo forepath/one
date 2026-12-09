@@ -54,19 +54,6 @@
   background-color: var(--bs-body-bg);
 }
 
-.cart-panel__plan-icon {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  width: 3rem;
-  height: 3rem;
-  border: var(--bs-border-width) solid var(--bs-border-color);
-  border-radius: var(--bs-border-radius);
-  background-color: var(--bs-body-bg);
-  color: var(--bs-secondary-color);
-}
-
 .cart-panel__line-text {
   flex: 1 1 auto;
   min-width: 0;

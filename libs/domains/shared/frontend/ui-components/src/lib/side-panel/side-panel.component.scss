@@ -1,31 +1,20 @@
-// Right-hand console sidebar (to-dos, cart): the full height below the top bar, wider than the navigation rail.
-// From xl it docks beside the content; below it overlays the content (the host's parent must be positioned),
-// never wider than the content area (`--fpc-side-panel-inset-start` = width of the left rail) and never over the top
-// bar (it lives below it). Keep the breakpoint in sync with `FPC_SIDE_PANEL_OVERLAY_QUERY`.
+// Right-hand console sidebar (to-dos, cart): the full height below the top bar, wider than the navigation rail. It
+// always overlays the content (the host's parent must be positioned) instead of pushing it aside, never wider than the
+// content area (`--fpc-side-panel-inset-start` = width of the left rail) and never over the top bar (it lives below
+// it). `FPC_SIDE_PANEL_OVERLAY_QUERY` matches at every width accordingly.
 :host {
-  position: relative;
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
   // Above content, below the top bar and its menus (same layer as the left rail).
   z-index: var(--fpc-z-chrome, 1030);
   display: flex;
-  flex: 0 0 auto;
   flex-direction: column;
-  width: var(--fpc-side-panel-width, 24rem);
-  max-width: 100%;
-  height: 100%;
+  width: min(var(--fpc-side-panel-width, 24rem), calc(100% - var(--fpc-side-panel-inset-start, 0px)));
   min-height: 0;
   overflow: hidden;
   background-color: var(--bs-tertiary-bg);
   border-inline-start: var(--bs-border-width) solid var(--bs-border-color);
-}
-
-@media (max-width: 1199.98px) {
-  :host {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-end: 0;
-    width: min(var(--fpc-side-panel-width, 24rem), calc(100% - var(--fpc-side-panel-inset-start, 0px)));
-    box-shadow: -0.5rem 0 1.5rem rgb(0 0 0 / 0.18);
-  }
 }
 
 .fpc-side-panel__header,
