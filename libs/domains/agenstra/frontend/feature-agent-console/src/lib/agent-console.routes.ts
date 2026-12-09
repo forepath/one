@@ -290,29 +290,15 @@ import {
   AGENSTRA_PLATFORM_ACTION_LINKS,
   agenstraActionCenterPresenters,
 } from './action-center/agenstra-action-center.presenters';
-import { AdminOverviewComponent } from './admin-overview/admin-overview.component';
-import { AgentTasksBoardComponent } from './agent-tasks/agent-tasks-board.component';
-import { AtlassianImportAdminComponent } from './atlassian-import-admin/atlassian-import-admin.component';
-import { AuditComponent } from './audit/audit.component';
-import { AgentConsoleChatComponent } from './chat/chat.component';
-import { ChatPlansBoardComponent } from './chat-plans/chat-plans-board.component';
-import { ConnectionsShellComponent } from './connections/connections-shell.component';
-import { DeploymentConnectionsAdminComponent } from './connections/deployment-connections/deployment-connections-admin.component';
 import { CONSOLE_MODE_HOME } from './container/container-nav-urls';
-import { AgentConsoleContainerComponent } from './container/container.component';
-import { DeploymentsBoardComponent } from './deployments/deployments-board.component';
-import { AgentGraphsPageComponent } from './graphs/agent-graphs-page.component';
 import { ticketsRequireActiveClientGuard } from './guards/tickets-require-active-client.guard';
-import { KnowledgeBoardComponent } from './knowledge/knowledge-board.component';
-import { AgentConfigAdminComponent } from './opencode-config/opencode-config-admin.component';
 import { provideAgenstraNotificationAdminClientProvider } from './providers/notification-admin.providers';
 import { CONTROLLER_SETTINGS_LABELS } from './settings/controller-settings-labels';
-import { TicketsBoardComponent } from './tickets/tickets-board.component';
 
 export const agentConsoleRoutes: Route[] = [
   {
     path: '',
-    component: AgentConsoleContainerComponent,
+    loadComponent: () => import('./container/container.component').then((m) => m.AgentConsoleContainerComponent),
     children: [
       {
         // Home of the highest console mode: admin overview (admins, managers) or workspaces.
@@ -329,25 +315,26 @@ export const agentConsoleRoutes: Route[] = [
       {
         path: 'overview/:clientId',
         canActivate: [authGuard, adminGuard],
-        component: AdminOverviewComponent,
+        loadComponent: () => import('./admin-overview/admin-overview.component').then((m) => m.AdminOverviewComponent),
         title: $localize`:@@featureAgentConsole-adminOverviewTitle:Overview :: Agenstra`,
       },
       {
         path: 'overview',
         canActivate: [authGuard, adminGuard],
-        component: AdminOverviewComponent,
+        loadComponent: () => import('./admin-overview/admin-overview.component').then((m) => m.AdminOverviewComponent),
         title: $localize`:@@featureAgentConsole-adminOverviewTitle:Overview :: Agenstra`,
       },
       {
         path: 'audit',
         canActivate: [authGuard],
-        component: AuditComponent,
+        loadComponent: () => import('./audit/audit.component').then((m) => m.AuditComponent),
         title: $localize`:@@featureAgentConsole-auditTitle:Audit :: Agenstra`,
       },
       {
         path: 'agent-config',
         canActivate: [authGuard, adminGuard],
-        component: AgentConfigAdminComponent,
+        loadComponent: () =>
+          import('./opencode-config/opencode-config-admin.component').then((m) => m.AgentConfigAdminComponent),
         title: $localize`:@@featureAgentConsole-agentConfigTitle:Agent configuration :: Agenstra`,
       },
       {
@@ -358,17 +345,24 @@ export const agentConsoleRoutes: Route[] = [
       {
         path: 'connections',
         canActivate: [authGuard, adminGuard],
-        component: ConnectionsShellComponent,
+        loadComponent: () =>
+          import('./connections/connections-shell.component').then((m) => m.ConnectionsShellComponent),
         children: [
           { path: '', pathMatch: 'full', redirectTo: 'deployments' },
           {
             path: 'deployments',
-            component: DeploymentConnectionsAdminComponent,
+            loadComponent: () =>
+              import('./connections/deployment-connections/deployment-connections-admin.component').then(
+                (m) => m.DeploymentConnectionsAdminComponent,
+              ),
             title: $localize`:@@featureAgentConsole-deploymentConnectionsTitle:CI/CD connections :: Agenstra`,
           },
           {
             path: 'atlassian',
-            component: AtlassianImportAdminComponent,
+            loadComponent: () =>
+              import('./atlassian-import-admin/atlassian-import-admin.component').then(
+                (m) => m.AtlassianImportAdminComponent,
+              ),
             title: $localize`:@@featureAgentConsole-atlassianConnectionsTitle:Atlassian connections :: Agenstra`,
           },
         ],
@@ -376,73 +370,77 @@ export const agentConsoleRoutes: Route[] = [
       {
         path: 'tickets/:clientId',
         canActivate: [authGuard, ticketsRequireActiveClientGuard],
-        component: TicketsBoardComponent,
+        loadComponent: () => import('./tickets/tickets-board.component').then((m) => m.TicketsBoardComponent),
         title: $localize`:@@featureAgentConsole-ticketsTitle:Tickets :: Agenstra`,
       },
       {
         path: 'tickets',
         canActivate: [authGuard, ticketsRequireActiveClientGuard],
-        component: TicketsBoardComponent,
+        loadComponent: () => import('./tickets/tickets-board.component').then((m) => m.TicketsBoardComponent),
         title: $localize`:@@featureAgentConsole-ticketsTitle:Tickets :: Agenstra`,
       },
       {
         path: 'knowledge/:clientId',
         canActivate: [authGuard, ticketsRequireActiveClientGuard],
-        component: KnowledgeBoardComponent,
+        loadComponent: () => import('./knowledge/knowledge-board.component').then((m) => m.KnowledgeBoardComponent),
         title: $localize`:@@featureAgentConsole-knowledgeTitle:Knowledge :: Agenstra`,
       },
       {
         path: 'knowledge',
         canActivate: [authGuard, ticketsRequireActiveClientGuard],
-        component: KnowledgeBoardComponent,
+        loadComponent: () => import('./knowledge/knowledge-board.component').then((m) => m.KnowledgeBoardComponent),
         title: $localize`:@@featureAgentConsole-knowledgeTitle:Knowledge :: Agenstra`,
       },
       {
         path: 'plans/:clientId',
         canActivate: [authGuard, ticketsRequireActiveClientGuard],
-        component: ChatPlansBoardComponent,
+        loadComponent: () => import('./chat-plans/chat-plans-board.component').then((m) => m.ChatPlansBoardComponent),
         title: $localize`:@@featureAgentConsole-plansTitle:Plans :: Agenstra`,
       },
       {
         path: 'plans',
         canActivate: [authGuard, ticketsRequireActiveClientGuard],
-        component: ChatPlansBoardComponent,
+        loadComponent: () => import('./chat-plans/chat-plans-board.component').then((m) => m.ChatPlansBoardComponent),
         title: $localize`:@@featureAgentConsole-plansTitle:Plans :: Agenstra`,
       },
       {
         path: 'tasks/:clientId',
         canActivate: [authGuard, ticketsRequireActiveClientGuard],
-        component: AgentTasksBoardComponent,
+        loadComponent: () =>
+          import('./agent-tasks/agent-tasks-board.component').then((m) => m.AgentTasksBoardComponent),
         title: $localize`:@@featureAgentConsole-tasksTitle:Tasks :: Agenstra`,
       },
       {
         path: 'tasks',
         canActivate: [authGuard, ticketsRequireActiveClientGuard],
-        component: AgentTasksBoardComponent,
+        loadComponent: () =>
+          import('./agent-tasks/agent-tasks-board.component').then((m) => m.AgentTasksBoardComponent),
         title: $localize`:@@featureAgentConsole-tasksTitle:Tasks :: Agenstra`,
       },
       {
         path: 'pipelines/:clientId',
         canActivate: [authGuard, ticketsRequireActiveClientGuard],
-        component: DeploymentsBoardComponent,
+        loadComponent: () =>
+          import('./deployments/deployments-board.component').then((m) => m.DeploymentsBoardComponent),
         title: $localize`:@@featureAgentConsole-deploymentsTitle:Pipelines :: Agenstra`,
       },
       {
         path: 'pipelines',
         canActivate: [authGuard, ticketsRequireActiveClientGuard],
-        component: DeploymentsBoardComponent,
+        loadComponent: () =>
+          import('./deployments/deployments-board.component').then((m) => m.DeploymentsBoardComponent),
         title: $localize`:@@featureAgentConsole-deploymentsTitle:Pipelines :: Agenstra`,
       },
       {
         path: 'graphs/:clientId',
         canActivate: [authGuard, ticketsRequireActiveClientGuard],
-        component: AgentGraphsPageComponent,
+        loadComponent: () => import('./graphs/agent-graphs-page.component').then((m) => m.AgentGraphsPageComponent),
         title: $localize`:@@featureAgentConsole-graphsTitle:Graphs :: Agenstra`,
       },
       {
         path: 'graphs',
         canActivate: [authGuard, ticketsRequireActiveClientGuard],
-        component: AgentGraphsPageComponent,
+        loadComponent: () => import('./graphs/agent-graphs-page.component').then((m) => m.AgentGraphsPageComponent),
         title: $localize`:@@featureAgentConsole-graphsTitle:Graphs :: Agenstra`,
       },
       {
@@ -452,27 +450,27 @@ export const agentConsoleRoutes: Route[] = [
         children: [
           {
             path: '',
-            component: AgentConsoleChatComponent,
+            loadComponent: () => import('./chat/chat.component').then((m) => m.AgentConsoleChatComponent),
             pathMatch: 'full',
           },
           {
             path: ':clientId',
-            component: AgentConsoleChatComponent,
+            loadComponent: () => import('./chat/chat.component').then((m) => m.AgentConsoleChatComponent),
             pathMatch: 'full',
           },
           {
             path: ':clientId/agents/:agentId',
-            component: AgentConsoleChatComponent,
+            loadComponent: () => import('./chat/chat.component').then((m) => m.AgentConsoleChatComponent),
             pathMatch: 'full',
           },
           {
             path: ':clientId/agents/:agentId/editor',
-            component: AgentConsoleChatComponent,
+            loadComponent: () => import('./chat/chat.component').then((m) => m.AgentConsoleChatComponent),
             pathMatch: 'full',
           },
           {
             path: ':clientId/agents/:agentId/vnc',
-            component: AgentConsoleChatComponent,
+            loadComponent: () => import('./chat/chat.component').then((m) => m.AgentConsoleChatComponent),
             pathMatch: 'full',
           },
         ],

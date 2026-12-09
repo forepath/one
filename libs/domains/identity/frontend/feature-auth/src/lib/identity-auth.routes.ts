@@ -60,10 +60,6 @@ import { buildPageTitle } from '@forepath/shared/frontend/util-configuration';
 import { provideEffects } from '@ngrx/effects';
 import { provideState } from '@ngrx/store';
 
-import { IdentityAppAuthorizeComponent } from './app-authorize/app-authorize.component';
-import { IdentityAppManagerComponent } from './app-manager/app-manager.component';
-import { IdentityAuthorizedAppsComponent } from './authorized-apps/authorized-apps.component';
-import { IdentityConfirmEmailComponent } from './confirm-email/confirm-email.component';
 import { adminOnlyGuard } from './guards/admin-only.guard';
 import { adminGuard } from './guards/admin.guard';
 import { appAuthorizeGuard } from './guards/app-authorize.guard';
@@ -71,16 +67,6 @@ import { authGuard } from './guards/auth.guard';
 import { loginGuard } from './guards/login.guard';
 import { patUiGuard } from './guards/pat-ui.guard';
 import { signupDisabledGuard } from './guards/signup-disabled.guard';
-import { IdentityLoginComponent } from './login/login.component';
-import { IdentityLogin2faComponent } from './login-2fa/login-2fa.component';
-import { IdentityRegisterComponent } from './register/register.component';
-import { IdentityRequestPasswordResetComponent } from './request-password-reset/request-password-reset.component';
-import { IdentityRequestPasswordResetConfirmationComponent } from './request-password-reset-confirmation/request-password-reset-confirmation.component';
-import { IdentityResetPasswordComponent } from './reset-password/reset-password.component';
-import { IdentitySamlCallbackComponent } from './saml-callback/saml-callback.component';
-import { IdentitySecuritySettingsComponent } from './settings/security/security-settings.component';
-import { IdentityTokenManagerComponent } from './token-manager/token-manager.component';
-import { IdentityUserManagerComponent } from './user-manager/user-manager.component';
 
 /**
  * Identity auth routes for use in consuming applications.
@@ -111,7 +97,7 @@ const PUBLIC_UI_PROVIDERS = [provideFpcControlSize('md')];
 export const identityAuthRoutes: Route[] = [
   {
     path: 'login',
-    component: IdentityLoginComponent,
+    loadComponent: () => import('./login/login.component').then((m) => m.IdentityLoginComponent),
     canActivate: [loginGuard],
     providers: PUBLIC_UI_PROVIDERS,
     title: () => buildPageTitle($localize`:@@featureAuth-loginPage:Login`),
@@ -120,7 +106,7 @@ export const identityAuthRoutes: Route[] = [
     // SAML: the API redirects here with a one-time code after validating the assertion (no guard: the session is
     // only established by this page).
     path: 'login/saml/callback',
-    component: IdentitySamlCallbackComponent,
+    loadComponent: () => import('./saml-callback/saml-callback.component').then((m) => m.IdentitySamlCallbackComponent),
     providers: PUBLIC_UI_PROVIDERS,
     title: () => buildPageTitle($localize`:@@featureAuth-samlCallbackPage:Signing in`),
   },
@@ -132,28 +118,34 @@ export const identityAuthRoutes: Route[] = [
   },
   {
     path: 'login-2fa',
-    component: IdentityLogin2faComponent,
+    loadComponent: () => import('./login-2fa/login-2fa.component').then((m) => m.IdentityLogin2faComponent),
     canActivate: [loginGuard],
     providers: PUBLIC_UI_PROVIDERS,
     title: () => buildPageTitle($localize`:@@featureAuth-login2faPage:Two-Factor Authentication`),
   },
   {
     path: 'register',
-    component: IdentityRegisterComponent,
+    loadComponent: () => import('./register/register.component').then((m) => m.IdentityRegisterComponent),
     canActivate: [signupDisabledGuard, loginGuard],
     providers: PUBLIC_UI_PROVIDERS,
     title: () => buildPageTitle($localize`:@@featureAuth-registerPage:Register`),
   },
   {
     path: 'request-password-reset',
-    component: IdentityRequestPasswordResetComponent,
+    loadComponent: () =>
+      import('./request-password-reset/request-password-reset.component').then(
+        (m) => m.IdentityRequestPasswordResetComponent,
+      ),
     canActivate: [loginGuard],
     providers: PUBLIC_UI_PROVIDERS,
     title: () => buildPageTitle($localize`:@@featureAuth-requestPasswordResetPage:Request Password Reset`),
   },
   {
     path: 'request-password-reset-confirmation',
-    component: IdentityRequestPasswordResetConfirmationComponent,
+    loadComponent: () =>
+      import('./request-password-reset-confirmation/request-password-reset-confirmation.component').then(
+        (m) => m.IdentityRequestPasswordResetConfirmationComponent,
+      ),
     canActivate: [loginGuard],
     providers: PUBLIC_UI_PROVIDERS,
     title: () =>
@@ -161,14 +153,15 @@ export const identityAuthRoutes: Route[] = [
   },
   {
     path: 'reset-password',
-    component: IdentityResetPasswordComponent,
+    loadComponent: () =>
+      import('./reset-password/reset-password.component').then((m) => m.IdentityResetPasswordComponent),
     canActivate: [loginGuard],
     providers: PUBLIC_UI_PROVIDERS,
     title: () => buildPageTitle($localize`:@@featureAuth-resetPasswordPage:Reset Password`),
   },
   {
     path: 'confirm-email',
-    component: IdentityConfirmEmailComponent,
+    loadComponent: () => import('./confirm-email/confirm-email.component').then((m) => m.IdentityConfirmEmailComponent),
     canActivate: [loginGuard],
     providers: PUBLIC_UI_PROVIDERS,
     title: () => buildPageTitle($localize`:@@featureAuth-confirmEmailPage:Confirm Email`),
@@ -176,25 +169,26 @@ export const identityAuthRoutes: Route[] = [
   {
     path: 'users',
     canActivate: [authGuard, adminGuard],
-    component: IdentityUserManagerComponent,
+    loadComponent: () => import('./user-manager/user-manager.component').then((m) => m.IdentityUserManagerComponent),
     title: () => buildPageTitle($localize`:@@featureAuth-usersPage:User management`),
   },
   {
     path: 'apps',
     canActivate: [authGuard, adminOnlyGuard, patUiGuard],
-    component: IdentityAppManagerComponent,
+    loadComponent: () => import('./app-manager/app-manager.component').then((m) => m.IdentityAppManagerComponent),
     title: () => buildPageTitle($localize`:@@featureAuth-appsPage:Apps`),
   },
   {
     path: 'settings/apps',
     canActivate: [authGuard, patUiGuard],
-    component: IdentityAuthorizedAppsComponent,
+    loadComponent: () =>
+      import('./authorized-apps/authorized-apps.component').then((m) => m.IdentityAuthorizedAppsComponent),
     title: () => buildPageTitle($localize`:@@featureAuth-authorizedAppsPage:Authorized apps`),
   },
   {
     // GitHub-style grant page apps send users to (`/authorize?app_id=…&state=…`). Login first when needed.
     path: 'authorize',
-    component: IdentityAppAuthorizeComponent,
+    loadComponent: () => import('./app-authorize/app-authorize.component').then((m) => m.IdentityAppAuthorizeComponent),
     canActivate: [appAuthorizeGuard],
     providers: PUBLIC_UI_PROVIDERS,
     title: () => buildPageTitle($localize`:@@featureAuth-authorizeAppPage:Authorize app`),
@@ -202,13 +196,14 @@ export const identityAuthRoutes: Route[] = [
   {
     path: 'settings/tokens',
     canActivate: [authGuard, patUiGuard],
-    component: IdentityTokenManagerComponent,
+    loadComponent: () => import('./token-manager/token-manager.component').then((m) => m.IdentityTokenManagerComponent),
     title: () => buildPageTitle($localize`:@@featureAuth-tokensPage:Personal access tokens`),
   },
   {
     path: 'settings/security',
     canActivate: [authGuard],
-    component: IdentitySecuritySettingsComponent,
+    loadComponent: () =>
+      import('./settings/security/security-settings.component').then((m) => m.IdentitySecuritySettingsComponent),
     title: () => buildPageTitle($localize`:@@featureAuth-securityPage:Security settings`),
   },
 ];

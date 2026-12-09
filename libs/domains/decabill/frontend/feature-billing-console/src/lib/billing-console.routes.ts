@@ -402,74 +402,18 @@ import { provideEffects } from '@ngrx/effects';
 import { provideState } from '@ngrx/store';
 import { provideMonacoEditor } from 'ngx-monaco-editor-v2';
 
-import { AccountingAccountsPageComponent } from './accounting/accounting-accounts-page.component';
-import { AccountingAssetsPageComponent } from './accounting/accounting-assets-page.component';
-import { AccountingBankingPageComponent } from './accounting/accounting-banking-page.component';
-import { AccountingJournalPageComponent } from './accounting/accounting-journal-page.component';
-import { AccountingOpenItemsPageComponent } from './accounting/accounting-open-items-page.component';
-import { AccountingOverviewPageComponent } from './accounting/accounting-overview-page.component';
-import { AccountingStatementsPageComponent } from './accounting/accounting-statements-page.component';
-import { AccountingVatReturnsPageComponent } from './accounting/accounting-vat-returns-page.component';
 import {
   DECABILL_PLATFORM_ACTION_LINKS,
   decabillActionCenterPresenters,
 } from './action-center/decabill-action-center.presenters';
-import { AddonsPageComponent } from './addons-page/addons-page.component';
-import { AdminArticleOrdersPageComponent } from './admin-article-orders-page/admin-article-orders-page.component';
-import { AdminBackordersPageComponent } from './admin-backorders-page/admin-backorders-page.component';
-import { AdminBillingPageComponent } from './admin-billing-page/admin-billing-page.component';
-import { AdminCustomerProfilesPageComponent } from './admin-customer-profiles-page/admin-customer-profiles-page.component';
-import { AdminDatevExportsPageComponent } from './admin-datev-exports-page/admin-datev-exports-page.component';
-import { AdminFileManagerPageComponent } from './admin-file-manager-page/admin-file-manager-page.component';
-import { AdminOffersPageComponent } from './admin-offers-page/admin-offers-page.component';
-import { AdminOverviewPageComponent } from './admin-overview-page/admin-overview-page.component';
-import { AdminProjectsPageComponent } from './admin-projects-page/admin-projects-page.component';
-import { AdminPromotionsPageComponent } from './admin-promotions-page/admin-promotions-page.component';
-import { AdminShipmentsPageComponent } from './admin-shipments-page/admin-shipments-page.component';
-import { AdminSpoolerPageComponent } from './admin-spooler-page/admin-spooler-page.component';
-import { AdminSubscriptionsPageComponent } from './admin-subscriptions-page/admin-subscriptions-page.component';
-import { AdminSupplierProfilesPageComponent } from './admin-supplier-profiles-page/admin-supplier-profiles-page.component';
-import { CheckoutPageComponent } from './checkout/checkout-page.component';
-import { CloudInitConfigsPageComponent } from './cloud-init-configs-page/cloud-init-configs-page.component';
 import { CONSOLE_MODE_HOME } from './container/console-mode';
-import { BillingConsoleContainerComponent } from './container/container.component';
 import { collectContributorNgrx, collectContributorRoutes } from './contributors/contributor-ui.registry';
 import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from './contributors/first-party-contributor-ui.modules';
-import { CostCenterAllocationsPageComponent } from './cost-centers/cost-center-allocations-page.component';
-import { CostCenterAssignmentsPageComponent } from './cost-centers/cost-center-assignments-page.component';
-import { CostCenterDetailPageComponent } from './cost-centers/cost-center-detail-page.component';
-import { CostCenterJournalPageComponent } from './cost-centers/cost-center-journal-page.component';
-import { CostCenterStatisticsPageComponent } from './cost-centers/cost-center-statistics-page.component';
-import { CostCentersPageComponent } from './cost-centers/cost-centers-page.component';
-import { AdminDunningPageComponent } from './dunning/admin-dunning-page.component';
-import { ExchangeRatesPageComponent } from './exchange-rates/exchange-rates-page.component';
 import { accountingEnabledGuard, accountingGlobalAccessGuard } from './guards/accounting-enabled.guard';
 import { billingAdminGuard } from './guards/billing-admin.guard';
 import { datevExportEnabledGuard } from './guards/datev-export-enabled.guard';
 import { publicWithdrawalAccessGuard } from './guards/public-withdrawal-access.guard';
-import { InventoryArticleDetailPageComponent } from './inventory/inventory-article-detail-page.component';
-import { InventoryArticlesPageComponent } from './inventory/inventory-articles-page.component';
-import { InventoryDocumentsPageComponent } from './inventory/inventory-documents-page.component';
-import { InventoryLendingsPageComponent } from './inventory/inventory-lendings-page.component';
-import { InventoryRequestsPageComponent } from './inventory/inventory-requests-page.component';
-import { InventoryWarehousesPageComponent } from './inventory/inventory-warehouses-page.component';
-import { InvoicesComponent } from './invoices/invoices.component';
-import { MetersPageComponent } from './meters-page/meters-page.component';
-import { OffersPageComponent } from './offers-page/offers-page.component';
-import { OverviewComponent } from './overview/overview.component';
-import { ProjectDetailPageComponent } from './project-detail-page/project-detail-page.component';
-import { ProjectsPageComponent } from './projects-page/projects-page.component';
-import { PromotionsPageComponent } from './promotions-page/promotions-page.component';
-import { PublicWithdrawalComponent } from './public-withdrawal/public-withdrawal.component';
-import { ServiceDetailPageComponent } from './service-detail-page/service-detail-page.component';
-import { ServicePlansPageComponent } from './service-plans-page/service-plans-page.component';
-import { ServiceTypesPageComponent } from './service-types-page/service-types-page.component';
 import { BILLING_SETTINGS_LABELS } from './settings/billing-settings-labels';
-import { SubscriptionsComponent } from './subscriptions/subscriptions.component';
-import { VehicleDetailPageComponent } from './vehicles/vehicle-detail-page.component';
-import { VehiclesPageComponent } from './vehicles/vehicles-page.component';
-import { VehiclesSectionPageComponent } from './vehicles/vehicles-section-page.component';
-import { VehiclesStatisticsPageComponent } from './vehicles/vehicles-statistics-page.component';
 
 const contributorNgrx = collectContributorNgrx(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
 const contributorRoutes = collectContributorRoutes(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
@@ -477,7 +421,7 @@ const contributorRoutes = collectContributorRoutes(FIRST_PARTY_CONTRIBUTOR_UI_MO
 export const billingConsoleRoutes: Route[] = [
   {
     path: '',
-    component: BillingConsoleContainerComponent,
+    loadComponent: () => import('./container/container.component').then((m) => m.BillingConsoleContainerComponent),
     children: [
       {
         // Home of the highest console mode: admin overview (admins, managers) or the customer overview.
@@ -492,7 +436,8 @@ export const billingConsoleRoutes: Route[] = [
       ...createUpdatesAdminRoutes([authGuard, billingAdminGuard]),
       {
         path: 'withdrawal',
-        component: PublicWithdrawalComponent,
+        loadComponent: () =>
+          import('./public-withdrawal/public-withdrawal.component').then((m) => m.PublicWithdrawalComponent),
         canActivate: [publicWithdrawalAccessGuard],
         title: () => buildPageTitle($localize`:@@featurePublicWithdrawal-page:Withdrawal`),
         providers: [
@@ -512,7 +457,7 @@ export const billingConsoleRoutes: Route[] = [
         path: 'dashboard',
         pathMatch: 'full',
         canActivate: [authGuard],
-        component: OverviewComponent,
+        loadComponent: () => import('./overview/overview.component').then((m) => m.OverviewComponent),
         title: () => buildPageTitle($localize`:@@featureContainer-overviewPage:Overview`),
       },
       {
@@ -523,32 +468,36 @@ export const billingConsoleRoutes: Route[] = [
           { path: '', pathMatch: 'full', redirectTo: 'subscriptions' },
           {
             path: 'subscriptions',
-            component: SubscriptionsComponent,
+            loadComponent: () =>
+              import('./subscriptions/subscriptions.component').then((m) => m.SubscriptionsComponent),
             data: { ordersTab: 'subscriptions' },
             title: () => buildPageTitle($localize`:@@featureContainer-ordersPage:Orders`),
           },
           {
             path: 'articles',
-            component: SubscriptionsComponent,
+            loadComponent: () =>
+              import('./subscriptions/subscriptions.component').then((m) => m.SubscriptionsComponent),
             data: { ordersTab: 'articles' },
             title: () => buildPageTitle($localize`:@@featureContainer-ordersPage:Orders`),
           },
           {
             path: 'backorders',
-            component: SubscriptionsComponent,
+            loadComponent: () =>
+              import('./subscriptions/subscriptions.component').then((m) => m.SubscriptionsComponent),
             data: { ordersTab: 'backorders' },
             title: () => buildPageTitle($localize`:@@featureContainer-ordersPage:Orders`),
           },
           {
             path: 'shipments',
-            component: SubscriptionsComponent,
+            loadComponent: () =>
+              import('./subscriptions/subscriptions.component').then((m) => m.SubscriptionsComponent),
             data: { ordersTab: 'shipments' },
             title: () => buildPageTitle($localize`:@@featureContainer-ordersPage:Orders`),
           },
           {
             // One checkout for the whole cart (articles and plans): delivery, code, legal acceptance, result.
             path: 'checkout',
-            component: CheckoutPageComponent,
+            loadComponent: () => import('./checkout/checkout-page.component').then((m) => m.CheckoutPageComponent),
             title: () => buildPageTitle($localize`:@@featureCart-checkoutPage:Checkout`),
           },
         ],
@@ -571,7 +520,10 @@ export const billingConsoleRoutes: Route[] = [
               { path: '', pathMatch: 'full', redirectTo: 'details' },
               {
                 path: ':tab',
-                component: ServiceDetailPageComponent,
+                loadComponent: () =>
+                  import('./service-detail-page/service-detail-page.component').then(
+                    (m) => m.ServiceDetailPageComponent,
+                  ),
                 data: { serviceViewMode: 'customer' },
                 title: () => buildPageTitle($localize`:@@featureContainer-serviceDetailPage:Service`),
               },
@@ -582,19 +534,20 @@ export const billingConsoleRoutes: Route[] = [
       {
         path: 'promotions',
         canActivate: [authGuard],
-        component: PromotionsPageComponent,
+        loadComponent: () =>
+          import('./promotions-page/promotions-page.component').then((m) => m.PromotionsPageComponent),
         title: () => buildPageTitle($localize`:@@featureContainer-promotionsPage:Promotions`),
       },
       {
         path: 'offers',
         canActivate: [authGuard],
-        component: OffersPageComponent,
+        loadComponent: () => import('./offers-page/offers-page.component').then((m) => m.OffersPageComponent),
         title: () => buildPageTitle($localize`:@@featureContainer-offersPage:Offers`),
       },
       {
         path: 'invoices',
         canActivate: [authGuard],
-        component: InvoicesComponent,
+        loadComponent: () => import('./invoices/invoices.component').then((m) => m.InvoicesComponent),
         title: () => buildPageTitle($localize`:@@featureContainer-invoicesPage:Invoices`),
       },
       {
@@ -603,7 +556,7 @@ export const billingConsoleRoutes: Route[] = [
         children: [
           {
             path: '',
-            component: ProjectsPageComponent,
+            loadComponent: () => import('./projects-page/projects-page.component').then((m) => m.ProjectsPageComponent),
             title: () => buildPageTitle($localize`:@@featureContainer-projectsPage:Projects`),
           },
           {
@@ -612,7 +565,10 @@ export const billingConsoleRoutes: Route[] = [
               { path: '', pathMatch: 'full', redirectTo: 'board' },
               {
                 path: ':tab',
-                component: ProjectDetailPageComponent,
+                loadComponent: () =>
+                  import('./project-detail-page/project-detail-page.component').then(
+                    (m) => m.ProjectDetailPageComponent,
+                  ),
                 data: { projectViewMode: 'customer' },
                 title: () => buildPageTitle($localize`:@@featureContainer-projectDetailPage:Project`),
               },
@@ -627,7 +583,8 @@ export const billingConsoleRoutes: Route[] = [
           {
             path: 'overview',
             canActivate: [authGuard, billingAdminGuard],
-            component: AdminOverviewPageComponent,
+            loadComponent: () =>
+              import('./admin-overview-page/admin-overview-page.component').then((m) => m.AdminOverviewPageComponent),
             title: () => buildPageTitle($localize`:@@featureContainer-adminOverviewPage:Overview`),
             providers: [
               AdminOverviewFacade,
@@ -638,61 +595,77 @@ export const billingConsoleRoutes: Route[] = [
           {
             path: 'service-types',
             canActivate: [authGuard, billingAdminGuard],
-            component: ServiceTypesPageComponent,
+            loadComponent: () =>
+              import('./service-types-page/service-types-page.component').then((m) => m.ServiceTypesPageComponent),
             title: () => buildPageTitle($localize`:@@featureContainer-serviceTypesPage:Service providers`),
           },
           {
             path: 'cloud-init-configs',
             canActivate: [authGuard, billingAdminGuard],
-            component: CloudInitConfigsPageComponent,
+            loadComponent: () =>
+              import('./cloud-init-configs-page/cloud-init-configs-page.component').then(
+                (m) => m.CloudInitConfigsPageComponent,
+              ),
             title: () => buildPageTitle($localize`:@@featureContainer-cloudInitConfigsPage:Cloud-init configs`),
           },
           {
             path: 'addons',
             canActivate: [authGuard, billingAdminGuard],
-            component: AddonsPageComponent,
+            loadComponent: () => import('./addons-page/addons-page.component').then((m) => m.AddonsPageComponent),
             title: () => buildPageTitle($localize`:@@featureContainer-addonsPage:Add-ons`),
           },
           {
             path: 'meters',
             canActivate: [authGuard, billingAdminGuard],
-            component: MetersPageComponent,
+            loadComponent: () => import('./meters-page/meters-page.component').then((m) => m.MetersPageComponent),
             title: () => buildPageTitle($localize`:@@featureContainer-metersPage:Usage meters`),
           },
           {
             path: 'service-plans',
             canActivate: [authGuard, billingAdminGuard],
-            component: ServicePlansPageComponent,
+            loadComponent: () =>
+              import('./service-plans-page/service-plans-page.component').then((m) => m.ServicePlansPageComponent),
             title: () => buildPageTitle($localize`:@@featureContainer-servicePlansPage:Service plans`),
           },
           {
             path: 'promotions',
             canActivate: [authGuard, billingAdminGuard],
-            component: AdminPromotionsPageComponent,
+            loadComponent: () =>
+              import('./admin-promotions-page/admin-promotions-page.component').then(
+                (m) => m.AdminPromotionsPageComponent,
+              ),
             title: () => buildPageTitle($localize`:@@featureContainer-adminPromotionsPage:Promotions`),
           },
           {
             path: 'offers',
             canActivate: [authGuard, billingAdminGuard],
-            component: AdminOffersPageComponent,
+            loadComponent: () =>
+              import('./admin-offers-page/admin-offers-page.component').then((m) => m.AdminOffersPageComponent),
             title: () => buildPageTitle($localize`:@@featureContainer-adminOffersPage:Offers`),
           },
           {
             path: 'billing',
             canActivate: [authGuard, billingAdminGuard],
-            component: AdminBillingPageComponent,
+            loadComponent: () =>
+              import('./admin-billing-page/admin-billing-page.component').then((m) => m.AdminBillingPageComponent),
             title: () => buildPageTitle($localize`:@@featureContainer-adminBillingPage:Billing`),
           },
           {
             path: 'customer-profiles',
             canActivate: [authGuard, billingAdminGuard],
-            component: AdminCustomerProfilesPageComponent,
+            loadComponent: () =>
+              import('./admin-customer-profiles-page/admin-customer-profiles-page.component').then(
+                (m) => m.AdminCustomerProfilesPageComponent,
+              ),
             title: () => buildPageTitle($localize`:@@featureContainer-adminProfilesPage:Customer profiles`),
           },
           {
             path: 'supplier-profiles',
             canActivate: [authGuard, billingAdminGuard],
-            component: AdminSupplierProfilesPageComponent,
+            loadComponent: () =>
+              import('./admin-supplier-profiles-page/admin-supplier-profiles-page.component').then(
+                (m) => m.AdminSupplierProfilesPageComponent,
+              ),
             title: () => buildPageTitle($localize`:@@featureContainer-adminSupplierProfilesPage:Supplier profiles`),
             providers: [
               AdminSupplierProfilesFacade,
@@ -712,7 +685,10 @@ export const billingConsoleRoutes: Route[] = [
             children: [
               {
                 path: '',
-                component: AdminSubscriptionsPageComponent,
+                loadComponent: () =>
+                  import('./admin-subscriptions-page/admin-subscriptions-page.component').then(
+                    (m) => m.AdminSubscriptionsPageComponent,
+                  ),
                 title: () => buildPageTitle($localize`:@@featureContainer-adminSubscriptionsPage:Subscriptions`),
               },
               {
@@ -721,7 +697,10 @@ export const billingConsoleRoutes: Route[] = [
                   { path: '', pathMatch: 'full', redirectTo: 'details' },
                   {
                     path: ':tab',
-                    component: ServiceDetailPageComponent,
+                    loadComponent: () =>
+                      import('./service-detail-page/service-detail-page.component').then(
+                        (m) => m.ServiceDetailPageComponent,
+                      ),
                     data: { serviceViewMode: 'admin' },
                     title: () => buildPageTitle($localize`:@@featureContainer-adminServiceDetailPage:Service`),
                   },
@@ -732,19 +711,28 @@ export const billingConsoleRoutes: Route[] = [
           {
             path: 'article-orders',
             canActivate: [authGuard, billingAdminGuard],
-            component: AdminArticleOrdersPageComponent,
+            loadComponent: () =>
+              import('./admin-article-orders-page/admin-article-orders-page.component').then(
+                (m) => m.AdminArticleOrdersPageComponent,
+              ),
             title: () => buildPageTitle($localize`:@@featureContainer-adminArticleOrdersPage:Goods`),
           },
           {
             path: 'backorders',
             canActivate: [authGuard, billingAdminGuard],
-            component: AdminBackordersPageComponent,
+            loadComponent: () =>
+              import('./admin-backorders-page/admin-backorders-page.component').then(
+                (m) => m.AdminBackordersPageComponent,
+              ),
             title: () => buildPageTitle($localize`:@@featureContainer-adminBackordersPage:Backorders`),
           },
           {
             path: 'shipments',
             canActivate: [authGuard, billingAdminGuard],
-            component: AdminShipmentsPageComponent,
+            loadComponent: () =>
+              import('./admin-shipments-page/admin-shipments-page.component').then(
+                (m) => m.AdminShipmentsPageComponent,
+              ),
             title: () => buildPageTitle($localize`:@@featureContainer-adminShipmentsPage:Shipments`),
           },
           {
@@ -753,7 +741,10 @@ export const billingConsoleRoutes: Route[] = [
             children: [
               {
                 path: '',
-                component: AdminProjectsPageComponent,
+                loadComponent: () =>
+                  import('./admin-projects-page/admin-projects-page.component').then(
+                    (m) => m.AdminProjectsPageComponent,
+                  ),
                 title: () => buildPageTitle($localize`:@@featureContainer-adminProjectsPage:Projects`),
               },
               {
@@ -773,7 +764,10 @@ export const billingConsoleRoutes: Route[] = [
                   { path: '', pathMatch: 'full', redirectTo: 'board' },
                   {
                     path: ':tab',
-                    component: ProjectDetailPageComponent,
+                    loadComponent: () =>
+                      import('./project-detail-page/project-detail-page.component').then(
+                        (m) => m.ProjectDetailPageComponent,
+                      ),
                     data: { projectViewMode: 'admin' },
                     title: () => buildPageTitle($localize`:@@featureContainer-adminProjectDetailPage:Project`),
                   },
@@ -810,39 +804,52 @@ export const billingConsoleRoutes: Route[] = [
             children: [
               {
                 path: '',
-                component: InventoryWarehousesPageComponent,
+                loadComponent: () =>
+                  import('./inventory/inventory-warehouses-page.component').then(
+                    (m) => m.InventoryWarehousesPageComponent,
+                  ),
                 title: () => buildPageTitle($localize`:@@featureContainer-inventoryPage:Inventory`),
               },
               {
                 path: 'articles',
-                component: InventoryArticlesPageComponent,
+                loadComponent: () =>
+                  import('./inventory/inventory-articles-page.component').then((m) => m.InventoryArticlesPageComponent),
                 title: () => buildPageTitle($localize`:@@featureContainer-inventoryArticlesPage:Articles`),
               },
               {
                 path: 'articles/:articleId',
-                component: InventoryArticleDetailPageComponent,
+                loadComponent: () =>
+                  import('./inventory/inventory-article-detail-page.component').then(
+                    (m) => m.InventoryArticleDetailPageComponent,
+                  ),
                 title: () => buildPageTitle($localize`:@@featureContainer-inventoryArticlePage:Article`),
               },
               {
                 path: 'requests',
-                component: InventoryRequestsPageComponent,
+                loadComponent: () =>
+                  import('./inventory/inventory-requests-page.component').then((m) => m.InventoryRequestsPageComponent),
                 title: () => buildPageTitle($localize`:@@featureContainer-inventoryRequestsPage:Withdrawal requests`),
               },
               {
                 path: 'documents',
-                component: InventoryDocumentsPageComponent,
+                loadComponent: () =>
+                  import('./inventory/inventory-documents-page.component').then(
+                    (m) => m.InventoryDocumentsPageComponent,
+                  ),
                 title: () => buildPageTitle($localize`:@@featureContainer-inventoryDocumentsPage:Inventory documents`),
               },
               {
                 path: 'lendings',
-                component: InventoryLendingsPageComponent,
+                loadComponent: () =>
+                  import('./inventory/inventory-lendings-page.component').then((m) => m.InventoryLendingsPageComponent),
                 title: () => buildPageTitle($localize`:@@featureContainer-inventoryLendingsPage:Lendings`),
               },
             ],
           },
           {
             path: 'exchange-rates',
-            component: ExchangeRatesPageComponent,
+            loadComponent: () =>
+              import('./exchange-rates/exchange-rates-page.component').then((m) => m.ExchangeRatesPageComponent),
             canActivate: [authGuard, billingAdminGuard],
             title: () => buildPageTitle($localize`:@@featureContainer-exchangeRatesPage:Exchange rates`),
           },
@@ -862,34 +869,50 @@ export const billingConsoleRoutes: Route[] = [
             children: [
               {
                 path: '',
-                component: CostCentersPageComponent,
+                loadComponent: () =>
+                  import('./cost-centers/cost-centers-page.component').then((m) => m.CostCentersPageComponent),
                 title: () => buildPageTitle($localize`:@@featureContainer-costCentersPage:Cost centers`),
               },
               {
                 path: 'journal',
-                component: CostCenterJournalPageComponent,
+                loadComponent: () =>
+                  import('./cost-centers/cost-center-journal-page.component').then(
+                    (m) => m.CostCenterJournalPageComponent,
+                  ),
                 title: () => buildPageTitle($localize`:@@featureContainer-costCenterJournalPage:Cost center journal`),
               },
               {
                 path: 'statistics',
-                component: CostCenterStatisticsPageComponent,
+                loadComponent: () =>
+                  import('./cost-centers/cost-center-statistics-page.component').then(
+                    (m) => m.CostCenterStatisticsPageComponent,
+                  ),
                 title: () =>
                   buildPageTitle($localize`:@@featureContainer-costCenterStatisticsPage:Cost accounting statistics`),
               },
               {
                 path: 'allocations',
-                component: CostCenterAllocationsPageComponent,
+                loadComponent: () =>
+                  import('./cost-centers/cost-center-allocations-page.component').then(
+                    (m) => m.CostCenterAllocationsPageComponent,
+                  ),
                 title: () => buildPageTitle($localize`:@@featureContainer-costCenterAllocationsPage:Allocations`),
               },
               {
                 path: 'assignments',
-                component: CostCenterAssignmentsPageComponent,
+                loadComponent: () =>
+                  import('./cost-centers/cost-center-assignments-page.component').then(
+                    (m) => m.CostCenterAssignmentsPageComponent,
+                  ),
                 title: () =>
                   buildPageTitle($localize`:@@featureContainer-costCenterAssignmentsPage:Cost center assignments`),
               },
               {
                 path: ':costCenterId',
-                component: CostCenterDetailPageComponent,
+                loadComponent: () =>
+                  import('./cost-centers/cost-center-detail-page.component').then(
+                    (m) => m.CostCenterDetailPageComponent,
+                  ),
                 title: () => buildPageTitle($localize`:@@featureContainer-costCenterDetailPage:Cost center`),
               },
             ],
@@ -910,47 +933,56 @@ export const billingConsoleRoutes: Route[] = [
             children: [
               {
                 path: '',
-                component: VehiclesPageComponent,
+                loadComponent: () => import('./vehicles/vehicles-page.component').then((m) => m.VehiclesPageComponent),
                 title: () => buildPageTitle($localize`:@@featureVehiclesRoute-vehicles:Vehicles`),
               },
               {
                 path: 'logbook',
-                component: VehiclesSectionPageComponent,
+                loadComponent: () =>
+                  import('./vehicles/vehicles-section-page.component').then((m) => m.VehiclesSectionPageComponent),
                 data: { section: 'logbook' },
                 title: () => buildPageTitle($localize`:@@featureVehiclesRoute-logbook:Logbook`),
               },
               {
                 path: 'fuel',
-                component: VehiclesSectionPageComponent,
+                loadComponent: () =>
+                  import('./vehicles/vehicles-section-page.component').then((m) => m.VehiclesSectionPageComponent),
                 data: { section: 'fuel' },
                 title: () => buildPageTitle($localize`:@@featureVehiclesRoute-fuel:Fuel and charging`),
               },
               {
                 path: 'maintenance',
-                component: VehiclesSectionPageComponent,
+                loadComponent: () =>
+                  import('./vehicles/vehicles-section-page.component').then((m) => m.VehiclesSectionPageComponent),
                 data: { section: 'maintenance' },
                 title: () => buildPageTitle($localize`:@@featureVehiclesRoute-maintenance:Vehicle maintenance`),
               },
               {
                 path: 'drivers',
-                component: VehiclesSectionPageComponent,
+                loadComponent: () =>
+                  import('./vehicles/vehicles-section-page.component').then((m) => m.VehiclesSectionPageComponent),
                 data: { section: 'drivers' },
                 title: () => buildPageTitle($localize`:@@featureVehiclesRoute-drivers:Drivers`),
               },
               {
                 path: 'accidents',
-                component: VehiclesSectionPageComponent,
+                loadComponent: () =>
+                  import('./vehicles/vehicles-section-page.component').then((m) => m.VehiclesSectionPageComponent),
                 data: { section: 'accidents' },
                 title: () => buildPageTitle($localize`:@@featureVehiclesRoute-accidents:Accidents`),
               },
               {
                 path: 'statistics',
-                component: VehiclesStatisticsPageComponent,
+                loadComponent: () =>
+                  import('./vehicles/vehicles-statistics-page.component').then(
+                    (m) => m.VehiclesStatisticsPageComponent,
+                  ),
                 title: () => buildPageTitle($localize`:@@featureVehiclesRoute-statistics:Fleet statistics`),
               },
               {
                 path: ':vehicleId',
-                component: VehicleDetailPageComponent,
+                loadComponent: () =>
+                  import('./vehicles/vehicle-detail-page.component').then((m) => m.VehicleDetailPageComponent),
                 title: () => buildPageTitle($localize`:@@featureVehiclesRoute-vehicle:Vehicle`),
               },
             ],
@@ -971,45 +1003,67 @@ export const billingConsoleRoutes: Route[] = [
             children: [
               {
                 path: '',
-                component: AccountingOverviewPageComponent,
+                loadComponent: () =>
+                  import('./accounting/accounting-overview-page.component').then(
+                    (m) => m.AccountingOverviewPageComponent,
+                  ),
                 title: () => buildPageTitle($localize`:@@featureContainer-accountingPage:Accounting`),
               },
               {
                 path: 'journal',
-                component: AccountingJournalPageComponent,
+                loadComponent: () =>
+                  import('./accounting/accounting-journal-page.component').then(
+                    (m) => m.AccountingJournalPageComponent,
+                  ),
                 title: () => buildPageTitle($localize`:@@featureContainer-accountingJournalPage:Journal`),
               },
               {
                 path: 'accounts',
-                component: AccountingAccountsPageComponent,
+                loadComponent: () =>
+                  import('./accounting/accounting-accounts-page.component').then(
+                    (m) => m.AccountingAccountsPageComponent,
+                  ),
                 title: () => buildPageTitle($localize`:@@featureContainer-accountingAccountsPage:Chart of accounts`),
               },
               {
                 path: 'banking',
-                component: AccountingBankingPageComponent,
+                loadComponent: () =>
+                  import('./accounting/accounting-banking-page.component').then(
+                    (m) => m.AccountingBankingPageComponent,
+                  ),
                 title: () => buildPageTitle($localize`:@@featureContainer-accountingBankingPage:Banking`),
               },
               {
                 path: 'open-items',
-                component: AccountingOpenItemsPageComponent,
+                loadComponent: () =>
+                  import('./accounting/accounting-open-items-page.component').then(
+                    (m) => m.AccountingOpenItemsPageComponent,
+                  ),
                 title: () => buildPageTitle($localize`:@@featureContainer-accountingOpenItemsPage:Open items`),
               },
               {
                 path: 'statements',
-                component: AccountingStatementsPageComponent,
+                loadComponent: () =>
+                  import('./accounting/accounting-statements-page.component').then(
+                    (m) => m.AccountingStatementsPageComponent,
+                  ),
                 title: () =>
                   buildPageTitle($localize`:@@featureContainer-accountingStatementsPage:Statements & exports`),
               },
               {
                 path: 'vat-returns',
                 canActivate: [accountingGlobalAccessGuard],
-                component: AccountingVatReturnsPageComponent,
+                loadComponent: () =>
+                  import('./accounting/accounting-vat-returns-page.component').then(
+                    (m) => m.AccountingVatReturnsPageComponent,
+                  ),
                 title: () => buildPageTitle($localize`:@@featureContainer-accountingVatReturnsPage:VAT returns`),
               },
               {
                 path: 'assets',
                 canActivate: [accountingGlobalAccessGuard],
-                component: AccountingAssetsPageComponent,
+                loadComponent: () =>
+                  import('./accounting/accounting-assets-page.component').then((m) => m.AccountingAssetsPageComponent),
                 title: () => buildPageTitle($localize`:@@featureContainer-accountingAssetsPage:Fixed assets`),
               },
             ],
@@ -1017,31 +1071,40 @@ export const billingConsoleRoutes: Route[] = [
           {
             path: 'datev-exports',
             canActivate: [authGuard, billingAdminGuard, datevExportEnabledGuard],
-            component: AdminDatevExportsPageComponent,
+            loadComponent: () =>
+              import('./admin-datev-exports-page/admin-datev-exports-page.component').then(
+                (m) => m.AdminDatevExportsPageComponent,
+              ),
             title: () => buildPageTitle($localize`:@@featureContainer-adminDatevExportsPage:DATEV exports`),
           },
           {
             path: 'file-explorer',
             canActivate: [authGuard, billingAdminGuard],
-            component: AdminFileManagerPageComponent,
+            loadComponent: () =>
+              import('./admin-file-manager-page/admin-file-manager-page.component').then(
+                (m) => m.AdminFileManagerPageComponent,
+              ),
             title: () => buildPageTitle($localize`:@@featureContainer-adminFileExplorerPage:File explorer`),
           },
           {
             path: 'spooler',
             canActivate: [authGuard, billingAdminGuard],
-            component: AdminSpoolerPageComponent,
+            loadComponent: () =>
+              import('./admin-spooler-page/admin-spooler-page.component').then((m) => m.AdminSpoolerPageComponent),
             title: () => buildPageTitle($localize`:@@featureContainer-adminSpoolerPage:Spooler`),
           },
           {
             path: 'dunning',
             canActivate: [authGuard, billingAdminGuard],
-            component: AdminDunningPageComponent,
+            loadComponent: () =>
+              import('./dunning/admin-dunning-page.component').then((m) => m.AdminDunningPageComponent),
             title: () => buildPageTitle($localize`:@@featureContainer-adminDunningPage:Dunning`),
           },
           {
             path: 'dunning/:section',
             canActivate: [authGuard, billingAdminGuard],
-            component: AdminDunningPageComponent,
+            loadComponent: () =>
+              import('./dunning/admin-dunning-page.component').then((m) => m.AdminDunningPageComponent),
             title: () => buildPageTitle($localize`:@@featureContainer-adminDunningPage:Dunning`),
           },
           ...createSettingsAdminRoutes([authGuard, adminOnlyGuard], 'settings'),
