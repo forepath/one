@@ -2,7 +2,9 @@ import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 
 import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
 import {
+  ARTICLE_PROMOTION_ADVANTAGE_TYPES,
   PromotionAdvantageType,
+  PromotionProductScope,
   PromotionSubscriptionEligibility,
   type FixedAmountAdvantageConfig,
 } from '../constants/promotion.constants';
@@ -14,11 +16,12 @@ import type {
   UpdateAdminPromotionDto,
 } from '../dto/promotion.dto';
 import type { PromotionEntity } from '../entities/promotion.entity';
+import { InventoryArticlesRepository } from '../inventory/repositories/inventory-articles.repository';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { PromotionRedemptionsRepository } from '../repositories/promotion-redemptions.repository';
 import { PromotionsRepository } from '../repositories/promotions.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
-import { validateAdvantageConfig } from '../utils/promotion-advantage.util';
+import { resolvePlanScope, validateAdvantageConfig } from '../utils/promotion-advantage.util';
 
 import { CatalogPriceViewsService, type CatalogPriceViews } from './catalog-price-views.service';
 import { PromotionRedemptionService } from './promotion-redemption.service';
@@ -31,6 +34,7 @@ export class PromotionAdminService {
     private readonly servicePlansRepository: ServicePlansRepository,
     private readonly promotionRedemptionService: PromotionRedemptionService,
     private readonly catalogPriceViews: CatalogPriceViewsService,
+    private readonly inventoryArticlesRepository: InventoryArticlesRepository,
     @Optional() private readonly notifications?: BillingNotificationPublisher,
   ) {}
 
@@ -54,8 +58,8 @@ export class PromotionAdminService {
 
   async create(dto: CreateAdminPromotionDto): Promise<AdminPromotionResponseDto> {
     this.validateDto(dto);
-    await this.validateApplicablePlans(dto.applicablePlanIds);
 
+    const scopes = await this.resolveScopes(dto);
     const promotion = await this.promotionsRepository.create({
       code: dto.code,
       name: dto.name,
@@ -67,7 +71,7 @@ export class PromotionAdminService {
       isActive: dto.isActive,
       advantageType: dto.advantageType,
       advantageConfig: dto.advantageConfig,
-      applicablePlanIds: this.normalizeApplicablePlanIds(dto.applicablePlanIds),
+      ...scopes,
       subscriptionEligibility: dto.subscriptionEligibility ?? PromotionSubscriptionEligibility.BOTH,
     });
 
@@ -79,8 +83,18 @@ export class PromotionAdminService {
 
   async update(id: string, dto: UpdateAdminPromotionDto): Promise<AdminPromotionResponseDto> {
     this.validateDto(dto);
-    await this.validateApplicablePlans(dto.applicablePlanIds);
 
+    // Clients that predate the scopes (no scope fields at all) keep the stored scopes instead of resetting them.
+    const existing = await this.promotionsRepository.findByIdOrThrow(id);
+    const scopes = await this.resolveScopes({
+      ...dto,
+      ...(dto.planScope === undefined && dto.applicablePlanIds === undefined
+        ? { planScope: existing.planScope, applicablePlanIds: existing.applicablePlanIds ?? undefined }
+        : {}),
+      ...(dto.articleScope === undefined && dto.applicableArticleIds === undefined
+        ? { articleScope: existing.articleScope, applicableArticleIds: existing.applicableArticleIds ?? undefined }
+        : {}),
+    });
     const promotion = await this.promotionsRepository.update(id, {
       code: dto.code,
       name: dto.name,
@@ -92,7 +106,7 @@ export class PromotionAdminService {
       isActive: dto.isActive,
       advantageType: dto.advantageType,
       advantageConfig: dto.advantageConfig,
-      applicablePlanIds: this.normalizeApplicablePlanIds(dto.applicablePlanIds),
+      ...scopes,
       subscriptionEligibility: dto.subscriptionEligibility,
     });
 
@@ -169,22 +183,67 @@ export class PromotionAdminService {
     );
   }
 
-  private normalizeApplicablePlanIds(planIds?: string[]): string[] | null {
-    if (!planIds || planIds.length === 0) {
-      return null;
+  /**
+   * Plan and article scope of a create / update request. Without `planScope` (older clients) it follows the plan list:
+   * none or empty = all plans, else the selected ones. `selected` needs at least one existing plan / article; other
+   * scopes store no list. Free days and free billing periods are plan-only (article scope must be none).
+   */
+  private async resolveScopes(dto: CreateAdminPromotionDto): Promise<{
+    planScope: PromotionProductScope;
+    applicablePlanIds: string[] | null;
+    articleScope: PromotionProductScope;
+    applicableArticleIds: string[] | null;
+  }> {
+    const planIds = uniqueIds(dto.applicablePlanIds);
+    const articleIds = uniqueIds(dto.applicableArticleIds);
+    const planScope =
+      dto.planScope ?? (planIds.length > 0 ? PromotionProductScope.SELECTED : PromotionProductScope.ALL);
+    const articleScope = dto.articleScope ?? PromotionProductScope.NONE;
+
+    if (planScope === PromotionProductScope.SELECTED && planIds.length === 0) {
+      throw new BadRequestException('Select at least one plan or choose another plan scope');
     }
 
-    return [...new Set(planIds)];
-  }
-
-  private async validateApplicablePlans(planIds?: string[]): Promise<void> {
-    if (!planIds || planIds.length === 0) {
-      return;
+    if (articleScope === PromotionProductScope.SELECTED && articleIds.length === 0) {
+      throw new BadRequestException('Select at least one article or choose another article scope');
     }
 
-    for (const planId of new Set(planIds)) {
-      await this.servicePlansRepository.findByIdOrThrow(planId);
+    if (articleScope !== PromotionProductScope.NONE && !ARTICLE_PROMOTION_ADVANTAGE_TYPES.includes(dto.advantageType)) {
+      throw new BadRequestException('Only fixed-amount and percentage promotions can apply to shop articles');
     }
+
+    // "Existing subscriptions only" restricts a code to subscription changes: it never applies to shop orders.
+    if (
+      articleScope !== PromotionProductScope.NONE &&
+      dto.subscriptionEligibility === PromotionSubscriptionEligibility.EXISTING
+    ) {
+      throw new BadRequestException('Promotions for existing subscriptions only cannot apply to shop articles');
+    }
+
+    if (planScope === PromotionProductScope.NONE && articleScope === PromotionProductScope.NONE) {
+      throw new BadRequestException('The promotion must apply to plans or articles');
+    }
+
+    if (planScope === PromotionProductScope.SELECTED) {
+      for (const planId of planIds) {
+        await this.servicePlansRepository.findByIdOrThrow(planId);
+      }
+    }
+
+    if (articleScope === PromotionProductScope.SELECTED) {
+      const found = await this.inventoryArticlesRepository.findByIds(articleIds);
+
+      if (found.length !== articleIds.length) {
+        throw new BadRequestException('An applicable article does not exist');
+      }
+    }
+
+    return {
+      planScope,
+      applicablePlanIds: planScope === PromotionProductScope.SELECTED ? planIds : null,
+      articleScope,
+      applicableArticleIds: articleScope === PromotionProductScope.SELECTED ? articleIds : null,
+    };
   }
 
   private async mapPromotion(
@@ -194,6 +253,7 @@ export class PromotionAdminService {
     const redemptionCount = await this.promotionRedemptionsRepository.countByPromotion(promotion.id);
     const priceViews = views ?? (await this.priceViews([promotion])).get(promotion.id);
     const applicablePlans = await this.resolveApplicablePlans(promotion.applicablePlanIds);
+    const applicableArticles = await this.resolveApplicableArticles(promotion.applicableArticleIds);
 
     return {
       id: promotion.id,
@@ -207,8 +267,12 @@ export class PromotionAdminService {
       isActive: promotion.isActive,
       advantageType: promotion.advantageType,
       advantageConfig: { ...promotion.advantageConfig },
+      planScope: resolvePlanScope(promotion),
       applicablePlanIds: promotion.applicablePlanIds ?? null,
       applicablePlans,
+      articleScope: promotion.articleScope ?? PromotionProductScope.NONE,
+      applicableArticleIds: promotion.applicableArticleIds ?? null,
+      applicableArticles,
       subscriptionEligibility: promotion.subscriptionEligibility,
       redemptionCount,
       createdAt: promotion.createdAt.toISOString(),
@@ -232,4 +296,18 @@ export class PromotionAdminService {
       serviceTypeName: plan.serviceType?.name ?? '',
     }));
   }
+
+  private async resolveApplicableArticles(articleIds: string[] | null | undefined) {
+    if (!articleIds || articleIds.length === 0) {
+      return [];
+    }
+
+    const articles = await this.inventoryArticlesRepository.findByIds(articleIds);
+
+    return articles.map((article) => ({ id: article.id, articleNumber: article.articleNumber, name: article.name }));
+  }
+}
+
+function uniqueIds(ids?: string[] | null): string[] {
+  return [...new Set((ids ?? []).filter((id) => !!id))];
 }

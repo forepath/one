@@ -24,6 +24,8 @@ import {
   buildAdvantageSummary,
   computeBenefitWindow,
   normalizePromotionCode,
+  percentageConfig,
+  resolvePlanScope,
   resolveValidatedBenefitStart,
 } from '../utils/promotion-advantage.util';
 
@@ -76,6 +78,37 @@ export class PromotionRedemptionService {
         manager: options.manager,
       })
     ).amount;
+  }
+
+  /**
+   * Cap of a percentage discount per invoice (net) in `currency`, `null` without a cap. The cap is stored in EUR; other
+   * currencies are derived at the ECB rate of `date` (default today). Invoice calculation converts it the same way
+   * at the rate of the redemption day (see `PromotionApplicationService`).
+   *
+   * @throws CurrencyPriceUnavailableException (400) when it has to be derived and no rate exists.
+   */
+  async maxDiscountIn(
+    promotion: PromotionEntity,
+    currency: string,
+    options: { date?: Date; manager?: EntityManager } = {},
+  ): Promise<number | null> {
+    if (promotion.advantageType !== PromotionAdvantageType.PERCENTAGE) {
+      return null;
+    }
+
+    const { maxDiscountNet } = percentageConfig(promotion);
+
+    if (maxDiscountNet == null) {
+      return null;
+    }
+
+    const code = normalizeCurrency(currency);
+
+    if (code === DEFAULT_CURRENCY || !this.currencyPricing) {
+      return maxDiscountNet;
+    }
+
+    return (await this.currencyPricing.deriveFromEur(maxDiscountNet, code, options)).amount;
   }
 
   /** Currency a redemption is bound to: the subscription's (snapshot), else the customer's billing currency. */
@@ -164,6 +197,10 @@ export class PromotionRedemptionService {
         locked.advantageType === PromotionAdvantageType.FIXED_AMOUNT_NET
           ? await this.fixedAmountIn(locked, currency, { manager })
           : undefined;
+
+      // Percentage caps are converted per invoice; fail now (400) when the currency has no rate at all.
+      await this.maxDiscountIn(locked, currency, { manager });
+
       const benefit = computeBenefitWindow(locked, benefitReference, fixedAmount);
       const now = new Date();
       const redemption = await this.promotionRedemptionsRepository.create(
@@ -205,6 +242,116 @@ export class PromotionRedemptionService {
     recordPromotionRedeemed();
 
     return response;
+  }
+
+  /**
+   * Redeems a code for a new article order: one redemption covering the order's eligible articles (only those are
+   * discounted, once, on the order's invoice). Same locking and revalidation as `redeem`; the fixed amount is
+   * converted into the order currency now, a percentage cap is checked to be convertible (no rate: 400).
+   *
+   * @throws BadRequestException (generic message) when the code is invalid, exhausted or covers none of the articles.
+   */
+  async redeemForArticleOrder(
+    userId: string,
+    code: string,
+    articleOrderId: string,
+    articleIds: string[],
+    currency: string,
+  ): Promise<PromotionRedemptionResponseDto> {
+    const normalized = normalizePromotionCode(code);
+    const promotion = await this.promotionValidationService.resolvePromotion(normalized);
+    const orderCurrency = normalizeCurrency(currency);
+    const { response, redeemed } = await this.dataSource.transaction(async (manager) => {
+      const locked = await this.promotionsRepository.findByIdForUpdate(promotion.id, manager);
+
+      if (!locked) {
+        throw new BadRequestException(PROMOTION_INVALID_CODE_MESSAGE);
+      }
+
+      const uniqueArticleIds = [...new Set(articleIds)];
+      const { eligibleKeys } = await this.promotionValidationService.validateForCart(
+        userId,
+        normalized,
+        uniqueArticleIds.map((articleId) => ({ key: articleId, articleId })),
+      );
+
+      if (eligibleKeys.length === 0) {
+        throw new BadRequestException(PROMOTION_INVALID_CODE_MESSAGE);
+      }
+
+      const fixedAmount =
+        locked.advantageType === PromotionAdvantageType.FIXED_AMOUNT_NET
+          ? await this.fixedAmountIn(locked, orderCurrency, { manager })
+          : undefined;
+
+      // Fails early (400) when the cap cannot be converted into the order currency.
+      await this.maxDiscountIn(locked, orderCurrency, { manager });
+
+      const now = new Date();
+      const redemption = await this.promotionRedemptionsRepository.create(
+        {
+          promotionId: locked.id,
+          userId,
+          subscriptionId: null,
+          articleOrderId,
+          articleIds: eligibleKeys,
+          codeSnapshot: locked.code,
+          redemptionContext: PromotionRedemptionContext.NEW,
+          status: PromotionRedemptionStatus.ACTIVE,
+          redeemedAt: now,
+          benefitStartsAt: now,
+          // Fixed amounts: the credit for this order; percentages: applied once (no period counter).
+          remainingAmountNet: fixedAmount,
+          currency: orderCurrency,
+        },
+        manager,
+      );
+
+      await this.auditLog.log({
+        process: 'promotion.redeem',
+        level: 'info',
+        message: 'Promotion redeemed for an article order',
+        userId,
+        context: {
+          promotionId: locked.id,
+          redemptionId: redemption.id,
+          articleOrderId,
+          articles: eligibleKeys.length,
+          currency: orderCurrency,
+        },
+      });
+
+      redemption.promotion = locked;
+
+      return {
+        response: await this.mapRedemptionEntity(redemption),
+        redeemed: { promotionId: locked.id, redemptionId: redemption.id, code: locked.code, currency: orderCurrency },
+      };
+    });
+
+    this.notifications?.publishPromotionRedemptionCreated({
+      ...redeemed,
+      subscriptionId: null,
+      articleOrderId,
+      userId,
+    });
+    recordPromotionRedeemed();
+
+    return response;
+  }
+
+  /** Cancels the redemptions of a cancelled or declined article order (their codes count as used). */
+  async cancelForArticleOrder(articleOrderId: string): Promise<void> {
+    const cancelled = await this.promotionRedemptionsRepository.cancelForArticleOrder(articleOrderId);
+
+    if (cancelled > 0) {
+      await this.auditLog.log({
+        process: 'promotion.redemption_cancelled',
+        level: 'info',
+        message: 'Promotion redemptions of an article order cancelled',
+        context: { articleOrderId, redemptions: cancelled },
+      });
+    }
   }
 
   async listForUser(userId: string, limit: number, offset: number, search?: string) {
@@ -258,11 +405,27 @@ export class PromotionRedemptionService {
       periods:
         promotion.advantageType === PromotionAdvantageType.FREE_BILLING_PERIODS
           ? (promotion.advantageConfig as { periods: number }).periods
-          : undefined,
+          : promotion.advantageType === PromotionAdvantageType.PERCENTAGE
+            ? (percentageConfig(promotion).billingPeriods ?? undefined)
+            : undefined,
       benefitStartsAt: preview.benefitStartsAt.toISOString(),
       benefitEndsAt: preview.benefitEndsAt?.toISOString(),
       applicablePlanIds: promotion.applicablePlanIds ?? null,
+      planScope: resolvePlanScope(promotion),
     };
+
+    if (promotion.advantageType === PromotionAdvantageType.PERCENTAGE) {
+      const capCurrency = await this.redemptionCurrency(userId, null);
+
+      response.percent = percentageConfig(promotion).percent;
+
+      const cap = await this.maxDiscountIn(promotion, capCurrency);
+
+      if (cap != null) {
+        response.maxDiscountNet = cap;
+        response.currency = capCurrency;
+      }
+    }
 
     if (redemptionContext === PromotionRedemptionContext.EXISTING && target.subscriptionId) {
       const subscription = await this.subscriptionsRepository.findByIdOrThrow(target.subscriptionId);
@@ -294,6 +457,7 @@ export class PromotionRedemptionService {
     const subscription = redemption.subscriptionId
       ? await this.subscriptionsRepository.findById(redemption.subscriptionId)
       : null;
+    const articleOrderNumber = redemption.articleOrderId ? redemption.articleOrder?.orderNumber : undefined;
     const plan = subscription ? await this.servicePlansRepository.findById(subscription.planId) : undefined;
     const currency = normalizeCurrency(redemption.currency);
     const fixedAmount = await this.redeemedFixedAmount(promotion, redemption, currency);
@@ -303,9 +467,12 @@ export class PromotionRedemptionService {
       id: redemption.id,
       code: redemption.codeSnapshot,
       promotionName: promotion.name,
-      subscriptionId: redemption.subscriptionId,
+      subscriptionId: redemption.subscriptionId ?? null,
       subscriptionNumber: subscription?.number,
       planName: plan?.name,
+      articleOrderId: redemption.articleOrderId ?? null,
+      articleOrderNumber,
+      articleIds: redemption.articleOrderId ? (redemption.articleIds ?? []) : null,
       redemptionContext: redemption.redemptionContext,
       status: redemption.status,
       redeemedAt: redemption.redeemedAt.toISOString(),

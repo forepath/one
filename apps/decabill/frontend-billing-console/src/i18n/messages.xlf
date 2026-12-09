@@ -3807,6 +3807,69 @@
       <trans-unit id="featureAdminPromotions-applicablePlansHint" datatype="html">
         <source>Leave empty to allow all products.</source>
         </trans-unit>
+      <trans-unit id="featureBilling-promotionPercent" datatype="html">
+        <source><x id="percent" equiv-text="value"/>% off</source>
+        </trans-unit>
+      <trans-unit id="featureBilling-promotionPercentPeriodOne" datatype="html">
+        <source><x id="percent" equiv-text="value"/>% off for 1 billing period</source>
+        </trans-unit>
+      <trans-unit id="featureBilling-promotionPercentPeriods" datatype="html">
+        <source><x id="percent" equiv-text="value"/>% off for <x id="count" equiv-text="periods"/> billing periods</source>
+        </trans-unit>
+      <trans-unit id="featureBilling-promotionRedemptionOrder" datatype="html">
+        <source>Order <x id="number" equiv-text="item.articleOrderNumber"/></source>
+        </trans-unit>
+      <trans-unit id="featurePromotions-duringEveryPeriod" datatype="html">
+        <source>Every billing period</source>
+        </trans-unit>
+      <trans-unit id="featurePromotions-afterDiscountedPeriods" datatype="html">
+        <source>After <x id="PH" equiv-text="periods"/> discounted periods</source>
+        </trans-unit>
+      <trans-unit id="featureAdminPromotions-planScopeAll" datatype="html">
+        <source>All plans</source>
+        </trans-unit>
+      <trans-unit id="featureAdminPromotions-planScopeSelected" datatype="html">
+        <source>Selected plans</source>
+        </trans-unit>
+      <trans-unit id="featureAdminPromotions-planScopeNone" datatype="html">
+        <source>No plans</source>
+        </trans-unit>
+      <trans-unit id="featureAdminPromotions-articleScopeAll" datatype="html">
+        <source>All shop articles</source>
+        </trans-unit>
+      <trans-unit id="featureAdminPromotions-articleScopeSelected" datatype="html">
+        <source>Selected articles</source>
+        </trans-unit>
+      <trans-unit id="featureAdminPromotions-articleScopeNone" datatype="html">
+        <source>No articles</source>
+        </trans-unit>
+      <trans-unit id="featureAdminPromotions-advantageTypePercentage" datatype="html">
+        <source>Percentage</source>
+        </trans-unit>
+      <trans-unit id="featureAdminPromotions-percent" datatype="html">
+        <source>Percent off</source>
+        </trans-unit>
+      <trans-unit id="featureAdminPromotions-percentBillingPeriods" datatype="html">
+        <source>Billing periods</source>
+        </trans-unit>
+      <trans-unit id="featureAdminPromotions-percentBillingPeriodsHint" datatype="html">
+        <source>Subscriptions only. Leave empty to discount the whole subscription.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminPromotions-maxDiscountNet" datatype="html">
+        <source>Maximum discount per invoice (net, EUR)</source>
+        </trans-unit>
+      <trans-unit id="featureAdminPromotions-maxDiscountNetHint" datatype="html">
+        <source>Optional. Other currencies are converted at the exchange rate.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminPromotions-planScope" datatype="html">
+        <source>Plans</source>
+        </trans-unit>
+      <trans-unit id="featureAdminPromotions-articleScope" datatype="html">
+        <source>Shop articles</source>
+        </trans-unit>
+      <trans-unit id="featureAdminPromotions-applicableArticles" datatype="html">
+        <source>Applicable articles</source>
+        </trans-unit>
       <trans-unit id="featureAdminPromotions-colActive" datatype="html">
         <source>Active</source>
         </trans-unit>
@@ -7321,6 +7384,27 @@
       <trans-unit id="featurePublicWithdrawal-subscriptionNumberPattern" datatype="html">
         <source>Enter a valid subscription number (e.g. SUB-000001).</source>
         </trans-unit>
+      <trans-unit id="featurePublicWithdrawal-targetTypeLabel" datatype="html">
+        <source>What do you want to withdraw?</source>
+        </trans-unit>
+      <trans-unit id="featurePublicWithdrawal-targetTypeSubscription" datatype="html">
+        <source>Subscription</source>
+        </trans-unit>
+      <trans-unit id="featurePublicWithdrawal-targetTypeArticleOrder" datatype="html">
+        <source>Goods</source>
+        </trans-unit>
+      <trans-unit id="featurePublicWithdrawal-orderNumberLabel" datatype="html">
+        <source>Order number</source>
+        </trans-unit>
+      <trans-unit id="featurePublicWithdrawal-orderNumberPlaceholder" datatype="html">
+        <source>ORD-2026-00001</source>
+        </trans-unit>
+      <trans-unit id="featurePublicWithdrawal-orderNumberRequired" datatype="html">
+        <source>Order number is required.</source>
+        </trans-unit>
+      <trans-unit id="featurePublicWithdrawal-orderNumberPattern" datatype="html">
+        <source>Enter a valid order number (e.g. ORD-2026-00001).</source>
+        </trans-unit>
       <trans-unit id="featurePublicWithdrawal-customerNameLabel" datatype="html">
         <source>Customer name</source>
         </trans-unit>
@@ -7351,6 +7435,12 @@
       <trans-unit id="featurePublicWithdrawal-receivedOnHelp" datatype="html">
         <source>Required only if your service was already received or deployed.</source>
         </trans-unit>
+      <trans-unit id="featurePublicWithdrawal-orderedOnHelp" datatype="html">
+        <source>The date you placed the order (see your order confirmation).</source>
+        </trans-unit>
+      <trans-unit id="featurePublicWithdrawal-articleOrderReceivedOnHelp" datatype="html">
+        <source>Required only if you already received articles of the order.</source>
+        </trans-unit>
       <trans-unit id="featurePublicWithdrawal-backToLoginLink" datatype="html">
         <source>Back to login</source>
         </trans-unit>
@@ -7377,6 +7467,9 @@
         </trans-unit>
       <trans-unit id="featurePublicWithdrawal-acknowledgeLabel" datatype="html">
         <source>I hereby withdraw from the contract for the subscription I provided in accordance with applicable statutory withdrawal rights.</source>
+        </trans-unit>
+      <trans-unit id="featurePublicWithdrawal-acknowledgeArticleOrderLabel" datatype="html">
+        <source>I hereby withdraw from the contract for the order of goods I provided in accordance with applicable statutory withdrawal rights.</source>
         </trans-unit>
       <trans-unit id="featurePublicWithdrawal-acknowledgeRequired" datatype="html">
         <source> You must confirm your withdrawal to continue. </source>
@@ -9430,9 +9523,6 @@
       <trans-unit id="featureSubscriptions-withdrawalBeforeProvisioningOnly" datatype="html">
         <source> Statutory withdrawal is only available before the service is provisioned. </source>
         </trans-unit>
-      <trans-unit id="featureSubscriptions-autoBackorder" datatype="html">
-        <source>Backorder if unavailable</source>
-        </trans-unit>
       <trans-unit id="featureSubscriptions-acceptLegalPrefix" datatype="html">
         <source>I have read and accept the</source>
         </trans-unit>
@@ -9450,12 +9540,6 @@
         </trans-unit>
       <trans-unit id="featureSubscriptions-orderStepNext" datatype="html">
         <source> Next </source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-orderInProgress" datatype="html">
-        <source>Provisioning in progress, please wait</source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-submitOrder" datatype="html">
-        <source>Order</source>
         </trans-unit>
       <trans-unit id="featureSubscriptions-configChangeTitle" datatype="html">
         <source>Upgrade or downgrade</source>
@@ -9690,9 +9774,6 @@
         </trans-unit>
       <trans-unit id="featureSubscriptions-mobilePanelBackorders" datatype="html">
         <source>Backorders</source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-grandTotal" datatype="html">
-        <source>Plan and add-ons</source>
         </trans-unit>
       <trans-unit id="featurePromotions-orderDiscountLabel" datatype="html">
         <source>Promotion</source>
@@ -12256,6 +12337,9 @@
         </trans-unit>
       <trans-unit id="featureActionCenter-title" datatype="html">
         <source>To-dos</source>
+        </trans-unit>
+      <trans-unit id="featureActionCenter-close" datatype="html">
+        <source>Close to-dos</source>
         </trans-unit>
       <trans-unit id="featureActionCenter-tabOpen" datatype="html">
         <source>Open</source>
@@ -18805,7 +18889,7 @@
         <source>Note to the customer (optional)</source>
         </trans-unit>
       <trans-unit id="featureShopAdmin-articleOrdersTitle" datatype="html">
-        <source>Article orders</source>
+        <source>Goods</source>
         </trans-unit>
       <trans-unit id="featureShopAdmin-articleOrdersSearch" datatype="html">
         <source>Search order number, customer</source>
@@ -18897,6 +18981,9 @@
       <trans-unit id="featureShopAdmin-closedAt" datatype="html">
         <source>Closed</source>
         </trans-unit>
+      <trans-unit id="featureShopAdmin-withdrawnAt" datatype="html">
+        <source>Withdrawn</source>
+        </trans-unit>
       <trans-unit id="featureShopAdmin-fulfillmentNotRequested" datatype="html">
         <source>Not requested yet</source>
         </trans-unit>
@@ -18916,7 +19003,7 @@
         <source>Orders</source>
         </trans-unit>
       <trans-unit id="featureContainer-adminArticleOrdersPage" datatype="html">
-        <source>Article orders</source>
+        <source>Goods</source>
         </trans-unit>
       <trans-unit id="featureBilling-subscriptionStatusPendingConfirmation" datatype="html">
         <source>Awaiting confirmation</source>
@@ -18937,10 +19024,10 @@
         <source>Orders</source>
         </trans-unit>
       <trans-unit id="featureContainer-adminArticleOrdersTitle" datatype="html">
-        <source>Article orders</source>
+        <source>Goods</source>
         </trans-unit>
       <trans-unit id="featureContainer-adminArticleOrders" datatype="html">
-        <source>Article orders</source>
+        <source>Goods</source>
         </trans-unit>
       <trans-unit id="featureShopAdmin-shopNeedsSalesPrice" datatype="html">
         <source>Articles in the shop need a sales price.</source>
@@ -19164,23 +19251,8 @@
       <trans-unit id="featureShop-addToCart" datatype="html">
         <source>Add to cart</source>
         </trans-unit>
-      <trans-unit id="featureShop-cartEmpty" datatype="html">
-        <source>The cart is empty.</source>
-        </trans-unit>
-      <trans-unit id="featureShop-removeFromCart" datatype="html">
-        <source>Remove from cart</source>
-        </trans-unit>
-      <trans-unit id="featureShop-continueShopping" datatype="html">
-        <source> Continue shopping </source>
-        </trans-unit>
       <trans-unit id="featureShop-deliveryAddressRequired" datatype="html">
         <source>A default delivery address is required to order articles and plans that ship goods.</source>
-        </trans-unit>
-      <trans-unit id="featureShop-orderNeedsConfirmation" datatype="html">
-        <source>Some articles need a confirmation by the provider. The order is invoiced and shipped once it is confirmed.</source>
-        </trans-unit>
-      <trans-unit id="featureShop-cartHasOutOfStock" datatype="html">
-        <source>The cart contains articles that are out of stock. Remove them to place the order.</source>
         </trans-unit>
       <trans-unit id="featureShop-noDeliveryAddressOption" datatype="html">
         <source>No delivery address saved</source>
@@ -19190,9 +19262,6 @@
         </trans-unit>
       <trans-unit id="featureShop-customerNote" datatype="html">
         <source>Note for the provider (optional)</source>
-        </trans-unit>
-      <trans-unit id="featureShop-close" datatype="html">
-        <source>Close</source>
         </trans-unit>
       <trans-unit id="featureShop-searchArticles" datatype="html">
         <source>Search articles</source>
@@ -19211,15 +19280,6 @@
         </trans-unit>
       <trans-unit id="featureShop-quantityMax" datatype="html">
         <source>At most <x id="quantity" equiv-text="formatInventoryQuantity(article.maxQuantityPerOrder, article.unit)"/> per order.</source>
-        </trans-unit>
-      <trans-unit id="featureShop-orderPlacedPendingConfirmation" datatype="html">
-        <source>The order awaits confirmation by the provider. The invoice follows once it is confirmed.</source>
-        </trans-unit>
-      <trans-unit id="featureShop-orderPlacedBackordered" datatype="html">
-        <source>Some articles are not available right now. The order is backordered and placed automatically as soon as stock is available.</source>
-        </trans-unit>
-      <trans-unit id="featureShop-orderPlacedConfirmed" datatype="html">
-        <source>The order is confirmed. The invoice is issued and the articles are prepared for shipping.</source>
         </trans-unit>
       <trans-unit id="featureShop-deliveryAddressesHint" datatype="html">
         <source> Goods ship to the default delivery address unless another saved address is chosen when ordering. </source>
@@ -19323,6 +19383,9 @@
       <trans-unit id="featureShop-orderStatusCancelled" datatype="html">
         <source>Cancelled</source>
         </trans-unit>
+      <trans-unit id="featureShop-orderStatusWithdrawn" datatype="html">
+        <source>Withdrawn</source>
+        </trans-unit>
       <trans-unit id="featureShop-stockInStock" datatype="html">
         <source>In stock</source>
         </trans-unit>
@@ -19386,6 +19449,48 @@
       <trans-unit id="featureShop-cancelOrder" datatype="html">
         <source>Cancel order</source>
         </trans-unit>
+      <trans-unit id="featureShop-withdrawOrder" datatype="html">
+        <source>Withdraw order</source>
+        </trans-unit>
+      <trans-unit id="featureShop-withdrawOrderTitle" datatype="html">
+        <source>Withdraw order?</source>
+        </trans-unit>
+      <trans-unit id="featureShop-withdrawOrderConfirm" datatype="html">
+        <source> Are you sure you want to exercise your statutory right of withdrawal? The order is withdrawn and its articles are not delivered. </source>
+        </trans-unit>
+      <trans-unit id="featureShop-withdrawOrderConsequences" datatype="html">
+        <source> An open invoice of the order is voided. An amount you already paid is credited and refunded automatically to the original payment method. </source>
+        </trans-unit>
+      <trans-unit id="featureShop-withdrawnAt" datatype="html">
+        <source>Withdrawn on</source>
+        </trans-unit>
+      <trans-unit id="featureShop-withdrawResultWithdrawn" datatype="html">
+        <source>Order <x id="number" equiv-text="number"/> was withdrawn.</source>
+        </trans-unit>
+      <trans-unit id="featureShop-withdrawResultVoided" datatype="html">
+        <source>The open invoice was voided.</source>
+        </trans-unit>
+      <trans-unit id="featureShop-withdrawResultCreditedAmountNumbers" datatype="html">
+        <source>The paid amount of <x id="amount" equiv-text="amount"/> was credited (credit note <x id="creditNotes" equiv-text="creditNotes"/>).</source>
+        </trans-unit>
+      <trans-unit id="featureShop-withdrawResultCreditedAmount" datatype="html">
+        <source>The paid amount of <x id="amount" equiv-text="amount"/> was credited.</source>
+        </trans-unit>
+      <trans-unit id="featureShop-withdrawResultCreditedNumbers" datatype="html">
+        <source>The paid amount was credited (credit note <x id="creditNotes" equiv-text="creditNotes"/>).</source>
+        </trans-unit>
+      <trans-unit id="featureShop-withdrawResultCredited" datatype="html">
+        <source>The paid amount was credited.</source>
+        </trans-unit>
+      <trans-unit id="featureShop-withdrawResultRefundPending" datatype="html">
+        <source>The refund to the original payment method is being processed.</source>
+        </trans-unit>
+      <trans-unit id="featureShop-withdrawResultRefundSucceeded" datatype="html">
+        <source>The amount was refunded to the original payment method.</source>
+        </trans-unit>
+      <trans-unit id="featureShop-withdrawResultRefundFailed" datatype="html">
+        <source>The automatic refund could not be completed: the credited amount stays on your customer account and is used for open invoices. Contact us to have it paid out instead.</source>
+        </trans-unit>
       <trans-unit id="featureShop-planOrderAwaitsConfirmation" datatype="html">
         <source> The order awaits confirmation by the provider. The subscription starts once it is confirmed. </source>
         </trans-unit>
@@ -19398,23 +19503,17 @@
       <trans-unit id="featureShop-planGoodsOutOfStock" datatype="html">
         <source>Goods of this plan are out of stock. The plan cannot be ordered right now.</source>
         </trans-unit>
-      <trans-unit id="featureShop-planGoodsBackorder" datatype="html">
-        <source>Goods of this plan are not in stock. With &quot;Backorder if unavailable&quot; the order becomes a backorder and starts as soon as stock is available.</source>
-        </trans-unit>
       <trans-unit id="featureShop-planNeedsConfirmation" datatype="html">
         <source>The provider confirms this order before it starts. Nothing is billed until then.</source>
         </trans-unit>
       <trans-unit id="featureShop-orderSummaryBilling" datatype="html">
         <source>Billing</source>
         </trans-unit>
-      <trans-unit id="featureShop-planGoodsBackorderShort" datatype="html">
-        <source> Goods of this plan are not in stock: with this option the order becomes a backorder. </source>
-        </trans-unit>
       <trans-unit id="featureShop-fulfillmentNotStarted" datatype="html">
         <source>Not started</source>
         </trans-unit>
       <trans-unit id="featureShop-articleOrders" datatype="html">
-        <source>Article orders</source>
+        <source>Goods</source>
         </trans-unit>
       <trans-unit id="featureShop-searchArticleOrders" datatype="html">
         <source>Search article orders</source>
@@ -19456,7 +19555,7 @@
         <source>Orders</source>
         </trans-unit>
       <trans-unit id="featureShop-tabArticleOrders" datatype="html">
-        <source>Article orders</source>
+        <source>Goods</source>
         </trans-unit>
       <trans-unit id="featureShop-articlesAndMore" datatype="html">
         <source><x id="first" equiv-text="lines[0].name"/> and <x id="count" equiv-text="lines.length - 1"/> more</source>
@@ -19490,6 +19589,12 @@
         </trans-unit>
       <trans-unit id="identityPatScope-orders-description" datatype="html">
         <source>Shop article orders; admin: confirm and decline</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-cart-label" datatype="html">
+        <source>Shopping cart</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-cart-description" datatype="html">
+        <source>Own shopping cart; write: change it and check out</source>
         </trans-unit>
       <trans-unit id="webhookEvent-article_order-backordered-label" datatype="html">
         <source>Article order backordered</source>
@@ -19526,6 +19631,18 @@
         </trans-unit>
       <trans-unit id="webhookEvent-article_order-shipped-description" datatype="html">
         <source>Sent when every article of a shop order is in a dispatched shipment.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-withdrawn-label" datatype="html">
+        <source>Article order withdrawn</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-withdrawn-description" datatype="html">
+        <source>Sent when a customer withdraws a shop order before its fulfilment started.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-checkout-completed-label" datatype="html">
+        <source>Checkout completed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-checkout-completed-description" datatype="html">
+        <source>Sent when a customer orders the cart, with the article order and subscriptions placed.</source>
         </trans-unit>
       <trans-unit id="webhookEvent-subscription-confirmation_pending-label" datatype="html">
         <source>Subscription awaiting confirmation</source>
@@ -19571,21 +19688,6 @@
         </trans-unit>
       <trans-unit id="featureCatalogPrices-emptyBase" datatype="html">
         <source>No prices in other currencies: all currencies are converted from <x id="base" equiv-text="base"/>.</source>
-        </trans-unit>
-      <trans-unit id="featureShop-orderStepsAria" datatype="html">
-        <source>Order steps</source>
-        </trans-unit>
-      <trans-unit id="featureShop-stepArticles" datatype="html">
-        <source>Articles</source>
-        </trans-unit>
-      <trans-unit id="featureShop-stepCart" datatype="html">
-        <source>Cart</source>
-        </trans-unit>
-      <trans-unit id="featureShop-stepCheckout" datatype="html">
-        <source>Delivery and checkout</source>
-        </trans-unit>
-      <trans-unit id="featureShop-previewFailed" datatype="html">
-        <source>The price could not be calculated.</source>
         </trans-unit>
       <trans-unit id="featureShop-description" datatype="html">
         <source>Description</source>
@@ -19924,7 +20026,7 @@
         <source>The backorder of <x id="plan" equiv-text="title"/> for <x id="customer" equiv-text="customer"/> is cancelled. No subscription is created.</source>
         </trans-unit>
       <trans-unit id="featureBackordersAdmin-typeArticleOrder" datatype="html">
-        <source>Article order</source>
+        <source>Goods</source>
         </trans-unit>
       <trans-unit id="featureBackordersAdmin-itemAndMore" datatype="html">
         <source><x id="first" equiv-text="first"/> and <x id="count" equiv-text="count"/> more</source>
@@ -19974,11 +20076,188 @@
       <trans-unit id="featureShopAdmin-closeNote" datatype="html">
         <source>Internal note (optional)</source>
         </trans-unit>
+      <trans-unit id="featureShopAdmin-withdrawForCustomer" datatype="html">
+        <source>Withdraw for customer</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-withdrawArticleOrderMessage" datatype="html">
+        <source>Order <x id="number" equiv-text="number"/> is withdrawn on behalf of the customer (statutory withdrawal before fulfilment started). Reserved stock is released, an open invoice is voided, and a paid invoice is credited and the payment refunded automatically.</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-withdrawArticleOrderTitle" datatype="html">
+        <source>Withdraw order for the customer?</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-withdrawNoteHint" datatype="html">
+        <source>Shown with the order, for example how and when the withdrawal was received.</source>
+        </trans-unit>
       <trans-unit id="featureBillingActionCenter-awaitingShipmentTitle" datatype="html">
         <source>Goods waiting for shipment</source>
         </trans-unit>
       <trans-unit id="featureBillingActionCenter-awaitingShipmentDescription" datatype="html">
         <source>Withdrawn articles with a delivery address are not in a dispatched shipment yet. Add them to a shipment, or close orders picked up in person without a shipment.</source>
+        </trans-unit>
+      <trans-unit id="featureCart-checkoutPage" datatype="html">
+        <source>Checkout</source>
+        </trans-unit>
+      <trans-unit id="featureCart-title" datatype="html">
+        <source>Cart</source>
+        </trans-unit>
+      <trans-unit id="featureCart-close" datatype="html">
+        <source>Close cart</source>
+        </trans-unit>
+      <trans-unit id="featureCart-emptyCart" datatype="html">
+        <source>Empty cart</source>
+        </trans-unit>
+      <trans-unit id="featureCart-emptyCartTitle" datatype="html">
+        <source>Empty the cart?</source>
+        </trans-unit>
+      <trans-unit id="featureCart-emptyCartMessage" datatype="html">
+        <source>All articles and plans are removed from the cart, including their configuration and promotion codes.</source>
+        </trans-unit>
+      <trans-unit id="featureCart-loading" datatype="html">
+        <source>Loading cart</source>
+        </trans-unit>
+      <trans-unit id="featureCart-emptyTitle" datatype="html">
+        <source>Your cart is empty</source>
+        </trans-unit>
+      <trans-unit id="featureCart-emptyMessage" datatype="html">
+        <source>Add plans or articles from the order pages. They stay in the cart until you check out.</source>
+        </trans-unit>
+      <trans-unit id="featureCart-removeLine" datatype="html">
+        <source>Remove "<x id="name" equiv-text="this.title(item)"/>" from the cart</source>
+        </trans-unit>
+      <trans-unit id="featureCart-editLine" datatype="html">
+        <source>Edit "<x id="name" equiv-text="this.title(item)"/>"</source>
+        </trans-unit>
+      <trans-unit id="featureCart-dueNow" datatype="html">
+        <source>Due now (net)</source>
+        </trans-unit>
+      <trans-unit id="featureCart-discount" datatype="html">
+        <source>Discount</source>
+        </trans-unit>
+      <trans-unit id="featureCart-then" datatype="html">
+        <source>Then (net)</source>
+        </trans-unit>
+      <trans-unit id="featureCart-checkout" datatype="html">
+        <source>Checkout</source>
+        </trans-unit>
+      <trans-unit id="featureCart-toggleTitleOne" datatype="html">
+        <source>Cart: {count} item</source>
+        </trans-unit>
+      <trans-unit id="featureCart-toggleTitleOther" datatype="html">
+        <source>Cart: {count} items</source>
+        </trans-unit>
+      <trans-unit id="featureCart-toggleTitleNone" datatype="html">
+        <source>Cart: empty</source>
+        </trans-unit>
+      <trans-unit id="featureCart-stateUnavailable" datatype="html">
+        <source>Unavailable</source>
+        </trans-unit>
+      <trans-unit id="featureCart-stateBackorder" datatype="html">
+        <source>Backorder</source>
+        </trans-unit>
+      <trans-unit id="featureCart-stateNeedsConfirmation" datatype="html">
+        <source>Needs confirmation</source>
+        </trans-unit>
+      <trans-unit id="featureCart-resultPlaced" datatype="html">
+        <source>Placed</source>
+        </trans-unit>
+      <trans-unit id="featureCart-resultAwaitingConfirmation" datatype="html">
+        <source>Awaiting confirmation</source>
+        </trans-unit>
+      <trans-unit id="featureCart-resultBackordered" datatype="html">
+        <source>Backordered</source>
+        </trans-unit>
+      <trans-unit id="featureCart-resultFailed" datatype="html">
+        <source>Not placed</source>
+        </trans-unit>
+      <trans-unit id="featureCart-resultArticleOrderNumbered" datatype="html">
+        <source>Article order <x id="number" equiv-text="component.articleOrderNumber"/></source>
+        </trans-unit>
+      <trans-unit id="featureCart-resultArticleOrder" datatype="html">
+        <source>Goods</source>
+        </trans-unit>
+      <trans-unit id="featureCart-resultSubscriptionNumbered" datatype="html">
+        <source>Subscription <x id="number" equiv-text="component.subscriptionNumber"/></source>
+        </trans-unit>
+      <trans-unit id="featureCart-resultSubscription" datatype="html">
+        <source>Subscription</source>
+        </trans-unit>
+      <trans-unit id="featureCart-codeInvalid" datatype="html">
+        <source>This code cannot be applied.</source>
+        </trans-unit>
+      <trans-unit id="featureCart-codeLimited" datatype="html">
+        <source>The code was applied. Its usage limit does not cover every eligible line, so some lines stay without the discount.</source>
+        </trans-unit>
+      <trans-unit id="featureCart-codeApplied" datatype="html">
+        <source>The code was applied.</source>
+        </trans-unit>
+      <trans-unit id="featureCart-removeCode" datatype="html">
+        <source>Remove the code from "<x id="name" equiv-text="this.title(item)"/>"</source>
+        </trans-unit>
+      <trans-unit id="featureCart-resultOpenArticleOrders" datatype="html">
+        <source>Goods</source>
+        </trans-unit>
+      <trans-unit id="featureCart-resultOpenSubscriptions" datatype="html">
+        <source>Subscriptions</source>
+        </trans-unit>
+      <trans-unit id="featureCart-resultTitle" datatype="html">
+        <source>Your order</source>
+        </trans-unit>
+      <trans-unit id="featureCart-resultPromotionLost" datatype="html">
+        <source>Discount not applied: the code reached its usage limit in the meantime.</source>
+        </trans-unit>
+      <trans-unit id="featureCart-resultFailedHint" datatype="html">
+        <source>Some parts could not be placed. They stay in your cart: change or remove them and check out again.</source>
+        </trans-unit>
+      <trans-unit id="featureCart-backToCart" datatype="html">
+        <source>Back to cart</source>
+        </trans-unit>
+      <trans-unit id="featureCart-toOrders" datatype="html">
+        <source>Go to orders</source>
+        </trans-unit>
+      <trans-unit id="featureCart-checkoutEmptyMessage" datatype="html">
+        <source>Choose plans or articles first, then check out here.</source>
+        </trans-unit>
+      <trans-unit id="featureCart-orderPlans" datatype="html">
+        <source>Order plans</source>
+        </trans-unit>
+      <trans-unit id="featureCart-orderArticles" datatype="html">
+        <source>Order articles</source>
+        </trans-unit>
+      <trans-unit id="featureCart-checkoutConflict" datatype="html">
+        <source>Your cart changed in the meantime. Review it and place the order again.</source>
+        </trans-unit>
+      <trans-unit id="featureCart-itemsTitle" datatype="html">
+        <source>Items</source>
+        </trans-unit>
+      <trans-unit id="featureCart-applyCode" datatype="html">
+        <source>Apply</source>
+        </trans-unit>
+      <trans-unit id="featureCart-placeOrder" datatype="html">
+        <source>Place order</source>
+        </trans-unit>
+      <trans-unit id="featureCart-codeConflictTitle" datatype="html">
+        <source>Replace promotion codes?</source>
+        </trans-unit>
+      <trans-unit id="featureCart-codeConflictIntro" datatype="html">
+        <source>The code <x id="INTERPOLATION" equiv-text="{{ pendingCodeLabel() }}"/> also applies to lines that already carry another code. Each line can carry one code only.</source>
+        </trans-unit>
+      <trans-unit id="featureCart-codeConflictKeep" datatype="html">
+        <source>Keep current codes</source>
+        </trans-unit>
+      <trans-unit id="featureCart-codeConflictReplace" datatype="html">
+        <source>Use new code</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-secretUnchanged" datatype="html">
+        <source>Unchanged</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-savingToCart" datatype="html">
+        <source>Saving to the cart</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-updateCartItem" datatype="html">
+        <source>Update cart item</source>
+        </trans-unit>
+      <trans-unit id="featureShop-planGoodsBackorderCart" datatype="html">
+        <source>Goods of this plan are not in stock. The order becomes a backorder and starts as soon as stock is available.</source>
         </trans-unit>
     </body>
   </file>

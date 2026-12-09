@@ -13050,6 +13050,10 @@
         <source>To-dos</source>
         <target>To-dos</target>
       </trans-unit>
+      <trans-unit id="featureActionCenter-close" datatype="html">
+        <source>Close to-dos</source>
+        <target state="translated">To-dos schließen</target>
+        </trans-unit>
       <trans-unit id="featureActionCenter-tabOpen" datatype="html">
         <source>Open</source>
         <target>Offen</target>
@@ -16080,6 +16084,14 @@
         <source>Shop article orders; admin: confirm and decline</source>
         <target state="translated">Shop-Artikelbestellungen; Admin: bestätigen und ablehnen</target>
         </trans-unit>
+      <trans-unit id="identityPatScope-cart-label" datatype="html">
+        <source>Shopping cart</source>
+        <target state="translated">Warenkorb</target>
+        </trans-unit>
+      <trans-unit id="identityPatScope-cart-description" datatype="html">
+        <source>Own shopping cart; write: change it and check out</source>
+        <target state="translated">Eigener Warenkorb; Schreiben: ändern und bestellen</target>
+        </trans-unit>
       <trans-unit id="webhookEvent-article_order-backordered-label" datatype="html">
         <source>Article order backordered</source>
         <target state="translated">Artikelbestellung nachbestellt</target>
@@ -16127,6 +16139,22 @@
       <trans-unit id="webhookEvent-article_order-shipped-description" datatype="html">
         <source>Sent when every article of a shop order is in a dispatched shipment.</source>
         <target state="translated">Wird gesendet, wenn alle Artikel einer Shop-Bestellung in einer versandten Sendung sind.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-withdrawn-label" datatype="html">
+        <source>Article order withdrawn</source>
+        <target state="translated">Artikelbestellung widerrufen</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-article_order-withdrawn-description" datatype="html">
+        <source>Sent when a customer withdraws a shop order before its fulfilment started.</source>
+        <target state="translated">Wird gesendet, wenn ein Kunde eine Shop-Bestellung widerruft, bevor ihre Ausführung begonnen hat.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-checkout-completed-label" datatype="html">
+        <source>Checkout completed</source>
+        <target state="translated">Bestellung abgeschlossen</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-checkout-completed-description" datatype="html">
+        <source>Sent when a customer orders the cart, with the article order and subscriptions placed.</source>
+        <target state="translated">Wird gesendet, wenn ein Kunde den Warenkorb bestellt, mit der Artikelbestellung und den angelegten Abonnements.</target>
         </trans-unit>
       <trans-unit id="webhookEvent-subscription-confirmation_pending-label" datatype="html">
         <source>Subscription awaiting confirmation</source>

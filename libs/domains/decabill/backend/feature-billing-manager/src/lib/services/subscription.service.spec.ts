@@ -71,7 +71,7 @@ describe('SubscriptionService', () => {
   const scheduleService = new BillingScheduleService();
   const cancellationPolicyService = new CancellationPolicyService();
   const backorderService = {
-    create: jest.fn(),
+    create: jest.fn().mockResolvedValue({ id: 'backorder-1' }),
   } as unknown as BackorderService;
   const availabilityService = {
     checkAvailability: jest.fn(),

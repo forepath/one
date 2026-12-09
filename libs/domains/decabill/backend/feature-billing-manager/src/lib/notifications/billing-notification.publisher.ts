@@ -724,7 +724,10 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
       redeemableTo: Date | string;
       maxTotalRedemptions?: number | null;
       maxPerUserRedemptions?: number | null;
+      planScope?: string | null;
       applicablePlanIds?: string[] | null;
+      articleScope?: string | null;
+      applicableArticleIds?: string[] | null;
       subscriptionEligibility?: string | null;
     },
   ): void {
@@ -737,7 +740,10 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
       redeemableTo: this.toIsoString(promotion.redeemableTo),
       maxTotalRedemptions: promotion.maxTotalRedemptions ?? null,
       maxPerUserRedemptions: promotion.maxPerUserRedemptions ?? null,
+      planScope: promotion.planScope ?? null,
       applicablePlanIds: promotion.applicablePlanIds ? [...promotion.applicablePlanIds] : null,
+      articleScope: promotion.articleScope ?? null,
+      applicableArticleIds: promotion.applicableArticleIds ? [...promotion.applicableArticleIds] : null,
       subscriptionEligibility: promotion.subscriptionEligibility ?? null,
     });
   }
@@ -745,7 +751,10 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
   publishPromotionRedemptionCreated(redemption: {
     promotionId: string;
     redemptionId: string;
-    subscriptionId: string;
+    /** Subscription redemptions (`null` for article orders). */
+    subscriptionId: string | null;
+    /** Article order redemptions (`null` for subscriptions). */
+    articleOrderId?: string | null;
     code: string;
     userId: string;
     currency?: string | null;
@@ -756,6 +765,7 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
         promotionId: redemption.promotionId,
         redemptionId: redemption.redemptionId,
         subscriptionId: redemption.subscriptionId,
+        articleOrderId: redemption.articleOrderId ?? null,
         code: redemption.code,
         userId: redemption.userId,
         currency: redemption.currency ?? null,

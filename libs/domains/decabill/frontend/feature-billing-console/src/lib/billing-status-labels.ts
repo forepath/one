@@ -10,7 +10,7 @@ import type { FpcBadgeTone } from '@forepath/shared/frontend/ui-components';
 
 import { getCountryDisplayName } from './billing-country-options';
 import { billingLocale, formatBillingMoney } from './billing-format';
-import { getUnavailableLabel } from './named-label.util';
+import { getUnavailableLabel, resolveNamedLabel } from './named-label.util';
 
 export { getUnavailableLabel, resolveNamedLabel } from './named-label.util';
 
@@ -756,6 +756,39 @@ export function getPromotionFreePeriodsLabel(periods: number): string {
     : $localize`:@@featureBilling-promotionFreePeriods:${periods}:count: billing periods free`;
 }
 
+/** Percentage promotion: "15% off", "15% off for 3 billing periods" (no periods: the whole subscription). */
+export function getPromotionPercentLabel(percent: number, periods?: number | null): string {
+  const value = formatPromotionPercent(percent);
+
+  if (periods == null || periods <= 0) {
+    return $localize`:@@featureBilling-promotionPercent:${value}:percent:% off`;
+  }
+
+  return periods === 1
+    ? $localize`:@@featureBilling-promotionPercentPeriodOne:${value}:percent:% off for 1 billing period`
+    : $localize`:@@featureBilling-promotionPercentPeriods:${value}:percent:% off for ${periods}:count: billing periods`;
+}
+
+/** Percent in the UI locale without trailing zeros (15, 12.5). */
+export function formatPromotionPercent(percent: number): string {
+  return new Intl.NumberFormat(billingLocale(), { maximumFractionDigits: 2 }).format(Number(percent));
+}
+
+/** What a redemption applies to: the article order number, else the subscription number. */
+export function getPromotionRedemptionTargetLabel(item: {
+  articleOrderId?: string | null;
+  articleOrderNumber?: string | null;
+  subscriptionNumber?: string | null;
+}): string {
+  if (item.articleOrderId) {
+    return item.articleOrderNumber
+      ? $localize`:@@featureBilling-promotionRedemptionOrder:Order ${item.articleOrderNumber}:number:`
+      : getUnavailableLabel();
+  }
+
+  return resolveNamedLabel(item.subscriptionNumber ?? undefined);
+}
+
 /**
  * Localized advantage text for a promotion check / redemption; falls back to the server summary
  * when the numbers are not part of the response.
@@ -767,6 +800,7 @@ export function getPromotionAdvantageText(promotion: {
   currency?: string | null;
   days?: number | null;
   periods?: number | null;
+  percent?: number | null;
 }): string {
   if (promotion.advantageType === 'fixed_amount_net' && promotion.amountNet != null) {
     return getPromotionCreditLabel(Number(promotion.amountNet), promotion.currency);
@@ -778,6 +812,10 @@ export function getPromotionAdvantageText(promotion: {
 
   if (promotion.advantageType === 'free_billing_periods' && promotion.periods != null) {
     return getPromotionFreePeriodsLabel(Number(promotion.periods));
+  }
+
+  if (promotion.advantageType === 'percentage' && promotion.percent != null) {
+    return getPromotionPercentLabel(Number(promotion.percent), promotion.periods);
   }
 
   return promotion.advantageSummary ?? '';

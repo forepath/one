@@ -375,6 +375,15 @@ export * from './lib/state/shop/shop.effects';
 export * from './lib/state/shop/shop.facade';
 export * from './lib/state/shop/shop.reducer';
 export * from './lib/state/shop/shop.selectors';
+
+// Cart and checkout
+export * from './lib/types/cart.types';
+export * from './lib/services/cart.service';
+export * from './lib/state/cart/cart.actions';
+export * from './lib/state/cart/cart.effects';
+export * from './lib/state/cart/cart.facade';
+export * from './lib/state/cart/cart.reducer';
+export * from './lib/state/cart/cart.selectors';
 export * from './lib/state/admin-article-orders/admin-article-orders.state';
 
 // Shipments

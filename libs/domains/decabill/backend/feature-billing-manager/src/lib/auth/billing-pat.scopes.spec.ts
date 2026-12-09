@@ -12,6 +12,8 @@ describe('BILLING_PAT_SCOPES', () => {
     'orders:read',
     'orders:write',
     'orders:admin',
+    'cart:read',
+    'cart:write',
     'invoices:read',
     'invoices:write',
     'invoices:admin',

@@ -74,6 +74,18 @@ channels:
     messages:
       containerManagerEvent:
         $ref: '#/components/messages/ContainerManagerUpdate'
+  billing/subscribeCart:
+    address: billing/subscribeCart
+    description: Joins the socket to its owner's cart room (no payload; tokens need cart:read).
+    messages:
+      subscribeCartCommand:
+        $ref: '#/components/messages/SubscribeCart'
+  billing/cartUpdated:
+    address: billing/cartUpdated
+    description: The owner's cart changed (any tab or device); reload GET /cart when the revision is newer.
+    messages:
+      cartUpdatedEvent:
+        $ref: '#/components/messages/CartUpdated'
   billing/error:
     address: billing/error
     messages:
@@ -248,6 +260,14 @@ operations:
     action: receive
     channel:
       $ref: '#/channels/billing~1containerManagerUpdate'
+  clientSubscribesCart:
+    action: send
+    channel:
+      $ref: '#/channels/billing~1subscribeCart'
+  serverEmitsCartUpdated:
+    action: receive
+    channel:
+      $ref: '#/channels/billing~1cartUpdated'
   serverBillingError:
     action: receive
     channel:
@@ -541,6 +561,24 @@ components:
           subscriptionId:
             type: string
             format: uuid
+    SubscribeCart:
+      name: SubscribeCart
+      contentType: application/json
+      payload:
+        type: object
+        description: No fields; the room is derived from the authenticated user and the handshake tenant.
+    CartUpdated:
+      name: CartUpdated
+      contentType: application/json
+      payload:
+        type: object
+        required: [revision, count]
+        properties:
+          revision:
+            type: integer
+          count:
+            type: integer
+            description: Number of cart lines
     DashboardStatusUpdate:
       name: DashboardStatusUpdate
       contentType: application/json

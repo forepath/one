@@ -371,6 +371,7 @@ export * from './lib/cost-centers/services/cost-center-allocation.service';
 export * from './lib/vehicles/constants/vehicle.constants';
 export * from './lib/vehicles/entities';
 export * from './lib/shop/entities';
+export * from './lib/cart/entities';
 export * from './lib/shop/constants/shop.constants';
 export * from './lib/vehicles/services/vehicle-reminders.service';
 export * from './lib/cost-centers/services/cost-centers-admin.service';

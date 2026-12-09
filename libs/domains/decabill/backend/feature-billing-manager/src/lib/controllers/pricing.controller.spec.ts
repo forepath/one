@@ -10,6 +10,7 @@ import { CurrencyPricingService } from '../services/currency-pricing.service';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { CustomerCurrencyService } from '../services/customer-currency.service';
 import { InvoiceTaxContextService } from '../services/invoice-tax-context.service';
+import { PlanPricingPreviewService } from '../services/plan-pricing-preview.service';
 import { PricingService } from '../services/pricing.service';
 import { ProviderServerTypesService } from '../services/provider-server-types.service';
 import { TaxCalculationService } from '../services/tax-calculation.service';
@@ -96,6 +97,7 @@ describe('PricingController', () => {
         { provide: AddonService, useValue: { resolveOrderAddonSelection } },
         { provide: AddonsRepository, useValue: { findByIds: jest.fn().mockResolvedValue([]) } },
         CustomerCatalogPricingService,
+        PlanPricingPreviewService,
         { provide: DataSource, useValue: { query: jest.fn() } },
         { provide: CurrencyPricingService, useValue: currencyPricing },
         { provide: CustomerCurrencyService, useValue: customerCurrency },

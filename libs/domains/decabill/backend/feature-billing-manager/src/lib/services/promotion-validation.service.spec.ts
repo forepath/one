@@ -5,7 +5,7 @@ import {
   PromotionRedemptionContext,
   PromotionSubscriptionEligibility,
 } from '../constants/promotion.constants';
-import { PromotionAdvantageType } from '../constants/promotion.constants';
+import { PromotionAdvantageType, PromotionProductScope } from '../constants/promotion.constants';
 import { SubscriptionStatus } from '../entities/subscription.entity';
 
 import { PromotionValidationService } from './promotion-validation.service';
@@ -171,5 +171,76 @@ describe('PromotionValidationService', () => {
         planId: 'plan-1',
       }),
     ).rejects.toThrow(BadRequestException);
+  });
+
+  describe('validateForCart', () => {
+    const targets = [
+      { key: 'line-plan', planId: 'plan-1' },
+      { key: 'line-a1', articleId: 'article-1' },
+      { key: 'line-a2', articleId: 'article-2' },
+    ];
+
+    it('returns the eligible plan and article lines and the remaining redemptions', async () => {
+      promotionsRepository.findByCode.mockResolvedValue({
+        ...basePromotion,
+        maxTotalRedemptions: 10,
+        maxPerUserRedemptions: 3,
+        planScope: PromotionProductScope.ALL,
+        articleScope: PromotionProductScope.SELECTED,
+        applicableArticleIds: ['article-1'],
+      });
+      promotionRedemptionsRepository.countByPromotion.mockResolvedValue(8);
+      promotionRedemptionsRepository.countByPromotionAndUser.mockResolvedValue(0);
+
+      const result = await service.validateForCart('user-1', 'save10', targets);
+
+      expect(result.eligibleKeys).toEqual(['line-plan', 'line-a1']);
+      expect(result.remainingRedemptions).toBe(2);
+    });
+
+    it('never applies existing-only codes to cart lines (new orders), articles included', async () => {
+      promotionsRepository.findByCode.mockResolvedValue({
+        ...basePromotion,
+        subscriptionEligibility: PromotionSubscriptionEligibility.EXISTING,
+        planScope: PromotionProductScope.ALL,
+        articleScope: PromotionProductScope.ALL,
+      });
+
+      await expect(service.validateForCart('user-1', 'SAVE10', targets)).rejects.toThrow(
+        new BadRequestException(PROMOTION_INVALID_CODE_MESSAGE),
+      );
+    });
+
+    it('rejects codes that apply to no line', async () => {
+      promotionsRepository.findByCode.mockResolvedValue({
+        ...basePromotion,
+        planScope: PromotionProductScope.NONE,
+        articleScope: PromotionProductScope.NONE,
+      });
+
+      await expect(service.validateForCart('user-1', 'SAVE10', targets)).rejects.toThrow(
+        new BadRequestException(PROMOTION_INVALID_CODE_MESSAGE),
+      );
+      expect(auditLog.log).toHaveBeenCalledWith(
+        expect.objectContaining({ context: expect.objectContaining({ reason: 'promotion.cart_not_eligible' }) }),
+      );
+    });
+
+    it('rejects inactive codes and exhausted limits', async () => {
+      promotionsRepository.findByCode.mockResolvedValue({ ...basePromotion, isActive: false });
+
+      await expect(service.validateForCart('user-1', 'SAVE10', targets)).rejects.toThrow(BadRequestException);
+
+      promotionsRepository.findByCode.mockResolvedValue(basePromotion);
+      promotionRedemptionsRepository.countByPromotionAndUser.mockResolvedValue(1);
+
+      await expect(service.validateForCart('user-1', 'SAVE10', targets)).rejects.toThrow(BadRequestException);
+    });
+
+    it('rejects unknown codes', async () => {
+      promotionsRepository.findByCode.mockResolvedValue(null);
+
+      await expect(service.validateForCart('user-1', 'NOPE', targets)).rejects.toThrow(BadRequestException);
+    });
   });
 });

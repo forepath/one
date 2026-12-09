@@ -1,0 +1,550 @@
+<div class="checkout-page border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="checkout-page">
+  <fpc-page-header [title]="pageTitle" />
+
+  <div class="flex-grow-1 min-h-0 overflow-auto">
+    <div class="checkout-page__body p-3">
+      @if (checkoutResult(); as result) {
+        <!-- Result per component: the article order and one subscription per plan line. -->
+        <div class="d-flex flex-column gap-3" data-testid="checkout-result">
+          <div class="card bg-body-tertiary border">
+            <div class="card-body d-flex flex-column gap-3">
+              <h6 class="mb-0" i18n="@@featureCart-resultTitle">Your order</h6>
+              <ul class="checkout-page__results list-unstyled mb-0">
+                @for (component of result.components; track $index) {
+                  <li class="checkout-page__result" data-testid="checkout-result-component">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                      <div class="d-flex flex-wrap align-items-center gap-2 min-w-0">
+                        @let badge = componentBadge(component);
+                        <fpc-badge [tone]="badge.tone">{{ badge.label }}</fpc-badge>
+                        <span class="fw-semibold">{{ componentTitle(component) }}</span>
+                      </div>
+                      @if (componentLink(component); as link) {
+                        <fpc-button
+                          variant="link"
+                          size="sm"
+                          (clicked)="openComponent(link)"
+                          data-testid="checkout-result-link"
+                          >{{ link.label }}</fpc-button
+                        >
+                      }
+                    </div>
+                    @if (componentItemTitles(component).length > 0) {
+                      <ul class="small text-body-secondary mb-0 mt-1 ps-3">
+                        @for (name of componentItemTitles(component); track $index) {
+                          <li>{{ name }}</li>
+                        }
+                      </ul>
+                    }
+                    @if (component.promotionLost) {
+                      <p class="small text-warning-emphasis mb-0 mt-1" data-testid="checkout-result-promotion-lost">
+                        <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>
+                        <span i18n="@@featureCart-resultPromotionLost"
+                          >Discount not applied: the code reached its usage limit in the meantime.</span
+                        >
+                      </p>
+                    }
+                    @if (component.error) {
+                      <p class="small text-danger mb-0 mt-1">{{ component.error }}</p>
+                    }
+                  </li>
+                }
+              </ul>
+              @if (failedComponents().length > 0) {
+                <fpc-alert class="mb-0" variant="warning">
+                  <span i18n="@@featureCart-resultFailedHint"
+                    >Some parts could not be placed. They stay in your cart: change or remove them and check out
+                    again.</span
+                  >
+                </fpc-alert>
+              }
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-end gap-2">
+            <fpc-button-group>
+              @if (failedComponents().length > 0) {
+                <fpc-button
+                  variant="outline-secondary"
+                  (clicked)="backToCart()"
+                  data-testid="checkout-back-to-cart"
+                  i18n="@@featureCart-backToCart"
+                >
+                  Back to cart
+                </fpc-button>
+              }
+              <fpc-button
+                variant="primary"
+                (clicked)="goTo('/orders/subscriptions')"
+                data-testid="checkout-to-orders"
+                i18n="@@featureCart-toOrders"
+              >
+                Go to orders
+              </fpc-button>
+            </fpc-button-group>
+          </div>
+        </div>
+      } @else if (!cart()) {
+        @if (loadError(); as error) {
+          <fpc-alert variant="danger" [message]="error" />
+        } @else {
+          <fpc-empty-state class="checkout-page__centered" icon="cart3" size="sm" [loading]="true" />
+        }
+      } @else if (items().length === 0) {
+        <fpc-empty-state
+          class="checkout-page__centered"
+          icon="cart3"
+          i18n-title="@@featureCart-emptyTitle"
+          title="Your cart is empty"
+          i18n-message="@@featureCart-checkoutEmptyMessage"
+          message="Choose plans or articles first, then check out here."
+          data-testid="checkout-empty"
+        >
+          <div fpcEmptyStateActions class="d-flex flex-wrap justify-content-center gap-2">
+            <fpc-button
+              variant="outline-secondary"
+              (clicked)="goTo('/orders/subscriptions')"
+              i18n="@@featureCart-orderPlans"
+            >
+              Order plans
+            </fpc-button>
+            <fpc-button
+              variant="outline-secondary"
+              (clicked)="goTo('/orders/articles')"
+              i18n="@@featureCart-orderArticles"
+            >
+              Order articles
+            </fpc-button>
+          </div>
+        </fpc-empty-state>
+      } @else {
+        <div class="row g-4 order-wizard__layout">
+          <div class="col-lg-8 order-wizard__main d-flex flex-column gap-3">
+            @if (checkoutConflict()) {
+              <fpc-alert class="mb-0" variant="warning" data-testid="checkout-conflict">
+                <span i18n="@@featureCart-checkoutConflict"
+                  >Your cart changed in the meantime. Review it and place the order again.</span
+                >
+              </fpc-alert>
+            } @else if (checkoutError(); as error) {
+              <fpc-alert class="mb-0" variant="danger" [message]="error" />
+            }
+            @if (lastError(); as error) {
+              <fpc-alert class="mb-0" variant="danger" [message]="error" />
+            }
+            @if ((isCustomerProfileComplete$ | async) !== true) {
+              <fpc-alert class="mb-0" variant="warning"
+                ><span i18n="@@featureSubscriptions-completeProfileToOrder"
+                  >Complete your billing profile to place an order.</span
+                >
+                <a
+                  routerLink="/orders/subscriptions"
+                  [queryParams]="{ profile: 'true' }"
+                  class="alert-link ms-1"
+                  i18n="@@featureSubscriptions-completeBillingDetails"
+                  >Complete billing details</a
+                ></fpc-alert
+              >
+            }
+
+            <!-- (a) Lines -->
+            <section class="card bg-body-tertiary border" data-testid="checkout-items">
+              <div class="card-body d-flex flex-column gap-3">
+                <h6 class="mb-0" i18n="@@featureCart-itemsTitle">Items</h6>
+                <ul class="checkout-page__lines list-unstyled mb-0">
+                  @for (item of items(); track item.id) {
+                    <li class="checkout-page__line" data-testid="checkout-line">
+                      <div class="d-flex flex-wrap justify-content-between gap-2">
+                        <div class="min-w-0 flex-grow-1">
+                          <div class="d-flex align-items-start gap-1">
+                            <div class="fw-semibold flex-grow-1 min-w-0">{{ title(item) }}</div>
+                            @if (item.plan) {
+                              <fpc-button
+                                variant="link"
+                                size="sm"
+                                iconOnly
+                                [title]="lines.editLabel(item)"
+                                [ariaLabel]="lines.editLabel(item)"
+                                [disabled]="checkingOut()"
+                                (clicked)="lines.edit(item)"
+                                data-testid="checkout-line-edit"
+                              >
+                                <i class="bi bi-pencil" aria-hidden="true"></i>
+                              </fpc-button>
+                            }
+                            <fpc-button
+                              variant="link"
+                              size="sm"
+                              iconOnly
+                              [title]="lines.removeLabel(item)"
+                              [ariaLabel]="lines.removeLabel(item)"
+                              [disabled]="checkingOut()"
+                              (clicked)="lines.remove(item)"
+                              data-testid="checkout-line-remove"
+                            >
+                              <i class="bi bi-trash" aria-hidden="true"></i>
+                            </fpc-button>
+                          </div>
+                          <div class="small text-body-secondary">
+                            @if (item.article; as article) {
+                              <span class="font-monospace me-2">{{ article.articleNumber }}</span>
+                            }
+                            <span>{{ subtitle(item) }}</span>
+                          </div>
+                        </div>
+                        <dl class="checkout-page__prices small mb-0">
+                          <div>
+                            <dt i18n="@@featureCart-dueNow">Due now (net)</dt>
+                            <dd>{{ amount(item.dueNowNet, item.currency) }}</dd>
+                          </div>
+                          @if (item.discountNet > 0) {
+                            <div>
+                              <dt>
+                                <span i18n="@@featureCart-discount">Discount</span>
+                                @if (item.promotionCode) {
+                                  <fpc-badge size="sm" tone="success" class="ms-1">{{ item.promotionCode }}</fpc-badge>
+                                }
+                              </dt>
+                              <dd>{{ amount(-item.discountNet, item.currency) }}</dd>
+                            </div>
+                          }
+                          @if (recurring(item); as recurringPrice) {
+                            <div>
+                              <dt i18n="@@featureCart-then">Then (net)</dt>
+                              <dd>{{ recurringPrice }}</dd>
+                            </div>
+                          }
+                        </dl>
+                      </div>
+                      @if (badges(item).length > 0) {
+                        <div class="d-flex flex-wrap gap-1 mt-2">
+                          @for (badge of badges(item); track badge.label) {
+                            <fpc-badge size="sm" [tone]="badge.tone">{{ badge.label }}</fpc-badge>
+                          }
+                        </div>
+                      }
+                      @if (item.issue) {
+                        <p
+                          class="small mb-0 mt-1"
+                          [class.text-danger]="item.state === 'unavailable'"
+                          [class.text-body-secondary]="item.state !== 'unavailable'"
+                        >
+                          {{ item.issue }}
+                        </p>
+                      }
+                      @if (item.promotionSummary) {
+                        <p class="small text-body-secondary mb-0 mt-1">{{ promotionText(item) }}</p>
+                      }
+                      @if (item.article) {
+                        <div class="checkout-page__quantity mt-2">
+                          <label class="small text-body-secondary mb-0" [attr.for]="'checkoutQuantity_' + item.id">{{
+                            quantityLabel
+                          }}</label>
+                          <fpc-form-control
+                            class="checkout-page__quantity-input"
+                            [controlId]="'checkoutQuantity_' + item.id"
+                            [name]="'checkoutQuantity_' + item.id"
+                            inputType="number"
+                            [min]="lines.minimumQuantity(item)"
+                            [step]="lines.quantityStep(item)"
+                            [value]="lines.quantityText(item)"
+                            (valueChange)="lines.onQuantityInput(item, $event)"
+                            [invalid]="lines.quantityError(item) !== null"
+                            [disabled]="checkingOut()"
+                            data-testid="checkout-line-quantity"
+                          />
+                        </div>
+                        @if (lines.quantityError(item); as error) {
+                          <p class="invalid-feedback d-block text-end mb-0" role="alert">{{ error }}</p>
+                        }
+                      }
+                    </li>
+                  }
+                </ul>
+              </div>
+            </section>
+
+            <!-- (b) Delivery address (goods ship) -->
+            @if (requiresDeliveryAddress()) {
+              <section class="card bg-body-tertiary border" data-testid="checkout-delivery-address">
+                <div class="card-body d-flex flex-column gap-3">
+                  @if (!deliveryAddressesComplete()) {
+                    <fpc-alert class="mb-0" variant="warning">
+                      <span i18n="@@featureShop-deliveryAddressRequired"
+                        >A default delivery address is required to order articles and plans that ship goods.</span
+                      >
+                    </fpc-alert>
+                  }
+                  <fpc-form-field
+                    class="mb-0"
+                    forId="checkoutDeliveryAddress"
+                    i18n-label="@@featureShop-deliveryAddress"
+                    label="Delivery address"
+                    required
+                  >
+                    <div class="d-flex gap-2">
+                      <fpc-form-control
+                        class="flex-grow-1"
+                        controlType="select"
+                        controlId="checkoutDeliveryAddress"
+                        name="deliveryAddressId"
+                        [ngModel]="deliveryAddressId()"
+                        (ngModelChange)="onDeliveryAddressChange($event)"
+                        [disabled]="checkingOut() || deliveryAddresses().length === 0"
+                        required
+                      >
+                        @if (deliveryAddresses().length === 0) {
+                          <option value="" i18n="@@featureShop-noDeliveryAddressOption">
+                            No delivery address saved
+                          </option>
+                        }
+                        @for (address of deliveryAddresses(); track address.id) {
+                          <option [value]="address.id">{{ addressOptionLabel(address) }}</option>
+                        }
+                      </fpc-form-control>
+                      <fpc-button
+                        variant="outline-secondary"
+                        iconOnly
+                        [disabled]="checkingOut()"
+                        (clicked)="openDeliveryAddresses()"
+                        title="Manage delivery addresses"
+                        i18n-title="@@featureShop-manageDeliveryAddresses"
+                        ariaLabel="Manage delivery addresses"
+                        i18n-ariaLabel="@@featureShop-manageDeliveryAddresses"
+                        data-testid="checkout-manage-addresses"
+                      >
+                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                      </fpc-button>
+                    </div>
+                  </fpc-form-field>
+                  @if (selectedDeliveryAddress(); as address) {
+                    <address class="small text-body-secondary mb-0 p-3 border rounded bg-body">
+                      <framework-delivery-address-lines [address]="address" />
+                    </address>
+                  }
+                </div>
+              </section>
+            }
+
+            <!-- (c) Note -->
+            <section class="card bg-body-tertiary border">
+              <div class="card-body">
+                <fpc-form-field
+                  class="mb-0"
+                  forId="checkoutNote"
+                  i18n-label="@@featureShop-customerNote"
+                  label="Note for the provider (optional)"
+                >
+                  <fpc-form-control
+                    controlType="textarea"
+                    controlId="checkoutNote"
+                    name="customerNote"
+                    [rows]="3"
+                    [maxLength]="customerNoteMaxLength"
+                    [ngModel]="customerNote()"
+                    (ngModelChange)="customerNote.set($event)"
+                    (focusout)="saveCustomerNote()"
+                    [disabled]="checkingOut()"
+                    data-testid="checkout-note"
+                  />
+                </fpc-form-field>
+              </div>
+            </section>
+
+            <!-- (d) Promotion code -->
+            <section class="card bg-body-tertiary border" data-testid="checkout-promotion">
+              <div class="card-body d-flex flex-column gap-3">
+                <fpc-form-field
+                  class="mb-0"
+                  forId="checkoutPromotionCode"
+                  i18n-label="@@featurePromotions-orderCodeLabel"
+                  label="Promotion code (optional)"
+                >
+                  <fpc-input-group>
+                    <fpc-form-control
+                      controlId="checkoutPromotionCode"
+                      name="promotionCode"
+                      [ngModel]="promotionCode()"
+                      (ngModelChange)="promotionCode.set($event)"
+                      (keydown.enter)="applyCode()"
+                      [placeholder]="codePlaceholder"
+                      [disabled]="checkingOut()"
+                    />
+                    <fpc-button
+                      fpcInputGroupSuffix
+                      variant="primary"
+                      [disabled]="promotionCode().trim() === '' || applyingCode() || checkingOut()"
+                      [loading]="applyingCode()"
+                      (clicked)="applyCode()"
+                      data-testid="checkout-apply-code"
+                      i18n="@@featureCart-applyCode"
+                    >
+                      Apply
+                    </fpc-button>
+                  </fpc-input-group>
+                </fpc-form-field>
+                @if (promotionMessage(); as message) {
+                  <fpc-alert
+                    class="mb-0"
+                    [variant]="message.variant"
+                    [message]="message.text"
+                    aria-live="polite"
+                    data-testid="checkout-code-message"
+                  />
+                }
+                @if (codedItems().length > 0) {
+                  <ul class="list-unstyled mb-0 d-flex flex-column gap-2" data-testid="checkout-applied-codes">
+                    @for (item of codedItems(); track item.id) {
+                      <li class="d-flex align-items-center justify-content-between gap-2">
+                        <span class="small min-w-0 text-truncate">{{ title(item) }}</span>
+                        <span class="d-inline-flex align-items-center gap-1">
+                          <fpc-badge size="sm" tone="success">{{ item.promotionCode }}</fpc-badge>
+                          <fpc-button
+                            variant="link"
+                            size="sm"
+                            iconOnly
+                            [disabled]="mutating() || checkingOut()"
+                            [title]="removeCodeLabel(item)"
+                            [ariaLabel]="removeCodeLabel(item)"
+                            (clicked)="removeCode(item)"
+                            data-testid="checkout-remove-code"
+                          >
+                            <i class="bi bi-x-lg" aria-hidden="true"></i>
+                          </fpc-button>
+                        </span>
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+            </section>
+
+            <!-- (e) Terms of the plans -->
+            @if (planTerms().length > 0) {
+              <section class="card bg-body-tertiary border" data-testid="checkout-terms">
+                <div class="card-body d-flex flex-column gap-3">
+                  @for (plan of planTerms(); track plan.id) {
+                    <div class="d-flex flex-column gap-2">
+                      @if (planTerms().length > 1) {
+                        <div class="fw-semibold small">{{ plan.name }}</div>
+                      }
+                      <framework-plan-order-terms [plan]="plan" />
+                    </div>
+                  }
+                </div>
+              </section>
+            }
+          </div>
+
+          <!-- (f) Totals, legal acceptance, place order -->
+          <div class="col-lg-4 order-wizard__sidebar">
+            <div class="order-wizard__sidebar-sticky">
+              @for (total of totals(); track total.currency) {
+                <framework-pricing-totals-summary
+                  variant="primary"
+                  [loading]="loading() && !cart()"
+                  [summary]="summary(total)"
+                  [leadingRows]="leadingRows(total)"
+                  [currency]="total.currency"
+                />
+                @if (total.taxNote) {
+                  <p class="small text-body-secondary mb-0">{{ total.taxNote }}</p>
+                }
+              }
+              <div class="card bg-body-tertiary border">
+                <div class="card-body d-flex flex-column gap-3">
+                  <fpc-form-check
+                    checkId="checkoutAcceptLegal"
+                    name="acceptLegal"
+                    [ngModel]="acceptLegal()"
+                    (ngModelChange)="acceptLegal.set($event)"
+                    required
+                    [disabled]="checkingOut()"
+                    data-testid="checkout-accept-legal"
+                  >
+                    <label class="form-check-label" for="checkoutAcceptLegal">
+                      <span i18n="@@featureSubscriptions-acceptLegalPrefix">I have read and accept the</span>
+                      <a
+                        [href]="termsUrl"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="ms-1 text-decoration-none"
+                        i18n="@@featureSubscriptions-termsLink"
+                        >Terms and Conditions</a
+                      ><span> &amp; </span
+                      ><a
+                        [href]="privacyUrl"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="ms-1 text-decoration-none"
+                        i18n="@@featureSubscriptions-privacyLink"
+                        >Privacy Policy</a
+                      >.
+                    </label>
+                  </fpc-form-check>
+                  <fpc-button
+                    variant="primary"
+                    block
+                    [disabled]="!canPlaceOrder()"
+                    [loading]="checkingOut()"
+                    (clicked)="placeOrder()"
+                    data-testid="checkout-place-order"
+                    i18n="@@featureCart-placeOrder"
+                  >
+                    Place order
+                  </fpc-button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
+<!-- Lines that carry another code: keep the current codes or use the new one for them. -->
+<fpc-modal
+  [(open)]="promotionConflictModalOpen"
+  i18n-title="@@featureCart-codeConflictTitle"
+  title="Replace promotion codes?"
+  [closable]="!applyingCode()"
+  (closed)="cancelConflicts()"
+>
+  <div class="d-flex flex-column gap-3" data-testid="checkout-code-conflicts">
+    <p class="mb-0" i18n="@@featureCart-codeConflictIntro">
+      The code {{ pendingCodeLabel() }} also applies to lines that already carry another code. Each line can carry one
+      code only.
+    </p>
+    <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
+      @for (conflict of promotionConflicts(); track conflict.itemId) {
+        <li class="d-flex align-items-center justify-content-between gap-2">
+          <span class="small min-w-0 text-truncate">{{ conflictLineTitle(conflict) }}</span>
+          <fpc-badge size="sm" tone="neutral">{{ conflict.currentCode }}</fpc-badge>
+        </li>
+      }
+    </ul>
+  </div>
+  <div *fpcModalFooter class="d-flex flex-wrap justify-content-end gap-2 w-100">
+    <fpc-button-group>
+      <fpc-button
+        variant="outline-secondary"
+        [disabled]="applyingCode()"
+        (clicked)="resolveConflicts('keep_existing')"
+        data-testid="checkout-keep-codes"
+        i18n="@@featureCart-codeConflictKeep"
+      >
+        Keep current codes
+      </fpc-button>
+      <fpc-button
+        variant="primary"
+        [disabled]="applyingCode()"
+        (clicked)="resolveConflicts('replace')"
+        data-testid="checkout-replace-codes"
+        i18n="@@featureCart-codeConflictReplace"
+      >
+        Use new code
+      </fpc-button>
+    </fpc-button-group>
+  </div>
+</fpc-modal>
+
+<framework-delivery-addresses-modal [(open)]="deliveryAddressesModalOpen" />

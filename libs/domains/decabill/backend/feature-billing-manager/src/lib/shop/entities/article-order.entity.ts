@@ -58,6 +58,10 @@ export class ArticleOrderEntity {
   @Column({ type: 'timestamp', nullable: true, name: 'closed_at' })
   closedAt?: Date | null;
 
+  /** Statutory withdrawal (status `withdrawn`). */
+  @Column({ type: 'timestamp', nullable: true, name: 'withdrawn_at' })
+  withdrawnAt?: Date | null;
+
   /** Why the last backorder attempt could not place the order. */
   @Column({ type: 'varchar', length: 255, nullable: true, name: 'backorder_reason' })
   backorderReason?: string | null;

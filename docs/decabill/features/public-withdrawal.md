@@ -1,12 +1,12 @@
 # Public Statutory Withdrawal
 
-Exercise statutory withdrawal (Widerruf) without logging in. Customers verify identity by email, acknowledge the withdrawal, and the billing manager runs the same pipeline as `POST /subscriptions/{id}/withdraw`.
+Exercise statutory withdrawal (Widerruf) without logging in, for a subscription or an article order. Customers verify identity by email, acknowledge the withdrawal, and the billing manager runs the same pipeline as `POST /subscriptions/{id}/withdraw` (subscriptions) or `POST /article-orders/{id}/withdraw` (article orders, until fulfilment started).
 
 ## Overview
 
 The public flow is available at **`/withdrawal`** in the billing console (no authentication required). It matches the subscription against the **billing profile** (not the login email), validates order/receipt dates, sends a 6-character confirmation code to the profile email, and executes withdrawal after OTP verification and legal acknowledgment.
 
-Logged-in customers continue to use the subscription **Withdraw** action in the console. See [Subscriptions. Statutory Withdrawal](./subscriptions.md#statutory-withdrawal-widerruf) for eligibility rules and refund behavior.
+Logged-in customers use the **Withdraw** action of the subscription or article order in the console. See [Subscriptions. Statutory Withdrawal](./subscriptions.md#statutory-withdrawal-widerruf) for eligibility rules and refund behavior.
 
 ## Flow
 
@@ -60,6 +60,15 @@ Default confirmation TTL: **`PUBLIC_WITHDRAWAL_CONFIRMATION_TTL_HOURS`** (48 hou
 - Customer name, email, and optional company must match the linked [Customer Profile](./customer-profiles.md) (normalized comparison)
 - Match failures return a generic message: _"We could not find a subscription matching the details provided."_
 
+### Article orders
+
+The form has an explicit type selector: **Subscription** or **Article order** (`targetType: article_order`).
+
+- Order number must exist (`ORD-YYYY-NNNNN`); customer name, email and optional company must match the customer profile of the order's owner
+- **`orderedOn`** (required): the order's `createdAt` calendar date (UTC); `receivedOn` is not used (goods are not received before fulfilment)
+- Match failures return a generic message: _"We could not find an order matching the details provided."_
+- The withdrawal is possible until fulfilment started (see [Shop and orders](./shop-and-orders.md#statutory-withdrawal)); confirming a request of an order whose fulfilment started in the meantime answers _"Withdrawal is not possible for this order anymore: its fulfilment has started or it is closed."_
+
 ### Dates
 
 - **`orderedOn`** (required): must match the subscription `createdAt` calendar date (UTC)
@@ -112,5 +121,6 @@ See [Environment Configuration](../deployment/environment-configuration.md).
 ## Related documentation
 
 - [Subscriptions (Statutory Withdrawal)](./subscriptions.md#statutory-withdrawal-widerruf) Authenticated withdrawal path and policy
+- [Shop and orders (Statutory withdrawal)](./shop-and-orders.md#statutory-withdrawal) Article orders, cut-off and refunds
 - [Customer Profiles](./customer-profiles.md) Profile data used on withdrawal notices
 - [Authentication](./authentication.md) Public and authenticated access modes

@@ -1,0 +1,82 @@
+@use '../shared/order-wizard';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.checkout-page {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+// A lone quantity input sits in one row with its label (like the cart sidebar).
+.checkout-page__quantity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.checkout-page__quantity-input {
+  display: block;
+  flex: 0 0 7rem;
+}
+
+// The body fills the scroll area, so the empty / loading state can sit in its vertical middle.
+.checkout-page__body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.checkout-page__centered {
+  margin-block: auto;
+}
+
+// Lines and results are separated by a border only (no colored edges).
+.checkout-page__lines,
+.checkout-page__results {
+  display: flex;
+  flex-direction: column;
+}
+
+.checkout-page__line,
+.checkout-page__result {
+  padding-block: 0.75rem;
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+
+  &:first-child {
+    padding-top: 0;
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+}
+
+.checkout-page__prices {
+  min-width: 12rem;
+
+  > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  dt {
+    font-weight: 400;
+    color: var(--bs-secondary-color);
+  }
+
+  dd {
+    margin: 0;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+}

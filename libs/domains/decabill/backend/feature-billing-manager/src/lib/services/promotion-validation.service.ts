@@ -11,7 +11,7 @@ import { PromotionRedemptionsRepository } from '../repositories/promotion-redemp
 import { PromotionsRepository } from '../repositories/promotions.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
-import { isPlanEligible, normalizePromotionCode } from '../utils/promotion-advantage.util';
+import { isArticleEligible, isPlanEligible, normalizePromotionCode } from '../utils/promotion-advantage.util';
 
 import { BillingAuditLogService } from './billing-audit-log.service';
 
@@ -21,6 +21,21 @@ export interface PromotionValidationInput {
   redemptionContext: PromotionRedemptionContext;
   subscriptionId?: string;
   planId?: string;
+}
+
+/** A cart line a code may apply to: a new subscription of `planId` or a shop article `articleId`. */
+export interface PromotionCartTarget {
+  key: string;
+  planId?: string;
+  articleId?: string;
+}
+
+export interface PromotionCartValidationResult {
+  promotion: PromotionEntity;
+  /** Keys of the targets the code applies to (at least one). */
+  eligibleKeys: string[];
+  /** Redemptions the user has left (min of the total and per-user limits); `null` without any limit. */
+  remainingRedemptions: number | null;
 }
 
 export interface ResolvedPromotionTarget {
@@ -68,6 +83,78 @@ export class PromotionValidationService {
     await this.assertUsageLimits(promotion, input.userId);
 
     return { promotion, target };
+  }
+
+  /**
+   * Validates a code against cart lines: active and redeemable now, usage limits not exhausted for the user, and at
+   * least one eligible line. Plan lines are new subscriptions (codes for existing subscriptions only do not apply);
+   * article lines need the article scope. Every failure is the same generic message (never revealing why).
+   */
+  async validateForCart(
+    userId: string,
+    code: string,
+    targets: PromotionCartTarget[],
+  ): Promise<PromotionCartValidationResult> {
+    const promotion = await this.resolvePromotion(code);
+
+    this.assertPromotionActive(promotion, new Date());
+
+    // Cart lines are new orders: codes for existing subscriptions only apply to neither plans nor articles.
+    const newOrdersAllowed = promotion.subscriptionEligibility !== PromotionSubscriptionEligibility.EXISTING;
+    const planAllowed = newOrdersAllowed;
+    const eligibleKeys = targets
+      .filter((target) => {
+        if (target.articleId) {
+          return newOrdersAllowed && isArticleEligible(promotion, target.articleId);
+        }
+
+        if (target.planId) {
+          return planAllowed && isPlanEligible(promotion, target.planId);
+        }
+
+        return false;
+      })
+      .map((target) => target.key);
+
+    if (eligibleKeys.length === 0) {
+      void this.auditLog.log({
+        process: 'promotion.validate',
+        level: 'warn',
+        message: 'Promotion not eligible for any cart line',
+        userId,
+        context: { promotionId: promotion.id, reason: 'promotion.cart_not_eligible', targets: targets.length },
+      });
+
+      throw new BadRequestException(PROMOTION_INVALID_CODE_MESSAGE);
+    }
+
+    const remainingRedemptions = await this.remainingRedemptions(promotion, userId);
+
+    if (remainingRedemptions !== null && remainingRedemptions <= 0) {
+      throw new BadRequestException(PROMOTION_INVALID_CODE_MESSAGE);
+    }
+
+    return { promotion, eligibleKeys, remainingRedemptions };
+  }
+
+  /** Redemptions the user has left: min(total limit - total, per-user limit - user's); `null` without limits. */
+  private async remainingRedemptions(promotion: PromotionEntity, userId: string): Promise<number | null> {
+    let remaining: number | null = null;
+
+    if (promotion.maxTotalRedemptions != null) {
+      const total = await this.promotionRedemptionsRepository.countByPromotion(promotion.id);
+
+      remaining = promotion.maxTotalRedemptions - total;
+    }
+
+    if (promotion.maxPerUserRedemptions != null) {
+      const userCount = await this.promotionRedemptionsRepository.countByPromotionAndUser(promotion.id, userId);
+      const userRemaining = promotion.maxPerUserRedemptions - userCount;
+
+      remaining = remaining === null ? userRemaining : Math.min(remaining, userRemaining);
+    }
+
+    return remaining === null ? null : Math.max(0, remaining);
   }
 
   private async resolveTarget(input: PromotionValidationInput): Promise<ResolvedPromotionTarget> {

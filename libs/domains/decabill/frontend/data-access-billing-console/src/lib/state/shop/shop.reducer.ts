@@ -35,6 +35,9 @@ import {
   placeArticleOrder,
   placeArticleOrderFailure,
   placeArticleOrderSuccess,
+  withdrawArticleOrder,
+  withdrawArticleOrderFailure,
+  withdrawArticleOrderSuccess,
 } from './shop.actions';
 
 export interface ShopState {
@@ -57,6 +60,7 @@ export interface ShopState {
   /** Last order placed in this session (order modal success step). */
   placedOrder: ArticleOrder | null;
   canceling: boolean;
+  withdrawing: boolean;
   deliveryAddresses: DeliveryAddress[];
   deliveryAddressesComplete: boolean;
   deliveryAddressesLoaded: boolean;
@@ -83,6 +87,7 @@ export const initialShopState: ShopState = {
   placeError: null,
   placedOrder: null,
   canceling: false,
+  withdrawing: false,
   deliveryAddresses: [],
   deliveryAddressesComplete: false,
   deliveryAddressesLoaded: false,
@@ -148,6 +153,13 @@ export const shopReducer = createReducer(
     orders: replaceOrder(state.orders, order),
   })),
   on(cancelArticleOrderFailure, (state, { error }) => ({ ...state, canceling: false, ordersError: error })),
+  on(withdrawArticleOrder, (state) => ({ ...state, withdrawing: true, ordersError: null })),
+  on(withdrawArticleOrderSuccess, (state, { response }) => ({
+    ...state,
+    withdrawing: false,
+    orders: replaceOrder(state.orders, response),
+  })),
+  on(withdrawArticleOrderFailure, (state, { error }) => ({ ...state, withdrawing: false, ordersError: error })),
   on(loadDeliveryAddresses, (state) => ({ ...state, deliveryAddressesLoading: true, deliveryAddressesError: null })),
   on(loadDeliveryAddressesSuccess, (state, { response }) => ({
     ...state,

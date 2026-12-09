@@ -40,6 +40,11 @@ import { ACTION_CENTER_PANEL_ID } from '../action-center-panel/action-center-pan
         display: inline-flex;
       }
 
+      /* No inline padding: next to another toggle it would add up, so the visible gaps come from the bar only. */
+      :host ::ng-deep .action-center-toggle .fpc-button__btn {
+        padding-inline: 0;
+      }
+
       :host ::ng-deep .action-center-toggle .fpc-button__content {
         display: inline-flex;
         align-items: center;

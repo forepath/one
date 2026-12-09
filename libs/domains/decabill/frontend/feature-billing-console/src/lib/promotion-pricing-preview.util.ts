@@ -215,6 +215,34 @@ export function buildPromotionPeriodPricingPreview(
       };
     }
 
+    case 'percentage': {
+      const percent = Math.min(100, Math.max(0, Number(preview.percent ?? 0)));
+      const cap = preview.maxDiscountNet != null && preview.maxDiscountNet > 0 ? preview.maxDiscountNet : null;
+      const uncapped = (regular * percent) / 100;
+      const discountNet = roundMoney(Math.min(regular, cap != null ? Math.min(uncapped, cap) : uncapped));
+      const periods = preview.periods != null && preview.periods > 0 ? preview.periods : null;
+
+      return {
+        regularPeriodPriceNet: regular,
+        duringBenefitPeriodPriceNet: roundMoney(Math.max(0, regular - discountNet)),
+        afterBenefitPeriodPriceNet: regular,
+        discountNet,
+        // Without periods the discount lasts the whole subscription: there is no price after it.
+        duringBenefitLabel:
+          periods == null
+            ? $localize`:@@featurePromotions-duringEveryPeriod:Every billing period`
+            : periods === 1
+              ? $localize`:@@featurePromotions-duringNextPeriod:Next billing period`
+              : $localize`:@@featurePromotions-duringNextPeriods:Next ${periods} billing periods`,
+        afterBenefitLabel:
+          periods === 1
+            ? $localize`:@@featurePromotions-afterFreePeriod:Following periods`
+            : $localize`:@@featurePromotions-afterDiscountedPeriods:After ${periods} discounted periods`,
+        showAfterBenefit: periods != null && discountNet > 0,
+        benefitEndsAt: preview.benefitEndsAt,
+      };
+    }
+
     default:
       return null;
   }

@@ -27,6 +27,7 @@ import {
   type ShopArticleHighlight,
   type ShopArticleSpecification,
   type ShopStockStatus,
+  type ArticleOrderWithdrawalPhase,
 } from '../constants/shop.constants';
 
 const trimToNull = ({ value }: { value: unknown }) => {
@@ -252,9 +253,41 @@ export interface ArticleOrderResponseDto {
   decisionNote: string | null;
   backorderReason: string | null;
   closedAt: string | null;
+  /** Statutory withdrawal (status `withdrawn`). */
+  withdrawnAt: string | null;
+  /** Whether the customer may withdraw now (before fulfilment started) and, if not, why. */
+  withdrawalEligibility: ArticleOrderWithdrawalEligibilityDto;
   lines: ArticleOrderLineResponseDto[];
   createdAt: string;
   updatedAt: string;
+}
+
+export interface ArticleOrderWithdrawalEligibilityDto {
+  canWithdraw: boolean;
+  phase: ArticleOrderWithdrawalPhase;
+  reason?: string;
+}
+
+/** What a withdrawal did with the order's invoice and payment. */
+export interface ArticleOrderWithdrawalResultDto {
+  /** `voided`: the unpaid invoice was voided; `credited`: credit note(s) issued (paid invoice); `none`: not invoiced. */
+  invoiceOutcome: 'none' | 'discarded' | 'voided' | 'credited';
+  refundGross?: number;
+  creditNoteNumbers?: string[];
+  paymentRefundStatus: 'not_applicable' | 'pending' | 'succeeded' | 'failed';
+}
+
+export interface ArticleOrderWithdrawResponseDto extends ArticleOrderResponseDto {
+  withdrawalResult: ArticleOrderWithdrawalResultDto;
+}
+
+/** Administrator withdrawal on behalf of the customer (e.g. received by letter). */
+export class WithdrawArticleOrderDto {
+  @IsOptional()
+  @Transform(trimToNull)
+  @IsString()
+  @MaxLength(2000)
+  note?: string | null;
 }
 
 export interface ArticleOrdersPageDto {

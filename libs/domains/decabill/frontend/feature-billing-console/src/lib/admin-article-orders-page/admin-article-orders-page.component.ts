@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
   AdminArticleOrdersFacade,
@@ -8,6 +8,7 @@ import {
   type ArticleOrderStatus,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
+  FpcAlertComponent,
   FpcConfirmDialogComponent,
   fpcCopyText,
   FpcDataTableComponent,
@@ -33,10 +34,12 @@ import { dbCopyIdItem } from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
 import { DeliveryAddressLinesComponent } from '../shop/delivery-address-lines.component';
 import {
+  formatArticleOrderWithdrawalResult,
   getArticleOrderLineShippedLabel,
   getArticleOrderLineWithdrawnLabel,
   getArticleOrderStatusBadgeTone,
   getArticleOrderStatusLabel,
+  isArticleOrderWithdrawable,
 } from '../shop/shop-labels';
 
 const ARTICLE_ORDER_STATUSES: readonly ArticleOrderStatus[] = [
@@ -47,6 +50,7 @@ const ARTICLE_ORDER_STATUSES: readonly ArticleOrderStatus[] = [
   'partially_rejected',
   'declined',
   'cancelled',
+  'withdrawn',
 ];
 const STATUS_ICONS: Record<ArticleOrderStatus, string> = {
   pending_confirmation: 'hourglass-split',
@@ -56,6 +60,7 @@ const STATUS_ICONS: Record<ArticleOrderStatus, string> = {
   partially_rejected: 'exclamation-triangle',
   declined: 'x-circle',
   cancelled: 'slash-circle',
+  withdrawn: 'box-arrow-left',
 };
 
 export function articleOrderState(status: ArticleOrderStatus): FpcTableState {
@@ -68,7 +73,8 @@ export function articleOrderState(status: ArticleOrderStatus): FpcTableState {
 
 /**
  * Shop orders of articles (all customers): summary, status filter, server-paged list with the lines, delivery address
- * and notes in the row detail; orders that wait for confirmation are confirmed or declined from the row menu.
+ * and notes in the row detail; orders that wait for confirmation are confirmed or declined from the row menu, and a
+ * statutory withdrawal received outside the console is recorded for the customer until fulfilment started.
  */
 @Component({
   selector: 'framework-admin-article-orders-page',
@@ -76,6 +82,7 @@ export function articleOrderState(status: ArticleOrderStatus): FpcTableState {
   imports: [
     DeliveryAddressLinesComponent,
     FormsModule,
+    FpcAlertComponent,
     FpcConfirmDialogComponent,
     FpcDataTableComponent,
     FpcEmptyStateComponent,
@@ -95,7 +102,7 @@ export class AdminArticleOrdersPageComponent implements OnInit {
   private readonly facade = inject(AdminArticleOrdersFacade);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly pageTitle = $localize`:@@featureShopAdmin-articleOrdersTitle:Article orders`;
+  readonly pageTitle = $localize`:@@featureShopAdmin-articleOrdersTitle:Goods`;
   readonly searchPlaceholder = $localize`:@@featureShopAdmin-articleOrdersSearch:Search order number, customer`;
   readonly summaryTotalLabel = $localize`:@@featureShopAdmin-summaryTotal:Orders`;
   readonly summaryOpenLabel = $localize`:@@featureShopAdmin-summaryOpen:Open`;
@@ -105,6 +112,7 @@ export class AdminArticleOrdersPageComponent implements OnInit {
   readonly confirmLabel = $localize`:@@featureShopAdmin-confirmOrder:Confirm order`;
   readonly declineLabel = $localize`:@@featureShopAdmin-declineOrder:Decline order`;
   readonly closeLabel = $localize`:@@featureShopAdmin-closeWithoutShipment:Close without shipment`;
+  readonly withdrawLabel = $localize`:@@featureShopAdmin-withdrawForCustomer:Withdraw for customer`;
   readonly statuses = ARTICLE_ORDER_STATUSES;
   readonly statusLabel = getArticleOrderStatusLabel;
 
@@ -239,6 +247,10 @@ export class AdminArticleOrdersPageComponent implements OnInit {
       ? [{ id: 'decline', label: this.declineLabel, icon: 'x-lg', danger: true }]
       : []),
     ...(row.status === 'confirmed' ? [{ id: 'close', label: this.closeLabel, icon: 'box-arrow-right' }] : []),
+    // Statutory withdrawal received outside the console (letter, e-mail), until fulfilment started.
+    ...(isArticleOrderWithdrawable(row)
+      ? [{ id: 'withdraw', label: this.withdrawLabel, icon: 'box-arrow-left', danger: true }]
+      : []),
     {
       id: 'copy-number',
       label: $localize`:@@featureShopAdmin-copyOrderNumber:Copy order number`,
@@ -251,9 +263,23 @@ export class AdminArticleOrdersPageComponent implements OnInit {
   readonly confirmOpen = signal(false);
   readonly declineOpen = signal(false);
   readonly closeOpen = signal(false);
+  readonly withdrawOpen = signal(false);
   readonly target = signal<ArticleOrder | null>(null);
   declineNote = '';
   closeNote = '';
+  withdrawNote = '';
+  /** What the last withdrawal did (voided invoice, credit notes, refund), shown above the table until dismissed. */
+  readonly withdrawalNotice = signal<string | null>(null);
+
+  readonly withdrawMessage = computed(() => {
+    const order = this.target();
+
+    if (!order) return null;
+
+    const number = order.orderNumber;
+
+    return $localize`:@@featureShopAdmin-withdrawArticleOrderMessage:Order ${number}:number: is withdrawn on behalf of the customer (statutory withdrawal before fulfilment started). Reserved stock is released, an open invoice is voided, and a paid invoice is credited and the payment refunded automatically.`;
+  });
 
   readonly closeMessage = computed(() => {
     const order = this.target();
@@ -313,6 +339,19 @@ export class AdminArticleOrdersPageComponent implements OnInit {
         this.closeNote = '';
       },
     });
+    watchBillingMutationModalClose({
+      loading$: this.facade.deciding$,
+      error$: this.facade.error$,
+      open: this.withdrawOpen,
+      destroyRef: this.destroyRef,
+      onSuccess: () => {
+        this.target.set(null);
+        this.withdrawNote = '';
+      },
+    });
+    this.facade.withdrawn$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((response) => this.withdrawalNotice.set(formatArticleOrderWithdrawalResult(response)));
   }
 
   ngOnInit(): void {
@@ -354,6 +393,11 @@ export class AdminArticleOrdersPageComponent implements OnInit {
         this.closeNote = '';
         showBillingModal(this.closeOpen);
         break;
+      case 'withdraw':
+        this.target.set(order);
+        this.withdrawNote = '';
+        showBillingModal(this.withdrawOpen);
+        break;
       case 'copy-number':
         fpcCopyText(order.orderNumber);
         break;
@@ -379,6 +423,15 @@ export class AdminArticleOrdersPageComponent implements OnInit {
     const order = this.target();
 
     if (order) this.facade.decline(order.id, this.declineNote.trim() || null);
+  }
+
+  runWithdraw(): void {
+    const order = this.target();
+
+    if (!order) return;
+
+    this.withdrawalNotice.set(null);
+    this.facade.withdraw(order.id, this.withdrawNote.trim() || null);
   }
 
   /** Facts of an order in the row detail (each fact its own field; the address as separate lines). */
@@ -448,6 +501,15 @@ export class AdminArticleOrdersPageComponent implements OnInit {
               key: 'closedAt',
               label: $localize`:@@featureShopAdmin-closedAt:Closed`,
               value: formatBillingDateTime(order.closedAt),
+            },
+          ]
+        : []),
+      ...(order.withdrawnAt
+        ? [
+            {
+              key: 'withdrawnAt',
+              label: $localize`:@@featureShopAdmin-withdrawnAt:Withdrawn`,
+              value: formatBillingDateTime(order.withdrawnAt),
             },
           ]
         : []),

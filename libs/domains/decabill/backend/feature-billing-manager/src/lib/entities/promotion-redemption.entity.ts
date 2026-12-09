@@ -1,6 +1,7 @@
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
 import { PromotionRedemptionContext, PromotionRedemptionStatus } from '../constants/promotion.constants';
+import { ArticleOrderEntity } from '../shop/entities/article-order.entity';
 
 import { PromotionEntity } from './promotion.entity';
 import { SubscriptionEntity } from './subscription.entity';
@@ -20,12 +21,25 @@ export class PromotionRedemptionEntity {
   @Column({ type: 'uuid', name: 'user_id' })
   userId!: string;
 
-  @Column({ type: 'uuid', name: 'subscription_id' })
-  subscriptionId!: string;
+  /** Exactly one of `subscriptionId` and `articleOrderId` is set. */
+  @Column({ type: 'uuid', nullable: true, name: 'subscription_id' })
+  subscriptionId!: string | null;
 
   @ManyToOne(() => SubscriptionEntity, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'subscription_id' })
   subscription?: SubscriptionEntity;
+
+  /** Article order the redemption discounts (once, on its invoice). */
+  @Column({ type: 'uuid', nullable: true, name: 'article_order_id' })
+  articleOrderId?: string | null;
+
+  @ManyToOne(() => ArticleOrderEntity, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'article_order_id' })
+  articleOrder?: ArticleOrderEntity;
+
+  /** Article orders: the article ids the redemption covers (only its own lines are discounted). */
+  @Column({ type: 'jsonb', nullable: true, name: 'article_ids' })
+  articleIds?: string[] | null;
 
   @Column({ type: 'varchar', length: 64, name: 'code_snapshot' })
   codeSnapshot!: string;

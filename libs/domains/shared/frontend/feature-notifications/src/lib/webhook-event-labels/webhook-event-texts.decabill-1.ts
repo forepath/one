@@ -187,6 +187,14 @@ export function decabillWebhookEventTextsPart1(): Record<string, WebhookEventTex
       label: $localize`:@@webhookEvent-article_order-shipped-label:Article order shipped`,
       description: $localize`:@@webhookEvent-article_order-shipped-description:Sent when every article of a shop order is in a dispatched shipment.`,
     },
+    'article_order.withdrawn': {
+      label: $localize`:@@webhookEvent-article_order-withdrawn-label:Article order withdrawn`,
+      description: $localize`:@@webhookEvent-article_order-withdrawn-description:Sent when a customer withdraws a shop order before its fulfilment started.`,
+    },
+    'checkout.completed': {
+      label: $localize`:@@webhookEvent-checkout-completed-label:Checkout completed`,
+      description: $localize`:@@webhookEvent-checkout-completed-description:Sent when a customer orders the cart, with the article order and subscriptions placed.`,
+    },
     'auto_billing.disabled': {
       label: $localize`:@@webhookEvent-auto_billing-disabled-label:Auto billing disabled`,
       description: $localize`:@@webhookEvent-auto_billing-disabled-description:Automatic billing was turned off for a customer profile.`,

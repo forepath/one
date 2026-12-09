@@ -181,6 +181,9 @@ export const WEBHOOK_SENSITIVE_EVENT_TYPES = new Set([
   'article_order.cancelled',
   'article_order.backordered',
   'article_order.shipped',
+  'article_order.withdrawn',
+  // Decabill cart checkouts: customer id and the ids of the orders placed.
+  'checkout.completed',
   // Decabill shipments: customer id, carrier and tracking number.
   'shipment.shipped',
   'shipment.delivered',

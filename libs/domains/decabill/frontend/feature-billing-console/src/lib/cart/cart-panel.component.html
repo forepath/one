@@ -1,0 +1,214 @@
+<fpc-side-panel [panelId]="panelId" [ariaLabel]="panelTitle" (closeRequested)="close()">
+  <!-- The shared page header, so the panel header lines up with the page headers next to it. -->
+  <fpc-page-header fpcSidePanelHeader class="cart-panel__header" [title]="panelTitle">
+    @if (items().length > 0) {
+      <fpc-button
+        fpcPageHeaderActions
+        variant="link"
+        size="sm"
+        iconOnly
+        [title]="emptyCartLabel"
+        [ariaLabel]="emptyCartLabel"
+        [disabled]="mutating() === true"
+        (clicked)="confirmEmptyOpen.set(true)"
+        data-testid="cart-empty"
+      >
+        <i class="bi bi-trash3" aria-hidden="true"></i>
+      </fpc-button>
+    }
+    <fpc-button
+      fpcPageHeaderActions
+      variant="link"
+      size="sm"
+      iconOnly
+      [title]="closeLabel"
+      [ariaLabel]="closeLabel"
+      (clicked)="close()"
+      data-testid="cart-panel-close"
+    >
+      <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </fpc-button>
+  </fpc-page-header>
+
+  @if (lastError() ?? loadError(); as message) {
+    <fpc-alert fpcSidePanelHeader variant="danger" flush dismissible [message]="message" (closed)="dismissError()" />
+  }
+
+  <div class="cart-panel__body" [attr.aria-busy]="loading() || mutating()">
+    @if (!cart()) {
+      <fpc-empty-state icon="cart3" [title]="loadingLabel" size="sm" [loading]="loading()" />
+    } @else if (items().length === 0) {
+      <fpc-empty-state icon="cart3" [title]="emptyTitle" [message]="emptyMessage" size="sm" />
+    } @else {
+      <ul class="cart-panel__lines" data-testid="cart-lines">
+        @for (item of items(); track item.id) {
+          <li class="cart-panel__line" [attr.data-kind]="item.kind" data-testid="cart-line">
+            <div class="cart-panel__line-head">
+              @if (item.article; as article) {
+                <framework-cart-article-thumbnail
+                  [articleId]="article.articleId"
+                  [imageId]="article.imageId"
+                  [alt]="article.name"
+                />
+              } @else {
+                <span class="cart-panel__plan-icon" aria-hidden="true"><i class="bi bi-hdd-stack"></i></span>
+              }
+              <div class="cart-panel__line-text">
+                <div class="cart-panel__line-title">{{ title(item) }}</div>
+                <div class="cart-panel__line-meta">
+                  @if (item.article; as article) {
+                    <span class="font-monospace">{{ article.articleNumber }}</span>
+                  } @else {
+                    <span>{{ subtitle(item) }}</span>
+                  }
+                </div>
+              </div>
+              <div class="cart-panel__line-actions">
+                @if (item.plan) {
+                  <fpc-button
+                    variant="link"
+                    size="sm"
+                    iconOnly
+                    [title]="editLabel(item)"
+                    [ariaLabel]="editLabel(item)"
+                    (clicked)="edit(item)"
+                    data-testid="cart-line-edit"
+                  >
+                    <i class="bi bi-pencil" aria-hidden="true"></i>
+                  </fpc-button>
+                }
+                <fpc-button
+                  variant="link"
+                  size="sm"
+                  iconOnly
+                  [title]="removeLabel(item)"
+                  [ariaLabel]="removeLabel(item)"
+                  (clicked)="remove(item)"
+                  data-testid="cart-line-remove"
+                >
+                  <i class="bi bi-trash" aria-hidden="true"></i>
+                </fpc-button>
+              </div>
+            </div>
+
+            @if (item.plan; as plan) {
+              @if (plan.addons.length > 0 || configFacts(item).length > 0) {
+                <div class="cart-panel__facts">
+                  @for (fact of configFacts(item); track $index) {
+                    <fpc-badge size="sm" tone="neutral">{{ fact }}</fpc-badge>
+                  }
+                  @for (addon of plan.addons; track addon.id) {
+                    <fpc-badge size="sm" tone="info" icon="plus-circle">{{ addon.name }}</fpc-badge>
+                  }
+                </div>
+              }
+            }
+
+            @if (badges(item).length > 0) {
+              <div class="cart-panel__facts">
+                @for (badge of badges(item); track badge.label) {
+                  <fpc-badge size="sm" [tone]="badge.tone">{{ badge.label }}</fpc-badge>
+                }
+              </div>
+            }
+            @if (item.issue) {
+              <p
+                class="cart-panel__issue small mb-0"
+                [class.text-danger]="item.state === 'unavailable'"
+                [class.text-body-secondary]="item.state !== 'unavailable'"
+                data-testid="cart-line-issue"
+              >
+                {{ item.issue }}
+              </p>
+            }
+
+            @if (item.article; as article) {
+              <div class="cart-panel__quantity">
+                <label class="small text-body-secondary mb-0" [attr.for]="'cartQuantity_' + item.id">{{
+                  quantityLabel
+                }}</label>
+                <fpc-form-control
+                  class="cart-panel__quantity-input"
+                  [controlId]="'cartQuantity_' + item.id"
+                  [name]="'cartQuantity_' + item.id"
+                  inputType="number"
+                  [min]="minimumQuantity(item)"
+                  [step]="quantityStep(item)"
+                  [value]="quantityText(item)"
+                  (valueChange)="onQuantityInput(item, $event)"
+                  [invalid]="quantityError(item) !== null"
+                  data-testid="cart-line-quantity"
+                />
+              </div>
+              @if (quantityError(item); as error) {
+                <p class="invalid-feedback d-block text-end mb-0" role="alert">{{ error }}</p>
+              }
+            }
+
+            <dl class="cart-panel__prices small mb-0">
+              <div>
+                <dt i18n="@@featureCart-dueNow">Due now (net)</dt>
+                <dd>{{ amount(item.dueNowNet, item.currency) }}</dd>
+              </div>
+              @if (item.discountNet > 0) {
+                <div data-testid="cart-line-discount">
+                  <dt>
+                    <span i18n="@@featureCart-discount">Discount</span>
+                    @if (item.promotionCode) {
+                      <fpc-badge size="sm" tone="success" class="ms-1">{{ item.promotionCode }}</fpc-badge>
+                    }
+                  </dt>
+                  <dd>{{ amount(-item.discountNet, item.currency) }}</dd>
+                </div>
+              }
+              @if (recurring(item); as recurringPrice) {
+                <div>
+                  <dt i18n="@@featureCart-then">Then (net)</dt>
+                  <dd>{{ recurringPrice }}</dd>
+                </div>
+              }
+            </dl>
+            @if (item.promotionSummary) {
+              <p class="small text-body-secondary mb-0">{{ promotionText(item) }}</p>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  @if (items().length > 0) {
+    <div fpcSidePanelFooter class="cart-panel__footer" data-testid="cart-panel-footer">
+      @for (total of totals(); track total.currency) {
+        <framework-pricing-totals-summary
+          [summary]="summary(total)"
+          [leadingRows]="leadingRows(total)"
+          [currency]="total.currency"
+        />
+        @if (total.taxNote) {
+          <p class="small text-body-secondary mb-0">{{ total.taxNote }}</p>
+        }
+      }
+      <fpc-button
+        variant="primary"
+        block
+        [disabled]="!canCheckout() || mutating()"
+        (clicked)="checkout()"
+        data-testid="cart-checkout"
+        i18n="@@featureCart-checkout"
+      >
+        Checkout
+      </fpc-button>
+    </div>
+  }
+</fpc-side-panel>
+
+<fpc-confirm-dialog
+  [(open)]="confirmEmptyOpen"
+  [title]="emptyCartTitle"
+  [message]="emptyCartMessage"
+  [confirmLabel]="emptyCartLabel"
+  danger
+  (confirmed)="emptyCart()"
+  data-testid="cart-empty-confirm"
+/>

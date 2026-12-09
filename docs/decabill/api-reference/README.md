@@ -50,6 +50,8 @@ Product-oriented guide: **[Billing Administration](../features/billing-administr
 
 Customer shop catalog (`/shop/articles`, `/shop/plan-articles/{planId}`, `catalog:read`), article orders (`/article-orders`, `orders:read` / `orders:write`), delivery addresses (`/customer-profile/delivery-addresses`, `customer_profile:*`), admin article orders (`/admin/billing/article-orders`, `orders:admin`), plan order confirmation (`/admin/billing/subscriptions/{id}/confirm|decline`, `subscriptions:admin`) and article pictures (`/admin/billing/inventory/articles/{articleId}/images`, `inventory:admin`). See [Shop and orders](../features/shop-and-orders.md).
 
+Cart and checkout (`/cart`, `/cart/summary`, `/cart/items[/{id}]`, `/cart/promotion-code`, `/cart/items/{id}/promotion-code`, `cart:read` / `cart:write`; `POST /cart/checkout` also needs `orders:write` for articles and `subscriptions:write` for plans when called with a token). See [Cart and checkout](../features/cart-and-checkout.md).
+
 Shipments (`/shipments`, `orders:read`; admin `/admin/billing/shipments`, `inventory:admin`): open shipments collect accepted withdrawal requests of one customer and destination, shipping records carrier and tracking number and notifies the customer. See [Shipments](../features/shipments.md).
 
 Admin backorders (`/admin/billing/backorders`, `subscriptions:admin` + `orders:admin`; article retry `POST /admin/billing/article-orders/{id}/retry`, `orders:admin`): open plan backorders and backordered article orders of all customers. See [Backorders](../features/backorders.md#admin-api).

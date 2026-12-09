@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import {
+  AdminInventoryService,
   AdminPromotionsFacade,
   AdminPromotionsService,
   ServicePlansFacade,
@@ -9,7 +10,11 @@ import {
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { of, throwError } from 'rxjs';
 
-import { AdminPromotionsPageComponent, promotionPlanOptions } from './admin-promotions-page.component';
+import {
+  AdminPromotionsPageComponent,
+  mergeArticleOptions,
+  promotionPlanOptions,
+} from './admin-promotions-page.component';
 
 jest.mock('../billing-country-options', () => ({ getCountryDisplayName: (code: string) => code }));
 
@@ -29,11 +34,23 @@ const promotion = (id: string, isActive = true): AdminPromotionResponse =>
 
 describe('AdminPromotionsPageComponent (data list)', () => {
   let service: { deactivate: jest.Mock };
+  let inventory: { listArticles: jest.Mock };
   let facade: Record<string, jest.Mock>;
   let component: AdminPromotionsPageComponent;
 
   beforeEach(() => {
     service = { deactivate: jest.fn() };
+    inventory = {
+      listArticles: jest.fn(() =>
+        of({
+          items: [
+            { id: 'a1', name: 'Router', shopTitle: 'Fiber router', articleNumber: 'ART-1', shopEnabled: true },
+            { id: 'a2', name: 'Cable', shopTitle: null, articleNumber: 'ART-2', shopEnabled: false },
+          ],
+          total: 2,
+        }),
+      ),
+    };
     facade = {
       getPromotions$: jest.fn(() => of([promotion('a'), promotion('b'), promotion('c', false)])),
       getLoading$: jest.fn(() => of(false)),
@@ -54,6 +71,7 @@ describe('AdminPromotionsPageComponent (data list)', () => {
         DatePipe,
         { provide: AdminPromotionsFacade, useValue: facade },
         { provide: AdminPromotionsService, useValue: service },
+        { provide: AdminInventoryService, useValue: inventory },
         { provide: ServicePlansFacade, useValue: { getServicePlans$: () => of([]), loadServicePlans: jest.fn() } },
         { provide: ServiceTypesFacade, useValue: { getServiceTypes$: () => of([]), loadServiceTypes: jest.fn() } },
       ],
@@ -159,5 +177,106 @@ describe('AdminPromotionsPageComponent (data list)', () => {
     component.submitEdit();
 
     expect(facade['updatePromotion']).toHaveBeenCalledWith('a', expect.objectContaining({ prices: undefined }));
+  });
+
+  describe('product scopes and percentage', () => {
+    beforeEach(() => {
+      facade['createPromotion'] = jest.fn();
+      facade['updatePromotion'] = jest.fn();
+    });
+
+    it('sends the plan and article scopes with their lists only when selected', () => {
+      component.openCreateModal();
+      component.createForm = {
+        ...component.createForm,
+        code: 'SHOP',
+        name: 'Shop',
+        advantageConfig: { amountNet: 10 },
+        planScope: 'none',
+        applicablePlanIds: ['p1'],
+        articleScope: 'selected',
+        applicableArticleIds: ['a1'],
+      };
+
+      component.submitCreate();
+
+      expect(facade['createPromotion']).toHaveBeenCalledWith(
+        expect.objectContaining({
+          planScope: 'none',
+          applicablePlanIds: undefined,
+          articleScope: 'selected',
+          applicableArticleIds: ['a1'],
+        }),
+      );
+    });
+
+    it('converts percentage inputs (empty periods = lifetime) and keeps plan-only types off articles', () => {
+      component.openCreateModal();
+      component.createForm = { ...component.createForm, code: 'PCT', name: 'Percent', advantageType: 'percentage' };
+      component.onAdvantageTypeChange(component.createForm);
+      component.createForm.advantageConfig = { percent: '15', billingPeriods: '', maxDiscountNet: '20,5' };
+      component.createForm.articleScope = 'all';
+
+      component.submitCreate();
+
+      expect(facade['createPromotion']).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          advantageType: 'percentage',
+          advantageConfig: { percent: 15, billingPeriods: null, maxDiscountNet: 20.5 },
+          articleScope: 'all',
+          prices: undefined,
+        }),
+      );
+
+      component.createForm.advantageType = 'free_days';
+      component.onAdvantageTypeChange(component.createForm);
+
+      expect(component.createForm.articleScope).toBe('none');
+      expect(component.supportsArticles('free_billing_periods')).toBe(false);
+    });
+
+    it('opens older promotions with the inferred plan scope and their articles', () => {
+      component.openEditModal({
+        ...promotion('a'),
+        applicablePlanIds: ['p1'],
+        applicableArticles: [{ id: 'a9', articleNumber: 'ART-9', name: 'Old article' }],
+      } as AdminPromotionResponse);
+
+      expect(component.editForm.planScope).toBe('selected');
+      expect(component.editForm.articleScope).toBe('none');
+      expect(component.articleOptions()).toEqual([{ value: 'a9', label: 'Old article', hint: 'ART-9' }]);
+    });
+
+    it('lists shop articles once loaded and labels percentages', () => {
+      component.ngOnInit();
+
+      expect(inventory.listArticles).toHaveBeenCalledWith({ activeOnly: true, limit: 100 });
+      expect(component.articleOptions()).toEqual([{ value: 'a1', label: 'Fiber router', hint: 'ART-1' }]);
+      expect(
+        mergeArticleOptions(
+          [{ value: 'a1', label: 'A' }],
+          [
+            { value: 'a1', label: 'A' },
+            { value: 'a2', label: 'B' },
+          ],
+        ),
+      ).toEqual([
+        { value: 'a1', label: 'A' },
+        { value: 'a2', label: 'B' },
+      ]);
+      expect(
+        component.advantageSummaryLabel({
+          advantageType: 'percentage',
+          advantageConfig: { percent: 15, billingPeriods: 3 },
+        } as never),
+      ).toBe('15% off for 3 billing periods');
+      expect(
+        component.redemptionSubscriptionLabel({
+          articleOrderId: 'o1',
+          articleOrderNumber: 'ORD-2026-00001',
+          subscriptionId: null,
+        } as never),
+      ).toBe('Order ORD-2026-00001');
+    });
   });
 });

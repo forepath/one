@@ -3,6 +3,7 @@ import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, Unique, Updat
 import {
   PromotionAdvantageConfig,
   PromotionAdvantageType,
+  PromotionProductScope,
   PromotionSubscriptionEligibility,
 } from '../constants/promotion.constants';
 
@@ -50,8 +51,19 @@ export class PromotionEntity {
   @Column({ type: 'jsonb', name: 'advantage_config', default: () => "'{}'::jsonb" })
   advantageConfig!: PromotionAdvantageConfig;
 
+  /** Which plans the promotion applies to (`selected`: `applicablePlanIds`). */
+  @Column({ type: 'varchar', length: 16, name: 'plan_scope', default: PromotionProductScope.ALL })
+  planScope!: PromotionProductScope;
+
   @Column({ type: 'jsonb', nullable: true, name: 'applicable_plan_ids' })
   applicablePlanIds?: string[] | null;
+
+  /** Which shop articles the promotion applies to (`selected`: `applicableArticleIds`; default none). */
+  @Column({ type: 'varchar', length: 16, name: 'article_scope', default: PromotionProductScope.NONE })
+  articleScope!: PromotionProductScope;
+
+  @Column({ type: 'jsonb', nullable: true, name: 'applicable_article_ids' })
+  applicableArticleIds?: string[] | null;
 
   @Column({
     type: 'enum',

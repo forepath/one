@@ -247,6 +247,21 @@
             [name]="prefix + '-amount'"
           />
         </fpc-form-field>
+      } @else if (form.advantageType === 'percentage') {
+        <fpc-form-field
+          [forId]="prefix + '-percent'"
+          i18n-label="@@featureAdminPromotions-percent"
+          label="Percent off"
+          required
+        >
+          <fpc-form-control
+            [controlId]="prefix + '-percent'"
+            inputType="number"
+            [(ngModel)]="form.advantageConfig.percent"
+            [name]="prefix + '-percent'"
+            required
+          />
+        </fpc-form-field>
       } @else if (form.advantageType === 'free_days') {
         <fpc-form-field [forId]="prefix + '-days'" i18n-label="@@featureAdminPromotions-freeDays" label="Free days">
           <fpc-form-control
@@ -271,6 +286,40 @@
         </fpc-form-field>
       }
     </div>
+    @if (form.advantageType === 'percentage') {
+      <div class="col-md-6">
+        <fpc-form-field
+          [forId]="prefix + '-billingPeriods'"
+          i18n-label="@@featureAdminPromotions-percentBillingPeriods"
+          label="Billing periods"
+          i18n-hint="@@featureAdminPromotions-percentBillingPeriodsHint"
+          hint="Subscriptions only. Leave empty to discount the whole subscription."
+        >
+          <fpc-form-control
+            [controlId]="prefix + '-billingPeriods'"
+            inputType="number"
+            [(ngModel)]="form.advantageConfig.billingPeriods"
+            [name]="prefix + '-billingPeriods'"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field
+          [forId]="prefix + '-maxDiscount'"
+          i18n-label="@@featureAdminPromotions-maxDiscountNet"
+          label="Maximum discount per invoice (net, EUR)"
+          i18n-hint="@@featureAdminPromotions-maxDiscountNetHint"
+          hint="Optional. Other currencies are converted at the exchange rate."
+        >
+          <fpc-form-control
+            [controlId]="prefix + '-maxDiscount'"
+            inputType="number"
+            [(ngModel)]="form.advantageConfig.maxDiscountNet"
+            [name]="prefix + '-maxDiscount'"
+          />
+        </fpc-form-field>
+      </div>
+    }
     @if (form.advantageType === 'fixed_amount_net') {
       <div class="col-12">
         <framework-catalog-currency-prices
@@ -282,27 +331,83 @@
         />
       </div>
     }
-    <div class="col-12">
-      <fpc-form-field
-        [forId]="prefix + '-plans'"
-        i18n-label="@@featureAdminPromotions-applicablePlans"
-        label="Applicable plans"
-        i18n-hint="@@featureAdminPromotions-applicablePlansHint"
-        hint="Leave empty to allow all products."
-      >
-        <!-- DB-08: shared multi-select (chips + searchable list) instead of a native listbox. -->
-        <fpc-multi-select
-          [controlId]="prefix + '-plans'"
-          [name]="prefix + '-plans'"
-          [options]="(planOptions$ | async) ?? []"
-          [ngModel]="form.applicablePlanIds ?? []"
-          (ngModelChange)="onApplicablePlansChange($event, form)"
-          [searchPlaceholder]="multiSelectSearchLabel"
-          [removeLabel]="multiSelectRemoveLabel"
-          [emptyLabel]="multiSelectEmptyLabel"
-        />
+    <div class="col-md-6">
+      <fpc-form-field [forId]="prefix + '-planScope'" i18n-label="@@featureAdminPromotions-planScope" label="Plans">
+        <fpc-form-control
+          controlType="select"
+          [controlId]="prefix + '-planScope'"
+          [(ngModel)]="form.planScope"
+          [name]="prefix + '-planScope'"
+        >
+          @for (scope of planScopeOptions; track scope) {
+            <option [value]="scope">{{ planScopeLabel(scope) }}</option>
+          }
+        </fpc-form-control>
       </fpc-form-field>
     </div>
+    @if (supportsArticles(form.advantageType)) {
+      <div class="col-md-6">
+        <fpc-form-field
+          [forId]="prefix + '-articleScope'"
+          i18n-label="@@featureAdminPromotions-articleScope"
+          label="Shop articles"
+        >
+          <fpc-form-control
+            controlType="select"
+            [controlId]="prefix + '-articleScope'"
+            [(ngModel)]="form.articleScope"
+            [name]="prefix + '-articleScope'"
+          >
+            @for (scope of articleScopeOptions; track scope) {
+              <option [value]="scope">{{ articleScopeLabel(scope) }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+    }
+    @if (form.planScope === 'selected') {
+      <div class="col-12">
+        <fpc-form-field
+          [forId]="prefix + '-plans'"
+          i18n-label="@@featureAdminPromotions-applicablePlans"
+          label="Applicable plans"
+          required
+        >
+          <!-- DB-08: shared multi-select (chips + searchable list) instead of a native listbox. -->
+          <fpc-multi-select
+            [controlId]="prefix + '-plans'"
+            [name]="prefix + '-plans'"
+            [options]="(planOptions$ | async) ?? []"
+            [ngModel]="form.applicablePlanIds ?? []"
+            (ngModelChange)="onApplicablePlansChange($event, form)"
+            [searchPlaceholder]="multiSelectSearchLabel"
+            [removeLabel]="multiSelectRemoveLabel"
+            [emptyLabel]="multiSelectEmptyLabel"
+          />
+        </fpc-form-field>
+      </div>
+    }
+    @if (supportsArticles(form.advantageType) && form.articleScope === 'selected') {
+      <div class="col-12">
+        <fpc-form-field
+          [forId]="prefix + '-articles'"
+          i18n-label="@@featureAdminPromotions-applicableArticles"
+          label="Applicable articles"
+          required
+        >
+          <fpc-multi-select
+            [controlId]="prefix + '-articles'"
+            [name]="prefix + '-articles'"
+            [options]="articleOptions()"
+            [ngModel]="form.applicableArticleIds ?? []"
+            (ngModelChange)="onApplicableArticlesChange($event, form)"
+            [searchPlaceholder]="multiSelectSearchLabel"
+            [removeLabel]="multiSelectRemoveLabel"
+            [emptyLabel]="multiSelectEmptyLabel"
+          />
+        </fpc-form-field>
+      </div>
+    }
     <div class="col-12">
       <fpc-form-switch
         [switchId]="prefix + '-active'"

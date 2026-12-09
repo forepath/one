@@ -9,6 +9,9 @@ import {
   placeArticleOrder,
   placeArticleOrderFailure,
   placeArticleOrderSuccess,
+  withdrawArticleOrder,
+  withdrawArticleOrderFailure,
+  withdrawArticleOrderSuccess,
 } from './shop.actions';
 import { initialShopState, shopReducer } from './shop.reducer';
 
@@ -33,6 +36,31 @@ describe('shopReducer', () => {
     );
 
     expect(cancelled.orders[0]?.status).toBe('cancelled');
+  });
+
+  it('tracks a withdrawal and replaces the withdrawn order in the loaded page', () => {
+    const loaded = shopReducer(initialShopState, loadArticleOrdersSuccess({ page: { items: [order], total: 1 } }));
+    let state = shopReducer(loaded, withdrawArticleOrder({ id: 'o1' }));
+
+    expect(state.withdrawing).toBe(true);
+    state = shopReducer(
+      state,
+      withdrawArticleOrderSuccess({
+        response: {
+          id: 'o1',
+          status: 'withdrawn',
+          withdrawnAt: '2026-12-09T10:00:00.000Z',
+          withdrawalResult: { invoiceOutcome: 'voided', paymentRefundStatus: 'not_applicable' },
+        } as never,
+      }),
+    );
+    expect(state.withdrawing).toBe(false);
+    expect(state.orders[0]?.status).toBe('withdrawn');
+    expect(state.orders[0]?.withdrawnAt).toBe('2026-12-09T10:00:00.000Z');
+
+    state = shopReducer(state, withdrawArticleOrder({ id: 'o1' }));
+    state = shopReducer(state, withdrawArticleOrderFailure({ error: 'Fulfilment already started' }));
+    expect(state).toEqual(expect.objectContaining({ withdrawing: false, ordersError: 'Fulfilment already started' }));
   });
 
   it('keeps plan articles per plan', () => {

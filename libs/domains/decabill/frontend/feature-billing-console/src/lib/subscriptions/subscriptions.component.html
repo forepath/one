@@ -11,6 +11,16 @@
     @if (articleOrdersError$ | async; as err) {
       <fpc-alert [flush]="true" variant="danger" [message]="err" />
     }
+    @if (articleOrderWithdrawalNotice(); as notice) {
+      <fpc-alert
+        [flush]="true"
+        variant="success"
+        [message]="notice"
+        [dismissible]="true"
+        (closed)="articleOrderWithdrawalNotice.set(null)"
+        data-testid="article-order-withdrawal-notice"
+      />
+    }
 
     <fpc-summary-bar [columns]="7">
       <fpc-summary-card icon="stack" [label]="summaryTotalLabel">
@@ -305,6 +315,12 @@
                       <div class="text-body-secondary subscriptions__pre-wrap">{{ row.decisionNote }}</div>
                     </div>
                   }
+                  @if (row.status === 'withdrawn' && row.withdrawnAt) {
+                    <div data-testid="article-order-withdrawn-at">
+                      <div class="fw-semibold mb-1" i18n="@@featureShop-withdrawnAt">Withdrawn on</div>
+                      <div class="text-body-secondary">{{ formatDate(row.withdrawnAt) }}</div>
+                    </div>
+                  }
                 </div>
               </div>
             </div>
@@ -362,7 +378,7 @@
   </fpc-section-container>
 </div>
 
-<framework-article-order-modal [(open)]="articleOrderModalOpen" (orderPlaced)="onArticleOrderPlaced()" />
+<framework-article-order-modal [(open)]="articleOrderModalOpen" />
 
 <framework-delivery-addresses-modal [(open)]="deliveryAddressesModalOpen" (closed)="onDeliveryAddressesModalClosed()" />
 
@@ -380,13 +396,34 @@
   (confirmed)="confirmCancelArticleOrder()"
 />
 
+<!-- Withdraw article order confirm (statutory withdrawal until fulfilment started) -->
+<fpc-confirm-dialog
+  [(open)]="withdrawArticleOrderModalOpen"
+  i18n-title="@@featureShop-withdrawOrderTitle"
+  title="Withdraw order?"
+  i18n-confirmLabel="@@featureShop-withdrawOrder"
+  confirmLabel="Withdraw order"
+  [danger]="true"
+  [busy]="(articleOrdersWithdrawing$ | async) === true"
+  (confirmed)="confirmWithdrawArticleOrder()"
+>
+  <p i18n="@@featureShop-withdrawOrderConfirm">
+    Are you sure you want to exercise your statutory right of withdrawal? The order is withdrawn and its articles are
+    not delivered.
+  </p>
+  <p class="mb-0 text-body-secondary small" i18n="@@featureShop-withdrawOrderConsequences">
+    An open invoice of the order is voided. An amount you already paid is credited and refunded automatically to the
+    original payment method.
+  </p>
+</fpc-confirm-dialog>
+
 <!-- Order plan modal -->
 <fpc-modal
   [(open)]="orderPlanModalOpen"
   size="xl"
-  [closable]="(subscriptionsCreating$ | async) !== true"
-  [closeOnBackdrop]="(subscriptionsCreating$ | async) !== true"
-  [closeOnEscape]="(subscriptionsCreating$ | async) !== true"
+  [closable]="!orderCartSubmitting()"
+  [closeOnBackdrop]="!orderCartSubmitting()"
+  [closeOnEscape]="!orderCartSubmitting()"
   i18n-title="@@featureSubscriptions-orderPlanTitle"
   title="Order plan"
 >
@@ -410,6 +447,9 @@
   } @else {
     <form (ngSubmit)="onSubmitOrderPlan()" #orderForm="ngForm">
       <div #orderPlanModalScroll>
+        @if (orderCartError(); as cartError) {
+          <fpc-alert class="mb-3" [flush]="true" variant="danger" [message]="cartError" />
+        }
         @if (servicePlans$ | async; as plans) {
           @let selectedPlan = getSelectedPlan(plans, orderPlanId);
           <div class="row g-4 order-wizard__layout">
@@ -453,7 +493,9 @@
                           (ngModelChange)="onOrderPlanIdChange()"
                           required
                           [disabled]="
-                            (subscriptionsCreating$ | async) === true || (servicePlansLoading$ | async) === true
+                            orderEditingCartItemId() !== null ||
+                            (subscriptionsCreating$ | async) === true ||
+                            (servicePlansLoading$ | async) === true
                           "
                         >
                           @if ((servicePlansLoading$ | async) || plans.length === 0) {
@@ -580,9 +622,9 @@
                             </fpc-alert>
                           } @else if (orderGoodsOnBackorder()) {
                             <fpc-alert class="mb-0" variant="info">
-                              <span i18n="@@featureShop-planGoodsBackorder"
-                                >Goods of this plan are not in stock. With "Backorder if unavailable" the order becomes
-                                a backorder and starts as soon as stock is available.</span
+                              <span i18n="@@featureShop-planGoodsBackorderCart"
+                                >Goods of this plan are not in stock. The order becomes a backorder and starts as soon
+                                as stock is available.</span
                               >
                             </fpc-alert>
                           }
@@ -818,8 +860,13 @@
                                     [controlId]="'orderCustomEnv_' + field.key"
                                     [name]="'orderCustomEnv_' + field.key"
                                     [(ngModel)]="orderCustomEnv[field.key]"
-                                    [required]="field.required"
-                                    [placeholder]="field.hasDefault ? orderFieldDefaultPlaceholder : ''"
+                                    [required]="field.required && !isKeptOrderSecret('env.' + field.key)"
+                                    [placeholder]="
+                                      orderSecretPlaceholder(
+                                        'env.' + field.key,
+                                        field.hasDefault ? orderFieldDefaultPlaceholder : ''
+                                      )
+                                    "
                                     [disabled]="(subscriptionsCreating$ | async) === true"
                                     autocomplete="off"
                                   />
@@ -900,6 +947,7 @@
                                       controlId="orderStaticApiKey"
                                       name="staticApiKey"
                                       [(ngModel)]="orderRequestedConfig.staticApiKey"
+                                      [placeholder]="orderSecretPlaceholder('staticApiKey')"
                                       [disabled]="(subscriptionsCreating$ | async) === true"
                                     />
                                   </fpc-form-field>
@@ -945,6 +993,7 @@
                                         inputType="password"
                                         name="oidcClientSecret"
                                         [(ngModel)]="orderRequestedConfig.oidc.clientSecret"
+                                        [placeholder]="orderSecretPlaceholder('oidc.clientSecret')"
                                         [disabled]="(subscriptionsCreating$ | async) === true"
                                       />
                                     </fpc-form-field>
@@ -1134,6 +1183,7 @@
                                       controlId="orderSmtpPassword"
                                       name="smtpPassword"
                                       [(ngModel)]="orderRequestedConfig.smtp.password"
+                                      [placeholder]="orderSecretPlaceholder('smtp.password')"
                                       [disabled]="(subscriptionsCreating$ | async) === true"
                                     />
                                   </fpc-form-field>
@@ -1232,6 +1282,7 @@
                                           controlId="orderGitToken"
                                           name="gitToken"
                                           [(ngModel)]="orderRequestedConfig.git.token"
+                                          [placeholder]="orderSecretPlaceholder('git.token')"
                                           [disabled]="(subscriptionsCreating$ | async) === true"
                                           autocomplete="off"
                                         />
@@ -1252,6 +1303,7 @@
                                         controlId="orderGitPassword"
                                         name="gitPassword"
                                         [(ngModel)]="orderRequestedConfig.git.password"
+                                        [placeholder]="orderSecretPlaceholder('git.password')"
                                         [disabled]="(subscriptionsCreating$ | async) === true"
                                         autocomplete="off"
                                       />
@@ -1271,7 +1323,12 @@
                                         controlClass="font-monospace small"
                                         [rows]="4"
                                         [(ngModel)]="orderRequestedConfig.git.privateKey"
-                                        placeholder="-----BEGIN OPENSSH PRIVATE KEY----- ... (for git@ URLs)"
+                                        [placeholder]="
+                                          orderSecretPlaceholder(
+                                            'git.privateKey',
+                                            '-----BEGIN OPENSSH PRIVATE KEY----- ... (for git@ URLs)'
+                                          )
+                                        "
                                         [disabled]="(subscriptionsCreating$ | async) === true"
                                       />
                                     </fpc-form-field>
@@ -1341,6 +1398,7 @@
                                         controlId="orderHetznerApiToken"
                                         name="hetznerApiToken"
                                         [(ngModel)]="orderRequestedConfig.hetznerApiToken"
+                                        [placeholder]="orderSecretPlaceholder('hetznerApiToken')"
                                         [disabled]="(subscriptionsCreating$ | async) === true"
                                         autocomplete="off"
                                       />
@@ -1358,6 +1416,7 @@
                                         controlId="orderDigitaloceanApiToken"
                                         name="digitaloceanApiToken"
                                         [(ngModel)]="orderRequestedConfig.digitaloceanApiToken"
+                                        [placeholder]="orderSecretPlaceholder('digitaloceanApiToken')"
                                         [disabled]="(subscriptionsCreating$ | async) === true"
                                         autocomplete="off"
                                       />
@@ -1399,8 +1458,13 @@
                               [name]="'orderAddonConfig_' + addon.id + '_' + field.key"
                               [ngModel]="getOrderAddonConfigValue(addon.id, field.key)"
                               (ngModelChange)="setOrderAddonConfigValue(addon.id, field.key, $event)"
-                              [required]="field.required"
-                              [placeholder]="field.hasDefault ? orderFieldDefaultPlaceholder : ''"
+                              [required]="field.required && !isKeptOrderSecret('addon:' + addon.id + '.' + field.key)"
+                              [placeholder]="
+                                orderSecretPlaceholder(
+                                  'addon:' + addon.id + '.' + field.key,
+                                  field.hasDefault ? orderFieldDefaultPlaceholder : ''
+                                )
+                              "
                               [disabled]="(subscriptionsCreating$ | async) === true"
                               autocomplete="off"
                             />
@@ -1523,208 +1587,6 @@
                             }
                           </div>
                         }
-                        <fpc-form-field
-                          forId="orderPromotionCode"
-                          i18n-label="@@featurePromotions-orderCodeLabel"
-                          label="Promotion code (optional)"
-                        >
-                          <fpc-input-group>
-                            <fpc-form-control
-                              controlId="orderPromotionCode"
-                              name="orderPromotionCode"
-                              [ngModel]="orderPromotionCode()"
-                              (ngModelChange)="orderPromotionCode.set($event); onOrderPromotionChange()"
-                              [disabled]="orderPromotionSimulationLocked()"
-                              i18n-placeholder="@@featurePromotions-codePlaceholder"
-                              placeholder="Promotion code"
-                            />
-                            @if (!orderPromotionSimulationLocked()) {
-                              <fpc-button
-                                fpcInputGroupSuffix
-                                variant="primary"
-                                [disabled]="
-                                  !orderPlanId.trim() ||
-                                  !orderPromotionCode().trim() ||
-                                  (orderPromotionValidationLoading$ | async)
-                                "
-                                (clicked)="checkOrderPromotionCode()"
-                                i18n="@@featurePromotions-checkCode"
-                              >
-                                Check code
-                              </fpc-button>
-                            }
-                            @if (hasOrderPromotionCheckResult()) {
-                              <fpc-button
-                                fpcInputGroupSuffix
-                                variant="danger"
-                                iconOnly
-                                (clicked)="clearOrderPromotionCheck()"
-                                i18n-title="@@featurePromotions-clearCheck"
-                                title="Clear check"
-                                i18n-ariaLabel="@@featurePromotions-clearCheck"
-                                ariaLabel="Clear check"
-                              >
-                                <i class="bi bi-trash" aria-hidden="true"></i>
-                              </fpc-button>
-                            }
-                          </fpc-input-group>
-                        </fpc-form-field>
-                        @if (orderPromotionValidationPreview(); as preview) {
-                          <fpc-alert class="mt-2 mb-3" [variant]="preview.valid ? 'success' : 'danger'">
-                            @if (preview.valid) {
-                              <span i18n="@@featurePromotions-validMessage">This code can be applied.</span>
-                              <div class="small">{{ advantageText(preview) }}</div>
-                              @if (!orderPromotionPricingAdjustment()) {
-                                <div
-                                  class="small text-body-secondary mt-1"
-                                  i18n="@@featurePromotions-orderPricingPendingSidebar"
-                                >
-                                  Check the price summary for updated totals.
-                                </div>
-                              }
-                            } @else {
-                              {{ preview.message ?? 'This code cannot be applied.' }}
-                            }
-                          </fpc-alert>
-                        } @else if (orderPromotionValidationError(); as validationError) {
-                          <fpc-alert
-                            class="mt-2 mb-3"
-                            variant="danger"
-                            [message]="validationError"
-                            aria-live="polite"
-                          />
-                        }
-                        @if (plan.autoRecalculatePriceDaily === true && plan.withdrawalPolicy) {
-                          <div class="p-3 bg-body border rounded mb-3">
-                            <h6 class="mb-2" i18n="@@featureSubscriptions-autoRecalculatePriceDailyTitle">
-                              Automatic price adjustment
-                            </h6>
-                            <p
-                              class="text-body-secondary small mb-2"
-                              i18n="@@featureSubscriptions-autoRecalculatePriceDailyIntro"
-                            >
-                              This plan may have its price adjusted automatically each day based on the provider
-                              catalog.
-                            </p>
-                            <p
-                              class="text-body-secondary small mb-2"
-                              i18n="@@featureSubscriptions-autoRecalculatePriceDailyEmail"
-                            >
-                              You will receive an email if the price changes.
-                            </p>
-                            <p class="text-body-secondary small mb-0">
-                              <span i18n="@@featureSubscriptions-autoRecalculatePriceDailyWithdrawalPrefix"
-                                >From then on, you have</span
-                              >
-                              <strong class="mx-1">{{ plan.withdrawalPolicy.periodDays }}</strong>
-                              <span i18n="@@featureSubscriptions-autoRecalculatePriceDailyWithdrawalSuffix"
-                                >days to withdraw without negative impact.</span
-                              >
-                            </p>
-                          </div>
-                        }
-                        @if (plan.effectiveDocumentTerms; as documentTerms) {
-                          <div class="p-3 bg-body border rounded mb-3 small" data-testid="order-document-terms">
-                            <h6 class="mb-2" i18n="@@featureSubscriptions-documentTermsTitle">
-                              Payment and delivery terms
-                            </h6>
-                            <framework-document-terms-summary [terms]="documentTerms" layout="inline" />
-                          </div>
-                        }
-                        @if (plan.withdrawalPolicy) {
-                          <div class="p-3 bg-body border rounded mb-3">
-                            <h6 class="mb-2" i18n="@@featureSubscriptions-withdrawalPolicyTitle">
-                              Statutory withdrawal
-                            </h6>
-                            <div class="text-body-secondary small">
-                              <span i18n="@@featureSubscriptions-withdrawalPeriodDays">Withdrawal period</span>
-                              <strong class="ms-2">{{ durationLabel(plan.withdrawalPolicy.periodDays, 'day') }}</strong>
-                            </div>
-                            @if (plan.withdrawalPolicy.allowedAfterProvisioning) {
-                              <p
-                                class="text-body-secondary small mb-0 mt-2"
-                                i18n="@@featureSubscriptions-withdrawalAfterProvisioning"
-                              >
-                                You may withdraw within the statutory period, even after the service is provisioned.
-                                Refunds for unused time are calculated on a pro-rata basis.
-                              </p>
-                            } @else {
-                              <p
-                                class="text-body-secondary small mb-0 mt-2"
-                                i18n="@@featureSubscriptions-withdrawalBeforeProvisioningOnly"
-                              >
-                                Statutory withdrawal is only available before the service is provisioned.
-                              </p>
-                            }
-                          </div>
-                        }
-                        @if (orderPlanRequiresDelivery(plan)) {
-                          <div
-                            class="p-3 bg-body border rounded mb-3 d-flex flex-column gap-3"
-                            data-testid="order-delivery-address"
-                          >
-                            <fpc-form-field
-                              forId="orderDeliveryAddressId"
-                              i18n-label="@@featureShop-deliveryAddress"
-                              label="Delivery address"
-                              required
-                            >
-                              <div class="d-flex gap-2">
-                                <fpc-form-control
-                                  class="flex-grow-1"
-                                  controlType="select"
-                                  controlId="orderDeliveryAddressId"
-                                  name="orderDeliveryAddressId"
-                                  [(ngModel)]="orderDeliveryAddressId"
-                                  [disabled]="
-                                    (subscriptionsCreating$ | async) === true || deliveryAddresses().length === 0
-                                  "
-                                >
-                                  @if (deliveryAddresses().length === 0) {
-                                    <option value="" i18n="@@featureShop-noDeliveryAddressOption">
-                                      No delivery address saved
-                                    </option>
-                                  }
-                                  @for (address of deliveryAddresses(); track address.id) {
-                                    <option [value]="address.id">{{ deliveryAddressOptionLabel(address) }}</option>
-                                  }
-                                </fpc-form-control>
-                                <fpc-button
-                                  variant="outline-secondary"
-                                  iconOnly
-                                  [disabled]="(subscriptionsCreating$ | async) === true"
-                                  (clicked)="openDeliveryAddressesFromOrder()"
-                                  title="Manage delivery addresses"
-                                  i18n-title="@@featureShop-manageDeliveryAddresses"
-                                  ariaLabel="Manage delivery addresses"
-                                  i18n-ariaLabel="@@featureShop-manageDeliveryAddresses"
-                                >
-                                  <i class="bi bi-pencil" aria-hidden="true"></i>
-                                </fpc-button>
-                              </div>
-                            </fpc-form-field>
-                            @if (selectedOrderDeliveryAddress(); as address) {
-                              <address class="small text-body-secondary mb-0">
-                                <framework-delivery-address-lines [address]="address" />
-                              </address>
-                            }
-                            @if (!deliveryAddressesComplete()) {
-                              <fpc-alert class="mb-0" variant="warning">
-                                <span i18n="@@featureShop-deliveryAddressRequired"
-                                  >A default delivery address is required to order articles and plans that ship
-                                  goods.</span
-                                >
-                              </fpc-alert>
-                            }
-                            @if (orderGoodsOutOfStock()) {
-                              <fpc-alert class="mb-0" variant="danger">
-                                <span i18n="@@featureShop-planGoodsOutOfStock"
-                                  >Goods of this plan are out of stock. The plan cannot be ordered right now.</span
-                                >
-                              </fpc-alert>
-                            }
-                          </div>
-                        }
                         @if (orderPlanNeedsConfirmation(plan)) {
                           <fpc-alert class="mb-3" variant="info">
                             <span i18n="@@featureShop-planNeedsConfirmation"
@@ -1732,51 +1594,8 @@
                             >
                           </fpc-alert>
                         }
-                        @if (orderSupportsBackorder()) {
-                          <fpc-form-check
-                            checkId="orderAutoBackorder"
-                            name="autoBackorder"
-                            [(ngModel)]="orderAutoBackorder"
-                            [disabled]="(subscriptionsCreating$ | async) === true"
-                            i18n-label="@@featureSubscriptions-autoBackorder"
-                            label="Backorder if unavailable"
-                          />
-                          @if (orderGoodsOnBackorder() && !orderGoodsOutOfStock()) {
-                            <div class="form-text" i18n="@@featureShop-planGoodsBackorderShort">
-                              Goods of this plan are not in stock: with this option the order becomes a backorder.
-                            </div>
-                          }
-                        }
-                        <fpc-form-check
-                          [class.mt-3]="orderSupportsBackorder()"
-                          checkId="orderAcceptLegal"
-                          name="acceptLegal"
-                          [(ngModel)]="orderAcceptLegal"
-                          required
-                          [disabled]="(subscriptionsCreating$ | async) === true"
-                        >
-                          <label class="form-check-label" for="orderAcceptLegal">
-                            <span i18n="@@featureSubscriptions-acceptLegalPrefix">I have read and accept the</span>
-                            <a
-                              [href]="termsUrl"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              class="ms-1 text-decoration-none"
-                              i18n="@@featureSubscriptions-termsLink"
-                              >Terms and Conditions</a
-                            ><span> &amp; </span
-                            ><a
-                              [href]="privacyUrl"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              class="ms-1 text-decoration-none"
-                              i18n="@@featureSubscriptions-privacyLink"
-                              >Privacy Policy</a
-                            >.
-                          </label>
-                        </fpc-form-check>
                         @if ((isCustomerProfileComplete$ | async) !== true) {
-                          <fpc-alert class="mb-0 mt-3" variant="warning"
+                          <fpc-alert class="mb-0" variant="warning"
                             ><span i18n="@@featureSubscriptions-completeProfileToOrder"
                               >Complete your billing profile to place an order.</span
                             >
@@ -1797,9 +1616,6 @@
             </div>
             <div class="col-lg-4 order-wizard__sidebar">
               <div class="order-wizard__sidebar-sticky">
-                @if (orderPromotionPricingAdjustment(); as promo) {
-                  <h6 class="mb-2">{{ promo.duringBenefit.label }}</h6>
-                }
                 <framework-pricing-totals-summary
                   variant="primary"
                   [loading]="orderPricingLoading"
@@ -1831,40 +1647,6 @@
                     </div>
                   </div>
                 }
-                @if (orderPromotionPricingAdjustment(); as promo) {
-                  @if (promo.showAfterBenefit) {
-                    <div class="card bg-body border mt-3">
-                      <div class="card-body">
-                        <h6 class="mb-3">{{ promo.afterBenefit.label }}</h6>
-                        <dl class="mb-0 small">
-                          <div class="d-flex justify-content-between gap-3">
-                            <dt class="text-body-secondary fw-semibold" i18n="@@featureInvoices-subtotalNet">
-                              Subtotal (net)
-                            </dt>
-                            <dd class="mb-2 text-nowrap fw-semibold">
-                              {{ formatCurrencyAmount(promo.afterBenefit.subtotalNet, orderCurrency()) }}
-                            </dd>
-                          </div>
-                          <div class="d-flex justify-content-between gap-3">
-                            <dt class="text-body-secondary fw-semibold">
-                              <span i18n="@@featureInvoices-taxTotal">Tax total</span>
-                              <span> ({{ promo.taxRate | number: '1.0-1' }}%)</span>
-                            </dt>
-                            <dd class="mb-2 text-nowrap fw-semibold">
-                              {{ formatCurrencyAmount(promo.afterBenefit.taxTotal, orderCurrency()) }}
-                            </dd>
-                          </div>
-                          <div class="d-flex justify-content-between gap-3 border-top pt-2">
-                            <dt class="text-body-secondary fw-semibold" i18n="@@featureInvoices-totalGross">Total</dt>
-                            <dd class="mb-0 text-nowrap fw-semibold">
-                              {{ formatCurrencyAmount(promo.afterBenefit.totalGross, orderCurrency()) }}
-                            </dd>
-                          </div>
-                        </dl>
-                      </div>
-                    </div>
-                  }
-                }
               </div>
             </div>
           </div>
@@ -1876,7 +1658,7 @@
             <fpc-button
               variant="dark"
               (clicked)="goOrderWizardBack()"
-              [disabled]="subscriptionsCreating()"
+              [disabled]="orderCartSubmitting()"
               i18n="@@featureSubscriptions-orderStepBack"
             >
               Back
@@ -1888,7 +1670,7 @@
             <fpc-button
               variant="primary"
               (clicked)="goOrderWizardNext()"
-              [disabled]="!canAdvanceOrderWizardStep() || subscriptionsCreating()"
+              [disabled]="!canAdvanceOrderWizardStep() || orderCartSubmitting()"
               i18n="@@featureSubscriptions-orderStepNext"
             >
               Next
@@ -1900,24 +1682,24 @@
               type="submit"
               [disabled]="
                 !orderPlanId.trim() ||
-                !orderAcceptLegal ||
                 !isOrderProvisioningReady() ||
-                orderForm.invalid ||
-                subscriptionsCreating() ||
+                orderForm.invalid === true ||
+                orderCartSubmitting() ||
                 isOrderPriceUnavailable() ||
-                !isOrderGoodsReady() ||
-                (isCustomerProfileComplete$ | async) !== true ||
-                (orderPromotionCode().trim() !== '' && !orderPromotionCanProceed())
+                !isOrderGoodsReady()
               "
               class="d-inline-flex align-items-center gap-2"
+              data-testid="order-plan-add-to-cart"
             >
-              @if (subscriptionsCreating()) {
+              @if (orderCartSubmitting()) {
                 <fpc-spinner size="sm" />
-                <span class="visually-hidden" i18n="@@featureSubscriptions-orderInProgress"
-                  >Provisioning in progress, please wait</span
-                >
+                <span class="visually-hidden" i18n="@@featureSubscriptions-savingToCart">Saving to the cart</span>
               }
-              <span i18n="@@featureSubscriptions-submitOrder">Order</span>
+              @if (orderEditingCartItemId()) {
+                <span i18n="@@featureSubscriptions-updateCartItem">Update cart item</span>
+              } @else {
+                <span i18n="@@featureShop-addToCart">Add to cart</span>
+              }
             </fpc-button>
           }
         </fpc-button-group>

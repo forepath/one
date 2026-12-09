@@ -26,6 +26,7 @@ export const BILLING_SOCKET_INBOUND_SCOPES: SocketEventScopes = {
   unsubscribeDashboardStatus: [billingRead],
   subscribeSubscriptionMeters: [billingRead, 'subscriptions:read'],
   unsubscribeSubscriptionMeters: [billingRead],
+  subscribeCart: [billingRead, 'cart:read'],
 };
 
 /** `billing` namespace: server → client. */
@@ -33,6 +34,7 @@ export const BILLING_SOCKET_OUTBOUND_SCOPES: SocketEventScopes = {
   error: [],
   dashboardStatusUpdate: ['subscriptions:read'],
   meterSummaryUpdate: ['subscriptions:read'],
+  cartUpdated: ['cart:read'],
 };
 
 /** Admin-only meter watching of other users' subscriptions (same scope as the admin meters REST API). */

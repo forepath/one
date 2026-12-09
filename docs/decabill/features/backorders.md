@@ -29,6 +29,10 @@ Pass `autoBackorder: true` on `POST /subscriptions`:
 
 Without `autoBackorder`, unavailable capacity returns an error to the client.
 
+### At checkout
+
+The [cart checkout](./cart-and-checkout.md) has no backorder option: plans with a service type always become a backorder when capacity or the stock of their articles is missing (and the articles allow backorders); article orders become `backordered` when every short article allows backorders. The checkout result reports these components as `backordered`.
+
 ### Stock of plan articles
 
 Plans that ship articles are also checked for stock (on hand minus reserved minus requested must stay at or above each article's minimum stock). With `autoBackorder` on a plan with a service type, and every short article allowing backorders, the order becomes a backorder; the retry checks the stock again and fulfils the backorder once the articles are available (with the customer's default delivery address). Plans without a service type and plans with confirmation handling are rejected with 409 instead. Plans without a service type provision nothing: `autoBackorder` is ignored for them (the order goes through; the console order form hides the option).

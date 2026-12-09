@@ -226,3 +226,39 @@ describe('buildPromotionAdjustedOrderPricing', () => {
     expect(result?.duringBenefit.subtotalNet).toBe(122.18);
   });
 });
+
+describe('percentage promotions', () => {
+  const preview: PromotionValidationResponse = { valid: true, code: 'PCT', advantageType: 'percentage', percent: 20 };
+
+  it('discounts every billing period for lifetime percentages (no price after the benefit)', () => {
+    expect(buildPromotionPeriodPricingPreview(preview, 50)).toEqual(
+      expect.objectContaining({
+        discountNet: 10,
+        duringBenefitPeriodPriceNet: 40,
+        afterBenefitPeriodPriceNet: 50,
+        duringBenefitLabel: 'Every billing period',
+        showAfterBenefit: false,
+      }),
+    );
+  });
+
+  it('caps the discount and shows the price after limited periods', () => {
+    expect(buildPromotionPeriodPricingPreview({ ...preview, periods: 3, maxDiscountNet: 5 }, 50)).toEqual(
+      expect.objectContaining({
+        discountNet: 5,
+        duringBenefitPeriodPriceNet: 45,
+        duringBenefitLabel: 'Next 3 billing periods',
+        afterBenefitLabel: 'After 3 discounted periods',
+        showAfterBenefit: true,
+      }),
+    );
+  });
+
+  it('adjusts the order pricing', () => {
+    const pricing = { totalPrice: 50, taxTotal: 9.5, taxRate: 19 } as PricingPreviewResponse;
+
+    expect(buildPromotionAdjustedOrderPricing(preview, pricing)?.duringBenefit).toEqual(
+      expect.objectContaining({ subtotalNet: 40, taxTotal: 7.6, totalGross: 47.6, discountNet: 10 }),
+    );
+  });
+});

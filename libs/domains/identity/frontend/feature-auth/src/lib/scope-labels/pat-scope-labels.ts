@@ -141,6 +141,10 @@ function patScopeResourceTexts(): Readonly<Record<string, PatScopeResourceText>>
       label: $localize`:@@identityPatScope-orders-label:Article orders`,
       description: $localize`:@@identityPatScope-orders-description:Shop article orders; admin: confirm and decline`,
     },
+    cart: {
+      label: $localize`:@@identityPatScope-cart-label:Shopping cart`,
+      description: $localize`:@@identityPatScope-cart-description:Own shopping cart; write: change it and check out`,
+    },
     offers: {
       label: $localize`:@@identityPatScope-offers-label:Offers`,
       description: $localize`:@@identityPatScope-offers-description:Offers, their documents, sending and answers`,

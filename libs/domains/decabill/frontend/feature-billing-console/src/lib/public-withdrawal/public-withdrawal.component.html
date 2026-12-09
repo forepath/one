@@ -73,36 +73,99 @@
 
       @if ((step$ | async) === 'details') {
         <form [formGroup]="detailsForm" (ngSubmit)="onSubmitDetails()" class="needs-validation" novalidate>
-          <fpc-form-field
-            forId="subscriptionNumber"
-            i18n-label="@@featurePublicWithdrawal-subscriptionNumberLabel"
-            label="Subscription number"
-            required
+          <fpc-form-check-group
+            class="d-block mb-3"
+            inline
+            i18n-label="@@featurePublicWithdrawal-targetTypeLabel"
+            label="What do you want to withdraw?"
+            legendId="publicWithdrawalTargetTypeLegend"
+            data-testid="public-withdrawal-target-type"
           >
-            <fpc-form-control
-              controlId="subscriptionNumber"
-              formControlName="subscriptionNumber"
-              placeholder="SUB-000001"
-              i18n-placeholder="@@featurePublicWithdrawal-subscriptionNumberPlaceholder"
-              [invalid]="
-                !!(detailsForm.get('subscriptionNumber')?.invalid && detailsForm.get('subscriptionNumber')?.touched)
-              "
-              autocomplete="off"
+            <fpc-form-check
+              type="radio"
+              inline
+              name="publicWithdrawalTargetType"
+              checkId="publicWithdrawalTargetType-subscription"
+              value="subscription"
+              i18n-label="@@featurePublicWithdrawal-targetTypeSubscription"
+              label="Subscription"
+              [checked]="targetType() === 'subscription'"
+              (valueSelect)="onTargetTypeSelect($event)"
             />
-            @if (detailsForm.get('subscriptionNumber')?.invalid && detailsForm.get('subscriptionNumber')?.touched) {
-              <div fpcFormFieldError>
-                @if (detailsForm.get('subscriptionNumber')?.errors?.['required']) {
-                  <ng-container i18n="@@featurePublicWithdrawal-subscriptionNumberRequired"
-                    >Subscription number is required.</ng-container
-                  >
-                } @else if (detailsForm.get('subscriptionNumber')?.errors?.['pattern']) {
-                  <ng-container i18n="@@featurePublicWithdrawal-subscriptionNumberPattern"
-                    >Enter a valid subscription number (e.g. SUB-000001).</ng-container
-                  >
-                }
-              </div>
-            }
-          </fpc-form-field>
+            <fpc-form-check
+              type="radio"
+              inline
+              name="publicWithdrawalTargetType"
+              checkId="publicWithdrawalTargetType-article_order"
+              value="article_order"
+              i18n-label="@@featurePublicWithdrawal-targetTypeArticleOrder"
+              label="Goods"
+              [checked]="targetType() === 'article_order'"
+              (valueSelect)="onTargetTypeSelect($event)"
+            />
+          </fpc-form-check-group>
+
+          @if (targetType() === 'article_order') {
+            <fpc-form-field
+              forId="orderNumber"
+              i18n-label="@@featurePublicWithdrawal-orderNumberLabel"
+              label="Order number"
+              required
+            >
+              <fpc-form-control
+                controlId="orderNumber"
+                formControlName="orderNumber"
+                placeholder="ORD-2026-00001"
+                i18n-placeholder="@@featurePublicWithdrawal-orderNumberPlaceholder"
+                [invalid]="!!(detailsForm.get('orderNumber')?.invalid && detailsForm.get('orderNumber')?.touched)"
+                autocomplete="off"
+              />
+              @if (detailsForm.get('orderNumber')?.invalid && detailsForm.get('orderNumber')?.touched) {
+                <div fpcFormFieldError>
+                  @if (detailsForm.get('orderNumber')?.errors?.['required']) {
+                    <ng-container i18n="@@featurePublicWithdrawal-orderNumberRequired"
+                      >Order number is required.</ng-container
+                    >
+                  } @else if (detailsForm.get('orderNumber')?.errors?.['pattern']) {
+                    <ng-container i18n="@@featurePublicWithdrawal-orderNumberPattern"
+                      >Enter a valid order number (e.g. ORD-2026-00001).</ng-container
+                    >
+                  }
+                </div>
+              }
+            </fpc-form-field>
+          } @else {
+            <fpc-form-field
+              forId="subscriptionNumber"
+              i18n-label="@@featurePublicWithdrawal-subscriptionNumberLabel"
+              label="Subscription number"
+              required
+            >
+              <fpc-form-control
+                controlId="subscriptionNumber"
+                formControlName="subscriptionNumber"
+                placeholder="SUB-000001"
+                i18n-placeholder="@@featurePublicWithdrawal-subscriptionNumberPlaceholder"
+                [invalid]="
+                  !!(detailsForm.get('subscriptionNumber')?.invalid && detailsForm.get('subscriptionNumber')?.touched)
+                "
+                autocomplete="off"
+              />
+              @if (detailsForm.get('subscriptionNumber')?.invalid && detailsForm.get('subscriptionNumber')?.touched) {
+                <div fpcFormFieldError>
+                  @if (detailsForm.get('subscriptionNumber')?.errors?.['required']) {
+                    <ng-container i18n="@@featurePublicWithdrawal-subscriptionNumberRequired"
+                      >Subscription number is required.</ng-container
+                    >
+                  } @else if (detailsForm.get('subscriptionNumber')?.errors?.['pattern']) {
+                    <ng-container i18n="@@featurePublicWithdrawal-subscriptionNumberPattern"
+                      >Enter a valid subscription number (e.g. SUB-000001).</ng-container
+                    >
+                  }
+                </div>
+              }
+            </fpc-form-field>
+          }
 
           <fpc-form-field
             forId="customerName"
@@ -156,6 +219,7 @@
             forId="orderedOn"
             i18n-label="@@featurePublicWithdrawal-orderedOnLabel"
             label="Ordered on"
+            [hint]="orderedOnHint"
             required
           >
             <fpc-form-control
@@ -175,8 +239,7 @@
             forId="receivedOn"
             i18n-label="@@featurePublicWithdrawal-receivedOnLabel"
             label="Received on (optional)"
-            i18n-hint="@@featurePublicWithdrawal-receivedOnHelp"
-            hint="Required only if your service was already received or deployed."
+            [hint]="targetType() === 'article_order' ? articleOrderReceivedOnHint : subscriptionReceivedOnHint"
           >
             <fpc-form-control controlId="receivedOn" inputType="date" formControlName="receivedOn" />
           </fpc-form-field>
@@ -281,8 +344,7 @@
             <fpc-form-check
               checkId="acknowledgeWithdrawal"
               formControlName="acknowledgeWithdrawal"
-              i18n-label="@@featurePublicWithdrawal-acknowledgeLabel"
-              label="I hereby withdraw from the contract for the subscription I provided in accordance with applicable statutory withdrawal rights."
+              [label]="targetType() === 'article_order' ? articleOrderAcknowledgeLabel : subscriptionAcknowledgeLabel"
               [invalid]="
                 !!(
                   acknowledgeForm.get('acknowledgeWithdrawal')?.invalid &&

@@ -18,6 +18,10 @@ export const BILLING_PAT_SCOPES = [
   'orders:read',
   'orders:write',
   'orders:admin',
+  // Own shopping cart (articles and configured plans); write: change it and check out (checkout also needs
+  // orders:write for articles / subscriptions:write for plans)
+  'cart:read',
+  'cart:write',
   // Invoices; write: pay; admin: issue/void/manual invoices, send (email, spooled) and mark as sent
   'invoices:read',
   'invoices:write',

@@ -1,6 +1,17 @@
 <div class="border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="admin-article-orders-page">
   <fpc-page-header [title]="pageTitle" />
 
+  @if (withdrawalNotice(); as notice) {
+    <fpc-alert
+      [flush]="true"
+      variant="success"
+      [message]="notice"
+      [dismissible]="true"
+      (closed)="withdrawalNotice.set(null)"
+      data-testid="admin-article-order-withdrawal-notice"
+    />
+  }
+
   <fpc-summary-bar [columns]="4" data-testid="admin-article-orders-summary">
     <fpc-summary-card icon="bag" [label]="summaryTotalLabel" [value]="'' + (summary()?.total ?? 0)" />
     <fpc-summary-card icon="inbox" [label]="summaryOpenLabel" [value]="'' + (summary()?.open ?? 0)" />
@@ -154,6 +165,34 @@
       controlId="adminArticleOrderCloseNote"
       name="adminArticleOrderCloseNote"
       [(ngModel)]="closeNote"
+      [maxLength]="2000"
+    />
+  </fpc-form-field>
+</fpc-confirm-dialog>
+
+<fpc-confirm-dialog
+  [(open)]="withdrawOpen"
+  i18n-title="@@featureShopAdmin-withdrawArticleOrderTitle"
+  title="Withdraw order for the customer?"
+  [message]="error() ?? withdrawMessage()"
+  [confirmLabel]="withdrawLabel"
+  danger
+  [busy]="deciding()"
+  (confirmed)="runWithdraw()"
+>
+  <fpc-form-field
+    class="d-block mt-3"
+    forId="adminArticleOrderWithdrawNote"
+    i18n-label="@@featureShopAdmin-declineNote"
+    label="Note to the customer (optional)"
+    i18n-hint="@@featureShopAdmin-withdrawNoteHint"
+    hint="Shown with the order, for example how and when the withdrawal was received."
+  >
+    <fpc-form-control
+      controlType="textarea"
+      controlId="adminArticleOrderWithdrawNote"
+      name="adminArticleOrderWithdrawNote"
+      [(ngModel)]="withdrawNote"
       [maxLength]="2000"
     />
   </fpc-form-field>

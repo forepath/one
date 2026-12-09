@@ -25,6 +25,28 @@ export class PublicWithdrawalRequestsRepository {
     return await this.repository.save(entity);
   }
 
+  async createArticleOrderRequest(
+    articleOrderId: string,
+    confirmationCode: string,
+    expiresAt: Date,
+  ): Promise<PublicWithdrawalRequestEntity> {
+    return await this.repository.save(this.repository.create({ articleOrderId, confirmationCode, expiresAt }));
+  }
+
+  async findActivePendingByArticleOrderId(
+    articleOrderId: string,
+    now: Date = new Date(),
+  ): Promise<PublicWithdrawalRequestEntity | null> {
+    return await this.repository.findOne({
+      where: { articleOrderId, confirmedAt: IsNull(), expiresAt: MoreThan(now) },
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  async invalidateExpiredForArticleOrder(articleOrderId: string, now: Date = new Date()): Promise<void> {
+    await this.repository.delete({ articleOrderId, confirmedAt: IsNull(), expiresAt: LessThanOrEqual(now) });
+  }
+
   async findPendingById(id: string, now: Date = new Date()): Promise<PublicWithdrawalRequestEntity | null> {
     return await this.repository.findOne({
       where: {

@@ -16702,6 +16702,250 @@ paths:
           description: Other tenant without TENANTS_ALLOW_GLOBAL_VIEWS
         '404':
           description: Vehicle not found
+  /cart:
+    get:
+      summary: Get the shopping cart
+      operationId: getCart
+      description: "The caller's own cart with live prices (billing currency), stock and availability per line, the estimated discount of each line's promotion code and the totals due with the order. Secret configuration values of plan lines are replaced by a placeholder."
+      security:
+        - bearerAuth: [cart:read]
+      responses:
+        '200':
+          description: Cart
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      summary: Set the checkout details of the cart
+      operationId: updateCart
+      description: Delivery address (one of the caller's saved addresses; null for the default) and customer note shared by every component of the checkout.
+      security:
+        - bearerAuth: [cart:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCart'
+      responses:
+        '200':
+          description: Cart
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Delivery address not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: Empty the cart
+      operationId: clearCart
+      security:
+        - bearerAuth: [cart:write]
+      responses:
+        '200':
+          description: Cart (empty)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+  /cart/summary:
+    get:
+      summary: Cart revision and line count
+      operationId: getCartSummary
+      description: Cheap counter for the top bar (also pushed as `cartUpdated` on the billing socket).
+      security:
+        - bearerAuth: [cart:read]
+      responses:
+        '200':
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartSummary'
+  /cart/items:
+    post:
+      summary: Add a line to the cart
+      operationId: addCartItem
+      description: 'A shop article (adding an article already in the cart adds to its quantity) or a configured plan (validated like an order: plan orderable, add-ons, configuration; one subscription per plan line). At most 50 lines, 10 of them plans.'
+      security:
+        - bearerAuth: [cart:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddCartItem'
+      responses:
+        '201':
+          description: Cart
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '400':
+          description: Article not in the shop, quantity rules, invalid plan configuration or cart full
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /cart/items/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      summary: Change a cart line
+      operationId: updateCartItem
+      description: 'Article lines: the quantity. Plan lines: add-ons, add-on configurations and the requested configuration (replaced; secret values sent back as the placeholder keep the stored value).'
+      security:
+        - bearerAuth: [cart:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCartItem'
+      responses:
+        '200':
+          description: Cart
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not a line of the caller's cart
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: Remove a cart line
+      operationId: removeCartItem
+      security:
+        - bearerAuth: [cart:write]
+      responses:
+        '200':
+          description: Cart
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '404':
+          description: Not a line of the caller's cart
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /cart/items/{id}/promotion-code:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    delete:
+      summary: Remove the promotion code of a cart line
+      operationId: removeCartItemPromotionCode
+      security:
+        - bearerAuth: [cart:write]
+      responses:
+        '200':
+          description: Cart
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+  /cart/promotion-code:
+    post:
+      summary: Apply a promotion code to the cart
+      operationId: applyCartPromotionCode
+      description: "Assigns the code to every line it is eligible for (one code per line). Lines that carry another code are conflicts: without `conflictResolution` nothing changes and the conflicts are returned; `keep_existing` assigns the free lines only, `replace` all. The promotion's usage limits cap the components (every plan line is one redemption, all article lines together one). Throttled per caller."
+      security:
+        - bearerAuth: [cart:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplyCartPromotionCode'
+      responses:
+        '200':
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplyCartPromotionCodeResult'
+        '400':
+          description: Invalid or expired promotion code (also when no line is eligible)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too many attempts
+  /cart/checkout:
+    post:
+      summary: Order the cart
+      operationId: checkoutCart
+      description: 'Records the acceptance of the terms and the privacy policy once, then places one article order for the article lines and one subscription per plan line (regular order handling: confirmation, backorders, invoices, webhooks). Pre-checks before anything is written: unchanged cart (revision), dunning gate, complete billing profile, every line orderable, delivery address, cap of orders waiting for confirmation. Short goods / provider capacity become backorders where the product allows it. Partial success: placed and backordered components leave the cart, failed ones stay with their error; a promotion code that can no longer be redeemed is dropped (`promotionLost`). Tokens also need `orders:write` (articles) / `subscriptions:write` (plans). Fires `checkout.completed`.'
+      security:
+        - bearerAuth: [cart:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutCart'
+      responses:
+        '200':
+          description: Outcome per component
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutResult'
+        '400':
+          description: Empty cart, legal acceptance missing, incomplete billing profile or no delivery address
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Ordering blocked (dunning) or token scope missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The cart changed (revision), a line cannot be ordered, too many orders wait for confirmation, or a checkout is already running
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too many attempts
   /shop/articles:
     get:
       summary: 'List shop articles'
@@ -16861,6 +17105,7 @@ paths:
                   partially_rejected,
                   declined,
                   cancelled,
+                  withdrawn,
                 ],
             }
       responses:
@@ -17012,6 +17257,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /article-orders/{id}/withdraw:
+    post:
+      summary: 'Withdraw own article order (statutory withdrawal)'
+      operationId: withdrawArticleOrder
+      description: 'Possible until fulfilment started (no article taken from stock): pending confirmation, backordered, or confirmed with every withdrawal request still pending. Pending withdrawal requests are cancelled; an unpaid invoice is voided, a (partly) paid one credited in full and the payment refunded through the processor. Not blocked by dunning. Fires article_order.withdrawn.'
+      security:
+        - bearerAuth: [orders:write]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '201':
+          description: 'Withdrawn'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleOrderWithdrawal'
+        '400':
+          description: 'Fulfilment started or order closed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The order changed in the meantime'
   /article-orders/{id}/cancel:
     post:
       summary: 'Cancel own article order'
@@ -17836,6 +18114,7 @@ paths:
                   partially_rejected,
                   declined,
                   cancelled,
+                  withdrawn,
                 ],
             }
       responses:
@@ -18128,6 +18407,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/article-orders/{id}/withdraw:
+    post:
+      summary: 'Withdraw an article order for the customer'
+      operationId: adminWithdrawArticleOrder
+      description: "Statutory withdrawal on the customer's behalf (e.g. received by letter); same rules and effects as the customer endpoint."
+      security:
+        - bearerAuth: [orders:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecideOrder'
+      responses:
+        '201':
+          description: 'Withdrawn'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleOrderWithdrawal'
+        '400':
+          description: 'Fulfilment started or order closed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The order changed in the meantime'
   /admin/billing/article-orders/{id}/decline:
     post:
       summary: 'Decline article order'
@@ -20042,15 +20354,24 @@ components:
           format: email
     RequestPublicWithdrawal:
       type: object
+      description: 'A subscription (subscriptionNumber) or an article order (targetType article_order + orderNumber; withdrawable until fulfilment started).'
       required:
-        - subscriptionNumber
         - customerName
         - email
         - orderedOn
       properties:
+        targetType:
+          type: string
+          enum: [subscription, article_order]
+          default: subscription
         subscriptionNumber:
           type: string
           pattern: '^SUB-\d{6}$'
+          description: Required for subscriptions
+        orderNumber:
+          type: string
+          pattern: '^ORD-\d{4}-\d{5,}$'
+          description: Required for article orders
         customerName:
           type: string
           maxLength: 255
@@ -25639,22 +25960,60 @@ components:
             Fixed-amount promotions - currency the code would be redeemed in (the subscription's currency, else the
             customer's billing currency; EUR by default)
         days: { type: integer }
-        periods: { type: integer }
+        periods:
+          type: integer
+          description: >-
+            Free billing periods, or the billing periods of a percentage discount (absent: the whole subscription
+            lifetime)
+        percent:
+          type: number
+          description: Percentage promotions - percent off the eligible net amount
+        maxDiscountNet:
+          type: number
+          description: >-
+            Percentage promotions with a cap - maximum discount per invoice (net) in `currency` (derived from EUR at
+            the ECB rate of the day)
         benefitStartsAt: { type: string, format: date-time }
         benefitEndsAt: { type: string, format: date-time, nullable: true }
         chargePeriodStart: { type: string, format: date-time }
         chargePeriodEnd: { type: string, format: date-time }
+        applicablePlanIds:
+          type: array
+          nullable: true
+          items: { type: string, format: uuid }
+        planScope:
+          $ref: '#/components/schemas/PromotionProductScope'
+    PromotionProductScope:
+      type: string
+      enum: [all, selected, none]
+      description: >-
+        Which plans or shop articles a promotion applies to - `all`, `selected` (the listed ids) or `none`
     PromotionRedemptionResponseDto:
       type: object
       properties:
         id: { type: string, format: uuid }
         code: { type: string }
         promotionName: { type: string }
-        subscriptionId: { type: string, format: uuid }
+        subscriptionId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Subscription redemptions; null for article order redemptions
         subscriptionNumber: { type: string }
         planName: { type: string }
+        articleOrderId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Article order redemptions (one-time discount on the order's invoice); null for subscriptions
+        articleOrderNumber: { type: string }
+        articleIds:
+          type: array
+          nullable: true
+          description: Article order redemptions - the articles of the order the discount covers
+          items: { type: string, format: uuid }
         redemptionContext: { type: string, enum: [new, existing] }
-        status: { type: string, enum: [active, exhausted, expired] }
+        status: { type: string, enum: [active, exhausted, expired, cancelled] }
         redeemedAt: { type: string, format: date-time }
         advantageType: { type: string }
         advantageSummary: { type: string }
@@ -25676,7 +26035,12 @@ components:
         periods:
           {
             type: integer,
-            description: Free billing periods; only for free-billing-period advantages,
+            description: Free billing periods (free-billing-period advantages) or the billing periods of a limited percentage discount,
+          }
+        percent:
+          {
+            type: number,
+            description: Percent off; only for percentage advantages,
           }
         validFrom: { type: string, format: date-time }
         validTo: { type: string, format: date-time, nullable: true }
@@ -25706,9 +26070,34 @@ components:
         isActive: { type: boolean }
         advantageType: { type: string }
         advantageConfig: { type: object, additionalProperties: true }
+        planScope:
+          $ref: '#/components/schemas/PromotionProductScope'
         applicablePlanIds:
           type: array
+          nullable: true
           items: { type: string, format: uuid }
+        applicablePlans:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              name: { type: string }
+              serviceTypeName: { type: string }
+        articleScope:
+          $ref: '#/components/schemas/PromotionProductScope'
+        applicableArticleIds:
+          type: array
+          nullable: true
+          items: { type: string, format: uuid }
+        applicableArticles:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              articleNumber: { type: string }
+              name: { type: string }
         subscriptionEligibility: { type: string, enum: [new, existing, both] }
         redemptionCount: { type: integer }
         createdAt: { type: string, format: date-time }
@@ -26084,11 +26473,35 @@ components:
         advantageType:
           {
             type: string,
-            enum: [fixed_amount_net, free_days, free_billing_periods],
+            enum:
+              [fixed_amount_net, free_days, free_billing_periods, percentage],
           }
-        advantageConfig: { type: object, additionalProperties: true }
+        advantageConfig:
+          type: object
+          additionalProperties: true
+          description: >-
+            `fixed_amount_net`: `{ amountNet }` (EUR); `free_days`: `{ days }`; `free_billing_periods`: `{ periods }`;
+            `percentage`: `{ percent, billingPeriods, maxDiscountNet }` - percent greater than 0 and at most 100,
+            `billingPeriods` a positive integer or null (whole subscription lifetime), `maxDiscountNet` an optional
+            cap per invoice in EUR (other currencies derived at the ECB rate)
+        planScope:
+          allOf:
+            - $ref: '#/components/schemas/PromotionProductScope'
+          description: >-
+            Which plans the code applies to. Omitted - inferred from `applicablePlanIds` (none or empty: `all`, else
+            `selected`). `selected` needs at least one plan.
         applicablePlanIds:
           type: array
+          items: { type: string, format: uuid }
+        articleScope:
+          allOf:
+            - $ref: '#/components/schemas/PromotionProductScope'
+          description: >-
+            Which shop articles the code applies to (default `none`). Only `fixed_amount_net` and `percentage`
+            promotions can apply to articles (400 otherwise). Plan and article scope cannot both be `none`.
+        applicableArticleIds:
+          type: array
+          description: Article scope `selected` - existing inventory articles (400 for unknown ids)
           items: { type: string, format: uuid }
         subscriptionEligibility: { type: string, enum: [new, existing, both] }
         prices:
@@ -26269,6 +26682,8 @@ components:
         - article_order.cancelled
         - article_order.backordered
         - article_order.shipped
+        - article_order.withdrawn
+        - checkout.completed
         - shipment.shipped
         - shipment.delivered
         - inventory_lending.created
@@ -31162,6 +31577,7 @@ components:
               partially_rejected,
               declined,
               cancelled,
+              withdrawn,
             ]
         deliveryAddress:
           { $ref: '#/components/schemas/DeliveryAddressSnapshot' }
@@ -31173,6 +31589,24 @@ components:
         decisionNote: { type: string, nullable: true }
         backorderReason: { type: string, nullable: true }
         closedAt: { type: string, format: date-time, nullable: true }
+        withdrawnAt:
+          {
+            type: string,
+            format: date-time,
+            nullable: true,
+            description: Statutory withdrawal (status withdrawn),
+          }
+        withdrawalEligibility:
+          type: object
+          description: Whether the customer may withdraw now (until fulfilment started, i.e. before an article was taken from stock)
+          properties:
+            canWithdraw: { type: boolean }
+            phase:
+              {
+                type: string,
+                enum: [unfulfilled, fulfillment_started, not_eligible],
+              }
+            reason: { type: string }
         lines:
           {
             type: array,
@@ -31180,6 +31614,25 @@ components:
           }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
+    ArticleOrderWithdrawal:
+      allOf:
+        - $ref: '#/components/schemas/ArticleOrder'
+        - type: object
+          properties:
+            withdrawalResult:
+              type: object
+              properties:
+                invoiceOutcome:
+                  type: string
+                  enum: [none, discarded, voided, credited]
+                  description: 'voided: unpaid invoice voided; credited: paid invoice credited in full (one credit note per tax rate); discarded: draft removed'
+                refundGross: { type: number }
+                creditNoteNumbers: { type: array, items: { type: string } }
+                paymentRefundStatus:
+                  {
+                    type: string,
+                    enum: [not_applicable, pending, succeeded, failed],
+                  }
     ArticleOrdersPage:
       type: object
       properties:
@@ -31228,3 +31681,262 @@ components:
               taxRate: { type: number }
               taxAmount: { type: number }
         taxNote: { type: string, nullable: true }
+    AddCartItem:
+      type: object
+      required: [kind]
+      properties:
+        kind: { type: string, enum: [article, plan] }
+        articleId:
+          {
+            type: string,
+            format: uuid,
+            description: 'Article lines (required)',
+          }
+        quantity:
+          {
+            type: number,
+            exclusiveMinimum: 0,
+            maximum: 10000,
+            description: 'Article lines (required); added to an existing line of the article',
+          }
+        planId:
+          { type: string, format: uuid, description: 'Plan lines (required)' }
+        addonIds:
+          type: array
+          maxItems: 50
+          items: { type: string, format: uuid }
+        addonConfigs:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties: { type: string }
+        requestedConfig: { type: object, additionalProperties: true }
+    UpdateCartItem:
+      type: object
+      properties:
+        quantity: { type: number, exclusiveMinimum: 0, maximum: 10000 }
+        addonIds:
+          type: array
+          maxItems: 50
+          items: { type: string, format: uuid }
+        addonConfigs:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties: { type: string }
+        requestedConfig: { type: object, additionalProperties: true }
+    UpdateCart:
+      type: object
+      properties:
+        deliveryAddressId: { type: string, format: uuid, nullable: true }
+        customerNote: { type: string, maxLength: 2000, nullable: true }
+    ApplyCartPromotionCode:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, minLength: 1, maxLength: 64 }
+        conflictResolution: { type: string, enum: [keep_existing, replace] }
+    CheckoutCart:
+      type: object
+      required: [revision, acceptLegal]
+      properties:
+        revision:
+          {
+            type: integer,
+            minimum: 0,
+            description: 'Cart revision the customer saw',
+          }
+        acceptLegal:
+          {
+            type: boolean,
+            enum: [true],
+            description: 'The customer accepted the terms and the privacy policy',
+          }
+        termsUrl: { type: string, format: uri, maxLength: 2048 }
+        privacyUrl: { type: string, format: uri, maxLength: 2048 }
+    CartSummary:
+      type: object
+      properties:
+        revision: { type: integer }
+        count: { type: integer }
+    CartItem:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string, enum: [article, plan] }
+        position: { type: integer }
+        promotionCode: { type: string, nullable: true }
+        currency: { type: string }
+        article:
+          type: object
+          properties:
+            articleId: { type: string, format: uuid }
+            articleNumber: { type: string }
+            name: { type: string }
+            unit: { type: string }
+            quantity: { type: number }
+            imageId: { type: string, format: uuid, nullable: true }
+            unitPriceNet: { type: number, nullable: true }
+            stockStatus:
+              { type: string, enum: [in_stock, backorder, out_of_stock] }
+            needsConfirmation: { type: boolean }
+        plan:
+          type: object
+          properties:
+            planId: { type: string, format: uuid }
+            planName: { type: string }
+            billingIntervalType:
+              { type: string, enum: [hour, day, month, year, once] }
+            billingIntervalValue: { type: integer }
+            billInAdvance: { type: boolean }
+            addonIds:
+              type: array
+              items: { type: string, format: uuid }
+            addons:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: string, format: uuid }
+                  name: { type: string }
+                  periodPrice: { type: number, nullable: true }
+            requestedConfig:
+              type: object
+              additionalProperties: true
+              description: 'Secret values are replaced by the placeholder `__decabill_secret_unchanged__`'
+            addonConfigs:
+              type: object
+              description: 'Every value is replaced by the placeholder'
+              additionalProperties:
+                type: object
+                additionalProperties: { type: string }
+            needsConfirmation: { type: boolean }
+            shipsGoods: { type: boolean }
+            stockStatus:
+              { type: string, enum: [in_stock, backorder, out_of_stock] }
+        dueNowNet:
+          {
+            type: number,
+            nullable: true,
+            description: 'Charged with the order: articles, one-time plans, first period of plans billed in advance',
+          }
+        recurringNet:
+          {
+            type: number,
+            nullable: true,
+            description: 'Plans: net per billing interval incl. add-ons',
+          }
+        discountNet:
+          {
+            type: number,
+            description: "Estimated discount of the line's code on dueNowNet",
+          }
+        promotionSummary: { type: string, nullable: true }
+        promotion:
+          type: object
+          nullable: true
+          description: Plans with a code - the advantage as values (clients localize it)
+          properties:
+            advantageType:
+              {
+                type: string,
+                enum:
+                  [
+                    fixed_amount_net,
+                    free_days,
+                    free_billing_periods,
+                    percentage,
+                  ],
+              }
+            amountNet: { type: number }
+            currency: { type: string }
+            days: { type: integer }
+            periods: { type: integer }
+            percent: { type: number }
+        taxRate: { type: number }
+        state: { type: string, enum: [ok, backorder, unavailable] }
+        issue: { type: string, nullable: true }
+    CartTotals:
+      type: object
+      properties:
+        currency: { type: string }
+        subtotalNet: { type: number }
+        discountNet: { type: number }
+        taxBreakdown:
+          type: array
+          items:
+            type: object
+            properties:
+              taxRate: { type: number }
+              taxAmount: { type: number }
+        taxTotal: { type: number }
+        totalGross: { type: number }
+        taxNote: { type: string, nullable: true }
+    Cart:
+      type: object
+      properties:
+        id: { type: string, format: uuid, nullable: true }
+        revision: { type: integer }
+        count: { type: integer }
+        deliveryAddressId: { type: string, format: uuid, nullable: true }
+        customerNote: { type: string, nullable: true }
+        requiresDeliveryAddress: { type: boolean }
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItem'
+        totals:
+          type: array
+          description: Due with the order, per currency
+          items:
+            $ref: '#/components/schemas/CartTotals'
+        canCheckout: { type: boolean }
+    ApplyCartPromotionCodeResult:
+      type: object
+      properties:
+        applied: { type: boolean }
+        code: { type: string }
+        appliedItemIds:
+          type: array
+          items: { type: string, format: uuid }
+        conflicts:
+          type: array
+          items:
+            type: object
+            properties:
+              itemId: { type: string, format: uuid }
+              currentCode: { type: string }
+        limitedItemIds:
+          type: array
+          items: { type: string, format: uuid }
+        cart:
+          $ref: '#/components/schemas/Cart'
+    CheckoutComponent:
+      type: object
+      properties:
+        kind: { type: string, enum: [article_order, subscription] }
+        status:
+          {
+            type: string,
+            enum: [placed, awaiting_confirmation, backordered, failed],
+          }
+        cartItemIds:
+          type: array
+          items: { type: string, format: uuid }
+        articleOrderId: { type: string, format: uuid, nullable: true }
+        articleOrderNumber: { type: string, nullable: true }
+        subscriptionId: { type: string, format: uuid, nullable: true }
+        subscriptionNumber: { type: string, nullable: true }
+        promotionCode: { type: string, nullable: true }
+        promotionLost: { type: boolean }
+        error: { type: string, nullable: true }
+    CheckoutResult:
+      type: object
+      properties:
+        checkoutId: { type: string, format: uuid }
+        components:
+          type: array
+          items:
+            $ref: '#/components/schemas/CheckoutComponent'
+        cart:
+          $ref: '#/components/schemas/Cart'

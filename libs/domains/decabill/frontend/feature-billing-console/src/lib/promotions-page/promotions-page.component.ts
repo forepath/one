@@ -49,7 +49,7 @@ import {
   getBillingIntervalLabel,
   getPromotionAdvantageText,
   getPromotionRedemptionContextLabel,
-  resolveNamedLabel,
+  getPromotionRedemptionTargetLabel,
 } from '../billing-status-labels';
 import { BillingSubscriptionSelectComponent } from '../billing-subscription-select/billing-subscription-select.component';
 import { buildPromotionPeriodPricingPreview } from '../promotion-pricing-preview.util';
@@ -418,8 +418,9 @@ export class PromotionsPageComponent implements OnInit {
     return getPromotionRedemptionContextLabel(context);
   }
 
+  /** Subscription number, or the order number of article order redemptions. */
   redemptionSubscriptionLabel(item: PromotionRedemptionResponse): string {
-    return resolveNamedLabel(item.subscriptionNumber);
+    return getPromotionRedemptionTargetLabel(item);
   }
 
   validRange(item: PromotionRedemptionResponse): string {

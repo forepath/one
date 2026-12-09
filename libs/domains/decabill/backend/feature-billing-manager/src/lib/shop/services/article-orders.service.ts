@@ -22,7 +22,12 @@ import { CustomerProfilesService } from '../../services/customer-profiles.servic
 import { InvoiceIssuanceService } from '../../services/invoice-issuance.service';
 import { InvoiceTaxContextService } from '../../services/invoice-tax-context.service';
 import { InvoiceService } from '../../services/invoice.service';
-import { TaxCalculationService } from '../../services/tax-calculation.service';
+import {
+  PromotionApplicationService,
+  type RedemptionUpdateRollback,
+} from '../../services/promotion-application.service';
+import { PromotionRedemptionService } from '../../services/promotion-redemption.service';
+import { TaxCalculationService, type LineItemInput } from '../../services/tax-calculation.service';
 import { DISPATCHED_SHIPMENT_STATUSES, ShipmentStatus } from '../../shipments/constants/shipment.constants';
 import { ShipmentsRepository } from '../../shipments/repositories/shipments.repository';
 import {
@@ -44,6 +49,7 @@ import type {
 import type { ArticleOrderLineEntity } from '../entities/article-order-line.entity';
 import type { ArticleOrderEntity } from '../entities/article-order.entity';
 import { ArticleOrdersRepository, type ArticleOrderFilters } from '../repositories/article-orders.repository';
+import { evaluateArticleOrderWithdrawal } from '../utils/article-order-withdrawal.util';
 
 import { DeliveryAddressesService } from './delivery-addresses.service';
 import { describeShortages, InventoryReservationService } from './inventory-reservation.service';
@@ -67,6 +73,10 @@ const OPEN_STATUSES: readonly ArticleOrderStatus[] = [
  * - short and every short article allows backorders (and the customer agreed): `backordered`, retried by the
  *   backorder job first come, first served;
  * - otherwise 409.
+ *
+ * Promotion codes (checkout) are redeemed for the new order before it is confirmed and discount only the lines of the
+ * articles they cover, on the order's invoice. The order's `totalNet` stays the undiscounted net of its lines; the
+ * invoice carries the discount lines.
  */
 @Injectable()
 export class ArticleOrdersService implements OnModuleInit {
@@ -89,6 +99,8 @@ export class ArticleOrdersService implements OnModuleInit {
     private readonly taxCalculation: TaxCalculationService,
     private readonly taxContext: InvoiceTaxContextService,
     @Optional() private readonly shipments?: ShipmentsRepository,
+    @Optional() private readonly promotionRedemptions?: PromotionRedemptionService,
+    @Optional() private readonly promotionApplications?: PromotionApplicationService,
   ) {}
 
   onModuleInit(): void {
@@ -102,6 +114,21 @@ export class ArticleOrdersService implements OnModuleInit {
   // ---- Customer ----
 
   async place(userId: string, dto: CreateArticleOrderDto): Promise<ArticleOrderResponseDto> {
+    return (await this.placeWithPromotions(userId, dto, [])).order;
+  }
+
+  /**
+   * Places an order and redeems promotion codes for it (checkout). Each code covers the given articles of the order
+   * (only eligible ones are kept). Codes are redeemed right after the order exists and before the instant confirmation
+   * (which issues the invoice); backordered orders keep theirs until the backorder is fulfilled and invoiced. A code
+   * that can no longer be redeemed (limit reached in the meantime, deactivated) does not fail the order: it is
+   * returned in `lostPromotionCodes` and the order is placed without that discount.
+   */
+  async placeWithPromotions(
+    userId: string,
+    dto: CreateArticleOrderDto,
+    promotions: Array<{ code: string; articleIds: string[] }>,
+  ): Promise<{ order: ArticleOrderResponseDto; lostPromotionCodes: string[] }> {
     if (!this.customerProfiles.isProfileComplete(await this.customerProfiles.getByUserId(userId))) {
       throw new BadRequestException('A complete billing profile is required to order');
     }
@@ -156,6 +183,7 @@ export class ArticleOrdersService implements OnModuleInit {
         );
       });
     });
+    const lostPromotionCodes = await this.redeemPromotions(userId, order, promotions);
 
     await this.auditLog.log({
       process: 'article_order.created',
@@ -177,7 +205,47 @@ export class ArticleOrdersService implements OnModuleInit {
       }
     }
 
-    return await this.get(order.id, userId);
+    return { order: await this.get(order.id, userId), lostPromotionCodes };
+  }
+
+  /** Redeems the checkout codes for a new order; returns the codes that could not be redeemed. */
+  private async redeemPromotions(
+    userId: string,
+    order: Pick<ArticleOrderEntity, 'id' | 'orderNumber' | 'currency'>,
+    promotions: Array<{ code: string; articleIds: string[] }>,
+  ): Promise<string[]> {
+    const lost: string[] = [];
+
+    for (const promotion of promotions) {
+      if (!this.promotionRedemptions) {
+        lost.push(promotion.code);
+        continue;
+      }
+
+      try {
+        await this.promotionRedemptions.redeemForArticleOrder(
+          userId,
+          promotion.code,
+          order.id,
+          promotion.articleIds,
+          order.currency,
+        );
+      } catch (error) {
+        lost.push(promotion.code);
+        this.logger.warn(
+          `Promotion code could not be redeemed for article order ${order.orderNumber}: ${(error as Error).message}`,
+        );
+        await this.auditLog.log({
+          process: 'article_order.promotion_lost',
+          level: 'warn',
+          message: `Article order ${order.orderNumber} placed without a promotion code that could no longer be redeemed`,
+          userId,
+          context: { orderId: order.id, error: (error as Error).message },
+        });
+      }
+    }
+
+    return lost;
   }
 
   /**
@@ -319,6 +387,7 @@ export class ArticleOrdersService implements OnModuleInit {
 
     // Requests a failed confirmation may have raised already (nothing ships for a cancelled order).
     await this.withdrawalRequests.cancelPendingFor({ articleOrderId: id }, 'Order cancelled');
+    await this.cancelPromotions(id);
 
     await this.auditLog.log({
       process: 'article_order.cancelled',
@@ -449,6 +518,9 @@ export class ArticleOrdersService implements OnModuleInit {
         });
       }
     }
+
+    // After voiding (which gives the discount back): the order's codes are used up for good.
+    await this.cancelPromotions(id);
 
     await this.auditLog.log({
       process: 'article_order.declined',
@@ -690,22 +762,54 @@ export class ArticleOrdersService implements OnModuleInit {
     let invoiceId = order.invoiceId ?? null;
 
     if (!invoiceId) {
-      const draft = await this.invoiceService.createDraft({
-        userId: order.userId,
-        currency: order.currency,
-        // Lines reference their article (cost center of the revenue: article default), but the order lines raise the
-        // withdrawal requests themselves (with the delivery address): issuing must not raise a second one per line.
-        lineInputs: (order.lines ?? []).map((line) => ({
-          description: `${line.name} (${line.articleNumber})`,
-          quantity: Number(line.quantity),
-          unitPriceNet: Number(line.unitPriceNet),
-          taxCategory: line.taxCategory,
-          inventoryArticleId: line.articleId,
-        })),
-        note: `Order ${order.orderNumber}`,
-      });
+      const orderLines = order.lines ?? [];
+      // Lines reference their article (cost center of the revenue: article default), but the order lines raise the
+      // withdrawal requests themselves (with the delivery address): issuing must not raise a second one per line.
+      const articleLines: LineItemInput[] = orderLines.map((line) => ({
+        description: `${line.name} (${line.articleNumber})`,
+        quantity: Number(line.quantity),
+        unitPriceNet: Number(line.unitPriceNet),
+        taxCategory: line.taxCategory,
+        inventoryArticleId: line.articleId,
+      }));
+      // Promotions of the order: discount lines per tax category; the redemptions are used up together with the
+      // draft (given back when the draft fails, is discarded or the invoice is voided).
+      const promotions = this.promotionApplications
+        ? await this.promotionApplications.calculateArticleOrderPromotions({
+            articleOrderId: order.id,
+            currency: order.currency,
+            lines: orderLines.map((line) => ({
+              articleId: line.articleId,
+              lineNet: Math.round(Number(line.quantity) * Number(line.unitPriceNet) * 100) / 100,
+              taxCategory: line.taxCategory,
+            })),
+          })
+        : { discountLines: [], applications: [], redemptionUpdates: [] };
+      const rollback: RedemptionUpdateRollback[] =
+        this.promotionApplications && promotions.redemptionUpdates.length > 0
+          ? await this.promotionApplications.commitRedemptionUpdatesWithRollback(promotions.redemptionUpdates)
+          : [];
+      let draftId: string;
 
-      invoiceId = draft.id;
+      try {
+        const draft = await this.invoiceService.createDraft({
+          userId: order.userId,
+          currency: order.currency,
+          lineInputs: [...articleLines, ...promotions.discountLines],
+          promotionApplications: promotions.applications,
+          note: `Order ${order.orderNumber}`,
+        });
+
+        draftId = draft.id;
+      } catch (error) {
+        if (rollback.length > 0) {
+          await this.promotionApplications?.rollbackRedemptionUpdates(rollback);
+        }
+
+        throw error;
+      }
+
+      invoiceId = draftId;
       await this.ordersRepository.update(order.id, { invoiceId });
     }
 
@@ -728,10 +832,21 @@ export class ArticleOrdersService implements OnModuleInit {
 
   private async discardOrderDraft(order: Pick<ArticleOrderEntity, 'id' | 'orderNumber'>, invoiceId: string) {
     try {
+      // The draft's promotion discounts are given back before the draft (and its applications) are deleted.
+      await this.promotionApplications?.revertPromotionApplicationsForInvoice(invoiceId);
       await this.invoiceService.discardDraft(invoiceId);
       await this.ordersRepository.update(order.id, { invoiceId: null });
     } catch (error) {
       this.logger.error(`Discarding the invoice draft of ${order.orderNumber} failed: ${(error as Error).message}`);
+    }
+  }
+
+  /** Cancels the promotion redemptions of a cancelled or declined order (failures are logged, never thrown). */
+  private async cancelPromotions(orderId: string): Promise<void> {
+    try {
+      await this.promotionRedemptions?.cancelForArticleOrder(orderId);
+    } catch (error) {
+      this.logger.error(`Cancelling the promotions of article order ${orderId} failed: ${(error as Error).message}`);
     }
   }
 
@@ -782,6 +897,11 @@ export class ArticleOrdersService implements OnModuleInit {
       decisionNote: order.decisionNote ?? null,
       backorderReason: order.backorderReason ?? null,
       closedAt: order.closedAt?.toISOString() ?? null,
+      withdrawnAt: order.withdrawnAt?.toISOString() ?? null,
+      withdrawalEligibility: evaluateArticleOrderWithdrawal(
+        order.status,
+        requests.filter((request) => request.articleOrderId === order.id),
+      ),
       lines: (order.lines ?? []).map((line: ArticleOrderLineEntity) => ({
         id: line.id,
         position: line.position,

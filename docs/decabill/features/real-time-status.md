@@ -55,19 +55,21 @@ The authenticated user's `tenant_id` must match the socket tenant.
 
 ### Client to Server
 
-| Event                        | Payload                       | Purpose       |
-| ---------------------------- | ----------------------------- | ------------- |
-| `subscribeDashboardStatus`   | `{ pollIntervalMs?: number }` | Start polling |
-| `unsubscribeDashboardStatus` | none                          | Stop polling  |
+| Event                        | Payload                       | Purpose                                                                   |
+| ---------------------------- | ----------------------------- | ------------------------------------------------------------------------- |
+| `subscribeDashboardStatus`   | `{ pollIntervalMs?: number }` | Start polling                                                             |
+| `unsubscribeDashboardStatus` | none                          | Stop polling                                                              |
+| `subscribeCart`              | none                          | Join the caller's cart room ([Cart and checkout](./cart-and-checkout.md)) |
 
 `pollIntervalMs` is clamped server-side between 10 seconds and 120 seconds. When omitted, the server uses `STATUS_POLL_INTERVAL`.
 
 ### Server to Client
 
-| Event                   | Purpose                                 |
-| ----------------------- | --------------------------------------- |
-| `dashboardStatusUpdate` | Snapshot per poll tick                  |
-| `error`                 | Application errors for this socket only |
+| Event                   | Purpose                                                                           |
+| ----------------------- | --------------------------------------------------------------------------------- |
+| `dashboardStatusUpdate` | Snapshot per poll tick                                                            |
+| `cartUpdated`           | `{ revision, count }` after every change of the caller's cart (any tab or device) |
+| `error`                 | Application errors for this socket only                                           |
 
 ## Security Model
 

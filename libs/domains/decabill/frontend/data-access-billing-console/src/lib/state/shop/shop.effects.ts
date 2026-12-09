@@ -34,6 +34,9 @@ import {
   placeArticleOrder,
   placeArticleOrderFailure,
   placeArticleOrderSuccess,
+  withdrawArticleOrder,
+  withdrawArticleOrderFailure,
+  withdrawArticleOrderSuccess,
   type DeliveryAddressMutation,
 } from './shop.actions';
 
@@ -99,7 +102,12 @@ export const loadArticleOrders$ = createEffect(
 export const loadArticleOrdersSummary$ = createEffect(
   (actions$ = inject(Actions), service = inject(ShopService)) =>
     actions$.pipe(
-      ofType(loadArticleOrdersSummary, placeArticleOrderSuccess, cancelArticleOrderSuccess),
+      ofType(
+        loadArticleOrdersSummary,
+        placeArticleOrderSuccess,
+        cancelArticleOrderSuccess,
+        withdrawArticleOrderSuccess,
+      ),
       switchMap(() =>
         service.getArticleOrdersSummary().pipe(
           map((summary) => loadArticleOrdersSummarySuccess({ summary })),
@@ -132,6 +140,20 @@ export const cancelArticleOrder$ = createEffect(
         service.cancelArticleOrder(id).pipe(
           map((order) => cancelArticleOrderSuccess({ order })),
           catchError((error) => of(cancelArticleOrderFailure({ error: normalizeShopError(error) }))),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+
+export const withdrawArticleOrder$ = createEffect(
+  (actions$ = inject(Actions), service = inject(ShopService)) =>
+    actions$.pipe(
+      ofType(withdrawArticleOrder),
+      exhaustMap(({ id }) =>
+        service.withdrawArticleOrder(id).pipe(
+          map((response) => withdrawArticleOrderSuccess({ response })),
+          catchError((error) => of(withdrawArticleOrderFailure({ error: normalizeShopError(error) }))),
         ),
       ),
     ),
