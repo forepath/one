@@ -1,0 +1,72 @@
+import { createJsonAes256GcmTransformer } from '@forepath/shared/backend';
+import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, Unique, UpdateDateColumn } from 'typeorm';
+
+/**
+ * Employee profile of an admin or manager account (`EMP-{nnnnnn}`): contact and address data of the staff member,
+ * maintained by admins only. Bound to one user; it keeps its own tenant so it survives a demotion or the deletion of
+ * the account ("former" employee, derived from the user's live role).
+ */
+@Entity('billing_employee_profiles')
+@Unique('uq_billing_employee_profiles_number_scope_number', ['numberScope', 'employeeNumber'])
+export class EmployeeProfileEntity {
+  @PrimaryGeneratedColumn('uuid', { name: 'id' })
+  id!: string;
+
+  @Column({ type: 'varchar', length: 64, name: 'tenant_id', default: 'default' })
+  tenantId!: string;
+
+  @Column({ type: 'uuid', name: 'user_id', unique: true })
+  userId!: string;
+
+  @Column({ type: 'varchar', length: 50, name: 'employee_number' })
+  employeeNumber!: string;
+
+  /** `__shared__` when TENANTS_SHARED_NUMBERS is enabled; otherwise the tenant id. */
+  @Column({ type: 'varchar', length: 64, name: 'number_scope', default: '__shared__' })
+  numberScope!: string;
+
+  @Column({ type: 'varchar', length: 255, nullable: true, name: 'first_name' })
+  firstName?: string | null;
+
+  @Column({ type: 'varchar', length: 255, nullable: true, name: 'last_name' })
+  lastName?: string | null;
+
+  @Column({ type: 'varchar', length: 255, nullable: true, name: 'address_line_1' })
+  addressLine1?: string | null;
+
+  @Column({ type: 'varchar', length: 255, nullable: true, name: 'address_line_2' })
+  addressLine2?: string | null;
+
+  @Column({ type: 'varchar', length: 30, nullable: true, name: 'postal_code' })
+  postalCode?: string | null;
+
+  @Column({ type: 'varchar', length: 255, nullable: true, name: 'city' })
+  city?: string | null;
+
+  @Column({ type: 'varchar', length: 255, nullable: true, name: 'state' })
+  state?: string | null;
+
+  @Column({ type: 'varchar', length: 2, nullable: true, name: 'country' })
+  country?: string | null;
+
+  @Column({ type: 'varchar', length: 255, nullable: true, name: 'email' })
+  email?: string | null;
+
+  @Column({ type: 'varchar', length: 50, nullable: true, name: 'phone' })
+  phone?: string | null;
+
+  /** Admin-only key/value map for external-system linkage (HR, payroll); encrypted at rest via AES-256-GCM. */
+  @Column({
+    type: 'text',
+    name: 'custom_data',
+    nullable: true,
+    transformer: createJsonAes256GcmTransformer(),
+  })
+  customData!: Record<string, string>;
+
+  @CreateDateColumn({ name: 'created_at' })
+  createdAt!: Date;
+
+  @UpdateDateColumn({ name: 'updated_at' })
+  updatedAt!: Date;
+}

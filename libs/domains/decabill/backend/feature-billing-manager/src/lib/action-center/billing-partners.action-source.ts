@@ -24,7 +24,8 @@ const PAYABLE_DUE_WARNING_DAYS = 3;
 
 /**
  * Business partners: incomplete / invalid customer profiles (only customers with business: a live subscription or an
- * open document) and suppliers, plus supplier invoices (drafts, due / overdue payables, missing original receipt).
+ * open document) and suppliers, plus supplier invoices (drafts, due / overdue payables, missing original receipt),
+ * and staff: admin / manager accounts without a complete employee profile (admins only).
  */
 @Injectable()
 export class BillingPartnersActionSource implements ActionCenterSource {
@@ -33,6 +34,7 @@ export class BillingPartnersActionSource implements ActionCenterSource {
     T.customersIncomplete,
     T.customersVatInvalid,
     T.suppliersIncomplete,
+    T.employeesIncomplete,
     T.supplierInvoicesDraft,
     T.supplierInvoicesDue,
     T.supplierInvoicesMissingDocument,
@@ -50,6 +52,7 @@ export class BillingPartnersActionSource implements ActionCenterSource {
       this.customers(context),
       this.vatInvalid(context),
       this.suppliers(context),
+      this.employees(context),
       this.payables(context),
     ]);
 
@@ -162,6 +165,44 @@ export class BillingPartnersActionSource implements ActionCenterSource {
         id: row.id,
         occurredAt: toIsoString(row.at),
         params: { number: row.number, name: row.name },
+      })),
+    );
+  }
+
+  /**
+   * Admin and manager accounts without an employee profile or with an incomplete one (see
+   * `EmployeeProfilesService.isProfileComplete`). Admin-only: managers cannot open the Employees page.
+   */
+  private async employees(context: ActionCenterCollectContext): Promise<ActionCenterGroupDraft[]> {
+    const rows: Array<{
+      user_id: string;
+      id: string | null;
+      number: string | null;
+      name: string | null;
+      email: string | null;
+      at: Date;
+      total: string;
+    }> = await this.sql.query(
+      `SELECT u.id AS user_id, ep.id, ep.employee_number AS number,
+              NULLIF(TRIM(CONCAT_WS(' ', ep.first_name, ep.last_name)), '') AS name, u.email,
+              COALESCE(ep.updated_at, u.updated_at) AS at, COUNT(*) OVER () AS total
+         FROM users u
+         LEFT JOIN billing_employee_profiles ep ON ep.user_id = u.id AND ep.tenant_id = $1
+        WHERE u.tenant_id = $1
+          AND u.role IN ('admin', 'manager')
+          AND (ep.id IS NULL OR ${PROFILE_INCOMPLETE_SQL('ep')})
+        ORDER BY (ep.id IS NULL) DESC, COALESCE(ep.updated_at, u.updated_at) DESC
+        LIMIT $2`,
+      [context.scopeKey, context.itemLimit],
+    );
+
+    return taskGroup(
+      { type: T.employeesIncomplete, category: 'employees', severity: 'info', audience: 'admin' },
+      toCount(rows[0]?.total),
+      rows.map((row) => ({
+        id: row.id ?? `user:${row.user_id}`,
+        occurredAt: toIsoString(row.at),
+        params: { number: row.number, name: row.name ?? row.email, email: row.email, missing: row.id === null },
       })),
     );
   }

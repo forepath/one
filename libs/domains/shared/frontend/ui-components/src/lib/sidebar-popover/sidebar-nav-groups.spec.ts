@@ -33,6 +33,15 @@ describe('fpcSidebarNavEntries', () => {
     ]);
     expect(entries[0]).toEqual(expect.objectContaining({ item: link('/overview') }));
   });
+
+  it('keeps a single-link group as a group with keepGroup, but still drops it when empty', () => {
+    const entries = fpcSidebarNavEntries([
+      { ...group('hr', [link('/employees')]), keepGroup: true },
+      { ...group('empty', []), keepGroup: true },
+    ]);
+
+    expect(entries.map((entry) => [entry.kind, entry.key])).toEqual([['group', 'hr']]);
+  });
 });
 
 describe('fpcSidebarNavLinkActive / fpcSidebarNavGroupActive', () => {

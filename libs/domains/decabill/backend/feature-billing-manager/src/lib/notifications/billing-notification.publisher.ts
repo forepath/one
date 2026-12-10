@@ -596,6 +596,23 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
     );
   }
 
+  /**
+   * Employee profile events: thin payload (ids and the employee number). No client id: employee data is
+   * administrative and never routed to the account's own client-scoped deliveries.
+   */
+  publishEmployeeProfile(
+    type: 'employee_profile.created' | 'employee_profile.updated' | 'employee_profile.deleted',
+    profile: { id: string; userId: string; employeeNumber: string },
+    changed?: string[],
+  ): void {
+    this.publish(type, {
+      profileId: profile.id,
+      userId: profile.userId,
+      employeeNumber: profile.employeeNumber,
+      ...(changed?.length ? { changed: [...changed] } : {}),
+    });
+  }
+
   publishSupplierProfileCreated(payload: { profileId: string; supplierNumber: string }): void {
     this.publish('supplier_profile.created', payload);
   }

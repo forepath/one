@@ -78,7 +78,7 @@ Serial numbers are searchable everywhere: the article list finds the article of 
 
 A lending hands stock out on loan without withdrawing it: the `LND-` document takes the stock (or the named units) out of its compartment, and the article reports it as `lentQuantity` (not part of the on-hand total). The borrower is
 
-- a **user account**: customers become borrower kind `customer`, administrators `staff` (name, email and customer number are snapshotted), or
+- a **user account**: customers become borrower kind `customer`, admins and managers `staff` (name, email and number are snapshotted: for staff the [employee profile](./employee-profiles.md)'s name and `EMP-` number, falling back to the customer profile and the email), or
 - an **employee without account** (`borrowerName`, kind `staff`).
 
 An optional due date (today or later) flags open lendings past it as _overdue_. Returns (`RTN-`) book stock back into any active compartment, fully or in parts; serial-tracked lendings name the returned units. A lending closes once everything is back. Returns lock the lending row, so concurrent returns cannot exceed the lent quantity.

@@ -75,6 +75,19 @@ export class VehicleMaintenanceService {
     @Optional() private readonly publisher?: BillingNotificationPublisher,
   ) {}
 
+  /** Name of the account's employee profile (staff drivers), or null. */
+  private async employeeName(tenantId: string, userId: string): Promise<string | null> {
+    const rows: Array<{ name: string | null }> = await this.dataSource.query(
+      `SELECT NULLIF(TRIM(CONCAT_WS(' ', first_name, last_name)), '') AS name
+         FROM billing_employee_profiles
+        WHERE tenant_id = $1 AND user_id = $2
+        LIMIT 1`,
+      [tenantId, userId],
+    );
+
+    return rows[0]?.name ?? null;
+  }
+
   // ── Maintenance items ──────────────────────────────────────────────────────
 
   /** Maintenance items, due / overdue first (paged; `dueOnly` = within lead time or overdue). */
@@ -451,7 +464,7 @@ export class VehicleMaintenanceService {
     if (dto.driverUserId) {
       const user = await this.vehicles.assertUserInTenant(tenantId, dto.driverUserId);
 
-      name = name ?? user.email;
+      name = name ?? (await this.employeeName(tenantId, dto.driverUserId)) ?? user.email;
     }
 
     if (!name) {

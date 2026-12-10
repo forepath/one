@@ -12,6 +12,11 @@ export interface FpcSidebarNavGroup<T extends FpcSidebarNavLink> {
   label: string;
   title: string;
   items: readonly T[];
+  /**
+   * Keep the group tile (with its popover) even with a single link, for areas that grow later (e.g. HR); by default a
+   * group with one link shows that link directly.
+   */
+  keepGroup?: boolean;
 }
 
 /** Rendered sidebar entry: a plain link or a group tile with a popover. */
@@ -21,7 +26,8 @@ export type FpcSidebarNavEntry<T extends FpcSidebarNavLink> =
 
 /**
  * Turns groups into sidebar entries: empty groups (all links hidden for the role / disabled features) disappear, a
- * group with a single link shows that link directly (no popover with one tile), larger groups become a popover tile.
+ * group with a single link shows that link directly (no popover with one tile) unless it sets `keepGroup`, larger
+ * groups become a popover tile.
  */
 export function fpcSidebarNavEntries<T extends FpcSidebarNavLink>(
   groups: readonly FpcSidebarNavGroup<T>[],
@@ -31,7 +37,7 @@ export function fpcSidebarNavEntries<T extends FpcSidebarNavLink>(
       return [];
     }
 
-    if (group.items.length === 1) {
+    if (group.items.length === 1 && !group.keepGroup) {
       return [{ kind: 'item', key: group.key, item: group.items[0] }];
     }
 

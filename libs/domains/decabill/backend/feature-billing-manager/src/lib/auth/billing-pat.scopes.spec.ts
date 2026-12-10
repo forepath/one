@@ -21,6 +21,7 @@ describe('BILLING_PAT_SCOPES', () => {
     'customer_profile:write',
     'customer_profile:admin',
     'supplier_profile:admin',
+    'employee_profile:admin',
     'supplier_invoices:admin',
     'usage:read',
     'usage:admin',

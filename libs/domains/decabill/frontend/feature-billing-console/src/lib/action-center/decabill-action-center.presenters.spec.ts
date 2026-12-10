@@ -46,8 +46,22 @@ describe('decabillActionCenterPresenters', () => {
         'inventory',
         'accounting',
         'fleet',
+        'employees',
       ]),
     );
+  });
+
+  it('links staff to-dos to the Employees page (by number once a profile exists)', () => {
+    const presenter = set.types['decabill.employees.incomplete'];
+    const item = (params: Record<string, unknown>) =>
+      ({ id: 'e', params, occurredAt: null, silencedBy: null }) as never;
+
+    expect(presenter.itemTitle?.(item({ name: 'Ada Admin', email: 'a@x.io' }), {} as never)).toBe('Ada Admin');
+    expect(presenter.itemMeta?.(item({ missing: true, email: 'm@x.io' }), {} as never)).toBe('No employee profile yet');
+    expect(presenter.itemLink?.(item({ number: 'EMP-000001', missing: false }), {} as never)).toEqual({
+      commands: ['/administration/employee-profiles'],
+      queryParams: { q: 'EMP-000001' },
+    });
   });
 
   it('shows the VAT return result in the currency the item reports', () => {

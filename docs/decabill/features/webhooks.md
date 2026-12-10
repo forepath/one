@@ -170,6 +170,8 @@ Dunning and collection payloads carry identifiers and amounts only, never addres
 
 `supplier_profile.*` and `supplier_invoice.*` events are tenant-scoped admin operations; `client_id` is omitted. Custom data values are never included. See [Supplier profiles](./supplier-profiles.md) and [Supplier invoices](./supplier-invoices.md).
 
+`employee_profile.*` events are tenant-scoped admin operations; `client_id` is omitted. `created` / `updated` / `deleted` carry `profileId`, `userId` and `employeeNumber` (`updated` adds `changed`, the changed field names); `employee_profile.custom_data_*` carry `profileId`, `userId` and `key` only. No address, contact or custom data values. See [Employee profiles](./employee-profiles.md).
+
 `supplier_creditor.allocated` fires when DATEV export assigns a new creditor account to a supplier. It includes `tenantId`, `supplierId` and `creditorNumber` (no address fields).
 
 `supplier_profile.custom_data_*` events include `profileId` and `key` only (no values).

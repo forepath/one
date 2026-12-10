@@ -8,6 +8,7 @@ import { BackorderEntity } from '../entities/backorder.entity';
 import { CloudInitConfigEntity } from '../entities/cloud-init-config.entity';
 import { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import { DatevExportEntity } from '../entities/datev-export.entity';
+import { EmployeeProfileEntity } from '../entities/employee-profile.entity';
 import { InvoiceEntity } from '../entities/invoice.entity';
 import { MeterEntity } from '../entities/meter.entity';
 import { PromotionEntity } from '../entities/promotion.entity';
@@ -57,6 +58,7 @@ describe('BillingSearchIndexService', () => {
         { provide: getRepositoryToken(ProjectTicketEntity), useValue: emptyRepo },
         { provide: getRepositoryToken(PromotionEntity), useValue: emptyRepo },
         { provide: getRepositoryToken(CustomerProfileEntity), useValue: emptyRepo },
+        { provide: getRepositoryToken(EmployeeProfileEntity), useValue: emptyRepo },
         { provide: getRepositoryToken(ServicePlanEntity), useValue: emptyRepo },
         { provide: getRepositoryToken(ServiceTypeEntity), useValue: emptyRepo },
         { provide: getRepositoryToken(MeterEntity), useValue: emptyRepo },

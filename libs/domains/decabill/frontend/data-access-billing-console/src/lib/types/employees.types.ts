@@ -1,0 +1,69 @@
+/** Editable fields of an employee profile ('' clears a field). */
+export interface EmployeeProfileDto {
+  firstName?: string;
+  lastName?: string;
+  addressLine1?: string;
+  addressLine2?: string;
+  postalCode?: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  email?: string;
+  phone?: string;
+}
+
+export interface CreateAdminEmployeeProfileDto extends EmployeeProfileDto {
+  /** Admin or manager account without an employee profile. */
+  userId: string;
+}
+
+/** Own employee profile (admins and managers; read-only, shown as the employee number in admin mode). */
+export interface EmployeeProfileResponse {
+  id: string;
+  userId: string;
+  /** `EMP-000001` */
+  employeeNumber: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  addressLine1?: string | null;
+  addressLine2?: string | null;
+  postalCode?: string | null;
+  city?: string | null;
+  state?: string | null;
+  country?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  isComplete: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminEmployeeProfileListItem extends EmployeeProfileResponse {
+  /** Login email of the account (null when it was deleted). */
+  userEmail?: string | null;
+  /** Current role of the account (null when it was deleted). */
+  userRole?: string | null;
+  /** The account is no longer an admin or manager, or was deleted. */
+  isFormer: boolean;
+}
+
+export interface AdminEmployeeProfileDetail extends AdminEmployeeProfileListItem {
+  numberScope: string;
+  customData: Record<string, string>;
+}
+
+export interface PaginatedAdminEmployeeProfilesResponse {
+  items: AdminEmployeeProfileListItem[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface AddEmployeeProfileCustomDataDto {
+  key: string;
+  value: string;
+}
+
+export interface UpdateEmployeeProfileCustomDataDto {
+  value: string;
+}

@@ -57,6 +57,7 @@ describe('InventoryLendingsService', () => {
   };
   const usersRepository = { findByIdForTenant: jest.fn() };
   const customerProfilesRepository = { findByUserId: jest.fn() };
+  const employeeProfilesRepository = { findByUserId: jest.fn() };
   const realtime = { lendingChanged: jest.fn() };
   const auditLog = { log: jest.fn() };
   const notifications = { publish: jest.fn() };
@@ -70,6 +71,7 @@ describe('InventoryLendingsService', () => {
     movementsService as never,
     usersRepository as never,
     customerProfilesRepository as never,
+    employeeProfilesRepository as never,
     realtime as never,
     auditLog as never,
     notifications as never,
@@ -84,6 +86,7 @@ describe('InventoryLendingsService', () => {
       role: UserRole.USER,
     });
     customerProfilesRepository.findByUserId.mockResolvedValue({ company: 'ACME', customerNumber: 'CUS-1' });
+    employeeProfilesRepository.findByUserId.mockResolvedValue(null);
   });
 
   it('lends to a customer: opens the lending, books the LND document with the serials and stamps its number', async () => {
@@ -145,6 +148,41 @@ describe('InventoryLendingsService', () => {
     expect(lendingsRepository.insert).toHaveBeenLastCalledWith(
       manager,
       expect.objectContaining({ borrowerKind: 'staff', borrowerName: 'Jane Doe', borrowerUserId: null }),
+    );
+  });
+
+  it('lends to staff under their employee profile (name and EMP number), never the customer profile', async () => {
+    usersRepository.findByIdForTenant.mockResolvedValueOnce({
+      id: 'u-mgr',
+      email: 'mgr@example.com',
+      role: UserRole.MANAGER,
+    });
+    employeeProfilesRepository.findByUserId.mockResolvedValueOnce({
+      firstName: 'Max',
+      lastName: 'Muster',
+      employeeNumber: 'EMP-000007',
+    });
+
+    await service.lend({ articleId: 'a1', sourceCompartmentId: 'cA', quantity: 1, borrowerUserId: 'u-mgr' });
+
+    expect(lendingsRepository.insert).toHaveBeenLastCalledWith(
+      manager,
+      expect.objectContaining({
+        borrowerKind: 'staff',
+        borrowerName: 'Max Muster',
+        borrowerCustomerNumber: 'EMP-000007',
+      }),
+    );
+    expect(customerProfilesRepository.findByUserId).not.toHaveBeenCalledWith('u-mgr');
+  });
+
+  it('never looks up an employee profile for customer accounts', async () => {
+    await service.lend({ articleId: 'a1', sourceCompartmentId: 'cA', quantity: 1, borrowerUserId: 'u-cust' });
+
+    expect(employeeProfilesRepository.findByUserId).not.toHaveBeenCalled();
+    expect(lendingsRepository.insert).toHaveBeenLastCalledWith(
+      manager,
+      expect.objectContaining({ borrowerKind: 'customer', borrowerCustomerNumber: 'CUS-1' }),
     );
   });
 

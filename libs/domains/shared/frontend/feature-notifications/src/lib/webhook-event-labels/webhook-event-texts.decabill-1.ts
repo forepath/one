@@ -367,6 +367,30 @@ export function decabillWebhookEventTextsPart1(): Record<string, WebhookEventTex
       label: $localize`:@@webhookEvent-dunning_notice-sent-label:Dunning notice sent`,
       description: $localize`:@@webhookEvent-dunning_notice-sent-description:A dunning notice was sent to the customer.`,
     },
+    'employee_profile.created': {
+      label: $localize`:@@webhookEvent-employee_profile-created-label:Employee profile created`,
+      description: $localize`:@@webhookEvent-employee_profile-created-description:Sent when an employee profile is created for an admin or manager account.`,
+    },
+    'employee_profile.custom_data_added': {
+      label: $localize`:@@webhookEvent-employee_profile-custom_data_added-label:Employee custom data added`,
+      description: $localize`:@@webhookEvent-employee_profile-custom_data_added-description:Sent when a custom data entry is added to an employee profile.`,
+    },
+    'employee_profile.custom_data_deleted': {
+      label: $localize`:@@webhookEvent-employee_profile-custom_data_deleted-label:Employee custom data deleted`,
+      description: $localize`:@@webhookEvent-employee_profile-custom_data_deleted-description:Sent when a custom data entry is deleted from an employee profile.`,
+    },
+    'employee_profile.custom_data_updated': {
+      label: $localize`:@@webhookEvent-employee_profile-custom_data_updated-label:Employee custom data updated`,
+      description: $localize`:@@webhookEvent-employee_profile-custom_data_updated-description:Sent when a custom data entry of an employee profile is changed.`,
+    },
+    'employee_profile.deleted': {
+      label: $localize`:@@webhookEvent-employee_profile-deleted-label:Employee profile deleted`,
+      description: $localize`:@@webhookEvent-employee_profile-deleted-description:Sent when an employee profile is deleted.`,
+    },
+    'employee_profile.updated': {
+      label: $localize`:@@webhookEvent-employee_profile-updated-label:Employee profile updated`,
+      description: $localize`:@@webhookEvent-employee_profile-updated-description:Sent when the details of an employee profile are changed.`,
+    },
     'file.created': {
       label: $localize`:@@webhookEvent-file-created-label:File created`,
       description: $localize`:@@webhookEvent-file-created-description:A file was uploaded or generated and stored.`,

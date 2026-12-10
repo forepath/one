@@ -109,6 +109,7 @@ import { AdminCatalogPricesController } from './controllers/admin-catalog-prices
 import { AdminCustomerAutoBillingController } from './controllers/admin-customer-auto-billing.controller';
 import { AdminCustomerProfilesController } from './controllers/admin-customer-profiles.controller';
 import { AdminDatevExportsController } from './controllers/admin-datev-exports.controller';
+import { AdminEmployeeProfilesController } from './controllers/admin-employee-profiles.controller';
 import { AdminExchangeRatesController } from './controllers/admin-exchange-rates.controller';
 import { AdminFileManagerController } from './controllers/admin-file-manager.controller';
 import { AdminOverviewController } from './controllers/admin-overview.controller';
@@ -123,6 +124,7 @@ import { BackordersController } from './controllers/backorders.controller';
 import { CloudInitConfigsController } from './controllers/cloud-init-configs.controller';
 import { CustomerAutoBillingController } from './controllers/customer-auto-billing.controller';
 import { CustomerProfilesController } from './controllers/customer-profiles.controller';
+import { EmployeeProfileController } from './controllers/employee-profile.controller';
 import { InvoicesController } from './controllers/invoices.controller';
 import { MetersController } from './controllers/meters.controller';
 import { PaymentsWebhookController } from './controllers/payments-webhook.controller';
@@ -201,6 +203,8 @@ import { DatevCreditorAccountEntity } from './entities/datev-creditor-account.en
 import { DatevDebtorAccountEntity } from './entities/datev-debtor-account.entity';
 import { DatevExportEntity } from './entities/datev-export.entity';
 import { DocumentSettlementEntity } from './entities/document-settlement.entity';
+import { EmployeeNumberSequenceEntity } from './entities/employee-number-sequence.entity';
+import { EmployeeProfileEntity } from './entities/employee-profile.entity';
 import { InvoiceCreditDocumentEntity } from './entities/invoice-credit-document.entity';
 import { InvoiceLineItemEntity } from './entities/invoice-line-item.entity';
 import { InvoiceNumberSequenceEntity } from './entities/invoice-number-sequence.entity';
@@ -371,6 +375,8 @@ import { CustomerProfilesRepository } from './repositories/customer-profiles.rep
 import { DatevCreditorAccountsRepository } from './repositories/datev-creditor-accounts.repository';
 import { DatevDebtorAccountsRepository } from './repositories/datev-debtor-accounts.repository';
 import { DatevExportRepository } from './repositories/datev-export.repository';
+import { EmployeeNumberSequencesRepository } from './repositories/employee-number-sequences.repository';
+import { EmployeeProfilesRepository } from './repositories/employee-profiles.repository';
 import { InvoiceCreditDocumentsRepository } from './repositories/invoice-credit-documents.repository';
 import { InvoiceLineItemsRepository } from './repositories/invoice-line-items.repository';
 import { InvoiceNumberSequencesRepository } from './repositories/invoice-number-sequences.repository';
@@ -463,6 +469,8 @@ import { EInvoiceFormatConfigService } from './services/e-invoice-format-config.
 import { EInvoiceInboundParseService } from './services/e-invoice-inbound-parse.service';
 import { EInvoiceUblService } from './services/e-invoice-ubl.service';
 import { EInvoiceXmlService } from './services/e-invoice-xml.service';
+import { EmployeeProfilesAdminService } from './services/employee-profiles-admin.service';
+import { EmployeeProfilesService } from './services/employee-profiles.service';
 import { EurLimitService } from './services/eur-limit.service';
 import { ExchangeRatesService } from './services/exchange-rates.service';
 import { HostnameReservationService } from './services/hostname-reservation.service';
@@ -680,6 +688,8 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       BackorderEntity,
       AvailabilitySnapshotEntity,
       CustomerProfileEntity,
+      EmployeeProfileEntity,
+      EmployeeNumberSequenceEntity,
       OssThresholdLedgerEntity,
       UserEntity,
       RevokedUserTokenEntity,
@@ -808,6 +818,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     AdminSubscriptionMetersController,
     AdminCustomerProfilesController,
     AdminSupplierProfilesController,
+    AdminEmployeeProfilesController,
     AdminSupplierInvoicesController,
     AdminCustomerAutoBillingController,
     AdminDatevExportsController,
@@ -827,6 +838,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     AdminUsageController,
     UsageController,
     CustomerProfilesController,
+    EmployeeProfileController,
     CustomerAutoBillingController,
     ProjectsController,
     AdminProjectsController,
@@ -1182,6 +1194,8 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     UsageService,
     CustomerProfilesService,
     CustomerProfilesAdminService,
+    EmployeeProfilesService,
+    EmployeeProfilesAdminService,
     SupplierProfilesService,
     SupplierProfilesAdminService,
     SupplierContractsService,
@@ -1317,6 +1331,8 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     MetersRepository,
     UsageRecordsRepository,
     CustomerProfilesRepository,
+    EmployeeProfilesRepository,
+    EmployeeNumberSequencesRepository,
     SupplierProfilesRepository,
     SupplierContractsRepository,
     SupplierInvoicesRepository,
@@ -1409,6 +1425,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     PublicWithdrawalService,
     UsageService,
     CustomerProfilesService,
+    EmployeeProfilesService,
     CustomerTrustScoreService,
     SubscriptionBillingJobHandler,
     SubscriptionExpirationJobHandler,
@@ -1441,6 +1458,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     PublicWithdrawalRequestsRepository,
     UsageRecordsRepository,
     CustomerProfilesRepository,
+    EmployeeProfilesRepository,
     ProjectsService,
     ProjectsRepository,
     DatevExportJobHandler,

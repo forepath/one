@@ -5,6 +5,7 @@ import type { BackorderEntity } from '../entities/backorder.entity';
 import type { CloudInitConfigEntity } from '../entities/cloud-init-config.entity';
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { DatevExportEntity } from '../entities/datev-export.entity';
+import type { EmployeeProfileEntity } from '../entities/employee-profile.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import type { MeterEntity } from '../entities/meter.entity';
 import type { PromotionEntity } from '../entities/promotion.entity';
@@ -143,6 +144,20 @@ export function mapCustomerProfileToSearchDocument(
     userId: text(profile.userId),
     phone: text(profile.phone),
     // Intentionally omit stripeCustomerId, customData, payment method ids
+  });
+}
+
+export function mapEmployeeProfileToSearchDocument(profile: EmployeeProfileEntity): BillingSearchDocument {
+  return baseDoc('employee-profiles', profile.id, profile.tenantId, {
+    employeeNumber: text(profile.employeeNumber),
+    firstName: text(profile.firstName),
+    lastName: text(profile.lastName),
+    email: text(profile.email),
+    city: text(profile.city),
+    country: text(profile.country),
+    userId: text(profile.userId),
+    phone: text(profile.phone),
+    // Intentionally omit customData and the postal address lines
   });
 }
 

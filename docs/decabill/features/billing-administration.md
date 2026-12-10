@@ -6,7 +6,7 @@ See also: [API Reference](../api-reference/README.md) for the published OpenAPI 
 
 ## Access Control
 
-All endpoints under `/admin/billing/*` require the admin or manager role (`@UsersRoles(ADMIN, MANAGER)`, resolved from the local users table in every mode; settings stay admin-only). Frontend routes use `authGuard` + `billingAdminGuard`. Managers have full billing power over every customer account of the tenant, including the customer records of admin users (see [Manager Role](./authentication.md#manager-role)).
+All endpoints under `/admin/billing/*` require the admin or manager role (`@UsersRoles(ADMIN, MANAGER)`, resolved from the local users table in every mode; settings and employee profiles stay admin-only). Frontend routes use `authGuard` + `billingAdminGuard`. Managers have full billing power over every customer account of the tenant, including the customer records of admin users (see [Manager Role](./authentication.md#manager-role)).
 
 **Multi-tenancy:** Admin and user routes are scoped by **`X-Tenant`** and the user's **`tenant_id`**. API key auth with **`STATIC_API_KEY`** and without **`STATIC_API_KEY_TENANT_ID`** can administer **all** configured tenants (accepted risk **[DR-002](../security/accepted-risks.md#dr-002-billing-multi-tenant-api-key-scope-static_api_key_tenant_id-unset)**).
 
@@ -137,6 +137,20 @@ AP supplier metadata is stored in `billing_supplier_profiles` (one profile per s
 
 PAT scope: `supplier_profile:admin`. See [Supplier profiles](./supplier-profiles.md).
 
+## Employee Profiles (admins only)
+
+Staff records of admin and manager accounts with an `EMP-` number, managed under Administration → HR → Employees (`/administration/employee-profiles`). Admin-only like the settings: managers get `403` and see no navigation entry.
+
+| Method | Path                                    | Purpose                                                |
+| ------ | --------------------------------------- | ------------------------------------------------------ |
+| GET    | `/admin/billing/employee-profiles`      | Paginated list (with `isFormer` for demoted / deleted) |
+| GET    | `/admin/billing/employee-profiles/{id}` | Full profile detail (includes encrypted `customData`)  |
+| POST   | `/admin/billing/employee-profiles`      | Create for an admin or manager account                 |
+| POST   | `/admin/billing/employee-profiles/{id}` | Update                                                 |
+| DELETE | `/admin/billing/employee-profiles/{id}` | Delete (the number is not assigned again)              |
+
+PAT scope: `employee_profile:admin`. See [Employee profiles](./employee-profiles.md).
+
 ## Supplier Invoices (Accounts Payable)
 
 Inbound expense invoices under `/admin/billing/supplier-invoices`. PAT scope: `supplier_invoices:admin`.
@@ -203,6 +217,7 @@ See **[Webhooks](./webhooks.md)** for payload envelope, signing, and event types
 - **[Dashboard and server control](./dashboard-and-server-control.md)** Billing dashboard KPIs, charts, and bill-now (`/administration/billing`)
 - **[Customer profiles](./customer-profiles.md)** Admin customer profile CRUD (`/administration/customer-profiles`)
 - **[Supplier profiles](./supplier-profiles.md)** Admin supplier profile CRUD (AP)
+- **[Employee profiles](./employee-profiles.md)** Admin-only staff records of admins and managers (`/administration/employee-profiles`)
 - **[Supplier invoices](./supplier-invoices.md)** Admin supplier expense invoices (AP)
 - **[Customer trust score](./customer-trust-score.md)** Admin-only traffic-light ranking inside customer profiles
 - **[Projects](./projects.md)** Admin project CRUD and bill-effort (`/administration/projects`)
