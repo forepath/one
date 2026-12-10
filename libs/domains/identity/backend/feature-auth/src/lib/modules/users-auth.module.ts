@@ -4,6 +4,8 @@ import {
   UserAuthAttemptEntity,
   UserEntity,
   UserPersonalAccessTokenEntity,
+  UserBackupCodeEntity,
+  UserWebAuthnCredentialEntity,
 } from '@forepath/identity/backend';
 import { DynamicModule, Module, type Provider } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
@@ -54,6 +56,8 @@ export class UsersAuthModule {
           UserPersonalAccessTokenEntity,
           IdentityRefreshSessionEntity,
           UserAuthAttemptEntity,
+          UserWebAuthnCredentialEntity,
+          UserBackupCodeEntity,
         ]),
         JwtModule.register(buildAppJwtModuleOptions('users', options.jwtAudience)),
       ],

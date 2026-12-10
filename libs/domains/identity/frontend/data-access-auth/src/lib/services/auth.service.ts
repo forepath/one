@@ -1,6 +1,11 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable, InjectionToken } from '@angular/core';
-import { appSession, IDENTITY_AUTH_ENVIRONMENT } from '@forepath/identity/frontend';
+import {
+  appSession,
+  IDENTITY_AUTH_ENVIRONMENT,
+  type WebAuthnCreationOptions,
+  type WebAuthnRegistration,
+} from '@forepath/identity/frontend';
 import { catchError, map, Observable, of } from 'rxjs';
 
 import {
@@ -14,6 +19,8 @@ import {
   type UpdateUserDto,
   type UserResponseDto,
   type UserRole,
+  type BackupCodesResult,
+  type WebAuthnCredential,
 } from '../state/authentication/authentication.types';
 import type {
   AppAuthorizationDecisionDto,
@@ -30,6 +37,8 @@ import type {
   PersonalAccessTokenScopeDto,
   UpdatePersonalAccessTokenDto,
 } from '../types/personal-access-token.types';
+
+import { secondFactorProofBody, type SecondFactorProof } from './second-factor';
 
 /**
  * Injection token to configure the post-login redirect target.
@@ -63,13 +72,14 @@ export class AuthService {
     return appSession.sessionRequestOptions({ includeCsrf });
   }
 
-  login(email: string, password: string, code?: string): Observable<LoginResponse> {
+  /** Password sign-in; the second factor (code or WebAuthn assertion) answers a `LOGIN_2FA_REQUIRED`. */
+  login(email: string, password: string, proof?: SecondFactorProof): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(
       `${this.apiUrl}/auth/login`,
       {
         email,
         password,
-        ...(code !== undefined && code !== '' ? { code } : {}),
+        ...secondFactorProofBody(proof),
       },
       this.sessionOptions(),
     );
@@ -113,6 +123,68 @@ export class AuthService {
 
   adminClearUserTotp(userId: string): Observable<{ message: string }> {
     return this.http.delete<{ message: string }>(`${this.apiUrl}/users/${userId}/2fa/totp`);
+  }
+
+  /**
+   * Creates (or rotates) the backup codes. Right after sign-in the first batch needs no proof; otherwise the current
+   * password and a second factor (`STEP_UP_REQUIRED` / `STEP_UP_2FA_REQUIRED` ask for them). The codes are returned
+   * once: callers keep them in component state only (never NgRx / storage).
+   */
+  generateBackupCodes(currentPassword?: string, proof?: SecondFactorProof): Observable<BackupCodesResult> {
+    return this.http.post<BackupCodesResult>(`${this.apiUrl}/auth/2fa/backup-codes`, {
+      ...(currentPassword ? { currentPassword } : {}),
+      ...secondFactorProofBody(proof),
+    });
+  }
+
+  listWebAuthnCredentials(): Observable<WebAuthnCredential[]> {
+    return this.http.get<WebAuthnCredential[]>(`${this.apiUrl}/auth/2fa/webauthn/credentials`);
+  }
+
+  /** Creation options for a new security key / passkey: password, plus a current second factor when strong. */
+  beginWebAuthnRegistration(currentPassword: string, proof?: SecondFactorProof): Observable<WebAuthnCreationOptions> {
+    return this.http.post<WebAuthnCreationOptions>(`${this.apiUrl}/auth/2fa/webauthn/registration/options`, {
+      currentPassword,
+      ...secondFactorProofBody(proof),
+    });
+  }
+
+  /** Stores the new credential; the API ends the other sessions and re-issues this one. */
+  completeWebAuthnRegistration(
+    name: string,
+    response: WebAuthnRegistration,
+  ): Observable<SessionTokenResponse & { message: string; credential: WebAuthnCredential }> {
+    return this.http.post<SessionTokenResponse & { message: string; credential: WebAuthnCredential }>(
+      `${this.apiUrl}/auth/2fa/webauthn/registration`,
+      { name, response },
+      this.sessionOptions(),
+    );
+  }
+
+  renameWebAuthnCredential(id: string, name: string): Observable<WebAuthnCredential> {
+    return this.http.patch<WebAuthnCredential>(
+      `${this.apiUrl}/auth/2fa/webauthn/credentials/${encodeURIComponent(id)}`,
+      { name },
+    );
+  }
+
+  /** Step-up: needs the account password and a current second factor. */
+  removeWebAuthnCredential(
+    id: string,
+    currentPassword: string,
+    proof?: SecondFactorProof,
+  ): Observable<SessionTokenResponse & { message: string }> {
+    return this.http.delete<SessionTokenResponse & { message: string }>(
+      `${this.apiUrl}/auth/2fa/webauthn/credentials/${encodeURIComponent(id)}`,
+      {
+        body: { currentPassword, ...secondFactorProofBody(proof) },
+        ...this.sessionOptions(),
+      },
+    );
+  }
+
+  adminClearUserWebAuthn(userId: string): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${this.apiUrl}/users/${userId}/2fa/webauthn`);
   }
 
   register(email: string, password: string): Observable<RegisterResponse> {

@@ -89,6 +89,12 @@ export class UsersController {
     return this.usersService.clearTotp(id, this.actorRole(req));
   }
 
+  @Delete(':id/2fa/webauthn')
+  @HttpCode(HttpStatus.OK)
+  async clearWebAuthn(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string, @Req() req?: RequestWithUser) {
+    return this.usersService.clearWebAuthn(id, this.actorRole(req));
+  }
+
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string, @Req() req?: RequestWithUser) {

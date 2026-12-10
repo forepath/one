@@ -1,0 +1,101 @@
+<div class="d-flex flex-column gap-3" data-testid="backup-codes-settings">
+  @if (hasCodes()) {
+    <div class="d-flex flex-nowrap gap-2 align-items-center">
+      <fpc-badge
+        [color]="remaining() <= lowThreshold ? 'warning' : 'secondary'"
+        icon="key"
+        data-testid="backup-codes-remaining"
+        i18n="@@featureBackupCodes-remaining"
+        >{{ remaining() }} of 10 left</fpc-badge
+      >
+    </div>
+    @if (remaining() <= lowThreshold) {
+      <div>
+        <fpc-badge class="text-wrap text-start d-inline-flex align-items-center gap-2" color="warning">
+          <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+          <span i18n="@@featureBackupCodes-lowWarning">Only a few backup codes are left. Create new codes.</span>
+        </fpc-badge>
+      </div>
+    }
+  }
+
+  @if (codes(); as newCodes) {
+    <div class="border rounded-3 p-3 d-flex flex-column gap-3" data-testid="backup-codes-new">
+      <p class="mb-0" i18n="@@featureBackupCodes-newCodesHint">
+        Save these codes now. They are shown only once, and each code works once.
+      </p>
+      <identity-auth-backup-codes-list [codes]="newCodes" [productName]="productName" />
+      <div>
+        <fpc-button variant="primary" (clicked)="onDone()" data-testid="backup-codes-done">
+          <span i18n="@@featureBackupCodes-saved">I saved my codes</span>
+        </fpc-button>
+      </div>
+    </div>
+  } @else if (formOpen()) {
+    <form (ngSubmit)="onSubmit()" class="border rounded-3 p-3 d-flex flex-column gap-3" data-testid="backup-codes-form">
+      @if (error(); as message) {
+        <fpc-badge class="text-wrap text-start d-inline-flex align-items-center gap-2" color="danger">
+          <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+          <span>{{ message }}</span>
+        </fpc-badge>
+      }
+      @if (hasCodes()) {
+        <p class="mb-0" i18n="@@featureBackupCodes-rotateHint">New codes replace your current backup codes.</p>
+      }
+      <fpc-form-field
+        forId="backupCodesPassword"
+        i18n-label="@@featureBackupCodes-currentPasswordLabel"
+        label="Current password"
+        [required]="true"
+      >
+        <fpc-form-control
+          controlId="backupCodesPassword"
+          inputType="password"
+          autocomplete="current-password"
+          [ngModel]="currentPassword()"
+          (ngModelChange)="currentPassword.set($event)"
+          name="currentPassword"
+          [disabled]="busy()"
+        />
+      </fpc-form-field>
+      @if (challenge(); as stepUp) {
+        <identity-auth-second-factor-prompt
+          idPrefix="backupCodes"
+          [methods]="stepUp.methods"
+          [webauthnOptions]="stepUp.webauthn"
+          [autoStart]="true"
+          [disabled]="busy()"
+          [method]="method()"
+          (methodChange)="method.set($event)"
+          [code]="code()"
+          (codeChange)="code.set($event)"
+          (assertion)="onAssertion($event)"
+        />
+      }
+      <div class="d-flex gap-2">
+        <fpc-button
+          type="submit"
+          variant="primary"
+          [disabled]="!canSubmit()"
+          [loading]="busy()"
+          data-testid="backup-codes-submit"
+        >
+          <span i18n="@@featureBackupCodes-create">Create backup codes</span>
+        </fpc-button>
+        <fpc-button variant="dark" (clicked)="onCancel()" [disabled]="busy()">
+          <span i18n="@@featureBackupCodes-cancel">Cancel</span>
+        </fpc-button>
+      </div>
+    </form>
+  } @else {
+    <div>
+      <fpc-button variant="primary" (clicked)="onOpen()" data-testid="backup-codes-open">
+        @if (hasCodes()) {
+          <span i18n="@@featureBackupCodes-rotate">Create new codes</span>
+        } @else {
+          <span i18n="@@featureBackupCodes-createPrompt">Create backup codes</span>
+        }
+      </fpc-button>
+    </div>
+  }
+</div>

@@ -1,9 +1,19 @@
 import { Injectable, inject } from '@angular/core';
+import type { WebAuthnAssertion } from '@forepath/identity/frontend';
 import { Store } from '@ngrx/store';
 import { filter, map, Observable, take } from 'rxjs';
 
+import type { SecondFactorChallenge, SecondFactorProof } from '../../services/second-factor';
+
 import {
   adminClearTotp,
+  adminClearWebAuthn,
+  addWebAuthnCredential,
+  cancelTotpSetup,
+  clearWebAuthnChallenge,
+  loadWebAuthnCredentials,
+  removeWebAuthnCredential,
+  renameWebAuthnCredential,
   changePassword,
   checkAuthentication,
   clearError,
@@ -53,6 +63,8 @@ import {
   selectTwoFactorLoading,
   selectTwoFactorStatus,
   selectTwoFactorSuccessMessage,
+  selectWebAuthnChallenge,
+  selectWebAuthnCredentials,
   selectUnlockingUser,
   selectConfirmingUserEmail,
   selectUpdatingUser,
@@ -64,10 +76,12 @@ import {
 import type {
   AuthenticationType,
   CreateUserDto,
+  Login2faMethod,
   TotpSetup,
   TwoFactorStatus,
   UpdateUserDto,
   UserResponseDto,
+  WebAuthnCredential,
 } from './authentication.types';
 
 @Injectable({
@@ -114,9 +128,20 @@ export class AuthenticationFacade {
   readonly twoFactorError$: Observable<string | null> = this.store.select(selectTwoFactorError);
   readonly twoFactorSuccessMessage$: Observable<string | null> = this.store.select(selectTwoFactorSuccessMessage);
   readonly totpSetup$: Observable<TotpSetup | null> = this.store.select(selectTotpSetup);
+  readonly webauthnCredentials$: Observable<WebAuthnCredential[]> = this.store.select(selectWebAuthnCredentials);
+  readonly webauthnChallenge$: Observable<SecondFactorChallenge | null> = this.store.select(selectWebAuthnChallenge);
 
   login(apiKey?: string, email?: string, password?: string, code?: string): void {
     this.store.dispatch(login({ apiKey, email, password, code }));
+  }
+
+  /** Answers a pending login 2FA challenge (code with its method, or a WebAuthn assertion). */
+  loginWithSecondFactor(
+    email: string,
+    password: string,
+    proof: { method?: Login2faMethod; code?: string; webauthn?: WebAuthnAssertion },
+  ): void {
+    this.store.dispatch(login({ email, password, ...proof }));
   }
 
   /** mtls: sign in with a PEM certificate file (and the PKCS#8 private key file when it is separate). */
@@ -199,6 +224,34 @@ export class AuthenticationFacade {
 
   adminClearTotp(userId: string): void {
     this.store.dispatch(adminClearTotp({ userId }));
+  }
+
+  loadWebAuthnCredentials(): void {
+    this.store.dispatch(loadWebAuthnCredentials());
+  }
+
+  addWebAuthnCredential(currentPassword: string, name: string, proof?: SecondFactorProof): void {
+    this.store.dispatch(addWebAuthnCredential({ currentPassword, name, proof }));
+  }
+
+  renameWebAuthnCredential(id: string, name: string): void {
+    this.store.dispatch(renameWebAuthnCredential({ id, name }));
+  }
+
+  removeWebAuthnCredential(id: string, currentPassword: string, proof?: SecondFactorProof): void {
+    this.store.dispatch(removeWebAuthnCredential({ id, currentPassword, proof }));
+  }
+
+  cancelTotpSetup(): void {
+    this.store.dispatch(cancelTotpSetup());
+  }
+
+  clearWebAuthnChallenge(): void {
+    this.store.dispatch(clearWebAuthnChallenge());
+  }
+
+  adminClearWebAuthn(userId: string): void {
+    this.store.dispatch(adminClearWebAuthn({ userId }));
   }
 
   clearTwoFactorMessages(): void {

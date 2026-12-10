@@ -6681,8 +6681,8 @@
         <target> Erhalten Sie bei der Anmeldung einen Einmalcode per E-Mail. </target>
       </trans-unit>
       <trans-unit id="featureSecuritySettings-emailForcedHint" datatype="html">
-        <source>Email verification is required by our organization and cannot be turned off</source>
-        <target>E-Mail-Bestätigung ist von unserer Organisation vorgeschrieben und kann nicht deaktiviert werden</target>
+        <source>Email verification is required by our organization and cannot be turned off.</source>
+        <target>E-Mail-Bestätigung ist von unserer Organisation vorgeschrieben und kann nicht deaktiviert werden.</target>
       </trans-unit>
       <trans-unit id="featureSecuritySettings-passwordTitle" datatype="html">
         <source>Password</source>
@@ -27484,6 +27484,342 @@
         <source>Last update check</source>
         <target state="translated">Letzte Update-Prüfung</target>
         </trans-unit>
+      <trans-unit id="featureAppAuthorize-webauthnNotice" datatype="html">
+        <source>For your security, you confirm with your security key or passkey when you authorize.</source>
+        <target state="translated">Zu Ihrer Sicherheit bestätigen Sie die Autorisierung mit Ihrem Sicherheitsschlüssel oder Passkey.</target>
+      </trans-unit>
+      <trans-unit id="featureLogin2fa-intro" datatype="html">
+        <source>Confirm the sign-in of <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{email}}"/><x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/> with your second factor.</source>
+        <target state="translated">Bestätigen Sie die Anmeldung von <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{email}}"/><x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/> mit Ihrem zweiten Faktor.</target>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-webauthnHint" datatype="html">
+        <source>Confirm with your security key, Windows Hello, Touch ID or passkey.</source>
+        <target state="translated">Bestätigen Sie mit Ihrem Sicherheitsschlüssel, Windows Hello, Touch ID oder einem Passkey.</target>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-useSecurityKey" datatype="html">
+        <source>Use security key</source>
+        <target state="translated">Sicherheitsschlüssel verwenden</target>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-webauthnSubmitHint" datatype="html">
+        <source>Submit to open the security key prompt.</source>
+        <target state="translated">Senden Sie das Formular ab, um die Abfrage des Sicherheitsschlüssels zu öffnen.</target>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-totpHint" datatype="html">
+        <source>Enter the 6-digit code from your authenticator app.</source>
+        <target state="translated">Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein.</target>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-emailHint" datatype="html">
+        <source>Enter the 6-character code we sent to your email address.</source>
+        <target state="translated">Geben Sie den 6-stelligen Code ein, den wir an Ihre E-Mail-Adresse gesendet haben.</target>
+      </trans-unit>
+      <trans-unit id="featureSecuritySettings-webauthnTitle" datatype="html">
+        <source>Security keys and passkeys</source>
+        <target state="translated">Sicherheitsschlüssel und Passkeys</target>
+      </trans-unit>
+      <trans-unit id="featureSecuritySettings-webauthnDescription" datatype="html">
+        <source>Confirm sign-ins with a security key, Windows Hello, Touch ID or a passkey.</source>
+        <target state="translated">Bestätigen Sie Anmeldungen mit einem Sicherheitsschlüssel, Windows Hello, Touch ID oder einem Passkey.</target>
+      </trans-unit>
+      <trans-unit id="featureSecuritySettings-webauthnEnabled" datatype="html">
+        <source>Enabled</source>
+        <target state="translated">Aktiviert</target>
+      </trans-unit>
+      <trans-unit id="featureSecuritySettings-webauthnDisabled" datatype="html">
+        <source>Disabled</source>
+        <target state="translated">Deaktiviert</target>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-nameLabel" datatype="html">
+        <source>Name</source>
+        <target state="translated">Name</target>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-saveName" datatype="html">
+        <source>Save</source>
+        <target state="translated">Speichern</target>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-cancel" datatype="html">
+        <source>Cancel</source>
+        <target state="translated">Abbrechen</target>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-removeConfirm" datatype="html">
+        <source>Remove this security key? Your other sessions are signed out.</source>
+        <target state="translated">Diesen Sicherheitsschlüssel entfernen? Ihre anderen Sitzungen werden abgemeldet.</target>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-currentPasswordLabel" datatype="html">
+        <source>Current password</source>
+        <target state="translated">Aktuelles Passwort</target>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-confirmRemove" datatype="html">
+        <source>Remove security key</source>
+        <target state="translated">Sicherheitsschlüssel entfernen</target>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-nameHint" datatype="html">
+        <source>Helps you tell your keys apart, e.g. &quot;Laptop Windows Hello&quot; or &quot;YubiKey&quot;.</source>
+        <target state="translated">Hilft Ihnen, Ihre Schlüssel zu unterscheiden, z. B. "Laptop Windows Hello" oder "YubiKey".</target>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-addSubmit" datatype="html">
+        <source>Add security key</source>
+        <target state="translated">Sicherheitsschlüssel hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-add" datatype="html">
+        <source>Add security key</source>
+        <target state="translated">Sicherheitsschlüssel hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="featureTokenManager-webauthnHint" datatype="html">
+        <source>After you submit, confirm with your security key or passkey.</source>
+        <target state="translated">Bestätigen Sie nach dem Absenden mit Ihrem Sicherheitsschlüssel oder Passkey.</target>
+      </trans-unit>
+      <trans-unit id="featureUserManager-clearWebauthnConfirm" datatype="html">
+        <source>Remove all security keys and passkeys of <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{userToClearWebAuthn.email}}"/><x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/>? They are signed out and can add new security keys afterwards.</source>
+        <target state="translated">Alle Sicherheitsschlüssel und Passkeys von <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{userToClearWebAuthn.email}}"/><x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/> entfernen? Die Person wird abgemeldet und kann danach neue Sicherheitsschlüssel hinzufügen.</target>
+      </trans-unit>
+      <trans-unit id="featureUserManager-clearWebauthnModalTitle" datatype="html">
+        <source>Remove security keys</source>
+        <target state="translated">Sicherheitsschlüssel entfernen</target>
+      </trans-unit>
+      <trans-unit id="dataAccessAuth-webauthnCancelled" datatype="html">
+        <source>The security key prompt was cancelled or timed out. Please try again.</source>
+        <target state="translated">Die Abfrage des Sicherheitsschlüssels wurde abgebrochen oder ist abgelaufen. Bitte versuchen Sie es erneut.</target>
+      </trans-unit>
+      <trans-unit id="dataAccessAuth-webauthnAlreadyRegistered" datatype="html">
+        <source>This security key or passkey is already registered.</source>
+        <target state="translated">Dieser Sicherheitsschlüssel oder Passkey ist bereits registriert.</target>
+      </trans-unit>
+      <trans-unit id="dataAccessAuth-webauthnUnsupported" datatype="html">
+        <source>Security keys and passkeys are not available in this browser or app.</source>
+        <target state="translated">Sicherheitsschlüssel und Passkeys sind in diesem Browser oder dieser App nicht verfügbar.</target>
+      </trans-unit>
+      <trans-unit id="dataAccessAuth-webauthnFailed" datatype="html">
+        <source>The security key could not be used. Please try again.</source>
+        <target state="translated">Der Sicherheitsschlüssel konnte nicht verwendet werden. Bitte versuchen Sie es erneut.</target>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-webauthnCancelled" datatype="html">
+        <source>The security key prompt was cancelled or timed out. Please try again.</source>
+        <target state="translated">Die Abfrage des Sicherheitsschlüssels wurde abgebrochen oder ist abgelaufen. Bitte versuchen Sie es erneut.</target>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-webauthnUnsupported" datatype="html">
+        <source>Security keys and passkeys are not available in this browser or app.</source>
+        <target state="translated">Sicherheitsschlüssel und Passkeys sind in diesem Browser oder dieser App nicht verfügbar.</target>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-webauthnFailed" datatype="html">
+        <source>The security key could not be used. Please try again.</source>
+        <target state="translated">Der Sicherheitsschlüssel konnte nicht verwendet werden. Bitte versuchen Sie es erneut.</target>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-webauthnOnlyUnavailable" datatype="html">
+        <source>Your account uses a security key or passkey, which cannot be used in this app. Please sign in with the web console in your browser, or ask an administrator for help.</source>
+        <target state="translated">Ihr Konto verwendet einen Sicherheitsschlüssel oder Passkey, der in dieser App nicht genutzt werden kann. Bitte melden Sie sich in der Web-Konsole in Ihrem Browser an oder wenden Sie sich an eine Administratorin oder einen Administrator.</target>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-webauthnUnavailableHint" datatype="html">
+        <source>Security keys and passkeys cannot be used in this app. Use another method below.</source>
+        <target state="translated">Sicherheitsschlüssel und Passkeys können in dieser App nicht genutzt werden. Verwenden Sie eine andere Methode unten.</target>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-codeLabel" datatype="html">
+        <source>Verification code</source>
+        <target state="translated">Bestätigungscode</target>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-useWebauthn" datatype="html">
+        <source>Use a security key or passkey instead</source>
+        <target state="translated">Stattdessen Sicherheitsschlüssel oder Passkey verwenden</target>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-useTotp" datatype="html">
+        <source>Use your authenticator app instead</source>
+        <target state="translated">Stattdessen Authenticator-App verwenden</target>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-useEmail" datatype="html">
+        <source>Use an email code instead</source>
+        <target state="translated">Stattdessen Code per E-Mail verwenden</target>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-defaultName" datatype="html">
+        <source>Security key</source>
+        <target state="translated">Sicherheitsschlüssel</target>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-moreActions" datatype="html">
+        <source>More actions</source>
+        <target state="translated">Weitere Aktionen</target>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-rename" datatype="html">
+        <source>Rename</source>
+        <target state="translated">Umbenennen</target>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-remove" datatype="html">
+        <source>Remove</source>
+        <target state="translated">Entfernen</target>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-notAvailable" datatype="html">
+        <source>Security keys and passkeys are not set up on this server.</source>
+        <target state="translated">Sicherheitsschlüssel und Passkeys sind auf diesem Server nicht eingerichtet.</target>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-desktopHint" datatype="html">
+        <source>Security keys and passkeys can be added and used in the web console in your browser, not in this app.</source>
+        <target state="translated">Sicherheitsschlüssel und Passkeys können in der Web-Konsole in Ihrem Browser hinzugefügt und verwendet werden, nicht in dieser App.</target>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-desktopWarning" datatype="html">
+        <source>Your account has no authenticator app. The desktop apps cannot use security keys or passkeys, so you cannot sign in there. Set up an authenticator app to sign in on desktop.</source>
+        <target state="translated">Ihr Konto hat keine Authenticator-App. Die Desktop-Apps können keine Sicherheitsschlüssel oder Passkeys verwenden, daher können Sie sich dort nicht anmelden. Richten Sie eine Authenticator-App ein, um sich am Desktop anzumelden.</target>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-passkey" datatype="html">
+        <source>Passkey</source>
+        <target state="translated">Passkey</target>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-securityKey" datatype="html">
+        <source>Security key</source>
+        <target state="translated">Sicherheitsschlüssel</target>
+      </trans-unit>
+      <trans-unit id="featureUserManager-webauthnEnabled" datatype="html">
+        <source>Security key</source>
+        <target state="translated">Sicherheitsschlüssel</target>
+      </trans-unit>
+      <trans-unit id="featureSecuritySettings-cancel" datatype="html">
+        <source>Cancel</source>
+        <target state="translated">Abbrechen</target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-copied" datatype="html">
+        <source>Copied</source>
+        <target state="translated">Kopiert</target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-copy" datatype="html">
+        <source>Copy codes</source>
+        <target state="translated">Codes kopieren</target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-download" datatype="html">
+        <source>Download</source>
+        <target state="translated">Herunterladen</target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodesSetup-intro" datatype="html">
+        <source>Your account is protected with two-factor authentication. If you ever cannot use your second factor, sign in with one of these backup codes. They are shown only once, and each code works once.</source>
+        <target state="translated">Ihr Konto ist mit Zwei-Faktor-Authentifizierung geschützt. Wenn Sie Ihren zweiten Faktor einmal nicht verwenden können, melden Sie sich mit einem dieser Backup-Codes an. Sie werden nur einmal angezeigt, und jeder Code funktioniert nur einmal.</target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodesSetup-continue" datatype="html">
+        <source>Continue</source>
+        <target state="translated">Weiter</target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodesSetup-openSettings" datatype="html">
+        <source>Security settings</source>
+        <target state="translated">Sicherheitseinstellungen</target>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-backupCodeHint" datatype="html">
+        <source>Enter one of your backup codes. Each code works once.</source>
+        <target state="translated">Geben Sie einen Ihrer Backup-Codes ein. Jeder Code funktioniert nur einmal.</target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-remaining" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{remaining()}}"/> of 10 left</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{remaining()}}"/> von 10 übrig</target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-lowWarning" datatype="html">
+        <source>Only a few backup codes are left. Create new codes.</source>
+        <target state="translated">Nur noch wenige Backup-Codes übrig. Erstellen Sie neue Codes.</target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-newCodesHint" datatype="html">
+        <source>Save these codes now. They are shown only once, and each code works once.</source>
+        <target state="translated">Speichern Sie diese Codes jetzt. Sie werden nur einmal angezeigt, und jeder Code funktioniert nur einmal.</target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-saved" datatype="html">
+        <source>I saved my codes</source>
+        <target state="translated">Ich habe meine Codes gespeichert</target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-rotateHint" datatype="html">
+        <source>New codes replace your current backup codes.</source>
+        <target state="translated">Neue Codes ersetzen Ihre aktuellen Backup-Codes.</target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-currentPasswordLabel" datatype="html">
+        <source>Current password</source>
+        <target state="translated">Aktuelles Passwort</target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-create" datatype="html">
+        <source>Create backup codes</source>
+        <target state="translated">Backup-Codes erstellen</target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-cancel" datatype="html">
+        <source>Cancel</source>
+        <target state="translated">Abbrechen</target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-rotate" datatype="html">
+        <source>Create new codes</source>
+        <target state="translated">Neue Codes erstellen</target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-createPrompt" datatype="html">
+        <source>Create backup codes</source>
+        <target state="translated">Backup-Codes erstellen</target>
+      </trans-unit>
+      <trans-unit id="featureSecuritySettings-backupCodesTitle" datatype="html">
+        <source>Backup codes</source>
+        <target state="translated">Backup-Codes</target>
+      </trans-unit>
+      <trans-unit id="featureSecuritySettings-backupCodesDescription" datatype="html">
+        <source>Single-use codes to sign in when you cannot use your other second factor.</source>
+        <target state="translated">Einmal-Codes für die Anmeldung, wenn Sie Ihren anderen zweiten Faktor nicht verwenden können.</target>
+      </trans-unit>
+      <trans-unit id="featureSecuritySettings-backupCodesEnabled" datatype="html">
+        <source>Enabled</source>
+        <target state="translated">Aktiviert</target>
+      </trans-unit>
+      <trans-unit id="featureSecuritySettings-backupCodesDisabled" datatype="html">
+        <source>Not set up</source>
+        <target state="translated">Nicht eingerichtet</target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-fileHint" datatype="html">
+        <source>Each code works once. Keep them somewhere safe.</source>
+        <target state="translated">Jeder Code funktioniert nur einmal. Bewahren Sie sie sicher auf.</target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodesSetup-title" datatype="html">
+        <source>Save your backup codes</source>
+        <target state="translated">Backup-Codes speichern</target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodesSetup-loading" datatype="html">
+        <source>Creating backup codes...</source>
+        <target state="translated">Backup-Codes werden erstellt...</target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodesSetup-alreadySetUp" datatype="html">
+        <source>Your backup codes are already set up. You can create new ones in the security settings.</source>
+        <target state="translated">Ihre Backup-Codes sind bereits eingerichtet. Neue Codes können Sie in den Sicherheitseinstellungen erstellen.</target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodesSetup-confirm" datatype="html">
+        <source>I saved my backup codes in a safe place</source>
+        <target state="translated">Ich habe meine Backup-Codes sicher gespeichert</target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodesSetup-failed" datatype="html">
+        <source>The backup codes could not be created. You can create them later in the security settings.</source>
+        <target state="translated">Die Backup-Codes konnten nicht erstellt werden. Sie können sie später in den Sicherheitseinstellungen erstellen.</target>
+      </trans-unit>
+      <trans-unit id="featureAuth-backupCodesPage" datatype="html">
+        <source>Backup codes</source>
+        <target state="translated">Backup-Codes</target>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-backupCodeLabel" datatype="html">
+        <source>Backup code</source>
+        <target state="translated">Backup-Code</target>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-useBackupCode" datatype="html">
+        <source>Use a backup code instead</source>
+        <target state="translated">Stattdessen einen Backup-Code verwenden</target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-failed" datatype="html">
+        <source>The backup codes could not be created. Please try again.</source>
+        <target state="translated">Die Backup-Codes konnten nicht erstellt werden. Bitte versuchen Sie es erneut.</target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-fileTitle" datatype="html">
+        <source><x id="product" equiv-text="productName"/> backup codes</source>
+        <target state="translated">Backup-Codes für <x id="product" equiv-text="productName"/></target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-fileCreated" datatype="html">
+        <source>Created <x id="createdAt" equiv-text="generatedAt.toISOString()"/></source>
+        <target state="translated">Erstellt <x id="createdAt" equiv-text="generatedAt.toISOString()"/></target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodesSetup-offer" datatype="html">
+        <source>Your account is protected with two-factor authentication. Backup codes let you sign in when you cannot use your second factor, for example after losing your phone or security key.</source>
+        <target state="translated">Ihr Konto ist mit Zwei-Faktor-Authentifizierung geschützt. Mit Backup-Codes können Sie sich anmelden, wenn Sie Ihren zweiten Faktor nicht verwenden können, zum Beispiel nach dem Verlust Ihres Telefons oder Sicherheitsschlüssels.</target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodesSetup-create" datatype="html">
+        <source>Create backup codes</source>
+        <target state="translated">Backup-Codes erstellen</target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodesSetup-skip" datatype="html">
+        <source>Skip for now</source>
+        <target state="translated">Vorerst überspringen</target>
+      </trans-unit>
+      <trans-unit id="featureBackupCodesSetup-skipHint" datatype="html">
+        <source>Without backup codes, losing your second factor can lock you out of your account. You can create them at any time in the security settings.</source>
+        <target state="translated">Ohne Backup-Codes können Sie sich aus Ihrem Konto aussperren, wenn Sie Ihren zweiten Faktor verlieren. Sie können sie jederzeit in den Sicherheitseinstellungen erstellen.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

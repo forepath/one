@@ -1,3 +1,5 @@
+import type { WebAuthnAssertion } from '@forepath/identity/frontend';
+
 export interface IdentityAppResponseDto {
   id: string;
   name: string;
@@ -45,7 +47,7 @@ export interface AppAuthorizationRequestDto {
   code_challenge_method?: 'S256';
 }
 
-export type AppSecondFactorMethod = 'email' | 'totp';
+export type AppSecondFactorMethod = 'email' | 'totp' | 'webauthn' | 'backup_code';
 
 export interface AppAuthorizationInfoDto {
   app: { id: string; name: string; description: string | null; returnUrl: string };
@@ -53,6 +55,8 @@ export interface AppAuthorizationInfoDto {
   ungrantableScopes: string[];
   alreadyAuthorized: boolean;
   secondFactor: AppSecondFactorMethod | null;
+  /** Every second factor the user may approve with, preferred first (older APIs omit it). */
+  secondFactorMethods?: AppSecondFactorMethod[];
 }
 
 export interface AppAuthorizationDecisionDto {
@@ -62,6 +66,10 @@ export interface AppAuthorizationDecisionDto {
   codeChallenge?: string;
   codeChallengeMethod?: 'S256';
   code?: string;
+  /** Which offered second factor `code` / `webauthn` answers. */
+  method?: AppSecondFactorMethod;
+  /** WebAuthn assertion (security key / passkey). */
+  webauthn?: WebAuthnAssertion;
 }
 
 export interface AppAuthorizationDecisionResponseDto {

@@ -44,3 +44,8 @@ export const selectLastCreatedPersonalAccessTokenPlaintext = createSelector(
   selectPersonalAccessTokensState,
   (state) => state.lastCreatedPlaintext,
 );
+
+export const selectPersonalAccessTokenSecondFactorChallenge = createSelector(
+  selectPersonalAccessTokensState,
+  (state) => state.secondFactorChallenge,
+);

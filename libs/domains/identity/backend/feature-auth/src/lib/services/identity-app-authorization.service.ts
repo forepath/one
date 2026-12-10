@@ -40,7 +40,7 @@ import {
 } from '../utils/identity-app.utils';
 import { getAppSessionAbsoluteTtlSeconds } from '../utils/session-config.util';
 
-import { AuthService } from './auth.service';
+import { AuthService, type SecondFactorProof } from './auth.service';
 import { PersonalAccessTokenService } from './personal-access-token.service';
 
 /** Avoid writing last-used timestamps on every authenticated app request. */
@@ -61,8 +61,10 @@ export interface AppAuthorizationInfo {
   ungrantableScopes: string[];
   /** An active grant already covers everything grantable: approval skips consent and 2FA. */
   alreadyAuthorized: boolean;
-  /** Second factor required to approve (`null` when none or already authorized). */
+  /** Preferred second factor required to approve (`null` when none or already authorized). */
   secondFactor: Login2faMethod | null;
+  /** Every second factor the user may approve with, preferred first (empty when none or already authorized). */
+  secondFactorMethods: Login2faMethod[];
 }
 
 export interface AppTokenResponse {
@@ -124,18 +126,24 @@ export class IdentityAppAuthorizationService {
   async getAuthorizationInfo(userId: string, appId: string): Promise<AppAuthorizationInfo> {
     const { app, user, grant, scopes } = await this.loadContext(userId, appId);
     const alreadyAuthorized = Boolean(grant) && !scopes.needsReauthorization && scopes.grantable.length > 0;
+    const secondFactorMethods = alreadyAuthorized ? [] : await this.authService.getSecondFactorMethods(user);
 
     return {
       app: { id: app.id, name: app.name, description: app.description ?? null, returnUrl: app.returnUrl },
       grantableScopes: scopes.grantable,
       ungrantableScopes: scopes.ungrantable,
       alreadyAuthorized,
-      secondFactor: alreadyAuthorized ? null : this.authService.getSecondFactorMethod(user),
+      secondFactor: secondFactorMethods[0] ?? null,
+      secondFactorMethods,
     };
   }
 
   /** Approve: (re)consent with 2FA when needed, issue a code, return the redirect to the app. */
-  async approve(userId: string, request: AppAuthorizationRequest, secondFactorCode?: string): Promise<string> {
+  async approve(
+    userId: string,
+    request: AppAuthorizationRequest,
+    secondFactor: SecondFactorProof = {},
+  ): Promise<string> {
     const { app, user, grant, scopes } = await this.loadContext(userId, request.appId);
 
     if (scopes.grantable.length === 0) {
@@ -149,10 +157,15 @@ export class IdentityAppAuthorizationService {
     let activeGrant: IdentityAppGrantEntity | null = grant;
 
     if (!grant || scopes.needsReauthorization) {
-      await this.authService.verifySecondFactor(user, secondFactorCode, {
-        required: APP_AUTHORIZATION_2FA_REQUIRED_CODE,
-        invalid: APP_AUTHORIZATION_2FA_INVALID_CODE,
-      });
+      await this.authService.verifySecondFactor(
+        user,
+        secondFactor,
+        {
+          required: APP_AUTHORIZATION_2FA_REQUIRED_CODE,
+          invalid: APP_AUTHORIZATION_2FA_INVALID_CODE,
+        },
+        'app_authorize',
+      );
       activeGrant = await this.repository.upsertGrant({
         appId: app.id,
         userId: user.id,

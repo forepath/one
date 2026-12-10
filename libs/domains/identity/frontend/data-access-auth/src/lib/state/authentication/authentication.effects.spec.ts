@@ -23,7 +23,7 @@ import {
   createTestPki,
 } from '../../../../../../backend/util-auth/src/lib/mtls/testing/mtls-test-pki';
 import { LOGIN_SUCCESS_REDIRECT_TARGET } from '../../services/auth.service';
-import { pendingLoginPassword } from '../../services/pending-login';
+import { pendingLoginChallenge, pendingLoginPassword } from '../../services/pending-login';
 
 import {
   changePassword,
@@ -162,6 +162,7 @@ describe('AuthenticationEffects', () => {
     jest.clearAllMocks();
     appSession.resetForTests();
     pendingLoginPassword.clear();
+    pendingLoginChallenge.clear();
     (window.localStorage.getItem as jest.Mock).mockClear();
     (window.localStorage.setItem as jest.Mock).mockClear();
     (window.localStorage.removeItem as jest.Mock).mockClear();
@@ -372,7 +373,7 @@ describe('AuthenticationEffects', () => {
         const action = login({ email: 'user@example.com', password: 'password123' });
         const outcome = loginFailure({
           error: 'Two-factor authentication required. Enter the verification code to continue.',
-          login2fa: { email: 'user@example.com', method: 'email' },
+          login2fa: { email: 'user@example.com', method: 'email', methods: ['email'] },
         });
 
         actions$ = of(action);
@@ -434,6 +435,12 @@ describe('AuthenticationEffects', () => {
           expect(result).toEqual(outcome);
           expect(window.sessionStorage.setItem).not.toHaveBeenCalled();
           expect(pendingLoginPassword.get()).toBeNull();
+          expect(pendingLoginChallenge.get()).toEqual({
+            code: 'LOGIN_2FA_INVALID',
+            method: 'totp',
+            methods: ['totp'],
+            webauthn: null,
+          });
           done();
         });
       });

@@ -1,0 +1,9 @@
+A backup code was used
+
+One of your two-factor backup codes was just used to confirm a sign-in or a security change.
+
+Backup codes left: {{remaining}}
+
+Each code works once. When only a few are left, create new codes in your security settings.
+
+If this was not you, change your password right away and create new backup codes.

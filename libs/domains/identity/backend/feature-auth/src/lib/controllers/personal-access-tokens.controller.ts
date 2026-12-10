@@ -18,7 +18,7 @@ import { Request } from 'express';
 import { RequireInteractiveSession } from '../decorators/require-scopes.decorator';
 import { CreatePersonalAccessTokenDto, UpdatePersonalAccessTokenDto } from '../dto/auth/personal-access-token.dto';
 import { UsersAuthGuard, type AuthenticatedUsersRequestUser } from '../guards/users-auth.guard';
-import { AuthService } from '../services/auth.service';
+import { AuthService, toSecondFactorProof } from '../services/auth.service';
 import { PersonalAccessTokenService } from '../services/personal-access-token.service';
 
 interface RequestWithUser extends Request {
@@ -61,7 +61,7 @@ export class PersonalAccessTokensController {
   async create(@Body() dto: CreatePersonalAccessTokenDto, @Req() req: RequestWithUser) {
     await this.authService.assertStepUp(
       { id: req.user!.id, sid: req.user!.sid },
-      { currentPassword: dto.currentPassword, code: dto.code },
+      { currentPassword: dto.currentPassword, ...toSecondFactorProof(dto) },
     );
 
     const created = await this.patService.create(req.user!.id, {
@@ -89,7 +89,7 @@ export class PersonalAccessTokensController {
         beforeScopeWidening: () =>
           this.authService.assertStepUp(
             { id: req.user!.id, sid: req.user!.sid },
-            { currentPassword: dto.currentPassword, code: dto.code },
+            { currentPassword: dto.currentPassword, ...toSecondFactorProof(dto) },
           ),
       },
     );

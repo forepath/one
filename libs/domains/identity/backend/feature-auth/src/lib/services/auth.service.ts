@@ -18,11 +18,18 @@ import {
   Inject,
   Injectable,
   Logger,
+  NotFoundException,
   Optional,
   ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import type {
+  AuthenticationResponseJSON,
+  PublicKeyCredentialCreationOptionsJSON,
+  PublicKeyCredentialRequestOptionsJSON,
+  RegistrationResponseJSON,
+} from '@simplewebauthn/server';
 import * as bcrypt from 'bcrypt';
 
 import { APP_ACCESS_TOKEN_TTL_SECONDS, APP_JWT_AMR } from '../constants/app.constants';
@@ -44,16 +51,19 @@ import {
 } from '../constants/auth-error.constants';
 import { DUMMY_PAT_BCRYPT_HASH, PAT_TOKEN_PREFIX } from '../constants/pat.constants';
 import { TwoFactorStatusDto } from '../dto/auth/two-factor-status.dto';
+import type { WebAuthnCredentialResponseDto } from '../dto/auth/webauthn.dto';
 import { RevokedUserTokensRepository } from '../repositories/revoked-user-tokens.repository';
 import { UsersRepository } from '../repositories/users.repository';
 import { SAML_STEP_UP_MAX_SESSION_AGE_MS } from '../utils/session-config.util';
 import type { IssuedSessionTokens } from '../utils/session-transport.util';
 import { buildTotpOtpauthUrl, createTotpSecret, matchTotpCodeStep } from '../utils/totp.utils';
 
+import { BackupCodesService, normalizeBackupCode } from './backup-codes.service';
 import { PersonalAccessTokenService } from './personal-access-token.service';
 import { UserAuthThrottleService } from './user-auth-throttle.service';
 import { type UserSessionInvalidationScope, UserSessionService } from './user-session.service';
 import { UsersService } from './users.service';
+import { WEBAUTHN_UNAVAILABLE_MESSAGE, WebAuthnService, type WebAuthnCeremonyPurpose } from './webauthn.service';
 
 export interface LogoutOptions {
   /** Refresh session (`sid`) of the access token used for the logout. */
@@ -98,10 +108,60 @@ export interface SessionMessageResult {
   session: IssuedSessionTokens;
 }
 
-/** Step-up input for sensitive actions of interactive sessions (PAT create / scope widening). */
-export interface StepUpInput {
-  currentPassword?: string;
+/**
+ * Second-factor proof: a code (email OTP / TOTP) or a WebAuthn assertion. `method` names which offered method it
+ * answers; without it a code counts as TOTP when enrolled (email otherwise) and an assertion as WebAuthn.
+ */
+export interface SecondFactorProof {
   code?: string;
+  method?: Login2faMethod;
+  webauthn?: AuthenticationResponseJSON;
+}
+
+/** Second-factor proof from a request DTO (the DTOs validate the WebAuthn JSON shape). */
+export function toSecondFactorProof(input: {
+  code?: string;
+  method?: Login2faMethod;
+  webauthn?: unknown;
+}): SecondFactorProof {
+  return {
+    code: input.code,
+    method: input.method,
+    webauthn: input.webauthn as AuthenticationResponseJSON | undefined,
+  };
+}
+
+/** Step-up input for sensitive actions of interactive sessions (PAT create / scope widening). */
+export interface StepUpInput extends SecondFactorProof {
+  currentPassword?: string;
+}
+
+/** Purposes of a second-factor check (WebAuthn challenges are bound to one). */
+export type SecondFactorPurpose = Exclude<WebAuthnCeremonyPurpose, 'registration'>;
+
+/** Second factors of an account (see {@link AuthService.getSecondFactorMethods}). */
+interface ResolvedSecondFactors {
+  methods: Login2faMethod[];
+  /** WebAuthn is the account's only strong factor but not configured: fail closed (503), never fall back. */
+  webauthnBlocked: boolean;
+  webauthnCredentialCount: number;
+}
+
+/** Freshly generated backup codes: shown once, never retrievable again. */
+export interface BackupCodesResult {
+  codes: string[];
+  generatedAt: string;
+  remaining: number;
+}
+
+/** Interactive principal generating backup codes (session start decides whether the first batch needs a step-up). */
+export interface BackupCodesPrincipal {
+  id: string;
+  sid?: string;
+}
+
+export interface WebAuthnRegistrationResult extends SessionMessageResult {
+  credential: WebAuthnCredentialResponseDto;
 }
 
 /** Interactive principal performing a step-up (from the access JWT). */
@@ -165,6 +225,10 @@ export class AuthService {
     @Optional()
     @Inject(IDENTITY_EMAIL_DISPATCHER)
     private readonly emailDispatcher: IIdentityEmailDispatcher | null,
+    /** Absent in minimal setups: accounts then have no WebAuthn factor. */
+    @Optional() private readonly webAuthnService?: WebAuthnService | null,
+    /** Absent in minimal setups: accounts then have no backup codes. */
+    @Optional() private readonly backupCodesService?: BackupCodesService | null,
   ) {}
 
   /**
@@ -172,7 +236,7 @@ export class AuthService {
    * error after the same bcrypt work; account state (locked, unconfirmed) is only revealed after a correct password.
    * Repeated failures lock password sign-in of the account with exponential backoff (429 `AUTH_THROTTLED`).
    */
-  async login(email: string, password: string, code?: string): Promise<SessionLoginResult> {
+  async login(email: string, password: string, proof: SecondFactorProof = {}): Promise<SessionLoginResult> {
     // PATs must use POST /auth/token — never accept them on interactive login.
     if (password.startsWith(PAT_TOKEN_PREFIX)) {
       await this.usersService.validatePassword(password, DUMMY_PAT_BCRYPT_HASH);
@@ -208,7 +272,7 @@ export class AuthService {
       });
     }
 
-    await this.enforceLogin2fa(user, code, LOGIN_SECOND_FACTOR_CODES);
+    await this.enforceLogin2fa(user, proof, LOGIN_SECOND_FACTOR_CODES, 'login');
 
     return {
       user: { id: user.id, email: user.email, role: user.role },
@@ -218,22 +282,26 @@ export class AuthService {
 
   async getTwoFactorStatus(userId: string): Promise<TwoFactorStatusDto> {
     const user = await this.usersRepository.findByIdOrThrow(userId);
-    const totpEnabled = Boolean(user.totpEnabledAt && user.totpSecret);
-    const emailEnabled = Boolean(user.email2faEnabledAt);
-    const forceEnabled = isForceLogin2faEnabled();
-    let method: Login2faMethod | null = null;
-
-    if (totpEnabled) {
-      method = 'totp';
-    } else if (forceEnabled || emailEnabled) {
-      method = 'email';
-    }
+    const resolved = await this.resolveSecondFactors(user);
+    const methods = this.offeredMethods(resolved);
+    const backupCodes = this.backupCodesService
+      ? await this.backupCodesService.getState(user.id)
+      : { remaining: 0, generatedAt: null };
 
     return {
-      forceEnabled,
-      emailEnabled,
-      totpEnabled,
-      method,
+      forceEnabled: isForceLogin2faEnabled(),
+      emailEnabled: Boolean(user.email2faEnabledAt),
+      backupCodesRemaining: backupCodes.remaining,
+      backupCodesGeneratedAt: backupCodes.generatedAt ? backupCodes.generatedAt.toISOString() : null,
+      // Enforced 2FA: offer the codes once right after the first sign-in (see `generateBackupCodes`).
+      backupCodesSetupRequired:
+        !!this.backupCodesService && !!user.passwordHash && isForceLogin2faEnabled() && !backupCodes.generatedAt,
+      totpEnabled: Boolean(user.totpEnabledAt && user.totpSecret),
+      webauthnEnabled: resolved.webauthnCredentialCount > 0,
+      webauthnAvailable: this.webAuthnService?.isAvailable() ?? false,
+      webauthnCredentialCount: resolved.webauthnCredentialCount,
+      methods,
+      method: methods[0] ?? null,
     };
   }
 
@@ -354,6 +422,138 @@ export class AuthService {
     };
   }
 
+  async listWebAuthnCredentials(userId: string): Promise<WebAuthnCredentialResponseDto[]> {
+    const credentials = await this.requireWebAuthnService().listCredentials(userId);
+
+    return credentials.map((credential) => this.toWebAuthnCredentialResponse(credential));
+  }
+
+  /**
+   * Starts registering a security key / passkey: current password, plus a current second factor when the account
+   * already has a strong one (so a stolen session and password cannot add an attacker's key).
+   */
+  async beginWebAuthnRegistration(
+    userId: string,
+    currentPassword: string,
+    proof: SecondFactorProof,
+  ): Promise<PublicKeyCredentialCreationOptionsJSON> {
+    const webAuthn = this.requireWebAuthnService();
+    const user = await this.usersRepository.findByIdOrThrow(userId);
+
+    await this.assertCurrentPassword(user, currentPassword);
+
+    const methods = await this.getSecondFactorMethods(user);
+
+    // Backup codes are a fallback, not a strong factor of their own.
+    if (methods.some((method) => method === 'webauthn' || method === 'totp')) {
+      await this.enforceLogin2fa(user, proof, STEP_UP_SECOND_FACTOR_CODES, 'step_up');
+    }
+
+    return webAuthn.createRegistrationOptions(user);
+  }
+
+  /** Verifies and stores the new credential; ends every other session and re-issues the current one. */
+  async completeWebAuthnRegistration(
+    userId: string,
+    name: string,
+    response: RegistrationResponseJSON,
+  ): Promise<WebAuthnRegistrationResult> {
+    const webAuthn = this.requireWebAuthnService();
+    const user = await this.usersRepository.findByIdOrThrow(userId);
+    const credential = await webAuthn.registerCredential(user, this.normalizeCredentialName(name), response);
+
+    return {
+      message: 'Security key added.',
+      credential: this.toWebAuthnCredentialResponse(credential),
+      session: await this.reissuePasswordSession(user.id, 'interactive', 'second_factor_changed'),
+    };
+  }
+
+  async renameWebAuthnCredential(userId: string, id: string, name: string): Promise<WebAuthnCredentialResponseDto> {
+    const credential = await this.requireWebAuthnService().renameCredential(
+      userId,
+      id,
+      this.normalizeCredentialName(name),
+    );
+
+    if (!credential) {
+      throw new NotFoundException('Security key not found');
+    }
+
+    return this.toWebAuthnCredentialResponse(credential);
+  }
+
+  /** Requires the current password and a current second factor; ends every other session and re-issues this one. */
+  async removeWebAuthnCredential(
+    userId: string,
+    id: string,
+    currentPassword: string,
+    proof: SecondFactorProof,
+  ): Promise<SessionMessageResult> {
+    const webAuthn = this.requireWebAuthnService();
+    const user = await this.usersRepository.findByIdOrThrow(userId);
+
+    if (!(await webAuthn.findCredential(user.id, id))) {
+      throw new NotFoundException('Security key not found');
+    }
+
+    await this.assertCurrentPassword(user, currentPassword);
+    await this.enforceLogin2fa(user, proof, STEP_UP_SECOND_FACTOR_CODES, 'step_up');
+
+    if (!(await webAuthn.removeCredential(user.id, id))) {
+      throw new NotFoundException('Security key not found');
+    }
+
+    return {
+      message: 'Security key removed.',
+      session: await this.reissuePasswordSession(user.id, 'interactive', 'second_factor_changed'),
+    };
+  }
+
+  /**
+   * Creates backup codes (replacing earlier ones). The first batch of a session younger than 10 minutes needs no
+   * further proof (the codes page right after sign-in); every other generation, and every rotation, needs the current
+   * password and a current second factor. Rotations send a security email.
+   */
+  async generateBackupCodes(principal: BackupCodesPrincipal, input: StepUpInput): Promise<BackupCodesResult> {
+    if (!this.backupCodesService) {
+      throw new ServiceUnavailableException('Backup codes are not available on this server.');
+    }
+
+    const user = await this.usersRepository.findByIdOrThrow(principal.id);
+
+    if (!user.passwordHash) {
+      throw new BadRequestException('This account uses external authentication. Backup codes are unavailable.');
+    }
+
+    const state = await this.backupCodesService.getState(user.id);
+    const startedAt = principal.sid
+      ? await this.userSessionService.getSessionStartedAt(principal.sid, principal.id)
+      : null;
+    const freshSession = !!startedAt && Date.now() - startedAt.getTime() <= SAML_STEP_UP_MAX_SESSION_AGE_MS;
+
+    if (state.generatedAt || !freshSession) {
+      if (!input.currentPassword) {
+        throw new UnauthorizedException({
+          message: STEP_UP_REQUIRED_MESSAGE,
+          code: STEP_UP_REQUIRED_CODE,
+          method: 'password',
+        });
+      }
+
+      await this.assertCurrentPassword(user, input.currentPassword);
+      await this.enforceLogin2fa(user, input, STEP_UP_SECOND_FACTOR_CODES, 'step_up');
+    }
+
+    const codes = await this.backupCodesService.generate(user.id);
+
+    if (state.generatedAt) {
+      await this.sendSecurityEmail(user, 'user.backup_codes_rotated', 'backup-codes-rotated', {});
+    }
+
+    return { codes, generatedAt: new Date().toISOString(), remaining: codes.length };
+  }
+
   async exchangePat(token: string): Promise<LoginResponse> {
     const verified = await this.personalAccessTokenService.verifyToken(token);
     const accessToken = this.generateToken(verified.user, {
@@ -396,32 +596,29 @@ export class AuthService {
    * authenticator when enrolled, otherwise email when enabled or forced. External (OIDC / SAML) accounts have no local
    * second factor - their identity provider enforces MFA at sign-in.
    */
-  getSecondFactorMethod(user: UserEntity): Login2faMethod | null {
-    if (!user.passwordHash) {
-      return null;
-    }
+  async getSecondFactorMethod(user: UserEntity): Promise<Login2faMethod | null> {
+    return (await this.getSecondFactorMethods(user))[0] ?? null;
+  }
 
-    if (user.totpEnabledAt && user.totpSecret) {
-      return 'totp';
-    }
-
-    if (isForceLogin2faEnabled() || user.email2faEnabledAt) {
-      return 'email';
-    }
-
-    return null;
+  /**
+   * Every second factor the user may answer with, preferred first: the enrolled strong factors (WebAuthn, then TOTP);
+   * without one, email when forced or enabled. Empty for accounts without a local second factor (incl. OIDC / SAML).
+   */
+  async getSecondFactorMethods(user: UserEntity): Promise<Login2faMethod[]> {
+    return this.offeredMethods(await this.resolveSecondFactors(user));
   }
 
   /**
    * Verify (or, for email without a code, issue) the user's second factor. Throws 401 with `codes.required`
    * when a code is needed and `codes.invalid` when it is wrong or expired. No-op without a second factor.
    */
-  async verifySecondFactor(user: UserEntity, code: string | undefined, codes: SecondFactorErrorCodes): Promise<void> {
-    if (!this.getSecondFactorMethod(user)) {
-      return;
-    }
-
-    await this.enforceLogin2fa(user, code, codes);
+  async verifySecondFactor(
+    user: UserEntity,
+    proof: SecondFactorProof,
+    codes: SecondFactorErrorCodes,
+    purpose: SecondFactorPurpose = 'step_up',
+  ): Promise<void> {
+    await this.enforceLogin2fa(user, proof, codes, purpose);
   }
 
   /**
@@ -450,7 +647,7 @@ export class AuthService {
       }
 
       await this.assertCurrentPassword(user, input.currentPassword);
-      await this.verifySecondFactor(user, input.code, STEP_UP_SECOND_FACTOR_CODES);
+      await this.verifySecondFactor(user, input, STEP_UP_SECOND_FACTOR_CODES, 'step_up');
 
       return;
     }
@@ -752,51 +949,184 @@ export class AuthService {
     return this.usersRepository.recordTotpStep(user.id, step);
   }
 
+  /**
+   * Second-factor check of login, step-up and app authorization. Without (or with an unusable) proof: 401
+   * `codes.required` with `method` (preferred), `methods` and, when WebAuthn is offered, fresh `webauthn` request
+   * options (an email code is sent when email is the preferred method). Wrong proof: 401 `codes.invalid` (counted
+   * towards the second-factor lock) with the same fields.
+   */
   private async enforceLogin2fa(
     user: UserEntity,
-    code: string | undefined,
+    proof: SecondFactorProof,
     codes: SecondFactorErrorCodes,
+    purpose: SecondFactorPurpose,
   ): Promise<void> {
-    const totpEnabled = Boolean(user.totpEnabledAt && user.totpSecret);
-    const forceEnabled = isForceLogin2faEnabled();
-    const emailEnabled = Boolean(user.email2faEnabledAt);
-    const emailRequired = forceEnabled || emailEnabled;
+    const resolved = await this.resolveSecondFactors(user);
 
-    if (!totpEnabled && !emailRequired) {
+    if (resolved.webauthnBlocked) {
+      throw new ServiceUnavailableException(WEBAUTHN_UNAVAILABLE_MESSAGE);
+    }
+
+    const { methods } = resolved;
+
+    if (methods.length === 0) {
       return;
     }
 
-    const method: Login2faMethod = totpEnabled ? 'totp' : 'email';
+    const method = this.pickSecondFactorMethod(methods, proof);
 
-    if (!code) {
-      if (method === 'email') {
-        await this.issueLogin2faEmailCode(user);
-      }
-
-      this.throwLogin2faRequired(method, codes.required);
+    if (!method) {
+      await this.throwSecondFactorChallenge(user, methods, proof.method, codes.required, purpose, true);
     }
 
     await this.throttle.assertNotLocked(user.id, 'second_factor');
 
-    const accepted =
-      method === 'totp'
-        ? await this.acceptTotpCode(user, code)
-        : await this.consumeLogin2faEmailCode(user, code, codes.invalid);
+    let accepted: boolean;
+
+    if (method === 'webauthn') {
+      // Always verified (no client-controlled branch around the check): a missing assertion fails closed in
+      // `verifyAuthentication`; without the WebAuthn service nothing is accepted.
+      accepted = this.webAuthnService
+        ? await this.webAuthnService.verifyAuthentication(user, proof.webauthn, purpose)
+        : false;
+    } else if (method === 'totp') {
+      accepted = await this.acceptTotpCode(user, proof.code as string);
+    } else if (method === 'backup_code') {
+      accepted = !!this.backupCodesService && (await this.backupCodesService.consume(user.id, proof.code));
+
+      if (accepted) {
+        await this.notifyBackupCodeUsed(user);
+      }
+    } else {
+      accepted = await this.consumeLogin2faEmailCode(user, proof.code as string, codes.invalid);
+    }
 
     if (!accepted) {
       await this.throttle.recordFailure(user.id, 'second_factor');
-      this.throwLogin2faInvalid(method, undefined, codes.invalid);
+      await this.throwSecondFactorChallenge(user, methods, method, codes.invalid, purpose, false);
     }
 
     await this.throttle.recordSuccess(user.id, 'second_factor');
   }
 
-  private throwLogin2faRequired(method: Login2faMethod, errorCode: string = LOGIN_2FA_REQUIRED_CODE): never {
+  /** The offered method `proof` answers, or null when it carries no usable proof for an offered method. */
+  private pickSecondFactorMethod(methods: Login2faMethod[], proof: SecondFactorProof): Login2faMethod | null {
+    const requested = proof.method;
+
+    if (requested) {
+      if (!methods.includes(requested)) {
+        return null;
+      }
+
+      if (requested === 'webauthn') {
+        return proof.webauthn ? 'webauthn' : null;
+      }
+
+      return proof.code ? requested : null;
+    }
+
+    if (proof.webauthn && methods.includes('webauthn')) {
+      return 'webauthn';
+    }
+
+    if (proof.code) {
+      // A backup code is recognizable by its length (10 characters, separator optional).
+      if (methods.includes('backup_code') && normalizeBackupCode(proof.code)) {
+        return 'backup_code';
+      }
+
+      if (methods.includes('totp')) {
+        return 'totp';
+      }
+
+      if (methods.includes('email')) {
+        return 'email';
+      }
+    }
+
+    return null;
+  }
+
+  /** 401 asking for (`required`) or rejecting (`invalid`) a second factor; see {@link enforceLogin2fa}. */
+  private async throwSecondFactorChallenge(
+    user: UserEntity,
+    methods: Login2faMethod[],
+    requested: Login2faMethod | undefined,
+    errorCode: string,
+    purpose: SecondFactorPurpose,
+    required: boolean,
+  ): Promise<never> {
+    let method = requested && methods.includes(requested) ? requested : methods[0];
+
+    if (required && method === 'email') {
+      try {
+        await this.issueLogin2faEmailCode(user);
+      } catch (error) {
+        // Email quota reached (a code was sent moments ago and is used up): offer the next method (e.g. a backup
+        // code) instead of a dead end. Without another method the 429 stands.
+        const fallback = methods.find((candidate) => candidate !== 'email');
+
+        if (!(error instanceof HttpException) || error.getStatus() !== HttpStatus.TOO_MANY_REQUESTS || !fallback) {
+          throw error;
+        }
+
+        method = fallback;
+      }
+    }
+
+    const webauthn: PublicKeyCredentialRequestOptionsJSON | null =
+      methods.includes('webauthn') && this.webAuthnService
+        ? await this.webAuthnService.createAuthenticationOptions(user, purpose)
+        : null;
+
     throw new UnauthorizedException({
-      message: LOGIN_2FA_REQUIRED_MESSAGE,
+      message: required ? LOGIN_2FA_REQUIRED_MESSAGE : LOGIN_2FA_INVALID_MESSAGE,
       code: errorCode,
       method,
+      methods,
+      ...(webauthn ? { webauthn } : {}),
     });
+  }
+
+  private async resolveSecondFactors(user: UserEntity): Promise<ResolvedSecondFactors> {
+    if (!user.passwordHash) {
+      return { methods: [], webauthnBlocked: false, webauthnCredentialCount: 0 };
+    }
+
+    const webauthnCredentialCount = this.webAuthnService ? await this.webAuthnService.countCredentials(user.id) : 0;
+    const webauthnUsable = webauthnCredentialCount > 0 && (this.webAuthnService?.isAvailable() ?? false);
+    const totpEnabled = Boolean(user.totpEnabledAt && user.totpSecret);
+    const strong: Login2faMethod[] = [
+      ...(webauthnUsable ? ['webauthn' as const] : []),
+      ...(totpEnabled ? ['totp' as const] : []),
+    ];
+    const backupCodes = this.backupCodesService ? await this.backupCodesService.countRemaining(user.id) : 0;
+    const withBackupCodes = (methods: Login2faMethod[]): Login2faMethod[] =>
+      methods.length > 0 && backupCodes > 0 ? [...methods, 'backup_code'] : methods;
+
+    if (strong.length > 0) {
+      return { methods: withBackupCodes(strong), webauthnBlocked: false, webauthnCredentialCount };
+    }
+
+    if (webauthnCredentialCount > 0) {
+      // Only security keys, but WebAuthn is not configured: backup codes still work, email never does.
+      return backupCodes > 0
+        ? { methods: ['backup_code'], webauthnBlocked: false, webauthnCredentialCount }
+        : { methods: [], webauthnBlocked: true, webauthnCredentialCount };
+    }
+
+    const emailRequired = isForceLogin2faEnabled() || Boolean(user.email2faEnabledAt);
+
+    return {
+      methods: withBackupCodes(emailRequired ? ['email'] : []),
+      webauthnBlocked: false,
+      webauthnCredentialCount,
+    };
+  }
+
+  /** Methods shown to clients; a blocked WebAuthn-only account still reports `webauthn` (it cannot fall back). */
+  private offeredMethods(resolved: ResolvedSecondFactors): Login2faMethod[] {
+    return resolved.webauthnBlocked ? ['webauthn'] : resolved.methods;
   }
 
   private throwLogin2faInvalid(
@@ -913,6 +1243,70 @@ export class AuthService {
     }
 
     return this.usersRepository.consumeLogin2faEmailToken(user.id, expectedTokenHash, extraSet);
+  }
+
+  private async notifyBackupCodeUsed(user: UserEntity): Promise<void> {
+    const remaining = this.backupCodesService ? await this.backupCodesService.countRemaining(user.id) : 0;
+
+    await this.sendSecurityEmail(user, 'user.backup_code_used', 'backup-code-used', { remaining });
+  }
+
+  /** Security notice by email; a failure is logged, never surfaced (the action itself already succeeded). */
+  private async sendSecurityEmail(
+    user: UserEntity,
+    eventType: 'user.backup_code_used' | 'user.backup_codes_rotated',
+    templateKey: 'backup-code-used' | 'backup-codes-rotated',
+    templateContext: Record<string, unknown>,
+  ): Promise<void> {
+    if (!this.emailDispatcher) {
+      return;
+    }
+
+    try {
+      await this.emailDispatcher.publishEmail({ eventType, to: user.email, templateKey, templateContext });
+    } catch (error) {
+      this.logger.error(
+        `Failed to enqueue ${templateKey} email: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  }
+
+  private requireWebAuthnService(): WebAuthnService {
+    if (!this.webAuthnService) {
+      throw new ServiceUnavailableException(WEBAUTHN_UNAVAILABLE_MESSAGE);
+    }
+
+    return this.webAuthnService;
+  }
+
+  private normalizeCredentialName(name: string): string {
+    const normalized = (name ?? '').replace(/\s+/g, ' ').trim();
+
+    if (normalized.length === 0 || normalized.length > 64) {
+      throw new BadRequestException('Please enter a name of 1 to 64 characters.');
+    }
+
+    return normalized;
+  }
+
+  private toWebAuthnCredentialResponse(credential: {
+    id: string;
+    name: string;
+    deviceType: 'singleDevice' | 'multiDevice';
+    backedUp: boolean;
+    transports?: string[] | null;
+    createdAt: Date;
+    lastUsedAt?: Date | null;
+  }): WebAuthnCredentialResponseDto {
+    return {
+      id: credential.id,
+      name: credential.name,
+      deviceType: credential.deviceType,
+      backedUp: credential.backedUp,
+      transports: credential.transports ?? [],
+      createdAt: credential.createdAt.toISOString(),
+      lastUsedAt: credential.lastUsedAt ? credential.lastUsedAt.toISOString() : null,
+    };
   }
 
   private async clearTotpFields(userId: string): Promise<void> {

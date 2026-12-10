@@ -33,7 +33,12 @@ const DEFAULT_CODE_LENGTH = 6;
     },
   ],
   template: `
-    <div class="otp-input d-flex align-items-center gap-2" (paste)="onPaste($event)" (focusout)="onBlur($event)">
+    <div
+      class="otp-input d-flex align-items-center gap-2"
+      [class.otp-input--long]="codeLength() > 6"
+      (paste)="onPaste($event)"
+      (focusout)="onBlur($event)"
+    >
       <div
         class="otp-input__digits d-flex gap-1"
         [class.otp-input__digits--invalid]="invalid()"
@@ -41,6 +46,9 @@ const DEFAULT_CODE_LENGTH = 6;
         [attr.aria-label]="ariaLabel()"
       >
         @for (index of digits(); track index) {
+          @if (separatorBefore().has(index)) {
+            <span class="otp-input__separator" aria-hidden="true">-</span>
+          }
           <input
             #digitInput
             [attr.id]="index === 0 ? controlId() : null"
@@ -69,6 +77,11 @@ const DEFAULT_CODE_LENGTH = 6;
 })
 export class FpcOtpInputComponent implements ControlValueAccessor {
   readonly length = input(DEFAULT_CODE_LENGTH);
+  /**
+   * Optional grouping, e.g. `[5, 5]` for `XXXXX-XXXXX` backup codes: overrides `length` with the sum and draws a
+   * separator between the groups. The value stays the joined characters without separators.
+   */
+  readonly groups = input<readonly number[] | null>(null);
   readonly invalid = input(false);
   readonly disabled = input(false);
   readonly invalidText = input('Invalid verification code');
@@ -85,7 +98,25 @@ export class FpcOtpInputComponent implements ControlValueAccessor {
   private onChange: (value: string) => void = () => undefined;
   private onTouched: () => void = () => undefined;
 
-  protected readonly digits = computed(() => Array.from({ length: this.length() }, (_, index) => index));
+  /** Effective code length (`groups` sum, else `length`). */
+  protected readonly codeLength = computed(() => {
+    const groups = this.groups();
+
+    return groups && groups.length > 0 ? groups.reduce((sum, size) => sum + size, 0) : this.length();
+  });
+  protected readonly digits = computed(() => Array.from({ length: this.codeLength() }, (_, index) => index));
+  /** Digit indexes that start a new group (a separator is drawn before them). */
+  protected readonly separatorBefore = computed(() => {
+    const starts = new Set<number>();
+    let offset = 0;
+
+    for (const size of (this.groups() ?? []).slice(0, -1)) {
+      offset += size;
+      starts.add(offset);
+    }
+
+    return starts;
+  });
   protected readonly isDisabled = computed(() => this.disabled() || this.cvaDisabled());
 
   get value(): string {
@@ -116,13 +147,13 @@ export class FpcOtpInputComponent implements ControlValueAccessor {
   protected ariaLabelFor(index: number): string {
     return this.ariaLabelTemplate()
       .replace('{index}', String(index + 1))
-      .replace('{total}', String(this.length()));
+      .replace('{total}', String(this.codeLength()));
   }
 
   protected onInput(event: Event, index: number): void {
     const target = event.target as HTMLInputElement;
     const raw = this.normalise(target.value);
-    const codeLength = this.length();
+    const codeLength = this.codeLength();
 
     if (raw.length >= codeLength) {
       this.commit(raw.slice(0, codeLength));
@@ -154,7 +185,7 @@ export class FpcOtpInputComponent implements ControlValueAccessor {
     } else if (event.key === 'ArrowLeft' && index > 0) {
       event.preventDefault();
       this.focusInput(index - 1);
-    } else if (event.key === 'ArrowRight' && index < this.length() - 1) {
+    } else if (event.key === 'ArrowRight' && index < this.codeLength() - 1) {
       event.preventDefault();
       this.focusInput(index + 1);
     }
@@ -170,7 +201,7 @@ export class FpcOtpInputComponent implements ControlValueAccessor {
 
     this.commit(pasted);
     this.syncInputsFromValue();
-    this.focusInput(Math.min(pasted.length, this.length()) - 1);
+    this.focusInput(Math.min(pasted.length, this.codeLength()) - 1);
   }
 
   protected onBlur(event: FocusEvent): void {
@@ -183,7 +214,7 @@ export class FpcOtpInputComponent implements ControlValueAccessor {
   }
 
   private commit(value: string): void {
-    const next = value.slice(0, this.length());
+    const next = value.slice(0, this.codeLength());
 
     this.internalValue.set(next);
     this.onChange(next);
@@ -193,7 +224,7 @@ export class FpcOtpInputComponent implements ControlValueAccessor {
     return value
       .toUpperCase()
       .replace(/[^A-Z0-9]/g, '')
-      .slice(0, this.length());
+      .slice(0, this.codeLength());
   }
 
   private focusInput(index: number): void {

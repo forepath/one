@@ -7,12 +7,16 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Patch,
   Post,
   Req,
   Res,
   UseGuards,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
+import type { RegistrationResponseJSON } from '@simplewebauthn/server';
 import type { Request, Response } from 'express';
 
 import { RequirePasswordSession } from '../decorators/require-scopes.decorator';
@@ -27,8 +31,15 @@ import { LogoutDto } from '../dto/auth/logout.dto';
 import { RegisterDto } from '../dto/auth/register.dto';
 import { RequestPasswordResetDto } from '../dto/auth/request-password-reset.dto';
 import { ResetPasswordDto } from '../dto/auth/reset-password.dto';
+import {
+  BeginWebAuthnRegistrationDto,
+  GenerateBackupCodesDto,
+  CompleteWebAuthnRegistrationDto,
+  RemoveWebAuthnCredentialDto,
+  RenameWebAuthnCredentialDto,
+} from '../dto/auth/webauthn.dto';
 import { UsersAuthGuard, type AuthenticatedUsersRequestUser } from '../guards/users-auth.guard';
-import { AuthService } from '../services/auth.service';
+import { AuthService, toSecondFactorProof } from '../services/auth.service';
 import { applySessionTransport, clearRefreshCookie } from '../utils/session-transport.util';
 
 interface RequestWithUser extends Request {
@@ -49,7 +60,7 @@ export class AuthController {
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(@Body() dto: LoginDto, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
-    const { session, ...body } = await this.authService.login(dto.email, dto.password, dto.code);
+    const { session, ...body } = await this.authService.login(dto.email, dto.password, toSecondFactorProof(dto));
 
     return applySessionTransport(req, res, session, body);
   }
@@ -192,6 +203,95 @@ export class AuthController {
     return applySessionTransport(req, res, session, body);
   }
 
+  /**
+   * Creates (or rotates) the backup codes and returns them once. The first batch right after sign-in needs no further
+   * proof; otherwise the current password and a current second factor.
+   */
+  @RequirePasswordSession()
+  @UseGuards(UsersAuthGuard)
+  @Throttle(AUTH_SECRET_THROTTLE)
+  @Post('2fa/backup-codes')
+  @HttpCode(HttpStatus.OK)
+  async generateBackupCodes(@Body() dto: GenerateBackupCodesDto, @Req() req: RequestWithUser) {
+    return this.authService.generateBackupCodes(
+      { id: this.requireUserId(req), sid: req.user?.sid },
+      { currentPassword: dto.currentPassword, ...toSecondFactorProof(dto) },
+    );
+  }
+
+  @RequirePasswordSession()
+  @UseGuards(UsersAuthGuard)
+  @Get('2fa/webauthn/credentials')
+  async listWebAuthnCredentials(@Req() req: RequestWithUser) {
+    return this.authService.listWebAuthnCredentials(this.requireUserId(req));
+  }
+
+  /** Creation options for a new security key / passkey (password, plus the current second factor if strong). */
+  @RequirePasswordSession()
+  @UseGuards(UsersAuthGuard)
+  @Throttle(AUTH_SECRET_THROTTLE)
+  @Post('2fa/webauthn/registration/options')
+  @HttpCode(HttpStatus.OK)
+  async beginWebAuthnRegistration(@Body() dto: BeginWebAuthnRegistrationDto, @Req() req: RequestWithUser) {
+    return this.authService.beginWebAuthnRegistration(
+      this.requireUserId(req),
+      dto.currentPassword,
+      toSecondFactorProof(dto),
+    );
+  }
+
+  @RequirePasswordSession()
+  @UseGuards(UsersAuthGuard)
+  @Throttle(AUTH_SECRET_THROTTLE)
+  @Post('2fa/webauthn/registration')
+  @HttpCode(HttpStatus.OK)
+  async completeWebAuthnRegistration(
+    @Body() dto: CompleteWebAuthnRegistrationDto,
+    @Req() req: RequestWithUser,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const { session, ...body } = await this.authService.completeWebAuthnRegistration(
+      this.requireUserId(req),
+      dto.name,
+      dto.response as unknown as RegistrationResponseJSON,
+    );
+
+    return applySessionTransport(req, res, session, body);
+  }
+
+  @RequirePasswordSession()
+  @UseGuards(UsersAuthGuard)
+  @Patch('2fa/webauthn/credentials/:id')
+  async renameWebAuthnCredential(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Body() dto: RenameWebAuthnCredentialDto,
+    @Req() req: RequestWithUser,
+  ) {
+    return this.authService.renameWebAuthnCredential(this.requireUserId(req), id, dto.name);
+  }
+
+  /** Requires the current password and a current second factor. */
+  @RequirePasswordSession()
+  @UseGuards(UsersAuthGuard)
+  @Throttle(AUTH_SECRET_THROTTLE)
+  @Delete('2fa/webauthn/credentials/:id')
+  @HttpCode(HttpStatus.OK)
+  async removeWebAuthnCredential(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Body() dto: RemoveWebAuthnCredentialDto,
+    @Req() req: RequestWithUser,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const { session, ...body } = await this.authService.removeWebAuthnCredential(
+      this.requireUserId(req),
+      id,
+      dto.currentPassword,
+      toSecondFactorProof(dto),
+    );
+
+    return applySessionTransport(req, res, session, body);
+  }
+
   @RequirePasswordSession()
   @UseGuards(UsersAuthGuard)
   @Throttle(AUTH_SECRET_THROTTLE)
@@ -240,5 +340,15 @@ export class AuthController {
       tokenExpiresAt: user.exp ? new Date(user.exp * 1000) : undefined,
     });
     clearRefreshCookie(req, res);
+  }
+
+  private requireUserId(req: RequestWithUser): string {
+    const userId = req.user?.id;
+
+    if (!userId) {
+      throw new BadRequestException('User not authenticated');
+    }
+
+    return userId;
   }
 }

@@ -37,6 +37,9 @@ import { Actions, ofType } from '@ngrx/effects';
 import QRCode from 'qrcode';
 import { filter } from 'rxjs/operators';
 
+import { IdentityBackupCodesSettingsComponent } from './backup-codes-settings.component';
+import { IdentityWebAuthnSettingsComponent } from './webauthn-settings.component';
+
 function passwordsMatchValidator(control: AbstractControl): ValidationErrors | null {
   const newPassword = control.get('newPassword')?.value;
   const confirmation = control.get('newPasswordConfirmation')?.value;
@@ -65,6 +68,8 @@ function passwordsMatchValidator(control: AbstractControl): ValidationErrors | n
     FpcOtpInputComponent,
     FpcPageHeaderComponent,
     FpcSpinnerComponent,
+    IdentityWebAuthnSettingsComponent,
+    IdentityBackupCodesSettingsComponent,
   ],
   templateUrl: './security-settings.component.html',
   styleUrls: ['./security-settings.component.scss'],
@@ -236,6 +241,11 @@ export class IdentitySecuritySettingsComponent implements OnInit {
     this.authFacade.clearTwoFactorMessages();
   }
 
+  onCancelChangePassword(): void {
+    this.showChangePassword.set(false);
+    this.changePasswordForm.reset({ currentPassword: '', newPassword: '', newPasswordConfirmation: '' });
+  }
+
   onChangePassword(): void {
     if (this.changePasswordForm.invalid) {
       this.changePasswordForm.markAllAsTouched();
@@ -254,6 +264,15 @@ export class IdentitySecuritySettingsComponent implements OnInit {
   onShowSetupTotp(): void {
     this.showSetupTotp.set(true);
     this.authFacade.clearTwoFactorMessages();
+  }
+
+  /** Closes the authenticator setup (password step or QR / confirm step) without enabling anything. */
+  onCancelSetupTotp(): void {
+    this.showSetupTotp.set(false);
+    this.totpSetupForm.reset({ currentPassword: '' });
+    this.totpConfirmForm.reset({ code: '' });
+    this.qrDataUrl.set(null);
+    this.authFacade.cancelTotpSetup();
   }
 
   onSetupTotp(): void {

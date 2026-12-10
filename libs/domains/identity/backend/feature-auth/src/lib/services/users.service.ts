@@ -29,6 +29,7 @@ import { UserResponseDto } from '../dto/auth/user-response.dto';
 import { UsersRepository } from '../repositories/users.repository';
 
 import { UserSessionService } from './user-session.service';
+import { WebAuthnService } from './webauthn.service';
 
 const BCRYPT_ROUNDS = 12;
 
@@ -56,9 +57,15 @@ export class UsersService {
     private readonly emailDispatcher: IIdentityEmailDispatcher | null,
     /** Ends sessions, app sessions and PATs on account lock / admin password reset (absent in minimal setups). */
     @Optional() private readonly userSessionService?: UserSessionService | null,
+    /** WebAuthn credential counts and the admin reset (absent in minimal setups). */
+    @Optional() private readonly webAuthnService?: WebAuthnService | null,
   ) {}
 
-  async mapToResponseDto(user: UserEntity): Promise<UserResponseDto> {
+  /** `webauthnCredentialCount` avoids a query per user when the caller already counted (list pages). */
+  async mapToResponseDto(user: UserEntity, webauthnCredentialCount?: number): Promise<UserResponseDto> {
+    const webauthnCount =
+      webauthnCredentialCount ?? (this.webAuthnService ? await this.webAuthnService.countCredentials(user.id) : 0);
+
     return {
       id: user.id,
       email: user.email,
@@ -67,6 +74,8 @@ export class UsersService {
       lockedAt: user.lockedAt?.toISOString() ?? null,
       totpEnabled: Boolean(user.totpEnabledAt && user.totpSecret),
       email2faEnabled: Boolean(user.email2faEnabledAt),
+      webauthnEnabled: webauthnCount > 0,
+      webauthnCredentialCount: webauthnCount,
       createdAt: user.createdAt.toISOString(),
       updatedAt: user.updatedAt.toISOString(),
     };
@@ -78,8 +87,11 @@ export class UsersService {
 
   async findAll(limit = 10, offset = 0, search?: string): Promise<UserResponseDto[]> {
     const users = await this.usersRepository.findAll(limit, offset, search);
+    const webauthnCounts = this.webAuthnService
+      ? await this.webAuthnService.countCredentialsByUserIds(users.map((u) => u.id))
+      : new Map<string, number>();
 
-    return Promise.all(users.map((u) => this.mapToResponseDto(u)));
+    return Promise.all(users.map((u) => this.mapToResponseDto(u, webauthnCounts.get(u.id) ?? 0)));
   }
 
   async findOne(id: string): Promise<UserResponseDto> {
@@ -362,8 +374,44 @@ export class UsersService {
     return { message: 'Authenticator two-factor authentication removed for user.' };
   }
 
-  /** `user.updated` for account state changes (lock, unlock, authenticator reset). The email is never included. */
-  private publishUserStateChanged(user: UserEntity, change: 'locked' | 'unlocked' | 'totp_reset'): void {
+  /**
+   * Removes every security key / passkey of a user (admin reset). Ends the user's interactive sessions; with email 2FA
+   * forced the user falls back to email codes, like after an authenticator reset.
+   */
+  async clearWebAuthn(targetUserId: string, actorRole?: UserManagementActorRole): Promise<{ message: string }> {
+    const user = await this.usersRepository.findByIdForTenant(targetUserId);
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    this.assertCanManageAccount(actorRole, user);
+
+    if (!this.webAuthnService) {
+      throw new BadRequestException('Security keys are not supported by this server.');
+    }
+
+    await this.webAuthnService.removeAllCredentials(user.id);
+
+    if (this.userSessionService) {
+      await this.userSessionService.invalidateUserSessions(user.id, 'interactive', 'second_factor_changed');
+    } else {
+      await this.usersRepository.incrementTokenVersion(user.id);
+    }
+
+    this.publishUserStateChanged(user, 'webauthn_reset');
+
+    return { message: 'Security keys and passkeys removed for user.' };
+  }
+
+  /**
+   * `user.updated` for account state changes (lock, unlock, authenticator reset, security key reset). The email is
+   * never included.
+   */
+  private publishUserStateChanged(
+    user: UserEntity,
+    change: 'locked' | 'unlocked' | 'totp_reset' | 'webauthn_reset',
+  ): void {
     this.notificationPublisher?.publishUserUpdated({
       id: user.id,
       role: user.role,

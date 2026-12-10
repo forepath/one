@@ -110,6 +110,8 @@ import {
 } from '@forepath/decabill/backend';
 import {
   ExternalAuthStateEntity,
+  UserWebAuthnCredentialEntity,
+  UserBackupCodeEntity,
   IdentityAppAuthorizationCodeEntity,
   IdentityAppEntity,
   IdentityAppGrantEntity,
@@ -276,6 +278,8 @@ export const typeormConfig: DataSourceOptions = {
     IdentityRefreshSessionEntity,
     UserAuthAttemptEntity,
     ExternalAuthStateEntity,
+    UserWebAuthnCredentialEntity,
+    UserBackupCodeEntity,
     WebhookEndpointEntity,
     WebhookDeliveryEntity,
     EmailDeliveryEntity,

@@ -1,3 +1,4 @@
+import { Type } from 'class-transformer';
 import {
   ArrayMinSize,
   ArrayUnique,
@@ -9,9 +10,12 @@ import {
   Matches,
   MaxLength,
   MinLength,
+  ValidateNested,
 } from 'class-validator';
 
 import { APP_STATE_MAX_LENGTH } from '../../constants/app.constants';
+
+import { LOGIN_2FA_METHODS, WebAuthnAssertionDto } from './webauthn.dto';
 
 export class CreateIdentityAppDto {
   @IsString()
@@ -85,6 +89,17 @@ export class AppAuthorizationDecisionDto {
   @IsString()
   @MaxLength(16)
   code?: string;
+
+  /** Which offered second factor `code` / `webauthn` answers (see `secondFactorMethods`). */
+  @IsOptional()
+  @IsIn(LOGIN_2FA_METHODS)
+  method?: (typeof LOGIN_2FA_METHODS)[number];
+
+  /** WebAuthn assertion when the user confirms with a security key or passkey. */
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => WebAuthnAssertionDto)
+  webauthn?: WebAuthnAssertionDto;
 }
 
 /** Token endpoint body (snake_case, OAuth style). Accepts JSON or form-encoded bodies. */

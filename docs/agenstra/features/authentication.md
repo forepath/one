@@ -231,6 +231,8 @@ JWT_SECRET=your-jwt-secret-key
 DISABLE_SIGNUP=false  # Set to true to disable self-registration
 DISABLE_FORCE_LOGIN_2FA=false  # Default: force email OTP (or TOTP if enrolled) on every login
 PRODUCT_NAME=Agenstra  # Issuer label on TOTP QR / authenticator entries (default: Forepath)
+WEBAUTHN_RP_ID=example.com  # Optional: WebAuthn relying party ID (default: hostname of the first usable WEBAUTHN_ORIGINS / CORS_ORIGIN entry)
+WEBAUTHN_ORIGINS=https://console.example.com  # Optional: console origins allowed for security keys (default: CORS_ORIGIN)
 ```
 
 **Features**:
@@ -240,10 +242,10 @@ PRODUCT_NAME=Agenstra  # Issuer label on TOTP QR / authenticator entries (defaul
 - Password reset functionality (reset codes consumed atomically; single-use under concurrency)
 - JWT-based authentication
 - **Login 2FA** (forced by default): email OTP on every login unless an authenticator is enrolled; set `DISABLE_FORCE_LOGIN_2FA=true` to make 2FA opt-in only. Email OTP codes are consumed atomically (single-use under concurrency).
-- Self-service authenticator (TOTP) and optional email 2FA under Security settings
+- Self-service authenticator (TOTP), security keys and passkeys (WebAuthn) and optional email 2FA under Security settings; see [Security keys and passkeys (WebAuthn)](#security-keys-and-passkeys-webauthn)
 - Self-service password change under Security settings (current password, new password, confirmation; own account only)
 - TOTP QR / authenticator account name uses `PRODUCT_NAME` (falls back to `Forepath`) plus the user email
-- Admin can remove a user's authenticator (falls back to email OTP when force is on)
+- Admin can remove a user's authenticator or all of a user's security keys (falls back to email OTP when force is on and no other strong factor is left)
 - First registered user gets admin role
 - Admin user management (CRUD operations)
 - Optional signup disable for controlled onboarding
@@ -577,6 +579,7 @@ Interactive sign-ins (password login, SAML code exchange) start a **session**: a
 | Password reset, admin lock                                  | all                              | all                   | all revoked            |
 | Password change (self-service or by an admin)               | all (current one re-issued)      | all                   | kept                   |
 | Authenticator / email 2FA change, admin authenticator reset | all (current one re-issued)      | kept                  | kept                   |
+| Security key added / removed, admin security key reset      | all (current one re-issued)      | kept                  | kept                   |
 
 Access tokens carry `sid`: once a session is revoked, its access tokens are refused at once on HTTP (revocation lookups are cached in-process for up to 30 seconds; revocations made by the same process apply immediately). WebSockets authenticate once at the handshake; interactive sockets are re-checked every `SOCKET_MACHINE_SESSION_REVALIDATE_MS` (default 60 s: user locked or deleted, token version, revoked `jti`, revoked session) and closed when the check fails. They are **not** closed merely because the 15-minute access token expired; the consoles reconnect with a fresh token.
 
@@ -606,7 +609,7 @@ Applies to the **users** and **saml** modes (console and desktop console):
 - **Refresh**: about 30 seconds before the access token expires, the next request or socket (re)connect calls `POST /api/auth/refresh` once per tab; tabs serialize refreshes with a Web Lock and share new access tokens over a `BroadcastChannel`, so they do not all refresh at once. After a reload, one refresh restores the session from the cookie (only when a CSRF token hints at a session)
 - **Session end**: `401 SESSION_REFRESH_INVALID` (expired, revoked or reused refresh token) or `403 CSRF_INVALID` ends the session in every tab and returns to the login page. Logout in one tab logs out the other tabs too
 - **Login 2FA**: while the second factor is pending, the password stays in memory only; after a reload the user signs in again
-- **Step-up**: creating a personal access token asks for the current password and, when login 2FA is enrolled, a current code; disabling the authenticator app needs the current password and a code. In saml mode the API answers `401 STEP_UP_REQUIRED` when the session is older than 10 minutes, and the console offers to sign in again
+- **Step-up**: creating a personal access token asks for the current password and, when login 2FA is enrolled, a current code or security key; disabling the authenticator app needs the current password and a code; adding a security key (when a strong factor exists) or removing one needs the current password and a current second factor. In saml mode the API answers `401 STEP_UP_REQUIRED` when the session is older than 10 minutes, and the console offers to sign in again
 
 ### Email Confirmation
 
@@ -618,18 +621,46 @@ Applies to the **users** and **saml** modes (console and desktop console):
 
 In addition to the per-address rate limits (login, refresh, registration, email confirmation, password reset request and reset are limited per client address), every account has its own failure counters:
 
-- Password sign-in (and the current-password checks of authenticated actions), second factor (TOTP and email codes), password reset codes and email confirmation codes each lock after 5 consecutive failures: 1 minute, then 2, 4, … minutes, at most 1 hour. A success resets the counter; a password reset also resets the password counter. While locked, the API answers `429` with `code: AUTH_THROTTLED` and `retryAfterSeconds` without checking the credential
+- Password sign-in (and the current-password checks of authenticated actions), second factor (TOTP and email codes, security key assertions), password reset codes and email confirmation codes each lock after 5 consecutive failures: 1 minute, then 2, 4, … minutes, at most 1 hour. A success resets the counter; a password reset also resets the password counter. While locked, the API answers `429` with `code: AUTH_THROTTLED` and `retryAfterSeconds` without checking the credential
 - Unknown accounts, wrong passwords and external (OIDC / SAML) accounts all answer `Invalid email or password` after the same bcrypt work; locked and unconfirmed accounts are only reported after a correct password. Password reset requests answer the same way for every address and cost the same hashing work. Registration still answers `409` for an existing email (the console relies on it)
 - Password reset and second-factor emails: at most one per minute and five per hour per account; within the limit nothing new is sent and the code sent before stays valid
 - Authenticator codes are single use: the time step of the last accepted code is stored and the same or an older step is rejected
 - Email confirmation codes expire after 24 hours
 - Passwords are limited to 128 characters
 
+### Security keys and passkeys (WebAuthn)
+
+Users mode offers three second factors: email codes, an authenticator app (TOTP) and **security keys / passkeys** through the WebAuthn standard: hardware keys (USB, NFC, Bluetooth), platform authenticators such as Windows Hello and Touch ID, and synced passkeys.
+
+- **Offered factors**: the strong factors the account has enrolled, security keys first, then the authenticator app. The user can switch between them on the verification screen. Email codes are only used when no strong factor is enrolled (forced by default or opted in), as before; backup codes are offered last (see [Backup codes](#backup-codes))
+- **Several keys**: up to 10 named credentials per account (Security settings: add, rename, remove; device kind and last use are shown)
+- **Adding** needs the current password and, when the account already has a strong factor, a current second factor; the browser then creates the credential (no attestation is requested). **Removing** needs the current password and a current second factor. Both end the user's other sessions and re-issue the current one
+- **Login and step-up**: `POST /api/auth/login` (and PAT step-ups, app authorization) without a proof answers `401 LOGIN_2FA_REQUIRED` with `method` (preferred), `methods` and `webauthn` (request options for `navigator.credentials.get()`). The client answers with `method: "webauthn"` and `webauthn` (the browser's `AuthenticationResponseJSON`), or with `method: "totp"` and `code`. A bare `code` without `method` is still accepted (authenticator app when enrolled, otherwise email)
+- **Challenges** are random, single use, bound to the user and to the purpose (login, step-up, app authorization, registration) and expire after 5 minutes; only their SHA-256 hash is stored. Request options are only issued after the password was verified
+- **Verification**: origin (`WEBAUTHN_ORIGINS`, default `CORS_ORIGIN`) and RP ID (`WEBAUTHN_RP_ID`, default the hostname of the first usable origin) must match; the credential must belong to the account; the signature counter advances with a compare-and-set, a counter that goes back is rejected (cloned authenticator). Failures count towards the second-factor lock
+- **Origins**: only `https://` origins and `http://localhost` (development) can use WebAuthn; IP-address origins cannot be a relying party. Consoles on several subdomains share credentials when `WEBAUTHN_RP_ID` is set to the common parent domain
+- **Desktop apps**: the desktop consoles serve the UI from `http://127.0.0.1:<port>`, which cannot be a relying party, so security keys are web-only. The desktop apps use the account's other strong factor; accounts whose only strong factor is a security key are warned in Security settings and sign in with the web console
+- **Not configured**: without a usable origin the API reports `webauthnAvailable: false` and offers no enrollment. Accounts whose only strong factor is a security key then get `503` on sign-in instead of falling back to email codes
+- **External identity providers** (OIDC / SAML): no local second factor, as for the authenticator app; the identity provider owns MFA
+- **Admin reset**: `DELETE /api/users/:id/2fa/webauthn` removes every security key of the user (managers: regular users only), ends the user's sessions and publishes `user.updated` with `changed: ["webauthn_reset"]`
+
+### Backup codes
+
+Single-use **backup codes** sign the user in (and confirm step-ups) when the other second factor is not at hand, e.g. a lost phone, or a security-key-only account in a desktop app.
+
+- **Codes**: 10 codes in the form `XXXXX-XXXXX` (unambiguous alphabet without `0`/`O`, `1`/`I`), stored only as salted scrypt hashes. Each works once; creating new codes replaces all earlier ones
+- **Where**: offered as the last method (`backup_code`) everywhere a second factor is asked (login, personal access token step-ups, adding / removing security keys, app authorization, rotating the codes) while the account has a second factor and unused codes. Send `method: "backup_code"` with `code` (a bare 10-character `code` is recognized as well). Wrong codes count towards the second-factor lock
+- **Creating / rotating** (`POST /api/auth/2fa/backup-codes`): the current password and a current second factor (`401 STEP_UP_REQUIRED` / `STEP_UP_2FA_REQUIRED` otherwise). The response contains the codes once; the console shows them with copy and download and keeps them out of any store
+- **Enforced 2FA**: the 2FA status reports `backupCodesSetupRequired` until the user has codes. After each sign-in without codes the console opens the backup codes page (once the regular post-login page is known, which stays the return target). The user creates the codes there without a further proof (only for a session younger than 10 minutes and only when the account has no codes yet) or skips for now, accepting the risk; the security settings create them at any time
+- **Security settings**: remaining count (warning at 2 or fewer), create new codes after the identity confirmation
+- **Notifications**: a security email when a code was used (with the number left) and when the codes were replaced. No webhook event
+- **Security keys without WebAuthn configuration**: accounts whose only strong factor is a security key can still sign in with a backup code (never with email codes)
+
 ### Step-up for personal access tokens
 
 Creating a personal access token, or adding scopes to one, needs a fresh proof of the user:
 
-- **users** mode: `currentPassword` in the request body (missing: `401 STEP_UP_REQUIRED`), plus `code` when the account has a second factor (`401 STEP_UP_2FA_REQUIRED` with `method: email|totp`, an email code is sent like on login; wrong code: `401 STEP_UP_2FA_INVALID`)
+- **users** mode: `currentPassword` in the request body (missing: `401 STEP_UP_REQUIRED`), plus the second factor when the account has one: `code` (with `method: totp|email`) or `webauthn` (with `method: webauthn`). Without it the API answers `401 STEP_UP_2FA_REQUIRED` with `method`, `methods` and, for security keys, `webauthn` request options (an email code is sent like on login); a wrong proof answers `401 STEP_UP_2FA_INVALID` with fresh options
 - **saml** mode: the sign-in of the current session must be younger than 10 minutes, otherwise `401 STEP_UP_REQUIRED` (`method: reauthenticate`): sign in again
 - **oidc** mode: no local step-up (the identity provider owns re-authentication)
 
@@ -653,6 +684,13 @@ Disabling the authenticator needs the current code and the current password; dis
 - `POST /api/auth/reset-password` - Reset password with code
 - `POST /api/auth/change-password` - Change password (authenticated; re-issues the session)
 - `POST /api/auth/refresh` - Rotate the refresh token, new access token (users and saml auth; cookie + `X-CSRF-Token`, or body transport)
+- `GET /api/auth/2fa` - Second-factor status (`methods`, `totpEnabled`, `webauthnEnabled`, `webauthnAvailable`, `backupCodesRemaining`, `backupCodesSetupRequired`, …; password session)
+- `POST /api/auth/2fa/backup-codes` - Create or rotate backup codes (returns them once; `currentPassword` and a second factor, except the first codes right after sign-in)
+- `GET /api/auth/2fa/webauthn/credentials` - List own security keys (password session)
+- `POST /api/auth/2fa/webauthn/registration/options` - Creation options for a new security key (`currentPassword`, plus the second factor when strong; password session)
+- `POST /api/auth/2fa/webauthn/registration` - Store the new security key (`name`, `response`; re-issues the session)
+- `PATCH /api/auth/2fa/webauthn/credentials/:id` - Rename a security key
+- `DELETE /api/auth/2fa/webauthn/credentials/:id` - Remove a security key (`currentPassword` and a second factor; re-issues the session)
 - `POST /api/auth/logout` - Log out: revokes the current session and clears the refresh cookie; `invalidateAllSessions: true` ends every session, app session and PAT (users and saml auth)
 
 ### SAML Endpoints (Public, saml mode only)
@@ -700,6 +738,8 @@ Disabling the authenticator needs the current code and the current password; dis
 - `POST /api/users/:id/lock` - Lock user account
 - `POST /api/users/:id/unlock` - Unlock user account
 - `POST /api/users/:id/confirm-email` - Confirm user email without a code
+- `DELETE /api/users/:id/2fa/totp` - Remove the user's authenticator app
+- `DELETE /api/users/:id/2fa/webauthn` - Remove all of the user's security keys and passkeys
 
 ## Authentication Flow Diagram
 

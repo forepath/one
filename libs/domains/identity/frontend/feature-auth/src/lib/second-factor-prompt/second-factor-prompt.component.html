@@ -1,0 +1,104 @@
+@if (usableMethods().length === 0 && webauthnUnavailableHere()) {
+  <fpc-alert
+    class="mb-0"
+    variant="warning"
+    [message]="unavailableOnlyMessage"
+    data-testid="second-factor-webauthn-unavailable"
+  />
+} @else {
+  <div class="d-flex flex-column gap-3" data-testid="second-factor-prompt">
+    @if (webauthnUnavailableHere()) {
+      <div class="form-text fpc-form-text--wrap mt-0">{{ unavailableHintMessage }}</div>
+    }
+
+    @switch (activeMethod()) {
+      @case ('webauthn') {
+        <div class="d-flex flex-column gap-2" data-testid="second-factor-webauthn">
+          <p class="mb-0" i18n="@@featureSecondFactor-webauthnHint">
+            Confirm with your security key, Windows Hello, Touch ID or passkey.
+          </p>
+          @if (promptError(); as message) {
+            <fpc-alert class="mb-0" variant="danger" [message]="message" />
+          }
+          <div>
+            <fpc-button
+              variant="primary"
+              [disabled]="disabled() || prompting() || webauthnOptions() === null"
+              [loading]="prompting()"
+              (clicked)="useSecurityKey()"
+              data-testid="second-factor-webauthn-button"
+            >
+              <i class="bi bi-fingerprint me-2" aria-hidden="true"></i>
+              <span i18n="@@featureSecondFactor-useSecurityKey">Use security key</span>
+            </fpc-button>
+          </div>
+          @if (webauthnOptions() === null) {
+            <div class="form-text fpc-form-text--wrap mt-0" i18n="@@featureSecondFactor-webauthnSubmitHint">
+              Submit to open the security key prompt.
+            </div>
+          }
+        </div>
+      }
+      @case ('totp') {
+        <fpc-form-field [forId]="idPrefix() + 'Code'" [label]="codeLabel">
+          <fpc-otp-input
+            [controlId]="idPrefix() + 'Code'"
+            [ariaLabel]="codeLabel"
+            [ngModel]="code()"
+            (ngModelChange)="code.set($event)"
+            [ngModelOptions]="{ standalone: true }"
+            [disabled]="disabled()"
+          />
+          <div fpcFormFieldHint i18n="@@featureSecondFactor-totpHint">
+            Enter the 6-digit code from your authenticator app.
+          </div>
+        </fpc-form-field>
+      }
+      @case ('backup_code') {
+        <fpc-form-field [forId]="idPrefix() + 'Code'" [label]="backupCodeLabel">
+          <fpc-otp-input
+            [controlId]="idPrefix() + 'Code'"
+            [ariaLabel]="backupCodeLabel"
+            [groups]="backupCodeGroups"
+            [ngModel]="code()"
+            (ngModelChange)="code.set($event)"
+            [ngModelOptions]="{ standalone: true }"
+            [disabled]="disabled()"
+          />
+          <div fpcFormFieldHint i18n="@@featureSecondFactor-backupCodeHint">
+            Enter one of your backup codes. Each code works once.
+          </div>
+        </fpc-form-field>
+      }
+      @case ('email') {
+        <fpc-form-field [forId]="idPrefix() + 'Code'" [label]="codeLabel">
+          <fpc-otp-input
+            [controlId]="idPrefix() + 'Code'"
+            [ariaLabel]="codeLabel"
+            [ngModel]="code()"
+            (ngModelChange)="code.set($event)"
+            [ngModelOptions]="{ standalone: true }"
+            [disabled]="disabled()"
+          />
+          <div fpcFormFieldHint i18n="@@featureSecondFactor-emailHint">
+            Enter the 6-character code we sent to your email address.
+          </div>
+        </fpc-form-field>
+      }
+    }
+
+    @for (other of otherMethods(); track other) {
+      <div>
+        <button
+          type="button"
+          class="btn btn-link p-0 small text-decoration-none"
+          [disabled]="disabled() || prompting()"
+          (click)="switchTo(other)"
+          [attr.data-testid]="'second-factor-switch-' + other"
+        >
+          {{ methodSwitchLabel(other) }}
+        </button>
+      </div>
+    }
+  </div>
+}

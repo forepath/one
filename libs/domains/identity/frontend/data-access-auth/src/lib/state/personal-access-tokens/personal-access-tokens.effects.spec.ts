@@ -128,7 +128,9 @@ describe('PersonalAccessTokensEffects', () => {
         );
 
         createPersonalAccessToken$().subscribe((failure) => {
-          expect(failure).toEqual(createPersonalAccessTokenFailure({ error: 'denied', stepUpRequired: false }));
+          expect(failure).toEqual(
+            createPersonalAccessTokenFailure({ error: 'denied', stepUpRequired: false, secondFactorChallenge: null }),
+          );
           done();
         });
       });
@@ -160,7 +162,11 @@ describe('PersonalAccessTokensEffects', () => {
           code: '123456',
         });
         expect(failure).toEqual(
-          createPersonalAccessTokenFailure({ error: 'Sign in again to continue.', stepUpRequired: true }),
+          createPersonalAccessTokenFailure({
+            error: 'Sign in again to continue.',
+            stepUpRequired: true,
+            secondFactorChallenge: null,
+          }),
         );
         done();
       });
@@ -179,7 +185,9 @@ describe('PersonalAccessTokensEffects', () => {
         authService.updatePersonalAccessToken.mockReturnValue(throwError(() => 'update blew up'));
 
         updatePersonalAccessToken$().subscribe((failure) => {
-          expect(failure).toEqual(updatePersonalAccessTokenFailure({ error: 'update blew up' }));
+          expect(failure).toEqual(
+            updatePersonalAccessTokenFailure({ error: 'update blew up', secondFactorChallenge: null }),
+          );
           done();
         });
       });

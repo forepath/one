@@ -24,64 +24,28 @@
           <a routerLink="/login" class="alert-link ms-1" i18n="@@featureLogin2fa-returnToLoginLink">Return to login</a>
         </fpc-alert>
       } @else {
-        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="needs-validation" novalidate>
+        <form (ngSubmit)="onSubmit()" class="needs-validation" novalidate>
           @if (error$ | async; as error) {
             <fpc-alert variant="danger" [message]="error" />
           }
 
-          <p class="mb-3">
-            @if (isTotpMethod) {
-              <ng-container i18n="@@featureLogin2fa-totpHint"
-                >Enter the 6-digit code from your authenticator app for <strong>{{ email }}</strong
-                >.</ng-container
-              >
-            } @else {
-              <ng-container i18n="@@featureLogin2fa-emailHint"
-                >Enter the 6-character code we sent to <strong>{{ email }}</strong
-                >.</ng-container
-              >
-            }
+          <p class="mb-3" i18n="@@featureLogin2fa-intro">
+            Confirm the sign-in of <strong>{{ email }}</strong> with your second factor.
           </p>
 
-          <fpc-form-field
-            forId="verificationCode"
-            i18n-label="@@featureLogin2fa-codeLabel"
-            label="Verification code"
-            [required]="true"
-          >
-            <fpc-otp-input
-              controlId="verificationCode"
-              i18n-ariaLabel="@@featureLogin2fa-codeLabel"
-              ariaLabel="Verification code"
-              formControlName="code"
-              [invalid]="
-                (form.get('code')?.invalid &&
-                  form.get('code')?.touched &&
-                  ((form.get('code')?.value?.length ?? 0) >= 6 || formSubmitted)) ??
-                false
-              "
-              [disabled]="(loading$ | async) ?? false"
-            />
-            @if (
-              form.get('code')?.invalid &&
-              form.get('code')?.touched &&
-              ((form.get('code')?.value?.length ?? 0) >= 6 || formSubmitted)
-            ) {
-              <div fpcFormFieldError>
-                @if (form.get('code')?.errors?.['required']) {
-                  <ng-container i18n="@@featureLogin2fa-codeRequired">Verification code is required.</ng-container>
-                } @else if (form.get('code')?.errors?.['pattern']) {
-                  @if (isTotpMethod) {
-                    <ng-container i18n="@@featureLogin2fa-codePatternTotp">Code must be exactly 6 digits.</ng-container>
-                  } @else {
-                    <ng-container i18n="@@featureLogin2fa-codePatternEmail"
-                      >Code must be exactly 6 characters (uppercase letters and numbers).</ng-container
-                    >
-                  }
-                }
-              </div>
-            }
-          </fpc-form-field>
+          <identity-auth-second-factor-prompt
+            class="d-block mb-3"
+            idPrefix="login2fa"
+            [methods]="methods()"
+            [webauthnOptions]="webauthnOptions()"
+            [autoStart]="true"
+            [disabled]="(loading$ | async) ?? false"
+            [method]="method()"
+            (methodChange)="method.set($event)"
+            [code]="code()"
+            (codeChange)="code.set($event)"
+            (assertion)="onAssertion($event)"
+          />
 
           <div class="d-flex gap-2 justify-content-between align-items-center">
             <button
@@ -93,18 +57,20 @@
               <i class="bi bi-arrow-left me-2"></i>
               <span i18n="@@featureLogin2fa-cancel">Back to login</span>
             </button>
-            <fpc-button
-              type="submit"
-              variant="primary"
-              [disabled]="form.invalid || ((loading$ | async) ?? false)"
-              [loading]="(loading$ | async) ?? false"
-            >
-              @if ((loading$ | async) ?? false) {
-                <span i18n="@@featureLogin2fa-verifying">Verifying...</span>
-              } @else {
-                <span i18n="@@featureLogin2fa-submit">Verify</span>
-              }
-            </fpc-button>
+            @if (method() !== 'webauthn') {
+              <fpc-button
+                type="submit"
+                variant="primary"
+                [disabled]="!codeValid() || ((loading$ | async) ?? false)"
+                [loading]="(loading$ | async) ?? false"
+              >
+                @if ((loading$ | async) ?? false) {
+                  <span i18n="@@featureLogin2fa-verifying">Verifying...</span>
+                } @else {
+                  <span i18n="@@featureLogin2fa-submit">Verify</span>
+                }
+              </fpc-button>
+            }
           </div>
         </form>
       }

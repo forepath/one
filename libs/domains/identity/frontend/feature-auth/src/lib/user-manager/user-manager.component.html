@@ -99,9 +99,14 @@
     </span>
 
     <ng-template fpcTableCell="authenticator" let-row>
-      @if (row.totpEnabled) {
-        <fpc-badge iconOnly tone="primary" icon="shield-lock-fill" [label]="authenticatorLabel" />
-      }
+      <span class="d-inline-flex flex-nowrap gap-1">
+        @if (row.totpEnabled) {
+          <fpc-badge iconOnly tone="primary" icon="shield-lock-fill" [label]="authenticatorLabel" />
+        }
+        @if (row.webauthnEnabled) {
+          <fpc-badge iconOnly tone="primary" icon="fingerprint" [label]="securityKeyLabel" />
+        }
+      </span>
     </ng-template>
     <ng-template fpcTableCell="created" let-row>{{ row.createdAt | fpcDate: 'datetime' }}</ng-template>
   </fpc-data-table>
@@ -343,6 +348,23 @@
     <p i18n="@@featureUserManager-clearTotpConfirm">
       Remove the authenticator app for <strong>{{ userToClearTotp.email }}</strong
       >? They can set up a new authenticator afterwards.
+    </p>
+  }
+</fpc-confirm-dialog>
+
+<fpc-confirm-dialog
+  [(open)]="clearWebAuthnModalOpen"
+  i18n-title="@@featureUserManager-clearWebauthnModalTitle"
+  title="Remove security keys"
+  i18n-confirmLabel="@@featureUserManager-removeAuthenticator"
+  confirmLabel="Remove"
+  (confirmed)="confirmClearWebAuthn()"
+  (cancelled)="cancelClearWebAuthn()"
+>
+  @if (userToClearWebAuthn) {
+    <p i18n="@@featureUserManager-clearWebauthnConfirm">
+      Remove all security keys and passkeys of <strong>{{ userToClearWebAuthn.email }}</strong
+      >? They are signed out and can add new security keys afterwards.
     </p>
   }
 </fpc-confirm-dialog>

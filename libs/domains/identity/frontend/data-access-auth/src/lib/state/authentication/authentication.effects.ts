@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 import type { IdentityAuthEnvironment } from '@forepath/identity/frontend';
 import {
   appSession,
@@ -15,22 +15,58 @@ import {
   saveMtlsCredential,
   startSamlLogin,
   usesAppSessionJwt,
+  createWebAuthnCredential,
+  WebAuthnClientError,
 } from '@forepath/identity/frontend';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, EMPTY, filter, from, map, type Observable, of, switchMap, tap } from 'rxjs';
+import {
+  catchError,
+  EMPTY,
+  exhaustMap,
+  filter,
+  from,
+  map,
+  type Observable,
+  of,
+  race,
+  switchMap,
+  take,
+  tap,
+  timer,
+} from 'rxjs';
 
 import {
   consumePostLoginReturnUrl,
   EMAIL_NOT_CONFIRMED_CODE,
+  isAllowedConsoleReturnUrl,
+  LOGIN_2FA_INVALID_CODE,
   LOGIN_2FA_REQUIRED_CODE,
+  STEP_UP_2FA_INVALID_CODE,
+  STEP_UP_2FA_REQUIRED_CODE,
 } from '../../constants/auth-error.constants';
 import { AuthService, LOGIN_SUCCESS_REDIRECT_TARGET } from '../../services/auth.service';
-import { pendingLoginPassword } from '../../services/pending-login';
+import { pendingLoginChallenge, pendingLoginPassword } from '../../services/pending-login';
+import { readSecondFactorChallenge } from '../../services/second-factor';
 
 import {
+  addWebAuthnCredential,
+  addWebAuthnCredentialFailure,
+  addWebAuthnCredentialSuccess,
   adminClearTotp,
   adminClearTotpFailure,
   adminClearTotpSuccess,
+  adminClearWebAuthn,
+  adminClearWebAuthnFailure,
+  adminClearWebAuthnSuccess,
+  loadWebAuthnCredentials,
+  loadWebAuthnCredentialsFailure,
+  loadWebAuthnCredentialsSuccess,
+  removeWebAuthnCredential,
+  removeWebAuthnCredentialFailure,
+  removeWebAuthnCredentialSuccess,
+  renameWebAuthnCredential,
+  renameWebAuthnCredentialFailure,
+  renameWebAuthnCredentialSuccess,
   changePassword,
   changePasswordFailure,
   changePasswordSuccess,
@@ -96,7 +132,7 @@ import {
   updateUserFailure,
   updateUserSuccess,
 } from './authentication.actions';
-import { resolveUserRole, type Login2faMethod, type UserRole } from './authentication.types';
+import { resolveUserRole, type UserRole } from './authentication.types';
 
 const API_KEY_STORAGE_KEY = 'agent-controller-api-key';
 
@@ -132,22 +168,25 @@ function isEmailNotConfirmedError(error: unknown): boolean {
   return (error.error as { code?: unknown }).code === EMAIL_NOT_CONFIRMED_CODE;
 }
 
-function getLogin2faMethod(error: unknown): Login2faMethod | null {
-  if (!(error instanceof HttpErrorResponse) || !error.error || typeof error.error !== 'object') {
-    return null;
+const LOGIN_2FA_CODES = [LOGIN_2FA_REQUIRED_CODE, LOGIN_2FA_INVALID_CODE] as const;
+const STEP_UP_2FA_CODES = [STEP_UP_2FA_REQUIRED_CODE, STEP_UP_2FA_INVALID_CODE] as const;
+
+/** Message of a failed security key ceremony (browser prompt or API answer). */
+function webAuthnErrorMessage(error: unknown): string {
+  if (error instanceof WebAuthnClientError) {
+    switch (error.reason) {
+      case 'cancelled':
+        return $localize`:@@dataAccessAuth-webauthnCancelled:The security key prompt was cancelled or timed out. Please try again.`;
+      case 'already-registered':
+        return $localize`:@@dataAccessAuth-webauthnAlreadyRegistered:This security key or passkey is already registered.`;
+      case 'unsupported':
+        return $localize`:@@dataAccessAuth-webauthnUnsupported:Security keys and passkeys are not available in this browser or app.`;
+      default:
+        return $localize`:@@dataAccessAuth-webauthnFailed:The security key could not be used. Please try again.`;
+    }
   }
 
-  const body = error.error as { code?: unknown; method?: unknown };
-
-  if (body.code !== LOGIN_2FA_REQUIRED_CODE) {
-    return null;
-  }
-
-  if (body.method === 'email' || body.method === 'totp') {
-    return body.method;
-  }
-
-  return null;
+  return normalizeError(error);
 }
 
 /** Reads a selected file; certificate files are small text (PEM). */
@@ -192,7 +231,7 @@ export const login$ = createEffect(
   ) => {
     return actions$.pipe(
       ofType(login),
-      switchMap(({ apiKey, email, password, code, certificate, privateKey }) => {
+      switchMap(({ apiKey, email, password, code, method, webauthn, certificate, privateKey }) => {
         if (authEnvironment.authentication.type === 'mtls') {
           if (!certificate) {
             return of(loginFailure({ error: 'A client certificate is required for authentication' }));
@@ -244,9 +283,10 @@ export const login$ = createEffect(
         }
 
         if (authEnvironment.authentication.type === 'users' && authService && email && password) {
-          return authService.login(email, password, code).pipe(
+          return authService.login(email, password, { code, method, webauthn }).pipe(
             map((res) => {
               pendingLoginPassword.clear();
+              pendingLoginChallenge.clear();
               // Access token in memory only; the refresh token is an HttpOnly cookie (or desktop storage).
               appSession.establish(res);
 
@@ -256,18 +296,25 @@ export const login$ = createEffect(
               });
             }),
             catchError((error) => {
-              const method = getLogin2faMethod(error);
+              const challenge = readSecondFactorChallenge(error, LOGIN_2FA_CODES);
 
-              if (method) {
-                // In memory only (never web storage or the action): a reload asks for the password again.
-                pendingLoginPassword.set(password);
+              if (challenge) {
+                // The challenge carries fresh WebAuthn request options for the next attempt.
+                pendingLoginChallenge.set(challenge);
 
-                return of(
-                  loginFailure({
-                    error: normalizeError(error),
-                    login2fa: { email, method },
-                  }),
-                );
+                if (challenge.code === LOGIN_2FA_REQUIRED_CODE) {
+                  // In memory only (never web storage or the action): a reload asks for the password again.
+                  pendingLoginPassword.set(password);
+
+                  return of(
+                    loginFailure({
+                      error: normalizeError(error),
+                      login2fa: { email, method: challenge.method, methods: challenge.methods },
+                    }),
+                  );
+                }
+
+                return of(loginFailure({ error: normalizeError(error) }));
               }
 
               return of(
@@ -303,6 +350,49 @@ export const loginSuccessRedirect$ = createEffect(
 
         router.navigate(redirectTarget);
       }),
+    );
+  },
+  { functional: true, dispatch: false },
+);
+
+/**
+ * Enforced 2FA: after the first password sign-in without backup codes, open the backup codes page once (it creates and
+ * shows them for this fresh session). Runs after the regular post-login navigation and keeps its target as return URL.
+ */
+export const backupCodesSetupRedirect$ = createEffect(
+  (
+    actions$ = inject(Actions),
+    router = inject(Router),
+    authEnvironment = inject<IdentityAuthEnvironment>(IDENTITY_AUTH_ENVIRONMENT),
+    authService = inject(AuthService, { optional: true }),
+  ) => {
+    return actions$.pipe(
+      ofType(loginSuccess),
+      filter(
+        ({ authenticationType }) => authenticationType === 'users' && authEnvironment.authentication.type === 'users',
+      ),
+      // Wait for the regular post-login navigation (its target becomes the return URL), at most a few seconds.
+      switchMap(() =>
+        race(
+          router.events.pipe(
+            filter((event) => event instanceof NavigationEnd),
+            take(1),
+          ),
+          timer(3000),
+        ).pipe(
+          take(1),
+          switchMap(() => (authService ? authService.getTwoFactorStatus() : EMPTY)),
+          filter((status) => status.backupCodesSetupRequired === true),
+          tap(() => {
+            const returnUrl = router.url;
+
+            void router.navigate(['/backup-codes'], {
+              queryParams: isAllowedConsoleReturnUrl(returnUrl) ? { returnUrl } : {},
+            });
+          }),
+          catchError(() => EMPTY),
+        ),
+      ),
     );
   },
   { functional: true, dispatch: false },
@@ -940,11 +1030,122 @@ export const adminClearTotp$ = createEffect(
   { functional: true },
 );
 
+export const loadWebAuthnCredentials$ = createEffect(
+  (actions$ = inject(Actions), authService = inject(AuthService)) => {
+    return actions$.pipe(
+      ofType(loadWebAuthnCredentials),
+      switchMap(() =>
+        authService.listWebAuthnCredentials().pipe(
+          map((credentials) => loadWebAuthnCredentialsSuccess({ credentials })),
+          catchError((error) => of(loadWebAuthnCredentialsFailure({ error: normalizeError(error) }))),
+        ),
+      ),
+    );
+  },
+  { functional: true },
+);
+
+/**
+ * Adds a security key / passkey: creation options (password, plus the current second factor when the account has a
+ * strong one; `STEP_UP_2FA_REQUIRED` comes back as `challenge`), the browser prompt, then the registration.
+ */
+export const addWebAuthnCredential$ = createEffect(
+  (actions$ = inject(Actions), authService = inject(AuthService)) => {
+    return actions$.pipe(
+      ofType(addWebAuthnCredential),
+      // exhaustMap semantics: one ceremony at a time (a second click while the prompt is open is ignored).
+      exhaustMap(({ currentPassword, name, proof }) =>
+        authService.beginWebAuthnRegistration(currentPassword, proof).pipe(
+          switchMap((options) => from(createWebAuthnCredential(options))),
+          switchMap((response) => authService.completeWebAuthnRegistration(name, response)),
+          map((res) => {
+            appSession.establish(res);
+
+            return addWebAuthnCredentialSuccess({ message: res.message, credential: res.credential });
+          }),
+          catchError((error) =>
+            of(
+              addWebAuthnCredentialFailure({
+                error: webAuthnErrorMessage(error),
+                challenge: readSecondFactorChallenge(error, STEP_UP_2FA_CODES),
+              }),
+            ),
+          ),
+        ),
+      ),
+    );
+  },
+  { functional: true },
+);
+
+export const renameWebAuthnCredential$ = createEffect(
+  (actions$ = inject(Actions), authService = inject(AuthService)) => {
+    return actions$.pipe(
+      ofType(renameWebAuthnCredential),
+      switchMap(({ id, name }) =>
+        authService.renameWebAuthnCredential(id, name).pipe(
+          map((credential) => renameWebAuthnCredentialSuccess({ credential })),
+          catchError((error) => of(renameWebAuthnCredentialFailure({ error: normalizeError(error) }))),
+        ),
+      ),
+    );
+  },
+  { functional: true },
+);
+
+export const removeWebAuthnCredential$ = createEffect(
+  (actions$ = inject(Actions), authService = inject(AuthService)) => {
+    return actions$.pipe(
+      ofType(removeWebAuthnCredential),
+      exhaustMap(({ id, currentPassword, proof }) =>
+        authService.removeWebAuthnCredential(id, currentPassword, proof).pipe(
+          map((res) => {
+            appSession.establish(res);
+
+            return removeWebAuthnCredentialSuccess({ message: res.message, id });
+          }),
+          catchError((error) =>
+            of(
+              removeWebAuthnCredentialFailure({
+                error: normalizeError(error),
+                challenge: readSecondFactorChallenge(error, STEP_UP_2FA_CODES),
+              }),
+            ),
+          ),
+        ),
+      ),
+    );
+  },
+  { functional: true },
+);
+
+export const adminClearWebAuthn$ = createEffect(
+  (actions$ = inject(Actions), authService = inject(AuthService)) => {
+    return actions$.pipe(
+      ofType(adminClearWebAuthn),
+      switchMap(({ userId }) =>
+        authService.adminClearUserWebAuthn(userId).pipe(
+          map((res) => adminClearWebAuthnSuccess({ message: res.message, userId })),
+          catchError((error) => of(adminClearWebAuthnFailure({ error: normalizeError(error) }))),
+        ),
+      ),
+    );
+  },
+  { functional: true },
+);
+
 /** Reload 2FA status after successful self-service mutations (except pending email confirm). */
 export const reloadTwoFactorStatusAfterMutation$ = createEffect(
   (actions$ = inject(Actions)) => {
     return actions$.pipe(
-      ofType(enableEmail2faSuccess, disableEmail2faSuccess, confirmTotpSuccess, disableTotpSuccess),
+      ofType(
+        enableEmail2faSuccess,
+        disableEmail2faSuccess,
+        confirmTotpSuccess,
+        disableTotpSuccess,
+        addWebAuthnCredentialSuccess,
+        removeWebAuthnCredentialSuccess,
+      ),
       filter((action) => !(action.type === enableEmail2faSuccess.type && action.pending === true)),
       map(() => loadTwoFactorStatus()),
     );

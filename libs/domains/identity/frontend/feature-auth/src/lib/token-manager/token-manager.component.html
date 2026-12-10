@@ -257,30 +257,49 @@
         }
         @if (requiresSecondFactor()) {
           <div class="col-12">
-            <fpc-form-field
-              forId="createTokenCode"
-              i18n-label="@@featureTokenManager-codeLabel"
-              label="Verification code"
-              [required]="secondFactorCodeRequiredUpfront()"
-            >
-              <fpc-otp-input
-                controlId="createTokenCode"
-                name="createTokenCode"
-                i18n-ariaLabel="@@featureTokenManager-codeLabel"
-                ariaLabel="Verification code"
-                [(ngModel)]="createForm.code"
+            @if (secondFactorChallenge(); as challenge) {
+              <identity-auth-second-factor-prompt
+                idPrefix="createToken"
+                [methods]="challenge.methods"
+                [webauthnOptions]="challenge.webauthn"
+                [autoStart]="true"
                 [disabled]="(saving$ | async) === true"
+                [method]="secondFactorMethod()"
+                (methodChange)="secondFactorMethod.set($event)"
+                [code]="createForm.code"
+                (codeChange)="createForm.code = $event"
+                (assertion)="onCreateAssertion($event)"
               />
-              @if (secondFactorCodeRequiredUpfront()) {
-                <div fpcFormFieldHint i18n="@@featureTokenManager-codeHint">
-                  Your current two-factor authentication code.
-                </div>
-              } @else {
-                <div fpcFormFieldHint i18n="@@featureTokenManager-emailCodeHint">
-                  Leave empty and submit to receive a code by email, then enter it here.
-                </div>
-              }
-            </fpc-form-field>
+            } @else if (twoFactorStatus()?.method === 'webauthn') {
+              <div class="form-text fpc-form-text--wrap mt-0" i18n="@@featureTokenManager-webauthnHint">
+                After you submit, confirm with your security key or passkey.
+              </div>
+            } @else {
+              <fpc-form-field
+                forId="createTokenCode"
+                i18n-label="@@featureTokenManager-codeLabel"
+                label="Verification code"
+                [required]="secondFactorCodeRequiredUpfront()"
+              >
+                <fpc-otp-input
+                  controlId="createTokenCode"
+                  name="createTokenCode"
+                  i18n-ariaLabel="@@featureTokenManager-codeLabel"
+                  ariaLabel="Verification code"
+                  [(ngModel)]="createForm.code"
+                  [disabled]="(saving$ | async) === true"
+                />
+                @if (secondFactorCodeRequiredUpfront()) {
+                  <div fpcFormFieldHint i18n="@@featureTokenManager-codeHint">
+                    Your current two-factor authentication code.
+                  </div>
+                } @else {
+                  <div fpcFormFieldHint i18n="@@featureTokenManager-emailCodeHint">
+                    Leave empty and submit to receive a code by email, then enter it here.
+                  </div>
+                }
+              </fpc-form-field>
+            }
           </div>
         }
       </div>
@@ -402,30 +421,49 @@
       }
       @if (editWidensScopes() && requiresSecondFactor()) {
         <div class="col-12">
-          <fpc-form-field
-            forId="editTokenCode"
-            i18n-label="@@featureTokenManager-codeLabel"
-            label="Verification code"
-            [required]="secondFactorCodeRequiredUpfront()"
-          >
-            <fpc-otp-input
-              controlId="editTokenCode"
-              name="editTokenCode"
-              i18n-ariaLabel="@@featureTokenManager-codeLabel"
-              ariaLabel="Verification code"
-              [(ngModel)]="editForm.code"
+          @if (secondFactorChallenge(); as challenge) {
+            <identity-auth-second-factor-prompt
+              idPrefix="editToken"
+              [methods]="challenge.methods"
+              [webauthnOptions]="challenge.webauthn"
+              [autoStart]="true"
               [disabled]="(saving$ | async) === true"
+              [method]="secondFactorMethod()"
+              (methodChange)="secondFactorMethod.set($event)"
+              [code]="editForm.code"
+              (codeChange)="editForm.code = $event"
+              (assertion)="onEditAssertion($event)"
             />
-            @if (secondFactorCodeRequiredUpfront()) {
-              <div fpcFormFieldHint i18n="@@featureTokenManager-codeHint">
-                Your current two-factor authentication code.
-              </div>
-            } @else {
-              <div fpcFormFieldHint i18n="@@featureTokenManager-emailCodeHint">
-                Leave empty and submit to receive a code by email, then enter it here.
-              </div>
-            }
-          </fpc-form-field>
+          } @else if (twoFactorStatus()?.method === 'webauthn') {
+            <div class="form-text fpc-form-text--wrap mt-0" i18n="@@featureTokenManager-webauthnHint">
+              After you submit, confirm with your security key or passkey.
+            </div>
+          } @else {
+            <fpc-form-field
+              forId="editTokenCode"
+              i18n-label="@@featureTokenManager-codeLabel"
+              label="Verification code"
+              [required]="secondFactorCodeRequiredUpfront()"
+            >
+              <fpc-otp-input
+                controlId="editTokenCode"
+                name="editTokenCode"
+                i18n-ariaLabel="@@featureTokenManager-codeLabel"
+                ariaLabel="Verification code"
+                [(ngModel)]="editForm.code"
+                [disabled]="(saving$ | async) === true"
+              />
+              @if (secondFactorCodeRequiredUpfront()) {
+                <div fpcFormFieldHint i18n="@@featureTokenManager-codeHint">
+                  Your current two-factor authentication code.
+                </div>
+              } @else {
+                <div fpcFormFieldHint i18n="@@featureTokenManager-emailCodeHint">
+                  Leave empty and submit to receive a code by email, then enter it here.
+                </div>
+              }
+            </fpc-form-field>
+          }
         </div>
       }
     </div>

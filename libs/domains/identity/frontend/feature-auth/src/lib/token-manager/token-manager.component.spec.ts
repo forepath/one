@@ -73,6 +73,8 @@ describe('IdentityTokenManagerComponent', () => {
       scopesLoading$: new BehaviorSubject(false),
       lastCreatedPlaintext$: new BehaviorSubject(null),
       stepUpRequired$: new BehaviorSubject(false),
+      secondFactorChallenge$: new BehaviorSubject(null),
+      clearSecondFactor: jest.fn(),
       load: jest.fn(),
       loadScopes: jest.fn(),
       clearCreatedPlaintext: jest.fn(),

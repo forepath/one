@@ -1,4 +1,7 @@
+import type { WebAuthnAssertion } from '@forepath/identity/frontend';
 import { createAction, props } from '@ngrx/store';
+
+import type { SecondFactorChallenge, SecondFactorProof } from '../../services/second-factor';
 
 import type {
   AuthenticationType,
@@ -8,6 +11,7 @@ import type {
   TwoFactorStatus,
   UpdateUserDto,
   UserResponseDto,
+  WebAuthnCredential,
 } from './authentication.types';
 
 /**
@@ -25,6 +29,10 @@ export const login = createAction(
     email?: string;
     password?: string;
     code?: string;
+    /** Which offered second factor `code` / `webauthn` answers. */
+    method?: Login2faMethod;
+    /** WebAuthn assertion answering a login 2FA challenge. */
+    webauthn?: WebAuthnAssertion;
     certificate?: Blob;
     privateKey?: Blob;
   }>(),
@@ -43,7 +51,7 @@ export const loginFailure = createAction(
   props<{
     error: string;
     confirmEmail?: string;
-    login2fa?: { email: string; method: Login2faMethod };
+    login2fa?: { email: string; method: Login2faMethod; methods?: Login2faMethod[] };
   }>(),
 );
 
@@ -193,6 +201,9 @@ export const disableTotpFailure = createAction('[Authentication] Disable TOTP Fa
 
 export const clearTwoFactorMessages = createAction('[Authentication] Clear Two Factor Messages');
 
+/** Leave a started authenticator setup (the provisional secret is replaced by the next setup). */
+export const cancelTotpSetup = createAction('[Authentication] Cancel TOTP Setup');
+
 export const adminClearTotp = createAction('[Authentication] Admin Clear TOTP', props<{ userId: string }>());
 
 export const adminClearTotpSuccess = createAction(
@@ -202,6 +213,80 @@ export const adminClearTotpSuccess = createAction(
 
 export const adminClearTotpFailure = createAction(
   '[Authentication] Admin Clear TOTP Failure',
+  props<{ error: string }>(),
+);
+
+// --- Security keys / passkeys (WebAuthn) ---
+
+export const loadWebAuthnCredentials = createAction('[Authentication] Load WebAuthn Credentials');
+
+export const loadWebAuthnCredentialsSuccess = createAction(
+  '[Authentication] Load WebAuthn Credentials Success',
+  props<{ credentials: WebAuthnCredential[] }>(),
+);
+
+export const loadWebAuthnCredentialsFailure = createAction(
+  '[Authentication] Load WebAuthn Credentials Failure',
+  props<{ error: string }>(),
+);
+
+/** Password (+ current second factor when strong) -> browser prompt -> stored credential. */
+export const addWebAuthnCredential = createAction(
+  '[Authentication] Add WebAuthn Credential',
+  props<{ currentPassword: string; name: string; proof?: SecondFactorProof }>(),
+);
+
+export const addWebAuthnCredentialSuccess = createAction(
+  '[Authentication] Add WebAuthn Credential Success',
+  props<{ message: string; credential: WebAuthnCredential }>(),
+);
+
+export const addWebAuthnCredentialFailure = createAction(
+  '[Authentication] Add WebAuthn Credential Failure',
+  props<{ error: string; challenge: SecondFactorChallenge | null }>(),
+);
+
+export const renameWebAuthnCredential = createAction(
+  '[Authentication] Rename WebAuthn Credential',
+  props<{ id: string; name: string }>(),
+);
+
+export const renameWebAuthnCredentialSuccess = createAction(
+  '[Authentication] Rename WebAuthn Credential Success',
+  props<{ credential: WebAuthnCredential }>(),
+);
+
+export const renameWebAuthnCredentialFailure = createAction(
+  '[Authentication] Rename WebAuthn Credential Failure',
+  props<{ error: string }>(),
+);
+
+export const removeWebAuthnCredential = createAction(
+  '[Authentication] Remove WebAuthn Credential',
+  props<{ id: string; currentPassword: string; proof?: SecondFactorProof }>(),
+);
+
+export const removeWebAuthnCredentialSuccess = createAction(
+  '[Authentication] Remove WebAuthn Credential Success',
+  props<{ message: string; id: string }>(),
+);
+
+export const removeWebAuthnCredentialFailure = createAction(
+  '[Authentication] Remove WebAuthn Credential Failure',
+  props<{ error: string; challenge: SecondFactorChallenge | null }>(),
+);
+
+export const clearWebAuthnChallenge = createAction('[Authentication] Clear WebAuthn Challenge');
+
+export const adminClearWebAuthn = createAction('[Authentication] Admin Clear WebAuthn', props<{ userId: string }>());
+
+export const adminClearWebAuthnSuccess = createAction(
+  '[Authentication] Admin Clear WebAuthn Success',
+  props<{ message: string; userId: string }>(),
+);
+
+export const adminClearWebAuthnFailure = createAction(
+  '[Authentication] Admin Clear WebAuthn Failure',
   props<{ error: string }>(),
 );
 
