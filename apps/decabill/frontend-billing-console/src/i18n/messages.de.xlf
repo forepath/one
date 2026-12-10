@@ -27820,6 +27820,298 @@
         <source>Without backup codes, losing your second factor can lock you out of your account. You can create them at any time in the security settings.</source>
         <target state="translated">Ohne Backup-Codes können Sie sich aus Ihrem Konto aussperren, wenn Sie Ihren zweiten Faktor verlieren. Sie können sie jederzeit in den Sicherheitseinstellungen erstellen.</target>
       </trans-unit>
+      <trans-unit id="featureBillingActionCenter-categoryEmployees" datatype="html">
+        <source>Employees</source>
+        <target>Mitarbeitende</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-employeesIncompleteTitle" datatype="html">
+        <source>Incomplete employee profiles</source>
+        <target>Unvollständige Mitarbeiterprofile</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-employeesIncompleteDescription" datatype="html">
+        <source>Admins and managers without an employee profile, or with name, email or address missing.</source>
+        <target>Admins und Manager ohne Mitarbeiterprofil oder mit fehlendem Namen, E-Mail oder Adresse.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-employeesNoProfile" datatype="html">
+        <source>No employee profile yet</source>
+        <target>Noch kein Mitarbeiterprofil</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-empty" datatype="html">
+        <source>No employee profiles yet</source>
+        <target>Noch keine Mitarbeiterprofile</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-createTitle" datatype="html">
+        <source>Create employee profile</source>
+        <target>Mitarbeiterprofil erstellen</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-account" datatype="html">
+        <source>Account</source>
+        <target>Konto</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-accountHint" datatype="html">
+        <source>Admin or manager account. The employee number is assigned on create.</source>
+        <target>Admin- oder Managerkonto. Die Personalnummer wird beim Erstellen vergeben.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-create" datatype="html">
+        <source> Create </source>
+        <target>Erstellen</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-editTitle" datatype="html">
+        <source>Edit employee profile</source>
+        <target>Mitarbeiterprofil bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-employeeNumber" datatype="html">
+        <source>Employee number</source>
+        <target>Personalnummer</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-save" datatype="html">
+        <source> Save </source>
+        <target>Speichern</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-deleteTitle" datatype="html">
+        <source>Delete employee profile</source>
+        <target>Mitarbeiterprofil löschen</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-delete" datatype="html">
+        <source>Delete</source>
+        <target>Löschen</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-deleteConfirm" datatype="html">
+        <source> Delete this employee profile? Its employee number is not assigned again. </source>
+        <target>Dieses Mitarbeiterprofil löschen? Seine Personalnummer wird nicht erneut vergeben.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-cannotUndo" datatype="html">
+        <source>This action cannot be undone.</source>
+        <target>Diese Aktion kann nicht rückgängig gemacht werden.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-customDataTitle" datatype="html">
+        <source>Custom data</source>
+        <target>Benutzerdefinierte Daten</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-customDataHelp" datatype="html">
+        <source> Admin-only key/value pairs for linking this employee to external systems (HR, payroll). Values are stored encrypted. </source>
+        <target>Nur für Admins sichtbare Schlüssel/Wert-Paare zur Verknüpfung mit externen Systemen (HR, Lohnabrechnung). Werte werden verschlüsselt gespeichert.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-customDataFor" datatype="html">
+        <source>Custom data for</source>
+        <target>Benutzerdefinierte Daten für</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-customDataAdd" datatype="html">
+        <source>Add line</source>
+        <target>Zeile hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-customDataEmpty" datatype="html">
+        <source> No custom data entries yet. </source>
+        <target>Noch keine benutzerdefinierten Daten.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-customDataKeyPlaceholder" datatype="html">
+        <source>Key</source>
+        <target>Schlüssel</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-customDataValuePlaceholder" datatype="html">
+        <source>Value</source>
+        <target>Wert</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-customDataSave" datatype="html">
+        <source> Save </source>
+        <target>Speichern</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-firstName" datatype="html">
+        <source>First name</source>
+        <target>Vorname</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-lastName" datatype="html">
+        <source>Last name</source>
+        <target>Nachname</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-email" datatype="html">
+        <source>Email</source>
+        <target>E-Mail</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-addressLine1" datatype="html">
+        <source>Address line 1</source>
+        <target>Adresszeile 1</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-addressLine2" datatype="html">
+        <source>Address line 2</source>
+        <target>Adresszeile 2</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-postalCode" datatype="html">
+        <source>Postal code</source>
+        <target>Postleitzahl</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-city" datatype="html">
+        <source>City</source>
+        <target>Ort</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-state" datatype="html">
+        <source>State / region</source>
+        <target>Bundesland / Region</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-country" datatype="html">
+        <source>Country</source>
+        <target>Land</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-phone" datatype="html">
+        <source>Phone</source>
+        <target>Telefon</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-title" datatype="html">
+        <source>Employees</source>
+        <target>Mitarbeitende</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-add" datatype="html">
+        <source>Add</source>
+        <target>Hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-searchPlaceholder" datatype="html">
+        <source>Search employees</source>
+        <target>Mitarbeitende suchen</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-colStatus" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-colEmployee" datatype="html">
+        <source>Employee</source>
+        <target>Mitarbeiter/in</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-colEmployeeNumber" datatype="html">
+        <source>Employee no.</source>
+        <target>Personalnr.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-colAccount" datatype="html">
+        <source>Account</source>
+        <target>Konto</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-colRole" datatype="html">
+        <source>Role</source>
+        <target>Rolle</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-colEmail" datatype="html">
+        <source>Email</source>
+        <target>E-Mail</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-former" datatype="html">
+        <source>Former</source>
+        <target>Ehemalig</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-formerTitle" datatype="html">
+        <source>The account is no longer an admin or manager, or was deleted</source>
+        <target>Das Konto ist kein Admin oder Manager mehr oder wurde gelöscht</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-bulkDeleteTitle" datatype="html">
+        <source>Delete employee profiles?</source>
+        <target>Mitarbeiterprofile löschen?</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-bulkDeleteMessage" datatype="html">
+        <source><x id="count" equiv-text="this.selectedProfiles().length"/> selected employee profiles will be deleted. This action cannot be undone.</source>
+        <target><x id="count" equiv-text="this.selectedProfiles().length"/> ausgewählte Mitarbeiterprofile werden gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-roleAdmin" datatype="html">
+        <source>Admin</source>
+        <target>Admin</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-roleManager" datatype="html">
+        <source>Manager</source>
+        <target>Manager</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-roleUser" datatype="html">
+        <source>User</source>
+        <target>Benutzer</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-roleDeleted" datatype="html">
+        <source>Deleted account</source>
+        <target>Gelöschtes Konto</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-adminEmployeeProfilesPage" datatype="html">
+        <source>Employees</source>
+        <target>Mitarbeitende</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-copyEmployeeNumber" datatype="html">
+        <source>Copy employee number</source>
+        <target>Personalnummer kopieren</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-employeeNumberCopied" datatype="html">
+        <source>Employee number copied</source>
+        <target>Personalnummer kopiert</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-employeeNumberAria" datatype="html">
+        <source>Employee number <x id="employeeNumber" equiv-text="customerNumber"/></source>
+        <target>Personalnummer <x id="employeeNumber" equiv-text="customerNumber"/></target>
+      </trans-unit>
+      <trans-unit id="featureContainer-adminEmployeeProfilesTitle" datatype="html">
+        <source>Employee profiles</source>
+        <target>Mitarbeiterprofile</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-adminEmployeeProfiles" datatype="html">
+        <source>Employees</source>
+        <target>Mitarbeitende</target>
+      </trans-unit>
+      <trans-unit id="identityPatScope-employee_profile-label" datatype="html">
+        <source>Employee profiles</source>
+        <target>Mitarbeiterprofile</target>
+      </trans-unit>
+      <trans-unit id="identityPatScope-employee_profile-description" datatype="html">
+        <source>Own employee number and, for admins, the employee profiles of admins and managers</source>
+        <target>Eigene Personalnummer und, für Admins, die Mitarbeiterprofile von Admins und Managern</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-created-label" datatype="html">
+        <source>Employee profile created</source>
+        <target>Mitarbeiterprofil erstellt</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-created-description" datatype="html">
+        <source>Sent when an employee profile is created for an admin or manager account.</source>
+        <target>Wird gesendet, wenn für ein Admin- oder Managerkonto ein Mitarbeiterprofil erstellt wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-custom_data_added-label" datatype="html">
+        <source>Employee custom data added</source>
+        <target>Benutzerdefinierte Mitarbeiterdaten hinzugefügt</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-custom_data_added-description" datatype="html">
+        <source>Sent when a custom data entry is added to an employee profile.</source>
+        <target>Wird gesendet, wenn einem Mitarbeiterprofil ein benutzerdefinierter Dateneintrag hinzugefügt wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-custom_data_deleted-label" datatype="html">
+        <source>Employee custom data deleted</source>
+        <target>Benutzerdefinierte Mitarbeiterdaten gelöscht</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-custom_data_deleted-description" datatype="html">
+        <source>Sent when a custom data entry is deleted from an employee profile.</source>
+        <target>Wird gesendet, wenn ein benutzerdefinierter Dateneintrag aus einem Mitarbeiterprofil gelöscht wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-custom_data_updated-label" datatype="html">
+        <source>Employee custom data updated</source>
+        <target>Benutzerdefinierte Mitarbeiterdaten aktualisiert</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-custom_data_updated-description" datatype="html">
+        <source>Sent when a custom data entry of an employee profile is changed.</source>
+        <target>Wird gesendet, wenn ein benutzerdefinierter Dateneintrag eines Mitarbeiterprofils geändert wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-deleted-label" datatype="html">
+        <source>Employee profile deleted</source>
+        <target>Mitarbeiterprofil gelöscht</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-deleted-description" datatype="html">
+        <source>Sent when an employee profile is deleted.</source>
+        <target>Wird gesendet, wenn ein Mitarbeiterprofil gelöscht wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-updated-label" datatype="html">
+        <source>Employee profile updated</source>
+        <target>Mitarbeiterprofil aktualisiert</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-updated-description" datatype="html">
+        <source>Sent when the details of an employee profile are changed.</source>
+        <target>Wird gesendet, wenn die Angaben eines Mitarbeiterprofils geändert werden.</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-navGroupHrTitle" datatype="html">
+        <source>HR: employees</source>
+        <target>Personal: Mitarbeitende</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-navGroupHr" datatype="html">
+        <source>HR</source>
+        <target>Personal</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

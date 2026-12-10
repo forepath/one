@@ -161,6 +161,56 @@ describe('Decabill action center sources', () => {
     );
   });
 
+  it('lists staff accounts without a complete employee profile, for admins only', async () => {
+    const { runner, captured } = recordingRunner((sql) =>
+      sql.includes('billing_employee_profiles')
+        ? [
+            {
+              user_id: 'u-mgr',
+              id: null,
+              number: null,
+              name: null,
+              email: 'mgr@example.com',
+              at: new Date('2026-11-20T00:00:00Z'),
+              total: '2',
+            },
+            {
+              user_id: 'u-adm',
+              id: 'ep-1',
+              number: 'EMP-000001',
+              name: 'Ada Admin',
+              email: 'ada@example.com',
+              at: new Date('2026-11-19T00:00:00Z'),
+              total: '2',
+            },
+          ]
+        : [],
+    );
+    const groups = await new BillingPartnersActionSource(runner as never).collect(context);
+    const statement = captured.find((entry) => entry.sql.includes('billing_employee_profiles'));
+
+    expect(statement?.sql).toContain("u.role IN ('admin', 'manager')");
+    expect(statement?.params).toEqual(['tenant-a', 200]);
+    expect(groups).toEqual([
+      expect.objectContaining({
+        type: DECABILL_ACTION_TYPES.employeesIncomplete,
+        category: 'employees',
+        audience: 'admin',
+        total: 2,
+        items: [
+          expect.objectContaining({
+            id: 'user:u-mgr',
+            params: { number: null, name: 'mgr@example.com', email: 'mgr@example.com', missing: true },
+          }),
+          expect.objectContaining({
+            id: 'ep-1',
+            params: { number: 'EMP-000001', name: 'Ada Admin', email: 'ada@example.com', missing: false },
+          }),
+        ],
+      }),
+    ]);
+  });
+
   it('maps document rows to items', async () => {
     const { runner } = recordingRunner((sql) =>
       sql.includes('d.sent_at IS NULL') && sql.includes('billing_invoices')
@@ -370,6 +420,7 @@ describe('AdminActionCenterController (Decabill)', () => {
     expect(viewer.groupFilter?.('decabill.accounting.bank_unmatched', 'accounting')).toBe(false);
     expect(viewer.groupFilter?.('decabill.datev.export_failed', 'accounting')).toBe(false);
     expect(viewer.groupFilter?.('platform.webhooks.failing', 'platform')).toBe(false);
+    expect(viewer.groupFilter?.('decabill.employees.incomplete', 'employees')).toBe(false);
   });
 
   it('gives console sessions every group (no filter)', () => {

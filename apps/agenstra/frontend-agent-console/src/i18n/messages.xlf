@@ -12612,6 +12612,48 @@
           <context context-type="linenumber">57</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="identityPatScope-employee_profile-label" datatype="html">
+        <source>Employee profiles</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-employee_profile-description" datatype="html">
+        <source>Own employee number and, for admins, the employee profiles of admins and managers</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-created-label" datatype="html">
+        <source>Employee profile created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-created-description" datatype="html">
+        <source>Sent when an employee profile is created for an admin or manager account.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-custom_data_added-label" datatype="html">
+        <source>Employee custom data added</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-custom_data_added-description" datatype="html">
+        <source>Sent when a custom data entry is added to an employee profile.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-custom_data_deleted-label" datatype="html">
+        <source>Employee custom data deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-custom_data_deleted-description" datatype="html">
+        <source>Sent when a custom data entry is deleted from an employee profile.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-custom_data_updated-label" datatype="html">
+        <source>Employee custom data updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-custom_data_updated-description" datatype="html">
+        <source>Sent when a custom data entry of an employee profile is changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-deleted-label" datatype="html">
+        <source>Employee profile deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-deleted-description" datatype="html">
+        <source>Sent when an employee profile is deleted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-updated-label" datatype="html">
+        <source>Employee profile updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-updated-description" datatype="html">
+        <source>Sent when the details of an employee profile are changed.</source>
+        </trans-unit>
     </body>
   </file>
 </xliff>

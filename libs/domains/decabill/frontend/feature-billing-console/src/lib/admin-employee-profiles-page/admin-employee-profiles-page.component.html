@@ -1,0 +1,399 @@
+<div class="admin-profiles-container border-top d-flex flex-column flex-grow-1 min-h-0">
+  <fpc-page-header [title]="pageTitle" />
+
+  @if (bulkResult(); as result) {
+    <fpc-alert
+      [flush]="true"
+      [variant]="result.tone"
+      [message]="result.message"
+      [dismissible]="true"
+      (closed)="bulkResult.set(null)"
+      data-testid="admin-employee-profiles-bulk-result"
+    />
+  }
+
+  <!-- One data list: State (complete), Employee, facts; context menu Custom data / Edit / Delete / Copy ID; bulk Delete. -->
+  <fpc-data-table
+    class="flex-grow-1 min-h-0"
+    [ariaLabel]="pageTitle"
+    [columns]="columns"
+    [rows]="profiles()"
+    paging="server"
+    [total]="total()"
+    [(page)]="paging.page"
+    [(pageSize)]="paging.pageSize"
+    persistKey="decabill-admin-employee-profiles"
+    [(query)]="paging.search"
+    [searchPlaceholder]="searchPlaceholder"
+    [loading]="(loading$ | async) === true"
+    refreshable
+    (refresh)="paging.reload()"
+    [error]="(error$ | async) ?? null"
+    selectable
+    [(selected)]="selected"
+    [rowMenu]="rowMenu"
+    (rowAction)="onRowAction($event.row, $event.item.id)"
+    (rowActivate)="openEditModal($event)"
+    emptyIcon="person-vcard"
+    data-testid="admin-employee-profiles-list"
+  >
+    <fpc-button
+      fpcDataTableToolbar
+      variant="primary"
+      iconOnly
+      [disabled]="(creating$ | async) === true"
+      [ariaLabel]="addProfileAriaLabel"
+      [title]="addProfileAriaLabel"
+      (clicked)="openCreateModal()"
+      data-testid="admin-employee-profiles-add"
+    >
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    </fpc-button>
+    <fpc-button
+      fpcDataTableBatch
+      variant="danger"
+      [disabled]="selectedProfiles().length === 0"
+      (clicked)="confirmBulkDelete.set(true)"
+      data-testid="admin-employee-profiles-bulk-delete"
+      iconOnly
+      [ariaLabel]="deleteLabel"
+      [title]="deleteLabel"
+    >
+      <i class="bi bi-trash" aria-hidden="true"></i>
+    </fpc-button>
+
+    <span fpcDataTableEmpty>
+      <fpc-empty-state
+        icon="person-vcard"
+        size="sm"
+        message="No employee profiles yet"
+        i18n-message="@@featureAdminEmployeeProfiles-empty"
+      />
+    </span>
+    <ng-template fpcTableCell="role" let-row>
+      <span class="employee-badges" data-testid="admin-employee-profiles-role">
+        <fpc-badge [tone]="row.isFormer ? 'neutral' : 'primary'">{{ roleLabel(row) }}</fpc-badge>
+        @if (row.isFormer) {
+          <fpc-badge tone="warning" [title]="formerTitle" data-testid="admin-employee-profiles-former">{{
+            formerLabel
+          }}</fpc-badge>
+        }
+      </span>
+    </ng-template>
+    <ng-template fpcTableCell="updated" let-row>{{ formatDate(row.updatedAt) }}</ng-template>
+  </fpc-data-table>
+</div>
+
+<fpc-confirm-dialog
+  [(open)]="confirmBulkDelete"
+  [title]="bulkDeleteTitle"
+  [message]="bulkDeleteMessage()"
+  [confirmLabel]="deleteLabel"
+  [danger]="true"
+  (confirmed)="deleteSelected()"
+/>
+
+<fpc-modal
+  [(open)]="createModalOpen"
+  size="lg"
+  i18n-title="@@featureAdminEmployeeProfiles-createTitle"
+  title="Create employee profile"
+>
+  <fpc-form-field
+    forId="createEmployeeUser"
+    i18n-label="@@featureAdminEmployeeProfiles-account"
+    label="Account"
+    i18n-hint="@@featureAdminEmployeeProfiles-accountHint"
+    hint="Admin or manager account. The employee number is assigned on create."
+  >
+    <framework-billing-admin-user-select
+      inputId="createEmployeeUser"
+      [roles]="staffRoles"
+      [(selectedUserId)]="createForm.userId"
+      [required]="true"
+    />
+  </fpc-form-field>
+  <ng-container *ngTemplateOutlet="profileFields; context: { form: createForm, prefix: 'create' }"></ng-container>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      (clicked)="submitCreate()"
+      [disabled]="(creating$ | async) === true || !createForm.userId"
+      data-testid="admin-employee-profiles-create-submit"
+      i18n="@@featureAdminEmployeeProfiles-create"
+    >
+      Create
+    </fpc-button>
+  </div>
+</fpc-modal>
+
+<fpc-modal
+  [(open)]="editModalOpen"
+  size="lg"
+  i18n-title="@@featureAdminEmployeeProfiles-editTitle"
+  title="Edit employee profile"
+>
+  <fpc-form-field
+    forId="editEmployeeNumber"
+    i18n-label="@@featureAdminEmployeeProfiles-employeeNumber"
+    label="Employee number"
+  >
+    <fpc-form-control controlId="editEmployeeNumber" [value]="editForm.employeeNumber || ''" readOnly disabled />
+  </fpc-form-field>
+  <ng-container *ngTemplateOutlet="profileFields; context: { form: editForm, prefix: 'edit' }"></ng-container>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      (clicked)="submitEdit()"
+      [disabled]="(updating$ | async) === true"
+      data-testid="admin-employee-profiles-edit-submit"
+      i18n="@@featureAdminEmployeeProfiles-save"
+    >
+      Save
+    </fpc-button>
+  </div>
+</fpc-modal>
+
+<fpc-confirm-dialog
+  [(open)]="deleteModalOpen"
+  i18n-title="@@featureAdminEmployeeProfiles-deleteTitle"
+  title="Delete employee profile"
+  i18n-confirmLabel="@@featureAdminEmployeeProfiles-delete"
+  confirmLabel="Delete"
+  [danger]="true"
+  [busy]="(deleting$ | async) === true"
+  (confirmed)="confirmDelete()"
+>
+  <p i18n="@@featureAdminEmployeeProfiles-deleteConfirm">
+    Delete this employee profile? Its employee number is not assigned again.
+  </p>
+  <p class="text-danger mb-0">
+    <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+    <span i18n="@@featureAdminEmployeeProfiles-cannotUndo">This action cannot be undone.</span>
+  </p>
+</fpc-confirm-dialog>
+
+<fpc-modal
+  [(open)]="customDataModalOpen"
+  size="lg"
+  i18n-title="@@featureAdminEmployeeProfiles-customDataTitle"
+  title="Custom data"
+>
+  <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureAdminEmployeeProfiles-customDataHelp">
+    Admin-only key/value pairs for linking this employee to external systems (HR, payroll). Values are stored encrypted.
+  </p>
+  @if (customDataProfile) {
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+      <div>
+        <div class="text-body-secondary small" i18n="@@featureAdminEmployeeProfiles-customDataFor">Custom data for</div>
+        <div class="fw-semibold">{{ profilePrimaryTitle(customDataProfile) }}</div>
+      </div>
+      <fpc-button
+        variant="primary"
+        iconOnly
+        (clicked)="addCustomDataRow()"
+        [disabled]="customDataLoading() || customDataSaving()"
+        title="Add line"
+        i18n-title="@@featureAdminEmployeeProfiles-customDataAdd"
+        ariaLabel="Add line"
+        i18n-ariaLabel="@@featureAdminEmployeeProfiles-customDataAdd"
+      >
+        <i class="bi bi-plus" aria-hidden="true"></i>
+      </fpc-button>
+    </div>
+  }
+  @if (customDataLoading()) {
+    <div class="d-flex justify-content-center align-items-center py-4">
+      <fpc-spinner variant="primary" />
+    </div>
+  } @else {
+    @if (customDataRows.length === 0) {
+      <p class="text-body-secondary mb-3" i18n="@@featureAdminEmployeeProfiles-customDataEmpty">
+        No custom data entries yet.
+      </p>
+    }
+    @for (row of customDataRows; track $index; let i = $index) {
+      <div class="row g-2 align-items-center mb-2">
+        <div class="col-md-4">
+          <fpc-form-control
+            [controlId]="'employeeCustomDataKey' + i"
+            [(ngModel)]="row.key"
+            [name]="'employeeCustomDataKey' + i"
+            [readOnly]="row.existingKey"
+            placeholder="Key"
+            i18n-placeholder="@@featureAdminEmployeeProfiles-customDataKeyPlaceholder"
+            [ariaLabel]="customDataKeyLabel + ' ' + (i + 1)"
+          />
+        </div>
+        <div class="col">
+          <fpc-form-control
+            [controlId]="'employeeCustomDataValue' + i"
+            [(ngModel)]="row.value"
+            [name]="'employeeCustomDataValue' + i"
+            placeholder="Value"
+            i18n-placeholder="@@featureAdminEmployeeProfiles-customDataValuePlaceholder"
+            [ariaLabel]="customDataValueLabel + ' ' + (row.key || i + 1)"
+          />
+        </div>
+        <div class="col-auto">
+          <fpc-button variant="danger" iconOnly (clicked)="removeCustomDataRow(i)">
+            <i class="bi bi-trash" aria-hidden="true"></i>
+          </fpc-button>
+        </div>
+      </div>
+    }
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      (clicked)="submitCustomData()"
+      [disabled]="customDataLoading() || customDataSaving()"
+      i18n="@@featureAdminEmployeeProfiles-customDataSave"
+    >
+      Save
+    </fpc-button>
+  </div>
+</fpc-modal>
+
+<ng-template #profileFields let-form="form" let-prefix="prefix">
+  <div class="d-flex flex-column gap-3">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <fpc-form-field
+          [forId]="prefix + 'EmployeeFirstName'"
+          i18n-label="@@featureAdminEmployeeProfiles-firstName"
+          label="First name"
+        >
+          <fpc-form-control
+            [controlId]="prefix + 'EmployeeFirstName'"
+            [(ngModel)]="form.firstName"
+            [name]="prefix + 'EmployeeFirstName'"
+            maxLength="255"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field
+          [forId]="prefix + 'EmployeeLastName'"
+          i18n-label="@@featureAdminEmployeeProfiles-lastName"
+          label="Last name"
+        >
+          <fpc-form-control
+            [controlId]="prefix + 'EmployeeLastName'"
+            [(ngModel)]="form.lastName"
+            [name]="prefix + 'EmployeeLastName'"
+            maxLength="255"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+    <fpc-form-field [forId]="prefix + 'EmployeeEmail'" i18n-label="@@featureAdminEmployeeProfiles-email" label="Email">
+      <fpc-form-control
+        inputType="email"
+        [controlId]="prefix + 'EmployeeEmail'"
+        [(ngModel)]="form.email"
+        [name]="prefix + 'EmployeeEmail'"
+        maxLength="255"
+      />
+    </fpc-form-field>
+    <fpc-form-field
+      [forId]="prefix + 'EmployeeAddress1'"
+      i18n-label="@@featureAdminEmployeeProfiles-addressLine1"
+      label="Address line 1"
+    >
+      <fpc-form-control
+        [controlId]="prefix + 'EmployeeAddress1'"
+        [(ngModel)]="form.addressLine1"
+        [name]="prefix + 'EmployeeAddress1'"
+        maxLength="255"
+      />
+    </fpc-form-field>
+    <fpc-form-field
+      [forId]="prefix + 'EmployeeAddress2'"
+      i18n-label="@@featureAdminEmployeeProfiles-addressLine2"
+      label="Address line 2"
+    >
+      <fpc-form-control
+        [controlId]="prefix + 'EmployeeAddress2'"
+        [(ngModel)]="form.addressLine2"
+        [name]="prefix + 'EmployeeAddress2'"
+        maxLength="255"
+      />
+    </fpc-form-field>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <fpc-form-field
+          [forId]="prefix + 'EmployeePostalCode'"
+          i18n-label="@@featureAdminEmployeeProfiles-postalCode"
+          label="Postal code"
+        >
+          <fpc-form-control
+            [controlId]="prefix + 'EmployeePostalCode'"
+            [(ngModel)]="form.postalCode"
+            [name]="prefix + 'EmployeePostalCode'"
+            maxLength="30"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field [forId]="prefix + 'EmployeeCity'" i18n-label="@@featureAdminEmployeeProfiles-city" label="City">
+          <fpc-form-control
+            [controlId]="prefix + 'EmployeeCity'"
+            [(ngModel)]="form.city"
+            [name]="prefix + 'EmployeeCity'"
+            maxLength="255"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field
+          [forId]="prefix + 'EmployeeState'"
+          i18n-label="@@featureAdminEmployeeProfiles-state"
+          label="State / region"
+        >
+          <fpc-form-control
+            [controlId]="prefix + 'EmployeeState'"
+            [(ngModel)]="form.state"
+            [name]="prefix + 'EmployeeState'"
+            maxLength="255"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <fpc-form-field
+          [forId]="prefix + 'EmployeeCountry'"
+          i18n-label="@@featureAdminEmployeeProfiles-country"
+          label="Country"
+        >
+          <fpc-form-control
+            controlType="select"
+            [controlId]="prefix + 'EmployeeCountry'"
+            [(ngModel)]="form.country"
+            [name]="prefix + 'EmployeeCountry'"
+          >
+            <option value="" i18n="@@featureBilling-selectCountry">Select country</option>
+            @for (country of countryOptions; track country.code) {
+              <option [value]="country.code">{{ country.name }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field
+          [forId]="prefix + 'EmployeePhone'"
+          i18n-label="@@featureAdminEmployeeProfiles-phone"
+          label="Phone"
+        >
+          <fpc-form-control
+            [controlId]="prefix + 'EmployeePhone'"
+            [(ngModel)]="form.phone"
+            [name]="prefix + 'EmployeePhone'"
+            maxLength="50"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+  </div>
+</ng-template>

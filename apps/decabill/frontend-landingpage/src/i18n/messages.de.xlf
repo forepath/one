@@ -1119,8 +1119,8 @@
         <target state="translated"> Lieferantenrechnungen in denselben Büchern </target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-backOfficeTile5Desc" datatype="html">
-        <source> Capture inbound invoices, read their EN 16931 data, and track payables next to receivables </source>
-        <target state="translated"> Erfassen Sie Eingangsrechnungen, lesen Sie ihre EN-16931-Daten aus und behalten Sie Verbindlichkeiten neben Forderungen im Blick </target>
+        <source> Capture inbound invoices, read their EN 16931 data, and track payables next to receivables, with numbered profiles for suppliers and your own staff </source>
+        <target state="translated"> Erfassen Sie Eingangsrechnungen, lesen Sie ihre EN-16931-Daten aus und behalten Sie Verbindlichkeiten neben Forderungen im Blick, mit nummerierten Profilen für Lieferanten und Ihre eigenen Mitarbeitenden </target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-backOfficeTile6Title" datatype="html">
         <source>Documents in your brand</source>

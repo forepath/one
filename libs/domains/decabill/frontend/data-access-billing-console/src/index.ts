@@ -4,6 +4,7 @@ export * from './lib/interceptors/tenant.interceptor';
 // Types
 export * from './lib/types/billing.types';
 export * from './lib/types/suppliers.types';
+export * from './lib/types/employees.types';
 export * from './lib/types/promotions.types';
 export * from './lib/types/shipping.types';
 export * from './lib/types/projects.types';
@@ -48,6 +49,7 @@ export * from './lib/services/invoices.service';
 export * from './lib/services/admin-billing.service';
 export * from './lib/services/admin-customer-profiles.service';
 export * from './lib/services/admin-supplier-profiles.service';
+export * from './lib/services/admin-employee-profiles.service';
 export * from './lib/services/admin-supplier-invoices.service';
 export * from './lib/services/promotions.service';
 export * from './lib/services/admin-promotions.service';
@@ -197,6 +199,16 @@ export * from './lib/state/admin-supplier-profiles/admin-supplier-profiles.effec
 export * from './lib/state/admin-supplier-profiles/admin-supplier-profiles.facade';
 export * from './lib/state/admin-supplier-profiles/admin-supplier-profiles.reducer';
 export * from './lib/state/admin-supplier-profiles/admin-supplier-profiles.selectors';
+export * from './lib/state/admin-employee-profiles/admin-employee-profiles.actions';
+export * from './lib/state/admin-employee-profiles/admin-employee-profiles.effects';
+export * from './lib/state/admin-employee-profiles/admin-employee-profiles.facade';
+export * from './lib/state/admin-employee-profiles/admin-employee-profiles.reducer';
+export * from './lib/state/admin-employee-profiles/admin-employee-profiles.selectors';
+export * from './lib/state/employee-profile/employee-profile.actions';
+export * from './lib/state/employee-profile/employee-profile.effects';
+export * from './lib/state/employee-profile/employee-profile.facade';
+export * from './lib/state/employee-profile/employee-profile.reducer';
+export * from './lib/state/employee-profile/employee-profile.selectors';
 
 // Admin Supplier Invoice Manager State
 export * from './lib/state/admin-supplier-invoice-manager/admin-supplier-invoice-manager.actions';

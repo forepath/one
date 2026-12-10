@@ -858,7 +858,7 @@
         <source> Supplier bills, same books </source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-backOfficeTile5Desc" datatype="html">
-        <source> Capture inbound invoices, read their EN 16931 data, and track payables next to receivables </source>
+        <source> Capture inbound invoices, read their EN 16931 data, and track payables next to receivables, with numbered profiles for suppliers and your own staff </source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-backOfficeTile6Title" datatype="html">
         <source>Documents in your brand</source>

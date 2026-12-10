@@ -57,6 +57,16 @@ const SEARCH_FIELD_COLUMNS: Partial<
     userId: (a) => `CAST(${a}.user_id AS text)`,
     id: (a) => `CAST(${a}.id AS text)`,
   },
+  'employee-profiles': {
+    employeeNumber: (a) => `${a}.employee_number`,
+    firstName: (a) => `${a}.first_name`,
+    lastName: (a) => `${a}.last_name`,
+    email: (a) => `${a}.email`,
+    city: (a) => `${a}.city`,
+    country: (a) => `${a}.country`,
+    userId: (a) => `CAST(${a}.user_id AS text)`,
+    id: (a) => `CAST(${a}.id AS text)`,
+  },
   'service-plans': {
     name: (a) => `${a}.name`,
     description: (a) => `${a}.description`,

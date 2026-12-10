@@ -40,6 +40,7 @@ Credit notes and void documents derive their document numbers from the invoice n
 - Subscription counters: `billing_subscription_number_sequences` keyed by `scope_key`; subscriptions store `number_scope` with a unique `(number_scope, number)`
 - Customer counters: `billing_customer_number_sequences` keyed by `scope_key`; profiles store `number_scope` with a unique `(number_scope, customer_number)`
 - Supplier counters: `billing_supplier_number_sequences` keyed by `scope_key`; profiles store `number_scope` with a unique `(number_scope, supplier_number)`
+- Employee counters: `billing_employee_number_sequences` keyed by `scope_key` (`EMP-######`, independent of customer numbers); profiles store `number_scope` with a unique `(number_scope, employee_number)`
 - Supplier invoice counters: `billing_supplier_invoice_number_sequences` keyed by `(scope, year)`; invoices store `number_scope` with issued `invoice_number`
 - Inventory counters: `billing_inventory_number_sequences` keyed by `(scope_key, kind, year)` (`ART` uses year 0); articles and movements store `number_scope` with unique numbers
 - Dunning and collection counters: `billing_dunning_number_sequences` keyed by `(scope_key, kind, year)` (`DUN`, `COL`); notices and collection cases store `number_scope` with a unique `(number_scope, number)`
@@ -67,5 +68,6 @@ If the configured range is exhausted, allocation fails and emits webhook `datev.
 - [Environment configuration](../deployment/environment-configuration.md)
 - [Customer profiles](./customer-profiles.md)
 - [Supplier profiles](./supplier-profiles.md)
+- [Employee profiles](./employee-profiles.md)
 - [Supplier invoices](./supplier-invoices.md)
 - [Webhooks](./webhooks.md)

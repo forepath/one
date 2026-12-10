@@ -22,6 +22,7 @@ Decabill provides a complete set of capabilities for subscription billing, invoi
 - **[Dunning and collection](./dunning.md)** Numbered dunning notices with statutory default interest, collection agency handover, order block and service suspension
 - **[Action Center](./action-center.md)** Live to-do sidebar for admins and managers: unsent documents, overdue items, incomplete profiles, bookings and setup suggestions, with silencing
 - **Customer Profiles** Self-service and admin billing metadata required for ordering
+- **[Employee Profiles](./employee-profiles.md)** Admin-only staff records of admins and managers with `EMP-` numbers, shown in the top bar in admin mode
 - **VAT and tax treatment** EU place-of-supply modes, VIES VAT ID validation, OSS threshold, reverse charge
 - **Customer Trust Score** Admin-only traffic-light trust ranking on billing profiles
 - **Dashboard and Server Control** Overview of subscriptions with start, stop, and restart actions

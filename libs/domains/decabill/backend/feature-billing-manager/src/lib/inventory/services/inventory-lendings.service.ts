@@ -5,7 +5,9 @@ import { DataSource, type EntityManager } from 'typeorm';
 import { toInventoryLendingWebhookPayload } from '../../notifications/billing-notification.payloads';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
+import { EmployeeProfilesRepository } from '../../repositories/employee-profiles.repository';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
+import { employeeProfileDisplayName } from '../../services/employee-profiles.service';
 import { InventoryLendingStatus, InventoryMovementType } from '../constants/inventory.constants';
 import type {
   CreateInventoryLendingDto,
@@ -54,6 +56,7 @@ export class InventoryLendingsService {
     private readonly movementsService: InventoryMovementsService,
     private readonly usersRepository: UsersRepository,
     private readonly customerProfilesRepository: CustomerProfilesRepository,
+    private readonly employeeProfilesRepository: EmployeeProfilesRepository,
     private readonly realtime: InventoryRealtimeNotifier,
     private readonly auditLog: BillingAuditLogService,
     private readonly notifications: BillingNotificationPublisher,
@@ -322,6 +325,21 @@ export class InventoryLendingsService {
 
     if (!user) {
       throw new NotFoundException(`User with ID ${dto.borrowerUserId} not found`);
+    }
+
+    // Staff (admin / manager accounts) borrow under their employee profile: its name and number (`EMP-…`).
+    if (isAdministrativeRole(user.role)) {
+      const employee = await this.employeeProfilesRepository.findByUserId(user.id);
+
+      if (employee) {
+        return {
+          userId: user.id,
+          name: employeeProfileDisplayName(employee) ?? user.email,
+          email: user.email ?? null,
+          customerNumber: employee.employeeNumber,
+          kind: 'staff',
+        };
+      }
     }
 
     const profile = await this.customerProfilesRepository.findByUserId(user.id);

@@ -44,6 +44,7 @@ The bulb and the sidebar are shown to admins and managers in both console modes 
 | Payables        | `decabill.payables.due`                       | Open supplier invoices due within 3 days or overdue                                                               | all    |
 | Payables        | `decabill.payables.missing_document`          | Issued supplier invoices without an uploaded original receipt                                                     | all    |
 | Payables        | `decabill.suppliers.incomplete`               | Supplier profiles without a name or postal address                                                                | all    |
+| Employees       | `decabill.employees.incomplete`               | Admin and manager accounts without an employee profile, or with name, email or postal address missing             | admins |
 | Customers       | `decabill.customers.incomplete`               | Incomplete billing profiles of customers with business (live subscription or open document)                       | all    |
 | Customers       | `decabill.customers.vat_invalid`              | Customer or supplier VAT IDs that failed validation                                                               | all    |
 | Subscriptions   | `decabill.subscriptions.provisioning_failed`  | Failed server provisioning of a live subscription                                                                 | all    |

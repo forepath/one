@@ -16,6 +16,7 @@ import {
   BillingCapabilitiesFacade,
   CartFacade,
   CustomerProfileFacade,
+  EmployeeProfileFacade,
   OffersFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT, LocaleService } from '@forepath/decabill/frontend/util-configuration';
@@ -91,6 +92,7 @@ export class BillingConsoleContainerComponent implements OnInit {
   private readonly authenticationFacade = inject(AuthenticationFacade);
   private readonly billingCapabilitiesFacade = inject(BillingCapabilitiesFacade);
   private readonly customerProfileFacade = inject(CustomerProfileFacade);
+  private readonly employeeProfileFacade = inject(EmployeeProfileFacade);
   private readonly offersFacade = inject(OffersFacade);
   private readonly adminUpdatesFacade = inject(AdminUpdatesFacade);
   private readonly actionCenterFacade = inject(ActionCenterFacade);
@@ -205,7 +207,7 @@ export class BillingConsoleContainerComponent implements OnInit {
   /**
    * Logged-in user's customer number when a billing profile exists; otherwise null.
    */
-  readonly headerCustomerNumber = toSignal(
+  readonly customerNumber = toSignal(
     this.customerProfileFacade.getCustomerProfile$().pipe(
       map((profile) => {
         const customerNumber = profile?.customerNumber?.trim();
@@ -214,6 +216,22 @@ export class BillingConsoleContainerComponent implements OnInit {
       }),
     ),
     { initialValue: null as string | null },
+  );
+
+  /** Logged-in admin's / manager's employee number when an employee profile exists; otherwise null. */
+  readonly employeeNumber = toSignal(this.employeeProfileFacade.employeeNumber$, {
+    initialValue: null as string | null,
+  });
+
+  /**
+   * Number in the top bar: the employee number in admin mode, the customer number in user mode (nothing when the
+   * matching profile does not exist). Same badge, same copy behaviour.
+   */
+  readonly headerNumberKind = computed<'employee' | 'customer'>(() =>
+    this.consoleMode() === 'admin' ? 'employee' : 'customer',
+  );
+  readonly headerCustomerNumber = computed(() =>
+    this.headerNumberKind() === 'employee' ? this.employeeNumber() : this.customerNumber(),
   );
 
   /**
@@ -359,8 +377,16 @@ export class BillingConsoleContainerComponent implements OnInit {
     return $localize`:@@featureContainer-ariaLabelRole:Role ${role}:role:`;
   }
 
-  readonly copyCustomerNumberLabel = $localize`:@@featureContainer-copyCustomerNumber:Copy customer number`;
-  readonly customerNumberCopiedLabel = $localize`:@@featureContainer-customerNumberCopied:Customer number copied`;
+  private readonly copyCustomerNumberText = $localize`:@@featureContainer-copyCustomerNumber:Copy customer number`;
+  private readonly customerNumberCopiedText = $localize`:@@featureContainer-customerNumberCopied:Customer number copied`;
+  private readonly copyEmployeeNumberText = $localize`:@@featureContainer-copyEmployeeNumber:Copy employee number`;
+  private readonly employeeNumberCopiedText = $localize`:@@featureContainer-employeeNumberCopied:Employee number copied`;
+  get copyCustomerNumberLabel(): string {
+    return this.headerNumberKind() === 'employee' ? this.copyEmployeeNumberText : this.copyCustomerNumberText;
+  }
+  get customerNumberCopiedLabel(): string {
+    return this.headerNumberKind() === 'employee' ? this.employeeNumberCopiedText : this.customerNumberCopiedText;
+  }
   /** The customer number was just copied: the chip shows a check mark for a moment. */
   readonly customerNumberCopied = signal(false);
   readonly customerNumberHovered = signal(false);
@@ -400,6 +426,10 @@ export class BillingConsoleContainerComponent implements OnInit {
   }
 
   getCustomerNumberAriaLabel(customerNumber: string): string {
+    if (this.headerNumberKind() === 'employee') {
+      return $localize`:@@featureContainer-employeeNumberAria:Employee number ${customerNumber}:employeeNumber:`;
+    }
+
     return $localize`:@@featureContainer-customerNumberAria:Customer number ${customerNumber}:customerNumber:`;
   }
 
@@ -462,6 +492,20 @@ export class BillingConsoleContainerComponent implements OnInit {
         if (canAccess) {
           this.billingCapabilitiesFacade.loadCapabilities();
           this.adminUpdatesFacade.loadStatus();
+        }
+      });
+
+    // Own employee profile (admins and managers; its number shows in admin mode). Reloaded per signed-in account.
+    combineLatest([
+      this.authenticationFacade.isAuthenticated$.pipe(distinctUntilChanged()),
+      this.authenticationFacade.canAccessBillingAdministration$.pipe(distinctUntilChanged()),
+    ])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(([isAuthenticated, canAccess]) => {
+        if (isAuthenticated && canAccess && this.isUsersAuth) {
+          this.employeeProfileFacade.loadEmployeeProfile();
+        } else {
+          this.employeeProfileFacade.clearEmployeeProfile();
         }
       });
 
@@ -673,6 +717,17 @@ export class BillingConsoleContainerComponent implements OnInit {
         title: $localize`:@@featureContainer-adminProfilesTitle:Billing Profiles`,
         label: $localize`:@@featureContainer-adminProfiles:Customers`,
       },
+      ...(isFullAdmin
+        ? [
+            {
+              routerLink: ['/administration/employee-profiles'],
+              activePaths: ['/administration/employee-profiles'],
+              icon: 'bi-person-vcard',
+              title: $localize`:@@featureContainer-adminEmployeeProfilesTitle:Employee profiles`,
+              label: $localize`:@@featureContainer-adminEmployeeProfiles:Employees`,
+            },
+          ]
+        : []),
       {
         routerLink: ['/administration/supplier-profiles'],
         activePaths: ['/administration/supplier-profiles'],
@@ -851,6 +906,16 @@ export class BillingConsoleContainerComponent implements OnInit {
           '/administration/addons',
           '/administration/meters',
         ),
+      },
+      {
+        // HR area (admins only; managers have no item, so the tile disappears). Kept as a group with one item: more
+        // HR pages follow.
+        key: 'hr',
+        icon: 'bi-person-vcard',
+        title: $localize`:@@featureContainer-navGroupHrTitle:HR: employees`,
+        label: $localize`:@@featureContainer-navGroupHr:HR`,
+        items: pick('/administration/employee-profiles'),
+        keepGroup: true,
       },
       {
         key: 'extensions',

@@ -8,8 +8,11 @@ import { collectControllerClasses, USERS_ROLES_KEY, UserRole } from '@forepath/i
 import { METHOD_METADATA } from '@nestjs/common/constants';
 
 const libDir = join(__dirname, '..');
-/** Admin-only on purpose: managers may not change tenant / global settings. */
-const ADMIN_ONLY_CONTROLLERS = ['AdminBillingSettingsController'];
+/**
+ * Admin-only on purpose: managers may not change tenant / global settings, nor manage employee profiles (the staff
+ * records of admins and managers).
+ */
+const ADMIN_ONLY_CONTROLLERS = ['AdminBillingSettingsController', 'AdminEmployeeProfilesController'];
 
 function findControllerFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -48,7 +51,7 @@ describe('Decabill manager role gating', () => {
     expect(gated.length).toBeGreaterThan(100);
   });
 
-  it('opens every admin route to managers, except the admin-only settings', () => {
+  it('opens every admin route to managers, except the admin-only settings and employees', () => {
     const wrong = gated
       .filter((route) => !ADMIN_ONLY_CONTROLLERS.includes(route.route.split('.')[0]))
       .filter((route) => !(route.roles.includes(UserRole.ADMIN) && route.roles.includes(UserRole.MANAGER)))
@@ -57,10 +60,11 @@ describe('Decabill manager role gating', () => {
     expect(wrong).toEqual([]);
   });
 
-  it('keeps tenant / global settings admin-only', () => {
+  it('keeps tenant / global settings and employee management admin-only', () => {
     const settings = gated.filter((route) => ADMIN_ONLY_CONTROLLERS.includes(route.route.split('.')[0]));
 
     expect(settings.length).toBeGreaterThanOrEqual(3);
+    expect(settings.some((route) => route.route.startsWith('AdminEmployeeProfilesController.'))).toBe(true);
     expect(settings.every((route) => route.roles.length === 1 && route.roles[0] === UserRole.ADMIN)).toBe(true);
   });
 

@@ -35,6 +35,7 @@ export const DECABILL_ACTION_TYPES = {
   customersIncomplete: 'decabill.customers.incomplete',
   customersVatInvalid: 'decabill.customers.vat_invalid',
   suppliersIncomplete: 'decabill.suppliers.incomplete',
+  employeesIncomplete: 'decabill.employees.incomplete',
   // subscriptions / provisioning
   provisioningFailed: 'decabill.subscriptions.provisioning_failed',
   addonsFailed: 'decabill.subscriptions.addon_failed',

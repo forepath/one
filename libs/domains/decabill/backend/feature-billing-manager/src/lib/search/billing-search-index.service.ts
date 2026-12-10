@@ -9,6 +9,7 @@ import { BackorderEntity } from '../entities/backorder.entity';
 import { CloudInitConfigEntity } from '../entities/cloud-init-config.entity';
 import { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import { DatevExportEntity } from '../entities/datev-export.entity';
+import { EmployeeProfileEntity } from '../entities/employee-profile.entity';
 import { InvoiceEntity } from '../entities/invoice.entity';
 import { MeterEntity } from '../entities/meter.entity';
 import { PromotionEntity } from '../entities/promotion.entity';
@@ -27,6 +28,7 @@ import {
   mapBackorderToSearchDocument,
   mapCloudInitConfigToSearchDocument,
   mapCustomerProfileToSearchDocument,
+  mapEmployeeProfileToSearchDocument,
   mapDatevExportToSearchDocument,
   mapInvoiceToSearchDocument,
   mapOfferToSearchDocument,
@@ -70,6 +72,8 @@ export class BillingSearchIndexService {
     private readonly promotionsRepository: Repository<PromotionEntity>,
     @InjectRepository(CustomerProfileEntity)
     private readonly customerProfilesRepository: Repository<CustomerProfileEntity>,
+    @InjectRepository(EmployeeProfileEntity)
+    private readonly employeeProfilesRepository: Repository<EmployeeProfileEntity>,
     @InjectRepository(ServicePlanEntity)
     private readonly servicePlansRepository: Repository<ServicePlanEntity>,
     @InjectRepository(ServiceTypeEntity)
@@ -278,6 +282,15 @@ export class BillingSearchIndexService {
         ).map((row) => mapPromotionToSearchDocument(row));
       case 'customer-profiles':
         return await this.loadCustomerProfiles(tenantId, offset, limit);
+      case 'employee-profiles':
+        return (
+          await this.employeeProfilesRepository.find({
+            where: { tenantId },
+            order: { createdAt: 'ASC' },
+            skip: offset,
+            take: limit,
+          })
+        ).map((row) => mapEmployeeProfileToSearchDocument(row));
       case 'service-plans':
         return (
           await this.servicePlansRepository.find({

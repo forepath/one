@@ -63,6 +63,7 @@ const TYPE_SCOPES: Readonly<Record<string, string>> = {
   'decabill.collection.failed': 'collection:admin',
   'decabill.collection.settled': 'collection:admin',
   'decabill.suppliers.incomplete': 'supplier_profile:admin',
+  'decabill.employees.incomplete': 'employee_profile:admin',
   // The only setup item not fixed on the settings page
   'decabill.setup.first_customer': 'customer_profile:admin',
   'platform.webhooks.failing': 'webhooks:admin',

@@ -16540,6 +16540,62 @@
         <source>Without backup codes, losing your second factor can lock you out of your account. You can create them at any time in the security settings.</source>
         <target state="translated">Ohne Backup-Codes können Sie sich aus Ihrem Konto aussperren, wenn Sie Ihren zweiten Faktor verlieren. Sie können sie jederzeit in den Sicherheitseinstellungen erstellen.</target>
       </trans-unit>
+      <trans-unit id="identityPatScope-employee_profile-label" datatype="html">
+        <source>Employee profiles</source>
+        <target>Mitarbeiterprofile</target>
+      </trans-unit>
+      <trans-unit id="identityPatScope-employee_profile-description" datatype="html">
+        <source>Own employee number and, for admins, the employee profiles of admins and managers</source>
+        <target>Eigene Personalnummer und, für Admins, die Mitarbeiterprofile von Admins und Managern</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-created-label" datatype="html">
+        <source>Employee profile created</source>
+        <target>Mitarbeiterprofil erstellt</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-created-description" datatype="html">
+        <source>Sent when an employee profile is created for an admin or manager account.</source>
+        <target>Wird gesendet, wenn für ein Admin- oder Managerkonto ein Mitarbeiterprofil erstellt wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-custom_data_added-label" datatype="html">
+        <source>Employee custom data added</source>
+        <target>Benutzerdefinierte Mitarbeiterdaten hinzugefügt</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-custom_data_added-description" datatype="html">
+        <source>Sent when a custom data entry is added to an employee profile.</source>
+        <target>Wird gesendet, wenn einem Mitarbeiterprofil ein benutzerdefinierter Dateneintrag hinzugefügt wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-custom_data_deleted-label" datatype="html">
+        <source>Employee custom data deleted</source>
+        <target>Benutzerdefinierte Mitarbeiterdaten gelöscht</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-custom_data_deleted-description" datatype="html">
+        <source>Sent when a custom data entry is deleted from an employee profile.</source>
+        <target>Wird gesendet, wenn ein benutzerdefinierter Dateneintrag aus einem Mitarbeiterprofil gelöscht wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-custom_data_updated-label" datatype="html">
+        <source>Employee custom data updated</source>
+        <target>Benutzerdefinierte Mitarbeiterdaten aktualisiert</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-custom_data_updated-description" datatype="html">
+        <source>Sent when a custom data entry of an employee profile is changed.</source>
+        <target>Wird gesendet, wenn ein benutzerdefinierter Dateneintrag eines Mitarbeiterprofils geändert wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-deleted-label" datatype="html">
+        <source>Employee profile deleted</source>
+        <target>Mitarbeiterprofil gelöscht</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-deleted-description" datatype="html">
+        <source>Sent when an employee profile is deleted.</source>
+        <target>Wird gesendet, wenn ein Mitarbeiterprofil gelöscht wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-updated-label" datatype="html">
+        <source>Employee profile updated</source>
+        <target>Mitarbeiterprofil aktualisiert</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-employee_profile-updated-description" datatype="html">
+        <source>Sent when the details of an employee profile are changed.</source>
+        <target>Wird gesendet, wenn die Angaben eines Mitarbeiterprofils geändert werden.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -125,6 +125,10 @@ function patScopeResourceTexts(): Readonly<Record<string, PatScopeResourceText>>
       label: $localize`:@@identityPatScope-supplier_profile-label:Supplier profiles`,
       description: $localize`:@@identityPatScope-supplier_profile-description:Supplier profiles and contracts`,
     },
+    employee_profile: {
+      label: $localize`:@@identityPatScope-employee_profile-label:Employee profiles`,
+      description: $localize`:@@identityPatScope-employee_profile-description:Own employee number and, for admins, the employee profiles of admins and managers`,
+    },
     supplier_invoices: {
       label: $localize`:@@identityPatScope-supplier_invoices-label:Supplier invoices`,
       description: $localize`:@@identityPatScope-supplier_invoices-description:Supplier (expense) invoices`,

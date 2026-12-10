@@ -13,7 +13,7 @@ import {
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { AuthService, type UserResponseDto } from '@forepath/identity/frontend';
 import { FpcBadgeComponent, FpcTypeaheadSelectComponent } from '@forepath/shared/frontend/ui-components';
-import { catchError, debounceTime, distinctUntilChanged, of, skip, switchMap, tap } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, map, of, skip, switchMap, tap } from 'rxjs';
 
 @Component({
   selector: 'framework-billing-admin-user-select',
@@ -33,6 +33,8 @@ export class BillingAdminUserSelectComponent {
   readonly placeholder = input($localize`:@@featureBillingAdminUserSelect-placeholder:Search by email or ID`);
   readonly showSuggestionsOnFocus = input(false);
   readonly suggestionLimit = input(20);
+  /** Only offer accounts with one of these roles (e.g. admins and managers for employee profiles); null = all. */
+  readonly roles = input<readonly string[] | null>(null);
 
   private readonly authService = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
@@ -81,9 +83,22 @@ export class BillingAdminUserSelectComponent {
             return of([] as UserResponseDto[]);
           }
 
-          return this.authService
-            .listUsers({ search: term, limit: this.suggestionLimit() })
-            .pipe(catchError(() => of([] as UserResponseDto[])));
+          const roles = this.roles();
+
+          return (
+            this.authService
+              // A role filter is applied to the results, so fetch a wider page to still fill the suggestions.
+              .listUsers({
+                search: term,
+                limit: roles ? Math.max(this.suggestionLimit(), 100) : this.suggestionLimit(),
+              })
+              .pipe(
+                map((users) =>
+                  roles ? users.filter((user) => roles.includes(user.role)).slice(0, this.suggestionLimit()) : users,
+                ),
+                catchError(() => of([] as UserResponseDto[])),
+              )
+          );
         }),
         takeUntilDestroyed(this.destroyRef),
       )

@@ -11132,6 +11132,237 @@ paths:
                 type: string
         '401':
           description: Missing or invalid Basic auth credentials
+  /employee-profile:
+    get:
+      summary: Get own employee profile
+      description: >
+        The caller's employee profile (read-only; profiles are maintained by admins under Employees), or null when
+        none exists. Requires ADMIN or MANAGER role. PAT callers need `employee_profile:admin`. The console shows the
+        employee number in admin mode.
+      operationId: getOwnEmployeeProfile
+      security:
+        - bearerAuth: [employee_profile:admin]
+      responses:
+        '200':
+          description: Own employee profile, or null
+          content:
+            application/json:
+              schema:
+                nullable: true
+                allOf:
+                  - $ref: '#/components/schemas/EmployeeProfileResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager
+  /admin/billing/employee-profiles:
+    get:
+      tags: [Admin Billing]
+      summary: List employee profiles (admin only)
+      description: >
+        Employee profiles of admin and manager accounts, including former employees (`isFormer`: the account was
+        demoted or deleted). Requires ADMIN role (managers are excluded). PAT callers need `employee_profile:admin`.
+        `limit` is capped at 200.
+      operationId: listAdminEmployeeProfiles
+      security:
+        - bearerAuth: [employee_profile:admin]
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Search'
+      responses:
+        '200':
+          description: Paginated employee profiles
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminEmployeeProfilesResponse'
+        '403':
+          description: Not an admin (managers are excluded) or the token lacks `employee_profile:admin`
+    post:
+      tags: [Admin Billing]
+      summary: Create employee profile (admin only)
+      description: >
+        Allocates a read-only employee number (`EMP-######`, own counter per number scope) on create. Only for an
+        admin or manager account of the tenant without an employee profile (400 otherwise, 409 when one exists).
+        Requires ADMIN role. PAT callers need `employee_profile:admin`.
+      operationId: createAdminEmployeeProfile
+      security:
+        - bearerAuth: [employee_profile:admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAdminEmployeeProfileDto'
+      responses:
+        '201':
+          description: Created employee profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminEmployeeProfileDetailResponse'
+        '400':
+          description: Validation error, or the account is not an admin or manager
+        '404':
+          description: User not found in this tenant
+        '409':
+          description: Employee profile already exists for the user
+        '403':
+          description: Not an admin (managers are excluded) or the token lacks `employee_profile:admin`
+  /admin/billing/employee-profiles/{id}:
+    get:
+      tags: [Admin Billing]
+      summary: Get employee profile (admin only)
+      operationId: getAdminEmployeeProfile
+      security:
+        - bearerAuth: [employee_profile:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Employee profile detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminEmployeeProfileDetailResponse'
+    post:
+      tags: [Admin Billing]
+      summary: Update employee profile (admin only)
+      description: Number, account and tenant cannot be changed; an empty string clears a field.
+      operationId: updateAdminEmployeeProfile
+      security:
+        - bearerAuth: [employee_profile:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmployeeProfileFieldsDto'
+      responses:
+        '200':
+          description: Updated employee profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminEmployeeProfileDetailResponse'
+    delete:
+      tags: [Admin Billing]
+      summary: Delete employee profile (admin only)
+      description: The employee number is never reused.
+      operationId: deleteAdminEmployeeProfile
+      security:
+        - bearerAuth: [employee_profile:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Employee profile deleted
+  /admin/billing/employee-profiles/{id}/data:
+    post:
+      tags: [Admin Billing]
+      summary: Add custom data key on employee profile (admin only)
+      operationId: addAdminEmployeeProfileCustomData
+      security:
+        - bearerAuth: [employee_profile:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddEmployeeProfileCustomDataDto'
+      responses:
+        '200':
+          description: Updated employee profile detail including customData
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminEmployeeProfileDetailResponse'
+        '409':
+          description: Custom data key already exists
+  /admin/billing/employee-profiles/{id}/data/{key}:
+    post:
+      tags: [Admin Billing]
+      summary: Update custom data value on employee profile (admin only)
+      operationId: updateAdminEmployeeProfileCustomData
+      security:
+        - bearerAuth: [employee_profile:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: key
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+            pattern: '^[a-zA-Z0-9._-]+$'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateEmployeeProfileCustomDataDto'
+      responses:
+        '200':
+          description: Updated employee profile detail including customData
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminEmployeeProfileDetailResponse'
+        '404':
+          description: Custom data key not found
+    delete:
+      tags: [Admin Billing]
+      summary: Delete custom data key on employee profile (admin only)
+      operationId: deleteAdminEmployeeProfileCustomData
+      security:
+        - bearerAuth: [employee_profile:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: key
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+            pattern: '^[a-zA-Z0-9._-]+$'
+      responses:
+        '200':
+          description: Updated employee profile detail including customData
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminEmployeeProfileDetailResponse'
+        '404':
+          description: Custom data key not found
   /admin/billing/supplier-profiles:
     get:
       tags: [Admin Billing]
@@ -25824,6 +26055,121 @@ components:
         value:
           type: string
           maxLength: 4096
+    EmployeeProfileFieldsDto:
+      type: object
+      properties:
+        firstName: { type: string, maxLength: 255 }
+        lastName: { type: string, maxLength: 255 }
+        addressLine1: { type: string, maxLength: 255 }
+        addressLine2: { type: string, maxLength: 255 }
+        postalCode: { type: string, maxLength: 30 }
+        city: { type: string, maxLength: 255 }
+        state: { type: string, maxLength: 255 }
+        country:
+          {
+            type: string,
+            minLength: 2,
+            maxLength: 2,
+            description: ISO 3166-1 alpha-2; empty string clears it,
+          }
+        email: { type: string, format: email, maxLength: 255 }
+        phone: { type: string, maxLength: 50 }
+    CreateAdminEmployeeProfileDto:
+      allOf:
+        - $ref: '#/components/schemas/EmployeeProfileFieldsDto'
+        - type: object
+          required: [userId]
+          properties:
+            userId:
+              type: string
+              format: uuid
+              description: Admin or manager account of the tenant without an employee profile
+    EmployeeProfileResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        employeeNumber: { type: string, example: EMP-000001 }
+        firstName: { type: string, nullable: true }
+        lastName: { type: string, nullable: true }
+        addressLine1: { type: string, nullable: true }
+        addressLine2: { type: string, nullable: true }
+        postalCode: { type: string, nullable: true }
+        city: { type: string, nullable: true }
+        state: { type: string, nullable: true }
+        country: { type: string, nullable: true }
+        email: { type: string, nullable: true }
+        phone: { type: string, nullable: true }
+        isComplete:
+          type: boolean
+          description: Name, email and postal address are set
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    AdminEmployeeProfileListItem:
+      allOf:
+        - $ref: '#/components/schemas/EmployeeProfileResponse'
+        - type: object
+          properties:
+            userEmail:
+              {
+                type: string,
+                nullable: true,
+                description: Login email; null when the account was deleted,
+              }
+            userRole:
+              {
+                type: string,
+                nullable: true,
+                description: Current role of the account; null when it was deleted,
+              }
+            isFormer:
+              type: boolean
+              description: The account is no longer an admin or manager, or was deleted
+    PaginatedAdminEmployeeProfilesResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminEmployeeProfileListItem'
+        total: { type: integer }
+        limit: { type: integer }
+        offset: { type: integer }
+    AdminEmployeeProfileDetailResponse:
+      allOf:
+        - $ref: '#/components/schemas/AdminEmployeeProfileListItem'
+        - type: object
+          properties:
+            numberScope:
+              {
+                type: string,
+                description: Number pool scope (__shared__ or tenant id),
+              }
+            customData:
+              type: object
+              description: Admin-only encrypted custom key/value map. Values never included in webhook payloads.
+              additionalProperties:
+                type: string
+              default: {}
+    AddEmployeeProfileCustomDataDto:
+      type: object
+      required: [key, value]
+      properties:
+        key:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: '^[a-zA-Z0-9._-]+$'
+        value:
+          type: string
+          maxLength: 4096
+    UpdateEmployeeProfileCustomDataDto:
+      type: object
+      required: [value]
+      properties:
+        value:
+          type: string
+          maxLength: 4096
     SupplierProfileFieldsDto:
       type: object
       properties:
@@ -27617,6 +27963,12 @@ components:
         - supplier_profile.custom_data_added
         - supplier_profile.custom_data_updated
         - supplier_profile.custom_data_deleted
+        - employee_profile.created
+        - employee_profile.updated
+        - employee_profile.deleted
+        - employee_profile.custom_data_added
+        - employee_profile.custom_data_updated
+        - employee_profile.custom_data_deleted
         - supplier_invoice.created
         - supplier_invoice.issued
         - supplier_invoice.voided

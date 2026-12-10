@@ -8,6 +8,7 @@ import { BackorderEntity } from '../entities/backorder.entity';
 import { CloudInitConfigEntity } from '../entities/cloud-init-config.entity';
 import { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import { DatevExportEntity } from '../entities/datev-export.entity';
+import { EmployeeProfileEntity } from '../entities/employee-profile.entity';
 import { InvoiceEntity } from '../entities/invoice.entity';
 import { MeterEntity } from '../entities/meter.entity';
 import { PromotionEntity } from '../entities/promotion.entity';
@@ -34,6 +35,7 @@ import { SearchReindexJobHandler } from './search-reindex.job-handler';
       ProjectTicketEntity,
       PromotionEntity,
       CustomerProfileEntity,
+      EmployeeProfileEntity,
       ServicePlanEntity,
       ServiceTypeEntity,
       MeterEntity,

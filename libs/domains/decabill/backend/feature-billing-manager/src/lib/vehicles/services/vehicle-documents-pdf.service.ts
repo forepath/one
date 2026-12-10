@@ -244,6 +244,7 @@ export class VehicleDocumentsPdfService {
     return vehicle;
   }
 
+  /** Driver accounts by id: the employee profile's name (staff), otherwise the login email. */
   private async userEmails(ids: Array<string | null>): Promise<Map<string, string>> {
     const unique = [...new Set(ids.filter((id): id is string => !!id))];
 
@@ -251,12 +252,15 @@ export class VehicleDocumentsPdfService {
       return new Map();
     }
 
-    const rows: Array<{ id: string; email: string }> = await this.dataSource.query(
-      `SELECT id, email FROM users WHERE id = ANY($1::uuid[])`,
+    const rows: Array<{ id: string; email: string; employee_name: string | null }> = await this.dataSource.query(
+      `SELECT u.id, u.email, NULLIF(TRIM(CONCAT_WS(' ', ep.first_name, ep.last_name)), '') AS employee_name
+         FROM users u
+         LEFT JOIN billing_employee_profiles ep ON ep.user_id = u.id AND ep.tenant_id = u.tenant_id
+        WHERE u.id = ANY($1::uuid[])`,
       [unique],
     );
 
-    return new Map(rows.map((row) => [row.id, row.email]));
+    return new Map(rows.map((row) => [row.id, row.employee_name || row.email]));
   }
 
   private branding() {

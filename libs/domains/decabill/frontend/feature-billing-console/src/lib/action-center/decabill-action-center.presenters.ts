@@ -144,6 +144,7 @@ export function decabillActionCenterPresenters(): ActionCenterPresenterSet {
       inventory: $localize`:@@featureBillingActionCenter-categoryInventory:Inventory`,
       accounting: $localize`:@@featureBillingActionCenter-categoryAccounting:Accounting`,
       fleet: $localize`:@@featureBillingActionCenter-categoryFleet:Fleet`,
+      employees: $localize`:@@featureBillingActionCenter-categoryEmployees:Employees`,
     },
     types: {
       // --- setup ---------------------------------------------------------------------------------------------------
@@ -341,6 +342,24 @@ export function decabillActionCenterPresenters(): ActionCenterPresenterSet {
             ],
             { q: paramText(item.params, 'number') || undefined },
           ),
+      },
+      'decabill.employees.incomplete': {
+        icon: 'person-vcard',
+        title: $localize`:@@featureBillingActionCenter-employeesIncompleteTitle:Incomplete employee profiles`,
+        description: $localize`:@@featureBillingActionCenter-employeesIncompleteDescription:Admins and managers without an employee profile, or with name, email or address missing.`,
+        link: () => link(['/administration/employee-profiles']),
+        itemTitle: (item) => paramText(item.params, 'name') || paramText(item.params, 'email'),
+        itemMeta: (item) =>
+          item.params['missing'] === true
+            ? $localize`:@@featureBillingActionCenter-employeesNoProfile:No employee profile yet`
+            : paramText(item.params, 'number') || null,
+        itemLink: (item) =>
+          link(['/administration/employee-profiles'], {
+            q:
+              item.params['missing'] === true
+                ? undefined
+                : paramText(item.params, 'number') || paramText(item.params, 'email') || undefined,
+          }),
       },
       'decabill.suppliers.incomplete': {
         icon: 'truck',
