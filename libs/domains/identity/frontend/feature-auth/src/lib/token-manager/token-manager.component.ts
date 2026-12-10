@@ -7,11 +7,16 @@ import {
   AuthenticationFacade,
   AuthService,
   IDENTITY_AUTH_ENVIRONMENT,
+  isSecondFactorCodeComplete,
+  normalizeSecondFactorCode,
   PersonalAccessTokensFacade,
   storeConsoleReturnUrl,
   type CreatePersonalAccessTokenDto,
   type IdentityAuthEnvironment,
+  type Login2faMethod,
   type PersonalAccessTokenResponseDto,
+  type SecondFactorChallenge,
+  type WebAuthnAssertion,
   type TwoFactorStatus,
   type UpdatePersonalAccessTokenDto,
 } from '@forepath/identity/frontend';
@@ -44,6 +49,7 @@ import { combineLatestWith, filter, firstValueFrom, map, of, pairwise, withLates
 
 import { SHARED_DL_EDIT, SHARED_DL_REVOKE, sharedBulkSummary, sharedCopyIdItem } from '../data-list';
 import { filterPatScopeOptions, toPatScopeOptions } from '../scope-labels/pat-scope-labels';
+import { IdentitySecondFactorPromptComponent } from '../second-factor-prompt/second-factor-prompt.component';
 
 type TokenFormState = {
   name: string;
@@ -67,6 +73,7 @@ const emptyForm = (): TokenFormState => ({
   selector: 'identity-auth-token-manager',
   imports: [
     CommonModule,
+    IdentitySecondFactorPromptComponent,
     FpcDatePipe,
     FormsModule,
     FpcAlertComponent,
@@ -118,6 +125,12 @@ export class IdentityTokenManagerComponent implements OnInit {
   readonly secondFactorCodeRequiredUpfront = computed(
     () => this.requiresSecondFactor() && this.twoFactorStatus()?.method === 'totp',
   );
+  /** Second factor the API asked for on the last submit (offered methods, WebAuthn request options). */
+  readonly secondFactorChallenge = toSignal(this.facade.secondFactorChallenge$, {
+    initialValue: null as SecondFactorChallenge | null,
+  });
+  /** Method picked in the second-factor prompt of the open modal. */
+  readonly secondFactorMethod = signal<Login2faMethod | null>(null);
   readonly stepUpRequired = toSignal(this.facade.stepUpRequired$, { initialValue: false });
 
   readonly createTokenModalOpen = signal(false);
@@ -256,6 +269,7 @@ export class IdentityTokenManagerComponent implements OnInit {
           return;
         }
 
+        this.facade.clearSecondFactor();
         this.editTokenModalOpen.set(false);
         this.tokenToEdit = null;
         this.editForm = emptyForm();
@@ -268,6 +282,8 @@ export class IdentityTokenManagerComponent implements OnInit {
   }
 
   onAddToken(): void {
+    this.facade.clearSecondFactor();
+    this.secondFactorMethod.set(null);
     this.createForm = emptyForm();
     this.facade.clearCreatedPlaintext();
     this.copied.set(false);
@@ -293,10 +309,7 @@ export class IdentityTokenManagerComponent implements OnInit {
       dto.currentPassword = this.createForm.currentPassword;
     }
 
-    if (this.requiresSecondFactor() && this.createForm.code.trim()) {
-      dto.code = this.createForm.code.trim();
-    }
-
+    Object.assign(dto, this.secondFactorProof(this.createForm.code));
     this.facade.create(dto);
     // A code is single use; the password stays for a retry until the modal closes.
     this.createForm.code = '';
@@ -307,8 +320,79 @@ export class IdentityTokenManagerComponent implements OnInit {
     return (
       this.isFormValid(this.createForm) &&
       (!this.requiresPassword || this.createForm.currentPassword.length > 0) &&
-      (!this.secondFactorCodeRequiredUpfront() || this.createForm.code.trim().length > 0)
+      this.secondFactorCodeReady(this.createForm.code)
     );
+  }
+
+  /** A security key / passkey answered the create step-up: submit again with the assertion. */
+  onCreateAssertion(assertion: WebAuthnAssertion): void {
+    this.submitWithAssertion(assertion, 'create');
+  }
+
+  onEditAssertion(assertion: WebAuthnAssertion): void {
+    this.submitWithAssertion(assertion, 'edit');
+  }
+
+  /** Code (and its method) for the request: once a challenge offered methods, the picked one is named. */
+  private secondFactorProof(code: string): { code?: string; method?: Login2faMethod } {
+    const trimmed = code.trim();
+    const method = this.secondFactorMethod();
+
+    if (!this.requiresSecondFactor() || !trimmed || method === 'webauthn') {
+      return {};
+    }
+
+    if (!this.secondFactorChallenge() || !method) {
+      return { code: trimmed };
+    }
+
+    return { code: normalizeSecondFactorCode(method, trimmed), method };
+  }
+
+  /** With a challenge on screen, a code method needs its code; the security key submits on its own. */
+  private secondFactorCodeReady(code: string): boolean {
+    if (!this.secondFactorChallenge()) {
+      return !this.secondFactorCodeRequiredUpfront() || code.trim().length > 0;
+    }
+
+    const method = this.secondFactorMethod();
+
+    return method === 'webauthn' || isSecondFactorCodeComplete(method, code);
+  }
+
+  private submitWithAssertion(assertion: WebAuthnAssertion, target: 'create' | 'edit'): void {
+    const proof = { method: 'webauthn' as const, webauthn: assertion };
+
+    if (target === 'create') {
+      const dto: CreatePersonalAccessTokenDto = {
+        name: this.createForm.name.trim(),
+        scopes: [...this.createForm.scopes],
+        ...proof,
+      };
+
+      if (this.createForm.expiresAt.trim()) {
+        dto.expiresAt = new Date(this.createForm.expiresAt).toISOString();
+      }
+
+      if (this.requiresPassword) {
+        dto.currentPassword = this.createForm.currentPassword;
+      }
+
+      this.facade.create(dto);
+
+      return;
+    }
+
+    if (!this.tokenToEdit) {
+      return;
+    }
+
+    this.facade.update(this.tokenToEdit.id, {
+      name: this.editForm.name.trim(),
+      scopes: [...this.editForm.scopes],
+      ...(this.requiresPassword ? { currentPassword: this.editForm.currentPassword } : {}),
+      ...proof,
+    });
   }
 
   /** SAML step-up: sign in again (returning to this page), then create the token within the next minutes. */
@@ -318,6 +402,7 @@ export class IdentityTokenManagerComponent implements OnInit {
   }
 
   onCreateDone(): void {
+    this.facade.clearSecondFactor();
     this.facade.clearCreatedPlaintext();
     this.createTokenModalOpen.set(false);
     this.createForm = emptyForm();
@@ -325,6 +410,8 @@ export class IdentityTokenManagerComponent implements OnInit {
   }
 
   onEditToken(token: PersonalAccessTokenResponseDto): void {
+    this.facade.clearSecondFactor();
+    this.secondFactorMethod.set(null);
     this.tokenToEdit = token;
     this.editForm = {
       ...emptyForm(),
@@ -354,7 +441,7 @@ export class IdentityTokenManagerComponent implements OnInit {
 
     return (
       (!this.requiresPassword || this.editForm.currentPassword.length > 0) &&
-      (!this.secondFactorCodeRequiredUpfront() || this.editForm.code.trim().length > 0)
+      this.secondFactorCodeReady(this.editForm.code)
     );
   }
 
@@ -373,9 +460,7 @@ export class IdentityTokenManagerComponent implements OnInit {
         dto.currentPassword = this.editForm.currentPassword;
       }
 
-      if (this.requiresSecondFactor() && this.editForm.code.trim()) {
-        dto.code = this.editForm.code.trim();
-      }
+      Object.assign(dto, this.secondFactorProof(this.editForm.code));
     }
 
     this.facade.update(this.tokenToEdit.id, dto);
@@ -384,6 +469,7 @@ export class IdentityTokenManagerComponent implements OnInit {
   }
 
   cancelEditToken(): void {
+    this.facade.clearSecondFactor();
     this.editTokenModalOpen.set(false);
     this.tokenToEdit = null;
     this.editForm = emptyForm();

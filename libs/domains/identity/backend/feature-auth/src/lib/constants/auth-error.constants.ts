@@ -14,7 +14,11 @@ export const LOGIN_2FA_INVALID_CODE = 'LOGIN_2FA_INVALID';
 
 export const LOGIN_2FA_INVALID_MESSAGE = 'Invalid verification code. Please try again.';
 
-export type Login2faMethod = 'email' | 'totp';
+/**
+ * Second factors: `email` (OTP, only without a strong factor), `totp` (authenticator app), `webauthn` (security key,
+ * platform authenticator such as Windows Hello, passkey) and `backup_code` (single-use fallback, offered last).
+ */
+export type Login2faMethod = 'email' | 'totp' | 'webauthn' | 'backup_code';
 
 /** Force login 2FA is on unless DISABLE_FORCE_LOGIN_2FA is exactly "true". */
 export function isForceLogin2faEnabled(): boolean {

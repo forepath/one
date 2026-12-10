@@ -3,14 +3,14 @@
 
   <div class="flex-grow-1 d-flex flex-column min-h-0 overflow-hidden">
     @if (!isUsersAuth) {
-      <fpc-alert class="flex-shrink-0" variant="info" [message]="authNotAvailableMessage" />
+      <fpc-alert class="flex-shrink-0" variant="info" [flush]="true" [message]="authNotAvailableMessage" />
     } @else {
       @if (error(); as errorMessage) {
-        <fpc-alert class="flex-shrink-0" variant="danger" [message]="errorMessage" />
+        <fpc-alert class="flex-shrink-0" variant="danger" [flush]="true" [message]="errorMessage" />
       }
 
       @if (successMessage(); as message) {
-        <fpc-alert class="flex-shrink-0" variant="success" [message]="message" />
+        <fpc-alert class="flex-shrink-0" variant="success" [flush]="true" [message]="message" />
       }
 
       <div class="flex-grow-1 overflow-auto min-h-0">
@@ -102,6 +102,9 @@
                     <fpc-button type="submit" variant="primary" [disabled]="changePasswordForm.invalid || loading()">
                       <span i18n="@@featureSecuritySettings-changePassword">Change password</span>
                     </fpc-button>
+                    <fpc-button variant="dark" (clicked)="onCancelChangePassword()" [disabled]="loading()">
+                      <span i18n="@@featureSecuritySettings-cancel">Cancel</span>
+                    </fpc-button>
                   </div>
                 </form>
               } @else {
@@ -132,7 +135,7 @@
                 <fpc-badge class="text-wrap text-start d-inline-flex align-items-center gap-2" color="warning">
                   <i class="bi bi-shield-lock" aria-hidden="true"></i>
                   <span i18n="@@featureSecuritySettings-emailForcedHint"
-                    >Email verification is required by our organization and cannot be turned off</span
+                    >Email verification is required by our organization and cannot be turned off.</span
                   >
                 </fpc-badge>
               } @else if (twoFactorStatus.emailEnabled) {
@@ -295,14 +298,14 @@
                         [disabled]="loading()"
                       />
                     </fpc-form-field>
-                    <fpc-button
-                      class="mt-3"
-                      type="submit"
-                      variant="primary"
-                      [disabled]="totpConfirmForm.invalid || loading()"
-                    >
-                      <span i18n="@@featureSecuritySettings-confirmTotp">Confirm authenticator</span>
-                    </fpc-button>
+                    <div class="d-flex gap-2 mt-3">
+                      <fpc-button type="submit" variant="primary" [disabled]="totpConfirmForm.invalid || loading()">
+                        <span i18n="@@featureSecuritySettings-confirmTotp">Confirm authenticator</span>
+                      </fpc-button>
+                      <fpc-button variant="dark" (clicked)="onCancelSetupTotp()" [disabled]="loading()">
+                        <span i18n="@@featureSecuritySettings-cancel">Cancel</span>
+                      </fpc-button>
+                    </div>
                   </form>
                 </div>
               } @else if (showSetupTotp()) {
@@ -320,9 +323,12 @@
                       [disabled]="loading()"
                     />
                   </fpc-form-field>
-                  <div class="mt-3">
+                  <div class="d-flex gap-2 mt-3">
                     <fpc-button type="submit" variant="primary" [disabled]="totpSetupForm.invalid || loading()">
                       <span i18n="@@featureSecuritySettings-setupTotp">Set up authenticator</span>
+                    </fpc-button>
+                    <fpc-button variant="dark" (clicked)="onCancelSetupTotp()" [disabled]="loading()">
+                      <span i18n="@@featureSecuritySettings-cancel">Cancel</span>
                     </fpc-button>
                   </div>
                 </form>
@@ -331,6 +337,44 @@
                   <span i18n="@@featureSecuritySettings-setupTotpPrompt">Set up authenticator</span>
                 </fpc-button>
               }
+            </fpc-list-item>
+
+            <fpc-list-item>
+              <div fpcListItemTitle class="fw-semibold" i18n="@@featureSecuritySettings-webauthnTitle">
+                Security keys and passkeys
+              </div>
+              <p fpcListItemMeta class="mb-0" i18n="@@featureSecuritySettings-webauthnDescription">
+                Confirm sign-ins with a security key, Windows Hello, Touch ID or a passkey.
+              </p>
+              @if (twoFactorStatus.webauthnEnabled) {
+                <fpc-badge fpcListItemActions color="success" i18n="@@featureSecuritySettings-webauthnEnabled"
+                  >Enabled</fpc-badge
+                >
+              } @else {
+                <fpc-badge fpcListItemActions color="secondary" i18n="@@featureSecuritySettings-webauthnDisabled"
+                  >Disabled</fpc-badge
+                >
+              }
+              <identity-auth-webauthn-settings [status]="twoFactorStatus" [loading]="loading()" />
+            </fpc-list-item>
+
+            <fpc-list-item>
+              <div fpcListItemTitle class="fw-semibold" i18n="@@featureSecuritySettings-backupCodesTitle">
+                Backup codes
+              </div>
+              <p fpcListItemMeta class="mb-0" i18n="@@featureSecuritySettings-backupCodesDescription">
+                Single-use codes to sign in when you cannot use your other second factor.
+              </p>
+              @if (twoFactorStatus.backupCodesGeneratedAt) {
+                <fpc-badge fpcListItemActions color="success" i18n="@@featureSecuritySettings-backupCodesEnabled"
+                  >Enabled</fpc-badge
+                >
+              } @else {
+                <fpc-badge fpcListItemActions color="secondary" i18n="@@featureSecuritySettings-backupCodesDisabled"
+                  >Not set up</fpc-badge
+                >
+              }
+              <identity-auth-backup-codes-settings [status]="twoFactorStatus" />
             </fpc-list-item>
           </fpc-list>
         }

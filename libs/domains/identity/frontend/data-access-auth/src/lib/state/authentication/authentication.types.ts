@@ -2,6 +2,8 @@
  * Authentication state types for the identity domain.
  */
 
+import type { SecondFactorChallenge } from '../../services/second-factor';
+
 export type AuthenticationType = 'api-key' | 'mtls' | 'users' | 'oidc' | 'saml';
 
 /**
@@ -67,13 +69,49 @@ export interface RegisterResponse {
   emailConfirmed: boolean;
 }
 
-export type Login2faMethod = 'email' | 'totp';
+/**
+ * Second factors: email OTP, authenticator app (TOTP), WebAuthn (security key, Windows Hello, passkey) and single-use
+ * backup codes (offered last).
+ */
+export type Login2faMethod = 'email' | 'totp' | 'webauthn' | 'backup_code';
 
 export interface TwoFactorStatus {
   forceEnabled: boolean;
   emailEnabled: boolean;
   totpEnabled: boolean;
+  /** At least one security key / passkey is registered. */
+  webauthnEnabled?: boolean;
+  /** The server is configured for WebAuthn. */
+  webauthnAvailable?: boolean;
+  webauthnCredentialCount?: number;
+  /** Unused backup codes. */
+  backupCodesRemaining?: number;
+  /** When the current backup codes were created (null: never). */
+  backupCodesGeneratedAt?: string | null;
+  /** Enforced 2FA and no backup codes yet: offer them once right after sign-in. */
+  backupCodesSetupRequired?: boolean;
+  /** Every second factor the user can answer with, preferred first. */
+  methods?: Login2faMethod[];
   method: Login2faMethod | null;
+}
+
+/** Freshly created backup codes (`XXXXX-XXXXX`): shown once, never retrievable again. */
+export interface BackupCodesResult {
+  codes: string[];
+  generatedAt: string;
+  remaining: number;
+}
+
+/** A registered security key / passkey (`GET /auth/2fa/webauthn/credentials`). */
+export interface WebAuthnCredential {
+  id: string;
+  name: string;
+  /** `multiDevice`: a synced passkey; `singleDevice`: bound to one authenticator. */
+  deviceType: 'singleDevice' | 'multiDevice';
+  backedUp: boolean;
+  transports: string[];
+  createdAt: string;
+  lastUsedAt: string | null;
 }
 
 export interface TotpSetup {
@@ -89,6 +127,8 @@ export interface UserResponseDto {
   lockedAt?: string | null;
   totpEnabled?: boolean;
   email2faEnabled?: boolean;
+  webauthnEnabled?: boolean;
+  webauthnCredentialCount?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -147,4 +187,8 @@ export interface AuthenticationState {
   twoFactorError: string | null;
   twoFactorSuccessMessage: string | null;
   totpSetup: TotpSetup | null;
+  /** Own security keys / passkeys (security settings). */
+  webauthnCredentials: WebAuthnCredential[];
+  /** Second factor the last security key add / remove asked for (step-up), cleared on success. */
+  webauthnChallenge: SecondFactorChallenge | null;
 }

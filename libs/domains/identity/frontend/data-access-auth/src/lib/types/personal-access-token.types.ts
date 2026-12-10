@@ -1,3 +1,5 @@
+import type { WebAuthnAssertion } from '@forepath/identity/frontend';
+
 export interface PersonalAccessTokenScopeDto {
   scope: string;
 }
@@ -22,7 +24,10 @@ export interface CreatePersonalAccessTokenDto {
   /** Step-up: the account password (password accounts). */
   currentPassword?: string;
   /** Step-up: the second-factor code when login 2FA is enrolled. */
-  code?: string;
+  code?: string /** Step-up: which offered second factor `code` / `webauthn` answers. */;
+  method?: 'email' | 'totp' | 'webauthn' | 'backup_code';
+  /** Step-up: WebAuthn assertion (security key / passkey). */
+  webauthn?: WebAuthnAssertion;
 }
 
 export interface UpdatePersonalAccessTokenDto {
@@ -31,5 +36,8 @@ export interface UpdatePersonalAccessTokenDto {
   /** Step-up when the update adds scopes (users mode): the account password. */
   currentPassword?: string;
   /** Step-up when the update adds scopes: the second-factor code when login 2FA is enrolled. */
-  code?: string;
+  code?: string /** Step-up: which offered second factor `code` / `webauthn` answers. */;
+  method?: 'email' | 'totp' | 'webauthn' | 'backup_code';
+  /** Step-up: WebAuthn assertion (security key / passkey). */
+  webauthn?: WebAuthnAssertion;
 }

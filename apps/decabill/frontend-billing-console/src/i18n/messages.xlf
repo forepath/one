@@ -11003,7 +11003,7 @@
         <source>Disabled</source>
         </trans-unit>
       <trans-unit id="featureSecuritySettings-emailForcedHint" datatype="html">
-        <source>Email verification is required by our organization and cannot be turned off</source>
+        <source>Email verification is required by our organization and cannot be turned off.</source>
         </trans-unit>
       <trans-unit id="featureSecuritySettings-disableEmail" datatype="html">
         <source>Disable email 2FA</source>
@@ -20613,6 +20613,474 @@
       <trans-unit id="featureAdminOverview-systemLastCheck" datatype="html">
         <source>Last update check</source>
         </trans-unit>
+      <trans-unit id="featureAppAuthorize-webauthnNotice" datatype="html">
+        <source>For your security, you confirm with your security key or passkey when you authorize.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/app-authorize/app-authorize.component.html</context>
+          <context context-type="linenumber">127</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureLogin2fa-intro" datatype="html">
+        <source>Confirm the sign-in of <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{email}}"/><x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/> with your second factor.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/login-2fa/login-2fa.component.html</context>
+          <context context-type="linenumber">32</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-webauthnHint" datatype="html">
+        <source>Confirm with your security key, Windows Hello, Touch ID or passkey.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/second-factor-prompt/second-factor-prompt.component.html</context>
+          <context context-type="linenumber">12</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-useSecurityKey" datatype="html">
+        <source>Use security key</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/second-factor-prompt/second-factor-prompt.component.html</context>
+          <context context-type="linenumber">27</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-webauthnSubmitHint" datatype="html">
+        <source>Submit to open the security key prompt.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/second-factor-prompt/second-factor-prompt.component.html</context>
+          <context context-type="linenumber">31</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-totpHint" datatype="html">
+        <source>Enter the 6-digit code from your authenticator app.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/second-factor-prompt/second-factor-prompt.component.html</context>
+          <context context-type="linenumber">47</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-emailHint" datatype="html">
+        <source>Enter the 6-character code we sent to your email address.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/second-factor-prompt/second-factor-prompt.component.html</context>
+          <context context-type="linenumber">62</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureSecuritySettings-webauthnTitle" datatype="html">
+        <source>Security keys and passkeys</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/security-settings.component.html</context>
+          <context context-type="linenumber">337</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureSecuritySettings-webauthnDescription" datatype="html">
+        <source>Confirm sign-ins with a security key, Windows Hello, Touch ID or a passkey.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/security-settings.component.html</context>
+          <context context-type="linenumber">340</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureSecuritySettings-webauthnEnabled" datatype="html">
+        <source>Enabled</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/security-settings.component.html</context>
+          <context context-type="linenumber">345</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureSecuritySettings-webauthnDisabled" datatype="html">
+        <source>Disabled</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/security-settings.component.html</context>
+          <context context-type="linenumber">349</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-nameLabel" datatype="html">
+        <source>Name</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/webauthn-settings.component.html</context>
+          <context context-type="linenumber">54</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/webauthn-settings.component.html</context>
+          <context context-type="linenumber">139</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-saveName" datatype="html">
+        <source>Save</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/webauthn-settings.component.html</context>
+          <context context-type="linenumber">68</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-cancel" datatype="html">
+        <source>Cancel</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/webauthn-settings.component.html</context>
+          <context context-type="linenumber">71</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/webauthn-settings.component.html</context>
+          <context context-type="linenumber">123</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/webauthn-settings.component.html</context>
+          <context context-type="linenumber">195</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-removeConfirm" datatype="html">
+        <source>Remove this security key? Your other sessions are signed out.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/webauthn-settings.component.html</context>
+          <context context-type="linenumber">79</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-currentPasswordLabel" datatype="html">
+        <source>Current password</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/webauthn-settings.component.html</context>
+          <context context-type="linenumber">85</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/webauthn-settings.component.html</context>
+          <context context-type="linenumber">157</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-confirmRemove" datatype="html">
+        <source>Remove security key</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/webauthn-settings.component.html</context>
+          <context context-type="linenumber">120</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-nameHint" datatype="html">
+        <source>Helps you tell your keys apart, e.g. &quot;Laptop Windows Hello&quot; or &quot;YubiKey&quot;.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/webauthn-settings.component.html</context>
+          <context context-type="linenumber">150</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-addSubmit" datatype="html">
+        <source>Add security key</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/webauthn-settings.component.html</context>
+          <context context-type="linenumber">192</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-add" datatype="html">
+        <source>Add security key</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/webauthn-settings.component.html</context>
+          <context context-type="linenumber">202</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureTokenManager-webauthnHint" datatype="html">
+        <source>After you submit, confirm with your security key or passkey.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/token-manager/token-manager.component.html</context>
+          <context context-type="linenumber">274</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/token-manager/token-manager.component.html</context>
+          <context context-type="linenumber">438</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureUserManager-clearWebauthnConfirm" datatype="html">
+        <source>Remove all security keys and passkeys of <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{userToClearWebAuthn.email}}"/><x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/>? They are signed out and can add new security keys afterwards.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/user-manager/user-manager.component.html</context>
+          <context context-type="linenumber">365</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureUserManager-clearWebauthnModalTitle" datatype="html">
+        <source>Remove security keys</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/user-manager/user-manager.component.html</context>
+          <context context-type="linenumber">358</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="dataAccessAuth-webauthnCancelled" datatype="html">
+        <source>The security key prompt was cancelled or timed out. Please try again.</source>
+      </trans-unit>
+      <trans-unit id="dataAccessAuth-webauthnAlreadyRegistered" datatype="html">
+        <source>This security key or passkey is already registered.</source>
+      </trans-unit>
+      <trans-unit id="dataAccessAuth-webauthnUnsupported" datatype="html">
+        <source>Security keys and passkeys are not available in this browser or app.</source>
+      </trans-unit>
+      <trans-unit id="dataAccessAuth-webauthnFailed" datatype="html">
+        <source>The security key could not be used. Please try again.</source>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-webauthnCancelled" datatype="html">
+        <source>The security key prompt was cancelled or timed out. Please try again.</source>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-webauthnUnsupported" datatype="html">
+        <source>Security keys and passkeys are not available in this browser or app.</source>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-webauthnFailed" datatype="html">
+        <source>The security key could not be used. Please try again.</source>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-webauthnOnlyUnavailable" datatype="html">
+        <source>Your account uses a security key or passkey, which cannot be used in this app. Please sign in with the web console in your browser, or ask an administrator for help.</source>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-webauthnUnavailableHint" datatype="html">
+        <source>Security keys and passkeys cannot be used in this app. Use another method below.</source>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-codeLabel" datatype="html">
+        <source>Verification code</source>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-useWebauthn" datatype="html">
+        <source>Use a security key or passkey instead</source>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-useTotp" datatype="html">
+        <source>Use your authenticator app instead</source>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-useEmail" datatype="html">
+        <source>Use an email code instead</source>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-defaultName" datatype="html">
+        <source>Security key</source>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-moreActions" datatype="html">
+        <source>More actions</source>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-rename" datatype="html">
+        <source>Rename</source>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-remove" datatype="html">
+        <source>Remove</source>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-notAvailable" datatype="html">
+        <source>Security keys and passkeys are not set up on this server.</source>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-desktopHint" datatype="html">
+        <source>Security keys and passkeys can be added and used in the web console in your browser, not in this app.</source>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-desktopWarning" datatype="html">
+        <source>Your account has no authenticator app. The desktop apps cannot use security keys or passkeys, so you cannot sign in there. Set up an authenticator app to sign in on desktop.</source>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-passkey" datatype="html">
+        <source>Passkey</source>
+      </trans-unit>
+      <trans-unit id="featureWebauthnSettings-securityKey" datatype="html">
+        <source>Security key</source>
+      </trans-unit>
+      <trans-unit id="featureUserManager-webauthnEnabled" datatype="html">
+        <source>Security key</source>
+      </trans-unit>
+      <trans-unit id="featureSecuritySettings-cancel" datatype="html">
+        <source>Cancel</source>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-copied" datatype="html">
+        <source>Copied</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/backup-codes/backup-codes-list.component.html</context>
+          <context context-type="linenumber">11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-copy" datatype="html">
+        <source>Copy codes</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/backup-codes/backup-codes-list.component.html</context>
+          <context context-type="linenumber">13</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-download" datatype="html">
+        <source>Download</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/backup-codes/backup-codes-list.component.html</context>
+          <context context-type="linenumber">18</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureBackupCodesSetup-intro" datatype="html">
+        <source>Your account is protected with two-factor authentication. If you ever cannot use your second factor, sign in with one of these backup codes. They are shown only once, and each code works once.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/backup-codes/backup-codes-setup.component.html</context>
+          <context context-type="linenumber">11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureBackupCodesSetup-continue" datatype="html">
+        <source>Continue</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/backup-codes/backup-codes-setup.component.html</context>
+          <context context-type="linenumber">31</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/backup-codes/backup-codes-setup.component.html</context>
+          <context context-type="linenumber">38</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureBackupCodesSetup-openSettings" datatype="html">
+        <source>Security settings</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/backup-codes/backup-codes-setup.component.html</context>
+          <context context-type="linenumber">41</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-backupCodeHint" datatype="html">
+        <source>Enter one of your backup codes. Each code works once.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/second-factor-prompt/second-factor-prompt.component.html</context>
+          <context context-type="linenumber">68</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-remaining" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{remaining()}}"/> of 10 left</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/backup-codes-settings.component.html</context>
+          <context context-type="linenumber">9</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-lowWarning" datatype="html">
+        <source>Only a few backup codes are left. Create new codes.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/backup-codes-settings.component.html</context>
+          <context context-type="linenumber">16</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-newCodesHint" datatype="html">
+        <source>Save these codes now. They are shown only once, and each code works once.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/backup-codes-settings.component.html</context>
+          <context context-type="linenumber">24</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-saved" datatype="html">
+        <source>I saved my codes</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/backup-codes-settings.component.html</context>
+          <context context-type="linenumber">30</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-rotateHint" datatype="html">
+        <source>New codes replace your current backup codes.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/backup-codes-settings.component.html</context>
+          <context context-type="linenumber">43</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-currentPasswordLabel" datatype="html">
+        <source>Current password</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/backup-codes-settings.component.html</context>
+          <context context-type="linenumber">48</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-create" datatype="html">
+        <source>Create backup codes</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/backup-codes-settings.component.html</context>
+          <context context-type="linenumber">83</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-cancel" datatype="html">
+        <source>Cancel</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/backup-codes-settings.component.html</context>
+          <context context-type="linenumber">86</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-rotate" datatype="html">
+        <source>Create new codes</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/backup-codes-settings.component.html</context>
+          <context context-type="linenumber">94</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-createPrompt" datatype="html">
+        <source>Create backup codes</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/backup-codes-settings.component.html</context>
+          <context context-type="linenumber">96</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureSecuritySettings-backupCodesTitle" datatype="html">
+        <source>Backup codes</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/security-settings.component.html</context>
+          <context context-type="linenumber">362</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureSecuritySettings-backupCodesDescription" datatype="html">
+        <source>Single-use codes to sign in when you cannot use your other second factor.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/security-settings.component.html</context>
+          <context context-type="linenumber">365</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureSecuritySettings-backupCodesEnabled" datatype="html">
+        <source>Enabled</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/security-settings.component.html</context>
+          <context context-type="linenumber">370</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureSecuritySettings-backupCodesDisabled" datatype="html">
+        <source>Not set up</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/security-settings.component.html</context>
+          <context context-type="linenumber">374</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-fileHint" datatype="html">
+        <source>Each code works once. Keep them somewhere safe.</source>
+      </trans-unit>
+      <trans-unit id="featureBackupCodesSetup-title" datatype="html">
+        <source>Save your backup codes</source>
+      </trans-unit>
+      <trans-unit id="featureBackupCodesSetup-loading" datatype="html">
+        <source>Creating backup codes...</source>
+      </trans-unit>
+      <trans-unit id="featureBackupCodesSetup-alreadySetUp" datatype="html">
+        <source>Your backup codes are already set up. You can create new ones in the security settings.</source>
+      </trans-unit>
+      <trans-unit id="featureBackupCodesSetup-confirm" datatype="html">
+        <source>I saved my backup codes in a safe place</source>
+      </trans-unit>
+      <trans-unit id="featureBackupCodesSetup-failed" datatype="html">
+        <source>The backup codes could not be created. You can create them later in the security settings.</source>
+      </trans-unit>
+      <trans-unit id="featureAuth-backupCodesPage" datatype="html">
+        <source>Backup codes</source>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-backupCodeLabel" datatype="html">
+        <source>Backup code</source>
+      </trans-unit>
+      <trans-unit id="featureSecondFactor-useBackupCode" datatype="html">
+        <source>Use a backup code instead</source>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-failed" datatype="html">
+        <source>The backup codes could not be created. Please try again.</source>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-fileTitle" datatype="html">
+        <source><x id="product" equiv-text="productName"/> backup codes</source>
+      </trans-unit>
+      <trans-unit id="featureBackupCodes-fileCreated" datatype="html">
+        <source>Created <x id="createdAt" equiv-text="generatedAt.toISOString()"/></source>
+      </trans-unit>
+      <trans-unit id="featureBackupCodesSetup-offer" datatype="html">
+        <source>Your account is protected with two-factor authentication. Backup codes let you sign in when you cannot use your second factor, for example after losing your phone or security key.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/backup-codes/backup-codes-setup.component.html</context>
+          <context context-type="linenumber">45</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureBackupCodesSetup-create" datatype="html">
+        <source>Create backup codes</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/backup-codes/backup-codes-setup.component.html</context>
+          <context context-type="linenumber">51</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureBackupCodesSetup-skip" datatype="html">
+        <source>Skip for now</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/backup-codes/backup-codes-setup.component.html</context>
+          <context context-type="linenumber">54</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="featureBackupCodesSetup-skipHint" datatype="html">
+        <source>Without backup codes, losing your second factor can lock you out of your account. You can create them at any time in the security settings.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/backup-codes/backup-codes-setup.component.html</context>
+          <context context-type="linenumber">57</context>
+        </context-group>
+      </trans-unit>
     </body>
   </file>
 </xliff>

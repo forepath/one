@@ -1,5 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 
+import type { SecondFactorChallenge } from '../../services/second-factor';
 import type {
   CreatePersonalAccessTokenDto,
   PersonalAccessTokenResponseDto,
@@ -44,7 +45,7 @@ export const createPersonalAccessTokenSuccess = createAction(
 export const createPersonalAccessTokenFailure = createAction(
   '[Personal Access Tokens] Create Failure',
   /** `stepUpRequired`: the API wants a recent sign-in (SAML sessions older than 10 minutes) before creating tokens. */
-  props<{ error: string; stepUpRequired?: boolean }>(),
+  props<{ error: string; stepUpRequired?: boolean; secondFactorChallenge?: SecondFactorChallenge | null }>(),
 );
 
 export const updatePersonalAccessToken = createAction(
@@ -59,8 +60,11 @@ export const updatePersonalAccessTokenSuccess = createAction(
 
 export const updatePersonalAccessTokenFailure = createAction(
   '[Personal Access Tokens] Update Failure',
-  props<{ error: string }>(),
+  props<{ error: string; secondFactorChallenge?: SecondFactorChallenge | null }>(),
 );
+
+/** The create / edit modal closed: forget the second-factor challenge of the step-up. */
+export const clearPersonalAccessTokenSecondFactor = createAction('[Personal Access Tokens] Clear Second Factor');
 
 export const revokePersonalAccessToken = createAction('[Personal Access Tokens] Revoke', props<{ id: string }>());
 

@@ -1,5 +1,5 @@
 import { createAes256GcmTransformer } from '@shared/backend/util-crypto';
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
 /**
  * Canonical UserRole enum for all applications.
@@ -92,6 +92,14 @@ export class UserEntity {
   /** TOTP time step (unix time / 30s) of the last accepted code; the same or an older step is rejected (replay). */
   @Column({ type: 'int', name: 'totp_last_used_step', nullable: true })
   totpLastUsedStep?: number | null;
+
+  /**
+   * Opaque WebAuthn user handle (random, base64url); created with the first WebAuthn credential. Authenticators only
+   * ever see this value, never the user id or email.
+   */
+  @Index('UQ_users_webauthn_user_handle', { unique: true })
+  @Column({ type: 'varchar', length: 64, name: 'webauthn_user_handle', nullable: true })
+  webauthnUserHandle?: string | null;
 
   /** Set when the user opts into email 2FA (force path does not require this). */
   @Column({ type: 'timestamp', name: 'email_2fa_enabled_at', nullable: true })

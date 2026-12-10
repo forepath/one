@@ -2021,6 +2021,168 @@ paths:
           description: Invalid code or not enabled
         '401':
           description: Not authenticated
+  /auth/2fa/backup-codes:
+    post:
+      summary: Create or rotate backup codes (users auth only)
+      description: |
+        Creates 10 single-use backup codes (`XXXXX-XXXXX`) and replaces earlier ones; the codes are only returned here.
+        Requires the current password and a current second factor (`401 STEP_UP_REQUIRED` /
+        `STEP_UP_2FA_REQUIRED`), except for the first codes of a session younger than 10 minutes (the console's backup
+        codes page right after sign-in). Replacing existing codes sends a security email.
+      operationId: generateBackupCodes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateBackupCodesDto'
+      responses:
+        '200':
+          description: The new codes (shown once)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupCodesResponseDto'
+        '400':
+          description: External account (no backup codes)
+        '401':
+          description: Not authenticated, password missing / incorrect, or a second factor is required / invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecondFactorChallengeDto'
+  /auth/2fa/webauthn/credentials:
+    get:
+      summary: List own security keys and passkeys (users auth only)
+      operationId: listWebAuthnCredentials
+      responses:
+        '200':
+          description: Registered credentials
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WebAuthnCredentialDto'
+        '401':
+          description: Not authenticated
+  /auth/2fa/webauthn/registration/options:
+    post:
+      summary: Start registering a security key or passkey (users auth only)
+      description: |
+        Requires the current password and, when the account already has a strong second factor (security key or
+        authenticator app), a current second factor (`401 STEP_UP_2FA_REQUIRED` with `methods` / `webauthn` otherwise).
+        Returns PublicKeyCredentialCreationOptionsJSON for `navigator.credentials.create()` (no attestation, existing
+        credentials excluded, single-use challenge valid for 5 minutes). At most 10 credentials per account.
+      operationId: beginWebAuthnRegistration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BeginWebAuthnRegistrationDto'
+      responses:
+        '200':
+          description: Creation options
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Credential limit reached
+        '401':
+          description: Not authenticated, incorrect password, or a second factor is required / invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecondFactorChallengeDto'
+        '503':
+          description: WebAuthn is not configured on this server
+  /auth/2fa/webauthn/registration:
+    post:
+      summary: Complete registering a security key or passkey (users auth only)
+      description: |
+        Verifies the browser's registration response against its challenge, origin and RP ID and stores the
+        credential. Invalidates the other sessions and re-issues the current session (new tokens, `Set-Cookie` /
+        `refresh_token` like login).
+      operationId: completeWebAuthnRegistration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompleteWebAuthnRegistrationDto'
+      responses:
+        '200':
+          description: Credential stored; returns a new access token and the credential (`credential`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChangePasswordResponse'
+        '400':
+          description: Expired or invalid registration, or credential already registered
+        '401':
+          description: Not authenticated
+  /auth/2fa/webauthn/credentials/{id}:
+    patch:
+      summary: Rename a security key or passkey (users auth only)
+      operationId: renameWebAuthnCredential
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RenameWebAuthnCredentialDto'
+      responses:
+        '200':
+          description: Renamed credential
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebAuthnCredentialDto'
+        '404':
+          description: Credential not found
+    delete:
+      summary: Remove a security key or passkey (users auth only)
+      description: |
+        Requires the current password and a current second factor. Invalidates the other sessions and re-issues the
+        current session.
+      operationId: removeWebAuthnCredential
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RemoveWebAuthnCredentialDto'
+      responses:
+        '200':
+          description: Credential removed; returns a new access token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChangePasswordResponse'
+        '401':
+          description: Not authenticated, incorrect password, or a second factor is required / invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecondFactorChallengeDto'
+        '404':
+          description: Credential not found
   /auth/token:
     post:
       summary: Exchange personal access token for machine JWT
@@ -2561,6 +2723,24 @@ paths:
       responses:
         '200':
           description: Authenticator removed
+        '404':
+          description: User not found
+  /users/{id}/2fa/webauthn:
+    delete:
+      summary: Admin / manager remove all security keys and passkeys of a user
+      operationId: adminClearUserWebAuthn
+      security:
+        - bearerAuth: [users:admin]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Security keys and passkeys removed
         '404':
           description: User not found
   /auth/apps/token:
@@ -19981,8 +20161,14 @@ components:
           type: boolean
         secondFactor:
           type: string
-          enum: [email, totp]
+          enum: [email, totp, webauthn, backup_code]
           nullable: true
+        secondFactorMethods:
+          type: array
+          description: Every second factor the user may approve with, preferred first
+          items:
+            type: string
+            enum: [email, totp, webauthn, backup_code]
     AppAuthorizationDecisionDto:
       type: object
       required: [appId, decision]
@@ -20001,6 +20187,12 @@ components:
         codeChallengeMethod:
           type: string
           enum: [S256]
+        method:
+          type: string
+          enum: [email, totp, webauthn, backup_code]
+          description: Which offered second factor `code` / `webauthn` answers (see `methods` of the 2FA challenge)
+        webauthn:
+          $ref: '#/components/schemas/WebAuthnAssertionDto'
         code:
           type: string
           description: Second factor (TOTP or email code)
@@ -20222,9 +20414,15 @@ components:
           type: string
           maxLength: 128
           format: password
+        method:
+          type: string
+          enum: [email, totp, webauthn, backup_code]
+          description: Which offered second factor `code` / `webauthn` answers (see `methods` of the 2FA challenge)
+        webauthn:
+          $ref: '#/components/schemas/WebAuthnAssertionDto'
         code:
           type: string
-          pattern: '^[A-Za-z0-9]{6}$'
+          pattern: '^(?:[A-Za-z0-9]{6}|[A-Za-z0-9]{5}-?[A-Za-z0-9]{5})$'
           description: Second-factor code (email OTP or TOTP) after LOGIN_2FA_REQUIRED
     EnableEmail2faDto:
       type: object
@@ -20267,9 +20465,217 @@ components:
           type: string
         otpauthUrl:
           type: string
+    GenerateBackupCodesDto:
+      type: object
+      properties:
+        currentPassword:
+          type: string
+          maxLength: 128
+        code:
+          type: string
+          pattern: '^(?:[A-Za-z0-9]{6}|[A-Za-z0-9]{5}-?[A-Za-z0-9]{5})$'
+        method:
+          type: string
+          enum: [email, totp, webauthn, backup_code]
+        webauthn:
+          $ref: '#/components/schemas/WebAuthnAssertionDto'
+    BackupCodesResponseDto:
+      type: object
+      required: [codes, generatedAt, remaining]
+      properties:
+        codes:
+          type: array
+          items:
+            type: string
+            pattern: '^[A-HJ-NP-Z2-9]{5}-[A-HJ-NP-Z2-9]{5}$'
+        generatedAt:
+          type: string
+          format: date-time
+        remaining:
+          type: integer
+    WebAuthnAssertionDto:
+      type: object
+      description: AuthenticationResponseJSON of `navigator.credentials.get()` (security key / passkey).
+      required: [id, rawId, type, response, clientExtensionResults]
+      properties:
+        id:
+          type: string
+          maxLength: 1024
+        rawId:
+          type: string
+          maxLength: 1024
+        type:
+          type: string
+          enum: [public-key]
+        authenticatorAttachment:
+          type: string
+          enum: [platform, cross-platform]
+        clientExtensionResults:
+          type: object
+        response:
+          type: object
+          required: [clientDataJSON, authenticatorData, signature]
+          properties:
+            clientDataJSON:
+              type: string
+            authenticatorData:
+              type: string
+            signature:
+              type: string
+            userHandle:
+              type: string
+    WebAuthnAttestationDto:
+      type: object
+      description: RegistrationResponseJSON of `navigator.credentials.create()`.
+      required: [id, rawId, type, response, clientExtensionResults]
+      properties:
+        id:
+          type: string
+          maxLength: 1024
+        rawId:
+          type: string
+          maxLength: 1024
+        type:
+          type: string
+          enum: [public-key]
+        authenticatorAttachment:
+          type: string
+          enum: [platform, cross-platform]
+        clientExtensionResults:
+          type: object
+        response:
+          type: object
+          required: [clientDataJSON, attestationObject]
+          properties:
+            clientDataJSON:
+              type: string
+            attestationObject:
+              type: string
+            authenticatorData:
+              type: string
+            transports:
+              type: array
+              items:
+                type: string
+            publicKeyAlgorithm:
+              type: integer
+            publicKey:
+              type: string
+    SecondFactorChallengeDto:
+      type: object
+      description: |
+        401 body of `LOGIN_2FA_REQUIRED` / `LOGIN_2FA_INVALID`, `STEP_UP_2FA_REQUIRED` / `STEP_UP_2FA_INVALID` and
+        `APP_AUTHORIZATION_2FA_REQUIRED` / `APP_AUTHORIZATION_2FA_INVALID`.
+      required: [message, code, method, methods]
+      properties:
+        message:
+          type: string
+        code:
+          type: string
+        method:
+          type: string
+          enum: [email, totp, webauthn, backup_code]
+          description: Preferred (or requested) method
+        methods:
+          type: array
+          description: Every offered method, preferred first (security keys, then authenticator app; email only without a strong factor)
+          items:
+            type: string
+            enum: [email, totp, webauthn, backup_code]
+        webauthn:
+          type: object
+          description: PublicKeyCredentialRequestOptionsJSON for `navigator.credentials.get()` (present when `webauthn` is offered; single use, 5 minutes)
+    BeginWebAuthnRegistrationDto:
+      type: object
+      required: [currentPassword]
+      properties:
+        currentPassword:
+          type: string
+          maxLength: 128
+        code:
+          type: string
+          pattern: '^(?:[A-Za-z0-9]{6}|[A-Za-z0-9]{5}-?[A-Za-z0-9]{5})$'
+        method:
+          type: string
+          enum: [email, totp, webauthn, backup_code]
+          description: Which offered second factor `code` / `webauthn` answers (see `methods` of the 2FA challenge)
+        webauthn:
+          $ref: '#/components/schemas/WebAuthnAssertionDto'
+    CompleteWebAuthnRegistrationDto:
+      type: object
+      required: [name, response]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 64
+        response:
+          $ref: '#/components/schemas/WebAuthnAttestationDto'
+    RenameWebAuthnCredentialDto:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 64
+    RemoveWebAuthnCredentialDto:
+      type: object
+      required: [currentPassword]
+      properties:
+        currentPassword:
+          type: string
+          maxLength: 128
+        code:
+          type: string
+          pattern: '^(?:[A-Za-z0-9]{6}|[A-Za-z0-9]{5}-?[A-Za-z0-9]{5})$'
+        method:
+          type: string
+          enum: [email, totp, webauthn, backup_code]
+          description: Which offered second factor `code` / `webauthn` answers (see `methods` of the 2FA challenge)
+        webauthn:
+          $ref: '#/components/schemas/WebAuthnAssertionDto'
+    WebAuthnCredentialDto:
+      type: object
+      required:
+        [id, name, deviceType, backedUp, transports, createdAt, lastUsedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        deviceType:
+          type: string
+          enum: [singleDevice, multiDevice]
+          description: '`multiDevice`: synced passkey'
+        backedUp:
+          type: boolean
+        transports:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+        lastUsedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
     TwoFactorStatusDto:
       type: object
-      required: [forceEnabled, emailEnabled, totpEnabled, method]
+      required:
+        [
+          forceEnabled,
+          emailEnabled,
+          totpEnabled,
+          webauthnEnabled,
+          webauthnAvailable,
+          webauthnCredentialCount,
+          methods,
+          method,
+        ]
       properties:
         forceEnabled:
           type: boolean
@@ -20277,11 +20683,36 @@ components:
           type: boolean
         totpEnabled:
           type: boolean
+        webauthnEnabled:
+          type: boolean
+          description: At least one security key / passkey is registered
+        webauthnAvailable:
+          type: boolean
+          description: WebAuthn is configured for this deployment (relying party and console origins)
+        webauthnCredentialCount:
+          type: integer
+        backupCodesRemaining:
+          type: integer
+          description: Unused backup codes
+        backupCodesGeneratedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        backupCodesSetupRequired:
+          type: boolean
+          description: Enforced 2FA and no backup codes yet (offered once right after sign-in)
+        methods:
+          type: array
+          description: Every second factor the user can answer with, preferred first
+          items:
+            type: string
+            enum: [email, totp, webauthn, backup_code]
         method:
           type:
             - string
             - 'null'
-          enum: [email, totp, null]
+          enum: [email, totp, webauthn, backup_code, null]
     LoginResponse:
       type: object
       properties:
@@ -20319,9 +20750,15 @@ components:
           maxLength: 128
           description: |
             Step-up (users mode): required to create a token or add scopes. Missing → 401 `STEP_UP_REQUIRED`.
+        method:
+          type: string
+          enum: [email, totp, webauthn, backup_code]
+          description: Which offered second factor `code` / `webauthn` answers (see `methods` of the 2FA challenge)
+        webauthn:
+          $ref: '#/components/schemas/WebAuthnAssertionDto'
         code:
           type: string
-          pattern: '^[A-Za-z0-9]{6}$'
+          pattern: '^(?:[A-Za-z0-9]{6}|[A-Za-z0-9]{5}-?[A-Za-z0-9]{5})$'
           description: |
             Second factor (users mode) when the account has one. Missing → 401 `STEP_UP_2FA_REQUIRED` (`method:
             email|totp`; an email code is sent), wrong → 401 `STEP_UP_2FA_INVALID`.
@@ -20340,9 +20777,15 @@ components:
           maxLength: 128
           description: |
             Step-up (users mode): required to create a token or add scopes. Missing → 401 `STEP_UP_REQUIRED`.
+        method:
+          type: string
+          enum: [email, totp, webauthn, backup_code]
+          description: Which offered second factor `code` / `webauthn` answers (see `methods` of the 2FA challenge)
+        webauthn:
+          $ref: '#/components/schemas/WebAuthnAssertionDto'
         code:
           type: string
-          pattern: '^[A-Za-z0-9]{6}$'
+          pattern: '^(?:[A-Za-z0-9]{6}|[A-Za-z0-9]{5}-?[A-Za-z0-9]{5})$'
           description: |
             Second factor (users mode) when the account has one. Missing → 401 `STEP_UP_2FA_REQUIRED` (`method:
             email|totp`; an email code is sent), wrong → 401 `STEP_UP_2FA_INVALID`.

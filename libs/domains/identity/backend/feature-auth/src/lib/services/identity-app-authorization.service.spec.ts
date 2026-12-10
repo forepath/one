@@ -133,7 +133,7 @@ describe('IdentityAppAuthorizationService', () => {
   let repository: FakeAppsRepository;
   let users: Map<string, Record<string, unknown>>;
   let authService: {
-    getSecondFactorMethod: jest.Mock;
+    getSecondFactorMethods: jest.Mock;
     verifySecondFactor: jest.Mock;
     issueAppAccessToken: jest.Mock;
   };
@@ -161,7 +161,7 @@ describe('IdentityAppAuthorizationService', () => {
     repository = new FakeAppsRepository();
     users = new Map([['user-1', user()]]);
     authService = {
-      getSecondFactorMethod: jest.fn().mockReturnValue(null),
+      getSecondFactorMethods: jest.fn().mockResolvedValue([]),
       verifySecondFactor: jest.fn().mockResolvedValue(undefined),
       issueAppAccessToken: jest.fn().mockReturnValue({ accessToken: 'jwt', expiresIn: 3600 }),
     };
@@ -197,7 +197,7 @@ describe('IdentityAppAuthorizationService', () => {
     service.exchangeAuthorizationCode({ appId: app.id, appSecret: SECRET, code, ...extra });
 
   it('shows only the scopes the user can grant and the second factor on first authorization', async () => {
-    authService.getSecondFactorMethod.mockReturnValue('totp');
+    authService.getSecondFactorMethods.mockResolvedValue(['totp']);
 
     const info = await service.getAuthorizationInfo('user-1', app.id);
 

@@ -69,6 +69,13 @@ export const selectTwoFactorSuccessMessage = createSelector(
 
 export const selectTotpSetup = createSelector(selectAuthenticationState, (state) => state.totpSetup);
 
+export const selectWebAuthnCredentials = createSelector(
+  selectAuthenticationState,
+  (state) => state.webauthnCredentials,
+);
+
+export const selectWebAuthnChallenge = createSelector(selectAuthenticationState, (state) => state.webauthnChallenge);
+
 /** Full admin (all administration features, including settings and identity apps). */
 export const selectIsAdmin = createSelector(selectUser, (user) => user?.role === 'admin');
 

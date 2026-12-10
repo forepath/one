@@ -5,9 +5,14 @@
 export const IDENTITY_EMAIL_DISPATCHER = Symbol('IDENTITY_EMAIL_DISPATCHER');
 
 export interface IdentityEmailPublishInput {
-  eventType: 'user.email_confirmation_requested' | 'user.password_reset_requested' | 'user.login_2fa_requested';
+  eventType:
+    | 'user.email_confirmation_requested'
+    | 'user.password_reset_requested'
+    | 'user.login_2fa_requested'
+    | 'user.backup_code_used'
+    | 'user.backup_codes_rotated';
   to: string;
-  templateKey: 'email-confirmation' | 'password-reset' | 'login-2fa';
+  templateKey: 'email-confirmation' | 'password-reset' | 'login-2fa' | 'backup-code-used' | 'backup-codes-rotated';
   templateContext: Record<string, unknown>;
 }
 

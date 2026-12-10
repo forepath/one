@@ -1,6 +1,12 @@
 import { Route } from '@angular/router';
 import {
+  backupCodesSetupRedirect$,
   adminClearTotp$,
+  adminClearWebAuthn$,
+  addWebAuthnCredential$,
+  loadWebAuthnCredentials$,
+  removeWebAuthnCredential$,
+  renameWebAuthnCredential$,
   appSessionEnded$,
   AuthenticationFacade,
   authenticationReducer,
@@ -200,6 +206,15 @@ export const identityAuthRoutes: Route[] = [
     title: () => buildPageTitle($localize`:@@featureAuth-tokensPage:Personal access tokens`),
   },
   {
+    // Backup codes right after the first sign-in when 2FA is enforced (see `backupCodesSetupRedirect$`).
+    path: 'backup-codes',
+    canActivate: [authGuard],
+    providers: PUBLIC_UI_PROVIDERS,
+    loadComponent: () =>
+      import('./backup-codes/backup-codes-setup.component').then((m) => m.IdentityBackupCodesSetupComponent),
+    title: () => buildPageTitle($localize`:@@featureAuth-backupCodesPage:Backup codes`),
+  },
+  {
     path: 'settings/security',
     canActivate: [authGuard],
     loadComponent: () =>
@@ -272,7 +287,13 @@ export const identityAuthProviders = [
     confirmTotp$,
     disableTotp$,
     adminClearTotp$,
+    loadWebAuthnCredentials$,
+    addWebAuthnCredential$,
+    renameWebAuthnCredential$,
+    removeWebAuthnCredential$,
+    adminClearWebAuthn$,
     reloadTwoFactorStatusAfterMutation$,
+    backupCodesSetupRedirect$,
     loadPersonalAccessTokens$,
     loadPersonalAccessTokenScopes$,
     createPersonalAccessToken$,

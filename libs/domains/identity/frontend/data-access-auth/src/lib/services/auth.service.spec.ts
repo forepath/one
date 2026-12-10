@@ -96,7 +96,7 @@ describe('AuthService', () => {
   it('login includes optional code when provided', (done) => {
     const response = { access_token: 'token', user: { id: '1', email: 'a@b.com', role: 'user' } };
 
-    service.login('a@b.com', 'secret', 'ABC123').subscribe((result) => {
+    service.login('a@b.com', 'secret', { code: 'ABC123' }).subscribe((result) => {
       expect(result).toEqual(response);
       done();
     });

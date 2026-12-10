@@ -18,6 +18,7 @@ import { Request } from 'express';
 import { RequireInteractiveSession } from '../decorators/require-scopes.decorator';
 import { AppAuthorizationDecisionDto, AppAuthorizationRequestQueryDto } from '../dto/auth/identity-app.dto';
 import { UsersAuthGuard, type AuthenticatedUsersRequestUser } from '../guards/users-auth.guard';
+import { toSecondFactorProof } from '../services/auth.service';
 import { IdentityAppAuthorizationService } from '../services/identity-app-authorization.service';
 import { IdentityAppsService } from '../services/identity-apps.service';
 
@@ -60,7 +61,7 @@ export class IdentityAppAuthorizationController {
     };
     const redirectUrl =
       dto.decision === 'approve'
-        ? await this.authorizationService.approve(req.user!.id, request, dto.code)
+        ? await this.authorizationService.approve(req.user!.id, request, toSecondFactorProof(dto))
         : await this.authorizationService.deny(req.user!.id, request);
 
     return { redirectUrl };

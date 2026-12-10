@@ -8,6 +8,9 @@ export class UserResponseDto {
   lockedAt?: string | null;
   totpEnabled?: boolean;
   email2faEnabled?: boolean;
+  /** At least one security key / passkey is registered. */
+  webauthnEnabled?: boolean;
+  webauthnCredentialCount?: number;
   createdAt!: string;
   updatedAt!: string;
 }

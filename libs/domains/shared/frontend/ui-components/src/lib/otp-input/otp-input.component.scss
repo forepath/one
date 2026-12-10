@@ -22,6 +22,20 @@
     }
   }
 
+  // Long codes (e.g. 10-character backup codes): narrower boxes so they fit next to each other.
+  &--long .otp-digit {
+    width: min(2.5rem, 8vw);
+    flex-basis: min(2.5rem, 8vw);
+    font-size: 1.25rem;
+  }
+
+  &__separator {
+    align-self: center;
+    padding: 0 0.125rem;
+    color: var(--bs-secondary-color);
+    font-size: 1.25rem;
+  }
+
   &__digits--invalid .otp-digit {
     border-color: var(--bs-form-invalid-border-color, var(--bs-danger));
   }

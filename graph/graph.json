@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-09T20:16:20.968Z",
+  "generatedAt": "2026-12-10T09:55:17.047Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -2687,6 +2687,14 @@
       "attrs": {
         "name": "@opentelemetry/semantic-conventions",
         "version": "1.45.0"
+      }
+    },
+    {
+      "id": "package:@simplewebauthn/server",
+      "type": "package",
+      "attrs": {
+        "name": "@simplewebauthn/server",
+        "version": "14.1.0"
       }
     },
     {
@@ -17156,6 +17164,15 @@
       }
     },
     {
+      "id": "file:libs/domains/identity/backend/feature-auth/src/lib/dto/auth/webauthn.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/identity/backend/feature-auth/src/lib/dto/auth/webauthn.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-feature-auth"
+      }
+    },
+    {
       "id": "file:libs/domains/identity/backend/feature-auth/src/lib/dto/client-user-response.dto.ts",
       "type": "dto",
       "attrs": {
@@ -17318,6 +17335,15 @@
       }
     },
     {
+      "id": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/user-backup-codes.repository.ts",
+      "type": "repository",
+      "attrs": {
+        "path": "libs/domains/identity/backend/feature-auth/src/lib/repositories/user-backup-codes.repository.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-feature-auth"
+      }
+    },
+    {
       "id": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/users.repository.ts",
       "type": "repository",
       "attrs": {
@@ -17349,6 +17375,15 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/identity/backend/feature-auth/src/lib/services/auth.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-feature-auth"
+      }
+    },
+    {
+      "id": "file:libs/domains/identity/backend/feature-auth/src/lib/services/backup-codes.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/identity/backend/feature-auth/src/lib/services/backup-codes.service.ts",
         "languageOrKind": "ts",
         "projectName": "identity-backend-feature-auth"
       }
@@ -17430,6 +17465,15 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/identity/backend/feature-auth/src/lib/services/users.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-feature-auth"
+      }
+    },
+    {
+      "id": "file:libs/domains/identity/backend/feature-auth/src/lib/services/webauthn.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/identity/backend/feature-auth/src/lib/services/webauthn.service.ts",
         "languageOrKind": "ts",
         "projectName": "identity-backend-feature-auth"
       }
@@ -17682,6 +17726,15 @@
       "type": "entity",
       "attrs": {
         "path": "libs/domains/identity/backend/util-auth/src/lib/entities/user-auth-attempt.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-util-auth"
+      }
+    },
+    {
+      "id": "file:libs/domains/identity/backend/util-auth/src/lib/entities/user-backup-code.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/identity/backend/util-auth/src/lib/entities/user-backup-code.entity.ts",
         "languageOrKind": "ts",
         "projectName": "identity-backend-util-auth"
       }
@@ -18511,6 +18564,34 @@
         "memberFiles": [
           "withdrawal-confirmation.template.html",
           "withdrawal-confirmation.template.txt"
+        ]
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/backend/feature-notifications/src/lib/templates/backup-code-used",
+      "type": "email",
+      "attrs": {
+        "path": "libs/domains/shared/backend/feature-notifications/src/lib/templates/backup-code-used",
+        "languageOrKind": "template",
+        "projectName": "shared-backend-feature-notifications",
+        "templateName": "backup-code-used",
+        "memberFiles": [
+          "backup-code-used.template.html",
+          "backup-code-used.template.txt"
+        ]
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/backend/feature-notifications/src/lib/templates/backup-codes-rotated",
+      "type": "email",
+      "attrs": {
+        "path": "libs/domains/shared/backend/feature-notifications/src/lib/templates/backup-codes-rotated",
+        "languageOrKind": "template",
+        "projectName": "shared-backend-feature-notifications",
+        "templateName": "backup-codes-rotated",
+        "memberFiles": [
+          "backup-codes-rotated.template.html",
+          "backup-codes-rotated.template.txt"
         ]
       }
     },
@@ -19901,14 +19982,6 @@
       }
     },
     {
-      "id": "file:CART_CONCEPT.md",
-      "type": "readme",
-      "attrs": {
-        "path": "CART_CONCEPT.md",
-        "languageOrKind": "md"
-      }
-    },
-    {
       "id": "file:CHANGELOG.md",
       "type": "readme",
       "attrs": {
@@ -20487,6 +20560,72 @@
       }
     },
     {
+      "id": "api:HTTP:POST:/auth/2fa/backup-codes",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/auth/2fa/backup-codes",
+        "operationId": "generateBackupCodes",
+        "summary": "Create or rotate backup codes (users auth only)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/auth/2fa/webauthn/credentials",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/auth/2fa/webauthn/credentials",
+        "operationId": "listWebAuthnCredentials",
+        "summary": "List own security keys and passkeys (users auth only)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/auth/2fa/webauthn/registration/options",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/auth/2fa/webauthn/registration/options",
+        "operationId": "beginWebAuthnRegistration",
+        "summary": "Start registering a security key or passkey (users auth only)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/auth/2fa/webauthn/registration",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/auth/2fa/webauthn/registration",
+        "operationId": "completeWebAuthnRegistration",
+        "summary": "Complete registering a security key or passkey (users auth only)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:PATCH:/auth/2fa/webauthn/credentials/{id}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "PATCH",
+        "pathOrChannel": "/auth/2fa/webauthn/credentials/{id}",
+        "operationId": "renameWebAuthnCredential",
+        "summary": "Rename a security key or passkey (users auth only)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:DELETE:/auth/2fa/webauthn/credentials/{id}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "DELETE",
+        "pathOrChannel": "/auth/2fa/webauthn/credentials/{id}",
+        "operationId": "removeWebAuthnCredential",
+        "summary": "Remove a security key or passkey (users auth only)",
+        "specKind": "openapi"
+      }
+    },
+    {
       "id": "api:HTTP:POST:/auth/token",
       "type": "endpoint",
       "attrs": {
@@ -20956,6 +21095,17 @@
         "pathOrChannel": "/users/{id}/2fa/totp",
         "operationId": "adminClearUserTotp",
         "summary": "Admin / manager remove authenticator 2FA from a user",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:DELETE:/users/{id}/2fa/webauthn",
+      "type": "endpoint",
+      "attrs": {
+        "method": "DELETE",
+        "pathOrChannel": "/users/{id}/2fa/webauthn",
+        "operationId": "adminClearUserWebAuthn",
+        "summary": "Admin / manager remove all security keys and passkeys of a user",
         "specKind": "openapi"
       }
     },
@@ -50369,6 +50519,11 @@
     },
     {
       "from": "project:agenstra-backend-agent-controller",
+      "to": "package:@simplewebauthn/server",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-controller",
       "to": "package:@valkey/valkey-glide",
       "type": "depends_on"
     },
@@ -51159,6 +51314,11 @@
     },
     {
       "from": "project:decabill-backend-billing-manager",
+      "to": "package:@simplewebauthn/server",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-billing-manager",
       "to": "package:@valkey/valkey-glide",
       "type": "depends_on"
     },
@@ -51645,6 +51805,11 @@
     {
       "from": "project:agenstra-backend-agent-manager",
       "to": "package:@opentelemetry/semantic-conventions",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-manager",
+      "to": "package:@simplewebauthn/server",
       "type": "depends_on"
     },
     {
@@ -60019,6 +60184,11 @@
     },
     {
       "from": "project:identity-backend-feature-auth",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/dto/auth/webauthn.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
       "to": "file:libs/domains/identity/backend/feature-auth/src/lib/dto/client-user-response.dto.ts",
       "type": "contains"
     },
@@ -60109,6 +60279,11 @@
     },
     {
       "from": "project:identity-backend-feature-auth",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/user-backup-codes.repository.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
       "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/users.repository.ts",
       "type": "contains"
     },
@@ -60125,6 +60300,11 @@
     {
       "from": "project:identity-backend-feature-auth",
       "to": "file:libs/domains/identity/backend/feature-auth/src/lib/services/auth.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/services/backup-codes.service.ts",
       "type": "contains"
     },
     {
@@ -60170,6 +60350,11 @@
     {
       "from": "project:identity-backend-feature-auth",
       "to": "file:libs/domains/identity/backend/feature-auth/src/lib/services/users.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/services/webauthn.service.ts",
       "type": "contains"
     },
     {
@@ -60310,6 +60495,11 @@
     {
       "from": "project:identity-backend-util-auth",
       "to": "file:libs/domains/identity/backend/util-auth/src/lib/entities/user-auth-attempt.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-util-auth",
+      "to": "file:libs/domains/identity/backend/util-auth/src/lib/entities/user-backup-code.entity.ts",
       "type": "contains"
     },
     {
@@ -60689,6 +60879,16 @@
     },
     {
       "from": "project:shared-backend-feature-notifications",
+      "to": "file:libs/domains/shared/backend/feature-notifications/src/lib/templates/backup-code-used",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-backend-feature-notifications",
+      "to": "file:libs/domains/shared/backend/feature-notifications/src/lib/templates/backup-codes-rotated",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-backend-feature-notifications",
       "to": "file:libs/domains/shared/backend/feature-notifications/src/lib/templates/email-confirmation",
       "type": "contains"
     },
@@ -60994,6 +61194,36 @@
     },
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/auth/2fa/backup-codes",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/auth/2fa/webauthn/credentials",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/auth/2fa/webauthn/registration/options",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/auth/2fa/webauthn/registration",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
+      "to": "api:HTTP:PATCH:/auth/2fa/webauthn/credentials/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
+      "to": "api:HTTP:DELETE:/auth/2fa/webauthn/credentials/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
       "to": "api:HTTP:POST:/auth/token",
       "type": "contains"
     },
@@ -61205,6 +61435,11 @@
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
       "to": "api:HTTP:DELETE:/users/{id}/2fa/totp",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
+      "to": "api:HTTP:DELETE:/users/{id}/2fa/webauthn",
       "type": "contains"
     },
     {
@@ -63414,6 +63649,36 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/auth/2fa/backup-codes",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/auth/2fa/webauthn/credentials",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/auth/2fa/webauthn/registration/options",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/auth/2fa/webauthn/registration",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:PATCH:/auth/2fa/webauthn/credentials/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:DELETE:/auth/2fa/webauthn/credentials/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:POST:/auth/token",
       "type": "contains"
     },
@@ -63505,6 +63770,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:DELETE:/users/{id}/2fa/totp",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:DELETE:/users/{id}/2fa/webauthn",
       "type": "contains"
     },
     {
@@ -96544,6 +96814,66 @@
     },
     {
       "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/auth.controller.ts",
+      "to": "api:HTTP:POST:/auth/2fa/backup-codes",
+      "type": "implements"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
+      "to": "api:HTTP:POST:/auth/2fa/backup-codes",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/auth.controller.ts",
+      "to": "api:HTTP:GET:/auth/2fa/webauthn/credentials",
+      "type": "implements"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
+      "to": "api:HTTP:GET:/auth/2fa/webauthn/credentials",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/auth.controller.ts",
+      "to": "api:HTTP:POST:/auth/2fa/webauthn/registration/options",
+      "type": "implements"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
+      "to": "api:HTTP:POST:/auth/2fa/webauthn/registration/options",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/auth.controller.ts",
+      "to": "api:HTTP:POST:/auth/2fa/webauthn/registration",
+      "type": "implements"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
+      "to": "api:HTTP:POST:/auth/2fa/webauthn/registration",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/auth.controller.ts",
+      "to": "api:HTTP:PATCH:/auth/2fa/webauthn/credentials/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
+      "to": "api:HTTP:PATCH:/auth/2fa/webauthn/credentials/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/auth.controller.ts",
+      "to": "api:HTTP:DELETE:/auth/2fa/webauthn/credentials/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
+      "to": "api:HTTP:DELETE:/auth/2fa/webauthn/credentials/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/auth.controller.ts",
       "to": "api:HTTP:POST:/auth/token",
       "type": "implements"
     },
@@ -96949,6 +97279,36 @@
     },
     {
       "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/pat-token-exchange.controller.ts",
+      "to": "api:HTTP:POST:/auth/2fa/backup-codes",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/pat-token-exchange.controller.ts",
+      "to": "api:HTTP:GET:/auth/2fa/webauthn/credentials",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/pat-token-exchange.controller.ts",
+      "to": "api:HTTP:POST:/auth/2fa/webauthn/registration/options",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/pat-token-exchange.controller.ts",
+      "to": "api:HTTP:POST:/auth/2fa/webauthn/registration",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/pat-token-exchange.controller.ts",
+      "to": "api:HTTP:PATCH:/auth/2fa/webauthn/credentials/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/pat-token-exchange.controller.ts",
+      "to": "api:HTTP:DELETE:/auth/2fa/webauthn/credentials/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/pat-token-exchange.controller.ts",
       "to": "api:HTTP:POST:/auth/token",
       "type": "implements"
     },
@@ -97099,6 +97459,36 @@
     },
     {
       "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/saml-auth.controller.ts",
+      "to": "api:HTTP:POST:/auth/2fa/backup-codes",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/saml-auth.controller.ts",
+      "to": "api:HTTP:GET:/auth/2fa/webauthn/credentials",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/saml-auth.controller.ts",
+      "to": "api:HTTP:POST:/auth/2fa/webauthn/registration/options",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/saml-auth.controller.ts",
+      "to": "api:HTTP:POST:/auth/2fa/webauthn/registration",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/saml-auth.controller.ts",
+      "to": "api:HTTP:PATCH:/auth/2fa/webauthn/credentials/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/saml-auth.controller.ts",
+      "to": "api:HTTP:DELETE:/auth/2fa/webauthn/credentials/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/saml-auth.controller.ts",
       "to": "api:HTTP:POST:/auth/token",
       "type": "implements"
     },
@@ -97249,6 +97639,36 @@
     },
     {
       "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:POST:/auth/2fa/backup-codes",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:GET:/auth/2fa/webauthn/credentials",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:POST:/auth/2fa/webauthn/registration/options",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:POST:/auth/2fa/webauthn/registration",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:PATCH:/auth/2fa/webauthn/credentials/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
+      "to": "api:HTTP:DELETE:/auth/2fa/webauthn/credentials/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-refresh.controller.ts",
       "to": "api:HTTP:POST:/auth/token",
       "type": "implements"
     },
@@ -97395,6 +97815,36 @@
     {
       "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-role.controller.ts",
       "to": "api:HTTP:DELETE:/auth/2fa/totp",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-role.controller.ts",
+      "to": "api:HTTP:POST:/auth/2fa/backup-codes",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-role.controller.ts",
+      "to": "api:HTTP:GET:/auth/2fa/webauthn/credentials",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-role.controller.ts",
+      "to": "api:HTTP:POST:/auth/2fa/webauthn/registration/options",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-role.controller.ts",
+      "to": "api:HTTP:POST:/auth/2fa/webauthn/registration",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-role.controller.ts",
+      "to": "api:HTTP:PATCH:/auth/2fa/webauthn/credentials/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/session-role.controller.ts",
+      "to": "api:HTTP:DELETE:/auth/2fa/webauthn/credentials/{id}",
       "type": "implements"
     },
     {
@@ -97620,6 +98070,16 @@
     {
       "from": "project:identity-backend-feature-auth",
       "to": "api:HTTP:DELETE:/users/{id}/2fa/totp",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/users.controller.ts",
+      "to": "api:HTTP:DELETE:/users/{id}/2fa/webauthn",
+      "type": "implements"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
+      "to": "api:HTTP:DELETE:/users/{id}/2fa/webauthn",
       "type": "implements"
     },
     {
@@ -107168,6 +107628,21 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/services/auth.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/services/webauthn.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/services/auth.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/services/backup-codes.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/services/backup-codes.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/user-backup-codes.repository.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/identity/backend/feature-auth/src/lib/services/client-users.service.ts",
       "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/client-users.repository.ts",
       "type": "injects"
@@ -107280,6 +107755,21 @@
     {
       "from": "file:libs/domains/identity/backend/feature-auth/src/lib/services/users.service.ts",
       "to": "file:libs/domains/identity/backend/feature-auth/src/lib/services/user-session.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/services/users.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/services/webauthn.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/services/webauthn.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/external-auth-states.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/services/webauthn.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/users.repository.ts",
       "type": "injects"
     },
     {
@@ -113084,6 +113574,41 @@
     },
     {
       "from": "file:libs/domains/identity/frontend/data-access-auth/src/lib/services/auth.service.ts",
+      "to": "api:HTTP:POST:/auth/2fa/backup-codes",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/identity/frontend/data-access-auth/src/lib/services/auth.service.ts",
+      "to": "api:HTTP:GET:/auth/2fa/webauthn/credentials",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/identity/frontend/data-access-auth/src/lib/services/auth.service.ts",
+      "to": "api:HTTP:POST:/auth/2fa/webauthn/registration/options",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/identity/frontend/data-access-auth/src/lib/services/auth.service.ts",
+      "to": "api:HTTP:POST:/auth/2fa/webauthn/registration",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/identity/frontend/data-access-auth/src/lib/services/auth.service.ts",
+      "to": "api:HTTP:PATCH:/auth/2fa/webauthn/credentials/{id}",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/identity/frontend/data-access-auth/src/lib/services/auth.service.ts",
+      "to": "api:HTTP:DELETE:/auth/2fa/webauthn/credentials/{id}",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/identity/frontend/data-access-auth/src/lib/services/auth.service.ts",
+      "to": "api:HTTP:DELETE:/users/{id}/2fa/webauthn",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/identity/frontend/data-access-auth/src/lib/services/auth.service.ts",
       "to": "api:HTTP:POST:/auth/register",
       "type": "calls"
     },
@@ -115464,6 +115989,16 @@
     },
     {
       "from": "concept:agenstra-security-features",
+      "to": "api:HTTP:GET:/auth/2fa",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-security-features",
+      "to": "api:HTTP:POST:/auth/2fa/backup-codes",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-security-features",
       "to": "api:HTTP:POST:/auth/register",
       "type": "documents"
     },
@@ -115480,6 +116015,16 @@
     {
       "from": "concept:agenstra-security-features",
       "to": "api:HTTP:POST:/auth/saml/token",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-security-features",
+      "to": "api:HTTP:GET:/users",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-security-features",
+      "to": "api:HTTP:POST:/users",
       "type": "documents"
     },
     {
@@ -118109,6 +118654,16 @@
     },
     {
       "from": "concept:decabill-security-features",
+      "to": "api:HTTP:GET:/auth/2fa",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-security-features",
+      "to": "api:HTTP:POST:/auth/2fa/backup-codes",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-security-features",
       "to": "api:HTTP:POST:/auth/refresh",
       "type": "documents"
     },
@@ -118120,6 +118675,36 @@
     {
       "from": "concept:decabill-security-features",
       "to": "api:HTTP:POST:/auth/saml/token",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-security-features",
+      "to": "api:HTTP:GET:/users",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-security-features",
+      "to": "api:HTTP:POST:/users",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-security-features",
+      "to": "api:HTTP:GET:/users/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-security-features",
+      "to": "api:HTTP:POST:/users/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-security-features",
+      "to": "api:HTTP:DELETE:/users/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-security-features",
+      "to": "api:HTTP:DELETE:/users/{id}/2fa/webauthn",
       "type": "documents"
     },
     {

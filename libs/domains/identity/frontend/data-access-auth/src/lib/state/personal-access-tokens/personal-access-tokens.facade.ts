@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 
+import type { SecondFactorChallenge } from '../../services/second-factor';
 import type {
   CreatePersonalAccessTokenDto,
   PersonalAccessTokenResponseDto,
@@ -10,6 +11,7 @@ import type {
 } from '../../types/personal-access-token.types';
 
 import {
+  clearPersonalAccessTokenSecondFactor,
   clearCreatedPersonalAccessTokenPlaintext,
   clearPersonalAccessTokensError,
   createPersonalAccessToken,
@@ -28,6 +30,7 @@ import {
   selectPersonalAccessTokensLoading,
   selectPersonalAccessTokensRevoking,
   selectPersonalAccessTokensSaving,
+  selectPersonalAccessTokenSecondFactorChallenge,
   selectPersonalAccessTokenStepUpRequired,
 } from './personal-access-tokens.selectors';
 
@@ -50,6 +53,14 @@ export class PersonalAccessTokensFacade {
   );
   /** The last create needs a recent sign-in first (`STEP_UP_REQUIRED`). */
   readonly stepUpRequired$: Observable<boolean> = this.store.select(selectPersonalAccessTokenStepUpRequired);
+  /** Second factor the last create / scope widening asked for (offered methods, WebAuthn request options). */
+  readonly secondFactorChallenge$: Observable<SecondFactorChallenge | null> = this.store.select(
+    selectPersonalAccessTokenSecondFactorChallenge,
+  );
+
+  clearSecondFactor(): void {
+    this.store.dispatch(clearPersonalAccessTokenSecondFactor());
+  }
 
   load(): void {
     this.store.dispatch(loadPersonalAccessTokens());

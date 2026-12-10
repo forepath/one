@@ -3,8 +3,13 @@ import { inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, of, switchMap } from 'rxjs';
 
-import { STEP_UP_REQUIRED_CODE } from '../../constants/auth-error.constants';
+import {
+  STEP_UP_2FA_INVALID_CODE,
+  STEP_UP_2FA_REQUIRED_CODE,
+  STEP_UP_REQUIRED_CODE,
+} from '../../constants/auth-error.constants';
 import { AuthService } from '../../services/auth.service';
+import { readSecondFactorChallenge } from '../../services/second-factor';
 
 import {
   createPersonalAccessToken,
@@ -47,6 +52,8 @@ function normalizeError(error: unknown): string {
 
   return 'An unexpected error occurred';
 }
+
+const STEP_UP_2FA_CODES = [STEP_UP_2FA_REQUIRED_CODE, STEP_UP_2FA_INVALID_CODE] as const;
 
 function isStepUpRequired(error: unknown): boolean {
   return (
@@ -99,6 +106,7 @@ export const createPersonalAccessToken$ = createEffect(
               createPersonalAccessTokenFailure({
                 error: normalizeError(error),
                 stepUpRequired: isStepUpRequired(error),
+                secondFactorChallenge: readSecondFactorChallenge(error, STEP_UP_2FA_CODES),
               }),
             ),
           ),
@@ -116,7 +124,14 @@ export const updatePersonalAccessToken$ = createEffect(
       switchMap(({ id, dto }) =>
         authService.updatePersonalAccessToken(id, dto).pipe(
           map((token) => updatePersonalAccessTokenSuccess({ token })),
-          catchError((error) => of(updatePersonalAccessTokenFailure({ error: normalizeError(error) }))),
+          catchError((error) =>
+            of(
+              updatePersonalAccessTokenFailure({
+                error: normalizeError(error),
+                secondFactorChallenge: readSecondFactorChallenge(error, STEP_UP_2FA_CODES),
+              }),
+            ),
+          ),
         ),
       ),
     );

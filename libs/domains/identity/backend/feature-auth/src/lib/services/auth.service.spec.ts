@@ -262,7 +262,7 @@ describe('AuthService', () => {
     mockUsersService.validatePassword.mockResolvedValue(true);
 
     try {
-      await service.login('totp@example.com', 'password123', '000000');
+      await service.login('totp@example.com', 'password123', { code: '000000' });
       fail('expected UnauthorizedException');
     } catch (error) {
       expect(error).toBeInstanceOf(UnauthorizedException);
@@ -293,7 +293,7 @@ describe('AuthService', () => {
     });
     mockUsersService.validatePassword.mockResolvedValue(true);
 
-    await expect(service.login('totp@example.com', 'password123', '123456')).rejects.toMatchObject({
+    await expect(service.login('totp@example.com', 'password123', { code: '123456' })).rejects.toMatchObject({
       response: expect.objectContaining({ code: 'LOGIN_2FA_INVALID' }),
     });
     expect(mockUsersRepository.recordTotpStep).not.toHaveBeenCalled();
@@ -315,7 +315,9 @@ describe('AuthService', () => {
     });
     mockUsersService.validatePassword.mockResolvedValue(true);
 
-    await expect(service.login('totp@example.com', 'password123', '123456')).rejects.toThrow(UnauthorizedException);
+    await expect(service.login('totp@example.com', 'password123', { code: '123456' })).rejects.toThrow(
+      UnauthorizedException,
+    );
     expect(mockUsersRepository.recordTotpStep).toHaveBeenCalledWith('user-totp', 1001);
   });
 
@@ -865,7 +867,7 @@ describe('AuthService', () => {
       mockUsersService.validatePassword.mockResolvedValue(true);
       mockUsersRepository.consumeLogin2faEmailToken.mockResolvedValue(true);
 
-      const result = await service.login('twofa@example.com', 'password123', code);
+      const result = await service.login('twofa@example.com', 'password123', { code });
 
       expect(mockUsersRepository.consumeLogin2faEmailToken).toHaveBeenCalledWith('user-2fa', tokenHash, {});
       expect(result.session).toBe(issuedSession);
@@ -890,7 +892,7 @@ describe('AuthService', () => {
       mockUsersRepository.consumeLogin2faEmailToken.mockResolvedValue(false);
 
       try {
-        await service.login('twofa@example.com', 'password123', code);
+        await service.login('twofa@example.com', 'password123', { code });
         fail('expected UnauthorizedException');
       } catch (error) {
         expect(error).toBeInstanceOf(UnauthorizedException);
@@ -930,18 +932,18 @@ describe('AuthService', () => {
       }
     });
 
-    it('uses the login rules: authenticator first, then enabled or forced email, none for external (OIDC / SAML) accounts', () => {
+    it('uses the login rules: authenticator first, then enabled or forced email, none for external (OIDC / SAML) accounts', async () => {
       process.env.DISABLE_FORCE_LOGIN_2FA = 'true';
-      expect(service.getSecondFactorMethod(baseUser as any)).toBeNull();
-      expect(service.getSecondFactorMethod({ ...baseUser, email2faEnabledAt: new Date() } as any)).toBe('email');
+      expect(await service.getSecondFactorMethod(baseUser as any)).toBeNull();
+      expect(await service.getSecondFactorMethod({ ...baseUser, email2faEnabledAt: new Date() } as any)).toBe('email');
       expect(
-        service.getSecondFactorMethod({ ...baseUser, totpEnabledAt: new Date(), totpSecret: 'SECRET' } as any),
+        await service.getSecondFactorMethod({ ...baseUser, totpEnabledAt: new Date(), totpSecret: 'SECRET' } as any),
       ).toBe('totp');
 
       delete process.env.DISABLE_FORCE_LOGIN_2FA;
-      expect(service.getSecondFactorMethod(baseUser as any)).toBe('email');
+      expect(await service.getSecondFactorMethod(baseUser as any)).toBe('email');
       expect(
-        service.getSecondFactorMethod({
+        await service.getSecondFactorMethod({
           ...baseUser,
           passwordHash: undefined,
           externalProvider: 'saml',
@@ -954,23 +956,23 @@ describe('AuthService', () => {
       process.env.DISABLE_FORCE_LOGIN_2FA = 'true';
       const user = { ...baseUser, totpEnabledAt: new Date(), totpSecret: 'SECRET' };
 
-      await expect(service.verifySecondFactor(user as any, undefined, appCodes)).rejects.toMatchObject({
+      await expect(service.verifySecondFactor(user as any, {}, appCodes)).rejects.toMatchObject({
         response: expect.objectContaining({ code: appCodes.required, method: 'totp' }),
       });
 
       jest.spyOn(totpUtils, 'matchTotpCodeStep').mockReturnValue(null);
-      await expect(service.verifySecondFactor(user as any, '123456', appCodes)).rejects.toMatchObject({
+      await expect(service.verifySecondFactor(user as any, { code: '123456' }, appCodes)).rejects.toMatchObject({
         response: expect.objectContaining({ code: appCodes.invalid, method: 'totp' }),
       });
 
       jest.spyOn(totpUtils, 'matchTotpCodeStep').mockReturnValue(1234);
-      await expect(service.verifySecondFactor(user as any, '123456', appCodes)).resolves.toBeUndefined();
+      await expect(service.verifySecondFactor(user as any, { code: '123456' }, appCodes)).resolves.toBeUndefined();
     });
 
     it('sends an email code when email 2FA applies and no code was given', async () => {
       delete process.env.DISABLE_FORCE_LOGIN_2FA;
 
-      await expect(service.verifySecondFactor({ ...baseUser } as any, undefined, appCodes)).rejects.toMatchObject({
+      await expect(service.verifySecondFactor({ ...baseUser } as any, {}, appCodes)).rejects.toMatchObject({
         response: expect.objectContaining({ code: appCodes.required, method: 'email' }),
       });
       expect(mockEmailDispatcher.publishEmail).toHaveBeenCalledWith(
@@ -981,7 +983,7 @@ describe('AuthService', () => {
     it('passes without a second factor', async () => {
       process.env.DISABLE_FORCE_LOGIN_2FA = 'true';
 
-      await expect(service.verifySecondFactor(baseUser as any, undefined, appCodes)).resolves.toBeUndefined();
+      await expect(service.verifySecondFactor(baseUser as any, {}, appCodes)).resolves.toBeUndefined();
     });
 
     it('issues short-lived app access JWTs marked as scoped machine tokens', () => {

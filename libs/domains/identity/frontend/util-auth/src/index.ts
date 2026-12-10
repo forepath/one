@@ -12,3 +12,4 @@ export * from './lib/redirect-path.utils';
 export * from './lib/saml-login.utils';
 export * from './lib/socket-auth.utils';
 export * from './lib/api-url.utils';
+export * from './lib/webauthn-client';

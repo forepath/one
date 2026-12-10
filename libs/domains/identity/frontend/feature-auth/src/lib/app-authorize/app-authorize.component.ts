@@ -12,14 +12,19 @@ import {
   IDENTITY_AUTH_ENVIRONMENT,
   type AppAuthorizationInfoDto,
   type AppAuthorizationRequestDto,
+  isSecondFactorCodeComplete,
+  normalizeSecondFactorCode,
+  readSecondFactorChallenge,
+  type AppAuthorizationDecisionDto,
   type AppSecondFactorMethod,
   type IdentityAuthEnvironment,
+  type Login2faMethod,
+  type WebAuthnAssertion,
+  type WebAuthnRequestOptions,
 } from '@forepath/identity/frontend';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
-  FpcFormFieldComponent,
-  FpcOtpInputComponent,
   FpcSectionColumnComponent,
   FpcSectionRowComponent,
   FpcSpinnerComponent,
@@ -34,6 +39,7 @@ import {
   type PatScopeLevel,
   type PatScopeView,
 } from '../scope-labels/pat-scope-labels';
+import { IdentitySecondFactorPromptComponent } from '../second-factor-prompt/second-factor-prompt.component';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -62,11 +68,10 @@ export type ScopeView = PatScopeView;
     FormsModule,
     FpcAlertComponent,
     FpcButtonComponent,
-    FpcFormFieldComponent,
-    FpcOtpInputComponent,
     FpcSectionColumnComponent,
     FpcSectionRowComponent,
     FpcSpinnerComponent,
+    IdentitySecondFactorPromptComponent,
   ],
   templateUrl: './app-authorize.component.html',
   styleUrls: ['./app-authorize.component.scss'],
@@ -91,6 +96,12 @@ export class IdentityAppAuthorizeComponent implements OnInit {
   /** Second factor the page asks for (known up front for TOTP, after the first approve for email). */
   readonly secondFactor = signal<AppSecondFactorMethod | null>(null);
   readonly codeRequested = signal(false);
+  /** Offered second factors, preferred first (from the grant info, then from each challenge). */
+  readonly secondFactorMethods = signal<AppSecondFactorMethod[]>([]);
+  /** WebAuthn request options of the current challenge. */
+  readonly webauthnOptions = signal<WebAuthnRequestOptions | null>(null);
+  /** Method picked in the second-factor prompt. */
+  readonly selectedMethod = signal<Login2faMethod | null>(null);
   readonly user = toSignal(this.authFacade.user$, { initialValue: null });
 
   readonly code = signal('');
@@ -107,15 +118,21 @@ export class IdentityAppAuthorizeComponent implements OnInit {
       return '';
     }
   });
+  /** The second-factor prompt: up front for an authenticator app, after the first approve otherwise. */
   readonly showCodeInput = computed(
-    () => this.secondFactor() === 'totp' || (this.secondFactor() === 'email' && this.codeRequested()),
+    () => this.secondFactor() === 'totp' || (this.secondFactor() !== null && this.codeRequested()),
   );
   readonly canApprove = computed(() => {
     if (!this.info() || this.grantableScopes().length === 0 || this.submitting()) {
       return false;
     }
 
-    return !this.showCodeInput() || this.isCodeComplete();
+    // The security key confirms on its own; approving again only fetches a fresh challenge.
+    return (
+      !this.showCodeInput() ||
+      this.selectedMethod() === 'webauthn' ||
+      isSecondFactorCodeComplete(this.selectedMethod() ?? this.secondFactor(), this.code())
+    );
   });
 
   ngOnInit(): void {
@@ -149,6 +166,7 @@ export class IdentityAppAuthorizeComponent implements OnInit {
         next: (info) => {
           this.info.set(info);
           this.secondFactor.set(info.secondFactor);
+          this.secondFactorMethods.set(info.secondFactorMethods ?? (info.secondFactor ? [info.secondFactor] : []));
           this.loading.set(false);
 
           if (info.alreadyAuthorized) {
@@ -181,7 +199,12 @@ export class IdentityAppAuthorizeComponent implements OnInit {
     this.decide('deny');
   }
 
-  private decide(decision: 'approve' | 'deny'): void {
+  /** A security key / passkey confirmed the approval. */
+  onAssertion(assertion: WebAuthnAssertion): void {
+    this.decide('approve', assertion);
+  }
+
+  private decide(decision: 'approve' | 'deny', assertion?: WebAuthnAssertion): void {
     const info = this.info();
 
     if (!info || !this.request || this.submitting()) {
@@ -198,7 +221,7 @@ export class IdentityAppAuthorizeComponent implements OnInit {
         state: this.request.state,
         codeChallenge: this.request.code_challenge,
         codeChallengeMethod: this.request.code_challenge_method,
-        ...(decision === 'approve' && this.showCodeInput() && this.code().trim() ? { code: this.code().trim() } : {}),
+        ...(decision === 'approve' ? this.secondFactorProof(assertion) : {}),
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -206,19 +229,21 @@ export class IdentityAppAuthorizeComponent implements OnInit {
         error: (error: unknown) => {
           this.submitting.set(false);
 
-          const body = error instanceof HttpErrorResponse ? (error.error as { code?: string; method?: string }) : null;
+          const challenge = readSecondFactorChallenge(error, [
+            APP_AUTHORIZATION_2FA_REQUIRED_CODE,
+            APP_AUTHORIZATION_2FA_INVALID_CODE,
+          ]);
 
-          if (body?.code === APP_AUTHORIZATION_2FA_REQUIRED_CODE) {
-            this.secondFactor.set(body.method === 'totp' ? 'totp' : 'email');
+          if (challenge) {
+            this.secondFactor.set(challenge.method);
+            this.secondFactorMethods.set(challenge.methods);
+            this.webauthnOptions.set(challenge.webauthn);
             this.codeRequested.set(true);
             this.code.set('');
 
-            return;
-          }
-
-          if (body?.code === APP_AUTHORIZATION_2FA_INVALID_CODE) {
-            this.code.set('');
-            this.error.set(this.messageOf(error));
+            if (challenge.code === APP_AUTHORIZATION_2FA_INVALID_CODE) {
+              this.error.set(this.messageOf(error));
+            }
 
             return;
           }
@@ -226,6 +251,24 @@ export class IdentityAppAuthorizeComponent implements OnInit {
           this.error.set(this.messageOf(error));
         },
       });
+  }
+
+  /** Second factor of an approval: the assertion, or the code of the selected method. */
+  private secondFactorProof(
+    assertion?: WebAuthnAssertion,
+  ): Pick<AppAuthorizationDecisionDto, 'code' | 'method' | 'webauthn'> {
+    if (assertion) {
+      return { method: 'webauthn', webauthn: assertion };
+    }
+
+    const method = this.selectedMethod();
+    const code = this.code().trim();
+
+    if (!this.showCodeInput() || !code || method === 'webauthn') {
+      return {};
+    }
+
+    return method ? { method, code: normalizeSecondFactorCode(method, code) } : { code };
   }
 
   /** Defense in depth: only ever leave for the registered return URL's origin. */

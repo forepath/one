@@ -7,6 +7,7 @@ import {
   AuthService,
   AuthenticationFacade,
   adminClearTotpSuccess,
+  adminClearWebAuthnSuccess,
   canManageUserAccount,
   getUserRoleLabel,
   createUserSuccess,
@@ -45,7 +46,6 @@ import {
   SHARED_DL_DELETE,
   SHARED_DL_EDIT,
   SHARED_DL_LOCK,
-  SHARED_DL_REMOVE_2FA,
   SHARED_DL_UNLOCK,
   sharedBulkSummary,
   sharedCopyIdItem,
@@ -147,6 +147,9 @@ export class IdentityUserManagerComponent implements OnInit {
   readonly deleteLabel = SHARED_DL_DELETE;
   readonly confirmEmailLabel = $localize`:@@featureUserManager-confirmEmail:Confirm email`;
   readonly authenticatorLabel = $localize`:@@featureUserManager-totpEnabled:Authenticator`;
+  readonly securityKeyLabel = $localize`:@@featureUserManager-webauthnEnabled:Security key`;
+  readonly removeAuthenticatorLabel = $localize`:@@featureUserManager-clearTotpModalTitle:Remove authenticator`;
+  readonly removeSecurityKeysLabel = $localize`:@@featureUserManager-clearWebauthnModalTitle:Remove security keys`;
 
   readonly selectedUserIds = signal<readonly string[]>([]);
   readonly bulkBusy = signal(false);
@@ -221,7 +224,11 @@ export class IdentityUserManagerComponent implements OnInit {
     }
 
     if (user.totpEnabled) {
-      items.push({ id: 'clear-totp', label: SHARED_DL_REMOVE_2FA, icon: 'shield-x' });
+      items.push({ id: 'clear-totp', label: this.removeAuthenticatorLabel, icon: 'shield-x' });
+    }
+
+    if (user.webauthnEnabled) {
+      items.push({ id: 'clear-webauthn', label: this.removeSecurityKeysLabel, icon: 'fingerprint' });
     }
 
     items.push(sharedCopyIdItem(), {
@@ -254,6 +261,8 @@ export class IdentityUserManagerComponent implements OnInit {
   userToEdit: UserResponseDto | null = null;
   userToDelete: UserResponseDto | null = null;
   userToClearTotp: UserResponseDto | null = null;
+  userToClearWebAuthn: UserResponseDto | null = null;
+  readonly clearWebAuthnModalOpen = signal(false);
 
   ngOnInit(): void {
     this.authFacade.loadUsers();
@@ -277,6 +286,12 @@ export class IdentityUserManagerComponent implements OnInit {
     this.actions$.pipe(ofType(adminClearTotpSuccess), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.clearTotpModalOpen.set(false);
       this.userToClearTotp = null;
+      this.authFacade.loadUsers();
+    });
+
+    this.actions$.pipe(ofType(adminClearWebAuthnSuccess), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.clearWebAuthnModalOpen.set(false);
+      this.userToClearWebAuthn = null;
       this.authFacade.loadUsers();
     });
   }
@@ -408,6 +423,22 @@ export class IdentityUserManagerComponent implements OnInit {
     this.userToClearTotp = null;
   }
 
+  onClearWebAuthn(user: UserResponseDto): void {
+    this.userToClearWebAuthn = user;
+    this.clearWebAuthnModalOpen.set(true);
+  }
+
+  confirmClearWebAuthn(): void {
+    if (this.userToClearWebAuthn) {
+      this.authFacade.adminClearWebAuthn(this.userToClearWebAuthn.id);
+    }
+  }
+
+  cancelClearWebAuthn(): void {
+    this.clearWebAuthnModalOpen.set(false);
+    this.userToClearWebAuthn = null;
+  }
+
   onUserAction(user: UserResponseDto, action: string): void {
     switch (action) {
       case 'edit':
@@ -424,6 +455,9 @@ export class IdentityUserManagerComponent implements OnInit {
         break;
       case 'clear-totp':
         this.onClearTotp(user);
+        break;
+      case 'clear-webauthn':
+        this.onClearWebAuthn(user);
         break;
       case 'copy-id':
         fpcCopyText(user.id);

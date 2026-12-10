@@ -198,7 +198,8 @@ export class BillingConsoleContainerComponent implements OnInit {
    * Show a header badge when authenticator (TOTP) is not enrolled (users auth only).
    */
   readonly showSecurityAuthenticatorBadge$ = this.authenticationFacade.twoFactorStatus$.pipe(
-    map((status) => status != null && !status.totpEnabled),
+    // Hint until a strong second factor (authenticator app or security key / passkey) is set up.
+    map((status) => status != null && !status.totpEnabled && !status.webauthnEnabled),
   );
 
   /**

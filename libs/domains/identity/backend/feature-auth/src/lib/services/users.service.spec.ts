@@ -508,6 +508,90 @@ describe('UsersService', () => {
     }
   });
 
+  describe('security keys (WebAuthn)', () => {
+    const webAuthn = {
+      countCredentials: jest.fn(),
+      countCredentialsByUserIds: jest.fn(),
+      removeAllCredentials: jest.fn(),
+    };
+    const publisher = {
+      publishUserCreated: jest.fn(),
+      publishUserUpdated: jest.fn(),
+      publishUserDeleted: jest.fn(),
+    };
+    const sessions = { invalidateUserSessions: jest.fn() };
+    const target = (role: UserRole) => ({
+      id: 'user-1',
+      email: 'user@example.com',
+      role,
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+      updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+    });
+    let keyService: UsersService;
+
+    beforeEach(() => {
+      webAuthn.removeAllCredentials.mockResolvedValue(2);
+      sessions.invalidateUserSessions.mockResolvedValue(1);
+      keyService = new UsersService(
+        mockUsersRepository as any,
+        mockStatisticsService as any,
+        publisher as any,
+        mockEmailDispatcher as any,
+        sessions as any,
+        webAuthn as any,
+      );
+    });
+
+    it('removes every credential, ends the sessions and publishes webauthn_reset without the email', async () => {
+      mockUsersRepository.findByIdForTenant.mockResolvedValue(target(UserRole.USER));
+
+      await expect(keyService.clearWebAuthn('user-1', UserRole.ADMIN)).resolves.toEqual({
+        message: 'Security keys and passkeys removed for user.',
+      });
+      expect(webAuthn.removeAllCredentials).toHaveBeenCalledWith('user-1');
+      expect(sessions.invalidateUserSessions).toHaveBeenCalledWith('user-1', 'interactive', 'second_factor_changed');
+
+      const [payload] = publisher.publishUserUpdated.mock.calls[0];
+
+      expect(payload.changed).toEqual(['webauthn_reset']);
+      expect(JSON.stringify(payload)).not.toContain('user@example.com');
+    });
+
+    it('lets managers reset regular users only', async () => {
+      mockUsersRepository.findByIdForTenant.mockResolvedValue(target(UserRole.ADMIN));
+      await expect(keyService.clearWebAuthn('user-1', UserRole.MANAGER)).rejects.toThrow(ForbiddenException);
+      mockUsersRepository.findByIdForTenant.mockResolvedValue(target(UserRole.MANAGER));
+      await expect(keyService.clearWebAuthn('user-1', UserRole.MANAGER)).rejects.toThrow(ForbiddenException);
+      expect(webAuthn.removeAllCredentials).not.toHaveBeenCalled();
+
+      mockUsersRepository.findByIdForTenant.mockResolvedValue(target(UserRole.USER));
+      await expect(keyService.clearWebAuthn('user-1', UserRole.MANAGER)).resolves.toBeDefined();
+    });
+
+    it('answers 404 for users of other tenants', async () => {
+      mockUsersRepository.findByIdForTenant.mockResolvedValue(null);
+
+      await expect(keyService.clearWebAuthn('other', UserRole.ADMIN)).rejects.toThrow(NotFoundException);
+      expect(webAuthn.removeAllCredentials).not.toHaveBeenCalled();
+    });
+
+    it('reports WebAuthn per user in lists with one count query', async () => {
+      mockUsersRepository.findAll.mockResolvedValue([
+        { ...target(UserRole.USER), id: 'a' },
+        { ...target(UserRole.USER), id: 'b' },
+      ]);
+      webAuthn.countCredentialsByUserIds.mockResolvedValue(new Map([['a', 2]]));
+
+      const users = await keyService.findAll(10, 0);
+
+      expect(users.map((u) => [u.id, u.webauthnEnabled, u.webauthnCredentialCount])).toEqual([
+        ['a', true, 2],
+        ['b', false, 0],
+      ]);
+      expect(webAuthn.countCredentials).not.toHaveBeenCalled();
+    });
+  });
+
   describe('manager restrictions', () => {
     const userEntity = (role: UserRole, id = `${role}-target`) => ({
       id,

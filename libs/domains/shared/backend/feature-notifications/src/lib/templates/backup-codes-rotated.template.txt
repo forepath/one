@@ -1,0 +1,5 @@
+New backup codes created
+
+New two-factor backup codes were created for your account. Your previous backup codes no longer work.
+
+If this was not you, change your password right away and create new backup codes.

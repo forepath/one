@@ -106,36 +106,26 @@
 
         @if (showCodeInput()) {
           <div class="border rounded-3 p-3 mb-3" data-testid="app-authorize-2fa">
-            <p class="mb-3">
-              @if (secondFactor() === 'totp') {
-                <ng-container i18n="@@featureAppAuthorize-totpHint"
-                  >Confirm with the 6-digit code from your authenticator app.</ng-container
-                >
-              } @else {
-                <ng-container i18n="@@featureAppAuthorize-emailHint"
-                  >We sent a 6-character verification code to your email. Enter it to confirm.</ng-container
-                >
-              }
-            </p>
-            <fpc-form-field
-              forId="appAuthorizeCode"
-              i18n-label="@@featureAppAuthorize-codeLabel"
-              label="Verification code"
-              [required]="true"
-            >
-              <fpc-otp-input
-                controlId="appAuthorizeCode"
-                i18n-ariaLabel="@@featureAppAuthorize-codeLabel"
-                ariaLabel="Verification code"
-                [ngModel]="code()"
-                (ngModelChange)="code.set($event ?? '')"
-                [disabled]="submitting()"
-              />
-            </fpc-form-field>
+            <identity-auth-second-factor-prompt
+              idPrefix="appAuthorize"
+              [methods]="secondFactorMethods()"
+              [webauthnOptions]="webauthnOptions()"
+              [autoStart]="true"
+              [disabled]="submitting()"
+              [method]="selectedMethod()"
+              (methodChange)="selectedMethod.set($event)"
+              [code]="code()"
+              (codeChange)="code.set($event)"
+              (assertion)="onAssertion($event)"
+            />
           </div>
         } @else if (secondFactor() === 'email') {
           <p class="small text-body-secondary mb-3" i18n="@@featureAppAuthorize-emailNotice">
             For your security, we will email you a verification code when you authorize.
+          </p>
+        } @else if (secondFactor() === 'webauthn') {
+          <p class="small text-body-secondary mb-3" i18n="@@featureAppAuthorize-webauthnNotice">
+            For your security, you confirm with your security key or passkey when you authorize.
           </p>
         }
 

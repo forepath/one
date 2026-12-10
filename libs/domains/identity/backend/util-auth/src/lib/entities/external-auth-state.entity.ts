@@ -1,7 +1,15 @@
 import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 
-/** Kinds of single-use state kept for external (SAML) sign-in. */
-export type ExternalAuthStateKind = 'saml_request' | 'saml_relay' | 'saml_assertion' | 'saml_code';
+/**
+ * Kinds of single-use state: external (SAML) sign-in, and WebAuthn ceremony challenges (`webauthn_challenge`,
+ * bound to the user and, in `value`, to the purpose of the ceremony).
+ */
+export type ExternalAuthStateKind =
+  | 'saml_request'
+  | 'saml_relay'
+  | 'saml_assertion'
+  | 'saml_code'
+  | 'webauthn_challenge';
 
 /**
  * Short-lived, single-use state for external sign-in flows. Only SHA-256 hashes of keys are stored.

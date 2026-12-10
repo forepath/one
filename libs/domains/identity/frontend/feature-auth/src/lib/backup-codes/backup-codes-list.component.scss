@@ -1,0 +1,13 @@
+.backup-codes-list__grid {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 0.5rem 2rem;
+  font-size: 1.05rem;
+  letter-spacing: 0.05em;
+}
+
+@media (max-width: 400px) {
+  .backup-codes-list__grid {
+    grid-template-columns: max-content;
+  }
+}

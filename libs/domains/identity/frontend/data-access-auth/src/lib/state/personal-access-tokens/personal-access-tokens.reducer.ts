@@ -1,11 +1,13 @@
 import { createReducer, on } from '@ngrx/store';
 
+import type { SecondFactorChallenge } from '../../services/second-factor';
 import type {
   PersonalAccessTokenResponseDto,
   PersonalAccessTokenScopeDto,
 } from '../../types/personal-access-token.types';
 
 import {
+  clearPersonalAccessTokenSecondFactor,
   clearCreatedPersonalAccessTokenPlaintext,
   clearPersonalAccessTokensError,
   createPersonalAccessToken,
@@ -41,6 +43,13 @@ export interface PersonalAccessTokensState {
   lastCreatedPlaintext: string | null;
   /** The last create failed with `STEP_UP_REQUIRED` (sign in again before creating tokens). */
   stepUpRequired: boolean;
+  /** Second factor the last create / scope widening asked for (`STEP_UP_2FA_*`), with WebAuthn request options. */
+  secondFactorChallenge: SecondFactorChallenge | null;
+}
+
+/** A `…_REQUIRED` challenge asks for the second factor (the form shows it); `…_INVALID` is an error. */
+function isSecondFactorRequest(challenge: SecondFactorChallenge | null | undefined): boolean {
+  return !!challenge && challenge.code.endsWith('_REQUIRED');
 }
 
 export const initialPersonalAccessTokensState: PersonalAccessTokensState = {
@@ -54,6 +63,7 @@ export const initialPersonalAccessTokensState: PersonalAccessTokensState = {
   scopesError: null,
   lastCreatedPlaintext: null,
   stepUpRequired: false,
+  secondFactorChallenge: null,
 };
 
 export const personalAccessTokensReducer = createReducer(
@@ -105,13 +115,15 @@ export const personalAccessTokensReducer = createReducer(
       tokens: sortTokens([...state.tokens.filter((item) => item.id !== listItem.id), listItem]),
       lastCreatedPlaintext: plaintext ?? null,
       error: null,
+      secondFactorChallenge: null,
     };
   }),
-  on(createPersonalAccessTokenFailure, (state, { error, stepUpRequired }) => ({
+  on(createPersonalAccessTokenFailure, (state, { error, stepUpRequired, secondFactorChallenge }) => ({
     ...state,
     saving: false,
-    error,
+    error: isSecondFactorRequest(secondFactorChallenge) ? null : error,
     stepUpRequired: stepUpRequired === true,
+    secondFactorChallenge: secondFactorChallenge ?? null,
   })),
   on(updatePersonalAccessToken, (state) => ({
     ...state,
@@ -123,12 +135,15 @@ export const personalAccessTokensReducer = createReducer(
     saving: false,
     tokens: sortTokens([...state.tokens.filter((item) => item.id !== token.id), token]),
     error: null,
+    secondFactorChallenge: null,
   })),
-  on(updatePersonalAccessTokenFailure, (state, { error }) => ({
+  on(updatePersonalAccessTokenFailure, (state, { error, secondFactorChallenge }) => ({
     ...state,
     saving: false,
-    error,
+    error: isSecondFactorRequest(secondFactorChallenge) ? null : error,
+    secondFactorChallenge: secondFactorChallenge ?? null,
   })),
+  on(clearPersonalAccessTokenSecondFactor, (state) => ({ ...state, secondFactorChallenge: null })),
   on(revokePersonalAccessToken, (state) => ({
     ...state,
     revoking: true,

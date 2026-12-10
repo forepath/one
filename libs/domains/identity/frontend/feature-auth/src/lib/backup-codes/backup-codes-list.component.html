@@ -1,0 +1,21 @@
+<div class="d-flex flex-column gap-3" data-testid="backup-codes-list">
+  <ol class="backup-codes-list__grid list-unstyled mb-0 p-3 bg-body-tertiary rounded-3 user-select-all">
+    @for (code of codes(); track code) {
+      <li class="font-monospace">{{ code }}</li>
+    }
+  </ol>
+  <div class="d-flex gap-2 flex-wrap">
+    <fpc-button variant="dark" (clicked)="onCopy()" data-testid="backup-codes-copy">
+      <i class="bi me-2" [class.bi-clipboard-check]="copied()" [class.bi-clipboard]="!copied()" aria-hidden="true"></i>
+      @if (copied()) {
+        <span i18n="@@featureBackupCodes-copied">Copied</span>
+      } @else {
+        <span i18n="@@featureBackupCodes-copy">Copy codes</span>
+      }
+    </fpc-button>
+    <fpc-button variant="dark" (clicked)="onDownload()" data-testid="backup-codes-download">
+      <i class="bi bi-download me-2" aria-hidden="true"></i>
+      <span i18n="@@featureBackupCodes-download">Download</span>
+    </fpc-button>
+  </div>
+</div>

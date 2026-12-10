@@ -33,7 +33,7 @@ export function isAllowedPostLoginReturnUrl(url: unknown): url is string {
 
 /** Sign-in / account-recovery pages: never a post-login target (they would loop or leak flow state). */
 const AUTH_PAGE_PATHS =
-  /^\/(login|login-2fa|register|confirm-email|request-password-reset|request-password-reset-confirmation|reset-password|saml|oidc|authorize)(\/|\?|$)/;
+  /^\/(login|login-2fa|backup-codes|register|confirm-email|request-password-reset|request-password-reset-confirmation|reset-password|saml|oidc|authorize)(\/|\?|$)/;
 const CONSOLE_RETURN_URL_MAX_LENGTH = 2048;
 
 /**

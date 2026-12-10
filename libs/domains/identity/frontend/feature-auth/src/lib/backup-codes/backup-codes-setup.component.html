@@ -1,0 +1,83 @@
+<fpc-section-row data-hero-mascot-track data-mark-stack-area class="fpc-density-comfortable">
+  <identity-auth-mark-stack />
+  <fpc-section-column variant="form" [scroll]="true" class="d-flex align-items-center">
+    <div class="p-4 my-auto" style="width: 540px; max-width: 100%">
+      <div class="fpc-auth-card__header">
+        <h2 class="section__column-title">{{ pageTitle }}</h2>
+        <i class="bi bi-key text-primary" aria-hidden="true"></i>
+      </div>
+
+      @if (loading()) {
+        <div class="d-flex justify-content-center p-4">
+          <fpc-spinner variant="primary" [label]="loadingLabel" />
+        </div>
+      } @else if (codes(); as newCodes) {
+        <div class="d-flex flex-column gap-3">
+          <p class="mb-0" i18n="@@featureBackupCodesSetup-intro">
+            Your account is protected with two-factor authentication. If you ever cannot use your second factor, sign in
+            with one of these backup codes. They are shown only once, and each code works once.
+          </p>
+          <identity-auth-backup-codes-list [codes]="newCodes" [productName]="productName" />
+          <fpc-form-check
+            checkId="backupCodesSaved"
+            name="backupCodesSaved"
+            [label]="confirmLabel"
+            [ngModel]="saved()"
+            (ngModelChange)="saved.set($event)"
+            data-testid="backup-codes-saved"
+          />
+          <div class="d-flex justify-content-end">
+            <fpc-button
+              variant="primary"
+              [disabled]="!saved()"
+              (clicked)="onContinue()"
+              data-testid="backup-codes-continue"
+            >
+              <span i18n="@@featureBackupCodesSetup-continue">Continue</span>
+            </fpc-button>
+          </div>
+        </div>
+      } @else if (unavailable(); as message) {
+        <div class="d-flex flex-column gap-3">
+          <fpc-alert class="mb-0" variant="info" [message]="message" />
+          <div class="d-flex gap-2 justify-content-between align-items-center">
+            <button type="button" class="fpc-auth-card__link-button small" (click)="onOpenSettings()">
+              <i class="bi bi-shield-lock me-2" aria-hidden="true"></i>
+              <span i18n="@@featureBackupCodesSetup-openSettings">Security settings</span>
+            </button>
+            <fpc-button variant="primary" (clicked)="onContinue()">
+              <span i18n="@@featureBackupCodesSetup-continue">Continue</span>
+            </fpc-button>
+          </div>
+        </div>
+      } @else {
+        <div class="d-flex flex-column gap-3">
+          <p class="mb-0" i18n="@@featureBackupCodesSetup-offer">
+            Your account is protected with two-factor authentication. Backup codes let you sign in when you cannot use
+            your second factor, for example after losing your phone or security key.
+          </p>
+          <div class="form-text fpc-form-text--wrap mt-0" i18n="@@featureBackupCodesSetup-skipHint">
+            Without backup codes, losing your second factor can lock you out of your account. You can create them at any
+            time in the security settings.
+          </div>
+          <div class="d-flex gap-2 justify-content-between align-items-center">
+            <button
+              type="button"
+              class="fpc-auth-card__link-button small"
+              (click)="onSkip()"
+              data-testid="backup-codes-skip"
+            >
+              <i class="bi bi-arrow-right me-2" aria-hidden="true"></i>
+              <span i18n="@@featureBackupCodesSetup-skip">Skip for now</span>
+            </button>
+            <fpc-button variant="primary" (clicked)="onCreate()" data-testid="backup-codes-create">
+              <span i18n="@@featureBackupCodesSetup-create">Create backup codes</span>
+            </fpc-button>
+          </div>
+        </div>
+      }
+    </div>
+    <identity-auth-legal-links />
+  </fpc-section-column>
+  <identity-auth-mascot />
+</fpc-section-row>

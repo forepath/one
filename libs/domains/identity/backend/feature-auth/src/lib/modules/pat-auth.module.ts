@@ -1,4 +1,5 @@
 import {
+  ExternalAuthStateEntity,
   IdentityAppAuthorizationCodeEntity,
   IdentityAppEntity,
   IdentityAppGrantEntity,
@@ -8,6 +9,8 @@ import {
   UserAuthAttemptEntity,
   UserEntity,
   UserPersonalAccessTokenEntity,
+  UserBackupCodeEntity,
+  UserWebAuthnCredentialEntity,
 } from '@forepath/identity/backend';
 import {
   DynamicModule,
@@ -33,19 +36,24 @@ import { PatScopesGuard } from '../guards/pat-scopes.guard';
 import { UsersAuthGuard } from '../guards/users-auth.guard';
 import { UsersRolesGuard } from '../guards/users-roles.guard';
 import { PatBearerExchangeMiddleware } from '../middleware/pat-bearer-exchange.middleware';
+import { ExternalAuthStatesRepository } from '../repositories/external-auth-states.repository';
 import { IdentityAppsRepository } from '../repositories/identity-apps.repository';
 import { PersonalAccessTokensRepository } from '../repositories/personal-access-tokens.repository';
 import { RefreshSessionsRepository } from '../repositories/refresh-sessions.repository';
 import { RevokedUserTokensRepository } from '../repositories/revoked-user-tokens.repository';
 import { UserAuthAttemptsRepository } from '../repositories/user-auth-attempts.repository';
+import { UserBackupCodesRepository } from '../repositories/user-backup-codes.repository';
+import { UserWebAuthnCredentialsRepository } from '../repositories/user-webauthn-credentials.repository';
 import { UsersRepository } from '../repositories/users.repository';
 import { AuthService } from '../services/auth.service';
+import { BackupCodesService } from '../services/backup-codes.service';
 import { IdentityAppAuthorizationService } from '../services/identity-app-authorization.service';
 import { IdentityAppsService } from '../services/identity-apps.service';
 import { PersonalAccessTokenService } from '../services/personal-access-token.service';
 import { UserAuthThrottleService } from '../services/user-auth-throttle.service';
 import { UserSessionService } from '../services/user-session.service';
 import { UsersService } from '../services/users.service';
+import { WebAuthnService } from '../services/webauthn.service';
 
 export interface PatAuthModuleOptions {
   /** Product PAT scope allowlist (mirrors webhook eventCatalog). */
@@ -99,6 +107,11 @@ export class PatAuthModule implements NestModule {
       UserAuthThrottleService,
       PersonalAccessTokensRepository,
       PersonalAccessTokenService,
+      ExternalAuthStatesRepository,
+      UserWebAuthnCredentialsRepository,
+      WebAuthnService,
+      UserBackupCodesRepository,
+      BackupCodesService,
       AuthService,
       IdentityAppsRepository,
       IdentityAppsService,
@@ -122,6 +135,9 @@ export class PatAuthModule implements NestModule {
           IdentityAppAuthorizationCodeEntity,
           IdentityRefreshSessionEntity,
           UserAuthAttemptEntity,
+          ExternalAuthStateEntity,
+          UserWebAuthnCredentialEntity,
+          UserBackupCodeEntity,
         ]),
       ],
       controllers: [
@@ -143,6 +159,11 @@ export class PatAuthModule implements NestModule {
         UserAuthThrottleService,
         PersonalAccessTokensRepository,
         PersonalAccessTokenService,
+        ExternalAuthStatesRepository,
+        UserWebAuthnCredentialsRepository,
+        WebAuthnService,
+        UserBackupCodesRepository,
+        BackupCodesService,
         AuthService,
         IdentityAppsRepository,
         IdentityAppsService,

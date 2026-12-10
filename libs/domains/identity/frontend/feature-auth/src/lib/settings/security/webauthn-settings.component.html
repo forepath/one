@@ -1,0 +1,232 @@
+<div class="d-flex flex-column gap-3" data-testid="webauthn-settings">
+  @if (!status().webauthnAvailable) {
+    <div>
+      <fpc-badge
+        class="text-wrap text-start d-inline-flex align-items-center gap-2"
+        color="warning"
+        data-testid="webauthn-settings-not-available"
+      >
+        <i class="bi bi-slash-circle" aria-hidden="true"></i>
+        <span>{{ notAvailableMessage }}</span>
+      </fpc-badge>
+    </div>
+  } @else if (!webauthnUsable) {
+    <div class="form-text fpc-form-text--wrap mt-0" data-testid="webauthn-settings-desktop-hint">
+      {{ desktopHintMessage }}
+    </div>
+  }
+
+  @if (webauthnOnly()) {
+    <div>
+      <fpc-badge
+        class="text-wrap text-start d-inline-flex align-items-center gap-2"
+        color="warning"
+        data-testid="webauthn-settings-desktop-warning"
+      >
+        <i class="bi bi-pc-display" aria-hidden="true"></i>
+        <span>{{ desktopWarningMessage }}</span>
+      </fpc-badge>
+    </div>
+  }
+
+  @if (credentials().length > 0) {
+    <fpc-list class="border rounded-3" [flush]="true" data-testid="webauthn-settings-credentials">
+      @for (credential of credentials(); track credential.id) {
+        <fpc-list-item [attr.data-testid]="'webauthn-credential-' + credential.id">
+          <div fpcListItemTitle class="fw-semibold text-break">{{ credential.name }}</div>
+          <div fpcListItemMeta class="d-flex flex-nowrap gap-2 align-items-center overflow-hidden mb-1">
+            <fpc-badge
+              [color]="credential.deviceType === 'multiDevice' ? 'info' : 'secondary'"
+              [icon]="credential.deviceType === 'multiDevice' ? 'cloud-check' : 'usb-drive'"
+              >{{ deviceLabel(credential) }}</fpc-badge
+            >
+            <fpc-badge color="light" icon="calendar-plus">{{ credential.createdAt | fpcDate }}</fpc-badge>
+            @if (credential.lastUsedAt) {
+              <fpc-badge color="light" icon="clock-history">{{
+                credential.lastUsedAt | fpcDate: 'datetime'
+              }}</fpc-badge>
+            }
+          </div>
+          <fpc-dropdown fpcListItemActions alignment="end" appendTo="body">
+            <fpc-button
+              fpcDropdownTrigger
+              variant="link"
+              btnClass="p-0 text-body-secondary"
+              iconOnly
+              [ariaLabel]="moreActionsLabel"
+              [title]="moreActionsLabel"
+              ariaHaspopup="menu"
+              [disabled]="loading()"
+              [attr.data-testid]="'webauthn-credential-menu-' + credential.id"
+            >
+              <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+            </fpc-button>
+            <fpc-dropdown-item icon="pencil" (selected)="onShowRename(credential)">{{ renameLabel }}</fpc-dropdown-item>
+            <fpc-dropdown-item icon="trash" [danger]="true" (selected)="onShowRemove(credential)">{{
+              removeLabel
+            }}</fpc-dropdown-item>
+          </fpc-dropdown>
+
+          @if (isAction('rename', credential.id)) {
+            <form (ngSubmit)="onSubmit()" class="mb-2">
+              <fpc-form-field
+                forId="webauthnRenameName"
+                i18n-label="@@featureWebauthnSettings-nameLabel"
+                label="Name"
+                [required]="true"
+              >
+                <fpc-form-control
+                  controlId="webauthnRenameName"
+                  [ngModel]="name()"
+                  (ngModelChange)="name.set($event)"
+                  name="name"
+                  [maxLength]="64"
+                  [disabled]="loading()"
+                />
+              </fpc-form-field>
+              <div class="d-flex gap-2 mt-3">
+                <fpc-button type="submit" variant="primary" [disabled]="!canSubmit()">
+                  <span i18n="@@featureWebauthnSettings-saveName">Save</span>
+                </fpc-button>
+                <fpc-button variant="dark" (clicked)="closeForm()" [disabled]="loading()">
+                  <span i18n="@@featureWebauthnSettings-cancel">Cancel</span>
+                </fpc-button>
+              </div>
+            </form>
+          }
+
+          @if (isAction('remove', credential.id)) {
+            <form (ngSubmit)="onSubmit()" class="mb-2 d-flex flex-column gap-3">
+              <p class="mb-0" i18n="@@featureWebauthnSettings-removeConfirm">
+                Remove this security key? Your other sessions are signed out.
+              </p>
+              <fpc-form-field
+                forId="webauthnRemovePassword"
+                i18n-label="@@featureWebauthnSettings-currentPasswordLabel"
+                label="Current password"
+                [required]="true"
+              >
+                <fpc-form-control
+                  controlId="webauthnRemovePassword"
+                  inputType="password"
+                  autocomplete="current-password"
+                  [ngModel]="currentPassword()"
+                  (ngModelChange)="currentPassword.set($event)"
+                  name="currentPassword"
+                  [disabled]="loading()"
+                />
+              </fpc-form-field>
+              @if (challenge(); as stepUp) {
+                <identity-auth-second-factor-prompt
+                  idPrefix="webauthnRemove"
+                  [methods]="stepUp.methods"
+                  [webauthnOptions]="stepUp.webauthn"
+                  [autoStart]="true"
+                  [disabled]="loading()"
+                  [method]="method()"
+                  (methodChange)="method.set($event)"
+                  [code]="code()"
+                  (codeChange)="code.set($event)"
+                  (assertion)="onAssertion($event)"
+                />
+              }
+              <div class="d-flex gap-2">
+                <fpc-button
+                  type="submit"
+                  variant="danger"
+                  [disabled]="!canSubmit()"
+                  [loading]="loading()"
+                  data-testid="webauthn-remove-submit"
+                >
+                  <span i18n="@@featureWebauthnSettings-confirmRemove">Remove security key</span>
+                </fpc-button>
+                <fpc-button variant="dark" (clicked)="closeForm()" [disabled]="loading()">
+                  <span i18n="@@featureWebauthnSettings-cancel">Cancel</span>
+                </fpc-button>
+              </div>
+            </form>
+          }
+        </fpc-list-item>
+      }
+    </fpc-list>
+  }
+
+  @if (status().webauthnAvailable && webauthnUsable) {
+    @if (isAction('add')) {
+      <form
+        (ngSubmit)="onSubmit()"
+        class="border rounded-3 p-3 d-flex flex-column gap-3"
+        data-testid="webauthn-add-form"
+      >
+        <fpc-form-field
+          forId="webauthnAddName"
+          i18n-label="@@featureWebauthnSettings-nameLabel"
+          label="Name"
+          [required]="true"
+        >
+          <fpc-form-control
+            controlId="webauthnAddName"
+            [ngModel]="name()"
+            (ngModelChange)="name.set($event)"
+            name="name"
+            [maxLength]="64"
+            [disabled]="loading()"
+          />
+          <div fpcFormFieldHint i18n="@@featureWebauthnSettings-nameHint">
+            Helps you tell your keys apart, e.g. "Laptop Windows Hello" or "YubiKey".
+          </div>
+        </fpc-form-field>
+        <fpc-form-field
+          forId="webauthnAddPassword"
+          i18n-label="@@featureWebauthnSettings-currentPasswordLabel"
+          label="Current password"
+          [required]="true"
+        >
+          <fpc-form-control
+            controlId="webauthnAddPassword"
+            inputType="password"
+            autocomplete="current-password"
+            [ngModel]="currentPassword()"
+            (ngModelChange)="currentPassword.set($event)"
+            name="currentPassword"
+            [disabled]="loading()"
+          />
+        </fpc-form-field>
+        @if (challenge(); as stepUp) {
+          <identity-auth-second-factor-prompt
+            idPrefix="webauthnAdd"
+            [methods]="stepUp.methods"
+            [webauthnOptions]="stepUp.webauthn"
+            [autoStart]="true"
+            [disabled]="loading()"
+            [method]="method()"
+            (methodChange)="method.set($event)"
+            [code]="code()"
+            (codeChange)="code.set($event)"
+            (assertion)="onAssertion($event)"
+          />
+        }
+        <div class="d-flex gap-2">
+          <fpc-button
+            type="submit"
+            variant="primary"
+            [disabled]="!canSubmit()"
+            [loading]="loading()"
+            data-testid="webauthn-add-submit"
+          >
+            <span i18n="@@featureWebauthnSettings-addSubmit">Add security key</span>
+          </fpc-button>
+          <fpc-button variant="dark" (clicked)="closeForm()" [disabled]="loading()">
+            <span i18n="@@featureWebauthnSettings-cancel">Cancel</span>
+          </fpc-button>
+        </div>
+      </form>
+    } @else {
+      <div>
+        <fpc-button variant="primary" (clicked)="onShowAdd()" [disabled]="loading()" data-testid="webauthn-add">
+          <span i18n="@@featureWebauthnSettings-add">Add security key</span>
+        </fpc-button>
+      </div>
+    }
+  }
+</div>
