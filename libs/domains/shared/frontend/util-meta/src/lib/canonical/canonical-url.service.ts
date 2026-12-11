@@ -14,6 +14,7 @@ import { type ActivatedRouteSnapshot, NavigationEnd, Router } from '@angular/rou
 import { SUPPORTED_LOCALES } from '@forepath/shared/frontend/util-configuration';
 import { filter } from 'rxjs';
 
+import { resolveActiveLocale } from './active-locale';
 import {
   buildCanonicalUrl,
   buildHreflangAlternates,
@@ -52,6 +53,11 @@ export interface CanonicalUrlConfig {
   defaultRobots?: string;
   /** Emit hreflang alternates only on pages whose robots directive allows indexing. Default `false`. */
   alternatesOnlyWhenIndexable?: boolean;
+  /**
+   * Locales a canonical path exists in, for its hreflang alternates (docs pages without a translation). `null` or
+   * unset: every build locale. Locales outside the build are ignored.
+   */
+  resolveAlternateLocales?: (canonicalPath: string) => readonly string[] | null;
 }
 
 export const CANONICAL_URL_CONFIG = new InjectionToken<CanonicalUrlConfig>('CANONICAL_URL_CONFIG');
@@ -155,8 +161,11 @@ export class CanonicalUrlService {
     }
 
     const head = this.document.head;
+    const known = this.knownLocales();
+    const pageLocales = this.config.resolveAlternateLocales?.(path);
+    const locales = pageLocales ? known.filter((locale) => pageLocales.includes(locale)) : known;
 
-    for (const alternate of buildHreflangAlternates(origin, path, this.knownLocales())) {
+    for (const alternate of buildHreflangAlternates(origin, path, locales)) {
       const link = this.document.createElement('link');
 
       link.setAttribute('rel', 'alternate');
@@ -194,27 +203,7 @@ export class CanonicalUrlService {
       return null;
     }
 
-    const known = this.knownLocales();
-    // The locale build's `<base href="/de/">` first: the servers route by that prefix, and it is per bundle. LOCALE_ID
-    // is not during on-demand SSR, where every locale bundle runs in one process and `$localize.locale` is global.
-    const baseSegment = (this.document.querySelector('base')?.getAttribute('href') ?? '')
-      .split('/')
-      .filter(Boolean)[0]
-      ?.toLowerCase();
-
-    if (baseSegment && known.includes(baseSegment)) {
-      return baseSegment;
-    }
-
-    const locale = this.localeId.toLowerCase();
-
-    if (known.includes(locale)) {
-      return locale;
-    }
-
-    const language = locale.split('-')[0];
-
-    return known.includes(language) ? language : null;
+    return resolveActiveLocale(this.document, this.localeId, this.knownLocales());
   }
 
   /** Build locales; the active locale alone when the build does not declare them. */

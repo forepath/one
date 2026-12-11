@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { APP_BASE_HREF } from '@angular/common';
 import type { StaticProvider } from '@angular/core';
 import { CommonEngine } from '@angular/ssr/node';
-import express, { type Express, type NextFunction, type Request, type Response } from 'express';
+import express, { type Express, type NextFunction, type Request, type RequestHandler, type Response } from 'express';
 
 import { resolveLocalizedBrowserDistFolder } from './localized-browser-dist';
 import { registerOtelMetrics } from './otel-metrics';
@@ -43,6 +43,11 @@ export interface CreateSsrExpressAppOptions {
    * page index). Must not depend on the request.
    */
   renderProviders?: (browserDistFolder: string) => StaticProvider[];
+  /**
+   * Extra request handlers, built once at creation from the locale's browser dist folder, that run before static
+   * files and SSR (e.g. the docs fallback redirect for untranslated pages).
+   */
+  requestHandlers?: (browserDistFolder: string) => RequestHandler[];
 }
 
 export const DEFAULT_FRONTEND_OTEL_APPLICATION_ID = 'frontend-server';
@@ -93,6 +98,10 @@ export function createSsrExpressApp(options: CreateSsrExpressAppOptions): SsrExp
   registerOtelMetrics(app, { applicationId: otelApplicationId ?? DEFAULT_FRONTEND_OTEL_APPLICATION_ID });
   app.use(createSecurityHeadersMiddleware(undefined, { thirdPartySources: cspThirdPartySources }));
   registerRuntimeConfigEndpoint(app);
+
+  for (const handler of options.requestHandlers?.(browserDistFolder) ?? []) {
+    app.use(handler);
+  }
 
   app.get('**', (req: Request, res: Response, next: NextFunction) => {
     if (shouldBypassStatic?.(req.path)) {

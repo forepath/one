@@ -1,11 +1,17 @@
 import { DOCUMENT } from '@angular/common';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { LOCALE_ID, PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { ENVIRONMENT, SUPPORTED_LOCALES } from '@forepath/shared/frontend/util-configuration';
-import { DOCS_SSR_PAGE_INDEX } from '@forepath/shared/frontend/util-docs-parser';
+import {
+  DOCS_PAGE_LOCALES,
+  DOCS_SSR_PAGE_INDEX,
+  type DocsPageLocalesManifest,
+} from '@forepath/shared/frontend/util-docs-parser';
 import { of } from 'rxjs';
 
 import { provideDocsCanonicalUrl } from '../../docs-canonical-url';
@@ -20,9 +26,12 @@ const environment = {
 } as never;
 
 /** Server rendering of a docs page: metadata from the generated index, no content load. */
-async function renderOnServer(url: string): Promise<Document> {
+async function renderOnServer(url: string, manifest: DocsPageLocalesManifest | null = null): Promise<Document> {
   TestBed.configureTestingModule({
     providers: [
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      { provide: DOCS_PAGE_LOCALES, useValue: manifest },
       provideRouter([{ path: '**', component: DocsPageComponent }]),
       provideDocsCanonicalUrl(environment),
       { provide: ENVIRONMENT, useValue: environment },
@@ -82,5 +91,31 @@ describe('DocsPageComponent (server rendering)', () => {
     expect(doc.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex, follow');
     expect(doc.head.querySelector('link[rel="canonical"]')).toBeNull();
     expect(doc.head.querySelectorAll('link[rel="alternate"]')).toHaveLength(0);
+  });
+
+  it('lists hreflang alternates only for the locales a page has content in', async () => {
+    const doc = await renderOnServer('/docs/ai-agents', {
+      sourceLocale: 'en',
+      locales: ['en', 'de'],
+      pages: { '/docs/ai-agents': ['en', 'de'], '/docs/untranslated': ['en'] },
+    });
+    const hreflangs = Array.from(doc.head.querySelectorAll('link[rel="alternate"]')).map((link) =>
+      link.getAttribute('hreflang'),
+    );
+
+    expect(hreflangs).toEqual(['en', 'de', 'x-default']);
+  });
+
+  it('omits alternates for a page that exists in one locale only', async () => {
+    const doc = await renderOnServer('/docs/ai-agents', {
+      sourceLocale: 'en',
+      locales: ['en', 'de'],
+      pages: { '/docs/ai-agents': ['en'] },
+    });
+
+    expect(doc.head.querySelectorAll('link[rel="alternate"]')).toHaveLength(0);
+    expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      'https://docs.agenstra.com/de/docs/ai-agents',
+    );
   });
 });

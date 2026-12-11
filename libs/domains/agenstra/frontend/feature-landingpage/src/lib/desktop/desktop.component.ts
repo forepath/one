@@ -9,7 +9,7 @@ import {
 } from '@forepath/shared/frontend/feature-landingpage';
 import { FpcButtonComponent } from '@forepath/shared/frontend/ui-components';
 import { ENVIRONMENT, type EnvironmentWithLandingAndCommunication } from '@forepath/shared/frontend/util-configuration';
-import { addPageMetaTags, buildPageMetaTags } from '@forepath/shared/frontend/util-meta';
+import { addPageMetaTags, buildPageMetaTags, LocalizedSiteUrlPipe } from '@forepath/shared/frontend/util-meta';
 
 import { DesktopIllustrationComponent } from '../illustrations/desktop-illustration.component';
 import { DesktopSecurityIllustrationComponent } from '../illustrations/desktop-security-illustration.component';
@@ -18,6 +18,7 @@ import { ToolchainIllustrationComponent } from '../illustrations/toolchain-illus
 @Component({
   selector: 'framework-portal-desktop',
   imports: [
+    LocalizedSiteUrlPipe,
     SharedMarkStackComponent,
     SharedHeroMascotComponent,
     SharedContactPersonComponent,

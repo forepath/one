@@ -27,7 +27,12 @@ import {
 } from '@forepath/shared/frontend/feature-landingpage';
 import { FpcBadgeComponent, FpcButtonComponent } from '@forepath/shared/frontend/ui-components';
 import { ENVIRONMENT, type EnvironmentWithLandingAndCommunication } from '@forepath/shared/frontend/util-configuration';
-import { addPageMetaTags, buildPageMetaTags, formatProductMetaTitle } from '@forepath/shared/frontend/util-meta';
+import {
+  addPageMetaTags,
+  buildPageMetaTags,
+  formatProductMetaTitle,
+  LocalizedSiteUrlPipe,
+} from '@forepath/shared/frontend/util-meta';
 
 import { BillingTimelineIllustrationComponent } from '../illustrations/billing-timeline-illustration.component';
 import { OverviewIllustrationComponent } from '../illustrations/overview-illustration.component';
@@ -36,6 +41,7 @@ import { PlanConfigIllustrationComponent } from '../illustrations/plan-config-il
 @Component({
   selector: 'framework-portal-home',
   imports: [
+    LocalizedSiteUrlPipe,
     SharedContactPersonComponent,
     FpcBadgeComponent,
     FpcButtonComponent,

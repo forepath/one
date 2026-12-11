@@ -1,0 +1,145 @@
+<!-- nav: Konfigurationsänderung -->
+
+# Konfigurationsänderung eines Abonnements (Up-/Downgrade)
+
+Kunden können die **Konfiguration eines aktiven Tarifs** ändern, ohne den Tarif oder das Produkt zu wechseln. Unterstützte Änderungen:
+
+- **Servertyp** direkt hoch- oder herabstufen (sofern der Provider diese Richtung unterstützt)
+- Add-ons im laufenden Abonnement **hinzufügen** oder **entfernen**
+
+Änderungen von Standort / Region sowie Tarif- oder Produktwechsel sind nicht Teil dieser Funktion.
+
+## Voraussetzungen
+
+Nur Abonnements mit `status === active` können eine Konfigurationsänderung starten. Blockiert sind:
+
+- `pending_cancel`, `pending_withdrawal`, `pending_backorder`, `canceled`
+- eine weitere laufende `pending_config_change`
+- ein [gesperrter](./service-details.md#sperrung) Dienst im Abonnement (403 für Kunden)
+- die Bestellsperre des Mandanten aus dem Mahnwesen gilt für den Kunden (`DUNNING_ORDER_BLOCK_THRESHOLD`, 403; siehe [Mahnwesen und Inkasso](./dunning.md#bestellsperre-und-service-sperre))
+
+Das Abonnement wechselt in den Status `pending_config_change`, während der asynchrone Worker die Anfrage umsetzt, und kehrt danach zu `active` zurück (bei Erfolg wie bei Fehlschlag).
+
+## Provider-Fähigkeiten
+
+Bereitstellungs-Provider deklarieren zwei Flags, die im Zweifel sperren (fail closed):
+
+| Flag                          | Bedeutung                                        |
+| ----------------------------- | ------------------------------------------------ |
+| `supportsServerTypeUpgrade`   | Direkte Größenänderung auf einen teureren Typ    |
+| `supportsServerTypeDowngrade` | Direkte Größenänderung auf einen günstigeren Typ |
+
+Die integrierten Provider Hetzner und DigitalOcean setzen beide auf `true`. Dynamische Plugins müssen sich ausdrücklich dafür entscheiden. Servertyp-Wechsel zum gleichen Preis („lateral“) werden **abgelehnt**, da es keine Regel für laterale Wechsel gibt.
+
+Servertyp-Wechsel nutzen die Resize-APIs des Providers (die VM wird nie neu erstellt oder gelöscht). Ein Standort wird auf diesem Weg nie akzeptiert.
+
+## Add-ons
+
+Das Hinzufügen und Entfernen während der Laufzeit nutzt denselben Katalog wie Add-ons bei der Bestellung. Siehe [Add-ons](./addons.md).
+
+- Die **Konfiguration** bestehender aktiver Add-ons **lässt sich** in diesem Ablauf **nicht bearbeiten**
+- Beim Entfernen eines Add-ons wird sein `configSnapshot` geleert (Secrets werden gelöscht)
+- Wird es später erneut hinzugefügt, entsteht eine neue Zeile mit frischer Konfiguration
+- Beim Entfernen von Cloud-Init-Add-ons läuft optional `deprovisionScriptTemplate` über SSH; eine leere Vorlage ändert nur den Status
+
+## UI
+
+Das Modal **Upgrade oder Downgrade** in der Billing Console (Zeilenaktion **Tarif ändern**) ist wie der Assistent „Tarif bestellen“ aufgebaut: bedingte Schritte (Servertyp, Add-ons, Zusammenfassung) mit einem Live-Preisbereich und einem Abrechnungshinweis. Die Beträge in der Vorschau sind **unverbindlich**; beim Absenden berechnet der Server sie neu.
+
+## API
+
+| Methode | Pfad                                            | Scope                 | Zweck                                        |
+| ------- | ----------------------------------------------- | --------------------- | -------------------------------------------- |
+| GET     | `/subscriptions/{id}/config-change/eligibility` | `subscriptions:read`  | Fähigkeiten, aktueller Typ, aktive Add-ons   |
+| POST    | `/subscriptions/{id}/config-change/preview`     | `subscriptions:read`  | Unverbindliche Differenz + Hinweis           |
+| POST    | `/subscriptions/{id}/config-change`             | `subscriptions:write` | Absicht annehmen (synchroner Marker + Queue) |
+
+Der Request-Body kann `serverType`, `addAddonIds`, `removeAddonIds` und `addonConfigs` (nur für neu hinzugefügte Add-ons) enthalten. Validierungsfehler liefern Nest-`400` mit `{ message, code }` (stabile Codes wie `CONFIG_CHANGE_NOT_ELIGIBLE`, `CONFIG_CHANGE_SERVER_TYPE_LATERAL_UNSUPPORTED`).
+
+## Asynchrone Verarbeitung
+
+1. Die synchrone API schreibt den verschlüsselten `requestedPayload`, setzt das Abonnement auf `pending_config_change` und sendet `subscription.config_change_requested`
+2. Der BullMQ-Koordinator (`CONFIG_CHANGE_SCHEDULER_INTERVAL`, Standard 30s) stellt Einzel-Jobs in die Queue
+3. Worker: Übernahme per CAS → Größenänderung → Add-ons entfernen → Add-ons hinzufügen → einmalige Abrechnung → abschließen
+4. Jeder erfolgreiche Schritt schreibt die operativen Snapshots sofort fest und vermerkt `appliedSteps`
+5. Die einmalige Abrechnung läuft **nur**, wenn jeder angeforderte Schritt erfolgreich war
+6. Fehler setzen die Änderung auf `failed`, versetzen das Abonnement zurück in `active` und senden `subscription.config_change_failed`; es gibt kein Rollback der Infrastruktur und keine einmalige Abrechnung
+
+Hängende `processing`-Zeilen werden nach `CONFIG_CHANGE_PROCESSING_TIMEOUT_MS` (Standard 15m) einmal zurückgeholt; ein zweiter Timeout lässt die Änderung fehlschlagen. Fehlgeschlagene Zeilen sind endgültig; Kunden müssen auf Basis des aktuell festgeschriebenen Zustands eine **neue** Anfrage stellen.
+
+## Abrechnung
+
+| Modus                                                    | Verhalten                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Nachträgliche Abrechnung (`billInAdvance === false`)     | Anteilige offene Position für den abgelaufenen Zeitraum zum **alten** Preis; der Abrechnungsanker wird auf den Zeitpunkt der Änderung zurückgesetzt                                                                                                                                                                                                                                                                                  |
+| Vorabrechnung, **Periodengebühr** noch nicht abgerechnet | Vorzeichenbehaftete Korrektur als offene Position (`config_change_credit` oder `config_change_charge`) für den abgelaufenen Anteil der Differenz; die ausstehende Periodenrechnung verwendet den neuen Preis für die volle Periode. Im Ergebnis gilt `old×elapsed + new×remaining`.                                                                                                                                                  |
+| Vorabrechnung, Periodengebühr bereits abgerechnet        | Verbleibender Anteil der Differenz: offene Position als Belastung oder Teilgutschrift (`reason: config_change`) zur Rechnung, mit der die Periodengebühr abgerechnet wurde (einschließlich Sammelrechnungen, die über die offene Position `invoice_ref_id` einem anderen Abonnement zugeordnet sind). PDF/E-Rechnung; DATEV beim nächsten Export. Verbleibende offene **Anpassungs**-Positionen allein lösen diesen Zweig nicht aus. |
+| Absoluter Bruttobetrag &lt; 0,01 €                       | `billingOutcome: none` (nur Audit); bei nachträglicher Abrechnung wird der Anker trotzdem zurückgesetzt, wenn die Änderung erfolgreich ist                                                                                                                                                                                                                                                                                           |
+
+Rundung und Steuer folgen dem `TaxCalculationService` (kaufmännisch auf 2 Nachkommastellen; Netto → Steuer → Brutto). Aktive Aktionen bleiben bestehen; Rabatte wirken auf den Nettobetrag vor Steuern.
+
+Alle Beträge lauten auf die **Währung des Abonnements** (Vorschau `amounts.currency`, der Snapshot des Hinweises und die offenen Anpassungspositionen; EUR für EUR-Abonnements unabhängig von `BILLING_DEFAULT_CURRENCY`). Abonnements in anderen Währungen bepreisen den neuen Servertyp zu ihrem eingefrorenen Kurs (siehe [Währung des Abonnements](./subscriptions.md#währung-des-abonnements)) und hinzugefügte Add-ons auf derselben eingefrorenen Grundlage (expliziter Add-on-Preis, sonst EUR-Preis × eingefrorener Kurs des Abonnements bzw. der beim Absenden für die Änderung eingefrorene Kurs, wenn die Grundlage keinen hat; Vorschau und Provisioning verwenden exakt denselben Kurs). Beträge werden auf die kleinste Einheit der Währung gerundet, und die Untergrenze für eine „lohnende“ Abrechnung ist eine Einheit ihrer kleinsten Münze.
+
+Die Verrechnung erfolgt über das gemeinsame `SubscriptionConfigChangeBillingService.applySettlement` (das auch die [automatische tägliche Preisneuberechnung](./automatic-price-recalculation.md) mit `price_recalc_*`-Quellverweisen und Gutschriftsgrund nutzt). Die Verzweigung bei Vorabrechnung verwendet `hasUnbilledPeriodChargeForSubscription` (nicht abgerechnete offene Position mit `adjustment_net IS NULL`), nicht „irgendeine offene Position“.
+
+**Maßgeblich für wiederkehrende Abrechnung:** Sobald ein Schritt in die Item-/Add-on-Snapshots festgeschrieben ist, verwenden nachfolgende Periodengebühren diese festgeschriebenen Preise, **auch wenn** die Zeile der Konfigurationsänderung mit `failed` endet.
+
+## Benachrichtigungen
+
+| Event                                  | Zeitpunkt                        |
+| -------------------------------------- | -------------------------------- |
+| `subscription.config_change_requested` | Absicht angenommen               |
+| `subscription.config_changed`          | Worker erfolgreich abgeschlossen |
+| `subscription.config_change_failed`    | Worker fehlgeschlagen            |
+
+Die verschachtelten Lebenszyklus-Events der Add-ons (`addon.activated`, `addon.deactivated`, `addon.*_failed`) und `invoice.partial_credit_issued` werden wiederverwendet. Payloads enthalten nie Secrets, interpolierte Skripte oder entschlüsselte Konfiguration.
+
+## Sicherheit
+
+- PAT: verwendet `subscriptions:read` / `subscriptions:write`
+- Verschlüsselte Speicherung: `requestedPayload` und `configSnapshot` der Add-ons über AES-256-GCM-JSON-Transformer
+- Logs / Webhooks / E-Mails / DTOs: keine Konfigurations-Secrets, Zugangsdaten oder entschlüsselten Payloads
+
+## Betrieb
+
+### Stellschrauben per Umgebungsvariable
+
+Anpassen auf **Scheduler** und **Worker** (dieselbe Umgebung wie die API). Vollständige Tabelle: [Umgebungskonfiguration](../deployment/environment-configuration.md).
+
+| Variable                              | Standard | Zweck                                                                                                          |
+| ------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------- |
+| `CONFIG_CHANGE_SCHEDULER_INTERVAL`    | `30000`  | Abfrageintervall des Koordinators (ms) für ausstehende / hängende Konfigurationsänderungen                     |
+| `CONFIG_CHANGE_SCHEDULER_BATCH_SIZE`  | `100`    | Maximale Anzahl ausstehender und zurückzuholender Kandidaten pro Koordinator-Durchlauf                         |
+| `CONFIG_CHANGE_PROCESSING_TIMEOUT_MS` | `900000` | Schwelle zum Zurückholen hängender `processing`-Zeilen (15m); ein zweiter Timeout lässt die Zeile fehlschlagen |
+
+Zugehöriger SSH-Timeout für Add-ons (Cloud-Init-Bereitstellung/-Rückbau während der Laufzeit): `BILLING_ADDON_SSH_COMMAND_TIMEOUT_MS` (Standard `120000`). Siehe [Add-ons](./addons.md).
+
+Job-Namen: `subscription-config-change.coordinator` / `subscription-config-change.unit`, siehe [Hintergrund-Jobs](../deployment/background-jobs.md).
+
+### Leeres Rückbau-Skript = nur Status
+
+Lassen Sie bei `cloud_init_script`-Add-ons `deprovisionScriptTemplate` leer (oder nicht gesetzt), wenn beim Entfernen während der Laufzeit **kein** entferntes Rückgängigmachen laufen soll. Der Worker setzt das Abonnement-Add-on trotzdem auf `inactive` und leert `configSnapshot`. Module verwenden immer `teardown`, sofern vorhanden.
+
+Betreiber, die eine echte Bereinigung auf dem Zielsystem benötigen, müssen ein Umkehrskript (oder einen Modul-Rückbau) hinterlegen, bevor sie das Entfernen während der Laufzeit in Produktion anbieten.
+
+### Dynamische Provider und Resize-Flags
+
+Die integrierten Provider Hetzner / DigitalOcean setzen beide Resize-Flags. Die Metadaten **dynamischer** Billing-Provider müssen `supportsServerTypeUpgrade` und/oder `supportsServerTypeDowngrade` explizit setzen, wenn eine direkte Größenänderung unterstützt wird. Fehlende Flags gelten als `false` (fail closed). Ohne sie können Kunden bei diesem Provider den Servertyp nicht ändern, selbst wenn `changeServerType` im Code existiert. Siehe [Dynamische Provider-Plugins](./dynamic-provider-plugins.md).
+
+### Was Betreiber nach einem Fehlschlag erwarten sollten
+
+- Teile der Infrastruktur können bereits festgeschrieben sein (Größenänderung und/oder einige Add-ons); die einmalige Abrechnung lief nicht
+- Die wiederkehrende Abrechnung folgt den festgeschriebenen Snapshots
+- Fehlgeschlagene Änderungszeilen sind endgültig; der Kunde muss eine **neue** Anfrage stellen
+- Es gibt kein automatisches Rollback der Infrastruktur
+
+## Weiterführende Dokumentation
+
+- [Abonnements](./subscriptions.md) Grundmodell und Lebenszyklus von Abonnements
+- [Add-ons](./addons.md) Add-on-Änderungen als Teil von Konfigurationsänderungen
+- [Webhooks](./webhooks.md) Events zu Konfigurations- und Preisänderungen
+- [E-Mail-Benachrichtigungen](./email-notifications.md) Gebündelte E-Mails zu Preisänderungen
+- [Vorauszahlung und jährliches Intervall](./advance-billing-and-yearly-interval.md) Zusammenspiel mit der Verrechnung bei Vorabrechnung
+- [Dynamische Provider-Plugins](./dynamic-provider-plugins.md) Provider-gestützte Tarifoptionen
+- [Umgebungskonfiguration](../deployment/environment-configuration.md) Zugehörige Umgebungsvariablen der Abrechnung
+- [Betriebshandbuch](../deployment/operator-runbook.md) Laufender Betrieb der Abrechnungs-Jobs

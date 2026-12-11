@@ -68,14 +68,15 @@ export class DocsLayoutComponent {
   readonly mobileMenuOpen = signal<boolean>(false);
 
   /**
-   * Locales are served as separate builds, so switching requires a full document load.
+   * Locales are served as separate builds, so switching requires a full document load. The fragment is dropped:
+   * heading anchors are language-specific, so the other locale's page starts at the top.
    */
   onLocaleChange(localeCode: string | null): void {
     if (!localeCode || !isPlatformBrowser(this.platformId)) {
       return;
     }
 
-    window.location.href = this.localeService.getLanguageSwitchUrl(localeCode);
+    window.location.href = this.localeService.getLanguageSwitchUrl(localeCode).split('#')[0];
   }
 
   /**

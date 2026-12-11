@@ -163,6 +163,6 @@ The esbuild delegating-server bundles (ESM) need a `require` shim banner for the
 
 ## Related documentation
 
-- `docs/agenstra/features/opentelemetry.md`
-- `docs/decabill/features/opentelemetry.md`
+- `docs/agenstra/en/features/opentelemetry.md`
+- `docs/decabill/en/features/opentelemetry.md`
 - `docs/forepath/features/opentelemetry.md`

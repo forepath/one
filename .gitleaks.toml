@@ -30,6 +30,8 @@ regexTarget = 'secret'
 regexes = [
   # local-development-<name> values (STATIC_API_KEY, JWT_SECRET, MCP_OAUTH_CALLBACK_SECRET, Bull Board password, ...)
   '''^local-development-[a-z0-9-]+$''',
+  # Bearer placeholder of the getting-started curl examples (docs/<product>/<locale>/getting-started.md)
+  '''^dev-api-key-123$''',
   # base64("01234567890123456789012345678901"): the documented dev ENCRYPTION_KEY
   '''^MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE=$''',
   # All-zero hex secrets (BILLING_FILE_SIGNING_SECRET example)

@@ -14,7 +14,7 @@ describe('fileNodeTypeFromKind / fileNodeTypeFromPath', () => {
     expect(fileNodeTypeFromKind('openapi')).toBe('openapi');
     expect(fileNodeTypeFromKind('asyncapi')).toBe('asyncapi');
     expect(fileNodeTypeFromKind('mmd')).toBe('diagram');
-    expect(fileNodeTypeFromKind('md', 'docs/decabill/features/webhooks.md')).toBe('doc');
+    expect(fileNodeTypeFromKind('md', 'docs/decabill/en/features/webhooks.md')).toBe('doc');
     expect(fileNodeTypeFromKind('md', 'libs/foo/README.md')).toBe('readme');
     expect(fileNodeTypeFromKind('md', 'AGENTS.md')).toBe('readme');
     expect(fileNodeTypeFromKind('template', 'libs/foo/templates/invoice-issued')).toBe('email');

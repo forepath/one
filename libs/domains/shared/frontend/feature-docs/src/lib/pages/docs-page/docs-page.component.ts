@@ -1,10 +1,9 @@
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { CommonModule, DOCUMENT, isPlatformBrowser } from '@angular/common';
 import {
   Component,
   DestroyRef,
   effect,
   inject,
-  LOCALE_ID,
   OnInit,
   PLATFORM_ID,
   signal,
@@ -34,10 +33,10 @@ import {
   formatProductMetaTitle,
   removePageMetaTags,
 } from '@forepath/shared/frontend/util-meta';
-import { catchError, filter, map, Observable, of, startWith, switchMap } from 'rxjs';
+import { catchError, EMPTY, filter, map, Observable, of, startWith, switchMap } from 'rxjs';
 
 import { DocsBreadcrumbsComponent, DocsContentComponent, DocsTableOfContentsComponent } from '../../components';
-import { DocsContentService, DocsNavigationService } from '../../services';
+import { DocsContentService, DocsLocaleService, DocsNavigationService } from '../../services';
 import { normalizeDocsRoutePath } from '../../utils/docs-route-path';
 import { getDocsMetaDescriptionFallback, getDocsMetaKeywords } from '../../utils/docs-seo-metadata';
 
@@ -76,8 +75,9 @@ export class DocsPageComponent implements OnInit {
   private readonly titleService = inject(Title);
   private readonly metaService = inject(Meta);
   private readonly environment = inject<EnvironmentWithDocs>(ENVIRONMENT);
-  private readonly locale = inject(LOCALE_ID);
   private readonly canonicalUrl = inject(CanonicalUrlService);
+  private readonly docsLocale = inject(DocsLocaleService);
+  private readonly document = inject(DOCUMENT);
   /** Server rendering only: titles and summaries from the generated index (no page content load during SSR). */
   private readonly ssrPageIndex = inject(DOCS_SSR_PAGE_INDEX, { optional: true });
   protected readonly mascotBrand = DOCS_MASCOT_BRANDS[this.environment.application.productName.toLowerCase()] ?? null;
@@ -225,6 +225,12 @@ export class DocsPageComponent implements OnInit {
           this.error.set(null);
           this.notFound.set(false);
 
+          // No translation of this page: continue on the source-locale URL (the server answers such requests with a
+          // redirect as well, so this only runs for in-app navigations).
+          if (this.redirectToFallbackLocale(`/docs/${path}`.replace(/\/+$/, ''))) {
+            return EMPTY;
+          }
+
           // Load content with fallback logic
           return this.loadContentWithFallback(path).pipe(
             catchError((err) => {
@@ -310,7 +316,8 @@ export class DocsPageComponent implements OnInit {
       title,
       description: descriptionSource,
       imageUrl: this.environment.socialPreview.urls.image,
-      localeId: this.locale,
+      // Bundle locale from <base href>: LOCALE_ID is process-global during on-demand SSR.
+      localeId: this.docsLocale.locale,
       type: 'article',
       siteName: this.environment.application.productName,
     });
@@ -322,7 +329,30 @@ export class DocsPageComponent implements OnInit {
   }
 
   /**
-   * Load content with fallback logic using the configured docs content root.
+   * Leaves the locale build for the source-locale page when the current page has no content in this locale
+   * (`/de/docs/x` → `/en/docs/x`, keeping the fragment). `path` is the navigation path being loaded (`currentPath`
+   * still holds the previous page until `NavigationEnd`). Returns `true` when it navigated away.
+   */
+  private redirectToFallbackLocale(path: string): boolean {
+    const fallbackLocale = this.docsLocale.fallbackLocaleFor(path);
+
+    if (!fallbackLocale || !isPlatformBrowser(this.platformId)) {
+      return false;
+    }
+
+    const location = this.document.defaultView?.location;
+
+    if (!location) {
+      return false;
+    }
+
+    location.replace(`/${fallbackLocale}${path}${location.hash}`);
+
+    return true;
+  }
+
+  /**
+   * Loads a page's Markdown from the active locale's content folder: the folder README first, then the file itself.
    */
   private loadContentWithFallback(routePath: string): Observable<DocMetadata | null> {
     const contentRoot = this.contentRoot;
@@ -339,13 +369,11 @@ export class DocsPageComponent implements OnInit {
     cleanPath = cleanPath.replace(/\/+/g, '/');
 
     if (!cleanPath) {
-      return this.contentService
-        .loadContent(`${contentRoot}/README.md`)
-        .pipe(catchError(() => this.contentService.loadContent(`${contentRoot}/${contentRoot}.md`)));
+      return this.contentService.loadContent('README.md');
     }
 
-    const readmePath = `${contentRoot}/${cleanPath}/README.md`;
-    const directPath = `${contentRoot}/${cleanPath}.md`;
+    const readmePath = `${cleanPath}/README.md`;
+    const directPath = `${cleanPath}.md`;
 
     return this.contentService.loadContent(readmePath).pipe(
       switchMap((metadata) => {

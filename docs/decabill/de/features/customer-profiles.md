@@ -1,0 +1,147 @@
+<!-- nav: Kundenprofile -->
+
+# Kundenprofile
+
+Abrechnungsdaten für die Rechnungsstellung und die Bestellung von Abonnements. Pro Benutzer und Mandant gibt es ein Profil.
+
+## Übersicht
+
+Kundenprofile speichern die rechtlichen Angaben und Kontaktdaten, die für ordnungsgemäße Rechnungen und Stripe-Kundendatensätze nötig sind. Beim Anlegen eines Abonnements werden unvollständige Profile mit 400 Bad Request abgelehnt.
+
+Beim **ersten Anlegen** (Self-Service-Upsert oder Anlegen durch Administratoren) vergibt der Billing Manager eine schreibgeschützte **Kundennummer** (`CUS-######`) aus demselben `TENANTS_SHARED_NUMBERS`-Pool wie bei Abonnements. Aktualisierungen vergeben nie eine neue Nummer. Siehe [Nummernkreise](./numbering.md).
+
+Kunden verwalten ihre Profile über Self-Service-Endpoints, Betreiber über die Admin-CRUD-Endpoints.
+
+## Pflichtfelder für Bestellungen
+
+Vor `POST /subscriptions` prüft das Backend:
+
+- Vorname
+- Nachname
+- E-Mail
+- Adresszeile
+- Ort
+- Land
+
+Bestellungen werden außerdem abgelehnt (403), solange für den Kunden die Bestellsperre des Mahnwesens im Mandanten greift (`DUNNING_ORDER_BLOCK_THRESHOLD`, siehe [Mahnwesen und Inkasso](./dunning.md#bestellsperre-und-service-sperre)).
+
+Je nach Konfiguration der Bereitstellung und den Regeln des Rechnungsausstellers können optionale Felder hinzukommen: Firmenname, Kundenart (Unternehmen/Verbraucher), USt-IdNr. (mit VIES-Prüfstatus), Postleitzahl und Telefonnummer.
+
+Informationen zur Steuerschuldumkehr (Reverse Charge) und zu grenzüberschreitenden Regeln finden Sie unter [Umsatzsteuer und steuerliche Behandlung](./vat-and-tax-treatment.md).
+
+## Lieferadressen
+
+Waren (Bestellungen von Shop-Artikeln und Tarife, die Artikel versenden) gehen an eine gespeicherte **Lieferadresse**, die von der Rechnungsadresse getrennt ist: `GET|POST /customer-profile/delivery-addresses`, `PUT|DELETE /customer-profile/delivery-addresses/{id}`, `POST /customer-profile/delivery-addresses/{id}/default` (`customer_profile:read` / `customer_profile:write`). Pro Kunde sind höchstens 20 Adressen möglich. Die erste gespeicherte Adresse und jede mit `isDefault` gespeicherte Adresse wird zur Standardadresse; wird die Standardadresse gelöscht, rückt die älteste verbleibende nach. Eine Warenbestellung ohne Standard-Lieferadresse liefert 400. Bestellungen, Abonnements und Widerrufsanfragen speichern einen Snapshot der Adresse, an die geliefert wird. Siehe [Shop und Bestellungen](./shop-and-orders.md).
+
+## Bevorzugter Zustellweg
+
+`preferredDeliveryChannel` legt fest, wie Dokumente den Kunden erreichen: `email` (Standard) oder `letter`. Bei `letter` wird jede per E-Mail versendete Rechnung, Gutschrift, jedes Angebot und jede Mahnung zusätzlich über den Postdienstleister des Mandanten verschickt (die E-Mail geht trotzdem raus). Kunden und Administratoren können die Einstellung setzen. Sie steht nur zur Verfügung, solange ein Postdienstleister konfiguriert ist, und erfordert eine vollständige Postanschrift. Siehe [Postversand](./postal-delivery.md#präferenz-des-kunden).
+
+## Abrechnungswährung
+
+Jeder Kunde wird in genau einer **Abrechnungswährung** abgerechnet und bepreist: `billingCurrency` im Profil (`effectiveCurrency` in den Antworten). Jedes Profil speichert diesen Wert: Profile, die schon vor der Mehrwährungsfähigkeit existierten, wurden auf EUR gesetzt; neue Profile erhalten beim Anlegen den Mandanten-Standard `BILLING_DEFAULT_CURRENCY` (EUR, wenn nicht gesetzt). Eine Änderung des Mandanten-Standards wirkt sich daher nur auf neue Profile (und den Standard der Landingpage) aus, nie auf bestehende Kunden. Katalogpreise im Portal, neue Abonnements und deren Rechnungen verwenden diese Währung (siehe [Portalpreise in der Kundenwährung](./service-types-and-plans.md#portalpreise-in-der-kundenwährung)).
+
+Die Währung lässt sich nur ändern, solange **nichts offen ist**: kein Abonnement, das noch nicht beendet ist, keine nicht abgerechnete offene Position, keine ausgestellte Rechnung mit Saldo (oder Guthaben), kein Angebot, das auf Antwort wartet oder angenommene, aber noch nicht erfüllte Positionen hat, und kein verbleibendes Aktionsguthaben. Die Antworten enthalten `currencyChangeable` und `currencyBlockers` (`[{ reason, count }]`, Gründe `subscriptions`, `open_positions`, `invoices`, `offers`, `promotions`).
+
+- Kunden: `PUT /customer-profile/currency` `{ "currency": "USD" }` (`null` speichert den aktuellen Mandanten-Standard).
+- Administratoren: `PUT /admin/billing/customer-profiles/{id}/currency`, gleicher Body und gleiche Regel.
+- Unbekannte Codes: 400; ist noch etwas offen: 409 mit `blockers`. Die allgemeine Profilaktualisierung ändert die Währung nie (das Feld wird abgelehnt).
+
+Die Profilformulare der Konsole (Kundenprofil des Kunden, Kundenbearbeitung durch Administratoren) zeigen eine Währungsauswahl mit der effektiven Währung (standardmäßig EUR). Solange etwas offen ist, ist sie deaktiviert und listet auf, was noch offen ist. Die Kundenliste für Administratoren hat eine optionale Spalte _Währung_.
+
+## Self-Service
+
+| Methode | Pfad                                     | Zweck                                                                      |
+| ------- | ---------------------------------------- | -------------------------------------------------------------------------- |
+| GET     | `/customer-profile`                      | Profil des aktuellen Benutzers abrufen (inklusive Anzahl offener Angebote) |
+| POST    | `/customer-profile`                      | Profil anlegen oder aktualisieren                                          |
+| PUT     | `/customer-profile/currency`             | Abrechnungswährung ändern (nur, solange nichts offen ist)                  |
+| POST    | `/customer-profile/auto-billing/setup`   | Einrichtung einer Zahlungsmethode starten                                  |
+| POST    | `/customer-profile/auto-billing/enable`  | Automatische Abrechnung aktivieren                                         |
+| POST    | `/customer-profile/auto-billing/disable` | Automatische Abrechnung deaktivieren                                       |
+
+Die Billing Console bietet angemeldeten Benutzern eine Kundenprofilseite, auf der sie ihre Abrechnungsdaten vor der Bestellung vervollständigen oder aktualisieren. Die Einstellungen zur automatischen Abrechnung befinden sich im Profildialog; siehe [Automatische Abrechnung](./auto-billing.md).
+
+### Stripe-Integration
+
+Startet der Benutzer eine Zahlung, legt der Billing Manager einen Stripe Customer an oder aktualisiert ihn und speichert die Stripe-Kunden-ID im Profil für spätere Checkout-Sessions. Setup-Sessions und erfolgreiche Checkout-Zahlungen können außerdem eine Standard-Zahlungsmethode für die automatische Abrechnung hinterlegen.
+
+## Verwaltung durch Administratoren
+
+Administratoren verwalten Profile unter `/admin/billing/customer-profiles`. Siehe [Abrechnungsverwaltung](./billing-administration.md).
+Über dieselbe Admin-Oberfläche steht auch der [Kunden-Vertrauensscore](./customer-trust-score.md) zur Prüfung durch Betreiber bereit.
+
+Die **Detailansicht** eines Profils für Administratoren liefert zusätzlich:
+
+- `numberScope`: der Pool-Schlüssel, aus dem die Kundennummer vergeben wurde
+- `datevDebtorNumber`: optionale DATEV-Debitorennummer, sofern für den Benutzer bereits eine existiert (wird erst beim DATEV-Export vergeben, nicht über diese Oberfläche angelegt)
+
+Keines der beiden Felder ist beschreibbar. Die Self-Service-APIs für Kunden geben `datevDebtorNumber` und `numberScope` nie aus.
+
+**Ausschluss vom Mahnwesen.** `dunningBlocked` im Profil schließt den Kunden vom Mahnwesen aus: keine neuen Mahnfälle, keine Mahnungen oder Mahnstufen für offene Fälle, keine Übergabe an das Inkasso. Gesetzt wird das Flag mit `PUT /admin/billing/dunning/customers/{userId}/block` `{ "blocked": true|false }` (`dunning:admin`) aus dem Mahndialog der Rechnung, wo es auch angezeigt wird (`customerDunningBlocked`); in den Profil-Payloads ist es nicht enthalten. Die Kundenart (`business` / `consumer`) bestimmt außerdem den gesetzlichen Verzugszinssatz und ob die Pauschale für Unternehmensschuldner anfällt. Siehe [Mahnwesen und Inkasso](./dunning.md#pausieren-und-ausschließen).
+
+Regeln:
+
+- Ein Profil pro Benutzer
+- Das Löschen ist gesperrt, wenn für den Benutzer bereits Rechnungen oder Abonnements existieren
+- Das Anlegen durch Administratoren dient dem Onboarding von Kunden, die sich nicht selbst registrieren können
+- **Benutzerdefinierte Daten** (verschlüsselte Schlüssel-Wert-Map) sind nur für Administratoren sichtbar und dienen der Verknüpfung mit externen Systemen. Sie werden von `GET /admin/billing/customer-profiles/{id}` zurückgegeben und über verschachtelte `/data`-Endpoints verwaltet. Im Self-Service für Kunden (`GET/POST /customer-profile`) erscheinen sie **nie**.
+
+**Frontend-Route:** `/administration/customer-profiles`
+
+## Benutzerdefinierte Daten (nur Administratoren)
+
+Betreiber können einem Abrechnungsprofil beliebige Schlüssel-Wert-Paare (Strings) für Integrationen anhängen (ERP-IDs, CRM-Referenzen und Ähnliches).
+
+| Methode | Pfad                                               | Zweck                                                     |
+| ------- | -------------------------------------------------- | --------------------------------------------------------- |
+| POST    | `/admin/billing/customer-profiles/{id}/data`       | Schlüssel hinzufügen (409, falls er bereits existiert)    |
+| POST    | `/admin/billing/customer-profiles/{id}/data/{key}` | Vorhandenen Schlüssel aktualisieren (404, falls er fehlt) |
+| DELETE  | `/admin/billing/customer-profiles/{id}/data/{key}` | Vorhandenen Schlüssel löschen (404, falls er fehlt)       |
+
+Speicherung: Spalte `custom_data` in `billing_customer_profiles`, im Ruhezustand mit AES-256-GCM (`ENCRYPTION_KEY`) über `createJsonAes256GcmTransformer` verschlüsselt (der Chiffretext wird als `text` gespeichert, nicht als PostgreSQL-`jsonb`).
+
+Webhook-Events (ohne die Werte): `customer_profile.custom_data_added`, `customer_profile.custom_data_updated`, `customer_profile.custom_data_deleted`. Siehe [Webhooks](./webhooks.md).
+
+## Prüfablauf
+
+```mermaid
+flowchart TD
+    Order[POST /subscriptions] --> Check{Profil vollständig?}
+    Check -->|Nein| Reject[400 Bad Request]
+    Check -->|Ja| Avail[Verfügbarkeitsprüfung]
+    Avail --> Create[Abonnement anlegen]
+    Issue["POST .../issue manuelle Rechnung"] --> CheckIssue{Profil vollständig?}
+    CheckIssue -->|Nein| RejectIssue[400 Bad Request]
+    CheckIssue -->|Ja| Issued[Rechnung ausstellen]
+```
+
+Beim Ausstellen manueller Rechnungen gelten für den Zielbenutzer dieselben Vollständigkeitsregeln.
+
+Auch das Abrechnen von Projektzeiten (`POST /admin/billing/projects/{projectId}/bill-time`) erfordert ein vollständiges Profil des dem Projekt zugeordneten Kunden. Siehe **[Projekte](./projects.md)**.
+
+## Datenspeicherung
+
+Profile liegen in PostgreSQL in `billing_customer_profiles` und sind über die `tenant_id` des Benutzers einem Mandanten zugeordnet. Jedes Profil hat innerhalb des Nummernpools eine eindeutige Kombination `(number_scope, customer_number)`.
+
+Sensible Felder unterliegen der üblichen Verschlüsselung und den Zugriffskontrollen der Anwendung. Stripe-Kunden-IDs werden nur für die Zahlungsabwicklung gespeichert. Benutzerdefinierte Admin-Daten sind im Ruhezustand mit AES-256-GCM verschlüsselt und fehlen in den Profilantworten für Kunden.
+
+## Abrechnungstag des Benutzers
+
+Das Registrierungsdatum des Benutzers (Tag des Monats, höchstens 28) dient standardmäßig als sein **Abrechnungstag** für das Sammeln offener Positionen. Er wird am Benutzerdatensatz gespeichert und ist unabhängig von `billing_day_of_month` des Tarifs. Siehe [Rechnungen](./invoices.md).
+
+## Weiterführende Dokumentation
+
+- **[Nummernkreise](./numbering.md)** Kundennummern (`CUS-######`) sowie gemeinsame und mandanteneigene Pools
+- **[Abonnements](./subscriptions.md)** Profil bei der Bestellung erforderlich
+- **[Rechnungen](./invoices.md)** Aussteller- und Kundendaten auf PDFs
+- **[Projekte](./projects.md)** Profil für die Abrechnung von Projektzeiten erforderlich
+- **[Abrechnungsverwaltung](./billing-administration.md)** Profilverwaltung (CRUD) für Administratoren
+- **[Kunden-Vertrauensscore](./customer-trust-score.md)** Vertrauensscore und Faktorenaufschlüsselung, nur für Administratoren
+- **[Mahnwesen und Inkasso](./dunning.md)** Ausschluss vom Mahnwesen und Bestellsperre
+- **[Zahlungsabwicklung](./payment-processing.md)** Verknüpfung mit Stripe-Kunden
+- **[Billing Manager OpenAPI](/spec/billing-manager/openapi.yaml)** DTO-Schemas für Profile
+
+---
+
+_Vervollständigen Sie Ihr Profil in der Billing Console, bevor Sie Ihr erstes Abonnement bestellen._

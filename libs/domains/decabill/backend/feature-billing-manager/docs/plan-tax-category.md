@@ -2,7 +2,7 @@
 
 Service plans store a `taxCategory` (`standard` or `reduced`) that drives the **rate class** on automated subscription lines.
 
-Place-of-supply / reverse charge / OSS is determined separately by **tax mode** (see `docs/decabill/features/vat-and-tax-treatment.md`). Category chooses standard vs reduced **within** the tax country selected by tax mode.
+Place-of-supply / reverse charge / OSS is determined separately by **tax mode** (see `docs/decabill/en/features/vat-and-tax-treatment.md`). Category chooses standard vs reduced **within** the tax country selected by tax mode.
 
 ## Semantics
 

@@ -1,6 +1,6 @@
 # Customer provider selection
 
-Library-level notes for Decabill billing manager. Product docs: [customer-provider-selection.md](../../../../../../docs/decabill/features/customer-provider-selection.md).
+Library-level notes for Decabill billing manager. Product docs: [customer-provider-selection.md](../../../../../../docs/decabill/en/features/customer-provider-selection.md).
 
 ## Helpers
 

@@ -15091,7 +15091,7 @@ components:
     AgenstraWebhookEventType:
       type: string
       description: >-
-        Webhook event type (`AGENSTRA_NOTIFICATION_EVENTS`, see docs/agenstra/features/webhooks.md).
+        Webhook event type (`AGENSTRA_NOTIFICATION_EVENTS`, see docs/agenstra/en/features/webhooks.md).
         GET endpoints cannot subscribe to event types that carry user content (`WEBHOOK_SENSITIVE_EVENT_TYPES`).
       enum:
         - user.created

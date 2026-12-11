@@ -10,7 +10,7 @@ Nx project **`seo`**: build-time SEO artifacts of the public web apps.
     --origin=https://agenstra.com --dist=dist/apps/agenstra/frontend-landingpage
   ```
 
-  Landing pages list their prerendered routes (`prerendered-routes.json`), docs sites the pages of their generated search index (`browser/<locale>/assets/docs/index.json`). Every page appears once per locale with hreflang alternates and `x-default`; URLs come from `@forepath/shared/frontend/util-meta/canonical`, the same rules `CanonicalUrlService` applies to `<link rel="canonical">`.
+  Landing pages list their prerendered routes (`prerendered-routes.json`), docs sites the pages of their generated page locale manifest (`browser/<locale>/assets/docs/pages.json`). Every page appears once per locale it has content in, with hreflang alternates of those locales and `x-default` (a docs page without translation is listed only in the source locale; its translated URL redirects there); URLs come from `@forepath/shared/frontend/util-meta/canonical`, the same rules `CanonicalUrlService` applies to `<link rel="canonical">`.
 
 - A workspace spec that keeps the `NG_SUPPORTED_LOCALES` build define of every localized web app in step with its `i18n` block (`SUPPORTED_LOCALES` reads it for the language switcher and the hreflang alternates).
 

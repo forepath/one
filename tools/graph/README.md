@@ -77,7 +77,7 @@ MCP tools: `graph_r1`, `graph_docs`, `graph_endpoint`, `graph_search`, `graph_im
 
 ## Agents
 
-See **Knowledge Graph Skill** and `docs/agenstra/ai-agents/knowledge-graph.md`.
+See **Knowledge Graph Skill** and `docs/agenstra/en/ai-agents/knowledge-graph.md`.
 
 ## License
 

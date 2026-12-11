@@ -1,7 +1,7 @@
 /**
  * Wire types of the Agenstra OpenAI-compatible API: the subset of OpenAI's schemas the controller fills, plus the
  * Agenstra extensions (`chat_id`, `tool_activity`, `X-Agenstra-Chat-Id`). See
- * `docs/agenstra/features/openai-compatible-api.md`.
+ * `docs/agenstra/en/features/openai-compatible-api.md`.
  */
 
 export type JsonSchema = Record<string, unknown>;

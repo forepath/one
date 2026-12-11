@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { DocsLocaleService } from '@forepath/shared/frontend/feature-docs';
 import { FPC_DENSITY_COMPACT_CLASS } from '@forepath/shared/frontend/ui-components';
 import { LocaleService } from '@forepath/shared/frontend/util-configuration';
 import { NgcCookieConsentConfig, NgcCookieConsentService } from 'ngx-cookieconsent';
@@ -22,8 +23,25 @@ describe('appConfig (docs)', () => {
   });
 
   afterEach(() => {
-    TestBed.inject(HttpTestingController).verify();
+    const http = TestBed.inject(HttpTestingController);
+
+    // The page locale manifest is loaded at startup (app initializer); it is covered by its own test below.
+    http.match('/assets/docs/pages.json').forEach((req) => req.flush(null));
+    http.verify();
     localStorage.clear();
+  });
+
+  it('loads the page locale manifest at startup', async () => {
+    const http = TestBed.inject(HttpTestingController);
+    const service = TestBed.inject(DocsLocaleService);
+    const init = service.init();
+    const requests = http.match('/assets/docs/pages.json');
+
+    expect(requests).toHaveLength(1);
+    requests.forEach((req) => req.flush({ sourceLocale: 'en', locales: ['en'], pages: { '/docs': ['en'] } }));
+    await init;
+
+    expect(service.hasManifest()).toBe(true);
   });
 
   it('routes to the docs pages', () => {

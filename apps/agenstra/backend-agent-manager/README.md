@@ -262,7 +262,7 @@ docker run -v /var/run/docker.sock:/var/run/docker.sock \
 
 The API entrypoint starts as root only long enough to sync the in-container `docker` group to the socket’s GID, then drops to **`agenstra`** (UID/GID 10001) via `runuser`/`sg` before Node. If Docker commands fail with permission errors, rebuild with `--build-arg DOCKER_GID=$(stat -c '%g' /var/run/docker.sock)`.
 
-Worker images use the same non-root user; private Git credentials are written under the worker’s `$HOME` (typically `/home/agenstra`). See **[Operational hardening](../../docs/agenstra/security/operational-hardening.md#container-images-docker)** in the docs site.
+Worker images use the same non-root user; private Git credentials are written under the worker’s `$HOME` (typically `/home/agenstra`). See **[Operational hardening](../../docs/agenstra/en/security/operational-hardening.md#container-images-docker)** in the docs site.
 
 ### Production Deployment Checklist
 

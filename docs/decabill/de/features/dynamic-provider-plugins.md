@@ -1,0 +1,266 @@
+<!-- nav: Dynamische Provider-Plugins -->
+
+# Dynamische Provider-Plugins
+
+Erweitern Sie den Billing Manager zur Laufzeit um zusätzliche Zahlungsanbieter und Provider-Metadaten für die Billing-Oberfläche, ohne das Anwendungs-Image forken zu müssen.
+
+## Übersicht
+
+Decabill verwendet den gemeinsamen Loader `@forepath/shared/backend/util-dynamic-provider-registry`. Provider-Pakete können entweder **fest in den Deploy-Graph** des Billing Managers eingebaut oder **nach dem Build** in `DYNAMIC_PROVIDER_PLUGIN_PATH` eingebunden werden.
+
+Diese Seite behandelt ausschließlich die Registries des **Decabill Billing Managers**.
+
+## Registries
+
+| Umgebungsvariable                   | Kritikalität | Registriert                                                                                                                                                                                                                                                                      |
+| ----------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DYNAMIC_PAYMENT_PROCESSORS`        | kritisch     | Implementierungen von Zahlungsanbietern                                                                                                                                                                                                                                          |
+| `DYNAMIC_BILLING_PROVIDER_METADATA` | optional     | Provider-Metadaten für die Admin-Oberfläche (Export `providerMetadata`)                                                                                                                                                                                                          |
+| `DYNAMIC_BILLING_PROVIDER_MODULES`  | optional     | Provider-Module zur Laufzeit (`collectMeters`, optional `provision` / Lebenszyklus- / Katalog-Hooks, `jobs`, `migrations`, optional `nestModule`), getrennt von reinen Metadaten-Plugins                                                                                         |
+| `DYNAMIC_ADDON_MODULES`             | optional     | Lebenszyklusmodule für Addons (`provision` / `teardown` / optional `collectMeters`, `configFields`, `meters`, `serviceTabs`, `jobs`, `migrations`, `nestModule`)                                                                                                                 |
+| `DYNAMIC_INTEGRATED_STACK_MODULES`  | optional     | Module für integrierte Stacks (`buildUserData` / `buildUpdateCommand` / `serviceTabs` / `jobs` / `migrations` / optional `nestModule`)                                                                                                                                           |
+| `DYNAMIC_CLOUD_INIT_MODULES`        | optional     | Code-Module für CloudInit-Konfigurationen, zugeordnet über den `key` der Vorlage (`serviceTabs`, `jobs`, `migrations`, optional `nestModule`)                                                                                                                                    |
+| `DYNAMIC_POSTAL_PROVIDERS`          | optional     | Postdienstleister (`PostalProvider`: `sendLetter`, Webhook-Signatur und Event-Zuordnung) neben dem eingebauten Pingen; Auswahl pro Mandant über `BILLING_DEFAULT_POSTAL_PROVIDER`, siehe [Postversand](./postal-delivery.md#eigene-dienstleister)                                |
+| `DYNAMIC_COLLECTION_PROVIDERS`      | optional     | Inkasso-Provider (`CollectionProvider`: `submitCase`, optional Zurückziehen / direkte Zahlung, Webhook-Signatur und Event-Zuordnung) neben dem eingebauten `manual`; Auswahl pro Mandant über `BILLING_DEFAULT_COLLECTION_PROVIDER`, siehe [Inkasso-Provider](#inkasso-provider) |
+
+Capability-Flags der Provider-Metadaten (alle **im Zweifel abgelehnt**: fehlen sie, gelten sie als `false`):
+
+| Flag                          | Auf `true` setzen, wenn                                                       |
+| ----------------------------- | ----------------------------------------------------------------------------- |
+| `supportsAddons`              | Der Provider Hook-Punkte für Addons hat (Modul oder cloud-init)               |
+| `supportsServerTypeUpgrade`   | Ein Wechsel im laufenden Betrieb auf einen teureren Servertyp funktioniert    |
+| `supportsServerTypeDowngrade` | Ein Wechsel im laufenden Betrieb auf einen günstigeren Servertyp funktioniert |
+
+Optionale Metadaten für austauschbare Provider an einem Servicetyp:
+
+| Feld                 | Bedeutung                                                                                                                                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `compatibilityGroup` | Gemeinsame Gruppen-ID (z. B. `host-cloud-init` für die eingebauten Provider Hetzner und DigitalOcean). Fehlt sie oder ist sie leer, ist der Provider nur mit sich selbst kompatibel. |
+
+Siehe [Provider-Auswahl durch Kunden](./customer-provider-selection.md), [Add-ons](./addons.md) und [Konfigurationsänderung von Abonnements](./subscription-config-change.md). Betreiber, die dynamische Provider ausliefern, müssen die Flags für den Servertypwechsel explizit setzen; die eingebauten Provider Hetzner und DigitalOcean registrieren bereits beide.
+
+Addon-Module können `configFields` deklarieren (Metadaten für Umgebungsvariablen im CloudInit-Stil). Decabill speichert diese Liste beim Anlegen und Aktualisieren im `configSchema` des Katalog-Addons; Administratoren setzen nur verschlüsselte Standardwerte. Bei der Bestellung werden die `addonConfigs` des Kunden mit den Standardwerten und zufällig erzeugten Werten in `configSnapshot` für `provision` / `teardown` zusammengeführt.
+
+### Deklarierte Zähler und Erfassung
+
+- Metadaten-Pakete (`DYNAMIC_BILLING_PROVIDER_METADATA`) und Addon-Module können `meters` (einschließlich optionalem `collectionIntervalMs`) für den Katalogabgleich deklarieren.
+- **Provider-Module** zur Laufzeit (`DYNAMIC_BILLING_PROVIDER_MODULES` sowie die eigenen Contributor-Module für Hetzner und DigitalOcean) implementieren `collectMeters(ctx)` und können ebenfalls `meters` deklarieren (bei der Ermittlung der Intervalle hat die Laufzeitangabe für denselben Schlüssel Vorrang vor den Metadaten). Module mit `provision` werden über den `ProvisioningDispatchService` geleitet.
+- Addon-Module können optional `collectMeters` für Zähler mit `collectionIntervalMs` implementieren.
+- Zum BullMQ-Job meter-collect siehe [Nutzungszähler](./usage-meters.md).
+
+### Contributor-Jobs und Plugin-Migrationen
+
+**Code-Module** für Addons, integrierte Stacks, CloudInit und **Provider** können Folgendes deklarieren:
+
+- `jobs?: ContributorJobDefinition[]`: regelmäßige Arbeit im Worker (`key` als Slug, `intervalMs` 15 s bis 24 h, optional `isEnabled`, `run({ tenantId, now, source, sourceKey })`). Doppelte Kombinationen `(source, sourceKey, key)` und reservierte Schlüssel (`coordinator`, `unit`) werden bei der Registrierung abgelehnt.
+- `migrations?: Array<new () => MigrationInterface>`: zusätzliches SQL, das bei `QUEUE_ROLE=api|all` **nach** den TypeORM-Migrationen des Hosts ausgeführt wird. Die Einträge landen in der TypeORM-Tabelle `migrations` als `plugin__{source}__{sourceKey}__{ClassName}`. Bei Fehlern wird abgebrochen; SQL wird nie protokolliert.
+
+**Entity-Klassen** von Plugins werden nicht in TypeORM `forRoot` eingebunden (die Konfiguration ist vor `onModuleInit` von Nest bereits festgelegt). Plugins speichern Daten mit SQL, das sie selbst migrieren, oder nutzen eigene Tabellen von Decabill mit. Es gilt dieselbe Vertrauensgrenze wie bei `DYNAMIC_ADDON_MODULES` (vom Betreiber bereitgestellte Pakete).
+
+### Contributor-Nest-Module (`nestModule`)
+
+**Code-Pakete** für Addons, integrierte Stacks, CloudInit und **Provider** können außerdem eine Nest-`@Module`-Klasse als **`nestModule`** exportieren, dazu **`contributorKey`** (oder einen Umgebungsalias wie `acme-ops=@pkg`). API und Worker laden diese Klassen **vor** `NestFactory.create` (`AppModule.register` / `BillingModule.withContributors`), sodass sich Controller und `@WebSocketGateway()`-Provider wie eigener Code registrieren.
+
+Die eigenen **Bereitstellungs-Provider** (Hetzner, DigitalOcean) und **integrierten Stacks** (Agenstra Controller, Agenstra Manager, Decabill Billing) sind Contributor-Nest-Module. Provider registrieren Metadaten und Laufzeit-Hooks in `onModuleInit`; Stacks registrieren `IntegratedStackModule` mit **`buildUserData`**. `ProvisioningDispatchService` und `CloudInitDispatchService` lösen registrierte Module zur Laufzeit über ID bzw. Schlüssel auf; fehlende Hooks führen zur Ablehnung. Pakete der Betreiber in `DYNAMIC_BILLING_PROVIDER_MODULES` / `DYNAMIC_INTEGRATED_STACK_MODULES` können auf dieselbe Weise vollständige Produkte ausliefern (`createProvider` mit Hooks, optional `nestModule`).
+
+**Hooks für Sperren.** Provider-Module können `suspendServer(serverId, credentials)` implementieren, das einen JSON-serialisierbaren `ProviderSuspensionState` ohne Secrets zurückgibt (bei Servern `{ wasRunning, previousStatus }`), sowie `unsuspendServer(serverId, state, credentials)`, das diesen Zustand wiederherstellt. Beide sind erforderlich: Provider ohne diese Hooks erhalten reine Decabill-Sperren (Kundenaktionen werden blockiert, beim Provider ändert sich nichts). `createPowerStateSuspensionHooks({ getServerInfo, stopServer, startServer })` aus `@forepath/decabill/backend` erzeugt das Paar aus Ausschalten und Wiederherstellen, das die eingebauten Module für Hetzner und DigitalOcean verwenden. Siehe [Servicedetails](./service-details.md#sperrung).
+
+**Erlaubnisliste für Pfade, im Zweifel abgelehnt** (normalisiert, ohne führenden Schrägstrich). Akzeptiert werden nur diese Präfixe, wobei `{sourceKey}` dem Slug des Contributor-Schlüssels entspricht:
+
+- `subscriptions/:subscriptionId/items/:itemId/{sourceKey}`
+- `admin/billing/subscriptions/:subscriptionId/items/:itemId/{sourceKey}`
+- `contributor/{source}/{sourceKey}`, wobei `{source}` `addon`, `integrated`, `cloud-init` oder `provider` ist
+- `admin/billing/contributor/{source}/{sourceKey}`
+
+Doppelte Kombinationen `(source, sourceKey)` oder doppelte Controller-Pfade werden bei der Registrierung abgelehnt. Plugin-Routen werden **nicht** automatisch in die eigene `openapi.yaml` übernommen. Der globale `TenantUserGuard` gilt weiterhin; Plugin-Controller müssen `@RequireScopes` und Decorators für die Admin-Rolle deklarieren.
+
+Die Angular-Oberfläche kann zur Laufzeit keine unbekannten Bundles laden (keine Module Federation). Contributor-Tabs, zusätzliche Routen, NgRx und Navigationseinträge werden **zur Build-Zeit** eingebunden (`FIRST_PARTY_CONTRIBUTOR_UI_MODULES` in der Billing Console). Ein `DYNAMIC_FRONTEND_*` gibt es nicht.
+
+Siehe [Servicedetails](./service-details.md) und [Container Manager](./container-manager.md).
+
+Dispatcher (nicht ein eigener BullMQ-Jobname pro Plugin):
+
+| Variable                               | Zweck                                                                                               |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `BILLING_CONTRIBUTOR_COLLECT_ENABLED`  | Standard `true`; mit `false` wird der Coordinator deaktiviert                                       |
+| `BILLING_CONTRIBUTOR_COLLECT_INTERVAL` | Takt des Coordinators in ms (Standard `30000`); jeder Job nutzt weiterhin sein eigenes `intervalMs` |
+
+Siehe [Servicedetails](./service-details.md) und [Container Manager](./container-manager.md).
+
+Gemeinsame Feineinstellungen:
+
+| Variable                          | Zweck                                                                |
+| --------------------------------- | -------------------------------------------------------------------- |
+| `DYNAMIC_PROVIDERS_FAIL_FAST`     | Bei `true` brechen kritische Registries den Start bei Ladefehlern ab |
+| `DYNAMIC_PROVIDER_PLUGIN_PATH`    | Absoluter Plugin-Stammpfad im Container                              |
+| `DYNAMIC_PROVIDER_PLUGIN_INSTALL` | Kommagetrennte `npm install`-Ziele beim Start                        |
+
+**Produktion:** Setzen Sie `DYNAMIC_PROVIDERS_FAIL_FAST=true`, wenn `DYNAMIC_PAYMENT_PROCESSORS` nicht leer ist.
+
+## Auflösungsreihenfolge
+
+Für jeden `DYNAMIC_*`-Eintrag geht der Loader so vor:
+
+1. **Fest eingebaut**: Das Paket wird aus `/app/package.json` aufgelöst (Build-Graph des Images)
+2. **Plugin-Pfad**: Das Paket wird über den Namen in `package.json` unter `DYNAMIC_PROVIDER_PLUGIN_PATH` gesucht
+3. **Fehler**: Der Eintrag wird protokolliert und übersprungen, oder der Start wird abgebrochen, wenn die Registry kritisch und Fail-Fast aktiviert ist
+
+Existiert dasselbe Paket an beiden Orten, hat die fest eingebaute Variante Vorrang.
+
+```mermaid
+flowchart TD
+    env[DYNAMIC_* entry] --> parse[parseProviderPackageSpec]
+    parse --> resolve[resolveProviderLoadTarget]
+    resolve --> baked{"In /app eingebaut?"}
+    baked -->|ja| loadBaked[loadProviderModule]
+    baked -->|nein| plugin{Plugin-Pfad gesetzt?}
+    plugin -->|ja| index["Index nach Name in package.json"]
+    index --> loadPlugin[Aus dem Dateisystem laden]
+    plugin -->|nein| fail[Überspringen oder Fail-Fast]
+    loadBaked --> register[registerDynamicProviders]
+    loadPlugin --> register
+```
+
+## Konfigurationsformat
+
+```bash
+# alias=@package/specifier
+DYNAMIC_PAYMENT_PROCESSORS=acme=@forepath/decabill/backend/payment-acme
+
+# PascalCase alias selects named class export
+DYNAMIC_BILLING_PROVIDER_METADATA=AcmeMeta=@forepath/decabill/backend/billing-provider-acme
+
+# bare specifier
+DYNAMIC_PAYMENT_PROCESSORS=@forepath/decabill/backend/payment-acme
+
+# file: entry relative to plugin path
+DYNAMIC_PAYMENT_PROCESSORS=acme=file:payment-acme
+```
+
+Erlaubte Präfixe für Paketnamen: `@forepath/`, `@decabill/`. Kombinieren Sie `file:` im selben Eintrag nicht mit einem `@forepath/`-Specifier.
+
+## Vertrag für Plugin-Pakete
+
+Externe Pakete müssen eines der folgenden Elemente exportieren:
+
+1. **`createProvider`** (bevorzugt): `(moduleRef: ModuleRef) => T | Promise<T>`
+2. **Benannte PascalCase-Klasse** über den Alias des Eintrags oder `package.json`:
+
+```json
+{
+  "forepath": {
+    "providerExport": "AcmePaymentProcessor"
+  }
+}
+```
+
+Contributor-Pakete (Addons / Stacks / CloudInit) können zusätzlich **`nestModule`** (eine Nest-`@Module`-Klasse) und **`contributorKey`** exportieren. `createProvider` ist nicht erforderlich, wenn das Paket nur HTTP ausliefert.
+
+Metadaten-Pakete für die Billing-Oberfläche exportieren ein **`providerMetadata`**-Array, das mit dem Provider-Registry-Service kompatibel ist.
+
+Deklarieren Sie Nest und Host-Abhängigkeiten als **peerDependencies**, die aus `/app/node_modules` aufgelöst werden.
+
+## Zahlungsanbieter
+
+Zahlungsanbieter implementieren das Interface `PaymentProcessor`:
+
+- Registrierung bei `PaymentProcessorFactory` beim Bootstrap des Moduls
+- Anlegen von Checkout-Sessions und Verarbeiten von Webhooks für den jeweiligen Anbieter
+- Bereitstellen eines eindeutigen `type`-Strings, der `BILLING_DEFAULT_PAYMENT_PROCESSOR` entspricht
+- Implementieren von `supportsAutoPayment()` (`false`, sofern keine Abbuchung ohne Sitzung unterstützt wird)
+- Wird die automatische Zahlung unterstützt, Implementieren von `createSetupSession` und `chargeOffSession`
+
+Eingebaut: `stripe` über `StripePaymentProcessor`. Siehe [Zahlungsabwicklung](./payment-processing.md) und [Automatische Abrechnung](./auto-billing.md).
+
+## Postdienstleister
+
+Postdienstleister implementieren das Interface `PostalProvider` (exportiert aus `@forepath/decabill/backend`) und werden beim Bootstrap des Moduls bei `PostalProviderFactory` registriert (`DYNAMIC_POSTAL_PROVIDERS`, optional: ein Ladefehler blockiert den Start nie):
+
+- Ein eindeutiges `getType()` (Kleinbuchstaben, `[a-z0-9_-]`, zugleich Pfadsegment des Webhooks), das `BILLING_DEFAULT_POSTAL_PROVIDER` entspricht, und ein `getDisplayName()` bereitstellen
+- `isConfigured()` und alle anderen Aufrufe lesen ihre Einstellungen bei jedem Aufruf im Mandantenkontext, sodass jeder Mandant ein eigenes Konto beim Anbieter nutzen kann
+- `sendLetter()` erhält das druckfertige PDF (einschließlich Deckblatt) und gibt die Brief-ID des Anbieters zurück; werfen Sie `PostalProviderError` mit `retryable`, um vorübergehende Fehler (vom Spooler erneut versucht) von Ablehnungen zu unterscheiden
+- Webhooks treffen unter `POST /api/webhooks/postal/{type}` ein: `extractWebhookLetterId()` ermittelt den Brief (und dessen Mandanten) aus dem ungeprüften Body, `verifyWebhookSignature()` prüft die Signatur mit dem Schlüssel dieses Mandanten, `parseWebhookEvent()` überträgt den geprüften Body auf den Lebenszyklus des Briefs
+
+Eingebaut: `pingen` über `PingenPostalProvider`. Siehe [Postversand](./postal-delivery.md).
+
+## Inkasso-Provider
+
+Inkasso-Provider (Inkassounternehmen mit API) implementieren das Interface `CollectionProvider` (exportiert aus `@forepath/decabill/backend`) und werden beim Bootstrap des Moduls bei `CollectionProviderFactory` registriert (`DYNAMIC_COLLECTION_PROVIDERS`, optional: ein Ladefehler blockiert den Start nie):
+
+- Ein eindeutiges `getType()` (Kleinbuchstaben, `[a-z0-9_-]`, zugleich Pfadsegment des Webhooks), das `BILLING_DEFAULT_COLLECTION_PROVIDER` entspricht, und ein `getDisplayName()` bereitstellen
+- `isConfigured()` und alle anderen Aufrufe lesen ihre Einstellungen bei jedem Aufruf im Mandantenkontext, sodass jeder Mandant ein eigenes Konto beim Inkassounternehmen nutzen kann
+- `submitCase()` erhält die Falldaten, die Fallakte (PDF- und JSON-Export mit ihren Speicherschlüsseln) und einen `idempotencyKey` pro Fall (Wiederholungen dürfen keinen zweiten Fall anlegen) und gibt die Fall-ID des Providers (`externalId`) sowie optional den Namen des Inkassounternehmens zurück; werfen Sie `CollectionProviderError` mit `retryable`, um vorübergehende Fehler von Ablehnungen zu unterscheiden (der Fall wird mit Begründung als `failed` markiert und kann erneut versucht werden)
+- Optional: `withdrawCase()` (wird verwendet, wenn ein Administrator den Fall als `withdrawn` schließt) und `reportDirectPayment()` (der Schuldner hat direkt an den Gläubiger gezahlt)
+- Webhooks treffen unter `POST /api/webhooks/collection/{type}` ein (öffentlich, Raw Body bis 256 KB): `extractWebhookCaseId()` ermittelt den Fall (und dessen Mandanten) aus dem ungeprüften Body, `verifyWebhookSignature()` prüft die Signatur aus dem von `getWebhookSignatureHeader()` benannten Header (Standard `x-signature`) mit dem Secret dieses Mandanten, `parseWebhookEvents()` überträgt den geprüften Body auf Fall-Events (`payout` mit `amount` und `commission`, `status`, `closed` mit `outcome`), jeweils mit eindeutiger `eventId` für die Idempotenz. Unbekannte Fälle werden ohne Wirkung bestätigt; eine falsche Signatur wird mit 401 beantwortet
+
+Eingebaut: `manual` über `ManualCollectionProvider` (Fallakte für jedes Inkassounternehmen, optional per E-Mail an `COLLECTION_AGENCY_EMAIL`; Auszahlungen und Ergebnisse erfassen Administratoren). Siehe [Mahnwesen und Inkasso](./dunning.md#übergabe-an-das-inkasso).
+
+## Billing-Provider-Metadaten
+
+`DYNAMIC_BILLING_PROVIDER_METADATA` ergänzt `GET /service-types/providers` um Einträge für Dropdowns der Admin-Oberfläche und die Darstellung von Konfigurationsschemas, ohne dass dasselbe Paket die vollständige Bereitstellung implementieren muss.
+
+Das optionale `providerMetadata.meters` (und dasselbe Feld in `ProviderDetail`) deklariert erforderliche Nutzungszähler. Beim Anlegen und Aktualisieren eines Servicetyps stellt Decabill die Katalogeinträge über den `key` sicher und hängt sie als nicht entfernbar an `billing_service_type_meters` an (`source=provider`, `required=true`). Produkte, die sich über dieselbe Metadatenschnittstelle registrieren, deklarieren Zähler auf dieselbe Weise. Siehe [Nutzungszähler](./usage-meters.md).
+
+Über `DYNAMIC_ADDON_MODULES` registrierte Addon-Module können `meters` auf dieselbe Weise deklarieren; diese werden als `source=module`, `required=true` mit `billing_addon_meters` abgeglichen.
+
+Die eingebauten Provider Hetzner und DigitalOcean registrieren sich statisch, wenn API-Tokens vorhanden sind. Sie setzen `supportsAddons`, `supportsServerTypeUpgrade` und `supportsServerTypeDowngrade` auf `true`.
+
+Dynamische Metadaten-Pakete, die `changeServerType` im laufenden Betrieb implementieren (oder kapseln), müssen die passenden Flags für Upgrade/Downgrade exportieren. Bleiben beide ungesetzt, bleibt der Servertypwechsel während der Laufzeit bei Berechtigungsprüfung, Vorschau und Übermittlung deaktiviert, selbst wenn andere Provider-APIs funktionieren.
+
+## Fest eingebaute Plugins
+
+1. Fügen Sie das Provider-Paket dem Deploy-Graph des Billing Managers hinzu
+2. Setzen Sie die passende `DYNAMIC_*`-Variable
+3. Bauen Sie das Container-Image neu
+
+## Nach dem Build eingebundene Plugins
+
+1. Kompilieren Sie das Plugin zu JS mit `package.json`
+2. Binden Sie es in `./provider-plugins/` ein (Compose ordnet dies `/var/lib/forepath/provider-plugins` zu) und/oder setzen Sie `DYNAMIC_PROVIDER_PLUGIN_INSTALL`
+3. Setzen Sie `DYNAMIC_PROVIDER_PLUGIN_PATH=/var/lib/forepath/provider-plugins`
+4. Setzen Sie `DYNAMIC_*` auf den Paketnamen oder ein `file:`-Verzeichnis
+5. Starten Sie den Container neu
+
+Ist der Plugin-Pfad gesetzt, führt der Start vor `main.js` das Skript `install-provider-plugins.js` aus. Schlägt die Installation fehl, startet der Container nicht.
+
+## Verhalten bei Startfehlern
+
+| Kritikalität der Registry | `DYNAMIC_PROVIDERS_FAIL_FAST` | Bei Ladefehler                          |
+| ------------------------- | ----------------------------- | --------------------------------------- |
+| optional                  | beliebig                      | Protokollieren und Eintrag überspringen |
+| kritisch                  | nicht gesetzt / `false`       | Protokollieren und Eintrag überspringen |
+| kritisch                  | `true`                        | Start abbrechen                         |
+
+## Sicherheit
+
+- Der Paket-`name` in indizierten `package.json`-Dateien muss ein erlaubtes Präfix verwenden (`@forepath/`, `@decabill/`)
+- `file:`-Pfade werden nur unterhalb von `DYNAMIC_PROVIDER_PLUGIN_PATH` aufgelöst; Pfade, die aus dem Stammverzeichnis herausführen, werden abgelehnt
+- Installationen aus privaten Registries erfordern eine vom Betreiber bereitgestellte `.npmrc` oder eingebundene Tokens
+- Plugin-HTTP läuft mit den Rechten des Worker- bzw. API-Prozesses (gleiche `DYNAMIC_*`-Vertrauensgrenze)
+- Controller-Pfade von Contributors stehen auf einer Erlaubnisliste; Plugins können `/invoices` oder `/admin/billing` nicht belegen
+- Der globale `TenantUserGuard` gilt weiterhin; Plugin-Controller müssen `@RequireScopes` / Decorators für die Admin-Rolle verwenden
+
+## Beispiel für Docker Compose
+
+```yaml
+environment:
+  DYNAMIC_PROVIDER_PLUGIN_PATH: /var/lib/forepath/provider-plugins
+  DYNAMIC_PROVIDER_PLUGIN_INSTALL: ${DYNAMIC_PROVIDER_PLUGIN_INSTALL:-}
+  DYNAMIC_PROVIDERS_FAIL_FAST: 'true'
+volumes:
+  - ./provider-plugins:/var/lib/forepath/provider-plugins
+```
+
+Siehe [Docker-Bereitstellung](../deployment/docker-deployment.md).
+
+## Weiterführende Dokumentation
+
+- **[Zahlungsabwicklung](./payment-processing.md)** Eingebauter Zahlungsanbieter Stripe
+- **[Postversand](./postal-delivery.md)** und **[Mahnwesen und Inkasso](./dunning.md)** Postdienstleister und Inkasso-Provider
+- **[Servicetypen und Tarife](./service-types-and-plans.md)** Nutzung der Provider-Registry
+- **[Umgebungskonfiguration](../deployment/environment-configuration.md)** Referenz zu `DYNAMIC_*`
+- **[Backend Billing Manager](../applications/backend-billing-manager.md)** Compose und Umgebungsvariablen
+
+---
+
+_Implementierung: `@forepath/shared/backend/util-dynamic-provider-registry`._

@@ -1,8 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { ENVIRONMENT, type EnvironmentWithDocs } from '@forepath/shared/frontend/util-configuration';
 import { DocMetadata, MarkdownParserService } from '@forepath/shared/frontend/util-docs-parser';
 import { catchError, from, Observable, of, shareReplay, switchMap, timeout } from 'rxjs';
+
+import { DocsLocaleService } from './docs-locale.service';
 
 /**
  * Service for loading and caching documentation content
@@ -14,12 +17,15 @@ export class DocsContentService {
   private readonly http = inject(HttpClient);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly markdownParser = inject(MarkdownParserService);
+  private readonly environment = inject<EnvironmentWithDocs>(ENVIRONMENT);
+  private readonly docsLocale = inject(DocsLocaleService);
 
   private readonly cache = new Map<string, DocMetadata>();
   private readonly loadingCache = new Map<string, Observable<DocMetadata | null>>();
 
   /**
-   * Load documentation content by file path
+   * Load documentation content by file path, relative to the content folder of the active locale
+   * (`features/dunning.md` → `/docs/decabill/de/features/dunning.md`).
    */
   loadContent(filePath: string): Observable<DocMetadata | null> {
     // Check cache first
@@ -36,9 +42,8 @@ export class DocsContentService {
       return loading;
     }
 
-    // Load from assets (markdown files are served directly)
-    // Convert file path to asset path: agenstra/getting-started.md -> /docs/agenstra/getting-started.md
-    const assetPath = `/docs/${filePath}`;
+    // Markdown files are served as assets: docs/<contentRoot>/<locale>/<file>.
+    const assetPath = `/docs/${this.environment.docs.contentRoot}/${this.docsLocale.locale}/${filePath}`;
     const load$ = this.http.get(assetPath, { responseType: 'text', observe: 'response' }).pipe(
       timeout(10000), // 10 second timeout to prevent hanging requests
       switchMap((response) => {

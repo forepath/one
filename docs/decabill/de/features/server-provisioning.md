@@ -1,0 +1,205 @@
+<!-- nav: Server-Bereitstellung -->
+
+# Server-Bereitstellung
+
+Automatisierte Bereitstellung von Cloud-Servern über cloud-init, wenn Tarife Infrastruktur-Provider enthalten.
+
+## Übersicht
+
+Enthält eine [Abonnement](./subscriptions.md)-Bestellung einen [Servicetyp](./service-types-and-plans.md) mit aktivierter Bereitstellung, geht der Billing Manager so vor:
+
+1. Er prüft die Verfügbarkeit beim Provider
+2. Er reserviert einen Hostnamen unter `DNS_BASE_DOMAIN`
+3. Er legt einen Cloud-Server bei Hetzner Cloud oder DigitalOcean an
+4. Er führt cloud-init aus, um Docker zu installieren und den mitgelieferten Produkt-Stack bereitzustellen
+5. Er legt einen DNS-A-Record (Cloudflare) an, sofern konfiguriert
+6. Er speichert die Server-ID des Providers an der Abonnementposition
+
+## Unterstützte Provider
+
+Die eigenen Provider Hetzner und DigitalOcean sind **Contributor-Nest-Module** unter `contributors/hetzner` und `contributors/digital-ocean`. Jedes registriert in `onModuleInit` Provider-Metadaten und Laufzeit-Hooks (`provision`, Lebenszyklus, Katalog). Beide teilen sich `compatibilityGroup: host-cloud-init`, sodass ein Servicetyp sie als austauschbare Optionen anbieten kann (siehe [Provider-Auswahl durch Kunden](./customer-provider-selection.md)). Der Host-Code verteilt die Aufrufe über `ProvisioningDispatchService` und `ProviderCatalogDispatchService` (unbekannte Provider-IDs oder fehlende Hooks führen zu einem **sicheren Abbruch**).
+
+#### Hetzner Cloud
+
+- **Provider-ID:** `hetzner`
+- **Erfordert:** `HETZNER_API_TOKEN`
+- **Konfigurationsschlüssel:** `location` oder `region`, `serverType` (erforderlich), optional `firewallId`
+- **Servertypen:** Werden live aus `GET /service-types/providers/hetzner/server-types` geladen
+
+#### DigitalOcean
+
+- **Provider-ID:** `digital-ocean`
+- **Erfordert:** `DIGITALOCEAN_API_TOKEN`
+- **Konfigurationsschlüssel:** `region` (erforderlich), `serverType` (erforderlich)
+- **Servertypen:** Werden live aus `GET /service-types/providers/digital-ocean/server-types` geladen
+
+Weitere Cloud-Backends lassen sich über [Dynamische Provider-Plugins](./dynamic-provider-plugins.md) hinzufügen (`DYNAMIC_BILLING_PROVIDER_METADATA` für reine Admin-Metadaten oder `DYNAMIC_BILLING_PROVIDER_MODULES` mit vollständigen `provision`-Hooks und optionalem `nestModule`).
+
+## Ablauf der Bereitstellung
+
+```mermaid
+sequenceDiagram
+    participant API as Billing Manager
+    participant P as Cloud-Provider
+    participant S as Server
+    participant DNS as Cloudflare DNS
+
+    API->>P: Server anlegen (cloud-init-User-Data)
+    P->>S: VM bereitstellen
+    S->>S: "cloud-init: Docker + Stack"
+    P-->>API: serverId + IP
+    API->>DNS: createARecord(hostname, publicIp)
+    API->>API: Abonnementposition auf aktiv setzen
+```
+
+## Mitgelieferter Produkt-Stack
+
+Cloud-init installiert Docker CE und stellt auf der Instanz einen docker-compose-Stack bereit. Integrierte Servicearten:
+
+| Service-ID            | Stack                                                                                                                                                                                                                                                                                                                  |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `agenstra-controller` | PostgreSQL (pgvector), Valkey, OpenSearch, Agenstra Controller API (api/worker/scheduler), Agent Console, Nginx + Certbot unter `/opt/agent-controller`. Stellt `MCP_OAUTH_PUBLIC_BASE_URL` (`http://{fqdn}:3100`) und ein zufälliges `MCP_OAUTH_CALLBACK_SECRET` für die OAuth-Callbacks der Environment-MCPs bereit. |
+| `agenstra-manager`    | PostgreSQL, Agenstra Manager API, Nginx unter `/opt/agent-manager`                                                                                                                                                                                                                                                     |
+| `decabill-billing`    | PostgreSQL, Valkey, OpenSearch, Decabill Billing API (api/worker/scheduler), Billing Console, Nginx + Certbot unter `/opt/decabill-billing`                                                                                                                                                                            |
+
+Die Container teilen sich ein festgelegtes Anwendungsverzeichnis auf dem Host (meist unter `/opt/`). Umgebungsvariablen für Authentifizierung, Datenbankverbindung und produktspezifische Einstellungen werden aus der angeforderten Konfiguration des Abonnements in die generierte Compose-Datei eingesetzt.
+
+### Server ohne Bereitstellung
+
+Tarife können auch die Option **keine Bereitstellung** anbieten (`service: none`). Der Server wird dann ohne Produkt-Stack und ohne CloudInit-Konfiguration angelegt. Seine User-Data setzen nur die SSH-Grundabsicherung: den generierten Plattformschlüssel in den `authorized_keys` von root, deaktivierte Passwort-Authentifizierung und eine auf Schlüssel beschränkte Root-Anmeldung. Diese Einstellungen stehen im Drop-in `00-decabill-hardening.conf` und überschreiben damit Drop-ins des Images wie `50-cloud-init.conf`. Kunden zeigen den Zugangsschlüssel wie gewohnt auf der Serviceseite an. CloudInit-Skripte von Add-ons werden weiterhin angehängt. Der Update-Job überspringt diese Elemente. Siehe [CloudInit-Konfigurationen](./cloud-init-configs.md#verknüpfung-mit-tarifen).
+
+OpenSearch läuft bei `agenstra-controller` und `decabill-billing` mit einem Knoten, ist nur an das Compose-Netzwerk gebunden (ohne Host-Port) und erhält während cloud-init die Einstellung `vm.max_map_count=262144`. Bereits bereitgestellte Hosts übernehmen dies nicht allein durch ein Image-Pull; stellen Sie den Host neu bereit oder ersetzen Sie seine Compose-Datei.
+
+Auf `agenstra-manager`-Hosts installiert cloud-init direkt nach Docker eine fest versionierte, per Prüfsumme verifizierte gVisor-Version. Sie registriert die Docker-Runtimes `runsc-systrap` und `runsc-systrap-hostnet`, die die Container-Isolationsstufe **sandboxed** für Agenstra-Umgebungen ermöglichen. Die Standard-Runtime von Docker bleibt `runc`.
+
+Bietet der Host Hardware-Virtualisierung (`/dev/kvm` oder eine CPU mit `vmx` / `svm`, deren KVM-Module sich laden lassen), registriert cloud-init zusätzlich `runsc-kvm` und `runsc-kvm-hostnet` für die Stufe **sandboxed-kvm** (gVisor auf seiner KVM-Plattform). Auf dem Host werden weder libvirt noch QEMU installiert. Dasselbe `/dev/kvm` ermöglicht auch die Stufe **microvm** (eine KVM-microVM pro Umgebung). Cloud-init bereitet sie zuerst und unabhängig von gVisor vor, sodass sie auch dann verfügbar ist, wenn die gVisor-Installation fehlschlägt. Die Stufe benötigt sonst nichts auf dem Host, da libvirt und QEMU im microVM-Worker-Image enthalten sind, das der Agent Manager herunterlädt. Server bei Hetzner Cloud und DigitalOcean stellen KVM normalerweise nicht bereit, daher bieten diese Hosts nur `sandboxed` an.
+
+Beide Schritte sind optional und lassen die Bereitstellung nie fehlschlagen. Bei einem Fehler werden sie zurückgerollt; ein KVM-Fehler rollt nur die KVM-Runtimes zurück, und der Host behält alles, was er einrichten konnte (mindestens Standard-Docker).
+
+**SSH-Zugang:** Jedes bereitgestellte Element erhält ein neu generiertes ed25519-Schlüsselpaar. Der private Schlüssel wird verschlüsselt am Element gespeichert, und der Kunde kann ihn einmalig anzeigen. Der öffentliche Schlüssel gelangt auf zwei Wegen auf den Server:
+
+- **Beim Anlegen über die Provider-API (Hetzner, DigitalOcean):** Der Schlüssel wird als temporäre SSH-Key-Ressource registriert und beim Anlegen des Servers übergeben. Direkt danach wird er gelöscht, auch wenn das Anlegen fehlschlägt. Der Server behält den Schlüssel, und im Konto sammeln sich keine Schlüssel an. Mit einem SSH-Schlüssel vergibt der Provider kein Root-Passwort. Lässt sich der Schlüssel nicht registrieren, wird die Bereitstellung nur mit User-Data fortgesetzt und eine Warnung protokolliert.
+- **In den User-Data:** Jedes generierte Skript schreibt den Schlüssel in die `authorized_keys` von root und installiert das sshd-Drop-in `00-decabill-hardening.conf` (`PasswordAuthentication no`, `KbdInteractiveAuthentication no`, `PermitRootLogin prohibit-password`). Vor dem Neustart von sshd prüft es die Konfiguration mit `sshd -t`. Das Drop-in wird vor Drop-ins des Images wie `50-cloud-init.conf` einsortiert, daher gelten seine Werte. Eigene Vorlagen im Modus `user-data-template` sind das eigene Skript des Admins; für sie gilt nur der providerseitige Schlüssel.
+
+**Grenzen für User-Data:** Decabill übermittelt User-Data an Hetzner Cloud als Klartext, da Hetzner den übermittelten `user_data`-String auf 32768 Zeichen begrenzt und base64 ein Drittel hinzufügen würde. Hetzner-User-Data über dieser Grenze werden vor dem Anlegen des Servers abgelehnt. User-Data bei DigitalOcean sind auf 64 KiB begrenzt.
+
+Früher bereitgestellte Hosts erhalten neue Isolations-Runtimes mit dem nächsten geplanten Update (siehe [Update-Scheduler für Abonnementpositionen](#update-scheduler-für-abonnementpositionen)). Siehe [Agenstra-Container-Isolationsstufen](../../../agenstra/en/features/container-isolation.md).
+
+Betreiber wählen Serviceart und Image-Tags über die Konfiguration von Servicetyp und Tarif; der Update-Scheduler lädt regelmäßig die neuesten getaggten Images.
+
+## Benutzerdefinierte Serviceart
+
+Tarife können `providerConfigDefaults.service` auf `custom` setzen und auf die ID einer CloudInit-Konfiguration verweisen. Dieser Weg stellt einen einzelnen Docker-Service bereit, der durch eine Admin-Vorlage definiert ist, statt der mitgelieferten Stacks agenstra-controller, agenstra-manager oder decabill-billing.
+
+Benutzerdefiniertes cloud-init installiert Docker und startet einen Compose-Service mit aufgelösten Umgebungsvariablen. Es installiert weder Nginx noch Certbot noch die mitgelieferten PostgreSQL- und Produkt-Container. Der Update-Scheduler für Abonnementpositionen überspringt benutzerdefinierte Positionen.
+
+Metadaten der Umgebungsvariablen, die Admin-Oberfläche und das Verhalten des Bestellformulars beschreibt **[CloudInit-Konfigurationen](./cloud-init-configs.md)**.
+
+## TLS und DNS
+
+TLS verwendet Let's Encrypt über Certbot, das cloud-init installiert (pip/venv unter `/opt/certbot`):
+
+- Ein erstes Bootstrap-Zertifikat wird mit OpenSSL erzeugt, damit Nginx sofort starten kann
+- Produktivzertifikate werden mit `certbot certonly --webroot` für den FQDN der Instanz (`hostname.DNS_BASE_DOMAIN`) angefordert
+- Bei Erfolg wechselt Nginx auf die Zertifikatspfade von Let's Encrypt
+- Automatische Erneuerung per Crontab mit einem Deploy-Hook, der den Nginx-Container neu lädt
+
+Umgebung:
+
+| Variable               | Zweck                                                             |
+| ---------------------- | ----------------------------------------------------------------- |
+| `LETS_ENCRYPT_EMAIL`   | E-Mail-Adresse des ACME-Kontos                                    |
+| `DNS_BASE_DOMAIN`      | Basisdomain für Hostnamen und Zertifikate (Standard `spirde.com`) |
+| `CLOUDFLARE_API_TOKEN` | Token für die DNS-API                                             |
+| `CLOUDFLARE_ZONE_ID`   | Zone für A-Records                                                |
+
+Cloud-init wartet, bis der DNS-A-Record (`proxied: false`) auf den Host auflöst, bevor es das Zertifikat anfordert.
+
+## SSH-Zugang
+
+Die Bereitstellungsvorlagen konfigurieren SSH für den Betriebszugang. Schlüsselbasierte Authentifizierung ist aktiviert; Passwort-Authentifizierung ist in der generierten `sshd`-Konfiguration deaktiviert.
+
+Der private Bereitstellungsschlüssel wird verschlüsselt an der Abonnementposition gespeichert und von der Plattformautomatisierung genutzt (Updates, Add-ons, Hilfsfunktionen zur Größenänderung). Kunden, die direkten Zugriff auf die Maschine benötigen, können diesen Schlüssel **einmalig** anzeigen über:
+
+`GET /subscriptions/{subscriptionId}/items/{itemId}/ssh-access-key`
+
+Eine erfolgreiche Anzeige setzt `sshAccessGranted` am Element (aus `ssh_access_granted_at`), liefert den privaten OpenSSH-Schlüssel einmalig und sperrt weitere Anzeigen (`409`). Das Ansehen des Schlüssels kann den technischen Support für diesen Service einschränken. Das Übersichts-Dashboard zeigt vor der Anzeige einen Hinweis zur Bestätigung und nach der Freigabe des Zugangs ein Badge.
+
+Bei erfolgreicher Anzeige werden ein Webhook (`subscription.ssh_access_granted`) und eine E-Mail an den Kunden gesendet, beide nur mit Metadaten (nie mit dem Schlüssel). Die E-Mail bittet den Empfänger, sich an den Support zu wenden, falls er die Aktion nicht selbst ausgeführt hat.
+
+### Pinning des SSH-Host-Schlüssels
+
+SSH-Verbindungen der Plattform (Anmeldeprobe bei der Bereitstellung, Updates von Positionen, Add-on-Skripte, Container Manager) prüfen den Host-Schlüssel des Servers. Die Provider-APIs geben keine Host-Schlüssel heraus, daher verwendet Decabill **Trust on First Use**: Die erste erfolgreiche Verbindung nach der Bereitstellung pinnt den SHA-256-Fingerabdruck (`SHA256:...`, verschlüsselt gespeichert in `ssh_host_key_fingerprint` der Abonnementposition), und jede spätere Verbindung muss denselben Schlüssel vorweisen. Bei einem abweichenden Schlüssel wird die Verbindung mit einer klaren Fehlermeldung und einem Fehlerprotokolleintrag abgelehnt (möglicher Man-in-the-Middle-Angriff oder wiederverwendete IP-Adresse). Wird für das Element ein neuer Server bereitgestellt, wird der Pin gelöscht. Nach einem legitimen Schlüsselwechsel (neu aufgebauter oder wiederhergestellter Server) setzt ein Admin oder Manager den Pin mit `POST /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/reset-ssh-host-key` zurück (Scope `subscriptions:admin`, wird auditiert); die nächste Verbindung pinnt den neuen Schlüssel. Der Fallback zum Ausschalten über das Gastsystem bei DigitalOcean (ohne Kontext einer Abonnementposition) prüft keine Host-Schlüssel.
+
+**Akzeptiertes Risiko [DR-001](../security/accepted-risks.md#dr-001-bereitstellungs-ssh-cloud-init-templates):** Cloud-init kann für die Automatisierung beim ersten Start Root-SSH-Zugang konfigurieren und `authorized_keys` für root installieren. Zu den ausgleichenden Maßnahmen gehören Netzwerkbeschränkungen, Schlüsselrotation und Zugang über einen Bastion-Host. Siehe [Sicherheit (Akzeptierte Risiken)](../security/accepted-risks.md).
+
+## Verschachtelte Bereitstellungs-Token
+
+Optionale `requestedConfig`-Schlüssel bei der Abonnementbestellung ermöglichen es der bereitgestellten Instanz, selbst weitere Server bereitzustellen:
+
+- `hetznerApiToken` - Hetzner-API-Token, das in die Umgebung der Instanz eingefügt wird
+- `digitaloceanApiToken` - DigitalOcean-API-Token, das in die Umgebung der Instanz eingefügt wird
+
+Verwenden Sie diese nur, wenn der Produkt-Stack eine verschachtelte Cloud-Automatisierung benötigt.
+
+## Serverinformationen und -steuerung
+
+Nach der Bereitstellung:
+
+- `GET /subscriptions/{subscriptionId}/items/{itemId}/server-info` - Live-Status aus der Provider-API
+- Starten, Stoppen und Neustarten über Aktions-Endpoints (siehe [Dashboard und Serversteuerung](./dashboard-and-server-control.md))
+
+## Update-Scheduler für Abonnementpositionen
+
+Ein Scheduler im Hintergrund verbindet sich im Abstand von `SUBSCRIPTION_UPDATE_SCHEDULER_INTERVAL` (Standard 24 Stunden) per SSH (Schlüssel an der Abonnementposition gespeichert) mit jedem bereitgestellten Host und führt aus:
+
+```bash
+docker compose up -d --pull=always
+```
+
+im Anwendungsverzeichnis. Dadurch werden die neuesten Container-Images geladen und die Services neu erstellt. Fehler werden auf dem Host unter `/var/log/agent-controller-update.log`, `/var/log/decabill-billing-update.log` oder dem entsprechenden Pfad der jeweiligen Serviceart protokolliert.
+
+Auf `agenstra-manager`-Hosts aktualisiert das Update zuerst die Container-Isolations-Runtimes. Es schreibt das aktuelle Skript zur Host-Vorbereitung nach `/opt/agent-manager/agenstra-gvisor.sh` und führt `install` aus. Hosts, die bereitgestellt wurden, bevor es eine Isolationsstufe gab (z. B. `sandboxed-kvm`), erhalten sie auf diesem Weg, sofern der Host sie unterstützt.
+
+Die Aktualisierung ist idempotent. Sie lädt nur Docker neu, laufende Umgebungen werden also nicht neu gestartet. Sie lässt das Update nie fehlschlagen: Ein Fehler wird als Warnung protokolliert, der Host behält seine bisherigen Runtimes, und der Agent Manager prüft, was er tatsächlich ausführen kann. Neue Runtimes erscheinen sofort in den Fähigkeiten des Managers, wenn das Update den Manager neu erstellt hat. Andernfalls erscheinen sie bei seiner nächsten geplanten Prüfung oder über **Isolation erneut prüfen** in der Konsole.
+
+Der Update-Befehl schlägt fehl (Exit-Code ungleich null, `ERROR: Update failed` im Log), wenn `docker compose` fehlschlägt oder das Anwendungsverzeichnis fehlt.
+
+## Benachrichtigungen zum Ergebnis der Bereitstellung
+
+Wenn eine Abonnementposition die Cloud-Bereitstellung abschließt (oder sie fehlschlägt), veröffentlicht Decabill:
+
+| Event                           | Wann                                                                                                                                 |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `subscription.provisioned`      | Das Element erreicht nach dem Anlegen des Servers `provisioningStatus=active` (enthält itemId, hostname, service, providerReference) |
+| `subscription.provision_failed` | Die Bereitstellung schlägt fehl (enthält itemId, errorMessage, optional providerReference; nie Konfigurationsgeheimnisse)            |
+
+Siehe [Webhooks](./webhooks.md).
+
+## Optionale Instanzkonfiguration
+
+Die `requestedConfig` eines Abonnements kann den Authentifizierungsmodus des bereitgestellten Stacks (`users`, `api-key`, `oidc`, `saml`), SMTP-Einstellungen sowie Git- oder API-Zugangsdaten enthalten, soweit das Tarifschema dies zulässt. Die Werte werden sicher über die User-Data in die Umgebung der generierten Compose-Datei übergeben.
+
+## API-Endpoints
+
+| Methode | Pfad                                                 | Zweck                                |
+| ------- | ---------------------------------------------------- | ------------------------------------ |
+| GET     | `/service-types/providers`                           | Provider und Schemas auflisten       |
+| GET     | `/service-types/providers/{providerId}/server-types` | Servertypen und Preise               |
+| POST    | `/availability/check`                                | Kapazitätsprüfung vor der Bestellung |
+| GET     | `/subscriptions/.../server-info`                     | Live-Metadaten des Servers           |
+
+Die Bereitstellung selbst wird intern durch die Abonnement- und Nachbestellungs-Services ausgelöst, nicht über einen eigenständigen öffentlichen Endpoint.
+
+## Weiterführende Dokumentation
+
+- **[Abonnements](./subscriptions.md)** Bestellablauf
+- **[Nachbestellungen](./backorders.md)** Erneuter Versuch, wenn keine Kapazität verfügbar ist
+- **[Servicetypen und Tarife](./service-types-and-plans.md)** Provider-Schemas
+- **[Dashboard und Serversteuerung](./dashboard-and-server-control.md)** Energieaktionen
+- **[Sicherheit (Akzeptierte Risiken)](../security/accepted-risks.md)** **DR-001** SSH bei der Bereitstellung
+- **[Billing Manager OpenAPI](/spec/billing-manager/openapi.yaml)** Schemas für Serverinformationen
+
+---
+
+_Bereitgestellte Instanzen gehören dem abonnierenden Kunden im aktuellen Mandantenkontext._

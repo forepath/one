@@ -172,6 +172,9 @@
       "@forepath/shared/frontend/util-docs-parser": [
         "libs/domains/shared/frontend/util-docs-parser/src/index.ts"
       ],
+      "@forepath/shared/frontend/util-docs-parser/markdown": [
+        "libs/domains/shared/frontend/util-docs-parser/src/lib/docs-markdown.ts"
+      ],
       "@forepath/shared/frontend/feature-docs": [
         "libs/domains/shared/frontend/feature-docs/src/index.ts"
       ],

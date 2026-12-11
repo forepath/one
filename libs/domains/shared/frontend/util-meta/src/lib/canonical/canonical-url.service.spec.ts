@@ -188,6 +188,27 @@ describe('CanonicalUrlService (fixed origin, landing / docs)', () => {
     expect(head(document).canonical()).toEqual([]);
   });
 
+  it('lists alternates only for the locales the page exists in', async () => {
+    const { router, document } = setup({
+      config: {
+        ...config,
+        resolveAlternateLocales: (path) => (path === '/pricing' ? ['de', 'fr'] : path === '/' ? ['en', 'de'] : null),
+      },
+    });
+
+    await router.navigateByUrl('/pricing');
+    // Fewer than two build locales: no alternates, the canonical stays.
+    expect(head(document).alternates()).toEqual([]);
+    expect(head(document).canonical()).toEqual(['https://agenstra.com/de/pricing']);
+
+    await router.navigateByUrl('/');
+    expect(head(document).alternates()).toEqual([
+      'en=https://agenstra.com/en',
+      'de=https://agenstra.com/de',
+      'x-default=https://agenstra.com/',
+    ]);
+  });
+
   it('suppress() removes the tags until the next navigation', async () => {
     const { router, document } = setup({ config });
 

@@ -1,0 +1,300 @@
+<!-- nav: Komponenten -->
+
+# Komponenten
+
+Dieses Dokument schlüsselt alle Systemkomponenten mit ihren Zuständigkeiten und Beziehungen im Detail auf.
+
+## Backend-Anwendungen
+
+### Backend Agent Controller
+
+**Speicherort**: `apps/agenstra/backend-agent-controller`
+
+**Zweck**: Zentrale Steuerungsebene zur Verwaltung mehrerer verteilter Agent-Manager-Instanzen.
+
+**Wichtige Komponenten** (über `ClientsModule` und zugehörige Provider aus `@forepath/agenstra/backend`):
+
+- `ClientsController` - HTTP-REST-API für Clients, Proxy-Pfade, Tickets, Statistiken, Egress-Status/-Auswertung, Bereitstellung
+- `ClientsService` - Geschäftslogik für Clients mit Berechtigungsprüfungen
+- `ClientUsersService` - Verwaltet die Beziehungen zwischen Clients und Benutzern sowie die Rollen pro Client
+- `ClientsGateway` - WebSocket-Namespace `socket/clients` (Manager-Proxy, Ticket-Hinweise für den Chat)
+- `TicketsBoardGateway` - WebSocket-Namespace `socket/tickets` (Echtzeit-Updates des Ticket-Boards)
+- `ClientAgentProxyService` - Leitet HTTP-Requests per Proxy an entfernte Agent-Manager weiter
+- `ClientIsolationController` / `ClientIsolationService` - Übersichten zur Container-Isolation des Workspaces (`/api/clients/:id/isolation`), Validierung beim Anlegen, Capability-Snapshots und Benachrichtigungen bei Zustandswechseln
+- `ProvisioningService` - Automatisierte Bereitstellung von Cloud-Servern
+- `DeploymentConnectionsController` (`/api/connections/deployments`, Instanz-Admins) und `ClientDeploymentsController` (`/api/clients/:clientId/deployments`) mit `DeploymentConnectionsService`, `DeploymentWorkflowsService`, `DeploymentRunsService`, `DeploymentRealtimeService`, `AgentDeploymentRequestHandlerService` und den Providern für GitHub / GitLab / Jenkins (`DeploymentProviderRegistry`) - [Workspace-Deployments](../features/deployment.md)
+- Services und Repositorys für Tickets, Automatisierung, Statistiken und die Aufnahme von Egress-Events (siehe Quellcode der Bibliothek)
+
+**Abhängigkeiten**:
+
+- `@forepath/agenstra/backend` (Nest-Modul: Feature-Bundle des Agent Controllers)
+- PostgreSQL-Datenbank
+- OIDC- / SAML-Identity-Provider (optional; alternativ API-Schlüssel oder Users-Authentifizierung)
+
+**Ports**:
+
+- HTTP-API: `3100` (Standard)
+- Socket.IO / VNC: derselbe HTTP-Port `3100` (Namespaces `socket/clients`, `socket/tickets`, `socket/pages`, `socket/status`; VNC `/socket/vnc`)
+
+**Dokumentation**: [Anwendung Backend Agent Controller](../applications/backend-agent-controller.md)
+
+### Backend Agent Manager
+
+**Speicherort**: `apps/agenstra/backend-agent-manager`
+
+**Zweck**: Agentenverwaltung mit HTTP-REST-API und WebSocket-Gateway.
+
+**Wichtige Komponenten** (über `AgentsModule` aus `@forepath/agenstra/backend`):
+
+- `AgentsController` - HTTP-REST-API für die Agentenverwaltung
+- `AgentsContextDeploymentsController` - Kontextbrücke des Agenten für die MCP-Tools `agenstra_deployments_*` (`/api/agent-context/deployments`, als `agentDeploymentRequest` an den Controller weitergeleitet)
+- `AgentsService` - Geschäftslogik für Agenten
+- `AgentsGateway` - WebSocket-Gateway für die Agentenkommunikation
+- `DockerService` - Container-Verwaltung und Log-Streaming
+- `AgentProviderFactory` - Plugin-basiertes System für Agent-Provider
+- `AgentEgressService`, `AgentEgressEventsCollectorService` und `AgentsEgressController` für den Egress-Guard-Sidecar pro Agent (`/api/agents/:id/egress`, `/api/egress/events`)
+- `IsolationCapabilitiesService` und `IsolationController` - Prüfungen der Container-Isolation (`runc` / gVisor `runsc-systrap` / gVisor auf KVM `runsc-kvm`, jede gVisor-Stufe wird separat geprüft) und Capability-Datensatz (`/api/isolation`, `/api/isolation/probe`)
+
+**Abhängigkeiten**:
+
+- `@forepath/agenstra/backend` (Nest-Modul: Feature-Bundle des Agent Managers)
+- PostgreSQL-Datenbank
+- Docker (für die Container-Verwaltung)
+- OIDC-Identity-Provider (optional; alternativ API-Schlüssel)
+
+**Ports**:
+
+- HTTP-API: `3000` (Standard)
+- Socket.IO / VNC: derselbe HTTP-Port `3000` (Namespace `socket/agents`; VNC `/socket/vnc`)
+
+**Dokumentation**: [Anwendung Backend Agent Manager](../applications/backend-agent-manager.md)
+
+## Frontend-Anwendungen
+
+### Frontend Agent Console
+
+**Speicherort**: `apps/agenstra/frontend-agent-console`
+
+**Zweck**: Webbasierte IDE und Chat-Oberfläche für die Arbeit mit Agenten.
+
+**Wichtige Komponenten**:
+
+- `AgentConsoleChatComponent` - Zentrale Workspace-Shell (Chat, Dateien, Git, Umgebungsvariablen)
+- `AgentConsoleContainerComponent` - Layout und per Lazy Loading geladene Routen
+- `TicketsBoardComponent` - Ticket-Board
+- `AuditComponent` - Audit-Ansichten für Admins
+- Integration des Monaco Editors
+- State Management mit NgRx (einschließlich der Identity-Auth-Routen)
+
+**Abhängigkeiten**:
+
+- `@forepath/agenstra/frontend/feature-agent-console` - Feature-Komponenten
+- `@forepath/agenstra/frontend/data-access-agent-console` - State Management
+- Angular-Framework
+- NgRx-Store
+
+**Ports**:
+
+- Entwicklung: `4100` (Standard)
+- Produktion: konfigurierbar
+
+**Dokumentation**: [Anwendung Frontend Agent Console](../applications/frontend-agent-console.md)
+
+## Backend-Bibliotheken
+
+### Feature Agent Controller
+
+**Speicherort**: `libs/domains/agenstra/backend/feature-agent-controller`
+
+**Zweck**: Client-Verwaltung und Proxy-Funktionen.
+
+**Wichtige Komponenten**:
+
+- `ClientEntity` - Domänenmodell des Clients
+- `ClientUserEntity` - Beziehung zwischen Client und Benutzer mit Rollen pro Client
+- `ClientAgentCredentialEntity` - Speicherung der Agent-Zugangsdaten
+- Entities für Tickets, Kommentare, Aktivitäten, Automatisierung und Body-Generierung
+- Schatten- und Event-Entities der Statistik (Tabellen `statistics_*`)
+- Entities für Egress-Events (`statistics_egress_events`, Ingest-Cursor)
+- `ClientIsolationSnapshotEntity` - Zuletzt beobachtete Container-Isolationsfähigkeiten pro Workspace-Host (einschließlich `sandboxed_kvm_state`)
+- `ClientsRepository` - Datenzugriffsschicht
+- `ClientUsersRepository` - Datenzugriff für Client-Benutzer-Beziehungen
+- `ClientsService` - Geschäftslogik mit Berechtigungsprüfungen
+- `ClientUsersService` - Verwaltung der Client-Benutzer-Beziehungen
+- `ClientAgentProxyService` - Proxy für HTTP-Requests
+- `ClientsGateway` - WebSocket-Namespace `socket/clients`
+- `TicketsBoardGateway` - WebSocket-Namespace `socket/tickets`
+- `ProvisioningService` - Server-Bereitstellung (Hetzner, DigitalOcean)
+- Entities für Deployment-Verbindungen, -Workflows und -Läufe (`deployment_connections`, `deployment_workflows`, `deployment_runs`) sowie die CI/CD-Deployment-Provider
+
+**Implementierung**: Bibliothek des Backend Agent Controllers
+
+### Feature Agent Manager
+
+**Speicherort**: `libs/domains/agenstra/backend/feature-agent-manager`
+
+**Zweck**: Kernfunktionen der Agentenverwaltung.
+
+**Wichtige Komponenten**:
+
+- `AgentEntity` - Domänenmodell des Agenten
+- `AgentEnvironmentVariableEntity` - Umgebungsvariablen pro Agent
+- `AgentEgressEventEntity` - Aggregierte Entscheidungen des Egress-Guards (die Agent-Entity speichert außerdem die wirksame `egressPolicy`, die `messageFilters` und den Guard-Status)
+- Isolationsstufe des Containers und Auswahldatensatz auf `AgentEntity` (`isolation_level`, `isolation_selection`)
+- `AgentMessageEventEntity` - Strukturierte Events des Agenten-Nachrichtenstroms
+- `AgentsRepository` - Datenzugriffsschicht
+- `AgentsService` - Geschäftslogik
+- `AgentsGateway` - WebSocket-Gateway
+- `DockerService` - Container-Verwaltung
+- `AgentProvider` - Plugin-Schnittstelle für Agent-Provider
+- `OpenCodeAgentProvider` - Agent-Implementierung für OpenCode
+
+**Implementierung**: Bibliothek des Backend Agent Managers
+
+## Frontend-Bibliotheken
+
+### Feature Agent Console
+
+**Speicherort**: `libs/domains/agenstra/frontend/feature-agent-console`
+
+**Zweck**: Feature-Komponenten und Benutzeroberfläche des Frontends.
+
+**Wichtige Komponenten**:
+
+- `AgentConsoleChatComponent` - Workspace-Shell
+- `AgentConsoleContainerComponent` - Shell-Layout
+- `TicketsBoardComponent`, `RuleManagerComponent`, `AuditComponent`
+- `FileEditorComponent` - Integration des Monaco Editors
+- `agentConsoleRoutes` - Routentabelle und Feature-Provider
+
+**Implementierung**: Bibliothek Frontend Feature Agent Console
+
+### Data Access Agent Console
+
+**Speicherort**: `libs/domains/agenstra/frontend/data-access-agent-console`
+
+**Zweck**: State Management (NgRx) und Datenzugriff.
+
+**Wichtige Komponenten**:
+
+- **State-Slices**:
+  - `clients` - State Management der Clients
+  - `agents` - State Management der Agenten
+  - `containerSocket` - Verbindungs-/Kontextzustand des WebSocket-Namespace `socket/clients`
+  - `chatTimeline` - Chat-Nachrichten, Events, Filter und Paginierung
+  - `terminals` - Register der Terminalsitzungen und Ausgabe-Ringpuffer
+  - `ticketsBoardSocket` - Zustand des WebSocket-Namespace `socket/tickets`
+  - `files` - Zustand des Dateisystems (einschließlich der letzten Konfliktbenachrichtigung)
+  - `env` - Umgebungsvariablen
+  - `vcs` - Zustand der Versionsverwaltung
+  - `authentication` - Authentifizierungszustand (Identity-Bundle)
+  - `stats` - Zustand der Container-Statistiken
+  - `statistics` - Nutzungsstatistiken des Controllers
+  - `workspaceDeployments` - Deployment-Workflows und -Läufe des Workspaces (`/pipelines/:clientId`)
+  - `deploymentConnections` - CI/CD-Verbindungen für Admins (`/connections/deployments`)
+  - `tickets`, `ticketAutomation` - Ticket-Board und Automatisierung
+  - `clientAgentAutonomy` - Konfiguration der Autonomie
+- **Facades**:
+  - `ClientsFacade` - Client-Operationen
+  - `AgentsFacade` - Agent-Operationen
+  - `ContainerSocketFacade` - WebSocket-Verbindung und Hilfsfunktionen zum Senden
+  - `ChatTimelineFacade` - Zustand der Chat-Timeline
+  - `TerminalsFacade` - Zustand der Terminalausgabe
+  - `TicketsBoardSocketFacade` - Namespace tickets
+  - `FilesFacade` - Dateioperationen
+  - `EnvFacade` - Umgebungsvariablen
+  - `VcsFacade` - Git-Operationen
+  - `StatisticsFacade`, `WorkspaceDeploymentsFacade`, `DeploymentConnectionsFacade`, `TicketsFacade`, `TicketAutomationFacade`, `ClientAgentAutonomyFacade`
+- **Effects**: NgRx-Effects für Seiteneffekte
+- **Selectors**: Selectors für den Zustand
+
+**Implementierung**: Bibliothek Frontend Data Access Agent Console
+
+## Abhängigkeiten der Komponenten
+
+```mermaid
+graph TB
+    subgraph "Frontend"
+        FE[frontend-agent-console]
+        FFC[feature-agent-console]
+        FDAC[data-access-agent-console]
+    end
+
+    subgraph "Backend"
+        BAC[backend-agent-controller]
+        BAM[backend-agent-manager]
+        FBAC[feature-agent-controller]
+        FBAM[feature-agent-manager]
+    end
+
+    FE --> FFC
+    FE --> FDAC
+    FFC --> FDAC
+
+    BAC --> FBAC
+    BAM --> FBAM
+
+    FBAC -.->|HTTP/WS| FBAM
+    FDAC -.->|HTTP/WS| BAC
+```
+
+## Datenbankschema
+
+### Datenbank des Agent Controllers
+
+**Tabellen**:
+
+- `clients` - Client-Entities (entfernte Agent-Manager-Instanzen)
+- `client_users` - n:m-Beziehungen zwischen Benutzern und Clients mit Rollen pro Client (admin/user)
+- `client_agent_credentials` - Gespeicherte Agent-Zugangsdaten für die automatische Anmeldung
+- `provisioning_references` - Verknüpft Clients mit provisionierten Cloud-Servern
+
+### Datenbank des Agent Managers
+
+**Tabellen**:
+
+- `agents` - Agent-Entities mit Container-Informationen
+- `agent_chat_messages` - Verlauf der Chat-Nachrichten (falls implementiert)
+
+## Externe Abhängigkeiten
+
+### Infrastruktur
+
+- **PostgreSQL** Datenbank für Controller und Manager
+- **Docker** Container-Runtime für die Agentenausführung
+- **OIDC- / SAML-Identity-Provider** (z. B. Keycloak) Identitäts- und Zugriffsverwaltung (optional)
+
+### Cloud-Provider
+
+- **Hetzner Cloud** Provider für die Server-Bereitstellung
+- **DigitalOcean** Provider für die Server-Bereitstellung
+
+## Kommunikation zwischen Komponenten
+
+### HTTP-REST-API
+
+- Frontend → Agent Controller: Client-Verwaltung, per Proxy weitergeleitete Agent-Operationen
+- Agent Controller → Agent Manager: Per Proxy weitergeleitete HTTP-Requests
+
+### WebSocket
+
+- Frontend ↔ Agent Controller (`socket/clients`): Workspace-Kontext, `forward` an den Manager, weitergeleitete Events unter ihrem Namen
+- Frontend ↔ Agent Controller (`socket/tickets`): Echtzeit-Updates für Ticket-Board und Automatisierung
+- Agent Controller ↔ Agent Manager (`socket/agents`): Event-Weiterleitung, Agentenkommunikation
+
+### Datenbank
+
+- **Agent Controller**: Clients, Zugangsdaten, Bereitstellungsreferenzen, Client-Benutzer, Tickets (`tickets`, `ticket_comments`, `ticket_activity`, `ticket_body_generation_sessions`), Ticket-Automatisierung (`client_agent_autonomy`, `ticket_automation`, `ticket_automation_run`, `ticket_automation_lease`, `ticket_automation_run_step`), Schatten- und Event-Tabellen der Statistik (`statistics_users`, `statistics_clients`, `statistics_agents`, `statistics_provisioning_references`, `statistics_client_users`, `statistics_chat_io`, `statistics_chat_filter_drops`, `statistics_chat_filter_flags`, `statistics_entity_events`, `statistics_egress_events`), Egress-Ingest-Cursor, Snapshots der Container-Isolation (`client_isolation_snapshots`), Workspace-Deployments (`deployment_connections`, `deployment_workflows`, `deployment_runs`)
+- **Agent Manager**: Agenten, Chat-Nachrichten (`agent_chat_messages`), Agent-Nachrichten-Events (`agent_message_events`), Umgebungsvariablen (`agent_environment_variables`), Egress-Guard-Events (`agent_egress_events`); Agenten tragen `isolation_level` und `isolation_selection`
+
+## Weiterführende Dokumentation
+
+- **[Systemübersicht](./system-overview.md)** Architektur im Überblick
+- **[Datenfluss](./data-flow.md)** Kommunikationsmuster
+- **[Anwendung Backend Agent Controller](../applications/backend-agent-controller.md)** Details zur Anwendung
+- **[Anwendung Backend Agent Manager](../applications/backend-agent-manager.md)** Details zur Anwendung
+- **[Anwendung Frontend Agent Console](../applications/frontend-agent-console.md)** Details zur Anwendung
+
+---
+
+_Details zur Implementierung finden Sie in den README-Dateien der jeweiligen Bibliotheken und Anwendungen._

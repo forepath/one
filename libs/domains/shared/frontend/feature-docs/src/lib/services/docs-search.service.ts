@@ -4,6 +4,8 @@ import { SearchIndex, SearchIndexEntry } from '@forepath/shared/frontend/util-do
 import { escapeRegExp } from '@forepath/shared/shared/util-security';
 import { catchError, Observable, of, shareReplay } from 'rxjs';
 
+import { DocsLocaleService } from './docs-locale.service';
+
 export interface SearchResult {
   entry: SearchIndexEntry;
   score: number;
@@ -27,6 +29,7 @@ function escapeHtml(value: string): string {
 })
 export class DocsSearchService {
   private readonly http = inject(HttpClient);
+  private readonly docsLocale = inject(DocsLocaleService);
 
   private searchIndexCache: Observable<SearchIndex | null> | null = null;
 
@@ -48,7 +51,7 @@ export class DocsSearchService {
       return this.searchIndexCache;
     }
 
-    this.searchIndexCache = this.http.get<SearchIndex>('/assets/docs/index.json').pipe(
+    this.searchIndexCache = this.http.get<SearchIndex>(`/assets/docs/${this.docsLocale.locale}/index.json`).pipe(
       catchError((error) => {
         console.error('Failed to load search index', error);
 
