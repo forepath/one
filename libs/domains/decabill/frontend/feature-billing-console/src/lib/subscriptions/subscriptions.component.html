@@ -486,6 +486,7 @@
               } @else if (orderPlanCatalogPlans().length === 0) {
                 @if (orderPlanSearch().trim()) {
                   <fpc-empty-state
+                    class="flex-fill"
                     size="sm"
                     icon="search"
                     message="No search results"
@@ -493,6 +494,7 @@
                   />
                 } @else {
                   <fpc-empty-state
+                    class="flex-fill"
                     size="sm"
                     icon="hdd-stack"
                     message="No plans available"
