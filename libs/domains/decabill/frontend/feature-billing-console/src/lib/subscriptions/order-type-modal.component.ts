@@ -69,7 +69,13 @@ export type OrderTypeChoice = 'services' | 'goods' | 'deliveryAddresses';
                 <p class="small text-body-secondary mb-0" i18n="@@featureOrderType-goodsNeedsAddress">
                   Add a delivery address to order goods.
                 </p>
-                <fpc-button variant="link" size="sm" (clicked)="manageAddresses()" data-testid="order-type-addresses">
+                <fpc-button
+                  class="mt-2"
+                  variant="primary"
+                  size="sm"
+                  (clicked)="manageAddresses()"
+                  data-testid="order-type-addresses"
+                >
                   <span i18n="@@featureOrderType-manageAddresses">Manage delivery addresses</span>
                 </fpc-button>
               }
