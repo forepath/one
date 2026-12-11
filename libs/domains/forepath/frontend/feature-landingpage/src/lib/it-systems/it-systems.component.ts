@@ -96,12 +96,10 @@ export class ForepathItSystemsComponent implements OnInit {
           keywords: $localize`:@@featureForepathItSystems-metaKeywords:ForePath Managed IT, network operations, workplace IT, server management, endpoint security, backup`,
           author: 'IPvX UG (haftungsbeschränkt)',
           robots: 'index, follow',
-          canonicalUrl: 'https://forepath.io/it-systems',
           socialTitle: metaTitle,
           socialDescription: metaDescription,
           socialImageUrl: this.environment.socialPreview.urls.image,
           localeId: this.locale,
-          localizeCanonicalUrl: this.environment.application.production,
         }),
       ),
     );

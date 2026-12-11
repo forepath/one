@@ -38,6 +38,7 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import type { BaseEnvironment } from '@forepath/shared/frontend/util-configuration';
 import { createCookieConsentConfig } from '@forepath/shared/frontend/util-cookie-consent';
+import { provideConsoleCanonicalUrl } from '@forepath/shared/frontend/util-meta';
 import { provideStore } from '@ngrx/store';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { provideNgcCookieConsent } from 'ngx-cookieconsent';
@@ -216,6 +217,8 @@ export const appConfig: ApplicationConfig = {
       withPreloading(PreloadAllModules),
     ),
     provideLocale(),
+    // <link rel="canonical"> + robots per route: public sign-in pages indexable, everything else noindex.
+    provideConsoleCanonicalUrl(environment.application.production),
   ],
 };
 

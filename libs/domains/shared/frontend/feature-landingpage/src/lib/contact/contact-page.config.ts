@@ -14,8 +14,6 @@ export const SHARED_CONTACT_PAGE_DATA_KEY = 'contactPage';
 export type SharedContactPageHeroTheme = 'forepath' | 'dark';
 
 export interface SharedContactPageConfig {
-  /** Absolute canonical URL for SEO meta tags (brand-specific). */
-  canonicalUrl: string;
   heroTheme: SharedContactPageHeroTheme;
   contactDetails: SharedContactDetails;
   /** Shows who reads the messages under the hero, with the brand's line (see `shared-contact-person`). */

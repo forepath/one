@@ -35,12 +35,10 @@ export class ForepathLegalDisclosureComponent implements OnInit {
           keywords: $localize`:@@featureForepathDisclosure-metaKeywords:ForePath, legal disclosure, imprint, IPvX`,
           author: 'IPvX UG (haftungsbeschränkt)',
           robots: 'index, follow',
-          canonicalUrl: 'https://forepath.io/legal/disclosure',
           socialTitle: metaTitle,
           socialDescription: metaDescription,
           socialImageUrl: this.environment.socialPreview.urls.image,
           localeId: this.locale,
-          localizeCanonicalUrl: this.environment.application.production,
         }),
       ),
     );

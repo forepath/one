@@ -2,6 +2,7 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { createSsrExpressApp, type SsrExpressAppHandle, type SsrExpressBootstrap } from './create-ssr-express-app';
+import { createDocsRenderProviders } from './docs-render-providers';
 import { type CspThirdPartySources } from './security-headers';
 
 export type DocsServerBootstrap = SsrExpressBootstrap;
@@ -25,5 +26,6 @@ export function createDocsServer(
     serverDistFolder,
     otelApplicationId: options.otelApplicationId,
     cspThirdPartySources: options.cspThirdPartySources,
+    renderProviders: createDocsRenderProviders,
   });
 }

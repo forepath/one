@@ -19,22 +19,30 @@ import {
 } from '@forepath/shared/frontend/feature-landingpage/branding';
 import { FpcAlertComponent, FpcSpinnerComponent } from '@forepath/shared/frontend/ui-components';
 import { ENVIRONMENT, type EnvironmentWithDocs } from '@forepath/shared/frontend/util-configuration';
-import { DocMetadata, NavigationNode } from '@forepath/shared/frontend/util-docs-parser';
+import {
+  DOCS_SSR_PAGE_INDEX,
+  DocMetadata,
+  type DocsPageSummary,
+  NavigationNode,
+} from '@forepath/shared/frontend/util-docs-parser';
 import {
   addPageMetaTags,
   applySocialPreviewMeta,
+  CanonicalUrlService,
   createDocsPageDynamicMetaTagStubs,
   formatAgenstraMetaDescription,
   formatProductMetaTitle,
   removePageMetaTags,
-  resolveSocialCanonicalUrl,
 } from '@forepath/shared/frontend/util-meta';
 import { catchError, filter, map, Observable, of, startWith, switchMap } from 'rxjs';
 
 import { DocsBreadcrumbsComponent, DocsContentComponent, DocsTableOfContentsComponent } from '../../components';
 import { DocsContentService, DocsNavigationService } from '../../services';
+import { normalizeDocsRoutePath } from '../../utils/docs-route-path';
 import { getDocsMetaDescriptionFallback, getDocsMetaKeywords } from '../../utils/docs-seo-metadata';
 
+const DOCS_ROBOTS_INDEXABLE = 'index, follow';
+const DOCS_ROBOTS_NOT_FOUND = 'noindex, follow';
 /** The docs serve one product each; its brand character, when it has one. */
 const DOCS_MASCOT_BRANDS: Record<string, SharedHeroMascotBrand> = {
   agenstra: 'agenstra',
@@ -69,14 +77,13 @@ export class DocsPageComponent implements OnInit {
   private readonly metaService = inject(Meta);
   private readonly environment = inject<EnvironmentWithDocs>(ENVIRONMENT);
   private readonly locale = inject(LOCALE_ID);
+  private readonly canonicalUrl = inject(CanonicalUrlService);
+  /** Server rendering only: titles and summaries from the generated index (no page content load during SSR). */
+  private readonly ssrPageIndex = inject(DOCS_SSR_PAGE_INDEX, { optional: true });
   protected readonly mascotBrand = DOCS_MASCOT_BRANDS[this.environment.application.productName.toLowerCase()] ?? null;
 
   private get contentRoot(): string {
     return this.environment.docs.contentRoot;
-  }
-
-  private get docsSiteOrigin(): string {
-    return `https://docs.${this.contentRoot}.com`;
   }
 
   private buildPageTitle(pageName: string): string {
@@ -94,7 +101,7 @@ export class DocsPageComponent implements OnInit {
         content: getDocsMetaKeywords(this.contentRoot),
       },
       { name: 'author', content: 'IPvX UG (haftungsbeschränkt)' },
-      { name: 'robots', content: 'index, follow' },
+      { name: 'robots', content: DOCS_ROBOTS_INDEXABLE },
     ];
   }
 
@@ -108,8 +115,14 @@ export class DocsPageComponent implements OnInit {
       this.navigationService.setActivePath(path || '/docs');
     });
 
+    // Runs after every docs navigation (currentPath), after CanonicalUrlService has set the route's canonical.
     effect(() => {
-      this.applyPageMeta(this.metadata(), this.currentPath());
+      const path = this.currentPath();
+      // Server rendering: title and summary from the generated index; a path missing from it has no page.
+      const ssrSummary = this.ssrPageIndex ? (this.ssrPageIndex.get(path) ?? null) : null;
+      const notFound = this.notFound() || (this.ssrPageIndex !== null && ssrSummary === null);
+
+      this.applyPageMeta(this.metadata() ?? ssrSummary, notFound);
     });
   }
 
@@ -117,6 +130,9 @@ export class DocsPageComponent implements OnInit {
    * Current documentation metadata
    */
   readonly metadata = signal<DocMetadata | null>(null);
+
+  /** The path has no documentation page: no canonical, `noindex`. */
+  private readonly notFound = signal(false);
 
   /**
    * Navigation nodes
@@ -142,60 +158,8 @@ export class DocsPageComponent implements OnInit {
   readonly currentPath = toSignal(
     this.router.events.pipe(
       filter((event) => event instanceof NavigationEnd),
-      map(() => {
-        // Get current URL from router
-        const url = this.router.url;
-        // Remove query params and hash
-        const path = url.split('?')[0].split('#')[0];
-        // Normalize the path to match navigation.json format
-        let normalizedPath = path;
-        // Convert legacy /{contentRoot}/... to /docs/... to match navigation paths
-        const contentRootPrefix = `/${this.contentRoot}/`;
-
-        if (normalizedPath.startsWith(contentRootPrefix)) {
-          normalizedPath = normalizedPath.replace(contentRootPrefix, '/docs/');
-        } else if (normalizedPath === `/${this.contentRoot}`) {
-          normalizedPath = '/docs';
-        } else if (normalizedPath.startsWith('/agenstra/')) {
-          normalizedPath = normalizedPath.replace('/agenstra/', '/docs/');
-        } else if (normalizedPath === '/agenstra') {
-          normalizedPath = '/docs';
-        } else if (normalizedPath.startsWith('/framework/')) {
-          normalizedPath = normalizedPath.replace('/framework/', '/docs/');
-        } else if (normalizedPath === '/framework') {
-          normalizedPath = '/docs';
-        } else if (!normalizedPath.startsWith('/docs')) {
-          // Default to /docs if path doesn't match expected patterns
-          normalizedPath = '/docs';
-        }
-
-        // Remove any README that might have been appended
-        normalizedPath = normalizedPath.replace(/\/README$/g, '').replace(/README$/g, '');
-
-        return normalizedPath;
-      }),
-      startWith(
-        (() => {
-          // Initial value based on current router URL
-          const url = this.router.url.split('?')[0].split('#')[0];
-
-          if (url.startsWith(`/${this.contentRoot}/`)) {
-            return url.replace(`/${this.contentRoot}/`, '/docs/');
-          } else if (url === `/${this.contentRoot}`) {
-            return '/docs';
-          } else if (url.startsWith('/agenstra/')) {
-            return url.replace('/agenstra/', '/docs/');
-          } else if (url === '/agenstra') {
-            return '/docs';
-          } else if (url.startsWith('/framework/')) {
-            return url.replace('/framework/', '/docs/');
-          } else if (url === '/framework') {
-            return '/docs';
-          }
-
-          return url.startsWith('/docs') ? url : '/docs';
-        })(),
-      ),
+      map(() => normalizeDocsRoutePath(this.router.url, this.contentRoot)),
+      startWith(normalizeDocsRoutePath(this.router.url, this.contentRoot)),
     ),
     {
       initialValue: '/docs',
@@ -208,20 +172,18 @@ export class DocsPageComponent implements OnInit {
       removePageMetaTags(
         this.metaService,
         createDocsPageDynamicMetaTagStubs({
-          docsSiteOrigin: this.docsSiteOrigin,
           imageUrl: this.environment.socialPreview.urls.image,
           siteName: this.environment.application.productName,
         }),
       ),
     );
 
-    // During SSR, skip content loading to avoid loops and timeout issues
-    // Content will be loaded on the client side
+    // During SSR, skip content loading to avoid loops and timeout issues; content is loaded on the client side.
+    // Title, description and canonical still come from the generated index, so crawlers get them without JS.
     if (!isPlatformBrowser(this.platformId)) {
       this.loading.set(false);
       this.error.set(null);
 
-      // Don't set metadata during SSR - let client-side hydration handle it
       return;
     }
 
@@ -261,6 +223,7 @@ export class DocsPageComponent implements OnInit {
         switchMap((path) => {
           this.loading.set(true);
           this.error.set(null);
+          this.notFound.set(false);
 
           // Load content with fallback logic
           return this.loadContentWithFallback(path).pipe(
@@ -319,6 +282,7 @@ export class DocsPageComponent implements OnInit {
           // If we're at a subpath and content failed to load, show error instead of redirecting
           if (currentUrl !== '/docs' && currentUrl.startsWith('/docs/')) {
             this.error.set('Documentation page not found');
+            this.notFound.set(true);
           } else if (currentUrl !== '/docs') {
             // Invalid URL pattern - redirect to home
             this.router.navigate(['/docs'], { replaceUrl: true });
@@ -328,35 +292,33 @@ export class DocsPageComponent implements OnInit {
       });
   }
 
-  private applyPageMeta(metadata: DocMetadata | null, path: string): void {
-    const pageTitle = metadata?.title?.trim();
+  private applyPageMeta(page: DocsPageSummary | null, notFound: boolean): void {
+    const pageTitle = page?.title?.trim();
     const title = pageTitle
       ? formatProductMetaTitle(pageTitle, this.environment.application.productName)
       : this.buildPageTitle($localize`:@@featureDocsPage-metaTitlePrefix:Documentation`);
 
     this.titleService.setTitle(title);
 
-    const summary = metadata?.summary?.trim();
+    const summary = page?.summary?.trim();
     const descriptionSource = summary || this.metaDescriptionFallback;
     const description = formatAgenstraMetaDescription(descriptionSource);
-    const canonicalUrl = resolveSocialCanonicalUrl(
-      `${this.docsSiteOrigin}${path}`,
-      this.locale,
-      this.environment.application.production,
-    );
 
     this.metaService.updateTag({ name: 'description', content: description });
-    this.metaService.updateTag({ name: 'canonical', content: canonicalUrl });
+    this.metaService.updateTag({ name: 'robots', content: notFound ? DOCS_ROBOTS_NOT_FOUND : DOCS_ROBOTS_INDEXABLE });
     applySocialPreviewMeta((tag) => this.metaService.updateTag(tag), {
       title,
       description: descriptionSource,
-      canonicalUrl: `${this.docsSiteOrigin}${path}`,
       imageUrl: this.environment.socialPreview.urls.image,
       localeId: this.locale,
-      localizeCanonicalUrl: this.environment.application.production,
       type: 'article',
       siteName: this.environment.application.productName,
     });
+
+    // Canonical, hreflang and og:url follow the route (provideCanonicalUrl); a missing page has none.
+    if (notFound) {
+      this.canonicalUrl.suppress();
+    }
   }
 
   /**

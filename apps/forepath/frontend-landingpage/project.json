@@ -49,6 +49,9 @@
           "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"
         ],
         "localize": true,
+        "define": {
+          "NG_SUPPORTED_LOCALES": "[\"en\", \"de\"]"
+        },
         "i18nMissingTranslation": "error",
         "i18nDuplicateTranslation": "error",
         "security": {
@@ -162,7 +165,7 @@
       "executor": "nx:run-commands",
       "dependsOn": ["build", "build-delegating-server"],
       "options": {
-        "command": "cp dist/apps/forepath/frontend-landingpage-delegating-server/server/delegating-server.js dist/apps/forepath/frontend-landingpage/server/server.mjs && cp -r dist/apps/forepath/frontend-landingpage/browser dist/apps/forepath/frontend-landingpage/server/browser"
+        "command": "cp dist/apps/forepath/frontend-landingpage-delegating-server/server/delegating-server.js dist/apps/forepath/frontend-landingpage/server/server.mjs && cp -r dist/apps/forepath/frontend-landingpage/browser dist/apps/forepath/frontend-landingpage/server/browser && npx esbuild tools/seo/src/cli.ts --bundle --platform=node --target=node22 --log-level=warning --outfile=tmp/seo/seo.cjs && node tmp/seo/seo.cjs sitemap --kind=landing --project=apps/forepath/frontend-landingpage/project.json --origin=https://forepath.io --dist=dist/apps/forepath/frontend-landingpage"
       }
     },
     "server-container-image": {

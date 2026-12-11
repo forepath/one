@@ -42,12 +42,10 @@ export class ForepathLegalPrivacyComponent implements OnInit {
           keywords: $localize`:@@featureForepathLegalPrivacy-metaKeywords:ForePath, privacy policy, GDPR, IPvX`,
           author: 'IPvX UG (haftungsbeschränkt)',
           robots: 'index, follow',
-          canonicalUrl: 'https://forepath.io/legal/privacy',
           socialTitle: metaTitle,
           socialDescription: metaDescription,
           socialImageUrl: this.environment.socialPreview.urls.image,
           localeId: this.locale,
-          localizeCanonicalUrl: this.environment.application.production,
         }),
       ),
     );

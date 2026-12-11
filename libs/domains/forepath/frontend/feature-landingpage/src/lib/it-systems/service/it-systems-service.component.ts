@@ -69,12 +69,10 @@ export class ForepathItSystemsServiceComponent implements OnInit {
           keywords: this.service.metaKeywords,
           author: 'IPvX UG (haftungsbeschränkt)',
           robots: 'index, follow',
-          canonicalUrl: `https://forepath.io${this.service.route}`,
           socialTitle: metaTitle,
           socialDescription: metaDescription,
           socialImageUrl: this.environment.socialPreview.urls.image,
           localeId: this.locale,
-          localizeCanonicalUrl: this.environment.application.production,
         }),
       ),
     );

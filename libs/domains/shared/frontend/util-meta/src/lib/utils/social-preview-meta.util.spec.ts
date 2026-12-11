@@ -8,28 +8,7 @@ import {
   formatSocialPreviewTitle,
   getMetaTagSelector,
   removePageMetaTags,
-  resolveSocialCanonicalUrl,
 } from './social-preview-meta.util';
-
-describe('resolveSocialCanonicalUrl', () => {
-  it('returns the URL unchanged when localization is disabled', () => {
-    expect(resolveSocialCanonicalUrl('https://agenstra.com/cloud', 'de', false)).toBe('https://agenstra.com/cloud');
-  });
-
-  it('prefixes the locale segment in production multilingual mode', () => {
-    expect(resolveSocialCanonicalUrl('https://agenstra.com/cloud', 'de', true)).toBe('https://agenstra.com/de/cloud');
-  });
-
-  it('localizes the home URL', () => {
-    expect(resolveSocialCanonicalUrl('https://agenstra.com', 'en', true)).toBe('https://agenstra.com/en');
-  });
-
-  it('does not duplicate an existing locale segment', () => {
-    expect(resolveSocialCanonicalUrl('https://agenstra.com/en/cloud', 'de', true)).toBe(
-      'https://agenstra.com/en/cloud',
-    );
-  });
-});
 
 describe('formatSocialPreviewTitle', () => {
   it('truncates long titles with an ellipsis', () => {
@@ -81,7 +60,6 @@ describe('removePageMetaTags', () => {
     const tags = buildSocialPreviewMetaTags({
       title: 'Example',
       description: 'Short description.',
-      canonicalUrl: 'https://agenstra.com/example',
       imageUrl: 'https://agenstra.com/assets/images/og-preview.png',
     });
 
@@ -92,20 +70,28 @@ describe('removePageMetaTags', () => {
 });
 
 describe('buildSocialPreviewMetaTags', () => {
+  it('leaves og:url and the canonical to CanonicalUrlService', () => {
+    const tags = buildSocialPreviewMetaTags({
+      title: 'Example',
+      description: 'Short description.',
+      imageUrl: 'https://agenstra.com/assets/images/og-preview.png',
+    });
+
+    expect(tags.some((tag) => 'property' in tag && tag.property === 'og:url')).toBe(false);
+    expect(tags.some((tag) => 'name' in tag && tag.name === 'canonical')).toBe(false);
+  });
+
   it('includes Open Graph and Twitter Card properties', () => {
     const tags = buildSocialPreviewMetaTags({
       title: 'Example :: Agenstra',
       description: 'Short description.',
-      canonicalUrl: 'https://agenstra.com/example',
       imageUrl: 'https://agenstra.com/assets/images/og-preview.png',
       localeId: 'en',
-      localizeCanonicalUrl: true,
     });
 
     expect(tags).toEqual(
       expect.arrayContaining([
         { property: 'og:title', content: 'Example :: Agenstra' },
-        { property: 'og:url', content: 'https://agenstra.com/en/example' },
         { name: 'twitter:card', content: 'summary_large_image' },
         { name: 'twitter:image', content: 'https://agenstra.com/assets/images/og-preview.png' },
       ]),
@@ -116,7 +102,6 @@ describe('buildSocialPreviewMetaTags', () => {
     const tags = buildSocialPreviewMetaTags({
       title: 'Documentation :: Decabill',
       description: 'Short description.',
-      canonicalUrl: 'https://docs.decabill.com/docs',
       imageUrl: 'https://decabill.com/assets/images/og-preview.png',
       siteName: 'Decabill',
     });
@@ -128,7 +113,6 @@ describe('buildSocialPreviewMetaTags', () => {
 describe('createDocsPageDynamicMetaTagStubs', () => {
   it('builds brand-specific social preview stubs for cleanup', () => {
     const tags = createDocsPageDynamicMetaTagStubs({
-      docsSiteOrigin: 'https://docs.decabill.com',
       imageUrl: 'https://decabill.com/assets/images/og-preview.png',
       siteName: 'Decabill',
     });
@@ -136,9 +120,7 @@ describe('createDocsPageDynamicMetaTagStubs', () => {
     expect(tags).toEqual(
       expect.arrayContaining([
         { name: 'description', content: '' },
-        { name: 'canonical', content: '' },
         { property: 'og:site_name', content: 'Decabill' },
-        { property: 'og:url', content: 'https://docs.decabill.com' },
         { property: 'og:image', content: 'https://decabill.com/assets/images/og-preview.png' },
       ]),
     );

@@ -14,68 +14,36 @@ export const AGENSTRA_SOCIAL_SITE_NAME = 'Agenstra';
 const OG_IMAGE_WIDTH = '1200';
 const OG_IMAGE_HEIGHT = '630';
 
+/**
+ * Open Graph / Twitter Card input. The page URL (`og:url`) is not part of it: `CanonicalUrlService` owns it together
+ * with `<link rel="canonical">` and the hreflang alternates.
+ */
 export interface SocialPreviewMetaInput {
   title: string;
   description: string;
-  canonicalUrl: string;
   imageUrl: string;
   localeId?: string;
   siteName?: string;
   type?: 'website' | 'article';
-  localizeCanonicalUrl?: boolean;
 }
 
+/** Standard page meta tags; canonical and `og:url` come from `CanonicalUrlService` (`provideCanonicalUrl`). */
 export interface PageMetaTagsInput {
   description: string;
   keywords?: string;
   author?: string;
   robots: string;
-  canonicalUrl?: string;
   socialTitle: string;
   socialDescription: string;
   socialImageUrl: string;
   localeId: string;
-  localizeCanonicalUrl: boolean;
   socialType?: 'website' | 'article';
   siteName?: string;
 }
 
 export interface DocsPageDynamicMetaTagStubsInput {
-  docsSiteOrigin: string;
   imageUrl: string;
   siteName: string;
-}
-
-/**
- * Inserts a locale segment after the host for production multilingual routes (/en/, /de/).
- */
-export function resolveSocialCanonicalUrl(
-  canonicalUrl: string,
-  localeId: string,
-  localizeCanonicalUrl: boolean,
-): string {
-  if (!localizeCanonicalUrl) {
-    return canonicalUrl;
-  }
-
-  const locale = localeId.toLowerCase().split('-')[0];
-
-  if (locale !== 'en' && locale !== 'de') {
-    return canonicalUrl;
-  }
-
-  const url = new URL(canonicalUrl);
-  const pathSegments = url.pathname.split('/').filter(Boolean);
-
-  if (pathSegments.length > 0 && (pathSegments[0] === 'en' || pathSegments[0] === 'de')) {
-    return canonicalUrl;
-  }
-
-  const path = url.pathname === '/' ? '' : url.pathname;
-
-  url.pathname = path ? `/${locale}${path}` : `/${locale}`;
-
-  return url.href;
 }
 
 export function formatSocialPreviewTitle(title: string, maxLength: number): string {
@@ -113,11 +81,6 @@ export function mapLocaleIdToOpenGraphLocale(localeId: string): string {
 }
 
 export function buildSocialPreviewMetaTags(input: SocialPreviewMetaInput): MetaDefinition[] {
-  const canonicalUrl = resolveSocialCanonicalUrl(
-    input.canonicalUrl,
-    input.localeId ?? 'en',
-    input.localizeCanonicalUrl ?? false,
-  );
   const ogTitle = formatSocialPreviewTitle(input.title, OG_TITLE_MAX_LENGTH);
   const twitterTitle = formatSocialPreviewTitle(input.title, TWITTER_TITLE_MAX_LENGTH);
   const description = formatSocialPreviewDescription(formatAgenstraMetaDescription(input.description));
@@ -128,7 +91,6 @@ export function buildSocialPreviewMetaTags(input: SocialPreviewMetaInput): MetaD
   return [
     { property: 'og:title', content: ogTitle },
     { property: 'og:description', content: description },
-    { property: 'og:url', content: canonicalUrl },
     { property: 'og:type', content: type },
     { property: 'og:site_name', content: siteName },
     { property: 'og:locale', content: ogLocale },
@@ -148,9 +110,6 @@ export function buildSocialPreviewMetaTags(input: SocialPreviewMetaInput): MetaD
  */
 export function buildPageMetaTags(input: PageMetaTagsInput): MetaDefinition[] {
   const description = formatAgenstraMetaDescription(input.description);
-  const canonicalUrl = input.canonicalUrl
-    ? resolveSocialCanonicalUrl(input.canonicalUrl, input.localeId, input.localizeCanonicalUrl)
-    : undefined;
   const tags: MetaDefinition[] = [
     { name: 'description', content: description },
     { name: 'robots', content: input.robots },
@@ -164,18 +123,12 @@ export function buildPageMetaTags(input: PageMetaTagsInput): MetaDefinition[] {
     tags.push({ name: 'author', content: input.author });
   }
 
-  if (canonicalUrl) {
-    tags.push({ name: 'canonical', content: canonicalUrl });
-  }
-
   tags.push(
     ...buildSocialPreviewMetaTags({
       title: input.socialTitle,
       description: input.socialDescription,
-      canonicalUrl: input.canonicalUrl ?? canonicalUrl ?? '',
       imageUrl: input.socialImageUrl,
       localeId: input.localeId,
-      localizeCanonicalUrl: input.localizeCanonicalUrl,
       type: input.socialType,
       siteName: input.siteName,
     }),
@@ -185,16 +138,14 @@ export function buildPageMetaTags(input: PageMetaTagsInput): MetaDefinition[] {
 }
 
 /**
- * Meta tags updated at runtime on documentation pages (description, canonical, social).
+ * Meta tags updated at runtime on documentation pages (description, social).
  */
 export function createDocsPageDynamicMetaTagStubs(input: DocsPageDynamicMetaTagStubsInput): MetaDefinition[] {
   return [
     { name: 'description', content: '' },
-    { name: 'canonical', content: '' },
     ...buildSocialPreviewMetaTags({
       title: '',
       description: '',
-      canonicalUrl: input.docsSiteOrigin,
       imageUrl: input.imageUrl,
       siteName: input.siteName,
     }),

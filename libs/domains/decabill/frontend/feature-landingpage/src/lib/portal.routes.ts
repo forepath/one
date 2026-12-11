@@ -102,7 +102,6 @@ export const portalRoutes: Route[] = [
         component: PortalLegalTermsComponent,
       },
       createSharedContactRoute({
-        canonicalUrl: 'https://decabill.com/contact',
         heroTheme: 'dark',
         contactPerson: 'decabill',
         contactPersonSignature: 'start',

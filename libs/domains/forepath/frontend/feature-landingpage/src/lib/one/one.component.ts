@@ -84,12 +84,10 @@ export class ForepathOneComponent implements OnInit {
           keywords: $localize`:@@featureForepathOne-metaKeywords:ForePath One, consulting, IT systems, software development, Agenstra, platform services`,
           author: 'IPvX UG (haftungsbeschränkt)',
           robots: 'index, follow',
-          canonicalUrl: 'https://forepath.io/one',
           socialTitle: metaTitle,
           socialDescription: metaDescription,
           socialImageUrl: this.environment.socialPreview.urls.image,
           localeId: this.locale,
-          localizeCanonicalUrl: this.environment.application.production,
         }),
       ),
     );

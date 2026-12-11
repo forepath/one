@@ -52,12 +52,10 @@ export class ForepathPricingComponent implements OnInit {
           keywords: $localize`:@@featureForepathPricing-metaKeywords:ForePath pricing, IT systems rates, software development pricing, managed IT, consulting rates Germany`,
           author: 'IPvX UG (haftungsbeschränkt)',
           robots: 'index, follow',
-          canonicalUrl: 'https://forepath.io/pricing',
           socialTitle: metaTitle,
           socialDescription: metaDescription,
           socialImageUrl: this.environment.socialPreview.urls.image,
           localeId: this.locale,
-          localizeCanonicalUrl: this.environment.application.production,
         }),
       ),
     );

@@ -87,6 +87,9 @@
           "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"
         ],
         "localize": true,
+        "define": {
+          "NG_SUPPORTED_LOCALES": "[\"en\", \"de\"]"
+        },
         "i18nMissingTranslation": "error",
         "i18nDuplicateTranslation": "error",
         "allowedCommonJsDependencies": [
@@ -215,7 +218,7 @@
       "executor": "nx:run-commands",
       "dependsOn": ["build", "build-delegating-server"],
       "options": {
-        "command": "cp dist/apps/agenstra/frontend-docs-delegating-server/server/delegating-server.js dist/apps/agenstra/frontend-docs/server/server.mjs && cp -r dist/apps/agenstra/frontend-docs/browser dist/apps/agenstra/frontend-docs/server/browser"
+        "command": "cp dist/apps/agenstra/frontend-docs-delegating-server/server/delegating-server.js dist/apps/agenstra/frontend-docs/server/server.mjs && cp -r dist/apps/agenstra/frontend-docs/browser dist/apps/agenstra/frontend-docs/server/browser && npx esbuild tools/seo/src/cli.ts --bundle --platform=node --target=node22 --log-level=warning --outfile=tmp/seo/seo.cjs && node tmp/seo/seo.cjs sitemap --kind=docs --project=apps/agenstra/frontend-docs/project.json --origin=https://docs.agenstra.com --dist=dist/apps/agenstra/frontend-docs"
       }
     },
     "server-container-image": {

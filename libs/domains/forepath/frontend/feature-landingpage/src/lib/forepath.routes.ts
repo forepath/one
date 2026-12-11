@@ -155,7 +155,6 @@ export const forepathRoutes: Route[] = [
         ],
       },
       createSharedContactRoute({
-        canonicalUrl: 'https://forepath.io/contact',
         heroTheme: 'dark',
         contactPerson: 'forepath',
         contactDetails: createBrandContactDetails({

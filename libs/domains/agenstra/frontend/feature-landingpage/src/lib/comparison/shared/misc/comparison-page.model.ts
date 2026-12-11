@@ -14,7 +14,6 @@ export interface ComparisonPageConfig {
   readonly competitorDisplayName: string;
   readonly metaTitle: string;
   readonly metaDescription: string;
-  readonly canonicalUrl: string;
   readonly heroSubtitle: string;
   readonly overviewCompetitorLead: string;
   readonly overviewAgenstraLead: string;

@@ -98,6 +98,9 @@
       "@forepath/shared/frontend/util-meta": [
         "libs/domains/shared/frontend/util-meta/src/index.ts"
       ],
+      "@forepath/shared/frontend/util-meta/canonical": [
+        "libs/domains/shared/frontend/util-meta/src/lib/canonical/canonical-url.util.ts"
+      ],
       "@forepath/shared/backend/util-settings-overrides": [
         "libs/domains/shared/backend/util-settings-overrides/src/index.ts"
       ],
