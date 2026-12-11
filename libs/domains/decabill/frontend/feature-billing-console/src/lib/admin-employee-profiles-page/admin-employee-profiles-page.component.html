@@ -12,6 +12,17 @@
     />
   }
 
+  @if (revalueResult(); as message) {
+    <fpc-alert
+      [flush]="true"
+      variant="success"
+      [message]="message"
+      [dismissible]="true"
+      (closed)="revalueResult.set(null)"
+      data-testid="admin-employee-profiles-revalue-result"
+    />
+  }
+
   <!-- One data list: State (complete), Employee, facts; context menu Custom data / Edit / Delete / Copy ID; bulk Delete. -->
   <fpc-data-table
     class="flex-grow-1 min-h-0"
@@ -114,6 +125,7 @@
     />
   </fpc-form-field>
   <ng-container *ngTemplateOutlet="profileFields; context: { form: createForm, prefix: 'create' }"></ng-container>
+  <ng-container *ngTemplateOutlet="rateFields; context: { rate: createRate, prefix: 'create' }"></ng-container>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"
@@ -141,6 +153,7 @@
     <fpc-form-control controlId="editEmployeeNumber" [value]="editForm.employeeNumber || ''" readOnly disabled />
   </fpc-form-field>
   <ng-container *ngTemplateOutlet="profileFields; context: { form: editForm, prefix: 'edit' }"></ng-container>
+  <ng-container *ngTemplateOutlet="rateFields; context: { rate: editRate, prefix: 'edit' }"></ng-container>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"
@@ -254,6 +267,109 @@
     </fpc-button>
   </div>
 </fpc-modal>
+
+<fpc-modal
+  [(open)]="revalueModalOpen"
+  size="md"
+  i18n-title="@@featureAdminEmployeeProfiles-revalueTitle"
+  title="Revalue hours"
+>
+  <div class="d-flex flex-column gap-3">
+    <p class="form-text fpc-form-text--wrap mt-0 mb-0" i18n="@@featureAdminEmployeeProfiles-revalueHelp">
+      Values the project hours of this employee again at the current internal hourly rate. Without a rate the hours lose
+      their internal cost. Leave the dates empty to revalue all hours.
+    </p>
+    @if (revalueProfile) {
+      <div>
+        <div class="text-body-secondary small" i18n="@@featureAdminEmployeeProfiles-revalueFor">Employee</div>
+        <div class="fw-semibold">{{ profilePrimaryTitle(revalueProfile) }}</div>
+      </div>
+    }
+    @if (revalueError(); as error) {
+      <fpc-alert variant="danger" [message]="error" data-testid="admin-employee-profiles-revalue-error" />
+    }
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <fpc-form-field forId="revalueFrom" i18n-label="@@featureAdminEmployeeProfiles-revalueFrom" label="From">
+          <fpc-form-control
+            controlId="revalueFrom"
+            inputType="date"
+            [(ngModel)]="revalueFrom"
+            name="revalueFrom"
+            data-testid="admin-employee-profiles-revalue-from"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field forId="revalueTo" i18n-label="@@featureAdminEmployeeProfiles-revalueTo" label="To">
+          <fpc-form-control
+            controlId="revalueTo"
+            inputType="date"
+            [(ngModel)]="revalueTo"
+            name="revalueTo"
+            data-testid="admin-employee-profiles-revalue-to"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+  </div>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      (clicked)="submitRevalue()"
+      [disabled]="revaluing()"
+      data-testid="admin-employee-profiles-revalue-submit"
+      i18n="@@featureAdminEmployeeProfiles-revalueSubmit"
+    >
+      Revalue
+    </fpc-button>
+  </div>
+</fpc-modal>
+
+<ng-template #rateFields let-rate="rate" let-prefix="prefix">
+  <h6 class="fw-semibold mt-3" i18n="@@featureAdminEmployeeProfiles-rateSection">Internal hourly rate</h6>
+  <div class="row g-3">
+    <div class="col-sm-6">
+      <fpc-form-field
+        [forId]="prefix + 'EmployeeRate'"
+        i18n-label="@@featureAdminEmployeeProfiles-rateAmount"
+        label="Hourly cost (net)"
+        i18n-hint="@@featureAdminEmployeeProfiles-rateHint"
+        hint="What the employee costs internally per hour, used for project statistics. Changes apply to new hours; use Revalue hours for past ones. Empty = no rate."
+      >
+        <fpc-input-group>
+          <fpc-form-control
+            [controlId]="prefix + 'EmployeeRate'"
+            inputType="number"
+            min="0"
+            step="0.01"
+            [(ngModel)]="rate.amount"
+            [name]="prefix + 'EmployeeRate'"
+            data-testid="admin-employee-profiles-rate"
+          />
+          <span class="input-group-text" fpcInputGroupSuffix>{{ rate.currency || 'EUR' }}</span>
+        </fpc-input-group>
+      </fpc-form-field>
+    </div>
+    <div class="col-sm-6">
+      <fpc-form-field
+        [forId]="prefix + 'EmployeeRateCurrency'"
+        i18n-label="@@featureAdminEmployeeProfiles-rateCurrency"
+        label="Currency"
+      >
+        <framework-currency-select [inputId]="prefix + 'EmployeeRateCurrency'" [(currency)]="rate.currency" />
+      </fpc-form-field>
+    </div>
+    <div class="col-12">
+      <framework-catalog-currency-prices
+        targetType="employee_hourly_rate"
+        [idPrefix]="prefix + 'EmployeeRatePrices'"
+        [baseCurrency]="rate.currency"
+        [(rows)]="rate.prices"
+      />
+    </div>
+  </div>
+</ng-template>
 
 <ng-template #profileFields let-form="form" let-prefix="prefix">
   <div class="d-flex flex-column gap-3">

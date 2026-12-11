@@ -94,6 +94,9 @@ export class EmployeeProfilesRepository {
         'profile.country',
         'profile.email',
         'profile.phone',
+        // Admin list column "Internal rate" (the list is admin-only).
+        'profile.hourlyCostRateNet',
+        'profile.hourlyCostRateCurrency',
         'profile.createdAt',
         'profile.updatedAt',
       ])

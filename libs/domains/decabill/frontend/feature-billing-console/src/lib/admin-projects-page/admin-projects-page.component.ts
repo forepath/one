@@ -33,7 +33,14 @@ import {
   FpcModalFooterDirective,
   FpcFormControlComponent,
   FpcFormFieldComponent,
+  FpcInputGroupComponent,
+  FpcBoardLaneComponent,
+  FpcLaneHeaderComponent,
   FpcPageHeaderComponent,
+  FpcSectionColumnComponent,
+  FpcSectionRowComponent,
+  FpcTabComponent,
+  FpcTabGroupComponent,
   FpcTableCellDirective,
   fpcRunBulk,
   type FpcMenuItem,
@@ -54,6 +61,13 @@ import {
 import { getCustomerLabel, getCustomerSecondaryLabel, type CustomerLabelSource } from '../named-label.util';
 import { numberInputValue, requiredNumberInput } from '../optional-number-input.util';
 import {
+  CatalogCurrencyPricesComponent,
+  catalogPriceRows,
+  catalogPricesPayload,
+  type CatalogPriceRow,
+} from '../shared/catalog-currency-prices.component';
+import { CurrencySelectComponent } from '../shared/currency-select.component';
+import {
   DB_DL_DELETE,
   dbBulkSummary,
   dbCopyIdItem,
@@ -65,6 +79,11 @@ import { dbServerPaging } from '../shared/server-paging';
 import { projectState } from '../shared/table-states';
 import { VehicleBadgeRowComponent } from '../vehicles/vehicle-badge-row.component';
 
+import { AdminProjectsStatisticsLaneComponent } from './admin-projects-statistics-lane.component';
+
+/** Phone column switch (md and up show both columns side by side). */
+type AdminProjectsTab = 'statistics' | 'projects';
+
 @Component({
   selector: 'framework-admin-projects-page',
   standalone: true,
@@ -72,7 +91,10 @@ import { VehicleBadgeRowComponent } from '../vehicles/vehicle-badge-row.componen
     CommonModule,
     FormsModule,
     RouterModule,
+    AdminProjectsStatisticsLaneComponent,
     BillingAdminUserSelectComponent,
+    CatalogCurrencyPricesComponent,
+    CurrencySelectComponent,
     FpcAlertComponent,
     FpcBadgeComponent,
     FpcButtonComponent,
@@ -82,8 +104,15 @@ import { VehicleBadgeRowComponent } from '../vehicles/vehicle-badge-row.componen
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcFormFieldComponent,
+    FpcInputGroupComponent,
+    FpcBoardLaneComponent,
+    FpcLaneHeaderComponent,
     FpcEmptyStateComponent,
     FpcPageHeaderComponent,
+    FpcSectionColumnComponent,
+    FpcSectionRowComponent,
+    FpcTabComponent,
+    FpcTabGroupComponent,
     FpcTableCellDirective,
     VehicleBadgeRowComponent,
   ],
@@ -97,8 +126,13 @@ export class AdminProjectsPageComponent implements OnInit {
   readonly editModalOpen = signal(false);
   readonly deleteModalOpen = signal(false);
   @ViewChild('createUserSelect') private createUserSelect?: BillingAdminUserSelectComponent;
+  @ViewChild(AdminProjectsStatisticsLaneComponent) private statisticsLane?: AdminProjectsStatisticsLaneComponent;
+
+  /** Phone column switch (md and up show both columns side by side); statistics first, as on offers. */
+  readonly activeTab = signal<AdminProjectsTab>('statistics');
 
   readonly pageTitle = $localize`:@@featureAdminProjects-title:Projects`;
+  readonly customerCurrencyPlaceholder = $localize`:@@featureAdminProjects-currencyCustomerPlaceholder:Customer's billing currency`;
   readonly addProjectAriaLabel = $localize`:@@featureAdminProjects-add:Add`;
   readonly searchPlaceholder = $localize`:@@featureAdminProjects-searchPlaceholder:Search projects`;
 
@@ -167,7 +201,8 @@ export class AdminProjectsPageComponent implements OnInit {
     {
       id: 'open',
       label: $localize`:@@featureProjects-colOpenAmount:Open amount`,
-      value: (project) => formatProjectOpenBillableAmount(project.openBillableAmountNet, project.currency),
+      value: (project) =>
+        formatProjectOpenBillableAmount(project.openBillableAmountNet, project.amountCurrency ?? project.currency),
       align: 'end',
       priority: 3,
     },
@@ -212,6 +247,22 @@ export class AdminProjectsPageComponent implements OnInit {
 
   createForm: CreateAdminProjectDto = this.emptyCreateForm();
   editForm: UpdateAdminProjectDto & { id: string } = { id: '', name: '', hourlyRateNet: 0, pricingModel: 'hourly' };
+  /**
+   * Base currency of the rates. Create: empty = the customer's billing currency (set by the server). Edit: the stored
+   * currency (only sent when changed; fixed once the project was billed).
+   */
+  createCurrency = '';
+  editCurrency = 'EUR';
+  private editStoredCurrency = '';
+  /** Currency the project is billed in (frozen by the first bill); null before. Locks currency and hourly rates. */
+  editBillingCurrency: string | null = null;
+  /** Explicit rates in other currencies (rows as typed). */
+  createHourlyRatePrices: CatalogPriceRow[] = [];
+  createTravelPerKmPrices: CatalogPriceRow[] = [];
+  createTravelPerHourPrices: CatalogPriceRow[] = [];
+  editHourlyRatePrices: CatalogPriceRow[] = [];
+  editTravelPerKmPrices: CatalogPriceRow[] = [];
+  editTravelPerHourPrices: CatalogPriceRow[] = [];
   editTargetHoursInput: number | null = null;
   createTargetHoursInput: number | null = null;
   /** Travel prices (empty = not charged); locked by the server once travel was billed. */
@@ -232,6 +283,30 @@ export class AdminProjectsPageComponent implements OnInit {
   ngOnInit(): void {
     this.authFacade.loadUsers();
     this.registerModalCloseWatchers();
+  }
+
+  onTabChange(tabId: string | null): void {
+    if (tabId === 'statistics' || tabId === 'projects') {
+      this.activeTab.set(tabId);
+    }
+  }
+
+  tabLabel(tab: AdminProjectsTab): string {
+    return tab === 'statistics'
+      ? $localize`:@@featureAdminProjects-statisticsTitle:Statistics`
+      : $localize`:@@featureAdminProjects-projectsLane:Projects`;
+  }
+
+  /** A top project of the statistics: same target as the list rows (the project board). */
+  openProjectById(projectId: string): void {
+    void this.router.navigateByUrl(
+      this.router.serializeUrl(this.router.createUrlTree([projectId, 'board'], { relativeTo: this.projectsRoute })),
+    );
+  }
+
+  /** Has a travel price been entered (the currency rates of that price show only then)? */
+  hasTravelPrice(value: number | string | null | undefined): boolean {
+    return this.normalizeTravelPriceInput(value) !== null;
   }
 
   onRowAction(project: AdminProjectListItem, action: string): void {
@@ -268,7 +343,13 @@ export class AdminProjectsPageComponent implements OnInit {
   private finishBulk(result: DbBulkResult): void {
     this.bulkResult.set(result);
     this.selected.set([]);
+    this.reloadAll();
+  }
+
+  /** The list and the statistics (counts, unbilled value) after a change. */
+  private reloadAll(): void {
     this.paging.reload();
+    this.statisticsLane?.load();
   }
 
   openCreateModal(): void {
@@ -276,6 +357,7 @@ export class AdminProjectsPageComponent implements OnInit {
     this.createTargetHoursInput = null;
     this.createTravelPricePerKmInput = null;
     this.createTravelPricePerHourInput = null;
+    this.resetCreateCurrencyState();
     showBillingModal(this.createModalOpen);
     queueMicrotask(() => this.createUserSelect?.reset());
   }
@@ -291,9 +373,13 @@ export class AdminProjectsPageComponent implements OnInit {
           hourlyRateNet: full.hourlyRateNet,
           pricingModel: full.pricingModel ?? 'hourly',
           priceLimitNet: full.priceLimitNet ?? null,
-          // Only a known code is sent back (an older unknown code stays as stored: the API rejects unknown input).
-          ...(isKnownCurrency(normalizeCurrency(full.currency)) ? { currency: normalizeCurrency(full.currency) } : {}),
         };
+        this.editStoredCurrency = normalizeCurrency(full.currency);
+        this.editCurrency = this.editStoredCurrency;
+        this.editBillingCurrency = full.billingCurrency ? normalizeCurrency(full.billingCurrency) : null;
+        this.editHourlyRatePrices = catalogPriceRows(full.hourlyRatePrices);
+        this.editTravelPerKmPrices = catalogPriceRows(full.travelPricePerKmPrices);
+        this.editTravelPerHourPrices = catalogPriceRows(full.travelPricePerHourPrices);
         this.editTargetHoursInput = full.targetHours ?? null;
         this.editTravelPricePerKmInput = full.travelPricePerKmNet ?? null;
         this.editTravelPricePerHourInput = full.travelPricePerHourNet ?? null;
@@ -310,11 +396,23 @@ export class AdminProjectsPageComponent implements OnInit {
   submitCreate(): void {
     if (!this.createForm.userId || !this.createForm.name.trim() || !this.isPricingValid(this.createForm)) return;
 
+    const currency = normalizeCurrency(this.createCurrency, '');
+    // Rates in other currencies need a known base: without a chosen currency the server takes the customer's billing
+    // currency, so the editors are hidden and no explicit rates are sent.
+    const base = currency && isKnownCurrency(currency) ? currency : null;
     const payload: CreateAdminProjectDto = {
       ...this.createForm,
       hourlyRateNet: requiredNumberInput(this.createForm.hourlyRateNet),
       ...this.normalizePricing(this.createForm),
+      ...(base ? { hourlyRatePrices: catalogPricesPayload(this.createHourlyRatePrices, base) } : {}),
     };
+
+    if (currency && isKnownCurrency(currency)) {
+      payload.currency = currency;
+    } else {
+      delete payload.currency;
+    }
+
     const targetHours = this.normalizeTargetHoursInput(this.createTargetHoursInput);
 
     if (targetHours != null) {
@@ -326,10 +424,14 @@ export class AdminProjectsPageComponent implements OnInit {
 
     if (travelPricePerKmNet != null) {
       payload.travelPricePerKmNet = travelPricePerKmNet;
+
+      if (base) payload.travelPricePerKmPrices = catalogPricesPayload(this.createTravelPerKmPrices, base);
     }
 
     if (travelPricePerHourNet != null) {
       payload.travelPricePerHourNet = travelPricePerHourNet;
+
+      if (base) payload.travelPricePerHourPrices = catalogPricesPayload(this.createTravelPerHourPrices, base);
     }
 
     this.facade.createAdminProject(payload);
@@ -339,14 +441,33 @@ export class AdminProjectsPageComponent implements OnInit {
     if (!this.isPricingValid(this.editForm)) return;
 
     const { id, ...dto } = this.editForm;
+    const locked = this.editBillingCurrency !== null;
+    const currency = normalizeCurrency(this.editCurrency, '');
+    // Only a changed, known code is sent (an older unknown code stays as stored: the API rejects unknown input).
+    const currencyChanged =
+      !locked &&
+      !!this.editStoredCurrency &&
+      !!currency &&
+      currency !== this.editStoredCurrency &&
+      isKnownCurrency(currency);
+    const base = currencyChanged ? currency : this.editStoredCurrency || undefined;
+    const travelPricePerKmNet = this.normalizeTravelPriceInput(this.editTravelPricePerKmInput);
+    const travelPricePerHourNet = this.normalizeTravelPriceInput(this.editTravelPricePerHourInput);
 
     this.facade.updateAdminProject(id, {
       ...dto,
       ...(dto.hourlyRateNet != null ? { hourlyRateNet: requiredNumberInput(dto.hourlyRateNet) } : {}),
       ...this.normalizePricing(this.editForm),
       targetHours: this.normalizeTargetHoursInput(this.editTargetHoursInput),
-      travelPricePerKmNet: this.normalizeTravelPriceInput(this.editTravelPricePerKmInput),
-      travelPricePerHourNet: this.normalizeTravelPriceInput(this.editTravelPricePerHourInput),
+      travelPricePerKmNet,
+      travelPricePerHourNet,
+      ...(currencyChanged ? { currency } : {}),
+      // Hourly rates are fixed once billed: the stored ones are kept (undefined).
+      ...(locked ? {} : { hourlyRatePrices: catalogPricesPayload(this.editHourlyRatePrices, base) }),
+      travelPricePerKmPrices:
+        travelPricePerKmNet === null ? [] : catalogPricesPayload(this.editTravelPerKmPrices, base),
+      travelPricePerHourPrices:
+        travelPricePerHourNet === null ? [] : catalogPricesPayload(this.editTravelPerHourPrices, base),
     });
   }
 
@@ -357,7 +478,14 @@ export class AdminProjectsPageComponent implements OnInit {
   }
 
   private emptyCreateForm(): CreateAdminProjectDto {
-    return { userId: '', name: '', hourlyRateNet: 100, currency: 'EUR', pricingModel: 'hourly', priceLimitNet: null };
+    return { userId: '', name: '', hourlyRateNet: 100, pricingModel: 'hourly', priceLimitNet: null };
+  }
+
+  private resetCreateCurrencyState(): void {
+    this.createCurrency = '';
+    this.createHourlyRatePrices = [];
+    this.createTravelPerKmPrices = [];
+    this.createTravelPerHourPrices = [];
   }
 
   priceLimitLabel(model: ProjectPricingModel | undefined): string {
@@ -405,7 +533,7 @@ export class AdminProjectsPageComponent implements OnInit {
   }
 
   private registerModalCloseWatchers(): void {
-    const reload = (): void => this.paging.reload();
+    const reload = (): void => this.reloadAll();
 
     watchBillingMutationModalClose({
       loading$: this.creating$,
@@ -417,6 +545,7 @@ export class AdminProjectsPageComponent implements OnInit {
         this.createTargetHoursInput = null;
         this.createTravelPricePerKmInput = null;
         this.createTravelPricePerHourInput = null;
+        this.resetCreateCurrencyState();
         reload();
       },
     });

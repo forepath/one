@@ -2,14 +2,17 @@ import { UsersRepository } from '@forepath/identity/backend';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
+import { CatalogPriceTargetType } from '../../constants/catalog-price.constants';
+import type { CatalogPriceInputDto } from '../../dto/catalog-price.dto';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
 import { mapProjectToSearchDocument } from '../../search/billing-search-document.mapper';
 import { BillingSearchIndexService } from '../../search/billing-search-index.service';
+import { CatalogPricesService } from '../../services/catalog-prices.service';
+import { CustomerCurrencyService } from '../../services/customer-currency.service';
 import { resolveCustomerNamesByUserId } from '../../utils/customer-display-name.util';
 import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import type {
-  AdminProjectListItemDto,
   BillProjectTimeDto,
   BillProjectTimeResponseDto,
   CreateAdminProjectDto,
@@ -25,6 +28,7 @@ import { ProjectPricingModel } from '../entities/project.enums';
 import { ProjectsRepository } from '../repositories/projects.repository';
 import { PROJECT_PRICE_EPSILON, resolveProjectPricing } from '../utils/project-pricing.utils';
 
+import { ProjectBillingTermsService, emptyRatePrices, type ProjectRatePrices } from './project-billing-terms.service';
 import { ProjectBillingService } from './project-billing.service';
 import { ProjectEffortReportService } from './project-effort-report.service';
 import { ProjectsService } from './projects.service';
@@ -40,6 +44,9 @@ export class ProjectsAdminService {
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
     private readonly billingSearchIndexService: BillingSearchIndexService,
     @Optional() private readonly customerProfilesRepository?: CustomerProfilesRepository,
+    @Optional() private readonly catalogPrices?: CatalogPricesService,
+    @Optional() private readonly billingTerms?: ProjectBillingTermsService,
+    @Optional() private readonly customerCurrency?: CustomerCurrencyService,
   ) {}
 
   async list(
@@ -62,11 +69,17 @@ export class ProjectsAdminService {
       }),
     );
 
+    const terms = await this.projectsService.resolveTerms(items);
+    const prices = this.billingTerms ? await this.billingTerms.ratePricesMany(items.map((p) => p.id)) : new Map();
+
     return {
       items: await Promise.all(
-        items.map((project) =>
-          this.mapListItem(project, userEmailById.get(project.userId), customerNameById.get(project.userId)),
-        ),
+        items.map(async (project, index) => ({
+          ...(await this.projectsService.mapListItem(project, terms[index])),
+          ...toPriceFields(prices.get(project.id)),
+          userEmail: userEmailById.get(project.userId),
+          customerName: customerNameById.get(project.userId),
+        })),
       ),
       total,
       limit,
@@ -80,7 +93,7 @@ export class ProjectsAdminService {
     const summary = await this.projectsService.buildSummary(project);
 
     return {
-      ...this.mapResponse(project),
+      ...(await this.mapResponse(project)),
       userEmail: user?.email,
       summary,
     };
@@ -100,6 +113,14 @@ export class ProjectsAdminService {
     }
 
     const pricing = resolveProjectPricing(dto.pricingModel, dto.priceLimitNet);
+    // Without a currency the project takes the customer's billing currency (the currency it will be billed in).
+    const currency = normalizeCurrency(
+      dto.currency ?? (this.customerCurrency ? await this.customerCurrency.resolve(dto.userId) : undefined),
+    );
+    const ratePrices = this.validateRatePrices(dto, currency, {
+      travelPricePerKmNet: dto.travelPricePerKmNet ?? null,
+      travelPricePerHourNet: dto.travelPricePerHourNet ?? null,
+    });
     const project = await this.projectsRepository.create({
       userId: dto.userId,
       name: dto.name.trim(),
@@ -109,10 +130,12 @@ export class ProjectsAdminService {
       pricingModel: pricing.pricingModel,
       priceLimitNet: pricing.priceLimitNet,
       targetHours: dto.targetHours ?? null,
-      currency: normalizeCurrency(dto.currency),
+      currency,
       travelPricePerKmNet: dto.travelPricePerKmNet ?? null,
       travelPricePerHourNet: dto.travelPricePerHourNet ?? null,
     });
+
+    await this.saveRatePrices(project.id, currency, ratePrices);
 
     this.billingNotificationPublisher.publishProject('project.created', project);
     this.billingSearchIndexService.scheduleUpsert(
@@ -120,7 +143,7 @@ export class ProjectsAdminService {
       mapProjectToSearchDocument(project, getRequiredTenantId()),
     );
 
-    return this.mapResponse(project);
+    return await this.mapResponse(project);
   }
 
   async update(id: string, dto: UpdateAdminProjectDto): Promise<ProjectResponseDto> {
@@ -156,6 +179,19 @@ export class ProjectsAdminService {
 
     await this.assertTravelPricesChangeable(project, dto);
 
+    const nextCurrency = normalizeCurrency(dto.currency ?? project.currency);
+    const nextTravel = {
+      travelPricePerKmNet:
+        dto.travelPricePerKmNet !== undefined ? dto.travelPricePerKmNet : toNumberOrNull(project.travelPricePerKmNet),
+      travelPricePerHourNet:
+        dto.travelPricePerHourNet !== undefined
+          ? dto.travelPricePerHourNet
+          : toNumberOrNull(project.travelPricePerHourNet),
+    };
+    const ratePrices = this.validateRatePrices(dto, nextCurrency, nextTravel);
+
+    await this.assertRatePricesChangeable(project, ratePrices, billedCount);
+
     const pricingChanged = dto.pricingModel !== undefined || dto.priceLimitNet !== undefined;
     const pricing = pricingChanged
       ? resolveProjectPricing(
@@ -170,6 +206,9 @@ export class ProjectsAdminService {
 
     if (pricing && billedCount > 0) {
       this.assertPricingChangeAllowedAfterBill(project, pricing);
+    } else if (pricing && project.billingCurrency) {
+      // Billed amounts exist only in the billing currency: the limit is compared at the frozen rate.
+      this.assertPricingChangeAllowedAfterBill(project, pricing, true);
     }
 
     const updated = await this.projectsRepository.update(id, {
@@ -186,13 +225,15 @@ export class ProjectsAdminService {
       travelPricePerHourNet: dto.travelPricePerHourNet,
     });
 
+    await this.saveRatePrices(id, nextCurrency, ratePrices, normalizeCurrency(project.currency) !== nextCurrency);
+
     this.billingNotificationPublisher.publishProject('project.updated', updated);
     this.billingSearchIndexService.scheduleUpsert(
       'projects',
       mapProjectToSearchDocument(updated, getRequiredTenantId()),
     );
 
-    return this.mapResponse(updated);
+    return await this.mapResponse(updated);
   }
 
   async delete(id: string): Promise<void> {
@@ -210,6 +251,11 @@ export class ProjectsAdminService {
     }
 
     await this.projectsRepository.delete(id);
+
+    for (const type of RATE_TYPES) {
+      await this.catalogPrices?.deleteForTarget(type, id);
+    }
+
     this.billingNotificationPublisher.publishProject('project.deleted', project);
     this.billingSearchIndexService.scheduleDelete('projects', id);
   }
@@ -262,12 +308,15 @@ export class ProjectsAdminService {
   private assertPricingChangeAllowedAfterBill(
     project: ProjectEntity,
     pricing: { pricingModel: ProjectPricingModel; priceLimitNet: number | null },
+    limitOnly = false,
   ): void {
-    if (pricing.pricingModel !== (project.pricingModel ?? ProjectPricingModel.HOURLY)) {
+    if (!limitOnly && pricing.pricingModel !== (project.pricingModel ?? ProjectPricingModel.HOURLY)) {
       throw new BadRequestException('Pricing model is locked after first bill');
     }
 
-    const billedAmountNet = Number(project.billedAmountNet ?? 0);
+    // The billed amount is in the billing currency; the limit in the project currency (frozen rate between them).
+    const fxRate = project.billingCurrency ? Number(project.billingFxRate) || 1 : 1;
+    const billedAmountNet = Number(project.billedAmountNet ?? 0) / fxRate;
 
     if (pricing.priceLimitNet != null && pricing.priceLimitNet - billedAmountNet < -PROJECT_PRICE_EPSILON) {
       throw new BadRequestException(
@@ -276,21 +325,137 @@ export class ProjectsAdminService {
     }
   }
 
-  private async mapListItem(
+  /** Admin response: the project plus its explicit rates in other currencies. */
+  private async mapResponse(project: ProjectEntity): Promise<ProjectResponseDto> {
+    const prices = this.billingTerms ? await this.billingTerms.ratePrices(project.id) : undefined;
+
+    return { ...this.projectsService.mapResponse(project), ...toPriceFields(prices) };
+  }
+
+  /**
+   * Validates the explicit rates of a create / update (own currency excluded, each currency once, decimals); travel
+   * rates are dropped when their base price is not set. `undefined` per type = keep the stored rates.
+   */
+  private validateRatePrices(
+    dto: Pick<CreateAdminProjectDto, 'hourlyRatePrices' | 'travelPricePerKmPrices' | 'travelPricePerHourPrices'>,
+    currency: string,
+    travel: { travelPricePerKmNet: number | null; travelPricePerHourNet: number | null },
+  ): Partial<Record<(typeof RATE_TYPES)[number], CatalogPriceInputDto[]>> {
+    const out: Partial<Record<(typeof RATE_TYPES)[number], CatalogPriceInputDto[]>> = {};
+    const input: Array<[(typeof RATE_TYPES)[number], CatalogPriceInputDto[] | undefined, boolean]> = [
+      [CatalogPriceTargetType.PROJECT_HOURLY_RATE, dto.hourlyRatePrices, true],
+      [CatalogPriceTargetType.PROJECT_TRAVEL_KM, dto.travelPricePerKmPrices, travel.travelPricePerKmNet != null],
+      [CatalogPriceTargetType.PROJECT_TRAVEL_HOUR, dto.travelPricePerHourPrices, travel.travelPricePerHourNet != null],
+    ];
+
+    for (const [type, prices, hasBase] of input) {
+      if (prices === undefined && hasBase) {
+        continue;
+      }
+
+      const list = hasBase ? (prices ?? []) : [];
+      const seen = new Set<string>();
+
+      for (const price of list) {
+        const validated = this.catalogPrices?.validatePrice(type, price.currency, price.amount, currency) ?? price;
+
+        if (seen.has(validated.currency)) {
+          throw new BadRequestException(`Currency ${validated.currency} is listed more than once`);
+        }
+
+        seen.add(validated.currency);
+      }
+
+      out[type] = list;
+    }
+
+    return out;
+  }
+
+  /**
+   * Explicit rates lock with their base rate: hourly rates after the first bill of time, travel rates once travel was
+   * billed. Sending the unchanged rates is accepted.
+   */
+  private async assertRatePricesChangeable(
     project: ProjectEntity,
-    userEmail?: string,
-    customerName?: string,
-  ): Promise<AdminProjectListItemDto> {
-    const item = await this.projectsService.mapListItem(project);
+    next: Partial<Record<(typeof RATE_TYPES)[number], CatalogPriceInputDto[]>>,
+    billedCount: number,
+  ): Promise<void> {
+    if (!this.billingTerms || Object.keys(next).length === 0) {
+      return;
+    }
 
-    return {
-      ...item,
-      userEmail,
-      customerName,
-    };
+    const current = await this.billingTerms.ratePrices(project.id);
+    const changed = (type: (typeof RATE_TYPES)[number]) =>
+      next[type] !== undefined && !samePrices(current[type], next[type] ?? []);
+
+    if (changed(CatalogPriceTargetType.PROJECT_HOURLY_RATE) && billedCount > 0) {
+      throw new BadRequestException('Hourly rate is locked after first bill');
+    }
+
+    if (
+      (changed(CatalogPriceTargetType.PROJECT_TRAVEL_KM) || changed(CatalogPriceTargetType.PROJECT_TRAVEL_HOUR)) &&
+      typeof this.projectsRepository.countBilledTrips === 'function' &&
+      (await this.projectsRepository.countBilledTrips(project.id)) > 0
+    ) {
+      throw new BadRequestException('Travel prices are locked after travel was billed');
+    }
   }
 
-  private mapResponse(project: ProjectEntity): ProjectResponseDto {
-    return this.projectsService.mapResponse(project);
+  /** Stores the explicit rates; a new base currency drops a stored rate in that currency. */
+  private async saveRatePrices(
+    projectId: string,
+    currency: string,
+    prices: Partial<Record<(typeof RATE_TYPES)[number], CatalogPriceInputDto[]>>,
+    currencyChanged = false,
+  ): Promise<void> {
+    if (!this.catalogPrices) {
+      return;
+    }
+
+    for (const type of RATE_TYPES) {
+      const list = prices[type];
+
+      if (list !== undefined) {
+        await this.catalogPrices.replaceAll(type, projectId, list, undefined, currency);
+      } else if (currencyChanged) {
+        await this.catalogPrices.delete(type, projectId, currency).catch(() => undefined);
+      }
+    }
   }
+}
+
+const RATE_TYPES = [
+  CatalogPriceTargetType.PROJECT_HOURLY_RATE,
+  CatalogPriceTargetType.PROJECT_TRAVEL_KM,
+  CatalogPriceTargetType.PROJECT_TRAVEL_HOUR,
+] as const;
+
+function toPriceFields(
+  prices: ProjectRatePrices | undefined,
+): Pick<ProjectResponseDto, 'hourlyRatePrices' | 'travelPricePerKmPrices' | 'travelPricePerHourPrices'> {
+  const p = prices ?? emptyRatePrices();
+
+  return {
+    hourlyRatePrices: p[CatalogPriceTargetType.PROJECT_HOURLY_RATE],
+    travelPricePerKmPrices: p[CatalogPriceTargetType.PROJECT_TRAVEL_KM],
+    travelPricePerHourPrices: p[CatalogPriceTargetType.PROJECT_TRAVEL_HOUR],
+  };
+}
+
+function samePrices(
+  a: ReadonlyArray<{ currency: string; amount: number }>,
+  b: ReadonlyArray<{ currency: string; amount: number }>,
+): boolean {
+  const key = (list: ReadonlyArray<{ currency: string; amount: number }>) =>
+    list
+      .map((p) => `${normalizeCurrency(p.currency, '')}:${Number(p.amount)}`)
+      .sort()
+      .join('|');
+
+  return key(a) === key(b);
+}
+
+function toNumberOrNull(value: number | string | null | undefined): number | null {
+  return value == null ? null : Number(value);
 }

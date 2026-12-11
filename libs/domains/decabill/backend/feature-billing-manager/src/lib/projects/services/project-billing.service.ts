@@ -35,6 +35,7 @@ import {
   type ProjectTimeCharge,
 } from '../utils/project-pricing.utils';
 
+import { ProjectBillingTermsService, projectInBillingTerms } from './project-billing-terms.service';
 import { ProjectBoardSummaryService } from './project-board-summary.service';
 import { ProjectEffortReportService } from './project-effort-report.service';
 
@@ -61,6 +62,7 @@ export class ProjectBillingService {
     @Optional() private readonly preferredLetter?: PreferredLetterService,
     @Optional() private readonly eurLimits?: EurLimitService,
     @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly billingTerms?: ProjectBillingTermsService,
   ) {}
 
   async getUnbilledTimeBounds(projectId: string): Promise<ProjectUnbilledTimeBoundsDto> {
@@ -72,12 +74,27 @@ export class ProjectBillingService {
         : { from: null, to: null, count: 0 };
     const min = (a?: Date | null, b?: Date | null) => (!a ? (b ?? null) : !b ? a : a < b ? a : b);
     const max = (a?: Date | null, b?: Date | null) => (!a ? (b ?? null) : !b ? a : a > b ? a : b);
+    // The modal shows what the next bill charges: currency and rates in the billing currency (when resolvable).
+    const [resolved] = this.billingTerms ? await this.billingTerms.resolveMany([project]) : [];
 
     return {
       from: min(bounds.from, travel.from),
       to: max(bounds.to, travel.to),
       entryCount: bounds.entryCount,
       tripCount: travel.count,
+      ...(resolved
+        ? {
+            billingCurrency: resolved.currency,
+            billingRates: resolved.terms
+              ? {
+                  hourlyRateNet: resolved.terms.hourlyRateNet,
+                  travelPricePerKmNet: resolved.terms.travelPricePerKmNet,
+                  travelPricePerHourNet: resolved.terms.travelPricePerHourNet,
+                  priceLimitNet: resolved.terms.priceLimitNet,
+                }
+              : null,
+          }
+        : {}),
     };
   }
 
@@ -116,7 +133,11 @@ export class ProjectBillingService {
     to: Date,
   ): Promise<BillProjectTimeResponseDto> {
     // Re-read inside the lock: the billed amount drives the cap / fixed-price remainder.
-    const lockedProject = await this.projectsRepository.findByIdOrThrow(projectId);
+    const storedProject = await this.projectsRepository.findByIdOrThrow(projectId);
+    // Billed in the customer's currency, frozen by the first bill (explicit rate, else the base rate at the rate of
+    // the day); throws 400 when no exchange rate exists yet.
+    const terms = this.billingTerms ? await this.billingTerms.resolve(storedProject) : null;
+    const lockedProject = terms ? projectInBillingTerms(storedProject, terms) : storedProject;
     const includeTime = dto.includeTime !== false;
     // Travel is billed only when the project charges it (price per km and / or per hour driven).
     const includeTravel =
@@ -160,16 +181,16 @@ export class ProjectBillingService {
       forceChargeNonEuIssuerEuB2b: taxContext.forceChargeNonEuIssuerEuB2b,
     });
 
-    if (totals.subtotalNet < minBillableAmount(project.currency)) {
+    if (totals.subtotalNet < minBillableAmount(lockedProject.currency)) {
       throw new BadRequestException('Billable amount below minimum');
     }
 
     // The minimum payable amount is in EUR: the project currency is compared at today's rate.
     const limits = this.eurLimits ?? UNCONVERTED_LIMITS;
 
-    if (totals.totalGross > 0 && !(await limits.meetsMinCheckoutPayment(totals.totalGross, project.currency))) {
-      const minimum = await limits.minCheckoutPaymentIn(project.currency);
-      const currency = (project.currency ?? 'EUR').toUpperCase();
+    if (totals.totalGross > 0 && !(await limits.meetsMinCheckoutPayment(totals.totalGross, lockedProject.currency))) {
+      const minimum = await limits.minCheckoutPaymentIn(lockedProject.currency);
+      const currency = (lockedProject.currency ?? 'EUR').toUpperCase();
 
       throw new BadRequestException(
         `Billable amount is below the minimum payment amount of ${formatCurrencyAmount(minimum, currency)}${currency === 'EUR' ? '' : ` ${currency}`}`,
@@ -180,7 +201,7 @@ export class ProjectBillingService {
       userId: project.userId,
       projectId: project.id,
       subscriptionId: dto.subscriptionId,
-      currency: project.currency,
+      currency: lockedProject.currency,
       lineInputs,
       note: dto.note,
     });
@@ -216,6 +237,11 @@ export class ProjectBillingService {
       throw new ConflictException(
         'Time entries or trips were billed concurrently; the duplicate invoice was voided automatically',
       );
+    }
+
+    // The first bill freezes the billing currency and its rate (later bills and the price limit use the same basis).
+    if (terms && !terms.frozen) {
+      await this.projectsRepository.freezeBillingCurrency(projectId, terms.currency, terms.fxRate, terms.fxRateDate);
     }
 
     const timeAmountNet = timeLine ? Number(totals.lines[0]?.lineNet ?? 0) : 0;
@@ -302,6 +328,7 @@ export class ProjectBillingService {
       travelKm: travel.km,
       travelMinutes: travel.minutes,
       travelAmountNet: Math.round(travelAmountNet * 100) / 100,
+      currency: lockedProject.currency,
     };
 
     try {
@@ -311,7 +338,9 @@ export class ProjectBillingService {
           projectId,
           ...result,
           timeAmountNet,
-          currency: project.currency,
+          hourlyRateNet: Number(lockedProject.hourlyRateNet),
+          travelPricePerKmNet: lockedProject.travelPricePerKmNet ?? null,
+          travelPricePerHourNet: lockedProject.travelPricePerHourNet ?? null,
           from: from.toISOString(),
           to: to.toISOString(),
         },

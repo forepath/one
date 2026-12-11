@@ -94,7 +94,8 @@ export class ProjectsPageComponent {
     {
       id: 'open',
       label: $localize`:@@featureProjects-colOpenAmount:Open amount`,
-      value: (project) => formatProjectOpenBillableAmount(project.openBillableAmountNet, project.currency),
+      value: (project) =>
+        formatProjectOpenBillableAmount(project.openBillableAmountNet, project.amountCurrency ?? project.currency),
       align: 'end',
       priority: 2,
     },

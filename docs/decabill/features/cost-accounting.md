@@ -101,7 +101,10 @@ Each booking shows its source document (`sourceType`, `sourceId`, `sourceLineId`
 - monthly **series** of income, expense and result;
 - breakdowns **by cost center**, **by source** and **by origin** (amount and number of bookings);
 - **by tenant** in the "all tenants" view;
-- **plan vs. actual** per budgeted cost center.
+- **plan vs. actual** per budgeted cost center;
+- **calculated internal labour** (`labour`, admins only, else `null`; PATs also need `employee_profile:admin`): project work and driving time at the employees' internal hourly cost rates ([Employee profiles](./employee-profiles.md#internal-hourly-cost-rate)), per month and per cost center (the project's assigned cost center, else the tenant default), plus `resultAfterLabour` (result less labour).
+
+Internal labour is **calculated, never booked**: it creates no ledger rows, no journal entries and no DATEV data, and it is not part of income, expense or result.
 
 `GET summary` returns the header numbers of the cost center pages: number of (active) cost centers, whether a tenant default exists, active allocation keys, income / expense / result of the range and the unassigned bookings.
 
@@ -207,7 +210,7 @@ Base path `/api/admin/billing/cost-centers`, admin or manager role and PAT scope
 | Budgets     | `PUT {id}/budgets/{year}`, `DELETE {id}/budgets/{year}`                                                                                                                                                                                                                                                                                  |
 | Assignments | `GET assignment-targets/coverage` (records and assigned per type, one tenant), `GET assignment-targets` (`targetType`, `search`, `costCenterId`, `limit`, `offset`; items with `active`, page with `total` and `assigned`), `POST assignments` (`{ targetType, targetId, costCenterId }`, `costCenterId: null` removes it)               |
 | Journal     | `GET bookings`, `GET bookings/export` (`from`, `to`, `costCenterId`, `direction`, `sourceType`, `origin`, `search`, `limit` up to 500, `offset`), `POST bookings/export/spool` (same filters as JSON body, `202` spool job, scopes `cost_centers:admin` + `spooler:admin`), `POST reallocations`, `POST reallocations/{groupId}/reverse` |
-| Statistics  | `GET statistics` (`from`, `to`, `costCenterId`)                                                                                                                                                                                                                                                                                          |
+| Statistics  | `GET statistics` (`from`, `to`, `costCenterId`); `labour` for admins only                                                                                                                                                                                                                                                                |
 | Allocations | `GET allocation-keys`, `POST allocation-keys`, `POST allocation-keys/{id}` (update), `DELETE allocation-keys/{id}`, `POST allocation-keys/{id}/preview`, `POST allocation-keys/{id}/run`, `GET allocation-runs` (`keyId`), `POST allocation-runs/{id}/reverse`                                                                           |
 | Maintenance | `POST sync`, `POST rebuild` (`{ from, to }`)                                                                                                                                                                                                                                                                                             |
 

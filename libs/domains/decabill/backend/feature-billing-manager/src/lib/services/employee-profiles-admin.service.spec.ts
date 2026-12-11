@@ -232,4 +232,102 @@ describe('EmployeeProfilesAdminService', () => {
       expect((await service.deleteCustomData('p1', 'b')).customData).toEqual({ a: '1' });
     });
   });
+
+  describe('internal hourly cost rate', () => {
+    const catalogPrices = {
+      validatePrice: jest.fn((_type: string, currency: string, amount: number) => ({ currency, amount })),
+      replaceAll: jest.fn(),
+      delete: jest.fn().mockResolvedValue(undefined),
+      listForTargets: jest.fn().mockResolvedValue(new Map()),
+      deleteForTarget: jest.fn(),
+    };
+    const costValuation = { valuePending: jest.fn().mockResolvedValue(null), revalue: jest.fn() };
+    const withRates = new EmployeeProfilesAdminService(
+      repository as never,
+      sequences as never,
+      new EmployeeProfilesService(repository as never),
+      usersRepository as never,
+      publisher as never,
+      search as never,
+      catalogPrices as never,
+      costValuation as never,
+    );
+
+    beforeEach(() => {
+      catalogPrices.listForTargets.mockResolvedValue(new Map());
+      catalogPrices.delete.mockResolvedValue(undefined);
+      costValuation.valuePending.mockResolvedValue(null);
+      usersRepository.findByIdForTenant.mockResolvedValue({ id: 'u-admin', role: UserRole.ADMIN, email: 'a@x' });
+    });
+
+    it('stores the rate with its currency and other-currency rates, and names only the field in the webhook', async () => {
+      repository.findByIdOrThrow.mockResolvedValue(profile());
+      repository.update.mockImplementation(async (_id: string, patch: object) => profile(patch as never));
+
+      const detail = await withRates.update('p1', {
+        hourlyCostRateNet: 55,
+        hourlyCostRateCurrency: 'eur',
+        hourlyCostRatePrices: [{ currency: 'CHF', amount: 52 }],
+      });
+
+      expect(repository.update).toHaveBeenCalledWith(
+        'p1',
+        expect.objectContaining({ hourlyCostRateNet: 55, hourlyCostRateCurrency: 'EUR' }),
+      );
+      expect(catalogPrices.replaceAll).toHaveBeenCalledWith(
+        'employee_hourly_rate',
+        'p1',
+        [{ currency: 'CHF', amount: 52 }],
+        undefined,
+        'EUR',
+      );
+      expect(publisher.publishEmployeeProfile).toHaveBeenCalledWith('employee_profile.updated', expect.anything(), [
+        'hourlyCostRate',
+      ]);
+      expect(costValuation.valuePending).toHaveBeenCalledWith({ tenantId: 't1' });
+      expect(detail.hourlyCostRateNet).toBe(55);
+    });
+
+    it('removes the rate and its other-currency rates with null', async () => {
+      repository.findByIdOrThrow.mockResolvedValue(profile({ hourlyCostRateNet: '55', hourlyCostRateCurrency: 'EUR' }));
+      repository.update.mockImplementation(async (_id: string, patch: object) => profile(patch as never));
+
+      await withRates.update('p1', { hourlyCostRateNet: null });
+
+      expect(repository.update).toHaveBeenCalledWith(
+        'p1',
+        expect.objectContaining({ hourlyCostRateNet: null, hourlyCostRateCurrency: null }),
+      );
+      expect(catalogPrices.replaceAll).toHaveBeenCalledWith('employee_hourly_rate', 'p1', [], undefined, 'EUR');
+    });
+
+    it('does not touch rates or revalue on a plain field update', async () => {
+      repository.findByIdOrThrow.mockResolvedValue(profile());
+      repository.update.mockImplementation(async (_id: string, patch: object) => profile(patch as never));
+
+      await withRates.update('p1', { city: 'Hamburg' });
+
+      expect(catalogPrices.replaceAll).not.toHaveBeenCalled();
+      expect(costValuation.valuePending).not.toHaveBeenCalled();
+    });
+
+    it('revalues a period of the employee and rejects a reversed range', async () => {
+      repository.findByIdOrThrow.mockResolvedValue(profile());
+      costValuation.revalue.mockResolvedValue({ cleared: 4, result: { timeEntries: 3, trips: 1, reset: 0 } });
+
+      await expect(withRates.revalue('p1', { from: '2026-12-01', to: '2026-11-01' })).rejects.toThrow(
+        BadRequestException,
+      );
+      await expect(withRates.revalue('p1', { from: '2026-11-01' })).resolves.toEqual({ cleared: 4, valued: 4 });
+      expect(costValuation.revalue).toHaveBeenCalledWith('t1', 'u-admin', { from: '2026-11-01' });
+    });
+
+    it('deletes the other-currency rates with the profile', async () => {
+      repository.findByIdOrThrow.mockResolvedValue(profile());
+
+      await withRates.delete('p1');
+
+      expect(catalogPrices.deleteForTarget).toHaveBeenCalledWith('employee_hourly_rate', 'p1');
+    });
+  });
 });

@@ -1,5 +1,5 @@
 import { getTenantIdOrDefault, runWithTenantId } from '@forepath/shared/backend';
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, Optional } from '@nestjs/common';
 
 import { AccountingFxService, type FxUnconverted } from '../accounting/services/accounting-fx.service';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
@@ -17,6 +17,7 @@ import { OffersRepository } from '../offers/repositories/offers.repository';
 import { ProjectStatus, ProjectTicketStatus } from '../projects/entities/project.enums';
 import { ProjectTicketsRepository } from '../projects/repositories/project-tickets.repository';
 import { ProjectsRepository } from '../projects/repositories/projects.repository';
+import { ProjectStatisticsService } from '../projects/services/project-statistics.service';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
@@ -81,13 +82,20 @@ const METRIC_KEYS: (keyof AdminOverviewMetricsDto)[] = [
   'shipmentsOpenCount',
   'shipmentsInTransitCount',
   'shipmentsDeliveredInPeriodCount',
+  'projectBoundMinutesInPeriod',
+  'projectRevenueInPeriod',
+  'unbilledProjectEffortTotal',
 ];
+/** Internal cost metrics (admins only); summed like the others, removed for everyone else. */
+const COST_METRIC_KEYS = ['projectLabourCostInPeriod', 'projectMarginInPeriod'] as const;
 
 export interface AdminOverviewQuery {
   viewTenantId?: string;
   from?: string;
   to?: string;
   groupBy?: string;
+  /** The caller may see internal employee costs (admins; see `canSeeInternalCosts`). */
+  includeCosts?: boolean;
 }
 
 interface OverviewRange {
@@ -112,6 +120,13 @@ interface OverviewMoneyFigures {
   revenueSeries: { period: string; totalGross: number }[];
   expenseSeries: { period: string; totalGross: number }[];
   unconverted: FxUnconverted[];
+  projects: {
+    boundMinutes: number;
+    revenueNet: number;
+    labourCostNet: number;
+    unbilledValueNet: number;
+    labourSeries: Array<{ period: string; costNet: number }>;
+  };
 }
 
 /** Figures of one tenant: the response row plus, when it differs, the same figures in the viewer's currency. */
@@ -144,6 +159,7 @@ export class AdminOverviewService {
     private readonly fx: AccountingFxService,
     private readonly articleOrdersRepository: ArticleOrdersRepository,
     private readonly shipmentsRepository: ShipmentsRepository,
+    @Optional() private readonly projectStatistics?: ProjectStatisticsService,
   ) {}
 
   /**
@@ -169,18 +185,20 @@ export class AdminOverviewService {
         ? { ...entry.tenant, revenueInViewerCurrency: entry.forCombine.metrics.revenueInPeriod }
         : entry.tenant,
     );
+    const combined = this.combine(
+      figures.map((entry) => entry.forCombine),
+      range,
+      viewerCurrency ?? tenants[0]?.currency ?? this.fx.functionalCurrency(),
+    );
 
+    // Internal costs are HR data: only admins see them (managers get null).
     return {
       scope,
       from: range.fromKey,
       to: range.toKey,
       groupBy: range.groupBy,
-      tenants,
-      combined: this.combine(
-        figures.map((entry) => entry.forCombine),
-        range,
-        viewerCurrency ?? tenants[0]?.currency ?? this.fx.functionalCurrency(),
-      ),
+      tenants: tenants.map((tenant) => withCostAccess(tenant, query.includeCosts === true)),
+      combined: withCostAccess(combined, query.includeCosts === true),
     };
   }
 
@@ -331,6 +349,11 @@ export class AdminOverviewService {
       shipmentsOpenCount: shipmentCounts.get(ShipmentStatus.OPEN) ?? 0,
       shipmentsInTransitCount: shipmentCounts.get(ShipmentStatus.SHIPPED) ?? 0,
       shipmentsDeliveredInPeriodCount,
+      projectBoundMinutesInPeriod: 0,
+      projectRevenueInPeriod: 0,
+      unbilledProjectEffortTotal: 0,
+      projectLabourCostInPeriod: 0,
+      projectMarginInPeriod: 0,
     };
     const own = await this.moneyFigures(range, currency, billingSummary, payables);
     const tenant = this.tenantRow(tenantId, counts, own, range);
@@ -353,16 +376,27 @@ export class AdminOverviewService {
     summary?: Awaited<ReturnType<BillingAdminService['getGlobalSummary']>>,
     payables?: Awaited<ReturnType<SupplierInvoicesRepository['summaryStats']>>,
   ): Promise<OverviewMoneyFigures> {
-    const [billingSummary, payableStats, revenueSeries, revenueUnconverted, expenseSeries, expenseUnconverted, offers] =
-      await Promise.all([
-        summary ?? this.billingAdminService.getGlobalSummary(currency),
-        payables ?? this.supplierInvoicesRepository.summaryStats(currency),
-        this.invoicesRepository.sumPaidGrossByPeriod(range.from, range.to, range.groupBy, currency),
-        this.invoicesRepository.findUnconvertedBilledInPeriod(range.from, range.to, currency),
-        this.supplierInvoicesRepository.sumExpenseGrossByPeriod(range.from, range.to, range.groupBy, currency),
-        this.supplierInvoicesRepository.findUnconvertedExpenseInPeriod(range.from, range.to, currency),
-        this.offersRepository.sumGrossByStatus(OfferStatus.ARCHIVED, currency),
-      ]);
+    const [
+      billingSummary,
+      payableStats,
+      revenueSeries,
+      revenueUnconverted,
+      expenseSeries,
+      expenseUnconverted,
+      offers,
+      projects,
+    ] = await Promise.all([
+      summary ?? this.billingAdminService.getGlobalSummary(currency),
+      payables ?? this.supplierInvoicesRepository.summaryStats(currency),
+      this.invoicesRepository.sumPaidGrossByPeriod(range.from, range.to, range.groupBy, currency),
+      this.invoicesRepository.findUnconvertedBilledInPeriod(range.from, range.to, currency),
+      this.supplierInvoicesRepository.sumExpenseGrossByPeriod(range.from, range.to, range.groupBy, currency),
+      this.supplierInvoicesRepository.findUnconvertedExpenseInPeriod(range.from, range.to, currency),
+      this.offersRepository.sumGrossByStatus(OfferStatus.ARCHIVED, currency),
+      this.projectStatistics
+        ? this.projectStatistics.overviewFigures(getTenantIdOrDefault(), range.from, range.to, range.groupBy, currency)
+        : Promise.resolve(null),
+    ]);
 
     return {
       currency,
@@ -372,11 +406,19 @@ export class AdminOverviewService {
       pendingOfferTotal: offers.total,
       revenueSeries,
       expenseSeries,
+      projects: projects ?? {
+        boundMinutes: 0,
+        revenueNet: 0,
+        labourCostNet: 0,
+        unbilledValueNet: 0,
+        labourSeries: [],
+      },
       // Open receivables and revenue (likewise payables and expenses) can contain the same documents.
       unconverted: mergeUnconverted(
         maxUnconverted(billingSummary.unconverted, revenueUnconverted),
         maxUnconverted(payableStats.openUnconverted, expenseUnconverted),
         offers.unconverted,
+        projects?.unconverted ?? [],
       ),
     };
   }
@@ -402,8 +444,13 @@ export class AdminOverviewService {
         openPayableTotal: roundMoney(money.openPayableTotal),
         expenseInPeriod: roundMoney(expenseInPeriod),
         pendingOfferTotal: roundMoney(money.pendingOfferTotal),
+        projectBoundMinutesInPeriod: money.projects.boundMinutes,
+        projectRevenueInPeriod: roundMoney(money.projects.revenueNet),
+        unbilledProjectEffortTotal: roundMoney(money.projects.unbilledValueNet),
+        projectLabourCostInPeriod: roundMoney(money.projects.labourCostNet),
+        projectMarginInPeriod: roundMoney(money.projects.revenueNet - money.projects.labourCostNet),
       },
-      series: this.mergeSeries(money.revenueSeries, money.expenseSeries, range),
+      series: this.mergeSeries(money.revenueSeries, money.expenseSeries, range, money.projects.labourSeries),
     };
   }
 
@@ -411,6 +458,7 @@ export class AdminOverviewService {
     revenue: { period: string; totalGross: number }[],
     expenses: { period: string; totalGross: number }[],
     range: OverviewRange,
+    labour: { period: string; costNet: number }[] = [],
   ): AdminOverviewSeriesPointDto[] {
     const byPeriod = new Map<string, AdminOverviewSeriesPointDto>();
     const point = (period: string) => {
@@ -418,7 +466,7 @@ export class AdminOverviewService {
       let entry = byPeriod.get(key);
 
       if (!entry) {
-        entry = { period: key, revenueGross: 0, expenseGross: 0 };
+        entry = { period: key, revenueGross: 0, expenseGross: 0, labourCost: 0 };
         byPeriod.set(key, entry);
       }
 
@@ -429,16 +477,24 @@ export class AdminOverviewService {
 
     for (const row of expenses) point(row.period).expenseGross += row.totalGross;
 
+    for (const row of labour) {
+      const entry = point(row.period);
+
+      entry.labourCost = (entry.labourCost ?? 0) + row.costNet;
+    }
+
     const sparse = [...byPeriod.values()].map((entry) => ({
       period: entry.period,
       revenueGross: roundMoney(entry.revenueGross),
       expenseGross: roundMoney(entry.expenseGross),
+      labourCost: roundMoney(entry.labourCost ?? 0),
     }));
 
     return fillMeterHistoryPeriodSeries(sparse, range.fromKey, range.toKey, range.groupBy, (period) => ({
       period,
       revenueGross: 0,
       expenseGross: 0,
+      labourCost: 0,
     }));
   }
 
@@ -450,11 +506,17 @@ export class AdminOverviewService {
   ): AdminOverviewResponseDto['combined'] {
     const metrics = Object.fromEntries(METRIC_KEYS.map((key) => [key, 0])) as unknown as AdminOverviewMetricsDto;
 
+    for (const key of COST_METRIC_KEYS) metrics[key] = 0;
+
     for (const tenant of tenants) {
       for (const key of METRIC_KEYS) metrics[key] += tenant.metrics[key];
+
+      for (const key of COST_METRIC_KEYS) metrics[key] = (metrics[key] ?? 0) + (tenant.metrics[key] ?? 0);
     }
 
     for (const key of METRIC_KEYS) metrics[key] = roundMoney(metrics[key]);
+
+    for (const key of COST_METRIC_KEYS) metrics[key] = roundMoney(metrics[key] ?? 0);
 
     const revenue = tenants.flatMap((tenant) =>
       tenant.series.map((p) => ({ period: p.period, totalGross: p.revenueGross })),
@@ -462,13 +524,32 @@ export class AdminOverviewService {
     const expenses = tenants.flatMap((tenant) =>
       tenant.series.map((p) => ({ period: p.period, totalGross: p.expenseGross })),
     );
+    const labour = tenants.flatMap((tenant) =>
+      tenant.series.map((p) => ({ period: p.period, costNet: p.labourCost ?? 0 })),
+    );
 
     return {
       currency,
       // Tenants hold different documents: their left-out amounts add up.
       unconverted: mergeUnconverted(...tenants.map((tenant) => tenant.unconverted)),
       metrics,
-      series: this.mergeSeries(revenue, expenses, range),
+      series: this.mergeSeries(revenue, expenses, range, labour),
     };
   }
+}
+
+/** Removes the internal cost figures for callers without access to them (managers). */
+function withCostAccess<T extends Pick<AdminOverviewTenantDto, 'metrics' | 'series'>>(
+  row: T,
+  includeCosts: boolean,
+): T {
+  if (includeCosts) {
+    return row;
+  }
+
+  return {
+    ...row,
+    metrics: { ...row.metrics, projectLabourCostInPeriod: null, projectMarginInPeriod: null },
+    series: row.series.map((point) => ({ ...point, labourCost: null })),
+  };
 }

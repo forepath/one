@@ -72,6 +72,7 @@ import { filter, map, take, withLatestFrom } from 'rxjs';
 
 import { BILLING_CHART_RESPONSIVE, billingChartTimeAxis } from '../billing-chart';
 import { formatBillingDateRange, formatBillingMoney } from '../billing-format';
+import { formatProjectMinutes } from '../billing-status-labels';
 import { FxNoticeComponent } from '../shared/fx-notice.component';
 import { BillingTenantSwitchComponent, type BillingTenantSwitchOption } from '../shared/tenant-switch.component';
 import { ThemeService } from '../theme.service';
@@ -209,6 +210,7 @@ export class AdminOverviewPageComponent implements OnInit {
   readonly allTenantsLabel = $localize`:@@featureAdminOverview-allTenants:All tenants`;
   private readonly revenueSeriesLabel = $localize`:@@featureAdminOverview-seriesRevenue:Revenue`;
   private readonly expenseSeriesLabel = $localize`:@@featureAdminOverview-seriesExpenses:Expenses`;
+  private readonly labourSeriesLabel = $localize`:@@featureAdminOverview-seriesLabour:Internal labour (calculated)`;
   private readonly homeNote = $localize`:@@featureAdminOverview-homeTenant:Home tenant`;
   private readonly allNote = $localize`:@@featureAdminOverview-allTenantsNote:Combined numbers of all tenants`;
 
@@ -554,6 +556,7 @@ export class AdminOverviewPageComponent implements OnInit {
             label: $localize`:@@featureAdminOverview-openTickets:Open tickets`,
             value: count(m.openTicketCount),
           },
+          ...this.projectFigureItems(m),
         ],
       },
       {
@@ -631,16 +634,73 @@ export class AdminOverviewPageComponent implements OnInit {
     ];
   }
 
+  /**
+   * Project figures of the period: bound hours, project revenue, unbilled effort; for admins (values not null) the
+   * calculated internal labour cost of the hours and the margin after it.
+   */
+  private projectFigureItems(m: AdminOverviewMetrics): FpcKeyValueItem[] {
+    const items: FpcKeyValueItem[] = [];
+
+    if (m.projectBoundMinutesInPeriod !== undefined && m.projectBoundMinutesInPeriod !== null) {
+      items.push({
+        key: 'projectHours',
+        label: $localize`:@@featureAdminOverview-projectHours:Project hours in period`,
+        value: formatProjectMinutes(m.projectBoundMinutesInPeriod),
+      });
+    }
+
+    if (m.projectRevenueInPeriod !== undefined && m.projectRevenueInPeriod !== null) {
+      items.push({
+        key: 'projectRevenue',
+        label: $localize`:@@featureAdminOverview-projectRevenue:Project revenue in period`,
+        value: this.money(m.projectRevenueInPeriod),
+        hint: $localize`:@@featureAdminOverview-projectRevenueHint:Net`,
+      });
+    }
+
+    if (m.unbilledProjectEffortTotal !== undefined && m.unbilledProjectEffortTotal !== null) {
+      items.push({
+        key: 'unbilledProjectEffort',
+        label: $localize`:@@featureAdminOverview-unbilledProjectEffort:Unbilled project effort`,
+        value: this.money(m.unbilledProjectEffortTotal),
+      });
+    }
+
+    if (m.projectLabourCostInPeriod !== undefined && m.projectLabourCostInPeriod !== null) {
+      items.push({
+        key: 'projectLabourCost',
+        label: $localize`:@@featureAdminOverview-projectLabourCost:Internal project cost`,
+        value: this.money(m.projectLabourCostInPeriod),
+        hint: $localize`:@@featureAdminOverview-projectLabourCostHint:Calculated from employee cost rates, never booked`,
+      });
+    }
+
+    if (m.projectMarginInPeriod !== undefined && m.projectMarginInPeriod !== null) {
+      items.push({
+        key: 'projectMargin',
+        label: $localize`:@@featureAdminOverview-projectMargin:Project margin`,
+        value: this.money(m.projectMarginInPeriod),
+        hint: $localize`:@@featureAdminOverview-projectMarginHint:Project revenue less internal cost`,
+      });
+    }
+
+    return items;
+  }
+
   private buildCashflowChart(series: AdminOverviewSeriesPoint[], currency: string | undefined) {
     if (series.length === 0) return null;
+
+    // Internal labour only for admins (managers get null): calculated, not part of the expenses.
+    const withLabour = series.some((p) => p.labourCost !== null && p.labourCost !== undefined);
 
     return {
       series: [
         { name: this.revenueSeriesLabel, data: series.map((p) => p.revenueGross) },
         { name: this.expenseSeriesLabel, data: series.map((p) => p.expenseGross) },
+        ...(withLabour ? [{ name: this.labourSeriesLabel, data: series.map((p) => p.labourCost ?? 0) }] : []),
       ] as ApexAxisChartSeries,
       chart: fpcChart('area', 260) as ApexChart,
-      colors: [fpcChartColor(0), fpcChartColor(1)],
+      colors: [fpcChartColor(0), fpcChartColor(1), ...(withLabour ? [fpcChartColor(2)] : [])],
       stroke: FPC_CHART_LINE_STROKE as ApexStroke,
       fill: FPC_CHART_AREA_FILL as ApexFill,
       dataLabels: { enabled: false } as ApexDataLabels,

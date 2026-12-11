@@ -16,6 +16,10 @@ import type {
   ProjectResponse,
   ProjectUnbilledTimeBoundsResponse,
   ProjectEffortReportRequestDto,
+  ProjectStatisticsParams,
+  ProjectStatisticsResponse,
+  ProjectsStatisticsParams,
+  ProjectsStatisticsResponse,
   UpdateAdminProjectDto,
 } from '../types/projects.types';
 import type { SpoolJob } from '../types/spooler.types';
@@ -47,6 +51,26 @@ export class AdminProjectsService {
 
     return this.http.get<PaginatedAdminProjectsResponse>(`${this.apiUrl}/admin/billing/projects`, {
       params: httpParams,
+    });
+  }
+
+  /** Statistics over all projects (internal cost and margin only for admins). */
+  getStatistics(params?: ProjectsStatisticsParams): Observable<ProjectsStatisticsResponse> {
+    let httpParams = statisticsParams(params);
+
+    if (params?.userId) httpParams = httpParams.set('userId', params.userId);
+
+    if (params?.status) httpParams = httpParams.set('status', params.status);
+
+    return this.http.get<ProjectsStatisticsResponse>(`${this.apiUrl}/admin/billing/projects/statistics`, {
+      params: httpParams,
+    });
+  }
+
+  /** Statistics of one project (internal cost, margin and per-employee cost only for admins). */
+  getProjectStatistics(projectId: string, params?: ProjectStatisticsParams): Observable<ProjectStatisticsResponse> {
+    return this.http.get<ProjectStatisticsResponse>(`${this.apiUrl}/admin/billing/projects/${projectId}/statistics`, {
+      params: statisticsParams(params),
     });
   }
 
@@ -106,4 +130,16 @@ export class AdminProjectsService {
       this.http.post<SpoolJob>(`${this.apiUrl}/admin/billing/projects/${projectId}/effort-report/spool`, dto),
     );
   }
+}
+
+function statisticsParams(params?: ProjectStatisticsParams): HttpParams {
+  let httpParams = new HttpParams();
+
+  if (params?.from) httpParams = httpParams.set('from', params.from);
+
+  if (params?.to) httpParams = httpParams.set('to', params.to);
+
+  if (params?.groupBy) httpParams = httpParams.set('groupBy', params.groupBy);
+
+  return httpParams;
 }

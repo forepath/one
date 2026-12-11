@@ -2,6 +2,7 @@ import { UserRole } from '@forepath/identity/backend';
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 
 import {
+  canSeeInternalCosts,
   ensureAdminForForeignRecord,
   ensureAdmin,
   getAuthenticatedUserFromRequest,
@@ -133,6 +134,33 @@ describe('billing-access.utils', () => {
         /Missing: invoices:admin/,
       );
       expect(() => ensureAdminForForeignRecord(pat(['invoices:admin']), 'invoices:admin')).not.toThrow();
+    });
+  });
+
+  describe('canSeeInternalCosts', () => {
+    it('allows admins with a session and the static credential', () => {
+      expect(canSeeInternalCosts({ userId: 'a', userRole: UserRole.ADMIN, isApiKeyAuth: false })).toBe(true);
+      expect(canSeeInternalCosts({ isApiKeyAuth: true })).toBe(true);
+    });
+
+    it('never allows managers or users, whatever the token scopes', () => {
+      expect(
+        canSeeInternalCosts({
+          userId: 'm',
+          userRole: UserRole.MANAGER,
+          isApiKeyAuth: false,
+          amr: ['pat'],
+          scopes: ['employee_profile:admin', 'projects:admin'],
+        }),
+      ).toBe(false);
+      expect(canSeeInternalCosts({ userId: 'u', userRole: UserRole.USER, isApiKeyAuth: false })).toBe(false);
+    });
+
+    it('requires employee_profile:admin on admin personal access tokens', () => {
+      const admin = { userId: 'a', userRole: UserRole.ADMIN, isApiKeyAuth: false, amr: ['pat'] };
+
+      expect(canSeeInternalCosts({ ...admin, scopes: ['projects:admin'] })).toBe(false);
+      expect(canSeeInternalCosts({ ...admin, scopes: ['projects:admin', 'employee_profile:admin'] })).toBe(true);
     });
   });
 });

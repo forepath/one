@@ -1,0 +1,20 @@
+// Scope label and status badge of the filter toolbar, and badge cells: one non-wrapping row.
+.project-statistics__lead,
+.project-statistics__badges {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.project-statistics__badges {
+  gap: 0.25rem;
+}
+
+.project-statistics__lead > fpc-badge,
+.project-statistics__badges > fpc-badge {
+  flex-shrink: 0;
+}

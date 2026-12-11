@@ -131,6 +131,8 @@ export class CostCenterDetailPageComponent {
   readonly marginLabel = $localize`:@@featureCostCenterDetail-kpiMargin:Margin`;
   readonly budgetLabel = $localize`:@@featureCostCenterDetail-kpiBudget:Expense budget (period)`;
   readonly utilisationLabel = $localize`:@@featureCostCenterDetail-kpiUtilisation:Budget used`;
+  readonly labourLabel = $localize`:@@featureCostCenterStatistics-kpiLabour:Internal labour (calculated)`;
+  readonly resultAfterLabourLabel = $localize`:@@featureCostCenterStatistics-kpiResultAfterLabour:Result after labour`;
   readonly addBudgetLabel = $localize`:@@featureCostCenterDetail-addBudget:Set budget`;
   readonly targetLabel = costCenterTargetLabel;
   readonly money = (value: number | null | undefined) =>
@@ -208,6 +210,8 @@ export class CostCenterDetailPageComponent {
     initialValue: emptyCostCenterResource<CostCenterStatistics>(),
   });
   readonly kpis = computed(() => this.statistics().data?.kpis ?? null);
+  /** Calculated internal labour of project hours (admins only; null for managers): never booked. */
+  readonly labour = computed(() => this.statistics().data?.labour ?? null);
   readonly monthlyChart = computed(() => costCenterMonthlyChart(this.statistics().data));
   readonly resultChart = computed(() => costCenterResultChart(this.statistics().data));
   readonly sourceChart = computed(() => costCenterSourceChart(this.statistics().data, this.theme.isDarkMode()));

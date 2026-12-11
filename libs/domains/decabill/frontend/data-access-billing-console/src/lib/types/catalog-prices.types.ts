@@ -14,7 +14,19 @@ export type CatalogPriceTargetType =
   | 'promotion'
   | 'inventory_article'
   | 'shipping_rate'
-  | 'shipping_zone';
+  | 'shipping_zone'
+  | 'project_hourly_rate'
+  | 'project_travel_km'
+  | 'project_travel_hour'
+  | 'employee_hourly_rate';
+
+/** Rates of projects and employees: edited like catalog prices, never previewed (no catalog items). */
+export const RATE_PRICE_TARGET_TYPES: ReadonlySet<CatalogPriceTargetType> = new Set<CatalogPriceTargetType>([
+  'project_hourly_rate',
+  'project_travel_km',
+  'project_travel_hour',
+  'employee_hourly_rate',
+]);
 
 /** Explicit price in a currency other than the item's base currency (EUR unless the item says otherwise). */
 export interface CatalogPrice {

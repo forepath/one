@@ -50,12 +50,24 @@ export interface AdminOverviewMetrics {
   /** Dispatched shipments not delivered yet. */
   shipmentsInTransitCount: number;
   shipmentsDeliveredInPeriodCount: number;
+  /** Work and driving time booked on projects in the period (minutes). */
+  projectBoundMinutesInPeriod?: number;
+  /** Net invoiced for projects in the period. */
+  projectRevenueInPeriod?: number;
+  /** Unbilled project work and travel at today's billing rates. */
+  unbilledProjectEffortTotal?: number;
+  /** Internal cost of the project hours (admins only; null for managers). */
+  projectLabourCostInPeriod?: number | null;
+  /** Project revenue less internal cost (admins only; null for managers). */
+  projectMarginInPeriod?: number | null;
 }
 
 export interface AdminOverviewSeriesPoint {
   period: string;
   revenueGross: number;
   expenseGross: number;
+  /** Internal cost of the project hours of the bucket (admins only; null for managers). */
+  labourCost?: number | null;
 }
 
 export interface AdminOverviewTenant {

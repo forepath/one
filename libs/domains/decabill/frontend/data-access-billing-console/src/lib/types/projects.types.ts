@@ -1,4 +1,5 @@
 import type { ListParams, ManualInvoiceLineItemDto } from './billing.types';
+import type { CatalogPrice } from './catalog-prices.types';
 
 export type ProjectStatus = 'active' | 'archived';
 /** `hourly`: hours × rate; `capped`: hours × rate up to `priceLimitNet`; `fixed`: `priceLimitNet` is the fixed price. */
@@ -21,14 +22,24 @@ export interface ProjectResponse {
   travelPricePerKmNet?: number | null;
   /** Billable travel: net price per hour driven (`null` = driving time is not charged). */
   travelPricePerHourNet?: number | null;
+  /** Base currency of the rates, the price limit and (until the first bill) of the figures. */
   currency: string;
+  /** Currency the project is billed in, frozen by the first bill; null before (the customer's currency applies). */
+  billingCurrency?: string | null;
+  /** Admin responses only: explicit rates in other currencies. */
+  hourlyRatePrices?: CatalogPrice[];
+  travelPricePerKmPrices?: CatalogPrice[];
+  travelPricePerHourPrices?: CatalogPrice[];
   createdAt: string;
   updatedAt: string;
 }
 
 export interface ProjectListItem extends ProjectResponse {
   unbilledMinutes: number;
+  /** In `amountCurrency`. */
   openBillableAmountNet: number;
+  /** Currency of the amounts of the item (billing currency, or the project currency without an exchange rate). */
+  amountCurrency?: string;
   /** Unbilled billable trips; null when the project charges no travel. */
   unbilledTravelKm?: number | null;
   unbilledTravelMinutes?: number | null;
@@ -62,6 +73,14 @@ export interface PaginatedAdminProjectsResponse {
 
 export interface ProjectSummaryResponse {
   projectId: string;
+  /** Currency of every amount of the summary (billing currency, or the project currency without a rate). */
+  amountCurrency?: string;
+  /** Customer currency that has no exchange rate yet (amounts are then in the project currency). */
+  billingCurrencyUnavailable?: string | null;
+  /** Hourly rate of the next bill in `amountCurrency`. */
+  billingHourlyRateNet?: number;
+  /** Maximum / fixed price in `amountCurrency`; null for hourly projects. */
+  billingPriceLimitNet?: number | null;
   totalTrackedMinutes: number;
   unbilledMinutes: number;
   openBillableAmountNet: number;
@@ -99,6 +118,10 @@ export interface CreateAdminProjectDto {
   travelPricePerKmNet?: number | null;
   travelPricePerHourNet?: number | null;
   currency?: string;
+  /** Explicit rates in other currencies (`undefined` keeps the stored ones). */
+  hourlyRatePrices?: CatalogPrice[];
+  travelPricePerKmPrices?: CatalogPrice[];
+  travelPricePerHourPrices?: CatalogPrice[];
 }
 
 export interface UpdateAdminProjectDto {
@@ -114,6 +137,10 @@ export interface UpdateAdminProjectDto {
   travelPricePerKmNet?: number | null;
   travelPricePerHourNet?: number | null;
   currency?: string;
+  /** Explicit rates in other currencies (`undefined` keeps the stored ones). */
+  hourlyRatePrices?: CatalogPrice[];
+  travelPricePerKmPrices?: CatalogPrice[];
+  travelPricePerHourPrices?: CatalogPrice[];
 }
 
 export interface BillProjectTimeResponse {
@@ -126,6 +153,8 @@ export interface BillProjectTimeResponse {
   travelKm?: number;
   travelMinutes?: number;
   travelAmountNet?: number;
+  /** Currency of the invoice (the project's billing currency). */
+  currency?: string;
 }
 
 export interface BillProjectTimeDto {
@@ -157,6 +186,15 @@ export interface ProjectUnbilledTimeBoundsResponse {
   entryCount: number;
   /** Unbilled billable trips (only when the project has a travel price); `from` / `to` cover them too. */
   tripCount?: number;
+  /** Currency of the next bill (frozen, else the customer's billing currency). */
+  billingCurrency?: string;
+  /** Rates of the next bill in `billingCurrency`; null without an exchange rate (billing then fails). */
+  billingRates?: {
+    hourlyRateNet: number;
+    travelPricePerKmNet: number | null;
+    travelPricePerHourNet: number | null;
+    priceLimitNet: number | null;
+  } | null;
 }
 
 /** Business trip of a project (customer view: no driver, no GPS track). */
@@ -339,6 +377,8 @@ export interface ProjectTimeEntryResponse {
   projectId: string;
   ticketId?: string | null;
   recordedByUserId: string;
+  /** Admin view only: employee whose hours these are (null = the recording account). */
+  employeeUserId?: string | null;
   durationMinutes: number;
   description?: string | null;
   startedAt: string;
@@ -359,6 +399,8 @@ export interface PaginatedProjectTimeEntriesResponse {
 
 export interface CreateProjectTimeEntryDto {
   ticketId?: string;
+  /** Admin or manager account whose hours these are (omit = the recording account). */
+  employeeUserId?: string;
   description?: string;
   startedAt: string;
   endedAt: string;
@@ -366,7 +408,163 @@ export interface CreateProjectTimeEntryDto {
 
 export interface UpdateProjectTimeEntryDto {
   ticketId?: string | null;
+  /** `null` = the recording account. */
+  employeeUserId?: string | null;
   description?: string | null;
   startedAt?: string;
   endedAt?: string;
+}
+
+export type ProjectStatisticsGroupBy = 'day' | 'week' | 'month';
+
+export interface ProjectStatisticsParams {
+  from?: string;
+  to?: string;
+  groupBy?: ProjectStatisticsGroupBy;
+}
+
+export interface ProjectsStatisticsParams extends ProjectStatisticsParams {
+  userId?: string;
+  status?: ProjectStatus;
+}
+
+/** One bucket of a project statistics series (amounts in the functional currency). */
+export interface ProjectStatisticsSeriesPoint {
+  /** `YYYY-MM-DD` (day, Monday of the week) or `YYYY-MM` (month). */
+  period: string;
+  workMinutes: number;
+  travelMinutes: number;
+  billedWorkMinutes: number;
+  unbilledWorkMinutes: number;
+  revenueNet: number;
+  /** Null without access to internal costs (managers). */
+  costNet: number | null;
+  cumulativeMarginNet: number | null;
+}
+
+export interface ProjectStatisticsCosts {
+  workCostNet: number;
+  travelCostNet: number;
+  totalCostNet: number;
+  marginNet: number;
+  marginPercent: number | null;
+  averageCostPerHour: number | null;
+  unvaluedMinutes: number;
+}
+
+export interface ProjectStatisticsEmployee {
+  userId: string;
+  name: string;
+  employeeNumber: string | null;
+  workMinutes: number;
+  travelMinutes: number;
+  costNet: number | null;
+  unvaluedMinutes: number | null;
+}
+
+export interface ProjectStatisticsBucket {
+  /** Milestone / ticket id; null = without milestone / ticket (or "other" tickets). */
+  id: string | null;
+  name: string;
+  minutes: number;
+}
+
+export interface ProjectStatisticsInvoice {
+  id: string;
+  invoiceNumber: string | null;
+  issuedAt: string;
+  status: string;
+  subtotalNet: number;
+  currency: string;
+  amountNet: number | null;
+  balanceDue: number;
+}
+
+/** `GET /admin/billing/projects/{id}/statistics`. */
+export interface ProjectStatisticsResponse {
+  projectId: string;
+  from: string;
+  to: string;
+  groupBy: ProjectStatisticsGroupBy;
+  currency: string;
+  status: ProjectStatus;
+  pricingModel: ProjectPricingModel;
+  projectCurrency: string;
+  billingCurrency: string | null;
+  kpis: {
+    workMinutes: number;
+    travelMinutes: number;
+    boundMinutes: number;
+    billedWorkMinutes: number;
+    unbilledWorkMinutes: number;
+    timeEntryCount: number;
+    tripCount: number;
+    travelKm: number;
+    revenueNet: number;
+    travelRevenueNet: number;
+    creditedNet: number;
+    invoiceCount: number;
+    outstandingNet: number;
+    unbilledValueNet: number | null;
+    listHourlyRateNet: number | null;
+    effectiveHourlyRateNet: number | null;
+  };
+  budget: {
+    totalWorkMinutes: number;
+    targetHours: number | null;
+    targetUsedPercent: number | null;
+    priceLimitNet: number | null;
+    billedAmountNet: number;
+    priceLimitUsedPercent: number | null;
+    burnMinutesPerDay: number;
+    projectedTargetDate: string | null;
+  };
+  /** Null without access to internal costs (managers; tokens without `employee_profile:admin`). */
+  costs: ProjectStatisticsCosts | null;
+  series: ProjectStatisticsSeriesPoint[];
+  byEmployee: ProjectStatisticsEmployee[];
+  byMilestone: ProjectStatisticsBucket[];
+  byTicket: ProjectStatisticsBucket[];
+  invoices: ProjectStatisticsInvoice[];
+  unconverted: { currency: string; amount: number }[];
+}
+
+export interface ProjectsStatisticsProject {
+  projectId: string;
+  name: string;
+  status: ProjectStatus;
+  pricingModel: ProjectPricingModel;
+  workMinutes: number;
+  travelMinutes: number;
+  revenueNet: number;
+  costNet: number | null;
+  marginNet: number | null;
+}
+
+/** `GET /admin/billing/projects/statistics`. */
+export interface ProjectsStatisticsResponse {
+  from: string;
+  to: string;
+  groupBy: ProjectStatisticsGroupBy;
+  currency: string;
+  kpis: {
+    projectCount: number;
+    activeProjectCount: number;
+    workMinutes: number;
+    travelMinutes: number;
+    revenueNet: number;
+    invoiceCount: number;
+    unbilledValueNet: number;
+  };
+  costs: Omit<ProjectStatisticsCosts, 'workCostNet' | 'travelCostNet'> | null;
+  series: ProjectStatisticsSeriesPoint[];
+  byProject: ProjectsStatisticsProject[];
+  byPricingModel: Array<{
+    pricingModel: ProjectPricingModel;
+    projectCount: number;
+    revenueNet: number;
+    workMinutes: number;
+  }>;
+  byEmployee: ProjectStatisticsEmployee[] | null;
+  unconverted: { currency: string; amount: number }[];
 }

@@ -12,6 +12,8 @@ import type {
   EmployeeProfileResponse,
   PaginatedAdminEmployeeProfilesResponse,
   EmployeeProfileDto,
+  RevalueEmployeeCostsDto,
+  RevalueEmployeeCostsResponse,
   UpdateEmployeeProfileCustomDataDto,
 } from '../types/employees.types';
 
@@ -55,6 +57,14 @@ export class AdminEmployeeProfilesService {
 
   update(id: string, dto: EmployeeProfileDto): Observable<AdminEmployeeProfileDetail> {
     return this.http.post<AdminEmployeeProfileDetail>(`${this.apiUrl}/admin/billing/employee-profiles/${id}`, dto);
+  }
+
+  /** Values the employee's project hours and trips of a period again at the current internal rate. */
+  revalue(id: string, dto: RevalueEmployeeCostsDto): Observable<RevalueEmployeeCostsResponse> {
+    return this.http.post<RevalueEmployeeCostsResponse>(
+      `${this.apiUrl}/admin/billing/employee-profiles/${id}/revalue`,
+      dto,
+    );
   }
 
   delete(id: string): Observable<void> {

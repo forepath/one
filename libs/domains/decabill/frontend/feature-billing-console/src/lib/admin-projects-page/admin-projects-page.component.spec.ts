@@ -169,4 +169,99 @@ describe('AdminProjectsPageComponent (data list)', () => {
       expect.objectContaining({ hourlyRateNet: 80, targetHours: null, priceLimitNet: null }),
     );
   });
+  it('formats the open amount in the amount currency of the item (billing currency), else the project currency', () => {
+    const open = component.columns.find((column) => column.id === 'open');
+    const value = (row: AdminProjectListItem) => String(open?.value?.(row));
+
+    expect(value({ ...project('p1'), openBillableAmountNet: 10, amountCurrency: 'USD' })).toContain('$');
+    expect(value({ ...project('p1'), openBillableAmountNet: 10 })).toContain('€');
+  });
+
+  it('create omits an untouched currency (customer currency) with its explicit rates and sends them with a chosen base', () => {
+    component.createForm = { userId: 'u1', name: 'Site', hourlyRateNet: 100, pricingModel: 'hourly' };
+    component.createHourlyRatePrices = [
+      { currency: 'USD', amount: '110' },
+      { currency: 'EUR', amount: '99' },
+    ];
+    component.createTravelPerKmPrices = [{ currency: 'USD', amount: '0.6' }];
+    component.submitCreate();
+
+    const payload = (facade['createAdminProject'] as jest.Mock).mock.calls[0][0];
+
+    expect(payload).not.toHaveProperty('currency');
+    // Without a base currency the rows cannot be checked against it: no explicit rates are sent.
+    expect(payload).not.toHaveProperty('hourlyRatePrices');
+    expect(payload).not.toHaveProperty('travelPricePerKmPrices');
+
+    (facade['createAdminProject'] as jest.Mock).mockClear();
+    component.createCurrency = 'CHF';
+    component.createHourlyRatePrices = [
+      { currency: 'CHF', amount: '95' },
+      { currency: 'EUR', amount: '99' },
+    ];
+    component.createTravelPricePerKmInput = 0.5;
+    component.submitCreate();
+
+    expect(facade['createAdminProject']).toHaveBeenCalledWith(
+      expect.objectContaining({
+        currency: 'CHF',
+        hourlyRatePrices: [{ currency: 'EUR', amount: 99 }],
+        travelPricePerKmNet: 0.5,
+        travelPricePerKmPrices: [{ currency: 'USD', amount: 0.6 }],
+      }),
+    );
+  });
+
+  it('edit of a billed project keeps currency and hourly rates; travel rates follow the travel prices', () => {
+    service.getById.mockReturnValue(
+      of({
+        ...project('p1'),
+        pricingModel: 'hourly',
+        priceLimitNet: null,
+        currency: 'EUR',
+        billingCurrency: 'USD',
+        hourlyRatePrices: [{ currency: 'USD', amount: 120 }],
+        travelPricePerKmNet: 0.5,
+        travelPricePerKmPrices: [{ currency: 'USD', amount: 0.55 }],
+        travelPricePerHourNet: null,
+      }),
+    );
+    component.openEditModal(project('p1'));
+
+    expect(component.editBillingCurrency).toBe('USD');
+    expect(component.editHourlyRatePrices).toEqual([{ currency: 'USD', amount: '120' }]);
+
+    component.editCurrency = 'CHF';
+    component.submitEdit();
+
+    const payload = (facade['updateAdminProject'] as jest.Mock).mock.calls[0][1];
+
+    expect(payload).not.toHaveProperty('currency');
+    expect(payload).not.toHaveProperty('hourlyRatePrices');
+    expect(payload.travelPricePerKmPrices).toEqual([{ currency: 'USD', amount: 0.55 }]);
+    expect(payload.travelPricePerHourPrices).toEqual([]);
+  });
+
+  it('edit of an unbilled project sends a changed currency and the hourly rates', () => {
+    service.getById.mockReturnValue(
+      of({ ...project('p1'), pricingModel: 'hourly', priceLimitNet: null, currency: 'EUR', billingCurrency: null }),
+    );
+    component.openEditModal(project('p1'));
+    component.editCurrency = 'USD';
+    component.editHourlyRatePrices = [{ currency: 'EUR', amount: '90' }];
+    component.submitEdit();
+
+    expect(facade['updateAdminProject']).toHaveBeenCalledWith(
+      'p1',
+      expect.objectContaining({ currency: 'USD', hourlyRatePrices: [{ currency: 'EUR', amount: 90 }] }),
+    );
+  });
+
+  it('switches the phone column between statistics and projects', () => {
+    expect(component.activeTab()).toBe('statistics');
+    component.onTabChange('projects');
+    expect(component.activeTab()).toBe('projects');
+    component.onTabChange('unknown');
+    expect(component.activeTab()).toBe('projects');
+  });
 });

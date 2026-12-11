@@ -205,11 +205,17 @@ describe('AdminOverviewService', () => {
       shipmentsOpenCount: 1,
       shipmentsInTransitCount: 2,
       shipmentsDeliveredInPeriodCount: 4,
+      projectBoundMinutesInPeriod: 0,
+      projectRevenueInPeriod: 0,
+      unbilledProjectEffortTotal: 0,
+      // Internal costs are admin-only: removed without `includeCosts`.
+      projectLabourCostInPeriod: null,
+      projectMarginInPeriod: null,
     });
     expect(result.tenants[0]?.series).toEqual([
-      { period: '2026-11-01', revenueGross: 0, expenseGross: 0 },
-      { period: '2026-11-02', revenueGross: 100.1, expenseGross: 0 },
-      { period: '2026-11-03', revenueGross: 0, expenseGross: 40 },
+      { period: '2026-11-01', revenueGross: 0, expenseGross: 0, labourCost: null },
+      { period: '2026-11-02', revenueGross: 100.1, expenseGross: 0, labourCost: null },
+      { period: '2026-11-03', revenueGross: 0, expenseGross: 40, labourCost: null },
     ]);
     expect(subscriptionsRepository.countByStatus).toHaveBeenCalledWith(SubscriptionStatus.PENDING_BACKORDER);
     expect(invoicesRepository.countByStatus).toHaveBeenCalledWith(InvoiceStatus.OVERDUE);
@@ -285,8 +291,8 @@ describe('AdminOverviewService', () => {
     expect(result.combined.metrics.ordersToShipCount).toBe(12);
     expect(result.combined.metrics.shipmentsInTransitCount).toBe(4);
     expect(result.combined.series).toEqual([
-      { period: '2026-10-01', revenueGross: 0, expenseGross: 0 },
-      { period: '2026-11-01', revenueGross: 150.3, expenseGross: 50 },
+      { period: '2026-10-01', revenueGross: 0, expenseGross: 0, labourCost: null },
+      { period: '2026-11-01', revenueGross: 150.3, expenseGross: 50, labourCost: null },
     ]);
   });
 
@@ -354,5 +360,61 @@ describe('AdminOverviewService', () => {
     );
 
     expect(result.combined.series).toHaveLength(12);
+  });
+
+  it('adds the project figures and shows internal costs only with access', async () => {
+    const projectStatistics = {
+      overviewFigures: jest.fn().mockResolvedValue({
+        boundMinutes: 600,
+        revenueNet: 1000,
+        labourCostNet: 400,
+        unbilledValueNet: 250,
+        labourSeries: [{ period: '2026-11-02', costNet: 400 }],
+        unconverted: [],
+      }),
+    };
+    const withProjects = new AdminOverviewService(
+      globalViews as never,
+      tenants as never,
+      billingAdminService as never,
+      invoicesRepository as never,
+      subscriptionsRepository as never,
+      customerProfilesRepository as never,
+      supplierProfilesRepository as never,
+      supplierInvoicesRepository as never,
+      offersRepository as never,
+      projectsRepository as never,
+      projectTicketsRepository as never,
+      inventoryArticlesService as never,
+      { functionalCurrency: () => 'EUR' } as never,
+      articleOrdersRepository as never,
+      shipmentsRepository as never,
+      projectStatistics as never,
+    );
+    const query = { from: '2026-11-01', to: '2026-11-03' };
+    const admin = await runWithTenantId('default', () => withProjects.getOverview({ ...query, includeCosts: true }));
+    const manager = await runWithTenantId('default', () => withProjects.getOverview(query));
+
+    expect(projectStatistics.overviewFigures).toHaveBeenCalledWith(
+      'default',
+      expect.any(Date),
+      expect.any(Date),
+      'day',
+      'EUR',
+    );
+    expect(admin.combined.metrics).toMatchObject({
+      projectBoundMinutesInPeriod: 600,
+      projectRevenueInPeriod: 1000,
+      unbilledProjectEffortTotal: 250,
+      projectLabourCostInPeriod: 400,
+      projectMarginInPeriod: 600,
+    });
+    expect(admin.combined.series.find((p) => p.period === '2026-11-02')?.labourCost).toBe(400);
+    expect(manager.combined.metrics).toMatchObject({
+      projectRevenueInPeriod: 1000,
+      projectLabourCostInPeriod: null,
+      projectMarginInPeriod: null,
+    });
+    expect(manager.combined.series.every((p) => p.labourCost === null)).toBe(true);
   });
 });

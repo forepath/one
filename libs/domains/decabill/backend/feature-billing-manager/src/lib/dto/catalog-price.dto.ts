@@ -1,7 +1,7 @@
 import { Transform, Type } from 'class-transformer';
 import { IsIn, IsNumber, IsOptional, IsUUID, Min } from 'class-validator';
 
-import { CATALOG_PRICE_TARGET_TYPES, CatalogPriceTargetType } from '../constants/catalog-price.constants';
+import { CATALOG_PRICE_PREVIEW_TARGET_TYPES, CatalogPriceTargetType } from '../constants/catalog-price.constants';
 import { IsKnownCurrency } from '../utils/known-currency.validator';
 
 /**
@@ -40,7 +40,8 @@ export interface CatalogCurrencyPriceDto {
 
 /** `GET /admin/billing/catalog-prices/preview`: what an EUR amount costs in other currencies. */
 export class CatalogPricePreviewQueryDto {
-  @IsIn(CATALOG_PRICE_TARGET_TYPES)
+  /** Catalog items only: project and employee rates are not previewed here (employee rates are admin-only). */
+  @IsIn(CATALOG_PRICE_PREVIEW_TARGET_TYPES)
   targetType!: CatalogPriceTargetType;
 
   /** Item whose explicit prices win (omit for items not saved yet). */

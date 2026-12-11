@@ -335,13 +335,16 @@ import { ProjectTicketCommentsRepository } from './projects/repositories/project
 import { ProjectTicketsRepository } from './projects/repositories/project-tickets.repository';
 import { ProjectTimeEntriesRepository } from './projects/repositories/project-time-entries.repository';
 import { ProjectsRepository } from './projects/repositories/projects.repository';
+import { ProjectBillingTermsService } from './projects/services/project-billing-terms.service';
 import { ProjectBillingService } from './projects/services/project-billing.service';
 import { ProjectBoardRealtimeService } from './projects/services/project-board-realtime.service';
 import { ProjectBoardSummaryService } from './projects/services/project-board-summary.service';
+import { ProjectCostValuationService } from './projects/services/project-cost-valuation.service';
 import { ProjectEffortReportPdfTemplateService } from './projects/services/project-effort-report-pdf-template.service';
 import { ProjectEffortReportPdfService } from './projects/services/project-effort-report-pdf.service';
 import { ProjectEffortReportService } from './projects/services/project-effort-report.service';
 import { ProjectMilestonesService } from './projects/services/project-milestones.service';
+import { ProjectStatisticsService } from './projects/services/project-statistics.service';
 import { ProjectTicketAttachmentsService } from './projects/services/project-ticket-attachments.service';
 import { ProjectTicketsService } from './projects/services/project-tickets.service';
 import { ProjectTimeEntriesService } from './projects/services/project-time-entries.service';
@@ -1269,6 +1272,9 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     ProjectTicketAttachmentsService,
     ProjectTimeEntriesService,
     ProjectBillingService,
+    ProjectBillingTermsService,
+    ProjectCostValuationService,
+    ProjectStatisticsService,
     ProjectEffortReportService,
     ProjectEffortReportPdfService,
     ProjectEffortReportPdfTemplateService,
@@ -1377,6 +1383,8 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
   ],
   exports: [
     VehicleRemindersService,
+    ProjectCostValuationService,
+    ProjectStatisticsService,
     CostCenterLedgerService,
     CostCenterAllocationService,
     DunningService,

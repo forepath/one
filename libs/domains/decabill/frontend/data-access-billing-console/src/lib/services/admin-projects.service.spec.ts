@@ -171,4 +171,35 @@ describe('AdminProjectsService', () => {
     expect(req.request.body).toEqual(dto);
     req.flush(response);
   });
+
+  it('gets the statistics over all projects with filters', (done) => {
+    service
+      .getStatistics({ from: '2026-01-01', to: '2026-12-31', groupBy: 'week', status: 'active', userId: 'u-1' })
+      .subscribe((result) => {
+        expect(result.currency).toBe('EUR');
+        done();
+      });
+
+    const req = httpMock.expectOne((request) => request.url === `${apiUrl}/admin/billing/projects/statistics`);
+
+    expect(req.request.params.get('from')).toBe('2026-01-01');
+    expect(req.request.params.get('to')).toBe('2026-12-31');
+    expect(req.request.params.get('groupBy')).toBe('week');
+    expect(req.request.params.get('status')).toBe('active');
+    expect(req.request.params.get('userId')).toBe('u-1');
+    req.flush({ currency: 'EUR' });
+  });
+
+  it('gets the statistics of one project', (done) => {
+    service.getProjectStatistics('p-1', { groupBy: 'month' }).subscribe((result) => {
+      expect(result.projectId).toBe('p-1');
+      done();
+    });
+
+    const req = httpMock.expectOne((request) => request.url === `${apiUrl}/admin/billing/projects/p-1/statistics`);
+
+    expect(req.request.params.get('groupBy')).toBe('month');
+    expect(req.request.params.has('from')).toBe(false);
+    req.flush({ projectId: 'p-1' });
+  });
 });

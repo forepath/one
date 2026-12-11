@@ -12,6 +12,9 @@ import { BehaviorSubject } from 'rxjs';
 
 import { AdminOverviewPageComponent, systemHealthOf } from './admin-overview-page.component';
 
+// The country list registers i18n-iso-countries locales (JSON import), not needed here.
+jest.mock('../billing-country-options', () => ({ getCountryDisplayName: (code: string) => code }));
+
 jest.mock('ng-apexcharts', () => {
   const { Component, Input, NgModule } = jest.requireActual('@angular/core');
 
@@ -361,6 +364,67 @@ describe('AdminOverviewPageComponent', () => {
       { name: 'Revenue', data: [200, 0] },
       { name: 'Expenses', data: [0, 80] },
     ]);
+  });
+
+  it('adds the calculated internal labour series only when the values are present (admins)', () => {
+    overview$.next({
+      ...tenantOverview(),
+      combined: {
+        metrics: metrics(),
+        series: [
+          { period: '2026-11-01', revenueGross: 200, expenseGross: 0, labourCost: 50 },
+          { period: '2026-11-02', revenueGross: 0, expenseGross: 80, labourCost: null },
+        ],
+      },
+    });
+    const { page } = render();
+
+    expect(page.cashflowChartOptions()?.series).toEqual([
+      { name: 'Revenue', data: [200, 0] },
+      { name: 'Expenses', data: [0, 80] },
+      { name: 'Internal labour (calculated)', data: [50, 0] },
+    ]);
+    expect(page.cashflowChartOptions()?.colors).toHaveLength(3);
+  });
+
+  it('shows the project figures, internal cost and margin only when present', () => {
+    overview$.next({
+      ...tenantOverview(),
+      combined: {
+        metrics: metrics({
+          projectBoundMinutesInPeriod: 150,
+          projectRevenueInPeriod: 1000,
+          unbilledProjectEffortTotal: 250,
+          projectLabourCostInPeriod: null,
+          projectMarginInPeriod: null,
+        }),
+        series,
+      },
+    });
+    const { page } = render();
+    const keys = () =>
+      page
+        .sections()
+        .find((section) => section.id === 'projects')
+        ?.items.map((item) => item.key);
+
+    expect(keys()).toEqual([
+      'activeProjects',
+      'openTickets',
+      'projectHours',
+      'projectRevenue',
+      'unbilledProjectEffort',
+    ]);
+    expect(page.sections().find((section) => section.id === 'projects')?.items[2].value).toBe('2h 30m');
+
+    overview$.next({
+      ...tenantOverview(),
+      combined: {
+        metrics: metrics({ projectRevenueInPeriod: 1000, projectLabourCostInPeriod: 400, projectMarginInPeriod: 600 }),
+        series,
+      },
+    });
+    expect(keys()).toEqual(['activeProjects', 'openTickets', 'projectRevenue', 'projectLabourCost', 'projectMargin']);
   });
 
   it('shows the API error without stale figures', () => {

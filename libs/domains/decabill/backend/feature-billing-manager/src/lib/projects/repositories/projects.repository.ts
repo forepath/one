@@ -213,7 +213,13 @@ export class ProjectsRepository {
   async update(id: string, dto: Partial<ProjectEntity>): Promise<ProjectEntity> {
     const entity = await this.findByIdOrThrow(id);
 
-    Object.assign(entity, dto);
+    // Only the given fields: an `undefined` value means "unchanged" and must not blank the returned entity (the
+    // response and the `project.updated` webhook are built from it).
+    for (const [key, value] of Object.entries(dto)) {
+      if (value !== undefined) {
+        (entity as unknown as Record<string, unknown>)[key] = value;
+      }
+    }
 
     return await this.repository.save(entity);
   }
@@ -363,6 +369,21 @@ export class ProjectsRepository {
       `UPDATE "billing_projects" SET "billed_amount_net" = "billed_amount_net" + $1 WHERE "id" = $2`,
       [amountNet.toFixed(4), id],
     );
+  }
+
+  /**
+   * Freezes the currency the project is billed in (first bill; call inside the bill-time lock). Never overwrites an
+   * existing freeze: returns false when the project was frozen already.
+   */
+  async freezeBillingCurrency(id: string, currency: string, fxRate: number, fxRateDate: string): Promise<boolean> {
+    const result = await this.repository.manager.query(
+      `UPDATE "billing_projects"
+          SET "billing_currency" = $1, "billing_fx_rate" = $2, "billing_fx_rate_date" = $3
+        WHERE "id" = $4 AND "billing_currency" IS NULL`,
+      [currency, fxRate.toFixed(8), fxRateDate, id],
+    );
+
+    return Array.isArray(result) && typeof result[1] === 'number' ? result[1] > 0 : true;
   }
 
   async delete(id: string): Promise<void> {

@@ -76,3 +76,28 @@ export function ensureAdminForForeignRecord(userInfo: UserInfoFromRequest, admin
   ensureAdmin(userInfo);
   assertPatScopes(userInfo, adminScope);
 }
+
+/** PAT scope that unlocks internal employee costs (cost rates, project cost and margin) next to the route scope. */
+export const INTERNAL_COST_SCOPE = 'employee_profile:admin';
+
+/**
+ * Whether the caller may see internal employee costs (HR data, like employee profiles): admins only (managers never),
+ * personal access tokens additionally need `employee_profile:admin`. The static credential may.
+ */
+export function canSeeInternalCosts(userInfo: UserInfoFromRequest): boolean {
+  if (userInfo.isApiKeyAuth) {
+    return true;
+  }
+
+  if (userInfo.userRole !== UserRole.ADMIN) {
+    return false;
+  }
+
+  try {
+    assertPatScopes(userInfo, INTERNAL_COST_SCOPE);
+
+    return true;
+  } catch {
+    return false;
+  }
+}

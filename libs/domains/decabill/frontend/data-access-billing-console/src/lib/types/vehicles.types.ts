@@ -225,8 +225,19 @@ export interface VehicleStatistics {
     billedTravelNet: number;
     accidents: number;
     accidentNetCost: number;
+    /** Business driving time at the drivers' internal cost rates (admins only; null for managers). */
+    driverTimeCostNet?: number | null;
+    driverTimeUnvaluedMinutes?: number | null;
   };
-  series: Array<{ month: string; distanceKm: number; businessKm: number; privateKm: number; costNet: number }>;
+  series: Array<{
+    month: string;
+    distanceKm: number;
+    businessKm: number;
+    privateKm: number;
+    costNet: number;
+    /** Admins only; null for managers. */
+    driverTimeCostNet?: number | null;
+  }>;
   byVehicle: Array<{
     vehicleId: string;
     licensePlate: string;

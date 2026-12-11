@@ -667,7 +667,11 @@ export class CostCentersAdminService {
 
   // ── Statistics ───────────────────────────────────────────────────────────
 
-  async statistics(scope: CostCenterViewScope, from: string, to: string, costCenterId?: string) {
+  /**
+   * Statistics of the ledger; with `includeCosts` (admins) also the calculated internal labour of project hours by
+   * cost center (never booked: no ledger rows, no journal, no DATEV).
+   */
+  async statistics(scope: CostCenterViewScope, from: string, to: string, costCenterId?: string, includeCosts = false) {
     if (from > to) {
       throw new BadRequestException('from must not be after to');
     }
@@ -703,6 +707,7 @@ export class CostCentersAdminService {
       this.budgetRows(scope, from, to, costCenterId),
     ]);
     const unconverted = await this.unconverted(where, params);
+    const labour = includeCosts ? await this.labour(scope, from, to, costCenterId) : null;
     const income = series.reduce((s, r) => s + toCents(r.income), 0);
     const expense = series.reduce((s, r) => s + toCents(r.expense), 0);
     const unassigned = byCenter.find((c) => c.id === null);
@@ -745,8 +750,87 @@ export class CostCentersAdminService {
       byOrigin: byOrigin.map((r) => ({ origin: r.origin, amount: round(r.amount), bookings: r.bookings })),
       byTenant: byTenant.map((r) => ({ tenantId: r.tenantId, income: round(r.income), expense: round(r.expense) })),
       budget: budgets,
+      /**
+       * Internal labour of project hours (work and driving time at the employees' cost rates), by the project's cost
+       * center (else the tenant default); calculated, not booked. Null without access to internal costs.
+       */
+      labour: labour
+        ? {
+            ...labour,
+            resultAfterLabour: round(fromCents(income - expense) - labour.costNet),
+          }
+        : null,
       currency: functionalCurrency(),
       unconverted,
+    };
+  }
+
+  /** Calculated internal labour of project hours by cost center and month (functional currency of the viewer). */
+  private async labour(
+    scope: CostCenterViewScope,
+    from: string,
+    to: string,
+    costCenterId?: string,
+  ): Promise<{
+    costNet: number;
+    series: Array<{ bucket: string; labour: number }>;
+    byCostCenter: Array<{ costCenterId: string | null; labour: number }>;
+  }> {
+    const params: unknown[] = [from, to];
+    const tenantClause = scope.tenantFilter !== null ? `AND l.tenant_id = $${params.push(scope.tenantFilter)}` : '';
+    let centerClause = '';
+
+    if (costCenterId === COST_CENTER_UNASSIGNED) {
+      centerClause = 'WHERE x.cost_center_id IS NULL';
+    } else if (costCenterId) {
+      await this.findInScope(scope, costCenterId);
+      centerClause = `WHERE x.cost_center_id IN (${costCenterSubtreeSql(`$${params.push(costCenterId)}`)})`;
+    }
+
+    const rows: Array<{ cost_center_id: string | null; bucket: string; amount: number | null }> =
+      await this.dataSource.query(
+        `SELECT x.cost_center_id, x.bucket, SUM(x.amount)::float AS amount FROM (
+           SELECT COALESCE(a.cost_center_id, def.id) AS cost_center_id, to_char(l.d, 'YYYY-MM') AS bucket,
+                  billing_fx_convert(l.amount, l.currency, '${functionalCurrency()}', l.d) AS amount
+             FROM (
+               SELECT u.tenant_id, e.started_at::date AS d, e.project_id,
+                      e.cost_rate_net * e.duration_minutes / 60.0 AS amount, e.cost_currency AS currency
+                 FROM billing_project_time_entries e
+                 JOIN billing_projects p ON p.id = e.project_id
+                 JOIN users u ON u.id = p.user_id
+                WHERE e.cost_rate_net IS NOT NULL
+               UNION ALL
+               SELECT t.tenant_id, t.started_at::date, t.project_id,
+                      t.cost_rate_net * EXTRACT(EPOCH FROM (t.ended_at - t.started_at)) / 3600.0, t.cost_currency
+                 FROM billing_vehicle_trips t
+                WHERE t.project_id IS NOT NULL AND t.voided_at IS NULL AND t.cost_rate_net IS NOT NULL
+             ) l
+             LEFT JOIN billing_cost_center_assignments a
+               ON a.target_type = '${CostCenterAssignmentTarget.PROJECT}' AND a.target_id = l.project_id
+              AND a.tenant_id = l.tenant_id
+             LEFT JOIN billing_cost_centers def ON def.tenant_id = l.tenant_id AND def.is_default
+            WHERE l.d >= $1::date AND l.d <= $2::date ${tenantClause}
+         ) x ${centerClause}
+         GROUP BY 1, 2 ORDER BY 2`,
+        params,
+      );
+    const byCenter = new Map<string | null, number>();
+    const byBucket = new Map<string, number>();
+    let total = 0;
+
+    for (const row of rows) {
+      // Amounts without a rate into the viewer's currency are left out (like other tenants' bookings).
+      const value = Number(row.amount ?? 0);
+
+      total += value;
+      byCenter.set(row.cost_center_id, (byCenter.get(row.cost_center_id) ?? 0) + value);
+      byBucket.set(row.bucket, (byBucket.get(row.bucket) ?? 0) + value);
+    }
+
+    return {
+      costNet: round(total),
+      series: [...byBucket.entries()].map(([bucket, value]) => ({ bucket, labour: round(value) })),
+      byCostCenter: [...byCenter.entries()].map(([id, value]) => ({ costCenterId: id, labour: round(value) })),
     };
   }
 

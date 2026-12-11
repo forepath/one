@@ -16,7 +16,12 @@ const MAX_RANGE_DAYS = 3_700;
 export class VehicleStatisticsService {
   constructor(private readonly dataSource: DataSource) {}
 
-  async statistics(scope: VehicleViewScope, query: VehicleStatisticsQueryDto): Promise<VehicleStatisticsResponseDto> {
+  /** `includeCosts`: the caller may see internal employee costs (driver time at the drivers' cost rates). */
+  async statistics(
+    scope: VehicleViewScope,
+    query: VehicleStatisticsQueryDto,
+    includeCosts = false,
+  ): Promise<VehicleStatisticsResponseDto> {
     const from = query.from.slice(0, 10);
     const to = query.to.slice(0, 10);
 
@@ -68,7 +73,7 @@ export class VehicleStatisticsService {
               COALESCE(SUM(t.end_odometer_km - t.start_odometer_km) FILTER (WHERE t.trip_type = 'commute'), 0)::int AS commute,
               COUNT(*)::int AS trips,
               COALESCE(SUM(EXTRACT(EPOCH FROM (t.ended_at - t.started_at)) / 60), 0)::int AS minutes,
-              COALESCE(SUM(billing_fx_convert(t.billed_amount_net, COALESCE(p.currency, 'EUR'), $3, t.billed_at::date))
+              COALESCE(SUM(billing_fx_convert(t.billed_amount_net, COALESCE(p.billing_currency, p.currency, 'EUR'), $3, t.billed_at::date))
                 FILTER (WHERE t.billed_amount_net IS NOT NULL), 0) AS billed
          FROM billing_vehicle_trips t LEFT JOIN billing_projects p ON p.id = t.project_id
         WHERE ${tripWhere}`,
@@ -143,6 +148,32 @@ export class VehicleStatisticsService {
           GROUP BY v.id, v.license_plate, v.tenant_id`,
       vehicleParams,
     );
+    // Business driving time at the frozen internal cost rate of the driver (see `ProjectCostValuationService`).
+    const driverRows: Array<{
+      month: string;
+      converted: string | null;
+      amount: string | null;
+      currency: string | null;
+      unvalued: number;
+    }> = includeCosts
+      ? await this.dataSource.query(
+          `SELECT TO_CHAR(t.started_at, 'YYYY-MM') AS month, t.cost_currency AS currency,
+                    SUM(t.cost_rate_net * EXTRACT(EPOCH FROM (t.ended_at - t.started_at)) / 3600) AS amount,
+                    SUM(billing_fx_convert(t.cost_rate_net * EXTRACT(EPOCH FROM (t.ended_at - t.started_at)) / 3600,
+                        t.cost_currency, $3, t.started_at::date)) AS converted,
+                    0::int AS unvalued
+               FROM billing_vehicle_trips t
+              WHERE ${tripWhere} AND t.trip_type = 'business' AND t.cost_rate_net IS NOT NULL
+              GROUP BY 1, 2
+             UNION ALL
+             SELECT TO_CHAR(t.started_at, 'YYYY-MM') AS month, NULL AS currency, NULL AS amount, NULL AS converted,
+                    COALESCE(SUM(EXTRACT(EPOCH FROM (t.ended_at - t.started_at)) / 60), 0)::int AS unvalued
+               FROM billing_vehicle_trips t
+              WHERE ${tripWhere} AND t.trip_type = 'business' AND t.cost_rate_net IS NULL
+              GROUP BY 1`,
+          trips.params,
+        )
+      : [];
     const byType: Array<{ trip_type: string; distance: number; trips: number }> = await this.dataSource.query(
       `SELECT t.trip_type, SUM(t.end_odometer_km - t.start_odometer_km)::int AS distance, COUNT(*)::int AS trips
          FROM billing_vehicle_trips t WHERE ${tripWhere} GROUP BY 1 ORDER BY 2 DESC`,
@@ -173,9 +204,31 @@ export class VehicleStatisticsService {
       costByVehicle.set(row.vehicle_id, (costByVehicle.get(row.vehicle_id) ?? 0) + value);
     }
 
+    let driverTimeCost = 0;
+    let driverTimeUnvalued = 0;
+    const driverCostByMonth = new Map<string, number>();
+
+    for (const row of driverRows) {
+      driverTimeUnvalued += Number(row.unvalued) || 0;
+
+      if (row.amount === null || row.amount === undefined) {
+        continue;
+      }
+
+      if (row.converted === null || row.converted === undefined) {
+        const cur = row.currency ?? currency;
+
+        unconverted.set(cur, roundMoney((unconverted.get(cur) ?? 0) + Number(row.amount)));
+        continue;
+      }
+
+      driverTimeCost += Number(row.converted);
+      driverCostByMonth.set(row.month, (driverCostByMonth.get(row.month) ?? 0) + Number(row.converted));
+    }
+
     const distance = tripKpis?.distance ?? 0;
     const totalCost = roundMoney(fuelCost + supplierCost);
-    const months = new Set([...tripSeries.map((s) => s.month), ...costByMonth.keys()]);
+    const months = new Set([...tripSeries.map((s) => s.month), ...costByMonth.keys(), ...driverCostByMonth.keys()]);
     const series = [...months].sort().map((month) => {
       const trip = tripSeries.find((s) => s.month === month);
 
@@ -185,6 +238,7 @@ export class VehicleStatisticsService {
         businessKm: trip?.business ?? 0,
         privateKm: trip?.private ?? 0,
         costNet: roundMoney(costByMonth.get(month) ?? 0),
+        driverTimeCostNet: includeCosts ? roundMoney(driverCostByMonth.get(month) ?? 0) : null,
       };
     });
     const energyQuantity: Record<string, number> = {};
@@ -232,6 +286,8 @@ export class VehicleStatisticsService {
         billedTravelNet: roundMoney(Number(tripKpis?.billed ?? 0)),
         accidents: accidentKpis?.count ?? 0,
         accidentNetCost: roundMoney(Number(accidentKpis?.net_cost ?? 0)),
+        driverTimeCostNet: includeCosts ? roundMoney(driverTimeCost) : null,
+        driverTimeUnvaluedMinutes: includeCosts ? driverTimeUnvalued : null,
       },
       series,
       byVehicle,

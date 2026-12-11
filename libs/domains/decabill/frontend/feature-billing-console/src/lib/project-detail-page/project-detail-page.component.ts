@@ -38,9 +38,11 @@ import {
   type ProjectSummaryResponse,
   type ProjectTimeEntryResponse,
   type ProjectTripResponse,
+  type ProjectUnbilledTimeBoundsResponse,
   type SubscriptionResponse,
   type TaxPreviewRates,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { AuthenticationFacade, AuthService, type UserResponseDto } from '@forepath/identity/frontend';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -54,6 +56,8 @@ import {
   FpcFormControlComponent,
   FpcFormFieldComponent,
   FpcFormSwitchComponent,
+  FpcKeyValueListComponent,
+  type FpcKeyValueItem,
   FpcModalComponent,
   FpcModalFooterDirective,
   FpcPageHeaderComponent,
@@ -90,9 +94,10 @@ import {
 import type { Observable, Subscription } from 'rxjs';
 
 import { BillingAdminSubscriptionSelectComponent } from '../billing-admin-subscription-select/billing-admin-subscription-select.component';
+import { BillingAdminUserSelectComponent } from '../billing-admin-user-select/billing-admin-user-select.component';
 import { billingLocale, formatBillingClockRange, formatBillingMoney } from '../billing-format';
 import { hideBillingModal, showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
-import { isProjectTimeEntryBilled } from '../billing-status-labels';
+import { formatProjectHourlyRate, isProjectTimeEntryBilled } from '../billing-status-labels';
 import { DeliveryChoiceComponent, type DeliveryChoice } from '../document-delivery/delivery-choice.component';
 import { DocumentNoteFieldComponent } from '../document-note/document-note-field.component';
 import { documentNoteToInput } from '../document-note/document-note.util';
@@ -109,6 +114,7 @@ import { buildPricingTotalsSummary, type PricingTotalsSummary } from '../pricing
 import { projectBoardViewState, type ProjectBoardView } from '../project-board/project-board-view';
 import { ProjectBoardComponent } from '../project-board/project-board.component';
 import { ProjectMilestonesPanelComponent } from '../project-milestones-panel/project-milestones-panel.component';
+import { ProjectStatisticsComponent } from '../project-statistics/project-statistics.component';
 import {
   computeProjectMilestonesCompleteProgress,
   computeProjectOpenDoneProgress,
@@ -130,9 +136,17 @@ import { timeEntryBillingState } from '../shared/table-states';
 import { VehicleTripFormComponent } from '../vehicles/vehicle-trip-form.component';
 import { VehicleVoidDialogComponent } from '../vehicles/vehicle-void-dialog.component';
 
-import { isProjectDetailTab, parseProjectDetailTab, type ProjectDetailTab } from './project-detail-tabs';
+import {
+  isProjectDetailTab,
+  isProjectDetailTabAllowed,
+  parseProjectDetailTab,
+  type ProjectDetailTab,
+} from './project-detail-tabs';
 
 type ProjectViewMode = 'admin' | 'customer';
+
+/** Accounts that can be booked as the employee of a time entry (validated by the API as well). */
+const TIME_ENTRY_EMPLOYEE_ROLES: readonly string[] = ['admin', 'manager'];
 
 interface BillTimeFormLineItem extends ManualInvoiceLineItemDto {
   taxCategory: 'standard' | 'reduced';
@@ -157,7 +171,9 @@ interface BillTimeFormLineItem extends ManualInvoiceLineItemDto {
     RouterModule,
     ProjectBoardComponent,
     ProjectMilestonesPanelComponent,
+    ProjectStatisticsComponent,
     BillingAdminSubscriptionSelectComponent,
+    BillingAdminUserSelectComponent,
     InventoryArticleSelectComponent,
     DocumentNoteFieldComponent,
     PricingTotalsSummaryComponent,
@@ -176,6 +192,7 @@ interface BillTimeFormLineItem extends ManualInvoiceLineItemDto {
     FpcFormControlComponent,
     FpcFormFieldComponent,
     FpcFormSwitchComponent,
+    FpcKeyValueListComponent,
     FpcItemCardComponent,
     FpcConfirmDialogComponent,
     FpcDataTableComponent,
@@ -213,6 +230,8 @@ export class ProjectDetailPageComponent implements OnInit {
   private readonly timeEntriesFacade = inject(ProjectTimeEntriesFacade);
   private readonly socketFacade = inject(ProjectBoardSocketFacade);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly authFacade = inject(AuthenticationFacade);
+  private readonly authService = inject(AuthService);
 
   readonly isAdminView = signal(false);
   readonly trackedTimeProgressAriaLabel = $localize`:@@featureProjectDetail-trackedWorkProgressAria:Tracked work progress`;
@@ -281,8 +300,8 @@ export class ProjectDetailPageComponent implements OnInit {
   readonly deleteTimeLabel = $localize`:@@featureProjectDetail-deleteTime:Delete`;
   readonly timeBulkDeleteTitle = $localize`:@@featureProjectDetail-timeBulkDeleteTitle:Delete time entries?`;
 
-  /** Time entries (one server page): State (billed) · Entry · date · time · duration; server paging with total. */
-  readonly timeColumns: FpcTableColumn<ProjectTimeEntryResponse>[] = [
+  /** Time entries (one server page): State (billed), entry, date, time, duration; server paging with total. */
+  private readonly baseTimeColumns: FpcTableColumn<ProjectTimeEntryResponse>[] = [
     {
       id: 'billing',
       label: $localize`:@@featureProjectDetail-colBilling:Billing`,
@@ -316,6 +335,33 @@ export class ProjectDetailPageComponent implements OnInit {
       priority: 2,
     },
   ];
+  /** Admin view: the employee column (only filled when the hours belong to another account than the recorder). */
+  private readonly employeeTimeColumn: FpcTableColumn<ProjectTimeEntryResponse> = {
+    id: 'employee',
+    label: $localize`:@@featureProjectDetail-colEmployee:Employee`,
+    value: (entry) => this.timeEntryEmployeeLabel(entry),
+    priority: 2,
+  };
+  readonly timeColumns = computed<FpcTableColumn<ProjectTimeEntryResponse>[]>(() =>
+    this.isAdminView() ? [...this.baseTimeColumns, this.employeeTimeColumn] : this.baseTimeColumns,
+  );
+
+  /** Signed-in account: the default employee of new time entries. */
+  private readonly signedInUser = toSignal(this.authFacade.user$, { initialValue: null });
+  readonly timeEntryEmployeeRoles = TIME_ENTRY_EMPLOYEE_ROLES;
+  /** Accounts resolved by id: labels of the employee picker and of the Employee column. */
+  readonly knownUsers = signal<Readonly<Record<string, UserResponseDto>>>({});
+  readonly knownUserList = computed(() => Object.values(this.knownUsers()));
+  private readonly requestedUserIds = new Set<string>();
+  private readonly resolveTimeEntryEmployees = effect(() => {
+    if (!this.isAdminView()) return;
+
+    const ids = this.timeEntries()
+      .filter((entry) => this.hasOtherEmployee(entry))
+      .map((entry) => entry.employeeUserId as string);
+
+    untracked(() => this.resolveUsers(ids));
+  });
 
   readonly selectedTimeEntries = signal<readonly string[]>([]);
   readonly confirmTimeBulkDelete = signal(false);
@@ -445,11 +491,15 @@ export class ProjectDetailPageComponent implements OnInit {
   timeFormStartedAt = '';
   timeFormEndedAt = '';
   timeFormDescription = '';
+  /** Employee whose hours these are (empty = the recording account; defaults to the signed-in account). */
+  timeFormEmployeeUserId = '';
 
   editTimeEntryId = '';
   editTimeFormStartedAt = '';
   editTimeFormEndedAt = '';
   editTimeFormDescription = '';
+  /** Empty = the recording account (sent as `null`). */
+  editTimeFormEmployeeUserId = '';
   timeEntryToDelete: ProjectTimeEntryResponse | null = null;
 
   billFormFrom = '';
@@ -466,6 +516,60 @@ export class ProjectDetailPageComponent implements OnInit {
   readonly billPricingModel = signal<ProjectPricingModel>('hourly');
   readonly billRemainingPriceNet = signal<number | null>(null);
   private readonly billCurrency = signal('EUR');
+  /** Currency of the next bill (frozen by the first bill, else the customer's billing currency). */
+  readonly billBillingCurrency = signal<string | null>(null);
+  /** Rates of the next bill in its currency; `null` = no exchange rate yet (billing fails), `undefined` = unknown. */
+  readonly billRates = signal<ProjectUnbilledTimeBoundsResponse['billingRates']>(undefined);
+  readonly billRatesUnavailable = computed(() => this.billRates() === null);
+  readonly billRateItems = computed<FpcKeyValueItem[]>(() => {
+    const rates = this.billRates();
+    const currency = this.billBillingCurrency();
+
+    if (!rates || !currency) return [];
+
+    const items: FpcKeyValueItem[] = [
+      {
+        key: 'currency',
+        label: $localize`:@@featureProjectDetail-billEffortCurrency:Billing currency`,
+        value: currency,
+        mono: true,
+      },
+      {
+        key: 'hourlyRate',
+        label: $localize`:@@featureProjectDetail-billEffortHourlyRate:Hourly rate (net)`,
+        value: formatProjectHourlyRate(rates.hourlyRateNet, currency),
+      },
+    ];
+
+    if (rates.travelPricePerKmNet != null) {
+      items.push({
+        key: 'travelPerKm',
+        label: $localize`:@@featureProjectDetail-billEffortTravelPerKm:Travel per km (net)`,
+        value: `${formatBillingMoney(rates.travelPricePerKmNet, currency)} / km`,
+      });
+    }
+
+    if (rates.travelPricePerHourNet != null) {
+      items.push({
+        key: 'travelPerHour',
+        label: $localize`:@@featureProjectDetail-billEffortTravelPerHour:Travel per hour (net)`,
+        value: formatProjectHourlyRate(rates.travelPricePerHourNet, currency),
+      });
+    }
+
+    if (rates.priceLimitNet != null) {
+      items.push({
+        key: 'priceLimit',
+        label:
+          this.billPricingModel() === 'fixed'
+            ? $localize`:@@featureProjectDetail-billEffortFixedPrice:Fixed price (net)`
+            : $localize`:@@featureProjectDetail-billEffortMaxPrice:Maximum price (net)`,
+        value: formatBillingMoney(rates.priceLimitNet, currency),
+      });
+    }
+
+    return items;
+  });
   billCustomLineItems: BillTimeFormLineItem[] = [];
   /** Document note printed on the project invoice. */
   billNote = '';
@@ -592,7 +696,7 @@ export class ProjectDetailPageComponent implements OnInit {
   }
 
   setTab(tab: ProjectDetailTab): void {
-    if (!this.projectId || tab === this.activeTab()) return;
+    if (!this.projectId || tab === this.activeTab() || !isProjectDetailTabAllowed(tab, this.isAdminView())) return;
 
     void this.router.navigate(this.projectTabLink(this.projectId, this.isAdminView() ? 'admin' : 'customer', tab));
   }
@@ -615,6 +719,8 @@ export class ProjectDetailPageComponent implements OnInit {
         return $localize`:@@featureProjectDetail-tabWork:Work`;
       case 'travel':
         return $localize`:@@featureProjectDetail-tabTravel:Travel`;
+      case 'statistics':
+        return $localize`:@@featureProjectDetail-tabStatistics:Statistics`;
     }
   }
 
@@ -625,11 +731,12 @@ export class ProjectDetailPageComponent implements OnInit {
       if (!this.hasUnbilledEffort(summary)) return;
 
       this.billRemainingPriceNet.set(summary?.remainingPriceNet ?? null);
-      this.openBillTimeModalAfterSummaryCheck();
+      this.openBillTimeModalAfterSummaryCheck(summary?.amountCurrency);
     });
   }
 
-  private openBillTimeModalAfterSummaryCheck(): void {
+  /** `amountCurrency`: currency of the summary amounts (the remaining price of the hints). */
+  private openBillTimeModalAfterSummaryCheck(amountCurrency?: string): void {
     if (!this.projectId) return;
 
     this.projectsFacade.clearError();
@@ -637,12 +744,14 @@ export class ProjectDetailPageComponent implements OnInit {
     this.billBoundsLoading.set(true);
     this.billBoundsEntryCount.set(0);
     this.billBoundsTripCount.set(0);
+    this.billBillingCurrency.set(null);
+    this.billRates.set(undefined);
 
     this.selectedProject$.pipe(take(1)).subscribe((project) => {
       const userId = (project as AdminProjectDetailResponse | null)?.userId;
 
       this.billPricingModel.set(project?.pricingModel ?? 'hourly');
-      this.billCurrency.set(project?.currency ?? 'EUR');
+      this.billCurrency.set(amountCurrency ?? project?.currency ?? 'EUR');
       this.billHasTravelPrice.set(this.hasTravelPrice(project));
 
       if (userId) {
@@ -657,6 +766,8 @@ export class ProjectDetailPageComponent implements OnInit {
       next: (bounds) => {
         this.billBoundsEntryCount.set(bounds.entryCount);
         this.billBoundsTripCount.set(bounds.tripCount ?? 0);
+        this.billBillingCurrency.set(bounds.billingCurrency ?? null);
+        this.billRates.set(bounds.billingRates);
 
         if (bounds.from && bounds.to) {
           this.billFormFrom = this.toDatetimeLocalValue(new Date(bounds.from));
@@ -809,7 +920,7 @@ export class ProjectDetailPageComponent implements OnInit {
 
   /** Success message of the last bill effort run: invoice, billed time and the billed travel. */
   billResultMessage(result: BillProjectTimeResponse): string {
-    const currency = this.billCurrency();
+    const currency = result.currency ?? this.billCurrency();
     const parts: string[] = [];
 
     if (result.invoiceId) {
@@ -1048,10 +1159,14 @@ export class ProjectDetailPageComponent implements OnInit {
   submitTimeEntry(): void {
     if (!this.projectId || !this.isAdminView() || !this.isTimeFormValid()) return;
 
+    const employeeUserId = this.timeFormEmployeeUserId.trim();
+
     this.timeEntriesFacade.create(this.projectId, {
       startedAt: this.datetimeLocalToIso(this.timeFormStartedAt),
       endedAt: this.datetimeLocalToIso(this.timeFormEndedAt),
       description: this.timeFormDescription.trim() || undefined,
+      // The recorder is the default employee: only another account is sent.
+      ...(employeeUserId && employeeUserId !== this.signedInUser()?.id ? { employeeUserId } : {}),
     });
   }
 
@@ -1062,6 +1177,10 @@ export class ProjectDetailPageComponent implements OnInit {
     this.editTimeFormStartedAt = this.toDatetimeLocalValue(new Date(entry.startedAt));
     this.editTimeFormEndedAt = this.toDatetimeLocalValue(new Date(entry.endedAt));
     this.editTimeFormDescription = entry.description ?? '';
+    this.editTimeFormEmployeeUserId = entry.employeeUserId ?? '';
+
+    if (entry.employeeUserId) this.resolveUsers([entry.employeeUserId]);
+
     showBillingModal(this.editTimeModalOpen);
   }
 
@@ -1072,6 +1191,7 @@ export class ProjectDetailPageComponent implements OnInit {
       startedAt: this.datetimeLocalToIso(this.editTimeFormStartedAt),
       endedAt: this.datetimeLocalToIso(this.editTimeFormEndedAt),
       description: this.editTimeFormDescription.trim() || null,
+      employeeUserId: this.editTimeFormEmployeeUserId.trim() || null,
     });
   }
 
@@ -1145,6 +1265,61 @@ export class ProjectDetailPageComponent implements OnInit {
     const description = entry.description?.trim();
 
     return description || this.formatMinutes(entry.durationMinutes);
+  }
+
+  /** The hours belong to another account than the one that recorded them. */
+  hasOtherEmployee(entry: ProjectTimeEntryResponse): boolean {
+    return !!entry.employeeUserId && entry.employeeUserId !== entry.recordedByUserId;
+  }
+
+  /** Employee of the entry (email, else the id while it loads) when it differs from the recorder; else empty. */
+  timeEntryEmployeeLabel(entry: ProjectTimeEntryResponse): string {
+    if (!this.hasOtherEmployee(entry)) return '';
+
+    const id = entry.employeeUserId as string;
+
+    return this.knownUsers()[id]?.email ?? id;
+  }
+
+  /** Currency of the summary amounts: the billing currency, or the project currency without an exchange rate. */
+  amountCurrency(
+    summary: ProjectSummaryResponse | null | undefined,
+    project: ProjectResponse | null | undefined,
+  ): string | undefined {
+    return summary?.amountCurrency ?? project?.currency ?? undefined;
+  }
+
+  /** Hint for a customer currency without an exchange rate (amounts then stay in the project currency). */
+  billingCurrencyUnavailableMessage(
+    summary: ProjectSummaryResponse,
+    project: ProjectResponse | null | undefined,
+  ): string {
+    const missing = summary.billingCurrencyUnavailable ?? '';
+    const shown = this.amountCurrency(summary, project) ?? '';
+
+    return this.isAdminView()
+      ? $localize`:@@featureProjectDetail-billingCurrencyUnavailableAdmin:No exchange rate into ${missing}:currency: exists yet. Amounts are shown in the project currency ${shown}:projectCurrency:, and the effort cannot be billed until a rate exists.`
+      : $localize`:@@featureProjectDetail-billingCurrencyUnavailable:No exchange rate into ${missing}:currency: exists yet. Amounts are shown in the project currency ${shown}:projectCurrency:.`;
+  }
+
+  /** Loads the accounts not known yet (labels only; a failed lookup keeps the id). */
+  private resolveUsers(ids: readonly string[]): void {
+    for (const id of new Set(ids)) {
+      if (!id || this.knownUsers()[id] || this.requestedUserIds.has(id)) continue;
+
+      this.requestedUserIds.add(id);
+      this.authService
+        .getUser(id)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (user) => this.rememberUser(user),
+          error: () => undefined,
+        });
+    }
+  }
+
+  private rememberUser(user: UserResponseDto): void {
+    this.knownUsers.update((users) => ({ ...users, [user.id]: user }));
   }
 
   formatMinutes(minutes: number): string {
@@ -1240,6 +1415,20 @@ export class ProjectDetailPageComponent implements OnInit {
     this.timeFormStartedAt = startedAt;
     this.timeFormEndedAt = endedAt;
     this.timeFormDescription = '';
+
+    const signedIn = this.signedInUser();
+
+    this.timeFormEmployeeUserId = signedIn?.id ?? '';
+
+    if (signedIn && !this.knownUsers()[signedIn.id]) {
+      this.rememberUser({
+        id: signedIn.id,
+        email: signedIn.email,
+        role: signedIn.role as UserResponseDto['role'],
+        createdAt: '',
+        updatedAt: '',
+      });
+    }
   }
 
   private defaultTimeRangeLocal(): { startedAt: string; endedAt: string } {
@@ -1413,7 +1602,7 @@ export class ProjectDetailPageComponent implements OnInit {
       viewMode = 'admin';
     }
 
-    const tab = parseProjectDetailTab(rawTab);
+    const tab = parseProjectDetailTab(rawTab, viewMode === 'admin');
 
     return { projectId, viewMode, tab, rawTab };
   }

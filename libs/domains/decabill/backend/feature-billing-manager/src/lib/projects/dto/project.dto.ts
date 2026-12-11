@@ -1,5 +1,6 @@
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
   IsArray,
   IsBoolean,
   IsDateString,
@@ -16,6 +17,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 
+import { CatalogPriceInputDto, type CatalogPriceDto } from '../../dto/catalog-price.dto';
 import { IsOptionalNotifyFlag } from '../../dto/document-delivery.dto';
 import { IsOptionalDocumentNote } from '../../dto/document-note.dto';
 import { ManualInvoiceLineItemDto } from '../../dto/manual-invoice.dto';
@@ -86,6 +88,30 @@ export class CreateAdminProjectDto {
   @Min(0)
   @Max(99_999_999)
   travelPricePerHourNet?: number | null;
+
+  /** Explicit hourly rates in other currencies (the project currency is the base; EUR allowed when it is not). */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(200)
+  @ValidateNested({ each: true })
+  @Type(() => CatalogPriceInputDto)
+  hourlyRatePrices?: CatalogPriceInputDto[];
+
+  /** Explicit prices per kilometre in other currencies (only with a base price per km). */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(200)
+  @ValidateNested({ each: true })
+  @Type(() => CatalogPriceInputDto)
+  travelPricePerKmPrices?: CatalogPriceInputDto[];
+
+  /** Explicit prices per hour driven in other currencies (only with a base price per hour). */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(200)
+  @ValidateNested({ each: true })
+  @Type(() => CatalogPriceInputDto)
+  travelPricePerHourPrices?: CatalogPriceInputDto[];
 }
 
 export class UpdateAdminProjectDto {
@@ -155,6 +181,30 @@ export class UpdateAdminProjectDto {
   @Min(0)
   @Max(99_999_999)
   travelPricePerHourNet?: number | null;
+
+  /** Explicit hourly rates in other currencies (the project currency is the base; EUR allowed when it is not). */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(200)
+  @ValidateNested({ each: true })
+  @Type(() => CatalogPriceInputDto)
+  hourlyRatePrices?: CatalogPriceInputDto[];
+
+  /** Explicit prices per kilometre in other currencies (only with a base price per km). */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(200)
+  @ValidateNested({ each: true })
+  @Type(() => CatalogPriceInputDto)
+  travelPricePerKmPrices?: CatalogPriceInputDto[];
+
+  /** Explicit prices per hour driven in other currencies (only with a base price per hour). */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(200)
+  @ValidateNested({ each: true })
+  @Type(() => CatalogPriceInputDto)
+  travelPricePerHourPrices?: CatalogPriceInputDto[];
 }
 
 export class ProjectResponseDto {
@@ -173,13 +223,25 @@ export class ProjectResponseDto {
   travelPricePerKmNet!: number | null;
   /** Net price per hour driven; null = not charged. */
   travelPricePerHourNet!: number | null;
+  /** Currency the project is billed in, frozen by the first bill; null before (the customer's currency applies). */
+  billingCurrency?: string | null;
+  /** Admin responses only: explicit rates in other currencies (`currency` is the base). */
+  hourlyRatePrices?: CatalogPriceDto[];
+  travelPricePerKmPrices?: CatalogPriceDto[];
+  travelPricePerHourPrices?: CatalogPriceDto[];
   createdAt!: Date;
   updatedAt!: Date;
 }
 
 export class ProjectListItemDto extends ProjectResponseDto {
   unbilledMinutes!: number;
+  /** In `amountCurrency`. */
   openBillableAmountNet!: number;
+  /**
+   * Currency of the amounts of the item: the billing currency (frozen, else the customer's), or the project currency
+   * while no exchange rate into the customer's currency exists.
+   */
+  amountCurrency?: string;
   /** Unbilled billable trips (distance / driving time); null when the project charges no travel. */
   unbilledTravelKm!: number | null;
   unbilledTravelMinutes!: number | null;
@@ -213,6 +275,17 @@ export class ProjectsCatalogSummaryResponseDto {
 
 export class ProjectSummaryResponseDto {
   projectId!: string;
+  /**
+   * Currency of every amount of the summary: the billing currency (frozen by the first bill, else the customer's
+   * currency), or the project currency while no exchange rate into the customer's currency exists
+   * (`billingCurrencyUnavailable` then names the customer's currency).
+   */
+  amountCurrency?: string;
+  billingCurrencyUnavailable?: string | null;
+  /** Hourly rate in `amountCurrency` (what the next bill charges per hour). */
+  billingHourlyRateNet?: number;
+  /** Maximum / fixed price in `amountCurrency`; null for `hourly`. */
+  billingPriceLimitNet?: number | null;
   totalTrackedMinutes!: number;
   unbilledMinutes!: number;
   openBillableAmountNet!: number;
@@ -245,6 +318,8 @@ export class BillProjectTimeResponseDto {
   travelKm?: number;
   travelMinutes?: number;
   travelAmountNet?: number;
+  /** Currency of the invoice (the project's billing currency). */
+  currency?: string;
 }
 
 export class BillProjectTimeDto {
@@ -308,4 +383,13 @@ export class ProjectUnbilledTimeBoundsDto {
   entryCount!: number;
   /** Unbilled billable trips (only when the project has a travel price); `from` / `to` cover them too. */
   tripCount?: number;
+  /** Currency the next bill is issued in (frozen, else the customer's billing currency). */
+  billingCurrency?: string;
+  /** Rates of the next bill in `billingCurrency`; null when no exchange rate exists yet (billing answers 400). */
+  billingRates?: {
+    hourlyRateNet: number;
+    travelPricePerKmNet: number | null;
+    travelPricePerHourNet: number | null;
+    priceLimitNet: number | null;
+  } | null;
 }

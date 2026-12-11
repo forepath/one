@@ -6,6 +6,7 @@ import {
   AdminEmployeeProfilesFacade,
   AdminEmployeeProfilesService,
   EmployeeProfileFacade,
+  type AdminEmployeeProfileDetail,
   type AdminEmployeeProfileListItem,
   type CreateAdminEmployeeProfileDto,
   type EmployeeProfileDto,
@@ -20,6 +21,7 @@ import {
   FpcEmptyStateComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
+  FpcInputGroupComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
   FpcPageHeaderComponent,
@@ -29,13 +31,21 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
-import { firstValueFrom } from 'rxjs';
+import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import { finalize, firstValueFrom } from 'rxjs';
 
 import { BillingAdminUserSelectComponent } from '../billing-admin-user-select/billing-admin-user-select.component';
 import { BILLING_COUNTRY_OPTIONS, DEFAULT_BILLING_COUNTRY_CODE } from '../billing-country-options';
-import { formatBillingDate } from '../billing-format';
+import { formatBillingDate, formatBillingMoney } from '../billing-format';
 import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { getCountryDisplayName, getUnavailableLabel } from '../billing-status-labels';
+import {
+  CatalogCurrencyPricesComponent,
+  catalogPriceRows,
+  catalogPricesPayload,
+  type CatalogPriceRow,
+} from '../shared/catalog-currency-prices.component';
+import { CurrencySelectComponent } from '../shared/currency-select.component';
 import {
   DB_DL_CUSTOM_DATA,
   DB_DL_DELETE,
@@ -52,6 +62,50 @@ const STAFF_ROLES: readonly string[] = ['admin', 'manager'];
 
 type EmployeeEditForm = EmployeeProfileDto & { id: string; employeeNumber: string };
 
+/** Internal hourly cost rate as edited: amount as typed (empty = no rate), currency, explicit other-currency rates. */
+interface EmployeeRateForm {
+  amount: string | number | null;
+  currency: string;
+  prices: CatalogPriceRow[];
+  /** The profile had a rate when the form was opened (an empty amount then removes it). */
+  hadRate: boolean;
+}
+
+/** Rate amount of the form as a number, or null when empty / not a number. */
+function rateAmount(form: EmployeeRateForm): number | null {
+  const text = String(form.amount ?? '')
+    .trim()
+    .replace(',', '.');
+
+  if (text === '') return null;
+
+  const amount = Number(text);
+
+  return Number.isFinite(amount) ? amount : null;
+}
+
+/**
+ * Rate fields of a create / update payload: amount + currency + other-currency rates when an amount is set, `null`
+ * when the stored rate was cleared, nothing (keep) otherwise.
+ */
+export function employeeRatePayload(
+  form: EmployeeRateForm,
+): Pick<EmployeeProfileDto, 'hourlyCostRateNet' | 'hourlyCostRateCurrency' | 'hourlyCostRatePrices'> {
+  const amount = rateAmount(form);
+
+  if (amount === null) {
+    return form.hadRate ? { hourlyCostRateNet: null } : {};
+  }
+
+  const currency = normalizeCurrency(form.currency, DEFAULT_CURRENCY);
+
+  return {
+    hourlyCostRateNet: amount,
+    hourlyCostRateCurrency: currency,
+    hourlyCostRatePrices: catalogPricesPayload(form.prices, currency),
+  };
+}
+
 /**
  * Administration → Employees (admins only): employee profiles of admin and manager accounts. Same list and actions as
  * the customer profiles, without the customer-only parts (trust score, VAT, currency, payments).
@@ -63,6 +117,8 @@ type EmployeeEditForm = EmployeeProfileDto & { id: string; employeeNumber: strin
     CommonModule,
     FormsModule,
     BillingAdminUserSelectComponent,
+    CatalogCurrencyPricesComponent,
+    CurrencySelectComponent,
     FpcAlertComponent,
     FpcBadgeComponent,
     FpcButtonComponent,
@@ -71,6 +127,7 @@ type EmployeeEditForm = EmployeeProfileDto & { id: string; employeeNumber: strin
     FpcEmptyStateComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
+    FpcInputGroupComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcPageHeaderComponent,
@@ -86,6 +143,7 @@ export class AdminEmployeeProfilesPageComponent implements OnInit {
   readonly editModalOpen = signal(false);
   readonly deleteModalOpen = signal(false);
   readonly customDataModalOpen = signal(false);
+  readonly revalueModalOpen = signal(false);
 
   readonly pageTitle = $localize`:@@featureAdminEmployeeProfiles-title:Employees`;
   readonly addProfileAriaLabel = $localize`:@@featureAdminEmployeeProfiles-add:Add`;
@@ -154,6 +212,12 @@ export class AdminEmployeeProfilesPageComponent implements OnInit {
       priority: 3,
     },
     {
+      id: 'internalRate',
+      label: $localize`:@@featureAdminEmployeeProfiles-colInternalRate:Internal rate`,
+      value: (profile) => this.internalRateLabel(profile),
+      priority: 2,
+    },
+    {
       id: 'country',
       label: $localize`:@@featureAdminProfiles-colCountry:Country`,
       value: (profile) => getCountryDisplayName(profile.country),
@@ -174,6 +238,16 @@ export class AdminEmployeeProfilesPageComponent implements OnInit {
   readonly customDataKeyLabel = $localize`:@@featureAdminEmployeeProfiles-customDataKeyPlaceholder:Key`;
   readonly customDataValueLabel = $localize`:@@featureAdminEmployeeProfiles-customDataValuePlaceholder:Value`;
   readonly bulkDeleteTitle = $localize`:@@featureAdminEmployeeProfiles-bulkDeleteTitle:Delete employee profiles?`;
+  readonly revalueLabel = $localize`:@@featureAdminEmployeeProfiles-revalue:Revalue hours`;
+  readonly noRateLabel = $localize`:@@featureAdminEmployeeProfiles-noRate:None`;
+
+  /** Revalue hours: the profile, optional date range, busy flag, error in the modal, result on the page. */
+  revalueProfile: AdminEmployeeProfileListItem | null = null;
+  revalueFrom = '';
+  revalueTo = '';
+  readonly revaluing = signal(false);
+  readonly revalueError = signal<string | null>(null);
+  readonly revalueResult = signal<string | null>(null);
 
   readonly selected = signal<readonly string[]>([]);
   readonly confirmBulkDelete = signal(false);
@@ -190,12 +264,15 @@ export class AdminEmployeeProfilesPageComponent implements OnInit {
   readonly rowMenu = (): FpcMenuItem[] => [
     { id: 'custom-data', label: DB_DL_CUSTOM_DATA, icon: 'database' },
     { id: 'edit', label: DB_DL_EDIT, icon: 'pencil' },
+    { id: 'revalue', label: this.revalueLabel, icon: 'arrow-repeat' },
     { id: 'delete', label: this.deleteLabel, icon: 'trash', danger: true, dividerBefore: true },
     dbCopyIdItem(),
   ];
 
   createForm: CreateAdminEmployeeProfileDto = this.emptyCreateForm();
   editForm: EmployeeEditForm = this.emptyEditForm();
+  createRate: EmployeeRateForm = this.emptyRateForm();
+  editRate: EmployeeRateForm = this.emptyRateForm();
   profileToDelete: AdminEmployeeProfileListItem | null = null;
   customDataProfile: AdminEmployeeProfileListItem | null = null;
   customDataProfileId = '';
@@ -210,6 +287,7 @@ export class AdminEmployeeProfilesPageComponent implements OnInit {
   onRowAction(profile: AdminEmployeeProfileListItem, action: string): void {
     if (action === 'custom-data') this.openCustomDataModal(profile);
     else if (action === 'edit') this.openEditModal(profile);
+    else if (action === 'revalue') this.openRevalueModal(profile);
     else if (action === 'delete') this.openDeleteModal(profile);
     else if (action === 'copy-id') fpcCopyText(profile.id);
   }
@@ -231,6 +309,7 @@ export class AdminEmployeeProfilesPageComponent implements OnInit {
 
   openCreateModal(): void {
     this.createForm = this.emptyCreateForm();
+    this.createRate = this.emptyRateForm();
     showBillingModal(this.createModalOpen);
   }
 
@@ -251,9 +330,54 @@ export class AdminEmployeeProfilesPageComponent implements OnInit {
           country: full.country ?? DEFAULT_BILLING_COUNTRY_CODE,
           phone: full.phone ?? '',
         };
+        this.editRate = this.rateFormOf(full);
         showBillingModal(this.editModalOpen);
       },
     });
+  }
+
+  openRevalueModal(profile: AdminEmployeeProfileListItem): void {
+    this.revalueProfile = profile;
+    this.revalueFrom = '';
+    this.revalueTo = '';
+    this.revalueError.set(null);
+    showBillingModal(this.revalueModalOpen);
+  }
+
+  /** Values the hours of the employee in the range again at the current rate (none: hours lose their cost). */
+  submitRevalue(): void {
+    const profile = this.revalueProfile;
+
+    if (!profile || this.revaluing()) return;
+
+    const dto = {
+      ...(this.revalueFrom ? { from: this.revalueFrom } : {}),
+      ...(this.revalueTo ? { to: this.revalueTo } : {}),
+    };
+
+    this.revaluing.set(true);
+    this.revalueError.set(null);
+    this.profilesService
+      .revalue(profile.id, dto)
+      .pipe(finalize(() => this.revaluing.set(false)))
+      .subscribe({
+        next: (result) => {
+          this.revalueResult.set(
+            $localize`:@@featureAdminEmployeeProfiles-revalueDone:Hours of ${this.profilePrimaryTitle(profile)}:name: revalued: ${result.valued}:valued: valued, ${result.cleared}:cleared: without a rate.`,
+          );
+          this.revalueModalOpen.set(false);
+          this.revalueProfile = null;
+        },
+        error: (error: unknown) => {
+          const message = (error as { error?: { message?: unknown } })?.error?.message;
+
+          this.revalueError.set(
+            typeof message === 'string' && message
+              ? message
+              : $localize`:@@featureAdminEmployeeProfiles-revalueFailed:The hours could not be revalued.`,
+          );
+        },
+      });
   }
 
   openDeleteModal(profile: AdminEmployeeProfileListItem): void {
@@ -294,7 +418,7 @@ export class AdminEmployeeProfilesPageComponent implements OnInit {
   submitCreate(): void {
     if (!this.createForm.userId) return;
 
-    this.facade.createProfile(this.createForm);
+    this.facade.createProfile({ ...this.createForm, ...employeeRatePayload(this.createRate) });
   }
 
   submitEdit(): void {
@@ -303,7 +427,7 @@ export class AdminEmployeeProfilesPageComponent implements OnInit {
     const { id, employeeNumber: _employeeNumber, ...dto } = this.editForm;
 
     // '' clears a field (also the country) on employee profiles.
-    this.facade.updateProfile(id, dto);
+    this.facade.updateProfile(id, { ...dto, ...employeeRatePayload(this.editRate) });
   }
 
   submitCustomData(): void {
@@ -330,6 +454,13 @@ export class AdminEmployeeProfilesPageComponent implements OnInit {
     if (!this.profileToDelete) return;
 
     this.facade.deleteProfile(this.profileToDelete.id);
+  }
+
+  /** Internal hourly cost rate of a list row (`EUR 45.00`), or "None". */
+  internalRateLabel(profile: AdminEmployeeProfileListItem): string {
+    if (profile.hourlyCostRateNet === null || profile.hourlyCostRateNet === undefined) return this.noRateLabel;
+
+    return formatBillingMoney(profile.hourlyCostRateNet, profile.hourlyCostRateCurrency);
   }
 
   formatDate(value?: string): string {
@@ -376,6 +507,21 @@ export class AdminEmployeeProfilesPageComponent implements OnInit {
     };
   }
 
+  private emptyRateForm(): EmployeeRateForm {
+    return { amount: '', currency: DEFAULT_CURRENCY, prices: [], hadRate: false };
+  }
+
+  private rateFormOf(profile: AdminEmployeeProfileDetail): EmployeeRateForm {
+    const hadRate = profile.hourlyCostRateNet !== null && profile.hourlyCostRateNet !== undefined;
+
+    return {
+      amount: hadRate ? String(profile.hourlyCostRateNet) : '',
+      currency: normalizeCurrency(profile.hourlyCostRateCurrency, DEFAULT_CURRENCY),
+      prices: catalogPriceRows(profile.hourlyCostRatePrices),
+      hadRate,
+    };
+  }
+
   private emptyCreateForm(): CreateAdminEmployeeProfileDto {
     return { userId: '', ...this.emptyFields() };
   }
@@ -403,6 +549,7 @@ export class AdminEmployeeProfilesPageComponent implements OnInit {
       destroyRef: this.destroyRef,
       onSuccess: () => {
         this.createForm = this.emptyCreateForm();
+        this.createRate = this.emptyRateForm();
         reloadProfiles();
       },
     });
@@ -413,6 +560,7 @@ export class AdminEmployeeProfilesPageComponent implements OnInit {
       destroyRef: this.destroyRef,
       onSuccess: () => {
         this.editForm = this.emptyEditForm();
+        this.editRate = this.emptyRateForm();
         reloadProfiles();
       },
     });

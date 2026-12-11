@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 
 import type { UserInfoFromRequest } from '../../utils/billing-access.utils';
 import type {
@@ -24,6 +24,12 @@ import {
   toProjectPricingTerms,
 } from '../utils/project-pricing.utils';
 
+import {
+  ProjectBillingTermsService,
+  projectInBillingTerms,
+  type ProjectBillingTermsResult,
+} from './project-billing-terms.service';
+
 const EMPTY_TRAVEL: ProjectTravelTotals = {
   totalKm: 0,
   totalMinutes: 0,
@@ -45,7 +51,13 @@ export class ProjectsService {
     private readonly milestonesRepository: ProjectMilestonesRepository,
     private readonly ticketsRepository: ProjectTicketsRepository,
     private readonly timeEntriesRepository: ProjectTimeEntriesRepository,
+    @Optional() private readonly billingTerms?: ProjectBillingTermsService,
   ) {}
+
+  /** Billing terms of many projects (none without the service, e.g. in unit tests). */
+  async resolveTerms(projects: ProjectEntity[]): Promise<Array<ProjectBillingTermsResult | undefined>> {
+    return this.billingTerms ? await this.billingTerms.resolveMany(projects) : projects.map(() => undefined);
+  }
 
   async listForUser(
     userId: string,
@@ -54,9 +66,10 @@ export class ProjectsService {
     search?: string,
   ): Promise<PaginatedProjectsResponseDto> {
     const { items, total } = await this.projectsRepository.findAllByUser(userId, limit, offset, search);
+    const terms = await this.resolveTerms(items);
 
     return {
-      items: await Promise.all(items.map((project) => this.mapListItem(project))),
+      items: await Promise.all(items.map((project, index) => this.mapListItem(project, terms[index]))),
       total,
       limit,
       offset,
@@ -88,7 +101,10 @@ export class ProjectsService {
     return await this.buildSummary(project);
   }
 
-  async buildSummary(project: ProjectEntity): Promise<ProjectSummaryResponseDto> {
+  async buildSummary(stored: ProjectEntity): Promise<ProjectSummaryResponseDto> {
+    // Amounts in the billing currency (frozen, else the customer's); the project currency while no rate exists.
+    const [resolved] = await this.resolveTerms([stored]);
+    const project = resolved?.terms ? projectInBillingTerms(stored, resolved.terms) : stored;
     const [totalTrackedMinutes, unbilledMinutes, milestones, tickets, travel] = await Promise.all([
       this.timeEntriesRepository.sumDurationMinutes(project.id),
       this.timeEntriesRepository.sumDurationMinutes(project.id, false),
@@ -130,11 +146,15 @@ export class ProjectsService {
 
     return {
       projectId: project.id,
+      amountCurrency: project.currency,
+      billingCurrencyUnavailable: resolved && !resolved.terms ? resolved.currency : null,
+      billingHourlyRateNet: pricingTerms.hourlyRateNet,
       totalTrackedMinutes,
       unbilledMinutes,
       openBillableAmountNet: roundAmount(openBillableAmountNet + openTravelAmountNet),
       billedAmountNet,
       remainingPriceNet: computeProjectRemainingPriceNet(pricingTerms),
+      billingPriceLimitNet: pricingTerms.priceLimitNet ?? null,
       openTicketCount,
       doneTicketCount,
       milestoneCount: milestones.length,
@@ -173,12 +193,14 @@ export class ProjectsService {
       currency: project.currency,
       travelPricePerKmNet: project.travelPricePerKmNet != null ? Number(project.travelPricePerKmNet) : null,
       travelPricePerHourNet: project.travelPricePerHourNet != null ? Number(project.travelPricePerHourNet) : null,
+      billingCurrency: project.billingCurrency ?? null,
       createdAt: project.createdAt,
       updatedAt: project.updatedAt,
     };
   }
 
-  async mapListItem(project: ProjectEntity): Promise<ProjectListItemDto> {
+  async mapListItem(stored: ProjectEntity, resolved?: ProjectBillingTermsResult): Promise<ProjectListItemDto> {
+    const project = resolved?.terms ? projectInBillingTerms(stored, resolved.terms) : stored;
     const unbilledMinutes = await this.timeEntriesRepository.sumDurationMinutes(project.id, false);
     const chargesTravel = project.travelPricePerKmNet != null || project.travelPricePerHourNet != null;
     const travel = chargesTravel ? await this.travelTotals(project.id) : EMPTY_TRAVEL;
@@ -187,7 +209,8 @@ export class ProjectsService {
       computeProjectTravelChargeNet(project, travel.unbilledKm, travel.unbilledMinutes);
 
     return {
-      ...this.mapResponse(project),
+      ...this.mapResponse(stored),
+      amountCurrency: project.currency,
       unbilledMinutes,
       openBillableAmountNet: roundAmount(openBillableAmountNet),
       unbilledTravelKm: chargesTravel ? travel.unbilledKm : null,

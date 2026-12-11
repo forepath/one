@@ -14,6 +14,14 @@ const TARGET_TENANT_SQL: Record<CatalogPriceTargetType, string> = {
   [CatalogPriceTargetType.INVENTORY_ARTICLE]: `SELECT 1 FROM billing_inventory_articles WHERE id = $1 AND tenant_id = $2`,
   [CatalogPriceTargetType.SHIPPING_RATE]: `SELECT 1 FROM billing_shipping_rates WHERE id = $1 AND tenant_id = $2`,
   [CatalogPriceTargetType.SHIPPING_ZONE]: `SELECT 1 FROM billing_shipping_zones WHERE id = $1 AND tenant_id = $2`,
+  // Projects have no tenant column: their tenant is the assigned customer's.
+  [CatalogPriceTargetType.PROJECT_HOURLY_RATE]: `SELECT 1 FROM billing_projects p JOIN users u ON u.id = p.user_id
+     WHERE p.id = $1 AND u.tenant_id = $2`,
+  [CatalogPriceTargetType.PROJECT_TRAVEL_KM]: `SELECT 1 FROM billing_projects p JOIN users u ON u.id = p.user_id
+     WHERE p.id = $1 AND u.tenant_id = $2`,
+  [CatalogPriceTargetType.PROJECT_TRAVEL_HOUR]: `SELECT 1 FROM billing_projects p JOIN users u ON u.id = p.user_id
+     WHERE p.id = $1 AND u.tenant_id = $2`,
+  [CatalogPriceTargetType.EMPLOYEE_HOURLY_RATE]: `SELECT 1 FROM billing_employee_profiles WHERE id = $1 AND tenant_id = $2`,
   [CatalogPriceTargetType.SERVICE_PLAN_METER]: `SELECT 1 FROM billing_service_plan_meters m
      JOIN billing_service_plans p ON p.id = m.service_plan_id WHERE m.id = $1 AND p.tenant_id = $2`,
   [CatalogPriceTargetType.SERVICE_TYPE_METER]: `SELECT 1 FROM billing_service_type_meters m

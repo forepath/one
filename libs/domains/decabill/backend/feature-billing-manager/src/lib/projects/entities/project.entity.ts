@@ -54,8 +54,27 @@ export class ProjectEntity {
   @Column({ type: 'decimal', precision: 8, scale: 2, name: 'target_hours', nullable: true })
   targetHours?: number | null;
 
+  /** Base currency of the project's rates, price limit and (until the first bill) of its figures. */
   @Column({ type: 'varchar', length: 10, default: 'EUR' })
   currency!: string;
+
+  /**
+   * Currency the project is billed in, frozen by the first bill (the customer's billing currency on that day; like a
+   * subscription's price basis). Null until then: open amounts are previewed in the customer's current currency.
+   * Written only via {@link ProjectsRepository.freezeBillingCurrency} (`update: false`).
+   */
+  @Column({ type: 'varchar', length: 3, name: 'billing_currency', nullable: true, update: false })
+  billingCurrency?: string | null;
+
+  /**
+   * Units of `billingCurrency` per 1 unit of `currency`, frozen with it (1 when both are equal). Converts the base
+   * rates without an explicit price in the billing currency and the price limit.
+   */
+  @Column({ type: 'decimal', precision: 18, scale: 8, name: 'billing_fx_rate', nullable: true, update: false })
+  billingFxRate?: number | string | null;
+
+  @Column({ type: 'date', name: 'billing_fx_rate_date', nullable: true, update: false })
+  billingFxRateDate?: string | Date | null;
 
   /** Billable travel: net price per kilometre of business trips on the project (null = not charged). */
   @Column({ type: 'decimal', precision: 12, scale: 4, name: 'travel_price_per_km_net', nullable: true })

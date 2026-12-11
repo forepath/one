@@ -48,6 +48,19 @@ export interface AdminOverviewMetricsDto {
   shipmentsInTransitCount: number;
   /** Shipments marked delivered in the period. */
   shipmentsDeliveredInPeriodCount: number;
+  /** Work and driving time booked on projects in the period (minutes). */
+  projectBoundMinutesInPeriod: number;
+  /** Net invoiced for projects in the period (credit notes deducted). */
+  projectRevenueInPeriod: number;
+  /** Unbilled project work and travel at today's billing rates (today's exchange rate). */
+  unbilledProjectEffortTotal: number;
+  /**
+   * Internal cost of the project hours of the period (employee cost rates; calculated, never booked). Admins only:
+   * `null` for managers and tokens without `employee_profile:admin`.
+   */
+  projectLabourCostInPeriod: number | null;
+  /** `projectRevenueInPeriod` less `projectLabourCostInPeriod`; null like it. */
+  projectMarginInPeriod: number | null;
 }
 
 /** Revenue (issued customer invoices) and expenses (supplier invoices) of one period bucket. */
@@ -56,6 +69,8 @@ export interface AdminOverviewSeriesPointDto {
   period: string;
   revenueGross: number;
   expenseGross: number;
+  /** Internal cost of the project hours of the bucket; null without access to internal costs. */
+  labourCost?: number | null;
 }
 
 export interface AdminOverviewTenantDto {

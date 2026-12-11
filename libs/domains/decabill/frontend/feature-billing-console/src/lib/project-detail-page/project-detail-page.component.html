@@ -145,7 +145,7 @@
         @if (loadingSummary$ | async) {
           <fpc-spinner size="sm" />
         } @else if (summary$ | async; as summary) {
-          {{ summary.openBillableAmountNet | fpcMoney: (selectedProject$ | async)?.currency }}
+          {{ summary.openBillableAmountNet | fpcMoney: amountCurrency(summary, selectedProject$ | async) }}
         } @else {
           <span class="text-body-secondary">-</span>
         }
@@ -156,8 +156,14 @@
             @if (project.pricingModel === 'capped' || project.pricingModel === 'fixed') {
               <span class="small text-body-secondary" data-testid="project-remaining-price">
                 {{ priceLimitSummaryLabel(project.pricingModel) }}:
-                {{ summary.remainingPriceNet ?? 0 | fpcMoney: project.currency }} /
-                {{ project.priceLimitNet ?? 0 | fpcMoney: project.currency }}
+                {{ summary.remainingPriceNet ?? 0 | fpcMoney: amountCurrency(summary, project) }} /
+                {{
+                  summary.billingPriceLimitNet ?? project.priceLimitNet ?? 0
+                    | fpcMoney
+                      : (summary.billingPriceLimitNet !== null && summary.billingPriceLimitNet !== undefined
+                          ? amountCurrency(summary, project)
+                          : project.currency)
+                }}
               </span>
             }
           }
@@ -219,6 +225,17 @@
       }
     </fpc-summary-card>
   </fpc-summary-bar>
+  @if (summary$ | async; as summary) {
+    @if (summary.billingCurrencyUnavailable) {
+      <fpc-alert
+        flush
+        variant="warning"
+        icon="currency-exchange"
+        [message]="billingCurrencyUnavailableMessage(summary, selectedProject$ | async)"
+        data-testid="project-billing-currency-unavailable"
+      />
+    }
+  }
 
   <fpc-tab-group
     class="flex-grow-1 min-h-0 overflow-hidden"
@@ -255,7 +272,7 @@
           <fpc-data-table
             class="flex-grow-1 min-h-0"
             [ariaLabel]="timeEntriesLabel"
-            [columns]="timeColumns"
+            [columns]="timeColumns()"
             [rows]="timeEntries()"
             paging="server"
             [total]="timeTotal()"
@@ -315,6 +332,13 @@
               />
             </span>
             <ng-template fpcTableCell="date" let-row>{{ timeEntryStart(row) | fpcDate }}</ng-template>
+            <ng-template fpcTableCell="employee" let-row>
+              @if (timeEntryEmployeeLabel(row); as employee) {
+                <span class="project-detail__badges" data-testid="project-time-entry-employee">
+                  <fpc-badge color="light" size="sm" icon="person">{{ employee }}</fpc-badge>
+                </span>
+              }
+            </ng-template>
           </fpc-data-table>
         </div>
       }
@@ -400,6 +424,13 @@
         }
       }
     </fpc-tab>
+    @if (isAdminView()) {
+      <fpc-tab id="statistics" [label]="tabLabel('statistics')">
+        @if (projectId) {
+          <framework-project-statistics [projectId]="projectId" />
+        }
+      </fpc-tab>
+    }
   </fpc-tab-group>
 </div>
 
@@ -424,6 +455,21 @@
   </fpc-form-field>
   <fpc-form-field forId="timeDesc" i18n-label="@@featureProjectDetail-descriptionLabel" label="Description">
     <fpc-form-control controlId="timeDesc" [(ngModel)]="timeFormDescription" name="description" />
+  </fpc-form-field>
+  <fpc-form-field
+    forId="timeEmployee"
+    i18n-label="@@featureProjectDetail-employeeLabel"
+    label="Employee"
+    i18n-hint="@@featureProjectDetail-employeeHint"
+    hint="Admin or manager account whose hours these are. Leave empty for the recording account."
+  >
+    <framework-billing-admin-user-select
+      inputId="timeEmployee"
+      [roles]="timeEntryEmployeeRoles"
+      [users]="knownUserList()"
+      [(selectedUserId)]="timeFormEmployeeUserId"
+      data-testid="project-time-employee"
+    />
   </fpc-form-field>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
@@ -458,6 +504,21 @@
   </fpc-form-field>
   <fpc-form-field forId="editTimeDesc" i18n-label="@@featureProjectDetail-descriptionLabel" label="Description">
     <fpc-form-control controlId="editTimeDesc" [(ngModel)]="editTimeFormDescription" name="editTimeDesc" />
+  </fpc-form-field>
+  <fpc-form-field
+    forId="editTimeEmployee"
+    i18n-label="@@featureProjectDetail-employeeLabel"
+    label="Employee"
+    i18n-hint="@@featureProjectDetail-employeeHint"
+    hint="Admin or manager account whose hours these are. Leave empty for the recording account."
+  >
+    <framework-billing-admin-user-select
+      inputId="editTimeEmployee"
+      [roles]="timeEntryEmployeeRoles"
+      [users]="knownUserList()"
+      [(selectedUserId)]="editTimeFormEmployeeUserId"
+      data-testid="project-edit-time-employee"
+    />
   </fpc-form-field>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
@@ -555,6 +616,23 @@
       Only time entries and trips fully within the range are included.
     </p>
     <p class="text-body-secondary small mb-3" data-testid="project-bill-effort-bounds">{{ billBoundsHint() }}</p>
+    @if (billRatesUnavailable()) {
+      <fpc-alert
+        class="d-block mb-3"
+        variant="warning"
+        icon="currency-exchange"
+        i18n-message="@@featureProjectDetail-billEffortNoRate"
+        message="No exchange rate into the billing currency exists yet. The effort cannot be billed until a rate exists."
+        data-testid="project-bill-effort-no-rate"
+      />
+    } @else if (billRateItems().length > 0) {
+      <fpc-key-value-list
+        class="d-block mb-3"
+        [items]="billRateItems()"
+        [columns]="2"
+        data-testid="project-bill-effort-rates"
+      />
+    }
     <fpc-form-switch
       switchId="billEffortIncludeTime"
       name="billEffortIncludeTime"
@@ -666,6 +744,7 @@
       [disabled]="
         (billing$ | async) === true ||
         billBoundsLoading() ||
+        billRatesUnavailable() ||
         !hasBillableSelection() ||
         !isBillTimeFormValid() ||
         !hasValidBillTimeCustomLineItems()
