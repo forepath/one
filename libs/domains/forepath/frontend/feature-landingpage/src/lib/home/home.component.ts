@@ -76,12 +76,10 @@ export class ForepathHomeComponent implements OnInit {
           keywords: $localize`:@@featureForepathHome-metaKeywords:ForePath, IT consulting, cloud infrastructure, DevOps, software development, digital sovereignty, Germany`,
           author: 'IPvX UG (haftungsbeschränkt)',
           robots: 'index, follow',
-          canonicalUrl: 'https://forepath.io',
           socialTitle: metaTitle,
           socialDescription: metaDescription,
           socialImageUrl: this.environment.socialPreview.urls.image,
           localeId: this.locale,
-          localizeCanonicalUrl: this.environment.application.production,
         }),
       ),
     );

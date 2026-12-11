@@ -416,6 +416,7 @@ import {
 } from '@forepath/shared/frontend/feature-settings';
 import { createUpdatesAdminRoutes, updatesAdminProviders } from '@forepath/shared/frontend/feature-updates';
 import { provideFpcControlSize } from '@forepath/shared/frontend/ui-components';
+import { INDEXABLE_ROUTE_DATA } from '@forepath/shared/frontend/util-meta';
 import { provideEffects } from '@ngrx/effects';
 import { provideState } from '@ngrx/store';
 import { provideMonacoEditor } from 'ngx-monaco-editor-v2';
@@ -458,6 +459,8 @@ export const billingConsoleRoutes: Route[] = [
           import('./public-withdrawal/public-withdrawal.component').then((m) => m.PublicWithdrawalComponent),
         canActivate: [publicWithdrawalAccessGuard],
         title: () => buildPageTitle($localize`:@@featurePublicWithdrawal-page:Withdrawal`),
+        // Public page (EU withdrawal function): indexable, unlike the rest of the console.
+        data: INDEXABLE_ROUTE_DATA,
         providers: [
           // Public page (no auth guard): regular-size buttons and fields, not the console's dense `sm`.
           provideFpcControlSize('md'),

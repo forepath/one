@@ -134,12 +134,10 @@ export class PortalHomeComponent implements OnInit {
           keywords: $localize`:@@featurePortalHome-metaKeywords:Agenstra, enterprise coding agents, AI agent governance, ticket automation, agent audit, self-hosted AI platform, software delivery, team knowledge, OpenCode integration, sandboxed agents, OpenAI-compatible API`,
           author: 'IPvX UG (haftungsbeschränkt)',
           robots: 'index, follow',
-          canonicalUrl: 'https://agenstra.com',
           socialTitle: metaTitle,
           socialDescription: metaDescription,
           socialImageUrl: this.environment.socialPreview.urls.image,
           localeId: this.locale,
-          localizeCanonicalUrl: this.environment.application.production,
         }),
       ),
     );

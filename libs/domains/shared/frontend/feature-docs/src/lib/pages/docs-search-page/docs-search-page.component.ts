@@ -73,10 +73,6 @@ export class DocsSearchPageComponent implements OnInit {
 
   private readonly searchSubject = new Subject<string>();
 
-  private get docsSiteOrigin(): string {
-    return `https://docs.${this.environment.docs.contentRoot}.com`;
-  }
-
   constructor() {
     // Header typeahead writes the shared query; mirror it into the page field + URL.
     effect(() => {
@@ -110,12 +106,10 @@ export class DocsSearchPageComponent implements OnInit {
         buildPageMetaTags({
           description: metaDescription,
           robots: 'noindex, follow',
-          canonicalUrl: `${this.docsSiteOrigin}/search`,
           socialTitle: metaTitle,
           socialDescription: metaDescription,
           socialImageUrl: this.environment.socialPreview.urls.image,
           localeId: this.locale,
-          localizeCanonicalUrl: this.environment.application.production,
           siteName: this.environment.application.productName,
         }),
       ),

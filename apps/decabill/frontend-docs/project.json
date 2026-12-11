@@ -77,6 +77,9 @@
           "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"
         ],
         "localize": true,
+        "define": {
+          "NG_SUPPORTED_LOCALES": "[\"en\", \"de\"]"
+        },
         "i18nMissingTranslation": "error",
         "i18nDuplicateTranslation": "error",
         "allowedCommonJsDependencies": [
@@ -205,7 +208,7 @@
       "executor": "nx:run-commands",
       "dependsOn": ["build", "build-delegating-server"],
       "options": {
-        "command": "cp dist/apps/decabill/frontend-docs-delegating-server/server/delegating-server.js dist/apps/decabill/frontend-docs/server/server.mjs && cp -r dist/apps/decabill/frontend-docs/browser dist/apps/decabill/frontend-docs/server/browser"
+        "command": "cp dist/apps/decabill/frontend-docs-delegating-server/server/delegating-server.js dist/apps/decabill/frontend-docs/server/server.mjs && cp -r dist/apps/decabill/frontend-docs/browser dist/apps/decabill/frontend-docs/server/browser && npx esbuild tools/seo/src/cli.ts --bundle --platform=node --target=node22 --log-level=warning --outfile=tmp/seo/seo.cjs && node tmp/seo/seo.cjs sitemap --kind=docs --project=apps/decabill/frontend-docs/project.json --origin=https://docs.decabill.com --dist=dist/apps/decabill/frontend-docs"
       }
     },
     "server-container-image": {

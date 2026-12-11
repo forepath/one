@@ -150,12 +150,10 @@ export class PortalCloudComponent implements OnInit, AfterViewInit {
           keywords: $localize`:@@featurePortalCloud-metaKeywords:Agenstra Cloud, Agenstra, AI agent platform, AI control plane, AI governance, AI observability, managed SaaS, agentic systems`,
           author: 'IPvX UG (haftungsbeschränkt)',
           robots: 'index, follow',
-          canonicalUrl: 'https://agenstra.com/cloud',
           socialTitle: metaTitle,
           socialDescription: metaDescription,
           socialImageUrl: this.environment.socialPreview.urls.image,
           localeId: this.locale,
-          localizeCanonicalUrl: this.environment.application.production,
         }),
       ),
     );

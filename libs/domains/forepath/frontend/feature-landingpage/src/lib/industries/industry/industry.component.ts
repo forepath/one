@@ -58,12 +58,10 @@ export class ForepathIndustryComponent implements OnInit {
           keywords: this.industry.metaKeywords,
           author: 'IPvX UG (haftungsbeschränkt)',
           robots: 'index, follow',
-          canonicalUrl: `https://forepath.io${this.industry.route}`,
           socialTitle: metaTitle,
           socialDescription: metaDescription,
           socialImageUrl: this.environment.socialPreview.urls.image,
           localeId: this.locale,
-          localizeCanonicalUrl: this.environment.application.production,
         }),
       ),
     );

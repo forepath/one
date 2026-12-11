@@ -54,12 +54,10 @@ export class PortalDesktopComponent implements OnInit {
             'Agenstra Desktop, AI agent desktop app, desktop client for AI agent management, local interface for AI agent orchestration, developer desktop app',
           author: 'IPvX UG (haftungsbeschränkt)',
           robots: 'index, follow',
-          canonicalUrl: 'https://agenstra.com/desktop',
           socialTitle: metaTitle,
           socialDescription: metaDescription,
           socialImageUrl: this.environment.socialPreview.urls.image,
           localeId: this.locale,
-          localizeCanonicalUrl: this.environment.application.production,
         }),
       ),
     );

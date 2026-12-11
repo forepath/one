@@ -49,12 +49,10 @@ export class PortalComparisonLayoutComponent implements OnInit {
           keywords: $localize`:@@featurePortalComparison-metaKeywords:Agenstra comparison, AI agent platform, AI control plane, DevOps agents, self-hosted AI`,
           author: 'IPvX UG (haftungsbeschränkt)',
           robots: 'index, follow',
-          canonicalUrl: this.page.canonicalUrl,
           socialTitle: this.page.metaTitle,
           socialDescription: this.page.metaDescription,
           socialImageUrl: this.environment.socialPreview.urls.image,
           localeId: this.locale,
-          localizeCanonicalUrl: this.environment.application.production,
         }),
       ),
     );

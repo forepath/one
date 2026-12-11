@@ -109,12 +109,10 @@ export class PortalHowItWorksComponent implements OnInit {
           keywords: $localize`:@@featurePortalHowItWorks-metaKeywords:Agenstra architecture, AI agent sandbox, gVisor coding agents, gVisor KVM sandbox, KVM microVM for AI agents, agent container isolation, egress filtering for AI agents, agent control plane, self-hosted coding agents`,
           author: 'IPvX UG (haftungsbeschränkt)',
           robots: 'index, follow',
-          canonicalUrl: 'https://agenstra.com/how-it-works',
           socialTitle: metaTitle,
           socialDescription: metaDescription,
           socialImageUrl: this.environment.socialPreview.urls.image,
           localeId: this.locale,
-          localizeCanonicalUrl: this.environment.application.production,
         }),
       ),
     );

@@ -41,6 +41,7 @@ import {
   provideFpcDensity,
   provideFpcOverlayPortal,
 } from '@forepath/shared/frontend/ui-components';
+import { provideConsoleCanonicalUrl } from '@forepath/shared/frontend/util-meta';
 import { provideStore } from '@ngrx/store';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { map } from 'rxjs';
@@ -211,5 +212,7 @@ export const appConfig: ApplicationConfig = {
     // Custom RouteReuseStrategy to reuse component instances when navigating between routes with the same component
     { provide: RouteReuseStrategy, useClass: ComponentReuseStrategy },
     provideLocale(),
+    // <link rel="canonical"> + robots per route: public sign-in pages indexable, everything else noindex.
+    provideConsoleCanonicalUrl(environment.application.production),
   ],
 };

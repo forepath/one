@@ -1,0 +1,23 @@
+{
+  "name": "seo",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "tools/seo/src",
+  "tags": ["type:tool", "scope:repo"],
+  "targets": {
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "tsc -p tools/seo/tsconfig.lib.json"
+      }
+    },
+    "bundle": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "npx esbuild tools/seo/src/cli.ts --bundle --platform=node --target=node22 --log-level=warning --outfile=tmp/seo/seo.cjs"
+      }
+    }
+  }
+}

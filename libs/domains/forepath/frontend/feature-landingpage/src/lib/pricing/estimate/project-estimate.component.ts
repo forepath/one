@@ -169,12 +169,10 @@ export class ForepathProjectEstimateComponent implements OnInit {
           keywords: $localize`:@@featureForepathProjectEstimate-metaKeywords:ForePath instant quote, IT pricing calculator, software development quote, consulting quote`,
           author: 'IPvX UG (haftungsbeschränkt)',
           robots: 'index, follow',
-          canonicalUrl: 'https://forepath.io/pricing/estimate',
           socialTitle: metaTitle,
           socialDescription: metaDescription,
           socialImageUrl: this.environment.socialPreview.urls.image,
           localeId: this.locale,
-          localizeCanonicalUrl: this.environment.application.production,
         }),
       ),
     );

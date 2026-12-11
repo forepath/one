@@ -3,6 +3,7 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { CommonEngine } from '@angular/ssr/node';
 import { fetchRuntimeConfigFromEnv } from '@forepath/shared/frontend/util-runtime-config-server';
 
 import { createSsrExpressApp } from './create-ssr-express-app';
@@ -88,5 +89,35 @@ describe('createSsrExpressApp', () => {
 
     expect(asset.status).toBe(200);
     expect(asset.body).toBe('<svg/>');
+  });
+
+  it('passes the render providers built from the locale browser folder to every render', async () => {
+    const renderProviders = jest.fn(() => [{ provide: 'EXTRA', useValue: 1 }]);
+    const { app } = createSsrExpressApp({
+      apexDomains: ['localhost'],
+      bootstrap: (() => undefined) as never,
+      serverDistFolder: join(root, 'server', 'de'),
+      renderProviders,
+    });
+    const engine = (CommonEngine as unknown as jest.Mock).mock.results.at(-1)?.value as { render: jest.Mock };
+    const extra = app.listen(0, '127.0.0.1');
+
+    await new Promise<void>((resolve) => extra.once('listening', () => resolve()));
+
+    try {
+      const res = await fetch(`http://127.0.0.1:${(extra.address() as AddressInfo).port}/docs/x`, {
+        headers: { host: 'localhost' },
+      });
+
+      expect(res.status).toBe(200);
+    } finally {
+      await new Promise<void>((resolve) => extra.close(() => resolve()));
+    }
+
+    expect(renderProviders).toHaveBeenCalledTimes(1);
+    expect(renderProviders).toHaveBeenCalledWith(join(root, 'server', 'browser', 'de'));
+    expect(engine.render).toHaveBeenCalledWith(
+      expect.objectContaining({ providers: expect.arrayContaining([{ provide: 'EXTRA', useValue: 1 }]) }),
+    );
   });
 });

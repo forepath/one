@@ -105,7 +105,6 @@ export class SharedContactPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    const pageConfig = this.pageConfig;
     const productName = this.environment.application.productName;
     const metaTitle = $localize`:@@sharedFeatureLandingpageContact-metaTitle:Contact :: ${productName}:productName:`;
     const metaDescription = $localize`:@@sharedFeatureLandingpageContact-metaDescription:Send us a message. We typically reply within one business day.`;
@@ -119,12 +118,10 @@ export class SharedContactPageComponent implements OnInit {
           keywords: $localize`:@@sharedFeatureLandingpageContact-metaKeywords:contact, support, ${productName}:productName:`,
           author: 'IPvX UG (haftungsbeschränkt)',
           robots: 'index, follow',
-          canonicalUrl: pageConfig.canonicalUrl,
           socialTitle: metaTitle,
           socialDescription: metaDescription,
           socialImageUrl: this.environment.socialPreview.urls.image,
           localeId: this.locale,
-          localizeCanonicalUrl: this.environment.application.production,
         }),
       ),
     );

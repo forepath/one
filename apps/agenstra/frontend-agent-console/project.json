@@ -60,6 +60,9 @@
           "node_modules/apexcharts/dist/apexcharts.min.js"
         ],
         "localize": true,
+        "define": {
+          "NG_SUPPORTED_LOCALES": "[\"en\", \"de\"]"
+        },
         "i18nMissingTranslation": "error",
         "i18nDuplicateTranslation": "error",
         "allowedCommonJsDependencies": [

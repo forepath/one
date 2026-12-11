@@ -6,6 +6,7 @@ import { provideRouter, withInMemoryScrolling, withRouterConfig } from '@angular
 import { getBillingTenantInterceptor } from '@forepath/decabill/frontend/data-access-billing-console/interceptors';
 import { environment, provideLocale } from '@forepath/forepath/frontend/util-configuration';
 import { createCookieConsentConfig } from '@forepath/shared/frontend/util-cookie-consent';
+import { provideCanonicalUrl } from '@forepath/shared/frontend/util-meta';
 import { provideStore } from '@ngrx/store';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { provideNgcCookieConsent } from 'ngx-cookieconsent';
@@ -39,5 +40,7 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withFetch(), withInterceptors([getBillingTenantInterceptor()])),
     provideNgcCookieConsent(createCookieConsentConfig(environment)),
     provideLocale(),
+    // <link rel="canonical">, hreflang alternates and og:url for every route (locale-prefixed in production).
+    provideCanonicalUrl(() => ({ origin: 'https://forepath.io', localized: environment.application.production })),
   ],
 };

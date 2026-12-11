@@ -42,12 +42,10 @@ export class PortalLegalTermsComponent implements OnInit {
           keywords: $localize`:@@featurePortalTerms-metaKeywords:Agenstra, terms of service, platform, distributed AI agent infrastructure`,
           author: 'IPvX UG (haftungsbeschränkt)',
           robots: 'index, follow',
-          canonicalUrl: 'https://agenstra.com/legal/terms',
           socialTitle: metaTitle,
           socialDescription: metaDescription,
           socialImageUrl: this.environment.socialPreview.urls.image,
           localeId: this.locale,
-          localizeCanonicalUrl: this.environment.application.production,
         }),
       ),
     );

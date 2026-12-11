@@ -122,12 +122,10 @@ export class ForepathSoftwareDevelopmentComponent implements OnInit {
           keywords: $localize`:@@featureForepathSoftwareDevelopment-metaKeywords:ForePath software development, platform engineering, integrations, custom applications`,
           author: 'IPvX UG (haftungsbeschränkt)',
           robots: 'index, follow',
-          canonicalUrl: 'https://forepath.io/software-development',
           socialTitle: metaTitle,
           socialDescription: metaDescription,
           socialImageUrl: this.environment.socialPreview.urls.image,
           localeId: this.locale,
-          localizeCanonicalUrl: this.environment.application.production,
         }),
       ),
     );

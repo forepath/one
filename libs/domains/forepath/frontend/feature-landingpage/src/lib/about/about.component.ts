@@ -156,12 +156,10 @@ export class ForepathAboutComponent implements OnInit {
           keywords: $localize`:@@featureForepathAbout-metaKeywords:ForePath, about us, IPvX UG, company history, Herford, Ostwestfalen-Lippe, IT systems, software development`,
           author: 'IPvX UG (haftungsbeschränkt)',
           robots: 'index, follow',
-          canonicalUrl: 'https://forepath.io/about',
           socialTitle: metaTitle,
           socialDescription: metaDescription,
           socialImageUrl: this.environment.socialPreview.urls.image,
           localeId: this.locale,
-          localizeCanonicalUrl: this.environment.application.production,
         }),
       ),
     );

@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 
 import { APP_BASE_HREF } from '@angular/common';
+import type { StaticProvider } from '@angular/core';
 import { CommonEngine } from '@angular/ssr/node';
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
 
@@ -37,6 +38,11 @@ export interface CreateSsrExpressAppOptions {
   otelApplicationId?: string;
   /** Third parties the app embeds (Turnstile, Google Tag Manager, …) for the CSP. */
   cspThirdPartySources?: CspThirdPartySources;
+  /**
+   * Extra providers for every SSR render, built once at creation from the locale's browser dist folder (e.g. the docs
+   * page index). Must not depend on the request.
+   */
+  renderProviders?: (browserDistFolder: string) => StaticProvider[];
 }
 
 export const DEFAULT_FRONTEND_OTEL_APPLICATION_ID = 'frontend-server';
@@ -77,6 +83,7 @@ export function createSsrExpressApp(options: CreateSsrExpressAppOptions): SsrExp
       res.setHeader('Cache-Control', getStaticCacheControlHeader(filePath));
     },
   });
+  const renderProviders: StaticProvider[] = options.renderProviders?.(browserDistFolder) ?? [];
   const commonEngine = new CommonEngine({
     allowedHosts: buildSsrAllowedHosts(apexDomains),
   });
@@ -120,7 +127,7 @@ export function createSsrExpressApp(options: CreateSsrExpressAppOptions): SsrExp
         documentFilePath: indexHtml,
         url: `${protocol}://${headers.host}${originalUrl}`,
         publicPath: browserDistFolder,
-        providers: [{ provide: APP_BASE_HREF, useValue: baseUrl }],
+        providers: [{ provide: APP_BASE_HREF, useValue: baseUrl }, ...renderProviders],
       })
       .then((html: string) => sendHtmlStringWithRuntimeConfig(res, `ssr:${originalUrl}.html`, html, Date.now(), req))
       .catch((err: unknown) => next(err));

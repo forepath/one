@@ -21,8 +21,6 @@ import type { SharedContactDetails } from './shared-contact-details.constants';
 export interface CreateSharedContactRouteOptions {
   /** Route path segment; defaults to `contact`. */
   path?: string;
-  /** Brand-specific canonical URL passed via route data. */
-  canonicalUrl: string;
   /** Hero styling variant; use `forepath` for ForePath, `dark` for Agenstra and Decabill. */
   heroTheme: SharedContactPageHeroTheme;
   contactDetails: SharedContactDetails;
@@ -34,7 +32,6 @@ export interface CreateSharedContactRouteOptions {
 
 export function createSharedContactRoute(options: CreateSharedContactRouteOptions): Route {
   const contactPage: SharedContactPageConfig = {
-    canonicalUrl: options.canonicalUrl,
     heroTheme: options.heroTheme,
     contactDetails: options.contactDetails,
     contactPerson: options.contactPerson,

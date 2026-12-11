@@ -49,12 +49,10 @@ export class ForepathConsultingComponent implements OnInit {
           keywords: $localize`:@@featureForepathConsulting-metaKeywords:ForePath consulting, cloud architecture, DevOps, AI consulting, security compliance, platform engineering`,
           author: 'IPvX UG (haftungsbeschränkt)',
           robots: 'index, follow',
-          canonicalUrl: 'https://forepath.io/consulting',
           socialTitle: metaTitle,
           socialDescription: metaDescription,
           socialImageUrl: this.environment.socialPreview.urls.image,
           localeId: this.locale,
-          localizeCanonicalUrl: this.environment.application.production,
         }),
       ),
     );

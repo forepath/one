@@ -107,7 +107,6 @@ export const portalRoutes: Route[] = [
         component: PortalLegalTermsComponent,
       },
       createSharedContactRoute({
-        canonicalUrl: 'https://agenstra.com/contact',
         heroTheme: 'dark',
         contactPerson: 'agenstra',
         contactPersonSignature: 'start',

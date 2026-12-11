@@ -63,6 +63,7 @@ import {
 } from '@forepath/identity/frontend';
 import { provideFpcControlSize } from '@forepath/shared/frontend/ui-components';
 import { buildPageTitle } from '@forepath/shared/frontend/util-configuration';
+import { INDEXABLE_ROUTE_DATA } from '@forepath/shared/frontend/util-meta';
 import { provideEffects } from '@ngrx/effects';
 import { provideState } from '@ngrx/store';
 
@@ -106,6 +107,8 @@ export const identityAuthRoutes: Route[] = [
     loadComponent: () => import('./login/login.component').then((m) => m.IdentityLoginComponent),
     canActivate: [loginGuard],
     providers: PUBLIC_UI_PROVIDERS,
+    // Public entry points: indexable (every other console page is noindex, see provideConsoleCanonicalUrl).
+    data: INDEXABLE_ROUTE_DATA,
     title: () => buildPageTitle($localize`:@@featureAuth-loginPage:Login`),
   },
   {
@@ -134,6 +137,8 @@ export const identityAuthRoutes: Route[] = [
     loadComponent: () => import('./register/register.component').then((m) => m.IdentityRegisterComponent),
     canActivate: [signupDisabledGuard, loginGuard],
     providers: PUBLIC_UI_PROVIDERS,
+    // Public entry points: indexable (every other console page is noindex, see provideConsoleCanonicalUrl).
+    data: INDEXABLE_ROUTE_DATA,
     title: () => buildPageTitle($localize`:@@featureAuth-registerPage:Register`),
   },
   {
