@@ -96,6 +96,7 @@
           "cytoscape-cose-bilkent",
           "cytoscape-fcose",
           "dayjs",
+          "fastdom",
           "vscode-jsonrpc"
         ],
         "security": {
