@@ -28524,7 +28524,7 @@ components:
     DecabillWebhookEventType:
       type: string
       description: >-
-        Webhook event type (`BILLING_NOTIFICATION_EVENTS`, see docs/decabill/features/webhooks.md).
+        Webhook event type (`BILLING_NOTIFICATION_EVENTS`, see docs/decabill/en/features/webhooks.md).
         GET endpoints cannot subscribe to event types that carry personal, customer, supplier or financial data
         (`WEBHOOK_SENSITIVE_EVENT_TYPES`).
       enum:

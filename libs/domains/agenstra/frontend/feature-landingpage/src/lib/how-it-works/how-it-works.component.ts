@@ -19,7 +19,7 @@ import {
 } from '@forepath/shared/frontend/feature-landingpage';
 import { FpcBadgeComponent, FpcButtonComponent } from '@forepath/shared/frontend/ui-components';
 import { ENVIRONMENT, type EnvironmentWithLandingAndCommunication } from '@forepath/shared/frontend/util-configuration';
-import { addPageMetaTags, buildPageMetaTags } from '@forepath/shared/frontend/util-meta';
+import { addPageMetaTags, buildPageMetaTags, LocalizedSiteUrlPipe } from '@forepath/shared/frontend/util-meta';
 
 import { ArchitectureIllustrationComponent } from '../illustrations/architecture-illustration.component';
 
@@ -37,6 +37,7 @@ function isIsolationLevel(value: string): value is IsolationLevel {
 @Component({
   selector: 'framework-portal-how-it-works',
   imports: [
+    LocalizedSiteUrlPipe,
     SharedMarkStackComponent,
     SharedHeroMascotComponent,
     SharedContactPersonComponent,

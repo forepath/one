@@ -77,5 +77,5 @@ curl -s http://localhost:8380/realms/platform/protocol/saml/descriptor \
 ```
 
 See the product authentication docs for all settings:
-[Agenstra](../../../docs/agenstra/features/authentication.md) ·
-[Decabill](../../../docs/decabill/features/authentication.md).
+[Agenstra](../../../docs/agenstra/en/features/authentication.md) ·
+[Decabill](../../../docs/decabill/en/features/authentication.md).

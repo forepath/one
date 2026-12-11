@@ -10,7 +10,7 @@ Used by `agenstra-frontend-agent-console`, `agenstra-frontend-billing-console`, 
 - **`applyRuntimeConfigResponseCacheHeaders`** – Sets `Cache-Control` on `/config` responses (`public, max-age=60, stale-while-revalidate=300` in production success; `private, no-cache` in non-production; `no-store` on errors).
 - **`parseAllowedHosts`** – Re-exported from **`@forepath/shared/shared/util-network-address`**; **`assertConfigHostnameResolvesToPublicIps`** – exposed for tests and advanced callers.
 
-Environment variables are documented in **[Environment configuration](../../../../../docs/agenstra/deployment/environment-configuration.md)** (Frontend section).
+Environment variables are documented in **[Environment configuration](../../../../../docs/agenstra/en/deployment/environment-configuration.md)** (Frontend section).
 
 ## Tests
 

@@ -98,7 +98,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:-}
       # Docker images (AGENT_DEFAULT_IMAGE is set above under Agent configuration)
       OPENCODE_AGENT_DOCKER_IMAGE: ${OPENCODE_AGENT_DOCKER_IMAGE:-}
-      # Egress guard sidecars (per-agent web traffic filtering; see docs/agenstra/features/egress-filtering.md)
+      # Egress guard sidecars (per-agent web traffic filtering; see docs/agenstra/en/features/egress-filtering.md)
       AGENT_EGRESS_GUARD_ENABLED: ${AGENT_EGRESS_GUARD_ENABLED:-true}
       AGENT_EGRESS_GUARD_IMAGE: ${AGENT_EGRESS_GUARD_IMAGE:-ghcr.io/forepath/agenstra-manager-egress-guard:latest}
       AGENT_EGRESS_GUARD_MEMORY_MB: ${AGENT_EGRESS_GUARD_MEMORY_MB:-256}
@@ -109,7 +109,7 @@ services:
       AGENT_EGRESS_GIT_SSH_ENABLED: ${AGENT_EGRESS_GIT_SSH_ENABLED:-true}
       AGENT_EGRESS_GIT_SSH_HOSTS: ${AGENT_EGRESS_GIT_SSH_HOSTS:-}
       # Container isolation levels (standard = runc, sandboxed = gVisor, sandboxed-kvm = gVisor on KVM,
-      # microvm = KVM microVM; see docs/agenstra/features/container-isolation.md)
+      # microvm = KVM microVM; see docs/agenstra/en/features/container-isolation.md)
       AGENT_SANDBOX_RUNTIME: ${AGENT_SANDBOX_RUNTIME:-runsc-systrap}
       AGENT_SANDBOX_SHARED_NETNS_RUNTIME: ${AGENT_SANDBOX_SHARED_NETNS_RUNTIME:-runsc-systrap-hostnet}
       AGENT_ISOLATION_SANDBOX_ENABLED: ${AGENT_ISOLATION_SANDBOX_ENABLED:-true}

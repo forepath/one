@@ -78,7 +78,7 @@ Use the [platform authentication](../../../../../apps/shared/platform-authentica
 
 ## Related documentation
 
-- **[Environment Configuration](../../../../../docs/agenstra/deployment/environment-configuration.md)** - Complete environment variable reference
+- **[Environment Configuration](../../../../../docs/agenstra/en/deployment/environment-configuration.md)** - Complete environment variable reference
 - **[Backend Agent Controller README](../../../../../apps/agenstra/backend-agent-controller/README.md)** - Application-specific usage
 - **[Backend Agent Manager README](../../../../../apps/agenstra/backend-agent-manager/README.md)** - Application-specific usage
 

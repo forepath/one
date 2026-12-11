@@ -23,9 +23,9 @@ Agents are entities that can be created, authenticated, and interacted with thro
 - ✅ Chat message broadcasting
 - ✅ Container command forwarding
 - ✅ Support for UUID or name-based agent identification
-- ✅ **Plugin-based agent provider system** - OpenCode over its HTTP server API ([Agent Runtime](../../../../docs/agenstra/ai-agents/agent-runtime.md)), prompt context via the [Agent Context MCP](../../../../docs/agenstra/ai-agents/context-mcp.md); additional types through the unified `AgentProvider` interface
+- ✅ **Plugin-based agent provider system** - OpenCode over its HTTP server API ([Agent Runtime](../../../../docs/agenstra/en/ai-agents/agent-runtime.md)), prompt context via the [Agent Context MCP](../../../../docs/agenstra/en/ai-agents/context-mcp.md); additional types through the unified `AgentProvider` interface
 - ✅ **Plugin-based chat filter system** - Support for multiple message filtering implementations (profanity, PII, content policy, etc.) through a unified interface
-- ✅ **Egress guard** - Per-agent sidecar (Squid, dnsmasq, iptables) that filters outbound web traffic and reports decision events; see [Egress Filtering](../../../../docs/agenstra/features/egress-filtering.md). Message filters (`message_filters`) arrive with the layered agent configuration; see [Message Filters](../../../../docs/agenstra/features/message-filters.md)
+- ✅ **Egress guard** - Per-agent sidecar (Squid, dnsmasq, iptables) that filters outbound web traffic and reports decision events; see [Egress Filtering](../../../../docs/agenstra/en/features/egress-filtering.md). Message filters (`message_filters`) arrive with the layered agent configuration; see [Message Filters](../../../../docs/agenstra/en/features/message-filters.md)
 - ✅ **Extensible architecture** - Easy to add new agent providers and chat filters by implementing the respective interfaces
 
 ## Architecture

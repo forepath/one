@@ -1,0 +1,180 @@
+<!-- nav: API-Referenz -->
+
+# API-Referenz
+
+Vollständige API-Spezifikationen für den Decabill Billing Manager. Die Spezifikationen werden als OpenAPI 3.1.0 (HTTP REST) und AsyncAPI 3.0.0 (WebSocket-Gateways) veröffentlicht.
+
+## HTTP-API des Billing Managers
+
+Der Billing Manager stellt alle Vorgänge zu Abrechnung, Abonnements, Rechnungen, Katalog und Administration per HTTP auf Port **3200** mit dem globalen Präfix **`/api`** bereit.
+
+### OpenAPI-Spezifikation
+
+**Spezifikationsdatei**: [openapi.yaml](/spec/billing-manager/openapi.yaml)
+
+- **Im Swagger Editor ansehen**: [Im Swagger Editor öffnen](https://editor.swagger.io/?url=https://docs.decabill.com/spec/billing-manager/openapi.yaml)
+- **Herunterladen**: [openapi.yaml](/spec/billing-manager/openapi.yaml)
+
+Maßgebliche Quelle im Monorepo: `libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml`
+
+Die HTTP-API umfasst:
+
+- **Öffentliche Angebote** Planlisten ohne Authentifizierung für Marketingseiten
+- **Servicekatalog** Servicetypen, Tarife und CloudInit-Konfigurationen (Administration)
+- **Abonnements und Nachbestellungen** Bestellen, kündigen, fortsetzen, erneut versuchen und Verfügbarkeit prüfen
+- **Kundenprofil** Abrechnungsdaten im Self-Service
+- **Rechnungen und offene Posten** Ausstellen, Vorschau, Herunterladen, Stornieren, Bezahlen und Sammeln bis zum Abrechnungstag
+- **Abrechnungsverwaltung** Manuelle Rechnungen, Kundenprofile, Statistiken, Audit-Logs, „Jetzt abrechnen“
+- **Projekte** Lesezugriff für Kunden auf Projekte, CRUD für Administratoren, Tickets, Meilensteine und Zeiteinträge im Board, Abrechnung von Zeiten
+- **Authentifizierung und Benutzer** Anmeldung, Registrierung und Benutzerverwaltung bei `AUTHENTICATION_METHOD=users`
+- **Stripe-Webhook** Verarbeitung signierter Zahlungsereignisse
+- **Konfiguration** `GET /config` für Einstellungen, die für Betreiber sichtbar sind
+
+### Authentifizierung
+
+Sofern ein Vorgang nicht als öffentlich dokumentiert ist, ist eine Authentifizierung erforderlich:
+
+- **Bearer-JWT** bei integrierten Benutzern
+- **Bearer-OIDC-Access-Token** bei `oidc` (eine SAML-Anmeldung liefert ein JWT für die App-Sitzung, das wie im Modus `users` verwendet wird)
+- **Statischer Schlüssel als Bearer oder ApiKey** bei `AUTHENTICATION_METHOD=api-key`
+
+Senden Sie in mandantenfähigen Bereitstellungen bei jedem Request den Header **`X-Tenant`** mit. Ungültige Mandanten-IDs führen zu **400**.
+
+Siehe **[Authentifizierung](../features/authentication.md)**.
+
+### Manuelle Rechnungen und Kundenprofile in der Administration
+
+CRUD-Vorgänge für manuelle Rechnungen und Abrechnungsprofile von Kunden sind in OpenAPI unter den Pfaden **`/admin/billing/*`** dokumentiert.
+
+Produktbezogene Anleitung: **[Abrechnungsverwaltung](../features/billing-administration.md)**
+
+### Shop und Bestellungen
+
+Shop-Katalog für Kunden (`/shop/articles`, `/shop/plan-articles/{planId}`, `catalog:read`), Artikelbestellungen (`/article-orders`, `orders:read` / `orders:write`), Lieferadressen (`/customer-profile/delivery-addresses`, `customer_profile:*`), Artikelbestellungen in der Administration (`/admin/billing/article-orders`, `orders:admin`), Bestätigung von Planbestellungen (`/admin/billing/subscriptions/{id}/confirm|decline`, `subscriptions:admin`) und Artikelbilder (`/admin/billing/inventory/articles/{articleId}/images`, `inventory:admin`). Siehe [Shop und Bestellungen](../features/shop-and-orders.md).
+
+Warenkorb und Checkout (`/cart`, `/cart/summary`, `/cart/items[/{id}]`, `/cart/promotion-code`, `/cart/items/{id}/promotion-code`, `cart:read` / `cart:write`; `POST /cart/checkout` benötigt bei Aufruf mit einem Token zusätzlich `orders:write` für Artikel und `subscriptions:write` für Pläne). Siehe [Warenkorb und Kasse](../features/cart-and-checkout.md).
+
+Sendungen (`/shipments`, `orders:read`; Administration `/admin/billing/shipments`, `inventory:admin`): Offene Sendungen fassen angenommene Entnahmeanforderungen eines Kunden und Ziels zusammen. Beim Versand werden Versanddienstleister und Sendungsnummer erfasst und der Kunde benachrichtigt. Siehe [Sendungen](../features/shipments.md).
+
+Nachbestellungen in der Administration (`/admin/billing/backorders`, `subscriptions:admin` + `orders:admin`; erneuter Versuch für Artikel per `POST /admin/billing/article-orders/{id}/retry`, `orders:admin`): offene Tarif-Nachbestellungen und zurückgestellte Artikelbestellungen aller Kunden. Siehe [Nachbestellungen](../features/backorders.md#admin-api).
+
+### REST-API für Projekte
+
+Projekt-Endpunkte tragen in OpenAPI die Tags **`Projects`**, **`Project Board`** und **`Admin Billing`**:
+
+| Zielgruppe     | Beispielpfade                                                            | Hinweise                                             |
+| -------------- | ------------------------------------------------------------------------ | ---------------------------------------------------- |
+| Kunde          | `GET /projects`, `GET /projects/{projectId}/summary`                     | Nur zugewiesene Projekte; nur Lesezugriff            |
+| Board          | `GET/POST /projects/{projectId}/tickets`, `/milestones`, `/time-entries` | Schreiben durch Administratoren; Kunden kommentieren |
+| Administration | `GET/POST/DELETE /admin/billing/projects`, `POST .../bill-time`          | CRUD und Abrechnung von Zeiten                       |
+
+#### Zeiteinträge
+
+| Methode | Pfad                                               | `operationId`            | Authentifizierung                                               |
+| ------- | -------------------------------------------------- | ------------------------ | --------------------------------------------------------------- |
+| GET     | `/projects/{projectId}/time-entries`               | `listProjectTimeEntries` | `time_entries:read` (zugewiesene Kunden und Administratoren)    |
+| POST    | `/projects/{projectId}/time-entries`               | `createProjectTimeEntry` | `time_entries:admin`                                            |
+| POST    | `/projects/{projectId}/time-entries/{timeEntryId}` | `updateProjectTimeEntry` | `time_entries:admin`; abgerechnete Einträge sind unveränderlich |
+| DELETE  | `/projects/{projectId}/time-entries/{timeEntryId}` | `deleteProjectTimeEntry` | `time_entries:admin`; abgerechnete Einträge sind unveränderlich |
+
+Die Liste unterstützt die Query-Parameter `limit`, `offset` und optional `ticketId`.
+
+#### Vertragspflege (zurückgestellte Lücken, P0.1)
+
+In Nest umgesetzt, in OpenAPI aber bewusst **noch nicht** ausgeführt (intern oder nicht für Partner bestimmt):
+
+| Methode | Pfad                                                          | Grund                                |
+| ------- | ------------------------------------------------------------- | ------------------------------------ |
+| GET     | `/service-plans/{id}/order-provisioning-options`              | Interne Bereitstellungsoberfläche    |
+| POST    | `/admin/billing/customer-profiles/{id}/vat-id/revalidate`     | Betriebswerkzeug für Administratoren |
+| POST    | `/admin/billing/customer-profiles/{id}/vat-id/mark-validated` | Betriebswerkzeug für Administratoren |
+
+OpenAPI dokumentiert außerdem zusammengesetzte Schnittstellen ohne Controller in `feature-billing-manager` (Authentifizierung und Benutzer aus Identity, wenn gebündelt; CRUD für Webhooks in der Administration; OTel-Metriken). Diese Vorgänge bleiben veröffentlicht; löschen Sie sie nicht ohne Hinweis auf die Abkündigung. Kosmetische Unterschiede bei Parameternamen, etwa `:id` in Nest gegenüber `{projectId}`/`{ticketId}` in OpenAPI, sind zurückgestellt.
+
+Produktbezogene Anleitungen: **[Projekte](../features/projects.md)** und **[Projekt-Board](../features/project-board.md)**
+
+## WebSocket-Gateways des Billing Managers
+
+Der Billing Manager betreibt Socket.IO auf dem gemeinsamen HTTP-Port **3200** (Standard) mit zwei Namespaces (`/socket/billing`, `/socket/projects`). Engine.IO-Pfad `/socket.io/`; REST `/api/`.
+
+Eine Authentifizierung mit statischem API-Schlüssel reicht für die Streams von Dashboard und Projekt-Board **nicht** aus. Verbindungen erfordern ein JWT eines Endbenutzers (users / SAML) oder eine OIDC-Identität, entsprechend den REST-Regeln für die Abrechnung.
+
+### AsyncAPI-Spezifikation
+
+**Spezifikationsdatei**: [asyncapi.yaml](/spec/billing-manager/asyncapi.yaml)
+
+- **In AsyncAPI Studio ansehen**: [In AsyncAPI Studio öffnen](https://studio.asyncapi.com/?url=https://docs.decabill.com/spec/billing-manager/asyncapi.yaml)
+- **Herunterladen**: [asyncapi.yaml](/spec/billing-manager/asyncapi.yaml)
+
+Maßgebliche Quelle im Monorepo: `libs/domains/decabill/backend/feature-billing-manager/spec/asyncapi.yaml`
+
+### Dashboard-Status (`billing`)
+
+| Richtung         | Ereignis                     | Beschreibung                                                                                     |
+| ---------------- | ---------------------------- | ------------------------------------------------------------------------------------------------ |
+| Client an Server | `subscribeDashboardStatus`   | Startet die regelmäßige Abfrage des Status bereitgestellter Server für den angemeldeten Benutzer |
+| Client an Server | `unsubscribeDashboardStatus` | Beendet die regelmäßige Abfrage für diesen Socket                                                |
+| Server an Client | `dashboardStatusUpdate`      | Regelmäßiger Status-Payload (gleiche Struktur wie REST server-info)                              |
+| Server an Client | `error`                      | Anwendungsfehler, die nur den auslösenden Socket betreffen                                       |
+
+Namespace: **`socket/billing`** (Umgebungsvariable: `WEBSOCKET_NAMESPACE`).
+
+Übergeben Sie **`X-Tenant`** in den Handshake-Metadaten (`auth.tenantId` in Browser-Clients, `extraHeaders` in Node-Clients).
+
+Siehe **[Echtzeitstatus](../features/real-time-status.md)**.
+
+### Namespace für das Projekt-Board (`projects`)
+
+| Richtung         | Ereignis                                                                                                                                                                                | Beschreibung                                                      |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Client an Server | `setProject`                                                                                                                                                                            | Tritt nach der Zugriffsprüfung dem Raum `project:{projectId}` bei |
+| Server an Client | `setProjectSuccess`                                                                                                                                                                     | Bestätigung für den auslösenden Socket                            |
+| Server an Client | `ticketUpsert`, `ticketRemoved`, `ticketCommentCreated`, `ticketActivityCreated`, `milestoneUpsert`, `milestoneRemoved`, `timeEntryUpsert`, `timeEntryRemoved`, `projectSummaryChanged` | Broadcasts an den Raum nach Änderungen per REST                   |
+| Server an Client | `error`                                                                                                                                                                                 | Anwendungsfehler, die nur den auslösenden Socket betreffen        |
+
+Namespace: **`socket/projects`** (Umgebungsvariable: `PROJECTS_WEBSOCKET_NAMESPACE`).
+
+Siehe **[Projekt-Board](../features/project-board.md)**.
+
+## Die Spezifikationen verwenden
+
+### Swagger Editor
+
+Mit dem [Swagger Editor](https://editor.swagger.io/) können Sie:
+
+- Endpunkte und Schemas interaktiv durchsuchen
+- Request- und Response-Modelle validieren
+- Client-Stubs oder Dokumentation exportieren
+
+Laden Sie die Spezifikation über die oben genannte URL auf docs.decabill.com oder über den lokalen Pfad `/spec/billing-manager/openapi.yaml`, den der Build der Dokumentationsseite bereitstellt.
+
+### AsyncAPI Studio
+
+Mit [AsyncAPI Studio](https://studio.asyncapi.com/) können Sie:
+
+- Nachrichtenflüsse des Dashboard-Sockets visualisieren
+- Payload-Schemas von `dashboardStatusUpdate` untersuchen
+- Das AsyncAPI-Dokument validieren
+
+## Generiertes Client-Paket
+
+Das Repository erzeugt aus der OpenAPI-Spezifikation einen TypeScript-Client auf Basis von Axios:
+
+```bash
+nx run decabill-backend-billing-manager:openapi-client-js
+```
+
+Veröffentlichtes npm-Paket (GitHub Packages): **`@forepath/decabill-billing-manager-client`**
+
+Konfigurieren Sie den Scope `@forepath` in der `.npmrc`, um aus GitHub Packages zu installieren. Die Clients werden bei jedem Release neu erzeugt, damit sie zur Spezifikation passen. Die Ausgabe landet unter `dist/clients/billing-manager/js` (in `.gitignore` ausgeschlossen).
+
+## Weiterführende Dokumentation
+
+- **[Backend Billing Manager](../applications/backend-billing-manager.md)** Ports, Queue-Rollen und Bereitstellung
+- **[Frontend Billing Console](../applications/frontend-billing-console.md)** So ruft die Oberfläche die API auf
+- **[Datenfluss der Architektur](../architecture/data-flow.md)** Abläufe für HTTP, WebSocket, Stripe und Bereitstellung
+- **[Funktionsübersicht](../features/README.md)** Verzeichnis der Produktfunktionen
+
+---
+
+_Die Variablen für die betriebliche Bereitstellung finden Sie unter **[Umgebungskonfiguration](../deployment/environment-configuration.md)**._

@@ -56,6 +56,6 @@ import { transform, readContext, validateContext, listTools } from '@forepath/ai
 
 - Package README: `tools/ai/README.md`
 - Skill source: `tools/ai/src/lib/mcp/SKILL.md` (MCP prompt/resource; Cursor/OpenCode/Copilot dual-publish thin skill stubs)
-- MCP definition format (optional extras): `docs/agenstra/ai-agents/mcp-definitions.md`
+- MCP definition format (optional extras): `docs/agenstra/en/ai-agents/mcp-definitions.md`
 - Workspace MCP wiring: `.agenstra/mcp-definitions/` (emitted to `.cursor/mcp.json` / `opencode.json` / `.vscode/mcp.json`)
 - Scaffolding apps/libs: **code** MCP skill / `code_*` tools (not this skill)

@@ -19,6 +19,7 @@ import {
   LocaleService,
   type EnvironmentWithLandingAndCommunication,
 } from '@forepath/shared/frontend/util-configuration';
+import { LocalizedSiteUrlPipe } from '@forepath/shared/frontend/util-meta';
 import { filter, map, startWith } from 'rxjs';
 
 import { PORTAL_COMPARISON_NAV_ITEMS } from '../comparison/shared/misc/comparison-nav.items';
@@ -48,6 +49,7 @@ function isComparisonDropdownRoutePath(path: string): boolean {
 @Component({
   selector: 'framework-portal-container',
   imports: [
+    LocalizedSiteUrlPipe,
     CommonModule,
     RouterModule,
     FpcButtonComponent,

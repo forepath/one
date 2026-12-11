@@ -43,28 +43,44 @@ export function collectPrerenderedPaths(prerenderedRoutes: unknown, locales: rea
   return sortPaths([...paths]);
 }
 
-/**
- * Canonical paths of a docs site from its generated search index (`{ entries: [{ path: "/docs/..." }] }`).
- * The search page is `noindex` and not part of the index.
- */
-export function collectDocsPaths(docsIndex: unknown, locales: readonly string[]): string[] {
-  const entries = (docsIndex as { entries?: unknown } | null)?.entries;
+/** A docs page of the sitemap: canonical path and the locales it has content in. */
+export interface DocsSitemapPage {
+  path: string;
+  locales: string[];
+}
 
-  if (!Array.isArray(entries)) {
+/**
+ * Pages of a docs site from its generated page locale manifest (`assets/docs/pages.json`:
+ * `{ pages: { "/docs/...": ["en", "de"] } }`), sorted. Locales outside the build are dropped; pages without any
+ * build locale are skipped. The search page is `noindex` and not part of the manifest.
+ */
+export function collectDocsPages(manifest: unknown, locales: readonly string[]): DocsSitemapPage[] {
+  const pages = (manifest as { pages?: unknown } | null)?.pages;
+
+  if (!pages || typeof pages !== 'object' || Array.isArray(pages)) {
     return [];
   }
 
-  const paths = new Set<string>();
+  const byPath = new Map<string, Set<string>>();
 
-  for (const entry of entries) {
-    const path = (entry as { path?: unknown } | null)?.path;
-
-    if (typeof path === 'string' && path.startsWith('/docs')) {
-      paths.add(normalizeCanonicalPath(path, locales));
+  for (const [rawPath, pageLocales] of Object.entries(pages as Record<string, unknown>)) {
+    if (!rawPath.startsWith('/docs') || !Array.isArray(pageLocales)) {
+      continue;
     }
+
+    const path = normalizeCanonicalPath(rawPath, locales);
+    const known = pageLocales.filter(
+      (locale): locale is string => typeof locale === 'string' && locales.includes(locale),
+    );
+    const entry = byPath.get(path) ?? new Set<string>();
+
+    known.forEach((locale) => entry.add(locale));
+    byPath.set(path, entry);
   }
 
-  return sortPaths([...paths]);
+  return sortPaths([...byPath.keys()])
+    .map((path) => ({ path, locales: locales.filter((locale) => byPath.get(path)?.has(locale)) }))
+    .filter((page) => page.locales.length > 0);
 }
 
 function sortPaths(paths: string[]): string[] {
@@ -82,17 +98,24 @@ function escapeXml(value: string): string {
 
 /**
  * `sitemap.xml` listing every page once per locale under its canonical URL, each with the hreflang alternates of
- * all locales and `x-default` (the same URLs `CanonicalUrlService` puts into the page head).
+ * its locales and `x-default` (the same URLs `CanonicalUrlService` puts into the page head). `localesOf` limits a
+ * page to the locales it has content in (docs pages without a translation); default: every locale.
  */
-export function buildSitemapXml(origin: string, paths: readonly string[], locales: readonly string[]): string {
+export function buildSitemapXml(
+  origin: string,
+  paths: readonly string[],
+  locales: readonly string[],
+  localesOf: (path: string) => readonly string[] = () => locales,
+): string {
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
   ];
-  const urlLocales: (string | null)[] = locales.length ? [...locales] : [null];
 
   for (const path of paths) {
-    const alternates = buildHreflangAlternates(origin, path, locales);
+    const pageLocales = locales.filter((locale) => localesOf(path).includes(locale));
+    const alternates = buildHreflangAlternates(origin, path, pageLocales);
+    const urlLocales: (string | null)[] = locales.length ? pageLocales : [null];
 
     for (const locale of urlLocales) {
       const loc = buildCanonicalUrl({ origin, path, locale, supportedLocales: locales });

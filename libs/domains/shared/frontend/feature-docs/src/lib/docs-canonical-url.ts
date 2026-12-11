@@ -1,7 +1,8 @@
-import type { EnvironmentProviders } from '@angular/core';
+import { type EnvironmentProviders, inject } from '@angular/core';
 import type { EnvironmentWithDocs } from '@forepath/shared/frontend/util-configuration';
 import { provideCanonicalUrl } from '@forepath/shared/frontend/util-meta';
 
+import { DocsLocaleService } from './services/docs-locale.service';
 import { normalizeDocsRoutePath } from './utils/docs-route-path';
 
 /** Public origin of a docs site (`https://docs.agenstra.com`). */
@@ -24,14 +25,21 @@ export function resolveDocsCanonicalPath(routerPath: string, contentRoot: string
 }
 
 /**
- * Canonical URL, hreflang alternates and `og:url` for a docs app (see `provideCanonicalUrl`).
+ * Canonical URL, hreflang alternates and `og:url` for a docs app (see `provideCanonicalUrl`). Needs the page locale
+ * manifest (`provideDocsPageLocales`) for per-page alternates; without it every build locale is listed.
  */
 export function provideDocsCanonicalUrl(environment: EnvironmentWithDocs): EnvironmentProviders {
   const contentRoot = environment.docs.contentRoot;
 
-  return provideCanonicalUrl(() => ({
-    origin: getDocsSiteOrigin(contentRoot),
-    localized: environment.application.production,
-    resolvePath: (routerPath) => resolveDocsCanonicalPath(routerPath, contentRoot),
-  }));
+  return provideCanonicalUrl(() => {
+    const docsLocale = inject(DocsLocaleService);
+
+    return {
+      origin: getDocsSiteOrigin(contentRoot),
+      localized: environment.application.production,
+      resolvePath: (routerPath) => resolveDocsCanonicalPath(routerPath, contentRoot),
+      // hreflang only for the locales a page has content in (untranslated pages redirect to the source locale).
+      resolveAlternateLocales: (canonicalPath) => docsLocale.localesOf(canonicalPath),
+    };
+  });
 }

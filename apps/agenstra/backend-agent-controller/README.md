@@ -232,7 +232,7 @@ See the [library documentation](../../libs/domains/agenstra/backend/feature-agen
 - `OIDC_CLIENT_ID` / `OIDC_CLIENT_SECRET` - API client for token introspection (required for `OIDC_TOKEN_VALIDATION=ONLINE`, the default)
 - `OIDC_TOKEN_VALIDATION` - `ONLINE` (default) or `OFFLINE`
 - `OIDC_AUDIENCE` / `OIDC_AUTHORIZED_PARTIES` - Optional `aud` / `azp` allowlists
-- `SAML_IDP_SSO_URL`, `SAML_IDP_CERT`, `SAML_IDP_ISSUER`, `SAML_SP_ENTITY_ID`, `SAML_SP_ACS_URL`, `SAML_FRONTEND_CALLBACK_URL` - SAML mode (see [Authentication](../../../docs/agenstra/features/authentication.md))
+- `SAML_IDP_SSO_URL`, `SAML_IDP_CERT`, `SAML_IDP_ISSUER`, `SAML_SP_ENTITY_ID`, `SAML_SP_ACS_URL`, `SAML_FRONTEND_CALLBACK_URL` - SAML mode (see [Authentication](../../../docs/agenstra/en/features/authentication.md))
 
 **Database:**
 

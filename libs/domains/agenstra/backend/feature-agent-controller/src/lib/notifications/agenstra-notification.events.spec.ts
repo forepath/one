@@ -96,8 +96,11 @@ describe('AGENSTRA_NOTIFICATION_EVENTS', () => {
     );
   });
 
-  it('documents every catalog event in docs/agenstra/features/webhooks.md', () => {
-    const doc = readFileSync(join(__dirname, '../../../../../../../../docs/agenstra/features/webhooks.md'), 'utf8');
+  it.each(['en', 'de'])('documents every catalog event in docs/agenstra/%s/features/webhooks.md', (locale) => {
+    const doc = readFileSync(
+      join(__dirname, `../../../../../../../../docs/agenstra/${locale}/features/webhooks.md`),
+      'utf8',
+    );
     const undocumented = AGENSTRA_NOTIFICATION_EVENTS.filter((type) => !doc.includes(`\`${type}\``));
 
     expect(undocumented).toEqual([]);

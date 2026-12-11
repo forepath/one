@@ -29,7 +29,7 @@ import {
 } from '@forepath/shared/frontend/feature-landingpage';
 import { FpcBadgeComponent, FpcButtonComponent } from '@forepath/shared/frontend/ui-components';
 import { ENVIRONMENT, type EnvironmentWithLandingAndCommunication } from '@forepath/shared/frontend/util-configuration';
-import { addPageMetaTags, buildPageMetaTags } from '@forepath/shared/frontend/util-meta';
+import { addPageMetaTags, buildPageMetaTags, LocalizedSiteUrlPipe } from '@forepath/shared/frontend/util-meta';
 
 import { ConsoleIllustrationComponent } from '../illustrations/console-illustration.component';
 import { IdeIllustrationComponent } from '../illustrations/ide-illustration.component';
@@ -37,6 +37,7 @@ import { IdeIllustrationComponent } from '../illustrations/ide-illustration.comp
 @Component({
   selector: 'framework-portal-home',
   imports: [
+    LocalizedSiteUrlPipe,
     SharedContactPersonComponent,
     FpcBadgeComponent,
     FpcButtonComponent,

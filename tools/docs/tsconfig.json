@@ -2,20 +2,13 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "module": "commonjs",
-    "target": "es2020",
-    "esModuleInterop": true,
-    "allowSyntheticDefaultImports": true,
-    "skipLibCheck": true,
-    "moduleResolution": "node",
-    "resolveJsonModule": true,
+    "target": "es2019",
     "ignoreDeprecations": "6.0"
   },
-  "ts-node": {
-    "esm": false,
-    "compilerOptions": {
-      "module": "commonjs",
-      "ignoreDeprecations": "6.0"
-    }
-  },
-  "include": ["generate-docs.ts"]
+  "files": [],
+  "include": [],
+  "references": [
+    { "path": "./tsconfig.lib.json" },
+    { "path": "./tsconfig.spec.json" }
+  ]
 }

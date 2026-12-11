@@ -1,4 +1,4 @@
-import { buildSitemapXml, collectDocsPaths, collectPrerenderedPaths, readProjectLocales } from './sitemap';
+import { buildSitemapXml, collectDocsPages, collectPrerenderedPaths, readProjectLocales } from './sitemap';
 
 describe('readProjectLocales', () => {
   it('lists the source locale first, then the translations', () => {
@@ -27,11 +27,25 @@ describe('collectPrerenderedPaths', () => {
   });
 });
 
-describe('collectDocsPaths', () => {
-  it('lists the docs pages of the search index', () => {
-    const index = { entries: [{ path: '/docs' }, { path: '/docs/ai-agents/' }, { path: '/search' }, { title: 'x' }] };
+describe('collectDocsPages', () => {
+  it('lists the docs pages of the page locale manifest with their build locales', () => {
+    const manifest = {
+      sourceLocale: 'en',
+      locales: ['en', 'de'],
+      pages: { '/docs/ai-agents/': ['en', 'de', 'fr'], '/docs': ['en', 'de'], '/docs/x': ['en'], '/search': ['en'] },
+    };
 
-    expect(collectDocsPaths(index, ['en', 'de'])).toEqual(['/docs', '/docs/ai-agents']);
+    expect(collectDocsPages(manifest, ['en', 'de'])).toEqual([
+      { path: '/docs', locales: ['en', 'de'] },
+      { path: '/docs/ai-agents', locales: ['en', 'de'] },
+      { path: '/docs/x', locales: ['en'] },
+    ]);
+  });
+
+  it('is empty for a malformed manifest and skips pages without a build locale', () => {
+    expect(collectDocsPages({ pages: [] }, ['en'])).toEqual([]);
+    expect(collectDocsPages(null, ['en'])).toEqual([]);
+    expect(collectDocsPages({ pages: { '/docs/y': ['fr'], '/docs/z': 'en' } }, ['en'])).toEqual([]);
   });
 });
 
@@ -44,6 +58,18 @@ describe('buildSitemapXml', () => {
     expect(xml).toContain('<xhtml:link rel="alternate" hreflang="de" href="https://agenstra.com/de/pricing"/>');
     expect(xml).toContain('<xhtml:link rel="alternate" hreflang="x-default" href="https://agenstra.com/"/>');
     expect(xml.match(/<url>/g)).toHaveLength(4);
+  });
+
+  it('lists a page only in its own locales, without alternates when it has one', () => {
+    const xml = buildSitemapXml('https://docs.agenstra.com', ['/docs', '/docs/x'], ['en', 'de'], (path) =>
+      path === '/docs/x' ? ['en'] : ['en', 'de'],
+    );
+
+    expect(xml).toContain('<loc>https://docs.agenstra.com/de/docs</loc>');
+    expect(xml).toContain('<loc>https://docs.agenstra.com/en/docs/x</loc>');
+    expect(xml).not.toContain('<loc>https://docs.agenstra.com/de/docs/x</loc>');
+    expect(xml).not.toContain('href="https://docs.agenstra.com/de/docs/x"');
+    expect(xml.match(/<url>/g)).toHaveLength(3);
   });
 
   it('escapes XML special characters', () => {

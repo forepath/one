@@ -44,7 +44,7 @@ We welcome contributions of all kinds:
    ```
 
 4. **Review project setup and structure**
-   - Run through local setup and run the app (see [project docs](./docs/agenstra/README.md) for entry points)
+   - Run through local setup and run the app (see [project docs](./docs/agenstra/en/README.md) for entry points)
    - Understand the repository layout and how to run tests and builds
 
 ### Local Containers and Disk Usage
@@ -264,7 +264,7 @@ We value documentation improvements:
 ### Community Support
 
 - [GitHub Discussions](https://github.com/forepath/one/discussions)
-- [Project overview and docs](./docs/agenstra/README.md)
+- [Project overview and docs](./docs/agenstra/en/README.md)
 - [Issue Tracker](https://github.com/forepath/one/issues)
 
 ### Direct Support

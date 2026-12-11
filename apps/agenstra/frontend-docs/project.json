@@ -15,11 +15,10 @@
     "generate-docs": {
       "executor": "nx:run-commands",
       "outputs": [
-        "{workspaceRoot}/dist/apps/agenstra/frontend-docs-temp/assets/docs",
-        "{workspaceRoot}/dist/apps/agenstra/frontend-docs-temp/public/docs"
+        "{workspaceRoot}/dist/apps/agenstra/frontend-docs-temp/assets/docs"
       ],
       "options": {
-        "command": "mkdir -p dist/apps/agenstra/frontend-docs-temp/assets/docs dist/apps/agenstra/frontend-docs-temp/public/docs dist/tools/docs && npx tsc tools/docs/generate-docs.ts --outDir dist/tools/docs --module esnext --moduleResolution node --ignoreDeprecations 6.0 --types node --target es2020 --esModuleInterop --skipLibCheck --resolveJsonModule && node dist/tools/docs/generate-docs.js --contentRoot=agenstra --outputTemp=dist/apps/agenstra/frontend-docs-temp",
+        "command": "npx esbuild tools/docs/src/cli.ts --bundle --platform=node --target=node22 --log-level=warning --outfile=tmp/docs/generate-docs-agenstra.cjs && node tmp/docs/generate-docs-agenstra.cjs --contentRoot=agenstra --outputTemp=dist/apps/agenstra/frontend-docs-temp --project=apps/agenstra/frontend-docs/project.json",
         "cwd": "{workspaceRoot}",
         "cache": false
       }

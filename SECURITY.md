@@ -21,8 +21,8 @@ Security updates are intended for supported **6.x.x** releases and are provided 
 
 Full disclosure and CRA-oriented context:
 
-- **Agenstra:** [Supported versions and security updates](./docs/agenstra/security/vulnerability-reporting-and-artifacts.md#supported-versions-and-security-updates)
-- **Decabill:** [Supported versions and security updates](./docs/decabill/security/vulnerability-reporting-and-artifacts.md#supported-versions-and-security-updates)
+- **Agenstra:** [Supported versions and security updates](./docs/agenstra/en/security/vulnerability-reporting-and-artifacts.md#supported-versions-and-security-updates)
+- **Decabill:** [Supported versions and security updates](./docs/decabill/en/security/vulnerability-reporting-and-artifacts.md#supported-versions-and-security-updates)
 
 ## Reporting a Vulnerability
 
@@ -150,7 +150,7 @@ This framework includes several built-in security features:
 
 ### Built-in Security
 
-- **Dependency Scanning** - Automated vulnerability scanning in CI/CD ([Trivy](https://trivy.dev/), CodeQL, gitleaks and zizmor on pull requests; see [CI security scanning](./docs/agenstra/security/ci-security-scanning.md))
+- **Dependency Scanning** - Automated vulnerability scanning in CI/CD ([Trivy](https://trivy.dev/), CodeQL, gitleaks and zizmor on pull requests; see [CI security scanning](./docs/agenstra/en/security/ci-security-scanning.md))
 - **Security Headers** - Default security headers for web applications; every backend API sends `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, a `default-src 'none'` Content-Security-Policy (HTML routes such as Bull Board get a self-only policy), HSTS in production and no `X-Powered-By`
 - **Fail-safe environment defaults** - Security relaxations (development encryption key, private / plain-HTTP webhook targets, Bull Board default user, disabled rate limiting, open origin checks, plain-HTTP OIDC providers, SMTP without STARTTLS) apply only when `NODE_ENV` is explicitly `development` or `test`; an unset or unknown `NODE_ENV` gets the production behaviour
 - **No error details to clients** - Unexpected server errors answer with a generic `500 Internal server error`; details and stack traces stay in the logs (with the correlation id)
@@ -189,7 +189,7 @@ The products intentionally depart from stricter baselines in a few places. Each 
 
 ### Agenstra (register AR-001 through AR-006)
 
-Full register: **[docs/agenstra/security/accepted-risks.md](./docs/agenstra/security/accepted-risks.md)**
+Full register: **[docs/agenstra/en/security/accepted-risks.md](./docs/agenstra/en/security/accepted-risks.md)**
 
 | ID         | Area                       | Summary                                                                     |
 | ---------- | -------------------------- | --------------------------------------------------------------------------- |
@@ -202,7 +202,7 @@ Full register: **[docs/agenstra/security/accepted-risks.md](./docs/agenstra/secu
 
 ### Decabill (register DR-001 through DR-007)
 
-Full register: **[docs/decabill/security/accepted-risks.md](./docs/decabill/security/accepted-risks.md)**
+Full register: **[docs/decabill/en/security/accepted-risks.md](./docs/decabill/en/security/accepted-risks.md)**
 
 | ID         | Area                         | Summary                                                             |
 | ---------- | ---------------------------- | ------------------------------------------------------------------- |
@@ -223,17 +223,17 @@ We publish CycloneDX SBOM files for each release (Nx service SBOMs and Trivy con
 - **Path**: `releases/<version>/sboms/`
 - **Example**: `releases/2.0.0/sboms/`
 
-| Product  | Downloads                                                 | SBOM documentation                                                                                                 |
-| -------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Agenstra | [downloads.agenstra.com](https://downloads.agenstra.com/) | [Agenstra SBOM](./docs/agenstra/security/vulnerability-reporting-and-artifacts.md#software-bill-of-materials-sbom) |
-| Decabill | [downloads.decabill.com](https://downloads.decabill.com/) | [Decabill SBOM](./docs/decabill/security/vulnerability-reporting-and-artifacts.md#software-bill-of-materials-sbom) |
+| Product  | Downloads                                                 | SBOM documentation                                                                                                    |
+| -------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Agenstra | [downloads.agenstra.com](https://downloads.agenstra.com/) | [Agenstra SBOM](./docs/agenstra/en/security/vulnerability-reporting-and-artifacts.md#software-bill-of-materials-sbom) |
+| Decabill | [downloads.decabill.com](https://downloads.decabill.com/) | [Decabill SBOM](./docs/decabill/en/security/vulnerability-reporting-and-artifacts.md#software-bill-of-materials-sbom) |
 
 ### Documentation
 
-- [Agenstra documentation](./docs/agenstra/README.md) - Architecture, deployment, and setup
-- [Agenstra security documentation](./docs/agenstra/security/README.md) - CRA/BSI transparency, accepted risks, hardening, SBOM, disclosure, CI scanning
-- [Decabill documentation](./docs/decabill/README.md) - Billing product guides
-- [Decabill security documentation](./docs/decabill/security/README.md) - Decabill accepted risks, SBOM, and hardening
+- [Agenstra documentation](./docs/agenstra/en/README.md) - Architecture, deployment, and setup
+- [Agenstra security documentation](./docs/agenstra/en/security/README.md) - CRA/BSI transparency, accepted risks, hardening, SBOM, disclosure, CI scanning
+- [Decabill documentation](./docs/decabill/en/README.md) - Billing product guides
+- [Decabill security documentation](./docs/decabill/en/security/README.md) - Decabill accepted risks, SBOM, and hardening
 
 ### External resources
 

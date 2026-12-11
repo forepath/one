@@ -48,7 +48,7 @@ Agenstra brings workspaces, tickets, knowledge, coding, and releases together on
   </tr>
   <tr>
     <td><b>Start here</b></td>
-    <td><a href="./docs/agenstra/getting-started.md">Getting started</a> · <a href="./docs/agenstra/architecture/system-overview.md">System overview</a> · <a href="./docs/agenstra/deployment/local-development.md">Local development</a></td>
+    <td><a href="./docs/agenstra/en/getting-started.md">Getting started</a> · <a href="./docs/agenstra/en/architecture/system-overview.md">System overview</a> · <a href="./docs/agenstra/en/deployment/local-development.md">Local development</a></td>
   </tr>
   <tr>
     <td><b>Source</b></td>
@@ -86,7 +86,7 @@ Decabill is one platform for agencies and digital product teams. Bill client ser
   </tr>
   <tr>
     <td><b>Start here</b></td>
-    <td><a href="./docs/decabill/getting-started.md">Getting started</a> · <a href="./docs/decabill/architecture/system-overview.md">System overview</a> · <a href="./docs/decabill/deployment/docker-deployment.md">Docker deployment</a></td>
+    <td><a href="./docs/decabill/en/getting-started.md">Getting started</a> · <a href="./docs/decabill/en/architecture/system-overview.md">System overview</a> · <a href="./docs/decabill/en/deployment/docker-deployment.md">Docker deployment</a></td>
   </tr>
   <tr>
     <td><b>Source</b></td>
@@ -165,18 +165,18 @@ Workspace tooling under [`tools/`](./tools/) covers [code generators](./tools/co
 
 ## Documentation
 
-| Agenstra                                                                      | Decabill                                                                      | Workspace                                                                      |
-| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| [Overview](./docs/agenstra/README.md)                                         | [Overview](./docs/decabill/README.md)                                         | [Contributing guide](./CONTRIBUTING.md)                                        |
-| [Getting started](./docs/agenstra/getting-started.md)                         | [Getting started](./docs/decabill/getting-started.md)                         | [Security policy](./SECURITY.md)                                               |
-| [Architecture](./docs/agenstra/architecture/system-overview.md)               | [Architecture](./docs/decabill/architecture/system-overview.md)               | [Vulnerability disclosure](https://forepath.io/legal/vulnerability-disclosure) |
-| [Components](./docs/agenstra/architecture/components.md)                      | [Docker deployment](./docs/decabill/deployment/docker-deployment.md)          | [Changelog](./CHANGELOG.md)                                                    |
-| [Docker deployment](./docs/agenstra/deployment/docker-deployment.md)          | [Environment config](./docs/decabill/deployment/environment-configuration.md) | [Port allocation](./docs/port-allocation.md)                                   |
-| [Environment config](./docs/agenstra/deployment/environment-configuration.md) | [API reference](./docs/decabill/api-reference/README.md)                      | [ForePath features](./docs/forepath/features/)                                 |
-| [API reference](./docs/agenstra/api-reference/README.md)                      | [Security](./docs/decabill/security/README.md)                                |                                                                                |
-| [Security](./docs/agenstra/security/README.md)                                | [Feature guides](./docs/decabill/features/)                                   |                                                                                |
-| [Feature guides](./docs/agenstra/features/)                                   |                                                                               |                                                                                |
-| [Troubleshooting](./docs/agenstra/troubleshooting/common-issues.md)           |                                                                               |                                                                                |
+| Agenstra                                                                         | Decabill                                                                         | Workspace                                                                      |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| [Overview](./docs/agenstra/en/README.md)                                         | [Overview](./docs/decabill/en/README.md)                                         | [Contributing guide](./CONTRIBUTING.md)                                        |
+| [Getting started](./docs/agenstra/en/getting-started.md)                         | [Getting started](./docs/decabill/en/getting-started.md)                         | [Security policy](./SECURITY.md)                                               |
+| [Architecture](./docs/agenstra/en/architecture/system-overview.md)               | [Architecture](./docs/decabill/en/architecture/system-overview.md)               | [Vulnerability disclosure](https://forepath.io/legal/vulnerability-disclosure) |
+| [Components](./docs/agenstra/en/architecture/components.md)                      | [Docker deployment](./docs/decabill/en/deployment/docker-deployment.md)          | [Changelog](./CHANGELOG.md)                                                    |
+| [Docker deployment](./docs/agenstra/en/deployment/docker-deployment.md)          | [Environment config](./docs/decabill/en/deployment/environment-configuration.md) | [Port allocation](./docs/port-allocation.md)                                   |
+| [Environment config](./docs/agenstra/en/deployment/environment-configuration.md) | [API reference](./docs/decabill/en/api-reference/README.md)                      | [ForePath features](./docs/forepath/features/)                                 |
+| [API reference](./docs/agenstra/en/api-reference/README.md)                      | [Security](./docs/decabill/en/security/README.md)                                |                                                                                |
+| [Security](./docs/agenstra/en/security/README.md)                                | [Feature guides](./docs/decabill/en/features/)                                   |                                                                                |
+| [Feature guides](./docs/agenstra/en/features/)                                   |                                                                                  |                                                                                |
+| [Troubleshooting](./docs/agenstra/en/troubleshooting/common-issues.md)           |                                                                                  |                                                                                |
 
 ## License
 

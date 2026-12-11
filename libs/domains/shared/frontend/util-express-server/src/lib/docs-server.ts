@@ -2,7 +2,7 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { createSsrExpressApp, type SsrExpressAppHandle, type SsrExpressBootstrap } from './create-ssr-express-app';
-import { createDocsRenderProviders } from './docs-render-providers';
+import { createDocsFallbackRedirect, createDocsRenderProviders } from './docs-render-providers';
 import { type CspThirdPartySources } from './security-headers';
 
 export type DocsServerBootstrap = SsrExpressBootstrap;
@@ -27,5 +27,7 @@ export function createDocsServer(
     otelApplicationId: options.otelApplicationId,
     cspThirdPartySources: options.cspThirdPartySources,
     renderProviders: createDocsRenderProviders,
+    // Untranslated pages: `/de/docs/x` → 302 `/en/docs/x` before static files and SSR.
+    requestHandlers: (browserDistFolder) => [createDocsFallbackRedirect(browserDistFolder)],
   });
 }

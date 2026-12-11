@@ -29,7 +29,7 @@ Valkey-backed update state every 60s and publishes gauges on meter `forepath.upd
 
 ## Docs
 
-- [Agenstra application updates](../../../../../../docs/agenstra/features/application-updates.md)
-- [Decabill application updates](../../../../../../docs/decabill/features/application-updates.md)
-- [Agenstra OpenTelemetry](../../../../../../docs/agenstra/features/opentelemetry.md)
-- [Decabill OpenTelemetry](../../../../../../docs/decabill/features/opentelemetry.md)
+- [Agenstra application updates](../../../../../../docs/agenstra/en/features/application-updates.md)
+- [Decabill application updates](../../../../../../docs/decabill/en/features/application-updates.md)
+- [Agenstra OpenTelemetry](../../../../../../docs/agenstra/en/features/opentelemetry.md)
+- [Decabill OpenTelemetry](../../../../../../docs/decabill/en/features/opentelemetry.md)

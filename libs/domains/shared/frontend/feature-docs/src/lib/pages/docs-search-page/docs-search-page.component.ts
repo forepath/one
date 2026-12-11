@@ -5,7 +5,6 @@ import {
   DestroyRef,
   effect,
   inject,
-  LOCALE_ID,
   OnInit,
   PLATFORM_ID,
   signal,
@@ -26,7 +25,7 @@ import { ENVIRONMENT, type EnvironmentWithDocs } from '@forepath/shared/frontend
 import { addPageMetaTags, buildPageMetaTags, formatProductMetaTitle } from '@forepath/shared/frontend/util-meta';
 import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
 
-import { DocsSearchService, SearchResult } from '../../services';
+import { DocsLocaleService, DocsSearchService, SearchResult } from '../../services';
 import { getDocsSearchMetaDescription } from '../../utils/docs-seo-metadata';
 
 @Component({
@@ -53,8 +52,8 @@ export class DocsSearchPageComponent implements OnInit {
   private readonly titleService = inject(Title);
   private readonly metaService = inject(Meta);
   private readonly environment = inject<EnvironmentWithDocs>(ENVIRONMENT);
-  private readonly locale = inject(LOCALE_ID);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly docsLocale = inject(DocsLocaleService);
   protected readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   readonly pageTitle = $localize`:@@featureDocsSearchPage-title:Search Documentation`;
@@ -109,7 +108,8 @@ export class DocsSearchPageComponent implements OnInit {
           socialTitle: metaTitle,
           socialDescription: metaDescription,
           socialImageUrl: this.environment.socialPreview.urls.image,
-          localeId: this.locale,
+          // Bundle locale from <base href>: LOCALE_ID is process-global during on-demand SSR.
+          localeId: this.docsLocale.locale,
           siteName: this.environment.application.productName,
         }),
       ),

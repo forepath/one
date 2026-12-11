@@ -7,7 +7,7 @@
 # Exposes:    3200 (HTTP API + WebSocket)
 # Build:      npx nx run backend-billing-manager:api-container-image
 # Run:        nx docker:run decabill-backend-billing-manager -p 3200:3200
-# Notes:      Configure via runtime env; see docs/decabill/deployment/
+# Notes:      Configure via runtime env; see docs/decabill/en/deployment/
 #             Entrypoint runs as root for storage chown, then drops to decabill via runuser.
 #             Playwright Chromium is baked in for HTML invoice PDF rendering.
 # -----------------------------------------------------------------------------

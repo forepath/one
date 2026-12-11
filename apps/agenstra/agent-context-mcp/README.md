@@ -7,16 +7,16 @@ registers it during OpenCode config sync.
 Built on `@modelcontextprotocol/server` v2 with `serveStdio`: speaks MCP 2026-07-28 (stateless, `server/discover`) and the 2025-era revisions (`initialize` handshake, 2024-11-05 to 2025-11-25). OpenCode connects with the 2025-era handshake; tool schemas are advertised unchanged.
 
 Prompts only carry hints and a context ticket; this server reads tickets / knowledge / plans (of the agent's own environment) from the agent-manager context API
-(`/api/agent-context/*`). See [Agent Context MCP](../../../docs/agenstra/ai-agents/context-mcp.md).
+(`/api/agent-context/*`). See [Agent Context MCP](../../../docs/agenstra/en/ai-agents/context-mcp.md).
 
 It also serves `tasks_*` tools (`agenstra_tasks_*` in OpenCode) for the agent's own recurring tasks
-(`/api/agent-context/tasks`). See [Agent tasks](../../../docs/agenstra/features/agent-tasks.md).
+(`/api/agent-context/tasks`). See [Agent tasks](../../../docs/agenstra/en/features/agent-tasks.md).
 
 `handoff_*` tools (`agenstra_handoff_*`) hand tasks over to other agents of the same workspace
-(`/api/agent-context/handoffs`). See [Agent handoffs](../../../docs/agenstra/features/agent-handoffs.md).
+(`/api/agent-context/handoffs`). See [Agent handoffs](../../../docs/agenstra/en/features/agent-handoffs.md).
 
 `graph_*` tools (`agenstra_graph_*`) read environment graphs (`/api/agent-context/graphs`). See
-[Environment graphs](../../../docs/agenstra/features/environment-graphs.md).
+[Environment graphs](../../../docs/agenstra/en/features/environment-graphs.md).
 
 `deployments_*` tools (`agenstra_deployments_*`) list the CI/CD deployment workflows available to the agent's
 environment, follow their runs and logs, and trigger / cancel runs where the workflow allows environments to
@@ -26,7 +26,7 @@ are decided per session like content changes (visible chats ask the user — pen
 never). The agent can also propose workflows for itself (`deployments_list_connections`,
 `deployments_create_workflow` / `_update_workflow` / `_delete_workflow`): they are assigned to its environment only and
 wait for approval by a workspace admin. See
-[Agent Context MCP — Deployments](../../../docs/agenstra/ai-agents/context-mcp.md#deployments).
+[Agent Context MCP — Deployments](../../../docs/agenstra/en/ai-agents/context-mcp.md#deployments).
 
 ## Environment (set by the agent-manager)
 

@@ -1,5 +1,4 @@
 import { CommonModule, DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import {
   AfterViewInit,
   Component,
@@ -15,15 +14,20 @@ import {
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
-import { ENVIRONMENT, type EnvironmentWithDocs } from '@forepath/shared/frontend/util-configuration';
-import { DocMetadata } from '@forepath/shared/frontend/util-docs-parser';
-import { catchError, map, of } from 'rxjs';
+import { Router } from '@angular/router';
+import { DocMetadata, docsRoutePathForFile, resolveDocsRelativePath } from '@forepath/shared/frontend/util-docs-parser';
 
+import { DocsLocaleService } from '../../services/docs-locale.service';
 import { MermaidDiagramComponent } from '../mermaid-diagram/mermaid-diagram.component';
 
 /**
  * Component for rendering markdown content
  */
+/** Marks rewritten docs page links (a class, since Angular's sanitizer drops `data-*` attributes). */
+const INTERNAL_LINK_CLASS = 'docs-internal-link';
+/** Height of the sticky docs header (same offset as the table of contents). */
+const HEADER_OFFSET = 80;
+
 @Component({
   selector: 'framework-docs-content',
   imports: [CommonModule],
@@ -31,18 +35,17 @@ import { MermaidDiagramComponent } from '../mermaid-diagram/mermaid-diagram.comp
   styleUrls: ['./docs-content.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
+  host: { '(click)': 'onContentClick($event)' },
 })
 export class DocsContentComponent implements AfterViewInit {
   private readonly sanitizer = inject(DomSanitizer);
   private readonly document = inject<Document>(DOCUMENT);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly viewContainer = inject(ViewContainerRef);
-  private readonly http = inject(HttpClient);
-  private readonly environment = inject<EnvironmentWithDocs>(ENVIRONMENT);
-
-  private get contentRoot(): string {
-    return this.environment.docs.contentRoot;
-  }
+  private readonly docsLocale = inject(DocsLocaleService);
+  private readonly router = inject(Router);
+  /** Page whose URL fragment was already scrolled to (once per loaded page). */
+  private scrolledFor: DocMetadata | null = null;
 
   /**
    * Documentation metadata
@@ -170,6 +173,8 @@ export class DocsContentComponent implements AfterViewInit {
         setTimeout(() => {
           this.addHeadingIds(meta.headings);
 
+          this.scrollToUrlFragmentOnce(meta);
+
           // Replace placeholders if diagrams are ready
           if (diagrams.length > 0) {
             this.replaceMermaidPlaceholders();
@@ -191,6 +196,7 @@ export class DocsContentComponent implements AfterViewInit {
     if (meta && this.contentContainer) {
       setTimeout(() => {
         this.addHeadingIds(meta.headings);
+        this.scrollToUrlFragmentOnce(meta);
 
         // Only replace if diagrams are ready
         if (diagrams.length > 0) {
@@ -287,10 +293,10 @@ export class DocsContentComponent implements AfterViewInit {
   }
 
   /**
-   * Process links in HTML to convert markdown links to router links
-   * If a link doesn't include a folder path, preserve the current file's folder name
-   * Handles README.md files by treating links as relative to the folder containing the README
-   * Preserves external links and YAML file links as-is
+   * Rewrites relative Markdown links (`../security/x.md#a`) to the page's route, relative to the document base
+   * (`docs/security/x#a`, so `<base href="/de/">` keeps the locale) and marks them with {@link INTERNAL_LINK_CLASS}
+   * (classes survive Angular's HTML sanitizer, `data-*` and `routerLink` do not). Links leaving the docs keep no
+   * `href` and are unlinked later. YAML links (OpenAPI specs) open in a new tab; external links stay as they are.
    */
   private processLinks(html: string): string {
     const metadata = this.metadata();
@@ -299,180 +305,150 @@ export class DocsContentComponent implements AfterViewInit {
       return html;
     }
 
-    // Get the current file path
-    const currentFilePath = metadata.path;
-    // Check if this is a README.md file
-    const isReadme = currentFilePath.toLowerCase().endsWith('readme.md');
-    // For README.md files, use the folder path as the base (one level up from the file)
-    // For other files, use the file's folder path
-    let basePath: string;
+    const filePath = metadata.path;
+    const baseDir = filePath.includes('/') ? filePath.substring(0, filePath.lastIndexOf('/')) : '';
 
-    if (isReadme) {
-      // For README.md, the base is the folder containing it
-      // e.g., "api-reference/README.md" -> base is "api-reference"
-      basePath = currentFilePath.includes('/') ? currentFilePath.substring(0, currentFilePath.lastIndexOf('/')) : '';
-    } else {
-      // For regular files, the base is the folder containing the file
-      // e.g., "architecture/system-overview.md" -> base is "architecture"
-      basePath = currentFilePath.includes('/') ? currentFilePath.substring(0, currentFilePath.lastIndexOf('/')) : '';
-    }
-
-    // Process all links, but handle different types differently
-    const linkRegex = /<a href="([^"]+)">/gi;
-
-    return html.replace(linkRegex, (match, path) => {
-      // Skip external links (http://, https://, mailto:, etc.)
-      if (/^(https?:\/\/|mailto:)/i.test(path)) {
-        return match; // Keep external links as-is
+    return html.replace(/<a href="([^"]+)"/gi, (match, href: string) => {
+      if (/^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith('//') || href.startsWith('/') || href.startsWith('#')) {
+        return match;
       }
 
-      // Skip absolute paths starting with /
-      if (path.startsWith('/')) {
-        return match; // Keep absolute paths as-is
+      const hashIndex = href.indexOf('#');
+      const linkPath = hashIndex === -1 ? href : href.substring(0, hashIndex);
+      const fragment = hashIndex === -1 ? '' : href.substring(hashIndex);
+
+      if (/\.ya?ml$/i.test(linkPath)) {
+        return `<a href="${href}" target="_blank" rel="noopener noreferrer"`;
       }
 
-      // Handle YAML files - keep them as direct links (not router links)
-      if (path.endsWith('.yaml') || path.endsWith('.yml')) {
-        return `<a href="${path}" target="_blank" rel="noopener noreferrer">`;
+      if (!/\.md$/i.test(linkPath)) {
+        return match;
       }
 
-      // Only process markdown file links
-      if (!path.endsWith('.md')) {
-        return match; // Keep non-markdown links as-is
+      const resolved = resolveDocsRelativePath(baseDir, linkPath);
+
+      if (resolved === null) {
+        return `<a class="${INTERNAL_LINK_CLASS}"`;
       }
 
-      // Remove .md extension
-      let routePath = path.replace(/\.md$/, '');
-
-      // Remove leading ./ if present
-      routePath = routePath.replace(/^\.\//, '');
-
-      // Resolve relative paths (handle ../ and ./)
-      if (routePath.startsWith('../')) {
-        // Handle going up directories
-        const parts = basePath.split('/').filter((p: string) => p);
-        const relativeParts = routePath.split('/').filter((p: string) => p);
-        // Remove ../ parts and corresponding base parts
-        let i = 0;
-
-        while (i < relativeParts.length && relativeParts[i] === '..') {
-          if (parts.length > 0) {
-            parts.pop();
-          }
-
-          i++;
-        }
-
-        // Combine remaining base parts with remaining relative parts
-        routePath = [...parts, ...relativeParts.slice(i)].join('/');
-      } else if (!routePath.includes('/') && basePath) {
-        // If the path doesn't contain a slash (no folder), it's relative to the base folder
-        routePath = `${basePath}/${routePath}`;
-      } else if (routePath.startsWith('./')) {
-        // Remove ./ prefix and resolve relative to base
-        routePath = routePath.replace(/^\.\//, '');
-
-        if (basePath) {
-          routePath = `${basePath}/${routePath}`;
-        }
-      }
-
-      // Remove any content-root prefix if present
-      routePath = routePath.replace(new RegExp(`^${this.contentRoot}/`), '');
-
-      // If the path ends with /README or README, remove it since path resolution handles README.md automatically
-      // e.g., "something/README" -> "something", "README" -> ""
-      routePath = routePath.replace(/\/README$/, '').replace(/^README$/, '');
-
-      // Determine route based on folder
-      const finalRoutePath = routePath ? `/docs/${routePath}` : '/docs';
-
-      if (finalRoutePath.startsWith('/docs/../') || finalRoutePath.includes('/../')) {
-        return `<a data-md-link="${path}">`;
-      }
-
-      // Store the original file path for later validation
-      // We'll add a data attribute to identify links that need validation
-      return `<a href="${finalRoutePath}" routerLink="${finalRoutePath}" data-md-link="${path}">`;
+      return `<a href="${docsRoutePathForFile(resolved).substring(1)}${fragment}" class="${INTERNAL_LINK_CLASS}"`;
     });
   }
 
   /**
-   * Remove links to markdown files that don't exist
+   * Unlinks internal links whose page does not exist in any locale (untranslated pages redirect to the source
+   * locale, so they stay linked) and links that leave the docs, keeping their text.
    */
   private removeInvalidLinks(): void {
     if (!this.contentContainer || !isPlatformBrowser(this.platformId)) {
       return;
     }
 
-    const metadata = this.metadata();
+    const container = this.contentContainer.nativeElement;
 
-    if (!metadata) {
+    for (const link of Array.from(container.querySelectorAll<HTMLAnchorElement>(`a.${INTERNAL_LINK_CLASS}`))) {
+      const href = link.getAttribute('href');
+      const routePath = href ? `/${href.split('#')[0]}` : null;
+
+      if (routePath && this.docsLocale.pageExists(routePath)) {
+        continue;
+      }
+
+      link.parentNode?.replaceChild(this.document.createTextNode(link.textContent ?? ''), link);
+    }
+  }
+
+  /**
+   * In-page navigation for content links: internal page links use the router (no reload, locale kept), `#anchor`
+   * links scroll within the page (with `<base href>` the browser would resolve them against the site root).
+   * Modified clicks (new tab, …) keep the browser default.
+   */
+  onContentClick(event: MouseEvent): void {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
       return;
     }
 
-    // Get the current file's folder path (e.g., "architecture" from "architecture/README.md")
-    const currentFilePath = metadata.path;
-    const currentFileFolder = currentFilePath.includes('/')
-      ? currentFilePath.substring(0, currentFilePath.lastIndexOf('/'))
-      : '';
-    const container = this.contentContainer.nativeElement;
-    const links = Array.from(container.querySelectorAll<HTMLAnchorElement>('a[data-md-link]'));
+    const target = event.target as Element | null;
+    const link = target?.closest?.('a');
+    const href = link?.getAttribute('href');
 
-    // Process all links to check if they exist
-    links.forEach((link) => {
-      const originalPath = link.getAttribute('data-md-link');
+    if (!link || !href || !this.contentContainer?.nativeElement.contains(link)) {
+      return;
+    }
 
-      if (!originalPath) {
-        return;
-      }
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      this.scrollToFragment(href.substring(1));
+      this.document.defaultView?.history.replaceState(
+        this.document.defaultView.history.state,
+        '',
+        `${this.document.location.pathname}${this.document.location.search}${href}`,
+      );
 
-      // Get the href from the link to check if it starts with /agenstra or /framework
-      const href = link.getAttribute('href');
+      return;
+    }
 
-      if (!href || !href.startsWith('/docs')) {
-        const text = link.textContent || link.innerText;
-        const textNode = this.document.createTextNode(text);
+    if (link.classList.contains(INTERNAL_LINK_CLASS)) {
+      event.preventDefault();
+      void this.router.navigateByUrl(`/${href}`);
+    }
+  }
 
-        link.parentNode?.replaceChild(textNode, link);
+  /** Scrolls to the URL fragment once per loaded page (deep links, links to a heading of another page). */
+  private scrollToUrlFragmentOnce(meta: DocMetadata): void {
+    if (meta === this.scrolledFor || !this.contentContainer) {
+      return;
+    }
 
-        return;
-      }
+    this.scrolledFor = meta;
+    this.scrollToFragment(this.document.location?.hash?.substring(1) ?? '');
+  }
 
-      // Convert the original markdown path to the file path we need to check
-      let filePath = originalPath.replace(/\.md$/, '');
+  /**
+   * Scrolls the docs content area (or the window) to the heading with the given id (URL-encoded or not), below the
+   * sticky header like the table of contents does; no-op when there is none.
+   */
+  private scrollToFragment(fragment: string): void {
+    if (!fragment || !this.contentContainer) {
+      return;
+    }
 
-      // Remove leading ./ if present
-      filePath = filePath.replace(/^\.\//, '');
+    let id = fragment;
 
-      // If the path doesn't contain a slash (no folder), preserve the current folder
-      if (!filePath.includes('/') && currentFileFolder) {
-        filePath = `${currentFileFolder}/${filePath}`;
-      }
+    try {
+      id = decodeURIComponent(fragment);
+    } catch {
+      // Keep the raw fragment.
+    }
 
-      // Add .md extension back for file checking
-      const fullFilePath = `${filePath}.md`;
-      const assetPath = `/docs/${this.contentRoot}/${fullFilePath}`;
+    const element = this.document.getElementById(id);
 
-      this.http
-        .head(assetPath, { observe: 'response' })
-        .pipe(
-          map((response) => response.status === 200),
-          catchError(() => of(false)),
-        )
-        .subscribe((exists) => {
-          if (!exists) {
-            // File doesn't exist, remove the link but keep the text
-            const text = link.textContent || link.innerText;
-            const textNode = this.document.createTextNode(text);
+    if (!element) {
+      return;
+    }
 
-            link.parentNode?.replaceChild(textNode, link);
-          } else {
-            // File exists, remove the data attribute as it's no longer needed
-            link.removeAttribute('data-md-link');
-          }
-        });
-    });
+    const container = element.closest<HTMLElement>('.docs-content-area-container');
+
+    if (container) {
+      const top =
+        element.getBoundingClientRect().top -
+        container.getBoundingClientRect().top +
+        container.scrollTop -
+        HEADER_OFFSET;
+
+      container.scrollTo({ top });
+    } else {
+      this.document.defaultView?.scrollTo({
+        top: element.getBoundingClientRect().top + (this.document.defaultView?.scrollY ?? 0) - HEADER_OFFSET,
+      });
+    }
   }
 
   /**

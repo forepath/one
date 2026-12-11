@@ -5,14 +5,15 @@
  *     --origin=https://agenstra.com --dist=dist/apps/agenstra/frontend-landingpage
  *
  * Landing pages list their prerendered routes (`prerendered-routes.json`), docs sites the pages of their generated
- * search index. Run after `postbuild` copied `browser/` into `server/browser/`, so both trees get the file.
+ * page locale manifest (`assets/docs/pages.json`, each page only in the locales it has content in). Run after
+ * `postbuild` copied `browser/` into `server/browser/`, so both trees get the file.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
   buildSitemapXml,
-  collectDocsPaths,
+  collectDocsPages,
   collectPrerenderedPaths,
   type ProjectI18nConfig,
   readProjectLocales,
@@ -52,16 +53,21 @@ function runSitemap(args: readonly string[]): void {
     throw new Error(`${projectJsonPath} declares no i18n locales`);
   }
 
+  const docsPages =
+    kind === 'docs'
+      ? collectDocsPages(readJson(join(dist, 'browser', locales[0], 'assets', 'docs', 'pages.json')), locales)
+      : [];
   const paths =
     kind === 'landing'
       ? collectPrerenderedPaths(readJson(join(dist, 'prerendered-routes.json')), locales)
-      : collectDocsPaths(readJson(join(dist, 'browser', locales[0], 'assets', 'docs', 'index.json')), locales);
+      : docsPages.map((page) => page.path);
+  const docsLocales = new Map(docsPages.map((page) => [page.path, page.locales]));
 
   if (!paths.length) {
     throw new Error(`No pages found for the ${kind} sitemap in ${dist}`);
   }
 
-  const xml = buildSitemapXml(origin, paths, locales);
+  const xml = buildSitemapXml(origin, paths, locales, (path) => docsLocales.get(path) ?? locales);
   const targets = locales
     .flatMap((locale) => [join(dist, 'browser', locale), join(dist, 'server', 'browser', locale)])
     .filter((dir) => existsSync(dir));

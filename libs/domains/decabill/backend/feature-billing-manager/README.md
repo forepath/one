@@ -18,11 +18,11 @@ Backend billing module providing subscription management, backorders, availabili
   is created with all of that user's unbilled positions as line items. This reduces the number of invoices (one per
   user per billing day). The user billing day is independent of the service plan's `billing_day_of_month`.
 - Customer profile management for invoicing metadata.
-- **Admin manual invoices:** Draft → edit → issue workflow via `/admin/billing/invoices/manual` (see `docs/agenstra/features/billing-administration.md`).
+- **Admin manual invoices:** Draft → edit → issue workflow via `/admin/billing/invoices/manual` (see `docs/agenstra/en/features/billing-administration.md`).
 - **Admin customer profiles:** CRUD via `/admin/billing/customer-profiles` (admin only).
 - **Admin customer trust score:** Traffic-light ranking and factor detail under `/admin/billing/customer-profiles/{id}/trust-score`.
 - Usage-based pricing supported via usage records.
-- **Dunning and collection:** numbered dunning notices with statutory default interest, collection agency handover, order block and service suspension (`/admin/billing/dunning`, `/admin/billing/collection`; see `docs/decabill/features/dunning.md`).
+- **Dunning and collection:** numbered dunning notices with statutory default interest, collection agency handover, order block and service suspension (`/admin/billing/dunning`, `/admin/billing/collection`; see `docs/decabill/en/features/dunning.md`).
 
 ## Auth
 
@@ -45,7 +45,7 @@ API key auth is supported through the shared HybridAuthGuard at the app level.
 When **`AUTHENTICATION_METHOD=api-key`** (or api-key is inferred from **`STATIC_API_KEY`**):
 
 - **`STATIC_API_KEY_TENANT_ID`** (optional) — when set, API key requests are only accepted when **`X-Tenant`** matches this value.
-- When **`STATIC_API_KEY_TENANT_ID`** is **unset**, a valid **`STATIC_API_KEY`** grants **admin access to every tenant** listed in **`TENANTS`**, selected per request via **`X-Tenant`**. This is **intentional and accepted** (single shared automation key); see **[AR-007](../../../docs/agenstra/security/accepted-risks.md#ar-007--billing-multi-tenant-api-key-scope-static_api_key_tenant_id-unset)**.
+- When **`STATIC_API_KEY_TENANT_ID`** is **unset**, a valid **`STATIC_API_KEY`** grants **admin access to every tenant** listed in **`TENANTS`**, selected per request via **`X-Tenant`**. This is **intentional and accepted** (single shared automation key); see **[AR-007](../../../docs/agenstra/en/security/accepted-risks.md#ar-007--billing-multi-tenant-api-key-scope-static_api_key_tenant_id-unset)**.
 - Interactive auth (**oidc** / **saml** / **users**) always enforces the user’s **`tenant_id`** regardless of the above.
 
 ## Environment
@@ -69,7 +69,7 @@ When **`AUTHENTICATION_METHOD=api-key`** (or api-key is inferred from **`STATIC_
 - OPEN_POSITION_INVOICE_SCHEDULER_INTERVAL (optional; default 86400000 ms = daily)
 - SUBSCRIPTION_UPDATE_SCHEDULER_INTERVAL (optional; default 86400000 ms = 24 hours; SSH update scheduler)
 - DUNNING_SCHEDULER_INTERVAL (optional; default 3600000 ms = hourly), DUNNING_SCHEDULER_BATCH_SIZE (optional; default 100) – dunning coordinator
-- Dunning and collection tenant settings (console **Administration → Settings → Dunning / Collection**): DUNNING_MODE, DUNNING_MIN_AMOUNT, DUNNING_INTEREST_RULE, DUNNING_INTEREST_FIXED_RATE_PERCENT, DUNNING_REFERENCE_RATE_OVERRIDE_PERCENT, DUNNING_REFERENCE_RATE_OVERRIDE_VALID_FROM, DUNNING_FLAT_FEE_BUSINESS, DUNNING_ORDER_BLOCK_THRESHOLD, DUNNING_SUSPENSION_THRESHOLD, COLLECTION_MODE, COLLECTION_HANDOVER_GRACE_DAYS, BILLING_DEFAULT_COLLECTION_PROVIDER, COLLECTION_AGENCY_NAME, COLLECTION_AGENCY_EMAIL (see `docs/decabill/deployment/environment-configuration.md#dunning`)
+- Dunning and collection tenant settings (console **Administration → Settings → Dunning / Collection**): DUNNING_MODE, DUNNING_MIN_AMOUNT, DUNNING_INTEREST_RULE, DUNNING_INTEREST_FIXED_RATE_PERCENT, DUNNING_REFERENCE_RATE_OVERRIDE_PERCENT, DUNNING_REFERENCE_RATE_OVERRIDE_VALID_FROM, DUNNING_FLAT_FEE_BUSINESS, DUNNING_ORDER_BLOCK_THRESHOLD, DUNNING_SUSPENSION_THRESHOLD, COLLECTION_MODE, COLLECTION_HANDOVER_GRACE_DAYS, BILLING_DEFAULT_COLLECTION_PROVIDER, COLLECTION_AGENCY_NAME, COLLECTION_AGENCY_EMAIL (see `docs/decabill/en/deployment/environment-configuration.md#dunning`)
 - CLOUDFLARE_API_TOKEN, CLOUDFLARE_ZONE_ID (for DNS A record creation on provisioned servers)
 - DNS_BASE_DOMAIN (optional; default `spirde.com`) – base domain for FQDN in SSL certificates and CORS
 - `PORT` (optional; default `3200`) – HTTP REST, Socket.IO, and Engine.IO on one port
@@ -92,7 +92,7 @@ Use `GET /customer-profile` to retrieve the profile and `POST /customer-profile`
 profile. The backend returns 400 if the profile is missing or incomplete. Required fields: first name, last name, email,
 address line, city, country. See `docs/billing-profile-required-for-order-spec.md` and `docs/sequence-subscription-order.mmd`.
 
-Usage meters (catalog + plan/addon attachments) are documented in `docs/decabill/features/usage-meters.md`.
+Usage meters (catalog + plan/addon attachments) are documented in `docs/decabill/en/features/usage-meters.md`.
 Catalog fields include `defaultUnitPriceNet` and `defaultIncludedUsage` (default 0). Attachments accept nullable
 `unitPriceNet` and `includedUsage` overrides. Records are posted to `POST /admin/usage/record` (admin JWT or
 `STATIC_API_KEY` only; customers cannot self-report). With meter attachments, provide `meterId`/`value`/`attachmentType`/`addonId`. Without attachments,
@@ -107,8 +107,8 @@ samples via provider/addon `collectMeters` into usage history with `usageSource:
 **Dynamic provider plugins:**
 
 - `DYNAMIC_PAYMENT_PROCESSORS` - Comma-separated extra payment processor packages (critical; use with `DYNAMIC_PROVIDERS_FAIL_FAST=true` in production)
-- `DYNAMIC_POSTAL_PROVIDERS` - Comma-separated extra postal provider packages for letters (optional; Pingen is built in, see `docs/decabill/features/postal-delivery.md`)
-- `DYNAMIC_COLLECTION_PROVIDERS` - Comma-separated extra collection agency provider packages (optional; the `manual` provider is built in, see `docs/decabill/features/dunning.md`)
+- `DYNAMIC_POSTAL_PROVIDERS` - Comma-separated extra postal provider packages for letters (optional; Pingen is built in, see `docs/decabill/en/features/postal-delivery.md`)
+- `DYNAMIC_COLLECTION_PROVIDERS` - Comma-separated extra collection agency provider packages (optional; the `manual` provider is built in, see `docs/decabill/en/features/dunning.md`)
 - `DYNAMIC_BILLING_PROVIDER_METADATA` - Comma-separated packages exporting `providerMetadata` for the billing UI registry
 - `DYNAMIC_BILLING_PROVIDER_MODULES` - Comma-separated runtime provider modules (`collectMeters`, optional `provision` / lifecycle / catalog hooks, optional `jobs` / `migrations` / `nestModule`)
 - `DYNAMIC_ADDON_MODULES` - Addon lifecycle modules (`provision` / `teardown` / optional `collectMeters` / optional `serviceTabs` / optional `jobs` / optional `migrations` / optional `nestModule`)

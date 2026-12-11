@@ -26,7 +26,7 @@ Clients are entities that represent remote agent-manager services. The controlle
 - ✅ Credential storage for proxied agent operations
 - ✅ **Server Provisioning** - Automated cloud server provisioning with Docker and agent-manager deployment
 - ✅ **Per-Client Permissions** - Fine-grained access control with user roles per client (admin/user)
-- ✅ **Workspace Deployments** - Admin-managed CI/CD connections (GitHub Actions, GitLab CI, Jenkins), workspace deployment workflows (global or assigned to environments), run history, provider polling and live updates; see [Deployments](../../../../docs/agenstra/features/deployment.md)
+- ✅ **Workspace Deployments** - Admin-managed CI/CD connections (GitHub Actions, GitLab CI, Jenkins), workspace deployment workflows (global or assigned to environments), run history, provider polling and live updates; see [Deployments](../../../../docs/agenstra/en/features/deployment.md)
 - ✅ **Statistics** - Persistent data collection for chat I/O, filter drops, and entity lifecycle events; structure ready for future REST API
 
 ## Architecture
@@ -70,8 +70,8 @@ The library follows Domain-Driven Design (DDD) principles with clear separation 
 All diagrams are available in the [`docs/`](./docs/) directory:
 
 - **[Overview Diagram](./docs/overview.mmd)** - High-level flowchart showing HTTP REST API for clients, proxied agent operations, and WebSocket event forwarding
-- **[Egress Events Ingestion](./docs/egress-events-ingest.mmd)** - `egress-events-ingest` coordinator/unit jobs pulling guard decisions from managers into `statistics_egress_events`; see [Egress Filtering](../../../../docs/agenstra/features/egress-filtering.md)
-- **[Isolation Capabilities](./docs/isolation-capabilities.mmd)** - Container isolation probes on the agent manager, workspace summaries and `client_isolation_snapshots`, `isolation-capabilities` coordinator/unit jobs, transition notifications and isolation validation on environment creation; see [Container Isolation Levels](../../../../docs/agenstra/features/container-isolation.md)
+- **[Egress Events Ingestion](./docs/egress-events-ingest.mmd)** - `egress-events-ingest` coordinator/unit jobs pulling guard decisions from managers into `statistics_egress_events`; see [Egress Filtering](../../../../docs/agenstra/en/features/egress-filtering.md)
+- **[Isolation Capabilities](./docs/isolation-capabilities.mmd)** - Container isolation probes on the agent manager, workspace summaries and `client_isolation_snapshots`, `isolation-capabilities` coordinator/unit jobs, transition notifications and isolation validation on environment creation; see [Container Isolation Levels](../../../../docs/agenstra/en/features/container-isolation.md)
 - **[Statistics Model](./docs/statistics-architecture.mmd)** - Flowchart of shadow tables and statistics/event tables; persistent statistics (chat I/O, filter drops, entity lifecycle), collection points, REST API
 - **[HTTP Statistics Sequence Diagram](./docs/sequence-http-statistics.mmd)** - Sequence diagram for Statistics REST API (client-scoped and aggregate endpoints)
 - **[HTTP Sequence Diagram](./docs/sequence-http.mmd)** - Detailed sequence diagram for all HTTP CRUD operations (client management and proxied agent operations)

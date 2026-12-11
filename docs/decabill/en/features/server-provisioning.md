@@ -1,0 +1,205 @@
+<!-- nav: Server Provisioning -->
+
+# Server Provisioning
+
+Automated cloud server provisioning via cloud-init when service plans include infrastructure providers.
+
+## Overview
+
+When a [Subscription](./subscriptions.md) order includes a provisioning-enabled [Service Type](./service-types-and-plans.md), the billing manager:
+
+1. Checks provider availability
+2. Reserves a hostname under `DNS_BASE_DOMAIN`
+3. Creates a cloud server via Hetzner Cloud or DigitalOcean
+4. Runs cloud-init to install Docker and deploy the bundled product stack
+5. Creates a DNS A record (Cloudflare) when configured
+6. Stores the provider server id on the subscription item
+
+## Supported Providers
+
+First-party Hetzner and DigitalOcean are **contributor Nest modules** under `contributors/hetzner` and `contributors/digital-ocean`. Each registers provider metadata and runtime hooks (`provision`, lifecycle, catalog) in `onModuleInit`. Both share `compatibilityGroup: host-cloud-init` so a service type may offer them as interchangeable options (see [Customer provider selection](./customer-provider-selection.md)). Host code dispatches through `ProvisioningDispatchService` and `ProviderCatalogDispatchService` (unknown provider ids or missing hooks **fail closed**).
+
+#### Hetzner Cloud
+
+- **Provider id:** `hetzner`
+- **Requires:** `HETZNER_API_TOKEN`
+- **Config keys:** `location` or `region`, `serverType` (required), optional `firewallId`
+- **Server types:** Loaded live from `GET /service-types/providers/hetzner/server-types`
+
+#### DigitalOcean
+
+- **Provider id:** `digital-ocean`
+- **Requires:** `DIGITALOCEAN_API_TOKEN`
+- **Config keys:** `region` (required), `serverType` (required)
+- **Server types:** Loaded live from `GET /service-types/providers/digital-ocean/server-types`
+
+Additional cloud backends can be added via [Dynamic Provider Plugins](./dynamic-provider-plugins.md) (`DYNAMIC_BILLING_PROVIDER_METADATA` for admin-only metadata, or `DYNAMIC_BILLING_PROVIDER_MODULES` with full `provision` hooks and optional `nestModule`).
+
+## Provisioning Process
+
+```mermaid
+sequenceDiagram
+    participant API as Billing Manager
+    participant P as Cloud Provider
+    participant S as Server
+    participant DNS as Cloudflare DNS
+
+    API->>P: Create server (cloud-init user data)
+    P->>S: Provision VM
+    S->>S: cloud-init: Docker + stack
+    P-->>API: serverId + IP
+    API->>DNS: createARecord(hostname, publicIp)
+    API->>API: Update subscription item active
+```
+
+## Bundled Product Stack
+
+Cloud-init installs Docker CE and deploys a docker-compose stack on the instance. Integrated service kinds:
+
+| Service id            | Stack                                                                                                                                                                                                                                                                                                |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `agenstra-controller` | PostgreSQL (pgvector), Valkey, OpenSearch, Agenstra Controller API (api/worker/scheduler), agent console, Nginx + Certbot under `/opt/agent-controller`. Provisions `MCP_OAUTH_PUBLIC_BASE_URL` (`http://{fqdn}:3100`) and a random `MCP_OAUTH_CALLBACK_SECRET` for Environment MCP OAuth callbacks. |
+| `agenstra-manager`    | PostgreSQL, Agenstra Manager API, Nginx under `/opt/agent-manager`                                                                                                                                                                                                                                   |
+| `decabill-billing`    | PostgreSQL, Valkey, OpenSearch, Decabill billing API (api/worker/scheduler), billing console, Nginx + Certbot under `/opt/decabill-billing`                                                                                                                                                          |
+
+Containers share a defined application directory on the host (typically under `/opt/`). Environment variables for authentication, database connection, and product-specific settings are interpolated into the generated compose file from the subscription's requested configuration.
+
+### Bare servers (no provisioning)
+
+Plans can also offer the **no provisioning** option (`service: none`). The server is created without a product stack and without a CloudInit config. Its user data only applies the SSH access baseline: the generated platform key in root's `authorized_keys`, password authentication disabled and root login limited to keys. These settings go in the `00-decabill-hardening.conf` drop-in, so they override image drop-ins such as `50-cloud-init.conf`. Customers reveal the access key on the service page as usual. Addon CloudInit scripts are still appended. The update job skips these items. See [CloudInit Configs](./cloud-init-configs.md#plan-linkage).
+
+OpenSearch on `agenstra-controller` and `decabill-billing` is single-node, bound only to the compose network (no host port), with `vm.max_map_count=262144` set during cloud-init. Existing provisioned hosts do not pick this up from image pull alone; re-provision or replace the host compose file.
+
+On `agenstra-manager` hosts, cloud-init installs a pinned, checksum-verified gVisor release right after Docker. It registers the Docker runtimes `runsc-systrap` and `runsc-systrap-hostnet`, which enable the **sandboxed** container isolation level for Agenstra environments. Docker's default runtime stays `runc`.
+
+When the host exposes hardware virtualization (`/dev/kvm`, or a CPU with `vmx` / `svm` whose KVM modules can be loaded), cloud-init also registers `runsc-kvm` and `runsc-kvm-hostnet` for the **sandboxed-kvm** level (gVisor on its KVM platform). No libvirt or QEMU is installed on the host. The same `/dev/kvm` also enables the **microvm** level (a KVM microVM per environment). cloud-init prepares it first and independently of gVisor, so it is available even when the gVisor installation fails. The level needs nothing else on the host, because libvirt and QEMU ship inside the microVM worker image that the agent manager pulls. Hetzner Cloud and DigitalOcean servers normally do not expose KVM, so those hosts offer `sandboxed` only.
+
+Both steps are optional and never fail provisioning. On any failure they are rolled back; a KVM failure only rolls back the KVM runtimes, and the host keeps whatever it could set up (at least standard Docker).
+
+**SSH access:** each provisioned item gets a newly generated ed25519 key pair. The private key is stored encrypted on the item, and the customer can reveal it once. The public key reaches the server in two ways:
+
+- **At creation through the provider API (Hetzner, DigitalOcean):** the key is registered as a temporary SSH key resource and passed when the server is created. It is deleted right after creation, including when creation fails. The server keeps the key, and no keys pile up on the account. With an SSH key, the provider issues no root password. If the key can't be registered, provisioning continues with user data only and logs a warning.
+- **In user data:** every generated script writes the key to root's `authorized_keys` and installs the `00-decabill-hardening.conf` sshd drop-in (`PasswordAuthentication no`, `KbdInteractiveAuthentication no`, `PermitRootLogin prohibit-password`). It checks the config with `sshd -t` before restarting sshd. The drop-in sorts before image drop-ins such as `50-cloud-init.conf`, so its values apply. Custom templates in `user-data-template` mode are the admin's own script, and only the provider-side key applies to them.
+
+**User data limits:** Decabill submits user data to Hetzner Cloud as plain text, because Hetzner limits the submitted `user_data` string to 32768 characters and base64 would add a third. Hetzner user data above that limit is rejected before the server is created. DigitalOcean user data is limited to 64 KiB.
+
+Hosts provisioned earlier receive new isolation runtimes with the next scheduled update (see [Subscription Item Update Scheduler](#subscription-item-update-scheduler)). See [Agenstra Container Isolation Levels](../../../agenstra/en/features/container-isolation.md).
+
+Operators choose service kind and image tags through service type and plan configuration; the update scheduler pulls latest tagged images on a schedule.
+
+## Custom Service Kind
+
+Plans may set `providerConfigDefaults.service` to `custom` and reference a CloudInit config id. This path deploys a single Docker service defined by an admin template instead of the bundled agenstra-controller, agenstra-manager, or decabill-billing stacks.
+
+Custom cloud-init installs Docker and runs one compose service with resolved environment variables. It does not install Nginx, Certbot, or the bundled PostgreSQL and product containers. The subscription item update scheduler skips custom items.
+
+See **[CloudInit Configs](./cloud-init-configs.md)** for environment variable metadata, admin UI, and order form behavior.
+
+## TLS and DNS
+
+TLS uses Let's Encrypt via Certbot installed in cloud-init (pip/venv under `/opt/certbot`):
+
+- Initial bootstrap certificate generated with OpenSSL so Nginx can start immediately
+- Production certificates requested with `certbot certonly --webroot` for the instance FQDN (`hostname.DNS_BASE_DOMAIN`)
+- On success, Nginx switches to Let's Encrypt certificate paths
+- Automatic renewal in crontab with deploy hook to reload the Nginx container
+
+Environment:
+
+| Variable               | Purpose                                                           |
+| ---------------------- | ----------------------------------------------------------------- |
+| `LETS_ENCRYPT_EMAIL`   | ACME account email                                                |
+| `DNS_BASE_DOMAIN`      | Base domain for hostnames and certificates (default `spirde.com`) |
+| `CLOUDFLARE_API_TOKEN` | DNS API token                                                     |
+| `CLOUDFLARE_ZONE_ID`   | Zone for A records                                                |
+
+Cloud-init waits for the DNS A record (`proxied: false`) to resolve to the host before requesting the certificate.
+
+## SSH Access
+
+Provisioning templates configure SSH for operational access. Key-based authentication is enabled; password authentication is disabled in generated `sshd` configuration.
+
+The provisioning private key is stored encrypted on the subscription item and used by platform automation (updates, addons, resize helpers). Customers who need direct machine access can reveal that key **once** via:
+
+`GET /subscriptions/{subscriptionId}/items/{itemId}/ssh-access-key`
+
+Successful reveal sets `sshAccessGranted` on the item (from `ssh_access_granted_at`), returns the OpenSSH private key once, and blocks further reveals (`409`). Viewing the key may limit technical support for that specific service. The Overview dashboard shows a confirmation disclaimer before reveal and a badge after access is granted.
+
+A webhook (`subscription.ssh_access_granted`) and customer email are sent on successful reveal with metadata only (never the key). The email asks the recipient to contact support if they did not perform the action.
+
+### SSH host key pinning
+
+Platform SSH connections (provisioning login probe, item updates, addon scripts, Container Manager) verify the server's host key. The provider APIs do not expose host keys, so Decabill uses **trust on first use**: the first successful connection after provisioning pins the SHA-256 fingerprint (`SHA256:...`, stored encrypted in `ssh_host_key_fingerprint` of the subscription item) and every later connection must present the same key. A different key refuses the connection with a clear error and an error log (possible man-in-the-middle or a reused IP). Provisioning a new server for the item clears the pin. After a legitimate key change (rebuilt or restored server) an admin or manager resets the pin with `POST /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/reset-ssh-host-key` (scope `subscriptions:admin`, audited); the next connection pins the new key. The guest power-off fallback of DigitalOcean (no subscription item context) does not verify host keys.
+
+**Accepted risk [DR-001](../security/accepted-risks.md#dr-001-provisioning-ssh-cloud-init-templates):** Cloud-init may configure root SSH access and install root `authorized_keys` for first-boot automation. Compensating controls include network restrictions, key rotation, and bastion access. See [Security (Accepted risks)](../security/accepted-risks.md).
+
+## Nested Provisioning Tokens
+
+Optional `requestedConfig` keys on subscription order allow the provisioned instance to provision additional servers:
+
+- `hetznerApiToken` - Hetzner API token injected into instance environment
+- `digitaloceanApiToken` - DigitalOcean API token injected into instance environment
+
+Use only when the product stack requires nested cloud automation.
+
+## Server Information and Control
+
+After provisioning:
+
+- `GET /subscriptions/{subscriptionId}/items/{itemId}/server-info` - Live status from provider API
+- Start, stop, restart via action endpoints (see [Dashboard and Server Control](./dashboard-and-server-control.md))
+
+## Subscription Item Update Scheduler
+
+A background scheduler connects to each provisioned host via SSH (key stored on the subscription item) at `SUBSCRIPTION_UPDATE_SCHEDULER_INTERVAL` (default 24 hours) and runs:
+
+```bash
+docker compose up -d --pull=always
+```
+
+in the application directory. This pulls latest container images and recreates services. Failures are logged on the host under `/var/log/agent-controller-update.log`, `/var/log/decabill-billing-update.log`, or equivalent per service kind.
+
+On `agenstra-manager` hosts the update first refreshes the container isolation runtimes. It writes the current host preparation script to `/opt/agent-manager/agenstra-gvisor.sh` and runs `install`. Hosts provisioned before an isolation level existed (e.g. `sandboxed-kvm`) get it this way when the host supports it.
+
+The refresh is idempotent. It only reloads Docker, so running environments are not restarted. It never fails the update: a failure is logged as a warning and the host keeps its previous runtimes, and the agent manager probes what it can actually run. New runtimes show up in the manager's capabilities right away when the update recreated the manager. Otherwise they appear at its next scheduled probe, or on **Re-check isolation** in the console.
+
+The update command fails (non-zero exit, `ERROR: Update failed` in the log) when `docker compose` fails or the application directory is missing.
+
+## Provisioning outcome notifications
+
+When a subscription item finishes (or fails) cloud provisioning, Decabill publishes:
+
+| Event                           | When                                                                                                                 |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `subscription.provisioned`      | Item reaches `provisioningStatus=active` after server create (includes itemId, hostname, service, providerReference) |
+| `subscription.provision_failed` | Provisioning fails (includes itemId, errorMessage, optional providerReference; never config secrets)                 |
+
+See [Webhooks](./webhooks.md).
+
+## Optional Instance Configuration
+
+Subscription `requestedConfig` can include authentication mode for the provisioned stack (`users`, `api-key`, `oidc`, `saml`), SMTP settings, and Git or API credentials where the plan schema allows. Values are passed securely through user-data into the generated compose environment.
+
+## API Endpoints
+
+| Method | Path                                                 | Purpose                    |
+| ------ | ---------------------------------------------------- | -------------------------- |
+| GET    | `/service-types/providers`                           | List providers and schemas |
+| GET    | `/service-types/providers/{providerId}/server-types` | Server types and pricing   |
+| POST   | `/availability/check`                                | Pre-order capacity check   |
+| GET    | `/subscriptions/.../server-info`                     | Live server metadata       |
+
+Provisioning itself is triggered internally by subscription and backorder services, not via a standalone public provision endpoint.
+
+## Related documentation
+
+- **[Subscriptions](./subscriptions.md)** Order flow
+- **[Backorders](./backorders.md)** Retry when capacity unavailable
+- **[Service Types and Plans](./service-types-and-plans.md)** Provider schemas
+- **[Dashboard and Server Control](./dashboard-and-server-control.md)** Power actions
+- **[Security (Accepted risks)](../security/accepted-risks.md)** **DR-001** provisioning SSH
+- **[Billing Manager OpenAPI](/spec/billing-manager/openapi.yaml)** Server info schemas
+
+---
+
+_Provisioned instances are owned by the subscribing customer within the current tenant scope._
