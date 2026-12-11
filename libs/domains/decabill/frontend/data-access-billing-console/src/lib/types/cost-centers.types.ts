@@ -188,6 +188,16 @@ export interface CostCenterStatistics {
     actualIncome: number;
     actualExpense: number;
   }>;
+  /**
+   * Calculated internal labour of project hours (employee cost rates) by cost center; never booked. Admins only:
+   * null for managers.
+   */
+  labour?: {
+    costNet: number;
+    resultAfterLabour: number;
+    series: Array<{ bucket: string; labour: number }>;
+    byCostCenter: Array<{ costCenterId: string | null; labour: number }>;
+  } | null;
   currency: string;
   unconverted: CostCenterUnconvertedAmount[];
 }

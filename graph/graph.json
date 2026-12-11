@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-10T17:35:45.360Z",
+  "generatedAt": "2026-12-11T07:24:39.546Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -11849,6 +11849,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/dto/project-statistics.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/dto/project-statistics.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/dto/project-ticket-attachment.dto.ts",
       "type": "dto",
       "attrs": {
@@ -12011,6 +12020,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-billing-terms.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-billing-terms.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-billing.service.ts",
       "type": "service",
       "attrs": {
@@ -12033,6 +12051,15 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-board-summary.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-cost-valuation.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-cost-valuation.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -12069,6 +12096,15 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-milestones.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-statistics.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-statistics.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -28244,6 +28280,28 @@
       }
     },
     {
+      "id": "api:HTTP:GET:/admin/billing/projects/statistics",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/projects/statistics",
+        "operationId": "getAdminProjectsStatistics",
+        "summary": "Statistics over all projects (admin and manager)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/projects/{projectId}/statistics",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/projects/{projectId}/statistics",
+        "operationId": "getAdminProjectStatistics",
+        "summary": "Statistics of one project (admin and manager)",
+        "specKind": "openapi"
+      }
+    },
+    {
       "id": "api:HTTP:GET:/admin/billing/projects/{projectId}",
       "type": "endpoint",
       "attrs": {
@@ -28779,6 +28837,17 @@
         "pathOrChannel": "/admin/billing/employee-profiles/{id}",
         "operationId": "deleteAdminEmployeeProfile",
         "summary": "Delete employee profile (admin only)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/revalue",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/employee-profiles/{id}/revalue",
+        "operationId": "revalueAdminEmployeeProfileCosts",
+        "summary": "Value an employee's project hours again (admin only)",
         "specKind": "openapi"
       }
     },
@@ -45651,6 +45720,16 @@
       }
     },
     {
+      "id": "concept:decabill-internal-hourly-cost-rate",
+      "type": "concept",
+      "attrs": {
+        "title": "Internal hourly cost rate",
+        "docPath": "docs/decabill/features/employee-profiles.md",
+        "sectionAnchor": "internal-hourly-cost-rate",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-webhook-events",
       "type": "concept",
       "attrs": {
@@ -57559,6 +57638,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/dto/project-statistics.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/dto/project-ticket-attachment.dto.ts",
       "type": "contains"
     },
@@ -57649,6 +57733,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-billing-terms.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-billing.service.ts",
       "type": "contains"
     },
@@ -57660,6 +57749,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-board-summary.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-cost-valuation.service.ts",
       "type": "contains"
     },
     {
@@ -57680,6 +57774,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-milestones.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-statistics.service.ts",
       "type": "contains"
     },
     {
@@ -65409,6 +65508,16 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/projects/statistics",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/projects/{projectId}/statistics",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:GET:/admin/billing/projects/{projectId}",
       "type": "contains"
     },
@@ -65655,6 +65764,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:DELETE:/admin/billing/employee-profiles/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/revalue",
       "type": "contains"
     },
     {
@@ -75754,6 +75868,11 @@
     },
     {
       "from": "file:docs/decabill/features/employee-profiles.md",
+      "to": "concept:decabill-internal-hourly-cost-rate",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/employee-profiles.md",
       "to": "concept:decabill-api",
       "type": "contains"
     },
@@ -76410,6 +76529,11 @@
     {
       "from": "file:docs/decabill/features/projects.md",
       "to": "concept:decabill-kpi-summary",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/features/projects.md",
+      "to": "concept:decabill-statistics",
       "type": "contains"
     },
     {
@@ -83779,6 +83903,26 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/projects/statistics",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/projects/statistics",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/projects/{projectId}/statistics",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/projects/{projectId}/statistics",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/projects/{projectId}",
       "type": "implements"
     },
@@ -84045,6 +84189,16 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "api:HTTP:DELETE:/admin/billing/employee-profiles/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/revalue",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/revalue",
       "type": "implements"
     },
     {
@@ -86414,6 +86568,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-employee-profiles.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/revalue",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-employee-profiles.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/data",
       "type": "implements"
     },
@@ -87409,6 +87568,16 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/projects/statistics",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/projects/{projectId}/statistics",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/projects/{projectId}",
       "type": "implements"
     },
@@ -87540,6 +87709,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
       "to": "api:HTTP:DELETE:/admin/billing/employee-profiles/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/revalue",
       "type": "implements"
     },
     {
@@ -91009,6 +91183,16 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/projects/statistics",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/projects/{projectId}/statistics",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/projects/{projectId}",
       "type": "implements"
     },
@@ -91140,6 +91324,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
       "to": "api:HTTP:DELETE:/admin/billing/employee-profiles/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/revalue",
       "type": "implements"
     },
     {
@@ -93229,6 +93418,16 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/projects/statistics",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/projects/{projectId}/statistics",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/projects/{projectId}",
       "type": "implements"
     },
@@ -93360,6 +93559,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
       "to": "api:HTTP:DELETE:/admin/billing/employee-profiles/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/revalue",
       "type": "implements"
     },
     {
@@ -95490,6 +95694,16 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/controllers/admin-projects.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/projects",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/controllers/admin-projects.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/projects/statistics",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/controllers/admin-projects.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/projects/{projectId}/statistics",
       "type": "implements"
     },
     {
@@ -103298,6 +103512,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/controllers/admin-projects.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-statistics.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/controllers/project-milestones.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-milestones.service.ts",
       "type": "injects"
@@ -103335,6 +103554,21 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/gateways/project-board.gateway.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-board-realtime.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-billing-terms.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/catalog-prices.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-billing-terms.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/services/accounting-fx.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-billing-terms.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/customer-currency.service.ts",
       "type": "injects"
     },
     {
@@ -103408,6 +103642,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-billing.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-billing-terms.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-board-summary.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/projects.service.ts",
       "type": "injects"
@@ -103415,6 +103654,16 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-board-summary.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-board-realtime.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-cost-valuation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/catalog-prices.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-cost-valuation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/services/accounting-fx.service.ts",
       "type": "injects"
     },
     {
@@ -103490,6 +103739,31 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-milestones.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-board-summary.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-statistics.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/repositories/projects.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-statistics.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/projects.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-statistics.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/services/accounting-fx.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-statistics.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-billing-terms.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-statistics.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-cost-valuation.service.ts",
       "type": "injects"
     },
     {
@@ -103593,6 +103867,16 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-time-entries.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/users.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-time-entries.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-cost-valuation.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/projects-admin.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/repositories/projects.repository.ts",
       "type": "injects"
@@ -103628,6 +103912,21 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/projects-admin.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/catalog-prices.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/projects-admin.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-billing-terms.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/projects-admin.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/customer-currency.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/projects.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/repositories/projects.repository.ts",
       "type": "injects"
@@ -103645,6 +103944,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/projects.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/repositories/project-time-entries.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/projects.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-billing-terms.service.ts",
       "type": "injects"
     },
     {
@@ -103825,6 +104129,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-overview.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipments/repositories/shipments.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-overview.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-statistics.service.ts",
       "type": "injects"
     },
     {
@@ -104570,6 +104879,16 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/employee-profiles-admin.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/search/billing-search-index.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/employee-profiles-admin.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/catalog-prices.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/employee-profiles-admin.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-cost-valuation.service.ts",
       "type": "injects"
     },
     {
@@ -108823,6 +109142,11 @@
       "type": "injects"
     },
     {
+      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-cost-valuation.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/forepath/backend/feature-communication-manager/src/lib/communication.module.ts",
       "to": "file:libs/domains/forepath/backend/feature-communication-manager/src/lib/controllers/public-contact-requests.controller.ts",
       "type": "provides"
@@ -111164,6 +111488,21 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-billing-terms.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-cost-valuation.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-statistics.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-effort-report.service.ts",
       "type": "provides"
     },
@@ -112719,6 +113058,11 @@
     },
     {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-employee-profiles.service.ts",
+      "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/revalue",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-employee-profiles.service.ts",
       "to": "api:HTTP:DELETE:/admin/billing/employee-profiles/{id}",
       "type": "calls"
     },
@@ -112810,6 +113154,16 @@
     {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-projects.service.ts",
       "to": "api:HTTP:GET:/admin/billing/projects",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-projects.service.ts",
+      "to": "api:HTTP:GET:/admin/billing/projects/statistics",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-projects.service.ts",
+      "to": "api:HTTP:GET:/admin/billing/projects/{projectId}/statistics",
       "type": "calls"
     },
     {
@@ -120478,6 +120832,11 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-statistics",
+      "to": "api:HTTP:GET:/employee-profile",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-customer-profiles",
       "to": "api:HTTP:GET:/customer-profile",
       "type": "documents"
@@ -121148,6 +121507,16 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-internal-hourly-cost-rate",
+      "to": "api:HTTP:GET:/projects",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-internal-hourly-cost-rate",
+      "to": "api:HTTP:GET:/employee-profile",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-webhook-events",
       "to": "api:HTTP:GET:/employee-profile",
       "type": "documents"
@@ -121548,6 +121917,16 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-prices-per-currency",
+      "to": "api:HTTP:GET:/projects",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-prices-per-currency",
+      "to": "api:HTTP:GET:/employee-profile",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-subscriptions-and-invoices",
       "to": "api:HTTP:GET:/subscriptions",
       "type": "documents"
@@ -121555,6 +121934,11 @@
     {
       "from": "concept:decabill-subscriptions-and-invoices",
       "to": "api:HTTP:POST:/subscriptions",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-subscriptions-and-invoices",
+      "to": "api:HTTP:GET:/projects",
       "type": "documents"
     },
     {
@@ -121969,6 +122353,16 @@
     },
     {
       "from": "concept:decabill-admin-crud",
+      "to": "api:HTTP:GET:/admin/billing/projects/statistics",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-admin-crud",
+      "to": "api:HTTP:GET:/admin/billing/projects/{projectId}/statistics",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-admin-crud",
       "to": "api:HTTP:GET:/admin/billing/projects/{projectId}",
       "type": "documents"
     },
@@ -122140,6 +122534,11 @@
     {
       "from": "concept:decabill-project-list",
       "to": "api:HTTP:POST:/admin/billing/projects",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-project-list",
+      "to": "api:HTTP:GET:/admin/billing/projects/statistics",
       "type": "documents"
     },
     {
@@ -131624,6 +132023,11 @@
     },
     {
       "from": "concept:decabill-employee-profiles",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-internal-hourly-cost-rate",
       "to": "domain:decabill",
       "type": "belongs_to"
     },

@@ -231,6 +231,8 @@ export class AccountingFxService {
             OR EXISTS (SELECT 1 FROM billing_offers WHERE UPPER(currency) <> 'EUR')
             OR EXISTS (SELECT 1 FROM billing_projects WHERE UPPER(currency) <> 'EUR')
             OR EXISTS (SELECT 1 FROM billing_inventory_articles WHERE UPPER(currency) <> 'EUR')
+            OR EXISTS (SELECT 1 FROM billing_employee_profiles
+                       WHERE hourly_cost_rate_currency IS NOT NULL AND UPPER(hourly_cost_rate_currency) <> 'EUR')
             OR EXISTS (SELECT 1 FROM billing_customer_profiles
                        WHERE billing_currency IS NOT NULL AND UPPER(billing_currency) <> 'EUR')
             OR EXISTS (SELECT 1 FROM billing_subscriptions WHERE UPPER(currency) <> 'EUR')

@@ -202,7 +202,13 @@ export interface CostCenterStatisticsLike {
   /** Currency of every figure (the viewer's functional currency). */
   currency?: string;
   series: Array<{ bucket: string; income: number; expense: number; result: number }>;
-  byCostCenter: Array<{ number: string | null; name: string | null; income: number; expense: number }>;
+  byCostCenter: Array<{
+    costCenterId?: string | null;
+    number: string | null;
+    name: string | null;
+    income: number;
+    expense: number;
+  }>;
   bySource: Array<{ sourceType: string; income: number; expense: number }>;
   byOrigin: Array<{ origin: string; amount: number }>;
   byTenant: Array<{ tenantId: string; income: number; expense: number }>;
@@ -214,14 +220,23 @@ export interface CostCenterStatisticsLike {
     actualIncome: number;
     actualExpense: number;
   }>;
+  /** Calculated internal labour (employee cost rates, never booked); admins only, null for managers. */
+  labour?: {
+    series: Array<{ bucket: string; labour: number }>;
+    byCostCenter: Array<{ costCenterId: string | null; labour: number }>;
+  } | null;
 }
 
 const INCOME = () => $localize`:@@featureCostCenters-chartIncome:Income`;
 const EXPENSE = () => $localize`:@@featureCostCenters-chartExpense:Expense`;
+const LABOUR = () => $localize`:@@featureCostCenters-chartLabour:Internal labour (calculated)`;
+const LABOUR_COLOR = 'var(--bs-warning)';
 
 /** Income vs expense per month. */
 export function costCenterMonthlyChart(stats: CostCenterStatisticsLike | null) {
   const series = stats?.series ?? [];
+  const labour = stats?.labour;
+  const labourByBucket = new Map((labour?.series ?? []).map((p) => [p.bucket, p.labour]));
 
   return accountingSeriesChart(
     'bar',
@@ -229,8 +244,13 @@ export function costCenterMonthlyChart(stats: CostCenterStatisticsLike | null) {
     [
       { name: INCOME(), data: series.map((p) => p.income) },
       { name: EXPENSE(), data: series.map((p) => p.expense) },
+      ...(labour ? [{ name: LABOUR(), data: series.map((p) => labourByBucket.get(p.bucket) ?? 0) }] : []),
     ],
-    { money: true, currency: stats?.currency, colors: ['var(--bs-success)', 'var(--bs-danger)'] },
+    {
+      money: true,
+      currency: stats?.currency,
+      colors: ['var(--bs-success)', 'var(--bs-danger)', ...(labour ? [LABOUR_COLOR] : [])],
+    },
   );
 }
 
@@ -262,14 +282,20 @@ export function costCenterByCenterChart(stats: CostCenterStatisticsLike | null) 
   const rows = [...(stats?.byCostCenter ?? [])]
     .sort((a, b) => Math.abs(b.income) + Math.abs(b.expense) - (Math.abs(a.income) + Math.abs(a.expense)))
     .slice(0, 15);
+  const labour = stats?.labour;
+  const labourByCenter = new Map((labour?.byCostCenter ?? []).map((r) => [r.costCenterId ?? null, r.labour]));
 
   return costCenterBarChart(
     rows.map((r) => costCenterLabel(r)),
     [
       { name: INCOME(), data: rows.map((r) => r.income) },
       { name: EXPENSE(), data: rows.map((r) => r.expense) },
+      ...(labour ? [{ name: LABOUR(), data: rows.map((r) => labourByCenter.get(r.costCenterId ?? null) ?? 0) }] : []),
     ],
-    { currency: stats?.currency },
+    {
+      currency: stats?.currency,
+      colors: ['var(--bs-success)', 'var(--bs-danger)', ...(labour ? [LABOUR_COLOR] : [])],
+    },
   );
 }
 

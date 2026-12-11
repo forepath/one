@@ -735,12 +735,29 @@ export function vehicleDistanceChart(stats: VehicleStatistics | null) {
 /** Vehicle costs (net) per month. */
 export function vehicleCostChart(stats: VehicleStatistics | null) {
   const series = stats?.series ?? [];
+  // Driver time (admins only; null for managers): calculated at the drivers' internal cost rates, a separate line
+  // that is not part of the costs.
+  const withDriverTime = series.some((p) => p.driverTimeCostNet !== null && p.driverTimeCostNet !== undefined);
 
   return accountingSeriesChart(
     'line',
     series.map((p) => accountingMonthLabel(p.month)),
-    [{ name: $localize`:@@featureVehicles-chartCost:Costs (net)`, data: series.map((p) => p.costNet) }],
-    { money: true, currency: stats?.currency, colors: ['var(--bs-danger)'] },
+    [
+      { name: $localize`:@@featureVehicles-chartCost:Costs (net)`, data: series.map((p) => p.costNet) },
+      ...(withDriverTime
+        ? [
+            {
+              name: $localize`:@@featureVehicles-chartDriverTime:Driver time (internal, calculated)`,
+              data: series.map((p) => p.driverTimeCostNet ?? 0),
+            },
+          ]
+        : []),
+    ],
+    {
+      money: true,
+      currency: stats?.currency,
+      colors: withDriverTime ? ['var(--bs-danger)', 'var(--bs-info)'] : ['var(--bs-danger)'],
+    },
   );
 }
 

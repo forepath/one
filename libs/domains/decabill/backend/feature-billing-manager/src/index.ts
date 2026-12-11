@@ -452,3 +452,5 @@ export * from './lib/shipments/repositories/shipments.repository';
 export * from './lib/shipments/services/shipments.service';
 export * from './lib/dto/admin-backorders.dto';
 export * from './lib/services/admin-backorders.service';
+export * from './lib/projects/services/project-cost-valuation.service';
+export * from './lib/projects/services/project-billing-terms.service';

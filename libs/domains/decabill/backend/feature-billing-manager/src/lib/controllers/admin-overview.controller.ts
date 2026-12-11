@@ -1,8 +1,9 @@
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Query, Req } from '@nestjs/common';
 
 import type { AdminOverviewResponseDto } from '../dto/admin-overview.dto';
 import { AdminOverviewService } from '../services/admin-overview.service';
+import { canSeeInternalCosts, getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 
 /** Admin dashboard: key figures of the request tenant, another tenant or all tenants (TENANTS_ALLOW_GLOBAL_VIEWS). */
 @Controller('admin/billing/overview')
@@ -17,7 +18,14 @@ export class AdminOverviewController {
     @Query('from') from?: string,
     @Query('to') to?: string,
     @Query('groupBy') groupBy?: string,
+    @Req() req?: RequestWithUser,
   ): Promise<AdminOverviewResponseDto> {
-    return await this.adminOverviewService.getOverview({ viewTenantId, from, to, groupBy });
+    return await this.adminOverviewService.getOverview({
+      viewTenantId,
+      from,
+      to,
+      groupBy,
+      includeCosts: req ? canSeeInternalCosts(getUserFromRequest(req)) : false,
+    });
   }
 }

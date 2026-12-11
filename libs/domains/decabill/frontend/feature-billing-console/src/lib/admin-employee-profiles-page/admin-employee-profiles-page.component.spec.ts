@@ -32,13 +32,13 @@ const profile = (id: string, overrides: Partial<AdminEmployeeProfileListItem> = 
   }) as AdminEmployeeProfileListItem;
 
 describe('AdminEmployeeProfilesPageComponent (data list)', () => {
-  let service: { delete: jest.Mock; getById: jest.Mock };
+  let service: { delete: jest.Mock; getById: jest.Mock; revalue: jest.Mock };
   let facade: Record<string, unknown>;
   let ownProfile: { loadEmployeeProfile: jest.Mock };
   let component: AdminEmployeeProfilesPageComponent;
 
   beforeEach(() => {
-    service = { delete: jest.fn(), getById: jest.fn() };
+    service = { delete: jest.fn(), getById: jest.fn(), revalue: jest.fn() };
     ownProfile = { loadEmployeeProfile: jest.fn() };
     facade = {
       profiles$: of([profile('1'), profile('2', { isComplete: false, isFormer: true, userRole: 'user' })]),
@@ -80,7 +80,7 @@ describe('AdminEmployeeProfilesPageComponent (data list)', () => {
   });
 
   it('offers the same row actions as customers without the customer-only ones', () => {
-    expect(component.rowMenu().map((item) => item.id)).toEqual(['custom-data', 'edit', 'delete', 'copy-id']);
+    expect(component.rowMenu().map((item) => item.id)).toEqual(['custom-data', 'edit', 'revalue', 'delete', 'copy-id']);
   });
 
   it('only creates for a chosen account, without the number in the payload', () => {
@@ -106,6 +106,86 @@ describe('AdminEmployeeProfilesPageComponent (data list)', () => {
     expect(dto).not.toHaveProperty('employeeNumber');
     expect(dto).not.toHaveProperty('id');
     expect(dto.country).toBe('');
+  });
+
+  it('shows the internal rate as money, or None', () => {
+    const column = component.columns.find((c) => c.id === 'internalRate');
+
+    expect(column?.value?.(profile('1'))).toBe('None');
+    expect(column?.value?.(profile('1', { hourlyCostRateNet: 45, hourlyCostRateCurrency: 'EUR' }))).toContain('45');
+  });
+
+  it('creates without rate fields when no rate is entered, with them when one is', () => {
+    component.createForm = { ...component.createForm, userId: 'u-9' };
+    component.submitCreate();
+    expect((facade['createProfile'] as jest.Mock).mock.calls[0][0]).not.toHaveProperty('hourlyCostRateNet');
+
+    component.createRate = {
+      amount: '42.5',
+      currency: 'usd',
+      prices: [
+        { currency: 'EUR', amount: '40' },
+        { currency: 'USD', amount: '1' },
+      ],
+      hadRate: false,
+    };
+    component.submitCreate();
+    expect((facade['createProfile'] as jest.Mock).mock.calls[1][0]).toEqual(
+      expect.objectContaining({
+        hourlyCostRateNet: 42.5,
+        hourlyCostRateCurrency: 'USD',
+        hourlyCostRatePrices: [{ currency: 'EUR', amount: 40 }],
+      }),
+    );
+  });
+
+  it('loads the stored rate on edit and sends null when it is cleared', () => {
+    service.getById.mockReturnValue(
+      of({
+        ...profile('1', { hourlyCostRateNet: 50, hourlyCostRateCurrency: 'CHF' }),
+        customData: {},
+        numberScope: '__shared__',
+        hourlyCostRatePrices: [{ currency: 'EUR', amount: 52 }],
+      }),
+    );
+    component.openEditModal(profile('1'));
+    expect(component.editRate).toEqual({
+      amount: '50',
+      currency: 'CHF',
+      prices: [{ currency: 'EUR', amount: '52' }],
+      hadRate: true,
+    });
+
+    component.editRate.amount = '';
+    component.submitEdit();
+
+    const [, dto] = (facade['updateProfile'] as jest.Mock).mock.calls[0];
+
+    expect(dto.hourlyCostRateNet).toBeNull();
+    expect(dto).not.toHaveProperty('hourlyCostRatePrices');
+  });
+
+  it('revalues the hours of an employee and reports the counts', () => {
+    service.revalue.mockReturnValue(of({ cleared: 2, valued: 7 }));
+    component.openRevalueModal(profile('1'));
+    component.revalueFrom = '2026-11-01';
+    component.submitRevalue();
+
+    expect(service.revalue).toHaveBeenCalledWith('1', { from: '2026-11-01' });
+    expect(component.revalueResult()).toContain('7');
+    expect(component.revalueResult()).toContain('2');
+    expect(component.revalueModalOpen()).toBe(false);
+    expect(component.revaluing()).toBe(false);
+  });
+
+  it('keeps the revalue modal open with an error when it fails', () => {
+    service.revalue.mockReturnValue(throwError(() => ({ status: 500 })));
+    component.openRevalueModal(profile('1'));
+    component.submitRevalue();
+
+    expect(service.revalue).toHaveBeenCalledWith('1', {});
+    expect(component.revalueError()).toBeTruthy();
+    expect(component.revalueResult()).toBeNull();
   });
 
   it('bulk Delete calls delete per profile, reloads the page and the own profile', async () => {

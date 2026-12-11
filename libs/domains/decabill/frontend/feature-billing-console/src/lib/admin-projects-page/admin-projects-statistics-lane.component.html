@@ -1,0 +1,118 @@
+<fpc-board-lane class="h-100" data-testid="admin-projects-statistics">
+  <fpc-lane-header fpcBoardLaneHeader flush visibility="md-up">
+    <span fpcLaneHeaderTitle i18n="@@featureAdminProjects-statisticsTitle">Statistics</span>
+  </fpc-lane-header>
+  <fpc-list-toolbar
+    fpcBoardLaneSearch
+    [open]="!filtersCollapsed()"
+    (openChange)="filtersCollapsed.set(!$event)"
+    [title]="filtersPanelTitle"
+    [activeCount]="activeFilterCount()"
+    (applied)="filterState.apply()"
+    (cleared)="onReset()"
+  >
+    <span fpcListToolbarLead class="small text-body-secondary text-truncate">{{ scopeLabel() }}</span>
+    <fpc-form-field forId="projectsStatsFrom" i18n-label="@@featureAdminProjects-statsFrom" label="From">
+      <fpc-form-control
+        controlId="projectsStatsFrom"
+        inputType="date"
+        [ngModel]="filterState.draft().from"
+        (ngModelChange)="filterState.patch({ from: $event })"
+        name="projectsStatsFrom"
+      />
+    </fpc-form-field>
+    <fpc-form-field forId="projectsStatsTo" i18n-label="@@featureAdminProjects-statsTo" label="To">
+      <fpc-form-control
+        controlId="projectsStatsTo"
+        inputType="date"
+        [ngModel]="filterState.draft().to"
+        (ngModelChange)="filterState.patch({ to: $event })"
+        name="projectsStatsTo"
+      />
+    </fpc-form-field>
+    <fpc-form-field forId="projectsStatsStatus" i18n-label="@@featureAdminProjects-statusLabel" label="Status">
+      <fpc-form-control
+        controlType="select"
+        controlId="projectsStatsStatus"
+        [ngModel]="filterState.draft().status"
+        (ngModelChange)="filterState.patch({ status: $event })"
+        name="projectsStatsStatus"
+        data-testid="admin-projects-statistics-status"
+      >
+        <option value="" i18n="@@featureAdminProjects-statsStatusAll">All</option>
+        <option value="active" i18n="@@featureAdminProjects-statusActive">Active</option>
+        <option value="archived" i18n="@@featureAdminProjects-statusArchived">Archived</option>
+      </fpc-form-control>
+    </fpc-form-field>
+  </fpc-list-toolbar>
+
+  @if (error(); as message) {
+    <fpc-alert [flush]="true" variant="danger" [message]="message" />
+  }
+  <framework-fx-notice [flush]="true" [unconverted]="statistics()?.unconverted" />
+
+  <fpc-panel-grid [columns]="1" [bordered]="false">
+    <fpc-panel [title]="kpiTitle">
+      @if (loading() && !statistics()) {
+        <fpc-empty-state size="sm" loading />
+      } @else {
+        <fpc-key-value-list [items]="kpiItems()" [columns]="2" data-testid="admin-projects-statistics-kpis" />
+      }
+    </fpc-panel>
+
+    <fpc-panel [title]="activityTitle">
+      <framework-cost-center-chart [loading]="loading()" [chart]="activityChart()" [emptyMessage]="noDataLabel" />
+    </fpc-panel>
+
+    <fpc-panel [title]="topProjectsTitle">
+      <fpc-data-table
+        [ariaLabel]="topProjectsTitle"
+        [columns]="topProjectColumns()"
+        [rows]="topProjectRows()"
+        [searchable]="false"
+        [loading]="loading()"
+        nested
+        emptyIcon="kanban"
+        (rowActivate)="openProject($event)"
+        persistKey="decabill-admin-projects-statistics-top"
+        data-testid="admin-projects-statistics-top"
+      >
+        <span fpcDataTableEmpty>{{ noDataLabel }}</span>
+      </fpc-data-table>
+    </fpc-panel>
+
+    <fpc-panel [title]="pricingModelsTitle">
+      <fpc-data-table
+        [ariaLabel]="pricingModelsTitle"
+        [columns]="pricingModelColumns"
+        [rows]="pricingModelRows()"
+        [searchable]="false"
+        [loading]="loading()"
+        nested
+        emptyIcon="tags"
+        persistKey="decabill-admin-projects-statistics-pricing"
+        data-testid="admin-projects-statistics-pricing"
+      >
+        <span fpcDataTableEmpty>{{ noDataLabel }}</span>
+      </fpc-data-table>
+    </fpc-panel>
+
+    @if (withCosts()) {
+      <fpc-panel [title]="employeesTitle">
+        <fpc-data-table
+          [ariaLabel]="employeesTitle"
+          [columns]="employeeColumns"
+          [rows]="employeeRows()"
+          [searchable]="false"
+          [loading]="loading()"
+          nested
+          emptyIcon="people"
+          persistKey="decabill-admin-projects-statistics-employees"
+          data-testid="admin-projects-statistics-employees"
+        >
+          <span fpcDataTableEmpty>{{ noDataLabel }}</span>
+        </fpc-data-table>
+      </fpc-panel>
+    }
+  </fpc-panel-grid>
+</fpc-board-lane>

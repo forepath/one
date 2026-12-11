@@ -14,19 +14,31 @@ Administrators and managers open the admin mode (**Mode → Admin**); its home p
   - **Result in period** (one tenant): revenue minus expenses (gross), green when positive, red when negative.
   - **Customers and subscriptions**, **Receivables**, **Payables**, **Offers**, **Projects**, **Inventory**, **Goods orders**, **Shipments**: the current figures of each area, each with a link to its administration page.
 
-All figures are the current state except those marked "in period" (revenue, expenses, paid invoices, accepted offers, goods orders placed, shipments delivered).
+All figures are the current state except those marked "in period" (revenue, expenses, paid invoices, accepted offers, goods orders placed, shipments delivered, project hours, revenue and labour cost).
 
-| Area                        | Figures                                                                                                |
-| --------------------------- | ------------------------------------------------------------------------------------------------------ |
-| System                      | Health, update state, installed and latest version, instances, outdated instances, last update check   |
-| Customers and subscriptions | Customer profiles, subscriptions, active subscriptions, subscriptions waiting for capacity (backorder) |
-| Receivables                 | Open and overdue invoices (count, balance due), overdue invoices, not yet billed, revenue in period    |
-| Payables                    | Suppliers, open supplier invoices (count, balance due), expenses in period                             |
-| Offers                      | Awaiting response (count, gross), drafts, accepted in period                                           |
-| Projects                    | Active projects, open tickets (to do, in progress, prototype)                                          |
-| Inventory                   | Articles, low stock, pending withdrawal requests, open and overdue lendings                            |
-| Goods orders                | Placed in period, awaiting confirmation, backordered, to ship                                          |
-| Shipments                   | Being packed (open), on the way (dispatched), delivered in period                                      |
+Project figures (`metrics`):
+
+| Field                         | Description                                                                                     |
+| ----------------------------- | ----------------------------------------------------------------------------------------------- |
+| `projectBoundMinutesInPeriod` | Work and driving time booked on projects in the period                                          |
+| `projectRevenueInPeriod`      | Net invoiced for projects in the period, credit notes deducted                                  |
+| `unbilledProjectEffortTotal`  | Unbilled project work and travel at today's billing rates (today's exchange rate)               |
+| `projectLabourCostInPeriod`   | Internal cost of the project hours (employee cost rates; calculated, never booked); admins only |
+| `projectMarginInPeriod`       | `projectRevenueInPeriod` less `projectLabourCostInPeriod`; admins only                          |
+
+The labour cost and margin, and `labourCost` per series point, are `null` for managers and for PATs without `employee_profile:admin`. See [Projects: statistics](./projects.md#statistics).
+
+| Area                        | Figures                                                                                                                                |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| System                      | Health, update state, installed and latest version, instances, outdated instances, last update check                                   |
+| Customers and subscriptions | Customer profiles, subscriptions, active subscriptions, subscriptions waiting for capacity (backorder)                                 |
+| Receivables                 | Open and overdue invoices (count, balance due), overdue invoices, not yet billed, revenue in period                                    |
+| Payables                    | Suppliers, open supplier invoices (count, balance due), expenses in period                                                             |
+| Offers                      | Awaiting response (count, gross), drafts, accepted in period                                                                           |
+| Projects                    | Active projects, open tickets (to do, in progress, prototype), bound hours, project revenue and labour cost in period, unbilled effort |
+| Inventory                   | Articles, low stock, pending withdrawal requests, open and overdue lendings                                                            |
+| Goods orders                | Placed in period, awaiting confirmation, backordered, to ship                                                                          |
+| Shipments                   | Being packed (open), on the way (dispatched), delivered in period                                                                      |
 
 ## Tenants and combined numbers
 

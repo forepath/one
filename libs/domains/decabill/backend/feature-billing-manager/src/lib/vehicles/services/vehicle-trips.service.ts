@@ -515,6 +515,12 @@ export class VehicleTripsService {
       await this.validate(manager, tenantId, vehicle, next, current.id);
       await this.addRevision(manager, current, changed, reason, afterLock, userId);
 
+      // Another driver or day: the frozen internal cost rate no longer applies (valued again by the next run).
+      if (changed.some((field) => field === 'driverUserId' || field === 'startedAt' || field === 'endedAt')) {
+        next.costRateNet = null;
+        next.costCurrency = null;
+      }
+
       const status = missingFields(next).length === 0 ? VehicleTripStatus.COMPLETE : VehicleTripStatus.INCOMPLETE;
       const saved = await manager.getRepository(VehicleTripEntity).save({
         ...next,

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, model } fr
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import {
   AdminCatalogPricesService,
+  RATE_PRICE_TARGET_TYPES,
   type CatalogCurrencyPrice,
   type CatalogPrice,
   type CatalogPricePreview,
@@ -31,6 +32,7 @@ const UNIT_PRICE_TARGETS = new Set<CatalogPriceTargetType>([
   'service_plan_meter',
   'service_type_meter',
   'addon_meter',
+  'project_travel_km',
 ]);
 
 /** Editor rows of stored explicit prices. */
@@ -147,7 +149,7 @@ interface PreviewRequest {
       layout="inline"
       [reorderable]="false"
       [disabled]="disabled()"
-      [label]="label"
+      [label]="isRate() ? rateLabel : label"
       [hint]="hint()"
       [addLabel]="addLabel"
       [emptyText]="emptyText()"
@@ -233,9 +235,17 @@ export class CatalogCurrencyPricesComponent {
   readonly base = computed(() => normalizeCurrency(this.baseCurrency() ?? '', DEFAULT_CURRENCY));
   private readonly baseIsEur = computed(() => this.base() === DEFAULT_CURRENCY);
 
+  /** Project and employee rates: rate wording, no catalog preview (rates are converted at the day of use). */
+  readonly isRate = computed(() => RATE_PRICE_TARGET_TYPES.has(this.targetType()));
+
   readonly label = $localize`:@@featureCatalogPrices-label:Prices in other currencies`;
+  readonly rateLabel = $localize`:@@featureCatalogPrices-rateLabel:Rates in other currencies`;
   readonly hint = computed(() => {
     const base = this.base();
+
+    if (this.isRate()) {
+      return $localize`:@@featureCatalogPrices-rateHint:Optional. Currencies without a rate here are converted from the ${base}:base: rate at the ECB rate of the day it applies.`;
+    }
 
     return this.baseIsEur()
       ? $localize`:@@featureCatalogPrices-hint:Optional. Currencies without a price here are derived from the EUR price at today's ECB rate.`
@@ -244,6 +254,10 @@ export class CatalogCurrencyPricesComponent {
   readonly addLabel = $localize`:@@featureCatalogPrices-add:Add currency`;
   readonly emptyText = computed(() => {
     const base = this.base();
+
+    if (this.isRate()) {
+      return $localize`:@@featureCatalogPrices-rateEmpty:No rates in other currencies: all currencies are converted from ${base}:base:.`;
+    }
 
     return this.baseIsEur()
       ? $localize`:@@featureCatalogPrices-empty:No prices in other currencies: all currencies are derived from EUR.`
@@ -266,7 +280,7 @@ export class CatalogCurrencyPricesComponent {
 
   /** EUR amount for the preview; null (no preview, no derived hints) without one or with a base other than EUR. */
   private readonly numericEurAmount = computed(() => {
-    if (!this.baseIsEur()) {
+    if (!this.baseIsEur() || this.isRate()) {
       return null;
     }
 

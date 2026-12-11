@@ -30,3 +30,17 @@
 :host ::ng-deep .customer-billing__summary-progress--over .progress:last-child .progress-bar {
   background-color: color-mix(in srgb, var(--bs-primary) 72%, var(--bs-body-color)) !important;
 }
+
+// Badge cells of the time entries (employee): one non-wrapping row.
+.project-detail__badges {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.project-detail__badges > fpc-badge {
+  flex-shrink: 0;
+}

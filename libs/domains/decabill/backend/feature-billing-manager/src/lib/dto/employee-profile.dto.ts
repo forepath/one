@@ -1,4 +1,25 @@
-import { IsEmail, IsOptional, IsString, IsUUID, Length, Matches, MaxLength, ValidateIf } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsDateString,
+  IsEmail,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Length,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+  ValidateIf,
+  ValidateNested,
+} from 'class-validator';
+
+import { IsKnownCurrency } from '../utils/known-currency.validator';
+
+import { CatalogPriceInputDto, type CatalogPriceDto } from './catalog-price.dto';
 
 /** Editable fields of an employee profile (the number, user and tenant are never part of a request). */
 export class EmployeeProfileFieldsDto {
@@ -55,6 +76,28 @@ export class EmployeeProfileFieldsDto {
   @IsString({ message: 'Phone must be a string' })
   @MaxLength(50, { message: 'Phone must be at most 50 characters' })
   phone?: string;
+
+  /** Internal hourly cost rate (net) in `hourlyCostRateCurrency`; `null` removes it. Admin-only HR data. */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 4 }, { message: 'Hourly cost rate must be a number with at most 4 decimals' })
+  @Min(0)
+  @Max(99_999_999)
+  hourlyCostRateNet?: number | null;
+
+  /** Currency of the hourly cost rate (default: the tenant's functional currency). */
+  @IsOptional()
+  @IsKnownCurrency()
+  hourlyCostRateCurrency?: string;
+
+  /** Explicit hourly cost rates in other currencies (instead of converting at the day's rate). */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(200)
+  @ValidateNested({ each: true })
+  @Type(() => CatalogPriceInputDto)
+  hourlyCostRatePrices?: CatalogPriceInputDto[];
 }
 
 export class UpdateEmployeeProfileDto extends EmployeeProfileFieldsDto {}
@@ -111,11 +154,36 @@ export class AdminEmployeeProfileListItemDto extends EmployeeProfileResponseDto 
   userRole?: string | null;
   /** The account is no longer an admin or manager (or was deleted). */
   isFormer!: boolean;
+  /** Internal hourly cost rate (net); null = none. */
+  hourlyCostRateNet?: number | null;
+  hourlyCostRateCurrency?: string | null;
 }
 
 export class AdminEmployeeProfileDetailDto extends AdminEmployeeProfileListItemDto {
   numberScope!: string;
   customData!: Record<string, string>;
+  /** Explicit hourly cost rates in other currencies. */
+  hourlyCostRatePrices?: CatalogPriceDto[];
+}
+
+/** `POST /admin/billing/employee-profiles/{id}/revalue`: values the employee's hours of a period again. */
+export class RevalueEmployeeCostsDto {
+  /** First day (YYYY-MM-DD, inclusive); omitted = from the beginning. */
+  @IsOptional()
+  @IsDateString({ strict: true })
+  from?: string;
+
+  /** Last day (YYYY-MM-DD, inclusive); omitted = up to today. */
+  @IsOptional()
+  @IsDateString({ strict: true })
+  to?: string;
+}
+
+export interface RevalueEmployeeCostsResponseDto {
+  /** Time entries and trips whose frozen rate was cleared. */
+  cleared: number;
+  /** Time entries and trips valued again (the rest has no rate or exchange rate yet). */
+  valued: number;
 }
 
 export class PaginatedAdminEmployeeProfilesResponseDto {

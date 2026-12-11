@@ -4,6 +4,8 @@ import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { PROJECTS_BOARD_EVENTS } from './project-board-realtime.constants';
 import { ProjectTimeEntriesService } from './project-time-entries.service';
 
+jest.mock('../../utils/tenant-query.utils', () => ({ getRequiredTenantId: () => 't1' }));
+
 describe('ProjectTimeEntriesService', () => {
   const projectsRepository = { findByIdOrThrow: jest.fn() };
   const timeEntriesRepository = {
@@ -194,6 +196,111 @@ describe('ProjectTimeEntriesService', () => {
     expect(projectBoardRealtime.emitToProject).toHaveBeenCalledWith('p1', PROJECTS_BOARD_EVENTS.timeEntryRemoved, {
       id: 'e1',
       projectId: 'p1',
+    });
+  });
+
+  describe('employee of an entry', () => {
+    const usersRepository = { findByIdForTenant: jest.fn() };
+    const costValuation = { valuePending: jest.fn() };
+    let withEmployees: ProjectTimeEntriesService;
+    const range = { startedAt: '2026-06-01T08:00:00.000Z', endedAt: '2026-06-01T09:00:00.000Z' };
+
+    beforeEach(() => {
+      withEmployees = new ProjectTimeEntriesService(
+        projectsRepository as never,
+        timeEntriesRepository as never,
+        ticketsRepository as never,
+        projectBoardRealtime as never,
+        projectBoardSummary as never,
+        billingNotificationPublisher as never,
+        usersRepository as never,
+        costValuation as never,
+      );
+      costValuation.valuePending.mockResolvedValue(null);
+      timeEntriesRepository.create.mockImplementation(async (entry: Record<string, unknown>) => ({
+        id: 'e1',
+        ...entry,
+      }));
+    });
+
+    it('stores another admin or manager account as the employee and values the hours', async () => {
+      usersRepository.findByIdForTenant.mockResolvedValue({ id: 'mgr-1', role: UserRole.MANAGER });
+
+      const result = await withEmployees.create('p1', { ...range, employeeUserId: 'mgr-1' }, adminReq);
+
+      expect(timeEntriesRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ recordedByUserId: 'admin-1', employeeUserId: 'mgr-1' }),
+      );
+      expect(result.employeeUserId).toBe('mgr-1');
+      expect(costValuation.valuePending).toHaveBeenCalledWith({ projectId: 'p1', tenantId: 't1' });
+    });
+
+    it('stores null for the recording account itself or when omitted', async () => {
+      await withEmployees.create('p1', { ...range, employeeUserId: 'admin-1' }, adminReq);
+      await withEmployees.create('p1', range, adminReq);
+
+      expect(usersRepository.findByIdForTenant).not.toHaveBeenCalled();
+      expect(timeEntriesRepository.create).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({ employeeUserId: null }),
+      );
+      expect(timeEntriesRepository.create).toHaveBeenNthCalledWith(
+        2,
+        expect.objectContaining({ employeeUserId: null }),
+      );
+    });
+
+    it('rejects customers and accounts of other tenants as employees', async () => {
+      usersRepository.findByIdForTenant.mockResolvedValueOnce({ id: 'cust-1', role: UserRole.USER });
+      usersRepository.findByIdForTenant.mockResolvedValueOnce(null);
+
+      await expect(withEmployees.create('p1', { ...range, employeeUserId: 'cust-1' }, adminReq)).rejects.toThrow(
+        BadRequestException,
+      );
+      await expect(withEmployees.create('p1', { ...range, employeeUserId: 'foreign-1' }, adminReq)).rejects.toThrow(
+        BadRequestException,
+      );
+      expect(timeEntriesRepository.create).not.toHaveBeenCalled();
+    });
+
+    it('clears the frozen cost rate when the employee changes', async () => {
+      usersRepository.findByIdForTenant.mockResolvedValue({ id: 'mgr-1', role: UserRole.MANAGER });
+      timeEntriesRepository.findByIdOrThrow.mockResolvedValue({
+        id: 'e1',
+        projectId: 'p1',
+        recordedByUserId: 'admin-1',
+        employeeUserId: null,
+        startedAt: new Date('2026-06-01T08:00:00.000Z'),
+        billedAt: null,
+      });
+      timeEntriesRepository.update.mockImplementation(async (id: string, patch: Record<string, unknown>) => ({
+        id,
+        projectId: 'p1',
+        ...patch,
+      }));
+
+      await withEmployees.update('p1', 'e1', { employeeUserId: 'mgr-1' }, adminReq);
+
+      expect(timeEntriesRepository.update).toHaveBeenCalledWith(
+        'e1',
+        expect.objectContaining({ employeeUserId: 'mgr-1', costRateNet: null, costCurrency: null }),
+      );
+    });
+
+    it('never returns the employee to customers', async () => {
+      timeEntriesRepository.findAllByProject.mockResolvedValue({
+        items: [{ id: 'e1', projectId: 'p1', recordedByUserId: 'admin-1', employeeUserId: 'mgr-1' }],
+        total: 1,
+      });
+      projectsRepository.findByIdOrThrow.mockResolvedValue({ id: 'p1', userId: 'cust-1' });
+
+      const page = await withEmployees.list('p1', 10, 0, {
+        userId: 'cust-1',
+        userRole: UserRole.USER,
+        isApiKeyAuth: false,
+      });
+
+      expect(page.items[0]).not.toHaveProperty('employeeUserId');
     });
   });
 });

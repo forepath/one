@@ -1539,6 +1539,8 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
       priceLimitNet: project.priceLimitNet != null ? Number(project.priceLimitNet) : null,
       targetHours: project.targetHours != null ? Number(project.targetHours) : null,
       currency: project.currency,
+      // Frozen by the first bill; null before (the customer's billing currency applies).
+      billingCurrency: project.billingCurrency ?? null,
       createdAt: this.toIsoString(project.createdAt),
       updatedAt: this.toIsoString(project.updatedAt),
     };
@@ -1568,6 +1570,8 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
       projectId: entry.projectId,
       ticketId: 'ticketId' in entry ? (entry.ticketId ?? null) : null,
       recordedByUserId: 'recordedByUserId' in entry ? (entry.recordedByUserId ?? null) : null,
+      // Employee whose hours these are (null = the recording account); never the internal cost rate.
+      employeeUserId: 'employeeUserId' in entry ? (entry.employeeUserId ?? null) : null,
       durationMinutes: 'durationMinutes' in entry ? (entry.durationMinutes ?? null) : null,
       description: 'description' in entry ? (entry.description ?? null) : null,
       startedAt: 'startedAt' in entry ? this.toIsoString(entry.startedAt) : null,

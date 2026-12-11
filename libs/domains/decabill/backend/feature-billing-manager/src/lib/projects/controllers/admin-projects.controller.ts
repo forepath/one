@@ -22,9 +22,15 @@ import type { Response } from 'express';
 import { SpoolPrintoutService } from '../../spooler/spool-printout.service';
 import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
 import type { RequestWithUser } from '../../utils/billing-access.utils';
-import { getUserFromRequest } from '../../utils/billing-access.utils';
+import { canSeeInternalCosts, getUserFromRequest } from '../../utils/billing-access.utils';
 // Request DTOs are value imports: with `import type` the emitted param metadata is `Object` and the global
 // ValidationPipe silently skips validation (e.g. `amountNet`, `priceLimitNet`).
+import {
+  ProjectStatisticsQueryDto,
+  ProjectsStatisticsQueryDto,
+  type ProjectStatisticsResponseDto,
+  type ProjectsStatisticsResponseDto,
+} from '../dto/project-statistics.dto';
 import {
   BillProjectTimeDto,
   CreateAdminProjectDto,
@@ -36,6 +42,7 @@ import {
   type ProjectSummaryResponseDto,
   type ProjectUnbilledTimeBoundsDto,
 } from '../dto/project.dto';
+import { ProjectStatisticsService } from '../services/project-statistics.service';
 import { ProjectsAdminService } from '../services/projects-admin.service';
 
 @Controller('admin/billing/projects')
@@ -44,7 +51,32 @@ export class AdminProjectsController {
   constructor(
     private readonly projectsAdminService: ProjectsAdminService,
     @Optional() private readonly printouts?: SpoolPrintoutService,
+    @Optional() private readonly statistics?: ProjectStatisticsService,
   ) {}
+
+  /**
+   * Statistics over all projects (hours, revenue, unbilled value; internal cost and margin for admins only). Declared
+   * before `:id` so the path is not taken for a project id.
+   */
+  @RequireScopes('projects:admin')
+  @Get('statistics')
+  async allStatistics(
+    @Query() query: ProjectsStatisticsQueryDto,
+    @Req() req: RequestWithUser,
+  ): Promise<ProjectsStatisticsResponseDto> {
+    return await this.requireStatistics().forAll(query, canSeeInternalCosts(getUserFromRequest(req)));
+  }
+
+  /** Statistics of one project (internal cost, margin and per-employee cost for admins only). */
+  @RequireScopes('projects:admin')
+  @Get(':id/statistics')
+  async projectStatistics(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Query() query: ProjectStatisticsQueryDto,
+    @Req() req: RequestWithUser,
+  ): Promise<ProjectStatisticsResponseDto> {
+    return await this.requireStatistics().forProject(id, query, canSeeInternalCosts(getUserFromRequest(req)));
+  }
 
   @RequireScopes('projects:admin')
   @Get()
@@ -171,5 +203,13 @@ export class AdminProjectsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async delete(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string): Promise<void> {
     await this.projectsAdminService.delete(id);
+  }
+
+  private requireStatistics(): ProjectStatisticsService {
+    if (!this.statistics) {
+      throw new BadRequestException('Project statistics are not available');
+    }
+
+    return this.statistics;
   }
 }

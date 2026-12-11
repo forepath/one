@@ -1,0 +1,153 @@
+<div class="accounting-page d-flex flex-column h-100 min-h-0" data-testid="project-statistics">
+  <framework-fx-notice [flush]="true" [unconverted]="statistics()?.unconverted" />
+
+  <fpc-list-toolbar
+    [open]="!filtersCollapsed()"
+    (openChange)="filtersCollapsed.set(!$event)"
+    [title]="filtersPanelTitle"
+    [activeCount]="activeFilterCount()"
+    (applied)="filterState.apply()"
+    (cleared)="onReset()"
+  >
+    <span fpcListToolbarLead class="project-statistics__lead">
+      <span class="small text-body-secondary text-truncate">{{ scopeLabel() }}</span>
+      @if (archived()) {
+        <fpc-badge tone="neutral" size="sm" [title]="archivedTitle" data-testid="project-statistics-archived">
+          {{ archivedLabel }}
+        </fpc-badge>
+      }
+    </span>
+    <fpc-form-field forId="projectStatsFrom" i18n-label="@@featureProjectStatistics-from" label="From">
+      <fpc-form-control
+        controlId="projectStatsFrom"
+        inputType="date"
+        [ngModel]="filterState.draft().from"
+        (ngModelChange)="filterState.patch({ from: $event })"
+        name="projectStatsFrom"
+      />
+    </fpc-form-field>
+    <fpc-form-field forId="projectStatsTo" i18n-label="@@featureProjectStatistics-to" label="To">
+      <fpc-form-control
+        controlId="projectStatsTo"
+        inputType="date"
+        [ngModel]="filterState.draft().to"
+        (ngModelChange)="filterState.patch({ to: $event })"
+        name="projectStatsTo"
+      />
+    </fpc-form-field>
+    <fpc-form-field forId="projectStatsGroupBy" i18n-label="@@featureProjectStatistics-groupBy" label="Group by">
+      <fpc-form-control
+        controlType="select"
+        controlId="projectStatsGroupBy"
+        [ngModel]="filterState.draft().groupBy"
+        (ngModelChange)="filterState.patch({ groupBy: $event })"
+        name="projectStatsGroupBy"
+      >
+        <option value="day" i18n="@@featureProjectStatistics-groupByDay">Day</option>
+        <option value="week" i18n="@@featureProjectStatistics-groupByWeek">Week</option>
+        <option value="month" i18n="@@featureProjectStatistics-groupByMonth">Month</option>
+      </fpc-form-control>
+    </fpc-form-field>
+  </fpc-list-toolbar>
+
+  @if (error(); as err) {
+    <fpc-alert [flush]="true" variant="danger" [message]="err" />
+  }
+
+  <div class="accounting-scroll">
+    <fpc-panel-grid [columns]="3" data-testid="project-statistics-grid">
+      <fpc-panel [title]="hoursTitle">
+        <fpc-key-value-list [items]="hoursItems()" [columns]="1" data-testid="project-statistics-hours" />
+      </fpc-panel>
+      <fpc-panel [title]="revenueTitle">
+        <fpc-key-value-list [items]="revenueItems()" [columns]="1" data-testid="project-statistics-revenue" />
+      </fpc-panel>
+      <fpc-panel [title]="budgetTitle">
+        <fpc-key-value-list [items]="budgetItems()" [columns]="1" data-testid="project-statistics-budget" />
+      </fpc-panel>
+
+      @if (costsVisible()) {
+        <fpc-panel [title]="costsTitle">
+          <fpc-key-value-list [items]="costItems()" [columns]="1" data-testid="project-statistics-costs" />
+        </fpc-panel>
+      }
+      <fpc-panel [title]="hoursChartTitle" [span]="costsVisible() ? 2 : 3">
+        <framework-cost-center-chart [loading]="loading()" [chart]="hoursChart()" [emptyMessage]="noDataLabel" />
+      </fpc-panel>
+
+      <fpc-panel [title]="revenueChartTitle()" [span]="2">
+        <framework-cost-center-chart [loading]="loading()" [chart]="revenueChart()" [emptyMessage]="noDataLabel" />
+      </fpc-panel>
+      <fpc-panel [title]="byMilestoneTitle">
+        <fpc-data-table
+          [ariaLabel]="byMilestoneTitle"
+          [columns]="bucketColumns"
+          [rows]="milestoneRows()"
+          [rowId]="bucketRowId"
+          [searchable]="false"
+          [loading]="loading()"
+          nested
+          emptyIcon="signpost-2"
+          persistKey="decabill-project-statistics-by-milestone"
+          data-testid="project-statistics-by-milestone"
+        >
+          <span fpcDataTableEmpty>{{ noDataLabel }}</span>
+        </fpc-data-table>
+      </fpc-panel>
+
+      <fpc-panel [title]="byEmployeeTitle" [span]="2">
+        <fpc-data-table
+          [ariaLabel]="byEmployeeTitle"
+          [columns]="employeeColumns()"
+          [rows]="employeeRows()"
+          [searchable]="false"
+          [loading]="loading()"
+          nested
+          emptyIcon="people"
+          persistKey="decabill-project-statistics-by-employee"
+          data-testid="project-statistics-by-employee"
+        >
+          <span fpcDataTableEmpty>{{ noDataLabel }}</span>
+        </fpc-data-table>
+      </fpc-panel>
+      <fpc-panel [title]="byTicketTitle">
+        <fpc-data-table
+          [ariaLabel]="byTicketTitle"
+          [columns]="bucketColumns"
+          [rows]="ticketRows()"
+          [rowId]="bucketRowId"
+          [searchable]="false"
+          [loading]="loading()"
+          nested
+          emptyIcon="ticket-detailed"
+          persistKey="decabill-project-statistics-by-ticket"
+          data-testid="project-statistics-by-ticket"
+        >
+          <span fpcDataTableEmpty>{{ noDataLabel }}</span>
+        </fpc-data-table>
+      </fpc-panel>
+
+      <fpc-panel [title]="invoicesTitle" [span]="3">
+        <fpc-data-table
+          [ariaLabel]="invoicesTitle"
+          [columns]="invoiceColumns"
+          [rows]="invoiceRows()"
+          [searchable]="false"
+          [loading]="loading()"
+          nested
+          emptyIcon="receipt"
+          persistKey="decabill-project-statistics-invoices"
+          data-testid="project-statistics-invoices"
+        >
+          <span fpcDataTableEmpty>{{ noInvoicesLabel }}</span>
+          <ng-template fpcTableCell="issued" let-row>{{ invoiceIssued(row) }}</ng-template>
+          <ng-template fpcTableCell="status" let-row>
+            <span class="project-statistics__badges">
+              <fpc-badge [tone]="invoiceStatusTone(row)">{{ invoiceStatusLabel(row) }}</fpc-badge>
+            </span>
+          </ng-template>
+        </fpc-data-table>
+      </fpc-panel>
+    </fpc-panel-grid>
+  </div>
+</div>

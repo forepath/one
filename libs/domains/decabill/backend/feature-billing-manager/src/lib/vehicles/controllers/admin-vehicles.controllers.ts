@@ -27,7 +27,7 @@ import { TenantsGlobalViewsConfigService } from '../../services/tenants-global-v
 import { SpoolJobKind, SpoolOutputTarget } from '../../spooler/spooler.constants';
 import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
 import { SpoolerService } from '../../spooler/spooler.service';
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
+import { canSeeInternalCosts, getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import {
   VEHICLE_ATTACHMENT_DEFAULT_MAX_BYTES,
   VEHICLE_GPX_MAX_BYTES,
@@ -489,8 +489,13 @@ export class AdminVehiclesController extends VehicleControllerBase {
 
   @RequireScopes('vehicles:admin')
   @Get('statistics')
-  async stats(@Query() query: VehicleStatisticsQueryDto) {
-    return await this.statistics.statistics(this.read(query.viewTenantId), query);
+  async stats(@Query() query: VehicleStatisticsQueryDto, @Req() req: RequestWithUser) {
+    // Driver time at internal cost (employee cost rates) only for admins.
+    return await this.statistics.statistics(
+      this.read(query.viewTenantId),
+      query,
+      canSeeInternalCosts(getUserFromRequest(req)),
+    );
   }
 
   @RequireScopes('vehicles:admin')

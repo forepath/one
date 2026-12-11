@@ -32,6 +32,24 @@ export class ProjectTimeEntryEntity {
   @JoinColumn({ name: 'recorded_by_user_id' })
   recordedByUser?: UserEntity | null;
 
+  /**
+   * Employee (admin or manager account) whose hours these are; null = the recording account
+   * ({@link recordedByUserId}), the behaviour before the field existed.
+   */
+  @Column({ type: 'uuid', nullable: true, name: 'employee_user_id' })
+  employeeUserId?: string | null;
+
+  /**
+   * Internal hourly cost rate of the employee, frozen when the entry was valued (tenant functional currency
+   * `costCurrency`). Null = not valued yet (no rate, no exchange rate or changed since); see
+   * `ProjectCostValuationService`. Never returned to customers.
+   */
+  @Column({ type: 'decimal', precision: 12, scale: 4, nullable: true, name: 'cost_rate_net' })
+  costRateNet?: number | string | null;
+
+  @Column({ type: 'varchar', length: 3, nullable: true, name: 'cost_currency' })
+  costCurrency?: string | null;
+
   @Column({ type: 'int', name: 'duration_minutes' })
   durationMinutes!: number;
 

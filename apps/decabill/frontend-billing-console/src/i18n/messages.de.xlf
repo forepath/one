@@ -28112,6 +28112,686 @@
         <source>HR</source>
         <target>Personal</target>
       </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-revalueHelp" datatype="html">
+        <source>Values the project hours of this employee again at the current internal hourly rate. Without a rate the hours lose their internal cost. Leave the dates empty to revalue all hours.</source>
+        <target>Bewertet die Projektstunden dieser Person erneut mit dem aktuellen internen Stundensatz. Ohne Satz verlieren die Stunden ihre internen Kosten. Ohne Datum werden alle Stunden neu bewertet.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-revalueFor" datatype="html">
+        <source>Employee</source>
+        <target>Mitarbeitende</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-revalueFrom" datatype="html">
+        <source>From</source>
+        <target>Von</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-revalueTo" datatype="html">
+        <source>To</source>
+        <target>Bis</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-revalueSubmit" datatype="html">
+        <source>Revalue</source>
+        <target>Neu bewerten</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-revalueTitle" datatype="html">
+        <source>Revalue hours</source>
+        <target>Stunden neu bewerten</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-rateSection" datatype="html">
+        <source>Internal hourly rate</source>
+        <target>Interner Stundensatz</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-rateAmount" datatype="html">
+        <source>Hourly cost (net)</source>
+        <target>Stundenkosten (netto)</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-rateHint" datatype="html">
+        <source>What the employee costs internally per hour, used for project statistics. Changes apply to new hours; use Revalue hours for past ones. Empty = no rate.</source>
+        <target>Was die Person intern pro Stunde kostet; Grundlage der Projektstatistik. Änderungen gelten für neue Stunden; für vergangene Stunden „Stunden neu bewerten“ nutzen. Leer = kein Satz.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-rateCurrency" datatype="html">
+        <source>Currency</source>
+        <target>Währung</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-colInternalRate" datatype="html">
+        <source>Internal rate</source>
+        <target>Interner Satz</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-revalue" datatype="html">
+        <source>Revalue hours</source>
+        <target>Stunden neu bewerten</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-noRate" datatype="html">
+        <source>None</source>
+        <target>Keiner</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-revalueDone" datatype="html">
+        <source>Hours of <x id="name" equiv-text="this.profilePrimaryTitle(profile)"/> revalued: <x id="valued" equiv-text="result.valued"/> valued, <x id="cleared" equiv-text="result.cleared"/> without a rate.</source>
+        <target>Stunden von <x id="name" equiv-text="this.profilePrimaryTitle(profile)"/> neu bewertet: <x id="valued" equiv-text="result.valued"/> bewertet, <x id="cleared" equiv-text="result.cleared"/> ohne Satz.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-revalueFailed" datatype="html">
+        <source>The hours could not be revalued.</source>
+        <target>Die Stunden konnten nicht neu bewertet werden.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOverview-seriesLabour" datatype="html">
+        <source>Internal labour (calculated)</source>
+        <target>Interne Arbeitskosten (kalkuliert)</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOverview-projectHours" datatype="html">
+        <source>Project hours in period</source>
+        <target>Projektstunden im Zeitraum</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOverview-projectRevenue" datatype="html">
+        <source>Project revenue in period</source>
+        <target>Projektumsatz im Zeitraum</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOverview-projectRevenueHint" datatype="html">
+        <source>Net</source>
+        <target>Netto</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOverview-unbilledProjectEffort" datatype="html">
+        <source>Unbilled project effort</source>
+        <target>Nicht abgerechneter Projektaufwand</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOverview-projectLabourCost" datatype="html">
+        <source>Internal project cost</source>
+        <target>Interne Projektkosten</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOverview-projectLabourCostHint" datatype="html">
+        <source>Calculated from employee cost rates, never booked</source>
+        <target>Aus den internen Stundensätzen kalkuliert, nie gebucht</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOverview-projectMargin" datatype="html">
+        <source>Project margin</source>
+        <target>Projektmarge</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOverview-projectMarginHint" datatype="html">
+        <source>Project revenue less internal cost</source>
+        <target>Projektumsatz abzüglich interner Kosten</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-projectsLane" datatype="html">
+        <source>Projects</source>
+        <target>Projekte</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-currencyLabel" datatype="html">
+        <source>Currency</source>
+        <target>Währung</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-currencyCreateHint" datatype="html">
+        <source>Currency of the rates. Leave empty to use the customer&apos;s billing currency.</source>
+        <target>Währung der Sätze. Leer lassen, um die Abrechnungswährung der Kundschaft zu verwenden.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-currencyEditHint" datatype="html">
+        <source>Currency of the rates and the price limit.</source>
+        <target>Währung der Sätze und des Preislimits.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-billingCurrencyLabel" datatype="html">
+        <source>Billing currency</source>
+        <target>Abrechnungswährung</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-billedLockedHint" datatype="html">
+        <source>The project was billed: its currency and hourly rates cannot be changed anymore.</source>
+        <target>Das Projekt wurde abgerechnet: Währung und Stundensätze können nicht mehr geändert werden.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-currencyCustomerPlaceholder" datatype="html">
+        <source>Customer&apos;s billing currency</source>
+        <target>Abrechnungswährung der Kundschaft</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statisticsTitle" datatype="html">
+        <source>Statistics</source>
+        <target>Statistik</target>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-labourNote" datatype="html">
+        <source>Internal labour is calculated from the project hours and the employees&apos; internal cost rates. It is never booked and not part of the expense.</source>
+        <target>Interne Arbeitskosten werden aus den Projektstunden und den internen Stundensätzen der Mitarbeitenden kalkuliert. Sie werden nie gebucht und sind nicht Teil der Aufwände.</target>
+      </trans-unit>
+      <trans-unit id="featureCostCenterStatistics-kpiLabour" datatype="html">
+        <source>Internal labour (calculated)</source>
+        <target>Interne Arbeitskosten (kalkuliert)</target>
+      </trans-unit>
+      <trans-unit id="featureCostCenterStatistics-kpiResultAfterLabour" datatype="html">
+        <source>Result after labour</source>
+        <target>Ergebnis nach Arbeitskosten</target>
+      </trans-unit>
+      <trans-unit id="featureCostCenterStatistics-labourNote" datatype="html">
+        <source>Internal labour is calculated from the project hours and the employees&apos; internal cost rates. It is never booked and not part of the expense.</source>
+        <target>Interne Arbeitskosten werden aus den Projektstunden und den internen Stundensätzen der Mitarbeitenden kalkuliert. Sie werden nie gebucht und sind nicht Teil der Aufwände.</target>
+      </trans-unit>
+      <trans-unit id="featureCostCenterStatistics-labourByCenterNote" datatype="html">
+        <source>Internal labour per cost center is calculated, never booked.</source>
+        <target>Interne Arbeitskosten je Kostenstelle sind kalkuliert und werden nie gebucht.</target>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-chartLabour" datatype="html">
+        <source>Internal labour (calculated)</source>
+        <target>Interne Arbeitskosten (kalkuliert)</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-employeeLabel" datatype="html">
+        <source>Employee</source>
+        <target>Mitarbeitende</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-employeeHint" datatype="html">
+        <source>Admin or manager account whose hours these are. Leave empty for the recording account.</source>
+        <target>Admin- oder Manager-Konto, dem die Stunden gehören. Leer lassen für das erfassende Konto.</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-billEffortNoRate" datatype="html">
+        <source>No exchange rate into the billing currency exists yet. The effort cannot be billed until a rate exists.</source>
+        <target>Für die Abrechnungswährung gibt es noch keinen Wechselkurs. Der Aufwand kann erst abgerechnet werden, wenn ein Kurs vorliegt.</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-colEmployee" datatype="html">
+        <source>Employee</source>
+        <target>Mitarbeitende</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-billEffortCurrency" datatype="html">
+        <source>Billing currency</source>
+        <target>Abrechnungswährung</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-billEffortHourlyRate" datatype="html">
+        <source>Hourly rate (net)</source>
+        <target>Stundensatz (netto)</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-billEffortTravelPerKm" datatype="html">
+        <source>Travel per km (net)</source>
+        <target>Fahrt je km (netto)</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-billEffortTravelPerHour" datatype="html">
+        <source>Travel per hour (net)</source>
+        <target>Fahrt je Stunde (netto)</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-billEffortFixedPrice" datatype="html">
+        <source>Fixed price (net)</source>
+        <target>Festpreis (netto)</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-billEffortMaxPrice" datatype="html">
+        <source>Maximum price (net)</source>
+        <target>Höchstpreis (netto)</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-tabStatistics" datatype="html">
+        <source>Statistics</source>
+        <target>Statistik</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-billingCurrencyUnavailableAdmin" datatype="html">
+        <source>No exchange rate into <x id="currency" equiv-text="missing"/> exists yet. Amounts are shown in the project currency <x id="projectCurrency" equiv-text="shown"/>, and the effort cannot be billed until a rate exists.</source>
+        <target>Für <x id="currency" equiv-text="missing"/> gibt es noch keinen Wechselkurs. Beträge werden in der Projektwährung <x id="projectCurrency" equiv-text="shown"/> angezeigt, und der Aufwand kann erst abgerechnet werden, wenn ein Kurs vorliegt.</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-billingCurrencyUnavailable" datatype="html">
+        <source>No exchange rate into <x id="currency" equiv-text="missing"/> exists yet. Amounts are shown in the project currency <x id="projectCurrency" equiv-text="shown"/>.</source>
+        <target>Für <x id="currency" equiv-text="missing"/> gibt es noch keinen Wechselkurs. Beträge werden in der Projektwährung <x id="projectCurrency" equiv-text="shown"/> angezeigt.</target>
+      </trans-unit>
+      <trans-unit id="featureCatalogPrices-rateLabel" datatype="html">
+        <source>Rates in other currencies</source>
+        <target>Sätze in anderen Währungen</target>
+      </trans-unit>
+      <trans-unit id="featureCatalogPrices-rateHint" datatype="html">
+        <source>Optional. Currencies without a rate here are converted from the <x id="base" equiv-text="base"/> rate at the ECB rate of the day it applies.</source>
+        <target>Optional. Währungen ohne eigenen Satz werden aus dem <x id="base" equiv-text="base"/>-Satz zum EZB-Kurs des Tages umgerechnet, an dem er gilt.</target>
+      </trans-unit>
+      <trans-unit id="featureCatalogPrices-rateEmpty" datatype="html">
+        <source>No rates in other currencies: all currencies are converted from <x id="base" equiv-text="base"/>.</source>
+        <target>Keine Sätze in anderen Währungen: alle Währungen werden aus <x id="base" equiv-text="base"/> umgerechnet.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-driverTime" datatype="html">
+        <source>Driver time (internal)</source>
+        <target>Fahrerzeit (intern)</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-driverTimeHint" datatype="html">
+        <source>Business driving time at the drivers&apos; internal cost rates. Calculated, not part of the total costs.</source>
+        <target>Geschäftliche Fahrzeit zu den internen Stundensätzen der Fahrenden. Kalkuliert, nicht Teil der Gesamtkosten.</target>
+      </trans-unit>
+      <trans-unit id="featureVehiclesStatistics-driverTimeUnvalued" datatype="html">
+        <source>Driver time without a rate</source>
+        <target>Fahrerzeit ohne Satz</target>
+      </trans-unit>
+      <trans-unit id="featureVehicles-chartDriverTime" datatype="html">
+        <source>Driver time (internal, calculated)</source>
+        <target>Fahrerzeit (intern, kalkuliert)</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsFrom" datatype="html">
+        <source>From</source>
+        <target>Von</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsTo" datatype="html">
+        <source>To</source>
+        <target>Bis</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsStatusAll" datatype="html">
+        <source>All</source>
+        <target>Alle</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsFilters" datatype="html">
+        <source>Filters</source>
+        <target>Filter</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsKpis" datatype="html">
+        <source>Key figures</source>
+        <target>Kennzahlen</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsActivity" datatype="html">
+        <source>Project activity over time</source>
+        <target>Projektaktivität im Zeitverlauf</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsTopProjects" datatype="html">
+        <source>Top projects</source>
+        <target>Top-Projekte</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsByPricingModel" datatype="html">
+        <source>Revenue by pricing model</source>
+        <target>Umsatz nach Preismodell</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsByEmployee" datatype="html">
+        <source>Hours and cost by employee</source>
+        <target>Stunden und Kosten je Mitarbeitende</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsNoData" datatype="html">
+        <source>No project activity in the selected period.</source>
+        <target>Keine Projektaktivität im gewählten Zeitraum.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsLoadError" datatype="html">
+        <source>The project statistics could not be loaded.</source>
+        <target>Die Projektstatistik konnte nicht geladen werden.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsProjects" datatype="html">
+        <source>Projects</source>
+        <target>Projekte</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsActive" datatype="html">
+        <source>Active projects</source>
+        <target>Aktive Projekte</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsWorkHours" datatype="html">
+        <source>Work hours</source>
+        <target>Arbeitsstunden</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsTravelHours" datatype="html">
+        <source>Travel hours</source>
+        <target>Fahrtstunden</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsRevenue" datatype="html">
+        <source>Revenue (net)</source>
+        <target>Umsatz (netto)</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsUnbilledValue" datatype="html">
+        <source>Unbilled value (net)</source>
+        <target>Nicht abgerechneter Wert (netto)</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsCost" datatype="html">
+        <source>Internal cost (net)</source>
+        <target>Interne Kosten (netto)</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsMargin" datatype="html">
+        <source>Margin (net)</source>
+        <target>Marge (netto)</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsMarginPercent" datatype="html">
+        <source>Margin %</source>
+        <target>Marge %</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsUnvaluedHours" datatype="html">
+        <source>Hours without cost rate</source>
+        <target>Stunden ohne Kostensatz</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsColHours" datatype="html">
+        <source>Hours</source>
+        <target>Stunden</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsColRevenue" datatype="html">
+        <source>Revenue</source>
+        <target>Umsatz</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsColMargin" datatype="html">
+        <source>Margin</source>
+        <target>Marge</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsColProjects" datatype="html">
+        <source>Projects</source>
+        <target>Projekte</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsColEmployee" datatype="html">
+        <source>Employee</source>
+        <target>Mitarbeitende</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsColEmployeeNumber" datatype="html">
+        <source>Number</source>
+        <target>Nummer</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsColWork" datatype="html">
+        <source>Work</source>
+        <target>Arbeit</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsColTravel" datatype="html">
+        <source>Travel</source>
+        <target>Fahrt</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsColCost" datatype="html">
+        <source>Cost</source>
+        <target>Kosten</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-statsColUnvalued" datatype="html">
+        <source>Without cost rate</source>
+        <target>Ohne Kostensatz</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-chartWork" datatype="html">
+        <source>Work</source>
+        <target>Arbeit</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-chartTravel" datatype="html">
+        <source>Travel</source>
+        <target>Fahrt</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-chartRevenue" datatype="html">
+        <source>Revenue (net)</source>
+        <target>Umsatz (netto)</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-chartCost" datatype="html">
+        <source>Internal cost</source>
+        <target>Interne Kosten</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-chartCumulativeMargin" datatype="html">
+        <source>Cumulative margin</source>
+        <target>Kumulierte Marge</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-from" datatype="html">
+        <source>From</source>
+        <target>Von</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-to" datatype="html">
+        <source>To</source>
+        <target>Bis</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-groupByDay" datatype="html">
+        <source>Day</source>
+        <target>Tag</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-groupByWeek" datatype="html">
+        <source>Week</source>
+        <target>Woche</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-groupByMonth" datatype="html">
+        <source>Month</source>
+        <target>Monat</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-groupBy" datatype="html">
+        <source>Group by</source>
+        <target>Gruppieren nach</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-filters" datatype="html">
+        <source>Filters</source>
+        <target>Filter</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-hours" datatype="html">
+        <source>Hours</source>
+        <target>Stunden</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-revenue" datatype="html">
+        <source>Revenue</source>
+        <target>Umsatz</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-costs" datatype="html">
+        <source>Internal costs</source>
+        <target>Interne Kosten</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-budget" datatype="html">
+        <source>Budget</source>
+        <target>Budget</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-chartHours" datatype="html">
+        <source>Hours over time</source>
+        <target>Stunden im Zeitverlauf</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-chartRevenueCost" datatype="html">
+        <source>Revenue vs internal cost</source>
+        <target>Umsatz und interne Kosten</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-chartRevenueOnly" datatype="html">
+        <source>Revenue over time</source>
+        <target>Umsatz im Zeitverlauf</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-byEmployee" datatype="html">
+        <source>Per employee</source>
+        <target>Je Mitarbeitende</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-byMilestone" datatype="html">
+        <source>Per milestone</source>
+        <target>Je Meilenstein</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-byTicket" datatype="html">
+        <source>Top tickets</source>
+        <target>Top-Tickets</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-invoices" datatype="html">
+        <source>Invoices</source>
+        <target>Rechnungen</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-noData" datatype="html">
+        <source>No effort or revenue in the selected period.</source>
+        <target>Kein Aufwand und kein Umsatz im gewählten Zeitraum.</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-noInvoices" datatype="html">
+        <source>No invoices in the selected period.</source>
+        <target>Keine Rechnungen im gewählten Zeitraum.</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-archivedHint" datatype="html">
+        <source>The project is archived: no new effort is expected, the figures stay available.</source>
+        <target>Das Projekt ist archiviert: Es wird kein neuer Aufwand erwartet, die Zahlen bleiben verfügbar.</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-loadFailed" datatype="html">
+        <source>Failed to load the project statistics.</source>
+        <target>Die Projektstatistik konnte nicht geladen werden.</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-workHours" datatype="html">
+        <source>Work</source>
+        <target>Arbeit</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-timeEntries" datatype="html">
+        <source>Time entries</source>
+        <target>Zeiteinträge</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-travelHours" datatype="html">
+        <source>Travel</source>
+        <target>Fahrt</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-trips" datatype="html">
+        <source>Trips</source>
+        <target>Fahrten</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-boundHours" datatype="html">
+        <source>Bound time</source>
+        <target>Gebundene Zeit</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-boundHoursHint" datatype="html">
+        <source>Work and travel</source>
+        <target>Arbeit und Fahrt</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-billedHours" datatype="html">
+        <source>Billed work</source>
+        <target>Abgerechnete Arbeit</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-unbilledHours" datatype="html">
+        <source>Unbilled work</source>
+        <target>Nicht abgerechnete Arbeit</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-revenueNet" datatype="html">
+        <source>Revenue (net)</source>
+        <target>Umsatz (netto)</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-invoiceCount" datatype="html">
+        <source>Invoices</source>
+        <target>Rechnungen</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-travelRevenueNet" datatype="html">
+        <source>Travel revenue (net)</source>
+        <target>Fahrtumsatz (netto)</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-creditedNet" datatype="html">
+        <source>Credited (net)</source>
+        <target>Gutgeschrieben (netto)</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-outstanding" datatype="html">
+        <source>Outstanding</source>
+        <target>Offen</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-unbilledValue" datatype="html">
+        <source>Unbilled value (net)</source>
+        <target>Nicht abgerechneter Wert (netto)</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-listRate" datatype="html">
+        <source>List hourly rate</source>
+        <target>Listen-Stundensatz</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-effectiveRate" datatype="html">
+        <source>Effective hourly rate</source>
+        <target>Effektiver Stundensatz</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-effectiveRateHint" datatype="html">
+        <source>Billed work revenue per billed hour</source>
+        <target>Abgerechneter Arbeitsumsatz je abgerechnete Stunde</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-internalCost" datatype="html">
+        <source>Internal cost</source>
+        <target>Interne Kosten</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-workCost" datatype="html">
+        <source>Work</source>
+        <target>Arbeit</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-travelCost" datatype="html">
+        <source>Travel</source>
+        <target>Fahrt</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-margin" datatype="html">
+        <source>Margin</source>
+        <target>Marge</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-marginPercent" datatype="html">
+        <source>Margin %</source>
+        <target>Marge %</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-averageCost" datatype="html">
+        <source>Average cost per hour</source>
+        <target>Durchschnittliche Kosten je Stunde</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-unvalued" datatype="html">
+        <source>Unvalued hours</source>
+        <target>Unbewertete Stunden</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-unvaluedHint" datatype="html">
+        <source>Hours of employees without an hourly cost</source>
+        <target>Stunden von Mitarbeitenden ohne Stundenkosten</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-pricingModel" datatype="html">
+        <source>Pricing</source>
+        <target>Preismodell</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-trackedVsTarget" datatype="html">
+        <source>Tracked vs target</source>
+        <target>Erfasst vs. Ziel</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-targetUsed" datatype="html">
+        <source>Used</source>
+        <target>Verbraucht</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-tracked" datatype="html">
+        <source>Tracked work</source>
+        <target>Erfasste Arbeit</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-noTarget" datatype="html">
+        <source>No target hours set</source>
+        <target>Keine Zielstunden festgelegt</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-burnRate" datatype="html">
+        <source>Burn rate</source>
+        <target>Verbrauchsrate</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-burnRateValue" datatype="html">
+        <source><x id="duration" equiv-text="formatProjectMinutes(b.burnMinutesPerDay)"/> per day</source>
+        <target><x id="duration" equiv-text="formatProjectMinutes(b.burnMinutesPerDay)"/> pro Tag</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-burnRateHint" datatype="html">
+        <source>Average work of the last 30 days</source>
+        <target>Durchschnittliche Arbeit der letzten 30 Tage</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-projectedTarget" datatype="html">
+        <source>Target reached on</source>
+        <target>Ziel erreicht am</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-fixedPriceUsed" datatype="html">
+        <source>Fixed price billed</source>
+        <target>Festpreis abgerechnet</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-maxPriceUsed" datatype="html">
+        <source>Maximum price billed</source>
+        <target>Höchstpreis abgerechnet</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-priceUsed" datatype="html">
+        <source>Used</source>
+        <target>Verbraucht</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-withoutMilestone" datatype="html">
+        <source>Without milestone</source>
+        <target>Ohne Meilenstein</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-otherTickets" datatype="html">
+        <source>Other tickets</source>
+        <target>Weitere Tickets</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-colEmployee" datatype="html">
+        <source>Employee</source>
+        <target>Mitarbeitende</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-colEmployeeNumber" datatype="html">
+        <source>Number</source>
+        <target>Nummer</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-colWork" datatype="html">
+        <source>Work</source>
+        <target>Arbeit</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-colTravel" datatype="html">
+        <source>Travel</source>
+        <target>Fahrt</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-colCost" datatype="html">
+        <source>Internal cost</source>
+        <target>Interne Kosten</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-colUnvalued" datatype="html">
+        <source>Unvalued</source>
+        <target>Unbewertet</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-colName" datatype="html">
+        <source>Name</source>
+        <target>Name</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-colHours" datatype="html">
+        <source>Hours</source>
+        <target>Stunden</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-colInvoice" datatype="html">
+        <source>Invoice</source>
+        <target>Rechnung</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-colIssued" datatype="html">
+        <source>Issued</source>
+        <target>Ausgestellt</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-colStatus" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-colNet" datatype="html">
+        <source>Net</source>
+        <target>Netto</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-colConverted" datatype="html">
+        <source>Net (converted)</source>
+        <target>Netto (umgerechnet)</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-colBalance" datatype="html">
+        <source>Balance due</source>
+        <target>Offener Betrag</target>
+      </trans-unit>
+      <trans-unit id="featureProjectStatistics-targetReached" datatype="html">
+        <source>Already reached</source>
+        <target>Bereits erreicht</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

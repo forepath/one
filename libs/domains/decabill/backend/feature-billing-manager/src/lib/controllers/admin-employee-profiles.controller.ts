@@ -16,6 +16,8 @@ import {
 import {
   AddEmployeeProfileCustomDataDto,
   CreateAdminEmployeeProfileDto,
+  RevalueEmployeeCostsDto,
+  type RevalueEmployeeCostsResponseDto,
   UpdateEmployeeProfileCustomDataDto,
   UpdateEmployeeProfileDto,
   type AdminEmployeeProfileDetailDto,
@@ -63,6 +65,18 @@ export class AdminEmployeeProfilesController {
     @Body() dto: UpdateEmployeeProfileDto,
   ): Promise<AdminEmployeeProfileDetailDto> {
     return await this.employeeProfilesAdminService.update(id, dto);
+  }
+
+  /**
+   * Values the employee's project hours and trips of a period again at the current internal rate (after a rate
+   * correction; valued hours otherwise keep the rate of their day).
+   */
+  @Post(':id/revalue')
+  async revalue(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Body() dto: RevalueEmployeeCostsDto,
+  ): Promise<RevalueEmployeeCostsResponseDto> {
+    return await this.employeeProfilesAdminService.revalue(id, dto);
   }
 
   @Post(':id/data')

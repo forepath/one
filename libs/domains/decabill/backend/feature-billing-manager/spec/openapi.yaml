@@ -8472,7 +8472,10 @@ paths:
                 addon_meter,
                 promotion,
               ]
-          description: Kind of price (decides the rounding; meter unit prices keep two more decimals)
+          description: >-
+            Kind of price (decides the rounding; meter unit prices keep two more decimals). Catalog items only: the
+            rate target types of projects and employees (`project_hourly_rate`, `project_travel_km`,
+            `project_travel_hour`, `employee_hourly_rate`) are rejected with 400.
         - name: eurAmount
           in: query
           required: true
@@ -10210,6 +10213,97 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProjectResponse'
+  /admin/billing/projects/statistics:
+    get:
+      tags: [Admin Billing]
+      summary: Statistics over all projects (admin and manager)
+      description: |
+        Hours, revenue and unbilled value of the tenant's projects in the range, a series per bucket, the top projects
+        and the split by pricing model. Amounts are in the tenant's functional currency (`currency`): invoices at their
+        document date, open amounts at today's rate; amounts without a rate are left out and listed in `unconverted`.
+        Internal costs (`costs`, `byEmployee`, cost and margin fields) are calculated from the employees' hourly cost
+        rates and are only returned to admins (PATs also need `employee_profile:admin`); otherwise they are `null`.
+      operationId: getAdminProjectsStatistics
+      security:
+        - bearerAuth: [projects:admin]
+      parameters:
+        - name: from
+          in: query
+          required: false
+          schema: { type: string, format: date }
+          description: First day (inclusive); default the first day of the month 11 months before `to`
+        - name: to
+          in: query
+          required: false
+          schema: { type: string, format: date }
+          description: Last day (inclusive); default today
+        - name: groupBy
+          in: query
+          required: false
+          schema: { type: string, enum: [day, week, month], default: month }
+          description: Bucket of the series (`week` starts on Monday; at most 400 buckets)
+        - name: userId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+          description: Only the projects of this customer
+        - name: status
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/ProjectStatus' }
+      responses:
+        '200':
+          description: Statistics of all projects
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectsStatisticsResponse'
+        '400':
+          description: Invalid query parameter
+        '403':
+          description: Not an admin / manager, or a PAT without `projects:admin`
+  /admin/billing/projects/{projectId}/statistics:
+    get:
+      tags: [Admin Billing]
+      summary: Statistics of one project (admin and manager)
+      description: |
+        KPIs, budget, series, split by employee, milestone and ticket, and the project's invoices of the range, in the
+        tenant's functional currency (see `GET /admin/billing/projects/statistics`). Internal costs (`costs`,
+        `costNet` / `cumulativeMarginNet` of the series, `costNet` per employee) only for admins (PATs also need
+        `employee_profile:admin`); otherwise `null`.
+      operationId: getAdminProjectStatistics
+      security:
+        - bearerAuth: [projects:admin]
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+        - name: from
+          in: query
+          required: false
+          schema: { type: string, format: date }
+          description: First day (inclusive); default the first day of the month 11 months before `to`
+        - name: to
+          in: query
+          required: false
+          schema: { type: string, format: date }
+          description: Last day (inclusive); default today
+        - name: groupBy
+          in: query
+          required: false
+          schema: { type: string, enum: [day, week, month], default: month }
+          description: Bucket of the series (`week` starts on Monday; at most 400 buckets)
+      responses:
+        '200':
+          description: Statistics of the project
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectStatisticsResponse'
+        '400':
+          description: Invalid query parameter
+        '403':
+          description: Not an admin / manager, or a PAT without `projects:admin`
+        '404':
+          description: Project not found
   /admin/billing/projects/{projectId}:
     get:
       tags: [Admin Billing]
@@ -10325,6 +10419,11 @@ paths:
         positive. Travel is charged on top of capped and fixed prices and never consumes them. A run with travel only
         is allowed. The attached report is the effort report (time entries plus a travel section). Sends the webhook
         `project.effort_billed`.
+
+        The invoice is issued in the customer's billing currency. The first bill freezes it on the project
+        (`billingCurrency`) together with its exchange rate; later bills reuse both. Rates: the explicit rate in the
+        billing currency, else the base rate times the frozen (first bill: today's) ECB cross rate; the price limit is
+        converted at the same rate. Without either, the call answers 400.
       operationId: billProjectEffort
       security:
         - bearerAuth: [projects:admin]
@@ -10344,7 +10443,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/BillProjectTimeResponse'
         '400':
-          description: Validation error, incomplete customer profile, or no billable effort in the range
+          description: Validation error, incomplete customer profile, no billable effort in the range, or no exchange rate into the billing currency (and no explicit rate in it)
         '404':
           description: Project not found
         '409':
@@ -11273,6 +11372,41 @@ paths:
       responses:
         '204':
           description: Employee profile deleted
+  /admin/billing/employee-profiles/{id}/revalue:
+    post:
+      tags: [Admin Billing]
+      summary: Value an employee's project hours again (admin only)
+      description: >
+        Clears the frozen internal cost rate of the employee's time entries and business trips (as driver) of the
+        period and values them again at the current hourly cost rate (valued hours otherwise keep the rate of their
+        day). Use it after a rate correction. Requires ADMIN role. PAT callers need `employee_profile:admin`.
+      operationId: revalueAdminEmployeeProfileCosts
+      security:
+        - bearerAuth: [employee_profile:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RevalueEmployeeCostsDto'
+      responses:
+        '200':
+          description: Number of cleared and valued rows
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RevalueEmployeeCostsResponse'
+        '400':
+          description: Invalid date, or `from` after `to`
+        '403':
+          description: Not an admin (managers are excluded) or the token lacks `employee_profile:admin`
+        '404':
+          description: Employee profile not found
   /admin/billing/employee-profiles/{id}/data:
     post:
       tags: [Admin Billing]
@@ -25598,6 +25732,11 @@ components:
           shipmentsOpenCount,
           shipmentsInTransitCount,
           shipmentsDeliveredInPeriodCount,
+          projectBoundMinutesInPeriod,
+          projectRevenueInPeriod,
+          unbilledProjectEffortTotal,
+          projectLabourCostInPeriod,
+          projectMarginInPeriod,
         ]
       properties:
         customerCount: { type: integer }
@@ -25646,6 +25785,29 @@ components:
             type: integer,
             description: 'Shipments marked delivered in the period',
           }
+        projectBoundMinutesInPeriod:
+          {
+            type: integer,
+            description: 'Work and driving time booked on projects in the period (minutes)',
+          }
+        projectRevenueInPeriod:
+          {
+            type: number,
+            description: 'Net invoiced for projects in the period (credit notes deducted)',
+          }
+        unbilledProjectEffortTotal:
+          {
+            type: number,
+            description: "Unbilled project work and travel at today's billing rates (today's exchange rate)",
+          }
+        projectLabourCostInPeriod:
+          type: number
+          nullable: true
+          description: Internal cost of the project hours of the period (employee cost rates; calculated, never booked). `null` unless the caller is an admin (PATs also need `employee_profile:admin`).
+        projectMarginInPeriod:
+          type: number
+          nullable: true
+          description: '`projectRevenueInPeriod` less `projectLabourCostInPeriod`; `null` like it.'
     AdminOverviewSeriesPoint:
       type: object
       required: [period, revenueGross, expenseGross]
@@ -25653,6 +25815,10 @@ components:
         period: { type: string, format: date }
         revenueGross: { type: number }
         expenseGross: { type: number }
+        labourCost:
+          type: number
+          nullable: true
+          description: Internal cost of the project hours of the bucket; `null` without access to internal costs.
     AdminOverviewTenant:
       type: object
       required: [tenantId, currency, unconverted, metrics, series]
@@ -26074,6 +26240,21 @@ components:
           }
         email: { type: string, format: email, maxLength: 255 }
         phone: { type: string, maxLength: 50 }
+        hourlyCostRateNet:
+          type: number
+          nullable: true
+          minimum: 0
+          maximum: 99999999
+          description: Internal hourly cost rate (net, max. 4 decimals) in `hourlyCostRateCurrency`; null removes it. Admin-only HR data, never billed or booked.
+        hourlyCostRateCurrency:
+          allOf:
+            - $ref: '#/components/schemas/CurrencyCode'
+          description: Currency of the hourly cost rate (default the tenant's functional currency).
+        hourlyCostRatePrices:
+          type: array
+          maxItems: 200
+          description: Explicit hourly cost rates in other currencies (instead of converting at the rate of the day).
+          items: { $ref: '#/components/schemas/CatalogPriceInput' }
     CreateAdminEmployeeProfileDto:
       allOf:
         - $ref: '#/components/schemas/EmployeeProfileFieldsDto'
@@ -26125,6 +26306,13 @@ components:
             isFormer:
               type: boolean
               description: The account is no longer an admin or manager, or was deleted
+            hourlyCostRateNet:
+              {
+                type: number,
+                nullable: true,
+                description: 'Internal hourly cost rate (net); null = none',
+              }
+            hourlyCostRateCurrency: { type: string, nullable: true }
     PaginatedAdminEmployeeProfilesResponse:
       type: object
       properties:
@@ -26151,6 +26339,39 @@ components:
               additionalProperties:
                 type: string
               default: {}
+            hourlyCostRatePrices:
+              type: array
+              description: Explicit hourly cost rates in other currencies.
+              items: { $ref: '#/components/schemas/CatalogPrice' }
+    RevalueEmployeeCostsDto:
+      type: object
+      properties:
+        from:
+          {
+            type: string,
+            format: date,
+            description: 'First day (inclusive); omitted = from the beginning',
+          }
+        to:
+          {
+            type: string,
+            format: date,
+            description: 'Last day (inclusive); omitted = up to today',
+          }
+    RevalueEmployeeCostsResponse:
+      type: object
+      required: [cleared, valued]
+      properties:
+        cleared:
+          {
+            type: integer,
+            description: Time entries and trips whose frozen rate was cleared,
+          }
+        valued:
+          {
+            type: integer,
+            description: 'Time entries and trips valued again (the rest has no rate or exchange rate yet)',
+          }
     AddEmployeeProfileCustomDataDto:
       type: object
       required: [key, value]
@@ -26735,6 +26956,22 @@ components:
             nullable: true,
             description: 'Net price per hour driven; null = not charged',
           }
+        billingCurrency:
+          type: string
+          nullable: true
+          description: Currency the project is billed in, frozen by the first bill (with its exchange rate); null before, when the customer's billing currency applies.
+        hourlyRatePrices:
+          type: array
+          description: Admin responses only. Explicit hourly rates in other currencies (`currency` is the base).
+          items: { $ref: '#/components/schemas/CatalogPrice' }
+        travelPricePerKmPrices:
+          type: array
+          description: Admin responses only. Explicit prices per kilometre in other currencies.
+          items: { $ref: '#/components/schemas/CatalogPrice' }
+        travelPricePerHourPrices:
+          type: array
+          description: Admin responses only. Explicit prices per hour driven in other currencies.
+          items: { $ref: '#/components/schemas/CatalogPrice' }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
     ProjectListItem:
@@ -26750,7 +26987,11 @@ components:
             ]
           properties:
             unbilledMinutes: { type: integer, minimum: 0 }
-            openBillableAmountNet: { type: number, minimum: 0 }
+            openBillableAmountNet:
+              { type: number, minimum: 0, description: 'In `amountCurrency`' }
+            amountCurrency:
+              type: string
+              description: Currency of the amounts of the item. The billing currency (frozen, else the customer's), or the project currency while no exchange rate into the customer's currency exists.
             unbilledTravelKm:
               type: number
               nullable: true
@@ -26810,6 +27051,20 @@ components:
         ]
       properties:
         projectId: { type: string, format: uuid }
+        amountCurrency:
+          type: string
+          description: Currency of every amount of the summary. The billing currency (frozen by the first bill, else the customer's billing currency), or the project currency while no exchange rate into the customer's currency exists.
+        billingCurrencyUnavailable:
+          type: string
+          nullable: true
+          description: The customer's billing currency when no exchange rate into it exists yet (the amounts are then in the project currency); null otherwise.
+        billingHourlyRateNet:
+          type: number
+          description: Hourly rate in `amountCurrency` (what the next bill charges per hour).
+        billingPriceLimitNet:
+          type: number
+          nullable: true
+          description: Maximum / fixed price in `amountCurrency`; null for `hourly`.
         totalTrackedMinutes: { type: integer }
         unbilledMinutes: { type: integer }
         openBillableAmountNet: { type: number }
@@ -26871,7 +27126,10 @@ components:
             description: 'Required for capped / fixed; ignored for hourly',
           }
         targetHours: { type: number, nullable: true }
-        currency: { $ref: '#/components/schemas/CurrencyCode', default: EUR }
+        currency:
+          allOf:
+            - $ref: '#/components/schemas/CurrencyCode'
+          description: Base currency of the hourly rate, the travel prices and the price limit. Omitted = the customer's billing currency.
         travelPricePerKmNet:
           {
             type: number,
@@ -26888,6 +27146,21 @@ components:
             maximum: 99999999,
             description: 'Billable travel: net price per hour driven (max. 4 decimals); null = driving time not charged',
           }
+        hourlyRatePrices:
+          type: array
+          maxItems: 200
+          description: Explicit hourly rates in other currencies; the project currency is the base, EUR is allowed when it is not. Locked with the hourly rate.
+          items: { $ref: '#/components/schemas/CatalogPriceInput' }
+        travelPricePerKmPrices:
+          type: array
+          maxItems: 200
+          description: Explicit prices per kilometre in other currencies (only with a base price per km). Locked once travel was billed.
+          items: { $ref: '#/components/schemas/CatalogPriceInput' }
+        travelPricePerHourPrices:
+          type: array
+          maxItems: 200
+          description: Explicit prices per hour driven in other currencies (only with a base price per hour). Locked once travel was billed.
+          items: { $ref: '#/components/schemas/CatalogPriceInput' }
     UpdateAdminProjectDto:
       type: object
       properties:
@@ -26925,6 +27198,21 @@ components:
             maximum: 99999999,
             description: 'Net price per hour driven (max. 4 decimals); locked once travel of the project was billed',
           }
+        hourlyRatePrices:
+          type: array
+          maxItems: 200
+          description: Explicit hourly rates in other currencies; the project currency is the base, EUR is allowed when it is not. Locked with the hourly rate.
+          items: { $ref: '#/components/schemas/CatalogPriceInput' }
+        travelPricePerKmPrices:
+          type: array
+          maxItems: 200
+          description: Explicit prices per kilometre in other currencies (only with a base price per km). Locked once travel was billed.
+          items: { $ref: '#/components/schemas/CatalogPriceInput' }
+        travelPricePerHourPrices:
+          type: array
+          maxItems: 200
+          description: Explicit prices per hour driven in other currencies (only with a base price per hour). Locked once travel was billed.
+          items: { $ref: '#/components/schemas/CatalogPriceInput' }
     BillProjectTimeResponse:
       type: object
       required: [invoiceId, billedMinutes, amountNet]
@@ -26947,6 +27235,11 @@ components:
           {
             type: number,
             description: 'Travel lines (net); included in `amountNet`',
+          }
+        currency:
+          {
+            type: string,
+            description: "Currency of the invoice (the project's billing currency)",
           }
     BillProjectTimeRequest:
       type: object
@@ -26993,6 +27286,383 @@ components:
           minimum: 0
           description: |
             Unbilled billable business trips (only when the project has a travel price); `from` / `to` cover them too.
+        billingCurrency:
+          type: string
+          description: Currency the next bill is issued in (frozen, else the customer's billing currency).
+        billingRates:
+          type: object
+          nullable: true
+          description: Rates of the next bill in `billingCurrency`; null when no exchange rate exists yet (billing then answers 400).
+          required:
+            [
+              hourlyRateNet,
+              travelPricePerKmNet,
+              travelPricePerHourNet,
+              priceLimitNet,
+            ]
+          properties:
+            hourlyRateNet: { type: number }
+            travelPricePerKmNet: { type: number, nullable: true }
+            travelPricePerHourNet: { type: number, nullable: true }
+            priceLimitNet: { type: number, nullable: true }
+    ProjectStatisticsSeriesPoint:
+      type: object
+      description: One bucket of the series (amounts in the functional currency).
+      required:
+        [
+          period,
+          workMinutes,
+          travelMinutes,
+          billedWorkMinutes,
+          unbilledWorkMinutes,
+          revenueNet,
+          costNet,
+          cumulativeMarginNet,
+        ]
+      properties:
+        period:
+          {
+            type: string,
+            description: 'YYYY-MM-DD (day, Monday of the week) or YYYY-MM (month)',
+          }
+        workMinutes: { type: integer }
+        travelMinutes: { type: integer }
+        billedWorkMinutes:
+          { type: integer, description: Work of the bucket billed by now }
+        unbilledWorkMinutes: { type: integer }
+        revenueNet:
+          {
+            type: number,
+            description: Invoiced net (issue date) less credit notes (credit date),
+          }
+        costNet:
+          type: number
+          nullable: true
+          description: Internal cost of the work and driving time of the bucket; null without access to internal costs.
+        cumulativeMarginNet:
+          type: number
+          nullable: true
+          description: Revenue less cost, accumulated from the start of the range; null without access.
+    ProjectStatisticsCosts:
+      type: object
+      description: Internal costs (admins only; employee cost rates are HR data). Calculated, never booked.
+      required:
+        [
+          totalCostNet,
+          marginNet,
+          marginPercent,
+          averageCostPerHour,
+          unvaluedMinutes,
+        ]
+      properties:
+        workCostNet:
+          { type: number, description: Only on the single-project statistics }
+        travelCostNet:
+          {
+            type: number,
+            description: Driving time; only on the single-project statistics,
+          }
+        totalCostNet: { type: number }
+        marginNet: { type: number, description: Revenue less internal cost }
+        marginPercent:
+          {
+            type: number,
+            nullable: true,
+            description: Margin in % of the revenue; null without revenue,
+          }
+        averageCostPerHour:
+          type: number
+          nullable: true
+          description: Internal cost per bound hour (work and driving time with a rate).
+        unvaluedMinutes:
+          type: integer
+          description: Bound minutes without a rate yet (employee without profile or rate, or no exchange rate).
+    ProjectStatisticsEmployee:
+      type: object
+      required:
+        [
+          userId,
+          name,
+          employeeNumber,
+          workMinutes,
+          travelMinutes,
+          costNet,
+          unvaluedMinutes,
+        ]
+      properties:
+        userId: { type: string, format: uuid }
+        name:
+          {
+            type: string,
+            description: Employee profile name,
+            else the login email,
+          }
+        employeeNumber: { type: string, nullable: true }
+        workMinutes: { type: integer }
+        travelMinutes: { type: integer }
+        costNet:
+          { type: number, nullable: true, description: Admins only, else null }
+        unvaluedMinutes: { type: integer, nullable: true }
+    ProjectStatisticsBucket:
+      type: object
+      required: [id, name, minutes]
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Milestone or ticket id; null for work without one (or "other" tickets).
+        name: { type: string }
+        minutes: { type: integer }
+    ProjectStatisticsInvoice:
+      type: object
+      required:
+        [
+          id,
+          invoiceNumber,
+          issuedAt,
+          status,
+          subtotalNet,
+          currency,
+          amountNet,
+          balanceDue,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        invoiceNumber: { type: string, nullable: true }
+        issuedAt: { type: string, format: date-time }
+        status: { type: string }
+        subtotalNet: { type: number, description: Net in the invoice currency }
+        currency: { type: string }
+        amountNet:
+          type: number
+          nullable: true
+          description: Net in the functional currency at the issue date; null without a rate.
+        balanceDue: { type: number }
+    ProjectStatisticsResponse:
+      type: object
+      description: Statistics of one project; amounts in `currency`, the tenant's functional currency.
+      required:
+        [
+          projectId,
+          from,
+          to,
+          groupBy,
+          currency,
+          status,
+          pricingModel,
+          projectCurrency,
+          billingCurrency,
+          kpis,
+          budget,
+          costs,
+          series,
+          byEmployee,
+          byMilestone,
+          byTicket,
+          invoices,
+          unconverted,
+        ]
+      properties:
+        projectId: { type: string, format: uuid }
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        groupBy: { type: string, enum: [day, week, month] }
+        currency: { type: string }
+        status: { $ref: '#/components/schemas/ProjectStatus' }
+        pricingModel: { $ref: '#/components/schemas/ProjectPricingModel' }
+        projectCurrency:
+          { type: string, description: Base currency of the project rates }
+        billingCurrency:
+          {
+            type: string,
+            nullable: true,
+            description: Frozen billing currency; null before the first bill,
+          }
+        kpis:
+          type: object
+          properties:
+            workMinutes: { type: integer }
+            travelMinutes: { type: integer }
+            boundMinutes:
+              {
+                type: integer,
+                description: Work plus driving time (hours bound to employees),
+              }
+            billedWorkMinutes: { type: integer }
+            unbilledWorkMinutes: { type: integer }
+            timeEntryCount: { type: integer }
+            tripCount: { type: integer }
+            travelKm: { type: number }
+            revenueNet:
+              {
+                type: number,
+                description: Invoiced net of the range (issue date),
+                credit notes deducted,
+              }
+            travelRevenueNet:
+              {
+                type: number,
+                description: Part of `revenueNet` billed as travel,
+              }
+            creditedNet: { type: number }
+            invoiceCount: { type: integer }
+            outstandingNet:
+              {
+                type: number,
+                description: "Open balance of the project's invoices of the range",
+              }
+            unbilledValueNet:
+              type: number
+              nullable: true
+              description: Unbilled work and travel at today's billing rates (today's exchange rate); null without a rate.
+            listHourlyRateNet:
+              type: number
+              nullable: true
+              description: List hourly rate in the functional currency (today's rate); null without a rate.
+            effectiveHourlyRateNet:
+              type: number
+              nullable: true
+              description: Invoiced work revenue per billed work hour over the whole project (shows cap and fixed price effects).
+        budget:
+          type: object
+          description: Whole project, independent of the range.
+          properties:
+            totalWorkMinutes: { type: integer }
+            targetHours: { type: number, nullable: true }
+            targetUsedPercent: { type: number, nullable: true }
+            priceLimitNet:
+              type: number
+              nullable: true
+              description: Maximum or fixed price in the functional currency (today's rate); null for `hourly`.
+            billedAmountNet:
+              {
+                type: number,
+                description: "Invoiced for time (functional currency, today's rate)",
+              }
+            priceLimitUsedPercent: { type: number, nullable: true }
+            burnMinutesPerDay:
+              {
+                type: number,
+                description: Work minutes per calendar day over the last 30 days,
+              }
+            projectedTargetDate:
+              type: string
+              format: date
+              nullable: true
+              description: Date the target hours are reached at that pace; null without target or pace, or when reached.
+        costs:
+          allOf:
+            - $ref: '#/components/schemas/ProjectStatisticsCosts'
+          nullable: true
+          description: Null without access to internal costs (managers; tokens without `employee_profile:admin`).
+        series:
+          type: array
+          items: { $ref: '#/components/schemas/ProjectStatisticsSeriesPoint' }
+        byEmployee:
+          type: array
+          items: { $ref: '#/components/schemas/ProjectStatisticsEmployee' }
+        byMilestone:
+          type: array
+          items: { $ref: '#/components/schemas/ProjectStatisticsBucket' }
+        byTicket:
+          type: array
+          description: Top 10 tickets by minutes plus "other" (id null).
+          items: { $ref: '#/components/schemas/ProjectStatisticsBucket' }
+        invoices:
+          type: array
+          items: { $ref: '#/components/schemas/ProjectStatisticsInvoice' }
+        unconverted:
+          type: array
+          description: Amounts left out for lack of an exchange rate, per original currency
+          items: { $ref: '#/components/schemas/FxUnconvertedAmount' }
+    ProjectsStatisticsResponse:
+      type: object
+      description: Statistics over all projects of the tenant; amounts in `currency`, the functional currency.
+      required:
+        [
+          from,
+          to,
+          groupBy,
+          currency,
+          kpis,
+          costs,
+          series,
+          byProject,
+          byPricingModel,
+          byEmployee,
+          unconverted,
+        ]
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        groupBy: { type: string, enum: [day, week, month] }
+        currency: { type: string }
+        kpis:
+          type: object
+          properties:
+            projectCount: { type: integer }
+            activeProjectCount: { type: integer }
+            workMinutes: { type: integer }
+            travelMinutes: { type: integer }
+            revenueNet: { type: number }
+            invoiceCount: { type: integer }
+            unbilledValueNet:
+              type: number
+              description: Unbilled work and travel of all projects (today's rate); amounts without a rate are left out.
+        costs:
+          allOf:
+            - $ref: '#/components/schemas/ProjectStatisticsCosts'
+          nullable: true
+          description: Without `workCostNet` / `travelCostNet`. Null without access to internal costs.
+        series:
+          type: array
+          items: { $ref: '#/components/schemas/ProjectStatisticsSeriesPoint' }
+        byProject:
+          type: array
+          description: Top 10 projects by margin (by revenue without access to internal costs).
+          items:
+            type: object
+            required:
+              [
+                projectId,
+                name,
+                status,
+                pricingModel,
+                workMinutes,
+                travelMinutes,
+                revenueNet,
+                costNet,
+                marginNet,
+              ]
+            properties:
+              projectId: { type: string, format: uuid }
+              name: { type: string }
+              status: { $ref: '#/components/schemas/ProjectStatus' }
+              pricingModel: { $ref: '#/components/schemas/ProjectPricingModel' }
+              workMinutes: { type: integer }
+              travelMinutes: { type: integer }
+              revenueNet: { type: number }
+              costNet: { type: number, nullable: true }
+              marginNet: { type: number, nullable: true }
+        byPricingModel:
+          type: array
+          items:
+            type: object
+            required: [pricingModel, projectCount, revenueNet, workMinutes]
+            properties:
+              pricingModel: { $ref: '#/components/schemas/ProjectPricingModel' }
+              projectCount: { type: integer }
+              revenueNet: { type: number }
+              workMinutes: { type: integer }
+        byEmployee:
+          type: array
+          nullable: true
+          description: Null without access to internal costs.
+          items: { $ref: '#/components/schemas/ProjectStatisticsEmployee' }
+        unconverted:
+          type: array
+          items: { $ref: '#/components/schemas/FxUnconvertedAmount' }
     ProjectEffortReportRequest:
       type: object
       required: [from, to]
@@ -27177,6 +27847,11 @@ components:
         projectId: { type: string, format: uuid }
         ticketId: { type: string, format: uuid, nullable: true }
         recordedByUserId: { type: string, format: uuid }
+        employeeUserId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Admin responses only (never returned to customers). Employee whose hours these are; null = the recording account.
         durationMinutes: { type: integer }
         description: { type: string, nullable: true }
         startedAt: { type: string, format: date-time }
@@ -27194,6 +27869,10 @@ components:
       required: [startedAt, endedAt]
       properties:
         ticketId: { type: string, format: uuid }
+        employeeUserId:
+          type: string
+          format: uuid
+          description: Employee (admin or manager account of the tenant) whose hours these are; omitted = the recording account.
         description: { type: string, maxLength: 500 }
         startedAt: { type: string, format: date-time }
         endedAt: { type: string, format: date-time }
@@ -27201,6 +27880,11 @@ components:
       type: object
       properties:
         ticketId: { type: string, format: uuid, nullable: true }
+        employeeUserId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Employee whose hours these are; null = the recording account.
         description: { type: string, maxLength: 500, nullable: true }
         startedAt: { type: string, format: date-time }
         endedAt: { type: string, format: date-time }
@@ -31299,6 +31983,37 @@ components:
               budgetExpense: { type: number }
               actualIncome: { type: number }
               actualExpense: { type: number }
+        labour:
+          type: object
+          nullable: true
+          description: |
+            Calculated internal labour of project hours (work and driving time at the employees' cost rates) by the
+            project's cost center, else the tenant default. Never booked (no ledger rows, journal or DATEV). Null
+            unless the caller is an admin (PATs also need `employee_profile:admin`).
+          properties:
+            costNet: { type: number }
+            resultAfterLabour:
+              { type: number, description: Result less `costNet` }
+            series:
+              type: array
+              items:
+                type: object
+                properties:
+                  bucket: { type: string, description: Month (YYYY-MM) }
+                  labour: { type: number }
+            byCostCenter:
+              type: array
+              items:
+                type: object
+                properties:
+                  costCenterId:
+                    {
+                      type: string,
+                      format: uuid,
+                      nullable: true,
+                      description: null = no cost center and no tenant default,
+                    }
+                  labour: { type: number }
     CostCenterBooking:
       type: object
       description: |
@@ -32834,9 +33549,22 @@ components:
               type: object
               additionalProperties: { type: number, nullable: true }
               description: Average consumption per 100 km per unit
-            billedTravelNet: { type: number }
+            billedTravelNet:
+              {
+                type: number,
+                description: Billed project travel,
+                converted from the project's billing currency,
+              }
             accidents: { type: integer }
             accidentNetCost: { type: number }
+            driverTimeCostNet:
+              type: number
+              nullable: true
+              description: Driving time of business trips at the drivers' internal hourly cost rates (calculated, never booked; not part of `totalCostNet`). Null unless the caller is an admin (PATs also need `employee_profile:admin`).
+            driverTimeUnvaluedMinutes:
+              type: integer
+              nullable: true
+              description: Business driving minutes without a driver rate (no employee profile or rate); null like `driverTimeCostNet`.
         series:
           type: array
           items:
@@ -32847,6 +33575,10 @@ components:
               businessKm: { type: number }
               privateKm: { type: number }
               costNet: { type: number }
+              driverTimeCostNet:
+                type: number
+                nullable: true
+                description: Driver time at internal cost of the month; null without access to internal costs.
         byVehicle:
           type: array
           items:

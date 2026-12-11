@@ -1536,8 +1536,23 @@ export interface VehicleStatisticsResponseDto {
     billedTravelNet: number;
     accidents: number;
     accidentNetCost: number;
+    /**
+     * Driving time of business trips at the drivers' internal hourly cost rates (calculated, never booked; not part
+     * of `totalCostNet`). Admins only: null for managers and tokens without `employee_profile:admin`.
+     */
+    driverTimeCostNet: number | null;
+    /** Business driving minutes without a driver rate (no employee profile / rate); null like `driverTimeCostNet`. */
+    driverTimeUnvaluedMinutes: number | null;
   };
-  series: Array<{ month: string; distanceKm: number; businessKm: number; privateKm: number; costNet: number }>;
+  series: Array<{
+    month: string;
+    distanceKm: number;
+    businessKm: number;
+    privateKm: number;
+    costNet: number;
+    /** Driver time at internal cost of the month; null without access to internal costs. */
+    driverTimeCostNet: number | null;
+  }>;
   byVehicle: Array<{
     vehicleId: string;
     licensePlate: string;

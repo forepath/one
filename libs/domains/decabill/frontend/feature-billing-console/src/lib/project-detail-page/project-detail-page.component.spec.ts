@@ -12,9 +12,11 @@ import {
   type ProjectTimeEntryResponse,
   BillingCapabilitiesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { AuthenticationFacade, AuthService } from '@forepath/identity/frontend';
 import { EMPTY, of, throwError } from 'rxjs';
 
 import { ProjectDetailPageComponent } from './project-detail-page.component';
+import { parseProjectDetailTab } from './project-detail-tabs';
 
 jest.mock('../project-board/project-board.component', () => {
   const { Component } = jest.requireActual('@angular/core');
@@ -23,6 +25,14 @@ jest.mock('../project-board/project-board.component', () => {
   class ProjectBoardComponent {}
 
   return { ProjectBoardComponent };
+});
+jest.mock('../project-statistics/project-statistics.component', () => {
+  const { Component } = jest.requireActual('@angular/core');
+
+  @Component({ selector: 'framework-project-statistics', standalone: true, template: '' })
+  class ProjectStatisticsComponent {}
+
+  return { ProjectStatisticsComponent };
 });
 jest.mock('../billing-country-options', () => ({ getCountryDisplayName: (code: string) => code }));
 
@@ -65,11 +75,22 @@ const entry = (id: string, billed = false): ProjectTimeEntryResponse =>
 describe('ProjectDetailPageComponent (time entries bulk Delete)', () => {
   let service: Record<string, jest.Mock>;
   let timeFacade: Record<string, unknown>;
+  let authService: { getUser: jest.Mock };
   let component: ProjectDetailPageComponent;
 
   beforeEach(() => {
     service = { delete: jest.fn() };
-    timeFacade = stub({ entries$: of([entry('t1'), entry('t2'), entry('t3', true)]), load: jest.fn() });
+    timeFacade = stub({
+      entries$: of([entry('t1'), entry('t2'), entry('t3', true)]),
+      load: jest.fn(),
+      create: jest.fn(),
+      update: jest.fn(),
+    });
+    authService = {
+      getUser: jest.fn((id: string) =>
+        of({ id, email: `${id}@example.com`, role: 'manager', createdAt: '', updatedAt: '' }),
+      ),
+    };
     TestBed.configureTestingModule({
       providers: [
         { provide: BillingCapabilitiesFacade, useValue: { postalDeliveryAvailable$: of(false) } },
@@ -89,6 +110,11 @@ describe('ProjectDetailPageComponent (time entries bulk Delete)', () => {
         { provide: AdminVehiclesService, useValue: stub() },
         { provide: AdminBillingService, useValue: stub() },
         { provide: ProjectBoardSocketFacade, useValue: stub() },
+        {
+          provide: AuthenticationFacade,
+          useValue: { user$: of({ id: 'u1', email: 'u1@example.com', role: 'admin' }) },
+        },
+        { provide: AuthService, useValue: authService },
       ],
     });
     component = TestBed.runInInjectionContext(() => new ProjectDetailPageComponent());
@@ -250,6 +276,48 @@ describe('ProjectDetailPageComponent (time entries bulk Delete)', () => {
     expect(message).toContain('1h 30m');
     expect(message).toContain('km');
     expect(message).toContain('1h 15m');
+  });
+
+  it('statistics tab: admin view only, customers fall back to the board', () => {
+    expect(component.tabLabel('statistics')).toBe('Statistics');
+    expect(parseProjectDetailTab('statistics', true)).toBe('statistics');
+    expect(parseProjectDetailTab('statistics', false)).toBe('board');
+    expect(parseProjectDetailTab('statistics')).toBe('board');
+    expect(parseProjectDetailTab('nope', true)).toBe('board');
+  });
+
+  it('time entries: the employee defaults to the signed-in account and is sent only when it differs', () => {
+    component.openCreateTimeModal();
+    expect(component.timeFormEmployeeUserId).toBe('u1');
+
+    component.submitTimeEntry();
+    expect(timeFacade['create']).toHaveBeenLastCalledWith('pr1', expect.not.objectContaining({ employeeUserId: 'u1' }));
+
+    component.timeFormEmployeeUserId = 'u2';
+    component.submitTimeEntry();
+    expect(timeFacade['create']).toHaveBeenLastCalledWith('pr1', expect.objectContaining({ employeeUserId: 'u2' }));
+  });
+
+  it('time entries: editing resets the employee to the recorder with null and labels other employees', () => {
+    const other = { ...entry('t9'), employeeUserId: 'u2' };
+
+    component.openEditTimeModal(other);
+    expect(component.editTimeFormEmployeeUserId).toBe('u2');
+    expect(authService.getUser).toHaveBeenCalledWith('u2');
+    expect(component.timeEntryEmployeeLabel(other)).toBe('u2@example.com');
+    expect(component.timeEntryEmployeeLabel(entry('t1'))).toBe('');
+    expect(component.timeEntryEmployeeLabel({ ...entry('t1'), employeeUserId: 'u1' })).toBe('');
+
+    component.editTimeFormEmployeeUserId = '';
+    component.submitEditTimeEntry();
+    expect(timeFacade['update']).toHaveBeenLastCalledWith(
+      'pr1',
+      't9',
+      expect.objectContaining({ employeeUserId: null }),
+    );
+    expect(component.timeColumns().map((column) => column.id)).toContain('employee');
+    component.isAdminView.set(false);
+    expect(component.timeColumns().map((column) => column.id)).not.toContain('employee');
   });
 
   it('labels the Travel tab and formats the trip route', () => {

@@ -1,185 +1,252 @@
 <div class="admin-projects-container border-top d-flex flex-column flex-grow-1 min-h-0">
   <fpc-page-header [title]="pageTitle" />
 
-  @if (bulkResult(); as result) {
-    <fpc-alert
-      [flush]="true"
-      [variant]="result.tone"
-      [message]="result.message"
-      [dismissible]="true"
-      (closed)="bulkResult.set(null)"
-      data-testid="admin-projects-bulk-result"
-    />
-  }
+  <div class="flex-grow-1 d-flex flex-column min-h-0 w-100 h-100 overflow-hidden">
+    @if (bulkResult(); as result) {
+      <fpc-alert
+        [flush]="true"
+        [variant]="result.tone"
+        [message]="result.message"
+        [dismissible]="true"
+        (closed)="bulkResult.set(null)"
+        data-testid="admin-projects-bulk-result"
+      />
+    }
 
-  <!-- One data list: state, project (link to the board), facts, customer; row menu Edit / Delete; bulk Archive / Delete. -->
-  <fpc-data-table
-    class="flex-grow-1 min-h-0"
-    [ariaLabel]="pageTitle"
-    [columns]="columns"
-    [rows]="projects()"
-    [rowLink]="projectLink"
-    paging="server"
-    [total]="total()"
-    [(page)]="paging.page"
-    [(pageSize)]="paging.pageSize"
-    persistKey="decabill-admin-projects"
-    [(query)]="paging.search"
-    [searchPlaceholder]="searchPlaceholder"
-    [loading]="loading()"
-    refreshable
-    (refresh)="paging.reload()"
-    [error]="error()"
-    selectable
-    [(selected)]="selected"
-    [rowMenu]="rowMenu"
-    (rowAction)="onRowAction($event.row, $event.item.id)"
-    emptyIcon="kanban"
-    data-testid="admin-projects-list"
-  >
-    <fpc-button
-      fpcDataTableToolbar
-      variant="primary"
-      iconOnly
-      [disabled]="(creating$ | async) === true"
-      [ariaLabel]="addProjectAriaLabel"
-      [title]="addProjectAriaLabel"
-      (clicked)="openCreateModal()"
-    >
-      <i class="bi bi-plus-lg" aria-hidden="true"></i>
-    </fpc-button>
-    <fpc-button
-      fpcDataTableBatch
-      variant="secondary"
-      [disabled]="!canArchiveSelection()"
-      (clicked)="archiveSelected()"
-      data-testid="admin-projects-bulk-archive"
-      iconOnly
-      [ariaLabel]="archiveLabel"
-      [title]="archiveLabel"
-    >
-      <i class="bi bi-archive" aria-hidden="true"></i>
-    </fpc-button>
-    <fpc-button
-      fpcDataTableBatch
-      variant="danger"
-      [disabled]="selectedProjects().length === 0"
-      (clicked)="confirmBulkDelete.set(true)"
-      data-testid="admin-projects-bulk-delete"
-      iconOnly
-      [ariaLabel]="deleteLabel"
-      [title]="deleteLabel"
-    >
-      <i class="bi bi-trash" aria-hidden="true"></i>
-    </fpc-button>
+    <!-- Phone: one column at a time; md and up show Statistics and Projects side by side (as offers). -->
+    <fpc-tab-group class="d-md-none flex-shrink-0" [activeId]="activeTab()" (activeIdChange)="onTabChange($event)">
+      <fpc-tab id="statistics" [label]="tabLabel('statistics')" />
+      <fpc-tab id="projects" [label]="tabLabel('projects')" />
+    </fpc-tab-group>
 
-    <span fpcDataTableEmpty>
-      <fpc-empty-state icon="kanban" size="sm" message="No projects yet" i18n-message="@@featureAdminProjects-empty" />
-    </span>
-    <ng-template fpcTableCell="rate" let-row>
-      <framework-vehicle-badge-row>
-        {{ pricing(row) }}
-        @if (priceLimit(row); as limit) {
-          <fpc-badge class="ms-1" tone="neutral" size="sm">{{ limit }}</fpc-badge>
-        }
-      </framework-vehicle-badge-row>
-    </ng-template>
-    <ng-template fpcTableCell="customer" let-row
-      ><span [attr.title]="customerTitle(row)">{{ customerLabel(row) }}</span></ng-template
-    >
-  </fpc-data-table>
+    <fpc-section-row class="flex-grow-1 min-h-0" [nowrap]="true">
+      <fpc-section-column class="d-flex d-md-flex" [class.d-none]="activeTab() !== 'statistics'">
+        <framework-admin-projects-statistics-lane class="h-100" (projectOpen)="openProjectById($event)" />
+      </fpc-section-column>
+
+      <fpc-section-column class="d-md-flex" [class.d-none]="activeTab() !== 'projects'">
+        <fpc-board-lane class="h-100">
+          <fpc-lane-header fpcBoardLaneHeader flush visibility="md-up">
+            <span fpcLaneHeaderTitle i18n="@@featureAdminProjects-projectsLane">Projects</span>
+          </fpc-lane-header>
+          <!-- One data list: state, project (link to the board), facts, customer; row menu Edit / Delete; bulk Archive / Delete. -->
+          <fpc-data-table
+            class="flex-grow-1 min-h-0"
+            [ariaLabel]="pageTitle"
+            [columns]="columns"
+            [rows]="projects()"
+            [rowLink]="projectLink"
+            paging="server"
+            [total]="total()"
+            [(page)]="paging.page"
+            [(pageSize)]="paging.pageSize"
+            persistKey="decabill-admin-projects"
+            [(query)]="paging.search"
+            [searchPlaceholder]="searchPlaceholder"
+            [loading]="loading()"
+            refreshable
+            (refresh)="paging.reload()"
+            [error]="error()"
+            selectable
+            [(selected)]="selected"
+            [rowMenu]="rowMenu"
+            (rowAction)="onRowAction($event.row, $event.item.id)"
+            emptyIcon="kanban"
+            data-testid="admin-projects-list"
+          >
+            <fpc-button
+              fpcDataTableToolbar
+              variant="primary"
+              iconOnly
+              [disabled]="(creating$ | async) === true"
+              [ariaLabel]="addProjectAriaLabel"
+              [title]="addProjectAriaLabel"
+              (clicked)="openCreateModal()"
+            >
+              <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            </fpc-button>
+            <fpc-button
+              fpcDataTableBatch
+              variant="secondary"
+              [disabled]="!canArchiveSelection()"
+              (clicked)="archiveSelected()"
+              data-testid="admin-projects-bulk-archive"
+              iconOnly
+              [ariaLabel]="archiveLabel"
+              [title]="archiveLabel"
+            >
+              <i class="bi bi-archive" aria-hidden="true"></i>
+            </fpc-button>
+            <fpc-button
+              fpcDataTableBatch
+              variant="danger"
+              [disabled]="selectedProjects().length === 0"
+              (clicked)="confirmBulkDelete.set(true)"
+              data-testid="admin-projects-bulk-delete"
+              iconOnly
+              [ariaLabel]="deleteLabel"
+              [title]="deleteLabel"
+            >
+              <i class="bi bi-trash" aria-hidden="true"></i>
+            </fpc-button>
+
+            <span fpcDataTableEmpty>
+              <fpc-empty-state
+                icon="kanban"
+                size="sm"
+                message="No projects yet"
+                i18n-message="@@featureAdminProjects-empty"
+              />
+            </span>
+            <ng-template fpcTableCell="rate" let-row>
+              <framework-vehicle-badge-row>
+                {{ pricing(row) }}
+                @if (priceLimit(row); as limit) {
+                  <fpc-badge class="ms-1" tone="neutral" size="sm">{{ limit }}</fpc-badge>
+                }
+              </framework-vehicle-badge-row>
+            </ng-template>
+            <ng-template fpcTableCell="customer" let-row
+              ><span [attr.title]="customerTitle(row)">{{ customerLabel(row) }}</span></ng-template
+            >
+          </fpc-data-table>
+        </fpc-board-lane>
+      </fpc-section-column>
+    </fpc-section-row>
+  </div>
 </div>
 
 <fpc-modal [(open)]="createModalOpen" i18n-title="@@featureAdminProjects-createTitle" title="Create project">
-  <fpc-form-field forId="createProjectUser" i18n-label="@@featureAdminProjects-colCustomer" label="Customer" required>
-    <framework-billing-admin-user-select
-      #createUserSelect
-      inputId="createProjectUser"
-      [users]="usersWithoutProject()"
-      [(selectedUserId)]="createForm.userId"
-      [required]="true"
-    />
-  </fpc-form-field>
-  <fpc-form-field
-    class="mt-3"
-    forId="createProjectName"
-    i18n-label="@@featureAdminProjects-nameLabel"
-    label="Name"
-    required
-  >
-    <fpc-form-control controlId="createProjectName" [(ngModel)]="createForm.name" name="createName" required />
-  </fpc-form-field>
-  <fpc-form-field forId="createProjectRate" i18n-label="@@featureAdminProjects-rateLabel" label="Hourly rate (net)">
-    <fpc-form-control
-      controlId="createProjectRate"
-      inputType="number"
-      [(ngModel)]="createForm.hourlyRateNet"
-      name="createRate"
-      min="0"
-      step="0.01"
-    />
-  </fpc-form-field>
-  <fpc-form-field
-    forId="createProjectPricingModel"
-    i18n-label="@@featureAdminProjects-pricingModelLabel"
-    label="Pricing"
-  >
-    <fpc-form-control
-      controlType="select"
-      controlId="createProjectPricingModel"
-      [(ngModel)]="createForm.pricingModel"
-      name="createPricingModel"
-      data-testid="create-project-pricing-model"
-    >
-      <option value="hourly" i18n="@@featureProjects-pricingModelHourly">Hourly</option>
-      <option value="capped" i18n="@@featureProjects-pricingModelCapped">Hourly up to a maximum price</option>
-      <option value="fixed" i18n="@@featureProjects-pricingModelFixed">Fixed price</option>
-    </fpc-form-control>
-  </fpc-form-field>
-  @if (createForm.pricingModel === 'capped' || createForm.pricingModel === 'fixed') {
-    <fpc-form-field
-      forId="createProjectPriceLimit"
-      [label]="priceLimitLabel(createForm.pricingModel)"
-      [hint]="priceLimitHint(createForm.pricingModel)"
-      required
-    >
-      <fpc-form-control
-        controlId="createProjectPriceLimit"
-        inputType="number"
-        [(ngModel)]="createForm.priceLimitNet"
-        name="createPriceLimit"
-        min="0.01"
-        step="0.01"
-        required
-        data-testid="create-project-price-limit"
+  <div class="d-flex flex-column gap-3">
+    <fpc-form-field forId="createProjectUser" i18n-label="@@featureAdminProjects-colCustomer" label="Customer" required>
+      <framework-billing-admin-user-select
+        #createUserSelect
+        inputId="createProjectUser"
+        [users]="usersWithoutProject()"
+        [(selectedUserId)]="createForm.userId"
+        [required]="true"
       />
     </fpc-form-field>
-  }
-  <fpc-form-field
-    forId="createProjectTargetHours"
-    i18n-label="@@featureAdminProjects-targetHoursLabel"
-    label="Target hours"
-    i18n-hint="@@featureAdminProjects-targetHoursHint"
-    hint="Optional. Leave empty for no target."
-  >
-    <fpc-form-control
-      controlId="createProjectTargetHours"
-      inputType="number"
-      [(ngModel)]="createTargetHoursInput"
-      name="createTargetHours"
-      min="0.01"
-      step="0.25"
-    />
-  </fpc-form-field>
-  <div class="row g-2">
-    <div class="col-sm-6">
-      <fpc-form-field
-        forId="createProjectTravelPerKm"
-        i18n-label="@@featureAdminProjects-travelPricePerKmLabel"
-        label="Travel price per km (net)"
-        i18n-hint="@@featureAdminProjects-travelPricePerKmHint"
-        hint="Optional. Leave empty to not charge the distance."
+    <fpc-form-field forId="createProjectName" i18n-label="@@featureAdminProjects-nameLabel" label="Name" required>
+      <fpc-form-control controlId="createProjectName" [(ngModel)]="createForm.name" name="createName" required />
+    </fpc-form-field>
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="createProjectRate"
+          i18n-label="@@featureAdminProjects-rateLabel"
+          label="Hourly rate (net)"
+        >
+          <fpc-input-group>
+            <fpc-form-control
+              controlId="createProjectRate"
+              inputType="number"
+              [(ngModel)]="createForm.hourlyRateNet"
+              name="createRate"
+              min="0"
+              step="0.01"
+            />
+            @if (createCurrency) {
+              <span class="input-group-text" fpcInputGroupSuffix>{{ createCurrency }}</span>
+            }
+          </fpc-input-group>
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="createProjectCurrency"
+          i18n-label="@@featureAdminProjects-currencyLabel"
+          label="Currency"
+          i18n-hint="@@featureAdminProjects-currencyCreateHint"
+          hint="Currency of the rates. Leave empty to use the customer's billing currency."
+        >
+          <framework-currency-select
+            inputId="createProjectCurrency"
+            [(currency)]="createCurrency"
+            [allowEmpty]="true"
+            [placeholder]="customerCurrencyPlaceholder"
+            data-testid="create-project-currency"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+    <!-- Rates in other currencies need a base currency (without one the customer's currency applies). -->
+    @if (createCurrency) {
+      <framework-catalog-currency-prices
+        targetType="project_hourly_rate"
+        idPrefix="createProjectHourlyRatePrices"
+        [baseCurrency]="createCurrency"
+        [eurAmount]="createForm.hourlyRateNet"
+        [(rows)]="createHourlyRatePrices"
+        data-testid="create-project-hourly-rate-prices"
+      />
+    }
+    <fpc-form-field
+      forId="createProjectPricingModel"
+      i18n-label="@@featureAdminProjects-pricingModelLabel"
+      label="Pricing"
+    >
+      <fpc-form-control
+        controlType="select"
+        controlId="createProjectPricingModel"
+        [(ngModel)]="createForm.pricingModel"
+        name="createPricingModel"
+        data-testid="create-project-pricing-model"
       >
+        <option value="hourly" i18n="@@featureProjects-pricingModelHourly">Hourly</option>
+        <option value="capped" i18n="@@featureProjects-pricingModelCapped">Hourly up to a maximum price</option>
+        <option value="fixed" i18n="@@featureProjects-pricingModelFixed">Fixed price</option>
+      </fpc-form-control>
+    </fpc-form-field>
+    @if (createForm.pricingModel === 'capped' || createForm.pricingModel === 'fixed') {
+      <fpc-form-field
+        forId="createProjectPriceLimit"
+        [label]="priceLimitLabel(createForm.pricingModel)"
+        [hint]="priceLimitHint(createForm.pricingModel)"
+        required
+      >
+        <fpc-input-group>
+          <fpc-form-control
+            controlId="createProjectPriceLimit"
+            inputType="number"
+            [(ngModel)]="createForm.priceLimitNet"
+            name="createPriceLimit"
+            min="0.01"
+            step="0.01"
+            required
+            data-testid="create-project-price-limit"
+          />
+          @if (createCurrency) {
+            <span class="input-group-text" fpcInputGroupSuffix>{{ createCurrency }}</span>
+          }
+        </fpc-input-group>
+      </fpc-form-field>
+    }
+    <fpc-form-field
+      forId="createProjectTargetHours"
+      i18n-label="@@featureAdminProjects-targetHoursLabel"
+      label="Target hours"
+      i18n-hint="@@featureAdminProjects-targetHoursHint"
+      hint="Optional. Leave empty for no target."
+    >
+      <fpc-form-control
+        controlId="createProjectTargetHours"
+        inputType="number"
+        [(ngModel)]="createTargetHoursInput"
+        name="createTargetHours"
+        min="0.01"
+        step="0.25"
+      />
+    </fpc-form-field>
+    <!-- Each travel price full width, its rates in other currencies right below it. -->
+    <fpc-form-field
+      forId="createProjectTravelPerKm"
+      i18n-label="@@featureAdminProjects-travelPricePerKmLabel"
+      label="Travel price per km (net)"
+      i18n-hint="@@featureAdminProjects-travelPricePerKmHint"
+      hint="Optional. Leave empty to not charge the distance."
+    >
+      <fpc-input-group>
         <fpc-form-control
           controlId="createProjectTravelPerKm"
           inputType="number"
@@ -189,16 +256,29 @@
           step="0.01"
           data-testid="create-project-travel-price-km"
         />
-      </fpc-form-field>
-    </div>
-    <div class="col-sm-6">
-      <fpc-form-field
-        forId="createProjectTravelPerHour"
-        i18n-label="@@featureAdminProjects-travelPricePerHourLabel"
-        label="Travel price per hour (net)"
-        i18n-hint="@@featureAdminProjects-travelPricePerHourHint"
-        hint="Optional. Leave empty to not charge the driving time."
-      >
+        @if (createCurrency) {
+          <span class="input-group-text" fpcInputGroupSuffix>{{ createCurrency }}</span>
+        }
+      </fpc-input-group>
+    </fpc-form-field>
+    @if (createCurrency && hasTravelPrice(createTravelPricePerKmInput)) {
+      <framework-catalog-currency-prices
+        targetType="project_travel_km"
+        idPrefix="createProjectTravelKmPrices"
+        [baseCurrency]="createCurrency"
+        [eurAmount]="createTravelPricePerKmInput"
+        [(rows)]="createTravelPerKmPrices"
+        data-testid="create-project-travel-km-prices"
+      />
+    }
+    <fpc-form-field
+      forId="createProjectTravelPerHour"
+      i18n-label="@@featureAdminProjects-travelPricePerHourLabel"
+      label="Travel price per hour (net)"
+      i18n-hint="@@featureAdminProjects-travelPricePerHourHint"
+      hint="Optional. Leave empty to not charge the driving time."
+    >
+      <fpc-input-group>
         <fpc-form-control
           controlId="createProjectTravelPerHour"
           inputType="number"
@@ -208,8 +288,21 @@
           step="0.01"
           data-testid="create-project-travel-price-hour"
         />
-      </fpc-form-field>
-    </div>
+        @if (createCurrency) {
+          <span class="input-group-text" fpcInputGroupSuffix>{{ createCurrency }}</span>
+        }
+      </fpc-input-group>
+    </fpc-form-field>
+    @if (createCurrency && hasTravelPrice(createTravelPricePerHourInput)) {
+      <framework-catalog-currency-prices
+        targetType="project_travel_hour"
+        idPrefix="createProjectTravelHourPrices"
+        [baseCurrency]="createCurrency"
+        [eurAmount]="createTravelPricePerHourInput"
+        [(rows)]="createTravelPerHourPrices"
+        data-testid="create-project-travel-hour-prices"
+      />
+    }
   </div>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
@@ -224,76 +317,129 @@
 </fpc-modal>
 
 <fpc-modal [(open)]="editModalOpen" i18n-title="@@featureAdminProjects-editTitle" title="Edit project">
-  <fpc-form-field forId="editProjectName" i18n-label="@@featureAdminProjects-nameLabel" label="Name">
-    <fpc-form-control controlId="editProjectName" [(ngModel)]="editForm.name" name="editName" />
-  </fpc-form-field>
-  <fpc-form-field forId="editProjectRate" i18n-label="@@featureAdminProjects-rateLabel" label="Hourly rate (net)">
-    <fpc-form-control
-      controlId="editProjectRate"
-      inputType="number"
-      [(ngModel)]="editForm.hourlyRateNet"
-      name="editRate"
-      min="0"
-      step="0.01"
+  <div class="d-flex flex-column gap-3">
+    <fpc-form-field forId="editProjectName" i18n-label="@@featureAdminProjects-nameLabel" label="Name">
+      <fpc-form-control controlId="editProjectName" [(ngModel)]="editForm.name" name="editName" />
+    </fpc-form-field>
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <fpc-form-field forId="editProjectRate" i18n-label="@@featureAdminProjects-rateLabel" label="Hourly rate (net)">
+          <fpc-input-group>
+            <fpc-form-control
+              controlId="editProjectRate"
+              inputType="number"
+              [(ngModel)]="editForm.hourlyRateNet"
+              name="editRate"
+              min="0"
+              step="0.01"
+              [disabled]="editBillingCurrency !== null"
+              data-testid="edit-project-rate"
+            />
+            <span class="input-group-text" fpcInputGroupSuffix>{{ editCurrency }}</span>
+          </fpc-input-group>
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="editProjectCurrency"
+          i18n-label="@@featureAdminProjects-currencyLabel"
+          label="Currency"
+          i18n-hint="@@featureAdminProjects-currencyEditHint"
+          hint="Currency of the rates and the price limit."
+        >
+          <framework-currency-select
+            inputId="editProjectCurrency"
+            [(currency)]="editCurrency"
+            [disabled]="editBillingCurrency !== null"
+            data-testid="edit-project-currency"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+    @if (editBillingCurrency; as billingCurrency) {
+      <div class="d-flex flex-column gap-1" data-testid="edit-project-billing-currency">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span class="small" i18n="@@featureAdminProjects-billingCurrencyLabel">Billing currency</span>
+          <fpc-badge tone="neutral" size="sm">{{ billingCurrency }}</fpc-badge>
+        </div>
+        <p class="form-text fpc-form-text--wrap mt-0 mb-0" i18n="@@featureAdminProjects-billedLockedHint">
+          The project was billed: its currency and hourly rates cannot be changed anymore.
+        </p>
+      </div>
+    }
+    <framework-catalog-currency-prices
+      targetType="project_hourly_rate"
+      idPrefix="editProjectHourlyRatePrices"
+      [baseCurrency]="editCurrency"
+      [eurAmount]="editForm.hourlyRateNet"
+      [(rows)]="editHourlyRatePrices"
+      [disabled]="editBillingCurrency !== null"
+      data-testid="edit-project-hourly-rate-prices"
     />
-  </fpc-form-field>
-  <fpc-form-field forId="editProjectPricingModel" i18n-label="@@featureAdminProjects-pricingModelLabel" label="Pricing">
-    <fpc-form-control
-      controlType="select"
-      controlId="editProjectPricingModel"
-      [(ngModel)]="editForm.pricingModel"
-      name="editPricingModel"
-      data-testid="edit-project-pricing-model"
-    >
-      <option value="hourly" i18n="@@featureProjects-pricingModelHourly">Hourly</option>
-      <option value="capped" i18n="@@featureProjects-pricingModelCapped">Hourly up to a maximum price</option>
-      <option value="fixed" i18n="@@featureProjects-pricingModelFixed">Fixed price</option>
-    </fpc-form-control>
-  </fpc-form-field>
-  @if (editForm.pricingModel === 'capped' || editForm.pricingModel === 'fixed') {
     <fpc-form-field
-      forId="editProjectPriceLimit"
-      [label]="priceLimitLabel(editForm.pricingModel)"
-      [hint]="priceLimitHint(editForm.pricingModel)"
-      required
+      forId="editProjectPricingModel"
+      i18n-label="@@featureAdminProjects-pricingModelLabel"
+      label="Pricing"
     >
       <fpc-form-control
-        controlId="editProjectPriceLimit"
-        inputType="number"
-        [(ngModel)]="editForm.priceLimitNet"
-        name="editPriceLimit"
-        min="0.01"
-        step="0.01"
+        controlType="select"
+        controlId="editProjectPricingModel"
+        [(ngModel)]="editForm.pricingModel"
+        name="editPricingModel"
+        data-testid="edit-project-pricing-model"
+      >
+        <option value="hourly" i18n="@@featureProjects-pricingModelHourly">Hourly</option>
+        <option value="capped" i18n="@@featureProjects-pricingModelCapped">Hourly up to a maximum price</option>
+        <option value="fixed" i18n="@@featureProjects-pricingModelFixed">Fixed price</option>
+      </fpc-form-control>
+    </fpc-form-field>
+    @if (editForm.pricingModel === 'capped' || editForm.pricingModel === 'fixed') {
+      <fpc-form-field
+        forId="editProjectPriceLimit"
+        [label]="priceLimitLabel(editForm.pricingModel)"
+        [hint]="priceLimitHint(editForm.pricingModel)"
         required
-        data-testid="edit-project-price-limit"
+      >
+        <fpc-input-group>
+          <fpc-form-control
+            controlId="editProjectPriceLimit"
+            inputType="number"
+            [(ngModel)]="editForm.priceLimitNet"
+            name="editPriceLimit"
+            min="0.01"
+            step="0.01"
+            required
+            data-testid="edit-project-price-limit"
+          />
+          <span class="input-group-text" fpcInputGroupSuffix>{{ editCurrency }}</span>
+        </fpc-input-group>
+      </fpc-form-field>
+    }
+    <fpc-form-field
+      forId="editProjectTargetHours"
+      i18n-label="@@featureAdminProjects-targetHoursLabel"
+      label="Target hours"
+      i18n-hint="@@featureAdminProjects-targetHoursHint"
+      hint="Optional. Leave empty for no target."
+    >
+      <fpc-form-control
+        controlId="editProjectTargetHours"
+        inputType="number"
+        [(ngModel)]="editTargetHoursInput"
+        name="editTargetHours"
+        min="0.01"
+        step="0.25"
       />
     </fpc-form-field>
-  }
-  <fpc-form-field
-    forId="editProjectTargetHours"
-    i18n-label="@@featureAdminProjects-targetHoursLabel"
-    label="Target hours"
-    i18n-hint="@@featureAdminProjects-targetHoursHint"
-    hint="Optional. Leave empty for no target."
-  >
-    <fpc-form-control
-      controlId="editProjectTargetHours"
-      inputType="number"
-      [(ngModel)]="editTargetHoursInput"
-      name="editTargetHours"
-      min="0.01"
-      step="0.25"
-    />
-  </fpc-form-field>
-  <div class="row g-2">
-    <div class="col-sm-6">
-      <fpc-form-field
-        forId="editProjectTravelPerKm"
-        i18n-label="@@featureAdminProjects-travelPricePerKmLabel"
-        label="Travel price per km (net)"
-        i18n-hint="@@featureAdminProjects-travelPricePerKmHint"
-        hint="Optional. Leave empty to not charge the distance."
-      >
+    <!-- Each travel price full width, its rates in other currencies right below it. -->
+    <fpc-form-field
+      forId="editProjectTravelPerKm"
+      i18n-label="@@featureAdminProjects-travelPricePerKmLabel"
+      label="Travel price per km (net)"
+      i18n-hint="@@featureAdminProjects-travelPricePerKmHint"
+      hint="Optional. Leave empty to not charge the distance."
+    >
+      <fpc-input-group>
         <fpc-form-control
           controlId="editProjectTravelPerKm"
           inputType="number"
@@ -303,16 +449,27 @@
           step="0.01"
           data-testid="edit-project-travel-price-km"
         />
-      </fpc-form-field>
-    </div>
-    <div class="col-sm-6">
-      <fpc-form-field
-        forId="editProjectTravelPerHour"
-        i18n-label="@@featureAdminProjects-travelPricePerHourLabel"
-        label="Travel price per hour (net)"
-        i18n-hint="@@featureAdminProjects-travelPricePerHourHint"
-        hint="Optional. Leave empty to not charge the driving time."
-      >
+        <span class="input-group-text" fpcInputGroupSuffix>{{ editCurrency }}</span>
+      </fpc-input-group>
+    </fpc-form-field>
+    @if (hasTravelPrice(editTravelPricePerKmInput)) {
+      <framework-catalog-currency-prices
+        targetType="project_travel_km"
+        idPrefix="editProjectTravelKmPrices"
+        [baseCurrency]="editCurrency"
+        [eurAmount]="editTravelPricePerKmInput"
+        [(rows)]="editTravelPerKmPrices"
+        data-testid="edit-project-travel-km-prices"
+      />
+    }
+    <fpc-form-field
+      forId="editProjectTravelPerHour"
+      i18n-label="@@featureAdminProjects-travelPricePerHourLabel"
+      label="Travel price per hour (net)"
+      i18n-hint="@@featureAdminProjects-travelPricePerHourHint"
+      hint="Optional. Leave empty to not charge the driving time."
+    >
+      <fpc-input-group>
         <fpc-form-control
           controlId="editProjectTravelPerHour"
           inputType="number"
@@ -322,23 +479,34 @@
           step="0.01"
           data-testid="edit-project-travel-price-hour"
         />
-      </fpc-form-field>
-    </div>
+        <span class="input-group-text" fpcInputGroupSuffix>{{ editCurrency }}</span>
+      </fpc-input-group>
+    </fpc-form-field>
+    @if (hasTravelPrice(editTravelPricePerHourInput)) {
+      <framework-catalog-currency-prices
+        targetType="project_travel_hour"
+        idPrefix="editProjectTravelHourPrices"
+        [baseCurrency]="editCurrency"
+        [eurAmount]="editTravelPricePerHourInput"
+        [(rows)]="editTravelPerHourPrices"
+        data-testid="edit-project-travel-hour-prices"
+      />
+    }
+    <p class="form-text fpc-form-text--wrap mt-0 mb-0" i18n="@@featureAdminProjects-travelPricesLockedHint">
+      Travel prices cannot be changed after travel was billed.
+    </p>
+    <fpc-form-field forId="editProjectStatus" i18n-label="@@featureAdminProjects-statusLabel" label="Status">
+      <fpc-form-control
+        controlType="select"
+        controlId="editProjectStatus"
+        [(ngModel)]="editForm.status"
+        name="editStatus"
+      >
+        <option value="active" i18n="@@featureAdminProjects-statusActive">Active</option>
+        <option value="archived" i18n="@@featureAdminProjects-statusArchived">Archived</option>
+      </fpc-form-control>
+    </fpc-form-field>
   </div>
-  <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureAdminProjects-travelPricesLockedHint">
-    Travel prices cannot be changed after travel was billed.
-  </p>
-  <fpc-form-field forId="editProjectStatus" i18n-label="@@featureAdminProjects-statusLabel" label="Status">
-    <fpc-form-control
-      controlType="select"
-      controlId="editProjectStatus"
-      [(ngModel)]="editForm.status"
-      name="editStatus"
-    >
-      <option value="active" i18n="@@featureAdminProjects-statusActive">Active</option>
-      <option value="archived" i18n="@@featureAdminProjects-statusArchived">Archived</option>
-    </fpc-form-control>
-  </fpc-form-field>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"

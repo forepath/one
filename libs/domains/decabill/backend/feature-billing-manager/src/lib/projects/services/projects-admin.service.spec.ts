@@ -338,4 +338,148 @@ describe('ProjectsAdminService', () => {
       expect(projectsRepository.update.mock.calls[0][1]).not.toHaveProperty('billedAmountNet');
     });
   });
+
+  describe('rates in other currencies', () => {
+    const catalogPrices = {
+      validatePrice: jest.fn(),
+      replaceAll: jest.fn(),
+      delete: jest.fn(),
+      deleteForTarget: jest.fn(),
+    };
+    const billingTerms = { ratePrices: jest.fn(), ratePricesMany: jest.fn() };
+    const customerCurrency = { resolve: jest.fn() };
+    let withRates: ProjectsAdminService;
+
+    beforeEach(() => {
+      catalogPrices.validatePrice.mockImplementation((_t: string, currency: string, amount: number, base: string) => {
+        if (currency.toUpperCase() === base) throw new BadRequestException('base');
+
+        return { currency: currency.toUpperCase(), amount };
+      });
+      catalogPrices.delete.mockResolvedValue(undefined);
+      billingTerms.ratePrices.mockResolvedValue({
+        project_hourly_rate: [{ currency: 'USD', amount: 120 }],
+        project_travel_km: [],
+        project_travel_hour: [],
+      });
+      projectsService.mapResponse.mockImplementation((p) => p);
+      withRates = new ProjectsAdminService(
+        projectsRepository as never,
+        projectsService as never,
+        usersRepository as never,
+        projectBillingService as never,
+        projectEffortReportService as never,
+        billingNotificationPublisher as never,
+        billingSearchIndexService as never,
+        undefined,
+        catalogPrices as never,
+        billingTerms as never,
+        customerCurrency as never,
+      );
+    });
+
+    it('creates the project in the customer currency by default and stores the explicit rates', async () => {
+      usersRepository.findByIdForTenant.mockResolvedValue({ id: 'u1' });
+      customerCurrency.resolve.mockResolvedValue('CHF');
+      projectsRepository.create.mockImplementation(async (p) => ({ id: 'p1', ...p }));
+
+      const created = await withRates.create({
+        userId: 'u1',
+        name: 'P',
+        hourlyRateNet: 100,
+        hourlyRatePrices: [{ currency: 'eur', amount: 105 }],
+      } as never);
+
+      expect(projectsRepository.create).toHaveBeenCalledWith(expect.objectContaining({ currency: 'CHF' }));
+      expect(catalogPrices.replaceAll).toHaveBeenCalledWith(
+        'project_hourly_rate',
+        'p1',
+        [{ currency: 'eur', amount: 105 }],
+        undefined,
+        'CHF',
+      );
+      // Travel prices without a base price never keep explicit rates.
+      expect(catalogPrices.replaceAll).toHaveBeenCalledWith('project_travel_km', 'p1', [], undefined, 'CHF');
+      expect(created).toMatchObject({ hourlyRatePrices: [{ currency: 'USD', amount: 120 }] });
+    });
+
+    it('rejects an explicit rate in the base currency and duplicates', async () => {
+      usersRepository.findByIdForTenant.mockResolvedValue({ id: 'u1' });
+
+      await expect(
+        withRates.create({
+          userId: 'u1',
+          name: 'P',
+          hourlyRateNet: 100,
+          currency: 'EUR',
+          hourlyRatePrices: [{ currency: 'EUR', amount: 1 }],
+        } as never),
+      ).rejects.toThrow(BadRequestException);
+      await expect(
+        withRates.create({
+          userId: 'u1',
+          name: 'P',
+          hourlyRateNet: 100,
+          currency: 'EUR',
+          hourlyRatePrices: [
+            { currency: 'USD', amount: 1 },
+            { currency: 'usd', amount: 2 },
+          ],
+        } as never),
+      ).rejects.toThrow('Currency USD is listed more than once');
+      expect(projectsRepository.create).not.toHaveBeenCalled();
+    });
+
+    it('locks changed hourly rates after the first bill but accepts the unchanged ones', async () => {
+      projectsRepository.findByIdOrThrow.mockResolvedValue({
+        id: 'p1',
+        userId: 'u1',
+        currency: 'EUR',
+        hourlyRateNet: 100,
+        pricingModel: ProjectPricingModel.HOURLY,
+      });
+      projectsRepository.countBilledTimeEntries.mockResolvedValue(2);
+      projectsRepository.update.mockImplementation(async (id, p) => ({ id, ...p }));
+
+      await expect(
+        withRates.update('p1', { hourlyRatePrices: [{ currency: 'USD', amount: 130 }] } as never),
+      ).rejects.toThrow('Hourly rate is locked after first bill');
+      await expect(
+        withRates.update('p1', { hourlyRatePrices: [{ currency: 'usd', amount: 120 }] } as never),
+      ).resolves.toBeDefined();
+    });
+
+    it('compares a new price limit with the billed amount at the frozen rate', async () => {
+      projectsRepository.findByIdOrThrow.mockResolvedValue({
+        id: 'p1',
+        userId: 'u1',
+        currency: 'EUR',
+        hourlyRateNet: 100,
+        pricingModel: ProjectPricingModel.CAPPED,
+        priceLimitNet: 2000,
+        // 1,100 USD billed at 1.1 USD per EUR = 1,000 EUR
+        billedAmountNet: 1100,
+        billingCurrency: 'USD',
+        billingFxRate: '1.10000000',
+      });
+      projectsRepository.countBilledTimeEntries.mockResolvedValue(1);
+      projectsRepository.update.mockImplementation(async (id, p) => ({ id, ...p }));
+
+      await expect(withRates.update('p1', { priceLimitNet: 900 } as never)).rejects.toThrow(
+        'Price limit cannot be lower than the already billed amount',
+      );
+      await expect(withRates.update('p1', { priceLimitNet: 1000 } as never)).resolves.toBeDefined();
+    });
+
+    it('removes the explicit rates with the project', async () => {
+      projectsRepository.findByIdOrThrow.mockResolvedValue({ id: 'p1', userId: 'u1' });
+      projectsRepository.countUnbilledTimeEntries.mockResolvedValue(0);
+
+      await withRates.delete('p1');
+
+      expect(catalogPrices.deleteForTarget).toHaveBeenCalledWith('project_hourly_rate', 'p1');
+      expect(catalogPrices.deleteForTarget).toHaveBeenCalledWith('project_travel_km', 'p1');
+      expect(catalogPrices.deleteForTarget).toHaveBeenCalledWith('project_travel_hour', 'p1');
+    });
+  });
 });

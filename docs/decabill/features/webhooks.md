@@ -170,7 +170,7 @@ Dunning and collection payloads carry identifiers and amounts only, never addres
 
 `supplier_profile.*` and `supplier_invoice.*` events are tenant-scoped admin operations; `client_id` is omitted. Custom data values are never included. See [Supplier profiles](./supplier-profiles.md) and [Supplier invoices](./supplier-invoices.md).
 
-`employee_profile.*` events are tenant-scoped admin operations; `client_id` is omitted. `created` / `updated` / `deleted` carry `profileId`, `userId` and `employeeNumber` (`updated` adds `changed`, the changed field names); `employee_profile.custom_data_*` carry `profileId`, `userId` and `key` only. No address, contact or custom data values. See [Employee profiles](./employee-profiles.md).
+`employee_profile.*` events are tenant-scoped admin operations; `client_id` is omitted. `created` / `updated` / `deleted` carry `profileId`, `userId` and `employeeNumber` (`updated` adds `changed`, the changed field names; a changed internal hourly cost rate is listed as `hourlyCostRate`, never its value); `employee_profile.custom_data_*` carry `profileId`, `userId` and `key` only. No address, contact or custom data values. See [Employee profiles](./employee-profiles.md).
 
 `supplier_creditor.allocated` fires when DATEV export assigns a new creditor account to a supplier. It includes `tenantId`, `supplierId` and `creditorNumber` (no address fields).
 
@@ -182,8 +182,8 @@ Dunning and collection payloads carry identifiers and amounts only, never addres
 
 ### Projects
 
-- `project.created`, `project.updated`, `project.deleted`
-- `project.effort_billed` (bill effort: invoice, time and travel amounts; see [Projects](./projects.md#bill-effort))
+- `project.created`, `project.updated`, `project.deleted` (payload includes `billingCurrency`: frozen by the first bill, `null` before)
+- `project.effort_billed` (bill effort: invoice, time and travel amounts; `currency` is the billing currency of the invoice, `hourlyRateNet`, `travelPricePerKmNet` and `travelPricePerHourNet` are the applied rates in it; see [Projects](./projects.md#bill-effort))
 
 ### Project milestones
 
@@ -191,7 +191,7 @@ Dunning and collection payloads carry identifiers and amounts only, never addres
 
 ### Project time entries
 
-- `time_entry.created`, `time_entry.updated`, `time_entry.deleted`
+- `time_entry.created`, `time_entry.updated`, `time_entry.deleted` (payload includes `employeeUserId`: whose hours these are, `null` = the recording account; never the internal cost rate)
 
 ### Project tickets
 
@@ -303,6 +303,7 @@ Payload: `{ silenceId, itemType, itemId, audience: "everyone", until, actorUserI
   "priceLimitNet": 4800,
   "targetHours": 40,
   "currency": "EUR",
+  "billingCurrency": null,
   "createdAt": "2026-07-01T10:00:00.000Z",
   "updatedAt": "2026-07-02T10:00:00.000Z"
 }
@@ -332,6 +333,7 @@ Payload: `{ silenceId, itemType, itemId, audience: "everyone", until, actorUserI
   "projectId": "project-uuid",
   "ticketId": "ticket-uuid",
   "recordedByUserId": "admin-user-uuid",
+  "employeeUserId": "manager-user-uuid",
   "durationMinutes": 60,
   "description": "Implementation",
   "startedAt": "2026-07-03T08:00:00.000Z",

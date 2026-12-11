@@ -225,6 +225,75 @@ describe('ProjectBillingService', () => {
     expect(invoicesRepository.update).toHaveBeenCalledWith('inv-1', { sentAt: expect.any(Date), sentVia: 'email' });
   });
 
+  it('bills in the billing currency of the terms and freezes it with the first bill', async () => {
+    const billingTerms = {
+      resolve: jest.fn().mockResolvedValue({
+        currency: 'USD',
+        baseCurrency: 'EUR',
+        frozen: false,
+        fxRate: 1.1,
+        fxRateDate: '2026-06-01',
+        hourlyRateNet: 120,
+        travelPricePerKmNet: null,
+        travelPricePerHourNet: null,
+        priceLimitNet: null,
+        billedAmountNet: 0,
+      }),
+    };
+    const withTerms = new ProjectBillingService(
+      dataSource as never,
+      { ...projectsRepository, freezeBillingCurrency: jest.fn().mockResolvedValue(true) } as never,
+      timeEntriesRepository as never,
+      subscriptionsRepository as never,
+      invoicesRepository as never,
+      customerProfilesService as never,
+      invoiceService as never,
+      invoiceIssuanceService as never,
+      billingEmailPublisher as never,
+      taxCalculationService,
+      invoiceTaxContextService as never,
+      auditLog as never,
+      projectBoardSummary as never,
+      projectEffortReportService as never,
+      undefined,
+      undefined,
+      notifications as never,
+      billingTerms as never,
+    );
+
+    projectsRepository.findByIdOrThrow.mockResolvedValue(project);
+    customerProfilesService.getByUserId.mockResolvedValue({ id: 'profile' });
+    customerProfilesService.isProfileComplete.mockReturnValue(true);
+    timeEntriesRepository.findUnbilledByProjectInRangeForUpdate.mockResolvedValue([{ id: 'e1', durationMinutes: 60 }]);
+    invoiceService.createDraft.mockResolvedValue({ id: 'draft-1' });
+    invoiceIssuanceService.issueDraft.mockResolvedValue({
+      id: 'inv-1',
+      invoiceNumber: 'INV-1',
+      pdfStorageKey: 'k.pdf',
+    });
+    invoicesRepository.update.mockResolvedValue({ id: 'inv-1', invoiceNumber: 'INV-1', pdfStorageKey: 'k.pdf' });
+
+    const result = await withTerms.billUnbilledTime('p1', 'admin-1', { from, to, notifyCustomer: false });
+
+    expect(invoiceService.createDraft).toHaveBeenCalledWith(
+      expect.objectContaining({
+        currency: 'USD',
+        lineInputs: [expect.objectContaining({ quantity: 1, unitPriceNet: 120 })],
+      }),
+    );
+    expect(result).toMatchObject({ amountNet: 120, currency: 'USD' });
+    const repo = (withTerms as unknown as { projectsRepository: { freezeBillingCurrency: jest.Mock } })
+      .projectsRepository;
+
+    expect(repo.freezeBillingCurrency).toHaveBeenCalledWith('p1', 'USD', 1.1, '2026-06-01');
+    expect(projectsRepository.incrementBilledAmountNet).toHaveBeenCalledWith('p1', 120);
+    expect(notifications.publish).toHaveBeenCalledWith(
+      'project.effort_billed',
+      expect.objectContaining({ currency: 'USD', hourlyRateNet: 120 }),
+      'u1',
+    );
+  });
+
   it('bills silently with notifyCustomer false (no email, sentAt unset)', async () => {
     projectsRepository.findByIdOrThrow.mockResolvedValue(project);
     customerProfilesService.getByUserId.mockResolvedValue({ id: 'profile' });

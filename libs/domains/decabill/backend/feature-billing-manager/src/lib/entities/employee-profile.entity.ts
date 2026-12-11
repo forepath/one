@@ -64,6 +64,16 @@ export class EmployeeProfileEntity {
   })
   customData!: Record<string, string>;
 
+  /**
+   * Internal hourly cost rate (net) in `hourlyCostRateCurrency`: what an hour of this employee costs the company.
+   * Admin-only HR data; other currencies carry explicit rates (`billing_catalog_prices`, `employee_hourly_rate`).
+   */
+  @Column({ type: 'decimal', precision: 12, scale: 4, nullable: true, name: 'hourly_cost_rate_net' })
+  hourlyCostRateNet?: number | string | null;
+
+  @Column({ type: 'varchar', length: 3, nullable: true, name: 'hourly_cost_rate_currency' })
+  hourlyCostRateCurrency?: string | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 

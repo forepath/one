@@ -175,6 +175,25 @@ export class VehiclesStatisticsPageComponent implements OnInit {
         value: money(k.totalCostNet),
         hint: `${$localize`:@@featureVehiclesStatistics-fuelCost:Fuel and charging`}: ${money(k.fuelCostNet)}, ${$localize`:@@featureVehiclesStatistics-supplierCost:Supplier invoices`}: ${money(k.supplierCostNet)}`,
       },
+      ...(k.driverTimeCostNet === null || k.driverTimeCostNet === undefined
+        ? []
+        : [
+            {
+              key: 'driverTime',
+              label: $localize`:@@featureVehiclesStatistics-driverTime:Driver time (internal)`,
+              value: money(k.driverTimeCostNet),
+              hint: $localize`:@@featureVehiclesStatistics-driverTimeHint:Business driving time at the drivers' internal cost rates. Calculated, not part of the total costs.`,
+            },
+          ]),
+      ...(k.driverTimeUnvaluedMinutes === null || k.driverTimeUnvaluedMinutes === undefined
+        ? []
+        : [
+            {
+              key: 'driverTimeUnvalued',
+              label: $localize`:@@featureVehiclesStatistics-driverTimeUnvalued:Driver time without a rate`,
+              value: formatDuration(k.driverTimeUnvaluedMinutes),
+            },
+          ]),
       {
         key: 'costPerKm',
         label: $localize`:@@featureVehiclesStatistics-costPerKm:Cost per km`,

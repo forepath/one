@@ -22,7 +22,7 @@ import { BillingNotificationPublisher } from '../../notifications/billing-notifi
 import { TenantsGlobalViewsConfigService } from '../../services/tenants-global-views-config.service';
 import { SpoolDownloadService } from '../../spooler/spool-download.service';
 import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
+import { canSeeInternalCosts, getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import { CostCenterAllocationTrigger } from '../constants/cost-center.constants';
 import {
   CostCenterAllocationKeyDto,
@@ -80,8 +80,15 @@ export class AdminCostCentersController {
 
   @Get('statistics')
   @RequireScopes('cost_centers:admin')
-  async statistics(@Query() q: CostCenterStatisticsQueryDto) {
-    return await this.admin.statistics(this.read(q.viewTenantId), q.from, q.to, q.costCenterId);
+  async statistics(@Query() q: CostCenterStatisticsQueryDto, @Req() req: RequestWithUser) {
+    // Calculated internal labour (employee cost rates) only for admins.
+    return await this.admin.statistics(
+      this.read(q.viewTenantId),
+      q.from,
+      q.to,
+      q.costCenterId,
+      canSeeInternalCosts(getUserFromRequest(req)),
+    );
   }
 
   @Get('bookings')

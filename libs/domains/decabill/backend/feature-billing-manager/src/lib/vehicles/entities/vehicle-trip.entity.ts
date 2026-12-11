@@ -107,6 +107,16 @@ export class VehicleTripEntity {
   @Column({ type: 'decimal', precision: 12, scale: 2, name: 'billed_amount_net', nullable: true })
   billedAmountNet!: string | null;
 
+  /**
+   * Internal hourly cost rate of the driver (employee profile), frozen when the trip was valued (tenant functional
+   * currency `costCurrency`); null = not valued. Driving time of project trips counts as bound employee time.
+   */
+  @Column({ type: 'decimal', precision: 12, scale: 4, name: 'cost_rate_net', nullable: true })
+  costRateNet!: string | null;
+
+  @Column({ type: 'varchar', length: 3, name: 'cost_currency', nullable: true })
+  costCurrency!: string | null;
+
   @Column({ type: 'int', name: 'track_distance_m', nullable: true })
   trackDistanceM!: number | null;
 

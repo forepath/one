@@ -102,10 +102,12 @@ Business trips assigned to a project (`projectId`, `billable`) are its travel. A
 - Trips fully inside the range are billed as separate invoice lines: _Travel distance_ (km × price per km) and _Travel time_ (hours driven × price per hour). Each line appears only when its price is set and its quantity is positive.
 - Travel is charged **on top of** capped and fixed prices (expenses as incurred). It never consumes the maximum or fixed price, and `billedAmountNet` of the project keeps counting time only.
 - A run with travel only (no time entries) is allowed.
-- Each trip stores the applied prices and its amount (`billed_km_rate_net`, `billed_hour_rate_net`, `billed_amount_net`) and the invoice.
+- Travel is billed in the project's billing currency: the explicit travel price in that currency, else the base price at the frozen exchange rate (see [Projects: billing currency](./projects.md#billing-currency)).
+- Each trip stores the applied prices and its amount (`billed_km_rate_net`, `billed_hour_rate_net`, `billed_amount_net`, in the billing currency) and the invoice.
 - The attached report becomes the **effort report**, with a travel section: date, vehicle, route, purpose, distance and time driven.
 - The project summary reports `totalTravelKm`, `unbilledTravelKm`, `unbilledTravelMinutes`, `unbilledTripCount`, `openTravelAmountNet` and `billedTravelAmountNet`. `openBillableAmountNet` includes open travel.
-- Webhook `project.effort_billed` (invoice, time and travel amounts).
+- Webhook `project.effort_billed` (invoice, time and travel amounts, billing currency and applied rates).
+- The driver's driving time is valued at the driver's internal hourly cost rate (frozen per trip; a driver change resets it) for the project and fleet statistics.
 
 Customers see the business trips of their projects read-only (`GET /projects/{projectId}/trips`, scope `vehicle_trips:read`): date, times, distance, start, destination, purpose and licence plate. They never see the driver or a track. Projects with unbilled trips cannot be deleted.
 
@@ -200,8 +202,9 @@ The console downloads everything through the [Spooler](./spooler.md):
 - distance per trip type and the **private share**, the basis of the private use under the logbook method;
 - trips and driving time;
 - costs: fuel entries that book themselves plus supplier invoice lines of the vehicles, cost per km, energy per unit and average consumption;
-- billed travel, accidents and their net cost;
-- a monthly series, per vehicle and, in the "all tenants" view, per tenant.
+- billed travel (converted from each project's billing currency), accidents and their net cost;
+- **driver time at internal cost** (admins only, else `null`; PATs also need `employee_profile:admin`): `driverTimeCostNet` values the driving time of business trips at the drivers' internal hourly cost rates ([Employee profiles](./employee-profiles.md#internal-hourly-cost-rate)), `driverTimeUnvaluedMinutes` counts driving minutes without a rate. Calculated, never booked, and not part of `totalCostNet`;
+- a monthly series (with `driverTimeCostNet`), per vehicle and, in the "all tenants" view, per tenant.
 
 Amounts are converted into the viewer's functional currency at the document date. Amounts without a rate are left out and listed in `unconverted`. Maintenance record costs are informational; the supplier invoices book them. `GET vehicles/summary` returns the counters of the summary bar.
 

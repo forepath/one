@@ -1,3 +1,5 @@
+import type { CatalogPrice } from './catalog-prices.types';
+
 /** Editable fields of an employee profile ('' clears a field). */
 export interface EmployeeProfileDto {
   firstName?: string;
@@ -10,6 +12,12 @@ export interface EmployeeProfileDto {
   country?: string;
   email?: string;
   phone?: string;
+  /** Internal hourly cost rate (net); `null` removes it. Admin-only HR data. */
+  hourlyCostRateNet?: number | null;
+  /** Currency of the rate (default: the tenant's functional currency). */
+  hourlyCostRateCurrency?: string;
+  /** Explicit rates in other currencies (`undefined` keeps the stored ones). */
+  hourlyCostRatePrices?: CatalogPrice[];
 }
 
 export interface CreateAdminEmployeeProfileDto extends EmployeeProfileDto {
@@ -45,11 +53,27 @@ export interface AdminEmployeeProfileListItem extends EmployeeProfileResponse {
   userRole?: string | null;
   /** The account is no longer an admin or manager, or was deleted. */
   isFormer: boolean;
+  /** Internal hourly cost rate (net); null = none. */
+  hourlyCostRateNet?: number | null;
+  hourlyCostRateCurrency?: string | null;
 }
 
 export interface AdminEmployeeProfileDetail extends AdminEmployeeProfileListItem {
   numberScope: string;
   customData: Record<string, string>;
+  hourlyCostRatePrices?: CatalogPrice[];
+}
+
+export interface RevalueEmployeeCostsDto {
+  /** YYYY-MM-DD, inclusive; omitted = from the beginning. */
+  from?: string;
+  /** YYYY-MM-DD, inclusive; omitted = up to today. */
+  to?: string;
+}
+
+export interface RevalueEmployeeCostsResponse {
+  cleared: number;
+  valued: number;
 }
 
 export interface PaginatedAdminEmployeeProfilesResponse {

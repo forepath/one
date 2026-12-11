@@ -10,6 +10,7 @@ import {
   CostCenterAllocationService,
   VehicleRemindersService,
   CostCenterLedgerService,
+  ProjectCostValuationService,
   type AdminBillNowCoordinatorPayload,
   DatevExportConfigService,
   DatevExportJobHandler,
@@ -113,6 +114,7 @@ export class BillingJobsProcessor extends WorkerHost {
     private readonly costCenterLedger: CostCenterLedgerService,
     private readonly costCenterAllocation: CostCenterAllocationService,
     @Optional() private readonly vehicleReminders?: VehicleRemindersService,
+    @Optional() private readonly projectCostValuation?: ProjectCostValuationService,
   ) {
     super();
   }
@@ -153,6 +155,8 @@ export class BillingJobsProcessor extends WorkerHost {
         // Per tenant: amounts are converted into the tenant's own functional currency (tenant-scoped setting).
         await this.forEachConfiguredTenant(async (tenantId) => {
           await this.costCenterLedger.catchUp(tenantId);
+          // Calculated employee costs of project hours and trips (never booked into the ledger).
+          await this.projectCostValuation?.valuePending({ tenantId });
         });
         break;
       case BillingJobName.COST_CENTER_ALLOCATION_COORDINATOR:

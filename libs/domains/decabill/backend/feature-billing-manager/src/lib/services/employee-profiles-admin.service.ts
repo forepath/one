@@ -1,20 +1,29 @@
 import { isAdministrativeRole, UsersRepository, type UserEntity } from '@forepath/identity/backend';
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
+import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
 import type {
   AdminEmployeeProfileDetailDto,
   AdminEmployeeProfileListItemDto,
   CreateAdminEmployeeProfileDto,
   EmployeeProfileFieldsDto,
   PaginatedAdminEmployeeProfilesResponseDto,
+  RevalueEmployeeCostsDto,
+  RevalueEmployeeCostsResponseDto,
 } from '../dto/employee-profile.dto';
 import type { EmployeeProfileEntity } from '../entities/employee-profile.entity';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import {
+  ProjectCostValuationService,
+  tenantFunctionalCurrency,
+} from '../projects/services/project-cost-valuation.service';
 import { EmployeeNumberSequencesRepository } from '../repositories/employee-number-sequences.repository';
 import { EmployeeProfilesRepository } from '../repositories/employee-profiles.repository';
 import { mapEmployeeProfileToSearchDocument } from '../search/billing-search-document.mapper';
 import { BillingSearchIndexService } from '../search/billing-search-index.service';
 
+import { CatalogPricesService } from './catalog-prices.service';
 import { EmployeeProfilesService } from './employee-profiles.service';
 
 /** Keys that name Object.prototype members; rejected so custom data never shadows or reaches the prototype. */
@@ -48,6 +57,8 @@ export class EmployeeProfilesAdminService {
     private readonly usersRepository: UsersRepository,
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
     private readonly billingSearchIndexService: BillingSearchIndexService,
+    @Optional() private readonly catalogPrices?: CatalogPricesService,
+    @Optional() private readonly costValuation?: ProjectCostValuationService,
   ) {}
 
   async list(limit: number, offset: number, search?: string): Promise<PaginatedAdminEmployeeProfilesResponseDto> {
@@ -66,7 +77,7 @@ export class EmployeeProfilesAdminService {
     const profile = await this.employeeProfilesRepository.findByIdOrThrow(id);
     const user = await this.usersRepository.findByIdForTenant(profile.userId);
 
-    return this.mapDetail(profile, user);
+    return await this.mapDetailWithPrices(profile, user);
   }
 
   async create(dto: CreateAdminEmployeeProfileDto): Promise<AdminEmployeeProfileDetailDto> {
@@ -84,12 +95,14 @@ export class EmployeeProfilesAdminService {
       throw new ConflictException('Employee profile already exists for user');
     }
 
+    const rate = this.normalizeRate(dto, null);
     const allocated = await this.employeeNumberSequencesRepository.nextEmployeeNumber();
     let created: EmployeeProfileEntity;
 
     try {
       created = await this.employeeProfilesRepository.create({
         ...this.normalizePatch(dto),
+        ...rate.columns,
         userId: user.id,
         employeeNumber: allocated.number,
         numberScope: allocated.numberScope,
@@ -104,33 +117,70 @@ export class EmployeeProfilesAdminService {
       throw error;
     }
 
+    await this.saveRatePrices(created.id, rate);
     this.billingSearchIndexService.scheduleUpsert('employee-profiles', mapEmployeeProfileToSearchDocument(created));
     this.billingNotificationPublisher.publishEmployeeProfile('employee_profile.created', created);
+    await this.valueHours(created.tenantId, rate.touched);
 
-    return this.mapDetail(created, user);
+    return await this.mapDetailWithPrices(created, user);
   }
 
   async update(id: string, dto: EmployeeProfileFieldsDto): Promise<AdminEmployeeProfileDetailDto> {
     const existing = await this.employeeProfilesRepository.findByIdOrThrow(id);
     const patch = this.normalizePatch(dto);
-    const changed = EDITABLE_FIELDS.filter(
+    const rate = this.normalizeRate(dto, existing);
+    const changed: string[] = EDITABLE_FIELDS.filter(
       (field) => field in patch && (patch[field] ?? null) !== (existing[field] ?? null),
     );
-    const updated = await this.employeeProfilesRepository.update(id, patch);
+    const rateChanged =
+      rate.touched &&
+      ((rate.columns.hourlyCostRateNet ?? null) !==
+        (existing.hourlyCostRateNet != null ? Number(existing.hourlyCostRateNet) : null) ||
+        (rate.columns.hourlyCostRateCurrency ?? null) !== (existing.hourlyCostRateCurrency ?? null) ||
+        (rate.prices !== undefined && !(await this.samePrices(id, rate.prices))));
 
+    if (rateChanged) {
+      // Field name only: the rate itself never leaves the console (webhooks stay thin).
+      changed.push('hourlyCostRate');
+    }
+
+    const updated = await this.employeeProfilesRepository.update(id, { ...patch, ...rate.columns });
+
+    await this.saveRatePrices(id, rate);
     this.billingSearchIndexService.scheduleUpsert('employee-profiles', mapEmployeeProfileToSearchDocument(updated));
 
     if (changed.length > 0) {
       this.billingNotificationPublisher.publishEmployeeProfile('employee_profile.updated', updated, changed);
     }
 
-    return this.mapDetail(updated, await this.usersRepository.findByIdForTenant(updated.userId));
+    // A new rate values the employee's hours without a rate yet; valued hours keep theirs (see `revalue`).
+    await this.valueHours(updated.tenantId, rateChanged);
+
+    return await this.mapDetailWithPrices(updated, await this.usersRepository.findByIdForTenant(updated.userId));
+  }
+
+  /** Values the employee's hours of a period again at the current rate (after a rate correction). */
+  async revalue(id: string, dto: RevalueEmployeeCostsDto): Promise<RevalueEmployeeCostsResponseDto> {
+    const profile = await this.employeeProfilesRepository.findByIdOrThrow(id);
+
+    if (dto.from && dto.to && dto.from > dto.to) {
+      throw new BadRequestException('From must not be after to');
+    }
+
+    if (!this.costValuation) {
+      return { cleared: 0, valued: 0 };
+    }
+
+    const { cleared, result } = await this.costValuation.revalue(profile.tenantId, profile.userId, dto);
+
+    return { cleared, valued: (result?.timeEntries ?? 0) + (result?.trips ?? 0) };
   }
 
   async delete(id: string): Promise<void> {
     const profile = await this.employeeProfilesRepository.findByIdOrThrow(id);
 
     await this.employeeProfilesRepository.delete(id);
+    await this.catalogPrices?.deleteForTarget(CatalogPriceTargetType.EMPLOYEE_HOURLY_RATE, id);
     this.billingSearchIndexService.scheduleDelete('employee-profiles', id);
     this.billingNotificationPublisher.publishEmployeeProfile('employee_profile.deleted', profile);
   }
@@ -199,7 +249,7 @@ export class EmployeeProfilesAdminService {
 
     this.billingNotificationPublisher.publish(event, { profileId: updated.id, userId: updated.userId, key });
 
-    return this.mapDetail(updated, await this.usersRepository.findByIdForTenant(updated.userId));
+    return await this.mapDetailWithPrices(updated, await this.usersRepository.findByIdForTenant(updated.userId));
   }
 
   private async loadUsers(userIds: string[]): Promise<Map<string, UserEntity>> {
@@ -236,6 +286,129 @@ export class EmployeeProfilesAdminService {
     return patch;
   }
 
+  /**
+   * Rate columns of a create / update: a rate needs a currency (default: the tenant's functional currency); removing
+   * the rate removes its other-currency rates. `prices` undefined = keep the stored ones.
+   */
+  private normalizeRate(
+    dto: EmployeeProfileFieldsDto,
+    existing: EmployeeProfileEntity | null,
+  ): {
+    touched: boolean;
+    columns: Partial<Pick<EmployeeProfileEntity, 'hourlyCostRateNet' | 'hourlyCostRateCurrency'>>;
+    prices?: Array<{ currency: string; amount: number }>;
+    currency: string;
+  } {
+    const touched =
+      dto.hourlyCostRateNet !== undefined ||
+      dto.hourlyCostRateCurrency !== undefined ||
+      dto.hourlyCostRatePrices !== undefined;
+    const net =
+      dto.hourlyCostRateNet !== undefined
+        ? dto.hourlyCostRateNet
+        : existing?.hourlyCostRateNet != null
+          ? Number(existing.hourlyCostRateNet)
+          : null;
+    const currency = normalizeCurrency(
+      dto.hourlyCostRateCurrency ?? existing?.hourlyCostRateCurrency ?? tenantFunctionalCurrency(),
+    );
+
+    if (!touched) {
+      return { touched, columns: {}, currency };
+    }
+
+    if (net === null) {
+      return {
+        touched,
+        columns: { hourlyCostRateNet: null, hourlyCostRateCurrency: null },
+        prices: [],
+        currency,
+      };
+    }
+
+    const prices = dto.hourlyCostRatePrices;
+    const seen = new Set<string>();
+
+    for (const price of prices ?? []) {
+      const validated =
+        this.catalogPrices?.validatePrice(
+          CatalogPriceTargetType.EMPLOYEE_HOURLY_RATE,
+          price.currency,
+          price.amount,
+          currency,
+        ) ?? price;
+
+      if (seen.has(validated.currency)) {
+        throw new BadRequestException(`Currency ${validated.currency} is listed more than once`);
+      }
+
+      seen.add(validated.currency);
+    }
+
+    return {
+      touched,
+      columns: { hourlyCostRateNet: net, hourlyCostRateCurrency: currency },
+      // A new rate currency must not keep an explicit rate of its own.
+      prices,
+      currency,
+    };
+  }
+
+  private async saveRatePrices(
+    profileId: string,
+    rate: { touched: boolean; prices?: Array<{ currency: string; amount: number }>; currency: string },
+  ): Promise<void> {
+    if (!this.catalogPrices || !rate.touched) {
+      return;
+    }
+
+    if (rate.prices !== undefined) {
+      await this.catalogPrices.replaceAll(
+        CatalogPriceTargetType.EMPLOYEE_HOURLY_RATE,
+        profileId,
+        rate.prices,
+        undefined,
+        rate.currency,
+      );
+    } else {
+      await this.catalogPrices
+        .delete(CatalogPriceTargetType.EMPLOYEE_HOURLY_RATE, profileId, rate.currency)
+        .catch(() => undefined);
+    }
+  }
+
+  private async samePrices(profileId: string, next: Array<{ currency: string; amount: number }>): Promise<boolean> {
+    const current = this.catalogPrices
+      ? await this.catalogPrices.listForTargets(CatalogPriceTargetType.EMPLOYEE_HOURLY_RATE, [profileId])
+      : new Map();
+    const key = (list: Array<{ currency: string; amount: number }>) =>
+      list
+        .map((p) => `${normalizeCurrency(p.currency, '')}:${Number(p.amount)}`)
+        .sort()
+        .join('|');
+
+    return key(current.get(profileId) ?? []) === key(next);
+  }
+
+  private async valueHours(tenantId: string, changed: boolean): Promise<void> {
+    if (!changed) {
+      return;
+    }
+
+    await this.costValuation?.valuePending({ tenantId }).catch(() => undefined);
+  }
+
+  private async mapDetailWithPrices(
+    profile: EmployeeProfileEntity,
+    user: UserEntity | null,
+  ): Promise<AdminEmployeeProfileDetailDto> {
+    const prices = this.catalogPrices
+      ? await this.catalogPrices.listForTargets(CatalogPriceTargetType.EMPLOYEE_HOURLY_RATE, [profile.id])
+      : new Map();
+
+    return { ...this.mapDetail(profile, user), hourlyCostRatePrices: prices.get(profile.id) ?? [] };
+  }
+
   private assertCustomDataKey(key: string): void {
     if (!key || key.length > 64 || !/^[a-zA-Z0-9._-]+$/.test(key) || RESERVED_CUSTOM_DATA_KEYS.has(key)) {
       throw new BadRequestException('Invalid custom data key');
@@ -270,6 +443,8 @@ export class EmployeeProfilesAdminService {
       userEmail: user?.email ?? null,
       userRole: user?.role ?? null,
       isFormer: !user || !isAdministrativeRole(user.role),
+      hourlyCostRateNet: profile.hourlyCostRateNet != null ? Number(profile.hourlyCostRateNet) : null,
+      hourlyCostRateCurrency: profile.hourlyCostRateCurrency ?? null,
     };
   }
 

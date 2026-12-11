@@ -54,6 +54,17 @@ describe('ProjectsRepository', () => {
     expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('user.tenant_id = :tenantId', { tenantId: 'default' });
   });
 
+  it('update keeps fields that are not given (undefined) and clears explicit nulls', async () => {
+    mockQueryBuilder.getOne.mockResolvedValue({ id: 'p1', name: 'Keep', hourlyRateNet: 100, targetHours: 10 });
+
+    const updated = await runWithTenantId('default', () =>
+      repository.update('p1', { name: undefined, hourlyRateNet: 120, targetHours: null }),
+    );
+
+    expect(updated).toEqual({ id: 'p1', name: 'Keep', hourlyRateNet: 120, targetHours: null });
+    expect(mockRepository.save).toHaveBeenCalledWith({ id: 'p1', name: 'Keep', hourlyRateNet: 120, targetHours: null });
+  });
+
   it('findByIdOrThrow throws when missing', async () => {
     mockQueryBuilder.getOne.mockResolvedValue(null);
 

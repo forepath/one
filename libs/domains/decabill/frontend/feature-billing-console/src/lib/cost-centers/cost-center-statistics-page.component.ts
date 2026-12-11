@@ -85,6 +85,8 @@ export class CostCenterStatisticsPageComponent implements OnInit {
   readonly marginLabel = $localize`:@@featureCostCenterStatistics-kpiMargin:Margin`;
   readonly unassignedShareLabel = $localize`:@@featureCostCenterStatistics-kpiUnassigned:Unassigned share`;
   readonly utilisationLabel = $localize`:@@featureCostCenterStatistics-kpiUtilisation:Budget used`;
+  readonly labourLabel = $localize`:@@featureCostCenterStatistics-kpiLabour:Internal labour (calculated)`;
+  readonly resultAfterLabourLabel = $localize`:@@featureCostCenterStatistics-kpiResultAfterLabour:Result after labour`;
   readonly monthlyTitle = $localize`:@@featureCostCenters-chartMonthly:Income vs expense per month`;
   readonly resultTitle = $localize`:@@featureCostCenterStatistics-chartResult:Result and cumulative result`;
   readonly byCenterTitle = $localize`:@@featureCostCenters-chartByCenter:By cost center`;
@@ -137,6 +139,8 @@ export class CostCenterStatisticsPageComponent implements OnInit {
   readonly viewTenantId = toSignal(this.facade.viewTenantId$, { initialValue: null as string | null });
   readonly aggregate = computed(() => this.viewTenantId() === COST_CENTERS_ALL_TENANTS);
   readonly kpis = computed(() => this.statistics().data?.kpis ?? null);
+  /** Calculated internal labour of project hours (admins only; null for managers): never booked. */
+  readonly labour = computed(() => this.statistics().data?.labour ?? null);
   readonly loading = computed(() => this.statistics().loading);
 
   readonly monthlyChart = computed(() => costCenterMonthlyChart(this.statistics().data));

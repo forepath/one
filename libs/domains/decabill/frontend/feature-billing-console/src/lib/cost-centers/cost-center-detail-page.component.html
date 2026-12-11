@@ -26,7 +26,7 @@
     <framework-cost-centers-tenant-switch fpcPageHeaderContext />
   </fpc-page-header>
   <framework-cost-centers-nav active="overview" />
-  <fpc-summary-bar [columns]="6" data-testid="cost-center-detail-kpis">
+  <fpc-summary-bar [columns]="labour() ? 8 : 6" data-testid="cost-center-detail-kpis">
     <fpc-summary-card icon="graph-up-arrow" [label]="incomeLabel" [value]="money(kpis()?.income)" />
     <fpc-summary-card icon="graph-down-arrow" [label]="expenseLabel" [value]="money(kpis()?.expense)" />
     <fpc-summary-card
@@ -43,6 +43,21 @@
       [tone]="(kpis()?.budgetUtilisation ?? 0) > 1 ? 'danger' : 'default'"
       [value]="percent(kpis()?.budgetUtilisation)"
     />
+    @if (labour(); as l) {
+      <fpc-summary-card
+        icon="person-workspace"
+        [label]="labourLabel"
+        [value]="money(l.costNet)"
+        data-testid="cost-center-detail-labour"
+      />
+      <fpc-summary-card
+        icon="calculator"
+        [label]="resultAfterLabourLabel"
+        [tone]="l.resultAfterLabour < 0 ? 'danger' : 'success'"
+        [value]="money(l.resultAfterLabour)"
+        data-testid="cost-center-detail-result-after-labour"
+      />
+    }
   </fpc-summary-bar>
   <framework-fx-notice [unconverted]="statistics().data?.unconverted" />
 
@@ -89,6 +104,12 @@
         </fpc-panel>
         <fpc-panel [title]="monthlyTitle" [span]="2">
           <framework-cost-center-chart [loading]="statistics().loading" [chart]="monthlyChart()" />
+          @if (labour()) {
+            <p class="form-text fpc-form-text--wrap mb-0" i18n="@@featureCostCenterDetail-labourNote">
+              Internal labour is calculated from the project hours and the employees' internal cost rates. It is never
+              booked and not part of the expense.
+            </p>
+          }
         </fpc-panel>
 
         <fpc-panel [title]="resultTitle" [span]="2">

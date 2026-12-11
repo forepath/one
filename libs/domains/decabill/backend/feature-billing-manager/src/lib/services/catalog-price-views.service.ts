@@ -2,7 +2,7 @@ import { DEFAULT_CURRENCY, isKnownCurrency, normalizeCurrency } from '@forepath/
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
-import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
+import { CatalogPriceTargetType, RATE_PRICE_TARGET_TYPES } from '../constants/catalog-price.constants';
 import type { CatalogCurrencyPriceDto, CatalogPriceDto, CatalogPriceInputDto } from '../dto/catalog-price.dto';
 import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
@@ -148,6 +148,11 @@ export class CatalogPriceViewsService {
     currencies: string[] = [],
     targetId?: string | null,
   ): Promise<CatalogCurrencyPriceDto[]> {
+    // Project and employee rates are no catalog items (employee rates are admin-only HR data): never previewed here.
+    if (RATE_PRICE_TARGET_TYPES.has(targetType)) {
+      throw new BadRequestException(`Unknown price target type ${String(targetType)}`);
+    }
+
     const codes = new Set(await this.currenciesInUse());
 
     for (const code of currencies) {
