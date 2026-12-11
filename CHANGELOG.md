@@ -2,6 +2,33 @@
 
 All notable changes to this project will be documented in this file.
 
+## [6.1.0](https://github.com/forepath/one/compare/v6.0.2...v6.1.0) (2026-12-11)
+
+
+### Features
+
+* **decabill:** admin profiles ([#810](https://github.com/forepath/one/issues/810)) ([58c97a6](https://github.com/forepath/one/commit/58c97a65faadcdb32dc46d0f2c4f6b2f1b01f6f6))
+* **decabill:** article orders from inventory ([#802](https://github.com/forepath/one/issues/802)) ([6e2b9d5](https://github.com/forepath/one/commit/6e2b9d502f4c150340201a1afe677d32184517b5))
+* **decabill:** project employee hourly rates ([#812](https://github.com/forepath/one/issues/812)) ([753c99c](https://github.com/forepath/one/commit/753c99c6ace3c923f619d672e6f796a0f0a7ee15))
+* **decabill:** shop and shipments integration ([#807](https://github.com/forepath/one/issues/807)) ([9324c98](https://github.com/forepath/one/commit/9324c982767866059e597d03178efc3d6f47a386))
+* **decabill:** unified shopping cart ([#804](https://github.com/forepath/one/issues/804)) ([4d19081](https://github.com/forepath/one/commit/4d190819a254341a4564b52b8c2ea351d0fbd3a8))
+* **shared:** multilingual docs content ([#815](https://github.com/forepath/one/issues/815)) ([2eb6cac](https://github.com/forepath/one/commit/2eb6cac5c1e475930dc90f7e46a3012241ab20d8))
+* **shared:** webauthn support ([#809](https://github.com/forepath/one/issues/809)) ([8f6cacb](https://github.com/forepath/one/commit/8f6cacb975f185429d15660fc5a4b8d1df7aca44))
+
+
+### Bug Fixes
+
+* **shared:** canonical urls ([#813](https://github.com/forepath/one/issues/813)) ([c38ac15](https://github.com/forepath/one/commit/c38ac1599688e84f45167d135af8bfcaddcd98fe))
+
+
+### Chores
+
+* **decabill:** cart and dashboard overhall ([#808](https://github.com/forepath/one/issues/808)) ([3cb4bb9](https://github.com/forepath/one/commit/3cb4bb91ddd678804f32d77c0f251ea581da283e))
+* **shared:** accept commonjs dependency in documentation apps ([#817](https://github.com/forepath/one/issues/817)) ([8725ae3](https://github.com/forepath/one/commit/8725ae378f039caa86f43efc4be354d4ff462171))
+* **shared:** action center design simplification ([#803](https://github.com/forepath/one/issues/803)) ([c573012](https://github.com/forepath/one/commit/c5730124c0c050f8f5c37d90b0acfe19f3d3b078))
+* **shared:** dependencytrack sbom publishing ([#801](https://github.com/forepath/one/issues/801)) ([a35ba13](https://github.com/forepath/one/commit/a35ba1372db2ee4d68d6971ff2a15793ff13dcc5))
+* **shared:** first print speedup ([#805](https://github.com/forepath/one/issues/805)) ([2026557](https://github.com/forepath/one/commit/20265575f0317e77b148ad4f41a2f77de789296e))
+
 ## [6.0.2](https://github.com/forepath/one/compare/v6.0.1...v6.0.2) (2026-12-06)
 
 
