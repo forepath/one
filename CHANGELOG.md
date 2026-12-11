@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [6.1.1](https://github.com/forepath/one/compare/v6.1.0...v6.1.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **decabill:** shop action button styling ([#818](https://github.com/forepath/one/issues/818)) ([aedc9e6](https://github.com/forepath/one/commit/aedc9e613f352b5057c51952cbd9fbe17c6ad248))
+* **decabill:** shop ui no articles placeholder height ([#819](https://github.com/forepath/one/issues/819)) ([f6fbd90](https://github.com/forepath/one/commit/f6fbd9057b5a1cf28aceb6f7c6eba9854679cf33))
+
 ## [6.1.0](https://github.com/forepath/one/compare/v6.0.2...v6.1.0) (2026-12-11)
 
 
