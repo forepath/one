@@ -32,7 +32,7 @@ import { showBillingModal, watchBillingMutationModalClose } from '../billing-mod
 import { formatInventoryQuantity, inventoryRequestState } from '../inventory/inventory-labels';
 import { dbCopyIdItem } from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
-import { DeliveryAddressLinesComponent } from '../shop/delivery-address-lines.component';
+import { DeliveryAddressLinesComponent } from '../shop/delivery-address-lines/delivery-address-lines.component';
 import {
   formatArticleOrderWithdrawalResult,
   getArticleOrderLineShippedLabel,

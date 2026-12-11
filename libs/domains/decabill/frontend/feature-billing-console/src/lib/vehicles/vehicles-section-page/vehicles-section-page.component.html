@@ -1,0 +1,28 @@
+<div class="accounting-page border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="vehicles-section-page">
+  <fpc-page-header [title]="pageTitle">
+    <framework-vehicles-tenant-switch fpcPageHeaderContext />
+  </fpc-page-header>
+  <framework-vehicles-nav [active]="section()" />
+  <framework-vehicles-summary />
+  @switch (section()) {
+    @case ('logbook') {
+      <framework-vehicle-trips-list
+        [initialVehicleId]="query().vehicleId"
+        [initialStatus]="query().status"
+        [projectId]="query().projectId"
+      />
+    }
+    @case ('fuel') {
+      <framework-vehicle-fuel-list [vehicleId]="query().vehicleId" />
+    }
+    @case ('maintenance') {
+      <framework-vehicle-maintenance-list [vehicleId]="query().vehicleId" />
+    }
+    @case ('drivers') {
+      <framework-vehicle-drivers-list />
+    }
+    @case ('accidents') {
+      <framework-vehicle-accidents-list [vehicleId]="query().vehicleId" [openAccidentId]="query().accidentId" />
+    }
+  }
+</div>

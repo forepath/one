@@ -24,7 +24,7 @@ import { ForepathOneTeaserComponent } from '../forepath-one-teaser/forepath-one-
     RouterModule,
     ForepathOneTeaserComponent,
   ],
-  styleUrls: ['./consulting.component.scss'],
+  styleUrl: './consulting.component.scss',
   templateUrl: './consulting.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

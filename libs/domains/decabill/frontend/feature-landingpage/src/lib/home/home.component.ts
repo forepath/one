@@ -34,9 +34,9 @@ import {
   LocalizedSiteUrlPipe,
 } from '@forepath/shared/frontend/util-meta';
 
-import { BillingTimelineIllustrationComponent } from '../illustrations/billing-timeline-illustration.component';
-import { OverviewIllustrationComponent } from '../illustrations/overview-illustration.component';
-import { PlanConfigIllustrationComponent } from '../illustrations/plan-config-illustration.component';
+import { BillingTimelineIllustrationComponent } from '../illustrations/billing-timeline-illustration/billing-timeline-illustration.component';
+import { OverviewIllustrationComponent } from '../illustrations/overview-illustration/overview-illustration.component';
+import { PlanConfigIllustrationComponent } from '../illustrations/plan-config-illustration/plan-config-illustration.component';
 
 @Component({
   selector: 'framework-portal-home',
@@ -53,7 +53,7 @@ import { PlanConfigIllustrationComponent } from '../illustrations/plan-config-il
     SharedHeroMascotComponent,
     SharedMarkStackComponent,
   ],
-  styleUrls: ['./home.component.scss'],
+  styleUrl: './home.component.scss',
   templateUrl: './home.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -103,7 +103,7 @@ import { provisioningState, suspendedState } from '../shared/table-states';
   ],
   templateUrl: './overview.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./overview.component.scss'],
+  styleUrl: './overview.component.scss',
 })
 export class OverviewComponent implements OnInit {
   private readonly subscriptionsFacade = inject(SubscriptionsFacade);

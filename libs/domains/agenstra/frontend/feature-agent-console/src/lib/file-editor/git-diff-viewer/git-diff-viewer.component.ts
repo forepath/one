@@ -37,7 +37,7 @@ function base64ToUtf8(base64: string): string {
   selector: 'framework-git-diff-viewer',
   imports: [CommonModule, FpcButtonComponent, FpcSpinnerComponent],
   templateUrl: './git-diff-viewer.component.html',
-  styleUrls: ['./git-diff-viewer.component.scss'],
+  styleUrl: './git-diff-viewer.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })

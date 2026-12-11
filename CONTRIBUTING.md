@@ -246,6 +246,27 @@ We value documentation improvements:
 - Follow ESLint rules
 - Write self-documenting code
 
+### Angular Components
+
+Every Angular component lives in its own folder named like the component and keeps markup and styles in separate files. The ESLint workspace rules in `tools/eslint-rules` (`@nx/workspace-angular-component-files` and `@nx/workspace-angular-component-folder`) report every deviation as an error.
+
+```text
+vehicles/
+  vehicle-form/
+    vehicle-form.component.ts
+    vehicle-form.component.html
+    vehicle-form.component.scss       # only when the component has styles
+    vehicle-form.component.spec.ts
+  vehicle-geo.ts                      # helper shared by several vehicle components
+```
+
+- Reference the template with `templateUrl: './<name>.component.html'` and the stylesheet with `styleUrl: './<name>.component.scss'`. Inline `template` and `styles` are not allowed. The only exception is `template: ''` for a component that renders nothing.
+- Leave out a stylesheet the component does not need. Empty or comment-only component files are errors, and so are component files the component does not reference.
+- A component references only its own stylesheet. Put styles shared by several components into an SCSS partial (e.g. `shared/_billing-admin-select.scss`) and pull it in with `@use` from each component's own stylesheet.
+- One component per file and folder. Next to the component's own files, a folder may hold helpers that only this component uses; helpers shared by several components stay in the feature folder.
+- Host components in specs and stories may keep inline templates.
+- `nx g @nx/angular:component` follows these conventions by default (`type: component`, no stylesheet).
+
 ## Security
 
 - Don't include sensitive information in issues or PRs

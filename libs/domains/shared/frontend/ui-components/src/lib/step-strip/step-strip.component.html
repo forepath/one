@@ -1,0 +1,31 @@
+@if (strip(); as s) {
+  @if (s.overflowing()) {
+    <button
+      type="button"
+      class="fpc-step-strip-nav__button"
+      [disabled]="s.atStart()"
+      [attr.aria-label]="labels.previous"
+      [title]="labels.previous"
+      (click)="s.page(-1)"
+      data-testid="fpc-step-strip-previous"
+    >
+      <i class="bi bi-chevron-left" aria-hidden="true"></i>
+    </button>
+  }
+}
+<div class="fpc-step-strip-nav__viewport"><ng-content /></div>
+@if (strip(); as s) {
+  @if (s.overflowing()) {
+    <button
+      type="button"
+      class="fpc-step-strip-nav__button"
+      [disabled]="s.atEnd()"
+      [attr.aria-label]="labels.next"
+      [title]="labels.next"
+      (click)="s.page(1)"
+      data-testid="fpc-step-strip-next"
+    >
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+    </button>
+  }
+}

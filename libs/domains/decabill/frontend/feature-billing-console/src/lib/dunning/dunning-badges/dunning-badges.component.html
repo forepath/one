@@ -1,0 +1,3 @@
+@for (badge of badges(); track badge.label) {
+  <fpc-badge [tone]="badge.tone" [icon]="badge.icon" data-testid="dunning-badge">{{ badge.label }}</fpc-badge>
+}

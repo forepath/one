@@ -16,8 +16,8 @@ import {
   LocalizedSiteUrlPipe,
 } from '@forepath/shared/frontend/util-meta';
 
-import { DesktopIllustrationComponent } from '../illustrations/desktop-illustration.component';
-import { DesktopUpdateIllustrationComponent } from '../illustrations/desktop-update-illustration.component';
+import { DesktopIllustrationComponent } from '../illustrations/desktop-illustration/desktop-illustration.component';
+import { DesktopUpdateIllustrationComponent } from '../illustrations/desktop-update-illustration/desktop-update-illustration.component';
 
 @Component({
   selector: 'framework-portal-desktop',
@@ -32,7 +32,7 @@ import { DesktopUpdateIllustrationComponent } from '../illustrations/desktop-upd
     DesktopIllustrationComponent,
     DesktopUpdateIllustrationComponent,
   ],
-  styleUrls: ['./desktop.component.scss'],
+  styleUrl: './desktop.component.scss',
   templateUrl: './desktop.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

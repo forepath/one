@@ -1,0 +1,16 @@
+<div class="fpc-list-item__main" [class.fpc-list-item__main--dirty]="dirty()">
+  <div class="fpc-list-item__body">
+    <div class="fpc-list-item__title">
+      <ng-content select="[fpcListItemTitle]" />
+    </div>
+    <div class="fpc-list-item__meta">
+      <ng-content select="[fpcListItemMeta]" />
+    </div>
+  </div>
+  <div class="fpc-list-item__actions">
+    <ng-content select="[fpcListItemActions]" />
+  </div>
+</div>
+<div class="fpc-list-item__content">
+  <ng-content />
+</div>

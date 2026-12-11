@@ -14,7 +14,7 @@ import { catchError, debounceTime, distinctUntilChanged, map, of, skip, switchMa
   imports: [CommonModule, FpcBadgeComponent, FpcTypeaheadSelectComponent],
   templateUrl: './billing-admin-supplier-select.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['../billing-admin-user-select/billing-admin-user-select.component.scss'],
+  styleUrl: './billing-admin-supplier-select.component.scss',
 })
 export class BillingAdminSupplierSelectComponent {
   readonly suppliers = input<AdminSupplierProfileListItem[]>([]);

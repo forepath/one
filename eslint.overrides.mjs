@@ -73,6 +73,10 @@ export const angular = [
     rules: {
       // Newly enabled by the angular-eslint v22 recommended set; the Angular v22 migration sets ChangeDetectionStrategy.Eager on purpose.
       '@angular-eslint/prefer-on-push-component-change-detection': 'off',
+      // Workspace rules (tools/eslint-rules): <name>/<name>.component.{ts,html,scss}, no inline templates/styles,
+      // no empty or unreferenced component files. Specs and stories are exempt inside the rules.
+      '@nx/workspace-angular-component-files': 'error',
+      '@nx/workspace-angular-component-folder': 'error',
     },
   },
   {

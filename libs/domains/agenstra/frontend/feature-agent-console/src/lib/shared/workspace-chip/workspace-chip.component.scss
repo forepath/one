@@ -1,0 +1,28 @@
+:host {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  /* Title → chip = the header's own inset (headline → box border, 1rem): the header's 0.5rem context gap plus this
+     0.5rem, with no leading button padding (`ps-0`) (user, 2026-10-29). */
+  margin-inline-start: calc(var(--fpc-edge-inset, 1rem) - 0.5rem);
+}
+
+.framework-workspace-chip__btn {
+  max-width: 100%;
+}
+
+.framework-workspace-chip__badge {
+  max-width: min(20rem, 70vw);
+}
+
+/* Must out-rank the badge's own `:host(.fpc-badge--info.fpc-badge--secondary)` tertiary fill / border, which
+   otherwise wins and the chip blends into the tertiary page header again. */
+.framework-workspace-chip__btn .framework-workspace-chip__badge.fpc-badge--info.fpc-badge--secondary {
+  background-color: color-mix(in srgb, var(--bs-tertiary-bg) 86%, var(--bs-emphasis-color));
+  border-color: transparent;
+  color: var(--bs-emphasis-color);
+}
+
+.framework-workspace-chip__label {
+  min-width: 0;
+}

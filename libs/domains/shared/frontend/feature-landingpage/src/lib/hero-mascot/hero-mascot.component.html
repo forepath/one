@@ -1,0 +1,59 @@
+@let rig = mascot();
+<svg
+  class="shared-hero-mascot__svg"
+  [class.shared-hero-mascot__svg--peek]="rig.peek && !rig.still"
+  [class.shared-hero-mascot__svg--peek-still]="rig.still"
+  [attr.viewBox]="rig.viewBox"
+  focusable="false"
+>
+  <!-- The whole figure; hanging, it leans in around the grip. -->
+  <g class="shared-hero-mascot__figure" [attr.transform]="rig.lean">
+    <g class="shared-hero-mascot__limbs">
+      @for (limb of rig.limbs; track $index) {
+        <path [attr.d]="limb" />
+      }
+    </g>
+    @for (shoe of rig.shoes; track $index) {
+      <ellipse class="shared-hero-mascot__shoe" [attr.cx]="shoe[0]" [attr.cy]="shoe[1]" [attr.rx]="rig.shoeRx" ry="4" />
+    }
+    @if (rig.backing) {
+      <!-- The glyph's outer outline, filled, behind it: closes the hole (see backHole). -->
+      <path class="shared-hero-mascot__backing" [attr.d]="rig.backing" [attr.transform]="rig.body.transform" />
+    }
+    <path class="shared-hero-mascot__body" [attr.d]="rig.body.d" [attr.transform]="rig.body.transform" />
+    @for (eye of rig.eyes; track $index) {
+      <circle
+        class="shared-hero-mascot__eye"
+        [attr.cx]="eye.cx"
+        [attr.cy]="eye.cy"
+        [attr.r]="eye.r"
+        [attr.stroke-width]="rig.body.eyeStroke"
+      />
+      <!-- Drawn at the eye's centre and moved by translate: the rest gaze, or towards the pointer. -->
+      <g
+        class="shared-hero-mascot__gaze"
+        [style.--shared-hero-mascot-rest-x.px]="eye.restX"
+        [style.--shared-hero-mascot-rest-y.px]="eye.restY"
+      >
+        <circle class="shared-hero-mascot__pupil" [attr.cx]="eye.cx" [attr.cy]="eye.cy" [attr.r]="eye.pr" />
+        <circle class="shared-hero-mascot__glint" [attr.cx]="eye.gx" [attr.cy]="eye.gy" [attr.r]="eye.gr" />
+      </g>
+    }
+    @if (rig.restHand; as restHand) {
+      <circle class="shared-hero-mascot__glove" [attr.cx]="restHand[0]" [attr.cy]="restHand[1]" r="5.6" />
+    }
+    @if (rig.hand; as hand) {
+      @if (rig.finger) {
+        <path class="shared-hero-mascot__finger-outline" [attr.d]="rig.finger" />
+      }
+      <circle class="shared-hero-mascot__glove" [attr.cx]="hand[0]" [attr.cy]="hand[1]" r="5.6" />
+      @if (rig.finger) {
+        <path class="shared-hero-mascot__finger" [attr.d]="rig.finger" />
+      }
+    }
+  </g>
+  <!-- Peeking: the hands on the edge stay put, outside the (moving) figure. -->
+  @for (x of rig.edgeHands; track $index) {
+    <circle class="shared-hero-mascot__glove" [attr.cx]="x" [attr.cy]="peekHandY" [attr.r]="peekHandR" />
+  }
+</svg>

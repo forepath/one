@@ -19,16 +19,10 @@ import { type Attribute } from 'keycloakify/login/KcContext';
 import type { ClassKey } from 'keycloakify/login/lib/kcClsx';
 
 @Component({
-  styles: [
-    `
-      :host {
-        display: contents;
-      }
-    `,
-  ],
+  styleUrl: './textarea-tag.component.scss',
   imports: [KcClassDirective, ToNumberPipe],
   selector: 'kc-textarea-tag',
-  templateUrl: 'textarea-tag.component.html',
+  templateUrl: './textarea-tag.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {

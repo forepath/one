@@ -59,10 +59,10 @@ import {
   getUnavailableLabel,
   getVatIdValidationStatusLabel,
 } from '../billing-status-labels';
-import { DeliveryPreferenceFieldComponent } from '../document-delivery/delivery-preference-field.component';
-import { EinvoiceSettingsFieldsComponent } from '../einvoice/einvoice-settings-fields.component';
+import { DeliveryPreferenceFieldComponent } from '../document-delivery/delivery-preference-field/delivery-preference-field.component';
+import { EinvoiceSettingsFieldsComponent } from '../einvoice/einvoice-settings-fields/einvoice-settings-fields.component';
 import { einvoiceSettingsPayload, isEinvoiceEndpointValid } from '../einvoice/einvoice-settings.util';
-import { BillingCurrencyFieldComponent } from '../shared/billing-currency-field.component';
+import { BillingCurrencyFieldComponent } from '../shared/billing-currency-field/billing-currency-field.component';
 import {
   DB_DL_DELETE,
   dbBulkSummary,
@@ -102,7 +102,7 @@ import { trustState } from '../shared/table-states';
   providers: [DatePipe],
   templateUrl: './admin-customer-profiles-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./admin-customer-profiles-page.component.scss'],
+  styleUrl: './admin-customer-profiles-page.component.scss',
 })
 export class AdminCustomerProfilesPageComponent implements OnInit {
   @ViewChild('createUserSelect') private createUserSelect?: BillingAdminUserSelectComponent;

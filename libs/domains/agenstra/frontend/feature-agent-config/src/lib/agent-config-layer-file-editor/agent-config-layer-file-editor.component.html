@@ -1,0 +1,29 @@
+<div class="agent-config-layer-file-editor d-flex flex-column gap-3">
+  @if (loading()) {
+    <div class="d-flex justify-content-center py-4">
+      <fpc-spinner />
+    </div>
+  } @else {
+    @if (error(); as err) {
+      <fpc-alert variant="danger">{{ err }}</fpc-alert>
+    }
+    <div class="small text-body-secondary">
+      <span i18n="@@featureAgentConfig-layerFilePathLabel">Path</span>:
+      <code>{{ displayPath() }}</code>
+    </div>
+    <fpc-form-field forId="layerFileContent" i18n-label="@@featureAgentConfig-layerFileContent" label="Content">
+      <fpc-form-control
+        controlId="layerFileContent"
+        controlType="textarea"
+        [rows]="16"
+        [ngModel]="content()"
+        (ngModelChange)="content.set($event)"
+      />
+    </fpc-form-field>
+    <div class="d-flex justify-content-end gap-2">
+      <fpc-button variant="primary" [disabled]="saving()" (clicked)="save()" i18n="@@featureAgentConfig-save"
+        >Save</fpc-button
+      >
+    </div>
+  }
+</div>

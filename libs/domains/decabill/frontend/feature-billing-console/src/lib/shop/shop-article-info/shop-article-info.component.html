@@ -1,0 +1,129 @@
+@let item = article();
+<div class="shop-article-info d-flex flex-column gap-3" data-testid="shop-article-info">
+  <div class="row g-3">
+    @if (item.images.length > 0) {
+      <div class="col-md-5">
+        <div class="d-flex flex-column gap-2">
+          <div class="border rounded overflow-hidden bg-body">
+            @if (activeImageUrl(); as url) {
+              <img class="shop-article-info__main-image d-block" [src]="url" [alt]="imageAlt(activeImage())" />
+            } @else {
+              <div
+                class="shop-article-info__placeholder d-flex align-items-center justify-content-center text-body-secondary"
+              >
+                @if (imageLoading()) {
+                  <fpc-spinner size="sm" />
+                } @else {
+                  <i class="bi bi-image fs-2" aria-hidden="true"></i>
+                }
+              </div>
+            }
+          </div>
+          @if (item.images.length > 1) {
+            <div class="d-flex flex-wrap gap-2" role="list">
+              @for (image of item.images; track image.id; let index = $index) {
+                <button
+                  type="button"
+                  role="listitem"
+                  class="shop-article-info__thumb btn btn-light border rounded overflow-hidden"
+                  [class.shop-article-info__thumb--active]="index === activeImageIndex()"
+                  [attr.aria-label]="imageAlt(image)"
+                  [attr.aria-pressed]="index === activeImageIndex()"
+                  (click)="activeImageIndex.set(index)"
+                >
+                  @if (imageUrls()[image.id]; as thumbUrl) {
+                    <img [src]="thumbUrl" alt="" />
+                  } @else {
+                    <i class="bi bi-image text-body-secondary" aria-hidden="true"></i>
+                  }
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    }
+    <div [class]="item.images.length > 0 ? 'col-md-7' : 'col-12'">
+      <div class="d-flex flex-column gap-2 h-100 border rounded p-3 bg-body">
+        <h6 class="mb-0">{{ item.title }}</h6>
+        <div class="small text-body-secondary">
+          <span i18n="@@featureShop-articleNumber">Article number</span>
+          <span class="ms-1 font-monospace">{{ item.articleNumber }}</span>
+        </div>
+        @if (mode() || (quantity() !== null && quantity() !== undefined)) {
+          <div class="shop-article-info__badges">
+            @if (mode(); as articleMode) {
+              <fpc-badge tone="info">{{ modeLabel(articleMode) }}</fpc-badge>
+            }
+            @if (quantity() !== null && quantity() !== undefined) {
+              <fpc-badge tone="neutral">{{ quantityLabel() }}</fpc-badge>
+            }
+          </div>
+        }
+        @if (mode(); as articleMode) {
+          <p class="small text-body-secondary mb-0">{{ modeDescription(articleMode) }}</p>
+        }
+        <!-- Bottom row: price left, stock status right. -->
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mt-auto pt-2">
+          @if (priceLabel(); as price) {
+            <div class="fs-5 fw-semibold">
+              {{ price }}
+              <span class="small fw-normal text-body-secondary">{{ perUnitLabel() }}</span>
+            </div>
+          } @else {
+            <span></span>
+          }
+          <div class="d-flex align-items-center gap-2">
+            @if (availableLabel(); as available) {
+              <span class="small text-body-secondary" data-testid="shop-article-available">{{ available }}</span>
+            }
+            <fpc-badge [tone]="stockTone()">{{ stockLabel() }}</fpc-badge>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (descriptionParagraphs().length > 0) {
+    <div>
+      <h6 class="mb-3 small fw-semibold" i18n="@@featureShop-description">Description</h6>
+      <div class="shop-article-info__description small border rounded p-3 bg-body d-flex flex-column gap-2">
+        @for (paragraph of descriptionParagraphs(); track $index) {
+          <p class="mb-0">{{ paragraph }}</p>
+        }
+      </div>
+    </div>
+  }
+
+  @if (item.highlights.length > 0) {
+    <div>
+      <h6 class="mb-3 small fw-semibold" i18n="@@featureShop-features">Features</h6>
+      <ul class="list-unstyled d-flex flex-column gap-2 mb-0 small">
+        @for (highlight of item.highlights; track $index) {
+          <li class="d-flex gap-3 align-items-center lh-1">
+            <i
+              class="fs-7 p-2 bg-body-tertiary border rounded"
+              [class]="highlightIcon(highlight.icon)"
+              aria-hidden="true"
+            ></i>
+            <span>{{ highlight.text }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (specificationRows().length > 0) {
+    <div>
+      <h6 class="mb-3 small fw-semibold" i18n="@@featureShop-specifications">Specifications</h6>
+      <dl class="small mb-0 d-flex flex-column gap-2">
+        @for (row of specificationRows(); track $index) {
+          <div class="d-flex justify-content-between gap-3 border-bottom pb-2">
+            <dt class="fw-normal text-body-secondary">{{ row.label }}</dt>
+            <dd class="mb-0 text-end">{{ row.value }}</dd>
+          </div>
+        }
+      </dl>
+    </div>
+  }
+</div>

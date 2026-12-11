@@ -14,7 +14,7 @@ import { ENVIRONMENT, type EnvironmentWithLandingAndCommunication } from '@forep
 import { addPageMetaTags, buildPageMetaTags } from '@forepath/shared/frontend/util-meta';
 
 import { ForepathOneTeaserComponent } from '../forepath-one-teaser/forepath-one-teaser.component';
-import { RentalIllustrationComponent } from '../illustrations/rental-illustration.component';
+import { RentalIllustrationComponent } from '../illustrations/rental-illustration/rental-illustration.component';
 
 import { FOREPATH_DISTRIBUTOR_LOGOS } from './services/it-systems-services';
 
@@ -68,7 +68,7 @@ const VENDOR_LOGO_SLOTS: readonly (readonly SharedLogoGridLogo[])[] = [
     SharedLogoGridComponent,
     RentalIllustrationComponent,
   ],
-  styleUrls: ['./it-systems.component.scss'],
+  styleUrl: './it-systems.component.scss',
   templateUrl: './it-systems.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

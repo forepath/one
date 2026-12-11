@@ -1,0 +1,34 @@
+@if (open()) {
+  <div
+    [class]="alertClasses()"
+    [attr.role]="variant() === 'danger' ? 'alert' : 'status'"
+    [attr.aria-live]="variant() === 'danger' ? 'assertive' : 'polite'"
+  >
+    @if (showIcon()) {
+      <i class="bi bi-{{ resolvedIcon() }} fpc-alert__icon" aria-hidden="true"></i>
+    }
+
+    <div class="fpc-alert__content">
+      @if (heading()) {
+        <h3 class="alert-heading h6">{{ heading() }}</h3>
+      }
+      @if (message()) {
+        <p class="mb-0">{{ message() }}</p>
+      }
+      <ng-content />
+    </div>
+
+    <div class="fpc-alert__actions">
+      <ng-content select="[fpcAlertActions]" />
+    </div>
+
+    @if (dismissible()) {
+      <button
+        type="button"
+        class="btn-close fpc-alert__close"
+        [attr.aria-label]="closeAriaLabel()"
+        (click)="dismiss()"
+      ></button>
+    }
+  </div>
+}

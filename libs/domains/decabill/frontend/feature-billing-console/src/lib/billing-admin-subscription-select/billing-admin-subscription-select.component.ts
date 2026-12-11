@@ -20,7 +20,7 @@ import {
   imports: [CommonModule, FpcBadgeComponent, FpcTypeaheadSelectComponent],
   templateUrl: './billing-admin-subscription-select.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['../billing-admin-user-select/billing-admin-user-select.component.scss'],
+  styleUrl: './billing-admin-subscription-select.component.scss',
 })
 export class BillingAdminSubscriptionSelectComponent {
   /** Optional cache for resolving the selected subscription label. */

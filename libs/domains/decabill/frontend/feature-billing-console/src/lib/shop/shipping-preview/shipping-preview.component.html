@@ -1,0 +1,11 @@
+@if (text(); as message) {
+  <p
+    class="small mb-0"
+    [class.text-body-secondary]="!blocked()"
+    [class.text-danger]="blocked()"
+    data-testid="shipping-preview"
+  >
+    <i class="bi me-1" [class.bi-truck]="!blocked()" [class.bi-exclamation-circle]="blocked()" aria-hidden="true"></i
+    >{{ message }}
+  </p>
+}

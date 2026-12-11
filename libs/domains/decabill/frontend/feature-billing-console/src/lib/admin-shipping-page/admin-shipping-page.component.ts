@@ -42,11 +42,11 @@ import {
   catalogPriceRows,
   catalogPricesPayload,
   type CatalogPriceRow,
-} from '../shared/catalog-currency-prices.component';
-import { CurrencySelectComponent } from '../shared/currency-select.component';
+} from '../shared/catalog-currency-prices/catalog-currency-prices.component';
+import { CurrencySelectComponent } from '../shared/currency-select/currency-select.component';
 import { DB_DL_DELETE, DB_DL_EDIT, dbCopyIdItem } from '../shared/data-list';
 import { activeState } from '../shared/table-states';
-import { ShipmentsNavComponent } from '../shipments/shipments-nav.component';
+import { ShipmentsNavComponent } from '../shipments/shipments-nav/shipments-nav.component';
 
 /** Country badges shown in the table cell before the "+N" badge. */
 export const SHIPPING_ZONE_VISIBLE_COUNTRIES = 4;
@@ -274,7 +274,7 @@ export function shippingCountryOptions(
   ],
   templateUrl: './admin-shipping-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./admin-shipping-page.component.scss'],
+  styleUrl: './admin-shipping-page.component.scss',
 })
 export class AdminShippingPageComponent implements OnInit {
   private readonly facade = inject(AdminShippingZonesFacade);

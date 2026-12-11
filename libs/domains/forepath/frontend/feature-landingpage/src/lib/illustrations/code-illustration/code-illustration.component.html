@@ -1,0 +1,19 @@
+<shared-app-illustration [label]="label()" windowTitle="Editor" [width]="760" [height]="520">
+  <section class="sai-col sai-col--grow">
+    <div class="code-illustration__tabs">
+      @for (file of files; track file.id; let index = $index) {
+        <span class="code-illustration__tab" [class.code-illustration__tab--active]="index === active()">
+          <img [src]="file.logoUrl" alt="" />{{ file.name }}
+        </span>
+      }
+    </div>
+    <div class="sai-code sai-body py-3">
+      @for (line of lines(); track $index) {
+        <div class="sai-code__line">
+          <span class="sai-code__no">{{ $index + 1 }}</span
+          ><span [innerHTML]="line" [class.sai-motion-caret]="line.includes('>return<')"></span>
+        </div>
+      }
+    </div>
+  </section>
+</shared-app-illustration>

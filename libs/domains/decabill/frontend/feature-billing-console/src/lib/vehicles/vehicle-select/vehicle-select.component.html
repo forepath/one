@@ -1,0 +1,33 @@
+<fpc-typeahead-select
+  class="d-block"
+  [inputId]="inputId()"
+  [listboxId]="inputId() + '-listbox'"
+  [placeholder]="placeholder()"
+  [disabled]="disabled()"
+  [required]="required()"
+  [query]="displayText()"
+  (queryChange)="onQuery($event)"
+  [open]="open()"
+  (openChange)="onOpenChange($event)"
+  (cleared)="clear()"
+  [clearAriaLabel]="clearLabel"
+  data-testid="vehicle-select"
+>
+  <div fpcTypeaheadSuggestions>
+    @for (option of matches(); track option.id) {
+      <button
+        type="button"
+        class="dropdown-item py-2 text-start"
+        (mousedown)="pick(option.id, $event)"
+        data-testid="vehicle-option"
+      >
+        <span class="font-monospace me-2">{{ option.licensePlate }}</span
+        ><span class="text-body-secondary">{{ name(option) }}</span>
+      </button>
+    } @empty {
+      <span class="dropdown-item-text text-body-secondary small" i18n="@@featureVehiclesSelect-none"
+        >No vehicles found.</span
+      >
+    }
+  </div>
+</fpc-typeahead-select>

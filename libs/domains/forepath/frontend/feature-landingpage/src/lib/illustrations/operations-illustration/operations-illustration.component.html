@@ -1,0 +1,63 @@
+<shared-app-illustration [label]="label()" windowTitle="ForePath operations" [width]="760" [height]="600">
+  <div class="operations-illustration__shell">
+    <nav class="sai-rail">
+      <span class="sai-rail__brand"><img src="assets/images/icon_light.svg" alt="" /></span>
+      @for (icon of railIcons(); track icon) {
+        <span class="sai-rail__item" [class.sai-rail__item--active]="icon === activeIcon()">
+          <i class="bi" [class]="icon"></i>
+        </span>
+      }
+    </nav>
+
+    <section class="sai-col sai-col--grow operations-illustration">
+      <header class="operations-illustration__header">
+        <span class="fw-semibold">{{ scene().title }}</span>
+        <span
+          class="operations-illustration__summary sai-motion-pulse"
+          [class.operations-illustration__summary--attention]="attentionCount() > 0"
+        >
+          <i class="bi" [class]="attentionCount() > 0 ? 'bi-exclamation-triangle-fill' : 'bi-check-circle-fill'"></i>
+          {{ attentionCount() > 0 ? attentionCount() + ' item needs attention' : 'All systems operational' }}
+        </span>
+      </header>
+
+      <div class="operations-illustration__body sai-body">
+        <p class="operations-illustration__label">Managed by ForePath</p>
+        <ul class="list-unstyled mb-0 operations-illustration__items">
+          @for (item of scene().items; track item.name; let i = $index) {
+            <li class="operations-illustration__item sai-motion-select sai-motion-select--4" [style.--sai-step]="i">
+              <i class="bi" [class]="item.icon"></i>
+              <span class="flex-grow-1">
+                <span class="d-block fw-semibold">{{ item.name }}</span>
+                <span class="small text-body-secondary">{{ item.meta }}</span>
+              </span>
+              <span class="operations-illustration__status" [class]="'operations-illustration__status--' + item.status">
+                {{ statusLabels[item.status] }}
+              </span>
+            </li>
+          }
+        </ul>
+
+        <p class="operations-illustration__label">Service level, last 30 days</p>
+        <div class="operations-illustration__bars">
+          @for (bar of uptimeBars; track $index; let last = $last) {
+            <span
+              class="operations-illustration__bar"
+              [class.operations-illustration__bar--dip]="bar"
+              [class.sai-motion-enter]="last"
+              [style.--sai-delay]="last ? '2s' : null"
+            ></span>
+          }
+        </div>
+      </div>
+
+      <footer class="operations-illustration__footer">
+        <span>
+          <span class="small text-body-secondary d-block">{{ scene().nextLabel }}</span>
+          <span class="fw-semibold">{{ scene().nextValue }}</span>
+        </span>
+        <span class="operations-illustration__cta"><i class="bi bi-file-earmark-bar-graph"></i> Monthly report</span>
+      </footer>
+    </section>
+  </div>
+</shared-app-illustration>

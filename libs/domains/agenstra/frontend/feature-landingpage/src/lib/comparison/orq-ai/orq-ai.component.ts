@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import { PortalComparisonLayoutComponent } from '../shared/layout/comparison-layout.component';
+import { PortalComparisonLayoutComponent } from '../shared/comparison-layout/comparison-layout.component';
 
 import { ORQ_AI_COMPARISON_PAGE } from './orq-ai.page';
 
@@ -8,7 +8,7 @@ import { ORQ_AI_COMPARISON_PAGE } from './orq-ai.page';
   selector: 'framework-portal-comparison-orq-ai',
   standalone: true,
   imports: [PortalComparisonLayoutComponent],
-  template: '<framework-portal-comparison-layout [page]="page" />',
+  templateUrl: './orq-ai.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PortalComparisonOrqAiComponent {

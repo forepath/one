@@ -1,0 +1,8 @@
+.pricing-totals__group-header {
+  background-color: var(--bs-tertiary-bg);
+  padding: var(--pricing-totals-card-header-padding, 0.75rem 1rem);
+}
+
+.pricing-totals__card-body {
+  padding: var(--pricing-totals-card-body-padding, 0.75rem 1rem);
+}

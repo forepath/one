@@ -32,7 +32,7 @@ const HEADER_OFFSET = 80;
   selector: 'framework-docs-content',
   imports: [CommonModule],
   templateUrl: './docs-content.component.html',
-  styleUrls: ['./docs-content.component.scss'],
+  styleUrl: './docs-content.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
   host: { '(click)': 'onContentClick($event)' },

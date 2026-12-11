@@ -38,7 +38,7 @@ import { SHARED_DL_REVOKE, sharedBulkSummary } from '../data-list';
     FpcTooltipComponent,
   ],
   templateUrl: './authorized-apps.component.html',
-  styleUrls: ['./authorized-apps.component.scss'],
+  styleUrl: './authorized-apps.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })

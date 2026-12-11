@@ -31,7 +31,7 @@ import { isAccessDeniedError } from '../billing-access-denied.util';
   ],
   templateUrl: './billing-admin-promotion-select.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['../billing-admin-user-select/billing-admin-user-select.component.scss'],
+  styleUrl: './billing-admin-promotion-select.component.scss',
 })
 export class BillingAdminPromotionSelectComponent {
   readonly selectedCode = model<string>('');

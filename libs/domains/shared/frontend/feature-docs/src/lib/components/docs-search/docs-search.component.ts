@@ -19,7 +19,7 @@ import { DocsSearchService, SearchResult } from '../../services';
   selector: 'framework-docs-search',
   imports: [FpcCommandPaletteComponent],
   templateUrl: './docs-search.component.html',
-  styleUrls: ['./docs-search.component.scss'],
+  styleUrl: './docs-search.component.scss',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Eager,
   host: {

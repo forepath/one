@@ -1,0 +1,26 @@
+<div class="inventory-sticker" data-testid="inventory-property-sticker">
+  <span class="inventory-sticker__kicker" i18n="@@featureInventorySticker-propertyOf">Property of</span>
+  @if (owner(); as current) {
+    <span class="inventory-sticker__owner">{{ current.name || notConfigured }}</span>
+    @if (current.address) {
+      <span class="inventory-sticker__meta">{{ current.address }}</span>
+    }
+  } @else {
+    <span class="inventory-sticker__owner">…</span>
+  }
+  <framework-inventory-barcode
+    class="inventory-sticker__barcode"
+    [value]="serialNumber() || articleNumber()"
+    kind="code128"
+    [bordered]="false"
+    [height]="40"
+  />
+  <span class="inventory-sticker__meta">{{
+    serialNumber() ? articleName() + ', ' + articleNumber() : articleName()
+  }}</span>
+  @if (owner()?.contact; as contact) {
+    <span class="inventory-sticker__meta" i18n="@@featureInventorySticker-contact"
+      >If found, please contact {{ contact }}</span
+    >
+  }
+</div>

@@ -1,0 +1,11 @@
+<fpc-tab-group
+  class="flex-shrink-0"
+  [activeId]="active()"
+  (activeIdChange)="navigate($event)"
+  i18n-ariaLabel="@@featureShipmentsNav-aria"
+  ariaLabel="Shipments sections"
+  data-testid="shipments-nav"
+>
+  <fpc-tab id="shipments" icon="send" i18n-label="@@featureShipmentsNav-shipments" label="Shipments" />
+  <fpc-tab id="zones" icon="globe2" i18n-label="@@featureShipmentsNav-zones" label="Shipping zones" />
+</fpc-tab-group>

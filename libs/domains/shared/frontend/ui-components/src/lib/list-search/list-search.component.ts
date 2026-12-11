@@ -12,27 +12,7 @@ import { FpcSearchFieldComponent } from '../search-field/search-field.component'
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FpcSearchFieldComponent],
   host: { class: 'fpc-list-search' },
-  template: `
-    <div class="fpc-list-search__search">
-      <fpc-search-field
-        [value]="query()"
-        [placeholder]="placeholder()"
-        [ariaLabel]="ariaLabel()"
-        [disabled]="disabled()"
-        [bordered]="bordered()"
-        (valueChange)="query.set($event)"
-        (cleared)="cleared.emit()"
-      />
-    </div>
-
-    <div class="fpc-list-search__body">
-      <ng-content />
-    </div>
-
-    <div class="fpc-list-search__footer">
-      <ng-content select="[fpcListSearchFooter]" />
-    </div>
-  `,
+  templateUrl: './list-search.component.html',
   styleUrl: './list-search.component.scss',
 })
 export class FpcListSearchComponent {

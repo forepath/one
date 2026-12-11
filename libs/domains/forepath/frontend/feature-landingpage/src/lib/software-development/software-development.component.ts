@@ -12,7 +12,7 @@ import { ENVIRONMENT, type EnvironmentWithLandingAndCommunication } from '@forep
 import { addPageMetaTags, buildPageMetaTags } from '@forepath/shared/frontend/util-meta';
 
 import { ForepathOneTeaserComponent } from '../forepath-one-teaser/forepath-one-teaser.component';
-import { CodeIllustrationComponent } from '../illustrations/code-illustration.component';
+import { CodeIllustrationComponent } from '../illustrations/code-illustration/code-illustration.component';
 
 @Component({
   selector: 'framework-forepath-software-development',
@@ -26,7 +26,7 @@ import { CodeIllustrationComponent } from '../illustrations/code-illustration.co
     ForepathOneTeaserComponent,
     CodeIllustrationComponent,
   ],
-  styleUrls: ['./software-development.component.scss'],
+  styleUrl: './software-development.component.scss',
   templateUrl: './software-development.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

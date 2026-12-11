@@ -10,7 +10,7 @@ import { DocsNavigationService } from '../../services';
   selector: 'framework-docs-breadcrumbs',
   imports: [CommonModule, RouterModule, FpcBreadcrumbsComponent, FpcBreadcrumbItemComponent],
   templateUrl: './docs-breadcrumbs.component.html',
-  styleUrls: ['./docs-breadcrumbs.component.scss'],
+  styleUrl: './docs-breadcrumbs.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })

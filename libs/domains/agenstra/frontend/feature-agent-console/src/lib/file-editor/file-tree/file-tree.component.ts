@@ -143,7 +143,7 @@ interface PendingUpload {
     FpcSpinnerComponent,
   ],
   templateUrl: './file-tree.component.html',
-  styleUrls: ['./file-tree.component.scss'],
+  styleUrl: './file-tree.component.scss',
   standalone: true,
   providers: [FileTreeClipboardService],
   changeDetection: ChangeDetectionStrategy.Eager,

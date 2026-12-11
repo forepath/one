@@ -1,0 +1,61 @@
+<div #wrap class="graph-canvas__wrap">
+  <canvas
+    #canvas
+    class="graph-canvas__canvas"
+    tabindex="0"
+    role="application"
+    aria-roledescription="graph"
+    [attr.aria-label]="ariaLabel()"
+    [attr.aria-describedby]="hintId"
+    data-testid="agent-graph-canvas"
+  ></canvas>
+  <!-- Hover marks: redrawn alone, so hovering never redraws (or changes) the graph below. -->
+  <canvas #overlay class="graph-canvas__overlay" aria-hidden="true"></canvas>
+  <span class="visually-hidden" [id]="hintId">{{ keyboardHint }}</span>
+  @if (hover(); as info) {
+    <div class="graph-canvas__tooltip shadow-sm" aria-hidden="true" [style.left.px]="info.x" [style.top.px]="info.y">
+      @if (info.kind === 'node') {
+        <span class="graph-canvas__swatch" [style.background]="colorCss(info.type)"></span>
+        <span class="fw-semibold">{{ info.label }}</span>
+        <span class="text-body-secondary small ms-1">{{ typeLabel(info.type) }}</span>
+      } @else {
+        <div class="fw-semibold" i18n="@@featureAgentGraphs-clusterNodes">{{ info.count }} nodes</div>
+        @for (entry of info.types; track entry.type) {
+          <div class="d-flex align-items-center small">
+            <span class="graph-canvas__swatch" [style.background]="colorCss(entry.type)"></span>
+            <span>{{ typeLabel(entry.type) }}</span>
+            <span class="text-body-secondary ms-auto ps-2">{{ entry.count }}</span>
+          </div>
+        }
+        @if (info.more > 0) {
+          <div class="small text-body-secondary" i18n="@@featureAgentGraphs-clusterMoreTypes">
+            +{{ info.more }} more types
+          </div>
+        }
+        <div class="small text-body-secondary" i18n="@@featureAgentGraphs-clusterZoomHint">Click to zoom in</div>
+      }
+    </div>
+  }
+  @if (loading()) {
+    <div class="graph-canvas__progress small text-body-secondary" role="status">
+      <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+      <span i18n="@@featureAgentGraphs-loading">Loading graph…</span>
+    </div>
+  } @else if (layoutRunning()) {
+    <div class="graph-canvas__progress small text-body-secondary" role="status">
+      <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+      <span i18n="@@featureAgentGraphs-arranging">Arranging graph…</span>
+    </div>
+  }
+  @if (legend().length > 0) {
+    <ul class="graph-canvas__legend list-unstyled small mb-0" [attr.aria-label]="legendLabel">
+      @for (entry of legend(); track entry.type) {
+        <li class="d-flex align-items-center gap-1">
+          <span class="graph-canvas__swatch" [style.background]="colorCss(entry.type)" aria-hidden="true"></span>
+          <span>{{ typeLabel(entry.type) }}</span>
+          <span class="text-body-secondary">{{ entry.count }}</span>
+        </li>
+      }
+    </ul>
+  }
+</div>

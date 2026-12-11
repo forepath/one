@@ -14,16 +14,10 @@ import { type Attribute } from 'keycloakify/login/KcContext';
 import type { ClassKey } from 'keycloakify/login/lib/kcClsx';
 
 @Component({
-  styles: [
-    `
-      :host {
-        display: contents;
-      }
-    `,
-  ],
+  styleUrl: './field-errors.component.scss',
   imports: [KcClassDirective],
   selector: 'kc-field-errors',
-  templateUrl: 'field-errors.component.html',
+  templateUrl: './field-errors.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {

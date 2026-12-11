@@ -1,0 +1,46 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.fpc-step-strip-nav__viewport {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.fpc-step-strip-nav__viewport > ::ng-deep .fpc-step-strip {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.fpc-step-strip-nav__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--bs-border-radius);
+  background: transparent;
+  color: var(--bs-secondary-color);
+
+  &:hover:not(:disabled) {
+    color: var(--bs-emphasis-color);
+    background: var(--bs-tertiary-bg);
+  }
+
+  &:focus-visible {
+    outline: 0;
+    box-shadow: var(--bs-focus-ring-x, 0) var(--bs-focus-ring-y, 0) var(--bs-focus-ring-blur, 0)
+      var(--bs-focus-ring-width) var(--bs-focus-ring-color);
+  }
+
+  &:disabled {
+    opacity: 0.35;
+  }
+}

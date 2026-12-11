@@ -10,7 +10,7 @@ import { addPageMetaTags, buildPageMetaTags } from '@forepath/shared/frontend/ut
 @Component({
   selector: 'framework-portal-legal-disclosure',
   imports: [SharedMarkStackComponent, SharedHeroMascotComponent, CommonModule, RouterModule, FpcButtonComponent],
-  styleUrls: ['./disclosure.component.scss'],
+  styleUrl: './disclosure.component.scss',
   templateUrl: './disclosure.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

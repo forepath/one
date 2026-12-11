@@ -197,7 +197,7 @@ interface AuditDonutChartOptions {
   providers: [DatePipe],
   templateUrl: './audit.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./audit.component.scss'],
+  styleUrl: './audit.component.scss',
 })
 export class AuditComponent implements OnInit {
   private readonly authFacade = inject(AuthenticationFacade);

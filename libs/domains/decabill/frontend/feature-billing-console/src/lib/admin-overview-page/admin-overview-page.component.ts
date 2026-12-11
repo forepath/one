@@ -73,8 +73,11 @@ import { filter, map, take, withLatestFrom } from 'rxjs';
 import { BILLING_CHART_RESPONSIVE, billingChartTimeAxis } from '../billing-chart';
 import { formatBillingDateRange, formatBillingMoney } from '../billing-format';
 import { formatProjectMinutes } from '../billing-status-labels';
-import { FxNoticeComponent } from '../shared/fx-notice.component';
-import { BillingTenantSwitchComponent, type BillingTenantSwitchOption } from '../shared/tenant-switch.component';
+import { FxNoticeComponent } from '../shared/fx-notice/fx-notice.component';
+import {
+  BillingTenantSwitchComponent,
+  type BillingTenantSwitchOption,
+} from '../shared/tenant-switch/tenant-switch.component';
 import { ThemeService } from '../theme.service';
 
 /** One row of the per-tenant comparison table (all tenants view). */
@@ -133,7 +136,7 @@ const DEFAULT_RANGE_DAYS = 30;
   ],
   providers: [DatePipe],
   templateUrl: './admin-overview-page.component.html',
-  styleUrls: ['./admin-overview-page.component.scss'],
+  styleUrl: './admin-overview-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminOverviewPageComponent implements OnInit {

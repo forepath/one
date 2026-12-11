@@ -21,29 +21,7 @@ let nextSwitchId = 0;
       multi: true,
     },
   ],
-  template: `
-    <div class="form-check form-switch" [class.fpc-form-check--sm]="compact">
-      <input
-        class="form-check-input"
-        type="checkbox"
-        role="switch"
-        [id]="resolvedId()"
-        [checked]="checked()"
-        [disabled]="isDisabled()"
-        [attr.aria-label]="label() ? null : ariaLabel()"
-        (change)="onToggle($event)"
-        [attr.aria-describedby]="hint() ? hintId() : null"
-        (blur)="onBlur()"
-      />
-      @if (label()) {
-        <label class="form-check-label" [for]="resolvedId()" fpcTruncateTitle>{{ label() }}</label>
-      }
-      <ng-content />
-      @if (hint()) {
-        <div class="fpc-form-switch__hint form-text mt-0" [id]="hintId()">{{ hint() }}</div>
-      }
-    </div>
-  `,
+  templateUrl: './form-switch.component.html',
   styleUrl: './form-switch.component.scss',
 })
 export class FpcFormSwitchComponent implements ControlValueAccessor {

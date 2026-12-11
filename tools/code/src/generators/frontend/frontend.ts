@@ -4,6 +4,10 @@ import { E2eTestRunner, applicationGenerator as generatorFn, UnitTestRunner } fr
 import { formatFiles, generateFiles, OverwriteStrategy, Tree, updateJson } from '@nx/devkit';
 
 import { FrontendGeneratorSchema } from './schema';
+import {
+  applyAngularComponentConventions,
+  applyWorkspaceEslintOverrides,
+} from '../utils/angular-component-conventions';
 import { useInferredTestAndLintTargets } from '../utils/use-inferred-targets';
 import { resolveDomainAppPaths } from '../utils/domain-app-paths';
 import { setupDocker as setupDockerGeneratorFn } from '../utils/setup-docker';
@@ -28,6 +32,10 @@ export async function frontendGenerator(tree: Tree, options: FrontendGeneratorSc
 
   useInferredTestAndLintTargets(tree, appRoot);
   useInferredTestAndLintTargets(tree, `${appRoot}-e2e`);
+  applyWorkspaceEslintOverrides(tree, appRoot);
+  applyWorkspaceEslintOverrides(tree, `${appRoot}-e2e`);
+  // Before the UI templates below, which overwrite app.component.* with their own versions.
+  applyAngularComponentConventions(tree, appRoot);
 
   updateJson(
     tree,

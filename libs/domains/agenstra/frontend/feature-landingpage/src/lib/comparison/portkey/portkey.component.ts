@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import { PortalComparisonLayoutComponent } from '../shared/layout/comparison-layout.component';
+import { PortalComparisonLayoutComponent } from '../shared/comparison-layout/comparison-layout.component';
 
 import { PORTKEY_COMPARISON_PAGE } from './portkey.page';
 
@@ -8,7 +8,7 @@ import { PORTKEY_COMPARISON_PAGE } from './portkey.page';
   selector: 'framework-portal-comparison-portkey',
   standalone: true,
   imports: [PortalComparisonLayoutComponent],
-  template: '<framework-portal-comparison-layout [page]="page" />',
+  templateUrl: './portkey.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PortalComparisonPortkeyComponent {

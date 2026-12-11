@@ -26,7 +26,7 @@ import { combineLatest, filter, map, pairwise, startWith, switchMap, take } from
     FpcSpinnerComponent,
   ],
   templateUrl: './git-manager.component.html',
-  styleUrls: ['./git-manager.component.scss'],
+  styleUrl: './git-manager.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })

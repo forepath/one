@@ -1,0 +1,111 @@
+@if (mutationError(); as error) {
+  @if (!formOpen() && !voidOpen()) {
+    <fpc-alert [flush]="true" variant="danger" [message]="error" />
+  }
+}
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="tableTitle"
+  [columns]="columns()"
+  [rows]="fuel().data?.items ?? []"
+  [clientSort]="false"
+  paging="server"
+  [total]="fuel().data?.total ?? 0"
+  [(page)]="paging.page"
+  [(pageSize)]="paging.pageSize"
+  [(query)]="paging.search"
+  [searchPlaceholder]="searchPlaceholder"
+  persistKey="decabill-vehicle-fuel"
+  showFilterButton
+  [(filtersOpen)]="filtersOpen"
+  [filtersActive]="activeFilterCount()"
+  (filtersApplied)="applyFilters()"
+  (filtersCleared)="clearFilters()"
+  [loading]="fuel().loading"
+  refreshable
+  (refresh)="paging.reload()"
+  [error]="fuel().error"
+  [rowMenu]="rowMenu"
+  (rowAction)="onRowAction($event.row, $event.item.id)"
+  (rowActivate)="openEntry($event)"
+  emptyIcon="fuel-pump"
+  data-testid="vehicle-fuel-table"
+>
+  @if (!readOnly()) {
+    <fpc-button
+      fpcDataTableToolbar
+      variant="primary"
+      iconOnly
+      [disabled]="mutating()"
+      [title]="createLabel"
+      [ariaLabel]="createLabel"
+      (clicked)="openCreate()"
+      data-testid="vehicle-fuel-create"
+    >
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    </fpc-button>
+  }
+  @if (!vehicleId()) {
+    <fpc-form-field
+      fpcDataTableFilters
+      forId="vehicleFuelFilterVehicle"
+      i18n-label="@@featureVehiclesTrip-vehicle"
+      label="Vehicle"
+    >
+      <framework-vehicle-select
+        inputId="vehicleFuelFilterVehicle"
+        [(vehicleId)]="draft.vehicleId"
+        [viewTenantId]="viewTenantId()"
+      />
+    </fpc-form-field>
+  }
+  <fpc-form-field fpcDataTableFilters forId="vehicleFuelFilterFrom" i18n-label="@@featureVehicles-from" label="From">
+    <fpc-form-control
+      controlId="vehicleFuelFilterFrom"
+      name="vehicleFuelFilterFrom"
+      inputType="date"
+      [(ngModel)]="draft.from"
+    />
+  </fpc-form-field>
+  <fpc-form-field fpcDataTableFilters forId="vehicleFuelFilterTo" i18n-label="@@featureVehicles-to" label="To">
+    <fpc-form-control
+      controlId="vehicleFuelFilterTo"
+      name="vehicleFuelFilterTo"
+      inputType="date"
+      [(ngModel)]="draft.to"
+    />
+  </fpc-form-field>
+
+  <ng-template fpcTableCell="kind" let-row>
+    <fpc-badge
+      [tone]="row.kind === 'charging' ? 'info' : 'neutral'"
+      [icon]="row.kind === 'charging' ? 'ev-station' : 'fuel-pump'"
+      size="sm"
+      >{{ kindLabel(row.kind) }}</fpc-badge
+    >
+  </ng-template>
+
+  <span fpcDataTableEmpty>
+    <fpc-empty-state
+      size="sm"
+      icon="fuel-pump"
+      i18n-message="@@featureVehiclesFuel-empty"
+      message="No refuelling or charging recorded yet."
+    />
+  </span>
+</fpc-data-table>
+
+<framework-vehicle-fuel-form
+  [(open)]="formOpen"
+  [entry]="formEntry()"
+  [vehicleId]="vehicleId()"
+  [readOnly]="readOnly()"
+/>
+<framework-vehicle-void-dialog
+  [(open)]="voidOpen"
+  [title]="voidTitle"
+  [message]="voidMessage"
+  [busy]="mutating()"
+  [error]="mutationError()"
+  (confirmed)="runVoid($event)"
+/>

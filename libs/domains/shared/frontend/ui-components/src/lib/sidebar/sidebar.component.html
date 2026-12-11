@@ -1,0 +1,27 @@
+<div class="fpc-sidebar__panel">
+  <div class="fpc-sidebar__items">
+    <ng-content />
+  </div>
+  <div class="fpc-sidebar__footer">
+    <ng-content select="[fpcSidebarFooter]" />
+    @if (collapsible()) {
+      <button
+        type="button"
+        class="sidebar__item fpc-sidebar__toggle border-top"
+        [attr.aria-expanded]="!isCollapsed()"
+        [attr.aria-label]="toggleLabel()"
+        [title]="toggleLabel()"
+        data-testid="sidebar-collapse-toggle"
+        (click)="toggleCollapsed()"
+      >
+        <i
+          class="bi"
+          [class.bi-chevron-double-left]="!isCollapsed()"
+          [class.bi-chevron-double-right]="isCollapsed()"
+          aria-hidden="true"
+        ></i>
+        <span class="small">{{ toggleLabel() }}</span>
+      </button>
+    }
+  </div>
+</div>

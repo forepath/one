@@ -78,8 +78,8 @@ import {
   catalogPricesPayload,
   MeterOverridePriceRows,
   type CatalogPriceRow,
-} from '../shared/catalog-currency-prices.component';
-import { CurrencySelectComponent } from '../shared/currency-select.component';
+} from '../shared/catalog-currency-prices/catalog-currency-prices.component';
+import { CurrencySelectComponent } from '../shared/currency-select/currency-select.component';
 import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
 import { activeState } from '../shared/table-states';
 
@@ -147,7 +147,7 @@ const MIN_RANDOM_DEFAULT_LENGTH = 21;
   ],
   templateUrl: './addons-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./addons-page.component.scss'],
+  styleUrl: './addons-page.component.scss',
 })
 export class AddonsPageComponent implements OnInit {
   readonly createModalOpen = signal(false);

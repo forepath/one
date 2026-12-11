@@ -1,0 +1,109 @@
+<div class="agent-config-path-list">
+  @if (!disabled()) {
+    <div class="agent-config-path-list__chrome">
+      <fpc-form-field forId="agentConfigPathListDraft" [label]="addLabel()">
+        <fpc-input-group>
+          <fpc-form-control
+            controlId="agentConfigPathListDraft"
+            [ngModel]="draft()"
+            (ngModelChange)="draft.set($event)"
+            [placeholder]="addPlaceholder()"
+          />
+          <fpc-button
+            fpcInputGroupSuffix
+            variant="secondary"
+            iconOnly
+            [disabled]="!draft().trim()"
+            (clicked)="onAdd()"
+            i18n-ariaLabel="@@featureAgentConfig-addPathEntry"
+            ariaLabel="Add"
+          >
+            <i class="bi bi-plus" aria-hidden="true"></i>
+          </fpc-button>
+        </fpc-input-group>
+      </fpc-form-field>
+    </div>
+  }
+
+  @if (entries().length === 0) {
+    <div class="agent-config-path-list__empty">
+      <fpc-empty-state size="sm" [message]="emptyLabel()" />
+    </div>
+  } @else {
+    <fpc-list [flush]="true" [ariaLabel]="ariaLabel()">
+      @for (entry of entries(); track trackEntry(entry)) {
+        <fpc-list-item variant="condensed" [dirty]="entry.dirty">
+          <span fpcListItemTitle>
+            <code class="small">{{ entry.value }}</code>
+            @if (entry.inherited) {
+              <fpc-badge color="secondary" class="ms-2" i18n="@@featureAgentConfig-inheritedBadge">Inherited</fpc-badge>
+            }
+            @if (entry.deleted) {
+              <fpc-badge color="warning" class="ms-2" i18n="@@featureAgentConfig-removedBadge">Removed</fpc-badge>
+            }
+          </span>
+          <fpc-button-group fpcListItemActions size="sm">
+            @if (!entry.deleted && canOpenUrl(entry)) {
+              <fpc-button
+                variant="secondary"
+                iconOnly
+                (clicked)="openUrl.emit(entry.value.trim())"
+                i18n-ariaLabel="@@featureAgentConfig-openUrl"
+                ariaLabel="Open URL"
+                i18n-title="@@featureAgentConfig-openUrl"
+                title="Open URL"
+              >
+                <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+              </fpc-button>
+            }
+            @if (!entry.deleted && canShowOpenFile(entry)) {
+              <fpc-button
+                variant="secondary"
+                iconOnly
+                [disabled]="entry.inherited || disabled()"
+                (clicked)="onEditFile(entry)"
+                i18n-ariaLabel="@@featureAgentConfig-openPath"
+                ariaLabel="Open"
+                i18n-title="@@featureAgentConfig-openPath"
+                title="Open"
+              >
+                <i class="bi bi-folder2-open" aria-hidden="true"></i>
+              </fpc-button>
+            }
+            <fpc-button
+              variant="secondary"
+              iconOnly
+              [disabled]="entry.inherited || entry.deleted || disabled()"
+              (clicked)="toggleEdit(entry)"
+              i18n-ariaLabel="@@featureAgentConfig-editPathEntry"
+              ariaLabel="Edit"
+            >
+              <i class="bi bi-pencil" aria-hidden="true"></i>
+            </fpc-button>
+            <fpc-button
+              variant="danger"
+              iconOnly
+              [disabled]="entry.inherited || entry.deleted || disabled()"
+              (clicked)="onRemove(entry)"
+              i18n-ariaLabel="@@featureAgentConfig-removePathEntry"
+              ariaLabel="Remove"
+            >
+              <i class="bi bi-trash" aria-hidden="true"></i>
+            </fpc-button>
+          </fpc-button-group>
+          @if (!entry.deleted && !entry.inherited && !disabled() && isEditExpanded(entry)) {
+            <div class="agent-config-path-list__row-edit w-100">
+              <fpc-form-control
+                class="agent-config-path-list__control"
+                i18n-ariaLabel="@@featureAgentConfig-pathEntryAria"
+                ariaLabel="Path"
+                [ngModel]="entry.value"
+                (ngModelChange)="onChange(entry, $event)"
+              />
+            </div>
+          }
+        </fpc-list-item>
+      }
+    </fpc-list>
+  }
+</div>

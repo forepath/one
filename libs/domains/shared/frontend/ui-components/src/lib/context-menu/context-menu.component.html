@@ -1,0 +1,37 @@
+@if (position(); as pos) {
+  <div
+    #menu
+    class="dropdown-menu show fpc-context-menu__menu"
+    role="menu"
+    tabindex="-1"
+    [attr.aria-label]="ariaLabel()"
+    [style.left.px]="placed().x"
+    [style.top.px]="placed().y"
+    data-testid="fpc-context-menu"
+  >
+    @for (item of items(); track item.id; let first = $first) {
+      <!-- A divider separates groups: never above the first entry (e.g. a menu with only "Copy ID"). -->
+      @if (item.dividerBefore && !first) {
+        <hr class="dropdown-divider" role="separator" />
+      }
+      @if (item.heading) {
+        <h6 class="dropdown-header">{{ item.heading }}</h6>
+      }
+      <button
+        type="button"
+        role="menuitem"
+        class="dropdown-item fpc-context-menu__item"
+        [class.text-danger]="item.danger"
+        [disabled]="item.disabled"
+        [attr.title]="item.title ?? null"
+        [attr.data-item-id]="item.id"
+        (click)="choose(item)"
+      >
+        @if (item.icon) {
+          <i class="bi bi-{{ item.icon }} me-2" aria-hidden="true"></i>
+        }
+        {{ item.label }}
+      </button>
+    }
+  </div>
+}

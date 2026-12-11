@@ -25,11 +25,7 @@ const PLACEMENT_CLASSES: Record<FpcToastPlacement, string> = {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'fpc-toast-container' },
-  template: `
-    <div [class]="containerClasses()" aria-live="polite" aria-atomic="true">
-      <ng-content />
-    </div>
-  `,
+  templateUrl: './toast-container.component.html',
   styleUrl: './toast-container.component.scss',
 })
 export class FpcToastContainerComponent {

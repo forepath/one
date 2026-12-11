@@ -1,0 +1,54 @@
+<div class="agent-config-admin border-top d-flex flex-column">
+  <fpc-page-header [title]="pageTitle">
+    <fpc-button
+      fpcPageHeaderActions
+      variant="dark"
+      iconOnly
+      [disabled]="!editor() || (editor()?.loading() ?? true)"
+      [title]="editor()?.modeToggleTitle() ?? modeToggleFallback"
+      [ariaLabel]="editor()?.modeToggleTitle() ?? modeToggleFallback"
+      (clicked)="onToggleMode()"
+    >
+      @if (editor()?.mode() === 'raw') {
+        <i class="bi bi-sliders" aria-hidden="true"></i>
+      } @else {
+        <i class="bi bi-braces" aria-hidden="true"></i>
+      }
+    </fpc-button>
+    <fpc-button
+      fpcPageHeaderActions
+      variant="primary"
+      iconOnly
+      [loading]="editor()?.saving() ?? false"
+      [disabled]="!(editor()?.canSave() ?? false)"
+      i18n-ariaLabel="@@featureAgentConfig-save"
+      ariaLabel="Save"
+      i18n-title="@@featureAgentConfig-save"
+      title="Save"
+      (clicked)="onSave()"
+    >
+      <i class="bi bi-save" aria-hidden="true"></i>
+    </fpc-button>
+  </fpc-page-header>
+  @if (editor()?.isDirty()) {
+    <div class="agent-config-admin__drift bg-warning text-dark px-3 py-1 small">
+      <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+      <span class="fw-bold" i18n="@@featureAgentConfig-unsavedChanges">Unsaved changes</span>
+      <span i18n="@@featureAgentConfig-unsavedChangesHint">Closing without saving will discard your edits.</span>
+    </div>
+  }
+  <div class="agent-config-admin__body">
+    <agenstra-agent-config-editor layer="global" presentation="page" (editPathFile)="onEditPathFile($event)" />
+  </div>
+</div>
+@if (layerFileOpen() && layerFilePath(); as path) {
+  <fpc-modal
+    [(open)]="layerFileOpen"
+    i18n-title="@@featureAgentConfig-layerFileEditorTitle"
+    title="Edit layer file"
+    size="xl"
+    (closed)="closeLayerFile()"
+  >
+    <framework-layer-file-ide scope="global" [path]="path" (cancelled)="closeLayerFile()" />
+  </fpc-modal>
+}

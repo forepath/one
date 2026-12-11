@@ -51,7 +51,7 @@ function vehicleById$(http: HttpClient, apiUrl: string, id: string): Observable<
   selector: 'framework-vehicle-label',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `{{ label() }}`,
+  templateUrl: './vehicle-select.component.html',
 })
 export class VehicleLabelComponent {
   readonly vehicleId = input<string | null | undefined>(null);

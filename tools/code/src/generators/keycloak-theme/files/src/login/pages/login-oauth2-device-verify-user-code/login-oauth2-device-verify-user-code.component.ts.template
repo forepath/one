@@ -19,7 +19,7 @@ import type { ClassKey } from 'keycloakify/login/lib/kcClsx';
 @Component({
   imports: [KcClassDirective],
   selector: 'kc-login-oauth2-device-verify-user-code',
-  templateUrl: 'login-oauth2-device-verify-user-code.component.html',
+  templateUrl: './login-oauth2-device-verify-user-code.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {

@@ -1,0 +1,89 @@
+<fpc-modal [(open)]="open" size="lg" [scrollable]="true" [title]="title()">
+  @if (error()) {
+    <fpc-alert variant="danger" class="mb-3" [message]="error()" />
+  }
+  @if (workflow(); as wf) {
+    <fpc-form-field forId="deploymentTriggerRef" [label]="refLabel" [hint]="refHint()">
+      @if (canManage()) {
+        <fpc-typeahead-select
+          inputId="deploymentTriggerRef"
+          listboxId="deploymentTriggerRef-listbox"
+          [placeholder]="refPlaceholder()"
+          [query]="ref()"
+          (queryChange)="ref.set($event)"
+          [open]="branchMenuOpen()"
+          (openChange)="branchMenuOpen.set($event)"
+          [loading]="branchesLoading()"
+          (cleared)="ref.set('')"
+        >
+          <div fpcTypeaheadSuggestions>
+            @for (branch of branchSuggestions(); track branch.name) {
+              <button
+                type="button"
+                class="dropdown-item py-2 text-start"
+                (mousedown)="onPickBranch(branch, $event)"
+                data-testid="deployment-trigger-branch"
+              >
+                <span class="d-flex align-items-center gap-2">
+                  <i class="bi bi-git" aria-hidden="true"></i>
+                  <span class="text-truncate small">{{ branch.name }}</span>
+                  @if (branch.default) {
+                    <span class="badge text-bg-secondary ms-auto">{{ defaultBranchLabel }}</span>
+                  }
+                </span>
+              </button>
+            } @empty {
+              <span class="dropdown-item-text small text-body-secondary">{{ noBranchesLabel }}</span>
+            }
+          </div>
+        </fpc-typeahead-select>
+      } @else {
+        <fpc-form-control
+          controlId="deploymentTriggerRef"
+          controlClass="font-monospace"
+          [maxLength]="refMaxLength"
+          [placeholder]="refPlaceholder()"
+          [ngModel]="ref()"
+          (ngModelChange)="ref.set($event)"
+          data-testid="deployment-trigger-ref"
+        />
+      }
+    </fpc-form-field>
+
+    <fpc-form-field forId="deploymentTriggerAgent" [label]="environmentLabel" [hint]="environmentHint">
+      <fpc-form-control
+        controlId="deploymentTriggerAgent"
+        controlType="select"
+        [ngModel]="agentId()"
+        (ngModelChange)="agentId.set($event)"
+        data-testid="deployment-trigger-agent"
+      >
+        <option value="">{{ noEnvironmentLabel }}</option>
+        @for (agent of environmentOptions(); track agent.id) {
+          <option [value]="agent.id">{{ displayName(agent.name) }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+
+    <fpc-map-editor
+      class="d-block"
+      [label]="inputsLabel"
+      [hint]="inputsHint"
+      [labels]="inputsLabels"
+      [value]="inputs()"
+      (valueChange)="inputs.set($event)"
+      data-testid="deployment-trigger-inputs"
+    />
+  }
+  <div *fpcModalFooter>
+    <fpc-button
+      variant="primary"
+      [loading]="busy()"
+      [disabled]="busy() || !valid()"
+      (clicked)="onSubmit()"
+      data-testid="deployment-trigger-submit"
+    >
+      <i class="bi bi-play-fill me-1" aria-hidden="true"></i>{{ submitLabel }}
+    </fpc-button>
+  </div>
+</fpc-modal>

@@ -84,7 +84,7 @@ type PromotionsTab = 'active' | 'history';
   providers: [DatePipe],
   templateUrl: './promotions-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./promotions-page.component.scss'],
+  styleUrl: './promotions-page.component.scss',
 })
 export class PromotionsPageComponent implements OnInit {
   private readonly promotionsFacade = inject(PromotionsFacade);

@@ -6,7 +6,7 @@ import { DocHeading } from '@forepath/shared/frontend/util-docs-parser';
   selector: 'framework-docs-table-of-contents',
   imports: [CommonModule],
   templateUrl: './docs-table-of-contents.component.html',
-  styleUrls: ['./docs-table-of-contents.component.scss'],
+  styleUrl: './docs-table-of-contents.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })

@@ -334,7 +334,7 @@ export const agentConsoleRoutes: Route[] = [
         path: 'agent-config',
         canActivate: [authGuard, adminGuard],
         loadComponent: () =>
-          import('./opencode-config/opencode-config-admin.component').then((m) => m.AgentConfigAdminComponent),
+          import('./opencode-config-admin/opencode-config-admin.component').then((m) => m.AgentConfigAdminComponent),
         title: $localize`:@@featureAgentConsole-agentConfigTitle:Agent configuration :: Agenstra`,
       },
       {
@@ -346,15 +346,17 @@ export const agentConsoleRoutes: Route[] = [
         path: 'connections',
         canActivate: [authGuard, adminGuard],
         loadComponent: () =>
-          import('./connections/connections-shell.component').then((m) => m.ConnectionsShellComponent),
+          import('./connections/connections-shell/connections-shell.component').then(
+            (m) => m.ConnectionsShellComponent,
+          ),
         children: [
           { path: '', pathMatch: 'full', redirectTo: 'deployments' },
           {
             path: 'deployments',
             loadComponent: () =>
-              import('./connections/deployment-connections/deployment-connections-admin.component').then(
-                (m) => m.DeploymentConnectionsAdminComponent,
-              ),
+              import(
+                './connections/deployment-connections/deployment-connections-admin/deployment-connections-admin.component'
+              ).then((m) => m.DeploymentConnectionsAdminComponent),
             title: $localize`:@@featureAgentConsole-deploymentConnectionsTitle:CI/CD connections :: Agenstra`,
           },
           {
@@ -370,77 +372,89 @@ export const agentConsoleRoutes: Route[] = [
       {
         path: 'tickets/:clientId',
         canActivate: [authGuard, ticketsRequireActiveClientGuard],
-        loadComponent: () => import('./tickets/tickets-board.component').then((m) => m.TicketsBoardComponent),
+        loadComponent: () =>
+          import('./tickets/tickets-board/tickets-board.component').then((m) => m.TicketsBoardComponent),
         title: $localize`:@@featureAgentConsole-ticketsTitle:Tickets :: Agenstra`,
       },
       {
         path: 'tickets',
         canActivate: [authGuard, ticketsRequireActiveClientGuard],
-        loadComponent: () => import('./tickets/tickets-board.component').then((m) => m.TicketsBoardComponent),
+        loadComponent: () =>
+          import('./tickets/tickets-board/tickets-board.component').then((m) => m.TicketsBoardComponent),
         title: $localize`:@@featureAgentConsole-ticketsTitle:Tickets :: Agenstra`,
       },
       {
         path: 'knowledge/:clientId',
         canActivate: [authGuard, ticketsRequireActiveClientGuard],
-        loadComponent: () => import('./knowledge/knowledge-board.component').then((m) => m.KnowledgeBoardComponent),
+        loadComponent: () =>
+          import('./knowledge/knowledge-board/knowledge-board.component').then((m) => m.KnowledgeBoardComponent),
         title: $localize`:@@featureAgentConsole-knowledgeTitle:Knowledge :: Agenstra`,
       },
       {
         path: 'knowledge',
         canActivate: [authGuard, ticketsRequireActiveClientGuard],
-        loadComponent: () => import('./knowledge/knowledge-board.component').then((m) => m.KnowledgeBoardComponent),
+        loadComponent: () =>
+          import('./knowledge/knowledge-board/knowledge-board.component').then((m) => m.KnowledgeBoardComponent),
         title: $localize`:@@featureAgentConsole-knowledgeTitle:Knowledge :: Agenstra`,
       },
       {
         path: 'plans/:clientId',
         canActivate: [authGuard, ticketsRequireActiveClientGuard],
-        loadComponent: () => import('./chat-plans/chat-plans-board.component').then((m) => m.ChatPlansBoardComponent),
+        loadComponent: () =>
+          import('./chat-plans/chat-plans-board/chat-plans-board.component').then((m) => m.ChatPlansBoardComponent),
         title: $localize`:@@featureAgentConsole-plansTitle:Plans :: Agenstra`,
       },
       {
         path: 'plans',
         canActivate: [authGuard, ticketsRequireActiveClientGuard],
-        loadComponent: () => import('./chat-plans/chat-plans-board.component').then((m) => m.ChatPlansBoardComponent),
+        loadComponent: () =>
+          import('./chat-plans/chat-plans-board/chat-plans-board.component').then((m) => m.ChatPlansBoardComponent),
         title: $localize`:@@featureAgentConsole-plansTitle:Plans :: Agenstra`,
       },
       {
         path: 'tasks/:clientId',
         canActivate: [authGuard, ticketsRequireActiveClientGuard],
         loadComponent: () =>
-          import('./agent-tasks/agent-tasks-board.component').then((m) => m.AgentTasksBoardComponent),
+          import('./agent-tasks/agent-tasks-board/agent-tasks-board.component').then((m) => m.AgentTasksBoardComponent),
         title: $localize`:@@featureAgentConsole-tasksTitle:Tasks :: Agenstra`,
       },
       {
         path: 'tasks',
         canActivate: [authGuard, ticketsRequireActiveClientGuard],
         loadComponent: () =>
-          import('./agent-tasks/agent-tasks-board.component').then((m) => m.AgentTasksBoardComponent),
+          import('./agent-tasks/agent-tasks-board/agent-tasks-board.component').then((m) => m.AgentTasksBoardComponent),
         title: $localize`:@@featureAgentConsole-tasksTitle:Tasks :: Agenstra`,
       },
       {
         path: 'pipelines/:clientId',
         canActivate: [authGuard, ticketsRequireActiveClientGuard],
         loadComponent: () =>
-          import('./deployments/deployments-board.component').then((m) => m.DeploymentsBoardComponent),
+          import('./deployments/deployments-board/deployments-board.component').then(
+            (m) => m.DeploymentsBoardComponent,
+          ),
         title: $localize`:@@featureAgentConsole-deploymentsTitle:Pipelines :: Agenstra`,
       },
       {
         path: 'pipelines',
         canActivate: [authGuard, ticketsRequireActiveClientGuard],
         loadComponent: () =>
-          import('./deployments/deployments-board.component').then((m) => m.DeploymentsBoardComponent),
+          import('./deployments/deployments-board/deployments-board.component').then(
+            (m) => m.DeploymentsBoardComponent,
+          ),
         title: $localize`:@@featureAgentConsole-deploymentsTitle:Pipelines :: Agenstra`,
       },
       {
         path: 'graphs/:clientId',
         canActivate: [authGuard, ticketsRequireActiveClientGuard],
-        loadComponent: () => import('./graphs/agent-graphs-page.component').then((m) => m.AgentGraphsPageComponent),
+        loadComponent: () =>
+          import('./graphs/agent-graphs-page/agent-graphs-page.component').then((m) => m.AgentGraphsPageComponent),
         title: $localize`:@@featureAgentConsole-graphsTitle:Graphs :: Agenstra`,
       },
       {
         path: 'graphs',
         canActivate: [authGuard, ticketsRequireActiveClientGuard],
-        loadComponent: () => import('./graphs/agent-graphs-page.component').then((m) => m.AgentGraphsPageComponent),
+        loadComponent: () =>
+          import('./graphs/agent-graphs-page/agent-graphs-page.component').then((m) => m.AgentGraphsPageComponent),
         title: $localize`:@@featureAgentConsole-graphsTitle:Graphs :: Agenstra`,
       },
       {

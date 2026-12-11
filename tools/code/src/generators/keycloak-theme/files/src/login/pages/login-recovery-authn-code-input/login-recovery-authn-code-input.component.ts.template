@@ -20,7 +20,7 @@ import type { ClassKey } from 'keycloakify/login/lib/kcClsx';
 @Component({
   imports: [KcClassDirective, KcSanitizePipe],
   selector: 'kc-login-recovery-authn-code-input',
-  templateUrl: 'login-recovery-authn-code-input.component.html',
+  templateUrl: './login-recovery-authn-code-input.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {

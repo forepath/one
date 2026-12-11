@@ -1,0 +1,159 @@
+<fpc-modal [(open)]="open" [title]="item() ? editTitle : createTitle" data-testid="vehicle-maintenance-item-modal">
+  @if (mutationError(); as error) {
+    <fpc-alert variant="danger" [message]="error" />
+  }
+  <div class="row g-3 mb-3">
+    <div class="col-sm-6">
+      <fpc-form-field forId="vehicleItemVehicle" i18n-label="@@featureVehiclesTrip-vehicle" label="Vehicle" required>
+        @if (item()) {
+          <div class="form-control-plaintext font-monospace">{{ item()?.licensePlate }}</div>
+        } @else {
+          <framework-vehicle-select
+            inputId="vehicleItemVehicle"
+            [(vehicleId)]="form.vehicleId"
+            [viewTenantId]="viewTenantId()"
+            required
+          />
+        }
+      </fpc-form-field>
+    </div>
+    <div class="col-sm-6">
+      <fpc-form-field forId="vehicleItemKind" i18n-label="@@featureVehiclesMaintenance-kind" label="Kind" required>
+        <fpc-form-control
+          controlType="select"
+          controlId="vehicleItemKind"
+          name="vehicleItemKind"
+          [ngModel]="form.kind"
+          (ngModelChange)="onKindChange($event)"
+        >
+          @for (kind of kinds; track kind) {
+            <option [value]="kind">{{ kindLabel(kind) }}</option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+    </div>
+  </div>
+  <fpc-form-field forId="vehicleItemTitle" i18n-label="@@featureVehiclesMaintenance-itemTitle" label="Title" required>
+    <fpc-form-control
+      controlId="vehicleItemTitle"
+      name="vehicleItemTitle"
+      [maxLength]="255"
+      [(ngModel)]="form.title"
+      required
+    />
+  </fpc-form-field>
+  <div class="row g-3 mb-3">
+    <div class="col-sm-6">
+      <fpc-form-field
+        forId="vehicleItemMonths"
+        i18n-label="@@featureVehiclesMaintenance-intervalMonths"
+        label="Interval (months)"
+      >
+        <fpc-form-control
+          controlId="vehicleItemMonths"
+          name="vehicleItemMonths"
+          inputType="number"
+          min="1"
+          max="240"
+          [(ngModel)]="form.intervalMonths"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-sm-6">
+      <fpc-form-field forId="vehicleItemKm" i18n-label="@@featureVehiclesMaintenance-intervalKm" label="Interval (km)">
+        <fpc-form-control
+          controlId="vehicleItemKm"
+          name="vehicleItemKm"
+          inputType="number"
+          min="1"
+          [(ngModel)]="form.intervalKm"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-sm-6">
+      <fpc-form-field forId="vehicleItemNextOn" i18n-label="@@featureVehiclesMaintenance-nextDueOn" label="Next due on">
+        <fpc-form-control
+          controlId="vehicleItemNextOn"
+          name="vehicleItemNextOn"
+          inputType="date"
+          [(ngModel)]="form.nextDueOn"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-sm-6">
+      <fpc-form-field
+        forId="vehicleItemNextKm"
+        i18n-label="@@featureVehiclesMaintenance-nextDueKm"
+        label="Next due at (km)"
+      >
+        <fpc-form-control
+          controlId="vehicleItemNextKm"
+          name="vehicleItemNextKm"
+          inputType="number"
+          min="0"
+          [(ngModel)]="form.nextDueKm"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-sm-6">
+      <fpc-form-field
+        forId="vehicleItemLeadDays"
+        i18n-label="@@featureVehiclesMaintenance-leadDays"
+        label="Remind days before"
+      >
+        <fpc-form-control
+          controlId="vehicleItemLeadDays"
+          name="vehicleItemLeadDays"
+          inputType="number"
+          min="0"
+          [(ngModel)]="form.leadDays"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-sm-6">
+      <fpc-form-field
+        forId="vehicleItemLeadKm"
+        i18n-label="@@featureVehiclesMaintenance-leadKm"
+        label="Remind km before"
+      >
+        <fpc-form-control
+          controlId="vehicleItemLeadKm"
+          name="vehicleItemLeadKm"
+          inputType="number"
+          min="0"
+          [(ngModel)]="form.leadKm"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+  <fpc-form-field forId="vehicleItemNotes" i18n-label="@@featureVehiclesFuel-notes" label="Notes">
+    <fpc-form-control
+      controlType="textarea"
+      controlId="vehicleItemNotes"
+      name="vehicleItemNotes"
+      [(ngModel)]="form.notes"
+    />
+  </fpc-form-field>
+  <fpc-form-switch
+    switchId="vehicleItemActive"
+    name="vehicleItemActive"
+    [(ngModel)]="form.active"
+    i18n-label="@@featureVehiclesMaintenance-active"
+    label="Active (reminders and due state)"
+  />
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="mutating() || !valid()"
+      [loading]="mutating()"
+      (clicked)="submit()"
+      data-testid="vehicle-maintenance-item-save"
+      i18n="@@featureVehicles-save"
+      >Save</fpc-button
+    >
+  </div>
+</fpc-modal>

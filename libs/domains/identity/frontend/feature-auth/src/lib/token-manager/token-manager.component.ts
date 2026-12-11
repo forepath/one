@@ -96,7 +96,7 @@ const emptyForm = (): TokenFormState => ({
     FpcTooltipComponent,
   ],
   templateUrl: './token-manager.component.html',
-  styleUrls: ['./token-manager.component.scss'],
+  styleUrl: './token-manager.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })

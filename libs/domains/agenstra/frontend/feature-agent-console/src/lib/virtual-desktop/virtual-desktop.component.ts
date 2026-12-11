@@ -20,7 +20,7 @@ import { loadNovncRfb, type NovncRfbInstance } from './load-novnc-rfb';
   selector: 'framework-virtual-desktop',
   imports: [CommonModule, FpcEmptyStateComponent],
   templateUrl: './virtual-desktop.component.html',
-  styleUrls: ['./virtual-desktop.component.scss'],
+  styleUrl: './virtual-desktop.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })

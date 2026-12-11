@@ -1,0 +1,37 @@
+.desktop-illustration__invoices {
+  flex: 0 0 20rem;
+  border-right: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+.desktop-illustration__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin-bottom: 0.25rem;
+  color: var(--bs-secondary-color);
+
+  .fw-semibold {
+    color: var(--bs-body-color);
+  }
+}
+
+.desktop-illustration__lines {
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+}
+
+.desktop-illustration__line {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.75rem;
+
+  & + & {
+    border-top: var(--bs-border-width) solid var(--bs-border-color);
+  }
+}
+
+.desktop-illustration__line--total {
+  font-weight: 600;
+  background-color: var(--bs-tertiary-bg);
+}

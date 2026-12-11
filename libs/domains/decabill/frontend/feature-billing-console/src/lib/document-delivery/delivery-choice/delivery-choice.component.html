@@ -1,0 +1,52 @@
+<fpc-form-check-group
+  [legendId]="idPrefix() + 'Legend'"
+  i18n-label="@@featureDeliveryChoice-label"
+  label="Send to the customer"
+>
+  <fpc-form-check
+    type="radio"
+    [name]="idPrefix()"
+    [checkId]="idPrefix() + '_email'"
+    value="email"
+    [checked]="value() === 'email'"
+    (valueSelect)="value.set('email')"
+    i18n-label="@@featureDeliveryChoice-email"
+    label="By email (PDF attached)"
+    [attr.data-testid]="idPrefix() + '-email'"
+  />
+  @if (postalAvailable()) {
+    <fpc-form-check
+      type="radio"
+      [name]="idPrefix()"
+      [checkId]="idPrefix() + '_letter'"
+      value="letter"
+      [checked]="value() === 'letter'"
+      (valueSelect)="value.set('letter')"
+      i18n-label="@@featureDeliveryChoice-letter"
+      label="As a letter (printed and posted)"
+      i18n-hint="@@featureDeliveryChoice-letterHint"
+      hint="Sent through the postal provider; postage is charged by the provider."
+      [attr.data-testid]="idPrefix() + '-letter'"
+    />
+  }
+  @if (allowNone()) {
+    <fpc-form-check
+      type="radio"
+      [name]="idPrefix()"
+      [checkId]="idPrefix() + '_none'"
+      value="none"
+      [checked]="value() === 'none'"
+      (valueSelect)="value.set('none')"
+      i18n-label="@@featureDeliveryChoice-none"
+      label="Don't send yet"
+      i18n-hint="@@featureDeliveryChoice-noneHint"
+      hint="Send it later, or mark it as sent when you deliver it yourself."
+      [attr.data-testid]="idPrefix() + '-none'"
+    />
+  }
+</fpc-form-check-group>
+@if (showSpoolHint()) {
+  <p class="form-text pt-3 mt-0 mb-0" i18n="@@featureDeliveryChoice-spoolHint">
+    Sending runs in the background; you can follow it on the Spooler page.
+  </p>
+}

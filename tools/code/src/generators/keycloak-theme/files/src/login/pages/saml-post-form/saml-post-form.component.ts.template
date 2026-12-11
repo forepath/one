@@ -20,7 +20,7 @@ import type { ClassKey } from 'keycloakify/login/lib/kcClsx';
 @Component({
   imports: [],
   selector: 'kc-saml-post-form',
-  templateUrl: 'saml-post-form.component.html',
+  templateUrl: './saml-post-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {

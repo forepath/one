@@ -1,0 +1,63 @@
+<div class="fpc-typeahead-select__selection">
+  <ng-content select="[fpcTypeaheadSelection]" />
+</div>
+
+<div
+  #anchor
+  class="input-group fpc-typeahead-select__input-group border rounded"
+  [class.fpc-field-kbd-focus]="keyboardFocus()"
+>
+  <i class="bi bi-search" aria-hidden="true"></i>
+  <input
+    type="text"
+    class="form-control border-0 fpc-typeahead-select__input"
+    [class.form-control-sm]="resolvedSize() === 'sm'"
+    role="combobox"
+    autocomplete="off"
+    [id]="inputId()"
+    [attr.placeholder]="placeholder()"
+    [attr.aria-label]="ariaLabel()"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="listboxId()"
+    [attr.aria-required]="required() ? true : null"
+    [disabled]="disabled()"
+    [value]="query()"
+    (input)="onInput($event)"
+    (focus)="onFocus()"
+    (blur)="keyboardFocus.set(false)"
+    (keydown.escape)="close()"
+  />
+  @if (loading()) {
+    <fpc-spinner size="sm" class="fpc-typeahead-select__spinner" label="Loading" />
+  }
+  @if (clearable() && query().length > 0) {
+    <button
+      type="button"
+      class="btn btn-link border-0 fpc-typeahead-select__clear"
+      [attr.aria-label]="clearAriaLabel()"
+      (click)="clear()"
+    >
+      <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </button>
+  }
+</div>
+
+@if (open()) {
+  <div
+    #menu
+    [id]="listboxId()"
+    role="listbox"
+    [class]="resultsClass()"
+    [hidden]="loading()"
+    [style.top.px]="isMenuVariant() ? menuTop() : null"
+    [style.left.px]="isMenuVariant() ? menuLeft() : null"
+    [style.width.px]="isMenuVariant() ? menuWidth() : null"
+    [style.max-height.px]="isMenuVariant() ? menuMaxHeight() : null"
+  >
+    <!-- Keep projection mounted under a hidden host while loading so empty-state copy cannot
+         flash before the first response, and so the bordered panel is not visible empty. -->
+    <div class="fpc-typeahead-select__suggestions">
+      <ng-content select="[fpcTypeaheadSuggestions]" />
+    </div>
+  </div>
+}

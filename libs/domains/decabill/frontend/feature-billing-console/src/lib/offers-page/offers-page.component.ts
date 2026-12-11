@@ -47,8 +47,8 @@ import { BehaviorSubject, firstValueFrom, map, of, switchMap } from 'rxjs';
 import { formatBillingDate, formatBillingMoney } from '../billing-format';
 import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { canCustomerRespondToOffer, getOfferStatusBadgeTone, getOfferStatusLabel } from '../billing-status-labels';
-import { DocumentNoteSummaryComponent } from '../document-note/document-note-summary.component';
-import { DocumentTermsSummaryComponent } from '../document-terms/document-terms-summary.component';
+import { DocumentNoteSummaryComponent } from '../document-note/document-note-summary/document-note-summary.component';
+import { DocumentTermsSummaryComponent } from '../document-terms/document-terms-summary/document-terms-summary.component';
 import { getUnnumberedOfferLabel } from '../named-label.util';
 import { dbBulkSummary, type DbBulkResult, DB_DL_PREVIEW, DB_DL_DOWNLOAD_PDF } from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
@@ -86,7 +86,7 @@ type CustomerOffersTab = 'pending' | 'history';
   providers: [DatePipe],
   templateUrl: './offers-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./offers-page.component.scss'],
+  styleUrl: './offers-page.component.scss',
 })
 export class OffersPageComponent implements OnInit {
   readonly previewOfferModalOpen = signal(false);

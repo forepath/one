@@ -13,7 +13,7 @@ import { FpcBadgeComponent, FpcButtonComponent } from '@forepath/shared/frontend
 import { ENVIRONMENT, type EnvironmentWithLandingAndCommunication } from '@forepath/shared/frontend/util-configuration';
 import { addPageMetaTags, buildPageMetaTags, LocalizedSiteUrlPipe } from '@forepath/shared/frontend/util-meta';
 
-import { AgentctxIllustrationComponent } from '../illustrations/agentctx-illustration.component';
+import { AgentctxIllustrationComponent } from '../illustrations/agentctx-illustration/agentctx-illustration.component';
 
 @Component({
   selector: 'framework-portal-agentctx',
@@ -29,7 +29,7 @@ import { AgentctxIllustrationComponent } from '../illustrations/agentctx-illustr
     SharedLogoGridComponent,
     AgentctxIllustrationComponent,
   ],
-  styleUrls: ['./agentctx.component.scss'],
+  styleUrl: './agentctx.component.scss',
   templateUrl: './agentctx.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

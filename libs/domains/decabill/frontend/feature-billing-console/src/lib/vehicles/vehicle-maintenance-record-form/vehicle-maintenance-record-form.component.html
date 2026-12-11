@@ -1,0 +1,204 @@
+<fpc-modal [(open)]="open" [title]="title()" size="lg" data-testid="vehicle-maintenance-record-modal">
+  @if (mutationError(); as error) {
+    <fpc-alert variant="danger" [message]="error" />
+  }
+  @if (record(); as r) {
+    @if (resultBadge(r.result); as badge) {
+      <div class="mb-3">
+        <fpc-badge [tone]="badge.tone">{{ badge.label }}</fpc-badge>
+      </div>
+    }
+    <fpc-key-value-list [items]="recordItems()" [columns]="2" />
+    <h3 class="h6 mt-3" i18n="@@featureVehiclesMaintenance-reports">Reports and photos</h3>
+    <framework-vehicle-attachments ownerType="maintenance_record" [ownerId]="r.id" [readOnly]="readOnly()" />
+  } @else {
+    @if (item(); as i) {
+      <p class="small text-body-secondary">
+        <span class="font-monospace me-2">{{ i.licensePlate }}</span
+        >{{ i.title }}
+      </p>
+    } @else {
+      <div class="row g-3 mb-3">
+        <div class="col-sm-6">
+          <fpc-form-field
+            forId="vehicleRecordVehicle"
+            i18n-label="@@featureVehiclesTrip-vehicle"
+            label="Vehicle"
+            required
+          >
+            <framework-vehicle-select
+              inputId="vehicleRecordVehicle"
+              [(vehicleId)]="form.vehicleId"
+              [viewTenantId]="viewTenantId()"
+              required
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-sm-6">
+          <fpc-form-field
+            forId="vehicleRecordKind"
+            i18n-label="@@featureVehiclesMaintenance-kind"
+            label="Kind"
+            required
+          >
+            <fpc-form-control
+              controlType="select"
+              controlId="vehicleRecordKind"
+              name="vehicleRecordKind"
+              [ngModel]="form.kind"
+              (ngModelChange)="onKindChange($event)"
+            >
+              @for (kind of kinds; track kind) {
+                <option [value]="kind">{{ kindLabel(kind) }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+      </div>
+      <fpc-form-field
+        forId="vehicleRecordTitle"
+        i18n-label="@@featureVehiclesMaintenance-itemTitle"
+        label="Title"
+        required
+      >
+        <fpc-form-control
+          controlId="vehicleRecordTitle"
+          name="vehicleRecordTitle"
+          [maxLength]="255"
+          [(ngModel)]="form.title"
+          required
+        />
+      </fpc-form-field>
+    }
+    <div class="row g-3 mb-3">
+      <div class="col-sm-4">
+        <fpc-form-field
+          forId="vehicleRecordDate"
+          i18n-label="@@featureVehiclesMaintenance-performedOn"
+          label="Performed on"
+          required
+        >
+          <fpc-form-control
+            controlId="vehicleRecordDate"
+            name="vehicleRecordDate"
+            inputType="date"
+            [(ngModel)]="form.performedOn"
+            required
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-4">
+        <fpc-form-field forId="vehicleRecordKm" i18n-label="@@featureVehiclesFuel-odometerKm" label="Odometer (km)">
+          <fpc-form-control
+            controlId="vehicleRecordKm"
+            name="vehicleRecordKm"
+            inputType="number"
+            min="0"
+            [(ngModel)]="form.odometerKm"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-4">
+        <fpc-form-field forId="vehicleRecordResult" i18n-label="@@featureVehiclesMaintenance-result" label="Result">
+          <fpc-form-control
+            controlType="select"
+            controlId="vehicleRecordResult"
+            name="vehicleRecordResult"
+            [(ngModel)]="form.result"
+          >
+            @for (result of results; track result) {
+              <option [value]="result">{{ resultLabel(result) }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+    </div>
+    <div class="row g-3 mb-3">
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="vehicleRecordWorkshop"
+          i18n-label="@@featureVehiclesMaintenance-workshop"
+          label="Workshop / inspector"
+        >
+          <fpc-form-control
+            controlId="vehicleRecordWorkshop"
+            name="vehicleRecordWorkshop"
+            [maxLength]="255"
+            [(ngModel)]="form.workshop"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-3">
+        <fpc-form-field forId="vehicleRecordCost" i18n-label="@@featureVehiclesMaintenance-costNet" label="Cost (net)">
+          <fpc-form-control
+            controlId="vehicleRecordCost"
+            name="vehicleRecordCost"
+            inputType="number"
+            min="0"
+            step="0.01"
+            [(ngModel)]="form.costNet"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-3">
+        <fpc-form-field forId="vehicleRecordCurrency" i18n-label="@@featureVehiclesFuel-currency" label="Currency">
+          <framework-currency-select inputId="vehicleRecordCurrency" [(currency)]="form.currency" />
+        </fpc-form-field>
+      </div>
+    </div>
+    <div class="row g-3 mb-3">
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="vehicleRecordInvoice"
+          i18n-label="@@featureVehiclesMaintenance-supplierInvoice"
+          label="Supplier invoice"
+          i18n-hint="@@featureVehiclesMaintenance-supplierInvoiceHint"
+          hint="The workshop invoice books the cost."
+        >
+          <framework-vehicle-record-select
+            kind="supplierInvoice"
+            inputId="vehicleRecordInvoice"
+            [(recordId)]="form.supplierInvoiceId"
+          />
+        </fpc-form-field>
+      </div>
+      @if (item()) {
+        <div class="col-sm-6">
+          <fpc-form-field
+            forId="vehicleRecordNextDue"
+            i18n-label="@@featureVehiclesMaintenance-nextDueOverride"
+            label="Next due on (optional)"
+            i18n-hint="@@featureVehiclesMaintenance-nextDueOverrideHint"
+            hint="Empty: from the interval."
+          >
+            <fpc-form-control
+              controlId="vehicleRecordNextDue"
+              name="vehicleRecordNextDue"
+              inputType="date"
+              [(ngModel)]="form.nextDueOn"
+            />
+          </fpc-form-field>
+        </div>
+      }
+    </div>
+    <fpc-form-field forId="vehicleRecordNotes" i18n-label="@@featureVehiclesFuel-notes" label="Notes">
+      <fpc-form-control
+        controlType="textarea"
+        controlId="vehicleRecordNotes"
+        name="vehicleRecordNotes"
+        [(ngModel)]="form.notes"
+      />
+    </fpc-form-field>
+    <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+      <fpc-button
+        variant="primary"
+        [disabled]="mutating() || !valid()"
+        [loading]="mutating()"
+        (clicked)="submit()"
+        data-testid="vehicle-maintenance-record-save"
+        i18n="@@featureVehicles-save"
+        >Save</fpc-button
+      >
+    </div>
+  }
+</fpc-modal>

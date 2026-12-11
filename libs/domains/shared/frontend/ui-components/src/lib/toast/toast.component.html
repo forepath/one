@@ -1,0 +1,35 @@
+@if (open()) {
+  <div
+    [class]="toastClasses()"
+    [attr.role]="variant() === 'danger' ? 'alert' : 'status'"
+    [attr.aria-live]="variant() === 'danger' ? 'assertive' : 'polite'"
+    aria-atomic="true"
+  >
+    @if (title()) {
+      <div class="toast-header">
+        @if (resolvedIcon()) {
+          <i class="bi bi-{{ resolvedIcon() }} me-2" aria-hidden="true"></i>
+        }
+        <strong class="me-auto">{{ title() }}</strong>
+        @if (dismissible()) {
+          <button type="button" class="btn-close" [attr.aria-label]="closeAriaLabel()" (click)="dismiss()"></button>
+        }
+      </div>
+    }
+
+    <div class="toast-body d-flex align-items-start gap-2">
+      @if (resolvedIcon() && !title()) {
+        <i class="bi bi-{{ resolvedIcon() }}" aria-hidden="true"></i>
+      }
+      <div class="flex-grow-1">
+        @if (message()) {
+          <span>{{ message() }}</span>
+        }
+        <ng-content />
+      </div>
+      @if (dismissible() && !title()) {
+        <button type="button" class="btn-close" [attr.aria-label]="closeAriaLabel()" (click)="dismiss()"></button>
+      }
+    </div>
+  </div>
+}

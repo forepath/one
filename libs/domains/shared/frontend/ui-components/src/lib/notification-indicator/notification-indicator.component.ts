@@ -23,17 +23,7 @@ export type FpcNotificationIndicatorPlacement = 'inline' | 'absolute';
     '[attr.aria-label]': 'ariaLabel()',
     '[attr.aria-hidden]': 'ariaLabel() ? null : "true"',
   },
-  template: `
-    @if (showUnread()) {
-      <span class="fpc-notification-indicator__dot fpc-notification-indicator__dot--unread"></span>
-    }
-    @if (showGit()) {
-      <span class="fpc-notification-indicator__dot fpc-notification-indicator__dot--git"></span>
-    }
-    @if (showSecurityWarning()) {
-      <span class="fpc-notification-indicator__dot fpc-notification-indicator__dot--security-warning"></span>
-    }
-  `,
+  templateUrl: './notification-indicator.component.html',
   styleUrl: './notification-indicator.component.scss',
 })
 export class FpcNotificationIndicatorComponent {

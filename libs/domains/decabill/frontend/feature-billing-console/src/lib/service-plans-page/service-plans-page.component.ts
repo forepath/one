@@ -106,7 +106,7 @@ import {
   getProviderDisplayName,
   getUnavailableLabel,
 } from '../billing-status-labels';
-import { DocumentTermsFieldsComponent } from '../document-terms/document-terms-fields.component';
+import { DocumentTermsFieldsComponent } from '../document-terms/document-terms-fields/document-terms-fields.component';
 import {
   documentTermsFormFromTerms,
   documentTermsFormToInput,
@@ -114,8 +114,8 @@ import {
   isDocumentTermsFormValid,
   type DocumentTermsFormModel,
 } from '../document-terms/document-terms.util';
-import { InventoryArticleImagesComponent } from '../inventory/inventory-article-images.component';
-import { InventoryArticleSelectComponent } from '../inventory/inventory-article-select.component';
+import { InventoryArticleImagesComponent } from '../inventory/inventory-article-images/inventory-article-images.component';
+import { InventoryArticleSelectComponent } from '../inventory/inventory-article-select/inventory-article-select.component';
 import { optionalNumberInput, optionalNumberInputValue, requiredNumberInput } from '../optional-number-input.util';
 import {
   CatalogCurrencyPricesComponent,
@@ -123,8 +123,8 @@ import {
   catalogPricesPayload,
   MeterOverridePriceRows,
   type CatalogPriceRow,
-} from '../shared/catalog-currency-prices.component';
-import { CurrencySelectComponent } from '../shared/currency-select.component';
+} from '../shared/catalog-currency-prices/catalog-currency-prices.component';
+import { CurrencySelectComponent } from '../shared/currency-select/currency-select.component';
 import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
 import { activeState } from '../shared/table-states';
 import { getOrderHandlingLabel, getPlanArticleModeLabel } from '../shop/shop-labels';
@@ -190,7 +190,7 @@ interface ServerTypeProviderGroup {
   ],
   templateUrl: './service-plans-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./service-plans-page.component.scss'],
+  styleUrl: './service-plans-page.component.scss',
 })
 export class ServicePlansPageComponent implements OnInit {
   readonly createModalOpen = signal(false);

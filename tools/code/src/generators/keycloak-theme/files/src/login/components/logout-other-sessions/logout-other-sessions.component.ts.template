@@ -14,16 +14,10 @@ import type { I18n } from '../../i18n';
 
 @Component({
   selector: 'kc-logout-other-sessions',
-  styles: [
-    `
-      :host {
-        display: contents;
-      }
-    `,
-  ],
+  styleUrl: './logout-other-sessions.component.scss',
   imports: [KcClassDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: 'logout-other-sessions.component.html',
+  templateUrl: './logout-other-sessions.component.html',
   providers: [
     {
       provide: ComponentReference,

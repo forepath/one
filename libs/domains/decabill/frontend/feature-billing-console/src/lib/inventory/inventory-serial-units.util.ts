@@ -1,7 +1,7 @@
 import type { AdminInventoryService } from '@forepath/decabill/frontend/data-access-billing-console';
 import { catchError, forkJoin, map, type Observable, of, switchMap } from 'rxjs';
 
-import { INVENTORY_SERIALS_PER_MOVEMENT_MAX } from './inventory-serial-input.component';
+import { INVENTORY_SERIALS_PER_MOVEMENT_MAX } from './inventory-serial-input/inventory-serial-input.component';
 
 const PAGE_SIZE = 100;
 

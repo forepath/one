@@ -1,0 +1,23 @@
+<fpc-data-table
+  [ariaLabel]="title"
+  [columns]="columns"
+  [rows]="pageRows()"
+  [activeRowId]="activeRowId()"
+  paging="server"
+  [(page)]="page"
+  [(pageSize)]="pageSize"
+  [hasNext]="hasNext()"
+  [(query)]="query"
+  [searchPlaceholder]="searchPlaceholder"
+  [filtered]="!!query().trim()"
+  [loading]="tableLoading()"
+  [error]="appendError()"
+  persistKey="agenstra-workspace-switch"
+  emptyIcon="building"
+  (rowActivate)="onRowActivate($event)"
+  data-testid="workspace-switch-table"
+>
+  <span fpcDataTableEmpty>
+    <fpc-empty-state icon="building" size="sm" [message]="emptyLabel" />
+  </span>
+</fpc-data-table>

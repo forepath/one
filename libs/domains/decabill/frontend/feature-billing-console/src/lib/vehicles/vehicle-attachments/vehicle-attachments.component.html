@@ -1,0 +1,116 @@
+<div class="d-flex flex-column gap-3" data-testid="vehicle-attachments">
+  @if (!readOnly()) {
+    <div class="d-flex flex-wrap gap-2 align-items-start">
+      <input
+        #fileInput
+        type="file"
+        class="form-control form-control-sm flex-grow-1 vehicle-attachments__file"
+        [accept]="accept"
+        [disabled]="busy()"
+        (change)="onFileSelected($event)"
+        [attr.aria-label]="fileLabel"
+        data-testid="vehicle-attachment-file"
+      />
+      <fpc-form-control
+        class="flex-grow-1 vehicle-attachments__caption"
+        size="sm"
+        [controlId]="'vehicleAttachmentCaption-' + ownerId()"
+        [name]="'vehicleAttachmentCaption-' + ownerId()"
+        [placeholder]="captionLabel"
+        [ariaLabel]="captionLabel"
+        [maxLength]="255"
+        [disabled]="busy()"
+        [(ngModel)]="caption"
+      />
+      <fpc-button
+        variant="secondary"
+        size="sm"
+        [disabled]="!file() || busy()"
+        [loading]="uploading()"
+        (clicked)="upload()"
+        data-testid="vehicle-attachment-upload"
+      >
+        <i class="bi bi-upload me-1" aria-hidden="true"></i>{{ uploadLabel }}
+      </fpc-button>
+    </div>
+  }
+  @if (error(); as message) {
+    <fpc-alert variant="danger" [message]="message" dismissible (closed)="error.set(null)" />
+  }
+  @if (attachments().loading && list().length === 0) {
+    <fpc-empty-state size="sm" loading />
+  } @else if (list().length === 0) {
+    <p class="text-body-secondary small mb-0" data-testid="vehicle-attachments-empty">{{ emptyLabel }}</p>
+  } @else {
+    <ul class="list-group list-group-flush small">
+      @for (item of list(); track item.id) {
+        <li class="list-group-item d-flex align-items-center gap-2 px-0" data-testid="vehicle-attachment">
+          <i
+            class="bi fs-5 text-body-secondary"
+            [class.bi-file-earmark-image]="item.isImage"
+            [class.bi-file-earmark-pdf]="!item.isImage"
+            aria-hidden="true"
+          ></i>
+          <span class="flex-grow-1 min-w-0">
+            <span class="d-block text-truncate">{{ item.caption || item.fileName }}</span>
+            <span class="d-block text-body-secondary text-truncate"
+              >{{ item.fileName }} ({{ size(item.byteSize) }}), {{ date(item.createdAt) }}</span
+            >
+          </span>
+          @if (item.isImage && item.contentType !== 'image/heic' && item.contentType !== 'image/heif') {
+            <button
+              type="button"
+              class="btn btn-sm btn-link p-0"
+              [disabled]="loadingId() === item.id"
+              [title]="previewLabel"
+              [attr.aria-label]="previewLabel"
+              (click)="preview(item)"
+            >
+              <i class="bi bi-eye" aria-hidden="true"></i>
+            </button>
+          }
+          <button
+            type="button"
+            class="btn btn-sm btn-link p-0"
+            [disabled]="loadingId() === item.id"
+            [title]="downloadLabel"
+            [attr.aria-label]="downloadLabel"
+            (click)="download(item)"
+          >
+            <i class="bi bi-download" aria-hidden="true"></i>
+          </button>
+          @if (!readOnly()) {
+            <button
+              type="button"
+              class="btn btn-sm btn-link p-0 text-danger"
+              [title]="deleteLabel"
+              [attr.aria-label]="deleteLabel"
+              (click)="askDelete(item)"
+            >
+              <i class="bi bi-trash" aria-hidden="true"></i>
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  }
+</div>
+
+<fpc-modal [(open)]="previewOpen" [title]="previewTitle()" size="lg">
+  @if (previewUrl(); as url) {
+    <img [src]="url" class="img-fluid d-block mx-auto" [alt]="previewTitle()" />
+  } @else {
+    <fpc-empty-state size="sm" loading />
+  }
+</fpc-modal>
+
+<fpc-confirm-dialog
+  [(open)]="confirmDeleteOpen"
+  i18n-title="@@featureVehiclesFiles-deleteTitle"
+  title="Delete file?"
+  [message]="mutationError() ?? deleteTarget()?.fileName ?? null"
+  [confirmLabel]="deleteLabel"
+  danger
+  [busy]="mutating()"
+  (confirmed)="runDelete()"
+/>

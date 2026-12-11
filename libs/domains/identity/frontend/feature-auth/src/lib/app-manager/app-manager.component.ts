@@ -96,7 +96,7 @@ export function isValidAppReturnUrl(value: string): boolean {
     FpcTooltipComponent,
   ],
   templateUrl: './app-manager.component.html',
-  styleUrls: ['./app-manager.component.scss'],
+  styleUrl: './app-manager.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })

@@ -17,7 +17,7 @@ import { addPageMetaTags, buildPageMetaTags } from '@forepath/shared/frontend/ut
     CommonModule,
     RouterModule,
   ],
-  styleUrls: ['./terms.component.scss'],
+  styleUrl: './terms.component.scss',
   templateUrl: './terms.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -84,7 +84,7 @@ const XTERM_THEME_LIGHT: ITheme = {
   selector: 'framework-terminal',
   imports: [CommonModule, FpcButtonComponent, FpcDropdownComponent, FpcDropdownItemComponent],
   templateUrl: './terminal.component.html',
-  styleUrls: ['./terminal.component.scss'],
+  styleUrl: './terminal.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })

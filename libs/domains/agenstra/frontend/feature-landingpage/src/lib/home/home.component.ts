@@ -31,8 +31,8 @@ import { FpcBadgeComponent, FpcButtonComponent } from '@forepath/shared/frontend
 import { ENVIRONMENT, type EnvironmentWithLandingAndCommunication } from '@forepath/shared/frontend/util-configuration';
 import { addPageMetaTags, buildPageMetaTags, LocalizedSiteUrlPipe } from '@forepath/shared/frontend/util-meta';
 
-import { ConsoleIllustrationComponent } from '../illustrations/console-illustration.component';
-import { IdeIllustrationComponent } from '../illustrations/ide-illustration.component';
+import { ConsoleIllustrationComponent } from '../illustrations/console-illustration/console-illustration.component';
+import { IdeIllustrationComponent } from '../illustrations/ide-illustration/ide-illustration.component';
 
 @Component({
   selector: 'framework-portal-home',
@@ -49,7 +49,7 @@ import { IdeIllustrationComponent } from '../illustrations/ide-illustration.comp
     SharedHeroMascotComponent,
     SharedMarkStackComponent,
   ],
-  styleUrls: ['./home.component.scss'],
+  styleUrl: './home.component.scss',
   templateUrl: './home.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

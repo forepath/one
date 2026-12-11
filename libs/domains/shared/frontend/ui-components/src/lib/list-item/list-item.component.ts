@@ -30,24 +30,7 @@ export type FpcListItemRole = 'listitem' | 'option';
     '[attr.aria-selected]': 'role() === "option" ? (active() ? "true" : "false") : null',
     '[attr.aria-disabled]': 'disabled() ? "true" : null',
   },
-  template: `
-    <div class="fpc-list-item__main" [class.fpc-list-item__main--dirty]="dirty()">
-      <div class="fpc-list-item__body">
-        <div class="fpc-list-item__title">
-          <ng-content select="[fpcListItemTitle]" />
-        </div>
-        <div class="fpc-list-item__meta">
-          <ng-content select="[fpcListItemMeta]" />
-        </div>
-      </div>
-      <div class="fpc-list-item__actions">
-        <ng-content select="[fpcListItemActions]" />
-      </div>
-    </div>
-    <div class="fpc-list-item__content">
-      <ng-content />
-    </div>
-  `,
+  templateUrl: './list-item.component.html',
   styleUrl: './list-item.component.scss',
 })
 export class FpcListItemComponent {

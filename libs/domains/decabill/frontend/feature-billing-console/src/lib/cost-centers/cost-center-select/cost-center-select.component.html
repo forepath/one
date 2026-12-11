@@ -1,0 +1,34 @@
+<!-- One control for both states (same height and width): the chosen cost center is shown as the field text. -->
+<fpc-typeahead-select
+  class="d-block"
+  [inputId]="inputId()"
+  [listboxId]="inputId() + '-listbox'"
+  [placeholder]="emptyLabel()"
+  [disabled]="disabled()"
+  [query]="displayText()"
+  (queryChange)="onQuery($event)"
+  [open]="open()"
+  (openChange)="onOpenChange($event)"
+  (cleared)="clear()"
+  [clearAriaLabel]="clearLabel"
+  [attr.data-selected]="selected() ? 'true' : null"
+  data-testid="cost-center-select"
+>
+  <div fpcTypeaheadSuggestions>
+    @for (option of matches(); track option.id) {
+      <button
+        type="button"
+        class="dropdown-item py-2 text-start"
+        (mousedown)="pick(option.id, $event)"
+        data-testid="cost-center-option"
+      >
+        <span class="font-monospace me-2">{{ option.number }}</span
+        >{{ option.name }}
+      </button>
+    } @empty {
+      <span class="dropdown-item-text text-body-secondary small" i18n="@@featureCostCenterSelect-none"
+        >No cost centers found.</span
+      >
+    }
+  </div>
+</fpc-typeahead-select>

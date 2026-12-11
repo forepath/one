@@ -16,7 +16,7 @@ import { KC_LOGIN_CONTEXT } from '@keycloakify/angular/login/tokens/kc-context';
 @Component({
   imports: [KcClassDirective],
   selector: 'kc-logout-confirm',
-  templateUrl: 'logout-confirm.component.html',
+  templateUrl: './logout-confirm.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {

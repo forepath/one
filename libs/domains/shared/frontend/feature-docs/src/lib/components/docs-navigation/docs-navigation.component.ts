@@ -9,7 +9,7 @@ import { DocsNavigationService } from '../../services';
   selector: 'framework-docs-navigation',
   imports: [CommonModule, RouterModule],
   templateUrl: './docs-navigation.component.html',
-  styleUrls: ['./docs-navigation.component.scss'],
+  styleUrl: './docs-navigation.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })

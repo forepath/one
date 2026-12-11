@@ -1,0 +1,142 @@
+<div class="d-flex flex-column gap-3" data-testid="inventory-article-images">
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <input
+      #fileInput
+      type="file"
+      class="d-none"
+      [accept]="accept"
+      (change)="onFileSelected($event)"
+      [attr.aria-label]="uploadLabel"
+      data-testid="inventory-article-image-file"
+    />
+    <fpc-button
+      variant="secondary"
+      size="sm"
+      [disabled]="busy() || images().length >= maxImages"
+      [loading]="uploading()"
+      (clicked)="pickFile()"
+      data-testid="inventory-article-image-upload"
+    >
+      <i class="bi bi-upload me-1" aria-hidden="true"></i>{{ uploadLabel }}
+    </fpc-button>
+    <span class="small text-body-secondary" i18n="@@featureShopAdmin-picturesHint"
+      >PNG, JPEG or WebP, up to 5 MB each.</span
+    >
+  </div>
+  @if (error(); as message) {
+    <fpc-alert variant="danger" [message]="message" dismissible (closed)="error.set(null)" />
+  }
+  @if (loading() && images().length === 0) {
+    <fpc-empty-state size="sm" loading />
+  } @else if (images().length === 0) {
+    <p class="text-body-secondary small mb-0" i18n="@@featureShopAdmin-picturesEmpty">No pictures yet.</p>
+  } @else {
+    <div class="inventory-article-images__grid">
+      @for (image of images(); track image.id; let index = $index; let first = $first; let last = $last) {
+        <div class="card" data-testid="inventory-article-image">
+          <div class="inventory-article-images__thumb">
+            @if (previews()[image.id]; as url) {
+              <img [src]="url" [alt]="image.altText || image.fileName" />
+            } @else {
+              <i class="bi bi-image text-body-secondary fs-3" aria-hidden="true"></i>
+            }
+          </div>
+          <div class="card-body p-2 d-flex flex-column gap-2">
+            <div class="d-flex flex-nowrap align-items-center gap-1 min-w-0">
+              @if (first) {
+                <fpc-badge tone="primary" size="sm" i18n="@@featureShopAdmin-pictureCover">Cover</fpc-badge>
+              }
+              <span class="small text-truncate" [title]="image.altText || image.fileName">{{
+                image.altText || image.fileName
+              }}</span>
+            </div>
+            <div class="d-flex gap-1 justify-content-end">
+              <fpc-button
+                variant="dark"
+                size="sm"
+                iconOnly
+                [disabled]="busy() || first"
+                (clicked)="move(image, index - 1)"
+                [title]="moveLeftLabel"
+                [ariaLabel]="moveLeftLabel"
+              >
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+              </fpc-button>
+              <fpc-button
+                variant="dark"
+                size="sm"
+                iconOnly
+                [disabled]="busy() || last"
+                (clicked)="move(image, index + 1)"
+                [title]="moveRightLabel"
+                [ariaLabel]="moveRightLabel"
+              >
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+              </fpc-button>
+              <fpc-button
+                variant="dark"
+                size="sm"
+                iconOnly
+                [disabled]="busy()"
+                (clicked)="openAltText(image)"
+                [title]="editAltLabel"
+                [ariaLabel]="editAltLabel"
+              >
+                <i class="bi bi-pencil" aria-hidden="true"></i>
+              </fpc-button>
+              <fpc-button
+                variant="danger"
+                size="sm"
+                iconOnly
+                [disabled]="busy()"
+                (clicked)="askDelete(image)"
+                [title]="deleteLabel"
+                [ariaLabel]="deleteLabel"
+              >
+                <i class="bi bi-trash" aria-hidden="true"></i>
+              </fpc-button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<fpc-modal [(open)]="altOpen" [title]="editAltLabel" data-testid="inventory-article-image-alt-modal">
+  <fpc-form-field
+    forId="inventoryArticleImageAlt"
+    i18n-label="@@featureShopAdmin-pictureAltText"
+    label="Alternative text"
+    i18n-hint="@@featureShopAdmin-pictureAltTextHint"
+    hint="Describes the picture for screen readers."
+  >
+    <fpc-form-control
+      controlId="inventoryArticleImageAlt"
+      name="inventoryArticleImageAlt"
+      [(ngModel)]="altText"
+      [maxLength]="255"
+    />
+  </fpc-form-field>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="busy()"
+      [loading]="busy()"
+      (clicked)="saveAltText()"
+      i18n="@@featureInventory-save"
+      >Save</fpc-button
+    >
+  </div>
+</fpc-modal>
+
+<fpc-confirm-dialog
+  [(open)]="confirmOpen"
+  i18n-title="@@featureShopAdmin-pictureDeleteTitle"
+  title="Delete picture?"
+  [message]="confirmMessage()"
+  [confirmLabel]="deleteLabel"
+  danger
+  [busy]="busy()"
+  (confirmed)="runDelete()"
+/>

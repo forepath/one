@@ -1,0 +1,32 @@
+.desktop-illustration__connections {
+  flex: 0 0 20rem;
+}
+
+.desktop-illustration__terminal {
+  padding: 0.75rem 1rem;
+  line-height: 1.6;
+  color: var(--bs-body-color);
+  background-color: var(--bs-tertiary-bg);
+  border-top: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+.desktop-illustration__caret {
+  display: inline-block;
+  width: 0.5rem;
+  height: 1rem;
+  vertical-align: text-bottom;
+  background-color: var(--bs-body-color);
+  animation: desktop-illustration-caret 1s steps(1) infinite;
+}
+
+@keyframes desktop-illustration-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop-illustration__caret {
+    animation: none;
+  }
+}

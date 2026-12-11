@@ -28,7 +28,10 @@ import {
 import { combineLatest, map } from 'rxjs';
 
 import { hideBillingModal, showBillingModal } from '../billing-modal';
-import { BillingTenantSwitchComponent, type BillingTenantSwitchOption } from '../shared/tenant-switch.component';
+import {
+  BillingTenantSwitchComponent,
+  type BillingTenantSwitchOption,
+} from '../shared/tenant-switch/tenant-switch.component';
 
 interface TreeNodeView {
   entry: AdminFileManagerEntry;

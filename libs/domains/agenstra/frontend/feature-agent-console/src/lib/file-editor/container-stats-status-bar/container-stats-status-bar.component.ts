@@ -11,7 +11,7 @@ import { combineLatest, map, switchMap } from 'rxjs';
   imports: [CommonModule],
   templateUrl: './container-stats-status-bar.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./container-stats-status-bar.component.scss'],
+  styleUrl: './container-stats-status-bar.component.scss',
 })
 export class ContainerStatsStatusBarComponent {
   private readonly statsFacade = inject(StatsFacade);

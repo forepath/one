@@ -21,7 +21,7 @@ import { FpcBadgeComponent, FpcButtonComponent } from '@forepath/shared/frontend
 import { ENVIRONMENT, type EnvironmentWithLandingAndCommunication } from '@forepath/shared/frontend/util-configuration';
 import { addPageMetaTags, buildPageMetaTags, LocalizedSiteUrlPipe } from '@forepath/shared/frontend/util-meta';
 
-import { ArchitectureIllustrationComponent } from '../illustrations/architecture-illustration.component';
+import { ArchitectureIllustrationComponent } from '../illustrations/architecture-illustration/architecture-illustration.component';
 
 /** Isolation levels compared in the limits section, weakest first (the order of the tabs). */
 const ISOLATION_LEVELS = ['standard', 'sandboxed', 'sandboxed-kvm', 'microvm'] as const;
@@ -47,7 +47,7 @@ function isIsolationLevel(value: string): value is IsolationLevel {
     RouterModule,
     ArchitectureIllustrationComponent,
   ],
-  styleUrls: ['./how-it-works.component.scss'],
+  styleUrl: './how-it-works.component.scss',
   templateUrl: './how-it-works.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

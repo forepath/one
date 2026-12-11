@@ -62,7 +62,7 @@ const DOCS_MASCOT_BRANDS: Record<string, SharedHeroMascotBrand> = {
     FpcAlertComponent,
   ],
   templateUrl: './docs-page.component.html',
-  styleUrls: ['./docs-page.component.scss'],
+  styleUrl: './docs-page.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })

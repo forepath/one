@@ -21,7 +21,7 @@ import { catchError, debounceTime, distinctUntilChanged, of, skip, switchMap, ta
   imports: [CommonModule, FpcBadgeComponent, FpcTypeaheadSelectComponent],
   templateUrl: './client-select.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./client-select.component.scss'],
+  styleUrl: './client-select.component.scss',
 })
 export class ClientSelectComponent {
   /** Optional cache for resolving the selected client label (e.g. store list on parent page). */

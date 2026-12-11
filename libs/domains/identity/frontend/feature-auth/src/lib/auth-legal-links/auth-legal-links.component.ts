@@ -12,62 +12,8 @@ import { IDENTITY_AUTH_ENVIRONMENT, type IdentityAuthEnvironment } from '@forepa
   selector: 'identity-auth-legal-links',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (disclosureUrl || termsUrl || privacyPolicyUrl) {
-      <nav class="identity-auth-legal-links" i18n-aria-label="@@identityAuthLegalLinks-label" aria-label="Legal">
-        @if (disclosureUrl) {
-          <a [href]="disclosureUrl" target="_blank" rel="noopener" i18n="@@identityAuthLegalLinks-disclosure"
-            >Legal Disclosure</a
-          >
-        }
-        @if (termsUrl) {
-          <a [href]="termsUrl" target="_blank" rel="noopener" i18n="@@identityAuthLegalLinks-terms">Terms of Service</a>
-        }
-        @if (privacyPolicyUrl) {
-          <a [href]="privacyPolicyUrl" target="_blank" rel="noopener" i18n="@@identityAuthLegalLinks-privacy"
-            >Privacy Policy</a
-          >
-        }
-      </nav>
-    }
-  `,
-  styles: `
-    // As wide as the card above it (the pages size the card, at most its column), the links centred
-    // in one quiet row that wraps on narrow screens.
-    :host {
-      display: block;
-      width: 100%;
-      margin-top: 1rem;
-    }
-
-    // Styled like the landing footers' links (.footer-link): the emphasis ink at 85%, the brand colour
-    // on hover, never underlined; small like Bootstrap's small (0.875em of the page text, as the card's
-    // own links).
-    .identity-auth-legal-links {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 0.25rem 1.25rem;
-      font-size: 0.875em;
-
-      a {
-        color: rgba(var(--bs-emphasis-color-rgb), 0.85);
-        text-decoration: none;
-        transition: color 0.15s ease-in-out;
-
-        &:hover,
-        &:focus-visible {
-          color: var(--bs-primary);
-        }
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .identity-auth-legal-links a {
-        transition: none;
-      }
-    }
-  `,
+  templateUrl: './auth-legal-links.component.html',
+  styleUrl: './auth-legal-links.component.scss',
 })
 export class IdentityAuthLegalLinksComponent {
   private readonly environment = inject<IdentityAuthEnvironment>(IDENTITY_AUTH_ENVIRONMENT);

@@ -98,10 +98,13 @@ import { BillingAdminUserSelectComponent } from '../billing-admin-user-select/bi
 import { billingLocale, formatBillingClockRange, formatBillingMoney } from '../billing-format';
 import { hideBillingModal, showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { formatProjectHourlyRate, isProjectTimeEntryBilled } from '../billing-status-labels';
-import { DeliveryChoiceComponent, type DeliveryChoice } from '../document-delivery/delivery-choice.component';
-import { DocumentNoteFieldComponent } from '../document-note/document-note-field.component';
+import {
+  DeliveryChoiceComponent,
+  type DeliveryChoice,
+} from '../document-delivery/delivery-choice/delivery-choice.component';
+import { DocumentNoteFieldComponent } from '../document-note/document-note-field/document-note-field.component';
 import { documentNoteToInput } from '../document-note/document-note.util';
-import { InventoryArticleSelectComponent } from '../inventory/inventory-article-select.component';
+import { InventoryArticleSelectComponent } from '../inventory/inventory-article-select/inventory-article-select.component';
 import {
   applyInventoryArticlePrefill,
   hasValidInventoryPosition,
@@ -133,8 +136,8 @@ import {
   DB_DL_VOID,
 } from '../shared/data-list';
 import { timeEntryBillingState } from '../shared/table-states';
-import { VehicleTripFormComponent } from '../vehicles/vehicle-trip-form.component';
-import { VehicleVoidDialogComponent } from '../vehicles/vehicle-void-dialog.component';
+import { VehicleTripFormComponent } from '../vehicles/vehicle-trip-form/vehicle-trip-form.component';
+import { VehicleVoidDialogComponent } from '../vehicles/vehicle-void-dialog/vehicle-void-dialog.component';
 
 import {
   isProjectDetailTab,
@@ -203,7 +206,7 @@ interface BillTimeFormLineItem extends ManualInvoiceLineItemDto {
   ],
   templateUrl: './project-detail-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./project-detail-page.component.scss'],
+  styleUrl: './project-detail-page.component.scss',
 })
 export class ProjectDetailPageComponent implements OnInit {
   @ViewChild('billTimeSubscriptionSelect')

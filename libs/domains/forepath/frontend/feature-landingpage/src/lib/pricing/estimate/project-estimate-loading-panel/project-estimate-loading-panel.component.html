@@ -1,0 +1,63 @@
+<div
+  class="estimate-chat__overlay-card text-center w-100"
+  role="status"
+  aria-live="polite"
+  [attr.aria-busy]="mode() !== 'checking' ? true : null"
+  [attr.aria-label]="
+    mode() === 'warmup' ? warmupOverlayAriaLabel : mode() === 'generating' ? generatingOverlayAriaLabel : null
+  "
+>
+  <div class="estimate-loading__spinner-wrap" aria-hidden="true">
+    <fpc-spinner size="lg" variant="primary" label="Loading" />
+  </div>
+
+  @if (mode() === 'checking') {
+    <p class="mb-0" i18n="@@featureForepathProjectEstimate-checkingDevice">
+      Checking whether we can prepare your quote...
+    </p>
+  } @else {
+    @if (mode() === 'warmup') {
+      <h3 class="h5 fw-semibold mb-2" i18n="@@featureForepathProjectEstimate-warmupTitle">Preparing to quote</h3>
+    } @else {
+      <h3 class="h5 fw-semibold mb-2" i18n="@@featureForepathProjectEstimate-generatingTitle">Building your quote</h3>
+    }
+
+    <div class="estimate-loading__message-wrap">
+      <p class="estimate-loading__message">{{ rotatingMessage() }}</p>
+    </div>
+
+    @if (mode() === 'warmup') {
+      <fpc-alert
+        class="estimate-notice-alert mt-3 text-start"
+        variant="warning"
+        [showIcon]="false"
+        i18n-aria-label="@@featureForepathProjectEstimate-warmupCacheDisclaimerAriaLabel"
+        aria-label="First visit load time notice"
+      >
+        <p class="mb-0" i18n="@@featureForepathProjectEstimate-warmupCacheDisclaimer">
+          The first visit can take a minute or longer. Later visits start much faster.
+        </p>
+      </fpc-alert>
+    }
+
+    @if (mode() === 'warmup') {
+      <div
+        class="progress estimate-loading__progress mt-3 mb-2"
+        role="progressbar"
+        [attr.aria-valuenow]="progressPercent()"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      >
+        <div class="progress-bar" [style.width.%]="progressPercent()"></div>
+      </div>
+      <p class="small text-muted mb-0">
+        <span i18n="@@featureForepathProjectEstimate-warmupProgressLabel">Progress:</span>
+        {{ progressPercent() }}%
+      </p>
+    } @else {
+      <p class="small text-muted mb-0 mt-3" i18n="@@featureForepathProjectEstimate-generatingHint">
+        Your project details stay private.
+      </p>
+    }
+  }
+</div>

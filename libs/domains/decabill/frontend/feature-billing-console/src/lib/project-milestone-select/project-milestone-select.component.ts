@@ -24,7 +24,7 @@ import { catchError, debounceTime, distinctUntilChanged, of, skip, switchMap, ta
   imports: [FpcDatePipe, CommonModule, FpcBadgeComponent, FpcTypeaheadSelectComponent],
   templateUrl: './project-milestone-select.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./project-milestone-select.component.scss'],
+  styleUrl: './project-milestone-select.component.scss',
 })
 export class ProjectMilestoneSelectComponent {
   readonly projectId = input.required<string>();

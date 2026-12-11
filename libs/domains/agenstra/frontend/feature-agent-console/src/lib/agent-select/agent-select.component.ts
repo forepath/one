@@ -21,7 +21,7 @@ import { catchError, debounceTime, distinctUntilChanged, of, skip, switchMap, ta
   imports: [CommonModule, FpcBadgeComponent, FpcTypeaheadSelectComponent],
   templateUrl: './agent-select.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./agent-select.component.scss'],
+  styleUrl: './agent-select.component.scss',
 })
 export class AgentSelectComponent {
   /** Client whose agents are searchable. */

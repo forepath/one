@@ -18,15 +18,7 @@ import { FpcListHeaderComponent } from '../list-header/list-header.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FpcListHeaderComponent],
   host: { class: 'fpc-item-card' },
-  template: `
-    @if (title()) {
-      <fpc-list-header class="fpc-item-card__header" [title]="title()" [sticky]="false">
-        <ng-container ngProjectAs="[fpcListHeaderTitle]"><ng-content select="[fpcItemCardTitle]" /></ng-container>
-        <ng-container ngProjectAs="[fpcListHeaderActions]"><ng-content select="[fpcItemCardActions]" /></ng-container>
-      </fpc-list-header>
-    }
-    <div class="fpc-item-card__body"><ng-content /></div>
-  `,
+  templateUrl: './item-card.component.html',
   styleUrl: './item-card.component.scss',
 })
 export class FpcItemCardComponent {

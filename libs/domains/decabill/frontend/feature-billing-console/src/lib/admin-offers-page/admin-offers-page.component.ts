@@ -95,12 +95,15 @@ import {
 } from '../billing-format';
 import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { getOfferStatusBadgeTone, getOfferStatusLabel, getUnavailableLabel } from '../billing-status-labels';
-import { DeliveryChoiceComponent, type DeliveryChoice } from '../document-delivery/delivery-choice.component';
-import { DocumentNoteFieldComponent } from '../document-note/document-note-field.component';
-import { DocumentNoteSummaryComponent } from '../document-note/document-note-summary.component';
+import {
+  DeliveryChoiceComponent,
+  type DeliveryChoice,
+} from '../document-delivery/delivery-choice/delivery-choice.component';
+import { DocumentNoteFieldComponent } from '../document-note/document-note-field/document-note-field.component';
+import { DocumentNoteSummaryComponent } from '../document-note/document-note-summary/document-note-summary.component';
 import { documentNoteToInput } from '../document-note/document-note.util';
-import { DocumentTermsFieldsComponent } from '../document-terms/document-terms-fields.component';
-import { DocumentTermsSummaryComponent } from '../document-terms/document-terms-summary.component';
+import { DocumentTermsFieldsComponent } from '../document-terms/document-terms-fields/document-terms-fields.component';
+import { DocumentTermsSummaryComponent } from '../document-terms/document-terms-summary/document-terms-summary.component';
 import {
   documentTermsFormFromTerms,
   documentTermsFormToInput,
@@ -127,7 +130,7 @@ import {
   DB_DL_SEND,
 } from '../shared/data-list';
 import { billingDownloadErrorMessage } from '../shared/download-error';
-import { FxNoticeComponent } from '../shared/fx-notice.component';
+import { FxNoticeComponent } from '../shared/fx-notice/fx-notice.component';
 import { invoiceTaxItems } from '../shared/invoice-totals';
 import { dbServerPaging } from '../shared/server-paging';
 import { offerState } from '../shared/table-states';
@@ -139,7 +142,7 @@ import {
   mapOfferFormLinesToDto,
   type OfferFormLineItem,
 } from './admin-offer-form.util';
-import { AdminOfferLineEditorComponent } from './admin-offer-line-editor.component';
+import { AdminOfferLineEditorComponent } from './admin-offer-line-editor/admin-offer-line-editor.component';
 
 type AdminOffersTab = 'offers' | 'statistics';
 
@@ -197,7 +200,7 @@ function isUnsentOffer(offer: Pick<AdminOfferListItem, 'status' | 'sentAt'>): bo
   providers: [DatePipe],
   templateUrl: './admin-offers-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./admin-offers-page.component.scss'],
+  styleUrl: './admin-offers-page.component.scss',
 })
 export class AdminOffersPageComponent implements OnInit {
   @ViewChild('createOfferUserSelect', { static: false })

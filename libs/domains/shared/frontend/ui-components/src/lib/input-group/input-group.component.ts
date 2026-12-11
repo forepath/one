@@ -13,13 +13,7 @@ export type FpcInputGroupSize = 'sm' | 'md' | 'lg';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'fpc-input-group' },
-  template: `
-    <div [class]="groupClasses()">
-      <ng-content select="[fpcInputGroupPrefix]" />
-      <ng-content />
-      <ng-content select="[fpcInputGroupSuffix]" />
-    </div>
-  `,
+  templateUrl: './input-group.component.html',
   styleUrl: './input-group.component.scss',
 })
 export class FpcInputGroupComponent {

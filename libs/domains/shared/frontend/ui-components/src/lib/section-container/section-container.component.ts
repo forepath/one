@@ -9,7 +9,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'section__container fpc-section-container' },
-  template: `<ng-content />`,
+  templateUrl: './section-container.component.html',
   styleUrl: './section-container.component.scss',
 })
 export class FpcSectionContainerComponent {}

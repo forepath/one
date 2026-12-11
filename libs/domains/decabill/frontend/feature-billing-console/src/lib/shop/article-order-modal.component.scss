@@ -1,7 +1,0 @@
-@use '../shared/order-catalog';
-
-// Detail step: label and input share one row.
-.article-order__quantity-input {
-  display: block;
-  flex: 0 0 9rem;
-}

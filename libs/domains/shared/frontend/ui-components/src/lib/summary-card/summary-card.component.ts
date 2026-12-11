@@ -21,29 +21,7 @@ export type FpcSummaryCardTone = 'default' | 'primary' | 'success' | 'danger' | 
     '[class]': '"fpc-summary-card fpc-summary-card--" + tone()',
     '[class.fpc-summary-card--with-icon]': '!!icon()',
   },
-  template: `
-    @if (icon(); as glyph) {
-      <i class="bi fpc-summary-card__icon" [class]="'bi-' + glyph" aria-hidden="true"></i>
-    }
-    <span class="fpc-summary-card__label text-body-secondary">{{ label() }}</span>
-
-    <div class="fpc-summary-card__row">
-      <div class="fpc-summary-card__value">
-        @if (value() !== null) {
-          <span class="fpc-summary-card__value-text" [attr.title]="value()">{{ value() }}</span>
-        }
-        <ng-content select="[fpcSummaryCardValue]" />
-      </div>
-
-      <div class="fpc-summary-card__actions">
-        <fpc-button-group size="sm">
-          <ng-content select="[fpcSummaryCardActions]" />
-        </fpc-button-group>
-      </div>
-    </div>
-
-    <ng-content />
-  `,
+  templateUrl: './summary-card.component.html',
   styleUrl: './summary-card.component.scss',
 })
 export class FpcSummaryCardComponent {

@@ -26,7 +26,7 @@ import { applyDecabillMonacoEditorTheme } from './monaco-decabill-theme';
   imports: [CommonModule, MonacoEditorModule, FpcButtonComponent, FpcButtonGroupComponent],
   templateUrl: './monaco-editor-wrapper.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./monaco-editor-wrapper.component.scss'],
+  styleUrl: './monaco-editor-wrapper.component.scss',
 })
 export class MonacoEditorWrapperComponent implements OnDestroy {
   private readonly ngZone = inject(NgZone);

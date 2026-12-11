@@ -11,9 +11,9 @@ import { FpcButtonComponent } from '@forepath/shared/frontend/ui-components';
 import { ENVIRONMENT, type EnvironmentWithLandingAndCommunication } from '@forepath/shared/frontend/util-configuration';
 import { addPageMetaTags, buildPageMetaTags, LocalizedSiteUrlPipe } from '@forepath/shared/frontend/util-meta';
 
-import { DesktopIllustrationComponent } from '../illustrations/desktop-illustration.component';
-import { DesktopSecurityIllustrationComponent } from '../illustrations/desktop-security-illustration.component';
-import { ToolchainIllustrationComponent } from '../illustrations/toolchain-illustration.component';
+import { DesktopIllustrationComponent } from '../illustrations/desktop-illustration/desktop-illustration.component';
+import { DesktopSecurityIllustrationComponent } from '../illustrations/desktop-security-illustration/desktop-security-illustration.component';
+import { ToolchainIllustrationComponent } from '../illustrations/toolchain-illustration/toolchain-illustration.component';
 
 @Component({
   selector: 'framework-portal-desktop',
@@ -29,7 +29,7 @@ import { ToolchainIllustrationComponent } from '../illustrations/toolchain-illus
     DesktopSecurityIllustrationComponent,
     ToolchainIllustrationComponent,
   ],
-  styleUrls: ['./desktop.component.scss'],
+  styleUrl: './desktop.component.scss',
   templateUrl: './desktop.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

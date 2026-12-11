@@ -1,0 +1,75 @@
+@if (rangeText(); as range) {
+  <span class="fpc-pager__range text-body-secondary" aria-live="polite" data-testid="fpc-pager-range">{{ range }}</span>
+}
+<nav class="fpc-pager__nav" [attr.aria-label]="ariaLabel()">
+  <ul [class]="listClasses()">
+    <li class="page-item" [class.disabled]="previousDisabled()">
+      <button
+        type="button"
+        class="page-link fpc-pager__previous"
+        [disabled]="previousDisabled()"
+        [attr.aria-label]="previousLabel()"
+        [attr.title]="previousLabel()"
+        (click)="goPrevious()"
+      >
+        <i class="bi bi-chevron-left" aria-hidden="true"></i>
+      </button>
+    </li>
+    @if (pages(); as pageCount) {
+      @for (entry of window(); track $index) {
+        @if (entry === 'gap') {
+          <li class="page-item disabled" aria-hidden="true"><span class="page-link fpc-pager__gap">…</span></li>
+        } @else {
+          <li class="page-item" [class.active]="entry === page()">
+            <button
+              type="button"
+              class="page-link fpc-pager__number"
+              [disabled]="disabled()"
+              [attr.aria-current]="entry === page() ? 'page' : null"
+              [attr.data-page]="entry"
+              (click)="goTo(entry)"
+            >
+              {{ entry }}
+            </button>
+          </li>
+        }
+      }
+    } @else {
+      <li class="page-item active" aria-current="page">
+        <span class="page-link fpc-pager__page">
+          @if (pageLabel()) {
+            <span class="me-1">{{ pageLabel() }}</span>
+          }
+          {{ page() }}
+        </span>
+      </li>
+    }
+    <li class="page-item" [class.disabled]="nextDisabled()">
+      <button
+        type="button"
+        class="page-link fpc-pager__next"
+        [disabled]="nextDisabled()"
+        [attr.aria-label]="nextLabel()"
+        [attr.title]="nextLabel()"
+        (click)="goNext()"
+      >
+        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+      </button>
+    </li>
+  </ul>
+</nav>
+
+@if (pageSizes().length > 0) {
+  <select
+    [class]="selectClasses()"
+    [attr.aria-label]="pageSizeLabel()"
+    [attr.title]="pageSizeLabel()"
+    [disabled]="disabled()"
+    (change)="onPageSizeChange($event)"
+    data-testid="fpc-pager-size"
+  >
+    @for (size of pageSizes(); track size) {
+      <option [value]="size" [selected]="size === pageSize()">{{ size }}</option>
+    }
+  </select>
+}

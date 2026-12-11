@@ -19,15 +19,7 @@ import { FpcLaneHeaderComponent } from '../lane-header/lane-header.component';
     '[class.fpc-panel--scroll]': 'scroll()',
     '[style.--fpc-panel-span]': 'resolvedSpan()',
   },
-  template: `
-    @if (title()) {
-      <fpc-lane-header class="fpc-panel__header" [title]="title()" flush>
-        <ng-container ngProjectAs="[fpcLaneHeaderActions]"><ng-content select="[fpcPanelActions]" /></ng-container>
-      </fpc-lane-header>
-    }
-    <div class="fpc-panel__body"><ng-content /></div>
-    <div class="fpc-panel__footer"><ng-content select="[fpcPanelFooter]" /></div>
-  `,
+  templateUrl: './panel.component.html',
   styleUrl: './panel.component.scss',
 })
 export class FpcPanelComponent {

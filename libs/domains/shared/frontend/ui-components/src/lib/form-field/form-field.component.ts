@@ -14,29 +14,7 @@ import { FpcFormTextDirective } from '../truncate-title/form-text.directive';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FpcLabelComponent, FpcFormTextDirective],
   host: { class: 'fpc-form-field' },
-  template: `
-    @if (label()) {
-      <fpc-label [forId]="forId()" [required]="required()" [size]="size()">{{ label() }}</fpc-label>
-    }
-
-    <div class="fpc-form-field__control">
-      <ng-content />
-    </div>
-
-    @if (error()) {
-      <p class="fpc-form-field__error invalid-feedback d-block" [id]="errorId()" role="alert">{{ error() }}</p>
-    }
-    <div class="fpc-form-field__error-slot invalid-feedback">
-      <ng-content select="[fpcFormFieldError]" />
-    </div>
-
-    @if (hint() && !error()) {
-      <p class="fpc-form-field__hint form-text" [id]="hintId()">{{ hint() }}</p>
-    }
-    <div class="fpc-form-field__hint-slot form-text">
-      <ng-content select="[fpcFormFieldHint]" />
-    </div>
-  `,
+  templateUrl: './form-field.component.html',
   styleUrl: './form-field.component.scss',
 })
 export class FpcFormFieldComponent {

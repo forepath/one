@@ -65,7 +65,7 @@ export type GitBranchTab = 'local' | 'remote';
     ReferenceComboboxComponent,
   ],
   templateUrl: './git-branch-modal.component.html',
-  styleUrls: ['./git-branch-modal.component.scss'],
+  styleUrl: './git-branch-modal.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })

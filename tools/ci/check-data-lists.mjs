@@ -7,14 +7,14 @@ import { execSync } from 'node:child_process';
 
 const ALLOWED_LIST_ITEM = new Set([
   'libs/domains/agenstra/frontend/feature-agent-config/src/lib/agent-config-editor/agent-config-editor.component.html',
-  'libs/domains/agenstra/frontend/feature-agent-config/src/lib/map-list/agent-config-map-list.component.ts',
-  'libs/domains/agenstra/frontend/feature-agent-config/src/lib/path-list/agent-config-path-list.component.ts',
-  'libs/domains/agenstra/frontend/feature-agent-console/src/lib/chat/agent-chat-tool-embed.component.html',
+  'libs/domains/agenstra/frontend/feature-agent-config/src/lib/agent-config-map-list/agent-config-map-list.component.html',
+  'libs/domains/agenstra/frontend/feature-agent-config/src/lib/path-list/agent-config-path-list/agent-config-path-list.component.html',
+  'libs/domains/agenstra/frontend/feature-agent-console/src/lib/chat/agent-chat-tool-embed/agent-chat-tool-embed.component.html',
   'libs/domains/agenstra/frontend/feature-agent-console/src/lib/chat/chat.component.html',
   'libs/domains/agenstra/frontend/feature-agent-console/src/lib/file-editor/workspace-search-panel/workspace-search-panel.component.html',
-  'libs/domains/agenstra/frontend/feature-agent-console/src/lib/tickets/tickets-board.component.html',
+  'libs/domains/agenstra/frontend/feature-agent-console/src/lib/tickets/tickets-board/tickets-board.component.html',
   'libs/domains/decabill/frontend/feature-billing-console/src/lib/project-board/project-board.component.html',
-  'libs/domains/identity/frontend/feature-auth/src/lib/settings/security/security-settings.component.html',
+  'libs/domains/identity/frontend/feature-auth/src/lib/settings/security/security-settings/security-settings.component.html',
   'libs/domains/shared/frontend/feature-docs/src/lib/pages/docs-search-page/docs-search-page.component.html',
 ]);
 const REMOVED =

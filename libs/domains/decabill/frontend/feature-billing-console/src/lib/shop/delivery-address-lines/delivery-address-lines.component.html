@@ -1,0 +1,5 @@
+@for (line of lines(); track $index) {
+  <span [class.fw-semibold]="line.kind === 'title'" [class.mt-2]="line.kind === 'phone'">{{ line.text }}</span>
+} @empty {
+  <span>—</span>
+}

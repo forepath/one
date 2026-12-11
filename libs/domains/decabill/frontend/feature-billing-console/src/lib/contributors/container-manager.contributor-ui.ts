@@ -15,7 +15,7 @@ import {
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import type { ActionReducer } from '@ngrx/store';
 
-import { ContainerManagerTabComponent } from '../service-detail-page/tabs/container-manager/container-manager-tab.component';
+import { ContainerManagerTabComponent } from '../service-detail-page/tabs/container-manager-tab/container-manager-tab.component';
 
 import type { ContributorUiModule } from './contributor-ui.types';
 

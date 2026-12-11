@@ -123,7 +123,8 @@
       "strict": false
     },
     "@nx/angular:component": {
-      "style": "css"
+      "style": "none",
+      "type": "component"
     },
     "@nx/angular:application": {
       "e2eTestRunner": "playwright",

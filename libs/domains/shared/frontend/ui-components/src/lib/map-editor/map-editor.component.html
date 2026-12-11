@@ -1,0 +1,82 @@
+@if (label()) {
+  <span
+    class="form-label mb-1"
+    [class.fpc-form-label--sm]="resolvedSize() === 'sm'"
+    [id]="id + '-label'"
+    fpcTruncateTitle
+    >{{ label() }}
+    @if (required()) {
+      <span class="text-danger" aria-hidden="true">*</span>
+    }
+  </span>
+}
+@if (hint()) {
+  <p class="form-text mt-0 mb-2">{{ hint() }}</p>
+}
+@if (rows().length > 0) {
+  <div class="fpc-map-editor__head" aria-hidden="true">
+    <span>{{ text().key }}</span
+    ><span>{{ text().value }}</span
+    ><span></span>
+  </div>
+  <ul class="fpc-map-editor__rows list-unstyled mb-0">
+    @for (row of rows(); track row.id; let index = $index) {
+      @let error = errorOf(row);
+      <li class="fpc-map-editor__row" [attr.data-index]="index">
+        <input
+          class="form-control"
+          [class.form-control-sm]="resolvedSize() === 'sm'"
+          [class.is-invalid]="error === 'duplicate' || error === 'invalidKey' || error === 'requiredKey'"
+          [id]="id + '-key-' + row.id"
+          [value]="row.key"
+          [placeholder]="keyPlaceholder() ?? ''"
+          [disabled]="disabled()"
+          [attr.aria-label]="text().key + ' ' + (index + 1)"
+          [attr.aria-describedby]="error ? id + '-error-' + row.id : null"
+          autocomplete="off"
+          spellcheck="false"
+          (input)="setKey(row.id, $any($event.target).value)"
+          data-testid="fpc-map-editor-key"
+        />
+        <input
+          class="form-control"
+          [class.form-control-sm]="resolvedSize() === 'sm'"
+          [class.is-invalid]="error === 'invalidValue'"
+          [type]="valueType() === 'number' ? 'number' : 'text'"
+          [value]="row.value"
+          [placeholder]="valuePlaceholder() ?? ''"
+          [disabled]="disabled()"
+          [attr.aria-label]="text().value + ' ' + (row.key || index + 1)"
+          [attr.aria-describedby]="error ? id + '-error-' + row.id : null"
+          autocomplete="off"
+          (input)="setValue(row.id, $any($event.target).value)"
+          data-testid="fpc-map-editor-value"
+        />
+        @if (!disabled()) {
+          <button
+            type="button"
+            class="btn btn-sm fpc-map-editor__remove"
+            [attr.aria-label]="text().remove.replace('{key}', row.key || '#' + (index + 1))"
+            [title]="text().remove.replace('{key}', row.key || '#' + (index + 1))"
+            (click)="removeRow(row.id)"
+            data-testid="fpc-map-editor-remove"
+          >
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
+        }
+        @if (error) {
+          <p class="fpc-map-editor__error invalid-feedback d-block mb-0" [id]="id + '-error-' + row.id" role="alert">
+            {{ text()[error] }}
+          </p>
+        }
+      </li>
+    }
+  </ul>
+} @else if (emptyText()) {
+  <p class="small text-body-secondary mb-0">{{ emptyText() }}</p>
+}
+@if (!disabled()) {
+  <button type="button" class="btn btn-sm fpc-map-editor__add" (click)="addRow()" data-testid="fpc-map-editor-add">
+    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ text().add }}
+  </button>
+}

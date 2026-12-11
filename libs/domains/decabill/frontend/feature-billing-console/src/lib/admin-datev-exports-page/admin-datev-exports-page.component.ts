@@ -54,7 +54,10 @@ import { resolveBillingAdminUserLabel } from '../billing-user-select';
 import { requiredNumberInput } from '../optional-number-input.util';
 import { dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_DOWNLOAD } from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
-import { BillingTenantSwitchComponent, type BillingTenantSwitchOption } from '../shared/tenant-switch.component';
+import {
+  BillingTenantSwitchComponent,
+  type BillingTenantSwitchOption,
+} from '../shared/tenant-switch/tenant-switch.component';
 
 @Component({
   selector: 'framework-admin-datev-exports-page',

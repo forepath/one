@@ -1,0 +1,21 @@
+.plan-config-illustration__plans {
+  flex: 0 0 15rem;
+}
+
+.plan-config-illustration__meters {
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  overflow: hidden;
+}
+
+.plan-config-illustration__meter {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 1.5rem;
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+
+  & + & {
+    border-top: var(--bs-border-width) solid var(--bs-border-color);
+  }
+}

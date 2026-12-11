@@ -19,7 +19,7 @@ import type { ClassKey } from 'keycloakify/login/lib/kcClsx';
 @Component({
   imports: [KcClassDirective],
   selector: 'kc-delete-account-confirm',
-  templateUrl: 'delete-account-confirm.component.html',
+  templateUrl: './delete-account-confirm.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {

@@ -1,0 +1,25 @@
+<aside class="estimate-debug-panel rounded-3" aria-label="Temporary estimator state debug controls">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+    <div>
+      <p class="small fw-semibold text-warning-emphasis mb-0">Temp debug: force estimator UI state</p>
+      <p class="small text-muted mb-0">Bypasses the local LLM. Remove before production release.</p>
+    </div>
+    <fpc-button type="button" size="sm" variant="outline-secondary" (clicked)="runInitialize.emit()">
+      Run real init
+    </fpc-button>
+  </div>
+
+  <div class="estimate-debug-panel__actions">
+    @for (option of presets; track option.preset) {
+      <fpc-button
+        type="button"
+        size="sm"
+        [variant]="activePreset() === option.preset ? 'dark' : 'outline-dark'"
+        [title]="option.description"
+        (clicked)="presetSelected.emit(option.preset)"
+      >
+        {{ option.label }}
+      </fpc-button>
+    }
+  </div>
+</aside>

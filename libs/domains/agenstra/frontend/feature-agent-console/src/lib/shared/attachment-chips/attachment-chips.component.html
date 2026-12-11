@@ -1,0 +1,23 @@
+<ul class="ag-attachment-chips__list list-unstyled mb-0" [attr.aria-label]="listLabel">
+  @for (attachment of attachments(); track attachment.id) {
+    <li class="ag-attachment-chips__chip" data-testid="attachment-chip">
+      <button
+        type="button"
+        class="ag-attachment-chips__open"
+        [title]="downloadLabel + ': ' + attachment.fileName"
+        (click)="download.emit(attachment)"
+      >
+        <i class="bi bi-paperclip" aria-hidden="true"></i>
+        <span class="ag-attachment-chips__name">{{ attachment.fileName }}</span>
+        <span class="ag-attachment-chips__size">{{ size(attachment.byteSize) }}</span>
+      </button>
+      <button
+        type="button"
+        class="ag-attachment-chips__remove btn-close btn-close-sm"
+        [attr.aria-label]="deleteLabel + ': ' + attachment.fileName"
+        [title]="deleteLabel"
+        (click)="remove.emit(attachment)"
+      ></button>
+    </li>
+  }
+</ul>

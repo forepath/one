@@ -21,72 +21,8 @@ import { FpcFormControlComponent } from '@forepath/shared/frontend/ui-components
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, FpcFormControlComponent],
   host: { class: 'agenstra-provider-model-select d-block' },
-  styles: `
-    .agenstra-provider-model-select__row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-      gap: 0.5rem;
-      align-items: stretch;
-
-      @media (max-width: 40rem) {
-        grid-template-columns: 1fr;
-      }
-    }
-  `,
-  template: `
-    @if (usesPicker()) {
-      <div class="agenstra-provider-model-select__row" data-testid="provider-model-picker">
-        <fpc-form-control
-          [controlId]="inputId() + '-provider'"
-          controlType="select"
-          [ngModel]="draftProviderId()"
-          (ngModelChange)="onProviderChange($event)"
-          [disabled]="disabled()"
-          [ariaLabel]="providerLabel"
-        >
-          <option value="">{{ providerLabel }}</option>
-          @for (provider of providerOptions(); track provider.id) {
-            <option [value]="provider.id">{{ provider.name }} ({{ provider.id }})</option>
-          }
-        </fpc-form-control>
-        @if (modelOptions().length > 0) {
-          <fpc-form-control
-            [controlId]="inputId()"
-            controlType="select"
-            [ngModel]="draftModelId()"
-            (ngModelChange)="onModelChange($event)"
-            [disabled]="disabled() || !draftProviderId().trim()"
-            [ariaLabel]="modelLabel"
-          >
-            <option value="">{{ modelLabel }}</option>
-            @for (model of modelOptions(); track model.id) {
-              <option [value]="model.id">
-                {{ model.name === model.id ? model.id : model.name + ' (' + model.id + ')' }}
-              </option>
-            }
-          </fpc-form-control>
-        } @else {
-          <fpc-form-control
-            [controlId]="inputId()"
-            [ngModel]="draftModelId()"
-            (ngModelChange)="onModelChange($event)"
-            [disabled]="disabled() || !draftProviderId().trim()"
-            placeholder="model-id"
-            [ariaLabel]="modelLabel"
-          />
-        }
-      </div>
-    } @else {
-      <fpc-form-control
-        [controlId]="inputId()"
-        [ngModel]="value()"
-        (ngModelChange)="valueChange.emit($event)"
-        [disabled]="disabled()"
-        placeholder="provider/model"
-        data-testid="provider-model-text"
-      />
-    }
-  `,
+  styleUrl: './provider-model-select.component.scss',
+  templateUrl: './provider-model-select.component.html',
 })
 export class ProviderModelSelectComponent {
   readonly value = input<string>('');

@@ -47,7 +47,7 @@ interface Marked {
     MonacoEditorModule,
   ],
   templateUrl: './monaco-editor-wrapper.component.html',
-  styleUrls: ['./monaco-editor-wrapper.component.scss'],
+  styleUrl: './monaco-editor-wrapper.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })

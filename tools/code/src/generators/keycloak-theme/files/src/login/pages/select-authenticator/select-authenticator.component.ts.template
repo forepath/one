@@ -20,7 +20,7 @@ import type { ClassKey } from 'keycloakify/login/lib/kcClsx';
 @Component({
   imports: [KcClassDirective, NgClass],
   selector: 'kc-select-authenticator',
-  templateUrl: 'select-authenticator.component.html',
+  templateUrl: './select-authenticator.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {

@@ -10,7 +10,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     '[class.fpc-section-row--nowrap]': 'nowrap()',
     '[class.fpc-section-row--stacked]': 'stacked()',
   },
-  template: `<ng-content />`,
+  templateUrl: './section-row.component.html',
   styleUrl: './section-row.component.scss',
 })
 export class FpcSectionRowComponent {

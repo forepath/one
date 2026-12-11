@@ -58,7 +58,7 @@ type MilestoneEditForm = {
   ],
   templateUrl: './project-milestones-panel.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./project-milestones-panel.component.scss'],
+  styleUrl: './project-milestones-panel.component.scss',
 })
 export class ProjectMilestonesPanelComponent implements OnInit {
   @Input({ required: true }) projectId!: string;

@@ -38,7 +38,7 @@ import {
   catalogPriceRows,
   catalogPricesPayload,
   type CatalogPriceRow,
-} from '../shared/catalog-currency-prices.component';
+} from '../shared/catalog-currency-prices/catalog-currency-prices.component';
 import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
 import { activeState } from '../shared/table-states';
 
@@ -77,7 +77,7 @@ interface MeterForm {
   ],
   templateUrl: './meters-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./meters-page.component.scss'],
+  styleUrl: './meters-page.component.scss',
 })
 export class MetersPageComponent implements OnInit {
   readonly createModalOpen = signal(false);

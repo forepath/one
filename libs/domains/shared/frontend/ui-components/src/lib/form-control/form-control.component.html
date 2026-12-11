@@ -1,0 +1,67 @@
+@switch (controlType()) {
+  @case ('select') {
+    <select
+      [id]="controlId()"
+      [class]="controlClasses()"
+      [attr.name]="name()"
+      [disabled]="isDisabled()"
+      [attr.aria-invalid]="invalid() ? 'true' : null"
+      [attr.aria-describedby]="ariaDescribedBy()"
+      [attr.aria-label]="ariaLabel()"
+      [attr.required]="required() ? '' : null"
+      [attr.multiple]="multiple() ? '' : null"
+      [attr.size]="htmlSize()"
+      [value]="value()"
+      (change)="onSelectChange($event)"
+      (blur)="onBlur()"
+    >
+      <ng-content />
+    </select>
+  }
+  @case ('textarea') {
+    <textarea
+      [id]="controlId()"
+      [class]="controlClasses()"
+      [attr.name]="name()"
+      [rows]="rows()"
+      [disabled]="isDisabled()"
+      [readOnly]="readOnly()"
+      [attr.placeholder]="placeholder()"
+      [attr.aria-invalid]="invalid() ? 'true' : null"
+      [attr.aria-describedby]="ariaDescribedBy()"
+      [attr.aria-label]="ariaLabel()"
+      [attr.required]="required() ? '' : null"
+      [attr.maxlength]="maxLength()"
+      [value]="value()"
+      (input)="onValueChange($event)"
+      (blur)="onBlur()"
+    ></textarea>
+  }
+  @default {
+    <input
+      [id]="controlId()"
+      [class]="controlClasses()"
+      [type]="inputType()"
+      [attr.name]="name()"
+      [disabled]="isDisabled()"
+      [readOnly]="readOnly()"
+      [attr.placeholder]="placeholder()"
+      [attr.autocomplete]="autocomplete()"
+      [attr.accept]="accept()"
+      [attr.multiple]="multiple() ? '' : null"
+      [attr.aria-invalid]="invalid() ? 'true' : null"
+      [attr.aria-describedby]="ariaDescribedBy()"
+      [attr.aria-label]="ariaLabel()"
+      [attr.required]="required() ? '' : null"
+      [attr.min]="min()"
+      [attr.max]="max()"
+      [attr.step]="step()"
+      [attr.pattern]="pattern()"
+      [attr.maxlength]="maxLength()"
+      [value]="isFileInput() ? null : value()"
+      (input)="onValueChange($event)"
+      (change)="onInputChange($event)"
+      (blur)="onBlur()"
+    />
+  }
+}

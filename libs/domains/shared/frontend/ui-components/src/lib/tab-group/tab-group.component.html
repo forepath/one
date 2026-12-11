@@ -1,0 +1,101 @@
+<div
+  #bar
+  class="btn-group btn-group-options fpc-tab-group__bar"
+  [class.w-100]="orientation() === 'horizontal'"
+  [class.fpc-tab-group__bar--overflowing]="hiddenTabs().length > 0"
+  role="tablist"
+  [attr.aria-label]="ariaLabel()"
+  [attr.aria-orientation]="orientation()"
+>
+  @for (group of sectionedTabs(); track group.section ?? '__root__') {
+    @if (group.section) {
+      <div class="fpc-tab-group__section-title" role="presentation">{{ group.section }}</div>
+    }
+    @for (tab of group.tabs; track tab) {
+      <div
+        class="fpc-tab-group__item"
+        [attr.data-fpc-tab-id]="tab.id()"
+        [class.fpc-tab-group__item--active]="tab.id() === activeId()"
+        [class.fpc-tab-group__item--has-action]="!!tab.actionIcon()"
+        [class.fpc-tab-group__item--overflow]="hiddenIds().has(tab.id())"
+      >
+        <button
+          type="button"
+          class="btn btn-options"
+          role="tab"
+          [id]="'fpc-tab-' + tab.id()"
+          [class.active]="tab.id() === activeId()"
+          [attr.aria-selected]="tab.id() === activeId()"
+          [attr.aria-controls]="'fpc-tabpanel-' + tab.id()"
+          [disabled]="tab.disabled()"
+          (click)="selectTab(tab)"
+          (mouseenter)="syncOverflowTitle($event, tab)"
+          (focus)="syncOverflowTitle($event, tab)"
+        >
+          @if (tab.icon()) {
+            <i class="bi bi-{{ tab.icon() }}" aria-hidden="true"></i>
+          }
+          <span class="fpc-tab-group__label">{{ tab.label() }}</span>
+          @if (tab.badge()) {
+            <span
+              class="badge rounded-pill text-bg-secondary fpc-tab-group__badge"
+              [attr.aria-label]="tab.badgeLabel() || null"
+              >{{ tab.badge() }}</span
+            >
+          }
+        </button>
+        @if (tab.actionIcon()) {
+          <button
+            type="button"
+            class="fpc-tab-group__action btn btn-link"
+            [class.text-warning]="tab.actionPressed()"
+            [attr.aria-pressed]="tab.actionPressed()"
+            [attr.aria-label]="tab.actionAriaLabel() || null"
+            [title]="tab.actionTitle() || tab.actionAriaLabel() || null"
+            (click)="onTabAction(tab, $event)"
+          >
+            <i class="bi bi-{{ tab.actionIcon() }}" aria-hidden="true"></i>
+          </button>
+        }
+      </div>
+    }
+  }
+  @if (orientation() === 'horizontal') {
+    <!-- Overflow (LW-11, like the Agenstra editor's open files): tabs that don't fit go into a trailing "More" menu. -->
+    <div class="fpc-tab-group__item fpc-tab-group__item--more" role="presentation">
+      <fpc-dropdown appendTo="body" alignment="end" [(open)]="moreOpen">
+        <button
+          fpcDropdownTrigger
+          type="button"
+          class="btn btn-options fpc-tab-group__more"
+          aria-haspopup="menu"
+          [attr.aria-expanded]="moreOpen()"
+          [attr.tabindex]="hiddenTabs().length > 0 ? null : -1"
+        >
+          <span class="fpc-tab-group__label">{{ resolvedMoreLabel() }}</span>
+          <span class="badge rounded-pill text-bg-secondary fpc-tab-group__badge" aria-hidden="true">{{
+            hiddenTabs().length
+          }}</span>
+          <i class="bi bi-chevron-down fpc-tab-group__more-caret" aria-hidden="true"></i>
+        </button>
+        @for (tab of hiddenTabs(); track tab) {
+          <fpc-dropdown-item [icon]="tab.icon()" [disabled]="tab.disabled()" (selected)="selectFromMore(tab)">
+            {{ tab.label() }}
+            @if (tab.badge()) {
+              <span
+                fpcDropdownItemEnd
+                class="badge rounded-pill text-bg-secondary"
+                [attr.aria-label]="tab.badgeLabel() || null"
+                >{{ tab.badge() }}</span
+              >
+            }
+          </fpc-dropdown-item>
+        }
+      </fpc-dropdown>
+    </div>
+  }
+</div>
+
+<div class="fpc-tab-group__panels">
+  <ng-content />
+</div>

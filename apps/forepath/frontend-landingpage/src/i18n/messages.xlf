@@ -3859,7 +3859,7 @@
         <source>Preparing to quote</source>
         </trans-unit>
       <trans-unit id="featureForepathProjectEstimate-generatingTitle" datatype="html">
-        <source> Building your quote </source>
+        <source>Building your quote</source>
         </trans-unit>
       <trans-unit id="featureForepathProjectEstimate-warmupCacheDisclaimerAriaLabel" datatype="html">
         <source>First visit load time notice</source>

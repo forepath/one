@@ -1,0 +1,112 @@
+@if (available() !== null) {
+  <fpc-typeahead-select
+    class="d-block mb-2"
+    [inputId]="inputId() + 'Pick'"
+    [listboxId]="inputId() + 'Pick-listbox'"
+    [placeholder]="availablePlaceholder()"
+    [openOnFocus]="true"
+    [query]="pickQuery()"
+    (queryChange)="onPickQuery($event)"
+    [open]="pickOpen()"
+    (openChange)="pickOpen.set($event)"
+    (cleared)="pickQuery.set('')"
+    data-testid="serial-pick"
+  >
+    <div fpcTypeaheadSuggestions>
+      @if (remaining().length === 0) {
+        <span class="dropdown-item-text text-body-secondary small">
+          @if ((available() ?? []).length === 0) {
+            <ng-container i18n="@@featureInventorySerials-noneAvailable">No units available here.</ng-container>
+          } @else {
+            <ng-container i18n="@@featureInventorySerials-allEntered">All available units are entered.</ng-container>
+          }
+        </span>
+      } @else {
+        @if (pickQuery().trim() && pickMatches().length > 1) {
+          <button
+            type="button"
+            class="dropdown-item py-2 text-start"
+            (mousedown)="pickMany(pickMatches(), $event)"
+            data-testid="serial-pick-all-matching"
+          >
+            <span class="d-block small fw-medium"
+              ><i class="bi bi-plus-circle me-1" aria-hidden="true"></i
+              ><ng-container i18n="@@featureInventorySerials-allMatching"
+                >All matching ({{ pickMatches().length }})</ng-container
+              ></span
+            >
+          </button>
+        }
+        <button
+          type="button"
+          class="dropdown-item py-2 text-start"
+          (mousedown)="pickMany(remaining(), $event)"
+          data-testid="serial-add-all"
+        >
+          <span class="d-block small fw-medium"
+            ><i class="bi bi-plus-circle-fill me-1" aria-hidden="true"></i
+            ><ng-container i18n="@@featureInventorySerials-allAvailable"
+              >All available ({{ remaining().length }})</ng-container
+            ></span
+          >
+        </button>
+        @for (serial of pickShown(); track $index) {
+          <button
+            type="button"
+            class="dropdown-item py-2 text-start"
+            (mousedown)="pickMany([serial], $event)"
+            data-testid="serial-pick-option"
+          >
+            <span class="d-block small font-monospace">{{ serial }}</span>
+          </button>
+        } @empty {
+          @if (pickQuery().trim()) {
+            <span class="dropdown-item-text text-body-secondary small" i18n="@@featureInventorySerials-noMatch"
+              >No matching units.</span
+            >
+          }
+        }
+        @if (pickMatches().length > pickShown().length) {
+          <span class="dropdown-item-text text-body-secondary small" i18n="@@featureInventorySerials-more"
+            >{{ pickMatches().length - pickShown().length }} more, refine the search</span
+          >
+        }
+      }
+    </div>
+  </fpc-typeahead-select>
+}
+<fpc-form-control
+  controlType="textarea"
+  [controlId]="inputId()"
+  [rows]="4"
+  controlClass="font-monospace"
+  [placeholder]="placeholder"
+  [ngModel]="value()"
+  (ngModelChange)="value.set($event)"
+  [name]="inputId()"
+  [attr.data-testid]="testId()"
+/>
+<div class="d-flex flex-wrap align-items-center gap-2 mt-1 small">
+  <fpc-badge [tone]="selection().valid && count() > 0 ? 'success' : 'neutral'" size="sm" data-testid="serial-count">
+    {{ countLabel() }}
+  </fpc-badge>
+  @if (expected() !== null && count() !== expected()) {
+    <span class="text-warning-emphasis" i18n="@@featureInventorySerials-expected">{{ expected() }} expected</span>
+  }
+</div>
+@if (errors().length > 0) {
+  <ul class="small text-danger mb-0 mt-1 ps-3" data-testid="serial-errors">
+    @for (error of errors(); track error.token) {
+      <li>
+        <span class="font-monospace">{{ error.token }}</span
+        >: {{ error.label }}
+      </li>
+    }
+  </ul>
+}
+@if (missing().length > 0) {
+  <div class="small text-danger mt-1" data-testid="serial-missing">
+    <ng-container i18n="@@featureInventorySerials-notAvailable">Not available here:</ng-container>
+    <span class="font-monospace ms-1">{{ missingLabel() }}</span>
+  </div>
+}

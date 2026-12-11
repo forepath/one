@@ -30,7 +30,7 @@ import { DocsSearchComponent } from '../docs-search/docs-search.component';
     FpcButtonComponent,
   ],
   templateUrl: './docs-layout.component.html',
-  styleUrls: ['./docs-layout.component.scss'],
+  styleUrl: './docs-layout.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })

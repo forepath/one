@@ -1,0 +1,45 @@
+<!-- Projected label + end slot live once, here; both row variants render this template. -->
+<ng-template #rowContent>
+  @if (icon()) {
+    <i class="bi bi-{{ icon() }}" aria-hidden="true"></i>
+  }
+  <span class="fpc-dropdown-item__label"><ng-content /></span>
+  <div class="fpc-dropdown-item__end" (click)="$event.stopPropagation()">
+    <ng-content select="[fpcDropdownItemEnd]" />
+  </div>
+</ng-template>
+
+@if (href()) {
+  <!-- No RouterLink here: its href host binding would replace ours with null. -->
+  <a
+    [attr.href]="anchorHref()"
+    [attr.target]="target()"
+    [attr.rel]="rel()"
+    [class]="rowClasses()"
+    [attr.title]="title() || null"
+    role="menuitem"
+    [attr.aria-current]="active() ? 'true' : null"
+    [attr.aria-disabled]="disabled() ? 'true' : null"
+    [attr.tabindex]="disabled() ? -1 : 0"
+    (click)="onActivate($event)"
+    (keydown.enter)="onActivate($event)"
+  >
+    <ng-container [ngTemplateOutlet]="rowContent" />
+  </a>
+} @else {
+  <a
+    [class]="rowClasses()"
+    [attr.title]="title() || null"
+    role="menuitem"
+    [attr.aria-current]="active() ? 'true' : null"
+    [attr.aria-disabled]="disabled() ? 'true' : null"
+    [attr.tabindex]="disabled() ? -1 : 0"
+    [routerLink]="routerLink()"
+    routerLinkActive="active"
+    [routerLinkActiveOptions]="resolvedRouterLinkActiveOptions()"
+    (click)="onActivate($event)"
+    (keydown.enter)="onActivate($event)"
+  >
+    <ng-container [ngTemplateOutlet]="rowContent" />
+  </a>
+}

@@ -1,0 +1,23 @@
+<fpc-summary-bar [columns]="6" data-testid="cost-centers-summary">
+  <fpc-summary-card icon="diagram-3" [label]="centersLabel" [value]="centers()" />
+  <fpc-summary-card icon="graph-up-arrow" [label]="incomeLabel" [value]="money(summary()?.income)" />
+  <fpc-summary-card icon="graph-down-arrow" [label]="expenseLabel" [value]="money(summary()?.expense)" />
+  <fpc-summary-card
+    icon="calculator"
+    [label]="resultLabel"
+    [tone]="(summary()?.result ?? 0) < 0 ? 'danger' : 'success'"
+    [value]="money(summary()?.result)"
+  />
+  <fpc-summary-card
+    icon="question-circle"
+    [label]="unassignedLabel"
+    [tone]="(summary()?.unassignedBookings ?? 0) > 0 ? 'warning' : 'default'"
+    [value]="money(summary()?.unassignedAmount)"
+  />
+  <fpc-summary-card icon="shuffle" [label]="keysLabel" [value]="keys()" />
+</fpc-summary-bar>
+<framework-fx-notice
+  [unconverted]="summary()?.unconverted"
+  [pendingDocuments]="summary()?.pendingConversion?.documents ?? 0"
+  [pendingCurrencies]="summary()?.pendingConversion?.currencies ?? []"
+/>

@@ -1,0 +1,14 @@
+// No box of its own: the stack is positioned on the row.
+:host {
+  display: contents;
+}
+
+// The row holds (and clips) the stack; the form column is lifted above it, so the form stays on top.
+::ng-deep fpc-section-row:has(> identity-auth-mark-stack .identity-auth-mark-stack) {
+  position: relative;
+
+  > .section__column--form {
+    position: relative;
+    z-index: 1;
+  }
+}

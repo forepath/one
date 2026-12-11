@@ -1,0 +1,40 @@
+:host {
+  display: block;
+}
+
+.agent-config-path-list__chrome {
+  padding-inline: 1rem;
+  padding-block: 0.75rem;
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+
+  ::ng-deep .fpc-form-field {
+    margin-bottom: 0;
+  }
+
+  ::ng-deep fpc-input-group,
+  ::ng-deep .fpc-input-group__group {
+    width: 100%;
+  }
+}
+
+.agent-config-path-list__empty {
+  display: flex;
+  justify-content: center;
+  padding: 0.75rem 1rem;
+
+  fpc-empty-state {
+    flex: none;
+    align-self: center;
+    width: auto;
+    min-height: 0;
+  }
+}
+
+.agent-config-path-list__row-edit {
+  padding: 0.75rem 1rem;
+}
+
+.agent-config-path-list__control {
+  display: block;
+  width: 100%;
+}

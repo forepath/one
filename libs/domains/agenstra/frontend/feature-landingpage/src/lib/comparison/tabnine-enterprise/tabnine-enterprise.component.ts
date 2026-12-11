@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import { PortalComparisonLayoutComponent } from '../shared/layout/comparison-layout.component';
+import { PortalComparisonLayoutComponent } from '../shared/comparison-layout/comparison-layout.component';
 
 import { TABNINE_ENTERPRISE_COMPARISON_PAGE } from './tabnine-enterprise.page';
 
@@ -8,7 +8,7 @@ import { TABNINE_ENTERPRISE_COMPARISON_PAGE } from './tabnine-enterprise.page';
   selector: 'framework-portal-comparison-tabnine-enterprise',
   standalone: true,
   imports: [PortalComparisonLayoutComponent],
-  template: '<framework-portal-comparison-layout [page]="page" />',
+  templateUrl: './tabnine-enterprise.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PortalComparisonTabnineEnterpriseComponent {

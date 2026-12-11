@@ -19,7 +19,7 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input }
     '[style.--fpc-panel-grid-columns]': 'resolvedColumns()',
     '[style.--fpc-panel-grid-row-height]': 'rowHeight()',
   },
-  template: `<div class="fpc-panel-grid__grid"><ng-content /></div>`,
+  templateUrl: './panel-grid.component.html',
   styleUrl: './panel-grid.component.scss',
 })
 export class FpcPanelGridComponent {

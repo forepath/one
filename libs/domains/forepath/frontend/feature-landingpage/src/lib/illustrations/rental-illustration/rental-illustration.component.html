@@ -1,0 +1,65 @@
+<shared-app-illustration [label]="label()" address="topi.eu/checkout" [width]="620" [height]="600">
+  <section class="sai-col sai-col--grow rental-illustration">
+    <header class="rental-illustration__header">
+      <img src="assets/images/logos/topi.svg" alt="" class="rental-illustration__logo" />
+      <span class="small text-body-secondary">Rental for ForePath customers</span>
+    </header>
+
+    <ol class="rental-illustration__steps list-unstyled mb-0">
+      @for (step of steps; track step; let index = $index) {
+        <li
+          class="rental-illustration__step"
+          [class.rental-illustration__step--done]="index < activeStep"
+          [class.rental-illustration__step--active]="index === activeStep"
+        >
+          <span class="rental-illustration__step-dot" [class.sai-motion-pulse]="index === activeStep">
+            @if (index < activeStep) {
+              <i class="bi bi-check-lg"></i>
+            } @else {
+              {{ index + 1 }}
+            }
+          </span>
+          {{ step }}
+        </li>
+      }
+    </ol>
+
+    <div class="rental-illustration__body sai-body">
+      <p class="rental-illustration__label">Your setup</p>
+      <ul class="list-unstyled mb-0 rental-illustration__items">
+        @for (item of items; track item.name) {
+          <li
+            class="rental-illustration__item"
+            [class.rental-illustration__item--service]="item.service"
+            [class.sai-motion-enter]="item.service"
+            [style.--sai-delay]="item.service ? '2s' : null"
+          >
+            <i class="bi" [class]="item.icon"></i>
+            <span class="flex-grow-1">
+              <span class="d-block fw-semibold">{{ item.name }}</span>
+              <span class="small text-body-secondary">{{ item.meta }}</span>
+            </span>
+            <span class="text-nowrap">{{ item.rate | landingPrice: wholePrice }}</span>
+          </li>
+        }
+      </ul>
+
+      <p class="rental-illustration__label">Rental term</p>
+      <div class="rental-illustration__terms">
+        @for (term of terms; track term) {
+          <span class="rental-illustration__term" [class.rental-illustration__term--active]="term === activeTerm"
+            >{{ term }} months</span
+          >
+        }
+      </div>
+    </div>
+
+    <footer class="rental-illustration__footer">
+      <span>
+        <span class="small text-body-secondary d-block">Monthly rate, 24 months</span>
+        <span class="rental-illustration__total">{{ 512 | landingPrice: wholePrice }} / month</span>
+      </span>
+      <span class="rental-illustration__cta">Request rental</span>
+    </footer>
+  </section>
+</shared-app-illustration>

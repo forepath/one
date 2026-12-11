@@ -50,7 +50,7 @@ import { IdentityAuthMascotComponent } from '../auth-mascot/auth-mascot.componen
     FpcSectionColumnComponent,
     FpcSpinnerComponent,
   ],
-  styleUrls: ['./request-password-reset-confirmation.component.scss'],
+  styleUrl: './request-password-reset-confirmation.component.scss',
   templateUrl: './request-password-reset-confirmation.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,

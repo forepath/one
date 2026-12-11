@@ -1,0 +1,450 @@
+.arch__toolbar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2rem;
+  height: 3.5rem;
+  padding: 0 1.5rem;
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+.arch__phases {
+  display: flex;
+  gap: 1.25rem;
+  font-size: 0.8125rem;
+  color: var(--bs-secondary-color);
+}
+
+.arch__phase {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: color 0.3s ease;
+}
+
+.arch__phase-dot {
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  font-size: 0.6875rem;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: 50%;
+  transition:
+    color 0.3s ease,
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.arch__phase--active {
+  color: var(--bs-body-color);
+  font-weight: 600;
+
+  .arch__phase-dot {
+    color: var(--bs-primary);
+    border-color: var(--bs-primary);
+  }
+}
+
+.arch__phase--done .arch__phase-dot {
+  color: #fff;
+  background-color: var(--bs-primary);
+  border-color: var(--bs-primary);
+}
+
+.arch__legend {
+  display: flex;
+  gap: 1rem;
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color);
+}
+
+.arch__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+
+  i {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background-color: var(--arch-tone);
+  }
+}
+
+.arch__legend-item--primary {
+  --arch-tone: var(--bs-primary);
+}
+
+.arch__legend-item--success {
+  --arch-tone: var(--bs-success);
+}
+
+.arch__legend-item--danger {
+  --arch-tone: var(--bs-danger);
+}
+
+// Dotted board; frames, nodes, edges and pulses share its pixel coordinates.
+.arch__canvas {
+  position: relative;
+  flex: 1 1 auto;
+  overflow: hidden;
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--bs-body-color) 12%, transparent) 1px,
+    transparent 1.5px
+  );
+  background-size: 24px 24px;
+}
+
+.arch__caption {
+  position: absolute;
+  top: 16px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bs-secondary-color);
+}
+
+// Boundaries: the host and the environments on it.
+.arch__frame {
+  position: absolute;
+  border: var(--bs-border-width) dashed color-mix(in srgb, var(--bs-body-color) 24%, transparent);
+  border-radius: 0.75rem;
+  transition:
+    opacity 0.5s ease,
+    transform 0.6s cubic-bezier(0.34, 1.3, 0.64, 1),
+    border-color 0.4s ease;
+}
+
+.arch__frame--host {
+  background-color: color-mix(in srgb, var(--bs-body-color) 3%, transparent);
+  border-style: solid;
+  border-color: var(--bs-border-color);
+}
+
+.arch__frame:not(.arch__frame--host):not(.arch__frame--muted) {
+  background-color: color-mix(in srgb, var(--bs-primary) 6%, transparent);
+  border-color: color-mix(in srgb, var(--bs-primary) 55%, transparent);
+}
+
+.arch__frame--muted {
+  opacity: 0.55;
+}
+
+.arch__frame--hidden {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+.arch__frame-label {
+  position: absolute;
+  top: 0.625rem;
+  left: 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-family: var(--bs-font-monospace);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--bs-secondary-color);
+}
+
+.arch__frame-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.0625rem 0.5rem;
+  font-family: var(--bs-body-font-family);
+  font-size: 0.625rem;
+  font-weight: 600;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: 50rem;
+  animation: arch-pop 0.4s ease;
+}
+
+.arch__frame-badge--sandboxed {
+  color: var(--bs-primary);
+  border-color: currentColor;
+}
+
+.arch__edges {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1200px;
+  height: 600px;
+  overflow: visible;
+}
+
+// Edges draw themselves in when they appear (dash offset over the normalised path length).
+.arch__edge {
+  fill: none;
+  stroke: color-mix(in srgb, var(--bs-body-color) 28%, transparent);
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 0.8s ease,
+    stroke 0.4s ease,
+    opacity 0.3s ease;
+}
+
+.arch__edge--visible {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+.arch__edge--dashed {
+  stroke-dasharray: 0.012 0.012;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+
+  &.arch__edge--visible {
+    opacity: 0.6;
+  }
+}
+
+.arch__edge--active {
+  stroke: color-mix(in srgb, var(--bs-primary) 70%, transparent);
+}
+
+.arch__edge--allowed {
+  stroke: color-mix(in srgb, var(--bs-success) 70%, transparent);
+}
+
+.arch__edge--blocked {
+  stroke: color-mix(in srgb, var(--bs-danger) 70%, transparent);
+  stroke-dasharray: 0.02 0.02;
+}
+
+.arch__pulse {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 0.625rem;
+  height: 0.625rem;
+  background-color: var(--arch-tone);
+  border-radius: 50%;
+  box-shadow: 0 0 0.75rem var(--arch-tone);
+  offset-rotate: 0deg;
+  opacity: 0;
+  animation: arch-flow 0.8s cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+
+.arch__pulse--reverse {
+  animation-direction: reverse;
+}
+
+.arch__pulse--primary {
+  --arch-tone: var(--bs-primary);
+}
+
+.arch__pulse--success {
+  --arch-tone: var(--bs-success);
+}
+
+// A blocked request stops short of its destination.
+.arch__pulse--danger {
+  --arch-tone: var(--bs-danger);
+  animation-name: arch-flow-blocked;
+}
+
+.arch__bubble {
+  position: absolute;
+  top: 52px;
+  left: 24px;
+  z-index: 3;
+  max-width: 22rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  box-shadow: 0 0.75rem 1.5rem -1rem rgb(0 0 0 / 0.6);
+  animation: arch-pop 0.4s ease;
+}
+
+.arch__node {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 64px;
+  padding: 0 0.625rem;
+  background-color: var(--bs-body-bg);
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: 0.5rem;
+  box-shadow: 0 0.75rem 1.5rem -1rem rgb(0 0 0 / 0.6);
+  transition:
+    transform 0.7s cubic-bezier(0.34, 1.3, 0.64, 1),
+    opacity 0.5s ease,
+    border-color 0.3s ease;
+}
+
+.arch__node--hidden {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.arch__node--muted {
+  opacity: 0.55;
+}
+
+.arch__node--blocked {
+  border-color: color-mix(in srgb, var(--bs-danger) 60%, var(--bs-border-color));
+
+  .arch__node-title {
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in srgb, var(--bs-danger) 70%, transparent);
+  }
+}
+
+.arch__node-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  color: var(--bs-primary);
+  background-color: color-mix(in srgb, var(--bs-primary) 12%, transparent);
+  border-radius: 0.375rem;
+}
+
+.arch__node-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.arch__node-title {
+  overflow: hidden;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arch__node-detail {
+  overflow: hidden;
+  font-size: 0.6875rem;
+  color: var(--bs-secondary-color);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arch__chip {
+  position: absolute;
+  top: -0.625rem;
+  right: 0.625rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.0625rem 0.5rem;
+  font-size: 0.625rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--arch-tone);
+  background-color: var(--bs-body-bg);
+  border: var(--bs-border-width) solid currentColor;
+  border-radius: 50rem;
+  animation: arch-pop 0.4s ease;
+
+  .bi-circle-fill {
+    font-size: 0.375rem;
+  }
+}
+
+.arch__chip--primary {
+  --arch-tone: var(--bs-primary);
+}
+
+.arch__chip--success {
+  --arch-tone: var(--bs-success);
+}
+
+.arch__chip--warning {
+  --arch-tone: var(--bs-warning);
+}
+
+.arch__chip--danger {
+  --arch-tone: var(--bs-danger);
+}
+
+.arch__spin {
+  animation: arch-spin 1s linear infinite;
+}
+
+@keyframes arch-flow {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+
+  15%,
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes arch-flow-blocked {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  70% {
+    offset-distance: 45%;
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  100% {
+    offset-distance: 45%;
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+@keyframes arch-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes arch-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arch__edge,
+  .arch__node,
+  .arch__frame,
+  .arch__frame-badge,
+  .arch__chip,
+  .arch__bubble,
+  .arch__spin {
+    animation: none;
+    transition: none;
+  }
+
+  .arch__pulse {
+    display: none;
+  }
+}

@@ -1,0 +1,23 @@
+:host {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.inventory-location-chip {
+  max-width: min(100%, 22rem);
+}
+
+.inventory-location-chip__clear {
+  width: 0.5rem;
+  height: 0.5rem;
+  padding: 0;
+  margin-left: 0.25rem;
+  background-size: 0.5rem;
+  opacity: 0.55;
+
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
+  }
+}

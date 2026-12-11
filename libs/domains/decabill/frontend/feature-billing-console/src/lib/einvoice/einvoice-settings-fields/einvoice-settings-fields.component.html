@@ -1,0 +1,62 @@
+@if (formats().length > 0) {
+  <fpc-form-field
+    [forId]="prefix() + 'EinvoiceFormat'"
+    i18n-label="@@featureEinvoice-formatLabel"
+    label="E-invoice format"
+    [hint]="formatHint()"
+  >
+    <fpc-form-control
+      controlType="select"
+      [controlId]="prefix() + 'EinvoiceFormat'"
+      [name]="prefix() + 'EinvoiceFormat'"
+      [disabled]="disabled()"
+      [ngModel]="format() ?? ''"
+      (ngModelChange)="format.set($event || null)"
+      data-testid="einvoice-format-select"
+    >
+      <option value="">{{ issuerDefaultLabel() }}</option>
+      @for (option of formats(); track option.format) {
+        <option [value]="option.format">{{ option.label }}</option>
+      }
+    </fpc-form-control>
+  </fpc-form-field>
+}
+<div class="row">
+  <div class="col-md-6">
+    <fpc-form-field
+      [forId]="prefix() + 'BuyerReference'"
+      i18n-label="@@featureEinvoice-buyerReferenceLabel"
+      label="Buyer reference / Leitweg-ID"
+      [hint]="buyerReferenceHint()"
+    >
+      <fpc-form-control
+        [controlId]="prefix() + 'BuyerReference'"
+        [name]="prefix() + 'BuyerReference'"
+        [maxLength]="buyerReferenceMaxLength"
+        [disabled]="disabled()"
+        autocomplete="off"
+        [ngModel]="buyerReference() ?? ''"
+        (ngModelChange)="buyerReference.set($event)"
+      />
+    </fpc-form-field>
+  </div>
+  <div class="col-md-6">
+    <fpc-form-field
+      [forId]="prefix() + 'EinvoiceEndpoint'"
+      i18n-label="@@featureEinvoice-endpointLabel"
+      label="E-invoice address (scheme:id)"
+      [hint]="endpointHint()"
+    >
+      <fpc-form-control
+        [controlId]="prefix() + 'EinvoiceEndpoint'"
+        [name]="prefix() + 'EinvoiceEndpoint'"
+        placeholder="0088:4012345000009"
+        [disabled]="disabled()"
+        [invalid]="!endpointValid()"
+        autocomplete="off"
+        [ngModel]="endpoint() ?? ''"
+        (ngModelChange)="endpoint.set($event)"
+      />
+    </fpc-form-field>
+  </div>
+</div>

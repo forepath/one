@@ -24,7 +24,7 @@ import { map } from 'rxjs';
 @Component({
   imports: [KcClassDirective, NgComponentOutlet, LogoutOtherSessionsComponent],
   selector: 'kc-update-email',
-  templateUrl: 'update-email.component.html',
+  templateUrl: './update-email.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {

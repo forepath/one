@@ -70,14 +70,14 @@ import {
 import { formatBillingDate, formatBillingMoney } from '../billing-format';
 import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { getInvoiceStatusBadgeTone, getInvoiceStatusLabel } from '../billing-status-labels';
-import { DocumentNoteSummaryComponent } from '../document-note/document-note-summary.component';
-import { DocumentTermsSummaryComponent } from '../document-terms/document-terms-summary.component';
-import { DunningBadgesComponent } from '../dunning/dunning-badges.component';
+import { DocumentNoteSummaryComponent } from '../document-note/document-note-summary/document-note-summary.component';
+import { DocumentTermsSummaryComponent } from '../document-terms/document-terms-summary/document-terms-summary.component';
+import { DunningBadgesComponent } from '../dunning/dunning-badges/dunning-badges.component';
 import { dunningErrorMessage, saveDunningBlob } from '../dunning/dunning.util';
 import {
   InvoiceDunningSummaryComponent,
   type DunningNoticeActionEvent,
-} from '../dunning/invoice-dunning-summary.component';
+} from '../dunning/invoice-dunning-summary/invoice-dunning-summary.component';
 import { getUnnumberedInvoiceLabel } from '../named-label.util';
 import { NextBillingDayPipe } from '../pipes/next-billing-day.pipe';
 import {
@@ -92,7 +92,7 @@ import {
   DB_DL_CREDIT_NOTE,
   DB_DL_EFFORT_REPORT,
 } from '../shared/data-list';
-import { FxNoticeComponent } from '../shared/fx-notice.component';
+import { FxNoticeComponent } from '../shared/fx-notice/fx-notice.component';
 import { invoiceSummaryItems, invoiceTaxItems } from '../shared/invoice-totals';
 import { dbPagerTotal, dbServerPaging, type DbPageQuery } from '../shared/server-paging';
 import { invoiceState } from '../shared/table-states';
@@ -137,7 +137,7 @@ type PaymentReturnFeedback = 'waiting' | 'confirmed' | 'canceled';
   providers: [DatePipe],
   templateUrl: './invoices.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./invoices.component.scss'],
+  styleUrl: './invoices.component.scss',
 })
 export class InvoicesComponent implements OnInit {
   readonly createInvoiceModalOpen = signal(false);

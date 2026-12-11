@@ -13,7 +13,7 @@ interface ThreadStop {
 @Component({
   selector: 'framework-forepath-one-teaser',
   imports: [RouterModule],
-  styleUrls: ['./forepath-one-teaser.component.scss'],
+  styleUrl: './forepath-one-teaser.component.scss',
   templateUrl: './forepath-one-teaser.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

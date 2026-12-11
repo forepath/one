@@ -73,7 +73,7 @@ import {
     FpcTableCellDirective,
   ],
   templateUrl: './user-manager.component.html',
-  styleUrls: ['./user-manager.component.scss'],
+  styleUrl: './user-manager.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })

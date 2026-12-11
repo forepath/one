@@ -1,0 +1,9 @@
+@if (showUnread()) {
+  <span class="fpc-notification-indicator__dot fpc-notification-indicator__dot--unread"></span>
+}
+@if (showGit()) {
+  <span class="fpc-notification-indicator__dot fpc-notification-indicator__dot--git"></span>
+}
+@if (showSecurityWarning()) {
+  <span class="fpc-notification-indicator__dot fpc-notification-indicator__dot--security-warning"></span>
+}

@@ -43,7 +43,7 @@ import { IdentityAuthMascotComponent } from '../auth-mascot/auth-mascot.componen
     FpcSectionColumnComponent,
     FpcSpinnerComponent,
   ],
-  styleUrls: ['./confirm-email.component.scss'],
+  styleUrl: './confirm-email.component.scss',
   templateUrl: './confirm-email.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,

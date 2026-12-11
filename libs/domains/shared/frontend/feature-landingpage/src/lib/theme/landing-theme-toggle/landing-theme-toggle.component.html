@@ -1,0 +1,6 @@
+<fpc-theme-switcher
+  variant="button"
+  [dark]="theme.isDarkMode()"
+  [ariaLabel]="ariaLabel"
+  (darkChange)="theme.setTheme($event)"
+/>

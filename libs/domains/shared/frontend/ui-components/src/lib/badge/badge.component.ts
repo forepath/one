@@ -79,12 +79,7 @@ const TONE_COLOR: Record<FpcBadgeTone, FpcBadgeColor> = {
     '[attr.aria-label]': 'iconOnly() && icon() ? label() : null',
     '[attr.role]': 'iconOnly() && icon() ? "img" : null',
   },
-  template: `@if (icon(); as glyph) {
-      <i class="bi fpc-badge__icon" [class]="'bi-' + glyph" aria-hidden="true"></i>
-    }
-    @if (!iconOnly() || !icon()) {
-      <ng-content />
-    }`,
+  templateUrl: './badge.component.html',
   styleUrl: './badge.component.scss',
 })
 export class FpcBadgeComponent {

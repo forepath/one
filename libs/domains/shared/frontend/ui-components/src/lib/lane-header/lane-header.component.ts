@@ -21,20 +21,7 @@ export type FpcLaneHeaderVisibility = 'always' | 'md-up';
     '[class.fpc-lane-header--md-up]': "visibility() === 'md-up'",
     '[class.fpc-lane-header--flush]': 'flush()',
   },
-  template: `
-    <div class="fpc-lane-header__row">
-      <div class="fpc-lane-header__title min-w-0">
-        @if (title()) {
-          <span class="fpc-lane-header__title-text">{{ title() }}</span>
-        }
-        <ng-content select="[fpcLaneHeaderTitle]" />
-      </div>
-
-      <div class="fpc-lane-header__actions">
-        <ng-content select="[fpcLaneHeaderActions]" />
-      </div>
-    </div>
-  `,
+  templateUrl: './lane-header.component.html',
   styleUrl: './lane-header.component.scss',
 })
 export class FpcLaneHeaderComponent {

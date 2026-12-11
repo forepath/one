@@ -41,7 +41,7 @@ import { getDocsSearchMetaDescription } from '../../utils/docs-seo-metadata';
     FpcPageHeaderComponent,
   ],
   templateUrl: './docs-search-page.component.html',
-  styleUrls: ['./docs-search-page.component.scss'],
+  styleUrl: './docs-search-page.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })

@@ -19,7 +19,7 @@ import type { ClassKey } from 'keycloakify/login/lib/kcClsx';
 @Component({
   imports: [KcClassDirective],
   selector: 'kc-login-verify-email',
-  templateUrl: 'login-verify-email.component.html',
+  templateUrl: './login-verify-email.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {

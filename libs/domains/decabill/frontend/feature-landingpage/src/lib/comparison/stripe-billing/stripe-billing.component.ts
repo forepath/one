@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import { PortalComparisonLayoutComponent } from '../shared/layout/comparison-layout.component';
+import { PortalComparisonLayoutComponent } from '../shared/comparison-layout/comparison-layout.component';
 
 import { STRIPE_BILLING_COMPARISON_PAGE } from './stripe-billing.page';
 
@@ -8,7 +8,7 @@ import { STRIPE_BILLING_COMPARISON_PAGE } from './stripe-billing.page';
   selector: 'framework-portal-comparison-stripe-billing',
   standalone: true,
   imports: [PortalComparisonLayoutComponent],
-  template: '<framework-portal-comparison-layout [page]="page" />',
+  templateUrl: './stripe-billing.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PortalComparisonStripeBillingComponent {

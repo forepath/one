@@ -1,0 +1,29 @@
+<div class="fpc-page-header__breadcrumbs">
+  <ng-content select="[fpcPageHeaderBreadcrumbs]" />
+</div>
+
+<div class="fpc-page-header__row">
+  <div class="fpc-page-header__titles">
+    @if (icon()) {
+      <i class="bi bi-{{ icon() }} fpc-page-header__icon" aria-hidden="true"></i>
+    }
+    <div class="fpc-page-header__title-block min-w-0">
+      <div class="fpc-page-header__title-line">
+        @if (title()) {
+          <h1 [class]="titleClasses()">{{ title() }}</h1>
+        }
+        <ng-content select="[fpcPageHeaderTitle]" />
+        <span class="fpc-page-header__context"><ng-content select="[fpcPageHeaderContext]" /></span>
+      </div>
+      @if (subtitle()) {
+        <p class="fpc-page-header__subtitle text-body-secondary mb-0">{{ subtitle() }}</p>
+      }
+    </div>
+  </div>
+
+  <div class="fpc-page-header__actions">
+    <ng-content select="[fpcPageHeaderActions]" />
+  </div>
+</div>
+
+<ng-content />

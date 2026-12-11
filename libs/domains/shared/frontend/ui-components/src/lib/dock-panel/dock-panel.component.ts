@@ -33,46 +33,7 @@ import { fpcClampSize, fpcReadPaneState, fpcSeparatorKeySize, fpcWritePaneState 
     '[class.fpc-dock-panel--dragging]': 'dragging()',
     '[class.fpc-dock-panel--fill]': 'fill()',
   },
-  template: `
-    @if (!collapsed()) {
-      <div
-        class="fpc-dock-panel__gutter"
-        role="separator"
-        tabindex="0"
-        aria-orientation="horizontal"
-        [attr.aria-label]="resizeLabel()"
-        [attr.aria-valuenow]="height()"
-        [attr.aria-valuemin]="min()"
-        [attr.aria-valuemax]="max()"
-        (pointerdown)="startDrag($event)"
-        (keydown)="onGutterKeydown($event)"
-        data-testid="fpc-dock-panel-gutter"
-      ></div>
-    }
-    <div class="fpc-dock-panel__header">
-      <button
-        type="button"
-        class="fpc-dock-panel__toggle btn btn-sm btn-link"
-        [attr.aria-expanded]="!collapsed()"
-        [attr.aria-controls]="bodyId"
-        [attr.title]="collapsed() ? expandLabel() : collapseLabel()"
-        (click)="toggle()"
-        data-testid="fpc-dock-panel-toggle"
-      >
-        <i class="bi" [class.bi-chevron-up]="collapsed()" [class.bi-chevron-down]="!collapsed()" aria-hidden="true"></i>
-        <span class="fpc-dock-panel__title">{{ title() }}</span>
-      </button>
-      <div class="fpc-dock-panel__header-content">
-        <ng-content select="[fpcDockPanelHeader]" />
-      </div>
-      <div class="fpc-dock-panel__actions">
-        <ng-content select="[fpcDockPanelActions]" />
-      </div>
-    </div>
-    <div class="fpc-dock-panel__body" [id]="bodyId" [hidden]="collapsed()" [style.height.px]="height()">
-      <ng-content />
-    </div>
-  `,
+  templateUrl: './dock-panel.component.html',
   styleUrl: './dock-panel.component.scss',
 })
 export class FpcDockPanelComponent {

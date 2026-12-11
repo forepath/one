@@ -19,7 +19,7 @@ import type { ClassKey } from 'keycloakify/login/lib/kcClsx';
 @Component({
   imports: [KcClassDirective],
   selector: 'kc-login-x509-info',
-  templateUrl: 'login-x509-info.component.html',
+  templateUrl: './login-x509-info.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {

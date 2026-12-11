@@ -33,35 +33,7 @@ export type FpcSearchFieldAppearance = 'default' | 'marketing';
       multi: true,
     },
   ],
-  template: `
-    <div [class]="containerClasses()" [class.fpc-field-kbd-focus]="keyboardFocus()">
-      <i class="bi bi-search fpc-search-field__icon" aria-hidden="true"></i>
-      <input
-        type="search"
-        [class]="inputClasses()"
-        [id]="inputId()"
-        [attr.name]="name()"
-        [attr.placeholder]="placeholder()"
-        [attr.aria-label]="ariaLabel()"
-        [attr.autocomplete]="autocomplete()"
-        [disabled]="isDisabled()"
-        [value]="value()"
-        (input)="onInput($event)"
-        (focus)="keyboardFocus.set(fpcFocusFromKeyboard())"
-        (blur)="onBlur()"
-      />
-      @if (clearable() && value().length > 0) {
-        <button
-          type="button"
-          class="btn btn-link border-0 fpc-search-field__clear"
-          [attr.aria-label]="clearAriaLabel()"
-          (click)="clear()"
-        >
-          <i class="bi bi-x-lg" aria-hidden="true"></i>
-        </button>
-      }
-    </div>
-  `,
+  templateUrl: './search-field.component.html',
   styleUrl: './search-field.component.scss',
 })
 export class FpcSearchFieldComponent implements ControlValueAccessor {

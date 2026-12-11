@@ -216,14 +216,18 @@ export const identityAuthRoutes: Route[] = [
     canActivate: [authGuard],
     providers: PUBLIC_UI_PROVIDERS,
     loadComponent: () =>
-      import('./backup-codes/backup-codes-setup.component').then((m) => m.IdentityBackupCodesSetupComponent),
+      import('./backup-codes/backup-codes-setup/backup-codes-setup.component').then(
+        (m) => m.IdentityBackupCodesSetupComponent,
+      ),
     title: () => buildPageTitle($localize`:@@featureAuth-backupCodesPage:Backup codes`),
   },
   {
     path: 'settings/security',
     canActivate: [authGuard],
     loadComponent: () =>
-      import('./settings/security/security-settings.component').then((m) => m.IdentitySecuritySettingsComponent),
+      import('./settings/security/security-settings/security-settings.component').then(
+        (m) => m.IdentitySecuritySettingsComponent,
+      ),
     title: () => buildPageTitle($localize`:@@featureAuth-securityPage:Security settings`),
   },
 ];

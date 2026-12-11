@@ -23,7 +23,7 @@ import { listener, listenerCtx } from '@milkdown/plugin-listener';
   imports: [CommonModule],
   templateUrl: './knowledge-editor.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./knowledge-editor.component.scss'],
+  styleUrl: './knowledge-editor.component.scss',
 })
 export class KnowledgeEditorComponent implements AfterViewInit, OnChanges, OnDestroy {
   @ViewChild('editorHost', { static: true })

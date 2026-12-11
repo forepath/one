@@ -93,8 +93,11 @@ import {
   AgentConfigMapListComponent,
   type ConfigMapEntryBadge,
   type ConfigMapEntryView,
-} from '../map-list/agent-config-map-list.component';
-import { AgentConfigPathListComponent, type PathListEntryView } from '../path-list/agent-config-path-list.component';
+} from '../agent-config-map-list/agent-config-map-list.component';
+import {
+  AgentConfigPathListComponent,
+  type PathListEntryView,
+} from '../path-list/agent-config-path-list/agent-config-path-list.component';
 import {
   classifyPathListValue,
   isEditableLocalPath,

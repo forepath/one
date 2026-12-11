@@ -24,13 +24,7 @@ import { type Attribute } from 'keycloakify/login/KcContext';
 import type { ClassKey } from 'keycloakify/login/lib/kcClsx';
 
 @Component({
-  styles: [
-    `
-      :host {
-        display: contents;
-      }
-    `,
-  ],
+  styleUrl: './input-field-by-type.component.scss',
   imports: [
     ToArrayPipe,
     TextareaTagComponent,
@@ -40,7 +34,7 @@ import type { ClassKey } from 'keycloakify/login/lib/kcClsx';
     PasswordWrapperComponent,
   ],
   selector: 'kc-input-field-by-type',
-  templateUrl: 'input-field-by-type.component.html',
+  templateUrl: './input-field-by-type.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {

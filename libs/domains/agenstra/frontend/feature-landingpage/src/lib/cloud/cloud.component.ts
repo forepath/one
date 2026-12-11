@@ -35,7 +35,7 @@ import { FpcBadgeComponent, FpcButtonComponent } from '@forepath/shared/frontend
 import { ENVIRONMENT, type EnvironmentWithLandingAndCommunication } from '@forepath/shared/frontend/util-configuration';
 import { addPageMetaTags, buildPageMetaTags } from '@forepath/shared/frontend/util-meta';
 
-import { CloudIllustrationComponent } from '../illustrations/cloud-illustration.component';
+import { CloudIllustrationComponent } from '../illustrations/cloud-illustration/cloud-illustration.component';
 
 export interface CloudInfrastructureProvider {
   id: string;
@@ -59,7 +59,7 @@ export interface CloudInfrastructureProvider {
     CloudIllustrationComponent,
     SharedLogoGridComponent,
   ],
-  styleUrls: ['./cloud.component.scss'],
+  styleUrl: './cloud.component.scss',
   templateUrl: './cloud.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

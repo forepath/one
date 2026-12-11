@@ -1,0 +1,66 @@
+<shared-app-illustration
+  [label]="label()"
+  address="billing.decabill.com/admin/service-plans"
+  [width]="1000"
+  [height]="600"
+>
+  <nav class="sai-rail">
+    <span class="sai-rail__brand"><img src="assets/images/icon_light.svg" alt="" /></span>
+    <span class="sai-rail__item"><i class="bi bi-grid-1x2"></i></span>
+    <span class="sai-rail__item sai-rail__item--active"><i class="bi bi-box-seam"></i></span>
+    <span class="sai-rail__item"><i class="bi bi-people"></i></span>
+    <span class="sai-rail__item mt-auto"><i class="bi bi-gear"></i></span>
+  </nav>
+
+  <section class="sai-col plan-config-illustration__plans">
+    <fpc-lane-header title="Service plans" flush />
+    <fpc-list [flush]="true" class="sai-body">
+      @for (plan of plans; track plan.name) {
+        <fpc-list-item [active]="plan.active">
+          <span fpcListItemTitle>{{ plan.name }}</span>
+          <span fpcListItemMeta>{{ plan.price | landingPrice: enPrice }} / {{ plan.per }}</span>
+        </fpc-list-item>
+      }
+    </fpc-list>
+  </section>
+
+  <section class="sai-col sai-col--grow">
+    <fpc-lane-header flush>
+      <span fpcLaneHeaderTitle>Managed hosting M</span>
+      <fpc-badge fpcLaneHeaderActions color="success" variant="info" size="sm">Active</fpc-badge>
+    </fpc-lane-header>
+    <div class="sai-body p-4">
+      <div class="row g-3">
+        <fpc-form-field class="col-6" label="Name">
+          <fpc-form-control value="Managed hosting M" />
+        </fpc-form-field>
+        <fpc-form-field class="col-6" label="Service type">
+          <fpc-form-control value="Cloud server" />
+        </fpc-form-field>
+        <fpc-form-field class="col-4" label="Base price (net)">
+          <fpc-form-control [value]="basePrice()" />
+        </fpc-form-field>
+        <fpc-form-field class="col-4" label="Billing interval">
+          <fpc-form-control value="1 month" />
+        </fpc-form-field>
+        <fpc-form-field class="col-4" label="Tax category">
+          <fpc-form-control value="Standard (19%)" />
+        </fpc-form-field>
+        <div class="col-12 d-flex gap-4">
+          <fpc-form-switch label="Bill in advance" [checked]="true" />
+          <fpc-form-switch label="Cancel at period end" [checked]="true" />
+        </div>
+      </div>
+      <div class="plan-config-illustration__meters mt-4">
+        <fpc-lane-header title="Usage meters" flush />
+        @for (meter of meters; track meter.name; let index = $index) {
+          <div class="plan-config-illustration__meter sai-motion-select" [style.--sai-step]="index">
+            <span>{{ meter.name }}</span>
+            <span class="text-body-secondary">{{ meter.included }}</span>
+            <span class="fw-semibold">{{ meter.price | landingPrice: enPrice }} / {{ meter.per }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+</shared-app-illustration>

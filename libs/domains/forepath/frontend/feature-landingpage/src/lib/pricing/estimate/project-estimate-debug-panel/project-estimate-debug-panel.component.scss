@@ -1,0 +1,13 @@
+.estimate-debug-panel {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px dashed var(--bs-warning);
+  border-radius: 0.75rem;
+  background: rgba(255, 193, 7, 0.08);
+}
+
+.estimate-debug-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

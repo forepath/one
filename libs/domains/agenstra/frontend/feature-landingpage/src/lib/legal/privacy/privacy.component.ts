@@ -17,7 +17,7 @@ import { addPageMetaTags, buildPageMetaTags } from '@forepath/shared/frontend/ut
     CommonModule,
     RouterModule,
   ],
-  styleUrls: ['./privacy.component.scss'],
+  styleUrl: './privacy.component.scss',
   templateUrl: './privacy.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

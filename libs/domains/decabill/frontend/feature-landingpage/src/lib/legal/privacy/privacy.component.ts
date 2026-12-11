@@ -17,7 +17,7 @@ import { addPageMetaTags, buildPageMetaTags, formatProductMetaTitle } from '@for
     CommonModule,
     RouterModule,
   ],
-  styleUrls: ['./privacy.component.scss'],
+  styleUrl: './privacy.component.scss',
   templateUrl: './privacy.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

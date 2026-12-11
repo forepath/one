@@ -1,0 +1,131 @@
+@if (mutationError(); as error) {
+  @if (!formOpen() && !confirmDeleteOpen()) {
+    <fpc-alert [flush]="true" variant="danger" [message]="error" />
+  }
+}
+@if (downloadError(); as error) {
+  <fpc-alert [flush]="true" variant="danger" [message]="error" dismissible (closed)="downloadError.set(null)" />
+}
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="tableTitle"
+  [columns]="columns()"
+  [rows]="accidents().data?.items ?? []"
+  [clientSort]="false"
+  paging="server"
+  [total]="accidents().data?.total ?? 0"
+  [(page)]="paging.page"
+  [(pageSize)]="paging.pageSize"
+  [(query)]="paging.search"
+  [searchPlaceholder]="searchPlaceholder"
+  persistKey="decabill-vehicle-accidents"
+  showFilterButton
+  [(filtersOpen)]="filtersOpen"
+  [filtersActive]="activeFilterCount()"
+  (filtersApplied)="applyFilters()"
+  (filtersCleared)="clearFilters()"
+  [loading]="accidents().loading"
+  refreshable
+  (refresh)="paging.reload()"
+  [error]="accidents().error"
+  [rowMenu]="rowMenu"
+  (rowAction)="onRowAction($event.row, $event.item.id)"
+  (rowActivate)="openForm($event.id)"
+  emptyIcon="cone-striped"
+  data-testid="vehicle-accidents-table"
+>
+  @if (!readOnly()) {
+    <fpc-button
+      fpcDataTableToolbar
+      variant="primary"
+      iconOnly
+      [disabled]="mutating()"
+      [title]="createLabel"
+      [ariaLabel]="createLabel"
+      (clicked)="openForm(null)"
+      data-testid="vehicle-accidents-create"
+    >
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    </fpc-button>
+  }
+  @if (!vehicleId()) {
+    <fpc-form-field
+      fpcDataTableFilters
+      forId="vehicleAccidentsFilterVehicle"
+      i18n-label="@@featureVehiclesTrip-vehicle"
+      label="Vehicle"
+    >
+      <framework-vehicle-select
+        inputId="vehicleAccidentsFilterVehicle"
+        [(vehicleId)]="draft.vehicleId"
+        [viewTenantId]="viewTenantId()"
+      />
+    </fpc-form-field>
+  }
+  <fpc-form-field
+    fpcDataTableFilters
+    forId="vehicleAccidentsFilterStatus"
+    i18n-label="@@featureVehiclesAccident-status"
+    label="Status"
+  >
+    <fpc-form-control
+      controlType="select"
+      controlId="vehicleAccidentsFilterStatus"
+      name="vehicleAccidentsFilterStatus"
+      [(ngModel)]="draft.status"
+    >
+      <option value="" i18n="@@featureVehiclesTrips-allStatuses">All statuses</option>
+      @for (status of statuses; track status) {
+        <option [value]="status">{{ statusLabel(status) }}</option>
+      }
+    </fpc-form-control>
+  </fpc-form-field>
+  <fpc-form-switch
+    fpcDataTableFilters
+    switchId="vehicleAccidentsFilterOpen"
+    name="vehicleAccidentsFilterOpen"
+    [(ngModel)]="draft.openOnly"
+    i18n-label="@@featureVehiclesAccidents-openOnly"
+    label="Open accidents only"
+  />
+
+  <ng-template fpcTableCell="flags" let-row>
+    <framework-vehicle-badge-row>
+      @if (row.injuries) {
+        <fpc-badge tone="danger" icon="bandaid" size="sm">{{ injuriesLabel }}</fpc-badge>
+      }
+      @if (row.policeInvolved) {
+        <fpc-badge tone="info" icon="shield" size="sm">{{ policeLabel }}</fpc-badge>
+      }
+      @if (!row.vehicleDrivable) {
+        <fpc-badge tone="warning" icon="sign-stop" size="sm">{{ notDrivableLabel }}</fpc-badge>
+      }
+    </framework-vehicle-badge-row>
+  </ng-template>
+
+  <span fpcDataTableEmpty>
+    <fpc-empty-state
+      size="sm"
+      icon="cone-striped"
+      i18n-message="@@featureVehiclesAccidents-empty"
+      message="No accidents recorded."
+    />
+  </span>
+</fpc-data-table>
+
+<framework-vehicle-accident-form
+  [(open)]="formOpen"
+  [accidentId]="formId()"
+  [vehicleId]="vehicleId()"
+  [readOnly]="readOnly()"
+/>
+<fpc-confirm-dialog
+  [(open)]="confirmDeleteOpen"
+  i18n-title="@@featureVehiclesAccidents-deleteTitle"
+  title="Delete accident?"
+  [message]="mutationError() ?? deleteMessage"
+  [confirmLabel]="deleteLabel"
+  danger
+  [busy]="mutating()"
+  (confirmed)="runDelete()"
+/>

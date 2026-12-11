@@ -42,27 +42,7 @@ export class FpcKeyValueDirective {
     class: 'fpc-key-value-list',
     '[class.fpc-key-value-list--two]': 'columns() === 2',
   },
-  template: `
-    <dl class="fpc-key-value-list__list mb-0">
-      @for (item of items(); track item.key) {
-        <div class="fpc-key-value-list__row" [attr.data-key]="item.key">
-          <dt class="fpc-key-value-list__label text-body-secondary">{{ item.label }}</dt>
-          <dd class="fpc-key-value-list__value mb-0" [class.font-monospace]="item.mono">
-            @if (templates().get(item.key); as template) {
-              <ng-container *ngTemplateOutlet="template; context: { $implicit: item }" />
-            } @else if (item.value === null || item.value === undefined || item.value === '') {
-              <span class="text-body-secondary">{{ emptyText() }}</span>
-            } @else {
-              {{ item.value }}
-            }
-            @if (item.hint) {
-              <div class="small text-body-secondary">{{ item.hint }}</div>
-            }
-          </dd>
-        </div>
-      }
-    </dl>
-  `,
+  templateUrl: './key-value-list.component.html',
   styleUrl: './key-value-list.component.scss',
 })
 export class FpcKeyValueListComponent {

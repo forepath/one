@@ -1,0 +1,31 @@
+<ng-template #content>
+  @if (icon()) {
+    <i class="bi bi-{{ icon() }} fpc-breadcrumb-item__icon" aria-hidden="true"></i>
+  }
+  @if (iconOnly() && icon()) {
+    <span class="visually-hidden">{{ label() }}</span>
+  } @else {
+    <span class="fpc-breadcrumb-item__label">{{ label() }}<ng-content /></span>
+  }
+</ng-template>
+
+@if (active()) {
+  <span class="fpc-breadcrumb-item__text"><ng-container [ngTemplateOutlet]="content" /></span>
+} @else if (href() !== null) {
+  <a class="fpc-breadcrumb-item__link" [attr.href]="href()" (click)="selected.emit($event)">
+    <ng-container [ngTemplateOutlet]="content" />
+  </a>
+} @else if (routerLink() !== null) {
+  <a
+    class="fpc-breadcrumb-item__link"
+    [routerLink]="routerLink()"
+    [queryParams]="queryParams() ?? null"
+    (click)="selected.emit($event)"
+  >
+    <ng-container [ngTemplateOutlet]="content" />
+  </a>
+} @else {
+  <button type="button" class="fpc-breadcrumb-item__link" (click)="selected.emit($event)">
+    <ng-container [ngTemplateOutlet]="content" />
+  </button>
+}

@@ -1,0 +1,106 @@
+<fpc-modal [(open)]="open" [title]="title" data-testid="inventory-return-dialog">
+  @if (lending(); as current) {
+    <p class="mb-3">
+      <span class="fw-semibold">{{ current.article.name }}</span>
+      <span class="ms-2 small text-body-secondary font-monospace">{{ current.article.articleNumber }}</span>
+    </p>
+    <p class="small text-body-secondary mb-3">
+      <span class="font-monospace">{{ current.documentNumber }}</span>
+      <span class="ms-2">{{ current.borrower.name }}</span>
+      <span class="ms-2">{{ outstandingLabel() }}</span>
+    </p>
+    @if (error(); as message) {
+      <fpc-alert variant="danger" [message]="message" data-testid="inventory-return-error" />
+    }
+    <fpc-form-field forId="inventoryReturnTarget" i18n-label="@@featureInventoryMove-target" label="To" required>
+      @if (target(); as to) {
+        <div class="d-flex align-items-center gap-2" data-testid="inventory-return-target">
+          <framework-inventory-location-chip
+            [warehouseCode]="to.warehouseCode"
+            [compartmentCode]="to.code"
+            [clearable]="true"
+            (cleared)="target.set(null)"
+          />
+        </div>
+      } @else {
+        <framework-inventory-compartment-select
+          inputId="inventoryReturnTarget"
+          [selected]="null"
+          (picked)="target.set($event ? toTarget($event) : null)"
+        />
+      }
+    </fpc-form-field>
+    @if (current.article.serialTracking) {
+      <fpc-form-field
+        forId="inventoryReturnSerials"
+        i18n-label="@@featureInventoryMove-serials"
+        label="Serial numbers"
+        required
+      >
+        <framework-inventory-serial-input
+          inputId="inventoryReturnSerials"
+          testId="inventory-return-serials"
+          [available]="current.outstandingSerialNumbers"
+          i18n-availablePlaceholder="@@featureInventoryReturn-pickPlaceholder"
+          availablePlaceholder="Search units on loan, or pick all"
+          [(value)]="serialText"
+          (selectionChange)="serialSelection.set($event)"
+        />
+      </fpc-form-field>
+    } @else {
+      <fpc-form-field
+        forId="inventoryReturnQuantity"
+        i18n-label="@@featureInventoryMove-quantity"
+        label="Quantity"
+        required
+      >
+        <fpc-input-group>
+          <fpc-form-control
+            controlId="inventoryReturnQuantity"
+            inputType="number"
+            [min]="0.001"
+            [max]="current.outstandingQuantity"
+            step="any"
+            [(ngModel)]="quantity"
+            name="inventoryReturnQuantity"
+            data-testid="inventory-return-quantity"
+          />
+          <span class="input-group-text" fpcInputGroupSuffix>{{ unitLabel() }}</span>
+        </fpc-input-group>
+      </fpc-form-field>
+    }
+    <fpc-form-field
+      forId="inventoryReturnReference"
+      i18n-label="@@featureInventoryMove-reference"
+      label="Reference"
+      i18n-hint="@@featureInventoryMove-referenceSelectHint"
+      hint="Search invoices, offers, supplier invoices, subscriptions, projects or customers, or use Other for free text."
+    >
+      <framework-inventory-reference-select
+        inputId="inventoryReturnReference"
+        [(value)]="reference"
+        data-testid="inventory-return-reference"
+      />
+    </fpc-form-field>
+    <fpc-form-field forId="inventoryReturnNote" i18n-label="@@featureInventoryMove-note" label="Note">
+      <fpc-form-control
+        controlType="textarea"
+        controlId="inventoryReturnNote"
+        [(ngModel)]="note"
+        name="inventoryReturnNote"
+        [maxLength]="2000"
+      />
+    </fpc-form-field>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="mutating() || !canSubmit()"
+      [loading]="mutating()"
+      (clicked)="submit()"
+      data-testid="inventory-return-submit"
+      i18n="@@featureInventoryMove-submit"
+      >Book and create document</fpc-button
+    >
+  </div>
+</fpc-modal>

@@ -1,0 +1,10 @@
+.agenstra-provider-model-select__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 0.5rem;
+  align-items: stretch;
+
+  @media (max-width: 40rem) {
+    grid-template-columns: 1fr;
+  }
+}

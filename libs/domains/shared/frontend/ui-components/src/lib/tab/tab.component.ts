@@ -18,11 +18,7 @@ import { ChangeDetectionStrategy, Component, computed, input, model, output } fr
     '[attr.aria-labelledby]': 'labelledBy()',
     '[hidden]': '!active()',
   },
-  template: `
-    @if (active()) {
-      <ng-content />
-    }
-  `,
+  templateUrl: './tab.component.html',
   styleUrl: './tab.component.scss',
 })
 export class FpcTabComponent {

@@ -34,11 +34,11 @@ import { ForepathContainerComponent } from './container/container.component';
 import { ForepathHomeComponent } from './home/home.component';
 import { FOREPATH_INDUSTRIES } from './industries/industries';
 import { FOREPATH_INDUSTRY_ROUTE_DATA_KEY, ForepathIndustryComponent } from './industries/industry/industry.component';
-import { ForepathItSystemsComponent } from './it-systems/it-systems.component';
 import {
   FOREPATH_IT_SERVICE_ROUTE_DATA_KEY,
   ForepathItSystemsServiceComponent,
-} from './it-systems/service/it-systems-service.component';
+} from './it-systems/it-systems-service/it-systems-service.component';
+import { ForepathItSystemsComponent } from './it-systems/it-systems.component';
 import { FOREPATH_IT_SERVICES } from './it-systems/services/it-systems-services';
 import { ForepathLegalContentReportComponent } from './legal/content-report/content-report.component';
 import { ForepathLegalDisclosureComponent } from './legal/disclosure/disclosure.component';
@@ -46,7 +46,7 @@ import { ForepathLegalPrivacyComponent } from './legal/privacy/privacy.component
 import { ForepathLegalTermsComponent } from './legal/terms/terms.component';
 import { ForepathLegalVulnerabilityDisclosureComponent } from './legal/vulnerability-disclosure/vulnerability-disclosure.component';
 import { ForepathOneComponent } from './one/one.component';
-import { ForepathProjectEstimateComponent } from './pricing/estimate/project-estimate.component';
+import { ForepathProjectEstimateComponent } from './pricing/estimate/project-estimate/project-estimate.component';
 import { ForepathPricingComponent } from './pricing/pricing.component';
 import { ForepathSoftwareDevelopmentComponent } from './software-development/software-development.component';
 import { createForepathLocalLlmWorker } from './workers/create-forepath-local-llm-worker';

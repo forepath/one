@@ -1,0 +1,10 @@
+.vehicle-map {
+  width: 100%;
+  min-height: 10rem;
+  background: var(--bs-tertiary-bg);
+  z-index: 0;
+}
+
+.vehicle-map--pick {
+  cursor: crosshair;
+}
