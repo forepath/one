@@ -132,6 +132,7 @@ import { PaymentsWebhookController } from './controllers/payments-webhook.contro
 import { PostalWebhookController } from './controllers/postal-webhook.controller';
 import { PricingController } from './controllers/pricing.controller';
 import { PromotionsController } from './controllers/promotions.controller';
+import { PublicCloudInitPayloadsController } from './controllers/public-cloud-init-payloads.controller';
 import { PublicExchangeRatesController } from './controllers/public-exchange-rates.controller';
 import { PublicServicePlanOfferingsController } from './controllers/public-service-plan-offerings.controller';
 import { PublicWithdrawalController } from './controllers/public-withdrawal.controller';
@@ -195,6 +196,7 @@ import { BillingAuditLogEntity } from './entities/billing-audit-log.entity';
 import { BillingSettingsOverrideEntity } from './entities/billing-settings-override.entity';
 import { CatalogPriceEntity } from './entities/catalog-price.entity';
 import { CloudInitConfigEntity } from './entities/cloud-init-config.entity';
+import { CloudInitPayloadEntity } from './entities/cloud-init-payload.entity';
 import { ContainerStatsSampleEntity } from './entities/container-stats-sample.entity';
 import { ContainerStatsSummaryEntity } from './entities/container-stats-summary.entity';
 import { ContributorJobRunEntity } from './entities/contributor-job-run.entity';
@@ -372,6 +374,7 @@ import { BillingAuditLogsRepository } from './repositories/billing-audit-logs.re
 import { BillingSettingsOverridesRepository } from './repositories/billing-settings-overrides.repository';
 import { CatalogPricesRepository } from './repositories/catalog-prices.repository';
 import { CloudInitConfigsRepository } from './repositories/cloud-init-configs.repository';
+import { CloudInitPayloadsRepository } from './repositories/cloud-init-payloads.repository';
 import { ContainerStatsSamplesRepository } from './repositories/container-stats-samples.repository';
 import { ContainerStatsSummariesRepository } from './repositories/container-stats-summaries.repository';
 import { ContributorJobRunsRepository } from './repositories/contributor-job-runs.repository';
@@ -447,6 +450,7 @@ import { CancellationPolicyService } from './services/cancellation-policy.servic
 import { CatalogPriceViewsService } from './services/catalog-price-views.service';
 import { CatalogPricesService } from './services/catalog-prices.service';
 import { CloudInitConfigService } from './services/cloud-init-config.service';
+import { CloudInitDeliveryService } from './services/cloud-init-delivery.service';
 import { CloudInitDispatchService } from './services/cloud-init-dispatch.service';
 import { CloudInitModuleRegistryService } from './services/cloud-init-module-registry.service';
 import type { CloudInitConfigModule } from './services/cloud-init-module-registry.service';
@@ -656,6 +660,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       ServiceTypeMeterEntity,
       CloudInitConfigEntity,
       IntegratedStackSettingsEntity,
+      CloudInitPayloadEntity,
       ContributorJobRunEntity,
       ContainerStatsSampleEntity,
       ContainerStatsSummaryEntity,
@@ -793,6 +798,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     PublicExchangeRatesController,
     PublicServicePlanOfferingsController,
     PublicWithdrawalController,
+    PublicCloudInitPayloadsController,
     ServicePlansController,
     AvailabilityController,
     SubscriptionItemsController,
@@ -887,6 +893,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     MeterBillingService,
     AddonLifecycleService,
     CloudInitDispatchService,
+    CloudInitDeliveryService,
     CloudInitModuleRegistryService,
     ContributorJobRegistryService,
     ContributorMigrationService,
@@ -1327,6 +1334,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     ProviderPriceSnapshotsRepository,
     CloudInitConfigsRepository,
     IntegratedStackSettingsRepository,
+    CloudInitPayloadsRepository,
     ContributorJobRunsRepository,
     ContainerStatsSamplesRepository,
     ContainerStatsSummariesRepository,
@@ -1390,6 +1398,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     },
   ],
   exports: [
+    CloudInitDeliveryService,
     VehicleRemindersService,
     ProjectCostValuationService,
     ProjectStatisticsService,

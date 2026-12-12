@@ -150,6 +150,8 @@ The mandatory child addons of the chosen option are added to the order server-si
 
 Custom cloud-init is built by `custom-configuration.utils`. Integrated stacks (Agenstra Controller, Agenstra Manager, Decabill Billing) are first-party **contributor modules**: each owns its user-data builder and registers with `IntegratedStackRegistryService` at Nest init. `CloudInitDispatchService` sends `custom` templates through the jsonb path and integrated keys through the registry. Unknown integrated keys fail closed (no silent fallback to agenstra-controller).
 
+On providers with `supportsRemoteUserData` (Hetzner, DigitalOcean), the built user data reaches the server through a bootstrap stub that fetches it from the billing API, so template size is no longer bound by the provider's user data limit. User-data templates must then start with a shebang (`#!`); other formats (for example `#cloud-config`) stay inline. See [Server Provisioning](./server-provisioning.md) (remote user data delivery).
+
 Integrated service ids are `agenstra-controller` and `agenstra-manager` (option keys `integrated:agenstra-controller` / `integrated:agenstra-manager`). Legacy `controller` / `manager` values are accepted when reading older plan defaults, service-type schemas, or client requests; persisted data (including `billing_service_types.config_schema` enums/`productServices`) is rewritten by migration `1775500000000_RenameIntegratedProvisioningServiceIds`.
 
 ### Automated image updates

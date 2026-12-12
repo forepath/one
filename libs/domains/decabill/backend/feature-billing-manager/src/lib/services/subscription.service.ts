@@ -47,6 +47,7 @@ import { BackorderService } from './backorder.service';
 import { BillingScheduleService, scheduleColumns } from './billing-schedule.service';
 import { CancellationPolicyService } from './cancellation-policy.service';
 import { CloudInitConfigService } from './cloud-init-config.service';
+import { CloudInitDeliveryService } from './cloud-init-delivery.service';
 import { CloudInitDispatchService } from './cloud-init-dispatch.service';
 import { CloudflareDnsService } from './cloudflare-dns.service';
 import { CustomerCurrencyService } from './customer-currency.service';
@@ -119,6 +120,7 @@ export class SubscriptionService {
     @Optional() private readonly customerCurrencyService?: CustomerCurrencyService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
     @Optional() private readonly subscriptionShop?: SubscriptionShopService,
+    @Optional() private readonly cloudInitDeliveryService?: CloudInitDeliveryService,
   ) {}
 
   async createSubscription(
@@ -623,6 +625,10 @@ export class SubscriptionService {
       const scripts = this.addonLifecycleService.collectInterpolatedCloudInitScripts(subscriptionAddons);
 
       userData = this.addonLifecycleService.appendScriptsToUserData(userData, scripts);
+      // Compatible providers get a small bootstrap stub fetching the full script; all others keep it inline.
+      userData =
+        (await this.cloudInitDeliveryService?.prepareUserData({ provider, subscriptionItemId: itemId, userData })) ??
+        userData;
 
       const provisioned = await this.provisioningDispatchService.provision(
         provider,
@@ -729,6 +735,8 @@ export class SubscriptionService {
 
       // No server was provisioned: roll back the half-created order so no dangling active
       // subscription remains, matching the out-of-stock path (only a backorder is left behind).
+      await this.cloudInitDeliveryService?.wipeForItem(itemId);
+
       try {
         await this.subscriptionItemsRepository.delete(itemId);
         await this.subscriptionsRepository.delete(subscription.id);

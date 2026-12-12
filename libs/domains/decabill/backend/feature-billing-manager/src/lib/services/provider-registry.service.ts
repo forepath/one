@@ -22,6 +22,7 @@ export class ProviderRegistryService {
       supportsAddons: detail.supportsAddons === true,
       supportsServerTypeUpgrade: detail.supportsServerTypeUpgrade === true,
       supportsServerTypeDowngrade: detail.supportsServerTypeDowngrade === true,
+      supportsRemoteUserData: detail.supportsRemoteUserData === true,
     });
   }
 

@@ -28888,6 +28888,74 @@
         <source>An add-on you want to remove is still required by your plan, your setup option or another add-on.</source>
         <target>Ein Add-on, das Sie entfernen möchten, wird noch von Ihrem Tarif, Ihrer Einrichtungsoption oder einem anderen Add-on benötigt.</target>
       </trans-unit>
+      <trans-unit id="featureServiceDetail-cloudInitDelivery" datatype="html">
+        <source> Cloud-init delivery </source>
+        <target> Cloud-Init-Bereitstellung </target>
+      </trans-unit>
+      <trans-unit id="featureServiceDetail-cloudInitFetchedAt" datatype="html">
+        <source> Payload fetched </source>
+        <target> Skript abgerufen </target>
+      </trans-unit>
+      <trans-unit id="featureServiceDetail-cloudInitAcknowledgedAt" datatype="html">
+        <source> Payload acknowledged </source>
+        <target> Skript bestätigt </target>
+      </trans-unit>
+      <trans-unit id="featureServiceDetail-cloudInitDeliveryRemote" datatype="html">
+        <source>Remote</source>
+        <target>Remote</target>
+      </trans-unit>
+      <trans-unit id="featureServiceDetail-cloudInitDeliveryInline" datatype="html">
+        <source>Inline</source>
+        <target>Inline</target>
+      </trans-unit>
+      <trans-unit id="featureServiceDetail-cloudInitDeliveryAwaitingFetch" datatype="html">
+        <source>Awaiting fetch</source>
+        <target>Abruf ausstehend</target>
+      </trans-unit>
+      <trans-unit id="featureServiceDetail-cloudInitDeliveryFetched" datatype="html">
+        <source>Fetched</source>
+        <target>Abgerufen</target>
+      </trans-unit>
+      <trans-unit id="featureServiceDetail-cloudInitDeliveryAcknowledged" datatype="html">
+        <source>Acknowledged</source>
+        <target>Bestätigt</target>
+      </trans-unit>
+      <trans-unit id="featureServiceDetail-cloudInitDeliveryExpired" datatype="html">
+        <source>Expired</source>
+        <target>Abgelaufen</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_PUBLIC_API_URL" datatype="html">
+        <source>Public API URL</source>
+        <target>Öffentliche API-URL</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_PUBLIC_API_URL" datatype="html">
+        <source>Public https base URL of this API including the prefix (e.g. https://billing.example.com/api). New servers fetch their cloud-init scripts from it; empty keeps the scripts in the provider's user data.</source>
+        <target>Öffentliche https-Basis-URL dieser API inklusive Präfix (z. B. https://billing.example.com/api). Neue Server rufen ihre Cloud-Init-Skripte darüber ab; leer belässt die Skripte in den User Data des Anbieters.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_CLOUD_INIT_REMOTE_DELIVERY" datatype="html">
+        <source>Remote cloud-init delivery</source>
+        <target>Cloud-Init-Bereitstellung per Abruf</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_CLOUD_INIT_REMOTE_DELIVERY" datatype="html">
+        <source>Providers that support it receive a small bootstrap script that fetches the full cloud-init script from the public API URL.</source>
+        <target>Anbieter, die es unterstützen, erhalten ein kleines Startskript, das das vollständige Cloud-Init-Skript über die öffentliche API-URL abruft.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES" datatype="html">
+        <source>Cloud-init script availability (minutes)</source>
+        <target>Verfügbarkeit von Cloud-Init-Skripten (Minuten)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES" datatype="html">
+        <source>How long a new server can fetch its cloud-init script; it is removed earlier once the server confirmed it.</source>
+        <target>Wie lange ein neuer Server sein Cloud-Init-Skript abrufen kann; es wird früher entfernt, sobald der Server es bestätigt hat.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL" datatype="html">
+        <source>Cloud-init script cleanup: interval</source>
+        <target>Bereinigung von Cloud-Init-Skripten: Intervall</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL" datatype="html">
+        <source>How often expired cloud-init scripts are removed (e.g. 300000 or 5m).</source>
+        <target>Wie oft abgelaufene Cloud-Init-Skripte entfernt werden (z. B. 300000 oder 5m).</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

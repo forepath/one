@@ -28,6 +28,8 @@ This register records **explicit risk acceptance** for Decabill product and depl
 
 Some Decabill provisioning flows generate cloud-init that configures **SSH for `root`** and installs **`authorized_keys` under `/root/.ssh/`**. This is a **known, documented** property. Mitigations in templates are **key-only** SSH and **disabled password authentication**. Deployers should add network controls, bastions, key rotation, and where possible non-root administration with **`PermitRootLogin no`**.
 
+With **remote user data delivery** (`BILLING_PUBLIC_API_URL` set, providers with `supportsRemoteUserData`), the provider's user data and instance metadata only hold a bootstrap stub. The generated secrets sit in an encrypted payload that is served by the unauthenticated route `GET /public/cloud-init/payloads/{id}`. Access requires a 256-bit one-time token (only its SHA-256 hash is stored), the route is rate limited, the payload expires and has a fetch limit, and it is wiped once the stub acknowledges it. Until then, anyone holding the stub (provider account, instance metadata) can fetch the payload, which matches the user-data exposure described above.
+
 ---
 
 ## DR-002 (Billing multi-tenant API key scope, `STATIC_API_KEY_TENANT_ID` unset)

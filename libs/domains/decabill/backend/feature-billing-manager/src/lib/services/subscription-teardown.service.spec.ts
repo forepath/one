@@ -44,6 +44,7 @@ describe('SubscriptionTeardownService', () => {
     teardownForSubscription: jest.fn().mockResolvedValue(undefined),
   };
   const subscriptionShop = { onEnded: jest.fn() };
+  const cloudInitDeliveryService = { wipeForItem: jest.fn().mockResolvedValue(undefined) };
   const service = new SubscriptionTeardownService(
     subscriptionsRepository as never,
     subscriptionItemsRepository as never,
@@ -57,6 +58,8 @@ describe('SubscriptionTeardownService', () => {
     billingEmailPublisher as never,
     addonLifecycleService as never,
     subscriptionShop as never,
+    undefined,
+    cloudInitDeliveryService as never,
   );
 
   beforeEach(() => {
@@ -98,6 +101,7 @@ describe('SubscriptionTeardownService', () => {
     expect(cloudflareDnsService.deleteRecord).toHaveBeenCalledWith('awesome-armadillo-abc12');
     expect(hostnameReservationService.releaseHostname).toHaveBeenCalledWith('item-1');
     expect(provisioningService.deprovision).toHaveBeenCalledWith('hetzner', 'srv-1', {});
+    expect(cloudInitDeliveryService.wipeForItem).toHaveBeenCalledWith('item-1');
     expect(subscriptionItemsRepository.clearProviderReference).toHaveBeenCalledWith('item-1');
     expect(billingNotificationPublisher.publish).toHaveBeenCalledWith(
       'subscription.service.removed',

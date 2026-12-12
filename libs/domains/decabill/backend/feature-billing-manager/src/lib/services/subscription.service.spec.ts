@@ -224,6 +224,10 @@ describe('SubscriptionService', () => {
       new IntegratedStackRegistryService(),
     ),
   );
+  const cloudInitDeliveryService = {
+    prepareUserData: jest.fn(async ({ userData }: { userData: string }) => userData),
+    wipeForItem: jest.fn().mockResolvedValue(undefined),
+  };
   const service = new SubscriptionService(
     plansRepository,
     typesRepository,
@@ -260,6 +264,10 @@ describe('SubscriptionService', () => {
     cloudInitDispatchService as never,
     providerRegistry,
     subscriptionOrderPreparationService,
+    undefined,
+    undefined,
+    undefined,
+    cloudInitDeliveryService as never,
   );
 
   beforeEach(() => {
@@ -929,6 +937,73 @@ describe('SubscriptionService', () => {
         providerErrors: { reason: 'provider exploded' },
       }),
     );
+  });
+
+  it('hands the user data with addon scripts to the cloud-init delivery and provisions its result', async () => {
+    plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
+      isActive: true,
+      id: 'plan-1',
+      serviceTypeId: 'stype-1',
+      billingIntervalType: BillingIntervalType.DAY,
+      billingIntervalValue: 1,
+      billingDayOfMonth: undefined,
+      providerConfigDefaults: controllerProvisioningDefaults,
+    });
+    typesRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
+      id: 'stype-1',
+      provider: 'hetzner',
+      configSchema: { required: ['region'] },
+    });
+    subscriptionsRepository.create = jest.fn().mockResolvedValue({ id: 'sub-1', userId: 'user-1', planId: 'plan-1' });
+    itemsRepository.create = jest.fn().mockResolvedValue({ id: 'item-1' });
+    itemsRepository.updateProviderReference = jest.fn();
+    itemsRepository.updateProvisioningStatus = jest.fn();
+    (availabilityService.checkAvailability as jest.Mock).mockResolvedValue({ isAvailable: true });
+    (provisioningService.provision as jest.Mock).mockResolvedValue({ serverId: 'srv-1' });
+    addonLifecycleService.appendScriptsToUserData.mockImplementationOnce((userData: string) => `${userData}+addons`);
+    cloudInitDeliveryService.prepareUserData.mockResolvedValueOnce('stub-user-data');
+
+    await service.createSubscription('user-1', 'plan-1', { region: 'fsn1' }, true);
+    await provisionCreatedItem({ provider: 'hetzner', autoBackorder: true });
+
+    expect(cloudInitDeliveryService.prepareUserData).toHaveBeenCalledWith({
+      provider: 'hetzner',
+      subscriptionItemId: 'item-1',
+      userData: 'mock-user-data+addons',
+    });
+    expect(provisioningService.provision).toHaveBeenCalledWith(
+      'hetzner',
+      expect.objectContaining({ userData: 'stub-user-data' }),
+      {},
+    );
+    expect(cloudInitDeliveryService.wipeForItem).not.toHaveBeenCalled();
+  });
+
+  it('wipes the cloud-init payload when provisioning fails before a server exists', async () => {
+    plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
+      isActive: true,
+      id: 'plan-1',
+      serviceTypeId: 'stype-1',
+      billingIntervalType: BillingIntervalType.DAY,
+      billingIntervalValue: 1,
+      billingDayOfMonth: undefined,
+      providerConfigDefaults: controllerProvisioningDefaults,
+    });
+    typesRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
+      id: 'stype-1',
+      provider: 'hetzner',
+      configSchema: { required: ['region'] },
+    });
+    subscriptionsRepository.create = jest.fn().mockResolvedValue({ id: 'sub-1', userId: 'user-1', planId: 'plan-1' });
+    itemsRepository.create = jest.fn().mockResolvedValue({ id: 'item-1' });
+    (availabilityService.checkAvailability as jest.Mock).mockResolvedValue({ isAvailable: true });
+    (provisioningService.provision as jest.Mock).mockRejectedValue(new Error('provider exploded'));
+
+    await service.createSubscription('user-1', 'plan-1', { region: 'fsn1' }, false);
+    await provisionCreatedItem({ provider: 'hetzner' });
+
+    expect(cloudInitDeliveryService.wipeForItem).toHaveBeenCalledWith('item-1');
+    expect(itemsRepository.delete).toHaveBeenCalledWith('item-1');
   });
 
   it('keeps the records and does not backorder when a server was created before the failure', async () => {

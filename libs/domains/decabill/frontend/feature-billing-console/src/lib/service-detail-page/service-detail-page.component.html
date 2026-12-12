@@ -306,6 +306,31 @@
                   <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-hostname">Hostname</dt>
                   <dd class="col-sm-9 text-break">{{ detailValue.hostname }}</dd>
                 }
+                @if (isAdminView() && detailValue.cloudInitDelivery; as delivery) {
+                  <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-cloudInitDelivery">
+                    Cloud-init delivery
+                  </dt>
+                  <dd class="col-sm-9">
+                    <span class="d-inline-flex flex-nowrap gap-1" data-testid="service-cloud-init-delivery">
+                      <fpc-badge tone="neutral">{{ cloudInitDeliveryModeLabel(delivery) }}</fpc-badge>
+                      @if (cloudInitDeliveryStateLabel(delivery); as stateLabel) {
+                        <fpc-badge [tone]="cloudInitDeliveryStateTone(delivery)">{{ stateLabel }}</fpc-badge>
+                      }
+                    </span>
+                  </dd>
+                  @if (formatDeliveryTimestamp(delivery.fetchedAt); as fetchedAt) {
+                    <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-cloudInitFetchedAt">
+                      Payload fetched
+                    </dt>
+                    <dd class="col-sm-9">{{ fetchedAt }}</dd>
+                  }
+                  @if (formatDeliveryTimestamp(delivery.acknowledgedAt); as acknowledgedAt) {
+                    <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-cloudInitAcknowledgedAt">
+                      Payload acknowledged
+                    </dt>
+                    <dd class="col-sm-9">{{ acknowledgedAt }}</dd>
+                  }
+                }
               </dl>
             } @else if (loadingDetail$ | async) {
               <fpc-empty-state

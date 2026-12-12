@@ -335,3 +335,121 @@ describe('BackorderService mapToResponse currency', () => {
     expect(result).toEqual(expect.objectContaining({ currency: 'USD', periodTotalPrice: 13.09 }));
   });
 });
+
+describe('BackorderService cloud-init delivery', () => {
+  const backorder = {
+    id: 'bo-1',
+    status: BackorderStatus.PENDING,
+    userId: 'user-1',
+    planId: 'plan-1',
+    requestedConfigSnapshot: {},
+  };
+  const backordersRepository = {
+    findByIdOrThrow: jest.fn(),
+    update: jest.fn(async (id: string, dto: object) => ({ ...backorder, id, ...dto })),
+    claimForFulfilment: jest.fn(),
+    releaseFulfilmentClaim: jest.fn(),
+  };
+  const plan = {
+    id: 'plan-1',
+    serviceTypeId: 'st-1',
+    isActive: true,
+    billingIntervalType: 'month',
+    billingIntervalValue: 1,
+    providerConfigDefaults: { service: 'none', region: 'fsn1', serverType: 'cx23' },
+  };
+  const subscriptionsRepository = {
+    create: jest.fn().mockResolvedValue({ id: 'sub-1', userId: 'user-1', planId: 'plan-1' }),
+    findByIdOrThrow: jest.fn().mockResolvedValue({ id: 'sub-1' }),
+  };
+  const subscriptionItemsRepository = {
+    create: jest.fn().mockResolvedValue({ id: 'item-1' }),
+    updateSshPrivateKey: jest.fn(),
+    updateProviderReference: jest.fn(),
+    updateProvisioningStatus: jest.fn(),
+  };
+  const provisioningDispatchService = {
+    provision: jest.fn(),
+    getServerInfo: jest.fn().mockResolvedValue({ publicIp: '1.2.3.4' }),
+    ensurePublicIpForDns: jest.fn().mockResolvedValue('1.2.3.4'),
+  };
+  const cloudInitDeliveryService = {
+    prepareUserData: jest.fn().mockResolvedValue('stub-user-data'),
+    wipeForItem: jest.fn().mockResolvedValue(undefined),
+  };
+  const service = new BackorderService(
+    backordersRepository as never,
+    { checkAvailability: jest.fn().mockResolvedValue({ isAvailable: true }) } as never,
+    { findByIdOrThrow: jest.fn().mockResolvedValue(plan) } as never,
+    {
+      findByIdOrThrow: jest
+        .fn()
+        .mockResolvedValue({ id: 'st-1', provider: 'hetzner', configSchema: {}, providerDefaults: {} }),
+    } as never,
+    subscriptionsRepository as never,
+    subscriptionItemsRepository as never,
+    {
+      calculateSchedule: jest.fn().mockReturnValue({
+        currentPeriodStart: new Date(),
+        currentPeriodEnd: new Date(),
+        nextBillingAt: new Date(),
+      }),
+    } as never,
+    provisioningDispatchService as never,
+    { reserveHostname: jest.fn().mockResolvedValue('host-1'), releaseHostname: jest.fn() } as never,
+    { createARecord: jest.fn() } as never,
+    {} as never,
+    {} as never,
+    {} as never,
+    {} as never,
+    {} as never,
+    { recordOpenPositionForPeriod: jest.fn() } as never,
+    { buildUserData: jest.fn().mockReturnValue('built-user-data') } as never,
+    { requiresProvisioning: jest.fn().mockReturnValue(true) } as never,
+    { getProvider: jest.fn().mockReturnValue(undefined) } as never,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    cloudInitDeliveryService as never,
+  );
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    backordersRepository.findByIdOrThrow.mockResolvedValue(backorder);
+    backordersRepository.claimForFulfilment.mockResolvedValue(true);
+  });
+
+  it('provisions with the user data prepared by the cloud-init delivery', async () => {
+    provisioningDispatchService.provision.mockResolvedValue({ serverId: 'srv-1' });
+
+    await service.retry('bo-1');
+
+    expect(cloudInitDeliveryService.prepareUserData).toHaveBeenCalledWith({
+      provider: 'hetzner',
+      subscriptionItemId: 'item-1',
+      userData: 'built-user-data',
+    });
+    expect(provisioningDispatchService.provision).toHaveBeenCalledWith(
+      'hetzner',
+      expect.objectContaining({ userData: 'stub-user-data' }),
+      expect.anything(),
+    );
+    expect(cloudInitDeliveryService.wipeForItem).not.toHaveBeenCalled();
+  });
+
+  it('wipes the payload when the provider rejects the server', async () => {
+    provisioningDispatchService.provision.mockRejectedValue(new Error('provider exploded'));
+
+    await expect(service.retry('bo-1')).rejects.toThrow('provider exploded');
+    expect(cloudInitDeliveryService.wipeForItem).toHaveBeenCalledWith('item-1');
+  });
+
+  it('keeps the payload when the server exists and a later step fails', async () => {
+    provisioningDispatchService.provision.mockResolvedValue({ serverId: 'srv-1' });
+    provisioningDispatchService.getServerInfo.mockRejectedValueOnce(new Error('post-provision failure'));
+
+    await expect(service.retry('bo-1')).rejects.toThrow('post-provision failure');
+    expect(cloudInitDeliveryService.wipeForItem).not.toHaveBeenCalled();
+  });
+});

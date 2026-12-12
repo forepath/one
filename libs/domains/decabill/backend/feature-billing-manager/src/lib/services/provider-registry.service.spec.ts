@@ -21,6 +21,7 @@ describe('ProviderRegistryService', () => {
         supportsAddons: false,
         supportsServerTypeUpgrade: false,
         supportsServerTypeDowngrade: false,
+        supportsRemoteUserData: false,
       },
     ]);
   });
@@ -56,6 +57,7 @@ describe('ProviderRegistryService', () => {
         supportsAddons: false,
         supportsServerTypeUpgrade: false,
         supportsServerTypeDowngrade: false,
+        supportsRemoteUserData: false,
       },
     ]);
   });
@@ -79,6 +81,16 @@ describe('ProviderRegistryService', () => {
     expect(service.getProvider('legacy')?.supportsServerTypeDowngrade).toBe(false);
     expect(service.getProvider('hetzner')?.supportsServerTypeUpgrade).toBe(true);
     expect(service.getProvider('hetzner')?.supportsServerTypeDowngrade).toBe(true);
+  });
+
+  it('defaults remote user data delivery to false (fail closed) and opts in when true', () => {
+    service.register({ id: 'plugin', displayName: 'Plugin' });
+    service.register({ id: 'plugin-truthy', displayName: 'Plugin', supportsRemoteUserData: 'yes' as never });
+    service.register({ id: 'hetzner', displayName: 'Hetzner', supportsRemoteUserData: true });
+
+    expect(service.getProvider('plugin')?.supportsRemoteUserData).toBe(false);
+    expect(service.getProvider('plugin-truthy')?.supportsRemoteUserData).toBe(false);
+    expect(service.getProvider('hetzner')?.supportsRemoteUserData).toBe(true);
   });
 
   it('hasProvider returns false for unregistered id', () => {

@@ -81,7 +81,23 @@ Beide Schritte sind optional und lassen die Bereitstellung nie fehlschlagen. Bei
 - **Beim Anlegen über die Provider-API (Hetzner, DigitalOcean):** Der Schlüssel wird als temporäre SSH-Key-Ressource registriert und beim Anlegen des Servers übergeben. Direkt danach wird er gelöscht, auch wenn das Anlegen fehlschlägt. Der Server behält den Schlüssel, und im Konto sammeln sich keine Schlüssel an. Mit einem SSH-Schlüssel vergibt der Provider kein Root-Passwort. Lässt sich der Schlüssel nicht registrieren, wird die Bereitstellung nur mit User-Data fortgesetzt und eine Warnung protokolliert.
 - **In den User-Data:** Jedes generierte Skript schreibt den Schlüssel in die `authorized_keys` von root und installiert das sshd-Drop-in `00-decabill-hardening.conf` (`PasswordAuthentication no`, `KbdInteractiveAuthentication no`, `PermitRootLogin prohibit-password`). Vor dem Neustart von sshd prüft es die Konfiguration mit `sshd -t`. Das Drop-in wird vor Drop-ins des Images wie `50-cloud-init.conf` einsortiert, daher gelten seine Werte. Eigene Vorlagen im Modus `user-data-template` sind das eigene Skript des Admins; für sie gilt nur der providerseitige Schlüssel.
 
-**Grenzen für User-Data:** Decabill übermittelt User-Data an Hetzner Cloud als Klartext, da Hetzner den übermittelten `user_data`-String auf 32768 Zeichen begrenzt und base64 ein Drittel hinzufügen würde. Hetzner-User-Data über dieser Grenze werden vor dem Anlegen des Servers abgelehnt. User-Data bei DigitalOcean sind auf 64 KiB begrenzt.
+**Abruf der User-Data:** Generierte Skripte können die User-Data-Grenzen der Anbieter überschreiten. Anbieter mit `supportsRemoteUserData` (Hetzner Cloud und DigitalOcean, deren Server standardmäßig eine öffentliche Netzwerkschnittstelle haben) erhalten deshalb statt des vollständigen Skripts ein kleines Startskript fester Größe, sobald `BILLING_PUBLIC_API_URL` gesetzt ist:
+
+1. Bei der Bereitstellung speichert Decabill das vollständige Skript (User-Data des Stacks inklusive angehängter Add-on-Skripte) verschlüsselt als Payload. Zusätzlich erzeugt es ein einmaliges Bootstrap-Token, von dem nur der SHA-256-Hash gespeichert wird.
+2. Beim ersten Start ruft das Startskript die Payload ausschließlich per HTTPS über `GET {BILLING_PUBLIC_API_URL}/public/cloud-init/payloads/{id}` ab. Das Token sendet es im Header `X-Decabill-Bootstrap-Token`, den Mandanten in `X-Tenant`. Solange das Netzwerk noch nicht bereit ist, wiederholt es den Abruf etwa zehn Minuten lang.
+3. Das Startskript prüft die SHA-256-Prüfsumme der Payload, die im Startskript eingebettet ist, und bestätigt den Empfang (`POST …/ack`). Die Bestätigung löscht Payload und Token auf dem Server. Anschließend führt das Startskript die Payload aus tmpfs (`/run/decabill-bootstrap`) aus und löscht sie danach. Der Exit-Code der Payload wird zum Exit-Code des Startskripts.
+4. Ohne Bestätigung kann die Payload höchstens 5-mal abgerufen werden. Sie läuft nach `BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES` ab (Standard 60), und der Job `cloud-init-payload-cleanup.coordinator` löscht sie. Payloads werden außerdem gelöscht, wenn die Bereitstellung scheitert, bevor ein Server existiert, und wenn der Service entfernt wird.
+
+Jede Ablehnung (unbekannte ID, falsches Token, abgelaufen, Grenze erreicht, bereits bestätigt) antwortet mit `404`, und die Routen sind auf 60 Anfragen pro Minute und Client begrenzt. Hinter einem Reverse Proxy setzen Sie `TRUST_PROXY`, damit die Grenze je Server gilt und nicht für die Adresse des Proxys. Administratoren sehen Bereitstellungsart und Status (Abruf ausstehend, abgerufen, bestätigt, abgelaufen) in den Servicedetails. Bei Abruf enthalten die beim Anbieter gespeicherten User-Data und die Instanz-Metadaten nur das Startskript, nicht die generierten Geheimnisse.
+
+Das vollständige Skript bleibt wie bisher in den User-Data des Anbieters, wenn einer dieser Fälle zutrifft:
+
+- Der Anbieter ist nicht entsprechend gekennzeichnet.
+- `BILLING_PUBLIC_API_URL` ist leer oder nicht `https:`.
+- `BILLING_CLOUD_INIT_REMOTE_DELIVERY` ist `false`.
+- Die User-Data sind kein ausführbares Skript, etwa ein `#cloud-config`-User-Data-Template.
+
+**Grenzen für User-Data (direkte Übermittlung):** Decabill übermittelt User-Data an Hetzner Cloud als Klartext, da Hetzner den übermittelten `user_data`-String auf 32768 Zeichen begrenzt und base64 ein Drittel hinzufügen würde. Hetzner-User-Data über dieser Grenze werden vor dem Anlegen des Servers abgelehnt. User-Data bei DigitalOcean sind auf 64 KiB begrenzt. Bei Abruf gelten diese Grenzen nur für das Startskript (etwa 1,5 KiB).
 
 Früher bereitgestellte Hosts erhalten neue Isolations-Runtimes mit dem nächsten geplanten Update (siehe [Update-Scheduler für Abonnementpositionen](#update-scheduler-für-abonnementpositionen)). Siehe [Agenstra-Container-Isolationsstufen](../../../agenstra/en/features/container-isolation.md).
 

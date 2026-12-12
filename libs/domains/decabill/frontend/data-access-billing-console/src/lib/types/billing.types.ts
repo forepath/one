@@ -48,6 +48,8 @@ export interface ProviderDetail {
   supportsAddons?: boolean;
   supportsServerTypeUpgrade?: boolean;
   supportsServerTypeDowngrade?: boolean;
+  /** Servers fetch their cloud-init user data from the billing API (no provider user data size limit). */
+  supportsRemoteUserData?: boolean;
   /**
    * Interchangeability key for multi-provider service types.
    * Missing/empty ⇒ provider is only compatible with itself (`self:{id}`).
@@ -984,6 +986,18 @@ export interface AdminServiceSuspensionDetails {
   suspensionSupported: boolean;
 }
 
+/** Admin detail: how the cloud-init user data reached the server. */
+export interface AdminCloudInitDelivery {
+  /** `remote`: bootstrap stub fetching the payload from the billing API; `inline`: full script in the provider's user data. */
+  mode: 'remote' | 'inline';
+  /** Remote only (null for inline delivery). */
+  state: 'awaiting_fetch' | 'fetched' | 'acknowledged' | 'expired' | null;
+  fetchCount: number;
+  fetchedAt: string | null;
+  acknowledgedAt: string | null;
+  expiresAt: string | null;
+}
+
 /** `POST admin/billing/subscriptions/:id/items/:itemId/actions/suspend` (the reason stays internal). */
 export interface SuspendServiceDto {
   reason?: string;
@@ -1030,6 +1044,8 @@ export interface SubscriptionItemDetailResponse extends SubscriptionItemResponse
   containerManager?: ContainerManagerSummaryDto;
   /** Admin detail only. */
   suspension?: AdminServiceSuspensionDetails;
+  /** Admin detail only. */
+  cloudInitDelivery?: AdminCloudInitDelivery;
 }
 
 export interface ContainerManagerResourceStats {

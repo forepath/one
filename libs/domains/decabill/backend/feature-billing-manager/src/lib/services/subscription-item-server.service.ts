@@ -5,6 +5,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 
 import { ContainerManagerService } from '../contributors/container-manager/services/container-manager.service';
@@ -50,6 +51,7 @@ import {
 import { isLiveAccessibleSubscriptionStatus } from '../utils/subscription-live-access.utils';
 
 import { AddonModuleRegistryService } from './addon-module-registry.service';
+import { CloudInitDeliveryService } from './cloud-init-delivery.service';
 import { CloudInitModuleRegistryService } from './cloud-init-module-registry.service';
 import { CloudflareDnsService } from './cloudflare-dns.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
@@ -79,6 +81,7 @@ export class SubscriptionItemServerService {
     private readonly cloudInitModuleRegistry: CloudInitModuleRegistryService,
     private readonly cloudInitConfigsRepository: CloudInitConfigsRepository,
     private readonly serviceSuspension: ServiceSuspensionService,
+    @Optional() private readonly cloudInitDeliveryService?: CloudInitDeliveryService,
   ) {}
 
   /**
@@ -341,6 +344,10 @@ export class SubscriptionItemServerService {
         suspensionReason: item.suspensionReason ?? null,
         suspensionSupported: itemProvider ? this.provisioningDispatchService.supportsSuspension(itemProvider) : false,
       };
+
+      if (this.cloudInitDeliveryService) {
+        response.cloudInitDelivery = await this.cloudInitDeliveryService.getDeliveryStatus(item.id);
+      }
     }
 
     const hostname = item.hostname;

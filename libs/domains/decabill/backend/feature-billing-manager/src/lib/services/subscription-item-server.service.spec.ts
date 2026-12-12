@@ -68,6 +68,15 @@ describe('SubscriptionItemServerService', () => {
     findById: jest.fn(),
   };
   const serviceSuspension = { assertItemNotSuspended: jest.fn().mockResolvedValue(undefined) };
+  const cloudInitDelivery = {
+    mode: 'remote',
+    state: 'acknowledged',
+    fetchCount: 1,
+    fetchedAt: '2026-12-12T10:00:00.000Z',
+    acknowledgedAt: '2026-12-12T10:00:01.000Z',
+    expiresAt: '2026-12-12T11:00:00.000Z',
+  };
+  const cloudInitDeliveryService = { getDeliveryStatus: jest.fn().mockResolvedValue(cloudInitDelivery) };
   const service = new SubscriptionItemServerService(
     subscriptionService as never,
     subscriptionsRepository as never,
@@ -84,6 +93,7 @@ describe('SubscriptionItemServerService', () => {
     cloudInitModuleRegistry as never,
     cloudInitConfigsRepository as never,
     serviceSuspension as never,
+    cloudInitDeliveryService as never,
   );
 
   beforeEach(() => {
@@ -424,6 +434,26 @@ describe('SubscriptionItemServerService', () => {
       expect(subscriptionService.getSubscription).not.toHaveBeenCalled();
       expect(detail.displayName).toBe('Production');
       expect(detail.serverInfo?.publicIp).toBe('1.2.3.4');
+      expect(cloudInitDeliveryService.getDeliveryStatus).toHaveBeenCalledWith('item-1');
+      expect(detail.cloudInitDelivery).toEqual(cloudInitDelivery);
+    });
+
+    it('never exposes the cloud-init delivery status to customers', async () => {
+      subscriptionItemsRepository.findByIdAndSubscriptionId.mockResolvedValue({
+        id: 'item-1',
+        subscriptionId: 'sub-1',
+        serviceTypeId: 'st-1',
+        serviceType: { name: 'Hetzner' },
+        provisioningStatus: ProvisioningStatus.ACTIVE,
+        providerReference: 'srv-1',
+        configSnapshot: { service: 'agenstra-controller' },
+        serverInfoSnapshot: { name: 'server-1', publicIp: '1.2.3.4', status: 'running' },
+      });
+
+      const detail = await service.getItemDetail('sub-1', 'item-1', 'user-1');
+
+      expect(detail.cloudInitDelivery).toBeUndefined();
+      expect(cloudInitDeliveryService.getDeliveryStatus).not.toHaveBeenCalled();
     });
   });
 

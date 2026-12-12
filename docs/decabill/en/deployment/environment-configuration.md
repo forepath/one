@@ -375,6 +375,17 @@ Per-service-type overrides for `HETZNER_API_TOKEN` and `DIGITALOCEAN_API_TOKEN` 
 
 Provisioning SSH posture is documented under accepted risk **[DR-001](../security/accepted-risks.md#dr-001-provisioning-ssh-cloud-init-templates)**.
 
+#### Remote cloud-init delivery
+
+| Variable                                        | Default  | Purpose                                                                                                                                                                                                        |
+| ----------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BILLING_PUBLIC_API_URL`                        | empty    | Public `https:` base URL of the billing API including the global prefix (e.g. `https://billing.example.com/api`). New servers of providers with `supportsRemoteUserData` fetch their cloud-init script from it |
+| `BILLING_CLOUD_INIT_REMOTE_DELIVERY`            | `true`   | `false` keeps every cloud-init script in the provider's user data                                                                                                                                              |
+| `BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES`        | `60`     | How long a payload can be fetched (5 to 1440); acknowledged payloads are wiped earlier                                                                                                                         |
+| `CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL` | `300000` | Interval of the coordinator that wipes expired payloads                                                                                                                                                        |
+
+With `BILLING_PUBLIC_API_URL` empty, every script stays inline as before. See [Server Provisioning](../features/server-provisioning.md) (remote user data delivery).
+
 ### Scheduler Intervals (BullMQ Coordinators)
 
 These variables control repeatable **coordinator** intervals in milliseconds:
