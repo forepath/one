@@ -76,6 +76,14 @@ export class AddonEntity {
   @Column({ type: 'int', nullable: true, name: 'price_interval_value' })
   priceIntervalValue?: number | null;
 
+  /** Addons selected together with this addon (see utils/addon-children.utils.ts). */
+  @Column({ type: 'jsonb', name: 'child_addon_ids', default: () => "'[]'::jsonb" })
+  childAddonIds!: string[];
+
+  /** Subset of childAddonIds that cannot be deselected while this addon is selected. */
+  @Column({ type: 'jsonb', name: 'mandatory_child_addon_ids', default: () => "'[]'::jsonb" })
+  mandatoryChildAddonIds!: string[];
+
   @Column({ type: 'boolean', name: 'is_active', default: true })
   isActive!: boolean;
 

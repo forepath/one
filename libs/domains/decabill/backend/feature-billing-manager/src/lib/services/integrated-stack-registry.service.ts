@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { MigrationInterface } from 'typeorm';
 
+import type { DeclaredChildAddon } from '../utils/addon-children.utils';
 import type { IntegratedProvisioningService } from '../utils/cloud-init/integrated-provisioning-service';
 import type { ContributorJobDefinition } from '../utils/contributor-job.types';
 import type { ServiceTabDefinition } from '../utils/service-detail-tabs.utils';
@@ -31,6 +32,11 @@ export interface IntegratedStackModule {
    * Additional service-detail tabs when the item's configSnapshot.service matches this key.
    */
   readonly serviceTabs?: ServiceTabDefinition[];
+  /**
+   * Child addons (by catalog addon key) selected together with this stack. When an externally loaded stack
+   * (DYNAMIC_INTEGRATED_STACK_MODULES) declares them, they replace the tenant stack settings and are read-only.
+   */
+  readonly childAddons?: DeclaredChildAddon[];
   readonly jobs?: ContributorJobDefinition[];
   readonly migrations?: Array<new () => MigrationInterface>;
 }
@@ -41,9 +47,21 @@ export interface IntegratedStackModule {
 @Injectable()
 export class IntegratedStackRegistryService {
   private readonly modules = new Map<string, IntegratedStackModule>();
+  private readonly externalKeys = new Set<string>();
 
-  register(module: IntegratedStackModule): void {
+  /** `external`: loaded from DYNAMIC_INTEGRATED_STACK_MODULES (not a first-party contributor). */
+  register(module: IntegratedStackModule, options?: { external?: boolean }): void {
     this.modules.set(module.key, module);
+
+    if (options?.external) {
+      this.externalKeys.add(module.key);
+    } else {
+      this.externalKeys.delete(module.key);
+    }
+  }
+
+  isExternal(key: string): boolean {
+    return this.externalKeys.has(key);
   }
 
   get(key: string): IntegratedStackModule | undefined {

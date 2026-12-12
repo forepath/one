@@ -89,6 +89,38 @@ export function parseProvisioningOptionKey(key: string): PlanProvisioningOption 
   return null;
 }
 
+/**
+ * Option key of a stored order config (offer line, cart line): the explicit `provisioningOptionKey` when present,
+ * else derived from the persisted `service` / `cloudInitConfigId` snapshot the server stores. Empty when unknown.
+ */
+export function provisioningOptionKeyFromConfig(config: Record<string, unknown> | null | undefined): string {
+  const explicit = config?.['provisioningOptionKey'];
+
+  if (typeof explicit === 'string' && explicit.trim()) {
+    return explicit.trim();
+  }
+
+  const service = typeof config?.['service'] === 'string' ? config['service'].trim() : '';
+
+  if (!service) {
+    return '';
+  }
+
+  if (service === NO_PROVISIONING_OPTION_KEY) {
+    return NO_PROVISIONING_OPTION_KEY;
+  }
+
+  if (service === 'custom') {
+    const configId = config?.['cloudInitConfigId'];
+
+    return typeof configId === 'string' && configId.trim() ? `custom:${configId.trim()}` : '';
+  }
+
+  const integrated = canonicalizeIntegratedProvisioningService(service);
+
+  return integrated ? `integrated:${integrated}` : '';
+}
+
 function parseProvisioningOptionEntry(value: unknown): PlanProvisioningOption | null {
   if (!value || typeof value !== 'object') {
     return null;

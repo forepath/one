@@ -12,11 +12,15 @@ import {
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
+  AddonsFacade,
   CloudInitConfigsFacade,
   CloudInitConfigsService,
+  type AddonResponse,
+  type ChildAddonLink,
   type CloudInitConfigResponse,
   type CloudInitProvisioningMode,
   type CreateCloudInitConfigDto,
+  type IntegratedStackChildAddons,
   type UpdateCloudInitConfigDto,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
@@ -45,6 +49,16 @@ import { showBillingModal, watchBillingMutationModalClose } from '../billing-mod
 import { getUnavailableLabel } from '../billing-status-labels';
 import { MonacoEditorWrapperComponent } from '../monaco-editor-wrapper/monaco-editor-wrapper.component';
 import { optionalNumberInput } from '../optional-number-input.util';
+import {
+  type ChildAddonSelection,
+  childAddonSelectionOf,
+  childAddonSelectionPayload,
+  emptyChildAddonSelection,
+} from '../shared/child-addons-picker/child-addon-selection';
+import {
+  CHILD_ADDON_DECLARED_BY_MODULE,
+  ChildAddonsPickerComponent,
+} from '../shared/child-addons-picker/child-addons-picker.component';
 import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
 import { activeState } from '../shared/table-states';
 
@@ -61,6 +75,17 @@ interface EnvVariableFormRow {
 
 type CloudInitConfigForm = CreateCloudInitConfigDto & {
   environmentVariableRows: EnvVariableFormRow[];
+  /** Admin-managed child addons. */
+  childAddons: ChildAddonSelection;
+};
+
+type CloudInitConfigEditForm = UpdateCloudInitConfigDto & {
+  id: string;
+  environmentVariableRows: EnvVariableFormRow[];
+  /** Admin-managed child addons (module-declared children are not part of it). */
+  childAddons: ChildAddonSelection;
+  /** Children declared by the template's code module (read-only). */
+  declaredChildAddons: ChildAddonLink[];
 };
 
 const DEFAULT_COMPOSE_TEMPLATE = `services:
@@ -141,6 +166,7 @@ const MIN_RANDOM_DEFAULT_LENGTH = 21;
     FpcModalFooterDirective,
     FpcEmptyStateComponent,
     FpcPageHeaderComponent,
+    ChildAddonsPickerComponent,
   ],
   templateUrl: './cloud-init-configs-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -157,7 +183,21 @@ export class CloudInitConfigsPageComponent implements OnInit {
 
   private readonly facade = inject(CloudInitConfigsFacade);
   private readonly cloudInitConfigsService = inject(CloudInitConfigsService);
+  private readonly addonsFacade = inject(AddonsFacade);
   private readonly destroyRef = inject(DestroyRef);
+
+  readonly declaredByModuleHint = CHILD_ADDON_DECLARED_BY_MODULE;
+  readonly integratedStacksDeclaredHint = $localize`:@@featureCloudInitConfigs-stackDeclaredByExternalModule:Declared by the externally loaded stack module`;
+
+  /** Active catalog addons offered as child addons. */
+  readonly activeAddons = toSignal(this.addonsFacade.getActiveAddons$(), { initialValue: [] as AddonResponse[] });
+  readonly integratedStacks = signal<IntegratedStackChildAddons[]>([]);
+  /** Edited child addon selection per integrated stack key. */
+  readonly integratedStackSelections = signal<Record<string, ChildAddonSelection>>({});
+  readonly integratedStacksLoading = signal(false);
+  readonly integratedStacksError = signal<string | null>(null);
+  readonly savingIntegratedStackKey = signal<string | null>(null);
+  readonly integratedStackResult = signal<DbBulkResult | null>(null);
 
   readonly searchQuery = signal('');
   readonly searchQuery$ = toObservable(this.searchQuery);
@@ -241,12 +281,13 @@ export class CloudInitConfigsPageComponent implements OnInit {
   ];
 
   createForm: CloudInitConfigForm = this.getDefaultCreateForm();
-  editForm: UpdateCloudInitConfigDto & { id: string; environmentVariableRows: EnvVariableFormRow[] } =
-    this.getDefaultEditForm();
+  editForm: CloudInitConfigEditForm = this.getDefaultEditForm();
   configToDelete: CloudInitConfigResponse | null = null;
 
   ngOnInit(): void {
     this.facade.loadCloudInitConfigs();
+    this.addonsFacade.loadAddons();
+    this.loadIntegratedStacks();
     this.registerModalCloseWatchers();
 
     this.searchQuery$
@@ -283,6 +324,8 @@ export class CloudInitConfigsPageComponent implements OnInit {
           dockerComposeTemplate: detail.dockerComposeTemplate ?? '',
           userDataTemplate: detail.userDataTemplate ?? '',
           isActive: detail.isActive,
+          childAddons: childAddonSelectionOf(detail),
+          declaredChildAddons: [...(detail.declaredChildAddons ?? [])],
           environmentVariableRows: (detail.environmentVariables ?? []).map((row) => ({
             key: row.key,
             label: row.label,
@@ -463,6 +506,7 @@ export class CloudInitConfigsPageComponent implements OnInit {
     }
 
     const { environmentVariables, defaultValues } = this.buildEnvPayload(this.createForm.environmentVariableRows);
+    const childAddons = childAddonSelectionPayload(this.createForm.childAddons);
 
     this.facade.createCloudInitConfig({
       key: this.createForm.key.trim(),
@@ -477,6 +521,8 @@ export class CloudInitConfigsPageComponent implements OnInit {
       userDataTemplate: this.createForm.userDataTemplate?.trim() || undefined,
       environmentVariables,
       defaultValues,
+      childAddonIds: childAddons.childAddonIds,
+      mandatoryChildAddonIds: childAddons.mandatoryChildAddonIds,
       isActive: this.createForm.isActive ?? true,
     });
   }
@@ -485,6 +531,7 @@ export class CloudInitConfigsPageComponent implements OnInit {
     if (!this.editForm.id || !this.isEditFormValid()) return;
 
     const { environmentVariables, defaultValues } = this.buildEnvPayload(this.editForm.environmentVariableRows);
+    const childAddons = childAddonSelectionPayload(this.editForm.childAddons, this.editForm.declaredChildAddons);
 
     this.facade.updateCloudInitConfig(this.editForm.id, {
       name: this.editForm.name,
@@ -498,8 +545,115 @@ export class CloudInitConfigsPageComponent implements OnInit {
       userDataTemplate: this.editForm.userDataTemplate?.trim() || null,
       environmentVariables,
       defaultValues,
+      childAddonIds: childAddons.childAddonIds,
+      mandatoryChildAddonIds: childAddons.mandatoryChildAddonIds,
       isActive: this.editForm.isActive,
     });
+  }
+
+  /** Reloads the integrated stacks with their child addons (resets unsaved selections). */
+  loadIntegratedStacks(): void {
+    this.integratedStacksLoading.set(true);
+    this.integratedStacksError.set(null);
+    this.cloudInitConfigsService
+      .listIntegratedStacks()
+      .pipe(take(1))
+      .subscribe({
+        next: (stacks) => {
+          this.integratedStacks.set(stacks ?? []);
+          this.integratedStackSelections.set(
+            Object.fromEntries((stacks ?? []).map((stack) => [stack.key, childAddonSelectionOf(stack)])),
+          );
+          this.integratedStacksLoading.set(false);
+        },
+        error: (error: unknown) => {
+          this.integratedStacksError.set(
+            this.httpErrorMessage(
+              error,
+              $localize`:@@featureCloudInitConfigs-integratedStacksLoadFailed:Failed to load the integrated stacks.`,
+            ),
+          );
+          this.integratedStacksLoading.set(false);
+        },
+      });
+  }
+
+  integratedStackSelection(key: string): ChildAddonSelection {
+    return this.integratedStackSelections()[key] ?? emptyChildAddonSelection();
+  }
+
+  setIntegratedStackSelection(key: string, selection: ChildAddonSelection): void {
+    this.integratedStackSelections.update((current) => ({ ...current, [key]: selection }));
+  }
+
+  /** Addons shown for a stack: all active ones when editable, only the declared ones otherwise. */
+  integratedStackAddons(stack: IntegratedStackChildAddons): AddonResponse[] {
+    if (stack.editable) {
+      return this.activeAddons();
+    }
+
+    const declaredIds = new Set(stack.declaredChildAddons.map((link) => link.addonId));
+
+    return this.activeAddons().filter((addon) => declaredIds.has(addon.id));
+  }
+
+  saveIntegratedStack(stack: IntegratedStackChildAddons): void {
+    if (!stack.editable || this.savingIntegratedStackKey() !== null) return;
+
+    const payload = childAddonSelectionPayload(this.integratedStackSelection(stack.key), stack.declaredChildAddons);
+
+    this.savingIntegratedStackKey.set(stack.key);
+    this.integratedStackResult.set(null);
+    this.cloudInitConfigsService
+      .updateIntegratedStackChildAddons(stack.key, payload)
+      .pipe(take(1))
+      .subscribe({
+        next: (updated) => {
+          const next = updated ?? { ...stack, ...payload };
+
+          this.integratedStacks.update((stacks) => stacks.map((entry) => (entry.key === next.key ? next : entry)));
+          this.setIntegratedStackSelection(next.key, childAddonSelectionOf(next));
+          this.savingIntegratedStackKey.set(null);
+          this.integratedStackResult.set({
+            tone: 'success',
+            message: $localize`:@@featureCloudInitConfigs-integratedStackSaved:Child add-ons of ${stack.displayName}:name: saved.`,
+          });
+        },
+        error: (error: unknown) => {
+          this.savingIntegratedStackKey.set(null);
+          this.integratedStackResult.set({
+            tone: 'danger',
+            message: this.httpErrorMessage(
+              error,
+              $localize`:@@featureCloudInitConfigs-integratedStackSaveFailed:Failed to save the child add-ons of ${stack.displayName}:name:.`,
+            ),
+          });
+        },
+      });
+  }
+
+  private httpErrorMessage(error: unknown, fallback: string): string {
+    if (error && typeof error === 'object' && 'error' in error) {
+      const body = (error as { error?: unknown }).error;
+
+      if (typeof body === 'string' && body.trim()) {
+        return body.trim();
+      }
+
+      if (body && typeof body === 'object' && 'message' in body) {
+        const message = (body as { message?: unknown }).message;
+
+        if (typeof message === 'string' && message.trim()) {
+          return message.trim();
+        }
+
+        if (Array.isArray(message) && message.length > 0) {
+          return message.map(String).join(', ');
+        }
+      }
+    }
+
+    return fallback;
   }
 
   confirmDelete(): void {
@@ -576,13 +730,11 @@ export class CloudInitConfigsPageComponent implements OnInit {
       userDataTemplate: '',
       isActive: true,
       environmentVariableRows: [],
+      childAddons: emptyChildAddonSelection(),
     };
   }
 
-  private getDefaultEditForm(): UpdateCloudInitConfigDto & {
-    id: string;
-    environmentVariableRows: EnvVariableFormRow[];
-  } {
+  private getDefaultEditForm(): CloudInitConfigEditForm {
     return {
       id: '',
       name: '',
@@ -596,6 +748,8 @@ export class CloudInitConfigsPageComponent implements OnInit {
       userDataTemplate: '',
       isActive: true,
       environmentVariableRows: [],
+      childAddons: emptyChildAddonSelection(),
+      declaredChildAddons: [],
     };
   }
 

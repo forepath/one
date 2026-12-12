@@ -7,11 +7,11 @@ import {
   ServiceTypesFacade,
   ServiceTypesService,
   CloudInitConfigsFacade,
+  CloudInitConfigsService,
   AddonsFacade,
   AdminBillingService,
   MetersFacade,
   ServicePlansService,
-  CONTAINER_MANAGER_ADDON_KEY,
   NO_PROVISIONING_OPTION_KEY,
   buildProvisioningOptionsFromKeys,
   collectPlanProductEnvFields,
@@ -35,8 +35,10 @@ import {
   type BillingIntervalType,
   type AddonResponse,
   type AttachedMeterResponse,
+  type ChildAddonLink,
   type CloudInitConfigResponse,
   type CreateServicePlanDto,
+  type IntegratedStackChildAddons,
   type MeterResponse,
   type ProviderDetail,
   type ProviderLocation,
@@ -130,6 +132,15 @@ import { activeState } from '../shared/table-states';
 import { getOrderHandlingLabel, getPlanArticleModeLabel } from '../shop/shop-labels';
 
 import {
+  childAddonClosure,
+  childAddonLinksOf,
+  computePlanAddonLocks,
+  provisioningOptionChildLinks,
+  type PlanAddonLockSource,
+  type PlanAddonLocks,
+  type PlanChildAddonSources,
+} from './plan-addon-children.util';
+import {
   areServicePlanInventoryArticleRowsValid,
   isDuplicateServicePlanInventoryArticle,
   SERVICE_PLAN_ARTICLE_MODES,
@@ -209,6 +220,7 @@ export class ServicePlansPageComponent implements OnInit {
   private readonly typesFacade = inject(ServiceTypesFacade);
   private readonly cloudInitConfigsFacade = inject(CloudInitConfigsFacade);
   private readonly addonsFacade = inject(AddonsFacade);
+  private readonly cloudInitConfigsService = inject(CloudInitConfigsService);
   private readonly metersFacade = inject(MetersFacade);
   private readonly servicePlansService = inject(ServicePlansService);
   private readonly serviceTypesService = inject(ServiceTypesService);
@@ -229,6 +241,12 @@ export class ServicePlansPageComponent implements OnInit {
   readonly serviceTypes$ = this.typesFacade.getServiceTypes$();
   readonly cloudInitConfigs$ = this.cloudInitConfigsFacade.getActiveCloudInitConfigs$();
   readonly activeAddons$ = this.addonsFacade.getActiveAddons$();
+  private readonly activeAddonsList = toSignal(this.activeAddons$, { initialValue: [] as AddonResponse[] });
+  private readonly cloudInitConfigsList = toSignal(this.cloudInitConfigs$, {
+    initialValue: [] as CloudInitConfigResponse[],
+  });
+  /** Child addons of the integrated stacks (GET /integrated-stacks), loaded once. */
+  private readonly integratedStacks = signal<IntegratedStackChildAddons[]>([]);
   readonly activeMeters$ = this.metersFacade.getActiveMeters$();
   /** Combined service types + provider details for template (single async). */
   readonly typesAndProviders$ = combineLatest([
@@ -497,7 +515,7 @@ export class ServicePlansPageComponent implements OnInit {
       target.add('integrated:decabill-billing');
     }
 
-    this.syncContainerManagerMandatoryForIntegrated(form);
+    this.tickProvisioningOptionChildren(form, [...target]);
   }
 
   private pruneInvalidProvisioningOptionKeys(
@@ -629,126 +647,181 @@ export class ServicePlansPageComponent implements OnInit {
 
     if (checked) {
       target.add(optionKey);
+      this.tickProvisioningOptionChildren(form, [optionKey]);
     } else {
+      // The option's children are released (they stay allowed and can be unticked now).
       target.delete(optionKey);
     }
-
-    this.syncContainerManagerMandatoryForIntegrated(form);
   }
 
+  /** Allowed on the plan: ticked by the admin or locked by a ticked parent addon / provisioning option. */
   isAddonSelected(form: 'create' | 'edit', addonId: string): boolean {
-    const defaults = form === 'create' ? this.createForm.providerConfigDefaults : this.editForm.providerConfigDefaults;
-    const selected = defaults?.['allowedAddonIds'];
-
-    return Array.isArray(selected) && selected.includes(addonId);
+    return this.storedAddonIds(form, 'allowedAddonIds').includes(addonId) || this.isAddonAllowedLocked(form, addonId);
   }
 
+  /** Mandatory on the plan: ticked by the admin or required by a plan-mandatory parent addon. */
   isAddonMandatory(form: 'create' | 'edit', addonId: string): boolean {
-    const defaults = form === 'create' ? this.createForm.providerConfigDefaults : this.editForm.providerConfigDefaults;
-    const selected = defaults?.['mandatoryAddonIds'];
+    return (
+      this.storedAddonIds(form, 'mandatoryAddonIds').includes(addonId) || this.isAddonMandatoryLocked(form, addonId)
+    );
+  }
 
-    return Array.isArray(selected) && selected.includes(addonId);
+  /** A mandatory child of an allowed addon or of a ticked provisioning option: stays allowed. */
+  isAddonAllowedLocked(form: 'create' | 'edit', addonId: string): boolean {
+    return this.planAddonLocks(form).allowed.has(addonId);
+  }
+
+  /** A mandatory child of a plan-mandatory addon: effectively mandatory (the server adds it on save). */
+  isAddonMandatoryLocked(form: 'create' | 'edit', addonId: string): boolean {
+    return this.planAddonLocks(form).mandatory.has(addonId);
+  }
+
+  /** "Required by ..." naming the parent addons / provisioning options that lock this addon. */
+  addonLockHint(form: 'create' | 'edit', addonId: string): string | null {
+    const sources = this.planAddonLocks(form).allowed.get(addonId) ?? [];
+    const names = [...new Set(sources.map((source) => this.lockSourceName(source)))];
+
+    if (names.length === 0) {
+      return null;
+    }
+
+    const parents = names.join(', ');
+
+    return $localize`:@@featureServicePlans-addonRequiredBy:Required by ${parents}:parents:`;
   }
 
   toggleAddon(form: 'create' | 'edit', addonId: string, checked: boolean): void {
-    if (!checked && this.isAddonMandatory(form, addonId)) {
+    if (!checked && (this.isAddonMandatory(form, addonId) || this.isAddonAllowedLocked(form, addonId))) {
       return;
     }
 
-    const target = form === 'create' ? this.createForm : this.editForm;
+    if (checked) {
+      // Ticking an addon ticks its children (stored + declared, transitively) as allowed.
+      const addon = this.activeAddonsList().find((entry) => entry.id === addonId);
 
-    target.providerConfigDefaults = target.providerConfigDefaults ?? {};
-    const current = Array.isArray(target.providerConfigDefaults['allowedAddonIds'])
-      ? (target.providerConfigDefaults['allowedAddonIds'] as unknown[]).filter(
-          (value): value is string => typeof value === 'string',
-        )
-      : [];
-    const next = checked ? [...new Set([...current, addonId])] : current.filter((id) => id !== addonId);
+      this.setStoredAddonIds(form, 'allowedAddonIds', [
+        ...this.storedAddonIds(form, 'allowedAddonIds'),
+        addonId,
+        ...this.availableChildIds(form, childAddonLinksOf(addon)),
+      ]);
 
-    if (next.length > 0) {
-      target.providerConfigDefaults['allowedAddonIds'] = next;
-    } else {
-      delete target.providerConfigDefaults['allowedAddonIds'];
+      return;
     }
 
-    if (!checked) {
-      this.toggleMandatoryAddon(form, addonId, false);
-    }
-  }
-
-  isAddonMandatoryLocked(form: 'create' | 'edit', addon: AddonResponse): boolean {
-    if (addon.key !== CONTAINER_MANAGER_ADDON_KEY) {
-      return false;
-    }
-
-    return this.isIntegratedProvisioningSelected(form);
+    this.setStoredAddonIds(
+      form,
+      'allowedAddonIds',
+      this.storedAddonIds(form, 'allowedAddonIds').filter((id) => id !== addonId),
+    );
+    this.toggleMandatoryAddon(form, addonId, false);
   }
 
   toggleMandatoryAddon(form: 'create' | 'edit', addonId: string, checked: boolean): void {
-    const target = form === 'create' ? this.createForm : this.editForm;
-
-    target.providerConfigDefaults = target.providerConfigDefaults ?? {};
-
     if (checked) {
       this.toggleAddon(form, addonId, true);
-    } else if (this.isIntegratedProvisioningSelected(form)) {
-      let locked = false;
-
-      this.addonsFacade
-        .getActiveAddons$()
-        .pipe(take(1))
-        .subscribe((addons) => {
-          const addon = (addons ?? []).find((entry) => entry.id === addonId);
-
-          locked = !!addon && this.isAddonMandatoryLocked(form, addon);
-        });
-
-      if (locked) {
-        return;
-      }
-    }
-
-    const current = Array.isArray(target.providerConfigDefaults['mandatoryAddonIds'])
-      ? (target.providerConfigDefaults['mandatoryAddonIds'] as unknown[]).filter(
-          (value): value is string => typeof value === 'string',
-        )
-      : [];
-    const next = checked ? [...new Set([...current, addonId])] : current.filter((id) => id !== addonId);
-
-    if (next.length > 0) {
-      target.providerConfigDefaults['mandatoryAddonIds'] = next;
-    } else {
-      delete target.providerConfigDefaults['mandatoryAddonIds'];
-    }
-  }
-
-  private isIntegratedProvisioningSelected(form: 'create' | 'edit'): boolean {
-    const optionKeys = form === 'create' ? this.createProvisioningOptionKeys : this.editProvisioningOptionKeys;
-
-    return [...optionKeys].some((key) => key.startsWith('integrated:'));
-  }
-
-  private syncContainerManagerMandatoryForIntegrated(form: 'create' | 'edit'): void {
-    const optionKeys = form === 'create' ? this.createProvisioningOptionKeys : this.editProvisioningOptionKeys;
-    const hasIntegrated = [...optionKeys].some((key) => key.startsWith('integrated:'));
-
-    if (!hasIntegrated) {
+    } else if (this.isAddonMandatoryLocked(form, addonId)) {
       return;
     }
 
-    this.addonsFacade
-      .getActiveAddons$()
-      .pipe(take(1))
-      .subscribe((addons) => {
-        const containerManager = (addons ?? []).find((addon) => addon.key === CONTAINER_MANAGER_ADDON_KEY);
+    const current = this.storedAddonIds(form, 'mandatoryAddonIds');
 
-        if (!containerManager) {
-          return;
-        }
+    this.setStoredAddonIds(
+      form,
+      'mandatoryAddonIds',
+      checked ? [...current, addonId] : current.filter((id) => id !== addonId),
+    );
+  }
 
-        this.toggleAddon(form, containerManager.id, true);
-        this.toggleMandatoryAddon(form, containerManager.id, true);
-      });
+  /** Locks of the addon checkboxes from the current allowed / mandatory lists and ticked provisioning options. */
+  private planAddonLocks(form: 'create' | 'edit'): PlanAddonLocks {
+    return computePlanAddonLocks({
+      allowedAddonIds: this.storedAddonIds(form, 'allowedAddonIds'),
+      mandatoryAddonIds: this.storedAddonIds(form, 'mandatoryAddonIds'),
+      optionKeys: form === 'create' ? this.createProvisioningOptionKeys : this.editProvisioningOptionKeys,
+      sources: this.childAddonSources(),
+    });
+  }
+
+  private childAddonSources(): PlanChildAddonSources {
+    return {
+      addons: this.activeAddonsList() ?? [],
+      cloudInitConfigs: this.cloudInitConfigsList() ?? [],
+      integratedStacks: this.integratedStacks(),
+    };
+  }
+
+  private lockSourceName(source: PlanAddonLockSource): string {
+    if (source.kind === 'addon') {
+      return this.activeAddonsList().find((addon) => addon.id === source.addonId)?.name ?? source.addonId;
+    }
+
+    if (source.optionKey.startsWith('custom:')) {
+      const configId = source.optionKey.slice('custom:'.length);
+
+      return this.cloudInitConfigsList().find((config) => config.id === configId)?.name ?? configId;
+    }
+
+    const stackKey = source.optionKey.slice('integrated:'.length);
+
+    return this.integratedStacks().find((stack) => stack.key === stackKey)?.displayName ?? stackKey;
+  }
+
+  /** Ticking provisioning options ticks their children (transitively) as allowed. */
+  private tickProvisioningOptionChildren(form: 'create' | 'edit', optionKeys: string[]): void {
+    const sources = this.childAddonSources();
+    const childIds = optionKeys.flatMap((optionKey) =>
+      this.availableChildIds(form, provisioningOptionChildLinks(optionKey, sources)),
+    );
+
+    if (childIds.length > 0) {
+      this.setStoredAddonIds(form, 'allowedAddonIds', [...this.storedAddonIds(form, 'allowedAddonIds'), ...childIds]);
+    }
+  }
+
+  /** Transitive children of the links that the plan can offer (addons compatible with the plan's provider). */
+  private availableChildIds(form: 'create' | 'edit', links: ChildAddonLink[]): string[] {
+    if (links.length === 0) {
+      return [];
+    }
+
+    const serviceTypeId = form === 'create' ? this.createForm.serviceTypeId : this.editingPlan?.serviceTypeId;
+    let available: AddonResponse[] = [];
+
+    this.typesAndProviders$.pipe(take(1)).subscribe(({ serviceTypes, providerDetails }) => {
+      available = this.availableAddonsForServiceType(
+        this.activeAddonsList(),
+        serviceTypes,
+        providerDetails,
+        serviceTypeId,
+        form,
+      );
+    });
+
+    return childAddonClosure(links, available);
+  }
+
+  private storedAddonIds(form: 'create' | 'edit', key: 'allowedAddonIds' | 'mandatoryAddonIds'): string[] {
+    const defaults = form === 'create' ? this.createForm.providerConfigDefaults : this.editForm.providerConfigDefaults;
+    const value = defaults?.[key];
+
+    return Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string') : [];
+  }
+
+  private setStoredAddonIds(
+    form: 'create' | 'edit',
+    key: 'allowedAddonIds' | 'mandatoryAddonIds',
+    ids: string[],
+  ): void {
+    const target = form === 'create' ? this.createForm : this.editForm;
+    const next = [...new Set(ids)];
+
+    target.providerConfigDefaults = target.providerConfigDefaults ?? {};
+
+    if (next.length > 0) {
+      target.providerConfigDefaults[key] = next;
+    } else {
+      delete target.providerConfigDefaults[key];
+    }
   }
 
   availableAddonsForServiceType(
@@ -2736,12 +2809,25 @@ export class ServicePlansPageComponent implements OnInit {
     };
   }
 
+  /** Child addons of the integrated stacks: ticking such a provisioning option ticks them as allowed. */
+  private loadIntegratedStacks(): void {
+    this.cloudInitConfigsService
+      .listIntegratedStacks()
+      .pipe(
+        take(1),
+        catchError(() => of([] as IntegratedStackChildAddons[])),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((stacks) => this.integratedStacks.set(stacks ?? []));
+  }
+
   ngOnInit(): void {
     this.plansFacade.loadServicePlans();
     this.typesFacade.loadServiceTypes();
     this.typesFacade.loadProviderDetails();
     this.cloudInitConfigsFacade.loadCloudInitConfigs();
     this.addonsFacade.loadAddons();
+    this.loadIntegratedStacks();
     this.metersFacade.loadMeters();
     this.refreshIssuerTaxRates();
     this.refreshDocumentTermsDefaults();

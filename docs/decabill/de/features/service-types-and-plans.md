@@ -108,14 +108,14 @@ Für CRUD-Operationen an Tarifen und für Elemente, die ohne Bereitstellung erf�
 
 ### Admin-Endpoints
 
-| Methode | Pfad                                             | Zweck                                                              |
-| ------- | ------------------------------------------------ | ------------------------------------------------------------------ |
-| GET     | `/service-plans`                                 | Tarife auflisten                                                   |
-| POST    | `/service-plans`                                 | Tarif anlegen (Admin)                                              |
-| GET     | `/service-plans/{id}`                            | Tarif abrufen                                                      |
-| GET     | `/service-plans/{id}/order-provisioning-options` | Vom Kunden wählbare Bereitstellungsoptionen auflisten              |
-| POST    | `/service-plans/{id}`                            | Tarif aktualisieren (Admin)                                        |
-| DELETE  | `/service-plans/{id}`                            | Tarif löschen (Admin); 400, wenn noch Abonnements darauf verweisen |
+| Methode | Pfad                                             | Zweck                                                                   |
+| ------- | ------------------------------------------------ | ----------------------------------------------------------------------- |
+| GET     | `/service-plans`                                 | Tarife auflisten                                                        |
+| POST    | `/service-plans`                                 | Tarif anlegen (Admin)                                                   |
+| GET     | `/service-plans/{id}`                            | Tarif abrufen                                                           |
+| GET     | `/service-plans/{id}/order-provisioning-options` | Vom Kunden wählbare Bereitstellungsoptionen mit Unter-Add-ons auflisten |
+| POST    | `/service-plans/{id}`                            | Tarif aktualisieren (Admin)                                             |
+| DELETE  | `/service-plans/{id}`                            | Tarif löschen (Admin); 400, wenn noch Abonnements darauf verweisen      |
 
 ### Tariffelder (konzeptionell)
 
@@ -132,6 +132,7 @@ Für CRUD-Operationen an Tarifen und für Elemente, die ohne Bereitstellung erf�
 - Basispreis, Marge und berechneter Gesamtpreis für den Kunden
 - `providerConfigDefaults`, die bei der Bestellung mit der `requestedConfig` des Kunden zusammengeführt werden (leer bei Tarifen mit `serviceTypeId` null)
 - Bei Bereitstellungstarifen wählen Kunden aus `provisioningOptions` (integrierte `agenstra-controller`/`agenstra-manager`/`decabill-billing`, eigene CloudInit-Konfigurationen und/oder `none` für einen Server ohne Bereitstellungsprozess). Die drei Stufen — **Provider** (Contributor-Module für Hetzner/DigitalOcean), **integrierte Stacks** (Contributor-Module für Controller/Manager/Billing) und **Add-ons** (Container Manager + Katalog) — folgen demselben Registrierungsmuster für Contributors; eigene CloudInit-Konfigurationen bleiben jsonb-Vorlagen der Admins. Admins konfigurieren diese ausschließlich über die Checkboxen **Vom Kunden wählbare Optionen** im Tarifeditor; die Felder der **Produktstandards** beschränken sich auf die angehakten Optionen. Neue Tarife enthalten standardmäßig jeden integrierten Stack aus dem Provider-Enum `service` (Agenstra Controller, Agenstra Manager und, sofern aktiviert, Decabill Billing). Bestehende ältere Tarife werden durch die Migration `1772000000000_CloudInitAndPlanProvisioningConsolidated` angeglichen. Die integrierten Service-IDs wurden durch die Migration `1775500000000_RenameIntegratedProvisioningServiceIds` von `controller`/`manager` in `agenstra-controller`/`agenstra-manager` umbenannt (die Parser zur Laufzeit akzeptieren weiterhin die alten Aliase).
+- **Add-ons** werden über `allowedAddonIds` / `mandatoryAddonIds` angeboten (siehe [Add-ons: Verknüpfung mit Tarifen](./addons.md#verknüpfung-mit-tarifen)). Das Anhaken eines Add-ons oder einer Bereitstellungsoption im Tarifeditor setzt auch die Haken seiner [Unter-Add-ons](./addons.md#unter-add-ons); optionale lassen sich wieder abwählen, verpflichtende bleiben gesperrt. Beim Speichern werden Pflicht-Unter-Add-ons der erlaubten Add-ons und aller Bereitstellungsoptionen in `allowedAddonIds` aufgenommen. Tarifen mit integrierten Stacks wird kein Add-on mehr aufgezwungen (auch nicht Container Manager); bestehende Tarife behalten ihre gespeicherten Listen. Bei der Bestellung werden Pflicht-Unter-Add-ons immer hinzugefügt und gelten als implizit erlaubt, auch wenn der Tarif vor der Verknüpfung gespeichert wurde.
 - `billing_day_of_month` zur Ausrichtung der Abonnementperioden
 - **Zahlungs- und Lieferbedingungen** (`paymentDueDays`, `deliveryTermsCode` / `deliveryTermsPlace` / `deliveryTermsText`): optionale tarifbezogene Abweichungen von den Bedingungen `BILLING_DEFAULT_*`, die für die Abonnementrechnungen des Tarifs gelten und bei der Ausstellung eingefroren werden. `ServicePlanResponse.effectiveDocumentTerms` und das öffentliche Angebot geben die aufgelösten Bedingungen aus. Siehe [Zahlungs- und Lieferbedingungen](./document-terms.md).
 - `allowCustomerLocationSelection`, wenn eine abweichende Standortwahl unterstützt wird (nicht bei `serviceTypeId` null)

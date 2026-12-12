@@ -81,17 +81,28 @@ Der Tarifeditor der Billing Console zeigt **Standardkonfiguration Anbieter** fü
 
 ## Admin-API
 
-| Methode | Pfad                       | Auth  | Zweck                                                                    |
-| ------- | -------------------------- | ----- | ------------------------------------------------------------------------ |
-| GET     | `/cloud-init-configs`      | Admin | Konfigurationen auflisten (Standardwerte maskiert)                       |
-| POST    | `/cloud-init-configs`      | Admin | Konfiguration anlegen                                                    |
-| GET     | `/cloud-init-configs/{id}` | Admin | Konfiguration mit entschlüsselten Standardwerten abrufen                 |
-| POST    | `/cloud-init-configs/{id}` | Admin | Konfiguration aktualisieren                                              |
-| DELETE  | `/cloud-init-configs/{id}` | Admin | Konfiguration löschen (gesperrt, solange aktive Tarife darauf verweisen) |
+| Methode | Pfad                                    | Auth  | Zweck                                                                    |
+| ------- | --------------------------------------- | ----- | ------------------------------------------------------------------------ |
+| GET     | `/cloud-init-configs`                   | Admin | Konfigurationen auflisten (Standardwerte maskiert)                       |
+| POST    | `/cloud-init-configs`                   | Admin | Konfiguration anlegen                                                    |
+| GET     | `/cloud-init-configs/{id}`              | Admin | Konfiguration mit entschlüsselten Standardwerten abrufen                 |
+| POST    | `/cloud-init-configs/{id}`              | Admin | Konfiguration aktualisieren                                              |
+| DELETE  | `/cloud-init-configs/{id}`              | Admin | Konfiguration löschen (gesperrt, solange aktive Tarife darauf verweisen) |
+| GET     | `/integrated-stacks`                    | Admin | Integrierte Stacks mit ihren Unter-Add-ons auflisten                     |
+| PUT     | `/integrated-stacks/{key}/child-addons` | Admin | Unter-Add-ons eines integrierten Stacks ersetzen                         |
 
 Die Bestellfelder für Kunden werden über `GET /service-plans/{planId}/cloud-init-configs/{configId}/order-fields` geladen (tarifbezogen; siehe Bestellablauf für Kunden).
 
 Details zum Schema finden Sie in der [API-Referenz](../api-reference/README.md).
+
+## Unter-Add-ons
+
+CloudInit-Konfigurationen und integrierte Stacks können Katalog-Add-ons als **Unter-Add-ons** enthalten (`childAddonIds`, dazu `mandatoryChildAddonIds` als Teilmenge). Wählt ein Kunde die Bereitstellungsoption, werden Pflicht-Unter-Add-ons immer in die Bestellung aufgenommen (auch wenn der Tarif sie nicht aufführt), optionale Unter-Add-ons sind vorausgewählt, sofern der Tarif sie erlaubt. Unter-Add-ons müssen aktive Katalog-Add-ons sein; zulässig sind höchstens 50 direkte Unter-Add-ons und 5 Verschachtelungsebenen.
+
+- **CloudInit-Konfigurationen:** Die Listen werden mit `POST /cloud-init-configs` und `POST /cloud-init-configs/{id}` gesendet (fehlen beide, bleiben die gespeicherten Listen erhalten). Ein CloudInit-Code-Modul (`DYNAMIC_CLOUD_INIT_MODULES`, zugeordnet über `key`) kann weitere Unter-Add-ons deklarieren; sie werden als `declaredChildAddons` geliefert, zu den gespeicherten hinzugefügt und lassen sich von Admins nicht entfernen.
+- **Integrierte Stacks:** Unter-Add-ons sind Mandanteneinstellungen je Stack-Schlüssel (`GET /integrated-stacks`, `PUT /integrated-stacks/{key}/child-addons`, Scope `catalog:admin`, Admins und Manager). Ein externer Stack aus `DYNAMIC_INTEGRATED_STACK_MODULES`, der `childAddons` deklariert, ist schreibgeschützt (`editable: false`).
+
+`GET /service-plans/{id}/order-provisioning-options` liefert jede Option mit ihren wirksamen `childAddons`. Siehe [Add-ons: Unter-Add-ons](./addons.md#unter-add-ons).
 
 ## Admin-Oberfläche
 
@@ -117,7 +128,7 @@ Unterstützt das Provider-Schema Bereitstellungsprodukte, zeigt der Tarifeditor 
 
 Die Checkbox **Keine Bereitstellung (Bare-Server)** fügt `{ "type": "none" }` hinzu (Optionsschlüssel `none`). Sie wird angeboten, wenn das `service`-Enum des Providers `none` enthält (Hetzner und DigitalOcean), und ist nie vorausgewählt. Ein Tarif kann auch ausschließlich diese Option anbieten. Bestellungen erzeugen dann einen Bare-Server ohne CloudInit-Konfiguration (siehe [Server-Bereitstellung](./server-provisioning.md#server-ohne-bereitstellung)). Kunden können `none` nur bei Tarifen wählen, die diese Option anbieten.
 
-`GET /service-plans/{id}/order-provisioning-options` liefert die Optionsliste für Kunden (Bezeichnungen und Beschreibungen) für den Bestelldialog.
+`GET /service-plans/{id}/order-provisioning-options` liefert die Optionsliste für Kunden (Bezeichnungen, Beschreibungen und `childAddons`) für den Bestelldialog. Das Anhaken einer Option im Tarifeditor setzt auch die Haken ihrer Unter-Add-ons; optionale lassen sich wieder abwählen, verpflichtende bleiben gesperrt und werden beim Speichern in die erlaubten Add-ons des Tarifs aufgenommen.
 
 ## Bestellablauf für Kunden
 
@@ -132,6 +143,8 @@ Bestellt ein Kunde einen Tarif mit Bereitstellungsoptionen, läuft Folgendes ab:
 7. Das Backend entschlüsselt die Admin-Standardwerte, führt sie mit den Kundeneingaben zusammen und lehnt die Bestellung ab, wenn eine Pflichtvariable danach keinen Wert hat.
 
 Welche Feldgruppen (integriert oder benutzerdefiniert) angezeigt werden, hängt von der gewählten Option ab. Ist im Tarif nur eine Option konfiguriert, wählt das Backend sie automatisch aus, ohne dass `provisioningOptionKey` nötig ist.
+
+Die Pflicht-Unter-Add-ons der gewählten Option nimmt der Server in die Bestellung auf (im Add-on-Schritt gesperrt); optionale Unter-Add-ons sind vorausgewählt und abwählbar. Einmal-Tarife und Provider ohne Add-on-Unterstützung überspringen Unter-Add-ons.
 
 ## Bereitstellung
 

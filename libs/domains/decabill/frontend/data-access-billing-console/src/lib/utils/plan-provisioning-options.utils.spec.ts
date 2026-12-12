@@ -7,6 +7,7 @@ import {
   parsePlanProvisioningOptions,
   parseProvisioningOptionKey,
   planProvisioningOptionKeysFromDefaults,
+  provisioningOptionKeyFromConfig,
 } from './plan-provisioning-options.utils';
 
 describe('planProvisioningOptionsUtils', () => {
@@ -116,5 +117,24 @@ describe('planProvisioningOptionsUtils', () => {
     expect(parsePlanProvisioningOptions({ provisioningOptions: [{ type: 'none' }] })).toEqual([{ type: 'none' }]);
     expect(planProvisioningOptionKeysFromDefaults({ provisioningOptions: [{ type: 'none' }] })).toEqual(['none']);
     expect(planProvisioningOptionKeysFromDefaults({ service: 'none' })).toEqual(['none']);
+  });
+});
+
+describe('provisioningOptionKeyFromConfig', () => {
+  it('prefers an explicit option key', () => {
+    expect(provisioningOptionKeyFromConfig({ provisioningOptionKey: 'custom:a', service: 'none' })).toBe('custom:a');
+  });
+
+  it('derives the key from the stored snapshot', () => {
+    expect(provisioningOptionKeyFromConfig({ service: 'custom', cloudInitConfigId: 'cfg-1' })).toBe('custom:cfg-1');
+    expect(provisioningOptionKeyFromConfig({ service: 'none' })).toBe('none');
+    expect(provisioningOptionKeyFromConfig({ service: 'agenstra-manager' })).toBe('integrated:agenstra-manager');
+    expect(provisioningOptionKeyFromConfig({ service: 'controller' })).toBe('integrated:agenstra-controller');
+  });
+
+  it('returns an empty key when nothing is known', () => {
+    expect(provisioningOptionKeyFromConfig(undefined)).toBe('');
+    expect(provisioningOptionKeyFromConfig({ service: 'custom' })).toBe('');
+    expect(provisioningOptionKeyFromConfig({ service: 'unknown-stack' })).toBe('');
   });
 });

@@ -81,17 +81,28 @@ The billing console plan editor shows **Provider default config** for base serve
 
 ## Admin API
 
-| Method | Path                       | Auth  | Purpose                                                 |
-| ------ | -------------------------- | ----- | ------------------------------------------------------- |
-| GET    | `/cloud-init-configs`      | Admin | List configs (defaults masked)                          |
-| POST   | `/cloud-init-configs`      | Admin | Create config                                           |
-| GET    | `/cloud-init-configs/{id}` | Admin | Get config with decrypted defaults                      |
-| POST   | `/cloud-init-configs/{id}` | Admin | Update config                                           |
-| DELETE | `/cloud-init-configs/{id}` | Admin | Delete config (blocked when referenced by active plans) |
+| Method | Path                                    | Auth  | Purpose                                                 |
+| ------ | --------------------------------------- | ----- | ------------------------------------------------------- |
+| GET    | `/cloud-init-configs`                   | Admin | List configs (defaults masked)                          |
+| POST   | `/cloud-init-configs`                   | Admin | Create config                                           |
+| GET    | `/cloud-init-configs/{id}`              | Admin | Get config with decrypted defaults                      |
+| POST   | `/cloud-init-configs/{id}`              | Admin | Update config                                           |
+| DELETE | `/cloud-init-configs/{id}`              | Admin | Delete config (blocked when referenced by active plans) |
+| GET    | `/integrated-stacks`                    | Admin | List integrated stacks with their child addons          |
+| PUT    | `/integrated-stacks/{key}/child-addons` | Admin | Replace the child addons of an integrated stack         |
 
 Customer order fields are loaded via `GET /service-plans/{planId}/cloud-init-configs/{configId}/order-fields` (plan-scoped; see Customer Order Flow).
 
 Schema details are in the [API Reference](../api-reference/README.md).
+
+## Child addons
+
+CloudInit configs and integrated stacks can include catalog addons as **child addons** (`childAddonIds`, `mandatoryChildAddonIds` as a subset). When a customer chooses the provisioning option, mandatory children are always added to the order (even if the plan does not list them) and optional children are preselected if the plan allows them. Children must be active catalog addons; at most 50 direct children and 5 levels of nesting are accepted.
+
+- **CloudInit configs:** the lists are sent on `POST /cloud-init-configs` and `POST /cloud-init-configs/{id}` (omitting both keeps the stored lists). A CloudInit code module (`DYNAMIC_CLOUD_INIT_MODULES`, matched by `key`) may declare further children; they are returned as `declaredChildAddons`, added to the stored ones and cannot be removed by admins.
+- **Integrated stacks:** child addons are tenant settings per stack key (`GET /integrated-stacks`, `PUT /integrated-stacks/{key}/child-addons`, scope `catalog:admin`, admins and managers). An external stack from `DYNAMIC_INTEGRATED_STACK_MODULES` that declares `childAddons` is read-only (`editable: false`).
+
+`GET /service-plans/{id}/order-provisioning-options` returns each option with its effective `childAddons`. See [Addons: Child addons](./addons.md#child-addons).
 
 ## Admin UI
 
@@ -117,7 +128,7 @@ The plan editor shows checkboxes for integrated stacks (Agenstra Controller, Age
 
 The **No provisioning (bare server)** checkbox adds `{ "type": "none" }` (option key `none`). It is offered when the provider `service` enum includes `none` (Hetzner and DigitalOcean) and is never preselected. A plan may offer only this option. Orders then create a bare server without a CloudInit config (see [Server Provisioning](./server-provisioning.md#bare-servers-no-provisioning)). Customers can select `none` only on plans that offer it.
 
-`GET /service-plans/{id}/order-provisioning-options` returns the customer-facing option list (labels and descriptions) for the order modal.
+`GET /service-plans/{id}/order-provisioning-options` returns the customer-facing option list (labels, descriptions and `childAddons`) for the order modal. Ticking an option in the plan editor also ticks its child addons; optional ones can be unticked, mandatory ones stay locked and are added to the plan's allowed addons on save.
 
 ## Customer Order Flow
 
@@ -132,6 +143,8 @@ When a customer orders a plan with provisioning options:
 7. The backend decrypts admin defaults, merges customer input, and rejects the order when a required variable has no value after merge.
 
 Integrated and custom fieldsets are shown based on the selected option. When only one option is configured on the plan, the backend auto-selects it without requiring `provisioningOptionKey`.
+
+The mandatory child addons of the chosen option are added to the order server-side (locked in the addon step); optional children are preselected and can be deselected. One-time plans and providers without addon support skip child addons.
 
 ## Provisioning
 

@@ -1,5 +1,7 @@
 import type { ConfigChangeErrorCode } from '../constants/config-change-error.constants';
 
+import type { ChildAddonLinkDto } from './child-addons.dto';
+
 export class ConfigChangeEligibilityDto {
   canRequestChange!: boolean;
   /** Populated when `canRequestChange` is false. */
@@ -15,6 +17,11 @@ export class ConfigChangeEligibilityDto {
   /** Addon IDs the plan offers and that are not active on the subscription yet. */
   availableAddonIds!: string[];
   activeAddonIds!: string[];
+  /**
+   * Child addons of the subscription's provisioning option (CloudInit config or integrated stack); mandatory ones
+   * cannot be removed.
+   */
+  provisioningChildAddons!: ChildAddonLinkDto[];
 }
 
 export class ConfigChangeAmountsDto {

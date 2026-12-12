@@ -889,7 +889,8 @@ paths:
       summary: List provisioning options offered when ordering a plan
       description: >
         Integrated product stacks and admin-defined cloud-init templates selectable for the plan.
-        Empty when the plan has no service type.
+        Empty when the plan has no service type. Each option carries its effective `childAddons` (stored and
+        module-declared); mandatory children are added to the order whenever the option is chosen.
       operationId: listServicePlanOrderProvisioningOptions
       security:
         - bearerAuth: [catalog:read]
@@ -1188,6 +1189,86 @@ paths:
       responses:
         '204':
           description: Meter deleted
+  /integrated-stacks:
+    get:
+      summary: List integrated stacks with their child addons (admins, managers)
+      description: |
+        First-party integrated stacks and stacks loaded from `DYNAMIC_INTEGRATED_STACK_MODULES`, sorted by key,
+        with the tenant's child addon settings. An external stack that declares `childAddons` in code is
+        read-only (`editable: false`); its declared children replace the tenant settings.
+      operationId: listIntegratedStacks
+      security:
+        - bearerAuth: [catalog:admin]
+      responses:
+        '200':
+          description: Integrated stacks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/IntegratedStackChildAddons'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /integrated-stacks/{key}/child-addons:
+    put:
+      summary: Replace the child addons of an integrated stack (admins, managers)
+      description: |
+        Replaces the tenant's child addon lists of the stack. Mandatory children are added to every order that
+        chooses the stack; optional children are preselected and can be deselected. Existing plans keep their
+        addon lists; at order time mandatory children are implicitly allowed.
+      operationId: updateIntegratedStackChildAddons
+      security:
+        - bearerAuth: [catalog:admin]
+      parameters:
+        - name: key
+          in: path
+          required: true
+          schema: { type: string }
+          description: Integrated stack key (for example `agenstra-manager`)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateChildAddonsDto'
+      responses:
+        '200':
+          description: Updated stack settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegratedStackChildAddons'
+        '400':
+          description: >-
+            Unknown stack, read-only stack (children declared by an external module), or invalid child addons
+            (unknown or inactive, more than 5 levels or 50 children, mandatory ids not a subset)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /addons:
     get:
       summary: List addons (admin only)
@@ -1250,8 +1331,9 @@ paths:
       security:
         - bearerAuth: [catalog:admin]
       description: |
-        Returns registered addon modules and their declared required meters.
-        Used by the admin UI to preview fixed meters before saving a module addon.
+        Returns registered addon modules, their declared required meters and their declared child addons
+        (by addon key). Used by the admin UI to preview fixed meters and locked children before saving a
+        module addon.
       responses:
         '200':
           description: Registered addon modules
@@ -1320,6 +1402,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AddonResponse'
+        '400':
+          description: >-
+            Validation error (for example invalid child addons: unknown or inactive, self reference, cycle, more than
+            5 levels or 50 children, mandatory ids not a subset), or deactivation of an addon that is still used by an
+            active plan or included as child addon
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
     delete:
       summary: Delete addon (admin only)
       operationId: deleteAddon
@@ -1333,6 +1424,14 @@ paths:
       responses:
         '204':
           description: Addon deleted
+        '400':
+          description: >-
+            Addon is still referenced (by a plan, a subscription, or as child addon of an addon, CloudInit config or
+            integrated stack)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /addons/{id}/meters:
     get:
       summary: List meters attached to an addon
@@ -1512,6 +1611,11 @@ paths:
   /service-plans/{id}/addons:
     get:
       summary: List orderable addons for a plan
+      description: |
+        Active, provider-compatible addons the plan allows, in parent-before-child order, each with its
+        effective `childAddons`. Mandatory children of allowed addons and of the plan's provisioning options
+        are listed too, even when the plan does not allow them itself; such entries carry `onlyAsChild: true`
+        and can only be ordered together with their parent.
       operationId: listServicePlanAddons
       security:
         - bearerAuth: [catalog:read]
@@ -3667,7 +3771,10 @@ paths:
         must accept. For prepaid plans, an unbilled **recurring period charge** (open position with
         null `adjustmentNet`) uses an elapsed signed correction; an already-invoiced period uses the
         remaining-period delta (charge OP or partial credit document). Rejections carry a stable
-        machine-readable `code`.
+        machine-readable `code`. Adding an addon also adds its mandatory child addons (implicitly allowed);
+        removing an addon also removes its mandatory children unless the plan, the provisioning option or
+        another remaining addon still requires them. Removing a required addon is rejected with
+        `CONFIG_CHANGE_ADDON_REQUIRED`.
       parameters:
         - $ref: '#/components/parameters/SubscriptionId'
       requestBody:
@@ -20659,7 +20766,7 @@ components:
           format: date-time
     OrderProvisioningOption:
       type: object
-      required: [optionKey, type, label]
+      required: [optionKey, type, label, childAddons]
       properties:
         optionKey:
           type: string
@@ -20682,6 +20789,80 @@ components:
         description:
           type: string
           nullable: true
+        childAddons:
+          type: array
+          description: >-
+            Child addons selected together with this option (stored and module-declared); mandatory ones cannot be
+            deselected. Empty for `none`.
+          items:
+            $ref: '#/components/schemas/ChildAddonLink'
+    ChildAddonLink:
+      type: object
+      required: [addonId, mandatory]
+      description: Child addon of an addon, CloudInit config, integrated stack or provisioning option.
+      properties:
+        addonId: { type: string, format: uuid }
+        mandatory:
+          type: boolean
+          description: Cannot be deselected while the parent is selected
+        declared:
+          type: boolean
+          description: Declared by a code module (read-only for admins); omitted otherwise
+    DeclaredChildAddon:
+      type: object
+      required: [addonKey, mandatory]
+      description: Child addon declared by a code module, referenced by the tenant's catalog addon key.
+      properties:
+        addonKey: { type: string }
+        mandatory: { type: boolean }
+    UpdateChildAddonsDto:
+      type: object
+      properties:
+        childAddonIds:
+          type: array
+          maxItems: 50
+          uniqueItems: true
+          description: Child addons (UUIDs of active catalog addons); omitted means none
+          items: { type: string, format: uuid }
+        mandatoryChildAddonIds:
+          type: array
+          maxItems: 50
+          uniqueItems: true
+          description: Subset of `childAddonIds` that cannot be deselected
+          items: { type: string, format: uuid }
+    IntegratedStackChildAddons:
+      type: object
+      required:
+        [
+          key,
+          displayName,
+          external,
+          editable,
+          childAddonIds,
+          mandatoryChildAddonIds,
+          declaredChildAddons,
+        ]
+      properties:
+        key: { type: string }
+        displayName: { type: string }
+        external:
+          type: boolean
+          description: Loaded from DYNAMIC_INTEGRATED_STACK_MODULES
+        editable:
+          type: boolean
+          description: False when an external stack declares its child addons in code
+        childAddonIds:
+          type: array
+          description: Tenant settings (empty for read-only stacks)
+          items: { type: string, format: uuid }
+        mandatoryChildAddonIds:
+          type: array
+          items: { type: string, format: uuid }
+        declaredChildAddons:
+          type: array
+          description: Children declared by the stack module, resolved to tenant addons
+          items:
+            $ref: '#/components/schemas/ChildAddonLink'
     ErrorResponse:
       type: object
       properties:
@@ -21402,10 +21583,15 @@ components:
     AddonModuleDetail:
       type: object
       required: [key, displayName, meters]
-      description: Registered addon module with optional declared required meters.
+      description: Registered addon module with optional declared required meters and child addons.
       properties:
         key: { type: string }
         displayName: { type: string }
+        childAddons:
+          type: array
+          description: Child addons declared by the module (locked on the catalog addon); empty when none
+          items:
+            $ref: '#/components/schemas/DeclaredChildAddon'
         meters:
           type: array
           items:
@@ -22608,6 +22794,7 @@ components:
         - supportsServerTypeDowngrade
         - availableAddonIds
         - activeAddonIds
+        - provisioningChildAddons
       properties:
         canRequestChange: { type: boolean }
         reasonCode:
@@ -22619,6 +22806,7 @@ components:
             - CONFIG_CHANGE_SERVER_TYPE_UNSUPPORTED
             - CONFIG_CHANGE_SERVER_TYPE_LATERAL_UNSUPPORTED
             - CONFIG_CHANGE_ADDON_INVALID
+            - CONFIG_CHANGE_ADDON_REQUIRED
             - CONFIG_CHANGE_ADDON_CONFIG_IMMUTABLE
             - CONFIG_CHANGE_FAILED
         reason: { type: string, nullable: true }
@@ -22639,6 +22827,13 @@ components:
         activeAddonIds:
           type: array
           items: { type: string, format: uuid }
+        provisioningChildAddons:
+          type: array
+          description: >-
+            Child addons of the subscription's provisioning option (CloudInit config or integrated stack); mandatory
+            ones cannot be removed.
+          items:
+            $ref: '#/components/schemas/ChildAddonLink'
     ConfigChangeAmounts:
       type: object
       properties:
@@ -23206,6 +23401,9 @@ components:
           implementationType,
           configSchema,
           compatibleProviders,
+          childAddonIds,
+          mandatoryChildAddonIds,
+          declaredChildAddons,
           isActive,
           createdAt,
           updatedAt,
@@ -23243,6 +23441,21 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AttachedMeterResponse'
+        childAddonIds:
+          type: array
+          description: Child addons stored for this addon (admin-managed)
+          items: { type: string, format: uuid }
+        mandatoryChildAddonIds:
+          type: array
+          description: Subset of `childAddonIds` that cannot be deselected while this addon is selected
+          items: { type: string, format: uuid }
+        declaredChildAddons:
+          type: array
+          description: >-
+            Children declared by the addon's code module (module addons only) (read-only, resolved by addon key; inactive or unknown keys are left
+            out). They are merged with the stored children; mandatory wins.
+          items:
+            $ref: '#/components/schemas/ChildAddonLink'
         prices:
           type: array
           description: Explicit base prices in currencies other than EUR (the EUR price is `basePrice`)
@@ -23267,6 +23480,7 @@ components:
           orderFields,
           meters,
           mandatory,
+          childAddons,
         ]
       properties:
         id: { type: string, format: uuid }
@@ -23302,6 +23516,18 @@ components:
             description: When true,
             the addon is required for this plan and cannot be deselected,
           }
+        childAddons:
+          type: array
+          description: >-
+            Effective child addons (stored and module-declared, active only) selected together with this addon;
+            mandatory ones are always added to the order with it, optional ones only when the plan allows them
+          items:
+            $ref: '#/components/schemas/ChildAddonLink'
+        onlyAsChild:
+          type: boolean
+          description: >-
+            Not allowed by the plan itself; listed because it is a mandatory child of an allowed addon or of a
+            provisioning option and can only be ordered together with its parent. Omitted otherwise.
         compatibleProviders:
           type: array
           items: { type: string }
@@ -23333,6 +23559,21 @@ components:
           }
         priceIntervalType: { type: string, enum: [hour, day, month, year] }
         priceIntervalValue: { type: integer, minimum: 1 }
+        childAddonIds:
+          type: array
+          maxItems: 50
+          uniqueItems: true
+          description: >-
+            Child addons (UUIDs of active catalog addons) selected together with this addon. Nesting is limited to
+            5 levels and must not form a cycle. Omitted on update keeps the stored list.
+          items: { type: string, format: uuid }
+        mandatoryChildAddonIds:
+          type: array
+          maxItems: 50
+          uniqueItems: true
+          description: >-
+            Subset of `childAddonIds` that cannot be deselected while this addon is selected (400 when not a subset).
+          items: { type: string, format: uuid }
         isActive: { type: boolean }
         prices:
           type: array
@@ -23365,7 +23606,24 @@ components:
         priceIntervalType:
           { type: string, enum: [hour, day, month, year], nullable: true }
         priceIntervalValue: { type: integer, nullable: true }
-        isActive: { type: boolean }
+        childAddonIds:
+          type: array
+          maxItems: 50
+          uniqueItems: true
+          description: >-
+            Child addons (UUIDs of active catalog addons) selected together with this addon. Nesting is limited to
+            5 levels and must not form a cycle. Omitted on update keeps the stored list.
+          items: { type: string, format: uuid }
+        mandatoryChildAddonIds:
+          type: array
+          maxItems: 50
+          uniqueItems: true
+          description: >-
+            Subset of `childAddonIds` that cannot be deselected while this addon is selected (400 when not a subset).
+          items: { type: string, format: uuid }
+        isActive:
+          type: boolean
+          description: Deactivation is rejected while the addon is used by an active plan or included as child addon
         prices:
           type: array
           description: Explicit base prices in currencies other than EUR; replaces all of them when sent (omitted keeps them)
@@ -26831,6 +27089,21 @@ components:
           type: object
           additionalProperties: { type: string }
           description: Decrypted admin defaults. Included on admin GET by id and create/update responses only.
+        childAddonIds:
+          type: array
+          description: Child addons stored for this template (admin-managed)
+          items: { type: string, format: uuid }
+        mandatoryChildAddonIds:
+          type: array
+          description: Subset of `childAddonIds` that cannot be deselected while this template is selected
+          items: { type: string, format: uuid }
+        declaredChildAddons:
+          type: array
+          description: >-
+            Children declared by the template's code module (DYNAMIC_CLOUD_INIT_MODULES, matched by key) (read-only, resolved by addon key; inactive or unknown keys are left
+            out). They are merged with the stored children; mandatory wins.
+          items:
+            $ref: '#/components/schemas/ChildAddonLink'
         isActive: { type: boolean }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
@@ -26897,6 +27170,21 @@ components:
         defaultValues:
           type: object
           additionalProperties: { type: string }
+        childAddonIds:
+          type: array
+          maxItems: 50
+          uniqueItems: true
+          description: >-
+            Child addons (UUIDs of active catalog addons) selected together with this template. Nesting is limited to
+            5 levels and must not form a cycle. Omitted on update keeps the stored list.
+          items: { type: string, format: uuid }
+        mandatoryChildAddonIds:
+          type: array
+          maxItems: 50
+          uniqueItems: true
+          description: >-
+            Subset of `childAddonIds` that cannot be deselected while this template is selected (400 when not a subset).
+          items: { type: string, format: uuid }
         isActive: { type: boolean }
     ProjectStatus:
       type: string
@@ -27923,6 +28211,21 @@ components:
         defaultValues:
           type: object
           additionalProperties: { type: string }
+        childAddonIds:
+          type: array
+          maxItems: 50
+          uniqueItems: true
+          description: >-
+            Child addons (UUIDs of active catalog addons) selected together with this template. Nesting is limited to
+            5 levels and must not form a cycle. Omitted on update keeps the stored list.
+          items: { type: string, format: uuid }
+        mandatoryChildAddonIds:
+          type: array
+          maxItems: 50
+          uniqueItems: true
+          description: >-
+            Subset of `childAddonIds` that cannot be deselected while this template is selected (400 when not a subset).
+          items: { type: string, format: uuid }
         isActive: { type: boolean }
     ValidatePromotionDto:
       type: object

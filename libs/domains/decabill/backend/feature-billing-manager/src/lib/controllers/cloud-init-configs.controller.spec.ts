@@ -1,11 +1,21 @@
 import { Test } from '@nestjs/testing';
 
 import { CloudInitConfigsRepository } from '../repositories/cloud-init-configs.repository';
+import { AddonChildrenService } from '../services/addon-children.service';
 import { CloudInitConfigService } from '../services/cloud-init-config.service';
 
 import { CloudInitConfigsController } from './cloud-init-configs.controller';
 
 describe('CloudInitConfigsController', () => {
+  const addonChildren = {
+    validateChildAddonLists: jest.fn(async (_parent: string | null, childAddonIds: string[], mandatory: string[]) => ({
+      childAddonIds: childAddonIds ?? [],
+      mandatoryChildAddonIds: mandatory ?? [],
+    })),
+    assertNotReferencedAsChild: jest.fn().mockResolvedValue(undefined),
+    declaredChildLinksForAddon: jest.fn().mockResolvedValue([]),
+    declaredChildLinksForCloudInitConfig: jest.fn().mockResolvedValue([]),
+  };
   const sampleRow = {
     id: 'cfg-1',
     tenantId: 'default',
@@ -30,6 +40,7 @@ describe('CloudInitConfigsController', () => {
       providers: [
         { provide: CloudInitConfigsRepository, useValue: repository },
         { provide: CloudInitConfigService, useValue: configService },
+        { provide: AddonChildrenService, useValue: addonChildren },
       ],
     }).compile();
 

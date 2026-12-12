@@ -2,6 +2,7 @@ import type { AddonImplementationType } from '../entities/addon.entity';
 import type { BillingIntervalType } from '../entities/service-plan.entity';
 
 import type { CatalogCurrencyPriceDto, CatalogPriceDto } from './catalog-price.dto';
+import type { ChildAddonLinkDto } from './child-addons.dto';
 import type { CloudInitConfigOrderFieldDto } from './cloud-init-config-response.dto';
 import type { CustomerPricedAttachedMeterDto } from './customer-pricing.dto';
 import type { AttachedMeterResponseDto } from './meter-response.dto';
@@ -26,6 +27,12 @@ export class AddonResponseDto {
   priceIntervalType?: BillingIntervalType | null;
   priceIntervalValue?: number | null;
   meters!: AttachedMeterResponseDto[];
+  /** Addons selected together with this one (admin-managed). */
+  childAddonIds!: string[];
+  /** Subset of childAddonIds that cannot be deselected while this addon is selected. */
+  mandatoryChildAddonIds!: string[];
+  /** Children declared by the addon's code module (read-only). */
+  declaredChildAddons!: ChildAddonLinkDto[];
   isActive!: boolean;
   createdAt!: Date;
   updatedAt!: Date;
@@ -57,6 +64,10 @@ export class PlanAddonOptionDto {
   meters!: Array<AttachedMeterResponseDto | CustomerPricedAttachedMeterDto>;
   /** When true, the addon is required for this plan and cannot be deselected. */
   mandatory!: boolean;
+  /** Effective child addons (stored and module-declared) selected together with this addon. */
+  childAddons!: ChildAddonLinkDto[];
+  /** Only orderable as a mandatory child of another selected addon or of the provisioning option. */
+  onlyAsChild?: boolean;
   /** Provider ids this addon supports; empty means all addon-capable providers. */
   compatibleProviders!: string[];
 }

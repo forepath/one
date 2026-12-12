@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-11T13:02:36.841Z",
+  "generatedAt": "2026-12-12T12:39:09.177Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -9496,6 +9496,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/integrated-stacks.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/integrated-stacks.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/invoices.controller.ts",
       "type": "controller",
       "attrs": {
@@ -9878,6 +9887,15 @@
       "type": "dto",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/catalog-price.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/child-addons.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/child-addons.dto.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -10805,6 +10823,15 @@
       "type": "entity",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/entities/employee-profile.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/entities/integrated-stack-settings.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/entities/integrated-stack-settings.entity.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -12358,6 +12385,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/integrated-stack-settings.repository.ts",
+      "type": "repository",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/integrated-stack-settings.repository.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/invoice-credit-documents.repository.ts",
       "type": "repository",
       "attrs": {
@@ -12695,6 +12731,15 @@
       "type": "job",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/search/search-reindex.job-handler.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-children.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-children.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -26895,6 +26940,28 @@
         "pathOrChannel": "/meters/{id}",
         "operationId": "deleteMeter",
         "summary": "Delete usage meter (admin only)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/integrated-stacks",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/integrated-stacks",
+        "operationId": "listIntegratedStacks",
+        "summary": "List integrated stacks with their child addons (admins, managers)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:PUT:/integrated-stacks/{key}/child-addons",
+      "type": "endpoint",
+      "attrs": {
+        "method": "PUT",
+        "pathOrChannel": "/integrated-stacks/{key}/child-addons",
+        "operationId": "updateIntegratedStackChildAddons",
+        "summary": "Replace the child addons of an integrated stack (admins, managers)",
         "specKind": "openapi"
       }
     },
@@ -49420,6 +49487,16 @@
       }
     },
     {
+      "id": "concept:decabill-unter-add-ons",
+      "type": "concept",
+      "attrs": {
+        "title": "Unter-Add-ons",
+        "docPath": "docs/decabill/de/features/addons.md",
+        "sectionAnchor": "unter-add-ons",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-hauseigenes-modul-container-manager",
       "type": "concept",
       "attrs": {
@@ -55846,6 +55923,16 @@
         "title": "Plan linkage",
         "docPath": "docs/decabill/en/features/addons.md",
         "sectionAnchor": "plan-linkage",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-child-addons",
+      "type": "concept",
+      "attrs": {
+        "title": "Child addons",
+        "docPath": "docs/decabill/en/features/addons.md",
+        "sectionAnchor": "child-addons",
         "domain": "decabill"
       }
     },
@@ -67658,6 +67745,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/integrated-stacks.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/invoices.controller.ts",
       "type": "contains"
     },
@@ -67869,6 +67961,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/catalog-price.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/child-addons.dto.ts",
       "type": "contains"
     },
     {
@@ -68384,6 +68481,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/entities/employee-profile.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/entities/integrated-stack-settings.entity.ts",
       "type": "contains"
     },
     {
@@ -69248,6 +69350,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/integrated-stack-settings.repository.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/invoice-credit-documents.repository.ts",
       "type": "contains"
     },
@@ -69434,6 +69541,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/search/search-reindex.job-handler.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-children.service.ts",
       "type": "contains"
     },
     {
@@ -75329,6 +75441,16 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:DELETE:/meters/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/integrated-stacks",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:PUT:/integrated-stacks/{key}/child-addons",
       "type": "contains"
     },
     {
@@ -89993,6 +90115,11 @@
     },
     {
       "from": "file:docs/decabill/de/features/addons.md",
+      "to": "concept:decabill-unter-add-ons",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/addons.md",
       "to": "concept:decabill-hauseigenes-modul-container-manager",
       "type": "contains"
     },
@@ -90564,6 +90691,11 @@
     {
       "from": "file:docs/decabill/de/features/cloud-init-configs.md",
       "to": "concept:decabill-admin-api",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/cloud-init-configs.md",
+      "to": "concept:decabill-unter-add-ons",
       "type": "contains"
     },
     {
@@ -94758,6 +94890,11 @@
     },
     {
       "from": "file:docs/decabill/en/features/addons.md",
+      "to": "concept:decabill-child-addons",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/addons.md",
       "to": "concept:decabill-first-party-module-container-manager",
       "type": "contains"
     },
@@ -95329,6 +95466,11 @@
     {
       "from": "file:docs/decabill/en/features/cloud-init-configs.md",
       "to": "concept:decabill-admin-api",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/cloud-init-configs.md",
+      "to": "concept:decabill-child-addons",
       "type": "contains"
     },
     {
@@ -109482,6 +109624,26 @@
       "type": "implements"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/integrated-stacks.controller.ts",
+      "to": "api:HTTP:GET:/integrated-stacks",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/integrated-stacks",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/integrated-stacks.controller.ts",
+      "to": "api:HTTP:PUT:/integrated-stacks/{key}/child-addons",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:PUT:/integrated-stacks/{key}/child-addons",
+      "type": "implements"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/invoices.controller.ts",
       "to": "api:HTTP:GET:/invoices/summary",
       "type": "implements"
@@ -121777,6 +121939,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/addons.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-children.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-backorders.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-backorders.service.ts",
       "type": "injects"
@@ -122062,6 +122229,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/cloud-init-configs.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-children.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/customer-auto-billing.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/auto-billing.service.ts",
       "type": "injects"
@@ -122084,6 +122256,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/employee-profile.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/employee-profiles.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/integrated-stacks.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-children.service.ts",
       "type": "injects"
     },
     {
@@ -122314,6 +122491,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-plans.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/service-plan-images.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-plans.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-children.service.ts",
       "type": "injects"
     },
     {
@@ -123583,6 +123765,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/subscription-order-preparation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-children.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/subscription-order-preparation.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-currency-pricing.service.ts",
       "type": "injects"
     },
@@ -124089,6 +124276,36 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/search/search-reindex.job-handler.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/search/billing-search-index.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-children.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/addons.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-children.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/cloud-init-configs.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-children.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/integrated-stack-settings.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-children.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-module-registry.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-children.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/cloud-init-module-registry.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-children.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-stack-registry.service.ts",
       "type": "injects"
     },
     {
@@ -124659,6 +124876,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/cloud-init-config.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/provider-catalog-dispatch.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/cloud-init-config.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-children.service.ts",
       "type": "injects"
     },
     {
@@ -125822,6 +126044,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-pricing-preview.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-children.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/price-recalc.job-handler.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/service-plan-price-recalc.service.ts",
       "type": "injects"
@@ -126324,6 +126551,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-config-change.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-config-change.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-children.service.ts",
       "type": "injects"
     },
     {
@@ -130113,6 +130345,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/integrated-stacks.controller.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/addons.controller.ts",
       "type": "provides"
     },
@@ -130539,6 +130776,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-children.service.ts",
       "type": "provides"
     },
     {
@@ -131844,6 +132086,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/cloud-init-configs.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/integrated-stack-settings.repository.ts",
       "type": "provides"
     },
     {
@@ -133554,6 +133801,16 @@
     {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/cloud-init-configs.service.ts",
       "to": "api:HTTP:DELETE:/cloud-init-configs/{id}",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/cloud-init-configs.service.ts",
+      "to": "api:HTTP:GET:/integrated-stacks",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/cloud-init-configs.service.ts",
+      "to": "api:HTTP:PUT:/integrated-stacks/{key}/child-addons",
       "type": "calls"
     },
     {
@@ -141732,6 +141989,81 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-unter-add-ons",
+      "to": "api:HTTP:GET:/service-plans",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-unter-add-ons",
+      "to": "api:HTTP:POST:/service-plans",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-unter-add-ons",
+      "to": "api:HTTP:GET:/service-plans/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-unter-add-ons",
+      "to": "api:HTTP:POST:/service-plans/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-unter-add-ons",
+      "to": "api:HTTP:DELETE:/service-plans/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-unter-add-ons",
+      "to": "api:HTTP:GET:/service-plans/{id}/order-provisioning-options",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-unter-add-ons",
+      "to": "api:HTTP:GET:/cloud-init-configs",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-unter-add-ons",
+      "to": "api:HTTP:POST:/cloud-init-configs",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-unter-add-ons",
+      "to": "api:HTTP:GET:/cloud-init-configs/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-unter-add-ons",
+      "to": "api:HTTP:POST:/cloud-init-configs/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-unter-add-ons",
+      "to": "api:HTTP:DELETE:/cloud-init-configs/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-unter-add-ons",
+      "to": "api:HTTP:GET:/integrated-stacks",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-unter-add-ons",
+      "to": "api:HTTP:PUT:/integrated-stacks/{key}/child-addons",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-unter-add-ons",
+      "to": "api:HTTP:GET:/addons",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-unter-add-ons",
+      "to": "api:HTTP:POST:/addons",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-hauseigenes-modul-container-manager",
       "to": "api:HTTP:GET:/addons",
       "type": "documents"
@@ -145473,6 +145805,16 @@
     },
     {
       "from": "concept:decabill-tarife",
+      "to": "api:HTTP:GET:/addons",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:POST:/addons",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
       "to": "api:HTTP:GET:/service-plans/{id}/meters",
       "type": "documents"
     },
@@ -148013,6 +148355,81 @@
     },
     {
       "from": "concept:decabill-plan-linkage",
+      "to": "api:HTTP:POST:/addons",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-child-addons",
+      "to": "api:HTTP:GET:/service-plans",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-child-addons",
+      "to": "api:HTTP:POST:/service-plans",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-child-addons",
+      "to": "api:HTTP:GET:/service-plans/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-child-addons",
+      "to": "api:HTTP:POST:/service-plans/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-child-addons",
+      "to": "api:HTTP:DELETE:/service-plans/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-child-addons",
+      "to": "api:HTTP:GET:/service-plans/{id}/order-provisioning-options",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-child-addons",
+      "to": "api:HTTP:GET:/cloud-init-configs",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-child-addons",
+      "to": "api:HTTP:POST:/cloud-init-configs",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-child-addons",
+      "to": "api:HTTP:GET:/cloud-init-configs/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-child-addons",
+      "to": "api:HTTP:POST:/cloud-init-configs/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-child-addons",
+      "to": "api:HTTP:DELETE:/cloud-init-configs/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-child-addons",
+      "to": "api:HTTP:GET:/integrated-stacks",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-child-addons",
+      "to": "api:HTTP:PUT:/integrated-stacks/{key}/child-addons",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-child-addons",
+      "to": "api:HTTP:GET:/addons",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-child-addons",
       "to": "api:HTTP:POST:/addons",
       "type": "documents"
     },
@@ -151174,6 +151591,16 @@
     {
       "from": "concept:decabill-service-plans",
       "to": "api:HTTP:POST:/meters",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-service-plans",
+      "to": "api:HTTP:GET:/addons",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-service-plans",
+      "to": "api:HTTP:POST:/addons",
       "type": "documents"
     },
     {
@@ -161902,6 +162329,11 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:decabill-unter-add-ons",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:decabill-hauseigenes-modul-container-manager",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -165113,6 +165545,11 @@
     },
     {
       "from": "concept:decabill-plan-linkage",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-child-addons",
       "to": "domain:decabill",
       "type": "belongs_to"
     },

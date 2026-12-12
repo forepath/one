@@ -82,19 +82,68 @@ Stored in `providerConfigDefaults`:
 | `allowedAddonIds`   | UUID array of customer-selectable catalog addons                          |
 | `mandatoryAddonIds` | UUID subset of `allowedAddonIds`; always activated (cannot be deselected) |
 
-Delete/deactivate of a catalog addon is blocked while active plans reference it, or while any subscription addon rows still reference it (including inactive history).
+Delete/deactivate of a catalog addon is blocked while active plans reference it, while any subscription addon rows still reference it (including inactive history), or while it is a child addon of another addon, a CloudInit config or an integrated stack (see [Child addons](#child-addons)).
 
-`GET /service-plans/{id}/addons` returns each option with `mandatory: true|false` so the Order Plan UI can lock required addons.
+`GET /service-plans/{id}/addons` returns each option with `mandatory: true|false` so the Order Plan UI can lock required addons, plus its effective `childAddons` (`{ addonId, mandatory }`). Mandatory children of allowed addons and of the plan's provisioning options are listed as well; entries the plan does not allow itself carry `onlyAsChild: true` and can only be ordered together with their parent.
+
+On plan save, mandatory child addons (transitively) of every allowed addon and of every provisioning option are added to `allowedAddonIds`, so the usual plan checks (provider support, provider compatibility, one-time plans) cover them too.
 
 ### Order merge
 
-On order create and mid-life addon add, the server merges client `addonIds` with plan `mandatoryAddonIds` (`mergeOrderAddonIds`): mandatory IDs are always included first regardless of the client payload. Clients cannot omit a mandatory addon.
+On order create and pricing preview, the server expands the client `addonIds` server-authoritatively: the mandatory child addons of the chosen provisioning option, the plan `mandatoryAddonIds` and the requested addons are the roots, and every root is followed by its child addons (parent before child). Mandatory IDs are always included regardless of the client payload; clients cannot omit a mandatory addon or a mandatory child addon. Mid-life addon add follows the same rules (see [Subscription Config Change](./subscription-config-change.md#addons)).
 
 When the effective provider (from customer selection or plan pin) is incompatible with a selected addon, pricing preview marks the line with `invalid: true`, excludes it from totals, and order create silently omits that addon. Mandatory addons incompatible with the chosen provider are omitted as well — operators should avoid configuring plans where a mandatory addon only supports a subset of allowed providers.
 
-### Integrated stack auto-mandatory
+### Integrated stacks and Container Manager
 
-Plans that offer at least one **integrated** (Docker-host) provisioning option automatically ensure the first-party **Container Manager** catalog addon (`key` / `moduleKey`: `container-manager`) is present in both `allowedAddonIds` and `mandatoryAddonIds`. Custom-only plans are left unchanged. See [Container Manager](./container-manager.md).
+Plans that offer at least one **integrated** (Docker-host) provisioning option make sure the first-party **Container Manager** catalog addon (`key` / `moduleKey`: `container-manager`) exists in the tenant catalog. It is **not** added to the plan automatically: admins decide whether to offer it, either in the plan's addon lists or as a child addon of the integrated stack (see [Child addons](#child-addons)). Existing plans keep their stored addon lists, so plans saved while the old automatic rule applied still list Container Manager as allowed and mandatory until an admin changes them. See [Container Manager](./container-manager.md).
+
+## Child addons
+
+Catalog addons, CloudInit configs and integrated stacks can include further catalog addons as **child addons**. Selecting the parent also selects its children:
+
+| Kind      | Behavior                                                                                           |
+| --------- | -------------------------------------------------------------------------------------------------- |
+| Optional  | Preselected with the parent; can be deselected. Ordered only when the plan allows the addon        |
+| Mandatory | Always selected with the parent and locked; implicitly allowed even when the plan does not list it |
+
+### Where children are configured
+
+| Parent           | Stored in                                                           | Edited via                                                            |
+| ---------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Catalog addon    | `childAddonIds` / `mandatoryChildAddonIds` on the addon             | `POST /addons`, `POST /addons/{id}`                                   |
+| CloudInit config | `childAddonIds` / `mandatoryChildAddonIds` on the config            | `POST /cloud-init-configs`, `POST /cloud-init-configs/{id}`           |
+| Integrated stack | Tenant settings per stack key (`billing_integrated_stack_settings`) | `GET /integrated-stacks`, `PUT /integrated-stacks/{key}/child-addons` |
+
+`mandatoryChildAddonIds` must be a subset of `childAddonIds`. Children must be active catalog addons of the tenant. Validation rejects (400) self references, cycles, nesting deeper than **5** levels and more than **50** direct children. Omitting both lists on update keeps the stored children.
+
+Code modules can declare children by catalog addon key (`childAddons: [{ addonKey, mandatory }]`, see [Dynamic provider plugins](./dynamic-provider-plugins.md#child-addons)):
+
+- **Addon modules** (`DYNAMIC_ADDON_MODULES`) and **CloudInit modules** (`DYNAMIC_CLOUD_INIT_MODULES`): declared children are added to the stored ones and shown locked (`declaredChildAddons` in the admin responses). Admins can add further children.
+- **External integrated stacks** (`DYNAMIC_INTEGRATED_STACK_MODULES`): a declaration replaces the tenant settings and makes the stack's children read-only (`editable: false`). First-party stacks and external stacks without a declaration stay editable.
+
+Declared keys are resolved per tenant at runtime; keys without an active catalog addon are skipped with a warning. When the same child appears in several lists, mandatory wins.
+
+### Plan settings
+
+In the plan editor, ticking a parent addon or provisioning option also ticks its children. Optional children can be unticked again; mandatory children stay locked. On save, mandatory children are added to `allowedAddonIds` (see [Plan linkage](#plan-linkage)).
+
+### Ordering
+
+- Mandatory children of every selected addon and of the chosen provisioning option are always added, even when the plan was saved before the child link existed.
+- Optional children are added only when the customer keeps them selected and the plan allows them.
+- One-time plans and providers without addon support (`supportsAddons: false`) skip child addons, so such orders behave as before.
+- Provisioning runs parent first: the scripts and module hooks of child addons run after their parent addon.
+
+Customers see child addons in the Order Plan wizard right below their parent; mandatory children are locked while the parent is selected.
+
+### Deleting and deactivating
+
+An addon cannot be deleted or deactivated while it is a child of another addon, a CloudInit config or an integrated stack (400 naming the parents). Remove the link first.
+
+### Webhooks and permissions
+
+There are no new webhook events; the `addon.updated` payload is unchanged. Editing child addons needs `catalog:admin` (admins and managers), the order endpoints need `catalog:read`. No new scope.
 
 ## First-party module: Container Manager
 
@@ -102,9 +151,9 @@ Builtin first-party contributor module (`ContainerManagerContributorModule` + co
 
 ## Order and lifecycle
 
-1. Customer selects addons → `addonIds` + optional `addonConfigs`
-2. Rows created as `pending` with price/name snapshots and resolved `configSnapshot`
-3. After successful server provision → interpolated scripts already in user-data; module `provision` → `active` + `addon.activated`
+1. Customer selects addons → `addonIds` + optional `addonConfigs`; the server adds mandatory and kept optional child addons
+2. Rows created as `pending` with price/name snapshots and resolved `configSnapshot`, parents before their children
+3. After successful server provision → interpolated scripts already in user-data (parent first); module `provision` → `active` + `addon.activated`
 4. On subscription teardown → module `teardown` → `inactive` + `addon.deactivated`
 5. Failures emit `addon.provision_failed` / `addon.teardown_failed` (webhook + email)
 
@@ -112,8 +161,8 @@ Builtin first-party contributor module (`ContainerManagerContributorModule` + co
 
 Addons can also be added to or removed from a running subscription:
 
-- **Add:** a `pending` row is created for every addon that is not already pending or active, then the module `provision` runs, or the interpolated `scriptTemplate` is executed over SSH (`root`, port 22, item SSH key). Exit code `0` activates the row; anything else fails it and aborts the batch.
-- **Remove:** the row goes to `tearing_down`, then module `teardown` runs, or the interpolated `deprovisionScriptTemplate` is executed over SSH. **Empty / null `deprovisionScriptTemplate` = status-only** (no SSH undo): the row still becomes `inactive` and `configSnapshot` is cleared. Operators who need remote cleanup must supply a reverse script.
+- **Add:** mandatory child addons of the added addons come along. A `pending` row is created for every addon that is not already pending or active, then the module `provision` runs, or the interpolated `scriptTemplate` is executed over SSH (`root`, port 22, item SSH key). Exit code `0` activates the row; anything else fails it and aborts the batch.
+- **Remove:** mandatory child addons of the removed addon are removed too, unless something else still requires them. Removing an addon that is still required (plan-mandatory, mandatory child of the provisioning option or of another active addon) is rejected with `CONFIG_CHANGE_ADDON_REQUIRED`. The row goes to `tearing_down`, then module `teardown` runs, or the interpolated `deprovisionScriptTemplate` is executed over SSH. **Empty / null `deprovisionScriptTemplate` = status-only** (no SSH undo): the row still becomes `inactive` and `configSnapshot` is cleared. Operators who need remote cleanup must supply a reverse script.
 - **Subscription teardown:** a configured `deprovisionScriptTemplate` also runs before the server is deleted, and is skipped when the item has no SSH key or no reachable public IP.
 
 Customer-facing notifications carry generic messages; script output, config values, and keys are never logged or published.
@@ -126,23 +175,25 @@ Ops checklist for mid-life addon remove and related env knobs: [Subscription Con
 
 ## Admin API
 
-| Method          | Path                            | Purpose                              |
-| --------------- | ------------------------------- | ------------------------------------ |
-| GET/POST        | `/addons`                       | List / create                        |
-| GET/POST/DELETE | `/addons/{id}`                  | Get / update / delete                |
-| GET/POST        | `/addons/{id}/meters`           | List / attach usage meters           |
-| POST/DELETE     | `/addons/{id}/meters/{meterId}` | Update override / detach             |
-| GET             | `/addons/modules`               | Registered modules + declared meters |
+| Method          | Path                                    | Purpose                                               |
+| --------------- | --------------------------------------- | ----------------------------------------------------- |
+| GET/POST        | `/addons`                               | List / create                                         |
+| GET/POST/DELETE | `/addons/{id}`                          | Get / update / delete                                 |
+| GET/POST        | `/addons/{id}/meters`                   | List / attach usage meters                            |
+| POST/DELETE     | `/addons/{id}/meters/{meterId}`         | Update override / detach                              |
+| GET             | `/addons/modules`                       | Registered modules + declared meters and child addons |
+| GET             | `/integrated-stacks`                    | Integrated stacks with their child addons             |
+| PUT             | `/integrated-stacks/{key}/child-addons` | Replace the child addons of an integrated stack       |
 
 Addon responses embed attached meters (optional unit-price and included-usage overrides). Module addons sync declared meters as required (`source=module`) on create/update; required meters cannot be detached. See [Usage meters](./usage-meters.md).
 
 ## Customer API
 
-| Method | Path                         | Purpose                                                                                                            |
-| ------ | ---------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| GET    | `/service-plans/{id}/addons` | Orderable addons (`orderFields` included; no secret values). Optional `?provider=` filters by compatibility.       |
-| POST   | `/pricing/preview`           | Include `addonIds` for live totals; incompatible addons return `addonLines[].invalid` and are excluded from totals |
-| POST   | `/subscriptions`             | Include `addonIds` + optional `addonConfigs`; incompatible addons are omitted server-side                          |
+| Method | Path                         | Purpose                                                                                                                                       |
+| ------ | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/service-plans/{id}/addons` | Orderable addons (`orderFields`, `childAddons` and `onlyAsChild` included; no secret values). Optional `?provider=` filters by compatibility. |
+| POST   | `/pricing/preview`           | Include `addonIds` for live totals; incompatible addons return `addonLines[].invalid` and are excluded from totals                            |
+| POST   | `/subscriptions`             | Include `addonIds` + optional `addonConfigs`; incompatible addons are omitted server-side                                                     |
 
 ## Notifications
 

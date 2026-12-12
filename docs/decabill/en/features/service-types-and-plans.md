@@ -108,14 +108,14 @@ No dedicated webhook events are emitted for plan CRUD or for “non-provision fu
 
 ### Admin Endpoints
 
-| Method | Path                                             | Purpose                                                      |
-| ------ | ------------------------------------------------ | ------------------------------------------------------------ |
-| GET    | `/service-plans`                                 | List service plans                                           |
-| POST   | `/service-plans`                                 | Create plan (admin)                                          |
-| GET    | `/service-plans/{id}`                            | Get plan                                                     |
-| GET    | `/service-plans/{id}/order-provisioning-options` | List customer-selectable provisioning options                |
-| POST   | `/service-plans/{id}`                            | Update plan (admin)                                          |
-| DELETE | `/service-plans/{id}`                            | Delete plan (admin); 400 if subscriptions still reference it |
+| Method | Path                                             | Purpose                                                         |
+| ------ | ------------------------------------------------ | --------------------------------------------------------------- |
+| GET    | `/service-plans`                                 | List service plans                                              |
+| POST   | `/service-plans`                                 | Create plan (admin)                                             |
+| GET    | `/service-plans/{id}`                            | Get plan                                                        |
+| GET    | `/service-plans/{id}/order-provisioning-options` | List customer-selectable provisioning options with child addons |
+| POST   | `/service-plans/{id}`                            | Update plan (admin)                                             |
+| DELETE | `/service-plans/{id}`                            | Delete plan (admin); 400 if subscriptions still reference it    |
 
 ### Plan Fields (Conceptual)
 
@@ -132,6 +132,7 @@ No dedicated webhook events are emitted for plan CRUD or for “non-provision fu
 - Base price, margin, and computed customer total
 - `providerConfigDefaults` merged with customer `requestedConfig` on order (empty for null-`serviceTypeId` plans)
 - For provisioning plans, customers choose from `provisioningOptions` (integrated `agenstra-controller`/`agenstra-manager`/`decabill-billing`, custom CloudInit configs, and/or `none` for a bare server without a provisioning process). The three stages—**providers** (Hetzner/DigitalOcean contributor modules), **integrated stacks** (controller/manager/billing contributor modules), and **addons** (Container Manager + catalog)—share the same contributor registration pattern; custom CloudInit configs remain admin jsonb templates. Admins configure these exclusively via **Customer-selectable options** checkboxes in the plan editor; **Product defaults** fields are scoped to the checked options only. New plans default to every integrated stack present in the provider `service` enum (Agenstra Controller, Agenstra Manager, and Decabill Billing when enabled). Existing legacy plans are reconciled by migration `1772000000000_CloudInitAndPlanProvisioningConsolidated`. Integrated service ids were renamed from `controller`/`manager` to `agenstra-controller`/`agenstra-manager` by migration `1775500000000_RenameIntegratedProvisioningServiceIds` (runtime parsers still accept the legacy aliases).
+- **Addons** are offered via `allowedAddonIds` / `mandatoryAddonIds` (see [Addons: Plan linkage](./addons.md#plan-linkage)). Ticking an addon or provisioning option in the plan editor also ticks its [child addons](./addons.md#child-addons); optional children can be unticked, mandatory ones stay locked. On save, mandatory children of allowed addons and of every provisioning option are added to `allowedAddonIds`. No addon is forced onto plans with integrated stacks anymore (Container Manager included); existing plans keep their stored lists. At order time, mandatory children are always added and implicitly allowed, even when the plan was saved before the child link existed.
 - `billing_day_of_month` for subscription period alignment
 - **Payment and delivery terms** (`paymentDueDays`, `deliveryTermsCode` / `deliveryTermsPlace` / `deliveryTermsText`): optional per-plan overrides of the `BILLING_DEFAULT_*` terms, applied to the plan's subscription invoices and frozen on issue. `ServicePlanResponse.effectiveDocumentTerms` and the public offering expose the resolved terms. See [Payment and delivery terms](./document-terms.md).
 - `allowCustomerLocationSelection` when geography override is supported (not for null `serviceTypeId`)

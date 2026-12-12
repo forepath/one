@@ -42,19 +42,29 @@ Das Hinzufügen und Entfernen während der Laufzeit nutzt denselben Katalog wie 
 - Wird es später erneut hinzugefügt, entsteht eine neue Zeile mit frischer Konfiguration
 - Beim Entfernen von Cloud-Init-Add-ons läuft optional `deprovisionScriptTemplate` über SSH; eine leere Vorlage ändert nur den Status
 
+### Unter-Add-ons
+
+[Unter-Add-ons](./addons.md#unter-add-ons) folgen ihrem übergeordneten Add-on:
+
+- **Hinzufügen:** Pflicht-Unter-Add-ons jedes hinzugefügten Add-ons (auch verschachtelte) werden in derselben Änderung hinzugefügt, übergeordnetes Add-on vor dem Unter-Add-on, und gelten als implizit erlaubt, auch wenn der Tarif sie nicht aufführt. Bereits aktive Unter-Add-ons werden übersprungen. Optionale Unter-Add-ons kommen nicht automatisch hinzu; sie werden über `addAddonIds` angefragt (der Tarif muss sie erlauben).
+- **Entfernen:** Beim Entfernen eines Add-ons werden auch seine Pflicht-Unter-Add-ons (auch verschachtelte) entfernt, sofern weder der Tarif (`mandatoryAddonIds`) noch die Bereitstellungsoption des Abonnements noch ein weiterhin aktives Add-on sie benötigt.
+- **Benötigte Add-ons:** Das Entfernen eines noch benötigten Add-ons (Pflicht im Tarif, Pflicht-Unter-Add-on der Bereitstellungsoption oder eines weiterhin aktiven Add-ons) wird mit `400` und dem Code `CONFIG_CHANGE_ADDON_REQUIRED` abgelehnt.
+
+Die Antwort zur Berechtigung enthält `provisioningChildAddons` (`{ addonId, mandatory }`), also die Unter-Add-ons der CloudInit-Konfiguration oder des integrierten Stacks des Abonnements, damit die Oberfläche die verpflichtenden sperren kann.
+
 ## UI
 
 Das Modal **Upgrade oder Downgrade** in der Billing Console (Zeilenaktion **Tarif ändern**) ist wie der Assistent „Tarif bestellen“ aufgebaut: bedingte Schritte (Servertyp, Add-ons, Zusammenfassung) mit einem Live-Preisbereich und einem Abrechnungshinweis. Die Beträge in der Vorschau sind **unverbindlich**; beim Absenden berechnet der Server sie neu.
 
 ## API
 
-| Methode | Pfad                                            | Scope                 | Zweck                                        |
-| ------- | ----------------------------------------------- | --------------------- | -------------------------------------------- |
-| GET     | `/subscriptions/{id}/config-change/eligibility` | `subscriptions:read`  | Fähigkeiten, aktueller Typ, aktive Add-ons   |
-| POST    | `/subscriptions/{id}/config-change/preview`     | `subscriptions:read`  | Unverbindliche Differenz + Hinweis           |
-| POST    | `/subscriptions/{id}/config-change`             | `subscriptions:write` | Absicht annehmen (synchroner Marker + Queue) |
+| Methode | Pfad                                            | Scope                 | Zweck                                                                        |
+| ------- | ----------------------------------------------- | --------------------- | ---------------------------------------------------------------------------- |
+| GET     | `/subscriptions/{id}/config-change/eligibility` | `subscriptions:read`  | Fähigkeiten, aktueller Typ, aktive Add-ons, Unter-Add-ons der Bereitstellung |
+| POST    | `/subscriptions/{id}/config-change/preview`     | `subscriptions:read`  | Unverbindliche Differenz + Hinweis                                           |
+| POST    | `/subscriptions/{id}/config-change`             | `subscriptions:write` | Absicht annehmen (synchroner Marker + Queue)                                 |
 
-Der Request-Body kann `serverType`, `addAddonIds`, `removeAddonIds` und `addonConfigs` (nur für neu hinzugefügte Add-ons) enthalten. Validierungsfehler liefern Nest-`400` mit `{ message, code }` (stabile Codes wie `CONFIG_CHANGE_NOT_ELIGIBLE`, `CONFIG_CHANGE_SERVER_TYPE_LATERAL_UNSUPPORTED`).
+Der Request-Body kann `serverType`, `addAddonIds`, `removeAddonIds` und `addonConfigs` (nur für neu hinzugefügte Add-ons) enthalten. Validierungsfehler liefern Nest-`400` mit `{ message, code }` (stabile Codes wie `CONFIG_CHANGE_NOT_ELIGIBLE`, `CONFIG_CHANGE_SERVER_TYPE_LATERAL_UNSUPPORTED`, `CONFIG_CHANGE_ADDON_REQUIRED`).
 
 ## Asynchrone Verarbeitung
 

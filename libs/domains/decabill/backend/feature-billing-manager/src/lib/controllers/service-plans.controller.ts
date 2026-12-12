@@ -37,6 +37,7 @@ import { OrderProvisioningOptionDto } from '../dto/order-provisioning-option.dto
 import { ServicePlanInventoryArticleDto } from '../dto/service-plan-inventory-article.dto';
 import { ServicePlanResponseDto } from '../dto/service-plan-response.dto';
 import { UpdateServicePlanDto } from '../dto/update-service-plan.dto';
+import type { AddonEntity } from '../entities/addon.entity';
 import {
   BillingIntervalType,
   ServicePlanEntity,
@@ -53,6 +54,7 @@ import { AddonsRepository } from '../repositories/addons.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
+import { AddonChildrenService } from '../services/addon-children.service';
 import { AddonService } from '../services/addon.service';
 import { BillingDocumentTermsConfigService } from '../services/billing-document-terms-config.service';
 import {
@@ -71,9 +73,13 @@ import { WithdrawalPolicyService } from '../services/withdrawal-policy.service';
 import { OrderHandling, ServicePlanArticleMode } from '../shop/constants/shop.constants';
 import { ServicePlanImagesService } from '../shop/services/service-plan-images.service';
 import { planShipsGoods } from '../shop/services/shop-catalog.service';
+import { expandAddonSelection } from '../utils/addon-children.utils';
 import { isAddonCompatibleWithProvider } from '../utils/addon-compatibility.utils';
 import type { RequestWithUser } from '../utils/billing-access.utils';
-import { normalizePlanProviderConfigDefaults } from '../utils/cloud-init/plan-provisioning-options.utils';
+import {
+  normalizePlanProviderConfigDefaults,
+  resolvePlanProvisioningOptions,
+} from '../utils/cloud-init/plan-provisioning-options.utils';
 import {
   documentTermsLayerFromFields,
   hasDeliveryTermsInput,
@@ -125,7 +131,20 @@ export class ServicePlansController {
     private readonly planBaseCurrency: PlanBaseCurrencyService,
     private readonly catalogPrices: CatalogPricesService,
     private readonly planImages: ServicePlanImagesService,
+    private readonly addonChildren: AddonChildrenService,
   ) {}
+
+  /**
+   * Plan defaults as persisted: reconciled addon lists (Container Manager catalog addon ensured for integrated
+   * stacks) and mandatory child addons of allowed addons and provisioning options added to the allowed list.
+   */
+  private async preparePlanDefaults(
+    normalizedDefaultsRaw: Record<string, unknown> | undefined,
+  ): Promise<Record<string, unknown>> {
+    const defaults = await this.containerManagerCatalogService.applyIntegratedPlanDefaults(normalizedDefaultsRaw);
+
+    return await this.addonChildren.reconcilePlanDefaults(defaults);
+  }
 
   @RequireScopes('catalog:read')
   @Get()
@@ -252,14 +271,35 @@ export class ServicePlansController {
 
     const allowedIds = parsePlanAllowedAddonIds(plan.providerConfigDefaults);
     const mandatoryIds = new Set(parsePlanMandatoryAddonIds(plan.providerConfigDefaults));
+    // Mandatory children of allowed addons and of the plan's provisioning options are orderable as children only.
+    const provisioningChildIds: string[] = [];
 
-    if (allowedIds.length === 0) {
+    for (const option of resolvePlanProvisioningOptions(plan.providerConfigDefaults)) {
+      for (const link of await this.addonChildren.childLinksForProvisioningOption(option)) {
+        if (link.mandatory || allowedIds.includes(link.addonId)) {
+          provisioningChildIds.push(link.addonId);
+        }
+      }
+    }
+
+    if (allowedIds.length === 0 && provisioningChildIds.length === 0) {
       return [];
     }
 
-    const addons = await this.addonsRepository.findByIds(allowedIds);
-    const compatible = addons
-      .filter((addon) => addon.isActive)
+    const { childrenOf, addons: graph } = await this.addonChildren.buildChildResolver([
+      ...allowedIds,
+      ...provisioningChildIds,
+    ]);
+    const expanded = expandAddonSelection({
+      roots: [...allowedIds, ...provisioningChildIds].map((addonId) => ({ addonId, mandatory: false })),
+      requestedIds: allowedIds,
+      allowedIds,
+      childrenOf,
+    });
+    const allowedSet = new Set(allowedIds);
+    const compatible = expanded.addonIds
+      .map((addonId) => graph.get(addonId))
+      .filter((addon): addon is AddonEntity => addon !== undefined && addon.isActive)
       .filter((addon) => isAddonCompatibleWithProvider(addon, filterProvider));
     // Customers see prices in their billing currency; admins the canonical EUR catalog prices.
     const internal = canViewInternalPricing(req);
@@ -292,6 +332,8 @@ export class ServicePlansController {
                 currency,
               ),
           mandatory: mandatoryIds.has(addon.id),
+          childAddons: childrenOf(addon.id).map((link) => ({ addonId: link.addonId, mandatory: link.mandatory })),
+          ...(allowedSet.has(addon.id) ? {} : { onlyAsChild: true }),
           compatibleProviders: addon.compatibleProviders ?? [],
         };
       }),
@@ -357,9 +399,7 @@ export class ServicePlansController {
     }
 
     const normalizedDefaultsRaw = isNone ? {} : normalizePlanProviderConfigDefaults(dto.providerConfigDefaults);
-    const normalizedDefaults = isNone
-      ? {}
-      : await this.containerManagerCatalogService.applyIntegratedPlanDefaults(normalizedDefaultsRaw);
+    const normalizedDefaults = isNone ? {} : await this.preparePlanDefaults(normalizedDefaultsRaw);
     const allowCustomerServerTypeSelection = isNone ? false : dto.allowCustomerServerTypeSelection === true;
     const allowedServerTypes = allowCustomerServerTypeSelection
       ? normalizeAllowedServerTypes(dto.allowedServerTypes)
@@ -574,8 +614,7 @@ export class ServicePlansController {
 
     if (!isNone && existing.serviceTypeId && dto.providerConfigDefaults !== undefined) {
       const normalizedDefaultsRaw = normalizePlanProviderConfigDefaults(dto.providerConfigDefaults);
-      const normalizedDefaults =
-        await this.containerManagerCatalogService.applyIntegratedPlanDefaults(normalizedDefaultsRaw);
+      const normalizedDefaults = await this.preparePlanDefaults(normalizedDefaultsRaw);
 
       await this.cloudInitConfigService.assertActiveConfigForPlanDefaults(existing.serviceTypeId, normalizedDefaults);
       await this.addonService.assertAllowedAddonIdsForPlan(
@@ -600,8 +639,7 @@ export class ServicePlansController {
       } else {
         const normalizedDefaultsRaw = normalizePlanProviderConfigDefaults(dto.providerConfigDefaults);
 
-        providerConfigDefaultsUpdate =
-          await this.containerManagerCatalogService.applyIntegratedPlanDefaults(normalizedDefaultsRaw);
+        providerConfigDefaultsUpdate = await this.preparePlanDefaults(normalizedDefaultsRaw);
       }
     }
 

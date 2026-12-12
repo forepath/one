@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { MigrationInterface } from 'typeorm';
 
+import type { DeclaredChildAddon } from '../utils/addon-children.utils';
 import type { ContributorJobDefinition } from '../utils/contributor-job.types';
 import type { ServiceTabDefinition } from '../utils/service-detail-tabs.utils';
 
@@ -13,6 +14,11 @@ export interface CloudInitConfigModule {
   readonly key: string;
   readonly displayName: string;
   readonly serviceTabs?: ServiceTabDefinition[];
+  /**
+   * Child addons (by catalog addon key) selected together with this template. Shown locked in the admin UI;
+   * admins may add further children on the CloudInit config.
+   */
+  readonly childAddons?: DeclaredChildAddon[];
   readonly jobs?: ContributorJobDefinition[];
   readonly migrations?: Array<new () => MigrationInterface>;
 }

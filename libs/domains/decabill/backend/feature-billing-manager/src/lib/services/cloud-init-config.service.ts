@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { CloudInitConfigOrderFieldDto } from '../dto/cloud-init-config-response.dto';
 import { OrderProvisioningOptionDto } from '../dto/order-provisioning-option.dto';
@@ -35,6 +35,7 @@ import {
   type CloudInitConfigServiceTabDefinition,
 } from '../utils/service-detail-tabs.utils';
 
+import { AddonChildrenService } from './addon-children.service';
 import { ProviderCatalogDispatchService } from './provider-catalog-dispatch.service';
 
 const ENV_KEY_PATTERN = /^[A-Z][A-Z0-9_]*$/;
@@ -73,6 +74,7 @@ export class CloudInitConfigService {
     private readonly servicePlansRepository: ServicePlansRepository,
     private readonly serviceTypesRepository: ServiceTypesRepository,
     private readonly providerCatalogDispatchService: ProviderCatalogDispatchService,
+    @Optional() private readonly addonChildrenService?: AddonChildrenService,
   ) {}
 
   sanitizeEnvironmentVariables(
@@ -358,6 +360,7 @@ export class CloudInitConfigService {
           type: 'none',
           label: noProvisioningOptionLabel(),
           description: noProvisioningOptionDescription(),
+          childAddons: [],
         });
         continue;
       }
@@ -369,6 +372,7 @@ export class CloudInitConfigService {
           service: option.service,
           label: integratedProvisioningServiceLabel(option.service),
           description: integratedProvisioningServiceDescription(option.service),
+          childAddons: await this.publicChildAddons(option),
         });
         continue;
       }
@@ -385,6 +389,7 @@ export class CloudInitConfigService {
         cloudInitConfigId: option.cloudInitConfigId,
         label: config.name,
         description: config.description ?? null,
+        childAddons: await this.publicChildAddons(option),
       });
     }
 
@@ -393,6 +398,14 @@ export class CloudInitConfigService {
     }
 
     return result;
+  }
+
+  private async publicChildAddons(
+    option: PlanProvisioningOption,
+  ): Promise<Array<{ addonId: string; mandatory: boolean }>> {
+    const links = (await this.addonChildrenService?.childLinksForProvisioningOption(option)) ?? [];
+
+    return links.map((link) => ({ addonId: link.addonId, mandatory: link.mandatory }));
   }
 
   /**

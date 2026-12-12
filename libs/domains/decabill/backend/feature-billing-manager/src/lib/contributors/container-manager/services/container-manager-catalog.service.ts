@@ -6,14 +6,13 @@ import { AddonsRepository } from '../../../repositories/addons.repository';
 import {
   CONTAINER_MANAGER_ADDON_KEY,
   CONTAINER_MANAGER_MODULE_KEY,
-  ensureAddonIdInPlanLists,
   planHasIntegratedProvisioning,
   reconcilePlanAddonIdLists,
 } from '../../../utils/plan-addons.utils';
 
 /**
- * Ensures the first-party Container Manager catalog addon exists and can be
- * attached as mandatory on integrated Docker-host plans.
+ * Ensures the first-party Container Manager catalog addon exists so admins can offer it on integrated Docker-host
+ * plans (plan lists or integrated stack child addons). It is never forced onto a plan.
  */
 @Injectable()
 export class ContainerManagerCatalogService {
@@ -61,20 +60,18 @@ export class ContainerManagerCatalogService {
   }
 
   /**
-   * For integrated stacks, ensures Container Manager is allowed and mandatory.
-   * Custom-only plans are left unchanged.
+   * Reconciles the plan addon lists and, for plans with an integrated stack, makes sure the Container Manager
+   * catalog addon exists. The plan's addon choices are kept as configured (Container Manager is optional).
    */
   async applyIntegratedPlanDefaults(
     providerConfigDefaults: Record<string, unknown> | undefined,
   ): Promise<Record<string, unknown>> {
     const defaults = reconcilePlanAddonIdLists(providerConfigDefaults);
 
-    if (!planHasIntegratedProvisioning(defaults)) {
-      return defaults;
+    if (planHasIntegratedProvisioning(defaults)) {
+      await this.ensureCatalogAddon();
     }
 
-    const addon = await this.ensureCatalogAddon();
-
-    return ensureAddonIdInPlanLists(defaults, addon.id, { mandatory: true });
+    return defaults;
   }
 }

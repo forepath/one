@@ -8,6 +8,8 @@ import {
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { of, throwError } from 'rxjs';
 
+import { toggleChildAddon, toggleMandatoryChildAddon } from '../shared/child-addons-picker/child-addon-selection';
+
 import { AddonsPageComponent } from './addons-page.component';
 
 jest.mock('../billing-country-options', () => ({ getCountryDisplayName: (code: string) => code }));
@@ -27,7 +29,7 @@ const addon = (id: string, isActive = true): AddonResponse =>
     key: `addon_${id}`,
     name: `Addon ${id}`,
     implementationType: 'module',
-    basePrice: 5,
+    basePrice: '5',
     priceIntervalType: 'month',
     priceIntervalValue: 1,
     compatibleProviders: ['hetzner'],
@@ -35,7 +37,13 @@ const addon = (id: string, isActive = true): AddonResponse =>
   }) as unknown as AddonResponse;
 
 describe('AddonsPageComponent (data list)', () => {
-  let service: { updateAddon: jest.Mock; deleteAddon: jest.Mock; getAddon: jest.Mock; listAddonMeters: jest.Mock };
+  let service: {
+    updateAddon: jest.Mock;
+    deleteAddon: jest.Mock;
+    getAddon: jest.Mock;
+    listAddonMeters: jest.Mock;
+    listAddonModules: jest.Mock;
+  };
   let facade: Record<string, jest.Mock>;
   let component: AddonsPageComponent;
 
@@ -45,9 +53,15 @@ describe('AddonsPageComponent (data list)', () => {
       deleteAddon: jest.fn(),
       getAddon: jest.fn(),
       listAddonMeters: jest.fn(() => of([])),
+      listAddonModules: jest.fn(() =>
+        of([
+          { key: 'stack', displayName: 'Stack', meters: [], childAddons: [{ addonKey: 'addon_a2', mandatory: true }] },
+        ]),
+      ),
     };
     facade = {
       getAddons$: jest.fn(() => of([addon('a1'), addon('a2'), addon('a3', false)])),
+      getActiveAddons$: jest.fn(() => of([addon('a1'), addon('a2'), addon('a4')])),
       getAddonsLoading$: jest.fn(() => of(false)),
       getAddonsLoadingAny$: jest.fn(() => of(false)),
       getAddonsCreating$: jest.fn(() => of(false)),
@@ -163,6 +177,74 @@ describe('AddonsPageComponent (data list)', () => {
       expect(facade['updateAddon']).toHaveBeenCalledWith(
         'a1',
         expect.objectContaining({ basePrice: '9.00', baseCurrency: 'CHF' }),
+      );
+      jest.clearAllTimers();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('offers the other active addons as children and sends the child selection on create', () => {
+    component.createForm = { ...component.createForm, key: 'addon_a1', name: 'Backup', moduleKey: 'backup' };
+
+    expect(component.childAddonCandidates(component.createForm, 'create').map((entry) => entry.id)).toEqual([
+      'a2',
+      'a4',
+    ]);
+
+    component.createForm.childAddons = toggleMandatoryChildAddon(component.createForm.childAddons, 'a2', true);
+    component.createForm.childAddons = toggleChildAddon(component.createForm.childAddons, 'a4', true);
+    component.createForm.childAddons = toggleChildAddon(component.createForm.childAddons, 'a2', false);
+    component.onSubmitCreate();
+
+    expect(facade['createAddon']).toHaveBeenCalledWith(
+      expect.objectContaining({ childAddonIds: ['a4'], mandatoryChildAddonIds: [] }),
+    );
+  });
+
+  it('shows children declared by the selected module locked and leaves them out of the create payload', () => {
+    component.ngOnInit();
+    component.createForm = { ...component.createForm, key: 'stack_addon', name: 'Stack', moduleKey: 'stack' };
+
+    expect(component.declaredChildAddonsFor(component.createForm, 'create')).toEqual([
+      { addonId: 'a2', mandatory: true, declared: true },
+    ]);
+
+    component.createForm.childAddons = { childAddonIds: ['a2', 'a4'], mandatoryChildAddonIds: ['a2', 'a4'] };
+    component.onSubmitCreate();
+
+    expect(facade['createAddon']).toHaveBeenCalledWith(
+      expect.objectContaining({ childAddonIds: ['a4'], mandatoryChildAddonIds: ['a4'] }),
+    );
+  });
+
+  it('prefills the child addons on edit without the declared ones and sends them back', () => {
+    jest.useFakeTimers();
+
+    try {
+      service.getAddon.mockReturnValue(
+        of({
+          ...addon('a1'),
+          configSchema: {},
+          moduleKey: 'backup',
+          prices: [],
+          childAddonIds: ['a2', 'a4'],
+          mandatoryChildAddonIds: ['a2'],
+          declaredChildAddons: [{ addonId: 'a4', mandatory: false, declared: true }],
+        }),
+      );
+      component.openEditModal(addon('a1'));
+
+      expect(component.editForm.childAddons).toEqual({ childAddonIds: ['a2'], mandatoryChildAddonIds: ['a2'] });
+      expect(component.declaredChildAddonsFor(component.editForm, 'edit')).toEqual([
+        { addonId: 'a4', mandatory: false, declared: true },
+      ]);
+      expect(component.childAddonCandidates(component.editForm, 'edit').map((entry) => entry.id)).toEqual(['a2', 'a4']);
+
+      component.onSubmitEdit();
+      expect(facade['updateAddon']).toHaveBeenCalledWith(
+        'a1',
+        expect.objectContaining({ childAddonIds: ['a2'], mandatoryChildAddonIds: ['a2'] }),
       );
       jest.clearAllTimers();
     } finally {

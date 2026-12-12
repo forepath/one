@@ -7,16 +7,16 @@
         <fpc-spinner size="sm" />
         <span i18n="@@featureSubscriptions-loadingAddons">Loading add-ons...</span>
       </div>
-    } @else if (addons.length > 0) {
+    } @else if (visibleAddons().length > 0) {
       <fieldset class="border rounded p-3 mb-3">
         <legend class="fs-6 mb-2" i18n="@@featureSubscriptions-addons">Add-ons</legend>
-        @for (addon of addons; track addon.id) {
+        @for (addon of visibleAddons(); track addon.id) {
           <div class="mb-2">
             <fpc-form-check
               [checkId]="fieldId('Addon_' + addon.id)"
               [checked]="isAddonSelected(addon.id)"
               (checkedChange)="toggleAddon(addon.id, $event)"
-              [disabled]="isAddonMandatory(addon.id)"
+              [disabled]="isAddonLocked(addon.id)"
             >
               <label class="form-check-label w-100" [for]="fieldId('Addon_' + addon.id)">
                 <span class="d-flex justify-content-between gap-3">
@@ -34,6 +34,9 @@
                   <span class="text-nowrap">{{ formatAddonPrice(addon) }}</span>
                 </span>
               </label>
+              @if (addonLockHint(addon.id); as lockHint) {
+                <div class="form-text">{{ lockHint }}</div>
+              }
             </fpc-form-check>
           </div>
         }

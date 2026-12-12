@@ -7,7 +7,9 @@ import { Observable } from 'rxjs';
 import type {
   CloudInitConfigResponse,
   CreateCloudInitConfigDto,
+  IntegratedStackChildAddons,
   ListParams,
+  UpdateChildAddonsDto,
   UpdateCloudInitConfigDto,
 } from '../types/billing.types';
 
@@ -54,5 +56,17 @@ export class CloudInitConfigsService {
 
   deleteCloudInitConfig(id: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/cloud-init-configs/${id}`);
+  }
+
+  /** Integrated stacks with their child addons (admin). */
+  listIntegratedStacks(): Observable<IntegratedStackChildAddons[]> {
+    return this.http.get<IntegratedStackChildAddons[]>(`${this.apiUrl}/integrated-stacks`);
+  }
+
+  updateIntegratedStackChildAddons(key: string, dto: UpdateChildAddonsDto): Observable<IntegratedStackChildAddons> {
+    return this.http.put<IntegratedStackChildAddons>(
+      `${this.apiUrl}/integrated-stacks/${encodeURIComponent(key)}/child-addons`,
+      dto,
+    );
   }
 }

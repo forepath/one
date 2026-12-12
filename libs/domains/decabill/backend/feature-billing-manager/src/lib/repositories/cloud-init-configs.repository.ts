@@ -30,6 +30,15 @@ export class CloudInitConfigsRepository {
     return await this.repository.findOne({ where: { id, tenantId: getRequiredTenantId() } });
   }
 
+  /** CloudInit configs of the tenant that list `addonId` as a child addon. */
+  async findParentsOfChildAddon(addonId: string): Promise<CloudInitConfigEntity[]> {
+    return await this.repository
+      .createQueryBuilder('config')
+      .where('config.tenant_id = :tenantId', { tenantId: getRequiredTenantId() })
+      .andWhere('config.child_addon_ids @> CAST(:needle AS jsonb)', { needle: JSON.stringify([addonId]) })
+      .getMany();
+  }
+
   async findByKey(key: string): Promise<CloudInitConfigEntity | null> {
     return await this.repository.findOne({ where: { key, tenantId: getRequiredTenantId() } });
   }

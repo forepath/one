@@ -1,0 +1,62 @@
+@if (rows().length === 0) {
+  <p class="form-text mb-0" i18n="@@featureChildAddonsPicker-empty" data-testid="child-addons-empty">
+    No other active add-ons in the catalog.
+  </p>
+} @else {
+  <div class="d-flex flex-column gap-3" data-testid="child-addons-picker">
+    @for (row of rows(); track row.addon.id) {
+      <div class="d-flex flex-column gap-1" [attr.data-testid]="'child-addon-' + row.addon.id">
+        @if (row.declared; as link) {
+          <fpc-form-check [checkId]="idPrefix() + 'ChildAddon_' + row.addon.id" [checked]="true" [disabled]="true">
+            <label class="form-check-label" [for]="idPrefix() + 'ChildAddon_' + row.addon.id">
+              {{ row.addon.name }}
+            </label>
+            <div class="form-text" data-testid="child-addon-declared-hint">{{ declaredHint() }}</div>
+          </fpc-form-check>
+          @if (link.mandatory) {
+            <fpc-form-check
+              class="ms-4"
+              [checkId]="idPrefix() + 'ChildAddonMandatory_' + row.addon.id"
+              [checked]="true"
+              [disabled]="true"
+            >
+              <label class="form-check-label" [for]="idPrefix() + 'ChildAddonMandatory_' + row.addon.id">
+                <span i18n="@@featureChildAddonsPicker-mandatory">Mandatory</span>
+              </label>
+            </fpc-form-check>
+          }
+        } @else {
+          <fpc-form-check
+            [checkId]="idPrefix() + 'ChildAddon_' + row.addon.id"
+            [checked]="isIncluded(row.addon.id)"
+            (checkedChange)="onIncludeChange(row.addon.id, $event)"
+            [disabled]="disabled()"
+          >
+            <label class="form-check-label" [for]="idPrefix() + 'ChildAddon_' + row.addon.id">
+              {{ row.addon.name }}
+            </label>
+            @if (row.addon.description) {
+              <div class="form-text">{{ row.addon.description }}</div>
+            }
+          </fpc-form-check>
+          @if (isIncluded(row.addon.id)) {
+            <fpc-form-check
+              class="ms-4"
+              [checkId]="idPrefix() + 'ChildAddonMandatory_' + row.addon.id"
+              [checked]="isMandatory(row.addon.id)"
+              (checkedChange)="onMandatoryChange(row.addon.id, $event)"
+              [disabled]="disabled()"
+            >
+              <label class="form-check-label" [for]="idPrefix() + 'ChildAddonMandatory_' + row.addon.id">
+                <span i18n="@@featureChildAddonsPicker-mandatory">Mandatory</span>
+              </label>
+              <div class="form-text" i18n="@@featureChildAddonsPicker-mandatoryHelp">
+                Cannot be deselected while the parent is selected.
+              </div>
+            </fpc-form-check>
+          }
+        }
+      </div>
+    }
+  </div>
+}

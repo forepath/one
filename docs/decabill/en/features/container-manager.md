@@ -17,7 +17,7 @@ Container Manager is a **first-party contributor module**: Nest HTTP lives in `C
 | Provisioning | `provision` / `teardown` are no-ops (Docker already on integrated host)       |
 | Pricing      | Catalog seed uses free monthly base price (`0`) by default                    |
 
-Plans with integrated provisioning auto-attach Container Manager as **allowed and mandatory**. See [Addons — Plan linkage](./addons.md#plan-linkage).
+Container Manager is **not** forced onto plans. Plans with integrated provisioning only make sure the catalog addon exists; admins offer it like any other addon, either in the plan's addon lists (optionally mandatory) or as a child addon of the integrated stack (see [Addons: Child addons](./addons.md#child-addons)). Plans saved while it was attached automatically keep their stored lists. See [Addons: Integrated stacks and Container Manager](./addons.md#integrated-stacks-and-container-manager).
 
 ## REST API
 

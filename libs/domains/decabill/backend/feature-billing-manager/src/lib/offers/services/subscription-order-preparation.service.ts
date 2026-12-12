@@ -7,6 +7,7 @@ import type { AddonEntity } from '../../entities/addon.entity';
 import { BillingIntervalType, type ServicePlanEntity } from '../../entities/service-plan.entity';
 import { ServicePlansRepository } from '../../repositories/service-plans.repository';
 import { ServiceTypesRepository } from '../../repositories/service-types.repository';
+import { AddonChildrenService } from '../../services/addon-children.service';
 import { AddonService } from '../../services/addon.service';
 import { AvailabilityService } from '../../services/availability.service';
 import { CloudInitConfigService } from '../../services/cloud-init-config.service';
@@ -28,7 +29,6 @@ import {
 } from '../../utils/cloud-init/plan-provisioning-options.utils';
 import { validateConfigSchema } from '../../utils/config-validation.utils';
 import { roundCurrencyAmount } from '../../utils/currency-amount.util';
-import { mergeOrderAddonIds, parsePlanAllowedAddonIds } from '../../utils/plan-addons.utils';
 import { resolvePlanTaxCategory } from '../../utils/plan-tax.utils';
 import { enrichPricingWithTax } from '../../utils/pricing-tax.utils';
 import { normalizeStoredProviderDefaults } from '../../utils/provider-env-defaults.utils';
@@ -116,6 +116,7 @@ export class SubscriptionOrderPreparationService {
     private readonly invoiceTaxContextService: InvoiceTaxContextService,
     private readonly providerCatalogDispatchService: ProviderCatalogDispatchService,
     private readonly providerRegistry: ProviderRegistryService,
+    private readonly addonChildren: AddonChildrenService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
   ) {}
 
@@ -300,11 +301,22 @@ export class SubscriptionOrderPreparationService {
     lineDescription?: string,
   ): Promise<PreparedPlanOrderContext> {
     const serviceType = await this.serviceTypesRepository.findByIdOrThrow(plan.serviceTypeId!);
-    const selectedAddonIds = mergeOrderAddonIds(dto.addonIds, plan.providerConfigDefaults);
+    // Server-authoritative: plan-mandatory addons and mandatory child addons (of selected addons and of the
+    // chosen provisioning option) are always included, whatever the client sent.
+    const expansion = await this.addonChildren.expandPlanOrderAddons({
+      plan,
+      requestedAddonIds: dto.addonIds,
+      requestedConfig: dto.requestedConfig,
+      addonsSupported: await this.addonService.orderProviderSupportsAddons(
+        plan.serviceTypeId!,
+        dto.requestedConfig,
+        plan,
+      ),
+    });
     const { compatible: selectedAddons } = await this.addonService.resolveOrderAddonSelection(
       plan.serviceTypeId!,
-      parsePlanAllowedAddonIds(plan.providerConfigDefaults),
-      selectedAddonIds,
+      expansion.allowedIds,
+      expansion.addonIds,
       dto.requestedConfig,
       plan,
     );

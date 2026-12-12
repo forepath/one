@@ -82,19 +82,68 @@ Gespeichert in `providerConfigDefaults`:
 | `allowedAddonIds`   | UUID-Array der vom Kunden wählbaren Katalog-Add-ons                                 |
 | `mandatoryAddonIds` | UUID-Teilmenge von `allowedAddonIds`; immer aktiviert (kann nicht abgewählt werden) |
 
-Löschen oder Deaktivieren eines Katalog-Add-ons ist gesperrt, solange aktive Tarife darauf verweisen oder Add-on-Zeilen von Abonnements noch darauf verweisen (einschließlich inaktiver Historie).
+Löschen oder Deaktivieren eines Katalog-Add-ons ist gesperrt, solange aktive Tarife darauf verweisen, Add-on-Zeilen von Abonnements noch darauf verweisen (einschließlich inaktiver Historie) oder es Unter-Add-on eines anderen Add-ons, einer CloudInit-Konfiguration oder eines integrierten Stacks ist (siehe [Unter-Add-ons](#unter-add-ons)).
 
-`GET /service-plans/{id}/addons` liefert jede Option mit `mandatory: true|false`, damit die Oberfläche von **Tarif bestellen** Pflicht-Add-ons sperren kann.
+`GET /service-plans/{id}/addons` liefert jede Option mit `mandatory: true|false`, damit die Oberfläche von **Tarif bestellen** Pflicht-Add-ons sperren kann, sowie mit ihren wirksamen `childAddons` (`{ addonId, mandatory }`). Auch Pflicht-Unter-Add-ons der erlaubten Add-ons und der Bereitstellungsoptionen des Tarifs werden aufgeführt; Einträge, die der Tarif selbst nicht erlaubt, tragen `onlyAsChild: true` und sind nur zusammen mit ihrem übergeordneten Element bestellbar.
+
+Beim Speichern eines Tarifs werden die Pflicht-Unter-Add-ons (auch verschachtelte) aller erlaubten Add-ons und aller Bereitstellungsoptionen in `allowedAddonIds` aufgenommen, damit die üblichen Tarifprüfungen (Add-on-Unterstützung des Providers, Kompatibilität, Einmal-Tarife) auch für sie greifen.
 
 ### Zusammenführen bei der Bestellung
 
-Beim Anlegen einer Bestellung und beim Hinzufügen eines Add-ons während der Laufzeit führt der Server die `addonIds` des Clients mit den `mandatoryAddonIds` des Tarifs zusammen (`mergeOrderAddonIds`): Pflicht-IDs werden unabhängig vom Client-Payload immer zuerst aufgenommen. Clients können ein Pflicht-Add-on nicht weglassen.
+Beim Anlegen einer Bestellung und in der Preisvorschau erweitert der Server die `addonIds` des Clients maßgeblich selbst: Ausgangspunkte sind die Pflicht-Unter-Add-ons der gewählten Bereitstellungsoption, die `mandatoryAddonIds` des Tarifs und die angefragten Add-ons, und auf jeden Ausgangspunkt folgen seine Unter-Add-ons (übergeordnetes Element vor dem Unter-Add-on). Pflicht-IDs werden unabhängig vom Client-Payload immer aufgenommen; Clients können weder ein Pflicht-Add-on noch ein Pflicht-Unter-Add-on weglassen. Beim Hinzufügen eines Add-ons während der Laufzeit gelten dieselben Regeln (siehe [Konfigurationsänderung von Abonnements](./subscription-config-change.md#add-ons)).
 
 Ist der wirksame Provider (aus der Auswahl des Kunden oder der Festlegung im Tarif) mit einem ausgewählten Add-on nicht kompatibel, markiert die Preisvorschau die Zeile mit `invalid: true` und schließt sie aus den Summen aus; beim Anlegen der Bestellung wird dieses Add-on stillschweigend weggelassen. Auch Pflicht-Add-ons, die mit dem gewählten Provider nicht kompatibel sind, werden weggelassen — Betreiber sollten daher keine Tarife konfigurieren, bei denen ein Pflicht-Add-on nur einen Teil der erlaubten Provider unterstützt.
 
-### Automatische Pflicht beim integrierten Stack
+### Integrierte Stacks und Container Manager
 
-Tarife, die mindestens eine **integrierte** Bereitstellungsoption (Docker-Host) anbieten, stellen automatisch sicher, dass das hauseigene Katalog-Add-on **Container Manager** (`key` / `moduleKey`: `container-manager`) sowohl in `allowedAddonIds` als auch in `mandatoryAddonIds` enthalten ist. Tarife, die nur „custom“ anbieten, bleiben unverändert. Siehe [Container Manager](./container-manager.md).
+Tarife, die mindestens eine **integrierte** Bereitstellungsoption (Docker-Host) anbieten, stellen sicher, dass das hauseigene Katalog-Add-on **Container Manager** (`key` / `moduleKey`: `container-manager`) im Katalog des Mandanten existiert. Es wird dem Tarif **nicht** automatisch hinzugefügt: Admins entscheiden, ob sie es anbieten, entweder in den Add-on-Listen des Tarifs oder als Unter-Add-on des integrierten Stacks (siehe [Unter-Add-ons](#unter-add-ons)). Bestehende Tarife behalten ihre gespeicherten Add-on-Listen; Tarife, die unter der früheren automatischen Regel gespeichert wurden, führen Container Manager also weiterhin als erlaubt und verpflichtend, bis ein Admin sie ändert. Siehe [Container Manager](./container-manager.md).
+
+## Unter-Add-ons
+
+Katalog-Add-ons, CloudInit-Konfigurationen und integrierte Stacks können weitere Katalog-Add-ons als **Unter-Add-ons** enthalten. Wer das übergeordnete Element wählt, wählt seine Unter-Add-ons mit:
+
+| Art           | Verhalten                                                                                                                   |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Optional      | Mit dem übergeordneten Element vorausgewählt und abwählbar; bestellt nur, wenn der Tarif das Add-on erlaubt                 |
+| Verpflichtend | Immer zusammen mit dem übergeordneten Element gewählt und gesperrt; implizit erlaubt, auch wenn der Tarif es nicht aufführt |
+
+### Wo Unter-Add-ons gepflegt werden
+
+| Übergeordnet            | Gespeichert in                                                                  | Bearbeitet über                                                       |
+| ----------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Katalog-Add-on          | `childAddonIds` / `mandatoryChildAddonIds` am Add-on                            | `POST /addons`, `POST /addons/{id}`                                   |
+| CloudInit-Konfiguration | `childAddonIds` / `mandatoryChildAddonIds` an der Konfiguration                 | `POST /cloud-init-configs`, `POST /cloud-init-configs/{id}`           |
+| Integrierter Stack      | Mandanteneinstellungen je Stack-Schlüssel (`billing_integrated_stack_settings`) | `GET /integrated-stacks`, `PUT /integrated-stacks/{key}/child-addons` |
+
+`mandatoryChildAddonIds` muss eine Teilmenge von `childAddonIds` sein. Unter-Add-ons müssen aktive Katalog-Add-ons des Mandanten sein. Die Validierung lehnt (400) Selbstbezüge, Zyklen, eine Verschachtelung tiefer als **5** Ebenen und mehr als **50** direkte Unter-Add-ons ab. Werden beim Ändern beide Listen weggelassen, bleiben die gespeicherten Unter-Add-ons erhalten.
+
+Code-Module können Unter-Add-ons über den Schlüssel des Katalog-Add-ons deklarieren (`childAddons: [{ addonKey, mandatory }]`, siehe [Dynamische Provider-Plugins](./dynamic-provider-plugins.md#unter-add-ons)):
+
+- **Add-on-Module** (`DYNAMIC_ADDON_MODULES`) und **CloudInit-Module** (`DYNAMIC_CLOUD_INIT_MODULES`): Deklarierte Unter-Add-ons kommen zu den gespeicherten hinzu und werden gesperrt angezeigt (`declaredChildAddons` in den Admin-Antworten). Admins können weitere Unter-Add-ons ergänzen.
+- **Externe integrierte Stacks** (`DYNAMIC_INTEGRATED_STACK_MODULES`): Eine Deklaration ersetzt die Mandanteneinstellungen; die Unter-Add-ons des Stacks sind dann schreibgeschützt (`editable: false`). Hauseigene Stacks und externe Stacks ohne Deklaration bleiben bearbeitbar.
+
+Deklarierte Schlüssel werden zur Laufzeit je Mandant aufgelöst; Schlüssel ohne aktives Katalog-Add-on werden mit einer Warnung übersprungen. Taucht dasselbe Unter-Add-on in mehreren Listen auf, gewinnt „verpflichtend“.
+
+### Tarifeinstellungen
+
+Im Tarifeditor setzt das Anhaken eines Add-ons oder einer Bereitstellungsoption auch die Haken seiner Unter-Add-ons. Optionale Unter-Add-ons lassen sich wieder abwählen, verpflichtende bleiben gesperrt. Beim Speichern werden Pflicht-Unter-Add-ons in `allowedAddonIds` aufgenommen (siehe [Verknüpfung mit Tarifen](#verknüpfung-mit-tarifen)).
+
+### Bestellung
+
+- Pflicht-Unter-Add-ons jedes gewählten Add-ons und der gewählten Bereitstellungsoption werden immer hinzugefügt, auch wenn der Tarif vor der Verknüpfung gespeichert wurde.
+- Optionale Unter-Add-ons werden nur hinzugefügt, wenn der Kunde sie ausgewählt lässt und der Tarif sie erlaubt.
+- Einmal-Tarife und Provider ohne Add-on-Unterstützung (`supportsAddons: false`) überspringen Unter-Add-ons; solche Bestellungen verhalten sich wie bisher.
+- Die Bereitstellung läuft vom übergeordneten Element aus: Skripte und Modul-Hooks von Unter-Add-ons laufen nach ihrem übergeordneten Add-on.
+
+Kunden sehen Unter-Add-ons im Assistenten **Tarif bestellen** direkt unter ihrem übergeordneten Element; Pflicht-Unter-Add-ons sind gesperrt, solange das übergeordnete Element gewählt ist.
+
+### Löschen und Deaktivieren
+
+Ein Add-on lässt sich nicht löschen oder deaktivieren, solange es Unter-Add-on eines anderen Add-ons, einer CloudInit-Konfiguration oder eines integrierten Stacks ist (400 mit den übergeordneten Elementen). Zuerst die Verknüpfung entfernen.
+
+### Webhooks und Berechtigungen
+
+Es gibt keine neuen Webhook-Ereignisse; der Payload von `addon.updated` bleibt unverändert. Zum Bearbeiten von Unter-Add-ons ist `catalog:admin` nötig (Admins und Manager), die Bestell-Endpoints benötigen `catalog:read`. Es gibt keinen neuen Scope.
 
 ## Hauseigenes Modul: Container Manager
 
@@ -102,9 +151,9 @@ Integriertes hauseigenes Contributor-Modul (`ContainerManagerContributorModule` 
 
 ## Bestellung und Lebenszyklus
 
-1. Der Kunde wählt Add-ons → `addonIds` + optional `addonConfigs`
-2. Zeilen werden als `pending` mit Preis- und Namens-Snapshots sowie aufgelöstem `configSnapshot` angelegt
-3. Nach erfolgreicher Server-Bereitstellung → interpolierte Skripte sind bereits in den User-Data; Modul-`provision` → `active` + `addon.activated`
+1. Der Kunde wählt Add-ons → `addonIds` + optional `addonConfigs`; der Server ergänzt Pflicht-Unter-Add-ons und ausgewählt gelassene optionale Unter-Add-ons
+2. Zeilen werden als `pending` mit Preis- und Namens-Snapshots sowie aufgelöstem `configSnapshot` angelegt, übergeordnete Add-ons vor ihren Unter-Add-ons
+3. Nach erfolgreicher Server-Bereitstellung → interpolierte Skripte sind bereits in den User-Data (übergeordnetes Add-on zuerst); Modul-`provision` → `active` + `addon.activated`
 4. Beim Rückbau des Abonnements → Modul-`teardown` → `inactive` + `addon.deactivated`
 5. Fehler erzeugen `addon.provision_failed` / `addon.teardown_failed` (Webhook + E-Mail)
 
@@ -112,8 +161,8 @@ Integriertes hauseigenes Contributor-Modul (`ContainerManagerContributorModule` 
 
 Add-ons lassen sich auch zu einem laufenden Abonnement hinzufügen oder daraus entfernen:
 
-- **Hinzufügen:** Für jedes Add-on, das noch nicht ausstehend oder aktiv ist, wird eine Zeile `pending` angelegt; danach läuft das Modul-`provision`, oder die interpolierte `scriptTemplate` wird per SSH ausgeführt (`root`, Port 22, SSH-Schlüssel der Position). Exit-Code `0` aktiviert die Zeile; jeder andere Wert lässt sie fehlschlagen und bricht den Batch ab.
-- **Entfernen:** Die Zeile wechselt zu `tearing_down`; danach läuft das Modul-`teardown`, oder die interpolierte `deprovisionScriptTemplate` wird per SSH ausgeführt. **Leere bzw. auf null gesetzte `deprovisionScriptTemplate` = reine Statusänderung** (kein Rückgängigmachen per SSH): Die Zeile wird trotzdem `inactive`, und `configSnapshot` wird geleert. Betreiber, die eine Bereinigung auf dem Remote-Host benötigen, müssen ein Umkehrskript bereitstellen.
+- **Hinzufügen:** Pflicht-Unter-Add-ons der hinzugefügten Add-ons kommen mit. Für jedes Add-on, das noch nicht ausstehend oder aktiv ist, wird eine Zeile `pending` angelegt; danach läuft das Modul-`provision`, oder die interpolierte `scriptTemplate` wird per SSH ausgeführt (`root`, Port 22, SSH-Schlüssel der Position). Exit-Code `0` aktiviert die Zeile; jeder andere Wert lässt sie fehlschlagen und bricht den Batch ab.
+- **Entfernen:** Pflicht-Unter-Add-ons des entfernten Add-ons werden ebenfalls entfernt, sofern nichts anderes sie noch benötigt. Das Entfernen eines noch benötigten Add-ons (Pflicht im Tarif, Pflicht-Unter-Add-on der Bereitstellungsoption oder eines anderen aktiven Add-ons) wird mit `CONFIG_CHANGE_ADDON_REQUIRED` abgelehnt. Die Zeile wechselt zu `tearing_down`; danach läuft das Modul-`teardown`, oder die interpolierte `deprovisionScriptTemplate` wird per SSH ausgeführt. **Leere bzw. auf null gesetzte `deprovisionScriptTemplate` = reine Statusänderung** (kein Rückgängigmachen per SSH): Die Zeile wird trotzdem `inactive`, und `configSnapshot` wird geleert. Betreiber, die eine Bereinigung auf dem Remote-Host benötigen, müssen ein Umkehrskript bereitstellen.
 - **Rückbau des Abonnements:** Eine konfigurierte `deprovisionScriptTemplate` läuft auch, bevor der Server gelöscht wird, und wird übersprungen, wenn die Position keinen SSH-Schlüssel oder keine erreichbare öffentliche IP hat.
 
 Benachrichtigungen an Kunden enthalten allgemeine Meldungen; Skriptausgaben, Konfigurationswerte und Schlüssel werden nie protokolliert oder veröffentlicht.
@@ -126,23 +175,25 @@ Betriebs-Checkliste für das Entfernen von Add-ons während der Laufzeit und zug
 
 ## Admin-API
 
-| Methode         | Pfad                            | Zweck                                    |
-| --------------- | ------------------------------- | ---------------------------------------- |
-| GET/POST        | `/addons`                       | Auflisten / anlegen                      |
-| GET/POST/DELETE | `/addons/{id}`                  | Abrufen / ändern / löschen               |
-| GET/POST        | `/addons/{id}/meters`           | Nutzungszähler auflisten / zuordnen      |
-| POST/DELETE     | `/addons/{id}/meters/{meterId}` | Überschreibung ändern / Zuordnung lösen  |
-| GET             | `/addons/modules`               | Registrierte Module + deklarierte Zähler |
+| Methode         | Pfad                                    | Zweck                                                      |
+| --------------- | --------------------------------------- | ---------------------------------------------------------- |
+| GET/POST        | `/addons`                               | Auflisten / anlegen                                        |
+| GET/POST/DELETE | `/addons/{id}`                          | Abrufen / ändern / löschen                                 |
+| GET/POST        | `/addons/{id}/meters`                   | Nutzungszähler auflisten / zuordnen                        |
+| POST/DELETE     | `/addons/{id}/meters/{meterId}`         | Überschreibung ändern / Zuordnung lösen                    |
+| GET             | `/addons/modules`                       | Registrierte Module + deklarierte Zähler und Unter-Add-ons |
+| GET             | `/integrated-stacks`                    | Integrierte Stacks mit ihren Unter-Add-ons                 |
+| PUT             | `/integrated-stacks/{key}/child-addons` | Unter-Add-ons eines integrierten Stacks ersetzen           |
 
 Add-on-Antworten enthalten die zugeordneten Zähler (optional mit abweichendem Stückpreis und abweichender Inklusivnutzung). Modul-Add-ons synchronisieren beim Anlegen und Ändern ihre deklarierten Zähler als erforderlich (`source=module`); erforderliche Zähler lassen sich nicht lösen. Siehe [Nutzungszähler](./usage-meters.md).
 
 ## Kunden-API
 
-| Methode | Pfad                         | Zweck                                                                                                                              |
-| ------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| GET     | `/service-plans/{id}/addons` | Bestellbare Add-ons (einschließlich `orderFields`; keine geheimen Werte). Optional filtert `?provider=` nach Kompatibilität.       |
-| POST    | `/pricing/preview`           | `addonIds` für Live-Summen mitsenden; inkompatible Add-ons liefern `addonLines[].invalid` und werden aus den Summen ausgeschlossen |
-| POST    | `/subscriptions`             | `addonIds` + optional `addonConfigs` mitsenden; inkompatible Add-ons lässt der Server weg                                          |
+| Methode | Pfad                         | Zweck                                                                                                                                                         |
+| ------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET     | `/service-plans/{id}/addons` | Bestellbare Add-ons (einschließlich `orderFields`, `childAddons` und `onlyAsChild`; keine geheimen Werte). Optional filtert `?provider=` nach Kompatibilität. |
+| POST    | `/pricing/preview`           | `addonIds` für Live-Summen mitsenden; inkompatible Add-ons liefern `addonLines[].invalid` und werden aus den Summen ausgeschlossen                            |
+| POST    | `/subscriptions`             | `addonIds` + optional `addonConfigs` mitsenden; inkompatible Add-ons lässt der Server weg                                                                     |
 
 ## Benachrichtigungen
 
