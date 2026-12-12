@@ -260,6 +260,64 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /public/cloud-init/payloads/{payloadId}:
+    get:
+      summary: Fetch a remote cloud-init payload (bootstrap token)
+      description: |
+        Called by the bootstrap stub on a newly provisioned server (providers with `supportsRemoteUserData`, when
+        `BILLING_PUBLIC_API_URL` is set). Returns the full cloud-init user data as plain text. The token is sent in the
+        `X-Decabill-Bootstrap-Token` header (only its SHA-256 hash is stored), the tenant in `X-Tenant`.
+        A payload can be fetched at most 5 times until it expires (`BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES`, default 60)
+        or is acknowledged. Every refusal (unknown id, wrong token, expired, limit reached, acknowledged) answers 404.
+      operationId: fetchCloudInitPayload
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CloudInitPayloadId'
+        - $ref: '#/components/parameters/CloudInitBootstrapToken'
+      responses:
+        '200':
+          description: Cloud-init user data (not cacheable)
+          content:
+            text/plain:
+              schema:
+                type: string
+        '404':
+          description: Payload not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit of the cloud-init payload routes exceeded (60 requests per minute and client)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /public/cloud-init/payloads/{payloadId}/ack:
+    post:
+      summary: Acknowledge a fetched cloud-init payload (bootstrap token)
+      description: |
+        Called by the bootstrap stub after the payload's SHA-256 checksum matched. Wipes the stored payload and its token.
+      operationId: acknowledgeCloudInitPayload
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CloudInitPayloadId'
+        - $ref: '#/components/parameters/CloudInitBootstrapToken'
+      responses:
+        '204':
+          description: Payload acknowledged and wiped
+        '404':
+          description: Payload not available (never fetched, wrong token, expired or already acknowledged)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit of the cloud-init payload routes exceeded (60 requests per minute and client)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /service-types:
     get:
       summary: List service types
@@ -20008,6 +20066,21 @@ components:
         ISO 4217 code of the prices (known codes only, case-insensitive). Default: the tenant default customer currency
         (`BILLING_DEFAULT_CURRENCY`, EUR when unset). Prices are the explicit catalog prices in the currency, otherwise
         the EUR price at the ECB rate; offerings without either are flagged with `priceUnavailable`.
+    CloudInitPayloadId:
+      in: path
+      name: payloadId
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: Remote cloud-init payload id (embedded in the bootstrap stub)
+    CloudInitBootstrapToken:
+      in: header
+      name: X-Decabill-Bootstrap-Token
+      required: true
+      schema:
+        type: string
+      description: One-time bootstrap token embedded in the bootstrap stub (never logged; only its SHA-256 hash is stored)
     Limit:
       in: query
       name: limit
@@ -21557,6 +21630,12 @@ components:
         supportsServerTypeDowngrade:
           type: boolean
           description: When true, in-place server type downgrades are supported for this provider.
+        supportsRemoteUserData:
+          type: boolean
+          description: |
+            When true, new servers of this provider fetch their cloud-init user data from the public billing API through a
+            small bootstrap stub (no provider user data size limit). Omitted or false keeps the full script in the
+            provider's user data (fail closed).
         meters:
           type: array
           description: |
@@ -22991,6 +23070,9 @@ components:
             suspension:
               $ref: '#/components/schemas/AdminSuspensionDetails'
               description: Admin detail only (`GET /admin/billing/subscriptions/{subscriptionId}/items/{itemId}`)
+            cloudInitDelivery:
+              $ref: '#/components/schemas/AdminCloudInitDelivery'
+              description: Admin detail only (`GET /admin/billing/subscriptions/{subscriptionId}/items/{itemId}`)
     SuspendServiceDto:
       type: object
       properties:
@@ -23007,6 +23089,23 @@ components:
         providerApplied:
           type: boolean
           description: Whether the provider powered the service off / on (false when the provider has no suspension hooks, or nothing changed)
+    AdminCloudInitDelivery:
+      type: object
+      required: [mode, state, fetchCount, fetchedAt, acknowledgedAt, expiresAt]
+      properties:
+        mode:
+          type: string
+          enum: [remote, inline]
+          description: "`remote`: bootstrap stub fetching the payload from the billing API; `inline`: full script in the provider's user data"
+        state:
+          type: string
+          enum: [awaiting_fetch, fetched, acknowledged, expired]
+          nullable: true
+          description: Remote delivery only (null for inline)
+        fetchCount: { type: integer }
+        fetchedAt: { type: string, format: date-time, nullable: true }
+        acknowledgedAt: { type: string, format: date-time, nullable: true }
+        expiresAt: { type: string, format: date-time, nullable: true }
     AdminSuspensionDetails:
       type: object
       required: [suspensionSource, suspensionReason, suspensionSupported]

@@ -57,6 +57,13 @@ export class ProviderDetailDto {
   supportsServerTypeDowngrade?: boolean;
 
   /**
+   * When true, servers of this provider reach the public billing API while booting, so cloud-init user data can be
+   * delivered as a small bootstrap stub that fetches the full script (no provider user data size limit).
+   * Fail-closed: omitted / false keeps the full script in the provider's user data field.
+   */
+  supportsRemoteUserData?: boolean;
+
+  /**
    * Required usage meters declared by the provider (or product) implementation.
    * Sideloaded onto service types as non-removable attachments.
    */

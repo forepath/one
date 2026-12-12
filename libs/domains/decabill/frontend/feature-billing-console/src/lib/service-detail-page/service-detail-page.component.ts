@@ -34,6 +34,7 @@ import {
   ServiceTypesService,
   SubscriptionItemsService,
   SubscriptionServerInfoFacade,
+  type AdminCloudInitDelivery,
   type MeterHistorySeries,
   type SubscriptionMeterSummary,
   type ProviderDetail,
@@ -607,6 +608,42 @@ export class ServiceDetailPageComponent implements OnInit {
     }
 
     return $localize`:@@featureServiceDetail-serverStatusUpdating:Updating`;
+  }
+
+  cloudInitDeliveryModeLabel(delivery: AdminCloudInitDelivery): string {
+    return delivery.mode === 'remote'
+      ? $localize`:@@featureServiceDetail-cloudInitDeliveryRemote:Remote`
+      : $localize`:@@featureServiceDetail-cloudInitDeliveryInline:Inline`;
+  }
+
+  cloudInitDeliveryStateLabel(delivery: AdminCloudInitDelivery): string | null {
+    switch (delivery.state) {
+      case 'awaiting_fetch':
+        return $localize`:@@featureServiceDetail-cloudInitDeliveryAwaitingFetch:Awaiting fetch`;
+      case 'fetched':
+        return $localize`:@@featureServiceDetail-cloudInitDeliveryFetched:Fetched`;
+      case 'acknowledged':
+        return $localize`:@@featureServiceDetail-cloudInitDeliveryAcknowledged:Acknowledged`;
+      case 'expired':
+        return $localize`:@@featureServiceDetail-cloudInitDeliveryExpired:Expired`;
+      default:
+        return null;
+    }
+  }
+
+  cloudInitDeliveryStateTone(delivery: AdminCloudInitDelivery): FpcBadgeTone {
+    switch (delivery.state) {
+      case 'acknowledged':
+        return 'success';
+      case 'expired':
+        return 'danger';
+      default:
+        return 'info';
+    }
+  }
+
+  formatDeliveryTimestamp(value: string | null): string | null {
+    return value ? this.datePipe.transform(value, 'medium') : null;
   }
 
   serverStatusBadgeTone(serverInfo: ServerInfoResponse): FpcBadgeTone {

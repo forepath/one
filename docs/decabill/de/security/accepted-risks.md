@@ -28,6 +28,8 @@ Dieses Register dokumentiert die **ausdrückliche Risikoakzeptanz** für Produkt
 
 Einige Bereitstellungsabläufe von Decabill erzeugen Cloud-init-Konfigurationen, die **SSH für `root`** einrichten und **`authorized_keys` unter `/root/.ssh/`** installieren. Dieses Verhalten ist **bekannt und dokumentiert**. Die Templates begegnen dem mit SSH **nur per Schlüssel** und **deaktivierter Passwortauthentifizierung**. Betreiber sollten zusätzlich Netzwerkkontrollen, Bastion-Hosts und Schlüsselrotation einsetzen und nach Möglichkeit mit **`PermitRootLogin no`** über Benutzer ohne Root-Rechte administrieren.
 
+Beim **Abruf der User-Data** (`BILLING_PUBLIC_API_URL` gesetzt, Anbieter mit `supportsRemoteUserData`) enthalten die User-Data des Anbieters und die Instanz-Metadaten nur ein Startskript. Die generierten Geheimnisse liegen in einer verschlüsselten Payload, die die nicht authentifizierte Route `GET /public/cloud-init/payloads/{id}` ausliefert. Der Zugriff erfordert ein einmaliges 256-Bit-Token (gespeichert wird nur der SHA-256-Hash), die Route ist ratenbegrenzt, die Payload läuft ab, hat eine Abrufgrenze und wird gelöscht, sobald das Startskript sie bestätigt. Bis dahin kann jeder, der das Startskript kennt (Anbieterkonto, Instanz-Metadaten), die Payload abrufen; das entspricht der oben beschriebenen Offenlegung der User-Data.
+
 ---
 
 ## DR-002 (Geltungsbereich des API-Schlüssels bei mandantenfähiger Abrechnung, `STATIC_API_KEY_TENANT_ID` nicht gesetzt)

@@ -21882,6 +21882,57 @@
       <trans-unit id="featureSubscriptions-configChangeErrorAddonRequired" datatype="html">
         <source>An add-on you want to remove is still required by your plan, your setup option or another add-on.</source>
         </trans-unit>
+      <trans-unit id="featureServiceDetail-cloudInitDelivery" datatype="html">
+        <source> Cloud-init delivery </source>
+        </trans-unit>
+      <trans-unit id="featureServiceDetail-cloudInitFetchedAt" datatype="html">
+        <source> Payload fetched </source>
+        </trans-unit>
+      <trans-unit id="featureServiceDetail-cloudInitAcknowledgedAt" datatype="html">
+        <source> Payload acknowledged </source>
+        </trans-unit>
+      <trans-unit id="featureServiceDetail-cloudInitDeliveryRemote" datatype="html">
+        <source>Remote</source>
+        </trans-unit>
+      <trans-unit id="featureServiceDetail-cloudInitDeliveryInline" datatype="html">
+        <source>Inline</source>
+        </trans-unit>
+      <trans-unit id="featureServiceDetail-cloudInitDeliveryAwaitingFetch" datatype="html">
+        <source>Awaiting fetch</source>
+        </trans-unit>
+      <trans-unit id="featureServiceDetail-cloudInitDeliveryFetched" datatype="html">
+        <source>Fetched</source>
+        </trans-unit>
+      <trans-unit id="featureServiceDetail-cloudInitDeliveryAcknowledged" datatype="html">
+        <source>Acknowledged</source>
+        </trans-unit>
+      <trans-unit id="featureServiceDetail-cloudInitDeliveryExpired" datatype="html">
+        <source>Expired</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_PUBLIC_API_URL" datatype="html">
+        <source>Public API URL</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_PUBLIC_API_URL" datatype="html">
+        <source>Public https base URL of this API including the prefix (e.g. https://billing.example.com/api). New servers fetch their cloud-init scripts from it; empty keeps the scripts in the provider's user data.</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_CLOUD_INIT_REMOTE_DELIVERY" datatype="html">
+        <source>Remote cloud-init delivery</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_CLOUD_INIT_REMOTE_DELIVERY" datatype="html">
+        <source>Providers that support it receive a small bootstrap script that fetches the full cloud-init script from the public API URL.</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES" datatype="html">
+        <source>Cloud-init script availability (minutes)</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES" datatype="html">
+        <source>How long a new server can fetch its cloud-init script; it is removed earlier once the server confirmed it.</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-title-CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL" datatype="html">
+        <source>Cloud-init script cleanup: interval</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-description-CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL" datatype="html">
+        <source>How often expired cloud-init scripts are removed (e.g. 300000 or 5m).</source>
+        </trans-unit>
     </body>
   </file>
 </xliff>

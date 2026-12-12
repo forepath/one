@@ -14,6 +14,7 @@ import { getProvisioningCredentials } from '../utils/provider-env-defaults.utils
 import { resolveItemProvider as resolveSubscriptionItemProvider } from '../utils/provider-selection.utils';
 
 import { AddonLifecycleService } from './addon-lifecycle.service';
+import { CloudInitDeliveryService } from './cloud-init-delivery.service';
 import { CloudflareDnsService } from './cloudflare-dns.service';
 import { HostnameReservationService } from './hostname-reservation.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
@@ -43,6 +44,7 @@ export class SubscriptionTeardownService {
     private readonly addonLifecycleService: AddonLifecycleService,
     @Optional() private readonly subscriptionShop?: SubscriptionShopService,
     @Optional() private readonly subscriptionShipping?: SubscriptionShippingService,
+    @Optional() private readonly cloudInitDeliveryService?: CloudInitDeliveryService,
   ) {}
 
   /**
@@ -159,6 +161,9 @@ export class SubscriptionTeardownService {
           this.logger.warn(`Failed to release hostname for item ${item.id}: ${(error as Error).message}`);
         }
       }
+
+      // A removed service never fetches its cloud-init payload anymore (never throws).
+      await this.cloudInitDeliveryService?.wipeForItem(item.id);
 
       const provider = this.resolveItemProvider(item);
 

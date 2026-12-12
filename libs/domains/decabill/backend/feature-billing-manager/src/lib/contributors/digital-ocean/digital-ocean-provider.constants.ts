@@ -37,4 +37,6 @@ export const DIGITAL_OCEAN_PROVIDER_METADATA = {
   supportsAddons: true,
   supportsServerTypeUpgrade: true,
   supportsServerTypeDowngrade: true,
+  // Servers get a public network interface by default and can fetch the user data from the billing API.
+  supportsRemoteUserData: true,
 } as const;

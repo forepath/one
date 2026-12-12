@@ -687,6 +687,18 @@ export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
       title: $localize`:@@featureBillingSettings-title-BILLING_ADDON_SSH_COMMAND_TIMEOUT_MS:Add-on script timeout (ms)`,
       description: $localize`:@@featureBillingSettings-description-BILLING_ADDON_SSH_COMMAND_TIMEOUT_MS:Timeout of add-on SSH scripts on servers.`,
     },
+    BILLING_PUBLIC_API_URL: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_PUBLIC_API_URL:Public API URL`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_PUBLIC_API_URL:Public https base URL of this API including the prefix (e.g. https://billing.example.com/api). New servers fetch their cloud-init scripts from it; empty keeps the scripts in the provider's user data.`,
+    },
+    BILLING_CLOUD_INIT_REMOTE_DELIVERY: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_CLOUD_INIT_REMOTE_DELIVERY:Remote cloud-init delivery`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_CLOUD_INIT_REMOTE_DELIVERY:Providers that support it receive a small bootstrap script that fetches the full cloud-init script from the public API URL.`,
+    },
+    BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES:Cloud-init script availability (minutes)`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES:How long a new server can fetch its cloud-init script; it is removed earlier once the server confirmed it.`,
+    },
     BILLING_SPOOLER_RETENTION_DAYS: {
       title: $localize`:@@featureBillingSettings-title-BILLING_SPOOLER_RETENTION_DAYS:Spooler retention (days)`,
       description: $localize`:@@featureBillingSettings-description-BILLING_SPOOLER_RETENTION_DAYS:Finished spool jobs and their files are removed after this many days.`,
@@ -782,6 +794,10 @@ export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
     CONFIG_CHANGE_SCHEDULER_INTERVAL: {
       title: $localize`:@@featureBillingSettings-title-CONFIG_CHANGE_SCHEDULER_INTERVAL:Configuration changes: interval`,
       description: $localize`:@@featureBillingSettings-description-CONFIG_CHANGE_SCHEDULER_INTERVAL:How often the coordinator runs (e.g. 60000 or 1m).`,
+    },
+    CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL: {
+      title: $localize`:@@featureBillingSettings-title-CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL:Cloud-init script cleanup: interval`,
+      description: $localize`:@@featureBillingSettings-description-CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL:How often expired cloud-init scripts are removed (e.g. 300000 or 5m).`,
     },
     CONFIG_CHANGE_SCHEDULER_BATCH_SIZE: {
       title: $localize`:@@featureBillingSettings-title-CONFIG_CHANGE_SCHEDULER_BATCH_SIZE:Configuration changes: batch size`,

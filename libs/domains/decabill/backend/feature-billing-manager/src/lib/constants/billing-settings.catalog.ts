@@ -305,6 +305,9 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   g('provisioning', 'DNS_BASE_DOMAIN', 'string', { maxLength: 253, ...restart }),
   g('provisioning', 'LETS_ENCRYPT_EMAIL', 'email'),
   g('provisioning', 'BILLING_ADDON_SSH_COMMAND_TIMEOUT_MS', 'integer', { min: 1000, defaultValue: '120000' }),
+  g('provisioning', 'BILLING_PUBLIC_API_URL', 'url', { httpsOnly: true }),
+  g('provisioning', 'BILLING_CLOUD_INIT_REMOTE_DELIVERY', 'boolean', { defaultValue: 'true' }),
+  g('provisioning', 'BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES', 'integer', { min: 5, max: 1440, defaultValue: '60' }),
 
   // Files
   g('files', 'BILLING_SKIP_FILE_CACHE', 'boolean', { defaultValue: 'false' }),
@@ -325,6 +328,7 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   interval('CONFIG_CHANGE_SCHEDULER_INTERVAL', '30000'),
   batch('CONFIG_CHANGE_SCHEDULER_BATCH_SIZE'),
   g('background_jobs', 'CONFIG_CHANGE_PROCESSING_TIMEOUT_MS', 'integer', { min: 60000, defaultValue: '900000' }),
+  interval('CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL', '300000'),
   interval('REMINDER_SCHEDULER_INTERVAL', '3600000'),
   batch('REMINDER_SCHEDULER_BATCH_SIZE'),
   g('background_jobs', 'REMINDER_DAYS', 'integer', { min: 1, max: 365, defaultValue: '3', ...restart }),

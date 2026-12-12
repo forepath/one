@@ -55,6 +55,7 @@ import { resolvePeriodTotalPriceInCurrency } from '../utils/subscription-period-
 import { AvailabilityService } from './availability.service';
 import { BillingScheduleService, scheduleColumns } from './billing-schedule.service';
 import { CloudInitConfigService } from './cloud-init-config.service';
+import { CloudInitDeliveryService } from './cloud-init-delivery.service';
 import { CloudInitDispatchService } from './cloud-init-dispatch.service';
 import { CloudflareDnsService } from './cloudflare-dns.service';
 import { CustomerCurrencyService } from './customer-currency.service';
@@ -97,6 +98,7 @@ export class BackorderService {
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
     @Optional() private readonly notifications?: BillingNotificationPublisher,
     @Optional() private readonly subscriptionShop?: SubscriptionShopService,
+    @Optional() private readonly cloudInitDeliveryService?: CloudInitDeliveryService,
   ) {}
 
   async create(data: {
@@ -464,6 +466,7 @@ export class BackorderService {
 
     if (provider && this.providerCatalogDispatchService.requiresProvisioning(provider)) {
       let hostname: string | null = null;
+      let provisionedServerId: string | undefined;
       const credentials = getProvisioningCredentials(provider, serviceType.providerDefaults);
 
       try {
@@ -473,7 +476,7 @@ export class BackorderService {
         await this.subscriptionItemsRepository.updateSshPrivateKey(baseItem.id, privateKey);
         effectiveConfig.sshPublicKey = publicKey;
         const baseDomain = process.env.DNS_BASE_DOMAIN ?? 'spirde.com';
-        const userData = this.cloudInitDispatchService.buildUserData({
+        const builtUserData = this.cloudInitDispatchService.buildUserData({
           service: effectiveConfig.service as string | undefined,
           effectiveConfig,
           hostname,
@@ -481,6 +484,13 @@ export class BackorderService {
           customTemplate,
           resolvedCustomEnv,
         });
+        // Compatible providers get a small bootstrap stub fetching the full script; all others keep it inline.
+        const userData =
+          (await this.cloudInitDeliveryService?.prepareUserData({
+            provider,
+            subscriptionItemId: baseItem.id,
+            userData: builtUserData,
+          })) ?? builtUserData;
         const provisioningConfig = {
           name: hostname,
           serverType: effectiveConfig.serverType as string,
@@ -491,6 +501,8 @@ export class BackorderService {
           sshPublicKey: publicKey,
         };
         const provisioned = await this.provisioningDispatchService.provision(provider, provisioningConfig, credentials);
+
+        provisionedServerId = provisioned?.serverId;
 
         if (provisioned?.serverId) {
           await this.subscriptionItemsRepository.updateProviderReference(baseItem.id, provisioned.serverId);
@@ -529,6 +541,12 @@ export class BackorderService {
         }
 
         await this.subscriptionItemsRepository.updateProvisioningStatus(baseItem.id, 'failed');
+
+        // Without a server nobody may fetch the payload of this attempt (a retry stores a new one).
+        if (!provisionedServerId) {
+          await this.cloudInitDeliveryService?.wipeForItem(baseItem.id);
+        }
+
         // The backorder is retried later: release the goods this attempt reserved (never throws).
         await shop?.onEnded(subscription, { releaseAll: true });
         throw error;

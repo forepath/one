@@ -7,6 +7,7 @@ import {
   ArticleOrdersService,
   BackorderRetryJobHandler,
   BillingTenantService,
+  CloudInitDeliveryService,
   CostCenterAllocationService,
   VehicleRemindersService,
   CostCenterLedgerService,
@@ -115,6 +116,7 @@ export class BillingJobsProcessor extends WorkerHost {
     private readonly costCenterAllocation: CostCenterAllocationService,
     @Optional() private readonly vehicleReminders?: VehicleRemindersService,
     @Optional() private readonly projectCostValuation?: ProjectCostValuationService,
+    @Optional() private readonly cloudInitDelivery?: CloudInitDeliveryService,
   ) {
     super();
   }
@@ -144,6 +146,9 @@ export class BillingJobsProcessor extends WorkerHost {
         break;
       case BillingJobName.SUBSCRIPTION_PROVISIONING_COORDINATOR:
         await this.runSubscriptionProvisioningCoordinator();
+        break;
+      case BillingJobName.CLOUD_INIT_PAYLOAD_CLEANUP_COORDINATOR:
+        await this.cloudInitDelivery?.wipeExpired();
         break;
       case BillingJobName.SUBSCRIPTION_CONFIG_CHANGE_COORDINATOR:
         await this.runSubscriptionConfigChangeCoordinator();

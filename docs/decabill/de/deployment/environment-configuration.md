@@ -375,6 +375,17 @@ Mahnungen, Verzugszinsen, Bestellsperre und Leistungssperre bei überfälligen R
 
 Die SSH-Sicherheitslage bei der Bereitstellung ist im akzeptierten Risiko **[DR-001](../security/accepted-risks.md#dr-001-bereitstellungs-ssh-cloud-init-templates)** dokumentiert.
 
+#### Abruf von Cloud-Init-Skripten
+
+| Variable                                        | Standard | Zweck                                                                                                                                                                                                             |
+| ----------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BILLING_PUBLIC_API_URL`                        | leer     | Öffentliche `https:`-Basis-URL der Billing-API inklusive globalem Präfix (z. B. `https://billing.example.com/api`). Neue Server von Anbietern mit `supportsRemoteUserData` rufen ihr Cloud-Init-Skript darüber ab |
+| `BILLING_CLOUD_INIT_REMOTE_DELIVERY`            | `true`   | `false` belässt jedes Cloud-Init-Skript in den User-Data des Anbieters                                                                                                                                            |
+| `BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES`        | `60`     | Wie lange eine Payload abgerufen werden kann (5 bis 1440); bestätigte Payloads werden früher gelöscht                                                                                                             |
+| `CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL` | `300000` | Intervall des Koordinators, der abgelaufene Payloads löscht                                                                                                                                                       |
+
+Ist `BILLING_PUBLIC_API_URL` leer, bleiben alle Skripte wie bisher in den User-Data. Siehe [Server-Bereitstellung](../features/server-provisioning.md) (Abruf der User-Data).
+
 ### Scheduler-Intervalle (BullMQ-Koordinatoren)
 
 Diese Variablen steuern die Wiederholungsintervalle der **Koordinatoren** in Millisekunden:
