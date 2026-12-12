@@ -17,9 +17,9 @@ This page covers **Decabill billing manager** registries only.
 | `DYNAMIC_PAYMENT_PROCESSORS`        | critical    | Payment processor implementations                                                                                                                                                                                                                                                          |
 | `DYNAMIC_BILLING_PROVIDER_METADATA` | optional    | Admin UI provider metadata (`providerMetadata` export)                                                                                                                                                                                                                                     |
 | `DYNAMIC_BILLING_PROVIDER_MODULES`  | optional    | Runtime provider modules (`collectMeters`, optional `provision` / lifecycle / catalog hooks, `jobs`, `migrations`, optional `nestModule`) — distinct from metadata-only plugins                                                                                                            |
-| `DYNAMIC_ADDON_MODULES`             | optional    | Addon lifecycle modules (`provision` / `teardown` / optional `collectMeters`, `configFields`, `meters`, `serviceTabs`, `jobs`, `migrations`, `nestModule`)                                                                                                                                 |
-| `DYNAMIC_INTEGRATED_STACK_MODULES`  | optional    | Integrated stack modules (`buildUserData` / `buildUpdateCommand` / `serviceTabs` / `jobs` / `migrations` / optional `nestModule`)                                                                                                                                                          |
-| `DYNAMIC_CLOUD_INIT_MODULES`        | optional    | CloudInit config code modules keyed by template `key` (`serviceTabs`, `jobs`, `migrations`, optional `nestModule`)                                                                                                                                                                         |
+| `DYNAMIC_ADDON_MODULES`             | optional    | Addon lifecycle modules (`provision` / `teardown` / optional `collectMeters`, `configFields`, `meters`, `serviceTabs`, `childAddons`, `jobs`, `migrations`, `nestModule`)                                                                                                                  |
+| `DYNAMIC_INTEGRATED_STACK_MODULES`  | optional    | Integrated stack modules (`buildUserData` / `buildUpdateCommand` / `serviceTabs` / `childAddons` / `jobs` / `migrations` / optional `nestModule`)                                                                                                                                          |
+| `DYNAMIC_CLOUD_INIT_MODULES`        | optional    | CloudInit config code modules keyed by template `key` (`serviceTabs`, `childAddons`, `jobs`, `migrations`, optional `nestModule`)                                                                                                                                                          |
 | `DYNAMIC_POSTAL_PROVIDERS`          | optional    | Postal providers (`PostalProvider`: `sendLetter`, webhook signature and event mapping) next to the built-in Pingen; selected per tenant with `BILLING_DEFAULT_POSTAL_PROVIDER`, see [Postal delivery](./postal-delivery.md#custom-providers)                                               |
 | `DYNAMIC_COLLECTION_PROVIDERS`      | optional    | Collection agency providers (`CollectionProvider`: `submitCase`, optional withdraw / direct payment, webhook signature and event mapping) next to the built-in `manual`; selected per tenant with `BILLING_DEFAULT_COLLECTION_PROVIDER`, see [Collection Providers](#collection-providers) |
 
@@ -40,6 +40,18 @@ Optional metadata for interchangeable providers on one service type:
 See [Customer provider selection](./customer-provider-selection.md), [Addons](./addons.md) and [Subscription Config Change](./subscription-config-change.md). Operators shipping dynamic providers must set the resize flags explicitly; built-in Hetzner/DigitalOcean already register both.
 
 Addon modules may declare `configFields` (CloudInit-style env metadata). Decabill persists that list onto the catalog addon’s `configSchema` at create/update; admins set encrypted defaults only. At order time, customer `addonConfigs` merge with defaults and random fills into `configSnapshot` for `provision` / `teardown`.
+
+### Child addons
+
+Addon modules (`BillingAddonModule`), CloudInit modules (`CloudInitConfigModule`) and integrated stack modules (`IntegratedStackModule`) may declare `childAddons?: DeclaredChildAddon[]` with `{ addonKey: string; mandatory?: boolean }`. Keys are catalog addon keys of the tenant and are resolved at runtime; keys without an active catalog addon are skipped with a warning, duplicate keys are merged (mandatory wins).
+
+| Module                                              | Effect of a declaration                                                                          |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Addon module (`DYNAMIC_ADDON_MODULES`)              | Added to the children stored on the catalog addon; shown locked, admins can add further children |
+| CloudInit module (`DYNAMIC_CLOUD_INIT_MODULES`)     | Added to the children stored on the CloudInit config with the same `key`; shown locked           |
+| External stack (`DYNAMIC_INTEGRATED_STACK_MODULES`) | Replaces the tenant stack settings; the stack's children are read-only (`editable: false`)       |
+
+First-party integrated stacks declare no children; admins configure them in the tenant settings. See [Addons: Child addons](./addons.md#child-addons).
 
 ### Declared meters and collection
 

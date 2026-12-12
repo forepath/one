@@ -125,6 +125,7 @@ import { CloudInitConfigsController } from './controllers/cloud-init-configs.con
 import { CustomerAutoBillingController } from './controllers/customer-auto-billing.controller';
 import { CustomerProfilesController } from './controllers/customer-profiles.controller';
 import { EmployeeProfileController } from './controllers/employee-profile.controller';
+import { IntegratedStacksController } from './controllers/integrated-stacks.controller';
 import { InvoicesController } from './controllers/invoices.controller';
 import { MetersController } from './controllers/meters.controller';
 import { PaymentsWebhookController } from './controllers/payments-webhook.controller';
@@ -205,6 +206,7 @@ import { DatevExportEntity } from './entities/datev-export.entity';
 import { DocumentSettlementEntity } from './entities/document-settlement.entity';
 import { EmployeeNumberSequenceEntity } from './entities/employee-number-sequence.entity';
 import { EmployeeProfileEntity } from './entities/employee-profile.entity';
+import { IntegratedStackSettingsEntity } from './entities/integrated-stack-settings.entity';
 import { InvoiceCreditDocumentEntity } from './entities/invoice-credit-document.entity';
 import { InvoiceLineItemEntity } from './entities/invoice-line-item.entity';
 import { InvoiceNumberSequenceEntity } from './entities/invoice-number-sequence.entity';
@@ -380,6 +382,7 @@ import { DatevDebtorAccountsRepository } from './repositories/datev-debtor-accou
 import { DatevExportRepository } from './repositories/datev-export.repository';
 import { EmployeeNumberSequencesRepository } from './repositories/employee-number-sequences.repository';
 import { EmployeeProfilesRepository } from './repositories/employee-profiles.repository';
+import { IntegratedStackSettingsRepository } from './repositories/integrated-stack-settings.repository';
 import { InvoiceCreditDocumentsRepository } from './repositories/invoice-credit-documents.repository';
 import { InvoiceLineItemsRepository } from './repositories/invoice-line-items.repository';
 import { InvoiceNumberSequencesRepository } from './repositories/invoice-number-sequences.repository';
@@ -417,6 +420,7 @@ import { UsageRecordsRepository } from './repositories/usage-records.repository'
 import { UsersBillingDayRepository } from './repositories/users-billing-day.repository';
 import { BillingSearchModule } from './search/billing-search.module';
 import { SearchReindexJobHandler } from './search/search-reindex.job-handler';
+import { AddonChildrenService } from './services/addon-children.service';
 import { AddonLifecycleService } from './services/addon-lifecycle.service';
 import type { BillingAddonModule } from './services/addon-module-registry.service';
 import { AddonModuleRegistryService } from './services/addon-module-registry.service';
@@ -651,6 +655,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       ServicePlanMeterEntity,
       ServiceTypeMeterEntity,
       CloudInitConfigEntity,
+      IntegratedStackSettingsEntity,
       ContributorJobRunEntity,
       ContainerStatsSampleEntity,
       ContainerStatsSummaryEntity,
@@ -782,6 +787,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     ProjectTripsController,
     ServiceTypesController,
     CloudInitConfigsController,
+    IntegratedStacksController,
     AddonsController,
     MetersController,
     PublicExchangeRatesController,
@@ -876,6 +882,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     SubscriptionPeriodChargeService,
     CloudInitConfigService,
     AddonService,
+    AddonChildrenService,
     MeterService,
     MeterBillingService,
     AddonLifecycleService,
@@ -1319,6 +1326,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     UsersBillingDayRepository,
     ProviderPriceSnapshotsRepository,
     CloudInitConfigsRepository,
+    IntegratedStackSettingsRepository,
     ContributorJobRunsRepository,
     ContainerStatsSamplesRepository,
     ContainerStatsSummariesRepository,
@@ -1541,7 +1549,7 @@ export class BillingModule implements OnModuleInit {
     await registerDynamicProviders<IntegratedStackModule>({
       envKey: 'DYNAMIC_INTEGRATED_STACK_MODULES',
       criticality: 'optional',
-      register: (module) => this.integratedStackRegistry.register(module),
+      register: (module) => this.integratedStackRegistry.register(module, { external: true }),
       dynamicLoader: this.dynamicLoader,
       loggerContext: 'IntegratedStackRegistryService',
     });

@@ -91,6 +91,86 @@
       />
     </span>
   </fpc-data-table>
+
+  <section class="cloud-init-integrated-stacks border-top p-3 d-flex flex-column gap-3" data-testid="integrated-stacks">
+    <div class="d-flex align-items-start justify-content-between gap-2">
+      <div>
+        <h2 class="h6 mb-1" i18n="@@featureCloudInitConfigs-integratedStacks">Integrated stacks</h2>
+        <p class="form-text fpc-form-text--wrap mb-0" i18n="@@featureCloudInitConfigs-integratedStacksHelp">
+          Add-ons that are selected together with an integrated stack when customers order it.
+        </p>
+      </div>
+      <fpc-button
+        variant="secondary"
+        iconOnly
+        [disabled]="integratedStacksLoading() || savingIntegratedStackKey() !== null"
+        (clicked)="loadIntegratedStacks()"
+        title="Reload integrated stacks"
+        i18n-title="@@featureCloudInitConfigs-integratedStacksReload"
+        ariaLabel="Reload integrated stacks"
+        i18n-ariaLabel="@@featureCloudInitConfigs-integratedStacksReload"
+        data-testid="integrated-stacks-reload"
+      >
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+      </fpc-button>
+    </div>
+    @if (integratedStackResult(); as result) {
+      <fpc-alert
+        [variant]="result.tone"
+        [message]="result.message"
+        [dismissible]="true"
+        (closed)="integratedStackResult.set(null)"
+        data-testid="integrated-stacks-result"
+      />
+    }
+    @if (integratedStacksError(); as error) {
+      <fpc-alert variant="danger" [message]="error" data-testid="integrated-stacks-error" />
+    }
+    @if (integratedStacksLoading() && integratedStacks().length === 0) {
+      <p class="form-text mb-0" i18n="@@featureCloudInitConfigs-integratedStacksLoading">
+        Loading integrated stacks...
+      </p>
+    } @else if (!integratedStacksError() && integratedStacks().length === 0) {
+      <p class="form-text mb-0" i18n="@@featureCloudInitConfigs-integratedStacksEmpty">No integrated stacks.</p>
+    }
+    @for (stack of integratedStacks(); track stack.key) {
+      <fpc-item-card class="d-block" [title]="stack.displayName" [attr.data-testid]="'integrated-stack-' + stack.key">
+        <div class="d-flex flex-column gap-3">
+          @if (!stack.editable) {
+            <p class="form-text fpc-form-text--wrap mb-0" i18n="@@featureCloudInitConfigs-integratedStackReadOnly">
+              The externally loaded stack module declares its child add-ons. They cannot be changed here.
+            </p>
+          }
+          @if (!stack.editable && stack.declaredChildAddons.length === 0) {
+            <p class="form-text mb-0" i18n="@@featureCloudInitConfigs-integratedStackNoChildren">No child add-ons.</p>
+          } @else {
+            <framework-child-addons-picker
+              [idPrefix]="'stack_' + stack.key"
+              [addons]="integratedStackAddons(stack)"
+              [childAddonIds]="integratedStackSelection(stack.key).childAddonIds"
+              [mandatoryChildAddonIds]="integratedStackSelection(stack.key).mandatoryChildAddonIds"
+              [declared]="stack.declaredChildAddons"
+              [declaredHint]="stack.editable ? declaredByModuleHint : integratedStacksDeclaredHint"
+              [disabled]="!stack.editable || savingIntegratedStackKey() === stack.key"
+              (selectionChange)="setIntegratedStackSelection(stack.key, $event)"
+            />
+          }
+          @if (stack.editable) {
+            <div class="d-flex justify-content-end">
+              <fpc-button
+                variant="primary"
+                [disabled]="savingIntegratedStackKey() !== null"
+                (clicked)="saveIntegratedStack(stack)"
+                [attr.data-testid]="'integrated-stack-save-' + stack.key"
+              >
+                <span i18n="@@featureCloudInitConfigs-integratedStackSave">Save</span>
+              </fpc-button>
+            </div>
+          }
+        </div>
+      </fpc-item-card>
+    }
+  </section>
 </div>
 
 <fpc-confirm-dialog
@@ -392,6 +472,24 @@
         </div>
       }
     </fpc-item-card>
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Child add-ons"
+      i18n-title="@@featureCloudInitConfigs-childAddons"
+      data-testid="create-cloud-init-child-addons"
+    >
+      <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureCloudInitConfigs-childAddonsHelp">
+        Add-ons that are selected together with this config when customers order it.
+      </p>
+      <framework-child-addons-picker
+        idPrefix="createCloudInit"
+        [addons]="activeAddons()"
+        [childAddonIds]="createForm.childAddons.childAddonIds"
+        [mandatoryChildAddonIds]="createForm.childAddons.mandatoryChildAddonIds"
+        [disabled]="(creating$ | async) === true"
+        (selectionChange)="createForm.childAddons = $event"
+      />
+    </fpc-item-card>
     <div *fpcModalFooter class="d-flex justify-content-end gap-2">
       <fpc-button
         variant="primary"
@@ -681,6 +779,25 @@
           </div>
         </div>
       }
+    </fpc-item-card>
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Child add-ons"
+      i18n-title="@@featureCloudInitConfigs-childAddons"
+      data-testid="edit-cloud-init-child-addons"
+    >
+      <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureCloudInitConfigs-childAddonsHelp">
+        Add-ons that are selected together with this config when customers order it.
+      </p>
+      <framework-child-addons-picker
+        idPrefix="editCloudInit"
+        [addons]="activeAddons()"
+        [childAddonIds]="editForm.childAddons.childAddonIds"
+        [mandatoryChildAddonIds]="editForm.childAddons.mandatoryChildAddonIds"
+        [declared]="editForm.declaredChildAddons"
+        [disabled]="(updating$ | async) === true"
+        (selectionChange)="editForm.childAddons = $event"
+      />
     </fpc-item-card>
     <div *fpcModalFooter class="d-flex justify-content-end gap-2">
       <fpc-button

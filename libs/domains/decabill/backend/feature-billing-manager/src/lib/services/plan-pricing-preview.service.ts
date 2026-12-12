@@ -7,7 +7,7 @@ import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
-import { mergeOrderAddonIds, parsePlanAllowedAddonIds } from '../utils/plan-addons.utils';
+import { mergeOrderAddonIds } from '../utils/plan-addons.utils';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 import { enrichPricingWithTax } from '../utils/pricing-tax.utils';
 import { normalizeStoredProviderDefaults } from '../utils/provider-env-defaults.utils';
@@ -15,6 +15,7 @@ import { resolveEffectiveProvider } from '../utils/provider-selection.utils';
 import { resolveDefaultServerTypeForProvider } from '../utils/provider-server-type.utils';
 import { resolveServerTypePriceMonthly } from '../utils/server-type-billing.utils';
 
+import { AddonChildrenService } from './addon-children.service';
 import { AddonService } from './addon.service';
 import { CustomerCatalogPricingService } from './customer-catalog-pricing.service';
 import { InvoiceTaxContextService } from './invoice-tax-context.service';
@@ -38,6 +39,7 @@ export class PlanPricingPreviewService {
     private readonly providerServerTypesService: ProviderServerTypesService,
     private readonly addonService: AddonService,
     private readonly customerCatalogPricing: CustomerCatalogPricingService,
+    private readonly addonChildren: AddonChildrenService,
   ) {}
 
   async preview(userId: string, dto: { planId: string } & Pick<PricingPreviewDto, 'requestedConfig' | 'addonIds'>) {
@@ -86,19 +88,31 @@ export class PlanPricingPreviewService {
       }
     }
 
-    const selectedAddonIds = mergeOrderAddonIds(dto.addonIds, plan.providerConfigDefaults);
-
-    if (plan.serviceTypeId == null && selectedAddonIds.length > 0) {
+    if (plan.serviceTypeId == null && mergeOrderAddonIds(dto.addonIds, plan.providerConfigDefaults).length > 0) {
       throw new BadRequestException('Addons are not supported for plans without a service type');
     }
 
-    const { compatible, incompatible } =
+    // Same server-authoritative expansion as order creation (mandatory plan and child addons always included).
+    const expansion =
       plan.serviceTypeId == null
+        ? null
+        : await this.addonChildren.expandPlanOrderAddons({
+            plan,
+            requestedAddonIds: dto.addonIds,
+            requestedConfig: dto.requestedConfig,
+            addonsSupported: await this.addonService.orderProviderSupportsAddons(
+              plan.serviceTypeId,
+              dto.requestedConfig,
+              plan,
+            ),
+          });
+    const { compatible, incompatible } =
+      plan.serviceTypeId == null || !expansion
         ? { compatible: [], incompatible: [] }
         : await this.addonService.resolveOrderAddonSelection(
             plan.serviceTypeId,
-            parsePlanAllowedAddonIds(plan.providerConfigDefaults),
-            selectedAddonIds,
+            expansion.allowedIds,
+            expansion.addonIds,
             dto.requestedConfig,
             plan,
           );

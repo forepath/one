@@ -515,6 +515,27 @@
       </div>
     }
     <div class="col-12">
+      <fpc-item-card
+        class="d-block"
+        title="Child add-ons"
+        i18n-title="@@featureAddons-childAddons"
+        [attr.data-testid]="prefix + '-addon-child-addons'"
+      >
+        <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureAddons-childAddonsHelp">
+          Add-ons that are selected together with this add-on when customers order it.
+        </p>
+        <framework-child-addons-picker
+          [idPrefix]="prefix + 'Addon'"
+          [addons]="childAddonCandidates(form, prefix)"
+          [childAddonIds]="form.childAddons.childAddonIds"
+          [mandatoryChildAddonIds]="form.childAddons.mandatoryChildAddonIds"
+          [declared]="declaredChildAddonsFor(form, prefix)"
+          [disabled]="disabled === true"
+          (selectionChange)="form.childAddons = $event"
+        />
+      </fpc-item-card>
+    </div>
+    <div class="col-12">
       <fpc-item-card class="d-block" title="Usage meters" i18n-title="@@featureAddons-meters">
         <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureAddons-metersHelp">
           Attach usage meters to this add-on with optional unit price and included usage overrides.

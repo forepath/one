@@ -11,12 +11,16 @@ import { SubscriptionsRepository } from '../repositories/subscriptions.repositor
 import { normalizeCloudInitService } from '../utils/cloud-init/cloud-init-dispatch.utils';
 import { validateConfigSchema } from '../utils/config-validation.utils';
 
+import { AddonChildrenService } from './addon-children.service';
+import { AddonModuleRegistryService } from './addon-module-registry.service';
 import { AvailabilityService } from './availability.service';
 import { BackorderService } from './backorder.service';
 import { BillingScheduleService } from './billing-schedule.service';
 import { CancellationPolicyService } from './cancellation-policy.service';
 import { CloudInitConfigService } from './cloud-init-config.service';
+import { CloudInitModuleRegistryService } from './cloud-init-module-registry.service';
 import { CustomerProfilesService } from './customer-profiles.service';
+import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 import { PricingService } from './pricing.service';
 import { SubscriptionService } from './subscription.service';
 import { WithdrawalPolicyService } from './withdrawal-policy.service';
@@ -179,6 +183,7 @@ describe('SubscriptionService', () => {
     resolveOrderAddonSelection: jest.fn().mockResolvedValue({ compatible: [], incompatible: [] }),
     assertAddonIdsForOrder: jest.fn().mockResolvedValue([]),
     providerSupportsAddons: jest.fn().mockReturnValue(true),
+    orderProviderSupportsAddons: jest.fn().mockResolvedValue(true),
   };
   const addonLifecycleService = {
     createPendingSubscriptionAddons: jest.fn().mockResolvedValue([]),
@@ -210,6 +215,14 @@ describe('SubscriptionService', () => {
     invoiceTaxContextService,
     providerCatalogDispatchService,
     providerRegistry,
+    new AddonChildrenService(
+      { findByIds: jest.fn().mockResolvedValue([]), findByKey: jest.fn().mockResolvedValue(null) } as never,
+      { findById: jest.fn().mockResolvedValue(null) } as never,
+      { findByStackKey: jest.fn().mockResolvedValue(null), findAll: jest.fn().mockResolvedValue([]) } as never,
+      new AddonModuleRegistryService(),
+      new CloudInitModuleRegistryService(),
+      new IntegratedStackRegistryService(),
+    ),
   );
   const service = new SubscriptionService(
     plansRepository,

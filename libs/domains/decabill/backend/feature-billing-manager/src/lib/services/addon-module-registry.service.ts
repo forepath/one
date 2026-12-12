@@ -3,6 +3,7 @@ import type { MigrationInterface } from 'typeorm';
 
 import type { DeclaredMeterDefinition } from '../dto/declared-meter.dto';
 import type { MeterCollectContext, MeterCollectSample } from '../dto/meter-collect.types';
+import type { DeclaredChildAddon } from '../utils/addon-children.utils';
 import type { AddonConfigFieldDefinition } from '../utils/addon-config.utils';
 import type { ContributorJobDefinition } from '../utils/contributor-job.types';
 import type { ServiceTabDefinition } from '../utils/service-detail-tabs.utils';
@@ -38,6 +39,11 @@ export interface BillingAddonModule {
    * Additional service-detail tabs registered when a subscription has this module addon active.
    */
   readonly serviceTabs?: AddonServiceTabDefinition[];
+  /**
+   * Child addons (by catalog addon key) selected together with this module addon. Shown locked in the admin UI;
+   * admins may add further children on the catalog addon.
+   */
+  readonly childAddons?: DeclaredChildAddon[];
   /**
    * Periodic worker jobs for this module. Code modules only (not declarative CloudInit jsonb).
    */

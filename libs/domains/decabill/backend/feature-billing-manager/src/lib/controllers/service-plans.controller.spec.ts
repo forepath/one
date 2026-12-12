@@ -15,14 +15,18 @@ import { AddonsRepository } from '../repositories/addons.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
+import { AddonChildrenService } from '../services/addon-children.service';
+import { AddonModuleRegistryService } from '../services/addon-module-registry.service';
 import { AddonService } from '../services/addon.service';
 import { BillingDocumentTermsConfigService } from '../services/billing-document-terms-config.service';
 import { CatalogPriceViewsService } from '../services/catalog-price-views.service';
 import { CatalogPricesService } from '../services/catalog-prices.service';
 import { CloudInitConfigService } from '../services/cloud-init-config.service';
+import { CloudInitModuleRegistryService } from '../services/cloud-init-module-registry.service';
 import { CurrencyPricingService } from '../services/currency-pricing.service';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { CustomerCurrencyService } from '../services/customer-currency.service';
+import { IntegratedStackRegistryService } from '../services/integrated-stack-registry.service';
 import { MeterService } from '../services/meter.service';
 import { PlanBaseCurrencyService } from '../services/plan-base-currency.service';
 import { PricingService } from '../services/pricing.service';
@@ -178,6 +182,17 @@ describe('ServicePlansController', () => {
         { provide: SubscriptionsRepository, useValue: subscriptionsRepositoryStub },
         { provide: WithdrawalPolicyService, useValue: new WithdrawalPolicyService() },
         { provide: ContainerManagerCatalogService, useValue: containerManagerCatalogServiceStub },
+        {
+          provide: AddonChildrenService,
+          useValue: new AddonChildrenService(
+            addonsRepositoryStub as never,
+            { findById: jest.fn().mockResolvedValue(null) } as never,
+            { findByStackKey: jest.fn().mockResolvedValue(null), findAll: jest.fn().mockResolvedValue([]) } as never,
+            new AddonModuleRegistryService(),
+            new CloudInitModuleRegistryService(),
+            new IntegratedStackRegistryService(),
+          ),
+        },
         { provide: BillingNotificationPublisher, useValue: notificationPublisherStub },
         BillingDocumentTermsConfigService,
         { provide: PLAN_PRICE_MIGRATE_ENQUEUE, useValue: planPriceMigrateEnqueueStub },
@@ -1332,6 +1347,58 @@ describe('ServicePlansController', () => {
     expect(result).toHaveLength(1);
     expect(result[0].id).toBe('addon-2');
     expect(result[0].compatibleProviders).toEqual(['digital-ocean']);
+  });
+
+  it('listOrderAddons returns child addons and marks implied mandatory children as onlyAsChild', async () => {
+    const planWithAddons = {
+      ...basePlanRow,
+      providerConfigDefaults: { allowedAddonIds: ['addon-parent'] },
+    };
+    const rows = new Map(
+      [
+        {
+          id: 'addon-parent',
+          key: 'parent',
+          name: 'Parent',
+          childAddonIds: ['addon-child'],
+          mandatoryChildAddonIds: ['addon-child'],
+        },
+        { id: 'addon-child', key: 'child', name: 'Child', childAddonIds: [], mandatoryChildAddonIds: [] },
+      ].map((row) => [
+        row.id,
+        {
+          ...row,
+          isActive: true,
+          compatibleProviders: [],
+          implementationType: 'cloud_init_script',
+          basePrice: '1',
+          priceIntervalType: BillingIntervalType.MONTH,
+          priceIntervalValue: 1,
+        },
+      ]),
+    );
+
+    addonsRepositoryStub.findByIds.mockImplementation(async (ids: string[]) =>
+      ids.map((id) => rows.get(id)).filter(Boolean),
+    );
+
+    const moduleRef = await setupRepositoryMock({
+      findAll: jest.fn(),
+      findByIdOrThrow: jest.fn().mockResolvedValue(planWithAddons),
+      create: jest.fn(),
+      update: jest.fn(),
+      delete: jest.fn(),
+    });
+    const controller = moduleRef.get(ServicePlansController);
+    const result = await controller.listOrderAddons(planWithAddons.id, 'hetzner');
+
+    addonsRepositoryStub.findByIds.mockReset();
+    addonsRepositoryStub.findByIds.mockResolvedValue([]);
+
+    expect(result.map((option) => option.id)).toEqual(['addon-parent', 'addon-child']);
+    expect(result[0].childAddons).toEqual([{ addonId: 'addon-child', mandatory: true }]);
+    expect(result[0].onlyAsChild).toBeUndefined();
+    expect(result[1].onlyAsChild).toBe(true);
   });
 
   describe('customer currency', () => {

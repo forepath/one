@@ -40,6 +40,8 @@ import {
   type CustomerProfileDto,
   type OrderProvisioningOption,
   type PlanAddonOptionDto,
+  type AddonRequirement,
+  type ChildAddonLink,
   type PricingPreviewResponse,
   type ProviderDetail,
   type ServicePlanResponse,
@@ -54,7 +56,6 @@ import {
   formatServerTypeOption,
   isNoneServiceTypeId,
   isSubscriptionItemDetailEligible,
-  mergeMandatoryOrderAddonIds,
   isAddonCompatibleWithProvider,
   normalizeAllowedProviders,
   normalizeAllowedServerTypeIds,
@@ -172,6 +173,13 @@ import { formatInventoryQuantity, INVENTORY_REQUEST_STATUS_LABELS } from '../inv
 import { requiredNumberInput } from '../optional-number-input.util';
 import { resolvePlanCustomerPrice } from '../plan-customer-price.util';
 import {
+  orderAddonLockHint,
+  resolveOrderAddonState,
+  switchProvisioningOptionPicks,
+  syncOrderAddonConfigs,
+  visibleOrderAddonOptions,
+} from '../plan-order-configurator/order-addon-state.util';
+import {
   buildOrderAuthProviderConfig,
   createDefaultOidcOrderConfig,
   createDefaultSamlOrderConfig,
@@ -223,6 +231,11 @@ import {
   restoreSecretPlaceholders,
   stripSecretPlaceholders,
 } from './cart-plan-prefill.util';
+import {
+  addConfigChangeAddon,
+  configChangeAddonLocks,
+  removeConfigChangeAddon,
+} from './config-change-addon-selection.util';
 import { OrderTypeModalComponent, type OrderTypeChoice } from './order-type-modal/order-type-modal.component';
 
 /** Routed tabs of the Orders page (route data `ordersTab`). */
@@ -888,10 +901,17 @@ export class SubscriptionsComponent implements OnInit {
 
   orderPlanId = '';
   orderAddons: PlanAddonOptionDto[] = [];
+  /** Resolved addon selection (required addons included), in the order sent to the API. */
   orderAddonIds = new Set<string>();
+  /** Locked addons and what requires each of them (plan, provisioning option or a selected parent addon). */
+  orderAddonLocks = new Map<string, AddonRequirement[]>();
   /** Per-addon order field values, keyed by addon id then env key. */
   orderAddonConfigs: Record<string, Record<string, string>> = {};
   orderAddonsLoading = false;
+  /** The customer's own addon picks (locked addons are never picks, so releasing a parent drops them). */
+  private orderAddonPicks = new Set<string>();
+  /** Optional children of the provisioning option to pre-select once the addon options are loaded. */
+  private pendingOrderProvisioningChildren: ChildAddonLink[] | null = null;
   readonly orderInvalidAddonLabel = $localize`:@@featureSubscriptions-orderInvalidAddonLabel:Not available for the selected provider`;
   readonly orderPricingPreview = signal<PricingPreviewResponse | null>(null);
   /** Editing a plan line of the cart (null: a new line). The plan of the line cannot change. */
@@ -988,6 +1008,8 @@ export class SubscriptionsComponent implements OnInit {
   configChangeAddonsLoading = false;
   /** Target addon selection: active addons stay selected unless the customer removes them. */
   configChangeSelectedAddonIds = new Set<string>();
+  /** Selected addons that stay required (plan, setup option or another selected addon): cannot be unticked. */
+  configChangeAddonLocks = new Map<string, AddonRequirement[]>();
   /** Per-addon order field values for newly added addons, keyed by addon id then field key. */
   configChangeAddonConfigs: Record<string, Record<string, string>> = {};
   readonly configChangeWizardStepIndex = signal(0);
@@ -2164,6 +2186,7 @@ export class SubscriptionsComponent implements OnInit {
     const available = this.orderCartPrefill.addonIds.filter((id) => this.orderAddons.some((addon) => addon.id === id));
 
     this.orderAddonIds = new Set(available);
+    this.orderAddonPicks = new Set(available);
 
     for (const addon of this.orderAddons) {
       if (this.orderAddonIds.has(addon.id) && addon.orderFields?.length) {
@@ -2295,8 +2318,19 @@ export class SubscriptionsComponent implements OnInit {
     return this.orderAddonIds.has(addonId);
   }
 
-  isOrderAddonMandatory(addonId: string): boolean {
-    return this.orderAddons.find((addon) => addon.id === addonId)?.mandatory === true;
+  /** Options to show: options only orderable as children appear while something requires them (locked). */
+  visibleOrderAddons(): PlanAddonOptionDto[] {
+    return visibleOrderAddonOptions(this.orderAddons, this.orderAddonIds);
+  }
+
+  /** Required by the plan, the provisioning option or a selected parent addon: cannot be deselected. */
+  isOrderAddonLocked(addonId: string): boolean {
+    return this.orderAddonLocks.has(addonId);
+  }
+
+  /** "Required by ..." for addons locked by a parent addon or the provisioning option (null for plan-mandatory). */
+  orderAddonLockHint(addonId: string): string | null {
+    return orderAddonLockHint(this.orderAddonLocks.get(addonId), this.orderAddons);
   }
 
   isOrderAddonInvalid(addonId: string): boolean {
@@ -2316,26 +2350,16 @@ export class SubscriptionsComponent implements OnInit {
   }
 
   toggleOrderAddon(addonId: string, checked: boolean): void {
-    if (!checked && this.isOrderAddonMandatory(addonId)) {
+    if (!checked && this.isOrderAddonLocked(addonId)) {
       return;
     }
 
     if (checked) {
-      this.orderAddonIds.add(addonId);
-      const addon = this.orderAddons.find((entry) => entry.id === addonId);
-
-      if (addon?.orderFields?.length) {
-        this.orderAddonConfigs = {
-          ...this.orderAddonConfigs,
-          [addonId]: Object.fromEntries(addon.orderFields.map((field) => [field.key, ''])),
-        };
-      }
+      this.orderAddonPicks.add(addonId);
+      this.syncMandatoryOrderAddonSelection([addonId]);
     } else {
-      this.orderAddonIds.delete(addonId);
-      const nextConfigs = { ...this.orderAddonConfigs };
-
-      delete nextConfigs[addonId];
-      this.orderAddonConfigs = nextConfigs;
+      this.orderAddonPicks.delete(addonId);
+      this.syncMandatoryOrderAddonSelection();
     }
 
     this.clampOrderWizardStepIndex();
@@ -2659,6 +2683,9 @@ export class SubscriptionsComponent implements OnInit {
     this.orderCartError.set(null);
     this.orderAddons = [];
     this.orderAddonIds = new Set();
+    this.orderAddonPicks = new Set();
+    this.orderAddonLocks = new Map();
+    this.pendingOrderProvisioningChildren = null;
     this.orderAddonConfigs = {};
     this.orderAddonsLoading = false;
     this.orderPricingLoading = false;
@@ -2702,7 +2729,7 @@ export class SubscriptionsComponent implements OnInit {
 
     this.orderPricingLoading = true;
 
-    const addonIds = mergeMandatoryOrderAddonIds(this.orderAddonIds, this.orderAddons);
+    const addonIds = [...this.orderAddonIds];
 
     this.availabilityService.previewPricing({ planId, requestedConfig, addonIds }).subscribe({
       next: (response) => {
@@ -2731,6 +2758,8 @@ export class SubscriptionsComponent implements OnInit {
 
     this.orderAddons = [];
     this.orderAddonIds = new Set();
+    this.orderAddonPicks = new Set();
+    this.orderAddonLocks = new Map();
     this.orderAddonConfigs = {};
 
     if (!planId) {
@@ -2760,9 +2789,9 @@ export class SubscriptionsComponent implements OnInit {
             mandatory: addon.mandatory === true,
             compatibleProviders: addon.compatibleProviders ?? [],
           }));
+          this.orderAddonsLoading = false;
           this.applyCartPrefillAddons();
           this.syncMandatoryOrderAddonSelection();
-          this.orderAddonsLoading = false;
           this.cdr.detectChanges();
           this.syncOrderPricingPreview();
         },
@@ -2776,21 +2805,57 @@ export class SubscriptionsComponent implements OnInit {
       });
   }
 
-  private syncMandatoryOrderAddonSelection(): void {
-    const merged = mergeMandatoryOrderAddonIds(this.orderAddonIds, this.orderAddons);
+  /**
+   * Resolves the addon selection from the customer's picks: plan-mandatory addons and mandatory children (of the
+   * provisioning option and of selected addons) are added and locked, children of newly ticked addons are selected,
+   * released children are dropped and order fields of newly selected addons start empty. Waits for the options.
+   */
+  private syncMandatoryOrderAddonSelection(newlyChecked?: string[]): void {
+    if (this.orderAddonsLoading || this.orderAddons.length === 0) {
+      return;
+    }
 
-    this.orderAddonIds = new Set(merged);
+    if (this.pendingOrderProvisioningChildren) {
+      this.orderAddonPicks = switchProvisioningOptionPicks(
+        this.orderAddonPicks,
+        undefined,
+        this.pendingOrderProvisioningChildren,
+        this.orderAddons,
+      );
+      this.pendingOrderProvisioningChildren = null;
+    }
 
-    for (const addon of this.orderAddons) {
-      if (!addon.mandatory || !addon.orderFields?.length || this.orderAddonConfigs[addon.id]) {
-        continue;
+    const state = resolveOrderAddonState({
+      picks: this.orderAddonPicks,
+      options: this.orderAddons,
+      provisioningChildAddons: this.getSelectedOrderProvisioningOption()?.childAddons,
+      newlyChecked,
+    });
+
+    this.orderAddonPicks = state.picks;
+    this.orderAddonLocks = state.locked;
+    this.orderAddonIds = new Set(state.addonIds);
+    this.orderAddonConfigs = syncOrderAddonConfigs(state.addonIds, this.orderAddons, this.orderAddonConfigs);
+  }
+
+  /** Releases the previous provisioning option's children and pre-selects the next option's optional children. */
+  private switchOrderProvisioningChildren(
+    previous: ChildAddonLink[] | undefined,
+    next: ChildAddonLink[] | undefined,
+  ): void {
+    if (this.orderAddonsLoading || this.orderAddons.length === 0) {
+      for (const link of previous ?? []) {
+        this.orderAddonPicks.delete(link.addonId);
       }
 
-      this.orderAddonConfigs = {
-        ...this.orderAddonConfigs,
-        [addon.id]: Object.fromEntries(addon.orderFields.map((field) => [field.key, ''])),
-      };
+      this.pendingOrderProvisioningChildren = next ?? null;
+
+      return;
     }
+
+    this.pendingOrderProvisioningChildren = null;
+    this.orderAddonPicks = switchProvisioningOptionPicks(this.orderAddonPicks, previous, next, this.orderAddons);
+    this.syncMandatoryOrderAddonSelection();
   }
 
   private areOrderAddonConfigsReady(): boolean {
@@ -2860,12 +2925,18 @@ export class SubscriptionsComponent implements OnInit {
   }
 
   onOrderProvisioningOptionKeyChange(optionKey: string): void {
+    const previous = this.getSelectedOrderProvisioningOption();
+
     this.orderProvisioningOptionKey = optionKey;
     const option = this.orderProvisioningOptions.find((entry) => entry.optionKey === optionKey);
 
     if (option) {
       this.applyOrderProvisioningOption(option);
     }
+
+    this.switchOrderProvisioningChildren(previous?.childAddons, option?.childAddons);
+    this.clampOrderWizardStepIndex();
+    this.syncOrderPricingPreview();
   }
 
   getSelectedOrderProvisioningOption(): OrderProvisioningOption | null {
@@ -2927,6 +2998,7 @@ export class SubscriptionsComponent implements OnInit {
 
     this.orderProvisioningOptions = [];
     this.orderProvisioningOptionKey = '';
+    this.pendingOrderProvisioningChildren = null;
     this.orderCustomOrderFields = [];
     this.orderCustomEnv = {};
     this.orderCustomOrderFieldsLoading = false;
@@ -2957,6 +3029,15 @@ export class SubscriptionsComponent implements OnInit {
           this.orderProvisioningOptionKey = option.optionKey;
           this.applyOrderProvisioningOption(option);
           this.applyCartPrefillIntegratedConfig(option);
+
+          // An edited cart line keeps its stored picks; a new order pre-selects the option's optional children.
+          if (this.orderCartPrefill) {
+            this.syncMandatoryOrderAddonSelection();
+          } else {
+            this.switchOrderProvisioningChildren(undefined, option.childAddons);
+          }
+
+          this.syncOrderPricingPreview();
         }
 
         this.clampOrderWizardStepIndex();
@@ -3531,7 +3612,7 @@ export class SubscriptionsComponent implements OnInit {
    * send the placeholder back. The modal closes and the cart sidebar opens once the line is saved.
    */
   private submitOrderToCart(requestedConfig: Record<string, unknown>): void {
-    const addonIds = mergeMandatoryOrderAddonIds(this.orderAddonIds, this.orderAddons);
+    const addonIds = [...this.orderAddonIds];
     const addonConfigs = this.buildOrderAddonConfigs();
     const editingId = this.orderEditingCartItemId();
 
@@ -3656,6 +3737,7 @@ export class SubscriptionsComponent implements OnInit {
     this.configChangeAddons = [];
     this.configChangeAddonsLoading = false;
     this.configChangeSelectedAddonIds = new Set();
+    this.configChangeAddonLocks = new Map();
     this.configChangeAddonConfigs = {};
     this.configChangeWizardStepIndex.set(0);
     this.configChangeComplete.set(false);
@@ -3690,6 +3772,7 @@ export class SubscriptionsComponent implements OnInit {
             compatibleProviders: addon.compatibleProviders ?? [],
           }));
           this.configChangeAddonsLoading = false;
+          this.refreshConfigChangeAddonLocks();
           this.cdr.detectChanges();
         },
         error: () => {
@@ -3906,7 +3989,37 @@ export class SubscriptionsComponent implements OnInit {
 
     const selectable = new Set([...eligibility.activeAddonIds, ...eligibility.availableAddonIds]);
 
-    return this.configChangeAddons.filter((addon) => selectable.has(addon.id));
+    // Options only orderable as children appear once something selected them (or they are active).
+    return this.configChangeAddons.filter(
+      (addon) =>
+        selectable.has(addon.id) &&
+        (addon.onlyAsChild !== true ||
+          this.configChangeSelectedAddonIds.has(addon.id) ||
+          eligibility.activeAddonIds.includes(addon.id)),
+    );
+  }
+
+  /** Stays required by the plan, the provisioning option or another selected addon: cannot be unticked. */
+  isConfigChangeAddonLocked(addonId: string): boolean {
+    return this.configChangeAddonLocks.has(addonId);
+  }
+
+  /** Locked because the plan makes it mandatory (the plan hint applies). */
+  isConfigChangeAddonPlanLocked(addonId: string): boolean {
+    return this.configChangeAddonLocks.get(addonId)?.some((requirement) => requirement.kind === 'plan') === true;
+  }
+
+  /** "Required by ..." for addons locked by a parent addon or the setup option (null for plan-mandatory ones). */
+  configChangeAddonLockHint(addonId: string): string | null {
+    return orderAddonLockHint(this.configChangeAddonLocks.get(addonId), this.configChangeAddons);
+  }
+
+  private refreshConfigChangeAddonLocks(): void {
+    this.configChangeAddonLocks = configChangeAddonLocks(
+      this.configChangeSelectedAddonIds,
+      this.configChangeAddons,
+      this.configChangeEligibility()?.provisioningChildAddons,
+    );
   }
 
   isConfigChangeAddonActive(addonId: string): boolean {
@@ -3925,27 +4038,42 @@ export class SubscriptionsComponent implements OnInit {
     return this.isConfigChangeAddonActive(addonId) && !this.isConfigChangeAddonSelected(addonId);
   }
 
+  /**
+   * Ticking an addon also selects its mandatory children (and pre-selects its optional children) the subscription can
+   * add; unticking a parent also unticks its mandatory children unless something else still requires them.
+   */
   toggleConfigChangeAddon(addonId: string, checked: boolean): void {
-    if (checked) {
-      this.configChangeSelectedAddonIds.add(addonId);
-
-      const addon = this.configChangeAddons.find((entry) => entry.id === addonId);
-
-      if (!this.isConfigChangeAddonActive(addonId) && addon?.orderFields?.length) {
-        this.configChangeAddonConfigs = {
-          ...this.configChangeAddonConfigs,
-          [addonId]: Object.fromEntries(addon.orderFields.map((field) => [field.key, ''])),
-        };
-      }
-    } else {
-      this.configChangeSelectedAddonIds.delete(addonId);
-
-      const nextConfigs = { ...this.configChangeAddonConfigs };
-
-      delete nextConfigs[addonId];
-      this.configChangeAddonConfigs = nextConfigs;
+    if (!checked && this.isConfigChangeAddonLocked(addonId)) {
+      return;
     }
 
+    const eligibility = this.configChangeEligibility();
+
+    if (checked) {
+      const selectable = new Set([...(eligibility?.activeAddonIds ?? []), ...(eligibility?.availableAddonIds ?? [])]);
+
+      this.configChangeSelectedAddonIds = addConfigChangeAddon(
+        this.configChangeSelectedAddonIds,
+        addonId,
+        this.configChangeAddons,
+        selectable,
+      );
+    } else {
+      this.configChangeSelectedAddonIds = removeConfigChangeAddon(
+        this.configChangeSelectedAddonIds,
+        addonId,
+        this.configChangeAddons,
+        eligibility?.provisioningChildAddons,
+      );
+    }
+
+    // Order fields only for newly added addons: kept while selected, empty for new ones, dropped when unticked.
+    this.configChangeAddonConfigs = syncOrderAddonConfigs(
+      [...this.configChangeSelectedAddonIds].filter((id) => !this.isConfigChangeAddonActive(id)),
+      this.configChangeAddons,
+      this.configChangeAddonConfigs,
+    );
+    this.refreshConfigChangeAddonLocks();
     this.syncConfigChangePreview();
   }
 
@@ -4114,6 +4242,8 @@ export class SubscriptionsComponent implements OnInit {
         return $localize`:@@featureSubscriptions-configChangeErrorServerTypeLateral:The selected server type costs the same as your current one. Choose a larger or a smaller server type.`;
       case 'CONFIG_CHANGE_ADDON_INVALID':
         return $localize`:@@featureSubscriptions-configChangeErrorAddonInvalid:One of the selected add-ons is not available for this subscription.`;
+      case 'CONFIG_CHANGE_ADDON_REQUIRED':
+        return $localize`:@@featureSubscriptions-configChangeErrorAddonRequired:An add-on you want to remove is still required by your plan, your setup option or another add-on.`;
       case 'CONFIG_CHANGE_ADDON_CONFIG_IMMUTABLE':
         return $localize`:@@featureSubscriptions-configChangeErrorAddonConfigImmutable:The configuration of an add-on that is already active cannot be changed here.`;
       case 'CONFIG_CHANGE_FAILED':

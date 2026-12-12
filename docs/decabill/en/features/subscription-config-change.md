@@ -42,19 +42,29 @@ Mid-life add/remove uses the same catalog as order-time addons. See [Addons](./a
 - Re-adding later creates a new row with fresh config
 - Cloud-init removals run optional `deprovisionScriptTemplate` over SSH; empty template = status-only
 
+### Child addons
+
+[Child addons](./addons.md#child-addons) follow their parent:
+
+- **Add:** mandatory children of every added addon (transitively) are added in the same change, parent before child, and are implicitly allowed even when the plan does not list them. Children that are already active are skipped. Optional children are not added automatically; request them in `addAddonIds` (the plan must allow them).
+- **Remove:** removing an addon also removes its mandatory children (transitively) unless the plan (`mandatoryAddonIds`), the subscription's provisioning option or another addon that stays active still requires them.
+- **Required addons:** removing an addon that is still required (plan-mandatory, mandatory child of the provisioning option or of an addon that stays active) is rejected with `400` and code `CONFIG_CHANGE_ADDON_REQUIRED`.
+
+The eligibility response carries `provisioningChildAddons` (`{ addonId, mandatory }`), the child addons of the subscription's CloudInit config or integrated stack, so the UI can lock the mandatory ones.
+
 ## UI
 
 The billing console **Upgrade or downgrade** modal (row action **Change plan**) mirrors the Order Plan wizard: conditional steps (server type, addons, summary) with a live pricing panel and billing disclaimer. Preview amounts are **advisory**; submit recalculates server-side.
 
 ## API
 
-| Method | Path                                            | Scope                 | Purpose                                   |
-| ------ | ----------------------------------------------- | --------------------- | ----------------------------------------- |
-| GET    | `/subscriptions/{id}/config-change/eligibility` | `subscriptions:read`  | Capabilities, current type, active addons |
-| POST   | `/subscriptions/{id}/config-change/preview`     | `subscriptions:read`  | Advisory delta + disclaimer               |
-| POST   | `/subscriptions/{id}/config-change`             | `subscriptions:write` | Accept intent (sync marker + queue)       |
+| Method | Path                                            | Scope                 | Purpose                                                              |
+| ------ | ----------------------------------------------- | --------------------- | -------------------------------------------------------------------- |
+| GET    | `/subscriptions/{id}/config-change/eligibility` | `subscriptions:read`  | Capabilities, current type, active addons, provisioning child addons |
+| POST   | `/subscriptions/{id}/config-change/preview`     | `subscriptions:read`  | Advisory delta + disclaimer                                          |
+| POST   | `/subscriptions/{id}/config-change`             | `subscriptions:write` | Accept intent (sync marker + queue)                                  |
 
-Request body may include `serverType`, `addAddonIds`, `removeAddonIds`, and `addonConfigs` (new adds only). Validation failures return Nest `400` with `{ message, code }` (stable codes such as `CONFIG_CHANGE_NOT_ELIGIBLE`, `CONFIG_CHANGE_SERVER_TYPE_LATERAL_UNSUPPORTED`).
+Request body may include `serverType`, `addAddonIds`, `removeAddonIds`, and `addonConfigs` (new adds only). Validation failures return Nest `400` with `{ message, code }` (stable codes such as `CONFIG_CHANGE_NOT_ELIGIBLE`, `CONFIG_CHANGE_SERVER_TYPE_LATERAL_UNSUPPORTED`, `CONFIG_CHANGE_ADDON_REQUIRED`).
 
 ## Async processing
 

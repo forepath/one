@@ -1030,11 +1030,18 @@
                       [checkId]="'createAddon_' + addon.id"
                       [checked]="isAddonSelected('create', addon.id)"
                       (checkedChange)="toggleAddon('create', addon.id, $event)"
-                      [disabled]="(creating$ | async) === true || isAddonMandatory('create', addon.id)"
+                      [disabled]="
+                        (creating$ | async) === true ||
+                        isAddonMandatory('create', addon.id) ||
+                        isAddonAllowedLocked('create', addon.id)
+                      "
                     >
                       <label class="form-check-label" [for]="'createAddon_' + addon.id">{{ addon.name }}</label>
                       @if (addon.description) {
                         <div class="form-text">{{ addon.description }}</div>
+                      }
+                      @if (addonLockHint('create', addon.id); as lockHint) {
+                        <div class="form-text">{{ lockHint }}</div>
                       }
                     </fpc-form-check>
                     @if (isAddonSelected('create', addon.id)) {
@@ -1043,7 +1050,7 @@
                         [checkId]="'createAddonMandatory_' + addon.id"
                         [checked]="isAddonMandatory('create', addon.id)"
                         (checkedChange)="toggleMandatoryAddon('create', addon.id, $event)"
-                        [disabled]="(creating$ | async) === true || isAddonMandatoryLocked('create', addon)"
+                        [disabled]="(creating$ | async) === true || isAddonMandatoryLocked('create', addon.id)"
                       >
                         <label class="form-check-label" [for]="'createAddonMandatory_' + addon.id">
                           <span i18n="@@featureServicePlans-mandatoryAddon">Mandatory</span>
@@ -2109,11 +2116,18 @@
                       [checkId]="'editAddon_' + addon.id"
                       [checked]="isAddonSelected('edit', addon.id)"
                       (checkedChange)="toggleAddon('edit', addon.id, $event)"
-                      [disabled]="(updating$ | async) === true || isAddonMandatory('edit', addon.id)"
+                      [disabled]="
+                        (updating$ | async) === true ||
+                        isAddonMandatory('edit', addon.id) ||
+                        isAddonAllowedLocked('edit', addon.id)
+                      "
                     >
                       <label class="form-check-label" [for]="'editAddon_' + addon.id">{{ addon.name }}</label>
                       @if (addon.description) {
                         <div class="form-text">{{ addon.description }}</div>
+                      }
+                      @if (addonLockHint('edit', addon.id); as lockHint) {
+                        <div class="form-text">{{ lockHint }}</div>
                       }
                     </fpc-form-check>
                     @if (isAddonSelected('edit', addon.id)) {
@@ -2122,7 +2136,7 @@
                         [checkId]="'editAddonMandatory_' + addon.id"
                         [checked]="isAddonMandatory('edit', addon.id)"
                         (checkedChange)="toggleMandatoryAddon('edit', addon.id, $event)"
-                        [disabled]="(updating$ | async) === true || isAddonMandatoryLocked('edit', addon)"
+                        [disabled]="(updating$ | async) === true || isAddonMandatoryLocked('edit', addon.id)"
                       >
                         <label class="form-check-label" [for]="'editAddonMandatory_' + addon.id">
                           <span i18n="@@featureServicePlans-mandatoryAddon">Mandatory</span>

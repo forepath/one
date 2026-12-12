@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 
 import { BillingIntervalType } from '../entities/service-plan.entity';
 import { AddonsRepository } from '../repositories/addons.repository';
+import { AddonChildrenService } from '../services/addon-children.service';
 import { AddonService } from '../services/addon.service';
 import { CatalogPriceViewsService } from '../services/catalog-price-views.service';
 import { CatalogPricesService } from '../services/catalog-prices.service';
@@ -12,6 +13,15 @@ import { PlanBaseCurrencyService } from '../services/plan-base-currency.service'
 import { AddonsController } from './addons.controller';
 
 describe('AddonsController', () => {
+  const addonChildren = {
+    validateChildAddonLists: jest.fn(async (_parent: string | null, childAddonIds: string[], mandatory: string[]) => ({
+      childAddonIds: childAddonIds ?? [],
+      mandatoryChildAddonIds: mandatory ?? [],
+    })),
+    assertNotReferencedAsChild: jest.fn().mockResolvedValue(undefined),
+    declaredChildLinksForAddon: jest.fn().mockResolvedValue([]),
+    declaredChildLinksForCloudInitConfig: jest.fn().mockResolvedValue([]),
+  };
   const catalogPriceViews = {
     forTargets: jest.fn(async () => new Map()),
     validateInput: jest.fn((_type: unknown, prices: unknown) => prices ?? []),
@@ -75,6 +85,7 @@ describe('AddonsController', () => {
           },
         },
         { provide: CatalogPricesService, useValue: { delete: jest.fn(), set: jest.fn() } },
+        { provide: AddonChildrenService, useValue: addonChildren },
       ],
     }).compile();
 

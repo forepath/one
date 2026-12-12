@@ -1,3 +1,5 @@
+import type { ChildAddonLink } from './billing.types';
+
 /**
  * Mid-life configuration change of an active subscription.
  * Mirrors the backend contract in the billing manager OpenAPI spec.
@@ -10,6 +12,7 @@ export const CONFIG_CHANGE_ERROR_CODES = [
   'CONFIG_CHANGE_SERVER_TYPE_UNSUPPORTED',
   'CONFIG_CHANGE_SERVER_TYPE_LATERAL_UNSUPPORTED',
   'CONFIG_CHANGE_ADDON_INVALID',
+  'CONFIG_CHANGE_ADDON_REQUIRED',
   'CONFIG_CHANGE_ADDON_CONFIG_IMMUTABLE',
   'CONFIG_CHANGE_FAILED',
 ] as const;
@@ -46,6 +49,8 @@ export interface ConfigChangeEligibility {
   /** Addon ids the plan offers that are not active on the subscription yet. */
   availableAddonIds: string[];
   activeAddonIds: string[];
+  /** Child addons of the subscription's provisioning option; mandatory ones cannot be removed. */
+  provisioningChildAddons?: ChildAddonLink[];
 }
 
 export interface ConfigChangeAmounts {

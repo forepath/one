@@ -40,6 +40,24 @@ export class AddonsRepository {
     });
   }
 
+  /** Addons of the tenant that list `addonId` as a child addon. */
+  async findParentsOfChildAddon(addonId: string): Promise<AddonEntity[]> {
+    return await this.repository
+      .createQueryBuilder('addon')
+      .where('addon.tenant_id = :tenantId', { tenantId: getRequiredTenantId() })
+      .andWhere('addon.child_addon_ids @> CAST(:needle AS jsonb)', { needle: JSON.stringify([addonId]) })
+      .getMany();
+  }
+
+  /** Addons of the tenant that have at least one child addon (graph validation). */
+  async findWithChildAddons(): Promise<AddonEntity[]> {
+    return await this.repository
+      .createQueryBuilder('addon')
+      .where('addon.tenant_id = :tenantId', { tenantId: getRequiredTenantId() })
+      .andWhere('jsonb_array_length(addon.child_addon_ids) > 0')
+      .getMany();
+  }
+
   async findByKey(key: string): Promise<AddonEntity | null> {
     return await this.repository.findOne({ where: { key, tenantId: getRequiredTenantId() } });
   }

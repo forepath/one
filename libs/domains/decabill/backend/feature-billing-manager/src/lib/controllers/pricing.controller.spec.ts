@@ -5,10 +5,14 @@ import { BillingIntervalType, ServicePlanEntity } from '../entities/service-plan
 import { AddonsRepository } from '../repositories/addons.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
+import { AddonChildrenService } from '../services/addon-children.service';
+import { AddonModuleRegistryService } from '../services/addon-module-registry.service';
 import { AddonService } from '../services/addon.service';
+import { CloudInitModuleRegistryService } from '../services/cloud-init-module-registry.service';
 import { CurrencyPricingService } from '../services/currency-pricing.service';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { CustomerCurrencyService } from '../services/customer-currency.service';
+import { IntegratedStackRegistryService } from '../services/integrated-stack-registry.service';
 import { InvoiceTaxContextService } from '../services/invoice-tax-context.service';
 import { PlanPricingPreviewService } from '../services/plan-pricing-preview.service';
 import { PricingService } from '../services/pricing.service';
@@ -94,7 +98,21 @@ describe('PricingController', () => {
           provide: TaxPreviewService,
           useValue: { preview: jest.fn() },
         },
-        { provide: AddonService, useValue: { resolveOrderAddonSelection } },
+        {
+          provide: AddonService,
+          useValue: { resolveOrderAddonSelection, orderProviderSupportsAddons: jest.fn().mockResolvedValue(true) },
+        },
+        {
+          provide: AddonChildrenService,
+          useValue: new AddonChildrenService(
+            { findByIds: jest.fn().mockResolvedValue([]), findByKey: jest.fn().mockResolvedValue(null) } as never,
+            { findById: jest.fn().mockResolvedValue(null) } as never,
+            { findByStackKey: jest.fn().mockResolvedValue(null), findAll: jest.fn().mockResolvedValue([]) } as never,
+            new AddonModuleRegistryService(),
+            new CloudInitModuleRegistryService(),
+            new IntegratedStackRegistryService(),
+          ),
+        },
         { provide: AddonsRepository, useValue: { findByIds: jest.fn().mockResolvedValue([]) } },
         CustomerCatalogPricingService,
         PlanPricingPreviewService,

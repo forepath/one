@@ -17,9 +17,9 @@ Diese Seite behandelt ausschließlich die Registries des **Decabill Billing Mana
 | `DYNAMIC_PAYMENT_PROCESSORS`        | kritisch     | Implementierungen von Zahlungsanbietern                                                                                                                                                                                                                                          |
 | `DYNAMIC_BILLING_PROVIDER_METADATA` | optional     | Provider-Metadaten für die Admin-Oberfläche (Export `providerMetadata`)                                                                                                                                                                                                          |
 | `DYNAMIC_BILLING_PROVIDER_MODULES`  | optional     | Provider-Module zur Laufzeit (`collectMeters`, optional `provision` / Lebenszyklus- / Katalog-Hooks, `jobs`, `migrations`, optional `nestModule`), getrennt von reinen Metadaten-Plugins                                                                                         |
-| `DYNAMIC_ADDON_MODULES`             | optional     | Lebenszyklusmodule für Addons (`provision` / `teardown` / optional `collectMeters`, `configFields`, `meters`, `serviceTabs`, `jobs`, `migrations`, `nestModule`)                                                                                                                 |
-| `DYNAMIC_INTEGRATED_STACK_MODULES`  | optional     | Module für integrierte Stacks (`buildUserData` / `buildUpdateCommand` / `serviceTabs` / `jobs` / `migrations` / optional `nestModule`)                                                                                                                                           |
-| `DYNAMIC_CLOUD_INIT_MODULES`        | optional     | Code-Module für CloudInit-Konfigurationen, zugeordnet über den `key` der Vorlage (`serviceTabs`, `jobs`, `migrations`, optional `nestModule`)                                                                                                                                    |
+| `DYNAMIC_ADDON_MODULES`             | optional     | Lebenszyklusmodule für Addons (`provision` / `teardown` / optional `collectMeters`, `configFields`, `meters`, `serviceTabs`, `childAddons`, `jobs`, `migrations`, `nestModule`)                                                                                                  |
+| `DYNAMIC_INTEGRATED_STACK_MODULES`  | optional     | Module für integrierte Stacks (`buildUserData` / `buildUpdateCommand` / `serviceTabs` / `childAddons` / `jobs` / `migrations` / optional `nestModule`)                                                                                                                           |
+| `DYNAMIC_CLOUD_INIT_MODULES`        | optional     | Code-Module für CloudInit-Konfigurationen, zugeordnet über den `key` der Vorlage (`serviceTabs`, `childAddons`, `jobs`, `migrations`, optional `nestModule`)                                                                                                                     |
 | `DYNAMIC_POSTAL_PROVIDERS`          | optional     | Postdienstleister (`PostalProvider`: `sendLetter`, Webhook-Signatur und Event-Zuordnung) neben dem eingebauten Pingen; Auswahl pro Mandant über `BILLING_DEFAULT_POSTAL_PROVIDER`, siehe [Postversand](./postal-delivery.md#eigene-dienstleister)                                |
 | `DYNAMIC_COLLECTION_PROVIDERS`      | optional     | Inkasso-Provider (`CollectionProvider`: `submitCase`, optional Zurückziehen / direkte Zahlung, Webhook-Signatur und Event-Zuordnung) neben dem eingebauten `manual`; Auswahl pro Mandant über `BILLING_DEFAULT_COLLECTION_PROVIDER`, siehe [Inkasso-Provider](#inkasso-provider) |
 
@@ -40,6 +40,18 @@ Optionale Metadaten für austauschbare Provider an einem Servicetyp:
 Siehe [Provider-Auswahl durch Kunden](./customer-provider-selection.md), [Add-ons](./addons.md) und [Konfigurationsänderung von Abonnements](./subscription-config-change.md). Betreiber, die dynamische Provider ausliefern, müssen die Flags für den Servertypwechsel explizit setzen; die eingebauten Provider Hetzner und DigitalOcean registrieren bereits beide.
 
 Addon-Module können `configFields` deklarieren (Metadaten für Umgebungsvariablen im CloudInit-Stil). Decabill speichert diese Liste beim Anlegen und Aktualisieren im `configSchema` des Katalog-Addons; Administratoren setzen nur verschlüsselte Standardwerte. Bei der Bestellung werden die `addonConfigs` des Kunden mit den Standardwerten und zufällig erzeugten Werten in `configSnapshot` für `provision` / `teardown` zusammengeführt.
+
+### Unter-Add-ons
+
+Addon-Module (`BillingAddonModule`), CloudInit-Module (`CloudInitConfigModule`) und Module für integrierte Stacks (`IntegratedStackModule`) können `childAddons?: DeclaredChildAddon[]` mit `{ addonKey: string; mandatory?: boolean }` deklarieren. Die Schlüssel sind Schlüssel von Katalog-Add-ons des Mandanten und werden zur Laufzeit aufgelöst; Schlüssel ohne aktives Katalog-Add-on werden mit einer Warnung übersprungen, doppelte Schlüssel zusammengeführt („verpflichtend“ gewinnt).
+
+| Modul                                               | Wirkung einer Deklaration                                                                                       |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Addon-Modul (`DYNAMIC_ADDON_MODULES`)               | Ergänzt die am Katalog-Add-on gespeicherten Unter-Add-ons; gesperrt angezeigt, Admins können weitere hinzufügen |
+| CloudInit-Modul (`DYNAMIC_CLOUD_INIT_MODULES`)      | Ergänzt die an der CloudInit-Konfiguration mit demselben `key` gespeicherten Unter-Add-ons; gesperrt angezeigt  |
+| Externer Stack (`DYNAMIC_INTEGRATED_STACK_MODULES`) | Ersetzt die Mandanteneinstellungen des Stacks; seine Unter-Add-ons sind schreibgeschützt (`editable: false`)    |
+
+Hauseigene integrierte Stacks deklarieren keine Unter-Add-ons; Admins pflegen sie in den Mandanteneinstellungen. Siehe [Add-ons: Unter-Add-ons](./addons.md#unter-add-ons).
 
 ### Deklarierte Zähler und Erfassung
 

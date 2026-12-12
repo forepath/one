@@ -26,6 +26,7 @@ import { AddonEntity } from '../entities/addon.entity';
 import { BillingIntervalType } from '../entities/service-plan.entity';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { AddonsRepository } from '../repositories/addons.repository';
+import { AddonChildrenService } from '../services/addon-children.service';
 import { AddonService } from '../services/addon.service';
 import { CatalogPriceViewsService, type CatalogPriceViews } from '../services/catalog-price-views.service';
 import { CatalogPricesService } from '../services/catalog-prices.service';
@@ -43,6 +44,7 @@ export class AddonsController {
     private readonly catalogPriceViews: CatalogPriceViewsService,
     private readonly baseCurrency: PlanBaseCurrencyService,
     private readonly catalogPrices: CatalogPricesService,
+    private readonly addonChildren: AddonChildrenService,
     @Optional() private readonly notificationPublisher?: BillingNotificationPublisher,
   ) {}
 
@@ -66,6 +68,7 @@ export class AddonsController {
     Array<{
       key: string;
       displayName: string;
+      childAddons: Array<{ addonKey: string; mandatory: boolean }>;
       meters: Array<{
         key: string;
         name: string;
@@ -149,6 +152,12 @@ export class AddonsController {
     this.assertScriptTemplateInterpolable(dto.implementationType, dto.scriptTemplate, envKeys);
     this.assertScriptTemplateInterpolable(dto.implementationType, dto.deprovisionScriptTemplate, envKeys);
 
+    // A new addon is not referenced by anything yet, so no cycle can go through it.
+    const childLists = await this.addonChildren.validateChildAddonLists(
+      null,
+      dto.childAddonIds ?? [],
+      dto.mandatoryChildAddonIds ?? [],
+    );
     const row = await this.addonsRepository.create({
       key: dto.key.trim(),
       name: dto.name.trim(),
@@ -167,6 +176,8 @@ export class AddonsController {
       baseCurrencyBasePrice: priceColumns.baseCurrencyBasePrice,
       priceIntervalType: (dto.priceIntervalType as BillingIntervalType) ?? null,
       priceIntervalValue: dto.priceIntervalValue ?? null,
+      childAddonIds: childLists.childAddonIds,
+      mandatoryChildAddonIds: childLists.mandatoryChildAddonIds,
       isActive: dto.isActive ?? true,
     });
 
@@ -274,9 +285,22 @@ export class AddonsController {
     if (dto.isActive !== undefined) {
       if (dto.isActive === false && existing.isActive) {
         await this.addonService.assertNotReferencedByActivePlans(id);
+        await this.addonChildren.assertNotReferencedAsChild(id);
       }
 
       updatePayload.isActive = dto.isActive;
+    }
+
+    if (dto.childAddonIds !== undefined || dto.mandatoryChildAddonIds !== undefined) {
+      const childAddonIds = dto.childAddonIds ?? existing.childAddonIds ?? [];
+      // An explicit mandatory list must be a subset (validated); stored entries are pruned to the new children.
+      const mandatoryChildAddonIds =
+        dto.mandatoryChildAddonIds ??
+        (existing.mandatoryChildAddonIds ?? []).filter((childId) => childAddonIds.includes(childId));
+      const childLists = await this.addonChildren.validateChildAddonLists(id, childAddonIds, mandatoryChildAddonIds);
+
+      updatePayload.childAddonIds = childLists.childAddonIds;
+      updatePayload.mandatoryChildAddonIds = childLists.mandatoryChildAddonIds;
     }
 
     const row = await this.addonsRepository.update(id, updatePayload);
@@ -306,6 +330,7 @@ export class AddonsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string): Promise<void> {
     await this.addonService.assertCanDelete(id);
+    await this.addonChildren.assertNotReferencedAsChild(id);
 
     const meterLinks = await this.meterService.listAddonMeters(id);
 
@@ -375,6 +400,9 @@ export class AddonsController {
       priceIntervalType: row.priceIntervalType ?? null,
       priceIntervalValue: row.priceIntervalValue ?? null,
       meters: await this.meterService.listAddonMeters(row.id),
+      childAddonIds: row.childAddonIds ?? [],
+      mandatoryChildAddonIds: row.mandatoryChildAddonIds ?? [],
+      declaredChildAddons: await this.addonChildren.declaredChildLinksForAddon(row),
       isActive: row.isActive,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
