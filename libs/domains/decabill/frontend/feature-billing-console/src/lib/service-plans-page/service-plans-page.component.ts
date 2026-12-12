@@ -496,6 +496,8 @@ export class ServicePlansPageComponent implements OnInit {
     if (this.serviceEnumIncludes(serviceTypes, providerDetails, serviceTypeId, 'decabill-billing', form)) {
       target.add('integrated:decabill-billing');
     }
+
+    this.syncContainerManagerMandatoryForIntegrated(form);
   }
 
   private pruneInvalidProvisioningOptionKeys(

@@ -3,6 +3,7 @@ import {
   AddonsFacade,
   AdminBillingService,
   CloudInitConfigsFacade,
+  CONTAINER_MANAGER_ADDON_KEY,
   MetersFacade,
   ServicePlansFacade,
   ServicePlansService,
@@ -59,7 +60,12 @@ describe('ServicePlansPageComponent (data list)', () => {
           useValue: facadeStub({ getServiceTypes$: jest.fn(() => of([{ id: 'st1', name: 'Docker host' }])) }),
         },
         { provide: CloudInitConfigsFacade, useValue: facadeStub() },
-        { provide: AddonsFacade, useValue: facadeStub() },
+        {
+          provide: AddonsFacade,
+          useValue: facadeStub({
+            getActiveAddons$: jest.fn(() => of([{ id: 'cm1', key: CONTAINER_MANAGER_ADDON_KEY, name: 'CM' }])),
+          }),
+        },
         { provide: MetersFacade, useValue: facadeStub() },
         { provide: ServicePlansService, useValue: service },
         { provide: ServiceTypesService, useValue: facadeStub() },
@@ -134,6 +140,24 @@ describe('ServicePlansPageComponent (data list)', () => {
       inventoryArticles: [{ articleId: 'a2', quantity: 0.5 }],
     } as ServicePlanResponse);
     expect(component.inventoryArticleRows('edit')).toEqual([{ articleId: 'a2', quantity: 0.5, mode: 'per_period' }]);
+  });
+
+  it('new plan: pre-selected integrated provisioning makes Container Manager allowed + mandatory (locked)', () => {
+    jest.spyOn(component, 'providerSupportsAddons').mockReturnValue(true);
+    jest.spyOn(component, 'supportsProvisioningOptionsSelection').mockReturnValue(true);
+    jest
+      .spyOn(component, 'serviceEnumIncludes')
+      .mockImplementation((_types, _details, _id, value) => value === 'agenstra-controller');
+    component.createForm.serviceTypeId = 'st1';
+
+    component.onCreateServiceTypeIdChange([], []);
+
+    expect(component.isProvisioningOptionSelected('create', 'integrated:agenstra-controller')).toBe(true);
+    expect(component.isAddonSelected('create', 'cm1')).toBe(true);
+    expect(component.isAddonMandatory('create', 'cm1')).toBe(true);
+    expect(component.isAddonMandatoryLocked('create', { id: 'cm1', key: CONTAINER_MANAGER_ADDON_KEY } as never)).toBe(
+      true,
+    );
   });
 
   it('price currency: edits non-EUR plans with the entered amounts and forces EUR while provider-priced', () => {
