@@ -75,7 +75,7 @@ import { profileCompleteState } from '../shared/table-states';
   providers: [DatePipe],
   templateUrl: './admin-supplier-profiles-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./admin-supplier-profiles-page.component.scss'],
+  styleUrl: './admin-supplier-profiles-page.component.scss',
 })
 export class AdminSupplierProfilesPageComponent implements OnInit {
   readonly createModalOpen = signal(false);

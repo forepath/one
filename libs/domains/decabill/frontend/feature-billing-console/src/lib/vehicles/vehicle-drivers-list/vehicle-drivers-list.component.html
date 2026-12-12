@@ -1,0 +1,108 @@
+@if (mutationError(); as error) {
+  @if (!formOpen() && !historyOpen() && !confirmDeleteOpen()) {
+    <fpc-alert [flush]="true" variant="danger" [message]="error" />
+  }
+}
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="tableTitle"
+  [columns]="columns"
+  [rows]="drivers().data?.items ?? []"
+  [rowId]="driverId"
+  [clientSort]="false"
+  paging="server"
+  [total]="drivers().data?.total ?? 0"
+  [(page)]="paging.page"
+  [(pageSize)]="paging.pageSize"
+  [(query)]="paging.search"
+  [searchPlaceholder]="searchPlaceholder"
+  persistKey="decabill-vehicle-drivers"
+  [loading]="drivers().loading"
+  refreshable
+  (refresh)="paging.reload()"
+  [error]="drivers().error"
+  [rowMenu]="rowMenu"
+  (rowAction)="onRowAction($event.row, $event.item.id)"
+  (rowActivate)="openHistory($event)"
+  emptyIcon="person-vcard"
+  data-testid="vehicle-drivers-table"
+>
+  @if (!readOnly()) {
+    <fpc-button
+      fpcDataTableToolbar
+      variant="primary"
+      iconOnly
+      [disabled]="mutating()"
+      [title]="recordLabel"
+      [ariaLabel]="recordLabel"
+      (clicked)="openForm(null)"
+      data-testid="vehicle-drivers-record"
+    >
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    </fpc-button>
+  }
+  <span fpcDataTableEmpty>
+    <fpc-empty-state
+      size="sm"
+      icon="person-vcard"
+      i18n-message="@@featureVehiclesDrivers-empty"
+      message="No drivers yet. Drivers appear with their first trip or licence check."
+    />
+  </span>
+</fpc-data-table>
+
+<framework-vehicle-licence-check-form [(open)]="formOpen" [driver]="formDriver()" />
+
+<fpc-modal
+  [(open)]="historyOpen"
+  [title]="historyDriver()?.driverName ?? ''"
+  size="lg"
+  data-testid="vehicle-driver-history"
+>
+  <fpc-data-table
+    [ariaLabel]="historyTitle"
+    [columns]="checkColumns"
+    [rows]="checks().data?.items ?? []"
+    [clientSort]="false"
+    paging="server"
+    [total]="checks().data?.total ?? 0"
+    [(page)]="historyPaging.page"
+    [(pageSize)]="historyPaging.pageSize"
+    [(query)]="historyPaging.search"
+    [searchPlaceholder]="historySearchPlaceholder"
+    [loading]="checks().loading"
+    [error]="checks().error"
+    [rowMenu]="checkMenu"
+    (rowAction)="onCheckAction($event.row, $event.item.id)"
+    emptyIcon="person-vcard"
+    data-testid="vehicle-driver-history-table"
+  >
+    <ng-template fpcTableCell="result" let-row>
+      @if (resultBadge(row.result); as badge) {
+        <fpc-badge [tone]="badge.tone" size="sm">{{ badge.label }}</fpc-badge>
+      }
+    </ng-template>
+    <span fpcDataTableEmpty>
+      <fpc-empty-state size="sm" icon="person-vcard" [message]="noChecksLabel" />
+    </span>
+  </fpc-data-table>
+  @if (!readOnly()) {
+    <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+      <fpc-button variant="primary" (clicked)="recordFromHistory()" data-testid="vehicle-driver-record-check">
+        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ recordLabel }}
+      </fpc-button>
+    </div>
+  }
+</fpc-modal>
+
+<fpc-confirm-dialog
+  [(open)]="confirmDeleteOpen"
+  i18n-title="@@featureVehiclesDrivers-deleteTitle"
+  title="Delete licence check?"
+  [message]="mutationError()"
+  [confirmLabel]="deleteLabel"
+  danger
+  [busy]="mutating()"
+  (confirmed)="runDelete()"
+  (cancelled)="restoreHistory()"
+/>

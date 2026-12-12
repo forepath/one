@@ -1,0 +1,14 @@
+<div
+  class="w-100 h-100 d-flex align-items-center justify-content-center bg-body border rounded overflow-hidden text-body-secondary"
+>
+  @if (url(); as src) {
+    <img [src]="src" [alt]="alt()" />
+  } @else {
+    <i
+      class="bi"
+      [class.bi-box-seam]="kind() === 'article'"
+      [class.bi-hdd-stack]="kind() === 'plan'"
+      aria-hidden="true"
+    ></i>
+  }
+</div>

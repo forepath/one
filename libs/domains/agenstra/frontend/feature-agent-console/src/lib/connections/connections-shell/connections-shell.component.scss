@@ -1,0 +1,24 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.connections-shell {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.connections-shell__nav {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+// The connection pages scroll their own tables; the panel only hosts them.
+.connections-shell__nav ::ng-deep .fpc-tab-group__panels {
+  overflow: hidden;
+}

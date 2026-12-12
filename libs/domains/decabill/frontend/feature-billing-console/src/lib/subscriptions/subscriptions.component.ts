@@ -158,15 +158,15 @@ import {
   getVatIdValidationStatusLabel,
   resolveNamedLabel,
 } from '../billing-status-labels';
-import { CartArticleThumbnailComponent } from '../cart/cart-article-thumbnail.component';
+import { CartArticleThumbnailComponent } from '../cart/cart-article-thumbnail/cart-article-thumbnail.component';
 import {
   formatCustomerMeterPrice,
   formatCustomerPrice,
   priceUnavailableHint,
   priceUnavailableLabel,
 } from '../customer-price.util';
-import { DeliveryPreferenceFieldComponent } from '../document-delivery/delivery-preference-field.component';
-import { EinvoiceSettingsFieldsComponent } from '../einvoice/einvoice-settings-fields.component';
+import { DeliveryPreferenceFieldComponent } from '../document-delivery/delivery-preference-field/delivery-preference-field.component';
+import { EinvoiceSettingsFieldsComponent } from '../einvoice/einvoice-settings-fields/einvoice-settings-fields.component';
 import { einvoiceSettingsPayload, isEinvoiceEndpointValid } from '../einvoice/einvoice-settings.util';
 import { formatInventoryQuantity, INVENTORY_REQUEST_STATUS_LABELS } from '../inventory/inventory-labels';
 import { requiredNumberInput } from '../optional-number-input.util';
@@ -186,7 +186,7 @@ import {
   type PricingTotalsLeadingRow,
   type PricingTotalsSummary,
 } from '../pricing-totals-summary/pricing-totals.util';
-import { BillingCurrencyFieldComponent } from '../shared/billing-currency-field.component';
+import { BillingCurrencyFieldComponent } from '../shared/billing-currency-field/billing-currency-field.component';
 import {
   dbBulkSummary,
   dbCopyIdItem,
@@ -200,13 +200,13 @@ import {
 import { dbPagerTotal, dbServerPaging } from '../shared/server-paging';
 import { suspendedServiceMessage } from '../shared/service-suspension';
 import { backorderState, provisioningState, subscriptionState } from '../shared/table-states';
-import { CustomerShipmentsTabComponent } from '../shipments/customer-shipments-tab.component';
-import { ArticleOrderModalComponent } from '../shop/article-order-modal.component';
-import { DeliveryAddressLinesComponent } from '../shop/delivery-address-lines.component';
-import { DeliveryAddressesModalComponent } from '../shop/delivery-addresses-modal.component';
-import { PlanGoodsListComponent } from '../shop/plan-goods-list.component';
-import { ServicePlanCoverComponent } from '../shop/service-plan-cover.component';
-import { ShippingPreviewComponent } from '../shop/shipping-preview.component';
+import { CustomerShipmentsTabComponent } from '../shipments/customer-shipments-tab/customer-shipments-tab.component';
+import { ArticleOrderModalComponent } from '../shop/article-order-modal/article-order-modal.component';
+import { DeliveryAddressLinesComponent } from '../shop/delivery-address-lines/delivery-address-lines.component';
+import { DeliveryAddressesModalComponent } from '../shop/delivery-addresses-modal/delivery-addresses-modal.component';
+import { PlanGoodsListComponent } from '../shop/plan-goods-list/plan-goods-list.component';
+import { ServicePlanCoverComponent } from '../shop/service-plan-cover/service-plan-cover.component';
+import { ShippingPreviewComponent } from '../shop/shipping-preview/shipping-preview.component';
 import {
   formatArticleOrderWithdrawalResult,
   getArticleOrderLineShippedLabel,
@@ -223,7 +223,7 @@ import {
   restoreSecretPlaceholders,
   stripSecretPlaceholders,
 } from './cart-plan-prefill.util';
-import { OrderTypeModalComponent, type OrderTypeChoice } from './order-type-modal.component';
+import { OrderTypeModalComponent, type OrderTypeChoice } from './order-type-modal/order-type-modal.component';
 
 /** Routed tabs of the Orders page (route data `ordersTab`). */
 type CustomerPlansMobilePanel = 'subscriptions' | 'articles' | 'backorders' | 'shipments';
@@ -357,7 +357,7 @@ type SubscriptionMeterRow = SubscriptionMeterSummary & { currency?: string };
   providers: [DatePipe],
   templateUrl: './subscriptions.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./subscriptions.component.scss'],
+  styleUrl: './subscriptions.component.scss',
 })
 export class SubscriptionsComponent implements OnInit {
   /** Active routed tab (Orders page): from the route data, set at once on a tab change (navigation follows). */

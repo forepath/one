@@ -52,8 +52,8 @@ import {
 import { StandaloneLoadingService } from '@forepath/shared/frontend/util-loading-indicator';
 import { combineLatest, distinctUntilChanged, filter, map, startWith } from 'rxjs';
 
-import { CartPanelComponent } from '../cart/cart-panel.component';
-import { CartToggleComponent } from '../cart/cart-toggle.component';
+import { CartPanelComponent } from '../cart/cart-panel/cart-panel.component';
+import { CartToggleComponent } from '../cart/cart-toggle/cart-toggle.component';
 import { collectContributorNavItems } from '../contributors/contributor-ui.registry';
 import type { ContributorNavItem } from '../contributors/contributor-ui.types';
 import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
@@ -82,7 +82,7 @@ import { CONSOLE_MODE_HOME, isAppsAdminUrl, nextConsoleMode, type ConsoleMode } 
     CartPanelComponent,
     CartToggleComponent,
   ],
-  styleUrls: ['./container.component.scss'],
+  styleUrl: './container.component.scss',
   templateUrl: './container.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,

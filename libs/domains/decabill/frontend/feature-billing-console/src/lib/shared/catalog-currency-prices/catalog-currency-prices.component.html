@@ -1,0 +1,63 @@
+<fpc-list-editor
+  layout="inline"
+  [reorderable]="false"
+  [disabled]="disabled()"
+  [label]="isRate() ? rateLabel : label"
+  [hint]="hint()"
+  [addLabel]="addLabel"
+  [emptyText]="emptyText()"
+  [labels]="editorLabels"
+  [itemLabel]="rowLabel"
+  [newItem]="newRow"
+  [items]="rows()"
+  (itemsChange)="rows.set(asRows($event))"
+  data-testid="catalog-currency-prices"
+>
+  <ng-template fpcListEditorItem let-index="index">
+    @let row = rowAt(index);
+    <div class="d-flex flex-column flex-grow-1 gap-1">
+      <div class="d-flex flex-wrap gap-2">
+        <framework-currency-select
+          class="flex-grow-1"
+          [inputId]="idPrefix() + 'Currency' + index"
+          [currency]="row.currency"
+          (currencyChange)="setCurrency(index, $event)"
+          [excludeCodes]="excludedFor(index)"
+          [disabled]="disabled()"
+          [ariaLabel]="currencyLabel"
+        />
+        <fpc-form-control
+          class="catalog-currency-prices__amount"
+          inputType="number"
+          min="0"
+          [step]="step()"
+          [controlId]="idPrefix() + 'Amount' + index"
+          [name]="idPrefix() + 'Amount' + index"
+          [value]="row.amount"
+          (valueChange)="setAmount(index, $event)"
+          [disabled]="disabled()"
+          [ariaLabel]="amountLabel"
+          [placeholder]="derivedPlaceholder(row.currency)"
+          data-testid="catalog-currency-price-amount"
+        />
+      </div>
+      @if (rowHint(row); as text) {
+        <span class="form-text mt-0" data-testid="catalog-currency-price-derived">{{ text }}</span>
+      }
+    </div>
+  </ng-template>
+</fpc-list-editor>
+@if (derivedOnly().length > 0) {
+  <div class="mt-2" data-testid="catalog-currency-prices-derived-list">
+    <span class="form-text d-block mt-0 mb-1" i18n="@@featureCatalogPrices-derivedList"
+      >Derived from EUR at today's ECB rate:</span
+    >
+    <div class="d-flex flex-wrap gap-1">
+      @for (price of derivedOnly(); track price.currency) {
+        <fpc-badge [tone]="price.amount === null ? 'warning' : 'neutral'" data-testid="catalog-currency-price-badge">{{
+          badgeText(price)
+        }}</fpc-badge>
+      }
+    </div>
+  </div>
+}

@@ -1,0 +1,65 @@
+<fpc-modal [(open)]="open" [title]="title" data-testid="add-to-shipment-modal">
+  <div class="d-flex flex-column gap-3">
+    @if (request(); as current) {
+      <p class="mb-0">
+        <span class="fw-semibold">{{ current.article.name }}</span>
+        <span class="ms-2 small text-body-secondary font-monospace">{{ current.article.articleNumber }}</span>
+        <span class="ms-2 small text-body-secondary">{{ quantityLabel(current) }}</span>
+      </p>
+    }
+    @if (mutationError(); as message) {
+      <fpc-alert class="d-block" variant="danger" [message]="message" data-testid="add-to-shipment-error" />
+    }
+    @if (loadError(); as message) {
+      <fpc-alert class="d-block" variant="danger" [message]="message" data-testid="add-to-shipment-load-error" />
+    }
+    @if (loading()) {
+      <fpc-spinner size="sm" />
+    } @else if (loadError() === null) {
+      <fpc-form-check-group>
+        @for (shipment of shipments(); track shipment.id) {
+          <div class="mb-2" data-testid="add-to-shipment-option">
+            <fpc-form-check
+              type="radio"
+              name="addToShipmentChoice"
+              [checkId]="'addToShipment-' + shipment.id"
+              [value]="shipment.id"
+              [checked]="choice() === shipment.id"
+              (valueSelect)="choice.set($any($event))"
+              [label]="shipment.shipmentNumber"
+              inputClass="font-monospace"
+            />
+            <div class="ms-4 small text-body-secondary d-flex flex-column gap-1">
+              @if (shipment.customerEmail) {
+                <span>{{ shipment.customerEmail }}</span>
+              }
+              <framework-delivery-address-lines [address]="shipment.deliveryAddress" />
+              <span>{{ itemCountLabel(shipment) }}</span>
+            </div>
+          </div>
+        }
+        <fpc-form-check
+          type="radio"
+          name="addToShipmentChoice"
+          checkId="addToShipment-new"
+          [value]="newShipment"
+          [checked]="choice() === newShipment"
+          (valueSelect)="choice.set($any($event))"
+          [label]="newShipmentLabel"
+          data-testid="add-to-shipment-new"
+        />
+      </fpc-form-check-group>
+    }
+  </div>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="mutating() || loading() || loadError() !== null || request() === null"
+      [loading]="mutating()"
+      (clicked)="submit()"
+      data-testid="add-to-shipment-submit"
+      i18n="@@featureShipmentsAdmin-addToShipmentSubmit"
+      >Add</fpc-button
+    >
+  </div>
+</fpc-modal>

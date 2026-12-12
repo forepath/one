@@ -61,11 +61,11 @@ import {
   utcBucketKeysInclusive,
 } from '../audit/audit-security.util';
 import { resolveNamedDisplayLabel } from '../display-name.util';
-import { WorkspaceChipComponent } from '../shared/workspace-chip.component';
+import { WorkspaceChipComponent } from '../shared/workspace-chip/workspace-chip.component';
 import {
   WorkspaceSwitchTableComponent,
   type WorkspaceSwitchAllOption,
-} from '../shared/workspace-switch-table.component';
+} from '../shared/workspace-switch-table/workspace-switch-table.component';
 
 /** One area panel of the overview with its facts and console page. */
 interface AdminOverviewSection {
@@ -124,7 +124,7 @@ const DEFAULT_RANGE_DAYS = 30;
   ],
   providers: [DatePipe, DecimalPipe],
   templateUrl: './admin-overview.component.html',
-  styleUrls: ['./admin-overview.component.scss'],
+  styleUrl: './admin-overview.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminOverviewComponent implements OnInit {

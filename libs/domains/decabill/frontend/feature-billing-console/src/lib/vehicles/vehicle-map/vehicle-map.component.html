@@ -1,0 +1,14 @@
+<div
+  #mapHost
+  class="vehicle-map rounded border"
+  [class.vehicle-map--pick]="pick()"
+  [style.height]="height()"
+  role="region"
+  [attr.aria-label]="ariaLabel()"
+  data-testid="vehicle-map"
+></div>
+@if (pick()) {
+  <p class="small text-body-secondary mt-1 mb-0" i18n="@@featureVehiclesMap-pickHint">
+    Click on the map to set the position.
+  </p>
+}

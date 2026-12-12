@@ -1,6 +1,6 @@
 import type { SharedLogoGridLogo } from '@forepath/shared/frontend/feature-landingpage';
 
-import type { OperationsScene } from '../../illustrations/operations-illustration.component';
+import type { OperationsScene } from '../../illustrations/operations-illustration/operations-illustration.component';
 
 export type ForepathItServiceId = 'network' | 'compute' | 'workplace' | 'identity' | 'security' | 'resilience';
 

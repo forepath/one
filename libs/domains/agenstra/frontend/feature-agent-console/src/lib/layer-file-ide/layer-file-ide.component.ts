@@ -26,7 +26,7 @@ import { catchError, debounceTime, take } from 'rxjs/operators';
 
 import { MonacoEditorWrapperComponent } from '../file-editor/monaco-editor-wrapper/monaco-editor-wrapper.component';
 
-import { LayerFileTreeComponent } from './layer-file-tree.component';
+import { LayerFileTreeComponent } from './layer-file-tree/layer-file-tree.component';
 
 /**
  * Layer VFS IDE: expandable tree + Monaco for global/workspace paths (no agentId / NgRx).
@@ -43,109 +43,8 @@ import { LayerFileTreeComponent } from './layer-file-tree.component';
     MonacoEditorWrapperComponent,
     LayerFileTreeComponent,
   ],
-  template: `
-    <div class="layer-file-ide d-flex flex-column gap-2">
-      <div class="small text-body-secondary text-truncate">
-        <span i18n="@@featureAgentConfig-layerFilePathLabel">Path</span>:
-        <code>{{ displayPath() }}</code>
-      </div>
-
-      @if (error(); as err) {
-        <fpc-alert variant="danger">{{ err }}</fpc-alert>
-      }
-
-      <div class="layer-file-ide__body d-flex border rounded overflow-hidden">
-        <aside class="layer-file-ide__tree border-end">
-          @if (bootstrapping()) {
-            <div class="d-flex justify-content-center py-3">
-              <fpc-spinner />
-            </div>
-          } @else {
-            <framework-layer-file-tree
-              class="h-100"
-              [scope]="scope()"
-              [clientId]="clientId()"
-              [treeRoot]="treeRoot()"
-              [openPath]="selectedPath()"
-              [initialExpandPaths]="initialExpandPaths()"
-              (fileSelect)="onFileSelect($event)"
-              (treeError)="onTreeError($event)"
-              (openPathRemoved)="onOpenPathRemoved($event)"
-            />
-          }
-        </aside>
-        <section class="layer-file-ide__editor flex-grow-1 min-w-0 d-flex flex-column">
-          @if (editorLoading()) {
-            <div class="d-flex justify-content-center py-4">
-              <fpc-spinner />
-            </div>
-          } @else if (selectedPath(); as path) {
-            <framework-monaco-editor-wrapper
-              class="flex-grow-1 min-h-0"
-              [filePath]="path"
-              fileType="text"
-              [text]="content()"
-              [isDirty]="dirty()"
-              [autosaveEnabled]="autosaveEnabled()"
-              [showSaveActions]="true"
-              [showDownload]="false"
-              [saving]="saving()"
-              autosaveCheckId="layerFileAutosaveCheckbox"
-              (contentChange)="onContentChange($event)"
-              (saveRequest)="save()"
-              (autosaveEnabledChange)="onAutosaveEnabledChange($event)"
-            />
-          } @else {
-            <fpc-empty-state
-              icon="file-earmark"
-              message="Select a file or create one in this folder"
-              i18n-message="@@featureAgentConfig-layerFilePickFile"
-            />
-          }
-        </section>
-      </div>
-    </div>
-  `,
-  styles: [
-    `
-      :host {
-        display: block;
-      }
-
-      .layer-file-ide__body {
-        min-height: 28rem;
-        height: min(70vh, 36rem);
-      }
-
-      .layer-file-ide__tree {
-        width: 16rem;
-        flex: 0 0 16rem;
-        min-width: 0;
-        overflow: hidden;
-        background: var(--bs-body-bg);
-      }
-
-      .layer-file-ide__editor {
-        min-width: 0;
-        min-height: 0;
-        height: 100%;
-      }
-
-      :host ::ng-deep framework-layer-file-tree {
-        display: flex;
-        flex-direction: column;
-        height: 100%;
-        min-height: 0;
-      }
-
-      :host ::ng-deep framework-monaco-editor-wrapper {
-        display: flex;
-        flex: 1 1 auto;
-        min-height: 0;
-        height: 100%;
-      }
-    `,
-  ],
+  templateUrl: './layer-file-ide.component.html',
+  styleUrl: './layer-file-ide.component.scss',
 })
 export class LayerFileIdeComponent implements OnInit {
   private readonly layerFiles = inject(OpencodeLayerFilesService);

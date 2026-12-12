@@ -1,0 +1,79 @@
+<div class="border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="inventory-documents-page">
+  <fpc-page-header [title]="pageTitle" />
+  <framework-inventory-nav active="documents" />
+  @if (requestId()) {
+    <fpc-alert
+      [flush]="true"
+      variant="info"
+      [dismissible]="true"
+      (closed)="clearRequestFilter()"
+      i18n-message="@@featureInventoryDocuments-requestFilter"
+      message="Showing the documents of one withdrawal request."
+    />
+  }
+  <fpc-data-table
+    class="flex-grow-1 min-h-0"
+    [ariaLabel]="documentsTitle"
+    [columns]="columns"
+    [rows]="movements().items"
+    paging="server"
+    [total]="movements().total"
+    [(page)]="paging.page"
+    [(pageSize)]="paging.pageSize"
+    persistKey="decabill-inventory-documents"
+    [(query)]="paging.search"
+    i18n-searchPlaceholder="@@featureInventoryDocuments-searchSerials"
+    searchPlaceholder="Search number, article, serial number, reference"
+    showFilterButton
+    [(filtersOpen)]="filtersOpen"
+    [filtersActive]="type() === 'all' ? 0 : 1"
+    (filtersApplied)="applyFilters()"
+    (filtersCleared)="clearFilters()"
+    [loading]="movements().loading"
+    refreshable
+    (refresh)="paging.reload()"
+    [error]="movements().error"
+    [rowMenu]="rowMenu"
+    (rowAction)="onRowAction($event.row, $event.item.id)"
+    (rowActivate)="download($event)"
+    emptyIcon="file-earmark-text"
+    data-testid="inventory-documents-table"
+  >
+    <fpc-form-field
+      fpcDataTableFilters
+      forId="inventoryDocumentTypeFilter"
+      i18n-label="@@featureInventoryDocuments-typeFilter"
+      label="Type"
+    >
+      <fpc-form-control
+        controlType="select"
+        controlId="inventoryDocumentTypeFilter"
+        [(ngModel)]="typeDraft"
+        name="inventoryDocumentTypeFilter"
+        data-testid="inventory-documents-type-filter"
+      >
+        <option value="all" i18n="@@featureInventoryRequests-all">All</option>
+        <option value="putaway" i18n="@@featureInventory-typePutaway">Putaway</option>
+        <option value="transfer" i18n="@@featureInventory-typeTransfer">Transfer</option>
+        <option value="withdrawal" i18n="@@featureInventory-typeWithdrawal">Withdrawal</option>
+        <option value="lending" i18n="@@featureInventory-typeLending">Lending</option>
+        <option value="lending_return" i18n="@@featureInventory-typeLendingReturn">Lending return</option>
+      </fpc-form-control>
+    </fpc-form-field>
+    <ng-template fpcTableCell="route" let-row>
+      <framework-inventory-route-cell [source]="row.source" [target]="row.target" />
+    </ng-template>
+    <ng-template fpcTableCell="article" let-row
+      >{{ row.articleName
+      }}<span class="ms-2 small text-body-secondary font-monospace">{{ row.articleNumber }}</span></ng-template
+    >
+    <span fpcDataTableEmpty>
+      <fpc-empty-state
+        size="sm"
+        icon="file-earmark-text"
+        i18n-message="@@featureInventoryDocuments-empty"
+        message="No documents yet"
+      />
+    </span>
+  </fpc-data-table>
+</div>

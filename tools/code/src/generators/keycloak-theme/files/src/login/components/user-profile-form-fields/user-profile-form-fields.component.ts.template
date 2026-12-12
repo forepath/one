@@ -27,13 +27,7 @@ import type { ClassKey } from 'keycloakify/login/lib/kcClsx';
 import { map } from 'rxjs';
 
 @Component({
-  styles: [
-    `
-      :host {
-        display: contents;
-      }
-    `,
-  ],
+  styleUrl: './user-profile-form-fields.component.scss',
   imports: [
     KcClassDirective,
     FieldErrorsComponent,
@@ -43,7 +37,7 @@ import { map } from 'rxjs';
     AsyncPipe,
   ],
   selector: 'kc-user-profile-form-fields',
-  templateUrl: 'user-profile-form-fields.component.html',
+  templateUrl: './user-profile-form-fields.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     UserProfileFormService,

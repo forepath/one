@@ -1,0 +1,9 @@
+<div class="fpc-dropdown__trigger" (click)="toggle()">
+  <ng-content select="[fpcDropdownTrigger]" />
+</div>
+
+@if (open()) {
+  <div #menu [class]="menuClasses()" role="menu" [attr.id]="menuId()" (click)="onMenuClick()">
+    <ng-content />
+  </div>
+}

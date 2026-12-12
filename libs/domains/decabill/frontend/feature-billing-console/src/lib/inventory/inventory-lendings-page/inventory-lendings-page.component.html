@@ -1,0 +1,107 @@
+<div class="border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="inventory-lendings-page">
+  <fpc-page-header [title]="pageTitle" />
+  <framework-inventory-nav active="lendings" />
+  <fpc-data-table
+    class="flex-grow-1 min-h-0"
+    [ariaLabel]="lendingsTitle"
+    [columns]="columns"
+    [rows]="lendings().items"
+    paging="server"
+    [total]="lendings().total"
+    [(page)]="paging.page"
+    [(pageSize)]="paging.pageSize"
+    persistKey="decabill-inventory-lendings"
+    [(query)]="paging.search"
+    i18n-searchPlaceholder="@@featureInventoryLendings-search"
+    searchPlaceholder="Search borrower, article, serial number"
+    showFilterButton
+    [(filtersOpen)]="filtersOpen"
+    [filtersActive]="status() === 'open' ? 0 : 1"
+    (filtersApplied)="applyFilters()"
+    (filtersCleared)="clearFilters()"
+    [loading]="lendings().loading"
+    refreshable
+    (refresh)="paging.reload()"
+    [error]="lendings().error"
+    [rowMenu]="rowMenu"
+    (rowAction)="onRowAction($event.row, $event.item.id)"
+    (rowActivate)="openReturn($event)"
+    emptyIcon="person-up"
+    data-testid="inventory-lendings-table"
+  >
+    <fpc-button
+      fpcDataTableToolbar
+      variant="primary"
+      iconOnly
+      [title]="newLendingLabel"
+      [ariaLabel]="newLendingLabel"
+      (clicked)="openNewLending()"
+      data-testid="inventory-add-lending"
+    >
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    </fpc-button>
+    <fpc-form-field
+      fpcDataTableFilters
+      forId="inventoryLendingStatusFilter"
+      i18n-label="@@featureInventoryRequests-statusFilter"
+      label="Status"
+    >
+      <fpc-form-control
+        controlType="select"
+        controlId="inventoryLendingStatusFilter"
+        [(ngModel)]="statusDraft"
+        name="inventoryLendingStatusFilter"
+        data-testid="inventory-lendings-status-filter"
+      >
+        <option value="open" i18n="@@featureInventory-lendingOpen">On loan</option>
+        <option value="overdue" i18n="@@featureInventory-lendingOverdue">Overdue</option>
+        <option value="returned" i18n="@@featureInventory-lendingReturned">Returned</option>
+        <option value="all" i18n="@@featureInventoryRequests-all">All</option>
+      </fpc-form-control>
+    </fpc-form-field>
+    <ng-template fpcTableCell="article" let-row
+      >{{ row.article.name
+      }}<span class="ms-2 small text-body-secondary font-monospace">{{ row.article.articleNumber }}</span></ng-template
+    >
+    <ng-template fpcTableCell="borrower" let-row
+      >{{ row.borrower.name
+      }}<span class="ms-2 small text-body-secondary">{{ borrowerKindLabel(row) }}</span></ng-template
+    >
+    <ng-template fpcTableCell="serials" let-row
+      ><span class="font-monospace small">{{ serialsOf(row) }}</span></ng-template
+    >
+    <span fpcDataTableEmpty>
+      <fpc-empty-state
+        size="sm"
+        icon="person-up"
+        i18n-message="@@featureInventoryLendings-empty"
+        message="Nothing on loan"
+      />
+    </span>
+  </fpc-data-table>
+</div>
+
+<framework-inventory-lending-return-dialog [(open)]="returnOpen" [lending]="returnLending()" />
+
+<!-- New lending: pick the article, then the lending dialog (source, borrower, due date, serial numbers). -->
+<fpc-modal [(open)]="pickArticleOpen" [title]="newLendingLabel" data-testid="inventory-new-lending-modal">
+  <fpc-form-field forId="inventoryLendArticle" i18n-label="@@featureInventory-colArticle" label="Article" required>
+    <framework-inventory-article-select
+      inputId="inventoryLendArticle"
+      [(selectedArticleId)]="pickedArticleId"
+      (articlePicked)="pickedArticle.set($event)"
+    />
+  </fpc-form-field>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="!pickedArticle()"
+      (clicked)="continueNewLending()"
+      data-testid="inventory-new-lending-continue"
+      i18n="@@featureInventoryLendings-continue"
+      >Continue</fpc-button
+    >
+  </div>
+</fpc-modal>
+
+<framework-inventory-move-dialog [(open)]="lendOpen" mode="lending" [article]="lendArticle()" />

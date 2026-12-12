@@ -38,47 +38,7 @@ export type FpcLanguageSwitcherAppearance = 'default' | 'footer';
     class: 'fpc-language-switcher',
     '[class.fpc-language-switcher--footer]': 'appearance() === "footer"',
   },
-  template: `
-    <fpc-dropdown [disabled]="disabled()" [alignment]="menuAlignment()" [direction]="menuDirection()">
-      <fpc-button
-        fpcDropdownTrigger
-        class="fpc-language-switcher__trigger"
-        [class.fpc-top-bar__action--chip]="appearance() === 'default'"
-        [variant]="triggerVariant()"
-        [size]="buttonSize()"
-        [btnClass]="triggerBtnClass()"
-        [disabled]="disabled()"
-        [ariaLabel]="triggerAriaLabel()"
-        [title]="ariaLabel()"
-      >
-        @if (showIcon()) {
-          <i class="bi" [class]="triggerIconClass()" aria-hidden="true"></i>
-        }
-        @if (appearance() === 'footer') {
-          <span class="fpc-language-switcher__label">{{ resolvedTriggerLabel() }}</span>
-        } @else {
-          <fpc-badge
-            class="fpc-language-switcher__code fpc-top-bar__action-count"
-            [pill]="true"
-            size="sm"
-            color="primary"
-            aria-hidden="true"
-            >{{ currentCode() }}</fpc-badge
-          >
-        }
-      </fpc-button>
-
-      @for (option of locales(); track option.code) {
-        <fpc-dropdown-item
-          [active]="option.code === locale()"
-          [href]="option.href ?? null"
-          (selected)="selectLocale(option.code)"
-        >
-          {{ option.label }}
-        </fpc-dropdown-item>
-      }
-    </fpc-dropdown>
-  `,
+  templateUrl: './language-switcher.component.html',
   styleUrl: './language-switcher.component.scss',
 })
 export class FpcLanguageSwitcherComponent {

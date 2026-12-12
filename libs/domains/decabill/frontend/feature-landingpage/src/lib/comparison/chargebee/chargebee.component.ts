@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import { PortalComparisonLayoutComponent } from '../shared/layout/comparison-layout.component';
+import { PortalComparisonLayoutComponent } from '../shared/comparison-layout/comparison-layout.component';
 
 import { CHARGEBEE_COMPARISON_PAGE } from './chargebee.page';
 
@@ -8,7 +8,7 @@ import { CHARGEBEE_COMPARISON_PAGE } from './chargebee.page';
   selector: 'framework-portal-comparison-chargebee',
   standalone: true,
   imports: [PortalComparisonLayoutComponent],
-  template: '<framework-portal-comparison-layout [page]="page" />',
+  templateUrl: './chargebee.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PortalComparisonChargebeeComponent {

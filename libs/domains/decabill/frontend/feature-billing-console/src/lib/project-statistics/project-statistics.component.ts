@@ -33,8 +33,8 @@ import {
   getProjectPricingModelLabel,
   getProjectStatusLabel,
 } from '../billing-status-labels';
-import { CostCenterChartComponent } from '../cost-centers/cost-center-chart.component';
-import { FxNoticeComponent } from '../shared/fx-notice.component';
+import { CostCenterChartComponent } from '../cost-centers/cost-center-chart/cost-center-chart.component';
+import { FxNoticeComponent } from '../shared/fx-notice/fx-notice.component';
 
 import {
   formatProjectStatisticsPercent,
@@ -72,7 +72,7 @@ type BucketRow = ProjectStatisticsBucket & { rowId: string };
   ],
   templateUrl: './project-statistics.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrls: ['../accounting/accounting-section.scss', './project-statistics.component.scss'],
+  styleUrl: './project-statistics.component.scss',
 })
 export class ProjectStatisticsComponent {
   private readonly adminProjectsService = inject(AdminProjectsService);

@@ -1,0 +1,31 @@
+<div class="fpc-progress-row__main">
+  <div
+    class="fpc-progress-row__text"
+    [attr.role]="live() ? 'status' : null"
+    [attr.aria-live]="live() ? 'polite' : null"
+  >
+    @if (status()) {
+      <fpc-badge class="fpc-progress-row__status" size="sm" [tone]="badgeTone()">{{ status() }}</fpc-badge>
+    }
+    @if (label()) {
+      <span class="fpc-progress-row__label text-truncate" [attr.title]="label()">{{ label() }}</span>
+    }
+    @if (valueLabel()) {
+      <span class="fpc-progress-row__value text-body-secondary">{{ valueLabel() }}</span>
+    }
+  </div>
+  <fpc-progress
+    class="fpc-progress-row__bar"
+    height="0.375rem"
+    [value]="value()"
+    [max]="max()"
+    [variant]="barVariant()"
+    [striped]="state() === 'running'"
+    [animated]="state() === 'running'"
+    [ariaLabel]="ariaLabel() ?? label() ?? status()"
+  />
+  <div class="fpc-progress-row__aside">
+    <ng-content select="[fpcProgressRowAside]" />
+  </div>
+</div>
+<ng-content />

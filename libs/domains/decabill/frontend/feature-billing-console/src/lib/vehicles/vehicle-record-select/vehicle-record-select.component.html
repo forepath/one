@@ -1,0 +1,36 @@
+<fpc-typeahead-select
+  class="d-block"
+  [inputId]="inputId()"
+  [listboxId]="inputId() + '-listbox'"
+  [placeholder]="placeholder() ?? defaultPlaceholder()"
+  [disabled]="disabled()"
+  [loading]="loading()"
+  [openOnFocus]="false"
+  [query]="displayText()"
+  (queryChange)="onQuery($event)"
+  [open]="open()"
+  (openChange)="onOpenChange($event)"
+  (cleared)="clear()"
+  [clearAriaLabel]="clearLabel"
+  data-testid="vehicle-record-select"
+>
+  <div fpcTypeaheadSuggestions>
+    @for (option of results(); track option.id) {
+      <button
+        type="button"
+        class="dropdown-item py-2 text-start"
+        (mousedown)="pick(option, $event)"
+        data-testid="vehicle-record-option"
+      >
+        <span class="d-block text-truncate">{{ option.label }}</span>
+        @if (option.detail) {
+          <span class="d-block small text-body-secondary text-truncate">{{ option.detail }}</span>
+        }
+      </button>
+    } @empty {
+      <span class="dropdown-item-text text-body-secondary small" i18n="@@featureVehiclesRecordSelect-none"
+        >No matches.</span
+      >
+    }
+  </div>
+</fpc-typeahead-select>

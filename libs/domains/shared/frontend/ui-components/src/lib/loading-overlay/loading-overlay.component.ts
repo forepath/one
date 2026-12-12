@@ -19,16 +19,7 @@ import { FpcSpinnerComponent } from '../spinner/spinner.component';
     '[attr.aria-busy]': 'loading()',
     '[attr.aria-hidden]': 'loading() ? null : "true"',
   },
-  template: `
-    @if (loading()) {
-      <div class="fpc-loading-overlay__backdrop" [class.fpc-loading-overlay__backdrop--dim]="dim()">
-        <fpc-spinner [size]="spinnerSize()" [variant]="spinnerVariant()" [label]="label()" />
-        @if (message()) {
-          <p class="fpc-loading-overlay__message mb-0">{{ message() }}</p>
-        }
-      </div>
-    }
-  `,
+  templateUrl: './loading-overlay.component.html',
   styleUrl: './loading-overlay.component.scss',
 })
 export class FpcLoadingOverlayComponent {

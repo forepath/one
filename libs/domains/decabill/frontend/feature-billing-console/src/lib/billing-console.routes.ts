@@ -518,7 +518,7 @@ export const billingConsoleRoutes: Route[] = [
           {
             // One checkout for the whole cart (articles and plans): delivery, code, legal acceptance, result.
             path: 'checkout',
-            loadComponent: () => import('./checkout/checkout-page.component').then((m) => m.CheckoutPageComponent),
+            loadComponent: () => import('./checkout-page/checkout-page.component').then((m) => m.CheckoutPageComponent),
             title: () => buildPageTitle($localize`:@@featureCart-checkoutPage:Checkout`),
           },
         ],
@@ -856,7 +856,7 @@ export const billingConsoleRoutes: Route[] = [
               {
                 path: '',
                 loadComponent: () =>
-                  import('./inventory/inventory-warehouses-page.component').then(
+                  import('./inventory/inventory-warehouses-page/inventory-warehouses-page.component').then(
                     (m) => m.InventoryWarehousesPageComponent,
                   ),
                 title: () => buildPageTitle($localize`:@@featureContainer-inventoryPage:Inventory`),
@@ -864,13 +864,15 @@ export const billingConsoleRoutes: Route[] = [
               {
                 path: 'articles',
                 loadComponent: () =>
-                  import('./inventory/inventory-articles-page.component').then((m) => m.InventoryArticlesPageComponent),
+                  import('./inventory/inventory-articles-page/inventory-articles-page.component').then(
+                    (m) => m.InventoryArticlesPageComponent,
+                  ),
                 title: () => buildPageTitle($localize`:@@featureContainer-inventoryArticlesPage:Articles`),
               },
               {
                 path: 'articles/:articleId',
                 loadComponent: () =>
-                  import('./inventory/inventory-article-detail-page.component').then(
+                  import('./inventory/inventory-article-detail-page/inventory-article-detail-page.component').then(
                     (m) => m.InventoryArticleDetailPageComponent,
                   ),
                 title: () => buildPageTitle($localize`:@@featureContainer-inventoryArticlePage:Article`),
@@ -878,13 +880,15 @@ export const billingConsoleRoutes: Route[] = [
               {
                 path: 'requests',
                 loadComponent: () =>
-                  import('./inventory/inventory-requests-page.component').then((m) => m.InventoryRequestsPageComponent),
+                  import('./inventory/inventory-requests-page/inventory-requests-page.component').then(
+                    (m) => m.InventoryRequestsPageComponent,
+                  ),
                 title: () => buildPageTitle($localize`:@@featureContainer-inventoryRequestsPage:Withdrawal requests`),
               },
               {
                 path: 'documents',
                 loadComponent: () =>
-                  import('./inventory/inventory-documents-page.component').then(
+                  import('./inventory/inventory-documents-page/inventory-documents-page.component').then(
                     (m) => m.InventoryDocumentsPageComponent,
                   ),
                 title: () => buildPageTitle($localize`:@@featureContainer-inventoryDocumentsPage:Inventory documents`),
@@ -892,7 +896,9 @@ export const billingConsoleRoutes: Route[] = [
               {
                 path: 'lendings',
                 loadComponent: () =>
-                  import('./inventory/inventory-lendings-page.component').then((m) => m.InventoryLendingsPageComponent),
+                  import('./inventory/inventory-lendings-page/inventory-lendings-page.component').then(
+                    (m) => m.InventoryLendingsPageComponent,
+                  ),
                 title: () => buildPageTitle($localize`:@@featureContainer-inventoryLendingsPage:Lendings`),
               },
             ],
@@ -900,7 +906,7 @@ export const billingConsoleRoutes: Route[] = [
           {
             path: 'exchange-rates',
             loadComponent: () =>
-              import('./exchange-rates/exchange-rates-page.component').then((m) => m.ExchangeRatesPageComponent),
+              import('./exchange-rates-page/exchange-rates-page.component').then((m) => m.ExchangeRatesPageComponent),
             canActivate: [authGuard, billingAdminGuard],
             title: () => buildPageTitle($localize`:@@featureContainer-exchangeRatesPage:Exchange rates`),
           },
@@ -921,13 +927,15 @@ export const billingConsoleRoutes: Route[] = [
               {
                 path: '',
                 loadComponent: () =>
-                  import('./cost-centers/cost-centers-page.component').then((m) => m.CostCentersPageComponent),
+                  import('./cost-centers/cost-centers-page/cost-centers-page.component').then(
+                    (m) => m.CostCentersPageComponent,
+                  ),
                 title: () => buildPageTitle($localize`:@@featureContainer-costCentersPage:Cost centers`),
               },
               {
                 path: 'journal',
                 loadComponent: () =>
-                  import('./cost-centers/cost-center-journal-page.component').then(
+                  import('./cost-centers/cost-center-journal-page/cost-center-journal-page.component').then(
                     (m) => m.CostCenterJournalPageComponent,
                   ),
                 title: () => buildPageTitle($localize`:@@featureContainer-costCenterJournalPage:Cost center journal`),
@@ -935,7 +943,7 @@ export const billingConsoleRoutes: Route[] = [
               {
                 path: 'statistics',
                 loadComponent: () =>
-                  import('./cost-centers/cost-center-statistics-page.component').then(
+                  import('./cost-centers/cost-center-statistics-page/cost-center-statistics-page.component').then(
                     (m) => m.CostCenterStatisticsPageComponent,
                   ),
                 title: () =>
@@ -944,7 +952,7 @@ export const billingConsoleRoutes: Route[] = [
               {
                 path: 'allocations',
                 loadComponent: () =>
-                  import('./cost-centers/cost-center-allocations-page.component').then(
+                  import('./cost-centers/cost-center-allocations-page/cost-center-allocations-page.component').then(
                     (m) => m.CostCenterAllocationsPageComponent,
                   ),
                 title: () => buildPageTitle($localize`:@@featureContainer-costCenterAllocationsPage:Allocations`),
@@ -952,7 +960,7 @@ export const billingConsoleRoutes: Route[] = [
               {
                 path: 'assignments',
                 loadComponent: () =>
-                  import('./cost-centers/cost-center-assignments-page.component').then(
+                  import('./cost-centers/cost-center-assignments-page/cost-center-assignments-page.component').then(
                     (m) => m.CostCenterAssignmentsPageComponent,
                   ),
                 title: () =>
@@ -961,7 +969,7 @@ export const billingConsoleRoutes: Route[] = [
               {
                 path: ':costCenterId',
                 loadComponent: () =>
-                  import('./cost-centers/cost-center-detail-page.component').then(
+                  import('./cost-centers/cost-center-detail-page/cost-center-detail-page.component').then(
                     (m) => m.CostCenterDetailPageComponent,
                   ),
                 title: () => buildPageTitle($localize`:@@featureContainer-costCenterDetailPage:Cost center`),
@@ -984,48 +992,59 @@ export const billingConsoleRoutes: Route[] = [
             children: [
               {
                 path: '',
-                loadComponent: () => import('./vehicles/vehicles-page.component').then((m) => m.VehiclesPageComponent),
+                loadComponent: () =>
+                  import('./vehicles/vehicles-page/vehicles-page.component').then((m) => m.VehiclesPageComponent),
                 title: () => buildPageTitle($localize`:@@featureVehiclesRoute-vehicles:Vehicles`),
               },
               {
                 path: 'logbook',
                 loadComponent: () =>
-                  import('./vehicles/vehicles-section-page.component').then((m) => m.VehiclesSectionPageComponent),
+                  import('./vehicles/vehicles-section-page/vehicles-section-page.component').then(
+                    (m) => m.VehiclesSectionPageComponent,
+                  ),
                 data: { section: 'logbook' },
                 title: () => buildPageTitle($localize`:@@featureVehiclesRoute-logbook:Logbook`),
               },
               {
                 path: 'fuel',
                 loadComponent: () =>
-                  import('./vehicles/vehicles-section-page.component').then((m) => m.VehiclesSectionPageComponent),
+                  import('./vehicles/vehicles-section-page/vehicles-section-page.component').then(
+                    (m) => m.VehiclesSectionPageComponent,
+                  ),
                 data: { section: 'fuel' },
                 title: () => buildPageTitle($localize`:@@featureVehiclesRoute-fuel:Fuel and charging`),
               },
               {
                 path: 'maintenance',
                 loadComponent: () =>
-                  import('./vehicles/vehicles-section-page.component').then((m) => m.VehiclesSectionPageComponent),
+                  import('./vehicles/vehicles-section-page/vehicles-section-page.component').then(
+                    (m) => m.VehiclesSectionPageComponent,
+                  ),
                 data: { section: 'maintenance' },
                 title: () => buildPageTitle($localize`:@@featureVehiclesRoute-maintenance:Vehicle maintenance`),
               },
               {
                 path: 'drivers',
                 loadComponent: () =>
-                  import('./vehicles/vehicles-section-page.component').then((m) => m.VehiclesSectionPageComponent),
+                  import('./vehicles/vehicles-section-page/vehicles-section-page.component').then(
+                    (m) => m.VehiclesSectionPageComponent,
+                  ),
                 data: { section: 'drivers' },
                 title: () => buildPageTitle($localize`:@@featureVehiclesRoute-drivers:Drivers`),
               },
               {
                 path: 'accidents',
                 loadComponent: () =>
-                  import('./vehicles/vehicles-section-page.component').then((m) => m.VehiclesSectionPageComponent),
+                  import('./vehicles/vehicles-section-page/vehicles-section-page.component').then(
+                    (m) => m.VehiclesSectionPageComponent,
+                  ),
                 data: { section: 'accidents' },
                 title: () => buildPageTitle($localize`:@@featureVehiclesRoute-accidents:Accidents`),
               },
               {
                 path: 'statistics',
                 loadComponent: () =>
-                  import('./vehicles/vehicles-statistics-page.component').then(
+                  import('./vehicles/vehicles-statistics-page/vehicles-statistics-page.component').then(
                     (m) => m.VehiclesStatisticsPageComponent,
                   ),
                 title: () => buildPageTitle($localize`:@@featureVehiclesRoute-statistics:Fleet statistics`),
@@ -1033,7 +1052,9 @@ export const billingConsoleRoutes: Route[] = [
               {
                 path: ':vehicleId',
                 loadComponent: () =>
-                  import('./vehicles/vehicle-detail-page.component').then((m) => m.VehicleDetailPageComponent),
+                  import('./vehicles/vehicle-detail-page/vehicle-detail-page.component').then(
+                    (m) => m.VehicleDetailPageComponent,
+                  ),
                 title: () => buildPageTitle($localize`:@@featureVehiclesRoute-vehicle:Vehicle`),
               },
             ],
@@ -1055,7 +1076,7 @@ export const billingConsoleRoutes: Route[] = [
               {
                 path: '',
                 loadComponent: () =>
-                  import('./accounting/accounting-overview-page.component').then(
+                  import('./accounting/accounting-overview-page/accounting-overview-page.component').then(
                     (m) => m.AccountingOverviewPageComponent,
                   ),
                 title: () => buildPageTitle($localize`:@@featureContainer-accountingPage:Accounting`),
@@ -1063,7 +1084,7 @@ export const billingConsoleRoutes: Route[] = [
               {
                 path: 'journal',
                 loadComponent: () =>
-                  import('./accounting/accounting-journal-page.component').then(
+                  import('./accounting/accounting-journal-page/accounting-journal-page.component').then(
                     (m) => m.AccountingJournalPageComponent,
                   ),
                 title: () => buildPageTitle($localize`:@@featureContainer-accountingJournalPage:Journal`),
@@ -1071,7 +1092,7 @@ export const billingConsoleRoutes: Route[] = [
               {
                 path: 'accounts',
                 loadComponent: () =>
-                  import('./accounting/accounting-accounts-page.component').then(
+                  import('./accounting/accounting-accounts-page/accounting-accounts-page.component').then(
                     (m) => m.AccountingAccountsPageComponent,
                   ),
                 title: () => buildPageTitle($localize`:@@featureContainer-accountingAccountsPage:Chart of accounts`),
@@ -1079,7 +1100,7 @@ export const billingConsoleRoutes: Route[] = [
               {
                 path: 'banking',
                 loadComponent: () =>
-                  import('./accounting/accounting-banking-page.component').then(
+                  import('./accounting/accounting-banking-page/accounting-banking-page.component').then(
                     (m) => m.AccountingBankingPageComponent,
                   ),
                 title: () => buildPageTitle($localize`:@@featureContainer-accountingBankingPage:Banking`),
@@ -1087,7 +1108,7 @@ export const billingConsoleRoutes: Route[] = [
               {
                 path: 'open-items',
                 loadComponent: () =>
-                  import('./accounting/accounting-open-items-page.component').then(
+                  import('./accounting/accounting-open-items-page/accounting-open-items-page.component').then(
                     (m) => m.AccountingOpenItemsPageComponent,
                   ),
                 title: () => buildPageTitle($localize`:@@featureContainer-accountingOpenItemsPage:Open items`),
@@ -1095,7 +1116,7 @@ export const billingConsoleRoutes: Route[] = [
               {
                 path: 'statements',
                 loadComponent: () =>
-                  import('./accounting/accounting-statements-page.component').then(
+                  import('./accounting/accounting-statements-page/accounting-statements-page.component').then(
                     (m) => m.AccountingStatementsPageComponent,
                   ),
                 title: () =>
@@ -1105,7 +1126,7 @@ export const billingConsoleRoutes: Route[] = [
                 path: 'vat-returns',
                 canActivate: [accountingGlobalAccessGuard],
                 loadComponent: () =>
-                  import('./accounting/accounting-vat-returns-page.component').then(
+                  import('./accounting/accounting-vat-returns-page/accounting-vat-returns-page.component').then(
                     (m) => m.AccountingVatReturnsPageComponent,
                   ),
                 title: () => buildPageTitle($localize`:@@featureContainer-accountingVatReturnsPage:VAT returns`),
@@ -1114,7 +1135,9 @@ export const billingConsoleRoutes: Route[] = [
                 path: 'assets',
                 canActivate: [accountingGlobalAccessGuard],
                 loadComponent: () =>
-                  import('./accounting/accounting-assets-page.component').then((m) => m.AccountingAssetsPageComponent),
+                  import('./accounting/accounting-assets-page/accounting-assets-page.component').then(
+                    (m) => m.AccountingAssetsPageComponent,
+                  ),
                 title: () => buildPageTitle($localize`:@@featureContainer-accountingAssetsPage:Fixed assets`),
               },
             ],
@@ -1148,14 +1171,18 @@ export const billingConsoleRoutes: Route[] = [
             path: 'dunning',
             canActivate: [authGuard, billingAdminGuard],
             loadComponent: () =>
-              import('./dunning/admin-dunning-page.component').then((m) => m.AdminDunningPageComponent),
+              import('./dunning/admin-dunning-page/admin-dunning-page.component').then(
+                (m) => m.AdminDunningPageComponent,
+              ),
             title: () => buildPageTitle($localize`:@@featureContainer-adminDunningPage:Dunning`),
           },
           {
             path: 'dunning/:section',
             canActivate: [authGuard, billingAdminGuard],
             loadComponent: () =>
-              import('./dunning/admin-dunning-page.component').then((m) => m.AdminDunningPageComponent),
+              import('./dunning/admin-dunning-page/admin-dunning-page.component').then(
+                (m) => m.AdminDunningPageComponent,
+              ),
             title: () => buildPageTitle($localize`:@@featureContainer-adminDunningPage:Dunning`),
           },
           ...createSettingsAdminRoutes([authGuard, adminOnlyGuard], 'settings'),

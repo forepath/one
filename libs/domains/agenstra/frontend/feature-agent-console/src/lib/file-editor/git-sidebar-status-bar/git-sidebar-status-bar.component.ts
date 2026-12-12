@@ -18,7 +18,7 @@ import { GitBranchModalComponent } from '../git-branch-modal/git-branch-modal.co
   imports: [CommonModule, FpcSpinnerComponent, GitBranchModalComponent],
   templateUrl: './git-sidebar-status-bar.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./git-sidebar-status-bar.component.scss'],
+  styleUrl: './git-sidebar-status-bar.component.scss',
 })
 export class GitSidebarStatusBarComponent {
   private readonly clientsFacade = inject(ClientsFacade);

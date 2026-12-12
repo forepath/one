@@ -19,46 +19,7 @@ export interface FpcProgressSegment {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'fpc-progress' },
-  template: `
-    @if (stackedSegments().length) {
-      <div class="progress-stacked" [style.height]="height()" [attr.aria-label]="ariaLabel()" role="group">
-        @for (segment of stackedSegments(); track $index) {
-          <div
-            class="progress"
-            role="progressbar"
-            [style.width.%]="segment.percentage"
-            [style.height]="height()"
-            [attr.title]="segment.label"
-            [attr.aria-label]="segment.label ?? ariaLabel()"
-            [attr.aria-valuenow]="segment.value"
-            [attr.aria-valuemin]="0"
-            [attr.aria-valuemax]="max()"
-          >
-            <div [class]="segment.classes"></div>
-          </div>
-        }
-      </div>
-      @if (showLabel()) {
-        <span class="fpc-progress__label fpc-progress__label--stacked">{{ label() ?? percentage() + '%' }}</span>
-      }
-    } @else {
-      <div
-        class="progress"
-        role="progressbar"
-        [style.height]="height()"
-        [attr.aria-label]="ariaLabel()"
-        [attr.aria-valuenow]="value()"
-        [attr.aria-valuemin]="0"
-        [attr.aria-valuemax]="max()"
-      >
-        <div [class]="barClasses()" [style.width.%]="percentage()">
-          @if (showLabel()) {
-            <span class="fpc-progress__label">{{ label() ?? percentage() + '%' }}</span>
-          }
-        </div>
-      </div>
-    }
-  `,
+  templateUrl: './progress.component.html',
   styleUrl: './progress.component.scss',
 })
 export class FpcProgressComponent {

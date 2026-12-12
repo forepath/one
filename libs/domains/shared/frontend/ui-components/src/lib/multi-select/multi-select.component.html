@@ -1,0 +1,63 @@
+@if (selectedOptions().length > 0) {
+  <div class="fpc-multi-select__chips" data-testid="fpc-multi-select-chips">
+    @for (option of selectedOptions(); track option.value) {
+      <span class="fpc-multi-select__chip">
+        <span class="fpc-multi-select__chip-label">{{ option.label }}</span>
+        <button
+          type="button"
+          class="fpc-multi-select__chip-remove"
+          [disabled]="isDisabled()"
+          [attr.aria-label]="removeLabel().replace('{label}', option.label)"
+          [title]="removeLabel().replace('{label}', option.label)"
+          (click)="toggle(option.value, false)"
+        >
+          <i class="bi bi-x" aria-hidden="true"></i>
+        </button>
+      </span>
+    }
+  </div>
+}
+<div class="fpc-multi-select__box">
+  @if (showSearch()) {
+    <div class="fpc-multi-select__search">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <input
+        type="search"
+        class="form-control form-control-sm border-0 shadow-none"
+        [placeholder]="searchPlaceholder()"
+        [attr.aria-label]="searchPlaceholder()"
+        [disabled]="isDisabled()"
+        [value]="query()"
+        (input)="query.set($any($event.target).value)"
+        data-testid="fpc-multi-select-search"
+      />
+    </div>
+  }
+  <div
+    class="fpc-multi-select__list"
+    role="group"
+    [attr.id]="controlId()"
+    [attr.aria-label]="ariaLabel()"
+    [style.max-height]="maxHeight()"
+  >
+    @for (option of visibleOptions(); track option.value) {
+      <label class="fpc-multi-select__option form-check mb-0">
+        <input
+          type="checkbox"
+          class="form-check-input"
+          [checked]="selectedSet().has(option.value)"
+          [disabled]="isDisabled() || option.disabled"
+          [attr.data-value]="option.value"
+          (change)="toggle(option.value, $any($event.target).checked)"
+          (blur)="onTouched()"
+        />
+        <span class="form-check-label">{{ option.label }}</span>
+        @if (option.hint) {
+          <span class="fpc-multi-select__hint">{{ option.hint }}</span>
+        }
+      </label>
+    } @empty {
+      <div class="fpc-multi-select__empty">{{ emptyLabel() }}</div>
+    }
+  </div>
+</div>

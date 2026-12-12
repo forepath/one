@@ -8,9 +8,9 @@ export { IdentityRequestPasswordResetConfirmationComponent } from './lib/request
 export { IdentityRequestPasswordResetComponent } from './lib/request-password-reset/request-password-reset.component';
 export { IdentityResetPasswordComponent } from './lib/reset-password/reset-password.component';
 export { IdentitySamlCallbackComponent } from './lib/saml-callback/saml-callback.component';
-export { IdentityLogoutConfirmModalComponent } from './lib/logout-confirm/logout-confirm-modal.component';
-export type { LogoutConfirmResult } from './lib/logout-confirm/logout-confirm-modal.component';
-export { IdentitySecuritySettingsComponent } from './lib/settings/security/security-settings.component';
+export { IdentityLogoutConfirmModalComponent } from './lib/logout-confirm-modal/logout-confirm-modal.component';
+export type { LogoutConfirmResult } from './lib/logout-confirm-modal/logout-confirm-modal.component';
+export { IdentitySecuritySettingsComponent } from './lib/settings/security/security-settings/security-settings.component';
 export { IdentityTokenManagerComponent } from './lib/token-manager/token-manager.component';
 export { IdentityUserManagerComponent } from './lib/user-manager/user-manager.component';
 export { IdentityAppManagerComponent } from './lib/app-manager/app-manager.component';

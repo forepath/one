@@ -1,0 +1,67 @@
+<shared-app-illustration [label]="label()" address="app.agenstra.com/editor" [width]="1100" [height]="620">
+  <div class="d-flex flex-column flex-grow-1 min-w-0">
+    <div class="d-flex flex-grow-1 min-h-0">
+      <section class="sai-col ide-illustration__tree">
+        <fpc-lane-header title="Explorer" flush />
+        <ul class="ide-illustration__files list-unstyled mb-0 py-2">
+          @for (entry of files; track entry.name) {
+            <li [class.ide-illustration__file--active]="entry.active" [style.padding-left.rem]="0.75 + entry.depth">
+              <i class="bi" [class]="entry.icon"></i>{{ entry.name }}
+              @if (entry.status) {
+                <span class="ide-illustration__status">{{ entry.status }}</span>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="sai-col sai-col--grow">
+        <div class="ide-illustration__tabs">
+          <span class="ide-illustration__tab ide-illustration__tab--active">
+            <i class="bi bi-filetype-tsx"></i>cart.ts
+          </span>
+          <span class="ide-illustration__tab"><i class="bi bi-filetype-tsx"></i>cart.spec.ts</span>
+        </div>
+        <div class="sai-code sai-body py-2">
+          @for (line of code; track line.no) {
+            <div
+              class="sai-code__line"
+              [class.sai-code__line--added]="line.diff === 'added'"
+              [class.sai-code__line--removed]="line.diff === 'removed'"
+            >
+              <span class="sai-code__no">{{ line.no }}</span
+              ><span [class.sai-motion-caret]="line.no === 15 && line.diff === 'added'" [innerHTML]="line.html"></span>
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="sai-col ide-illustration__chat">
+        <fpc-lane-header flush>
+          <span fpcLaneHeaderTitle>builder</span>
+          <fpc-badge fpcLaneHeaderActions class="sai-motion-pulse" color="success" variant="info" size="sm"
+            >Running</fpc-badge
+          >
+        </fpc-lane-header>
+        <div class="sai-body d-flex flex-column gap-2 p-3">
+          <div class="sai-bubble sai-bubble--user">Apply the discount before rounding.</div>
+          <div class="sai-tool sai-motion-enter" style="--sai-delay: 1.5s">
+            <i class="bi bi-pencil-square"></i>Edited <code>cart.ts</code>
+          </div>
+          <div class="sai-tool sai-motion-enter" style="--sai-delay: 3s">
+            <i class="bi bi-terminal"></i><code>npm test</code>: 42 passed
+          </div>
+          <div class="sai-bubble sai-bubble--agent sai-motion-enter" style="--sai-delay: 4.5s">
+            Done. Ready to commit on <code>fix/discount</code>.
+          </div>
+        </div>
+      </section>
+    </div>
+    <footer class="ide-illustration__statusbar">
+      <span><i class="bi bi-git"></i>fix/discount</span>
+      <span><i class="bi bi-arrow-up"></i>1</span>
+      <span class="ms-auto">TypeScript</span>
+      <span>UTF-8</span>
+    </footer>
+  </div>
+</shared-app-illustration>

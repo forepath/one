@@ -24,27 +24,8 @@ import { resolveAuthBrand } from '../auth-brand/auth-brand';
   imports: [SharedMarkStackComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { 'aria-hidden': 'true' },
-  template: `
-    @if (brand) {
-      <shared-mark-stack [brand]="brand" class="identity-auth-mark-stack" />
-    }
-  `,
-  styles: `
-    // No box of its own: the stack is positioned on the row.
-    :host {
-      display: contents;
-    }
-
-    // The row holds (and clips) the stack; the form column is lifted above it, so the form stays on top.
-    ::ng-deep fpc-section-row:has(> identity-auth-mark-stack .identity-auth-mark-stack) {
-      position: relative;
-
-      > .section__column--form {
-        position: relative;
-        z-index: 1;
-      }
-    }
-  `,
+  templateUrl: './auth-mark-stack.component.html',
+  styleUrl: './auth-mark-stack.component.scss',
 })
 export class IdentityAuthMarkStackComponent {
   private readonly environment = inject<IdentityAuthEnvironment>(IDENTITY_AUTH_ENVIRONMENT);

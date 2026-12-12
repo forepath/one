@@ -14,33 +14,8 @@ import { ACTION_CENTER_PANEL_ID } from '../action-center-panel/action-center-pan
   standalone: true,
   imports: [FpcBadgeComponent, FpcButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <fpc-button
-      variant="link"
-      size="sm"
-      class="fpc-top-bar__action fpc-top-bar__action--chip action-center-toggle"
-      [class.active]="open()"
-      [title]="title()"
-      [ariaLabel]="title()"
-      [ariaPressed]="open()"
-      [ariaControls]="panelId"
-      (clicked)="toggle()"
-      data-testid="top-bar-action-center"
-    >
-      <i class="bi" [class.bi-lightbulb]="!open()" [class.bi-lightbulb-fill]="open()" aria-hidden="true"></i>
-      @if (count() > 0) {
-        <fpc-badge
-          class="fpc-top-bar__action-count"
-          [pill]="true"
-          size="sm"
-          color="primary"
-          data-testid="top-bar-action-center-count"
-          >{{ countText() }}</fpc-badge
-        >
-      }
-    </fpc-button>
-  `,
-  styles: [':host { display: inline-flex; }'],
+  templateUrl: './action-center-toggle.component.html',
+  styleUrl: './action-center-toggle.component.scss',
 })
 export class ActionCenterToggleComponent {
   private readonly facade = inject(ActionCenterFacade);

@@ -1,0 +1,19 @@
+<ul class="list-unstyled mb-0" data-testid="plan-goods-list">
+  @for (entry of articles(); track entry.article.id) {
+    <li class="plan-goods-list__row d-flex align-items-center gap-3 py-2" data-testid="plan-goods-row">
+      <framework-cart-article-thumbnail
+        [articleId]="entry.article.id"
+        [imageId]="entry.article.images[0]?.id ?? null"
+        [alt]="entry.article.title"
+      />
+      <div class="min-w-0 flex-grow-1 d-flex flex-column gap-1">
+        <div class="fw-semibold text-truncate">{{ entry.article.title }}</div>
+        <div class="plan-goods-list__badges">
+          <fpc-badge tone="info" [title]="modeDescription(entry)">{{ modeLabel(entry) }}</fpc-badge>
+          <fpc-badge tone="neutral">{{ quantityLabel(entry) }}</fpc-badge>
+        </div>
+      </div>
+      <fpc-badge class="flex-shrink-0" [tone]="stockTone(entry)">{{ stockLabel(entry) }}</fpc-badge>
+    </li>
+  }
+</ul>

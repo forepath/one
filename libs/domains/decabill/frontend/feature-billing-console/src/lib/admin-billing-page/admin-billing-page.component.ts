@@ -124,22 +124,25 @@ import {
   getUnavailableLabel,
   isBalanceIncreasingSettlement,
 } from '../billing-status-labels';
-import { CostCenterSelectComponent } from '../cost-centers/cost-center-select.component';
-import { DeliveryChoiceComponent, type DeliveryChoice } from '../document-delivery/delivery-choice.component';
-import { DocumentNoteFieldComponent } from '../document-note/document-note-field.component';
-import { DocumentNoteSummaryComponent } from '../document-note/document-note-summary.component';
+import { CostCenterSelectComponent } from '../cost-centers/cost-center-select/cost-center-select.component';
+import {
+  DeliveryChoiceComponent,
+  type DeliveryChoice,
+} from '../document-delivery/delivery-choice/delivery-choice.component';
+import { DocumentNoteFieldComponent } from '../document-note/document-note-field/document-note-field.component';
+import { DocumentNoteSummaryComponent } from '../document-note/document-note-summary/document-note-summary.component';
 import { documentNoteToInput } from '../document-note/document-note.util';
-import { DocumentTermsFieldsComponent } from '../document-terms/document-terms-fields.component';
-import { DocumentTermsSummaryComponent } from '../document-terms/document-terms-summary.component';
+import { DocumentTermsFieldsComponent } from '../document-terms/document-terms-fields/document-terms-fields.component';
+import { DocumentTermsSummaryComponent } from '../document-terms/document-terms-summary/document-terms-summary.component';
 import {
   documentTermsFormToInput,
   emptyDocumentTermsForm,
   isDocumentTermsFormValid,
   type DocumentTermsFormModel,
 } from '../document-terms/document-terms.util';
-import { AdminInvoiceDunningModalComponent } from '../dunning/admin-invoice-dunning-modal.component';
-import { DunningBadgesComponent } from '../dunning/dunning-badges.component';
-import { InventoryArticleSelectComponent } from '../inventory/inventory-article-select.component';
+import { AdminInvoiceDunningModalComponent } from '../dunning/admin-invoice-dunning-modal/admin-invoice-dunning-modal.component';
+import { DunningBadgesComponent } from '../dunning/dunning-badges/dunning-badges.component';
+import { InventoryArticleSelectComponent } from '../inventory/inventory-article-select/inventory-article-select.component';
 import {
   applyInventoryArticlePrefill,
   hasValidInventoryPosition,
@@ -181,14 +184,14 @@ import {
   DB_DL_DOWNLOAD,
 } from '../shared/data-list';
 import { billingDownloadErrorMessage } from '../shared/download-error';
-import { FxNoticeComponent } from '../shared/fx-notice.component';
+import { FxNoticeComponent } from '../shared/fx-notice/fx-notice.component';
 import { largestUnconvertedPerCurrency } from '../shared/fx-unconverted.util';
 import { invoiceSummaryItems, invoiceTaxItems } from '../shared/invoice-totals';
 import { dbServerPaging } from '../shared/server-paging';
 import { invoiceState } from '../shared/table-states';
 import { ThemeService } from '../theme.service';
 import { VehicleLabelComponent } from '../vehicle-select/vehicle-select.component';
-import { VehicleSelectComponent } from '../vehicles/vehicle-select.component';
+import { VehicleSelectComponent } from '../vehicles/vehicle-select/vehicle-select.component';
 
 const FILTERS_STORAGE_KEY = 'billing-console-admin-billing-filters';
 
@@ -324,7 +327,7 @@ type AdminBillingPerspective = 'customer' | 'supplier';
   providers: [DatePipe],
   templateUrl: './admin-billing-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./admin-billing-page.component.scss'],
+  styleUrl: './admin-billing-page.component.scss',
 })
 export class AdminBillingPageComponent implements OnInit {
   readonly billNowModalOpen = signal(false);

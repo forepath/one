@@ -65,8 +65,8 @@ import {
   catalogPriceRows,
   catalogPricesPayload,
   type CatalogPriceRow,
-} from '../shared/catalog-currency-prices.component';
-import { CurrencySelectComponent } from '../shared/currency-select.component';
+} from '../shared/catalog-currency-prices/catalog-currency-prices.component';
+import { CurrencySelectComponent } from '../shared/currency-select/currency-select.component';
 import {
   DB_DL_DELETE,
   dbBulkSummary,
@@ -77,9 +77,9 @@ import {
 } from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
 import { projectState } from '../shared/table-states';
-import { VehicleBadgeRowComponent } from '../vehicles/vehicle-badge-row.component';
+import { VehicleBadgeRowComponent } from '../vehicles/vehicle-badge-row/vehicle-badge-row.component';
 
-import { AdminProjectsStatisticsLaneComponent } from './admin-projects-statistics-lane.component';
+import { AdminProjectsStatisticsLaneComponent } from './admin-projects-statistics-lane/admin-projects-statistics-lane.component';
 
 /** Phone column switch (md and up show both columns side by side). */
 type AdminProjectsTab = 'statistics' | 'projects';
@@ -119,7 +119,7 @@ type AdminProjectsTab = 'statistics' | 'projects';
   providers: [DecimalPipe],
   templateUrl: './admin-projects-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./admin-projects-page.component.scss'],
+  styleUrl: './admin-projects-page.component.scss',
 })
 export class AdminProjectsPageComponent implements OnInit {
   readonly createModalOpen = signal(false);

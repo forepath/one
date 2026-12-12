@@ -19,29 +19,7 @@ import { FpcTruncateTitleDirective } from '../truncate-title/truncate-title.dire
     role: 'group',
     '[attr.aria-labelledby]': 'legendId()',
   },
-  template: `
-    @if (label()) {
-      <div
-        class="fpc-form-check-group__legend form-label"
-        [class.fpc-form-label--sm]="compactLabel"
-        [id]="legendId()"
-        fpcTruncateTitle
-      >
-        {{ label() }}
-      </div>
-    }
-    <div
-      class="fpc-form-check-group__items"
-      [class.d-flex]="inline()"
-      [class.flex-wrap]="inline()"
-      [class.gap-3]="inline()"
-    >
-      <ng-content />
-    </div>
-    @if (hint()) {
-      <p class="form-text mb-0">{{ hint() }}</p>
-    }
-  `,
+  templateUrl: './form-check-group.component.html',
   styleUrl: './form-check-group.component.scss',
 })
 export class FpcFormCheckGroupComponent {

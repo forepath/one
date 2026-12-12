@@ -1,0 +1,17 @@
+:host {
+  display: inline-block;
+  line-height: 0;
+}
+
+/* Framed like a printed label: white card with the theme border (stays white in dark mode for scanning). */
+:host(.inventory-barcode--bordered) {
+  padding: 0.5rem 0.75rem;
+  background: #ffffff;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+}
+
+.inventory-barcode {
+  max-width: 100%;
+  height: auto;
+}

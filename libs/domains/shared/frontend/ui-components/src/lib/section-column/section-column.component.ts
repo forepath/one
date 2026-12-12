@@ -18,12 +18,7 @@ export type FpcSectionColumnVariant = 'default' | 'form';
     // `[style.flex-basis]` (the knowledge tree's resizable sidebar collapsed to 1 px).
     '[style]': 'growStyle()',
   },
-  template: `
-    @if (title()) {
-      <h2 class="section__column-title">{{ title() }}</h2>
-    }
-    <ng-content />
-  `,
+  templateUrl: './section-column.component.html',
   styleUrl: './section-column.component.scss',
 })
 export class FpcSectionColumnComponent {

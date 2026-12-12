@@ -1,0 +1,39 @@
+<fpc-typeahead-select
+  class="d-block"
+  [inputId]="inputId()"
+  [listboxId]="inputId() + '-listbox'"
+  [placeholder]="placeholder()"
+  [ariaLabel]="ariaLabel()"
+  [disabled]="disabled()"
+  [required]="!allowEmpty()"
+  [size]="size()"
+  [clearable]="allowEmpty() || editing()"
+  [query]="displayText()"
+  (queryChange)="onQuery($event)"
+  [open]="open()"
+  (openChange)="onOpenChange($event)"
+  (cleared)="clear()"
+  [clearAriaLabel]="clearLabel"
+  [attr.data-selected]="selectedCode() ? selectedCode() : null"
+  data-testid="currency-select"
+>
+  <div fpcTypeaheadSuggestions>
+    @for (option of matches(); track option.code) {
+      <button
+        type="button"
+        class="dropdown-item py-2 text-start"
+        [class.active]="option.code === selectedCode()"
+        (mousedown)="pick(option.code, $event)"
+        [attr.data-code]="option.code"
+        data-testid="currency-option"
+      >
+        <span class="font-monospace me-2">{{ option.code }}</span
+        >{{ option.name === option.code ? '' : option.name }}
+      </button>
+    } @empty {
+      <span class="dropdown-item-text text-body-secondary small" i18n="@@featureCurrencySelect-none"
+        >No currencies found.</span
+      >
+    }
+  </div>
+</fpc-typeahead-select>

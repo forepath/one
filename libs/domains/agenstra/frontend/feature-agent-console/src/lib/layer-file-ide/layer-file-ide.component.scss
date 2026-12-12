@@ -1,0 +1,36 @@
+:host {
+  display: block;
+}
+
+.layer-file-ide__body {
+  min-height: 28rem;
+  height: min(70vh, 36rem);
+}
+
+.layer-file-ide__tree {
+  width: 16rem;
+  flex: 0 0 16rem;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--bs-body-bg);
+}
+
+.layer-file-ide__editor {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+:host ::ng-deep framework-layer-file-tree {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+:host ::ng-deep framework-monaco-editor-wrapper {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}

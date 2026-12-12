@@ -63,7 +63,7 @@ function isComparisonDropdownRoutePath(path: string): boolean {
     LandingCurrencyToggleComponent,
     SharedHeroMascotComponent,
   ],
-  styleUrls: ['./container.component.scss'],
+  styleUrl: './container.component.scss',
   templateUrl: './container.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -48,49 +48,7 @@ const MEASURING = 'fpc-breadcrumbs__list--measuring';
     '[class.fpc-breadcrumbs--sm]': 'size() === "sm"',
     '[class.fpc-breadcrumbs--chevron]': 'chevron()',
   },
-  template: `
-    <nav [attr.aria-label]="ariaLabel()">
-      <div
-        #list
-        class="breadcrumb mb-0 fpc-breadcrumbs__list"
-        role="list"
-        [style.--bs-breadcrumb-divider]="dividerValue()"
-      >
-        <ng-content />
-        @if (collapseEnabled()) {
-          <fpc-dropdown
-            #overflow
-            #overflowMenu
-            class="fpc-breadcrumbs__overflow"
-            role="listitem"
-            alignment="start"
-            appendTo="body"
-          >
-            <button
-              fpcDropdownTrigger
-              type="button"
-              class="fpc-breadcrumbs__more"
-              aria-haspopup="menu"
-              [attr.aria-expanded]="overflowMenu.open()"
-              [attr.aria-controls]="overflowMenu.open() ? overflowMenu.menuId() : null"
-              [attr.aria-label]="overflowLabel()"
-              [attr.title]="overflowLabel()"
-            >
-              <i class="bi bi-three-dots" aria-hidden="true"></i>
-            </button>
-            @for (item of hidden(); track item) {
-              <fpc-dropdown-item
-                [icon]="item.icon()"
-                [title]="item.title() ?? item.label()"
-                (selected)="item.activateFromMenu()"
-                >{{ item.label() }}</fpc-dropdown-item
-              >
-            }
-          </fpc-dropdown>
-        }
-      </div>
-    </nav>
-  `,
+  templateUrl: './breadcrumbs.component.html',
   styleUrl: './breadcrumbs.component.scss',
 })
 export class FpcBreadcrumbsComponent {

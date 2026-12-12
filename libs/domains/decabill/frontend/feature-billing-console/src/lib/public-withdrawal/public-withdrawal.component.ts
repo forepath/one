@@ -68,7 +68,7 @@ type DetailsForm = {
     FpcLaneHeaderComponent,
     FpcSpinnerComponent,
   ],
-  styleUrls: ['./public-withdrawal.component.scss'],
+  styleUrl: './public-withdrawal.component.scss',
   templateUrl: './public-withdrawal.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,

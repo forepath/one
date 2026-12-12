@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import { PortalComparisonLayoutComponent } from '../shared/layout/comparison-layout.component';
+import { PortalComparisonLayoutComponent } from '../shared/comparison-layout/comparison-layout.component';
 
 import { DEVIN_COMPARISON_PAGE } from './devin.page';
 
@@ -8,7 +8,7 @@ import { DEVIN_COMPARISON_PAGE } from './devin.page';
   selector: 'framework-portal-comparison-devin',
   standalone: true,
   imports: [PortalComparisonLayoutComponent],
-  template: '<framework-portal-comparison-layout [page]="page" />',
+  templateUrl: './devin.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PortalComparisonDevinComponent {

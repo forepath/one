@@ -1,0 +1,30 @@
+<fpc-tab-group
+  class="flex-shrink-0"
+  [activeId]="active()"
+  (activeIdChange)="navigate($event)"
+  i18n-ariaLabel="@@featureInventoryNav-aria"
+  ariaLabel="Inventory sections"
+  data-testid="inventory-nav"
+>
+  <fpc-tab id="warehouses" icon="building" i18n-label="@@featureInventoryNav-warehouses" label="Warehouses" />
+  <fpc-tab id="articles" icon="box-seam" i18n-label="@@featureInventoryNav-articles" label="Articles" />
+  <fpc-tab
+    id="requests"
+    icon="inbox"
+    i18n-label="@@featureInventoryNav-requests"
+    label="Requests"
+    [badge]="pending()"
+    i18n-badgeLabel="@@featureInventoryNav-pendingBadge"
+    badgeLabel="Pending withdrawal requests"
+  />
+  <fpc-tab
+    id="lendings"
+    icon="person-up"
+    i18n-label="@@featureInventoryNav-lendings"
+    label="Lendings"
+    [badge]="overdue()"
+    i18n-badgeLabel="@@featureInventoryNav-overdueBadge"
+    badgeLabel="Overdue lendings"
+  />
+  <fpc-tab id="documents" icon="file-earmark-text" i18n-label="@@featureInventoryNav-documents" label="Documents" />
+</fpc-tab-group>

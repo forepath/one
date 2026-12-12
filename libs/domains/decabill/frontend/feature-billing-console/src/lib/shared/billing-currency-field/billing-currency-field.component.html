@@ -1,0 +1,28 @@
+<fpc-form-field
+  [forId]="controlId()"
+  i18n-label="@@featureBillingCurrency-label"
+  label="Billing currency"
+  [hint]="changeable() ? changeableHint : null"
+>
+  <framework-currency-select
+    [inputId]="controlId()"
+    [(currency)]="currency"
+    [disabled]="disabled() || !changeable()"
+    i18n-ariaLabel="@@featureBillingCurrency-label"
+    ariaLabel="Billing currency"
+  />
+</fpc-form-field>
+@if (!changeable()) {
+  <div class="form-text fpc-form-text--wrap" data-testid="billing-currency-blocked">
+    <span i18n="@@featureBillingCurrency-blockedHint"
+      >The billing currency can only be changed while nothing is open. Still open:</span
+    >
+    <ul class="mb-0 ps-3">
+      @for (blocker of blockerItems(); track blocker.reason) {
+        <li [attr.data-reason]="blocker.reason">
+          {{ blocker.label }}: <span class="fw-semibold">{{ blocker.count }}</span>
+        </li>
+      }
+    </ul>
+  </div>
+}

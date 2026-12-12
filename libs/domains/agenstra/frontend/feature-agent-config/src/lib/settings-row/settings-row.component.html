@@ -1,0 +1,48 @@
+<div
+  class="agent-config-settings-row"
+  [class.agent-config-settings-row--dirty]="dirty()"
+  [class.agent-config-settings-row--locked]="lockable() && locked()"
+>
+  <div class="agent-config-settings-row__copy">
+    @if (forId()) {
+      <label class="agent-config-settings-row__title" [id]="titleId" [attr.for]="forId()">{{ title() }}</label>
+    } @else {
+      <div class="agent-config-settings-row__title" [id]="titleId">{{ title() }}</div>
+    }
+    @if (description()) {
+      <div class="agent-config-settings-row__description form-text">{{ description() }}</div>
+    }
+  </div>
+  <div
+    class="agent-config-settings-row__control"
+    [attr.role]="forId() ? null : 'group'"
+    [attr.aria-labelledby]="forId() ? null : titleId"
+  >
+    <ng-content />
+  </div>
+  @if (lockable()) {
+    @if (lockInteractive()) {
+      <button
+        type="button"
+        class="agent-config-settings-row__lock btn btn-link btn-sm p-0"
+        [class.text-warning]="locked()"
+        [attr.aria-pressed]="locked()"
+        [attr.aria-label]="locked() ? unlockLabel() : lockLabel()"
+        [title]="locked() ? unlockLabel() : lockLabel()"
+        (click)="onToggleLock()"
+      >
+        <i class="bi" [class.bi-lock-fill]="locked()" [class.bi-unlock]="!locked()" aria-hidden="true"></i>
+      </button>
+    } @else {
+      <span
+        class="agent-config-settings-row__lock agent-config-settings-row__lock--readonly"
+        [class.text-warning]="locked()"
+        [attr.aria-label]="lockedLabel()"
+        [title]="lockedLabel()"
+        role="img"
+      >
+        <i class="bi" [class.bi-lock-fill]="locked()" [class.bi-unlock]="!locked()" aria-hidden="true"></i>
+      </span>
+    }
+  }
+</div>

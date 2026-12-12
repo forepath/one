@@ -23,7 +23,7 @@ import {
 import { dbCopyIdItem, dbOpenItem } from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
 import { projectState } from '../shared/table-states';
-import { VehicleBadgeRowComponent } from '../vehicles/vehicle-badge-row.component';
+import { VehicleBadgeRowComponent } from '../vehicles/vehicle-badge-row/vehicle-badge-row.component';
 
 /** Customer projects: one server-paged table (state, project, pricing, unbilled time and travel, open amount). */
 @Component({
@@ -39,7 +39,7 @@ import { VehicleBadgeRowComponent } from '../vehicles/vehicle-badge-row.componen
   ],
   templateUrl: './projects-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./projects-page.component.scss'],
+  styleUrl: './projects-page.component.scss',
 })
 export class ProjectsPageComponent {
   readonly pageTitle = $localize`:@@featureProjects-title:Projects`;

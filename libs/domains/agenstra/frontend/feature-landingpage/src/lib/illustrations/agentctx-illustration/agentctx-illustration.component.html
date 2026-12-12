@@ -1,0 +1,53 @@
+<shared-app-illustration [label]="label()" address="app.agenstra.com/editor" [width]="1100" [height]="600">
+  <section class="sai-col agentctx-illustration__tree">
+    <fpc-lane-header title="Explorer" flush />
+    <ul class="agentctx-illustration__files list-unstyled mb-0 py-2">
+      @for (entry of files; track entry.name) {
+        <li
+          [class.agentctx-illustration__file--active]="entry.active"
+          [class.agentctx-illustration__file--generated]="entry.generated"
+          [style.padding-left.rem]="0.75 + entry.depth"
+        >
+          <i class="bi" [class]="entry.icon"></i>{{ entry.name }}
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="sai-col agentctx-illustration__targets">
+    <fpc-lane-header title="Assistant configs" flush />
+    <fpc-list [flush]="true" class="sai-body">
+      @for (target of targets; track target.name) {
+        <fpc-list-item>
+          <span fpcListItemTitle>{{ target.name }}</span>
+          <span fpcListItemMeta class="font-monospace">{{ target.file }}</span>
+          <fpc-badge fpcListItemActions color="success" variant="info" size="sm">In sync</fpc-badge>
+        </fpc-list-item>
+      }
+    </fpc-list>
+    <div class="sai-tool sai-motion-enter m-3" style="--sai-delay: 2s">
+      <i class="bi bi-arrow-repeat"></i>Regenerated 2 configs from <code>.agenstra/</code>
+    </div>
+  </section>
+
+  <section class="sai-col sai-col--grow">
+    <div class="agentctx-illustration__tabs">
+      <span class="agentctx-illustration__tab"><i class="bi bi-markdown"></i>security.md</span>
+    </div>
+    <div class="agentctx-illustration__doc sai-body">
+      <p class="agentctx-illustration__h1"># Security</p>
+      <p>Never commit secrets. Services read them from the vault at runtime.</p>
+      <p class="agentctx-illustration__h2">## Never change automatically</p>
+      <ul>
+        <li>Database migrations in <code>db/migrations</code></li>
+        <li>Payment provider configuration</li>
+        <li>Authentication and session handling</li>
+      </ul>
+      <p class="agentctx-illustration__h2">## Needs a human review</p>
+      <ul>
+        <li>Major dependency upgrades</li>
+        <li><span class="sai-motion-caret">Changes to access policies</span></li>
+      </ul>
+    </div>
+  </section>
+</shared-app-illustration>

@@ -1,0 +1,63 @@
+<div class="billing-admin-user-select">
+  @if (selected(); as compartment) {
+    <fpc-badge variant="info" color="secondary" class="billing-admin-user-select__chip" [disabled]="disabled()">
+      <span class="text-truncate"
+        ><span class="font-monospace">{{ compartment.warehouseCode }} / {{ compartment.code }}</span>
+        @if (compartment.name) {
+          <span class="ms-1 text-body-secondary">{{ compartment.name }}</span>
+        }
+      </span>
+      <button
+        type="button"
+        class="btn-close billing-admin-user-select__clear"
+        [disabled]="disabled()"
+        (click)="clear()"
+        i18n-aria-label="@@featureInventoryCompartmentSelect-clearAria"
+        aria-label="Clear selected compartment"
+      ></button>
+    </fpc-badge>
+  } @else {
+    <fpc-typeahead-select
+      [inputId]="inputId()"
+      [listboxId]="inputId() + '-listbox'"
+      [placeholder]="placeholder()"
+      [disabled]="disabled()"
+      [required]="required()"
+      [loading]="loading()"
+      [openOnFocus]="false"
+      [query]="query()"
+      (queryChange)="onQuery($event)"
+      [open]="open()"
+      (openChange)="open.set($event)"
+      (cleared)="reset()"
+    >
+      <div fpcTypeaheadSuggestions>
+        @for (compartment of results(); track compartment.id) {
+          <button
+            type="button"
+            class="dropdown-item py-2 text-start"
+            [disabled]="compartment.id === excludeId()"
+            (mousedown)="pick(compartment, $event)"
+            data-testid="inventory-compartment-option"
+          >
+            <span class="d-block small fw-medium font-monospace text-truncate"
+              >{{ compartment.warehouseCode }} / {{ compartment.code }}</span
+            >
+            <span class="d-block text-body-secondary small text-truncate"
+              >{{ compartment.warehouseName }}
+              @if (compartment.name) {
+                <span class="ms-2">{{ compartment.name }}</span>
+              }
+            </span>
+          </button>
+        } @empty {
+          @if (query().trim() && !loading()) {
+            <span class="dropdown-item-text text-body-secondary small" i18n="@@featureInventoryCompartmentSelect-none"
+              >No compartments found.</span
+            >
+          }
+        }
+      </div>
+    </fpc-typeahead-select>
+  }
+</div>

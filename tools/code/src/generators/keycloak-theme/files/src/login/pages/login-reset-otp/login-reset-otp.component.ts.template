@@ -19,7 +19,7 @@ import type { ClassKey } from 'keycloakify/login/lib/kcClsx';
 @Component({
   imports: [KcClassDirective],
   selector: 'kc-login-reset-otp',
-  templateUrl: 'login-reset-otp.component.html',
+  templateUrl: './login-reset-otp.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {

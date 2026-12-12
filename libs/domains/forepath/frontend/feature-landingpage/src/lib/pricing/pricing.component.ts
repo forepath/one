@@ -24,7 +24,7 @@ import { addPageMetaTags, buildPageMetaTags } from '@forepath/shared/frontend/ut
     RouterModule,
     LandingPricePipe,
   ],
-  styleUrls: ['./pricing.component.scss'],
+  styleUrl: './pricing.component.scss',
   templateUrl: './pricing.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

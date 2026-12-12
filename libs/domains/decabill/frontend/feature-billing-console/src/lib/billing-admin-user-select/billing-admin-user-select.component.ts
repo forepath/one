@@ -21,7 +21,7 @@ import { catchError, debounceTime, distinctUntilChanged, map, of, skip, switchMa
   imports: [CommonModule, FpcBadgeComponent, FpcTypeaheadSelectComponent],
   templateUrl: './billing-admin-user-select.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./billing-admin-user-select.component.scss'],
+  styleUrl: './billing-admin-user-select.component.scss',
 })
 export class BillingAdminUserSelectComponent {
   /** Optional cache for resolving the selected user label (e.g. full user list on parent page). */

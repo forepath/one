@@ -74,7 +74,7 @@ export type ScopeView = PatScopeView;
     IdentitySecondFactorPromptComponent,
   ],
   templateUrl: './app-authorize.component.html',
-  styleUrls: ['./app-authorize.component.scss'],
+  styleUrl: './app-authorize.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })

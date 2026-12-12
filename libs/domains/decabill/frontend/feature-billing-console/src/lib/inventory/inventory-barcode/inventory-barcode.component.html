@@ -1,0 +1,33 @@
+@if (geometry(); as barcode) {
+  <svg
+    class="inventory-barcode"
+    role="img"
+    [attr.aria-label]="ariaLabel()"
+    [attr.width]="barcode.modules * moduleWidth()"
+    [attr.height]="height() + textHeight()"
+    [attr.viewBox]="'0 0 ' + barcode.modules * moduleWidth() + ' ' + (height() + textHeight())"
+    data-testid="inventory-barcode"
+  >
+    <rect [attr.width]="barcode.modules * moduleWidth()" [attr.height]="height() + textHeight()" fill="#ffffff" />
+    <g fill="#000000">
+      @for (bar of barcode.bars; track $index) {
+        <rect
+          [attr.x]="bar.x * moduleWidth()"
+          y="0"
+          [attr.width]="bar.width * moduleWidth()"
+          [attr.height]="bar.guard && barcode.symbology !== 'code128' ? height() + 6 : height()"
+        />
+      }
+    </g>
+    <text
+      [attr.x]="(barcode.modules * moduleWidth()) / 2"
+      [attr.y]="height() + textHeight() - 3"
+      text-anchor="middle"
+      font-family="ui-monospace, Menlo, Consolas, monospace"
+      font-size="12"
+      fill="#000000"
+    >
+      {{ barcode.text }}
+    </text>
+  </svg>
+}

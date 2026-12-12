@@ -29,39 +29,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'fpc-sidebar-popover-host' },
-  template: `
-    <div
-      class="fpc-sidebar-popover__trigger"
-      [class.fpc-sidebar-popover__trigger--open]="open()"
-      (click)="toggle()"
-      (keydown.enter)="onTriggerKey($event)"
-      (keydown.space)="onTriggerKey($event)"
-    >
-      <ng-content select="[fpcSidebarPopoverTrigger]" />
-      <i class="bi bi-chevron-right fpc-sidebar-popover__chevron" aria-hidden="true"></i>
-    </div>
-
-    @if (open()) {
-      <div
-        #panel
-        class="fpc-sidebar-popover"
-        role="dialog"
-        [class.fpc-sidebar-popover--flush-top]="flushTop()"
-        [class.fpc-sidebar-popover--flush-bottom]="flushBottom()"
-        [class.fpc-sidebar-popover--scrollable]="scrollable()"
-        [attr.aria-label]="ariaLabel()"
-        [style.top.px]="panelTop()"
-        [style.left.px]="panelLeft()"
-        [style.max-height.px]="panelMaxHeight()"
-      >
-        <div class="popover-body">
-          <div class="fpc-sidebar-popover__list">
-            <ng-content />
-          </div>
-        </div>
-      </div>
-    }
-  `,
+  templateUrl: './sidebar-popover.component.html',
   styleUrl: './sidebar-popover.component.scss',
 })
 export class FpcSidebarPopoverComponent {

@@ -84,7 +84,7 @@ import {
   ],
   templateUrl: './plan-order-configurator.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./plan-order-configurator.component.scss'],
+  styleUrl: './plan-order-configurator.component.scss',
 })
 export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
   private readonly servicePlansFacade = inject(ServicePlansFacade);

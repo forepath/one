@@ -16,7 +16,7 @@ import { KC_LOGIN_CONTEXT } from '@keycloakify/angular/login/tokens/kc-context';
 @Component({
   imports: [KcClassDirective],
   selector: 'kc-login-oauth-grant',
-  templateUrl: 'login-oauth-grant.component.html',
+  templateUrl: './login-oauth-grant.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {

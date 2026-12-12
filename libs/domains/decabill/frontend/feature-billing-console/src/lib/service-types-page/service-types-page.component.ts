@@ -58,7 +58,10 @@ import { showBillingModal, watchBillingMutationModalClose } from '../billing-mod
 import { BILLING_MULTI_SELECT_LABELS } from '../billing-multi-select';
 import { getProviderDisplayName } from '../billing-status-labels';
 import { optionalNumberInputValue } from '../optional-number-input.util';
-import { CatalogCurrencyPricesComponent, MeterOverridePriceRows } from '../shared/catalog-currency-prices.component';
+import {
+  CatalogCurrencyPricesComponent,
+  MeterOverridePriceRows,
+} from '../shared/catalog-currency-prices/catalog-currency-prices.component';
 import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
 import { activeState } from '../shared/table-states';
 
@@ -94,7 +97,7 @@ const NONE_PROVIDER_SENTINEL = '';
   ],
   templateUrl: './service-types-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./service-types-page.component.scss'],
+  styleUrl: './service-types-page.component.scss',
 })
 export class ServiceTypesPageComponent implements OnInit {
   readonly createModalOpen = signal(false);

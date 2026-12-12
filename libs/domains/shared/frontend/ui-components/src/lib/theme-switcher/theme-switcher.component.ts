@@ -14,35 +14,7 @@ let nextThemeSwitcherId = 0;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'fpc-theme-switcher' },
-  template: `
-    @if (variant() === 'switch') {
-      <div class="form-check form-switch fpc-theme-switcher__switch">
-        <input
-          class="form-check-input"
-          type="checkbox"
-          role="switch"
-          [id]="switchId"
-          [checked]="dark()"
-          (change)="onToggle($event)"
-        />
-        <label class="form-check-label" [for]="switchId" [title]="ariaLabel()">
-          <i class="bi" [class.bi-moon-fill]="!dark()" [class.bi-sun-fill]="dark()" aria-hidden="true"></i>
-          <span class="visually-hidden">{{ ariaLabel() }}</span>
-        </label>
-      </div>
-    } @else {
-      <button
-        type="button"
-        class="btn btn-link fpc-theme-switcher__button"
-        [attr.aria-pressed]="dark()"
-        [attr.aria-label]="ariaLabel()"
-        [title]="ariaLabel()"
-        (click)="toggle()"
-      >
-        <i class="bi" [class.bi-moon-fill]="!dark()" [class.bi-sun-fill]="dark()" aria-hidden="true"></i>
-      </button>
-    }
-  `,
+  templateUrl: './theme-switcher.component.html',
   styleUrl: './theme-switcher.component.scss',
 })
 export class FpcThemeSwitcherComponent {

@@ -73,51 +73,7 @@ export function mergeReferenceOptions(
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FpcFormTextDirective, FpcTypeaheadSelectComponent],
   host: { class: 'agenstra-reference-combobox d-block' },
-  template: `
-    <fpc-typeahead-select
-      [inputId]="inputId()"
-      [listboxId]="inputId() + '-listbox'"
-      [placeholder]="placeholder()"
-      [ariaLabel]="ariaLabel()"
-      [disabled]="disabled()"
-      [required]="required()"
-      [loading]="busy()"
-      [query]="value()"
-      (queryChange)="type($event)"
-      [open]="open()"
-      (openChange)="setOpen($event)"
-      (cleared)="type('')"
-      (keydown.enter)="enter.emit()"
-      data-testid="ref-combobox-input"
-    >
-      <div fpcTypeaheadSuggestions>
-        @for (option of visibleOptions(); track option.value) {
-          <button
-            type="button"
-            role="option"
-            class="dropdown-item py-2 text-start"
-            [attr.aria-selected]="option.value === value()"
-            (mousedown)="pick(option, $event)"
-            data-testid="ref-combobox-option"
-          >
-            <span class="d-block small fw-medium text-truncate" [class.font-monospace]="monospace()">{{
-              option.label ?? option.value
-            }}</span>
-            @if (option.detail) {
-              <span class="d-block text-body-secondary small text-truncate">{{ option.detail }}</span>
-            }
-          </button>
-        } @empty {
-          <span class="dropdown-item-text text-body-secondary small" data-testid="ref-combobox-empty"
-            >{{ emptyText() }} {{ typeAnywayLabel }}</span
-          >
-        }
-      </div>
-    </fpc-typeahead-select>
-    @if (isDenied()) {
-      <p class="form-text mb-0" data-testid="ref-combobox-denied">{{ deniedHint() ?? deniedLabel }}</p>
-    }
-  `,
+  templateUrl: './reference-combobox.component.html',
 })
 export class ReferenceComboboxComponent {
   /** The stored value (free text). */

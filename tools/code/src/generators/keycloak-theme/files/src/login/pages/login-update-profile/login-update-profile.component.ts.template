@@ -26,7 +26,7 @@ import { map } from 'rxjs';
 @Component({
   imports: [KcClassDirective, NgComponentOutlet],
   selector: 'kc-login-update-profile',
-  templateUrl: 'login-update-profile.component.html',
+  templateUrl: './login-update-profile.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {

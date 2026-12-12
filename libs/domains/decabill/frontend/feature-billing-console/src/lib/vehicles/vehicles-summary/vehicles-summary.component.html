@@ -1,0 +1,30 @@
+<fpc-summary-bar [columns]="6" data-testid="vehicles-summary">
+  <fpc-summary-card icon="truck" [label]="vehiclesLabel" [value]="vehicles()" />
+  <fpc-summary-card icon="speedometer2" [label]="kmLabel" [value]="km()" />
+  <fpc-summary-card
+    icon="wrench"
+    [label]="maintenanceLabel"
+    [tone]="
+      (summary()?.maintenanceOverdue ?? 0) > 0 ? 'danger' : (summary()?.maintenanceDue ?? 0) > 0 ? 'warning' : 'default'
+    "
+    [value]="maintenance()"
+  />
+  <fpc-summary-card
+    icon="exclamation-triangle"
+    [label]="incompleteLabel"
+    [tone]="(summary()?.incompleteTrips ?? 0) > 0 ? 'warning' : 'default'"
+    [value]="count(summary()?.incompleteTrips)"
+  />
+  <fpc-summary-card
+    icon="person-vcard"
+    [label]="driversLabel"
+    [tone]="(summary()?.driversCheckDue ?? 0) > 0 ? 'warning' : 'default'"
+    [value]="count(summary()?.driversCheckDue)"
+  />
+  <fpc-summary-card
+    icon="cone-striped"
+    [label]="accidentsLabel"
+    [tone]="(summary()?.openAccidents ?? 0) > 0 ? 'danger' : 'default'"
+    [value]="count(summary()?.openAccidents)"
+  />
+</fpc-summary-bar>

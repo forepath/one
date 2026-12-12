@@ -213,7 +213,10 @@ import {
   mapForwardedChatEventsToDisplayRows,
   type AgentChatEventDisplayRow,
 } from './agent-chat-event-display';
-import { AgentChatEventRowComponent, type AgentChatQuestionReplyRequest } from './agent-chat-event-row.component';
+import {
+  AgentChatEventRowComponent,
+  type AgentChatQuestionReplyRequest,
+} from './agent-chat-event-row/agent-chat-event-row.component';
 import { AgentChatHandoffNavigationService } from './agent-chat-handoff-navigation.service';
 import {
   buildAgentChatHandoffCard,
@@ -324,7 +327,7 @@ const WORKSPACE_PROGRESS_SEGMENT_VARIANTS: FpcProgressVariant[] = [
     FpcTableCellDirective,
     FpcTypeaheadSelectComponent,
   ],
-  styleUrls: ['./chat.component.scss'],
+  styleUrl: './chat.component.scss',
   templateUrl: './chat.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Eager,

@@ -40,32 +40,7 @@ let nextCheckId = 0;
       multi: true,
     },
   ],
-  template: `
-    <div class="form-check" [class.form-check-inline]="inline()" [class.fpc-form-check--sm]="compact">
-      <input
-        [class]="inputClasses()"
-        [type]="type()"
-        [id]="resolvedId()"
-        [attr.name]="name()"
-        [attr.value]="value()"
-        [checked]="checked()"
-        [disabled]="isDisabled()"
-        [attr.required]="required() ? '' : null"
-        [attr.aria-label]="label() ? null : ariaLabel()"
-        [attr.aria-invalid]="invalid() ? 'true' : null"
-        (change)="onNativeChange($event)"
-        [attr.aria-describedby]="hint() ? hintId() : null"
-        (blur)="onBlur()"
-      />
-      @if (label()) {
-        <label class="form-check-label" [for]="resolvedId()" fpcTruncateTitle>{{ label() }}</label>
-      }
-      <ng-content />
-      @if (hint()) {
-        <div class="fpc-form-check__hint form-text mt-0" [id]="hintId()">{{ hint() }}</div>
-      }
-    </div>
-  `,
+  templateUrl: './form-check.component.html',
   styleUrl: './form-check.component.scss',
 })
 export class FpcFormCheckComponent implements ControlValueAccessor {

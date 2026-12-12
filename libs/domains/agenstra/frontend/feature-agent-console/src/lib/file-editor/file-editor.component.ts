@@ -94,7 +94,7 @@ import { WorkspaceSearchPanelComponent } from './workspace-search-panel/workspac
     FpcTabGroupComponent,
   ],
   templateUrl: './file-editor.component.html',
-  styleUrls: ['./file-editor.component.scss'],
+  styleUrl: './file-editor.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })

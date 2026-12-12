@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import { PortalComparisonLayoutComponent } from '../shared/layout/comparison-layout.component';
+import { PortalComparisonLayoutComponent } from '../shared/comparison-layout/comparison-layout.component';
 
 import { CODEIUM_WINDSURF_COMPARISON_PAGE } from './codeium-windsurf.page';
 
@@ -8,7 +8,7 @@ import { CODEIUM_WINDSURF_COMPARISON_PAGE } from './codeium-windsurf.page';
   selector: 'framework-portal-comparison-codeium-windsurf',
   standalone: true,
   imports: [PortalComparisonLayoutComponent],
-  template: '<framework-portal-comparison-layout [page]="page" />',
+  templateUrl: './codeium-windsurf.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PortalComparisonCodeiumWindsurfComponent {

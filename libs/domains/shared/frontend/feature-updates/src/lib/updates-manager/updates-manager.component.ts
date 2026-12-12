@@ -89,7 +89,7 @@ export function fpcIsContainerHostname(hostname: string | null | undefined): boo
     FpcTableCellDirective,
   ],
   templateUrl: './updates-manager.component.html',
-  styleUrls: ['./updates-manager.component.scss'],
+  styleUrl: './updates-manager.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })

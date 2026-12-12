@@ -1,0 +1,14 @@
+<fpc-badge variant="info" color="secondary" class="inventory-location-chip">
+  <i class="bi bi-geo-alt me-1" aria-hidden="true"></i>
+  <span class="font-monospace text-truncate">{{ warehouseCode() }} / {{ compartmentCode() }}</span>
+  @if (clearable()) {
+    <button
+      type="button"
+      class="btn-close inventory-location-chip__clear"
+      [attr.aria-label]="clearLabel"
+      [title]="clearLabel"
+      (click)="cleared.emit()"
+      data-testid="inventory-location-chip-clear"
+    ></button>
+  }
+</fpc-badge>

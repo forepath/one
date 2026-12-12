@@ -27,13 +27,7 @@ import { type Attribute } from 'keycloakify/login/KcContext';
 import type { ClassKey } from 'keycloakify/login/lib/kcClsx';
 
 @Component({
-  styles: [
-    `
-      :host {
-        display: contents;
-      }
-    `,
-  ],
+  styleUrl: './input-tag.component.scss',
   imports: [
     InputTypePipe,
     KcClassDirective,
@@ -44,7 +38,7 @@ import type { ClassKey } from 'keycloakify/login/lib/kcClsx';
     AddRemoveButtonsMultiValuedAttributeComponent,
   ],
   selector: 'kc-input-tag',
-  templateUrl: 'input-tag.component.html',
+  templateUrl: './input-tag.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {

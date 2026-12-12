@@ -31,20 +31,7 @@ import { FpcLaneHeaderComponent } from '../lane-header/lane-header.component';
     class: 'fpc-list-header',
     '[class.fpc-list-header--sticky]': 'sticky()',
   },
-  template: `
-    <fpc-lane-header class="fpc-list-header__bar" flush>
-      <span fpcLaneHeaderTitle class="fpc-list-header__title min-w-0">
-        <span class="fpc-list-header__title-text">{{ title() }}</span>
-        @if (countText(); as text) {
-          <fpc-badge class="fpc-list-header__count" color="light" size="sm" data-testid="fpc-list-header-count">{{
-            text
-          }}</fpc-badge>
-        }
-        <ng-content select="[fpcListHeaderTitle]" />
-      </span>
-      <ng-container ngProjectAs="[fpcLaneHeaderActions]"><ng-content select="[fpcListHeaderActions]" /></ng-container>
-    </fpc-lane-header>
-  `,
+  templateUrl: './list-header.component.html',
   styleUrl: './list-header.component.scss',
 })
 export class FpcListHeaderComponent {

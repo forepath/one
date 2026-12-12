@@ -1,0 +1,31 @@
+@if (chips().length > 0) {
+  <ul class="fpc-filter-chips__list list-unstyled mb-0" [attr.aria-label]="ariaLabel()">
+    @for (chip of chips(); track chip.id) {
+      <li
+        class="fpc-filter-chips__chip badge rounded-pill"
+        [class.fpc-filter-chips__chip--negated]="chip.negated"
+        data-testid="fpc-filter-chip"
+      >
+        <span class="fpc-filter-chips__text">{{ text(chip) }}</span>
+        <button
+          type="button"
+          class="fpc-filter-chips__remove btn-close btn-close-sm"
+          [attr.aria-label]="removeLabel() + ' ' + text(chip)"
+          (click)="removeChip.emit(chip)"
+        ></button>
+      </li>
+    }
+    @if (chips().length > 1 && clearLabel()) {
+      <li>
+        <button
+          type="button"
+          class="btn btn-link btn-sm p-0 fpc-filter-chips__clear"
+          data-testid="fpc-filter-chips-clear"
+          (click)="clearAll.emit()"
+        >
+          {{ clearLabel() }}
+        </button>
+      </li>
+    }
+  </ul>
+}

@@ -12,7 +12,7 @@ import { FpcButtonComponent } from '@forepath/shared/frontend/ui-components';
 import { ENVIRONMENT, type EnvironmentWithLandingAndCommunication } from '@forepath/shared/frontend/util-configuration';
 import { addPageMetaTags, buildPageMetaTags } from '@forepath/shared/frontend/util-meta';
 
-import { EvolutionIllustrationComponent } from '../illustrations/evolution-illustration.component';
+import { EvolutionIllustrationComponent } from '../illustrations/evolution-illustration/evolution-illustration.component';
 import { FOREPATH_DISTRIBUTOR_LOGOS } from '../it-systems/services/it-systems-services';
 
 interface AboutMilestone {
@@ -47,7 +47,7 @@ const PARTNER_LOGO_SLOTS: readonly (readonly SharedLogoGridLogo[])[] = [
     SharedLogoGridComponent,
     EvolutionIllustrationComponent,
   ],
-  styleUrls: ['./about.component.scss'],
+  styleUrl: './about.component.scss',
   templateUrl: './about.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

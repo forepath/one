@@ -1,0 +1,14 @@
+:host {
+  display: block;
+}
+
+.plan-goods-list__row + .plan-goods-list__row {
+  border-top: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+.plan-goods-list__badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}

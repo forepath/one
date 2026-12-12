@@ -25,17 +25,7 @@ export const FPC_SIDE_PANEL_OVERLAY_QUERY = 'all';
     '[attr.aria-label]': 'ariaLabel() || null',
     '(keydown.escape)': 'onEscape()',
   },
-  template: `
-    <div class="fpc-side-panel__header">
-      <ng-content select="[fpcSidePanelHeader]" />
-    </div>
-    <div class="fpc-side-panel__body">
-      <ng-content />
-    </div>
-    <div class="fpc-side-panel__footer">
-      <ng-content select="[fpcSidePanelFooter]" />
-    </div>
-  `,
+  templateUrl: './side-panel.component.html',
   styleUrl: './side-panel.component.scss',
 })
 export class FpcSidePanelComponent {

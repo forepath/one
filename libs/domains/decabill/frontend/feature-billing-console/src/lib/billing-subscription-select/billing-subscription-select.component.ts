@@ -16,7 +16,7 @@ import {
   imports: [CommonModule, FpcBadgeComponent, FpcTypeaheadSelectComponent],
   templateUrl: './billing-subscription-select.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./billing-subscription-select.component.scss'],
+  styleUrl: './billing-subscription-select.component.scss',
 })
 export class BillingSubscriptionSelectComponent {
   /** Eligible / available subscriptions to pick from (local filter). */

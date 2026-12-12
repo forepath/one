@@ -1,0 +1,119 @@
+<shared-app-illustration
+  [label]="label()"
+  address="architecture.your-company.com/platform-2027"
+  [width]="boardWidth"
+  [height]="boardHeight + 56"
+>
+  <section class="sai-col sai-col--grow board">
+    <header class="board__toolbar">
+      <ol class="board__phases list-unstyled mb-0">
+        @for (phase of phases; track phase; let index = $index) {
+          <li
+            class="board__phase"
+            [class.board__phase--done]="index < state().phase"
+            [class.board__phase--active]="index === state().phase"
+          >
+            <span class="board__phase-dot">
+              @if (index < state().phase) {
+                <i class="bi bi-check-lg"></i>
+              } @else {
+                {{ index + 1 }}
+              }
+            </span>
+            {{ phase }}
+          </li>
+        }
+      </ol>
+      <span class="board__presence">
+        <span class="board__person board__person--forepath"><i></i>ForePath</span>
+        <span class="board__person board__person--team"><i></i>Your team</span>
+      </span>
+    </header>
+
+    <div class="board__canvas">
+      <svg class="board__edges" [attr.viewBox]="'0 0 ' + boardWidth + ' ' + boardHeight">
+        @for (edge of edges; track edge.id) {
+          <path
+            class="board__edge"
+            [class.board__edge--dashed]="edge.dashed"
+            [class.board__edge--visible]="isVisible(edge.show)"
+            [class.board__edge--live]="state().observe && edge.traffic"
+            [attr.d]="edge.path"
+            pathLength="1"
+          />
+        }
+      </svg>
+
+      @if (state().observe) {
+        @for (edge of trafficEdges; track edge.id) {
+          @if (isVisible(edge.show)) {
+            @for (delay of particleDelays; track delay) {
+              <i class="board__particle" [style.offset-path]="edge.offsetPath" [style.animation-delay]="delay"></i>
+            }
+          }
+        }
+      }
+
+      <article class="board__decision" [class.board__decision--approved]="state().approved">
+        <span class="board__decision-head">
+          <i class="bi bi-journal-check"></i>
+          <span class="fw-semibold">ADR-014 · Split the monolith</span>
+        </span>
+        <span class="small text-body-secondary">
+          Release portal, billing and worker on their own. No more release-day downtime.
+        </span>
+        <span class="board__decision-foot">
+          <span class="small text-body-secondary">Proposed by ForePath</span>
+          @if (state().approved) {
+            <span class="board__approved"><i class="bi bi-check-circle-fill"></i>Approved</span>
+          } @else {
+            <span class="board__approve" [class.board__approve--hover]="state().cursors.team === 'approve'">
+              Approve
+            </span>
+          }
+        </span>
+      </article>
+
+      @for (node of nodes; track node.id) {
+        <div
+          class="board__node"
+          [class.board__node--muted]="node.muted"
+          [class.board__node--hidden]="!isVisible(node.show)"
+          [class.board__node--pop]="node.id === 'agents'"
+          [class.board__node--watched]="node.id === 'observability' && state().cursors.team === 'observability'"
+          [style.left.px]="node.x"
+          [style.top.px]="node.y"
+          [style.width.px]="node.width"
+          [style.--board-node-collapse]="(node.service ? 300 - node.y : 0) + 'px'"
+        >
+          <span class="board__node-icon"><i class="bi" [class]="node.icon"></i></span>
+          <span class="board__node-text">
+            <span class="board__node-title">{{ node.title }}</span>
+            <span class="board__node-detail">{{ node.detail }}</span>
+          </span>
+          @if (node.service && state().services !== 'idle') {
+            <span class="board__chip" [class.board__chip--live]="state().services === 'live'">
+              <i class="bi" [class]="state().services === 'live' ? 'bi-circle-fill' : 'bi-arrow-repeat'"></i>
+              {{ state().services === 'live' ? 'Live' : 'Building' }}
+            </span>
+          }
+        </div>
+      }
+
+      @for (cursor of cursors(); track cursor.id) {
+        <span
+          class="board__cursor"
+          [class]="'board__cursor--' + cursor.id"
+          [class.board__cursor--click]="state().click === cursor.id"
+          [style.transform]="'translate(' + cursor.point.x + 'px, ' + cursor.point.y + 'px)'"
+        >
+          <span class="board__ripple"></span>
+          <svg viewBox="0 0 24 24" width="24" height="24">
+            <path d="M4 2.5 L4 19.5 L8.6 15.4 L11.7 22 L14.6 20.7 L11.6 14.2 L17.8 14.2 Z" />
+          </svg>
+          <span class="board__cursor-label">{{ cursor.label }}</span>
+        </span>
+      }
+    </div>
+  </section>
+</shared-app-illustration>

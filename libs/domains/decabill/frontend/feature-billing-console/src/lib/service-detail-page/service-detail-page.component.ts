@@ -176,7 +176,7 @@ function isDashboardUrl(url: string | null | undefined): boolean {
   providers: [DatePipe],
   templateUrl: './service-detail-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./service-detail-page.component.scss'],
+  styleUrl: './service-detail-page.component.scss',
 })
 export class ServiceDetailPageComponent implements OnInit {
   private readonly titleInputRef = viewChild<ElementRef<HTMLInputElement>>('titleInput');

@@ -27,7 +27,7 @@ export type FpcStatusBadgeSize = 'sm' | 'md' | 'lg';
     '[attr.aria-label]': 'ariaLabel()',
     '[attr.aria-hidden]': 'ariaLabel() ? null : "true"',
   },
-  template: `<ng-content />`,
+  templateUrl: './status-badge.component.html',
   styleUrl: './status-badge.component.scss',
 })
 export class FpcStatusBadgeComponent {

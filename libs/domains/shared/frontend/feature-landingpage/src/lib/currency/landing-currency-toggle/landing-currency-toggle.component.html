@@ -1,0 +1,10 @@
+<fpc-language-switcher
+  appearance="footer"
+  icon="bi-currency-exchange"
+  [locales]="options()"
+  [locale]="currencyService.currency()"
+  [ariaLabel]="ariaLabel"
+  [triggerLabel]="currencyService.currency()"
+  (localeChange)="select($event)"
+  data-testid="landing-currency-toggle"
+/>

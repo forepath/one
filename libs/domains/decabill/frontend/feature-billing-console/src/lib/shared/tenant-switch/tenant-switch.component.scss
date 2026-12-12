@@ -1,0 +1,27 @@
+:host {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  /* Title to chip = the header inset (1rem): the header's 0.5rem context gap plus this 0.5rem; the button has no
+     leading padding (ps-0). Same spacing as Agenstra's workspace chip. */
+  margin-inline-start: calc(var(--fpc-edge-inset, 1rem) - 0.5rem);
+}
+
+.framework-billing-tenant-switch__btn {
+  max-width: 100%;
+}
+
+.framework-billing-tenant-switch__badge {
+  max-width: min(20rem, 70vw);
+}
+
+/* Out-ranks the badge's own tertiary fill so the chip stands out on the tertiary page header in both themes. */
+.framework-billing-tenant-switch__btn .framework-billing-tenant-switch__badge.fpc-badge--info.fpc-badge--secondary {
+  background-color: color-mix(in srgb, var(--bs-tertiary-bg) 86%, var(--bs-emphasis-color));
+  border-color: transparent;
+  color: var(--bs-emphasis-color);
+}
+
+.framework-billing-tenant-switch__label {
+  min-width: 0;
+}

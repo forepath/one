@@ -144,7 +144,7 @@ const MIN_RANDOM_DEFAULT_LENGTH = 21;
   ],
   templateUrl: './cloud-init-configs-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./cloud-init-configs-page.component.scss'],
+  styleUrl: './cloud-init-configs-page.component.scss',
 })
 export class CloudInitConfigsPageComponent implements OnInit {
   readonly createModalOpen = signal(false);

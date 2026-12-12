@@ -63,7 +63,7 @@ import {
   catalogPriceRows,
   catalogPricesPayload,
   type CatalogPriceRow,
-} from '../shared/catalog-currency-prices.component';
+} from '../shared/catalog-currency-prices/catalog-currency-prices.component';
 import { dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
 import { activeState, redemptionState } from '../shared/table-states';
@@ -92,7 +92,7 @@ import { activeState, redemptionState } from '../shared/table-states';
   providers: [DatePipe],
   templateUrl: './admin-promotions-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./admin-promotions-page.component.scss'],
+  styleUrl: './admin-promotions-page.component.scss',
 })
 export class AdminPromotionsPageComponent implements OnInit {
   readonly createModalOpen = signal(false);

@@ -139,7 +139,7 @@ export function adminSuspendedServiceState(cause: string | null | undefined): Fp
   providers: [DatePipe],
   templateUrl: './admin-subscriptions-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./admin-subscriptions-page.component.scss'],
+  styleUrl: './admin-subscriptions-page.component.scss',
 })
 export class AdminSubscriptionsPageComponent implements OnInit {
   readonly cancelSubscriptionModalOpen = signal(false);

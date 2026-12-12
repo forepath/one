@@ -87,7 +87,7 @@ interface AdminNavItem {
     ActionCenterPanelComponent,
     ActionCenterToggleComponent,
   ],
-  styleUrls: ['./container.component.scss'],
+  styleUrl: './container.component.scss',
   templateUrl: './container.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,

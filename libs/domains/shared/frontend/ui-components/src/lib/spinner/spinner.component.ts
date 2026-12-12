@@ -12,11 +12,7 @@ export type FpcSpinnerType = 'border' | 'grow';
   host: {
     '[class]': '"fpc-spinner fpc-spinner--" + size()',
   },
-  template: `
-    <span [class]="spinnerClasses()" role="status" aria-live="polite">
-      <span class="visually-hidden">{{ label() }}</span>
-    </span>
-  `,
+  templateUrl: './spinner.component.html',
   styleUrl: './spinner.component.scss',
 })
 export class FpcSpinnerComponent {

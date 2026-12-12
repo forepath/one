@@ -15,66 +15,9 @@ import { catchError, debounceTime, distinctUntilChanged, of, skip, switchMap, ta
   selector: 'framework-workspace-user-select',
   standalone: true,
   imports: [FpcBadgeComponent, FpcTypeaheadSelectComponent],
-  styleUrls: ['./workspace-user-select.component.scss'],
+  styleUrl: './workspace-user-select.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
-  template: `
-    <div class="workspace-user-select">
-      @if (email(); as selected) {
-        <fpc-badge
-          variant="info"
-          color="secondary"
-          class="workspace-user-select__chip"
-          data-testid="workspace-user-chip"
-          [disabled]="disabled()"
-        >
-          <span class="text-truncate">{{ selected }}</span>
-          <button
-            type="button"
-            class="btn-close workspace-user-select__clear"
-            [disabled]="disabled()"
-            (click)="clearSelection()"
-            i18n-aria-label="@@featureWorkspaceUserSelect-clearAria"
-            aria-label="Clear selected user"
-          ></button>
-        </fpc-badge>
-      } @else {
-        <fpc-typeahead-select
-          [inputId]="inputId()"
-          [listboxId]="inputId() + '-listbox'"
-          [placeholder]="placeholder"
-          [disabled]="disabled()"
-          [loading]="loading()"
-          [openOnFocus]="false"
-          [query]="searchQuery()"
-          (queryChange)="onSearchChange($event)"
-          [open]="suggestionsOpen()"
-          (openChange)="suggestionsOpen.set($event)"
-          (cleared)="reset()"
-          data-testid="workspace-user-typeahead"
-        >
-          <div fpcTypeaheadSuggestions>
-            @if (searchResults().length > 0) {
-              @for (user of searchResults(); track user.id) {
-                <button
-                  type="button"
-                  class="dropdown-item py-2 text-start"
-                  (mousedown)="pickUser(user, $event)"
-                  data-testid="workspace-user-option"
-                >
-                  <span class="d-block small fw-medium text-truncate">{{ user.email }}</span>
-                  <span class="d-block font-monospace text-body-secondary small text-truncate">{{ user.id }}</span>
-                </button>
-              }
-            } @else if (searchQuery().trim() && !loading()) {
-              <span class="dropdown-item-text text-body-secondary small" i18n="@@featureWorkspaceUserSelect-noUsers"
-                >No users found.</span
-              >
-            }
-          </div>
-        </fpc-typeahead-select>
-      }
-    </div>
-  `,
+  templateUrl: './workspace-user-select.component.html',
 })
 export class WorkspaceUserSelectComponent {
   /** The picked user's email ('' = nothing picked). */

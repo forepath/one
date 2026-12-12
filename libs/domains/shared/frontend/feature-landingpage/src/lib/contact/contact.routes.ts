@@ -13,7 +13,7 @@ import type {
   SharedContactPersonSignature,
 } from '../contact-person/contact-person.component';
 
-import { SharedContactPageComponent } from './contact-page.component';
+import { SharedContactPageComponent } from './contact-page/contact-page.component';
 import type { SharedContactPageConfig, SharedContactPageHeroTheme } from './contact-page.config';
 import { SHARED_CONTACT_PAGE_DATA_KEY } from './contact-page.config';
 import type { SharedContactDetails } from './shared-contact-details.constants';

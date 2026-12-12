@@ -1,0 +1,8 @@
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'kc-root',
+  standalone: true,
+  templateUrl: './no-context.component.html',
+})
+export class NoContextComponent {}

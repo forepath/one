@@ -44,8 +44,8 @@ import {
   catalogPriceRows,
   catalogPricesPayload,
   type CatalogPriceRow,
-} from '../shared/catalog-currency-prices.component';
-import { CurrencySelectComponent } from '../shared/currency-select.component';
+} from '../shared/catalog-currency-prices/catalog-currency-prices.component';
+import { CurrencySelectComponent } from '../shared/currency-select/currency-select.component';
 import {
   DB_DL_CUSTOM_DATA,
   DB_DL_DELETE,
@@ -136,7 +136,7 @@ export function employeeRatePayload(
   ],
   templateUrl: './admin-employee-profiles-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./admin-employee-profiles-page.component.scss'],
+  styleUrl: './admin-employee-profiles-page.component.scss',
 })
 export class AdminEmployeeProfilesPageComponent implements OnInit {
   readonly createModalOpen = signal(false);

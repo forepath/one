@@ -3,6 +3,10 @@ import { formatFiles, GeneratorCallback, Tree, updateJson } from '@nx/devkit';
 import { libraryGenerator as jsLibraryGenerator } from '@nx/js';
 import { libraryGenerator as nodeLibraryGenerator } from '@nx/node';
 
+import {
+  applyAngularComponentConventions,
+  applyWorkspaceEslintOverrides,
+} from '../utils/angular-component-conventions';
 import { useInferredTestAndLintTargets } from '../utils/use-inferred-targets';
 import { LibGeneratorSchema } from './schema';
 
@@ -42,6 +46,11 @@ export async function libGenerator(tree: Tree, options: LibGeneratorSchema) {
   });
 
   useInferredTestAndLintTargets(tree, libRoot);
+  applyWorkspaceEslintOverrides(tree, libRoot);
+
+  if (options.baseGenerator === 'angular') {
+    applyAngularComponentConventions(tree, libRoot);
+  }
 
   const domainIndex = `libs/domains/${options.domain}/${options.scope}/index.ts`;
 

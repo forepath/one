@@ -21,7 +21,7 @@ import {
       useExisting: forwardRef(() => FpcAccordionComponent),
     },
   ],
-  template: `<ng-content />`,
+  templateUrl: './accordion.component.html',
   styleUrl: './accordion.component.scss',
 })
 export class FpcAccordionComponent implements FpcAccordionHost {

@@ -1,0 +1,114 @@
+<div class="d-flex flex-column gap-2" data-testid="vehicle-location-field">
+  <div class="d-flex gap-2 align-items-start">
+    <fpc-form-control
+      class="flex-grow-1 min-w-0"
+      [controlId]="inputId()"
+      [name]="inputId()"
+      [placeholder]="placeholder()"
+      [disabled]="disabled()"
+      [required]="required()"
+      [maxLength]="512"
+      [ngModel]="location().address"
+      (ngModelChange)="patch({ address: $event })"
+      (keydown.enter)="$event.preventDefault(); search()"
+    />
+    @if (geocoding()) {
+      <fpc-button
+        variant="secondary"
+        iconOnly
+        [disabled]="disabled() || location().address.trim().length < 3 || searching()"
+        [loading]="searching()"
+        [title]="searchLabel"
+        [ariaLabel]="searchLabel"
+        (clicked)="search()"
+        data-testid="vehicle-location-search"
+      >
+        <i class="bi bi-search" aria-hidden="true"></i>
+      </fpc-button>
+    }
+    <fpc-button
+      [variant]="mapOpen() ? 'primary' : 'secondary'"
+      iconOnly
+      [disabled]="disabled()"
+      [title]="mapLabel"
+      [ariaLabel]="mapLabel"
+      [ariaPressed]="mapOpen()"
+      (clicked)="mapOpen.set(!mapOpen())"
+      data-testid="vehicle-location-map-toggle"
+    >
+      <i class="bi bi-geo-alt" aria-hidden="true"></i>
+    </fpc-button>
+  </div>
+
+  @if (searchError()) {
+    <p class="small text-danger mb-0">{{ searchError() }}</p>
+  }
+  @if (results(); as list) {
+    @if (list.length === 0) {
+      <p class="small text-body-secondary mb-0" i18n="@@featureVehiclesLocation-noResults">No places found.</p>
+    } @else {
+      <div class="list-group small" role="listbox" [attr.aria-label]="resultsLabel">
+        @for (result of list; track $index) {
+          <button
+            type="button"
+            class="list-group-item list-group-item-action py-1 text-start"
+            role="option"
+            aria-selected="false"
+            (click)="pickResult(result)"
+            data-testid="vehicle-location-result"
+          >
+            <i class="bi bi-geo-alt me-1 text-body-secondary" aria-hidden="true"></i>{{ result.label }}
+          </button>
+        }
+      </div>
+    }
+  }
+
+  @if (mapOpen()) {
+    <framework-vehicle-map height="14rem" pick [markers]="markers()" (picked)="pickPoint($event.lat, $event.lon)" />
+  }
+
+  <div class="d-flex gap-2 align-items-center small">
+    <span class="text-body-secondary" i18n="@@featureVehiclesLocation-coordinates">Coordinates</span>
+    <fpc-form-control
+      class="vehicle-location-coord"
+      inputType="number"
+      [controlId]="inputId() + 'Lat'"
+      [name]="inputId() + 'Lat'"
+      [ariaLabel]="latLabel"
+      [placeholder]="latLabel"
+      [disabled]="disabled()"
+      step="0.000001"
+      min="-90"
+      max="90"
+      [ngModel]="location().lat ?? ''"
+      (ngModelChange)="patch({ lat: coordinate($event) })"
+    />
+    <fpc-form-control
+      class="vehicle-location-coord"
+      inputType="number"
+      [controlId]="inputId() + 'Lon'"
+      [name]="inputId() + 'Lon'"
+      [ariaLabel]="lonLabel"
+      [placeholder]="lonLabel"
+      [disabled]="disabled()"
+      step="0.000001"
+      min="-180"
+      max="180"
+      [ngModel]="location().lon ?? ''"
+      (ngModelChange)="patch({ lon: coordinate($event) })"
+    />
+    @if (location().lat !== null || location().lon !== null) {
+      <button
+        type="button"
+        class="btn btn-sm btn-link p-0 text-body-secondary"
+        [disabled]="disabled()"
+        [title]="clearCoordinatesLabel"
+        [attr.aria-label]="clearCoordinatesLabel"
+        (click)="patch({ lat: null, lon: null })"
+      >
+        <i class="bi bi-x-circle" aria-hidden="true"></i>
+      </button>
+    }
+  </div>
+</div>

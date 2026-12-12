@@ -45,13 +45,13 @@ import {
 
 import { formatBillingDateTime, formatBillingMoney } from '../billing-format';
 import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
-import { CostCenterSelectComponent } from '../cost-centers/cost-center-select.component';
+import { CostCenterSelectComponent } from '../cost-centers/cost-center-select/cost-center-select.component';
 import { formatInventoryQuantity } from '../inventory/inventory-labels';
 import { numberInputValue } from '../optional-number-input.util';
-import { CurrencySelectComponent } from '../shared/currency-select.component';
+import { CurrencySelectComponent } from '../shared/currency-select/currency-select.component';
 import { dbCopyIdItem } from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
-import { ShipmentCarrierFieldsComponent } from '../shipments/shipment-carrier-fields.component';
+import { ShipmentCarrierFieldsComponent } from '../shipments/shipment-carrier-fields/shipment-carrier-fields.component';
 import {
   emptyShipmentCarrierForm,
   getShipmentStatusLabel,
@@ -63,8 +63,8 @@ import {
   shipmentState,
   type ShipmentCarrierForm,
 } from '../shipments/shipment-labels';
-import { ShipmentsNavComponent } from '../shipments/shipments-nav.component';
-import { DeliveryAddressLinesComponent } from '../shop/delivery-address-lines.component';
+import { ShipmentsNavComponent } from '../shipments/shipments-nav/shipments-nav.component';
+import { DeliveryAddressLinesComponent } from '../shop/delivery-address-lines/delivery-address-lines.component';
 import { getWithdrawalRequestKindLabel } from '../shop/shop-labels';
 
 /**

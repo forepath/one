@@ -36,40 +36,7 @@ import { FpcModalAccent, FpcModalComponent, FpcModalSize } from '../modal/modal.
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FpcModalComponent, FpcModalFooterDirective, FpcButtonComponent, FpcButtonGroupComponent],
   host: { class: 'fpc-confirm-dialog' },
-  template: `
-    <fpc-modal
-      [open]="open()"
-      [title]="title()"
-      [size]="size()"
-      [accent]="accent()"
-      [closable]="!busy()"
-      [closeOnBackdrop]="!busy()"
-      [closeOnEscape]="!busy()"
-      (openChange)="onModalOpenChange($event)"
-    >
-      @if (message()) {
-        <p class="mb-0">{{ message() }}</p>
-      }
-      <ng-content />
-
-      <div *fpcModalFooter>
-        @if (alternativeLabel(); as alternative) {
-          <fpc-button-group>
-            <fpc-button variant="secondary" [disabled]="busy()" (clicked)="onAlternative()">{{
-              alternative
-            }}</fpc-button>
-            <fpc-button [variant]="confirmVariant()" [loading]="busy()" (clicked)="onConfirm()">
-              {{ confirmLabel() }}
-            </fpc-button>
-          </fpc-button-group>
-        } @else {
-          <fpc-button [variant]="confirmVariant()" [loading]="busy()" (clicked)="onConfirm()">
-            {{ confirmLabel() }}
-          </fpc-button>
-        }
-      </div>
-    </fpc-modal>
-  `,
+  templateUrl: './confirm-dialog.component.html',
 })
 export class FpcConfirmDialogComponent {
   readonly open = model(false);

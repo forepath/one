@@ -20,7 +20,7 @@ import type { ClassKey } from 'keycloakify/login/lib/kcClsx';
 @Component({
   imports: [KcClassDirective, KcSanitizePipe],
   selector: 'kc-login-otp',
-  templateUrl: 'login-otp.component.html',
+  templateUrl: './login-otp.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {

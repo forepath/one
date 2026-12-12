@@ -1,0 +1,13 @@
+<fpc-button
+  variant="link"
+  btnClass="text-decoration-none text-body ps-0"
+  class="framework-workspace-chip__btn"
+  [title]="title()"
+  (clicked)="switch.emit()"
+  data-testid="workspace-chip"
+>
+  <fpc-badge variant="info" color="secondary" class="framework-workspace-chip__badge">
+    <i class="bi bi-{{ icon() }}" aria-hidden="true"></i>
+    <span class="text-truncate framework-workspace-chip__label">{{ name() }}</span>
+  </fpc-badge>
+</fpc-button>

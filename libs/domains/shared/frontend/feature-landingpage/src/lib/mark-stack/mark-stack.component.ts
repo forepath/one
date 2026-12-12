@@ -69,24 +69,7 @@ let nextMarkStackId = 0;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'shared-mark-stack', 'aria-hidden': 'true' },
-  template: `
-    <svg class="shared-mark-stack__svg" [attr.viewBox]="viewBox()" focusable="false">
-      <defs>
-        <path [attr.id]="pathId" [attr.d]="mark().d" fill-rule="evenodd" />
-      </defs>
-      @for (layer of layers(); track layer.cls) {
-        <g class="shared-mark-stack__layer" [style.--shared-mark-stack-depth]="layer.depth">
-          <use
-            [attr.href]="'#' + pathId"
-            class="shared-mark-stack__mark"
-            [class]="layer.cls"
-            [style.--shared-mark-stack-layer]="layer.index"
-            [attr.transform]="layer.transform"
-          />
-        </g>
-      }
-    </svg>
-  `,
+  templateUrl: './mark-stack.component.html',
   styleUrl: './mark-stack.component.scss',
 })
 export class SharedMarkStackComponent {

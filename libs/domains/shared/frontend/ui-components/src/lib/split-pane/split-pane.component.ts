@@ -32,30 +32,7 @@ export type FpcSplitPaneOrientation = 'horizontal' | 'vertical';
     '[class.fpc-split-pane--vertical]': 'orientation() === "vertical"',
     '[class.fpc-split-pane--dragging]': 'dragging()',
   },
-  template: `
-    <div class="fpc-split-pane__pane fpc-split-pane__pane--start" [style]="startStyle()" [hidden]="startHidden()">
-      <ng-content select="[fpcSplitPaneStart]" />
-    </div>
-    @if (!collapsed()) {
-      <div
-        class="fpc-split-pane__gutter"
-        role="separator"
-        tabindex="0"
-        [attr.aria-orientation]="orientation() === 'horizontal' ? 'vertical' : 'horizontal'"
-        [attr.aria-label]="separatorLabel()"
-        [attr.aria-valuenow]="size()"
-        [attr.aria-valuemin]="min()"
-        [attr.aria-valuemax]="max()"
-        (pointerdown)="startDrag($event)"
-        (keydown)="onKeydown($event)"
-        (dblclick)="resetSize()"
-        data-testid="fpc-split-pane-gutter"
-      ></div>
-    }
-    <div class="fpc-split-pane__pane fpc-split-pane__pane--end" [style]="endStyle()" [hidden]="endHidden()">
-      <ng-content select="[fpcSplitPaneEnd]" />
-    </div>
-  `,
+  templateUrl: './split-pane.component.html',
   styleUrl: './split-pane.component.scss',
 })
 export class FpcSplitPaneComponent {

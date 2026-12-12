@@ -44,24 +44,7 @@ const SINGLE_CARD_MAX_WIDTH = 479.98;
     '(touchend)': 'onTouchEnd()',
     '(touchcancel)': 'onTouchEnd()',
   },
-  template: `
-    <div #track class="fpc-summary-bar__grid" (scroll)="onTrackScroll()"><ng-content /></div>
-
-    @if (pageCount() > 1) {
-      <div class="fpc-summary-bar__pager" role="group" [attr.aria-label]="pagerAriaLabel()">
-        @for (page of pages(); track page) {
-          <button
-            type="button"
-            class="fpc-summary-bar__dot"
-            [class.fpc-summary-bar__dot--active]="page === activePage()"
-            [attr.aria-label]="pageAriaLabel() + ' ' + (page + 1)"
-            [attr.aria-current]="page === activePage() ? 'true' : null"
-            (click)="showPage(page)"
-          ></button>
-        }
-      </div>
-    }
-  `,
+  templateUrl: './summary-bar.component.html',
   styleUrl: './summary-bar.component.scss',
 })
 export class FpcSummaryBarComponent {

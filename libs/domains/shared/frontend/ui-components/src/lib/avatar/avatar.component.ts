@@ -13,15 +13,7 @@ export type FpcAvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   host: {
     '[class]': '"fpc-avatar fpc-avatar--" + size()',
   },
-  template: `
-    @if (showImage()) {
-      <img class="fpc-avatar__image" [src]="src()" [alt]="alt()" (error)="onImageError()" />
-    } @else {
-      <span class="fpc-avatar__initials" [attr.aria-label]="alt() || null" [attr.role]="alt() ? 'img' : null">
-        {{ resolvedInitials() }}
-      </span>
-    }
-  `,
+  templateUrl: './avatar.component.html',
   styleUrl: './avatar.component.scss',
 })
 export class FpcAvatarComponent {

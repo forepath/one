@@ -19,7 +19,7 @@ import type { ClassKey } from 'keycloakify/login/lib/kcClsx';
 @Component({
   imports: [KcSanitizePipe],
   selector: 'kc-error',
-  templateUrl: 'error.component.html',
+  templateUrl: './error.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {

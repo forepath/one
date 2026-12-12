@@ -20,7 +20,7 @@ import type { ClassKey } from 'keycloakify/login/lib/kcClsx';
 @Component({
   imports: [KcSanitizePipe],
   selector: 'kc-frontchannel-logout',
-  templateUrl: 'frontchannel-logout.component.html',
+  templateUrl: './frontchannel-logout.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {

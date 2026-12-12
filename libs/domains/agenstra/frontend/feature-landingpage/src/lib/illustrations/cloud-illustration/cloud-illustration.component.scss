@@ -1,0 +1,9 @@
+.cloud-illustration__summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+
+  fpc-summary-card + fpc-summary-card {
+    border-left: var(--bs-border-width) solid var(--bs-border-color);
+  }
+}

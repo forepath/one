@@ -1,0 +1,43 @@
+.billing-timeline-illustration__events {
+  position: relative;
+  padding: 1rem 1.25rem;
+
+  // The vertical line the markers sit on.
+  &::before {
+    content: '';
+    position: absolute;
+    top: 2rem;
+    bottom: 2rem;
+    left: calc(1.25rem + 1.25rem - 1px);
+    border-left: 2px solid var(--bs-border-color);
+  }
+}
+
+.billing-timeline-illustration__event {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.625rem 0;
+}
+
+.billing-timeline-illustration__marker {
+  display: grid;
+  flex: 0 0 2.5rem;
+  place-items: center;
+  height: 2.5rem;
+  color: var(--bs-primary);
+  background-color: #fff;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: 50%;
+
+  img {
+    max-width: 1.375rem;
+    max-height: 1.375rem;
+  }
+}
+
+.billing-timeline-illustration__body {
+  flex: 1 1 auto;
+  min-width: 0;
+}

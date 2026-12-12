@@ -1,0 +1,14 @@
+<span class="small text-nowrap">
+  @if (source(); as from) {
+    <span [attr.title]="fromLabel"
+      ><i class="bi bi-box-arrow-up me-1" aria-hidden="true"></i><span class="visually-hidden">{{ fromLabel }} </span
+      ><span class="font-monospace">{{ from.warehouseCode }} / {{ from.compartmentCode }}</span></span
+    >
+  }
+  @if (target(); as to) {
+    <span [class.ms-2]="!!source()" [attr.title]="toLabel"
+      ><i class="bi bi-box-arrow-in-down me-1" aria-hidden="true"></i><span class="visually-hidden">{{ toLabel }} </span
+      ><span class="font-monospace">{{ to.warehouseCode }} / {{ to.compartmentCode }}</span></span
+    >
+  }
+</span>

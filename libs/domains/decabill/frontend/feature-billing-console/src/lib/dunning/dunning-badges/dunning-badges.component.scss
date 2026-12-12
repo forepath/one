@@ -1,0 +1,12 @@
+:host {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+:host > fpc-badge {
+  flex-shrink: 0;
+}

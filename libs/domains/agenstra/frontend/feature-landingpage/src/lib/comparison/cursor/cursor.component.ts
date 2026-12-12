@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import { PortalComparisonLayoutComponent } from '../shared/layout/comparison-layout.component';
+import { PortalComparisonLayoutComponent } from '../shared/comparison-layout/comparison-layout.component';
 
 import { CURSOR_COMPARISON_PAGE } from './cursor.page';
 
@@ -8,7 +8,7 @@ import { CURSOR_COMPARISON_PAGE } from './cursor.page';
   selector: 'framework-portal-comparison-cursor',
   standalone: true,
   imports: [PortalComparisonLayoutComponent],
-  template: '<framework-portal-comparison-layout [page]="page" />',
+  templateUrl: './cursor.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PortalComparisonCursorComponent {

@@ -1,0 +1,43 @@
+@for (person of people; track person.id; let first = $first) {
+  <div
+    class="shared-contact-person__column"
+    [class.shared-contact-person__column--start]="first && signature() === 'facing'"
+  >
+    <blockquote class="shared-contact-person__card">
+      <i class="bi bi-quote shared-contact-person__quote" aria-hidden="true"></i>
+      <p class="shared-contact-person__message">{{ person.quote[brand()] }}</p>
+    </blockquote>
+    <figure class="shared-contact-person__author">
+      <span class="shared-contact-person__avatar">
+        <img
+          [src]="person.photoUrl"
+          width="800"
+          height="800"
+          class="shared-contact-person__photo"
+          [alt]="person.photoAlt"
+          loading="lazy"
+        />
+        @if (person.virtual) {
+          <span class="shared-contact-person__ai-label" aria-hidden="true">{{ aiLabel }}</span>
+        }
+      </span>
+      <figcaption class="shared-contact-person__caption">
+        <span class="shared-contact-person__name">
+          {{ person.name }}
+          @if (person.linkedIn; as linkedIn) {
+            <a
+              [href]="linkedIn.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="shared-contact-person__social"
+              [attr.aria-label]="linkedIn.label"
+              [attr.title]="linkedIn.label"
+              ><i class="bi bi-linkedin" aria-hidden="true"></i
+            ></a>
+          }
+        </span>
+        <span class="shared-contact-person__role">{{ person.role }}</span>
+      </figcaption>
+    </figure>
+  </div>
+}

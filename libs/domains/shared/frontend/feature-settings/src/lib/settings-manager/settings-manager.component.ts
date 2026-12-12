@@ -24,7 +24,10 @@ import {
 
 import { SETTINGS_ADMIN_LABELS, type SettingsAdminLabels } from '../settings-labels';
 
-import { SETTINGS_ENUM_TYPEAHEAD_THRESHOLD, SettingsEnumTypeaheadComponent } from './settings-enum-typeahead.component';
+import {
+  SETTINGS_ENUM_TYPEAHEAD_THRESHOLD,
+  SettingsEnumTypeaheadComponent,
+} from './settings-enum-typeahead/settings-enum-typeahead.component';
 
 interface SettingsCategoryView {
   id: string;

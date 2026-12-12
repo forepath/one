@@ -22,7 +22,7 @@ import { ThemeService } from '../../services';
   selector: 'framework-mermaid-diagram',
   imports: [CommonModule],
   templateUrl: './mermaid-diagram.component.html',
-  styleUrls: ['./mermaid-diagram.component.scss'],
+  styleUrl: './mermaid-diagram.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })

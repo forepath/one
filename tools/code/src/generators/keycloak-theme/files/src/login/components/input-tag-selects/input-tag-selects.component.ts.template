@@ -22,16 +22,10 @@ import type { ClassKey } from 'keycloakify/login/lib/kcClsx';
 import type { I18n } from '../../i18n';
 
 @Component({
-  styles: [
-    `
-      :host {
-        display: contents;
-      }
-    `,
-  ],
+  styleUrl: './input-tag-selects.component.scss',
   imports: [KcClassDirective],
   selector: 'kc-input-tag-selects',
-  templateUrl: 'input-tag-selects.component.html',
+  templateUrl: './input-tag-selects.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {

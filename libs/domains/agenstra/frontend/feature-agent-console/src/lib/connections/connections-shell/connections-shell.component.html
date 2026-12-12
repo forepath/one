@@ -1,0 +1,20 @@
+<div class="connections-shell border-top d-flex flex-column">
+  <fpc-tab-group
+    class="connections-shell__nav"
+    [orientation]="phone() ? 'horizontal' : 'vertical'"
+    [ariaLabel]="ariaLabel"
+    [activeId]="activeSection()"
+    (activeIdChange)="onSelectSection($event)"
+    data-testid="connections-nav"
+  >
+    @for (section of sections; track section.id) {
+      <fpc-tab
+        [id]="section.id"
+        [label]="section.label"
+        [icon]="section.icon"
+        [section]="phone() ? null : sectionTitle"
+      />
+    }
+    <router-outlet />
+  </fpc-tab-group>
+</div>

@@ -35,7 +35,7 @@ export interface ForepathProduct {
     RouterModule,
     LandingPricePipe,
   ],
-  styleUrls: ['./one.component.scss'],
+  styleUrl: './one.component.scss',
   templateUrl: './one.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -23,7 +23,7 @@ import { listener, listenerCtx } from '@milkdown/plugin-listener';
   imports: [CommonModule],
   templateUrl: './ticket-editor.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./ticket-editor.component.scss'],
+  styleUrl: './ticket-editor.component.scss',
 })
 export class TicketEditorComponent implements AfterViewInit, OnChanges, OnDestroy {
   @ViewChild('editorHost', { static: true })

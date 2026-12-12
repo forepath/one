@@ -21,7 +21,7 @@ import { type ClassKey, getKcClsx } from 'keycloakify/login/lib/kcClsx';
 @Component({
   imports: [KcClassDirective],
   selector: 'kc-login-passkeys-conditional-authenticate',
-  templateUrl: 'login-passkeys-conditional-authenticate.component.html',
+  templateUrl: './login-passkeys-conditional-authenticate.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {

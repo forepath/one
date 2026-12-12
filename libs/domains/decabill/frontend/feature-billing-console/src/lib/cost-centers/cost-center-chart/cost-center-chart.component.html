@@ -1,0 +1,32 @@
+@if (loading()) {
+  <fpc-empty-state size="sm" loading />
+} @else if (chart(); as c) {
+  @if (isDonut(c)) {
+    <apx-chart
+      [series]="c.series"
+      [chart]="c.chart"
+      [labels]="c.labels"
+      [colors]="c.colors"
+      [dataLabels]="c.dataLabels"
+      [legend]="c.legend"
+      [tooltip]="c.tooltip"
+      [responsive]="c.responsive"
+    ></apx-chart>
+  } @else {
+    <apx-chart
+      [series]="c.series"
+      [chart]="c.chart"
+      [colors]="c.colors"
+      [plotOptions]="c.plotOptions"
+      [dataLabels]="c.dataLabels"
+      [legend]="c.legend"
+      [xaxis]="c.xaxis"
+      [yaxis]="c.yaxis"
+      [grid]="c.grid"
+      [tooltip]="c.tooltip"
+      [responsive]="c.responsive"
+    ></apx-chart>
+  }
+} @else {
+  <fpc-empty-state size="sm" [message]="emptyMessage()" />
+}

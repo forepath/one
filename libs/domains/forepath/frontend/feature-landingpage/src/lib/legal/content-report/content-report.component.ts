@@ -51,7 +51,7 @@ import { NgxTurnstileComponent, NgxTurnstileModule } from 'ngx-turnstile';
     FpcFormFieldComponent,
     FpcLabelComponent,
   ],
-  styleUrls: ['./content-report.component.scss'],
+  styleUrl: './content-report.component.scss',
   templateUrl: './content-report.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

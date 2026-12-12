@@ -19,7 +19,7 @@ import type { ClassKey } from 'keycloakify/login/lib/kcClsx';
 @Component({
   imports: [KcClassDirective],
   selector: 'kc-terms',
-  templateUrl: 'terms.component.html',
+  templateUrl: './terms.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {

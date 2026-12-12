@@ -1,0 +1,8 @@
+@if (loading()) {
+  <div class="fpc-loading-overlay__backdrop" [class.fpc-loading-overlay__backdrop--dim]="dim()">
+    <fpc-spinner [size]="spinnerSize()" [variant]="spinnerVariant()" [label]="label()" />
+    @if (message()) {
+      <p class="fpc-loading-overlay__message mb-0">{{ message() }}</p>
+    }
+  </div>
+}

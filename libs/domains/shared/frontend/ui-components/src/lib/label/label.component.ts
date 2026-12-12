@@ -16,15 +16,7 @@ export type FpcLabelSize = FpcControlSize;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FpcTruncateTitleDirective],
   host: { class: 'fpc-label' },
-  template: `
-    <label class="form-label" [class]="sizeClass()" [attr.for]="forId()">
-      <span class="fpc-label__text" fpcTruncateTitle><ng-content /></span>
-      @if (required()) {
-        <span class="fpc-label__required text-danger" aria-hidden="true">*</span>
-        <span class="visually-hidden">{{ requiredText() }}</span>
-      }
-    </label>
-  `,
+  templateUrl: './label.component.html',
   styleUrl: './label.component.scss',
 })
 export class FpcLabelComponent {

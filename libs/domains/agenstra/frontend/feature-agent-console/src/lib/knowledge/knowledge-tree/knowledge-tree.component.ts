@@ -85,7 +85,7 @@ const ALLOWED_UPLOAD_EXTENSIONS = new Set(['.md', '.mmd', '.txt']);
     FpcSpinnerComponent,
   ],
   templateUrl: './knowledge-tree.component.html',
-  styleUrls: ['./knowledge-tree.component.scss'],
+  styleUrl: './knowledge-tree.component.scss',
   providers: [KnowledgeTreeClipboardService],
   changeDetection: ChangeDetectionStrategy.Eager,
   host: {

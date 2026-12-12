@@ -1,0 +1,39 @@
+<fpc-button
+  variant="link"
+  btnClass="text-decoration-none text-body ps-0"
+  class="framework-billing-tenant-switch__btn"
+  [title]="switchTitle"
+  (clicked)="openSwitch()"
+  data-testid="tenant-switch-chip"
+>
+  <fpc-badge variant="info" color="secondary" class="framework-billing-tenant-switch__badge">
+    <i class="bi bi-{{ current()?.icon ?? 'building' }}" aria-hidden="true"></i>
+    <span class="text-truncate framework-billing-tenant-switch__label">{{ current()?.label ?? activeId() }}</span>
+  </fpc-badge>
+</fpc-button>
+
+<fpc-modal [(open)]="switchOpen" [title]="switchTitle" [scrollable]="true" [bodyScroll]="false">
+  <div class="d-flex flex-column flex-grow-1 min-h-0">
+    <fpc-data-table
+      [ariaLabel]="tableTitle"
+      [columns]="columns"
+      [rows]="filteredOptions()"
+      [activeRowId]="activeId()"
+      paging="client"
+      [(page)]="page"
+      [(pageSize)]="pageSize"
+      [(query)]="query"
+      [searchPlaceholder]="searchPlaceholder"
+      [filtered]="!!query().trim()"
+      [showColumnChooser]="false"
+      persistKey="decabill-tenant-switch"
+      emptyIcon="building"
+      (rowActivate)="choose($event)"
+      data-testid="tenant-switch-table"
+    >
+      <span fpcDataTableEmpty>
+        <fpc-empty-state icon="building" size="sm" [message]="emptyLabel" />
+      </span>
+    </fpc-data-table>
+  </div>
+</fpc-modal>

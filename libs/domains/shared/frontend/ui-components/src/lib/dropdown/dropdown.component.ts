@@ -45,17 +45,7 @@ let nextMenuId = 0;
     '[class.dropup]': 'direction() === "up"',
     '[class.fpc-dropdown--container]': 'width() === "container"',
   },
-  template: `
-    <div class="fpc-dropdown__trigger" (click)="toggle()">
-      <ng-content select="[fpcDropdownTrigger]" />
-    </div>
-
-    @if (open()) {
-      <div #menu [class]="menuClasses()" role="menu" [attr.id]="menuId()" (click)="onMenuClick()">
-        <ng-content />
-      </div>
-    }
-  `,
+  templateUrl: './dropdown.component.html',
   styleUrl: './dropdown.component.scss',
 })
 export class FpcDropdownComponent {

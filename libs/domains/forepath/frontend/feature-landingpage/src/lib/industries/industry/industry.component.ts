@@ -29,7 +29,7 @@ export const FOREPATH_INDUSTRY_ROUTE_DATA_KEY = 'industry';
     RouterModule,
     ForepathOneTeaserComponent,
   ],
-  styleUrls: ['./industry.component.scss'],
+  styleUrl: './industry.component.scss',
   templateUrl: './industry.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,0 +1,28 @@
+.order-type__card {
+  cursor: pointer;
+  transition: border-color 0.15s ease-in-out;
+}
+
+.order-type__card:hover,
+.order-type__card:focus-visible {
+  border-color: var(--bs-primary) !important;
+}
+
+.order-type__card--disabled {
+  cursor: default;
+}
+
+.order-type__card--disabled .order-type__icon,
+.order-type__card--disabled .fw-semibold {
+  opacity: 0.65;
+}
+
+.order-type__card--disabled:hover {
+  border-color: var(--bs-border-color) !important;
+}
+
+.order-type__icon {
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--bs-secondary-color);
+}

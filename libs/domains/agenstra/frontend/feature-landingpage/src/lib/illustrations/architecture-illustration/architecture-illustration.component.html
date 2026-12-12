@@ -1,0 +1,127 @@
+<shared-app-illustration
+  [label]="label()"
+  windowTitle="Agenstra, end to end"
+  [width]="sceneWidth"
+  [height]="sceneHeight + 56"
+>
+  <section class="sai-col sai-col--grow arch">
+    <header class="arch__toolbar">
+      <ol class="arch__phases list-unstyled mb-0">
+        @for (phase of phases; track phase; let index = $index) {
+          <li
+            class="arch__phase"
+            [class.arch__phase--done]="index < state().phase"
+            [class.arch__phase--active]="index === state().phase"
+          >
+            <span class="arch__phase-dot">
+              @if (index < state().phase) {
+                <i class="bi bi-check-lg"></i>
+              } @else {
+                {{ index + 1 }}
+              }
+            </span>
+            {{ phase }}
+          </li>
+        }
+      </ol>
+      <span class="arch__legend">
+        <span class="arch__legend-item arch__legend-item--primary"><i></i>Request</span>
+        <span class="arch__legend-item arch__legend-item--success"><i></i>Allowed</span>
+        <span class="arch__legend-item arch__legend-item--danger"><i></i>Blocked</span>
+      </span>
+    </header>
+
+    <div class="arch__canvas">
+      @for (column of columns; track column.label) {
+        <span class="arch__caption" [style.left.px]="column.x">{{ column.label }}</span>
+      }
+
+      @for (frame of frames; track frame.id) {
+        <div
+          class="arch__frame"
+          [class.arch__frame--host]="frame.id === 'host'"
+          [class.arch__frame--muted]="frame.muted"
+          [class.arch__frame--hidden]="!isVisible(frame.show)"
+          [style.left.px]="frame.x"
+          [style.top.px]="frame.y"
+          [style.width.px]="frame.width"
+          [style.height.px]="frame.height"
+        >
+          <span class="arch__frame-label">
+            {{ frame.label }}
+            @if (frame.id !== 'host' || state().probe) {
+              <span class="arch__frame-badge" [class.arch__frame-badge--sandboxed]="frame.id === 'env-api'">
+                <i class="bi" [class]="frame.badgeIcon"></i>{{ frame.id === 'host' ? 'Docker + gVisor' : frame.badge }}
+              </span>
+            } @else {
+              <span class="arch__frame-badge"><i class="bi" [class]="frame.badgeIcon"></i>{{ frame.badge }}</span>
+            }
+          </span>
+        </div>
+      }
+
+      <svg class="arch__edges" [attr.viewBox]="'0 0 ' + sceneWidth + ' ' + sceneHeight">
+        @for (edge of edges; track edge.id) {
+          <path
+            class="arch__edge"
+            [class.arch__edge--dashed]="edge.dashed"
+            [class.arch__edge--visible]="isVisible(edge.show)"
+            [class.arch__edge--active]="activeEdges().has(edge.id)"
+            [class.arch__edge--allowed]="edge.id === 'guard-npm' && state().allowed"
+            [class.arch__edge--blocked]="edge.id === 'guard-paste' && state().blocked"
+            [attr.d]="edge.path"
+            pathLength="1"
+          />
+        }
+      </svg>
+
+      @for (pulse of pulses(); track pulse.key) {
+        <i
+          class="arch__pulse"
+          [class]="'arch__pulse--' + pulse.tone"
+          [class.arch__pulse--reverse]="pulse.reverse"
+          [style.offset-path]="pulse.offsetPath"
+          [style.animation-delay]="pulse.delay"
+        ></i>
+      }
+
+      @if (state().bubble !== 'none') {
+        <div
+          class="arch__bubble sai-bubble"
+          [class.sai-bubble--user]="state().bubble === 'prompt'"
+          [class.sai-bubble--agent]="state().bubble === 'reply'"
+        >
+          @if (state().bubble === 'prompt') {
+            Add rate limiting to /login
+          } @else {
+            <i class="bi bi-git me-1 text-primary"></i>Done, PR #142 is ready for review
+          }
+        </div>
+      }
+
+      @for (node of nodes; track node.id) {
+        <div
+          class="arch__node"
+          [class.arch__node--muted]="node.muted"
+          [class.arch__node--hidden]="!isVisible(node.show)"
+          [class.arch__node--blocked]="node.id === 'paste' && state().blocked"
+          [style.left.px]="node.x"
+          [style.top.px]="node.y"
+          [style.width.px]="node.width"
+        >
+          <span class="arch__node-icon"><i class="bi" [class]="node.icon"></i></span>
+          <span class="arch__node-text">
+            <span class="arch__node-title">{{ node.title }}</span>
+            <span class="arch__node-detail">{{ node.detail }}</span>
+          </span>
+          @if (chips()[node.id]; as chip) {
+            <span class="arch__chip" [class]="'arch__chip--' + chip.tone">
+              <i class="bi" [class]="chip.icon" [class.arch__spin]="chip.spin"></i>
+              {{ chip.text }}
+            </span>
+          }
+        </div>
+      }
+    </div>
+  </section>
+</shared-app-illustration>

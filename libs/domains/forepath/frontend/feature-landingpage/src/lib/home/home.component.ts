@@ -13,7 +13,7 @@ import { FpcBadgeComponent, FpcButtonComponent } from '@forepath/shared/frontend
 import { ENVIRONMENT, type EnvironmentWithLandingAndCommunication } from '@forepath/shared/frontend/util-configuration';
 import { addPageMetaTags, buildPageMetaTags } from '@forepath/shared/frontend/util-meta';
 
-import { HeroCollageComponent } from './hero-collage.component';
+import { HeroCollageComponent } from './hero-collage/hero-collage.component';
 
 const PLATFORM_LOGO_SLOTS: readonly (readonly SharedLogoGridLogo[])[] = [
   [
@@ -49,7 +49,7 @@ const PLATFORM_LOGO_SLOTS: readonly (readonly SharedLogoGridLogo[])[] = [
     SharedMarkStackComponent,
     HeroCollageComponent,
   ],
-  styleUrls: ['./home.component.scss'],
+  styleUrl: './home.component.scss',
   templateUrl: './home.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

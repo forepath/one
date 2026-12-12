@@ -55,7 +55,7 @@ const LOGIN_2FA_METHODS: readonly Login2faMethod[] = ['email', 'totp', 'webauthn
     FpcSectionRowComponent,
     FpcSectionColumnComponent,
   ],
-  styleUrls: ['./login-2fa.component.scss'],
+  styleUrl: './login-2fa.component.scss',
   templateUrl: './login-2fa.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,

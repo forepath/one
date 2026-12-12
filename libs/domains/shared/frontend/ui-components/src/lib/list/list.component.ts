@@ -18,7 +18,7 @@ export type FpcListRole = 'list' | 'listbox';
     '[attr.role]': 'role()',
     '[attr.aria-label]': 'ariaLabel()',
   },
-  template: `<ng-content />`,
+  templateUrl: './list.component.html',
   styleUrl: './list.component.scss',
 })
 export class FpcListComponent {

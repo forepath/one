@@ -47,7 +47,7 @@ import { IdentityAuthMascotComponent } from '../auth-mascot/auth-mascot.componen
     FpcSectionRowComponent,
     FpcSectionColumnComponent,
   ],
-  styleUrls: ['./register.component.scss'],
+  styleUrl: './register.component.scss',
   templateUrl: './register.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,

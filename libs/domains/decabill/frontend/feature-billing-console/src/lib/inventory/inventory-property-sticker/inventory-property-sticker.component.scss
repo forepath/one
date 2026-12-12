@@ -1,0 +1,49 @@
+:host {
+  display: inline-block;
+  max-width: 100%;
+}
+
+/* Printed stickers are 70 x 37 mm; the preview keeps the proportions at a readable size. */
+.inventory-sticker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  width: 17.5rem;
+  max-width: 100%;
+  min-height: 9.25rem;
+  padding: 0.6rem 0.85rem;
+  color: #111111;
+  background: #ffffff;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  line-height: 1.25;
+}
+
+.inventory-sticker__kicker {
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #444444;
+}
+
+.inventory-sticker__owner {
+  font-size: 0.85rem;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inventory-sticker__meta {
+  font-size: 0.65rem;
+  color: #444444;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inventory-sticker__barcode {
+  align-self: center;
+  margin: 0.2rem 0;
+}

@@ -13,14 +13,7 @@ export type FpcIconSize = 'inherit' | 'sm' | 'md' | 'lg' | 'xl';
   host: {
     '[class]': '"fpc-icon fpc-icon--" + size()',
   },
-  template: `
-    <i
-      [class]="iconClass()"
-      [attr.aria-hidden]="decorative() ? 'true' : null"
-      [attr.role]="decorative() ? null : 'img'"
-      [attr.aria-label]="decorative() ? null : ariaLabel()"
-    ></i>
-  `,
+  templateUrl: './icon.component.html',
   styleUrl: './icon.component.scss',
 })
 export class FpcIconComponent {

@@ -22,12 +22,7 @@ export type PricingTotalsSummaryLayout = 'box' | 'cards';
   imports: [CommonModule, FpcSpinnerComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './pricing-totals-summary.component.html',
-  styles: [
-    // Card header strip: tinted like the cart line headers; header and body with the paddings of the line boxes
-    // (0.75 rem / 1 rem), overridable per page (`--pricing-totals-card-*-padding`).
-    '.pricing-totals__group-header { background-color: var(--bs-tertiary-bg); padding: var(--pricing-totals-card-header-padding, 0.75rem 1rem); }',
-    '.pricing-totals__card-body { padding: var(--pricing-totals-card-body-padding, 0.75rem 1rem); }',
-  ],
+  styleUrl: './pricing-totals-summary.component.scss',
 })
 export class PricingTotalsSummaryComponent {
   @Input() summary: PricingTotalsSummary | null = null;

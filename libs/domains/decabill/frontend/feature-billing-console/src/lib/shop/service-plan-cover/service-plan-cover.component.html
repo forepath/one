@@ -1,0 +1,7 @@
+<div class="service-plan-cover d-flex align-items-center justify-content-center bg-body-tertiary text-body-secondary">
+  @if (url(); as src) {
+    <img [src]="src" [alt]="alt()" />
+  } @else {
+    <i class="bi bi-hdd-stack fs-3" aria-hidden="true"></i>
+  }
+</div>

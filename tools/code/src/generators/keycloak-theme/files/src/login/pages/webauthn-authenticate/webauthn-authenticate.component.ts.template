@@ -22,7 +22,7 @@ import { type ClassKey, getKcClsx } from 'keycloakify/login/lib/kcClsx';
 @Component({
   imports: [KcClassDirective, LogoutOtherSessionsComponent],
   selector: 'kc-webauthn-authenticate',
-  templateUrl: 'webauthn-authenticate.component.html',
+  templateUrl: './webauthn-authenticate.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {

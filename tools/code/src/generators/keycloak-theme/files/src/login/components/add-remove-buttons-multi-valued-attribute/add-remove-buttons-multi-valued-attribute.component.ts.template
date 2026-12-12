@@ -15,16 +15,10 @@ import { type Attribute } from 'keycloakify/login/KcContext';
 import type { I18n } from '../../i18n';
 
 @Component({
-  styles: [
-    `
-      :host {
-        display: contents;
-      }
-    `,
-  ],
+  styleUrl: './add-remove-buttons-multi-valued-attribute.component.scss',
   imports: [],
   selector: 'kc-add-remove-buttons-multi-valued-attribute',
-  templateUrl: 'add-remove-buttons-multi-valued-attribute.component.html',
+  templateUrl: './add-remove-buttons-multi-valued-attribute.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AddRemoveButtonsMultiValuedAttributeComponent {

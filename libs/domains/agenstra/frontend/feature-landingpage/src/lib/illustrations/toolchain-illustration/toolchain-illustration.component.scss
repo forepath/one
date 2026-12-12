@@ -1,0 +1,24 @@
+.toolchain-illustration__editor {
+  top: 0;
+  left: 0;
+  width: 440px;
+  height: 440px;
+}
+
+// The editor's built-in terminal panel.
+.toolchain-illustration__terminal {
+  border-top: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+.toolchain-illustration__terminal-tab {
+  padding: 0.5rem 1rem;
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color);
+}
+
+.toolchain-illustration__desktop {
+  top: 0;
+  left: 456px;
+  width: 304px;
+  height: 440px;
+}

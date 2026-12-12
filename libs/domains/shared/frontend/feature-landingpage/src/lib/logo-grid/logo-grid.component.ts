@@ -37,54 +37,7 @@ export interface SharedLogoGridLogo {
     class: 'shared-logo-grid',
     '[style.--shared-logo-grid-columns]': 'columns()',
   },
-  template: `
-    <!--
-      Monochrome mark (white on the dark page, ink on the light page): every coloured or dark part turns white, white and near-white
-      parts (Fedora's "f", Cloudflare's flash, a white image background) turn transparent. Alpha
-      becomes alpha x 3 x (1 - luminance), so logos keep their inner structure instead of a solid shape.
-      The mask is computed from colour alone and then multiplied by the source alpha (rather than
-      subtracting luminance from alpha), so anti-aliased edges keep their partial coverage.
-    -->
-    <svg class="shared-logo-grid__defs" aria-hidden="true" focusable="false">
-      <filter id="shared-logo-grid-mono" color-interpolation-filters="sRGB">
-        <feColorMatrix
-          in="SourceGraphic"
-          type="matrix"
-          values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.6378 -2.1456 -0.2166 0 3"
-          result="mono"
-        />
-        <feComposite in="mono" in2="SourceAlpha" operator="in" />
-      </filter>
-      <!-- Same mask in ink (#24262c, the light-mode emphasis colour) for the light page. -->
-      <filter id="shared-logo-grid-mono-ink" color-interpolation-filters="sRGB">
-        <feColorMatrix
-          in="SourceGraphic"
-          type="matrix"
-          values="0 0 0 0 0.1412  0 0 0 0 0.149  0 0 0 0 0.1725  -0.6378 -2.1456 -0.2166 0 3"
-          result="mono"
-        />
-        <feComposite in="mono" in2="SourceAlpha" operator="in" />
-      </filter>
-    </svg>
-    <div class="shared-logo-grid__grid" role="list" [attr.aria-label]="ariaLabel()">
-      @if (caption()) {
-        <div class="shared-logo-grid__cell shared-logo-grid__cell--caption" role="presentation">
-          <p class="small text-body-secondary mb-0">{{ caption() }}</p>
-        </div>
-      }
-      @for (logo of visibleLogos(); track logo.instanceKey) {
-        <div class="shared-logo-grid__cell" role="listitem">
-          <img
-            [src]="logo.logoUrl"
-            [alt]="logo.name"
-            class="shared-logo-grid__logo"
-            [class.shared-logo-grid__logo--compact]="logo.compact"
-            loading="lazy"
-          />
-        </div>
-      }
-    </div>
-  `,
+  templateUrl: './logo-grid.component.html',
   styleUrl: './logo-grid.component.scss',
 })
 export class SharedLogoGridComponent {

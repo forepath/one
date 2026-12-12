@@ -24,35 +24,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, booleanAttribute, input
     class: 'card border-0 fpc-board-lane',
     '[attr.aria-label]': 'ariaLabel()',
   },
-  template: `
-    <div class="fpc-board-lane__header">
-      <ng-content select="[fpcBoardLaneHeader]" />
-    </div>
-
-    <div class="fpc-board-lane__search">
-      <ng-content select="[fpcBoardLaneSearch]" />
-    </div>
-
-    <div class="fpc-board-lane__toolbar">
-      <ng-content select="[fpcBoardLaneToolbar]" />
-    </div>
-
-    <div
-      #bodyEl
-      class="fpc-board-lane__body"
-      [class.fpc-board-lane__body--scroll]="scrollBody()"
-      [class.fpc-board-lane__body--scroll-x]="scrollBody() && scrollX()"
-      [class.fpc-board-lane__body--padded]="padded()"
-      [class.list-group]="listGroup()"
-      [class.list-group-flush]="listGroup()"
-    >
-      <ng-content />
-    </div>
-
-    <footer class="fpc-board-lane__footer">
-      <ng-content select="[fpcBoardLaneFooter]" />
-    </footer>
-  `,
+  templateUrl: './board-lane.component.html',
   styleUrl: './board-lane.component.scss',
 })
 export class FpcBoardLaneComponent {

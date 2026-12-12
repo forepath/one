@@ -30,7 +30,7 @@ export type FpcButtonGroupGap = 'xs' | 'sm' | 'md' | 'lg';
     '[class.fpc-button-group--gap-lg]': 'resolvedGap() === "lg"',
     '[attr.aria-label]': 'ariaLabel()',
   },
-  template: `<ng-content />`,
+  templateUrl: './button-group.component.html',
   styleUrl: './button-group.component.scss',
 })
 export class FpcButtonGroupComponent {

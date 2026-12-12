@@ -1,0 +1,39 @@
+.estimate-loading__spinner-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.estimate-loading__spinner-wrap .fpc-spinner .spinner-border {
+  animation-duration: 0.75s;
+  animation-timing-function: linear;
+}
+
+.estimate-loading__message-wrap {
+  min-height: 3rem;
+  margin-top: 0.75rem;
+}
+
+.estimate-loading__message {
+  margin: 0;
+  color: var(--bs-secondary-color);
+}
+
+.estimate-loading__progress {
+  height: 0.65rem;
+}
+
+.estimate-loading__progress .progress-bar {
+  transition: none;
+}
+
+.estimate-notice-alert {
+  --bs-alert-bg: rgba(var(--bs-warning-rgb), 0.12);
+  --bs-alert-border-color: rgba(var(--bs-warning-rgb), 0.35);
+  --bs-alert-color: var(--bs-body-color);
+  text-align: start;
+}
+
+.estimate-notice-alert p:last-child {
+  margin-bottom: 0;
+}

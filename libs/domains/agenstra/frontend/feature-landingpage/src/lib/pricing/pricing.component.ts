@@ -46,7 +46,7 @@ import { addPageMetaTags, buildPageMetaTags } from '@forepath/shared/frontend/ut
     FpcButtonComponent,
     LandingPricePipe,
   ],
-  styleUrls: ['./pricing.component.scss'],
+  styleUrl: './pricing.component.scss',
   templateUrl: './pricing.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

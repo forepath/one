@@ -20,7 +20,7 @@ import type { ClassKey } from 'keycloakify/login/lib/kcClsx';
 @Component({
   imports: [KcClassDirective, LogoutOtherSessionsComponent],
   selector: 'kc-webauthn-error',
-  templateUrl: 'webauthn-error.component.html',
+  templateUrl: './webauthn-error.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {

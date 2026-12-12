@@ -32,47 +32,7 @@ const DEFAULT_CODE_LENGTH = 6;
       multi: true,
     },
   ],
-  template: `
-    <div
-      class="otp-input d-flex align-items-center gap-2"
-      [class.otp-input--long]="codeLength() > 6"
-      (paste)="onPaste($event)"
-      (focusout)="onBlur($event)"
-    >
-      <div
-        class="otp-input__digits d-flex gap-1"
-        [class.otp-input__digits--invalid]="invalid()"
-        role="group"
-        [attr.aria-label]="ariaLabel()"
-      >
-        @for (index of digits(); track index) {
-          @if (separatorBefore().has(index)) {
-            <span class="otp-input__separator" aria-hidden="true">-</span>
-          }
-          <input
-            #digitInput
-            [attr.id]="index === 0 ? controlId() : null"
-            type="text"
-            inputmode="text"
-            pattern="[A-Z0-9]*"
-            maxlength="1"
-            autocomplete="one-time-code"
-            class="form-control text-center otp-digit"
-            [attr.aria-invalid]="invalid()"
-            [attr.aria-label]="ariaLabelFor(index)"
-            [value]="digitAt(index)"
-            [readonly]="isDisabled()"
-            (input)="onInput($event, index)"
-            (keydown)="onKeydown($event, index)"
-          />
-        }
-      </div>
-      @if (invalid()) {
-        <i class="bi bi-exclamation-circle text-danger otp-input__error-icon" aria-hidden="true"></i>
-        <span class="visually-hidden">{{ invalidText() }}</span>
-      }
-    </div>
-  `,
+  templateUrl: './otp-input.component.html',
   styleUrl: './otp-input.component.scss',
 })
 export class FpcOtpInputComponent implements ControlValueAccessor {

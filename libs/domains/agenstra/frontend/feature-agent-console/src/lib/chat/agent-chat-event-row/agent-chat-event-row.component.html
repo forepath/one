@@ -1,0 +1,184 @@
+<div class="small mb-2">
+  @if (toolEmbed(); as embed) {
+    <div class="agent-chat-event-row__tool">
+      <div class="d-flex align-items-center gap-2">
+        <fpc-badge [color]="row().badgeColor" [pill]="true">{{ row().kindLabel }}</fpc-badge>
+        <button
+          type="button"
+          class="agent-chat-event-row__tool-toggle flex-grow-1 min-w-0"
+          [attr.aria-expanded]="toolEmbedOpen()"
+          [attr.aria-controls]="toolEmbedBodyId"
+          (click)="toggleToolEmbed()"
+        >
+          <span class="agent-chat-event-row__tool-heading">
+            <fpc-icon class="agent-chat-event-row__tool-icon" [name]="toolDisplay().icon" size="sm" />
+            <span class="agent-chat-event-row__tool-name small">{{ toolDisplay().label }}</span>
+            @if (row().toolPair) {
+              <span
+                class="agent-chat-event-row__detail-icons d-inline-flex align-items-center gap-1"
+                (click)="stopHeaderControlEvent($event)"
+                (keydown)="stopHeaderControlEvent($event)"
+              >
+                @if (hasToolPairCallDetail()) {
+                  <span
+                    class="agent-chat-event-row__info-icon text-body-secondary"
+                    [frameworkAgentChatEventPopover]="toolInvocationPopoverTitle"
+                    [frameworkAgentChatEventPopoverContent]="toolPairCallDetailContent()"
+                    tabindex="0"
+                    role="button"
+                    [attr.aria-label]="toolInvocationAriaLabel()"
+                  >
+                    <i class="bi bi-terminal" aria-hidden="true"></i>
+                  </span>
+                }
+                @if (hasToolPairResultDetail()) {
+                  <span
+                    class="agent-chat-event-row__info-icon text-body-secondary"
+                    [frameworkAgentChatEventPopover]="toolResultPopoverTitle"
+                    [frameworkAgentChatEventPopoverContent]="toolPairResultDetailContent()"
+                    tabindex="0"
+                    role="button"
+                    [attr.aria-label]="toolResultAriaLabel()"
+                  >
+                    <i class="bi" [ngClass]="toolResultGlyphClass()" aria-hidden="true"></i>
+                  </span>
+                } @else if (showToolPairAwaitingResult()) {
+                  <span
+                    class="agent-chat-event-row__info-icon text-body-secondary"
+                    [frameworkAgentChatEventPopover]="toolAwaitingResultTitle"
+                    [frameworkAgentChatEventPopoverContent]="toolAwaitingResultBody"
+                    tabindex="0"
+                    role="button"
+                    [attr.aria-label]="toolAwaitingAriaLabel()"
+                  >
+                    <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+                  </span>
+                }
+              </span>
+            }
+          </span>
+          <i
+            class="bi agent-chat-event-row__tool-chevron"
+            [ngClass]="toolEmbedOpen() ? 'bi-chevron-up' : 'bi-chevron-down'"
+            aria-hidden="true"
+          ></i>
+        </button>
+      </div>
+
+      @if (toolEmbedOpen()) {
+        <div class="agent-chat-event-row__tool-body" [id]="toolEmbedBodyId">
+          <framework-agent-chat-tool-embed [embed]="embed" />
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="d-flex align-items-center gap-2">
+      <fpc-badge [color]="row().badgeColor" [pill]="true">{{ row().kindLabel }}</fpc-badge>
+      <div class="flex-grow-1 min-w-0">
+        <div class="d-flex align-items-center gap-1 flex-wrap">
+          @if (row().toolPair) {
+            <fpc-icon class="agent-chat-event-row__tool-icon" [name]="toolDisplay().icon" size="sm" />
+            <span class="agent-chat-event-row__tool-name small">{{ toolDisplay().label }}</span>
+            <span class="agent-chat-event-row__detail-icons d-inline-flex align-items-center gap-1">
+              @if (hasToolPairCallDetail()) {
+                <span
+                  class="agent-chat-event-row__info-icon text-body-secondary"
+                  [frameworkAgentChatEventPopover]="toolInvocationPopoverTitle"
+                  [frameworkAgentChatEventPopoverContent]="toolPairCallDetailContent()"
+                  tabindex="0"
+                  role="button"
+                  [attr.aria-label]="toolInvocationAriaLabel()"
+                >
+                  <i class="bi bi-terminal" aria-hidden="true"></i>
+                </span>
+              }
+              @if (hasToolPairResultDetail()) {
+                <span
+                  class="agent-chat-event-row__info-icon text-body-secondary"
+                  [frameworkAgentChatEventPopover]="toolResultPopoverTitle"
+                  [frameworkAgentChatEventPopoverContent]="toolPairResultDetailContent()"
+                  tabindex="0"
+                  role="button"
+                  [attr.aria-label]="toolResultAriaLabel()"
+                >
+                  <i class="bi" [ngClass]="toolResultGlyphClass()" aria-hidden="true"></i>
+                </span>
+              } @else if (showToolPairAwaitingResult()) {
+                <span
+                  class="agent-chat-event-row__info-icon text-body-secondary"
+                  [frameworkAgentChatEventPopover]="toolAwaitingResultTitle"
+                  [frameworkAgentChatEventPopoverContent]="toolAwaitingResultBody"
+                  tabindex="0"
+                  role="button"
+                  [attr.aria-label]="toolAwaitingAriaLabel()"
+                >
+                  <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+                </span>
+              }
+            </span>
+          } @else {
+            <span class="fw-semibold">{{ row().summaryTitle }}</span>
+            @if (showDetailPopover()) {
+              <span
+                class="agent-chat-event-row__info-icon text-body-secondary"
+                [frameworkAgentChatEventPopover]="row().summaryTitle"
+                [frameworkAgentChatEventPopoverContent]="popoverDetailContent()"
+                tabindex="0"
+                role="button"
+                [attr.aria-label]="detailAriaLabel()"
+              >
+                <i class="bi bi-info-circle" aria-hidden="true"></i>
+              </span>
+            }
+          }
+        </div>
+      </div>
+    </div>
+
+    @if (question(); as q) {
+      <div class="agent-chat-event-row__question mt-2 ms-1">
+        @if (q.prompt.trim()) {
+          <div class="agent-chat-event-row__question-prompt text-body mb-2">{{ q.prompt }}</div>
+        }
+        @if (answered()) {
+          <div class="text-body-secondary" i18n="@@featureChat-questionAnswered">Answered</div>
+        } @else {
+          @if (q.options.length > 0) {
+            <div class="d-flex flex-wrap gap-2">
+              @for (opt of q.options; track opt.id) {
+                <fpc-button
+                  [variant]="isOptionSelected(opt.id) ? 'primary' : 'outline-secondary'"
+                  [disabled]="replying()"
+                  (clicked)="onOptionClick(opt)"
+                >
+                  {{ opt.label }}
+                </fpc-button>
+              }
+            </div>
+          }
+          @if (q.allowMultiple && q.options.length > 0) {
+            <div class="d-flex flex-wrap gap-2 mt-2">
+              <fpc-button variant="primary" [disabled]="replying() || !hasMultiSelection()" (clicked)="submitMulti()">
+                <span i18n="@@featureChat-questionSubmit">Submit</span>
+              </fpc-button>
+              <fpc-button variant="outline-secondary" [disabled]="replying()" (clicked)="rejectQuestion()">
+                <span i18n="@@featureChat-questionReject">Reject</span>
+              </fpc-button>
+            </div>
+          } @else if (q.replyKind === 'question') {
+            <div class="mt-2">
+              <fpc-button variant="outline-secondary" [disabled]="replying()" (clicked)="rejectQuestion()">
+                <span i18n="@@featureChat-questionReject">Reject</span>
+              </fpc-button>
+            </div>
+          }
+          @if (replyError()) {
+            <div class="text-danger small mt-2">{{ replyError() }}</div>
+          }
+        }
+      </div>
+    } @else if (showSummaryBody()) {
+      <div class="text-body-secondary mt-1 ms-1">{{ row().summaryBody }}</div>
+    }
+  }
+</div>

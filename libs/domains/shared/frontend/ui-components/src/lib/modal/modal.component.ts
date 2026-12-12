@@ -86,53 +86,7 @@ const MODAL_TRANSITION_MS = 150;
     '[class.fpc-modal--accent-danger]': 'accent() === "danger"',
     '[class.fpc-modal--accent-warning]': 'accent() === "warning"',
   },
-  template: `
-    @if (rendered()) {
-      <div class="modal-backdrop fade fpc-modal__backdrop" [class.show]="shown()" (click)="onBackdropClick()"></div>
-      <div
-        #dialog
-        class="modal fade d-block fpc-modal__modal"
-        [class.show]="shown()"
-        tabindex="-1"
-        role="dialog"
-        aria-modal="true"
-        [attr.aria-labelledby]="titleId"
-      >
-        <div [class]="dialogClasses()" [class.fpc-modal__dialog--capped]="capped()">
-          <div class="modal-content" #content>
-            <div class="modal-header">
-              <h2 class="modal-title fs-5" [id]="titleId">
-                @if (title()) {
-                  <span>{{ title() }}</span>
-                }
-                <ng-content select="[fpcModalTitle]" />
-              </h2>
-              @if (closable()) {
-                <button
-                  type="button"
-                  class="btn-close"
-                  [attr.aria-label]="closeAriaLabel()"
-                  (click)="requestClose()"
-                ></button>
-              }
-            </div>
-
-            <div class="modal-body" [class.fpc-modal__body--fixed]="!bodyScroll()">
-              <ng-content />
-            </div>
-
-            @if (footers().length > 0) {
-              <div class="modal-footer" #footerSlot>
-                @for (footer of footers(); track footer) {
-                  <ng-container [ngTemplateOutlet]="footer.templateRef" />
-                }
-              </div>
-            }
-          </div>
-        </div>
-      </div>
-    }
-  `,
+  templateUrl: './modal.component.html',
   styleUrl: './modal.component.scss',
 })
 export class FpcModalComponent implements OnDestroy {

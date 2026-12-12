@@ -27,7 +27,7 @@ import { isAccessDeniedError } from '../billing-access-denied.util';
   ],
   templateUrl: './billing-admin-supplier-contract-select.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['../billing-admin-user-select/billing-admin-user-select.component.scss'],
+  styleUrl: './billing-admin-supplier-contract-select.component.scss',
 })
 export class BillingAdminSupplierContractSelectComponent {
   readonly contracts = input<SupplierContractResponse[]>([]);

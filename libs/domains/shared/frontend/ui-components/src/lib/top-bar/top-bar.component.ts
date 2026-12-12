@@ -41,35 +41,7 @@ import { RouterLink } from '@angular/router';
     '[class.fpc-top-bar--compact]': 'compact()',
     '[class.fpc-top-bar--landing]': 'appearance() === "landing"',
   },
-  template: `
-    <div class="fpc-top-bar__brand">
-      <ng-content select="[fpcTopBarBrand]" />
-      @if (showDefaultBrand()) {
-        @if (brandLink(); as link) {
-          <a class="fpc-top-bar__brand-link" [routerLink]="link" data-testid="top-bar-brand-link">
-            <ng-container [ngTemplateOutlet]="brandMark" />
-          </a>
-        } @else {
-          <ng-container [ngTemplateOutlet]="brandMark" />
-        }
-      }
-      <ng-template #brandMark>
-        <div class="fpc-top-bar__brand-mark bg-primary">
-          <img
-            class="fpc-top-bar__brand-icon"
-            [src]="brandSrc()"
-            [alt]="brandAlt()"
-            [attr.aria-label]="brandAlt() || null"
-          />
-        </div>
-      </ng-template>
-    </div>
-
-    <div class="fpc-top-bar__actions">
-      <ng-content select="[fpcTopBarActions]" />
-      <ng-content />
-    </div>
-  `,
+  templateUrl: './top-bar.component.html',
   styleUrl: './top-bar.component.scss',
 })
 export class FpcTopBarComponent {

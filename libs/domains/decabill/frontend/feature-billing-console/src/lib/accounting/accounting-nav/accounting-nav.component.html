@@ -1,0 +1,24 @@
+<fpc-tab-group
+  class="flex-shrink-0"
+  [activeId]="active()"
+  (activeIdChange)="navigate($event)"
+  i18n-ariaLabel="@@featureAccountingNav-aria"
+  ariaLabel="Accounting sections"
+  data-testid="accounting-nav"
+>
+  <fpc-tab id="overview" icon="speedometer2" i18n-label="@@featureAccountingNav-overview" label="Overview" />
+  <fpc-tab id="journal" icon="journal-text" i18n-label="@@featureAccountingNav-journal" label="Journal" />
+  <fpc-tab id="accounts" icon="list-ol" i18n-label="@@featureAccountingNav-accounts" label="Accounts" />
+  <fpc-tab id="banking" icon="bank" i18n-label="@@featureAccountingNav-banking" label="Banking" />
+  <fpc-tab id="open-items" icon="hourglass-split" i18n-label="@@featureAccountingNav-openItems" label="Open items" />
+  <fpc-tab
+    id="statements"
+    icon="file-earmark-bar-graph"
+    i18n-label="@@featureAccountingNav-statements"
+    label="Statements"
+  />
+  @if (globalAccess()) {
+    <fpc-tab id="vat-returns" icon="percent" i18n-label="@@featureAccountingNav-vatReturns" label="VAT returns" />
+    <fpc-tab id="assets" icon="pc-display" i18n-label="@@featureAccountingNav-assets" label="Assets" />
+  }
+</fpc-tab-group>

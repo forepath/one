@@ -165,7 +165,7 @@ interface ProjectTicketDetailSubtaskRow {
   ],
   templateUrl: './project-board.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./project-board.component.scss'],
+  styleUrl: './project-board.component.scss',
 })
 export class ProjectBoardComponent implements OnInit {
   readonly pageTitle = $localize`:@@featureProjectBoard-title:Board`;

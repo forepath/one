@@ -1,0 +1,43 @@
+.ag-attachment-chips__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.ag-attachment-chips__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 100%;
+  padding: 0.125rem 0.375rem 0.125rem 0.5rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 999px;
+  background: var(--bs-tertiary-bg);
+  font-size: 0.8125rem;
+}
+.ag-attachment-chips__open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+.ag-attachment-chips__open:hover .ag-attachment-chips__name {
+  text-decoration: underline;
+}
+.ag-attachment-chips__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 16rem;
+}
+.ag-attachment-chips__size {
+  color: var(--bs-secondary-color);
+  white-space: nowrap;
+}
+.ag-attachment-chips__remove {
+  font-size: 0.5rem;
+  padding: 0.25rem;
+}

@@ -1,0 +1,12 @@
+.vehicle-badge-row {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.vehicle-badge-row > * {
+  flex-shrink: 0;
+}

@@ -119,7 +119,7 @@ const emptyForm = (): WebhookFormState => ({
     FpcTableRowDetailDirective,
   ],
   templateUrl: './webhook-manager.component.html',
-  styleUrls: ['./webhook-manager.component.scss'],
+  styleUrl: './webhook-manager.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })

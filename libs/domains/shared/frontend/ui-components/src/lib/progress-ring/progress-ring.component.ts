@@ -23,39 +23,7 @@ export type FpcProgressRingTone = 'primary' | 'success' | 'warning' | 'danger' |
     '[attr.aria-valuemax]': 'safeMax()',
     '[attr.aria-valuetext]': 'percentage() + "%"',
   },
-  template: `
-    <svg
-      class="fpc-progress-ring__svg"
-      [attr.width]="size()"
-      [attr.height]="size()"
-      [attr.viewBox]="viewBox()"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <circle
-        class="fpc-progress-ring__track"
-        [attr.cx]="center()"
-        [attr.cy]="center()"
-        [attr.r]="radius()"
-        [attr.stroke-width]="strokeWidth()"
-      />
-      <circle
-        class="fpc-progress-ring__indicator"
-        [attr.cx]="center()"
-        [attr.cy]="center()"
-        [attr.r]="radius()"
-        [attr.stroke-width]="strokeWidth()"
-        [attr.stroke-dasharray]="circumference()"
-        [attr.stroke-dashoffset]="dashOffset()"
-        [attr.transform]="rotation()"
-      />
-    </svg>
-    @if (showLabel()) {
-      <span class="fpc-progress-ring__label" aria-hidden="true" [style.font-size.px]="labelFontSize()">{{
-        centerText()
-      }}</span>
-    }
-  `,
+  templateUrl: './progress-ring.component.html',
   styleUrl: './progress-ring.component.scss',
 })
 export class FpcProgressRingComponent {

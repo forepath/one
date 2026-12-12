@@ -63,36 +63,7 @@ export type FpcButtonType = 'button' | 'submit' | 'reset';
     '[class.fpc-button--primary]': 'variant() === "primary"',
     '[class.fpc-button--xl]': '(size() ?? defaultSize) === "xl"',
   },
-  template: `
-    <button
-      [type]="isLink() ? 'button' : type()"
-      [class]="buttonClasses()"
-      [attr.id]="controlId()"
-      [disabled]="disabled() || loading()"
-      [attr.aria-busy]="loading() ? 'true' : null"
-      [attr.aria-label]="ariaLabel()"
-      [attr.title]="title()"
-      [attr.data-bs-dismiss]="dataBsDismiss()"
-      [attr.data-bs-toggle]="dataBsToggle()"
-      [attr.aria-haspopup]="ariaHaspopup()"
-      [attr.aria-expanded]="ariaExpandedAttr()"
-      [attr.aria-controls]="ariaControls()"
-      [attr.aria-pressed]="ariaPressed()"
-      (click)="onClick($event)"
-      (auxclick)="onAuxClick($event)"
-    >
-      @if (loading()) {
-        <fpc-spinner size="sm" class="fpc-button__spinner" label="Loading" />
-      }
-      <span
-        class="fpc-button__content"
-        [class.fpc-button__content--hidden]="loading() && iconOnly()"
-        [attr.aria-hidden]="loading() && iconOnly() ? 'true' : null"
-      >
-        <ng-content />
-      </span>
-    </button>
-  `,
+  templateUrl: './button.component.html',
   styleUrl: './button.component.scss',
 })
 export class FpcButtonComponent {

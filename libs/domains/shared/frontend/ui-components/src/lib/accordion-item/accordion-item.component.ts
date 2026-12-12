@@ -23,31 +23,7 @@ export const FPC_ACCORDION_HOST = new InjectionToken<FpcAccordionHost>('FPC_ACCO
     class: 'accordion-item fpc-accordion-item',
     '[class.fpc-accordion-item--condensed]': 'variant() === "condensed"',
   },
-  template: `
-    <h2 class="accordion-header">
-      <button
-        type="button"
-        class="accordion-button fpc-accordion-item__button"
-        [class.collapsed]="!open()"
-        [disabled]="disabled()"
-        [attr.aria-expanded]="open()"
-        [attr.aria-controls]="bodyId"
-        (click)="toggle()"
-      >
-        @if (icon()) {
-          <i class="bi bi-{{ icon() }}" aria-hidden="true"></i>
-        }
-        <span class="fpc-accordion-item__heading">{{ heading() }}</span>
-        <ng-content select="[fpcAccordionItemHeading]" />
-      </button>
-    </h2>
-
-    <div class="accordion-collapse collapse" [class.show]="open()" [id]="bodyId" role="region">
-      <div class="accordion-body">
-        <ng-content />
-      </div>
-    </div>
-  `,
+  templateUrl: './accordion-item.component.html',
   styleUrl: './accordion-item.component.scss',
 })
 export class FpcAccordionItemComponent {

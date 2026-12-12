@@ -1,0 +1,23 @@
+@if (available() || value() === 'letter') {
+  <fpc-form-field
+    [forId]="controlId()"
+    i18n-label="@@featureDeliveryPreference-label"
+    label="Preferred delivery"
+    [hint]="available() ? hint : unavailableHint"
+  >
+    <fpc-form-control
+      controlType="select"
+      [controlId]="controlId()"
+      [name]="controlId()"
+      [disabled]="disabled()"
+      [ngModel]="value()"
+      (ngModelChange)="value.set($event)"
+      [attr.data-testid]="controlId()"
+    >
+      <option value="email" i18n="@@featureDeliveryPreference-email">Email</option>
+      <option value="letter" [disabled]="!available()" i18n="@@featureDeliveryPreference-letter">
+        Email and letter by post
+      </option>
+    </fpc-form-control>
+  </fpc-form-field>
+}

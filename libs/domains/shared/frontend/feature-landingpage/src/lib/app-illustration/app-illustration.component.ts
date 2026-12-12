@@ -33,27 +33,7 @@ import {
     '[class.shared-app-illustration--bare]': '!chrome()',
     '[class.shared-app-illustration--offscreen]': 'offscreen()',
   },
-  template: `
-    <div class="shared-app-illustration__window" [attr.data-bs-theme]="theme() === 'dark' ? 'dark' : null">
-      @if (chrome()) {
-        <div class="shared-app-illustration__chrome" aria-hidden="true">
-          <span class="shared-app-illustration__lights"><i></i><i></i><i></i></span>
-          @if (address()) {
-            <span class="shared-app-illustration__address">
-              <i class="bi bi-lock-fill" aria-hidden="true"></i>{{ address() }}
-            </span>
-          } @else if (windowTitle()) {
-            <span class="shared-app-illustration__title">{{ windowTitle() }}</span>
-          }
-        </div>
-      }
-      <div class="shared-app-illustration__viewport">
-        <div class="shared-app-illustration__canvas" inert aria-hidden="true">
-          <ng-content />
-        </div>
-      </div>
-    </div>
-  `,
+  templateUrl: './app-illustration.component.html',
   styleUrl: './app-illustration.component.scss',
 })
 export class SharedAppIllustrationComponent {

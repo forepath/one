@@ -1,0 +1,17 @@
+@if (disclosureUrl || termsUrl || privacyPolicyUrl) {
+  <nav class="identity-auth-legal-links" i18n-aria-label="@@identityAuthLegalLinks-label" aria-label="Legal">
+    @if (disclosureUrl) {
+      <a [href]="disclosureUrl" target="_blank" rel="noopener" i18n="@@identityAuthLegalLinks-disclosure"
+        >Legal Disclosure</a
+      >
+    }
+    @if (termsUrl) {
+      <a [href]="termsUrl" target="_blank" rel="noopener" i18n="@@identityAuthLegalLinks-terms">Terms of Service</a>
+    }
+    @if (privacyPolicyUrl) {
+      <a [href]="privacyPolicyUrl" target="_blank" rel="noopener" i18n="@@identityAuthLegalLinks-privacy"
+        >Privacy Policy</a
+      >
+    }
+  </nav>
+}

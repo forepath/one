@@ -1,4 +1,4 @@
-import { markerLabelElement } from './vehicle-map.component';
+import { markerLabelElement } from './vehicle-map/vehicle-map.component';
 
 describe('markerLabelElement', () => {
   it('renders marker labels (user addresses) as text, never as HTML', () => {

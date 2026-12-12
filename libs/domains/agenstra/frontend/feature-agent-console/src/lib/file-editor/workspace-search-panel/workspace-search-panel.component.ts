@@ -73,7 +73,7 @@ import { buildPathPrefixSuggestions } from './path-prefix-suggestions.util';
   ],
   templateUrl: './workspace-search-panel.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./workspace-search-panel.component.scss'],
+  styleUrl: './workspace-search-panel.component.scss',
 })
 export class WorkspaceSearchPanelComponent {
   private readonly facade = inject(WorkspaceSearchFacade);

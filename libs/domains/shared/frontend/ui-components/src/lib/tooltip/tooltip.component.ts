@@ -33,36 +33,7 @@ let tooltipSeq = 0;
     class: 'fpc-tooltip',
     '[attr.title]': 'nativeTitle() ? text() : null',
   },
-  template: `
-    <span
-      class="fpc-tooltip__anchor"
-      tabindex="0"
-      [attr.aria-describedby]="open() ? resolvedId() : null"
-      (mouseenter)="show()"
-      (mouseleave)="hide()"
-      (focusin)="show()"
-      (focusout)="hide()"
-    >
-      <ng-content />
-    </span>
-
-    @if (open()) {
-      <span
-        #bubble
-        class="fpc-tooltip__bubble"
-        [class.fpc-tooltip__bubble--panel]="appearance() === 'panel'"
-        role="tooltip"
-        [id]="resolvedId()"
-        [style.top.px]="bubbleTop()"
-        [style.left.px]="bubbleLeft()"
-        [style.width.px]="bubbleWidth()"
-        [style.max-width.px]="bubbleMaxWidth()"
-        [style.max-height.px]="bubbleMaxHeight()"
-      >
-        {{ text() }}
-      </span>
-    }
-  `,
+  templateUrl: './tooltip.component.html',
   styleUrl: './tooltip.component.scss',
 })
 export class FpcTooltipComponent implements OnDestroy {

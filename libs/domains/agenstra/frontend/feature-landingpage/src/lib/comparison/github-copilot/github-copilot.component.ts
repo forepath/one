@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import { PortalComparisonLayoutComponent } from '../shared/layout/comparison-layout.component';
+import { PortalComparisonLayoutComponent } from '../shared/comparison-layout/comparison-layout.component';
 
 import { GITHUB_COPILOT_COMPARISON_PAGE } from './github-copilot.page';
 
@@ -8,7 +8,7 @@ import { GITHUB_COPILOT_COMPARISON_PAGE } from './github-copilot.page';
   selector: 'framework-portal-comparison-github-copilot',
   standalone: true,
   imports: [PortalComparisonLayoutComponent],
-  template: '<framework-portal-comparison-layout [page]="page" />',
+  templateUrl: './github-copilot.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PortalComparisonGithubCopilotComponent {
