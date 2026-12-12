@@ -22,6 +22,7 @@ import {
   ServiceTypesService,
   isAddonCompatibleWithProvider,
   normalizeAllowedProviders,
+  provisioningOptionKeyFromConfig,
   normalizeAllowedServerTypeIds,
   formatBillingProviderLocationLabel,
   providerLocationCatalogFromList,
@@ -167,7 +168,8 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
   private pricingRequestId = 0;
   private serverTypesRequestId = 0;
   private locationRequestId = 0;
-  private hydratedPlanId = '';
+  /** Custom env values of a stored line, applied once the order fields of its CloudInit config are loaded. */
+  private pendingCustomEnv: Record<string, string> | null = null;
 
   ngOnInit(): void {
     if (this.servicePlans().length === 0) {
@@ -191,6 +193,11 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
 
   onPlanIdChange(): void {
     this.resetTransientState();
+    this.syncPlanState();
+  }
+
+  /** Loads the plan's options and reconciles them with the current (reset or hydrated) state. */
+  private syncPlanState(): void {
     this.syncProviderState();
     this.syncLocationState();
     this.syncServerTypeState();
@@ -558,12 +565,11 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
       return;
     }
 
-    if (this.hydratedPlanId !== planId) {
-      this.hydrateFromLine();
-      this.hydratedPlanId = planId;
-    }
-
-    this.onPlanIdChange();
+    // A new plan or line: start from the stored line (add-ons, provisioning choice, env), not from an empty
+    // state; the sync steps keep stored values that are still valid for the plan.
+    this.resetTransientState();
+    this.hydrateFromLine();
+    this.syncPlanState();
   }
 
   private hydrateFromLine(): void {
@@ -582,7 +588,7 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
       const env = config['env'];
 
       if (env && typeof env === 'object' && !Array.isArray(env)) {
-        this.customEnv = Object.fromEntries(
+        this.pendingCustomEnv = Object.fromEntries(
           Object.entries(env as Record<string, unknown>).map(([key, value]) => [key, String(value ?? '')]),
         );
       }
@@ -606,8 +612,8 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
       this.provisioningLocation = config['location'];
     }
 
-    this.provisioningOptionKey =
-      typeof config['provisioningOptionKey'] === 'string' ? config['provisioningOptionKey'] : '';
+    // Stored lines carry the server's snapshot (`service` / `cloudInitConfigId`), not always the option key.
+    this.provisioningOptionKey = provisioningOptionKeyFromConfig(config);
   }
 
   private mergeIntegratedConfigFromSnapshot(config: Record<string, unknown>): IntegratedOrderFormConfig {
@@ -672,6 +678,7 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
     this.provisioningOptionsError = false;
     this.customOrderFields = [];
     this.customEnv = {};
+    this.pendingCustomEnv = null;
     this.customOrderFieldsLoading = false;
     this.customOrderFieldsError = false;
     this.integratedConfig = createDefaultIntegratedOrderConfig();
@@ -899,7 +906,10 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
     }
 
     const requestId = ++this.customFieldsRequestId;
+    // Stored values of a hydrated line are applied once (switching the option later starts empty).
+    const seedEnv = this.pendingCustomEnv ?? {};
 
+    this.pendingCustomEnv = null;
     this.customOrderFields = [];
     this.customEnv = {};
     this.customOrderFieldsLoading = true;
@@ -912,7 +922,7 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
         }
 
         this.customOrderFields = fields;
-        this.customEnv = Object.fromEntries(fields.map((field) => [field.key, this.customEnv[field.key] ?? '']));
+        this.customEnv = Object.fromEntries(fields.map((field) => [field.key, seedEnv[field.key] ?? '']));
         this.customOrderFieldsLoading = false;
         this.customOrderFieldsError = false;
         this.syncLineState();
