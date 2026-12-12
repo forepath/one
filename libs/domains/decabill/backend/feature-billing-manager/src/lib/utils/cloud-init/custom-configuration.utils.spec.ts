@@ -19,6 +19,8 @@ describe('custom-configuration.utils', () => {
     workDir: '/opt/custom-app',
     environmentVariables: [],
     serviceTabs: [],
+    childAddonIds: [],
+    mandatoryChildAddonIds: [],
     isActive: true,
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -63,6 +65,22 @@ describe('custom-configuration.utils', () => {
       expect(decoded).toContain('secret');
       expect(decoded).toContain('docker compose up -d');
       expect(decoded).toContain('/opt/custom-app');
+    });
+
+    it('writes an empty environment mapping when the simple template has no variables', () => {
+      const config = buildCustomConfigurationCloudInitConfigFromRequest(
+        baseTemplate,
+        {},
+        { sshPublicKey: 'key' },
+        'host1',
+      );
+      const decoded = Buffer.from(buildCustomConfigurationCloudInitUserData(baseTemplate, config), 'base64').toString(
+        'utf8',
+      );
+
+      // A bare `environment:` key is null, which docker compose rejects ("must be a mapping").
+      expect(decoded).toContain('    environment: {}');
+      expect(decoded).not.toMatch(/environment:\n\s+#/);
     });
 
     it('quotes workDir in bootstrap shell commands', () => {

@@ -15,6 +15,8 @@ export const CONFIG_CHANGE_ERROR_CODES = {
   SERVER_TYPE_LATERAL_UNSUPPORTED: 'CONFIG_CHANGE_SERVER_TYPE_LATERAL_UNSUPPORTED',
   /** Requested addon is unknown, inactive, not offered by the plan, or already in the target state. */
   ADDON_INVALID: 'CONFIG_CHANGE_ADDON_INVALID',
+  /** The addon is required by the plan, by another active addon or by the provisioning option and cannot be removed. */
+  ADDON_REQUIRED: 'CONFIG_CHANGE_ADDON_REQUIRED',
   /** Config values of an already active addon cannot be edited through a config change. */
   ADDON_CONFIG_IMMUTABLE: 'CONFIG_CHANGE_ADDON_CONFIG_IMMUTABLE',
   /** The config change run failed while being applied. */

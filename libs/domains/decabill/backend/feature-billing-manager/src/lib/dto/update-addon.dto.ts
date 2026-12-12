@@ -1,5 +1,6 @@
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
   ArrayUnique,
   IsArray,
   IsBoolean,
@@ -9,6 +10,7 @@ import {
   IsObject,
   IsOptional,
   IsString,
+  IsUUID,
   Min,
   ValidateIf,
   ValidateNested,
@@ -16,6 +18,7 @@ import {
 
 import type { AddonImplementationType } from '../entities/addon.entity';
 import { BillingIntervalType, RECURRING_BILLING_INTERVAL_TYPES } from '../entities/service-plan.entity';
+import { MAX_CHILD_ADDONS } from '../utils/addon-children.utils';
 import { IsKnownCurrency } from '../utils/known-currency.validator';
 
 import { CatalogPriceInputDto } from './catalog-price.dto';
@@ -81,6 +84,22 @@ export class UpdateAddonDto {
   @IsInt({ message: 'Price interval value must be an integer' })
   @Min(1, { message: 'Price interval value must be at least 1' })
   priceIntervalValue?: number | null;
+
+  /** Addons selected together with this one (UUIDs of active catalog addons). */
+  @IsOptional()
+  @IsArray({ message: 'childAddonIds must be an array' })
+  @ArrayMaxSize(MAX_CHILD_ADDONS)
+  @ArrayUnique()
+  @IsUUID('4', { each: true, message: 'Each child addon id must be a UUID' })
+  childAddonIds?: string[];
+
+  /** Subset of childAddonIds that cannot be deselected while this one is selected. */
+  @IsOptional()
+  @IsArray({ message: 'mandatoryChildAddonIds must be an array' })
+  @ArrayMaxSize(MAX_CHILD_ADDONS)
+  @ArrayUnique()
+  @IsUUID('4', { each: true, message: 'Each mandatory child addon id must be a UUID' })
+  mandatoryChildAddonIds?: string[];
 
   @IsOptional()
   @IsBoolean({ message: 'isActive must be a boolean' })

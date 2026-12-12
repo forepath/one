@@ -1,5 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 
+import { CONFIG_CHANGE_ERROR_CODES } from '../constants/config-change-error.constants';
 import { BillingIntervalType } from '../entities/service-plan.entity';
 import { SubscriptionStatus } from '../entities/subscription.entity';
 
@@ -28,6 +29,17 @@ describe('SubscriptionConfigChangeService', () => {
   const subscriptionItemsRepository = { findBySubscription: jest.fn() };
   const subscriptionAddonsRepository = { findBySubscriptionId: jest.fn() };
   const addonsRepository = { findByIds: jest.fn() };
+  // Child addon graph used by the add expansion and the removal cascade.
+  const childLinks = new Map<string, Array<{ addonId: string; mandatory: boolean }>>();
+  let provisioningChildren: Array<{ addonId: string; mandatory: boolean }> = [];
+  const addonChildren = {
+    childLinksForSelection: jest.fn(async () => provisioningChildren),
+    buildChildResolver: jest.fn(async () => ({
+      childrenOf: (id: string) => childLinks.get(id) ?? [],
+      rawChildrenOf: (id: string) => childLinks.get(id) ?? [],
+      addons: new Map(),
+    })),
+  };
   const configChangesRepository = { findLatestForSubscription: jest.fn(), create: jest.fn() };
   const promotionRedemptionsRepository = { findActiveBySubscription: jest.fn() };
   const openPositionsRepository = { hasUnbilledPeriodChargeForSubscription: jest.fn() };
@@ -55,10 +67,13 @@ describe('SubscriptionConfigChangeService', () => {
     addonService as never,
     billingNotificationPublisher as never,
     billingEmailPublisher as never,
+    addonChildren as never,
   );
 
   beforeEach(() => {
     jest.clearAllMocks();
+    childLinks.clear();
+    provisioningChildren = [];
 
     subscriptionsRepository.findByIdOrThrow.mockResolvedValue({
       id: 'sub-1',
@@ -656,6 +671,7 @@ describe('SubscriptionConfigChangeService', () => {
       addonService as never,
       billingNotificationPublisher as never,
       billingEmailPublisher as never,
+      addonChildren as never,
       { planPeriodNet, addonPeriodPriceAtRate, addonRateFor } as never,
     );
 
@@ -717,5 +733,104 @@ describe('SubscriptionConfigChangeService', () => {
     expect(configChangesRepository.create).toHaveBeenCalledWith(
       expect.objectContaining({ requestedPayload: { addAddonIds: ['addon-1'] } }),
     );
+  });
+
+  describe('child addons', () => {
+    const activeRow = (addonId: string) => ({
+      id: `sub-${addonId}`,
+      addonId,
+      status: 'active',
+      unitPriceSnapshot: '1',
+    });
+
+    it('getEligibility reports the provisioning option children', async () => {
+      provisioningChildren = [{ addonId: 'addon-cm', mandatory: true }];
+
+      const eligibility = await service.getEligibility('sub-1', 'user-1');
+
+      expect(eligibility.provisioningChildAddons).toEqual([{ addonId: 'addon-cm', mandatory: true }]);
+    });
+
+    it('adds mandatory children of an added addon even when the plan does not list them', async () => {
+      childLinks.set('addon-1', [{ addonId: 'addon-child', mandatory: true }]);
+      addonsRepository.findByIds.mockResolvedValue([
+        { id: 'addon-child', key: 'child', isActive: true, compatibleProviders: [], basePrice: '1' },
+        { id: 'addon-1', key: 'parent', isActive: true, compatibleProviders: [], basePrice: '2' },
+      ]);
+
+      await service.submit('sub-1', 'user-1', { addAddonIds: ['addon-1'] });
+
+      expect(configChangesRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          requestedPayload: expect.objectContaining({ addAddonIds: ['addon-1', 'addon-child'] }),
+        }),
+      );
+    });
+
+    it('cascades mandatory children when their parent is removed', async () => {
+      childLinks.set('addon-1', [{ addonId: 'addon-child', mandatory: true }]);
+      subscriptionAddonsRepository.findBySubscriptionId.mockResolvedValue([
+        activeRow('addon-1'),
+        activeRow('addon-child'),
+      ]);
+
+      await service.submit('sub-1', 'user-1', { removeAddonIds: ['addon-1'] });
+
+      expect(configChangesRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          requestedPayload: expect.objectContaining({ removeAddonIds: ['addon-1', 'addon-child'] }),
+        }),
+      );
+    });
+
+    it('keeps a child that another active parent still requires', async () => {
+      childLinks.set('addon-1', [{ addonId: 'addon-child', mandatory: true }]);
+      childLinks.set('addon-2', [{ addonId: 'addon-child', mandatory: true }]);
+      subscriptionAddonsRepository.findBySubscriptionId.mockResolvedValue([
+        activeRow('addon-1'),
+        activeRow('addon-2'),
+        activeRow('addon-child'),
+      ]);
+
+      await service.submit('sub-1', 'user-1', { removeAddonIds: ['addon-1'] });
+
+      expect(configChangesRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ requestedPayload: expect.objectContaining({ removeAddonIds: ['addon-1'] }) }),
+      );
+    });
+
+    it('rejects removing a child its active parent requires', async () => {
+      childLinks.set('addon-1', [{ addonId: 'addon-child', mandatory: true }]);
+      subscriptionAddonsRepository.findBySubscriptionId.mockResolvedValue([
+        activeRow('addon-1'),
+        activeRow('addon-child'),
+      ]);
+
+      const error = await service
+        .submit('sub-1', 'user-1', { removeAddonIds: ['addon-child'] })
+        .catch((caught) => caught);
+
+      expect(error.getResponse()).toEqual(expect.objectContaining({ code: CONFIG_CHANGE_ERROR_CODES.ADDON_REQUIRED }));
+    });
+
+    it('rejects removing a mandatory child of the provisioning option', async () => {
+      provisioningChildren = [{ addonId: 'addon-cm', mandatory: true }];
+      subscriptionAddonsRepository.findBySubscriptionId.mockResolvedValue([activeRow('addon-cm')]);
+
+      const error = await service.submit('sub-1', 'user-1', { removeAddonIds: ['addon-cm'] }).catch((caught) => caught);
+
+      expect(error.getResponse()).toEqual(expect.objectContaining({ code: CONFIG_CHANGE_ERROR_CODES.ADDON_REQUIRED }));
+    });
+
+    it('allows removing an optional child of the provisioning option', async () => {
+      provisioningChildren = [{ addonId: 'addon-cm', mandatory: false }];
+      subscriptionAddonsRepository.findBySubscriptionId.mockResolvedValue([activeRow('addon-cm')]);
+
+      await service.submit('sub-1', 'user-1', { removeAddonIds: ['addon-cm'] });
+
+      expect(configChangesRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ requestedPayload: expect.objectContaining({ removeAddonIds: ['addon-cm'] }) }),
+      );
+    });
   });
 });

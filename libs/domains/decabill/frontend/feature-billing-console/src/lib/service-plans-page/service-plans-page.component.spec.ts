@@ -3,6 +3,7 @@ import {
   AddonsFacade,
   AdminBillingService,
   CloudInitConfigsFacade,
+  CloudInitConfigsService,
   CONTAINER_MANAGER_ADDON_KEY,
   MetersFacade,
   ServicePlansFacade,
@@ -28,6 +29,46 @@ function facadeStub(overrides: Record<string, unknown> = {}): Record<string, unk
   });
 }
 
+/** Catalog addons: parent -> child-mandatory (-> grandchild, declared + mandatory) and parent -> child-optional. */
+const catalogAddons = [
+  { id: 'cm1', key: CONTAINER_MANAGER_ADDON_KEY, name: 'CM', compatibleProviders: [] },
+  {
+    id: 'parent',
+    key: 'parent',
+    name: 'Parent',
+    compatibleProviders: [],
+    childAddonIds: ['child-mandatory', 'child-optional'],
+    mandatoryChildAddonIds: ['child-mandatory'],
+  },
+  {
+    id: 'child-mandatory',
+    key: 'child-mandatory',
+    name: 'Child mandatory',
+    compatibleProviders: [],
+    declaredChildAddons: [{ addonId: 'grandchild', mandatory: true, declared: true }],
+  },
+  { id: 'child-optional', key: 'child-optional', name: 'Child optional', compatibleProviders: [] },
+  { id: 'grandchild', key: 'grandchild', name: 'Grandchild', compatibleProviders: [] },
+];
+const cloudInitConfigs = [
+  {
+    id: 'cfg1',
+    name: 'Setup',
+    childAddonIds: ['child-optional', 'grandchild'],
+    mandatoryChildAddonIds: ['grandchild'],
+  },
+];
+const integratedStacks = [
+  {
+    key: 'agenstra-controller',
+    displayName: 'Agenstra Controller',
+    external: false,
+    editable: true,
+    childAddonIds: ['cm1'],
+    mandatoryChildAddonIds: ['cm1'],
+    declaredChildAddons: [],
+  },
+];
 const plan = (id: string, isActive = true): ServicePlanResponse =>
   ({
     id,
@@ -59,12 +100,17 @@ describe('ServicePlansPageComponent (data list)', () => {
           provide: ServiceTypesFacade,
           useValue: facadeStub({ getServiceTypes$: jest.fn(() => of([{ id: 'st1', name: 'Docker host' }])) }),
         },
-        { provide: CloudInitConfigsFacade, useValue: facadeStub() },
+        {
+          provide: CloudInitConfigsFacade,
+          useValue: facadeStub({ getActiveCloudInitConfigs$: jest.fn(() => of(cloudInitConfigs)) }),
+        },
+        {
+          provide: CloudInitConfigsService,
+          useValue: facadeStub({ listIntegratedStacks: jest.fn(() => of(integratedStacks)) }),
+        },
         {
           provide: AddonsFacade,
-          useValue: facadeStub({
-            getActiveAddons$: jest.fn(() => of([{ id: 'cm1', key: CONTAINER_MANAGER_ADDON_KEY, name: 'CM' }])),
-          }),
+          useValue: facadeStub({ getActiveAddons$: jest.fn(() => of(catalogAddons)) }),
         },
         { provide: MetersFacade, useValue: facadeStub() },
         { provide: ServicePlansService, useValue: service },
@@ -142,7 +188,7 @@ describe('ServicePlansPageComponent (data list)', () => {
     expect(component.inventoryArticleRows('edit')).toEqual([{ articleId: 'a2', quantity: 0.5, mode: 'per_period' }]);
   });
 
-  it('new plan: pre-selected integrated provisioning makes Container Manager allowed + mandatory (locked)', () => {
+  it('new plan: pre-selected integrated provisioning no longer forces Container Manager', () => {
     jest.spyOn(component, 'providerSupportsAddons').mockReturnValue(true);
     jest.spyOn(component, 'supportsProvisioningOptionsSelection').mockReturnValue(true);
     jest
@@ -153,11 +199,98 @@ describe('ServicePlansPageComponent (data list)', () => {
     component.onCreateServiceTypeIdChange([], []);
 
     expect(component.isProvisioningOptionSelected('create', 'integrated:agenstra-controller')).toBe(true);
-    expect(component.isAddonSelected('create', 'cm1')).toBe(true);
+    expect(component.isAddonSelected('create', 'cm1')).toBe(false);
+    expect(component.isAddonMandatory('create', 'cm1')).toBe(false);
+    expect(component.isAddonMandatoryLocked('create', 'cm1')).toBe(false);
+    expect(component.isAddonAllowedLocked('create', 'cm1')).toBe(false);
+
+    // An ordinary addon: tick and untick it freely, also as mandatory.
+    component.toggleMandatoryAddon('create', 'cm1', true);
     expect(component.isAddonMandatory('create', 'cm1')).toBe(true);
-    expect(component.isAddonMandatoryLocked('create', { id: 'cm1', key: CONTAINER_MANAGER_ADDON_KEY } as never)).toBe(
-      true,
-    );
+    component.toggleMandatoryAddon('create', 'cm1', false);
+    component.toggleAddon('create', 'cm1', false);
+    expect(component.isAddonSelected('create', 'cm1')).toBe(false);
+    expect(component.createForm.providerConfigDefaults?.['allowedAddonIds']).toBeUndefined();
+  });
+
+  describe('child addons', () => {
+    beforeEach(() => {
+      jest.spyOn(component, 'providerSupportsAddons').mockReturnValue(true);
+      component.createForm.serviceTypeId = 'st1';
+    });
+
+    it('ticking an addon ticks its children transitively and locks the mandatory ones while it is allowed', () => {
+      component.toggleAddon('create', 'parent', true);
+
+      expect(component.createForm.providerConfigDefaults?.['allowedAddonIds']).toEqual([
+        'parent',
+        'child-mandatory',
+        'grandchild',
+        'child-optional',
+      ]);
+      expect(component.isAddonAllowedLocked('create', 'child-mandatory')).toBe(true);
+      expect(component.isAddonAllowedLocked('create', 'grandchild')).toBe(true);
+      expect(component.isAddonAllowedLocked('create', 'child-optional')).toBe(false);
+      expect(component.addonLockHint('create', 'child-mandatory')).toBe('Required by Parent');
+      expect(component.addonLockHint('create', 'grandchild')).toBe('Required by Child mandatory');
+      expect(component.addonLockHint('create', 'child-optional')).toBeNull();
+
+      // Locked children cannot be unticked, optional ones can.
+      component.toggleAddon('create', 'child-mandatory', false);
+      expect(component.isAddonSelected('create', 'child-mandatory')).toBe(true);
+      component.toggleAddon('create', 'child-optional', false);
+      expect(component.isAddonSelected('create', 'child-optional')).toBe(false);
+
+      // Unticking the parent unlocks its children but leaves them ticked.
+      component.toggleAddon('create', 'parent', false);
+      expect(component.isAddonSelected('create', 'child-mandatory')).toBe(true);
+      expect(component.isAddonAllowedLocked('create', 'child-mandatory')).toBe(false);
+      component.toggleAddon('create', 'child-mandatory', false);
+      expect(component.isAddonSelected('create', 'child-mandatory')).toBe(false);
+    });
+
+    it('a plan-mandatory parent locks the mandatory checkbox of its mandatory children', () => {
+      component.toggleMandatoryAddon('create', 'parent', true);
+
+      expect(component.isAddonMandatory('create', 'child-mandatory')).toBe(true);
+      expect(component.isAddonMandatoryLocked('create', 'child-mandatory')).toBe(true);
+      expect(component.isAddonMandatoryLocked('create', 'grandchild')).toBe(true);
+      expect(component.isAddonMandatory('create', 'child-optional')).toBe(false);
+
+      component.toggleMandatoryAddon('create', 'child-mandatory', false);
+      expect(component.isAddonMandatory('create', 'child-mandatory')).toBe(true);
+      // Only the admin's own choice is stored; the server adds mandatory children on save.
+      expect(component.createForm.providerConfigDefaults?.['mandatoryAddonIds']).toEqual(['parent']);
+
+      component.toggleMandatoryAddon('create', 'parent', false);
+      expect(component.isAddonMandatory('create', 'child-mandatory')).toBe(false);
+      component.toggleMandatoryAddon('create', 'child-optional', true);
+      expect(component.isAddonMandatory('create', 'child-optional')).toBe(true);
+    });
+
+    it('ticking a CloudInit option ticks its children and locks the mandatory ones while ticked', () => {
+      component.toggleProvisioningOption('create', 'custom:cfg1', true);
+
+      expect(component.isAddonSelected('create', 'child-optional')).toBe(true);
+      expect(component.isAddonSelected('create', 'grandchild')).toBe(true);
+      expect(component.isAddonAllowedLocked('create', 'grandchild')).toBe(true);
+      expect(component.isAddonAllowedLocked('create', 'child-optional')).toBe(false);
+      expect(component.addonLockHint('create', 'grandchild')).toBe('Required by Setup');
+
+      component.toggleProvisioningOption('create', 'custom:cfg1', false);
+      expect(component.isAddonAllowedLocked('create', 'grandchild')).toBe(false);
+      expect(component.isAddonSelected('create', 'grandchild')).toBe(true);
+    });
+
+    it('ticking an integrated stack ticks its children from GET /integrated-stacks', () => {
+      component['loadIntegratedStacks']();
+      component.toggleProvisioningOption('create', 'integrated:agenstra-controller', true);
+
+      expect(component.isAddonSelected('create', 'cm1')).toBe(true);
+      expect(component.isAddonAllowedLocked('create', 'cm1')).toBe(true);
+      expect(component.isAddonMandatory('create', 'cm1')).toBe(false);
+      expect(component.addonLockHint('create', 'cm1')).toBe('Required by Agenstra Controller');
+    });
   });
 
   it('price currency: edits non-EUR plans with the entered amounts and forces EUR while provider-priced', () => {

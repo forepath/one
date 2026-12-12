@@ -72,7 +72,36 @@ export interface DeclaredMeterDefinition {
 export interface AddonModuleDetail {
   key: string;
   displayName: string;
+  /** Child addons (by catalog addon key) the module declares; shown locked on the addon. */
+  childAddons?: Array<{ addonKey: string; mandatory: boolean }>;
   meters: DeclaredMeterDefinition[];
+}
+
+/** Child addon of an addon, CloudInit config or integrated stack. */
+export interface ChildAddonLink {
+  addonId: string;
+  /** Cannot be deselected while the parent is selected. */
+  mandatory: boolean;
+  /** Declared by a code module (read-only for admins). */
+  declared?: boolean;
+}
+
+/** Admin view of an integrated stack's child addons (GET /integrated-stacks). */
+export interface IntegratedStackChildAddons {
+  key: string;
+  displayName: string;
+  /** Loaded from DYNAMIC_INTEGRATED_STACK_MODULES. */
+  external: boolean;
+  /** False when an externally loaded stack declares its child addons in code (read-only). */
+  editable: boolean;
+  childAddonIds: string[];
+  mandatoryChildAddonIds: string[];
+  declaredChildAddons: ChildAddonLink[];
+}
+
+export interface UpdateChildAddonsDto {
+  childAddonIds: string[];
+  mandatoryChildAddonIds: string[];
 }
 
 // Provider server type with specs and pricing (GET .../providers/:id/server-types)
@@ -205,6 +234,12 @@ export interface CloudInitConfigResponse {
   userDataTemplate?: string | null;
   environmentVariables: CloudInitConfigEnvVariableDefinition[];
   serviceTabs?: CloudInitConfigServiceTabDefinition[];
+  /** Addons selected together with this template (admin-managed). */
+  childAddonIds?: string[];
+  /** Subset of childAddonIds that cannot be deselected while this template is selected. */
+  mandatoryChildAddonIds?: string[];
+  /** Children declared by the template's code module (read-only). */
+  declaredChildAddons?: ChildAddonLink[];
   defaultValues?: Record<string, string>;
   isActive: boolean;
   createdAt: string;
@@ -232,6 +267,8 @@ export interface OrderProvisioningOption {
   cloudInitConfigId?: string;
   label: string;
   description?: string | null;
+  /** Child addons selected together with this option; mandatory ones cannot be deselected. */
+  childAddons?: ChildAddonLink[];
 }
 
 export interface CreateCloudInitConfigDto {
@@ -256,6 +293,8 @@ export interface CreateCloudInitConfigDto {
   }>;
   serviceTabs?: CloudInitConfigServiceTabDefinition[];
   defaultValues?: Record<string, string>;
+  childAddonIds?: string[];
+  mandatoryChildAddonIds?: string[];
   isActive?: boolean;
 }
 
@@ -280,6 +319,8 @@ export interface UpdateCloudInitConfigDto {
   }>;
   serviceTabs?: CloudInitConfigServiceTabDefinition[];
   defaultValues?: Record<string, string>;
+  childAddonIds?: string[];
+  mandatoryChildAddonIds?: string[];
   isActive?: boolean;
 }
 
@@ -327,6 +368,12 @@ export interface AddonResponse {
   priceIntervalValue?: number | null;
   isActive: boolean;
   meters?: AttachedMeterResponse[];
+  /** Addons selected together with this one (admin-managed). */
+  childAddonIds?: string[];
+  /** Subset of childAddonIds that cannot be deselected while this addon is selected. */
+  mandatoryChildAddonIds?: string[];
+  /** Children declared by the addon's code module (read-only). */
+  declaredChildAddons?: ChildAddonLink[];
   createdAt: string;
   updatedAt: string;
   /** Explicit base prices in currencies other than EUR. */
@@ -551,6 +598,10 @@ export interface PlanAddonOptionDto {
   meters?: AttachedMeterResponse[];
   /** When true, the addon is required for this plan and cannot be deselected. */
   mandatory: boolean;
+  /** Effective child addons selected together with this addon. */
+  childAddons?: ChildAddonLink[];
+  /** Only orderable as a mandatory child of a selected addon or of the provisioning option. */
+  onlyAsChild?: boolean;
   /** Provider ids this addon supports; empty means all addon-capable providers. */
   compatibleProviders: string[];
 }
@@ -571,6 +622,8 @@ export interface CreateAddonDto {
   baseCurrency?: string;
   priceIntervalType?: BillingIntervalType;
   priceIntervalValue?: number;
+  childAddonIds?: string[];
+  mandatoryChildAddonIds?: string[];
   isActive?: boolean;
   /** Explicit base prices in other currencies (replaces all when sent). */
   prices?: CatalogPrice[];
@@ -591,6 +644,8 @@ export interface UpdateAddonDto {
   baseCurrency?: string;
   priceIntervalType?: BillingIntervalType | null;
   priceIntervalValue?: number | null;
+  childAddonIds?: string[];
+  mandatoryChildAddonIds?: string[];
   isActive?: boolean;
   /** Explicit base prices in other currencies (replaces all when sent). */
   prices?: CatalogPrice[];

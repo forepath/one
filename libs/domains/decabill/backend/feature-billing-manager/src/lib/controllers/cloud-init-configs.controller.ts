@@ -18,6 +18,7 @@ import { CreateCloudInitConfigDto } from '../dto/create-cloud-init-config.dto';
 import { UpdateCloudInitConfigDto } from '../dto/update-cloud-init-config.dto';
 import { CloudInitConfigEntity } from '../entities/cloud-init-config.entity';
 import { CloudInitConfigsRepository } from '../repositories/cloud-init-configs.repository';
+import { AddonChildrenService } from '../services/addon-children.service';
 import { CloudInitConfigService } from '../services/cloud-init-config.service';
 
 @Controller('cloud-init-configs')
@@ -26,6 +27,7 @@ export class CloudInitConfigsController {
   constructor(
     private readonly cloudInitConfigsRepository: CloudInitConfigsRepository,
     private readonly cloudInitConfigService: CloudInitConfigService,
+    private readonly addonChildren: AddonChildrenService,
   ) {}
 
   @Get()
@@ -37,7 +39,7 @@ export class CloudInitConfigsController {
   ): Promise<CloudInitConfigResponseDto[]> {
     const rows = await this.cloudInitConfigsRepository.findAll(limit ?? 10, offset ?? 0, search);
 
-    return rows.map((row) => this.mapToResponse(row, false));
+    return await Promise.all(rows.map((row) => this.mapToResponse(row, false)));
   }
 
   @Get(':id')
@@ -45,7 +47,7 @@ export class CloudInitConfigsController {
   async get(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string): Promise<CloudInitConfigResponseDto> {
     const row = await this.cloudInitConfigsRepository.findByIdOrThrow(id);
 
-    return this.mapToResponse(row, true);
+    return await this.mapToResponse(row, true);
   }
 
   @Post()
@@ -77,6 +79,11 @@ export class CloudInitConfigsController {
       environmentVariables,
     });
 
+    const childLists = await this.addonChildren.validateChildAddonLists(
+      null,
+      dto.childAddonIds ?? [],
+      dto.mandatoryChildAddonIds ?? [],
+    );
     const row = await this.cloudInitConfigsRepository.create({
       key: dto.key.trim(),
       name: dto.name.trim(),
@@ -91,10 +98,12 @@ export class CloudInitConfigsController {
       environmentVariables,
       serviceTabs: this.cloudInitConfigService.sanitizeServiceTabs(dto.serviceTabs),
       envDefaultValues,
+      childAddonIds: childLists.childAddonIds,
+      mandatoryChildAddonIds: childLists.mandatoryChildAddonIds,
       isActive: dto.isActive ?? true,
     });
 
-    return this.mapToResponse(row, true);
+    return await this.mapToResponse(row, true);
   }
 
   @Post(':id')
@@ -191,9 +200,21 @@ export class CloudInitConfigsController {
       environmentVariables: mergedForValidation.environmentVariables ?? [],
     });
 
+    if (dto.childAddonIds !== undefined || dto.mandatoryChildAddonIds !== undefined) {
+      const childAddonIds = dto.childAddonIds ?? existing.childAddonIds ?? [];
+      // An explicit mandatory list must be a subset (validated); stored entries are pruned to the new children.
+      const mandatoryChildAddonIds =
+        dto.mandatoryChildAddonIds ??
+        (existing.mandatoryChildAddonIds ?? []).filter((childId) => childAddonIds.includes(childId));
+      const childLists = await this.addonChildren.validateChildAddonLists(null, childAddonIds, mandatoryChildAddonIds);
+
+      updatePayload.childAddonIds = childLists.childAddonIds;
+      updatePayload.mandatoryChildAddonIds = childLists.mandatoryChildAddonIds;
+    }
+
     const row = await this.cloudInitConfigsRepository.update(id, updatePayload);
 
-    return this.mapToResponse(row, true);
+    return await this.mapToResponse(row, true);
   }
 
   @Delete(':id')
@@ -204,7 +225,10 @@ export class CloudInitConfigsController {
     await this.cloudInitConfigsRepository.delete(id);
   }
 
-  private mapToResponse(row: CloudInitConfigEntity, includeDefaults: boolean): CloudInitConfigResponseDto {
+  private async mapToResponse(
+    row: CloudInitConfigEntity,
+    includeDefaults: boolean,
+  ): Promise<CloudInitConfigResponseDto> {
     return {
       id: row.id,
       key: row.key,
@@ -219,6 +243,9 @@ export class CloudInitConfigsController {
       userDataTemplate: row.userDataTemplate ?? null,
       environmentVariables: row.environmentVariables ?? [],
       serviceTabs: row.serviceTabs ?? [],
+      childAddonIds: row.childAddonIds ?? [],
+      mandatoryChildAddonIds: row.mandatoryChildAddonIds ?? [],
+      declaredChildAddons: await this.addonChildren.declaredChildLinksForCloudInitConfig(row),
       ...(includeDefaults && row.envDefaultValues ? { defaultValues: { ...row.envDefaultValues } } : {}),
       isActive: row.isActive,
       createdAt: row.createdAt,

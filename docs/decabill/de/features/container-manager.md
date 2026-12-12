@@ -17,7 +17,7 @@ Container Manager ist ein **eigenes Contributor-Modul**: Das Nest-HTTP liegt in 
 | Bereitstellung   | `provision` / `teardown` tun nichts (Docker ist auf dem integrierten Host bereits vorhanden) |
 | Preise           | Der Katalog-Seed verwendet standardmäßig einen kostenlosen monatlichen Grundpreis (`0`)      |
 
-Tarife mit integrierter Bereitstellung hängen Container Manager automatisch als **erlaubt und verpflichtend** an. Siehe [Addons – Verknüpfung mit Tarifen](./addons.md#verknüpfung-mit-tarifen).
+Container Manager wird Tarifen **nicht** aufgezwungen. Tarife mit integrierter Bereitstellung stellen nur sicher, dass das Katalog-Add-on existiert; Admins bieten es wie jedes andere Add-on an, entweder in den Add-on-Listen des Tarifs (auf Wunsch verpflichtend) oder als Unter-Add-on des integrierten Stacks (siehe [Add-ons: Unter-Add-ons](./addons.md#unter-add-ons)). Tarife, denen es früher automatisch angehängt wurde, behalten ihre gespeicherten Listen. Siehe [Add-ons: Integrierte Stacks und Container Manager](./addons.md#integrierte-stacks-und-container-manager).
 
 ## REST-API
 

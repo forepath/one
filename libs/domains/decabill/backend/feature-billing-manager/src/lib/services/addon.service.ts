@@ -9,6 +9,7 @@ import { AddonsRepository } from '../repositories/addons.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
+import { normalizeDeclaredChildAddons } from '../utils/addon-children.utils';
 import { partitionAddonsByProviderCompatibility } from '../utils/addon-compatibility.utils';
 import {
   getAddonOrderFields,
@@ -51,6 +52,7 @@ export class AddonService {
   listRegisteredModules(): Array<{
     key: string;
     displayName: string;
+    childAddons: Array<{ addonKey: string; mandatory: boolean }>;
     meters: Array<{
       key: string;
       name: string;
@@ -64,6 +66,10 @@ export class AddonService {
     return this.addonModuleRegistry.list().map((module) => ({
       key: module.key,
       displayName: module.displayName,
+      childAddons: normalizeDeclaredChildAddons(module.childAddons).map((entry) => ({
+        addonKey: entry.addonKey,
+        mandatory: entry.mandatory === true,
+      })),
       meters: (module.meters ?? []).map((meter) => ({
         key: meter.key,
         name: meter.name,
@@ -246,9 +252,26 @@ export class AddonService {
       plan,
     );
     const providerToCheck = await this.resolveOrderAddonProvider(serviceTypeId, requestedConfig, plan);
-    const { compatible, incompatible } = partitionAddonsByProviderCompatibility(addons, providerToCheck);
+    // Keep the requested order (parents before their child addons) for provisioning scripts and invoice lines.
+    const position = new Map(requestedAddonIds.map((id, index) => [id, index]));
+    const ordered = [...addons].sort(
+      (a, b) => (position.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (position.get(b.id) ?? Number.MAX_SAFE_INTEGER),
+    );
+    const { compatible, incompatible } = partitionAddonsByProviderCompatibility(ordered, providerToCheck);
 
     return { compatible, incompatible };
+  }
+
+  /** Whether the order's effective provider supports addons at all (child addons are skipped otherwise). */
+  async orderProviderSupportsAddons(
+    serviceTypeId: string,
+    requestedConfig?: Record<string, unknown>,
+    plan?: {
+      allowCustomerProviderSelection?: boolean | null;
+      allowedProviders?: string[] | null;
+    },
+  ): Promise<boolean> {
+    return this.providerSupportsAddons(await this.resolveOrderAddonProvider(serviceTypeId, requestedConfig, plan));
   }
 
   async assertAddonIdsForOrder(

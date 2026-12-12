@@ -37,6 +37,7 @@ describe('SubscriptionOrderPreparationService.priceInCurrency', () => {
       invoiceTaxContextService as never,
       {} as never,
       {} as never,
+      {} as never,
       (withCurrencyPricing ? subscriptionCurrencyPricing : undefined) as never,
     );
   }
@@ -115,6 +116,7 @@ describe('SubscriptionOrderPreparationService.prepareForUser plan activity', () 
       {} as never,
       {} as never,
       {} as never,
+      {} as never,
     );
   }
 
@@ -154,6 +156,7 @@ describe('SubscriptionOrderPreparationService.prepareForUser plan activity', () 
       invoiceTaxContextService as never,
       {} as never,
       {} as never,
+      {} as never,
     );
 
     await expect(prep.prepareForUser('user-1', { planId: 'plan-1', autoBackorder: true } as never)).rejects.toThrow(
@@ -170,7 +173,15 @@ describe('SubscriptionOrderPreparationService.prepareForUser identity provider s
   };
   const servicePlansRepository = { findByIdOrThrow: jest.fn() };
   const serviceTypesRepository = { findByIdOrThrow: jest.fn().mockResolvedValue({ id: 'st-1' }) };
-  const addonService = { resolveOrderAddonSelection: jest.fn().mockResolvedValue({ compatible: [] }) };
+  const addonService = {
+    resolveOrderAddonSelection: jest.fn().mockResolvedValue({ compatible: [] }),
+    orderProviderSupportsAddons: jest.fn().mockResolvedValue(true),
+  };
+  const addonChildren = {
+    expandPlanOrderAddons: jest
+      .fn()
+      .mockResolvedValue({ addonIds: [], impliedIds: [], requiredBy: {}, allowedIds: [] }),
+  };
   const providerCatalogDispatchService = { requiresProvisioning: jest.fn().mockReturnValue(false) };
   const providerRegistry = { getProvider: jest.fn().mockReturnValue(undefined) };
   const saml = { idpSsoUrl: 'https://idp.example.com/sso', idpCert: 'QUJD' };
@@ -189,6 +200,7 @@ describe('SubscriptionOrderPreparationService.prepareForUser identity provider s
       {} as never,
       providerCatalogDispatchService as never,
       providerRegistry as never,
+      addonChildren as never,
     );
   }
 

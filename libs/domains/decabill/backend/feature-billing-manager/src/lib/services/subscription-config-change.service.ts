@@ -33,6 +33,7 @@ import { SubscriptionAddonsRepository } from '../repositories/subscription-addon
 import { SubscriptionConfigChangesRepository } from '../repositories/subscription-config-changes.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
+import { collectRequiredAddonIds, expandAddonSelection } from '../utils/addon-children.utils';
 import { isAddonCompatibleWithProvider } from '../utils/addon-compatibility.utils';
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
 import { roundCurrencyAmount } from '../utils/currency-amount.util';
@@ -46,6 +47,7 @@ import {
 } from '../utils/server-type-billing.utils';
 import { extractSubscriptionCurrencyPricing } from '../utils/subscription-currency-pricing.util';
 
+import { AddonChildrenService } from './addon-children.service';
 import { AddonService } from './addon.service';
 import { PricingService } from './pricing.service';
 import { ProviderCatalogDispatchService } from './provider-catalog-dispatch.service';
@@ -64,6 +66,8 @@ interface ConfigChangeContext {
   provider?: string;
   providerDefaults?: Record<string, string>;
   currentServerType?: string;
+  /** Provisioning option of the subscription's server item (`service` / `cloudInitConfigId` of its snapshot). */
+  provisioning?: { service: string; cloudInitConfigId?: string } | null;
 }
 
 interface ResolvedConfigChange {
@@ -105,6 +109,7 @@ export class SubscriptionConfigChangeService {
     private readonly addonService: AddonService,
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
     private readonly billingEmailPublisher: BillingEmailPublisher,
+    private readonly addonChildren: AddonChildrenService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
   ) {}
 
@@ -214,7 +219,27 @@ export class SubscriptionConfigChangeService {
       provider: itemWithServiceType ? (resolveItemProvider(itemWithServiceType) ?? undefined) : undefined,
       providerDefaults: normalizeStoredProviderDefaults(itemWithServiceType?.serviceType?.providerDefaults),
       currentServerType: this.resolveCurrentServerType(items),
+      provisioning: this.resolveProvisioning(items),
     };
+  }
+
+  private resolveProvisioning(items: SubscriptionItemEntity[]): { service: string; cloudInitConfigId?: string } | null {
+    for (const item of items) {
+      const service = item.configSnapshot?.['service'];
+
+      if (typeof service === 'string' && service.trim()) {
+        const cloudInitConfigId = item.configSnapshot?.['cloudInitConfigId'];
+
+        return {
+          service: service.trim(),
+          ...(typeof cloudInitConfigId === 'string' && cloudInitConfigId.trim()
+            ? { cloudInitConfigId: cloudInitConfigId.trim() }
+            : {}),
+        };
+      }
+    }
+
+    return null;
   }
 
   private resolveCurrentServerType(items: SubscriptionItemEntity[]): string | undefined {
@@ -273,6 +298,10 @@ export class SubscriptionConfigChangeService {
         (id) => !activeAddonIds.includes(id) && providerCompatibleAddonIds.has(id),
       ),
       activeAddonIds,
+      provisioningChildAddons: (await this.addonChildren.childLinksForSelection(context.provisioning)).map((link) => ({
+        addonId: link.addonId,
+        mandatory: link.mandatory,
+      })),
     };
   }
 
@@ -309,8 +338,15 @@ export class SubscriptionConfigChangeService {
     this.assertAddonConfigsOnlyForAddedAddons(addAddonIds, dto.addonConfigs);
 
     const serverType = await this.resolveServerTypeChange(context, dto.serverType);
-    const addonsToAdd = await this.resolveAddonsToAdd(context, addAddonIds);
-    const addonsToRemove = this.resolveAddonsToRemove(context, removeAddonIds);
+    // Mandatory child addons of added addons come along (and are implicitly allowed); removing an addon also
+    // removes its mandatory children unless something else still requires them.
+    const addition = await this.expandAddonsToAdd(context, addAddonIds, removeAddonIds);
+    const addonsToAdd = await this.resolveAddonsToAdd(context, addition.addonIds, addition.impliedIds);
+    const addonsToRemove = await this.resolveAddonsToRemove(
+      context,
+      removeAddonIds,
+      addonsToAdd.map((addon) => addon.id),
+    );
 
     if (serverType.direction === 'none' && addonsToAdd.length === 0 && addonsToRemove.length === 0) {
       throwConfigChangeBadRequest(
@@ -414,7 +450,37 @@ export class SubscriptionConfigChangeService {
     return { targetServerType, direction, newInfraBaseNet: newPrice };
   }
 
-  private async resolveAddonsToAdd(context: ConfigChangeContext, addAddonIds: string[]): Promise<AddonEntity[]> {
+  private async expandAddonsToAdd(
+    context: ConfigChangeContext,
+    addAddonIds: string[],
+    removeAddonIds: string[],
+  ): Promise<{ addonIds: string[]; impliedIds: string[] }> {
+    if (addAddonIds.length === 0) {
+      return { addonIds: [], impliedIds: [] };
+    }
+
+    const active = new Set(context.activeAddons.map((row) => row.addonId));
+    const removing = new Set(removeAddonIds);
+    const { childrenOf } = await this.addonChildren.buildChildResolver(addAddonIds);
+    const expanded = expandAddonSelection({
+      roots: addAddonIds.map((addonId) => ({ addonId, mandatory: false })),
+      requestedIds: addAddonIds,
+      allowedIds: parsePlanAllowedAddonIds(context.plan.providerConfigDefaults),
+      childrenOf,
+    });
+    const requested = new Set(addAddonIds);
+    // Explicitly requested ids keep their validation (already active → error); implied children that are already
+    // active or being removed in the same change are skipped (removal then fails as required).
+    const addonIds = expanded.addonIds.filter((id) => requested.has(id) || (!active.has(id) && !removing.has(id)));
+
+    return { addonIds, impliedIds: expanded.impliedIds };
+  }
+
+  private async resolveAddonsToAdd(
+    context: ConfigChangeContext,
+    addAddonIds: string[],
+    impliedAddonIds: string[] = [],
+  ): Promise<AddonEntity[]> {
     if (addAddonIds.length === 0) {
       return [];
     }
@@ -425,7 +491,7 @@ export class SubscriptionConfigChangeService {
       throwConfigChangeBadRequest(CONFIG_CHANGE_ERROR_CODES.ADDON_INVALID, 'This provider does not support addons');
     }
 
-    const planAllowed = new Set(parsePlanAllowedAddonIds(context.plan.providerConfigDefaults));
+    const planAllowed = new Set([...parsePlanAllowedAddonIds(context.plan.providerConfigDefaults), ...impliedAddonIds]);
     const activeAddonIds = new Set(context.activeAddons.map((row) => row.addonId));
 
     for (const addonId of addAddonIds) {
@@ -444,7 +510,10 @@ export class SubscriptionConfigChangeService {
       }
     }
 
-    const addons = await this.addonsRepository.findByIds(addAddonIds);
+    const position = new Map(addAddonIds.map((id, index) => [id, index]));
+    const addons = (await this.addonsRepository.findByIds(addAddonIds)).sort(
+      (a, b) => (position.get(a.id) ?? 0) - (position.get(b.id) ?? 0),
+    );
 
     if (addons.length !== addAddonIds.length) {
       throwConfigChangeBadRequest(
@@ -469,7 +538,15 @@ export class SubscriptionConfigChangeService {
     return addons;
   }
 
-  private resolveAddonsToRemove(context: ConfigChangeContext, removeAddonIds: string[]): SubscriptionAddonEntity[] {
+  private async resolveAddonsToRemove(
+    context: ConfigChangeContext,
+    removeAddonIds: string[],
+    addingAddonIds: string[] = [],
+  ): Promise<SubscriptionAddonEntity[]> {
+    if (removeAddonIds.length === 0) {
+      return [];
+    }
+
     const mandatoryIds = new Set(parsePlanMandatoryAddonIds(context.plan.providerConfigDefaults));
     const resolved: SubscriptionAddonEntity[] = [];
 
@@ -493,7 +570,71 @@ export class SubscriptionConfigChangeService {
       resolved.push(match);
     }
 
-    return resolved;
+    return await this.cascadeAddonRemoval(context, resolved, mandatoryIds, addingAddonIds);
+  }
+
+  /**
+   * Rejects removing an addon that is still required (plan-mandatory, mandatory child of the provisioning option or
+   * of an addon that stays active) and adds mandatory children of removed addons that nothing else requires.
+   */
+  private async cascadeAddonRemoval(
+    context: ConfigChangeContext,
+    requested: SubscriptionAddonEntity[],
+    planMandatoryIds: Set<string>,
+    addingAddonIds: string[],
+  ): Promise<SubscriptionAddonEntity[]> {
+    const activeIds = context.activeAddons.map((row) => row.addonId);
+    const provisioningLinks = await this.addonChildren.childLinksForSelection(context.provisioning);
+    const rootIds = [
+      ...planMandatoryIds,
+      ...provisioningLinks.filter((link) => link.mandatory).map((link) => link.addonId),
+    ];
+    const { childrenOf } = await this.addonChildren.buildChildResolver([...activeIds, ...addingAddonIds, ...rootIds]);
+    const requiredAfter = (removing: Set<string>): Set<string> =>
+      collectRequiredAddonIds({
+        rootIds,
+        keptActiveIds: [...activeIds.filter((id) => !removing.has(id)), ...addingAddonIds],
+        childrenOf,
+      });
+    const removing = new Set(requested.map((row) => row.addonId));
+    const required = requiredAfter(removing);
+
+    for (const row of requested) {
+      if (required.has(row.addonId)) {
+        throwConfigChangeBadRequest(
+          CONFIG_CHANGE_ERROR_CODES.ADDON_REQUIRED,
+          `Addon ${row.addonId} is required by another addon or the provisioning option and cannot be removed`,
+        );
+      }
+    }
+
+    // Cascade: mandatory descendants of removed addons that nothing else requires (repeat for nested children).
+    let changed = true;
+
+    while (changed) {
+      changed = false;
+
+      const stillRequired = requiredAfter(removing);
+
+      for (const removedId of [...removing]) {
+        for (const link of childrenOf(removedId)) {
+          if (
+            link.mandatory &&
+            !removing.has(link.addonId) &&
+            activeIds.includes(link.addonId) &&
+            !stillRequired.has(link.addonId)
+          ) {
+            removing.add(link.addonId);
+            changed = true;
+          }
+        }
+      }
+    }
+
+    const requestedIds = new Set(requested.map((row) => row.addonId));
+    const cascaded = context.activeAddons.filter((row) => removing.has(row.addonId) && !requestedIds.has(row.addonId));
+
+    return [...requested, ...cascaded];
   }
 
   private assertDisjointAddonSelection(addAddonIds: string[], removeAddonIds: string[]): void {

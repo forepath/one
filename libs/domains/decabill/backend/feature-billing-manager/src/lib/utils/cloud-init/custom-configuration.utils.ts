@@ -78,8 +78,7 @@ function buildDockerCompose(config: CustomConfigurationCloudInitConfig): string 
     restart: unless-stopped
     ports:
       - "${config.app.hostPort}:${config.app.containerPort}"
-    environment:
-${formattedEnv || '      # no environment variables'}
+${formattedEnv ? `    environment:\n${formattedEnv}` : '    environment: {}'}
 `;
 }
 

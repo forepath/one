@@ -20,9 +20,11 @@ import {
   type AddonConfigSchema,
   type AddonConfigSchemaInput,
   type AddonImplementationType,
+  type AddonModuleDetail,
   type AddonResponse,
   type AttachedMeterResponse,
   type BillingIntervalType,
+  type ChildAddonLink,
   type CreateAddonDto,
   type MeterResponse,
   type ProviderDetail,
@@ -79,6 +81,14 @@ import {
   MeterOverridePriceRows,
   type CatalogPriceRow,
 } from '../shared/catalog-currency-prices/catalog-currency-prices.component';
+import {
+  type ChildAddonSelection,
+  childAddonSelectionOf,
+  childAddonSelectionPayload,
+  emptyChildAddonSelection,
+  moduleDeclaredChildAddons,
+} from '../shared/child-addons-picker/child-addon-selection';
+import { ChildAddonsPickerComponent } from '../shared/child-addons-picker/child-addons-picker.component';
 import { CurrencySelectComponent } from '../shared/currency-select/currency-select.component';
 import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
 import { activeState } from '../shared/table-states';
@@ -114,6 +124,10 @@ interface AddonForm {
   moduleDefaultValues: Record<string, string>;
   /** Explicit base prices in other currencies. */
   prices: CatalogPriceRow[];
+  /** Admin-managed child addons (module-declared children are not part of it). */
+  childAddons: ChildAddonSelection;
+  /** Children declared by the loaded addon's module (edit form; read-only). */
+  declaredChildAddons: ChildAddonLink[];
 }
 
 const MIN_RANDOM_DEFAULT_LENGTH = 21;
@@ -144,6 +158,7 @@ const MIN_RANDOM_DEFAULT_LENGTH = 21;
     FpcPageHeaderComponent,
     CatalogCurrencyPricesComponent,
     CurrencySelectComponent,
+    ChildAddonsPickerComponent,
   ],
   templateUrl: './addons-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -168,6 +183,10 @@ export class AddonsPageComponent implements OnInit {
   readonly searchQuery = signal('');
   readonly searchQuery$ = toObservable(this.searchQuery);
   readonly addons = toSignal(this.facade.getAddons$(), { initialValue: [] as AddonResponse[] });
+  /** Active catalog addons offered as child addons. */
+  readonly activeAddons = toSignal(this.facade.getActiveAddons$(), { initialValue: [] as AddonResponse[] });
+  /** Registered addon modules (their declared child addons are shown locked in the create form). */
+  readonly addonModules = signal<AddonModuleDetail[]>([]);
   readonly providerOptions$ = this.serviceTypesFacade
     .getProviderDetails$()
     .pipe(map((providers) => providers.filter((provider) => provider.supportsAddons === true)));
@@ -287,6 +306,7 @@ export class AddonsPageComponent implements OnInit {
     this.facade.loadAddons();
     this.metersFacade.loadMeters();
     this.serviceTypesFacade.loadProviderDetails();
+    this.loadAddonModules();
     this.registerModalCloseWatchers();
   }
 
@@ -345,6 +365,8 @@ export class AddonsPageComponent implements OnInit {
                 randomDefaultSpecialChars: row.randomDefaultSpecialChars === true,
               }))
             : [],
+          childAddons: childAddonSelectionOf(detail),
+          declaredChildAddons: [...(detail.declaredChildAddons ?? [])],
           moduleEnvFields: isScript ? [] : envFields,
           moduleDefaultValues: isScript
             ? {}
@@ -361,6 +383,45 @@ export class AddonsPageComponent implements OnInit {
         this.loadAddonAttachedMeters(detail.id);
         this.scheduleMonacoLayout();
       });
+  }
+
+  /** Active addons selectable as children of the form's addon (the addon itself left out). */
+  childAddonCandidates(form: AddonForm & { id?: string }, mode: string): AddonResponse[] {
+    const ownId = mode === 'edit' ? form.id : undefined;
+    const ownKey = form.key.trim();
+
+    return this.activeAddons().filter((addon) => addon.id !== ownId && (!ownKey || addon.key !== ownKey));
+  }
+
+  /**
+   * Children declared by the addon's module: from the loaded addon when editing, from the selected module's declared
+   * child keys (mapped to active catalog addons) when creating.
+   */
+  declaredChildAddonsFor(form: AddonForm, mode: string): ChildAddonLink[] {
+    if (mode === 'edit') {
+      return form.declaredChildAddons;
+    }
+
+    const moduleKey = form.implementationType === 'module' ? form.moduleKey.trim() : '';
+
+    if (!moduleKey) {
+      return [];
+    }
+
+    return moduleDeclaredChildAddons(
+      this.addonModules().find((entry) => entry.key === moduleKey),
+      this.activeAddons(),
+    );
+  }
+
+  private loadAddonModules(): void {
+    this.addonsService
+      .listAddonModules()
+      .pipe(
+        take(1),
+        catchError(() => of([] as AddonModuleDetail[])),
+      )
+      .subscribe((modules) => this.addonModules.set(modules ?? []));
   }
 
   attachedMetersFor(mode: string): AttachedMeterResponse[] {
@@ -854,8 +915,9 @@ export class AddonsPageComponent implements OnInit {
     return Boolean(form.key.trim() && form.name.trim() && implementationValue);
   }
 
-  private buildCreateDto(form: AddonForm): CreateAddonDto {
+  private buildCreateDto(form: AddonForm, mode: 'create' | 'edit' = 'create'): CreateAddonDto {
     const price = form.basePrice.trim();
+    const childAddons = childAddonSelectionPayload(form.childAddons, this.declaredChildAddonsFor(form, mode));
     const dto: CreateAddonDto = {
       key: form.key.trim(),
       name: form.name.trim(),
@@ -870,6 +932,8 @@ export class AddonsPageComponent implements OnInit {
       baseCurrency: this.addonBaseCurrency(form),
       priceIntervalType: price ? form.priceIntervalType : undefined,
       priceIntervalValue: price ? Math.max(1, Number(form.priceIntervalValue) || 1) : undefined,
+      childAddonIds: childAddons.childAddonIds,
+      mandatoryChildAddonIds: childAddons.mandatoryChildAddonIds,
       isActive: form.isActive,
       prices: catalogPricesPayload(form.prices, this.addonBaseCurrency(form)),
     };
@@ -880,7 +944,7 @@ export class AddonsPageComponent implements OnInit {
   }
 
   private buildUpdateDto(form: AddonForm): UpdateAddonDto {
-    const createDto = this.buildCreateDto(form);
+    const createDto = this.buildCreateDto(form, 'edit');
 
     return {
       name: createDto.name,
@@ -896,6 +960,8 @@ export class AddonsPageComponent implements OnInit {
       baseCurrency: createDto.baseCurrency,
       priceIntervalType: createDto.priceIntervalType ?? null,
       priceIntervalValue: createDto.priceIntervalValue ?? null,
+      childAddonIds: createDto.childAddonIds,
+      mandatoryChildAddonIds: createDto.mandatoryChildAddonIds,
       isActive: createDto.isActive,
       prices: createDto.prices,
     };
@@ -1006,6 +1072,8 @@ export class AddonsPageComponent implements OnInit {
       environmentVariableRows: [],
       moduleEnvFields: [],
       moduleDefaultValues: {},
+      childAddons: emptyChildAddonSelection(),
+      declaredChildAddons: [],
     };
   }
 

@@ -1,5 +1,7 @@
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  ArrayUnique,
   IsArray,
   IsBoolean,
   IsIn,
@@ -7,12 +9,14 @@ import {
   IsObject,
   IsOptional,
   IsString,
+  IsUUID,
   Max,
   Min,
   ValidateNested,
 } from 'class-validator';
 
 import type { CloudInitProvisioningMode } from '../entities/cloud-init-config.entity';
+import { MAX_CHILD_ADDONS } from '../utils/addon-children.utils';
 
 import {
   CloudInitConfigEnvVariableDefinitionDto,
@@ -77,6 +81,22 @@ export class UpdateCloudInitConfigDto {
   @IsOptional()
   @IsObject({ message: 'Default values must be an object' })
   defaultValues?: Record<string, string>;
+
+  /** Addons selected together with this one (UUIDs of active catalog addons). */
+  @IsOptional()
+  @IsArray({ message: 'childAddonIds must be an array' })
+  @ArrayMaxSize(MAX_CHILD_ADDONS)
+  @ArrayUnique()
+  @IsUUID('4', { each: true, message: 'Each child addon id must be a UUID' })
+  childAddonIds?: string[];
+
+  /** Subset of childAddonIds that cannot be deselected while this one is selected. */
+  @IsOptional()
+  @IsArray({ message: 'mandatoryChildAddonIds must be an array' })
+  @ArrayMaxSize(MAX_CHILD_ADDONS)
+  @ArrayUnique()
+  @IsUUID('4', { each: true, message: 'Each mandatory child addon id must be a UUID' })
+  mandatoryChildAddonIds?: string[];
 
   @IsOptional()
   @IsBoolean({ message: 'isActive must be a boolean' })

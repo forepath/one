@@ -20,12 +20,13 @@ import {
   ServicePlansService,
   ServiceTypesFacade,
   ServiceTypesService,
-  mergeMandatoryOrderAddonIds,
   isAddonCompatibleWithProvider,
   normalizeAllowedProviders,
   normalizeAllowedServerTypeIds,
   formatBillingProviderLocationLabel,
   providerLocationCatalogFromList,
+  type AddonRequirement,
+  type ChildAddonLink,
   type CloudInitConfigOrderField,
   type OrderProvisioningOption,
   type PlanAddonOptionDto,
@@ -61,6 +62,13 @@ import {
   type PricingTotalsSummary,
 } from '../pricing-totals-summary/pricing-totals.util';
 
+import {
+  orderAddonLockHint,
+  resolveOrderAddonState,
+  switchProvisioningOptionPicks,
+  syncOrderAddonConfigs,
+  visibleOrderAddonOptions,
+} from './order-addon-state.util';
 import {
   buildPlanOrderAddonConfigs,
   buildPlanOrderRequestedConfig,
@@ -112,9 +120,18 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
   });
 
   addons: PlanAddonOptionDto[] = [];
+  /** Resolved selection (required addons included), in the persisted order. */
   addonIds = new Set<string>();
+  /** Locked addons and what requires each of them (plan, provisioning option or a selected parent). */
+  addonLocks = new Map<string, AddonRequirement[]>();
   addonConfigs: Record<string, Record<string, string>> = {};
   addonsLoading = false;
+  /** The customer's own picks (locked addons are never picks, so releasing a parent drops them). */
+  private addonPicks = new Set<string>();
+  /** Optional children of the provisioning option to pre-select once the addon options are loaded. */
+  private pendingProvisioningChildren: ChildAddonLink[] | null = null;
+  /** A new line pre-selects the optional children of its initial provisioning option; a stored line keeps its picks. */
+  private preselectInitialProvisioningChildren = true;
 
   provisioningProvider = '';
   provisioningServerType = '';
@@ -275,8 +292,19 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
     return this.addonIds.has(addonId);
   }
 
-  isAddonMandatory(addonId: string): boolean {
-    return this.addons.find((addon) => addon.id === addonId)?.mandatory === true;
+  /** Options to show: options only orderable as children appear while something requires them (locked). */
+  visibleAddons(): PlanAddonOptionDto[] {
+    return visibleOrderAddonOptions(this.addons, this.addonIds);
+  }
+
+  /** Required by the plan, the provisioning option or a selected parent addon: cannot be deselected. */
+  isAddonLocked(addonId: string): boolean {
+    return this.addonLocks.has(addonId);
+  }
+
+  /** "Required by ..." for addons locked by a parent addon or the provisioning option (null for plan-mandatory). */
+  addonLockHint(addonId: string): string | null {
+    return orderAddonLockHint(this.addonLocks.get(addonId), this.addons);
   }
 
   isAddonInvalid(addonId: string): boolean {
@@ -292,26 +320,16 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
   }
 
   toggleAddon(addonId: string, checked: boolean): void {
-    if (!checked && this.isAddonMandatory(addonId)) {
+    if (!checked && this.isAddonLocked(addonId)) {
       return;
     }
 
     if (checked) {
-      this.addonIds.add(addonId);
-      const addon = this.addons.find((entry) => entry.id === addonId);
-
-      if (addon?.orderFields?.length) {
-        this.addonConfigs = {
-          ...this.addonConfigs,
-          [addonId]: Object.fromEntries(addon.orderFields.map((field) => [field.key, ''])),
-        };
-      }
+      this.addonPicks.add(addonId);
+      this.resolveAddonSelection([addonId]);
     } else {
-      this.addonIds.delete(addonId);
-      const nextConfigs = { ...this.addonConfigs };
-
-      delete nextConfigs[addonId];
-      this.addonConfigs = nextConfigs;
+      this.addonPicks.delete(addonId);
+      this.resolveAddonSelection();
     }
 
     this.syncLineState();
@@ -364,12 +382,16 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
   }
 
   onProvisioningOptionKeyChange(optionKey: string): void {
+    const previous = this.getSelectedProvisioningOption();
+
     this.provisioningOptionKey = optionKey;
     const option = this.provisioningOptions.find((entry) => entry.optionKey === optionKey);
 
     if (option) {
       this.applyProvisioningOption(option);
     }
+
+    this.switchProvisioningChildren(previous?.childAddons, option?.childAddons);
 
     this.syncLineState();
     this.syncPricingPreview();
@@ -546,6 +568,10 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
 
   private hydrateFromLine(): void {
     this.addonIds = new Set(this.line.addonIds ?? []);
+    this.addonPicks = new Set(this.line.addonIds ?? []);
+    this.addonLocks = new Map();
+    this.pendingProvisioningChildren = null;
+    this.preselectInitialProvisioningChildren = (this.line.addonIds?.length ?? 0) === 0;
     this.addonConfigs = structuredClone(this.line.addonConfigs ?? {});
 
     const config = this.line.requestedConfig ?? {};
@@ -627,6 +653,9 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
   private resetTransientState(): void {
     this.addons = [];
     this.addonIds = new Set();
+    this.addonPicks = new Set();
+    this.addonLocks = new Map();
+    this.pendingProvisioningChildren = null;
     this.addonConfigs = {};
     this.addonsLoading = false;
     this.provisioningProvider = '';
@@ -657,7 +686,7 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
   }
 
   private syncLineState(): void {
-    this.line.addonIds = mergeMandatoryOrderAddonIds(this.addonIds, this.addons);
+    this.line.addonIds = [...this.addonIds];
     this.line.requestedConfig = buildPlanOrderRequestedConfig({
       integrated: this.integratedConfig,
       customOrderFields: this.customOrderFields,
@@ -700,8 +729,8 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
             mandatory: addon.mandatory === true,
             compatibleProviders: addon.compatibleProviders ?? [],
           }));
-          this.addonIds = new Set(mergeMandatoryOrderAddonIds(this.addonIds, this.addons));
           this.addonsLoading = false;
+          this.resolveAddonSelection();
           this.syncLineState();
           this.syncPricingPreview();
           this.cdr.detectChanges();
@@ -753,6 +782,12 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
 
           this.provisioningOptionKey = selected.optionKey;
           this.applyProvisioningOption(selected);
+
+          if (!existing && this.preselectInitialProvisioningChildren) {
+            this.switchProvisioningChildren(undefined, selected.childAddons);
+          } else {
+            this.resolveAddonSelection();
+          }
         }
 
         this.syncLineState();
@@ -769,6 +804,56 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
         this.cdr.detectChanges();
       },
     });
+  }
+
+  /**
+   * Resolves the addon selection from the customer's picks: required addons are added and locked, children of
+   * newly ticked addons are selected, released children are dropped and order fields of new addons start empty.
+   * Waits for the addon options (the picks stay untouched until then).
+   */
+  private resolveAddonSelection(newlyChecked?: string[]): void {
+    if (this.addonsLoading || this.addons.length === 0) {
+      return;
+    }
+
+    if (this.pendingProvisioningChildren) {
+      this.addonPicks = switchProvisioningOptionPicks(
+        this.addonPicks,
+        undefined,
+        this.pendingProvisioningChildren,
+        this.addons,
+      );
+      this.pendingProvisioningChildren = null;
+    }
+
+    const state = resolveOrderAddonState({
+      picks: this.addonPicks,
+      options: this.addons,
+      provisioningChildAddons: this.getSelectedProvisioningOption()?.childAddons,
+      newlyChecked,
+    });
+
+    this.addonPicks = state.picks;
+    this.addonLocks = state.locked;
+    this.addonIds = new Set(state.addonIds);
+    this.addonConfigs = syncOrderAddonConfigs(state.addonIds, this.addons, this.addonConfigs);
+  }
+
+  /** Releases the previous option's children and pre-selects the optional children of the next option. */
+  private switchProvisioningChildren(previous: ChildAddonLink[] | undefined, next: ChildAddonLink[] | undefined): void {
+    if (this.addonsLoading || this.addons.length === 0) {
+      for (const link of previous ?? []) {
+        this.addonPicks.delete(link.addonId);
+      }
+
+      this.pendingProvisioningChildren = next ?? null;
+
+      return;
+    }
+
+    this.pendingProvisioningChildren = null;
+    this.addonPicks = switchProvisioningOptionPicks(this.addonPicks, previous, next, this.addons);
+    this.resolveAddonSelection();
   }
 
   private applyProvisioningOption(option: OrderProvisioningOption): void {

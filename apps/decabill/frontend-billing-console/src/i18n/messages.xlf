@@ -21810,6 +21810,78 @@
       <trans-unit id="featureProjectStatistics-targetReached" datatype="html">
         <source>Already reached</source>
         </trans-unit>
+      <trans-unit id="featureAddons-childAddons" datatype="html">
+        <source>Child add-ons</source>
+        </trans-unit>
+      <trans-unit id="featureAddons-childAddonsHelp" datatype="html">
+        <source> Add-ons that are selected together with this add-on when customers order it. </source>
+        </trans-unit>
+      <trans-unit id="featureCloudInitConfigs-integratedStacks" datatype="html">
+        <source>Integrated stacks</source>
+        </trans-unit>
+      <trans-unit id="featureCloudInitConfigs-integratedStacksHelp" datatype="html">
+        <source> Add-ons that are selected together with an integrated stack when customers order it. </source>
+        </trans-unit>
+      <trans-unit id="featureCloudInitConfigs-integratedStacksReload" datatype="html">
+        <source>Reload integrated stacks</source>
+        </trans-unit>
+      <trans-unit id="featureCloudInitConfigs-integratedStacksLoading" datatype="html">
+        <source> Loading integrated stacks... </source>
+        </trans-unit>
+      <trans-unit id="featureCloudInitConfigs-integratedStacksEmpty" datatype="html">
+        <source>No integrated stacks.</source>
+        </trans-unit>
+      <trans-unit id="featureCloudInitConfigs-integratedStackReadOnly" datatype="html">
+        <source> The externally loaded stack module declares its child add-ons. They cannot be changed here. </source>
+        </trans-unit>
+      <trans-unit id="featureCloudInitConfigs-integratedStackNoChildren" datatype="html">
+        <source>No child add-ons.</source>
+        </trans-unit>
+      <trans-unit id="featureCloudInitConfigs-integratedStackSave" datatype="html">
+        <source>Save</source>
+        </trans-unit>
+      <trans-unit id="featureCloudInitConfigs-childAddons" datatype="html">
+        <source>Child add-ons</source>
+        </trans-unit>
+      <trans-unit id="featureCloudInitConfigs-childAddonsHelp" datatype="html">
+        <source> Add-ons that are selected together with this config when customers order it. </source>
+        </trans-unit>
+      <trans-unit id="featureCloudInitConfigs-stackDeclaredByExternalModule" datatype="html">
+        <source>Declared by the externally loaded stack module</source>
+        </trans-unit>
+      <trans-unit id="featureCloudInitConfigs-integratedStacksLoadFailed" datatype="html">
+        <source>Failed to load the integrated stacks.</source>
+        </trans-unit>
+      <trans-unit id="featureCloudInitConfigs-integratedStackSaved" datatype="html">
+        <source>Child add-ons of <x id="name" equiv-text="stack.displayName"/> saved.</source>
+        </trans-unit>
+      <trans-unit id="featureCloudInitConfigs-integratedStackSaveFailed" datatype="html">
+        <source>Failed to save the child add-ons of <x id="name" equiv-text="stack.displayName"/>.</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-addonRequiredByAddon" datatype="html">
+        <source>Required by <x id="parents" equiv-text="parents"/></source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-addonRequiredByProvisioning" datatype="html">
+        <source>Required by the selected setup option</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-addonRequiredBy" datatype="html">
+        <source>Required by <x id="parents" equiv-text="parents"/></source>
+        </trans-unit>
+      <trans-unit id="featureChildAddonsPicker-empty" datatype="html">
+        <source> No other active add-ons in the catalog. </source>
+        </trans-unit>
+      <trans-unit id="featureChildAddonsPicker-mandatory" datatype="html">
+        <source>Mandatory</source>
+        </trans-unit>
+      <trans-unit id="featureChildAddonsPicker-mandatoryHelp" datatype="html">
+        <source> Cannot be deselected while the parent is selected. </source>
+        </trans-unit>
+      <trans-unit id="featureChildAddonsPicker-declaredByModule" datatype="html">
+        <source>Declared by module</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-configChangeErrorAddonRequired" datatype="html">
+        <source>An add-on you want to remove is still required by your plan, your setup option or another add-on.</source>
+        </trans-unit>
     </body>
   </file>
 </xliff>

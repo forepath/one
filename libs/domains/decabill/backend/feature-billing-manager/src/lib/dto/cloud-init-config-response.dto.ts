@@ -4,6 +4,8 @@ import type {
   CloudInitProvisioningMode,
 } from '../entities/cloud-init-config.entity';
 
+import type { ChildAddonLinkDto } from './child-addons.dto';
+
 export class CloudInitConfigResponseDto {
   id!: string;
   key!: string;
@@ -19,6 +21,12 @@ export class CloudInitConfigResponseDto {
   environmentVariables!: CloudInitConfigEnvVariableDefinition[];
   /** Declarative service-detail tabs for items provisioned with this template. */
   serviceTabs!: CloudInitConfigServiceTabDefinition[];
+  /** Addons selected together with this template (admin-managed). */
+  childAddonIds!: string[];
+  /** Subset of childAddonIds that cannot be deselected while this template is selected. */
+  mandatoryChildAddonIds!: string[];
+  /** Children declared by the template's code module (DYNAMIC_CLOUD_INIT_MODULES, read-only). */
+  declaredChildAddons!: ChildAddonLinkDto[];
   /** Decrypted default values; only included on admin GET by id. */
   defaultValues?: Record<string, string>;
   isActive!: boolean;

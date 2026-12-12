@@ -76,6 +76,14 @@ export class CloudInitConfigEntity {
   })
   envDefaultValues?: Record<string, string>;
 
+  /** Addons selected together with this template when it is the chosen provisioning option. */
+  @Column({ type: 'jsonb', name: 'child_addon_ids', default: () => "'[]'::jsonb" })
+  childAddonIds!: string[];
+
+  /** Subset of childAddonIds that cannot be deselected while this template is selected. */
+  @Column({ type: 'jsonb', name: 'mandatory_child_addon_ids', default: () => "'[]'::jsonb" })
+  mandatoryChildAddonIds!: string[];
+
   @Column({ type: 'boolean', name: 'is_active', default: true })
   isActive!: boolean;
 
