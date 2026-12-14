@@ -34,6 +34,8 @@ Decabill provides a complete set of capabilities for subscription billing, invoi
 - **Payment Processing** Stripe checkout and webhook-driven payment state
 - **Dynamic Provider Plugins** Extend payment processors and billing UI metadata at runtime
 - **Server Provisioning** Cloud-init deployment of bundled product stacks for eligible plans
+- **[DNS Manager](./dns-manager.md)** DNS zones through pluggable DNS providers, the service hostname zone and the DNS Manager add-on for customer records
+- **[Service metrics](./service-metrics.md)** Standard charts from providers and add-ons in the Monitoring section of a service
 - **CloudInit Configs** Admin-managed Docker templates for the custom service kind
 - **Projects** Customer-assigned work tracking with admin CRUD and billable time
 - **Project Board** Live ticket board with swimlanes and WebSocket updates
@@ -357,7 +359,8 @@ Extend billing backends with extra payment processors and billing UI provider me
 
 - `DYNAMIC_PAYMENT_PROCESSORS` for payment backends
 - `DYNAMIC_BILLING_PROVIDER_METADATA` for admin UI registry entries
-- `DYNAMIC_POSTAL_PROVIDERS` and `DYNAMIC_COLLECTION_PROVIDERS` for letter and collection agency providers
+- `DYNAMIC_POSTAL_PROVIDERS`, `DYNAMIC_COLLECTION_PROVIDERS` and `DYNAMIC_DNS_PROVIDERS` for letter, collection agency and DNS providers
+- Provider-declared console settings under **Settings → Providers**
 - Baked-in or post-build plugin loading via shared dynamic provider registry
 - Critical registry fail-fast in production
 
@@ -369,8 +372,29 @@ Automated cloud server provisioning via cloud-init when service plans include in
 
 - Hetzner Cloud and DigitalOcean built-in providers
 - Docker stack with PostgreSQL, backend API, and frontend console behind Nginx
-- Let's Encrypt TLS with DNS A record creation
+- Let's Encrypt TLS with the DNS A record in the tenant's hostname zone
 - SSH-based subscription item update scheduler
+
+### [DNS Manager](./dns-manager.md)
+
+DNS zones of the operator and of customers, managed through a DNS provider (built-in: Cloudflare).
+
+**Key Capabilities**:
+
+- Zones adopted by reference, looked up by name or created at the provider; one service hostname zone per tenant
+- Plans offer subdomains of platform zones (generated or chosen by the customer)
+- DNS Manager add-on: service tab for records of subdomains and own domains, with per-grant read / write access
+- PAT scopes `dns:read`, `dns:write`, `dns:admin`; `dns_zone.*` webhooks without record content
+
+### [Service metrics](./service-metrics.md)
+
+Standard charts of a service in the Monitoring section of its Details tab.
+
+**Key Capabilities**:
+
+- Provider hook `getServerMetrics` with a standard set for Hetzner Cloud and DigitalOcean
+- Add-on charts from module add-ons (`getMetrics`) and from metrics scripts run over SSH
+- Ranges 1 hour, 24 hours, 7 days and 30 days; samples kept 30 days by default
 
 ### [CloudInit Configs](./cloud-init-configs.md)
 

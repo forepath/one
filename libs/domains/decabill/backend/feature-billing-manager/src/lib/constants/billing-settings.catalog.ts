@@ -1,6 +1,7 @@
 import { SettingDefinition } from '@forepath/shared/backend/util-settings-overrides';
 import { DEFAULT_CURRENCY, KNOWN_CURRENCY_CODES } from '@forepath/shared/shared/util-currency';
 
+import { DEFAULT_DNS_PROVIDER } from '../dns/constants/dns.constants';
 import { DEFAULT_COLLECTION_PROVIDER } from '../dunning/constants/collection.constants';
 import {
   COLLECTION_MODES,
@@ -49,6 +50,12 @@ export const BILLING_SETTINGS_CATEGORIES = [
   'fleet',
   'price_recalc',
   'provisioning',
+  'providers_provisioning',
+  'providers_dns',
+  'providers_payment',
+  'providers_postal',
+  'providers_collection',
+  'providers_addon',
   'files',
   'background_jobs',
 ] as const;
@@ -130,11 +137,6 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   // Payments
   g('payments', 'BILLING_DEFAULT_PAYMENT_PROCESSOR', 'string', { maxLength: 64, defaultValue: 'stripe' }),
   t('payments', 'BILLING_MIN_CHECKOUT_PAYMENT_AMOUNT', 'number', { min: 0, defaultValue: '1' }),
-  g('payments', 'STRIPE_SECRET_KEY', 'secret', restart),
-  g('payments', 'STRIPE_WEBHOOK_SECRET', 'secret', restart),
-  g('payments', 'STRIPE_CHECKOUT_SUCCESS_URL', 'url'),
-  g('payments', 'STRIPE_CHECKOUT_CANCEL_URL', 'url'),
-  g('payments', 'STRIPE_CHECKOUT_FRAUD_PROTECTION_ENABLED', 'boolean', { defaultValue: 'true' }),
   g('payments', 'BILLING_AUTO_PAYMENT_RETRY_DELAY_1_MS', 'integer', { min: 0, defaultValue: '86400000' }),
   g('payments', 'BILLING_AUTO_PAYMENT_RETRY_DELAY_2_MS', 'integer', { min: 0, defaultValue: '259200000' }),
   g('payments', 'BILLING_AUTO_PAYMENT_PENDING_SAFETY_DELAY_MS', 'integer', { min: 0, defaultValue: '900000' }),
@@ -157,14 +159,6 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   t('postal', 'BILLING_DEFAULT_POSTAL_PROVIDER', 'string', { maxLength: 64, defaultValue: DEFAULT_POSTAL_PROVIDER }),
   t('postal', 'BILLING_POSTAL_COVER_PAGE', 'boolean', { defaultValue: 'true' }),
   t('postal', 'BILLING_POSTAL_ADDRESS_POSITION', 'enum', { options: POSTAL_ADDRESS_POSITIONS, defaultValue: 'left' }),
-  t('postal', 'PINGEN_ENVIRONMENT', 'enum', { options: PINGEN_ENVIRONMENTS, defaultValue: 'production' }),
-  t('postal', 'PINGEN_CLIENT_ID', 'string', { maxLength: 255 }),
-  t('postal', 'PINGEN_CLIENT_SECRET', 'secret', { maxLength: 255 }),
-  t('postal', 'PINGEN_ORGANISATION_ID', 'string', { maxLength: 36, pattern: UUID_PATTERN }),
-  t('postal', 'PINGEN_WEBHOOK_SIGNING_KEY', 'secret', { maxLength: 32, pattern: '^[A-Za-z0-9]{20,32}$' }),
-  t('postal', 'PINGEN_DELIVERY_PRODUCT', 'enum', { options: PINGEN_DELIVERY_PRODUCTS, defaultValue: 'cheap' }),
-  t('postal', 'PINGEN_PRINT_MODE', 'enum', { options: PINGEN_PRINT_MODES, defaultValue: 'simplex' }),
-  t('postal', 'PINGEN_PRINT_SPECTRUM', 'enum', { options: PINGEN_PRINT_SPECTRUMS, defaultValue: 'grayscale' }),
 
   // Dunning (levels themselves: Administration → Dunning)
   t('dunning', 'DUNNING_MODE', 'enum', { options: DUNNING_MODES, defaultValue: 'proposal' }),
@@ -297,17 +291,67 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   g('price_recalc', 'BILLING_PRICE_RECALC_CRON', 'cron', { defaultValue: '0 0 * * *', ...restart }),
   g('price_recalc', 'BILLING_PRICE_RECALC_TIMEZONE', 'timezone', { defaultValue: 'Europe/Berlin', ...restart }),
 
-  // Provisioning and DNS
-  g('provisioning', 'HETZNER_API_TOKEN', 'secret'),
-  g('provisioning', 'DIGITALOCEAN_API_TOKEN', 'secret'),
-  g('provisioning', 'CLOUDFLARE_API_TOKEN', 'secret', restart),
-  g('provisioning', 'CLOUDFLARE_ZONE_ID', 'string', { maxLength: 64, ...restart }),
-  g('provisioning', 'DNS_BASE_DOMAIN', 'string', { maxLength: 253, ...restart }),
+  // Provisioning
   g('provisioning', 'LETS_ENCRYPT_EMAIL', 'email'),
   g('provisioning', 'BILLING_ADDON_SSH_COMMAND_TIMEOUT_MS', 'integer', { min: 1000, defaultValue: '120000' }),
   g('provisioning', 'BILLING_PUBLIC_API_URL', 'url', { httpsOnly: true }),
   g('provisioning', 'BILLING_CLOUD_INIT_REMOTE_DELIVERY', 'boolean', { defaultValue: 'true' }),
   g('provisioning', 'BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES', 'integer', { min: 5, max: 1440, defaultValue: '60' }),
+
+  // Providers (credentials and provider-specific options; grouped per provider). Plugin providers add their own
+  // settings to these categories at startup (ProviderSettingsService).
+  g('providers_provisioning', 'HETZNER_API_TOKEN', 'secret', { group: 'Hetzner' }),
+  g('providers_provisioning', 'DIGITALOCEAN_API_TOKEN', 'secret', { group: 'DigitalOcean' }),
+  t('providers_dns', 'BILLING_DEFAULT_DNS_PROVIDER', 'string', {
+    maxLength: 64,
+    pattern: '^[a-z0-9][a-z0-9-]{0,62}$',
+    defaultValue: DEFAULT_DNS_PROVIDER,
+  }),
+  t('providers_dns', 'CLOUDFLARE_API_TOKEN', 'secret', { group: 'Cloudflare' }),
+  t('providers_dns', 'CLOUDFLARE_ACCOUNT_ID', 'string', {
+    group: 'Cloudflare',
+    maxLength: 32,
+    pattern: '^[0-9a-fA-F]{32}$',
+  }),
+  // Legacy service hostname zone (adopted as a platform zone at startup; DNS zones replace these).
+  t('providers_dns', 'CLOUDFLARE_ZONE_ID', 'string', { group: 'Legacy', maxLength: 64 }),
+  t('providers_dns', 'DNS_BASE_DOMAIN', 'string', { group: 'Legacy', maxLength: 253 }),
+  g('providers_payment', 'STRIPE_SECRET_KEY', 'secret', { group: 'Stripe', ...restart }),
+  g('providers_payment', 'STRIPE_WEBHOOK_SECRET', 'secret', { group: 'Stripe', ...restart }),
+  g('providers_payment', 'STRIPE_CHECKOUT_SUCCESS_URL', 'url', { group: 'Stripe' }),
+  g('providers_payment', 'STRIPE_CHECKOUT_CANCEL_URL', 'url', { group: 'Stripe' }),
+  g('providers_payment', 'STRIPE_CHECKOUT_FRAUD_PROTECTION_ENABLED', 'boolean', {
+    group: 'Stripe',
+    defaultValue: 'true',
+  }),
+  t('providers_postal', 'PINGEN_ENVIRONMENT', 'enum', {
+    group: 'Pingen',
+    options: PINGEN_ENVIRONMENTS,
+    defaultValue: 'production',
+  }),
+  t('providers_postal', 'PINGEN_CLIENT_ID', 'string', { group: 'Pingen', maxLength: 255 }),
+  t('providers_postal', 'PINGEN_CLIENT_SECRET', 'secret', { group: 'Pingen', maxLength: 255 }),
+  t('providers_postal', 'PINGEN_ORGANISATION_ID', 'string', { group: 'Pingen', maxLength: 36, pattern: UUID_PATTERN }),
+  t('providers_postal', 'PINGEN_WEBHOOK_SIGNING_KEY', 'secret', {
+    group: 'Pingen',
+    maxLength: 32,
+    pattern: '^[A-Za-z0-9]{20,32}$',
+  }),
+  t('providers_postal', 'PINGEN_DELIVERY_PRODUCT', 'enum', {
+    group: 'Pingen',
+    options: PINGEN_DELIVERY_PRODUCTS,
+    defaultValue: 'cheap',
+  }),
+  t('providers_postal', 'PINGEN_PRINT_MODE', 'enum', {
+    group: 'Pingen',
+    options: PINGEN_PRINT_MODES,
+    defaultValue: 'simplex',
+  }),
+  t('providers_postal', 'PINGEN_PRINT_SPECTRUM', 'enum', {
+    group: 'Pingen',
+    options: PINGEN_PRINT_SPECTRUMS,
+    defaultValue: 'grayscale',
+  }),
 
   // Files
   g('files', 'BILLING_SKIP_FILE_CACHE', 'boolean', { defaultValue: 'false' }),
@@ -329,6 +373,8 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   batch('CONFIG_CHANGE_SCHEDULER_BATCH_SIZE'),
   g('background_jobs', 'CONFIG_CHANGE_PROCESSING_TIMEOUT_MS', 'integer', { min: 60000, defaultValue: '900000' }),
   interval('CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL', '300000'),
+  interval('BILLING_ADDON_METRICS_COLLECT_INTERVAL', '300000'),
+  g('background_jobs', 'BILLING_ADDON_METRICS_RETENTION_DAYS', 'integer', { min: 1, max: 365, defaultValue: '30' }),
   interval('REMINDER_SCHEDULER_INTERVAL', '3600000'),
   batch('REMINDER_SCHEDULER_BATCH_SIZE'),
   g('background_jobs', 'REMINDER_DAYS', 'integer', { min: 1, max: 365, defaultValue: '3', ...restart }),
@@ -350,8 +396,6 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   batch('BILLING_METER_COLLECT_BATCH_SIZE', '500'),
   g('background_jobs', 'BILLING_CONTRIBUTOR_COLLECT_ENABLED', 'boolean', { defaultValue: 'true', ...restart }),
   interval('BILLING_CONTRIBUTOR_COLLECT_INTERVAL', '30000'),
-  g('background_jobs', 'BILLING_CONTAINER_MANAGER_COLLECT_INTERVAL', 'integer', { min: 1000, ...restart }),
-  g('background_jobs', 'BILLING_CONTAINER_MANAGER_COLLECT_CONCURRENCY', 'integer', { min: 1, max: 64 }),
   interval('STORED_FILES_BACKFILL_INTERVAL', '300000'),
   interval('SEARCH_REINDEX_INTERVAL', '15m'),
   g('background_jobs', 'STATUS_POLL_INTERVAL', 'integer', { min: 1000, defaultValue: '15000', ...restart }),

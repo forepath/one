@@ -218,6 +218,17 @@ Base prices, margins, provider (purchase) prices of server types and a plan's pe
 
 The billing console provides administration routes for service types and service plans. Provider dropdown and dynamic config fields are driven by `GET /service-types/providers` and server type endpoints.
 
+The **Providers** page has two tabs:
+
+| Tab   | Route                           | Content                                                                                       |
+| ----- | ------------------------------- | --------------------------------------------------------------------------------------------- |
+| Plans | `/administration/service-types` | Service types with their providers and provider defaults (as before)                          |
+| DNS   | `/administration/dns-zones`     | DNS zones (platform and customer), the service hostname zone and the plans offering each zone |
+
+### DNS zones in plans
+
+A platform zone that allows customer subdomains can be offered in plans from the DNS tab (per plan with label mode `generated`, `custom` or `custom_or_generated`). Services of such a plan get subdomains of the zone once the [DNS Manager](./dns-manager.md) add-on is active on them; offer the add-on in the plan's addon lists as usual. Platform-wide provider credentials (Hetzner, DigitalOcean, DNS providers) are set under **Administration → Settings → Providers**; service types can still override the Hetzner and DigitalOcean tokens (see [Provider defaults](#provider-defaults-platform-credentials)).
+
 ## Architecture
 
 ```mermaid
@@ -239,6 +250,7 @@ flowchart LR
 - **[Server Provisioning](./server-provisioning.md)** Provider provisioning behavior
 - **[Dynamic Provider Plugins](./dynamic-provider-plugins.md)** Extra providers and UI metadata
 - **[CloudInit Configs](./cloud-init-configs.md)** Custom service templates
+- **[DNS Manager](./dns-manager.md)** DNS zones and plan offers
 - **[Multi-tenancy](./multi-tenancy.md)** Tenant-scoped catalog
 
 ---

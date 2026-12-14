@@ -188,7 +188,7 @@ Each item tracks:
 
 - Provisioning status (`pending`, `active`, `failed`, etc.)
 - Provider reference (cloud server id)
-- Hostname and FQDN under `DNS_BASE_DOMAIN`
+- Hostname and FQDN in the tenant's hostname zone (legacy: `DNS_BASE_DOMAIN`), plus the zone and DNS record of the hostname
 - Service kind (for example agenstra-controller stack)
 
 ### Server Info

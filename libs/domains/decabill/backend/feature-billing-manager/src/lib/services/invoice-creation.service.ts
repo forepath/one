@@ -18,7 +18,10 @@ import { calculateProratedAmount } from '../utils/billing-proration.util';
 import { formatCurrencyAmount, minBillableAmount, roundCurrencyAmount } from '../utils/currency-amount.util';
 import { groupOpenPositionsBySubscription } from '../utils/open-position-grouping.util';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
-import { resolveSubscriptionBillingBaseOverride } from '../utils/server-type-billing.utils';
+import {
+  ignoreProviderPriceUnavailable,
+  resolveSubscriptionBillingBaseOverride,
+} from '../utils/server-type-billing.utils';
 import { extractSubscriptionCurrencyPricing } from '../utils/subscription-currency-pricing.util';
 
 import { BillingScheduleService } from './billing-schedule.service';
@@ -411,7 +414,10 @@ export class InvoiceCreationService {
     );
   }
 
-  /** Unbilled net amounts of a customer per currency of the open positions (only currencies with positions). */
+  /**
+   * Unbilled net amounts of a customer per currency of the open positions (only currencies with positions). Display
+   * only: subscriptions whose price is unavailable are left out (never use for charging).
+   */
   async getUnbilledTotalsForUser(userId: string): Promise<Array<{ currency: string; amount: number }>> {
     const positions = await this.openPositionsRepository.findUnbilledByUserId(userId);
     const byCurrency = new Map<string, OpenPositionEntity[]>();
@@ -434,11 +440,18 @@ export class InvoiceCreationService {
       let total = currencyPositions.reduce((sum, position) => sum + (this.parseAdjustmentNet(position) ?? 0), 0);
 
       for (const group of groups) {
+        // Display only (summaries, metrics): a provider catalog that cannot be read (missing credentials, outage) or
+        // a missing exchange rate leaves this subscription out instead of failing the whole summary.
         const netTotal = await this.getBillableNetTotalAfterPromotionsForPosition(
           group.representative,
           userId,
           currency,
-        );
+        ).catch(ignoreProviderPriceUnavailable);
+
+        if (netTotal === undefined) {
+          this.logger.warn(`Unbilled total of a subscription of user ${userId} left out: price unavailable`);
+          continue;
+        }
 
         if (netTotal >= minBillable) {
           total += netTotal;

@@ -37,6 +37,8 @@ export class HetznerContributorModule implements OnModuleInit {
       deprovision: (serverId, credentials) =>
         this.provisioningService.deprovisionServer(serverId, credentials?.apiToken),
       getServerInfo: (serverId, credentials) => this.provisioningService.getServerInfo(serverId, credentials?.apiToken),
+      getServerMetrics: (serverId, query, credentials) =>
+        this.provisioningService.getServerMetrics(serverId, query, credentials?.apiToken),
       startServer: (serverId, credentials) => this.provisioningService.startServer(serverId, credentials?.apiToken),
       stopServer: (serverId, credentials) => this.provisioningService.stopServer(serverId, credentials?.apiToken),
       restartServer: (serverId, credentials) => this.provisioningService.restartServer(serverId, credentials?.apiToken),

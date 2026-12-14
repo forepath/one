@@ -70,8 +70,9 @@ When **`AUTHENTICATION_METHOD=api-key`** (or api-key is inferred from **`STATIC_
 - SUBSCRIPTION_UPDATE_SCHEDULER_INTERVAL (optional; default 86400000 ms = 24 hours; SSH update scheduler)
 - DUNNING_SCHEDULER_INTERVAL (optional; default 3600000 ms = hourly), DUNNING_SCHEDULER_BATCH_SIZE (optional; default 100) – dunning coordinator
 - Dunning and collection tenant settings (console **Administration → Settings → Dunning / Collection**): DUNNING_MODE, DUNNING_MIN_AMOUNT, DUNNING_INTEREST_RULE, DUNNING_INTEREST_FIXED_RATE_PERCENT, DUNNING_REFERENCE_RATE_OVERRIDE_PERCENT, DUNNING_REFERENCE_RATE_OVERRIDE_VALID_FROM, DUNNING_FLAT_FEE_BUSINESS, DUNNING_ORDER_BLOCK_THRESHOLD, DUNNING_SUSPENSION_THRESHOLD, COLLECTION_MODE, COLLECTION_HANDOVER_GRACE_DAYS, BILLING_DEFAULT_COLLECTION_PROVIDER, COLLECTION_AGENCY_NAME, COLLECTION_AGENCY_EMAIL (see `docs/decabill/en/deployment/environment-configuration.md#dunning`)
-- CLOUDFLARE_API_TOKEN, CLOUDFLARE_ZONE_ID (for DNS A record creation on provisioned servers)
-- DNS_BASE_DOMAIN (optional; default `spirde.com`) – base domain for FQDN in SSL certificates and CORS
+- BILLING_DEFAULT_DNS_PROVIDER (optional; default `cloudflare`) – DNS provider for new zones and customer domains (tenant setting)
+- CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID (tenant settings, console **Settings → Providers → DNS**, no restart) – built-in Cloudflare DNS provider; the token needs Zone:DNS:Edit on managed zones and Zone:Zone:Edit on the account to create customer zones; the account id is only needed to create zones
+- CLOUDFLARE_ZONE_ID, DNS_BASE_DOMAIN (legacy; optional, default base domain `spirde.com`) – used for service host names only while the tenant has no hostname zone; adopted once at startup as a platform hostname zone for tenants without DNS zones. DNS zones are managed under **Administration → Providers → DNS** (see `docs/decabill/en/features/dns-manager.md`)
 - BILLING_PUBLIC_API_URL (optional; `https:` base URL including `/api`) – enables remote cloud-init delivery for providers with `supportsRemoteUserData` (Hetzner, DigitalOcean): servers get a bootstrap stub that fetches the full script from `GET /public/cloud-init/payloads/:id`; BILLING_CLOUD_INIT_REMOTE_DELIVERY (default `true`), BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES (default 60), CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL (default 300000 ms)
 - `PORT` (optional; default `3200`) – HTTP REST, Socket.IO, and Engine.IO on one port
 - `WEBSOCKET_NAMESPACE` (optional; default `socket/billing`) – Dashboard status Socket.IO namespace
@@ -110,11 +111,13 @@ samples via provider/addon `collectMeters` into usage history with `usageSource:
 - `DYNAMIC_PAYMENT_PROCESSORS` - Comma-separated extra payment processor packages (critical; use with `DYNAMIC_PROVIDERS_FAIL_FAST=true` in production)
 - `DYNAMIC_POSTAL_PROVIDERS` - Comma-separated extra postal provider packages for letters (optional; Pingen is built in, see `docs/decabill/en/features/postal-delivery.md`)
 - `DYNAMIC_COLLECTION_PROVIDERS` - Comma-separated extra collection agency provider packages (optional; the `manual` provider is built in, see `docs/decabill/en/features/dunning.md`)
+- `DYNAMIC_DNS_PROVIDERS` - Comma-separated extra DNS provider packages implementing `DnsProvider` (optional; Cloudflare is built in, see `docs/decabill/en/features/dynamic-provider-plugins.md#dns-providers`)
 - `DYNAMIC_BILLING_PROVIDER_METADATA` - Comma-separated packages exporting `providerMetadata` for the billing UI registry
 - `DYNAMIC_BILLING_PROVIDER_MODULES` - Comma-separated runtime provider modules (`collectMeters`, optional `provision` / lifecycle / catalog hooks, optional `jobs` / `migrations` / `nestModule`)
 - `DYNAMIC_ADDON_MODULES` - Addon lifecycle modules (`provision` / `teardown` / optional `collectMeters` / optional `serviceTabs` / optional `jobs` / optional `migrations` / optional `nestModule`)
 - `DYNAMIC_INTEGRATED_STACK_MODULES` - Integrated stack modules (`buildUserData` / `buildUpdateCommand` / `serviceTabs` / `jobs` / `migrations` / optional `nestModule`)
 - `DYNAMIC_CLOUD_INIT_MODULES` - CloudInit config code modules keyed by template `key` (`serviceTabs` / `jobs` / `migrations` / optional `nestModule`)
+- Provider plugins of every kind (DNS, payment, postal, collection, provisioning modules) may declare optional `settings` (`ProviderSettingDefinition`: `key`, `type`, `scope` default `tenant`, `title` / `description` fallback labels); they appear under console **Settings → Providers** in their kind's category, grouped per provider. Static catalog keys win; reserved keys (`ENCRYPTION_KEY`, `DB_*`, `DATABASE_*`, `DYNAMIC_*`, `TENANTS*`, `KEYCLOAK_*`, `JWT_*`, `CORS_*`, `AUTH_*`, `VALKEY_*`, `REDIS_*`, `OPENSEARCH_*`, …) are refused
 - `BILLING_METER_COLLECT_ENABLED` - When `false`, disables the meter-collect coordinator (default `true`)
 - `BILLING_METER_COLLECT_INTERVAL` - Coordinator interval ms (default `60000`)
 - `BILLING_CONTRIBUTOR_COLLECT_ENABLED` - When `false`, disables the contributor-collect coordinator (default `true`)
@@ -177,7 +180,7 @@ Nginx proxies traffic to the backend/frontend containers and serves ACME HTTP-01
 TLS is provisioned with Let's Encrypt using Certbot (pip/venv installation under `/opt/certbot`) from cloud-init:
 
 - initial bootstrap certificate is generated with OpenSSL so NGINX can start immediately
-- certs are requested via `certbot certonly --webroot` for the instance FQDN (`hostname.DNS_BASE_DOMAIN`)
+- certs are requested via `certbot certonly --webroot` for the instance FQDN (`<hostname>.<hostname zone>`; legacy `hostname.DNS_BASE_DOMAIN`)
 - on success, the NGINX config is switched to `/etc/letsencrypt/live/<fqdn>/fullchain.pem` and `privkey.pem`
 - automatic renewal is configured in `/etc/crontab` and reloads the NGINX container via deploy-hook
 

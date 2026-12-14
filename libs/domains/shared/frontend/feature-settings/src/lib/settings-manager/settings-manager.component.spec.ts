@@ -8,7 +8,7 @@ import { BehaviorSubject } from 'rxjs';
 
 import { SETTINGS_ADMIN_LABELS } from '../settings-labels';
 
-import { SettingsManagerComponent } from './settings-manager.component';
+import { SettingsManagerComponent, sortSettingsByGroup } from './settings-manager.component';
 
 const setting = (overrides: Partial<SettingStateView> = {}): SettingStateView => ({
   key: 'SMTP_HOST',
@@ -257,5 +257,19 @@ describe('SettingsManagerComponent', () => {
     expect(component.colorPickerValue({ ...color, inheritedValue: '#1D4ED8' })).toBe('#1d4ed8');
     component.pickColor(color, { target: { value: '#ff0000' } } as unknown as Event);
     expect(component.draftValue(color)).toBe('#ff0000');
+  });
+});
+
+describe('sortSettingsByGroup', () => {
+  it('lists ungrouped settings first and keeps each group together', () => {
+    const settings = [
+      { key: 'B1', group: 'B' },
+      { key: 'U1' },
+      { key: 'A1', group: 'A' },
+      { key: 'B2', group: 'B' },
+      { key: 'U2' },
+    ] as never[];
+
+    expect(sortSettingsByGroup(settings).map((s: { key: string }) => s.key)).toEqual(['U1', 'U2', 'B1', 'B2', 'A1']);
   });
 });

@@ -426,7 +426,11 @@ import {
   decabillActionCenterPresenters,
 } from './action-center/decabill-action-center.presenters';
 import { CONSOLE_MODE_HOME } from './container/console-mode';
-import { collectContributorNgrx, collectContributorRoutes } from './contributors/contributor-ui.registry';
+import {
+  collectContributorNgrx,
+  collectContributorRoutes,
+  withContributorSettingLabels,
+} from './contributors/contributor-ui.registry';
 import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from './contributors/first-party-contributor-ui.modules';
 import { accountingEnabledGuard, accountingGlobalAccessGuard } from './guards/accounting-enabled.guard';
 import { billingAdminGuard } from './guards/billing-admin.guard';
@@ -619,6 +623,13 @@ export const billingConsoleRoutes: Route[] = [
             loadComponent: () =>
               import('./service-types-page/service-types-page.component').then((m) => m.ServiceTypesPageComponent),
             title: () => buildPageTitle($localize`:@@featureContainer-serviceTypesPage:Service providers`),
+          },
+          {
+            path: 'dns-zones',
+            canActivate: [authGuard, billingAdminGuard],
+            loadComponent: () =>
+              import('./dns-zones-page/dns-zones-page.component').then((m) => m.DnsZonesPageComponent),
+            title: () => buildPageTitle($localize`:@@featureContainer-dnsZonesPage:DNS zones`),
           },
           {
             path: 'cloud-init-configs',
@@ -1201,7 +1212,10 @@ export const billingConsoleRoutes: Route[] = [
       ...provideActionCenter(DECABILL_PLATFORM_ACTION_LINKS),
       provideActionCenterPresenters(decabillActionCenterPresenters),
       ...settingsAdminProviders,
-      { provide: SETTINGS_ADMIN_LABELS, useValue: BILLING_SETTINGS_LABELS },
+      {
+        provide: SETTINGS_ADMIN_LABELS,
+        useValue: withContributorSettingLabels(BILLING_SETTINGS_LABELS, FIRST_PARTY_CONTRIBUTOR_UI_MODULES),
+      },
       CloudInitConfigsFacade,
       AddonsFacade,
       MetersFacade,

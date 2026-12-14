@@ -201,7 +201,7 @@
           @if (entry.kind === 'item') {
             <a
               [routerLink]="entry.item.routerLink"
-              routerLinkActive="active"
+              [class.active]="isNavLinkActive(entry.item)"
               class="sidebar__item position-relative"
               [title]="entry.item.title"
               [attr.aria-label]="entry.item.title"
@@ -242,7 +242,7 @@
               @for (item of entry.group.items; track item.routerLink.join('/')) {
                 <a
                   [routerLink]="item.routerLink"
-                  routerLinkActive="active"
+                  [class.active]="isNavLinkActive(item)"
                   class="sidebar__item position-relative"
                   [title]="item.title"
                   [attr.aria-label]="item.title"

@@ -6,6 +6,7 @@ import { BILLING_BASE_PRICE_CONFIG_KEY } from '../utils/server-type-billing.util
 
 import { BillingScheduleService } from './billing-schedule.service';
 import { PricingService } from './pricing.service';
+import { ProviderCatalogUnavailableException } from './provider-server-types.service';
 import { WithdrawalRefundService } from './withdrawal-refund.service';
 
 describe('WithdrawalRefundService', () => {
@@ -224,6 +225,25 @@ describe('WithdrawalRefundService', () => {
 
     expect(result.paymentRefundStatus).toBe('failed');
     expect(paymentRefundsRepository.create).not.toHaveBeenCalled();
+  });
+
+  describe('unreadable provider catalog', () => {
+    it('gives no estimate instead of failing, while the refund itself still fails', async () => {
+      const unavailable = new ProviderCatalogUnavailableException(
+        'hetzner',
+        'HETZNER_API_TOKEN environment variable is not set',
+      );
+      const spy = jest
+        .spyOn(service as never, 'calculateRefundAmounts' as never)
+        .mockRejectedValue(unavailable as never);
+
+      await expect(service.estimateRefundGross({ id: 'sub-1' } as never)).resolves.toBeUndefined();
+      await expect(service.applyProvisionedWithdrawalRefund({ id: 'sub-1' } as never, new Date())).rejects.toBe(
+        unavailable,
+      );
+
+      spy.mockRestore();
+    });
   });
 
   describe('estimateRefundGross with server-type pricing', () => {

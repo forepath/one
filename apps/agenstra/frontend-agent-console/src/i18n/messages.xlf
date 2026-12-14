@@ -12654,6 +12654,72 @@
       <trans-unit id="webhookEvent-employee_profile-updated-description" datatype="html">
         <source>Sent when the details of an employee profile are changed.</source>
         </trans-unit>
+      <trans-unit id="identityPatScope-dns-label" datatype="html">
+        <source>DNS</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-dns-description" datatype="html">
+        <source>DNS zones and records (DNS Manager add-on, zone administration)</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-created-label" datatype="html">
+        <source>DNS zone created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-created-description" datatype="html">
+        <source>A DNS zone (platform or customer domain) was added.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-deleted-label" datatype="html">
+        <source>DNS zone deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-deleted-description" datatype="html">
+        <source>A DNS zone was removed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-grant-created-label" datatype="html">
+        <source>DNS zone granted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-grant-created-description" datatype="html">
+        <source>A zone or subdomain was granted to a service (DNS Manager).</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-grant-deleted-label" datatype="html">
+        <source>DNS zone grant removed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-grant-deleted-description" datatype="html">
+        <source>A zone or subdomain was removed from a service; subdomain records were deleted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-grant-updated-label" datatype="html">
+        <source>DNS zone grant changed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-grant-updated-description" datatype="html">
+        <source>The customer access (read-only or writable) of a zone grant was changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-record-created-label" datatype="html">
+        <source>DNS record created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-record-created-description" datatype="html">
+        <source>A DNS record was created through the DNS Manager.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-record-deleted-label" datatype="html">
+        <source>DNS record deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-record-deleted-description" datatype="html">
+        <source>A DNS record was deleted through the DNS Manager.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-record-updated-label" datatype="html">
+        <source>DNS record updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-record-updated-description" datatype="html">
+        <source>A DNS record was changed through the DNS Manager.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-updated-label" datatype="html">
+        <source>DNS zone updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-updated-description" datatype="html">
+        <source>The settings or plan offers of a DNS zone were changed.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-verified-label" datatype="html">
+        <source>DNS zone checked</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-verified-description" datatype="html">
+        <source>The status and nameservers of a DNS zone were refreshed from the provider.</source>
+        </trans-unit>
     </body>
   </file>
 </xliff>

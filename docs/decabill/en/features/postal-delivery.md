@@ -9,7 +9,7 @@ Invoices, credit notes, offers and dunning notices can be sent to the customer a
 - **Send as letter** is a third delivery channel next to email and **mark as sent** (sent outside Decabill). It applies to documents that were finalized without notification and are not sent yet: invoices, credit notes of voided invoices, archived offers and dunning notices issued without sending. See [Invoices](./invoices.md#finalize-and-send), [Offers](./offers.md#finalize-and-send) and [Dunning and collection](./dunning.md).
 - Letters are sent through the [Spooler](./spooler.md): the document counts as sent (`sentVia: letter`) as soon as the request returns, and the spool job submits the letter in the background.
 - The provider reports the letter's progress through signed webhooks. A letter the provider cannot process releases the document again; letters that need attention appear in the [Action Center](./action-center.md).
-- Everything is configured per tenant (console **Administration → Settings → Postal delivery**), so each tenant can use its own provider account.
+- Everything is configured per tenant (console **Administration → Settings**: **Postal delivery** for the general options, **Providers → Postal** for the provider credentials), so each tenant can use its own provider account.
 
 `GET /admin/billing/capabilities` returns `postalDelivery: { available, provider, providerName }`; `available` is `true` when the tenant's default provider is registered and configured.
 
@@ -79,7 +79,7 @@ The action center lists letters in `action_required` or `undeliverable` as `deca
 2. Note the **organisation id** (a UUID) of the Pingen organisation the letters should be billed to.
 3. **Choose the environment.** Pingen's staging system has its own accounts and credentials; letters sent there are validated but never printed or posted. Use `PINGEN_ENVIRONMENT=staging` with staging credentials to test, `production` for real letters.
 4. **Register the webhook** in Pingen for the event categories **issues**, **sent**, **undeliverable** and **delivered**, with the URL `https://<billing-host>/api/webhooks/postal/pingen` and a signing key of 20 to 32 letters and digits.
-5. Enter the values under **Administration → Settings → Postal delivery** for the tenant:
+5. Enter the values for the tenant under **Administration → Settings**: the `PINGEN_*` settings under **Providers → Postal** (group **Pingen**), the others under **Postal delivery**:
 
 | Setting                           | Value                                                                                                                       |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -114,7 +114,7 @@ With `letter`, every document that Decabill emails to the customer is **also** p
 
 ## In the console
 
-- **Administration → Settings → Postal delivery** holds the provider settings of the tenant (secrets are write-only).
+- **Administration → Settings → Postal delivery** holds the general letter options of the tenant, **Providers → Postal** the provider credentials (secrets are write-only).
 - As soon as the default provider is configured, every send dialog (invoice, credit note, offer, dunning notice) offers **By email** or **As a letter**, and the finalizing dialogs (issue, void, archive offer, bill effort) additionally offer **Don't send yet**. Without a provider the dialogs look as before (email only).
 - **Mark as sent** in the row menus of invoices and offers records a delivery made outside Decabill (date of sending, not in the future and not before the document was finalized); nothing is sent.
 - Letters run through the [Spooler](./spooler.md); failed jobs and letters the provider could not process or deliver show up in the [action center](./action-center.md).

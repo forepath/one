@@ -104,6 +104,7 @@ import {
   resolveServiceDetailTabLabel,
   sortServiceDetailTabs,
 } from './service-detail-tabs';
+import { ServiceMetricsSectionComponent } from './service-metrics-section/service-metrics-section.component';
 
 const FILTERS_STORAGE_KEY = 'billing-console-service-detail-filters';
 
@@ -150,6 +151,7 @@ function isDashboardUrl(url: string | null | undefined): boolean {
   selector: 'framework-service-detail-page',
   standalone: true,
   imports: [
+    ServiceMetricsSectionComponent,
     FpcFormTextDirective,
     FpcBoardLaneComponent,
     FpcEmptyStateComponent,

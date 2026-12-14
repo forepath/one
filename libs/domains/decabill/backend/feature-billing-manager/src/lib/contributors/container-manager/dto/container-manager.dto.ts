@@ -9,6 +9,24 @@ export interface ContainerManagerResourceStatsDto {
   networkTxBytes: number | null;
 }
 
+export interface ContainerManagerPortDto {
+  privatePort: number;
+  /** Published host port; null when the port is only exposed. */
+  publicPort: number | null;
+  type: string;
+  ip: string | null;
+}
+
+export interface ContainerManagerMountDto {
+  /** `volume`, `bind` or `tmpfs`. */
+  type: string;
+  /** Volume name (volumes only). */
+  name: string | null;
+  source: string | null;
+  destination: string;
+  readOnly: boolean;
+}
+
 export interface ContainerManagerContainerDto {
   id: string;
   name: string;
@@ -17,6 +35,18 @@ export interface ContainerManagerContainerDto {
   status: string;
   createdAt: string | null;
   stats: ContainerManagerResourceStatsDto | null;
+  /** Resource listing only (`GET resources`). */
+  imageId?: string | null;
+  startedAt?: string | null;
+  restartCount?: number;
+  /** Health check status (`healthy`, `unhealthy`, `starting`) when the image defines one. */
+  health?: string | null;
+  composeProject?: string | null;
+  composeService?: string | null;
+  /** Names of the attached networks. */
+  networks?: string[];
+  ports?: ContainerManagerPortDto[];
+  mounts?: ContainerManagerMountDto[];
 }
 
 export interface ContainerManagerContainersResponseDto {
@@ -52,26 +82,25 @@ export interface ContainerManagerLogsResponseDto {
   tail: number;
 }
 
-export type ContainerManagerNetworkNodeKind =
-  | 'container'
-  | 'network'
-  | 'exit'
-  | 'route'
-  | 'host_iface'
-  | 'host_gateway'
-  | 'internet';
-
-export interface ContainerManagerNetworkNodeDto {
+export interface ContainerManagerImageDto {
+  /** `sha256:…` image id. */
   id: string;
-  label: string;
-  kind: ContainerManagerNetworkNodeKind;
+  /** `repository:tag` references (empty for dangling images). */
+  tags: string[];
+  sizeBytes: number | null;
+  createdAt: string | null;
+  /** Containers created from this image. */
+  containerIds: string[];
 }
 
-export interface ContainerManagerNetworkEdgeDto {
-  id: string;
-  from: string;
-  to: string;
-  label?: string;
+export interface ContainerManagerVolumeDto {
+  name: string;
+  driver: string;
+  mountpoint: string | null;
+  createdAt: string | null;
+  composeProject: string | null;
+  /** Containers mounting this volume. */
+  containerIds: string[];
 }
 
 export interface ContainerManagerNetworkDto {
@@ -79,34 +108,57 @@ export interface ContainerManagerNetworkDto {
   name: string;
   driver: string;
   scope: string;
-  isOverlay: boolean;
-  containers: string[];
-  /** Exit / gateway endpoints when discoverable. */
-  exitNodes: string[];
-  routes: Array<{ destination: string; gateway?: string }>;
+  internal: boolean;
+  /** Docker's own networks (`bridge`, `host`, `none`): cannot be removed. */
+  builtin: boolean;
+  subnets: string[];
+  gateways: string[];
+  composeProject: string | null;
+  containerIds: string[];
 }
 
-export interface ContainerManagerHostInterfaceDto {
+/** Docker Compose project, aggregated from the compose labels of its containers, volumes and networks. */
+export interface ContainerManagerComposeProjectDto {
   name: string;
-  state: string;
-  addresses: string[];
+  workingDir: string | null;
+  configFiles: string[];
+  services: string[];
+  containerIds: string[];
+  runningCount: number;
+  volumeNames: string[];
+  networkIds: string[];
 }
 
-export interface ContainerManagerHostRouteDto {
-  destination: string;
-  gateway?: string;
-  device?: string;
-}
-
-export interface ContainerManagerNetworksResponseDto {
+export interface ContainerManagerResourcesResponseDto {
+  composeProjects: ContainerManagerComposeProjectDto[];
+  containers: ContainerManagerContainerDto[];
+  images: ContainerManagerImageDto[];
+  volumes: ContainerManagerVolumeDto[];
   networks: ContainerManagerNetworkDto[];
-  topology: {
-    nodes: ContainerManagerNetworkNodeDto[];
-    edges: ContainerManagerNetworkEdgeDto[];
-  };
-  /** Host interfaces from `ip -j addr` when available. */
-  hostInterfaces: ContainerManagerHostInterfaceDto[];
-  /** Host routes from `ip -j route` when available. */
-  hostRoutes: ContainerManagerHostRouteDto[];
   collectedAt: string;
+}
+
+export const CONTAINER_MANAGER_CONTAINER_ACTIONS = ['start', 'stop', 'restart'] as const;
+export type ContainerManagerContainerAction = (typeof CONTAINER_MANAGER_CONTAINER_ACTIONS)[number];
+
+/** Result of a container action or a resource removal. */
+export interface ContainerManagerActionResponseDto {
+  action: 'start' | 'stop' | 'restart' | 'remove' | 'create' | 'update' | 'redeploy';
+  resourceType: 'container' | 'image' | 'volume' | 'network' | 'compose';
+  resourceId: string;
+  performedAt: string;
+}
+
+/** Compose file and `.env` of a project as they are on the host. */
+export interface ContainerManagerComposeFilesDto {
+  name: string;
+  directory: string;
+  configFiles: string[];
+  /** Only projects started from one compose file can be edited here. */
+  editable: boolean;
+  /** Created by the Container Manager (`/opt/compose/<name>`; its directory goes with the project). */
+  managed: boolean;
+  composeYaml: string;
+  env: string;
+  lastDeployedAt: string | null;
 }

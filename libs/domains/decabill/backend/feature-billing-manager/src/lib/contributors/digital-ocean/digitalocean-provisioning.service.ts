@@ -1,10 +1,18 @@
 import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 import axios, { AxiosError } from 'axios';
 
+import type { MetricChart, MetricQuery } from '../../metrics/service-metrics.types';
 import { SshExecutorService } from '../../services/ssh-executor.service';
 import { resolvePlainTextUserData } from '../../utils/cloud-init/user-data.utils';
 import { ServerInfo } from '../../utils/provisioning.utils';
 import { waitForTcpPort } from '../../utils/wait-for-tcp-port.util';
+
+import {
+  DIGITALOCEAN_METRIC_REQUESTS,
+  mapDigitalOceanMetrics,
+  type DigitalOceanMetricResult,
+  type DigitalOceanMetricsInput,
+} from './digitalocean-metrics';
 
 /** DigitalOcean caps user_data at 64KiB (plain text UTF-8). */
 const MAX_USER_DATA_BYTES = 64 * 1024;
@@ -469,6 +477,47 @@ export class DigitaloceanProvisioningService {
       this.logger.error(`Failed to deprovision DigitalOcean droplet ${serverId}: ${axiosError.message}`);
       throw new BadRequestException(`Failed to deprovision server: ${axiosError.message}`);
     }
+  }
+
+  /**
+   * Standard droplet metrics (CPU, public bandwidth; memory, disk and load with the do-agent), read live from the
+   * DigitalOcean monitoring API. Endpoints without data (no agent) are left out.
+   */
+  async getServerMetrics(serverId: string, query: MetricQuery, apiToken?: string): Promise<MetricChart[]> {
+    const token = apiToken?.trim() || this.apiToken;
+
+    if (!token) {
+      throw new BadRequestException('DIGITALOCEAN_API_TOKEN environment variable is not set');
+    }
+
+    if (!/^\d{1,20}$/.test(serverId)) {
+      throw new BadRequestException('Invalid DigitalOcean droplet id');
+    }
+
+    const start = Math.floor(query.from.getTime() / 1000);
+    const end = Math.floor(query.to.getTime() / 1000);
+    const input: DigitalOceanMetricsInput = {};
+    const results = await Promise.allSettled(
+      DIGITALOCEAN_METRIC_REQUESTS.map(async (request) => {
+        const response = await axios.get<{ data?: { result?: DigitalOceanMetricResult[] } }>(
+          `https://api.digitalocean.com/v2/monitoring/metrics/droplet/${request.path}`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+            params: { host_id: serverId, start, end, ...(request.params ?? {}) },
+            timeout: 15_000,
+          },
+        );
+
+        input[request.key] = response.data?.data?.result ?? [];
+      }),
+    );
+    const failed = results.filter((result) => result.status === 'rejected');
+
+    if (failed.length === results.length) {
+      throw (failed[0] as PromiseRejectedResult).reason;
+    }
+
+    return mapDigitalOceanMetrics(input);
   }
 
   async getServerInfo(serverId: string, apiToken?: string): Promise<ServerInfo> {

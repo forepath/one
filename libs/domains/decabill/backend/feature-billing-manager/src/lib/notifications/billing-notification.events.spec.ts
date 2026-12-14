@@ -91,6 +91,7 @@ describe('BILLING_NOTIFICATION_EVENTS', () => {
         'subscription.price_changed',
         'addon.activated',
         'addon.collection_failed',
+        'addon.action_performed',
         'meter.created',
         'meter.updated',
         'meter.deleted',

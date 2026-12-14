@@ -9,7 +9,7 @@ describe('ContainerManagerCollectService', () => {
   };
   const samplesRepository = {
     insertSample: jest.fn().mockResolvedValue(undefined),
-    trimToMaxPoints: jest.fn().mockResolvedValue(undefined),
+    deleteOlderThan: jest.fn().mockResolvedValue(undefined),
   };
   const summariesRepository = {
     upsertSummary: jest.fn().mockResolvedValue(undefined),
@@ -49,7 +49,7 @@ describe('ContainerManagerCollectService', () => {
     subscriptionAddonsRepository.findActiveBySubscriptionId.mockResolvedValue([activeAddon]);
   });
 
-  it('persists samples, trims to 60, and updates summary for eligible items', async () => {
+  it('persists samples (with container name), applies the 30-day retention and updates the summary', async () => {
     containerManagerService.collectLiveContainersForItem.mockResolvedValue({
       collectedAt: '2026-08-17T12:00:00.000Z',
       containers: [
@@ -83,7 +83,13 @@ describe('ContainerManagerCollectService', () => {
         containerId: 'abcdef123456',
       }),
     );
-    expect(samplesRepository.trimToMaxPoints).toHaveBeenCalledWith('item-1', 'abcdef123456', 60);
+    expect(samplesRepository.insertSample).toHaveBeenCalledWith(
+      expect.objectContaining({ stats: expect.objectContaining({ containerName: expect.any(String) }) }),
+    );
+    const [retainedItem, before] = samplesRepository.deleteOlderThan.mock.calls[0] as [string, Date];
+
+    expect(retainedItem).toBe('item-1');
+    expect(Date.now() - before.getTime()).toBeGreaterThan(29 * 86_400_000);
     expect(summariesRepository.upsertSummary).toHaveBeenCalledWith(
       expect.objectContaining({
         itemId: 'item-1',

@@ -218,6 +218,17 @@ Basispreise, Margen, Provider-Preise (Einkaufspreise) von Servertypen und die Ar
 
 Die Billing Console bietet Verwaltungsrouten für Servicetypen und Tarife. Die Provider-Auswahl und die dynamischen Konfigurationsfelder werden von `GET /service-types/providers` und den Servertyp-Endpoints gesteuert.
 
+Die Seite **Anbieter** hat zwei Tabs:
+
+| Tab    | Route                           | Inhalt                                                                                     |
+| ------ | ------------------------------- | ------------------------------------------------------------------------------------------ |
+| Tarife | `/administration/service-types` | Servicetypen mit ihren Providern und Anbieter-Standardwerten (wie bisher)                  |
+| DNS    | `/administration/dns-zones`     | DNS-Zonen (Plattform und Kunde), die Hostnamen-Zone und die Tarife, die eine Zone anbieten |
+
+### DNS-Zonen in Tarifen
+
+Eine Plattformzone, die Kunden-Subdomains erlaubt, kann im Tab DNS in Tarifen angeboten werden (pro Tarif mit dem Label-Modus `generated`, `custom` oder `custom_or_generated`). Services eines solchen Tarifs erhalten Subdomains der Zone, sobald das Add-on [DNS Manager](./dns-manager.md) für sie aktiv ist; bieten Sie das Add-on wie gewohnt in den Add-on-Listen des Tarifs an. Plattformweite Zugangsdaten der Provider (Hetzner, DigitalOcean, DNS-Provider) hinterlegen Sie unter **Administration → Einstellungen → Anbieter**; Servicetypen können die Hetzner- und DigitalOcean-Token weiterhin überschreiben (siehe [Anbieter-Standardwerte](#anbieter-standardwerte-plattform-zugangsdaten)).
+
 ## Architektur
 
 ```mermaid
@@ -239,6 +250,7 @@ flowchart LR
 - **[Server-Bereitstellung](./server-provisioning.md)** Bereitstellungsverhalten der Provider
 - **[Dynamische Provider-Plugins](./dynamic-provider-plugins.md)** Zusätzliche Provider und UI-Metadaten
 - **[CloudInit-Konfigurationen](./cloud-init-configs.md)** Eigene Servicevorlagen
+- **[DNS Manager](./dns-manager.md)** DNS-Zonen und Angebote in Tarifen
 - **[Mandantenfähigkeit](./multi-tenancy.md)** mandantenbezogener Katalog
 
 ---

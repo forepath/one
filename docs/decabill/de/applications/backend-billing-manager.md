@@ -169,7 +169,7 @@ Spezifikation: `/spec/billing-manager/asyncapi.yaml`
 
 - **Stripe** `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, Rücksprung-URLs des Checkouts, `BILLING_DEFAULT_PAYMENT_PROCESSOR`
 - **Hetzner / DigitalOcean** `HETZNER_API_TOKEN`, `DIGITALOCEAN_API_TOKEN`
-- **DNS** Optionale Cloudflare-Integration (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ZONE_ID`, `DNS_BASE_DOMAIN`)
+- **DNS** Austauschbare DNS-Provider (eingebaut Cloudflare: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`; weitere über `DYNAMIC_DNS_PROVIDERS`, Standard `BILLING_DEFAULT_DNS_PROVIDER`). DNS-Zonen werden in der Console verwaltet; die bisherigen `CLOUDFLARE_ZONE_ID` / `DNS_BASE_DOMAIN` funktionieren ohne Hostnamen-Zone weiter. Siehe **[DNS Manager](../features/dns-manager.md)**
 
 Siehe **[Zahlungsabwicklung](../features/payment-processing.md)** und **[Server-Bereitstellung](../features/server-provisioning.md)**.
 

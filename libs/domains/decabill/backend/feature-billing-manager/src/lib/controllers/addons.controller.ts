@@ -151,6 +151,7 @@ export class AddonsController {
 
     this.assertScriptTemplateInterpolable(dto.implementationType, dto.scriptTemplate, envKeys);
     this.assertScriptTemplateInterpolable(dto.implementationType, dto.deprovisionScriptTemplate, envKeys);
+    this.assertScriptTemplateInterpolable(dto.implementationType, dto.metricsScriptTemplate, envKeys);
 
     // A new addon is not referenced by anything yet, so no cycle can go through it.
     const childLists = await this.addonChildren.validateChildAddonLists(
@@ -167,6 +168,8 @@ export class AddonsController {
       scriptTemplate: dto.implementationType === 'cloud_init_script' ? dto.scriptTemplate?.trim() || null : null,
       deprovisionScriptTemplate:
         dto.implementationType === 'cloud_init_script' ? dto.deprovisionScriptTemplate?.trim() || null : null,
+      metricsScriptTemplate:
+        dto.implementationType === 'cloud_init_script' ? dto.metricsScriptTemplate?.trim() || null : null,
       configSchema: { ...sanitized.configSchema } as Record<string, unknown>,
       configDefaultValues:
         Object.keys(sanitized.configDefaultValues).length > 0 ? sanitized.configDefaultValues : undefined,
@@ -221,6 +224,12 @@ export class AddonsController {
     updatePayload.deprovisionScriptTemplate =
       validated.implementationType === 'cloud_init_script' ? mergedDeprovisionScriptTemplate?.trim() || null : null;
 
+    const mergedMetricsScriptTemplate =
+      dto.metricsScriptTemplate !== undefined ? dto.metricsScriptTemplate : existing.metricsScriptTemplate;
+
+    updatePayload.metricsScriptTemplate =
+      validated.implementationType === 'cloud_init_script' ? mergedMetricsScriptTemplate?.trim() || null : null;
+
     if (
       dto.configSchema !== undefined ||
       dto.defaultValues !== undefined ||
@@ -250,6 +259,11 @@ export class AddonsController {
     this.assertScriptTemplateInterpolable(
       validated.implementationType,
       updatePayload.deprovisionScriptTemplate ?? undefined,
+      envKeys,
+    );
+    this.assertScriptTemplateInterpolable(
+      validated.implementationType,
+      updatePayload.metricsScriptTemplate ?? undefined,
       envKeys,
     );
 
@@ -391,6 +405,7 @@ export class AddonsController {
       moduleKey: row.moduleKey ?? null,
       scriptTemplate: row.scriptTemplate ?? null,
       deprovisionScriptTemplate: row.deprovisionScriptTemplate ?? null,
+      metricsScriptTemplate: row.metricsScriptTemplate ?? null,
       configSchema: row.configSchema ?? {},
       ...(includeDefaults && row.configDefaultValues ? { defaultValues: { ...row.configDefaultValues } } : {}),
       compatibleProviders: row.compatibleProviders ?? [],

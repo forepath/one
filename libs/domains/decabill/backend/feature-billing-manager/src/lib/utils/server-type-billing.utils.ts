@@ -1,6 +1,7 @@
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import type { PricingService } from '../services/pricing.service';
 import {
+  ProviderCatalogUnavailableException,
   ProviderPriceUnavailableException,
   ProviderServerTypesService,
 } from '../services/provider-server-types.service';
@@ -70,8 +71,12 @@ export async function resolveLowestServerTypePriceMonthly(
  * `.catch` handler for display-only price lookups: a provider price without an exchange rate yields `undefined`
  * (no price shown); every other error is rethrown.
  */
+/**
+ * Display paths only: no price instead of a failed response when the price needs an exchange rate that does not exist
+ * or the provider catalog cannot be read (missing credentials, outage). Never use in paths that charge money.
+ */
 export function ignoreProviderPriceUnavailable(error: unknown): undefined {
-  if (error instanceof ProviderPriceUnavailableException) {
+  if (error instanceof ProviderPriceUnavailableException || error instanceof ProviderCatalogUnavailableException) {
     return undefined;
   }
 

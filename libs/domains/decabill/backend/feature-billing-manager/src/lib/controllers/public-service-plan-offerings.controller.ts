@@ -20,7 +20,10 @@ import { enrichPricingWithTax } from '../utils/pricing-tax.utils';
 import { normalizeStoredProviderDefaults } from '../utils/provider-env-defaults.utils';
 import { normalizeAllowedProviders, resolveServiceTypeAllowedProviders } from '../utils/provider-selection.utils';
 import { normalizeAllowedServerTypes } from '../utils/provider-server-type.utils';
-import { resolveLowestServerTypePriceMonthly } from '../utils/server-type-billing.utils';
+import {
+  ignoreProviderPriceUnavailable,
+  resolveLowestServerTypePriceMonthly,
+} from '../utils/server-type-billing.utils';
 
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 100;
@@ -147,12 +150,14 @@ export class PublicServicePlanOfferingsController {
       const provider =
         resolveServiceTypeAllowedProviders(row.serviceType ?? {})[0] ?? row.serviceType?.provider ?? null;
       const providerDefaults = normalizeStoredProviderDefaults(row.serviceType?.providerDefaults);
-      const lowestBase = await resolveLowestServerTypePriceMonthly(
-        this.providerServerTypesService,
-        provider,
-        allowedServerTypes,
-        providerDefaults,
-      );
+      // Display only: an unreadable provider catalog means no "from" price, not a failed catalog page.
+      const lowestBase =
+        (await resolveLowestServerTypePriceMonthly(
+          this.providerServerTypesService,
+          provider,
+          allowedServerTypes,
+          providerDefaults,
+        ).catch(ignoreProviderPriceUnavailable)) ?? null;
       const lowestNet =
         lowestBase != null
           ? await this.customerCatalogPricing.deriveAmount(

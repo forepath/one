@@ -1,8 +1,7 @@
-import {
-  CONTAINER_MANAGER_TAB_ID,
-  ContainerManagerFacade,
-} from '@forepath/decabill/frontend/data-access-billing-console';
+import { DNS_MANAGER_TAB_ID } from '@forepath/decabill/frontend/data-access-billing-console';
 
+import { CONTAINER_MANAGER_TAB_ID } from './container-manager/container-manager.constants';
+import { ContainerManagerFacade } from './container-manager/state/container-manager.facade';
 import {
   collectContributorNgrx,
   collectContributorRoutes,
@@ -17,6 +16,7 @@ describe('FIRST_PARTY_CONTRIBUTOR_UI_MODULES', () => {
     const routes = collectContributorRoutes(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
 
     expect(tabs[CONTAINER_MANAGER_TAB_ID]).toBeDefined();
+    expect(tabs[DNS_MANAGER_TAB_ID]).toBeDefined();
     expect(ngrx.facades).toContain(ContainerManagerFacade);
     expect(ngrx.states.map((state) => state.name)).toContain('containerManager');
     expect(routes.customer).toEqual([]);
@@ -24,7 +24,7 @@ describe('FIRST_PARTY_CONTRIBUTOR_UI_MODULES', () => {
   });
 
   it('includes empty first-party stack UI modules without extra routes', () => {
-    expect(FIRST_PARTY_CONTRIBUTOR_UI_MODULES).toHaveLength(6);
+    expect(FIRST_PARTY_CONTRIBUTOR_UI_MODULES).toHaveLength(7);
     const routes = collectContributorRoutes(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
 
     expect(routes.customer).toEqual([]);

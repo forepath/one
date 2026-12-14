@@ -76,12 +76,6 @@ describe('service-detail-tabs.utils', () => {
       );
     });
 
-    it('rejects reserved container-manager id', () => {
-      expect(() => sanitizeCloudInitServiceTabs([{ id: 'container-manager', label: 'X', order: 1 }])).toThrow(
-        /reserved id "container-manager"/,
-      );
-    });
-
     it('rejects invalid slug ids and duplicates', () => {
       expect(() => sanitizeCloudInitServiceTabs([{ id: 'Bad_Id', label: 'X', order: 1 }])).toThrow(
         /Invalid service tab id/,

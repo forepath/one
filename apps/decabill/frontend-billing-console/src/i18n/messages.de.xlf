@@ -1866,14 +1866,6 @@
         <source>This tab is not available.</source>
         <target>Diese Registerkarte ist nicht verfügbar.</target>
       </trans-unit>
-      <trans-unit id="featureContainerManager-containersTitle" datatype="html">
-        <source> Containers </source>
-        <target>Container</target>
-      </trans-unit>
-      <trans-unit id="featureContainerManager-searchPlaceholder" datatype="html">
-        <source>Search containers</source>
-        <target>Container suchen</target>
-      </trans-unit>
       <trans-unit id="featureContainerManager-statusRunning" datatype="html">
         <source>Running</source>
         <target>Läuft</target>
@@ -1894,37 +1886,17 @@
         <source>Unknown</source>
         <target>Unbekannt</target>
       </trans-unit>
-      <trans-unit id="featureContainerManager-showSidebar" datatype="html">
-        <source>Containers</source>
-        <target>Container</target>
-      </trans-unit>
-      <trans-unit id="featureContainerManager-hideSidebar" datatype="html">
-        <source>Hide panel</source>
-        <target>Panel ausblenden</target>
-      </trans-unit>
       <trans-unit id="featureContainerManager-closeSidebar" datatype="html">
-        <source>Close containers panel</source>
-        <target>Container-Panel schließen</target>
-      </trans-unit>
-      <trans-unit id="featureContainerManager-sidebarLabel" datatype="html">
-        <source>Containers and networking</source>
-        <target>Container und Netzwerk</target>
+        <source>Close resources panel</source>
+        <target>Ressourcenbereich schließen</target>
       </trans-unit>
       <trans-unit id="featureContainerManager-collectedAt" datatype="html">
         <source>Collected</source>
         <target>Erfasst</target>
       </trans-unit>
-      <trans-unit id="featureContainerManager-noContainers" datatype="html">
-        <source>No containers found on this host.</source>
-        <target>Auf diesem Host wurden keine Container gefunden.</target>
-      </trans-unit>
       <trans-unit id="featureContainerManager-statsTitle" datatype="html">
         <source>Resource usage</source>
         <target>Ressourcennutzung</target>
-      </trans-unit>
-      <trans-unit id="featureContainerManager-selectContainerHint" datatype="html">
-        <source> Select a container to view resource history. </source>
-        <target>Wählen Sie einen Container aus, um den Ressourcenverlauf anzuzeigen.</target>
       </trans-unit>
       <trans-unit id="featureContainerManager-loadingStats" datatype="html">
         <source>Loading resource history...</source>
@@ -1954,10 +1926,6 @@
         <source>Container logs</source>
         <target>Container-Protokolle</target>
       </trans-unit>
-      <trans-unit id="featureContainerManager-selectContainerLogsHint" datatype="html">
-        <source> Select a container to stream logs. </source>
-        <target>Wählen Sie einen Container aus, um Protokolle zu streamen.</target>
-      </trans-unit>
       <trans-unit id="featureContainerManager-loadingLogs" datatype="html">
         <source>Loading logs...</source>
         <target>Protokolle werden geladen...</target>
@@ -1969,78 +1937,6 @@
       <trans-unit id="featureContainerManager-logsTruncated" datatype="html">
         <source> Showing the most recent log chunk; older lines were truncated. </source>
         <target>Es wird der neueste Protokollausschnitt angezeigt; ältere Zeilen wurden gekürzt.</target>
-      </trans-unit>
-      <trans-unit id="featureContainerManager-networkingTitle" datatype="html">
-        <source> Networking </source>
-        <target>Netzwerk</target>
-      </trans-unit>
-      <trans-unit id="featureContainerManager-networkMapNav" datatype="html">
-        <source>Network map</source>
-        <target>Netzwerkkarte</target>
-      </trans-unit>
-      <trans-unit id="featureContainerManager-loadingNetworks" datatype="html">
-        <source>Loading networks...</source>
-        <target>Netzwerke werden geladen...</target>
-      </trans-unit>
-      <trans-unit id="featureContainerManager-noNetworks" datatype="html">
-        <source> No Docker networks were reported for this host. </source>
-        <target>Für diesen Host wurden keine Docker-Netzwerke gemeldet.</target>
-      </trans-unit>
-      <trans-unit id="featureContainerManager-topologyTitle" datatype="html">
-        <source> Container network topology </source>
-        <target>Container-Netzwerktopologie</target>
-      </trans-unit>
-      <trans-unit id="featureContainerManager-topologyHint" datatype="html">
-        <source> Hover over a node for details, scroll to zoom, and drag to pan. </source>
-        <target>Für Details mit der Maus über einen Knoten fahren, zum Zoomen scrollen und zum Verschieben ziehen.</target>
-      </trans-unit>
-      <trans-unit id="featureContainerManager-topologyImage" datatype="html">
-        <source>Image</source>
-        <target>Image</target>
-      </trans-unit>
-      <trans-unit id="featureContainerManager-topologyStatus" datatype="html">
-        <source>Status</source>
-        <target>Status</target>
-      </trans-unit>
-      <trans-unit id="featureContainerManager-topologyLinks" datatype="html">
-        <source>Links</source>
-        <target>Verbindungen</target>
-      </trans-unit>
-      <trans-unit id="featureContainerManager-topologyKindContainer" datatype="html">
-        <source>Container</source>
-        <target>Container</target>
-      </trans-unit>
-      <trans-unit id="featureContainerManager-topologyKindNetwork" datatype="html">
-        <source>Network</source>
-        <target>Netzwerk</target>
-      </trans-unit>
-      <trans-unit id="featureContainerManager-topologyKindExit" datatype="html">
-        <source>Exit</source>
-        <target>Ausgang</target>
-      </trans-unit>
-      <trans-unit id="featureContainerManager-topologyKindRoute" datatype="html">
-        <source>Route</source>
-        <target>Route</target>
-      </trans-unit>
-      <trans-unit id="featureContainerManager-topologyKindHostIface" datatype="html">
-        <source>Host interface</source>
-        <target>Host-Schnittstelle</target>
-      </trans-unit>
-      <trans-unit id="featureContainerManager-topologyKindHostGateway" datatype="html">
-        <source>Host gateway</source>
-        <target>Host-Gateway</target>
-      </trans-unit>
-      <trans-unit id="featureContainerManager-topologyKindInternet" datatype="html">
-        <source>Internet</source>
-        <target>Internet</target>
-      </trans-unit>
-      <trans-unit id="featureContainerManager-topologyAddresses" datatype="html">
-        <source>Addresses</source>
-        <target>Adressen</target>
-      </trans-unit>
-      <trans-unit id="featureContainerManager-topologyRoutes" datatype="html">
-        <source>Routes</source>
-        <target>Routen</target>
       </trans-unit>
       <trans-unit id="featureContainerManager-cpuSeries" datatype="html">
         <source>CPU %</source>
@@ -7602,14 +7498,6 @@
         <source>Actor</source>
         <target>Ausgeführt von</target>
       </trans-unit>
-      <trans-unit id="featureContainerManager-colState" datatype="html">
-        <source>State</source>
-        <target>Status</target>
-      </trans-unit>
-      <trans-unit id="featureContainerManager-colContainer" datatype="html">
-        <source>Container</source>
-        <target>Container</target>
-      </trans-unit>
       <trans-unit id="featureContainerManager-colImage" datatype="html">
         <source>Image</source>
         <target>Image</target>
@@ -7785,10 +7673,6 @@
       <trans-unit id="featureSubscriptions-colOrder" datatype="html">
         <source>Order</source>
         <target>Bestellung</target>
-      </trans-unit>
-      <trans-unit id="featureContainerManager-containersLabel" datatype="html">
-        <source>Containers</source>
-        <target>Container</target>
       </trans-unit>
       <trans-unit id="featureSubscriptions-backorders" datatype="html">
         <source>Pending backorders</source>
@@ -15291,25 +15175,25 @@
         <target>Cloudflare-API-Token</target>
       </trans-unit>
       <trans-unit id="featureBillingSettings-description-CLOUDFLARE_API_TOKEN" datatype="html">
-        <source>Token for DNS records of provisioned servers.</source>
-        <target>Token für DNS-Einträge bereitgestellter Server.</target>
-      </trans-unit>
+        <source>Token with DNS edit access to the zones (and zone create access for own domains of customers).</source>
+        <target state="translated">Token mit DNS-Bearbeitungsrechten für die Zonen (und dem Recht, Zonen für eigene Domains von Kunden anzulegen).</target>
+        </trans-unit>
       <trans-unit id="featureBillingSettings-title-CLOUDFLARE_ZONE_ID" datatype="html">
-        <source>Cloudflare zone</source>
-        <target>Cloudflare-Zone</target>
-      </trans-unit>
+        <source>Legacy host name zone</source>
+        <target state="translated">Bisherige Hostnamen-Zone</target>
+        </trans-unit>
       <trans-unit id="featureBillingSettings-description-CLOUDFLARE_ZONE_ID" datatype="html">
-        <source>Zone ID for DNS records.</source>
-        <target>Zonen-ID für DNS-Einträge.</target>
-      </trans-unit>
+        <source>Cloudflare zone ID of service host names without a DNS zone (adopted as a zone at startup).</source>
+        <target state="translated">Cloudflare-Zonen-ID für Service-Hostnamen ohne DNS-Zone (wird beim Start als Zone übernommen).</target>
+        </trans-unit>
       <trans-unit id="featureBillingSettings-title-DNS_BASE_DOMAIN" datatype="html">
-        <source>Base domain</source>
-        <target>Basisdomain</target>
-      </trans-unit>
+        <source>Legacy base domain</source>
+        <target state="translated">Bisherige Basisdomain</target>
+        </trans-unit>
       <trans-unit id="featureBillingSettings-description-DNS_BASE_DOMAIN" datatype="html">
-        <source>Base domain of provisioned host names.</source>
-        <target>Basisdomain bereitgestellter Hostnamen.</target>
-      </trans-unit>
+        <source>Base domain of service host names without a DNS zone (adopted as a zone at startup).</source>
+        <target state="translated">Basisdomain von Service-Hostnamen ohne DNS-Zone (wird beim Start als Zone übernommen).</target>
+        </trans-unit>
       <trans-unit id="featureBillingSettings-title-LETS_ENCRYPT_EMAIL" datatype="html">
         <source>Let’s Encrypt email</source>
         <target>Let’s-Encrypt-E-Mail</target>
@@ -28955,6 +28839,1018 @@
       <trans-unit id="featureBillingSettings-description-CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL" datatype="html">
         <source>How often expired cloud-init scripts are removed (e.g. 300000 or 5m).</source>
         <target>Wie oft abgelaufene Cloud-Init-Skripte entfernt werden (z. B. 300000 oder 5m).</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-dnsZonesPage" datatype="html">
+        <source>DNS zones</source>
+        <target state="translated">DNS-Zonen</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-noProvider" datatype="html">
+        <source>No DNS provider is configured. Add the credentials under Settings → Providers → DNS.</source>
+        <target state="translated">Es ist kein DNS-Anbieter konfiguriert. Hinterlegen Sie die Zugangsdaten unter Einstellungen → Anbieter → DNS.</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-empty" datatype="html">
+        <source>No DNS zones yet.</source>
+        <target state="translated">Noch keine DNS-Zonen.</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-name" datatype="html">
+        <source>Zone (domain)</source>
+        <target state="translated">Zone (Domain)</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-kind" datatype="html">
+        <source>Type</source>
+        <target state="translated">Typ</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-provider" datatype="html">
+        <source>DNS provider</source>
+        <target state="translated">DNS-Anbieter</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-bind" datatype="html">
+        <source>Reference at the provider</source>
+        <target state="translated">Verweis beim Anbieter</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-bindReference" datatype="html">
+        <source>Existing zone: enter its reference</source>
+        <target state="translated">Bestehende Zone: Verweis eingeben</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-bindLookup" datatype="html">
+        <source>Existing zone: look it up by name</source>
+        <target state="translated">Bestehende Zone: anhand des Namens suchen</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-bindCreate" datatype="html">
+        <source>Create the zone at the provider</source>
+        <target state="translated">Zone beim Anbieter anlegen</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-reference" datatype="html">
+        <source>Provider reference (e.g. Cloudflare zone ID)</source>
+        <target state="translated">Anbieter-Verweis (z. B. Cloudflare-Zonen-ID)</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-hostnameSwitch" datatype="html">
+        <source>Host names of new services live in this zone</source>
+        <target state="translated">Hostnamen neuer Services liegen in dieser Zone</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-subdomainsSwitch" datatype="html">
+        <source>Plans may offer subdomains of this zone (DNS Manager)</source>
+        <target state="translated">Tarife dürfen Subdomains dieser Zone anbieten (DNS Manager)</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-description" datatype="html">
+        <source>Description</source>
+        <target state="translated">Beschreibung</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-add" datatype="html">
+        <source>Add</source>
+        <target state="translated">Hinzufügen</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-nameservers" datatype="html">
+        <source>Nameservers:</source>
+        <target state="translated">Nameserver:</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-referenceShort" datatype="html">
+        <source>Provider reference</source>
+        <target state="translated">Anbieter-Verweis</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-offersTitle" datatype="html">
+        <source>Offered in plans</source>
+        <target state="translated">In Tarifen angeboten</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-offersLoading" datatype="html">
+        <source>Loading plans…</source>
+        <target state="translated">Tarife werden geladen …</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-plan" datatype="html">
+        <source>Plan</source>
+        <target state="translated">Tarif</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-labelMode" datatype="html">
+        <source>Subdomain</source>
+        <target state="translated">Subdomain</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-removeOffer" datatype="html">
+        <source>Remove</source>
+        <target state="translated">Entfernen</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-offersDuplicate" datatype="html">
+        <source>Each plan may only be listed once.</source>
+        <target state="translated">Jeder Tarif darf nur einmal aufgeführt werden.</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-addOffer" datatype="html">
+        <source>Offer in a plan</source>
+        <target state="translated">In einem Tarif anbieten</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-save" datatype="html">
+        <source>Save</source>
+        <target state="translated">Speichern</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-deleteMessage" datatype="html">
+        <source> Delete the zone <x id="INTERPOLATION" equiv-text="{{ zone.name }}"/> from Decabill? Records at the provider stay unless the zone is deleted there too. </source>
+        <target state="translated"> Die Zone <x id="INTERPOLATION" equiv-text="{{ zone.name }}"/> aus Decabill löschen? Die Einträge beim Anbieter bleiben bestehen, sofern die Zone dort nicht ebenfalls gelöscht wird. </target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-deleteAtProvider" datatype="html">
+        <source>Also delete the zone at the provider</source>
+        <target state="translated">Zone auch beim Anbieter löschen</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-delete" datatype="html">
+        <source>Delete</source>
+        <target state="translated">Löschen</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-title" datatype="html">
+        <source>DNS zones</source>
+        <target state="translated">DNS-Zonen</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-search" datatype="html">
+        <source>Search zone, type or reference</source>
+        <target state="translated">Zone, Typ oder Verweis suchen</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-create" datatype="html">
+        <source>Add zone</source>
+        <target state="translated">Zone hinzufügen</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-editTitle" datatype="html">
+        <source>Edit zone</source>
+        <target state="translated">Zone bearbeiten</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-verify" datatype="html">
+        <source>Check at provider</source>
+        <target state="translated">Beim Anbieter prüfen</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-deleteTitle" datatype="html">
+        <source>Delete zone</source>
+        <target state="translated">Zone löschen</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-kindPlatform" datatype="html">
+        <source>Platform</source>
+        <target state="translated">Plattform</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-kindCustomer" datatype="html">
+        <source>Customer</source>
+        <target state="translated">Kunde</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-hostnameZone" datatype="html">
+        <source>Service host names</source>
+        <target state="translated">Service-Hostnamen</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-subdomains" datatype="html">
+        <source>Customer subdomains</source>
+        <target state="translated">Kunden-Subdomains</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-labelGenerated" datatype="html">
+        <source>Generated</source>
+        <target state="translated">Generiert</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-labelCustom" datatype="html">
+        <source>Chosen by customer</source>
+        <target state="translated">Vom Kunden gewählt</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-labelEither" datatype="html">
+        <source>Chosen or generated</source>
+        <target state="translated">Gewählt oder generiert</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-statusActive" datatype="html">
+        <source>Active</source>
+        <target state="translated">Aktiv</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-statusPending" datatype="html">
+        <source>Pending delegation</source>
+        <target state="translated">Delegierung ausstehend</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-statusError" datatype="html">
+        <source>Error</source>
+        <target state="translated">Fehler</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-colZone" datatype="html">
+        <source>Zone</source>
+        <target state="translated">Zone</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-colType" datatype="html">
+        <source>Type</source>
+        <target state="translated">Typ</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-colProvider" datatype="html">
+        <source>Provider</source>
+        <target state="translated">Anbieter</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-colReference" datatype="html">
+        <source>Provider reference</source>
+        <target state="translated">Anbieter-Verweis</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-colStatus" datatype="html">
+        <source>Status</source>
+        <target state="translated">Status</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-colUsage" datatype="html">
+        <source>Usage</source>
+        <target state="translated">Verwendung</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-created" datatype="html">
+        <source>Zone added.</source>
+        <target state="translated">Zone hinzugefügt.</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-saved" datatype="html">
+        <source>Zone saved.</source>
+        <target state="translated">Zone gespeichert.</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-verified" datatype="html">
+        <source>Zone checked: <x id="status" equiv-text="status"/>.</source>
+        <target state="translated">Zone geprüft: <x id="status" equiv-text="status"/>.</target>
+        </trans-unit>
+      <trans-unit id="featureDnsZones-deleted" datatype="html">
+        <source>Zone deleted.</source>
+        <target state="translated">Zone gelöscht.</target>
+        </trans-unit>
+      <trans-unit id="featureProvidersNav-aria" datatype="html">
+        <source>Provider sections</source>
+        <target state="translated">Anbieter-Bereiche</target>
+        </trans-unit>
+      <trans-unit id="featureProvidersNav-plans" datatype="html">
+        <source>Plans</source>
+        <target state="translated">Tarife</target>
+        </trans-unit>
+      <trans-unit id="featureProvidersNav-dns" datatype="html">
+        <source>DNS</source>
+        <target state="translated">DNS</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-customerAccess" datatype="html">
+        <source>Customer: <x id="INTERPOLATION" equiv-text="{{ grant.access === &apos;write&apos; ? writeLabel : readLabel }}"/></source>
+        <target state="translated">Kunde: <x id="INTERPOLATION" equiv-text="{{ grant.access === &apos;write&apos; ? writeLabel : readLabel }}"/></target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-zonePending" datatype="html">
+        <source>Waiting for delegation</source>
+        <target state="translated">Wartet auf Delegierung</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-toggleAccess" datatype="html">
+        <source>Switch customer access</source>
+        <target state="translated">Kundenzugriff umschalten</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-protected" datatype="html">
+        <source>Managed by the platform</source>
+        <target state="translated">Von der Plattform verwaltet</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-noRecords" datatype="html">
+        <source>No records yet.</source>
+        <target state="translated">Noch keine Einträge.</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-noGrants" datatype="html">
+        <source>No zones are available for this service yet. Add a subdomain or your own domain.</source>
+        <target state="translated">Für diesen Service sind noch keine Zonen verfügbar. Fügen Sie eine Subdomain oder Ihre eigene Domain hinzu.</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-type" datatype="html">
+        <source>Type</source>
+        <target state="translated">Typ</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-name" datatype="html">
+        <source>Name (@ for the zone itself)</source>
+        <target state="translated">Name (@ für die Zone selbst)</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-content" datatype="html">
+        <source>Content</source>
+        <target state="translated">Inhalt</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-priority" datatype="html">
+        <source>Priority</source>
+        <target state="translated">Priorität</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-ttl" datatype="html">
+        <source>TTL (seconds)</source>
+        <target state="translated">TTL (Sekunden)</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-proxied" datatype="html">
+        <source>Proxied by the DNS provider</source>
+        <target state="translated">Über den DNS-Anbieter geproxyt</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-save" datatype="html">
+        <source>Save</source>
+        <target state="translated">Speichern</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-deleteRecordMessage" datatype="html">
+        <source>Delete the <x id="INTERPOLATION" equiv-text="{{ record.type }}"/> record <x id="INTERPOLATION_1" equiv-text="{{ record.name }}"/>?</source>
+        <target state="translated">Den <x id="INTERPOLATION" equiv-text="{{ record.type }}"/>-Eintrag <x id="INTERPOLATION_1" equiv-text="{{ record.name }}"/> löschen?</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-delete" datatype="html">
+        <source>Delete</source>
+        <target state="translated">Löschen</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-zone" datatype="html">
+        <source>Zone</source>
+        <target state="translated">Zone</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-subdomain" datatype="html">
+        <source>Subdomain</source>
+        <target state="translated">Subdomain</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-generate" datatype="html">
+        <source>Generate</source>
+        <target state="translated">Generieren</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-claimSubmit" datatype="html">
+        <source>Add subdomain</source>
+        <target state="translated">Subdomain hinzufügen</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-ownDomainHelp" datatype="html">
+        <source> The domain is set up at our DNS provider. Afterwards, set the nameservers shown at your registrar to activate it. </source>
+        <target state="translated"> Die Domain wird bei unserem DNS-Anbieter eingerichtet. Tragen Sie anschließend die angezeigten Nameserver bei Ihrem Registrar ein, um sie zu aktivieren. </target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-domain" datatype="html">
+        <source>Domain</source>
+        <target state="translated">Domain</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-addDomain" datatype="html">
+        <source>Add domain</source>
+        <target state="translated">Domain hinzufügen</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-removeSubdomainMessage" datatype="html">
+        <source>Remove <x id="INTERPOLATION" equiv-text="{{ grant.root }}"/>? All records under this subdomain are deleted.</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{ grant.root }}"/> entfernen? Alle Einträge unter dieser Subdomain werden gelöscht.</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-removeZoneMessage" datatype="html">
+        <source>Remove <x id="INTERPOLATION" equiv-text="{{ grant.root }}"/> from this service?</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{ grant.root }}"/> von diesem Service entfernen?</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-remove" datatype="html">
+        <source>Remove</source>
+        <target state="translated">Entfernen</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-subdomainOptional" datatype="html">
+        <source>Subdomain (empty: generated)</source>
+        <target state="translated">Subdomain (leer: generiert)</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-customerAccessLabel" datatype="html">
+        <source>Customer access</source>
+        <target state="translated">Kundenzugriff</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-grantSubmit" datatype="html">
+        <source>Grant</source>
+        <target state="translated">Freigeben</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-records" datatype="html">
+        <source>DNS records</source>
+        <target state="translated">DNS-Einträge</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-addRecord" datatype="html">
+        <source>Add record</source>
+        <target state="translated">Eintrag hinzufügen</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-editRecord" datatype="html">
+        <source>Edit record</source>
+        <target state="translated">Eintrag bearbeiten</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-grant" datatype="html">
+        <source>Grant zone</source>
+        <target state="translated">Zone freigeben</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-removeGrant" datatype="html">
+        <source>Remove zone</source>
+        <target state="translated">Zone entfernen</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-deleteRecord" datatype="html">
+        <source>Delete record</source>
+        <target state="translated">Eintrag löschen</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-read" datatype="html">
+        <source>Read-only</source>
+        <target state="translated">Nur lesen</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-write" datatype="html">
+        <source>Writable</source>
+        <target state="translated">Bearbeitbar</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-ttlAuto" datatype="html">
+        <source>Auto</source>
+        <target state="translated">Automatisch</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-colName" datatype="html">
+        <source>Name</source>
+        <target state="translated">Name</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-colType" datatype="html">
+        <source>Type</source>
+        <target state="translated">Typ</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-colContent" datatype="html">
+        <source>Content</source>
+        <target state="translated">Inhalt</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-colTtl" datatype="html">
+        <source>TTL</source>
+        <target state="translated">TTL</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-nameservers" datatype="html">
+        <source>Set these nameservers at your registrar: <x id="nameservers" equiv-text="nameservers"/></source>
+        <target state="translated">Tragen Sie diese Nameserver bei Ihrem Registrar ein: <x id="nameservers" equiv-text="nameservers"/></target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-modeGenerated" datatype="html">
+        <source>A subdomain is generated</source>
+        <target state="translated">Eine Subdomain wird generiert</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-modeCustom" datatype="html">
+        <source>Choose your subdomain</source>
+        <target state="translated">Wählen Sie Ihre Subdomain</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-modeEither" datatype="html">
+        <source>Choose a subdomain or generate one</source>
+        <target state="translated">Wählen Sie eine Subdomain oder lassen Sie eine generieren</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-recordSaved" datatype="html">
+        <source>Record saved.</source>
+        <target state="translated">Eintrag gespeichert.</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-recordDeleted" datatype="html">
+        <source>Record deleted.</source>
+        <target state="translated">Eintrag gelöscht.</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-claimed" datatype="html">
+        <source>Subdomain added.</source>
+        <target state="translated">Subdomain hinzugefügt.</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-domainAdded" datatype="html">
+        <source>Domain added. Delegate it to the nameservers shown to activate it.</source>
+        <target state="translated">Domain hinzugefügt. Delegieren Sie sie an die angezeigten Nameserver, um sie zu aktivieren.</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-grantRemoved" datatype="html">
+        <source>Zone removed from this service.</source>
+        <target state="translated">Zone von diesem Service entfernt.</target>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-section-providers" datatype="html">
+        <source>Providers</source>
+        <target state="translated">Anbieter</target>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-category-providers_provisioning" datatype="html">
+        <source>Provisioning</source>
+        <target state="translated">Bereitstellung</target>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-category-providers_dns" datatype="html">
+        <source>DNS</source>
+        <target state="translated">DNS</target>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-category-providers_payment" datatype="html">
+        <source>Payment</source>
+        <target state="translated">Zahlung</target>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-category-providers_postal" datatype="html">
+        <source>Postal</source>
+        <target state="translated">Post</target>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-category-providers_collection" datatype="html">
+        <source>Collection</source>
+        <target state="translated">Inkasso</target>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_DEFAULT_DNS_PROVIDER" datatype="html">
+        <source>Default DNS provider</source>
+        <target state="translated">Standard-DNS-Anbieter</target>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_DEFAULT_DNS_PROVIDER" datatype="html">
+        <source>Provider of new zones and own domains of customers (e.g. cloudflare).</source>
+        <target state="translated">Anbieter neuer Zonen und eigener Domains von Kunden (z. B. cloudflare).</target>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-title-CLOUDFLARE_ACCOUNT_ID" datatype="html">
+        <source>Cloudflare account ID</source>
+        <target state="translated">Cloudflare-Konto-ID</target>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-description-CLOUDFLARE_ACCOUNT_ID" datatype="html">
+        <source>Account own domains of customers are created in.</source>
+        <target state="translated">Konto, in dem eigene Domains von Kunden angelegt werden.</target>
+        </trans-unit>
+      <trans-unit id="identityPatScope-dns-label" datatype="html">
+        <source>DNS</source>
+        <target state="translated">DNS</target>
+        </trans-unit>
+      <trans-unit id="identityPatScope-dns-description" datatype="html">
+        <source>DNS zones and records (DNS Manager add-on, zone administration)</source>
+        <target state="translated">DNS-Zonen und -Einträge (DNS-Manager-Add-on, Zonenverwaltung)</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-created-label" datatype="html">
+        <source>DNS zone created</source>
+        <target state="translated">DNS-Zone angelegt</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-created-description" datatype="html">
+        <source>A DNS zone (platform or customer domain) was added.</source>
+        <target state="translated">Eine DNS-Zone (Plattform- oder Kundendomain) wurde hinzugefügt.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-deleted-label" datatype="html">
+        <source>DNS zone deleted</source>
+        <target state="translated">DNS-Zone gelöscht</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-deleted-description" datatype="html">
+        <source>A DNS zone was removed.</source>
+        <target state="translated">Eine DNS-Zone wurde entfernt.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-grant-created-label" datatype="html">
+        <source>DNS zone granted</source>
+        <target state="translated">DNS-Zone freigegeben</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-grant-created-description" datatype="html">
+        <source>A zone or subdomain was granted to a service (DNS Manager).</source>
+        <target state="translated">Eine Zone oder Subdomain wurde einem Service freigegeben (DNS Manager).</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-grant-deleted-label" datatype="html">
+        <source>DNS zone grant removed</source>
+        <target state="translated">DNS-Zonenfreigabe entfernt</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-grant-deleted-description" datatype="html">
+        <source>A zone or subdomain was removed from a service; subdomain records were deleted.</source>
+        <target state="translated">Eine Zone oder Subdomain wurde von einem Service entfernt; Einträge der Subdomain wurden gelöscht.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-grant-updated-label" datatype="html">
+        <source>DNS zone grant changed</source>
+        <target state="translated">DNS-Zonenfreigabe geändert</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-grant-updated-description" datatype="html">
+        <source>The customer access (read-only or writable) of a zone grant was changed.</source>
+        <target state="translated">Der Kundenzugriff (nur lesen oder bearbeitbar) einer Zonenfreigabe wurde geändert.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-record-created-label" datatype="html">
+        <source>DNS record created</source>
+        <target state="translated">DNS-Eintrag angelegt</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-record-created-description" datatype="html">
+        <source>A DNS record was created through the DNS Manager.</source>
+        <target state="translated">Ein DNS-Eintrag wurde über den DNS Manager angelegt.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-record-deleted-label" datatype="html">
+        <source>DNS record deleted</source>
+        <target state="translated">DNS-Eintrag gelöscht</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-record-deleted-description" datatype="html">
+        <source>A DNS record was deleted through the DNS Manager.</source>
+        <target state="translated">Ein DNS-Eintrag wurde über den DNS Manager gelöscht.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-record-updated-label" datatype="html">
+        <source>DNS record updated</source>
+        <target state="translated">DNS-Eintrag geändert</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-record-updated-description" datatype="html">
+        <source>A DNS record was changed through the DNS Manager.</source>
+        <target state="translated">Ein DNS-Eintrag wurde über den DNS Manager geändert.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-updated-label" datatype="html">
+        <source>DNS zone updated</source>
+        <target state="translated">DNS-Zone geändert</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-updated-description" datatype="html">
+        <source>The settings or plan offers of a DNS zone were changed.</source>
+        <target state="translated">Die Einstellungen oder Tarifangebote einer DNS-Zone wurden geändert.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-verified-label" datatype="html">
+        <source>DNS zone checked</source>
+        <target state="translated">DNS-Zone geprüft</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-verified-description" datatype="html">
+        <source>The status and nameservers of a DNS zone were refreshed from the provider.</source>
+        <target state="translated">Status und Nameserver einer DNS-Zone wurden beim Anbieter abgefragt.</target>
+        </trans-unit>
+      <trans-unit id="featureDnsManager-zoneSelect" datatype="html">
+        <source>Zone</source>
+        <target state="translated">Zone</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-kindSubdomain" datatype="html">
+        <source>Subdomain</source>
+        <target state="translated">Subdomain</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-kindOwnDomain" datatype="html">
+        <source>Own domain</source>
+        <target state="translated">Eigene Domain</target>
+      </trans-unit>
+      <trans-unit id="featureAddons-metricsScriptTemplate" datatype="html">
+        <source>Metrics script (optional)</source>
+        <target>Metrikskript (optional)</target>
+      </trans-unit>
+      <trans-unit id="featureAddons-metricsScriptHint" datatype="html">
+        <source>Optional. Runs over SSH every few minutes and prints JSON: {&quot;charts&quot;:[{&quot;key&quot;:&quot;requests&quot;,&quot;title&quot;:&quot;Requests&quot;,&quot;unit&quot;:&quot;count&quot;,&quot;series&quot;:[{&quot;key&quot;:&quot;total&quot;,&quot;label&quot;:&quot;Total&quot;,&quot;value&quot;:42}]}]}. Units: percent, bytes, bytes_per_second, ops_per_second, packets_per_second, count, load. Shown on the service&apos;s Details tab under Monitoring.</source>
+        <target>Optional. Wird alle paar Minuten per SSH ausgeführt und gibt JSON aus: {&quot;charts&quot;:[{&quot;key&quot;:&quot;requests&quot;,&quot;title&quot;:&quot;Requests&quot;,&quot;unit&quot;:&quot;count&quot;,&quot;series&quot;:[{&quot;key&quot;:&quot;total&quot;,&quot;label&quot;:&quot;Total&quot;,&quot;value&quot;:42}]}]}. Einheiten: percent, bytes, bytes_per_second, ops_per_second, packets_per_second, count, load. Wird im Details-Tab des Dienstes unter Monitoring angezeigt.</target>
+      </trans-unit>
+      <trans-unit id="featureServiceMetrics-title" datatype="html">
+        <source>Monitoring</source>
+        <target>Monitoring</target>
+      </trans-unit>
+      <trans-unit id="featureServiceMetrics-loading" datatype="html">
+        <source>Loading metrics…</source>
+        <target>Metriken werden geladen…</target>
+      </trans-unit>
+      <trans-unit id="featureServiceMetrics-empty" datatype="html">
+        <source>No metrics are available for this service.</source>
+        <target>Für diesen Dienst sind keine Metriken verfügbar.</target>
+      </trans-unit>
+      <trans-unit id="featureServiceMetrics-noData" datatype="html">
+        <source> No data for this time range yet. </source>
+        <target>Für diesen Zeitraum liegen noch keine Daten vor.</target>
+      </trans-unit>
+      <trans-unit id="featureServiceMetrics-loadFailed" datatype="html">
+        <source>Metrics could not be loaded.</source>
+        <target>Metriken konnten nicht geladen werden.</target>
+      </trans-unit>
+      <trans-unit id="featureServiceMetrics-range1h" datatype="html">
+        <source>1 hour</source>
+        <target>1 Stunde</target>
+      </trans-unit>
+      <trans-unit id="featureServiceMetrics-range24h" datatype="html">
+        <source>24 hours</source>
+        <target>24 Stunden</target>
+      </trans-unit>
+      <trans-unit id="featureServiceMetrics-range7d" datatype="html">
+        <source>7 days</source>
+        <target>7 Tage</target>
+      </trans-unit>
+      <trans-unit id="featureServiceMetrics-range30d" datatype="html">
+        <source>30 days</source>
+        <target>30 Tage</target>
+      </trans-unit>
+      <trans-unit id="featureServiceMetrics-rangeAria" datatype="html">
+        <source>Time range</source>
+        <target>Zeitraum</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_ADDON_METRICS_COLLECT_INTERVAL" datatype="html">
+        <source>Add-on metrics: interval</source>
+        <target>Add-on-Metriken: Intervall</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_ADDON_METRICS_COLLECT_INTERVAL" datatype="html">
+        <source>How often add-on metrics scripts run over SSH (e.g. 300000 or 5m).</source>
+        <target>Wie oft Add-on-Metrikskripte per SSH ausgeführt werden (z. B. 300000 oder 5m).</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_ADDON_METRICS_RETENTION_DAYS" datatype="html">
+        <source>Add-on metrics: retention (days)</source>
+        <target>Add-on-Metriken: Aufbewahrung (Tage)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_ADDON_METRICS_RETENTION_DAYS" datatype="html">
+        <source>Add-on metric samples older than this are deleted.</source>
+        <target>Ältere Add-on-Metrikwerte werden gelöscht.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_CONTAINER_MANAGER_STATS_RETENTION_DAYS" datatype="html">
+        <source>Container usage history: retention (days)</source>
+        <target>Container-Nutzungsverlauf: Aufbewahrung (Tage)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_CONTAINER_MANAGER_STATS_RETENTION_DAYS" datatype="html">
+        <source>Container usage samples older than this are deleted.</source>
+        <target>Ältere Container-Nutzungswerte werden gelöscht.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-domainsTitle" datatype="html">
+        <source>Domains</source>
+        <target>Domains</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-addKind" datatype="html">
+        <source>Kind of domain</source>
+        <target>Art der Domain</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-ownDomainKind" datatype="html">
+        <source>Own domain</source>
+        <target>Eigene Domain</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-domainActionsAria" datatype="html">
+        <source>Domain actions</source>
+        <target>Domain-Aktionen</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-heldUntil" datatype="html">
+        <source> Reserved for you until <x id="INTERPOLATION" equiv-text="{{ until | date: &apos;shortTime&apos; }}"/>. It is only added when you click Add subdomain. </source>
+        <target> Bis <x id="INTERPOLATION" equiv-text="{{ until | date: &apos;shortTime&apos; }}"/> für Sie reserviert. Hinzugefügt wird sie erst mit „Subdomain hinzufügen“. </target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-category-providers_addon" datatype="html">
+        <source>Add-ons</source>
+        <target>Add-ons</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-containerActionsAria" datatype="html">
+        <source>Container actions</source>
+        <target>Container-Aktionen</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-factCompose" datatype="html">
+        <source>Compose project</source>
+        <target>Compose-Projekt</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-factConfigFiles" datatype="html">
+        <source>Compose files</source>
+        <target>Compose-Dateien</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-factCreated" datatype="html">
+        <source>Created</source>
+        <target>Erstellt</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-factDriver" datatype="html">
+        <source>Driver</source>
+        <target>Treiber</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-factGateways" datatype="html">
+        <source>Gateways</source>
+        <target>Gateways</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-factHealth" datatype="html">
+        <source>Health check</source>
+        <target>Health-Check</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-factId" datatype="html">
+        <source>ID</source>
+        <target>ID</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-factInternal" datatype="html">
+        <source>Internal</source>
+        <target>Intern</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-factMountpoint" datatype="html">
+        <source>Mount point</source>
+        <target>Mount-Punkt</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-factPorts" datatype="html">
+        <source>Ports</source>
+        <target>Ports</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-factRestarts" datatype="html">
+        <source>Restarts</source>
+        <target>Neustarts</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-factRunning" datatype="html">
+        <source>Running</source>
+        <target>Laufend</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-factScope" datatype="html">
+        <source>Scope</source>
+        <target>Scope</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-factServices" datatype="html">
+        <source>Services</source>
+        <target>Dienste</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-factSize" datatype="html">
+        <source>Size</source>
+        <target>Größe</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-factState" datatype="html">
+        <source>State</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-factSubnets" datatype="html">
+        <source>Subnets</source>
+        <target>Subnetze</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-factTags" datatype="html">
+        <source>Tags</source>
+        <target>Tags</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-factWorkingDir" datatype="html">
+        <source>Directory</source>
+        <target>Verzeichnis</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-groupCompose" datatype="html">
+        <source>Compose projects</source>
+        <target>Compose-Projekte</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-groupContainers" datatype="html">
+        <source>Containers</source>
+        <target>Container</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-groupImages" datatype="html">
+        <source>Images</source>
+        <target>Images</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-groupNetworks" datatype="html">
+        <source>Networks</source>
+        <target>Netzwerke</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-groupVolumes" datatype="html">
+        <source>Volumes</source>
+        <target>Volumes</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-inUseHint" datatype="html">
+        <source>In use by containers: remove or recreate them first</source>
+        <target>Von Containern genutzt: diese zuerst entfernen oder neu erstellen</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-no" datatype="html">
+        <source>No</source>
+        <target>Nein</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-noMatches" datatype="html">
+        <source>No resources match the search.</source>
+        <target>Keine Ressourcen passen zur Suche.</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-noResources" datatype="html">
+        <source>No Docker resources found on this host.</source>
+        <target>Auf diesem Host wurden keine Docker-Ressourcen gefunden.</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-noneLinked" datatype="html">
+        <source>None</source>
+        <target>Keine</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-refresh" datatype="html">
+        <source>Refresh</source>
+        <target>Aktualisieren</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-remove" datatype="html">
+        <source>Remove</source>
+        <target>Entfernen</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-removeConfirm" datatype="html">
+        <source>Remove <x id="name" equiv-text="name"/> from the host?</source>
+        <target><x id="name" equiv-text="name"/> vom Host entfernen?</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-removeImage" datatype="html">
+        <source>Remove image</source>
+        <target>Image entfernen</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-removeNetwork" datatype="html">
+        <source>Remove network</source>
+        <target>Netzwerk entfernen</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-removeVolume" datatype="html">
+        <source>Remove volume</source>
+        <target>Volume entfernen</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-removeVolumeConfirm" datatype="html">
+        <source>Remove the volume <x id="name" equiv-text="name"/>? Its data is deleted and cannot be restored.</source>
+        <target>Das Volume <x id="name" equiv-text="name"/> entfernen? Seine Daten werden gelöscht und lassen sich nicht wiederherstellen.</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-resourcesTitle" datatype="html">
+        <source>Docker resources</source>
+        <target>Docker-Ressourcen</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-restart" datatype="html">
+        <source>Restart container</source>
+        <target>Container neu starten</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-restartConfirm" datatype="html">
+        <source>Restart <x id="name" equiv-text="container.name"/>? It is briefly unavailable.</source>
+        <target><x id="name" equiv-text="container.name"/> neu starten? Er ist kurz nicht erreichbar.</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-restartSubmit" datatype="html">
+        <source>Restart</source>
+        <target>Neu starten</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-searchResources" datatype="html">
+        <source>Search resources</source>
+        <target>Ressourcen suchen</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-showResources" datatype="html">
+        <source>Resources</source>
+        <target>Ressourcen</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-start" datatype="html">
+        <source>Start container</source>
+        <target>Container starten</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-stop" datatype="html">
+        <source>Stop container</source>
+        <target>Container stoppen</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-stopConfirm" datatype="html">
+        <source>Stop <x id="name" equiv-text="container.name"/>? It stays stopped until it is started again (or Docker restarts it by its restart policy).</source>
+        <target><x id="name" equiv-text="container.name"/> stoppen? Er bleibt gestoppt, bis er wieder gestartet wird (oder Docker ihn gemäß seiner Neustart-Richtlinie neu startet).</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-stopSubmit" datatype="html">
+        <source>Stop</source>
+        <target>Stoppen</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-untagged" datatype="html">
+        <source>Untagged</source>
+        <target>Ohne Tag</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-yes" datatype="html">
+        <source>Yes</source>
+        <target>Ja</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-cancel" datatype="html">
+        <source>Cancel</source>
+        <target>Abbrechen</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-composeActionsAria" datatype="html">
+        <source>Compose project actions</source>
+        <target>Aktionen des Compose-Projekts</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-composeFile" datatype="html">
+        <source>Compose file</source>
+        <target>Compose-Datei</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-composeName" datatype="html">
+        <source>Project name</source>
+        <target>Projektname</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-composeNameHint" datatype="html">
+        <source>Lower-case letters, digits, - and _. The files go to /opt/compose/&lt;name&gt;.</source>
+        <target>Kleinbuchstaben, Ziffern, - und _. Die Dateien landen in /opt/compose/&lt;Name&gt;.</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-editCompose" datatype="html">
+        <source>Edit compose files</source>
+        <target>Compose-Dateien bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-envFile" datatype="html">
+        <source>.env (optional)</source>
+        <target>.env (optional)</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-envFileHint" datatype="html">
+        <source>Variables for the compose file. Stored encrypted; empty removes the file.</source>
+        <target>Variablen für die Compose-Datei. Verschlüsselt gespeichert; leer entfernt die Datei.</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-installDocker" datatype="html">
+        <source>Install Docker</source>
+        <target>Docker installieren</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-installingDocker" datatype="html">
+        <source>Installing Docker. This can take a few minutes; the list refreshes on its own.</source>
+        <target>Docker wird installiert. Das kann einige Minuten dauern; die Liste aktualisiert sich selbst.</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-loadingCompose" datatype="html">
+        <source>Loading compose files...</source>
+        <target>Compose-Dateien werden geladen …</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-multiFileHint" datatype="html">
+        <source>Started from several compose files: edit them on the host</source>
+        <target>Aus mehreren Compose-Dateien gestartet: auf dem Host bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-networkExternal" datatype="html">
+        <source>External</source>
+        <target>Extern</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-networkInternal" datatype="html">
+        <source>Internal</source>
+        <target>Intern</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-newCompose" datatype="html">
+        <source>New compose project</source>
+        <target>Neues Compose-Projekt</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-noDocker" datatype="html">
+        <source>Docker is not installed on this host.</source>
+        <target>Auf diesem Host ist Docker nicht installiert.</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-noEnv" datatype="html">
+        <source>No .env file</source>
+        <target>Keine .env-Datei</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-optionPull" datatype="html">
+        <source>Pull newer images first</source>
+        <target>Zuerst neuere Images laden</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-optionRenewVolumes" datatype="html">
+        <source>Recreate anonymous volumes (their data is lost)</source>
+        <target>Anonyme Volumes neu erstellen (ihre Daten gehen verloren)</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-redeploy" datatype="html">
+        <source>Redeploy</source>
+        <target>Neu bereitstellen</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-redeployText" datatype="html">
+        <source> Validates the current files and recreates the containers of <x id="INTERPOLATION" equiv-text="{{ composeTarget() }}"/>, even without changes. </source>
+        <target> Prüft die aktuellen Dateien und erstellt die Container von <x id="INTERPOLATION" equiv-text="{{ composeTarget() }}"/> neu, auch ohne Änderungen. </target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-removeCompose" datatype="html">
+        <source>Remove project</source>
+        <target>Projekt entfernen</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-removeComposeText" datatype="html">
+        <source> Stops and removes the containers and networks of <x id="INTERPOLATION" equiv-text="{{ composeTarget() }}"/> (docker compose down). </source>
+        <target> Stoppt und entfernt die Container und Netzwerke von <x id="INTERPOLATION" equiv-text="{{ composeTarget() }}"/> (docker compose down). </target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-removeComposeVolumes" datatype="html">
+        <source>Also delete the project&apos;s volumes (their data cannot be restored)</source>
+        <target>Auch die Volumes des Projekts löschen (ihre Daten lassen sich nicht wiederherstellen)</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-saveDeploy" datatype="html">
+        <source>Save and deploy</source>
+        <target>Speichern und bereitstellen</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-showEnv" datatype="html">
+        <source>Show values</source>
+        <target>Werte anzeigen</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-copied" datatype="html">
+        <source>Copied</source>
+        <target>Kopiert</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-copyDomain" datatype="html">
+        <source>Copy domain</source>
+        <target>Domain kopieren</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-copiedValue" datatype="html">
+        <source>Copied: <x id="value" equiv-text="value"/></source>
+        <target>Kopiert: <x id="value" equiv-text="value"/></target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-copyFailed" datatype="html">
+        <source>Could not copy to the clipboard.</source>
+        <target>Kopieren in die Zwischenablage ist fehlgeschlagen.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-copyRecordContent" datatype="html">
+        <source>Copy content</source>
+        <target>Inhalt kopieren</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-copyRecordName" datatype="html">
+        <source>Copy name</source>
+        <target>Namen kopieren</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-copied" datatype="html">
+        <source>Copied</source>
+        <target>Kopiert</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-copyReference" datatype="html">
+        <source>Copy name</source>
+        <target>Namen kopieren</target>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-resourceActionsAria" datatype="html">
+        <source>Resource actions</source>
+        <target>Ressourcen-Aktionen</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-dnsZones" datatype="html">
+        <source>Customer-selectable DNS zones</source>
+        <target>Vom Kunden wählbare DNS-Zonen</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-dnsZonesHelp" datatype="html">
+        <source> Choose which platform zones customers of this plan may get subdomains of, and how the subdomain is named. </source>
+        <target>Wählen Sie, von welchen Plattform-Zonen Kunden dieses Tarifs Subdomains erhalten dürfen und wie die Subdomain benannt wird.</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-dnsZonesSaveFailed" datatype="html">
+        <source>The plan was saved, but its DNS zones could not be saved.</source>
+        <target>Der Tarif wurde gespeichert, seine DNS-Zonen konnten aber nicht gespeichert werden.</target>
       </trans-unit>
     </body>
   </file>

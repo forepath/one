@@ -68,6 +68,11 @@
           >
             <h3 class="settings-manager__section-heading">{{ category.label }}</h3>
             @for (setting of category.settings; track setting.key) {
+              @if (groupHeading(category.settings, $index); as group) {
+                <h4 class="settings-manager__group-heading" [attr.data-testid]="'setting-group-' + group">
+                  {{ group }}
+                </h4>
+              }
               <div
                 class="settings-manager__row"
                 [class.settings-manager__row--dirty]="isDirty(setting)"

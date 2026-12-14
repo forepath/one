@@ -282,6 +282,21 @@
         </fpc-form-field>
       </div>
       <div class="col-12">
+        <fpc-form-field
+          i18n-label="@@featureAddons-metricsScriptTemplate"
+          label="Metrics script (optional)"
+          [hint]="metricsScriptHint"
+        >
+          <framework-monaco-editor-wrapper
+            [value]="form.metricsScriptTemplate"
+            (valueChange)="form.metricsScriptTemplate = $event"
+            language="shell"
+            editorHeight="12rem"
+            data-testid="addon-metrics-script"
+          ></framework-monaco-editor-wrapper>
+        </fpc-form-field>
+      </div>
+      <div class="col-12">
         <fpc-item-card class="d-block" title="Environment variables" i18n-title="@@featureAddons-envVariables">
           <span fpcItemCardActions class="d-flex align-items-center gap-1">
             <fpc-button

@@ -15,11 +15,24 @@
 // Outside a `.card` the lane header has no card variables for its bottom edge; draw it here.
 // Sticky within its own panel: the header of the section being read stays visible and the next
 // panel's header pushes it off when its panel scrolls in.
+//
+// Nested panels stack: a panel inside another panel's body sticks right below the outer header. The component
+// publishes its header height (`--fpc-panel-header-height`) and the body hands `--fpc-panel-sticky-top` (outer top +
+// header height) to its descendants. A page whose scroller is padded sets a negative `--fpc-panel-sticky-top` (sticky
+// stops at the padding edge) to pull the headers up to the scroller's top.
+:host {
+  --fpc-panel-own-top: var(--fpc-panel-sticky-top, 0px);
+}
+
 .fpc-panel__header {
   position: sticky;
-  top: 0;
+  top: var(--fpc-panel-own-top);
   z-index: var(--fpc-z-sticky-local, 2);
   border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+.fpc-panel__body {
+  --fpc-panel-sticky-top: calc(var(--fpc-panel-own-top) + var(--fpc-panel-header-height, 0px));
 }
 
 .fpc-panel__body {
@@ -86,6 +99,9 @@
   min-height: 0;
 
   .fpc-panel__body {
+    // The body is its own scroller: nested sticky headers start at its top again.
+    --fpc-panel-sticky-top: 0px;
+
     flex: 1 1 auto;
     min-height: 0;
     max-height: var(--fpc-panel-scroll-max-height, none);

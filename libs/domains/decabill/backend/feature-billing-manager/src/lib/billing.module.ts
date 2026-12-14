@@ -153,6 +153,25 @@ import { CostCenterAllocationService } from './cost-centers/services/cost-center
 import { CostCenterLedgerService } from './cost-centers/services/cost-center-ledger.service';
 import { CostCenterResolverService } from './cost-centers/services/cost-center-resolver.service';
 import { CostCentersAdminService } from './cost-centers/services/cost-centers-admin.service';
+import { AdminDnsManagerController } from './dns/controllers/admin-dns-manager.controller';
+import { AdminDnsZonesController } from './dns/controllers/admin-dns-zones.controller';
+import { DnsManagerController } from './dns/controllers/dns-manager.controller';
+import { createDnsManagerAddonModule } from './dns/dns-manager.addon-module';
+import { DnsLabelHoldEntity } from './dns/entities/dns-label-hold.entity';
+import { DnsZoneGrantEntity } from './dns/entities/dns-zone-grant.entity';
+import { DnsZoneEntity } from './dns/entities/dns-zone.entity';
+import { ServicePlanDnsZoneEntity } from './dns/entities/service-plan-dns-zone.entity';
+import { CloudflareDnsProvider } from './dns/providers/cloudflare-dns.provider';
+import { DNS_PROVIDER_INIT } from './dns/providers/dns-provider-init.token';
+import { DnsProviderFactory } from './dns/providers/dns-provider.factory';
+import type { DnsProvider } from './dns/providers/dns-provider.interface';
+import { DnsLabelHoldsRepository } from './dns/repositories/dns-label-holds.repository';
+import { DnsZoneGrantsRepository } from './dns/repositories/dns-zone-grants.repository';
+import { DnsZonesRepository } from './dns/repositories/dns-zones.repository';
+import { ServicePlanDnsZonesRepository } from './dns/repositories/service-plan-dns-zones.repository';
+import { DnsManagerService } from './dns/services/dns-manager.service';
+import { DnsZonesService } from './dns/services/dns-zones.service';
+import { ServiceHostnameDnsService } from './dns/services/service-hostname-dns.service';
 import { COLLECTION_PROVIDER_INIT } from './dunning/collection-providers/collection-provider-init.token';
 import { CollectionProviderFactory } from './dunning/collection-providers/collection-provider.factory';
 import type { CollectionProvider } from './dunning/collection-providers/collection-provider.interface';
@@ -197,8 +216,6 @@ import { BillingSettingsOverrideEntity } from './entities/billing-settings-overr
 import { CatalogPriceEntity } from './entities/catalog-price.entity';
 import { CloudInitConfigEntity } from './entities/cloud-init-config.entity';
 import { CloudInitPayloadEntity } from './entities/cloud-init-payload.entity';
-import { ContainerStatsSampleEntity } from './entities/container-stats-sample.entity';
-import { ContainerStatsSummaryEntity } from './entities/container-stats-summary.entity';
 import { ContributorJobRunEntity } from './entities/contributor-job-run.entity';
 import { CustomerNumberSequenceEntity } from './entities/customer-number-sequence.entity';
 import { CustomerProfileEntity } from './entities/customer-profile.entity';
@@ -281,12 +298,17 @@ import { InventoryLabelsService } from './inventory/services/inventory-labels.se
 import { InventoryLendingsService } from './inventory/services/inventory-lendings.service';
 import { InventoryLocationsService } from './inventory/services/inventory-locations.service';
 import { InventoryMovementPdfService } from './inventory/services/inventory-movement-pdf.service';
-import { InventoryMovementsService } from './inventory/services/inventory-movements.service';
 import { INVENTORY_VALUATION_HOOK } from './inventory/services/inventory-movements.service';
+import { InventoryMovementsService } from './inventory/services/inventory-movements.service';
 import { InventoryRealtimeNotifier } from './inventory/services/inventory-realtime-notifier.service';
 import { InventoryRealtimeService } from './inventory/services/inventory-realtime.service';
 import { InventorySerialUnitsService } from './inventory/services/inventory-serial-units.service';
 import { InventoryWithdrawalRequestsService } from './inventory/services/inventory-withdrawal-requests.service';
+import { AddonMetricSampleEntity } from './metrics/addon-metric-sample.entity';
+import { AddonMetricSamplesRepository } from './metrics/addon-metric-samples.repository';
+import { AddonMetricsCollectorService } from './metrics/addon-metrics-collector.service';
+import { AdminServiceMetricsController, ServiceMetricsController } from './metrics/service-metrics.controller';
+import { ServiceMetricsService } from './metrics/service-metrics.service';
 import { billingActionCenterModule } from './modules/billing-action-center.module';
 import { BillingIdentityEmailBridgeModule } from './modules/billing-identity-email-bridge.module';
 import { BillingIdentityNotificationBridgeModule } from './modules/billing-identity-notification-bridge.module';
@@ -375,8 +397,6 @@ import { BillingSettingsOverridesRepository } from './repositories/billing-setti
 import { CatalogPricesRepository } from './repositories/catalog-prices.repository';
 import { CloudInitConfigsRepository } from './repositories/cloud-init-configs.repository';
 import { CloudInitPayloadsRepository } from './repositories/cloud-init-payloads.repository';
-import { ContainerStatsSamplesRepository } from './repositories/container-stats-samples.repository';
-import { ContainerStatsSummariesRepository } from './repositories/container-stats-summaries.repository';
 import { ContributorJobRunsRepository } from './repositories/contributor-job-runs.repository';
 import { CustomerNumberSequencesRepository } from './repositories/customer-number-sequences.repository';
 import { CustomerProfilesRepository } from './repositories/customer-profiles.repository';
@@ -454,7 +474,6 @@ import { CloudInitDeliveryService } from './services/cloud-init-delivery.service
 import { CloudInitDispatchService } from './services/cloud-init-dispatch.service';
 import { CloudInitModuleRegistryService } from './services/cloud-init-module-registry.service';
 import type { CloudInitConfigModule } from './services/cloud-init-module-registry.service';
-import { CloudflareDnsService } from './services/cloudflare-dns.service';
 import { ContributorCollectJobHandler } from './services/contributor-collect.job-handler';
 import { ContributorJobRegistryService } from './services/contributor-job-registry.service';
 import { ContributorMigrationService } from './services/contributor-migration.service';
@@ -520,6 +539,7 @@ import { ProviderModuleRegistryService } from './services/provider-module-regist
 import { ProviderPricingService } from './services/provider-pricing.service';
 import { ProviderRegistryService } from './services/provider-registry.service';
 import { ProviderServerTypesService } from './services/provider-server-types.service';
+import { ProviderSettingsService } from './services/provider-settings.service';
 import { ProvisioningDispatchService } from './services/provisioning-dispatch.service';
 import { PublicWithdrawalService } from './services/public-withdrawal.service';
 import { ServicePlanPriceRecalcService } from './services/service-plan-price-recalc.service';
@@ -654,6 +674,11 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     billingActionCenterModule,
     BillingSearchModule,
     TypeOrmModule.forFeature([
+      AddonMetricSampleEntity,
+      DnsZoneEntity,
+      DnsZoneGrantEntity,
+      DnsLabelHoldEntity,
+      ServicePlanDnsZoneEntity,
       ServiceTypeEntity,
       ServicePlanEntity,
       ServicePlanMeterEntity,
@@ -662,8 +687,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       IntegratedStackSettingsEntity,
       CloudInitPayloadEntity,
       ContributorJobRunEntity,
-      ContainerStatsSampleEntity,
-      ContainerStatsSummaryEntity,
       AddonEntity,
       AddonMeterEntity,
       SubscriptionAddonEntity,
@@ -775,6 +798,11 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     BillingIdentityEmailBridgeModule,
   ],
   controllers: [
+    ServiceMetricsController,
+    AdminServiceMetricsController,
+    AdminDnsZonesController,
+    DnsManagerController,
+    AdminDnsManagerController,
     AdminAccountingSetupController,
     AdminAccountingJournalController,
     AdminAccountingVatController,
@@ -902,8 +930,41 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     ProviderCatalogDispatchService,
     MeterCollectJobHandler,
     SearchReindexJobHandler,
-    CloudflareDnsService,
     HostnameReservationService,
+    DnsZonesRepository,
+    DnsZoneGrantsRepository,
+    DnsLabelHoldsRepository,
+    ServicePlanDnsZonesRepository,
+    DnsProviderFactory,
+    CloudflareDnsProvider,
+    {
+      provide: DNS_PROVIDER_INIT,
+      useFactory: async (
+        factory: DnsProviderFactory,
+        cloudflare: CloudflareDnsProvider,
+        dynamicLoader: DynamicProviderLoaderService,
+      ) => {
+        factory.registerProvider(cloudflare);
+
+        await registerDynamicProviders<DnsProvider>({
+          envKey: 'DYNAMIC_DNS_PROVIDERS',
+          criticality: 'optional',
+          register: (provider) => factory.registerProvider(provider),
+          dynamicLoader,
+          loggerContext: 'DnsProviderFactory',
+        });
+
+        return true;
+      },
+      inject: [DnsProviderFactory, CloudflareDnsProvider, DynamicProviderLoaderService],
+    },
+    DnsZonesService,
+    ServiceHostnameDnsService,
+    DnsManagerService,
+    ProviderSettingsService,
+    AddonMetricSamplesRepository,
+    AddonMetricsCollectorService,
+    ServiceMetricsService,
     ProviderServerTypesService,
     CatalogPricesRepository,
     CatalogPricesService,
@@ -1336,8 +1397,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     IntegratedStackSettingsRepository,
     CloudInitPayloadsRepository,
     ContributorJobRunsRepository,
-    ContainerStatsSamplesRepository,
-    ContainerStatsSummariesRepository,
     AddonsRepository,
     AddonMetersRepository,
     SubscriptionAddonsRepository,
@@ -1430,7 +1489,9 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     EMAIL_ATTACHMENT_RESOLVER,
     EmailDeliveryService,
     CancellationPolicyService,
-    CloudflareDnsService,
+    ServiceHostnameDnsService,
+    DnsProviderFactory,
+    AddonMetricsCollectorService,
     HostnameReservationService,
     InvoiceCreationService,
     InvoiceService,
@@ -1528,6 +1589,7 @@ export class BillingModule implements OnModuleInit {
     private readonly integratedStackRegistry: IntegratedStackRegistryService,
     private readonly cloudInitModuleRegistry: CloudInitModuleRegistryService,
     private readonly contributorJobRegistry: ContributorJobRegistryService,
+    private readonly dnsManagerService: DnsManagerService,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -1570,6 +1632,8 @@ export class BillingModule implements OnModuleInit {
       dynamicLoader: this.dynamicLoader,
       loggerContext: 'CloudInitModuleRegistryService',
     });
+
+    this.addonModuleRegistry.register(createDnsManagerAddonModule(this.dnsManagerService));
 
     this.contributorJobRegistry.rebuild();
 

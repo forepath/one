@@ -1,0 +1,550 @@
+import { BadRequestException, ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
+
+import { SubscriptionStatus } from '../../entities/subscription.entity';
+import { DNS_MANAGER_MODULE_KEY } from '../constants/dns.constants';
+import type { DnsZoneGrantEntity } from '../entities/dns-zone-grant.entity';
+import type { DnsZoneEntity } from '../entities/dns-zone.entity';
+
+import { DnsManagerService } from './dns-manager.service';
+
+/** Typed access to a mock of a mock map (no non-null assertions). */
+function mockOf(map: Record<string, jest.Mock>, key: string): jest.Mock {
+  const fn = map[key];
+
+  if (!fn) {
+    throw new Error(`Missing mock ${key}`);
+  }
+
+  return fn;
+}
+
+const ZONE_REF = '0123456789abcdef0123456789abcdef';
+
+function platformZone(overrides: Partial<DnsZoneEntity> = {}): DnsZoneEntity {
+  return {
+    id: 'zone-1',
+    tenantId: 'default',
+    name: 'spirde.com',
+    kind: 'platform',
+    providerType: 'cloudflare',
+    providerZoneRef: ZONE_REF,
+    status: 'active',
+    nameservers: [],
+    isServiceHostnameZone: true,
+    allowCustomerSubdomains: true,
+    ownerUserId: null,
+    createdAtProvider: false,
+    description: null,
+    lastVerifiedAt: null,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    ...overrides,
+  };
+}
+
+function grant(overrides: Partial<DnsZoneGrantEntity> = {}): DnsZoneGrantEntity {
+  return {
+    id: 'grant-1',
+    tenantId: 'default',
+    subscriptionId: 'sub-1',
+    zoneId: 'zone-1',
+    zone: platformZone(),
+    scope: 'subdomain',
+    label: 'acme',
+    access: 'write',
+    origin: 'custom',
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    ...overrides,
+  };
+}
+
+describe('DnsManagerService', () => {
+  let subscription: { id: string; userId: string; planId: string; status: SubscriptionStatus };
+  let moduleRow: Record<string, unknown>;
+  let provider: Record<string, jest.Mock>;
+  let grants: Record<string, jest.Mock>;
+  let zones: Record<string, jest.Mock>;
+  let planZones: Record<string, jest.Mock>;
+  let reserved: Record<string, jest.Mock>;
+  let holds: Record<string, jest.Mock>;
+  let zonesService: Record<string, jest.Mock>;
+  let notifications: Record<string, jest.Mock>;
+  let items: Record<string, jest.Mock>;
+  let service: DnsManagerService;
+
+  beforeEach(() => {
+    subscription = { id: 'sub-1', userId: 'user-1', planId: 'plan-1', status: SubscriptionStatus.ACTIVE };
+    moduleRow = {
+      status: 'active',
+      addon: { implementationType: 'module', moduleKey: DNS_MANAGER_MODULE_KEY, configDefaultValues: {} },
+      configSnapshot: { DNS_RECORD_QUOTA: '999' },
+    };
+    provider = {
+      getCapabilities: jest.fn().mockReturnValue({
+        recordTypes: ['A', 'AAAA', 'CNAME', 'TXT', 'MX', 'SRV', 'CAA', 'NS'],
+        zoneCreation: true,
+        proxied: true,
+      }),
+      getType: jest.fn().mockReturnValue('cloudflare'),
+      isConfigured: jest.fn().mockReturnValue(true),
+      listRecords: jest.fn().mockResolvedValue([]),
+      getRecord: jest.fn(),
+      createRecord: jest.fn(async (_ref, input) => ({ id: 'rec-new', ...input })),
+      updateRecord: jest.fn(async (_ref, id, input) => ({ id, ...input })),
+      deleteRecord: jest.fn().mockResolvedValue(undefined),
+      findZoneByName: jest.fn().mockResolvedValue(null),
+    };
+    grants = {
+      findBySubscriptionId: jest.fn().mockResolvedValue([grant()]),
+      findByIdAndSubscriptionId: jest.fn().mockResolvedValue(grant()),
+      findByIdAndSubscriptionIdOrThrow: jest.fn().mockResolvedValue(grant()),
+      findByZoneId: jest.fn().mockResolvedValue([]),
+      existsByZoneAndLabel: jest.fn().mockResolvedValue(false),
+      countBySubscriptionAndScope: jest.fn().mockResolvedValue(0),
+      create: jest.fn(async (data) => ({ id: 'grant-new', createdAt: new Date(), ...data })),
+      save: jest.fn(async (g) => g),
+      delete: jest.fn().mockResolvedValue(undefined),
+    };
+    zones = {
+      findAll: jest.fn().mockResolvedValue([platformZone()]),
+      findById: jest.fn().mockResolvedValue(platformZone()),
+      findByIdOrThrow: jest.fn().mockResolvedValue(platformZone()),
+      delete: jest.fn(),
+    };
+    planZones = {
+      findByPlanId: jest.fn().mockResolvedValue([]),
+      findByPlanAndZone: jest.fn().mockResolvedValue(null),
+    };
+    reserved = { existsByHostname: jest.fn().mockResolvedValue(false) };
+    holds = {
+      findActive: jest.fn().mockResolvedValue(null),
+      replace: jest.fn(async (data) => data),
+      release: jest.fn(),
+    };
+    zonesService = {
+      requireConfiguredProvider: jest.fn().mockReturnValue(provider),
+      requireProviderOrNull: jest.fn().mockReturnValue(provider),
+      defaultProviderType: jest.fn().mockReturnValue('cloudflare'),
+      create: jest.fn(async (input) =>
+        platformZone({
+          id: 'zone-c',
+          kind: 'customer',
+          name: input.name,
+          isServiceHostnameZone: false,
+          allowCustomerSubdomains: false,
+          createdAtProvider: true,
+        }),
+      ),
+      deleteAtProvider: jest.fn(),
+    };
+    notifications = { publishDnsZone: jest.fn(), publishDnsZoneGrant: jest.fn(), publishDnsRecord: jest.fn() };
+    items = {
+      findByIdAndSubscriptionId: jest.fn().mockResolvedValue({ id: 'item-1', suspendedAt: null }),
+    };
+
+    service = new DnsManagerService(
+      { findByIdOrThrow: jest.fn().mockResolvedValue(subscription) } as never,
+      items as never,
+      { findActiveBySubscriptionId: jest.fn().mockResolvedValue([moduleRow]) } as never,
+      { has: jest.fn().mockReturnValue(true) } as never,
+      zones as never,
+      grants as never,
+      planZones as never,
+      reserved as never,
+      zonesService as never,
+      notifications as never,
+      holds as never,
+    );
+  });
+
+  const customer = { userId: 'user-1' };
+
+  describe('access', () => {
+    it('hides foreign subscriptions from customers', async () => {
+      await expect(service.getOverview('sub-1', 'item-1', { userId: 'other' })).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+    });
+
+    it('requires the active DNS Manager add-on', async () => {
+      moduleRow['status'] = 'pending';
+
+      await expect(service.getOverview('sub-1', 'item-1', customer)).rejects.toBeInstanceOf(NotFoundException);
+    });
+
+    it('closes suspended services to customers but not to admins', async () => {
+      mockOf(items, 'findByIdAndSubscriptionId').mockResolvedValue({ id: 'item-1', suspendedAt: new Date() });
+
+      await expect(service.getOverview('sub-1', 'item-1', customer)).rejects.toBeInstanceOf(ForbiddenException);
+      await expect(service.getOverview('sub-1', 'item-1', { asAdmin: true })).resolves.toBeDefined();
+    });
+
+    it('rejects non-live subscriptions', async () => {
+      subscription.status = SubscriptionStatus.CANCELED;
+
+      await expect(service.getOverview('sub-1', 'item-1', customer)).rejects.toBeInstanceOf(NotFoundException);
+    });
+  });
+
+  describe('records', () => {
+    it('lists only records inside the grant root', async () => {
+      mockOf(provider, 'listRecords').mockResolvedValue([
+        { id: 'r1', type: 'A', name: 'acme.spirde.com', content: '1.1.1.1', ttl: 1 },
+        { id: 'r2', type: 'A', name: 'www.acme.spirde.com', content: '1.1.1.1', ttl: 1 },
+        { id: 'r3', type: 'A', name: 'other.spirde.com', content: '1.1.1.1', ttl: 1 },
+        { id: 'r4', type: 'A', name: 'evilacme.spirde.com', content: '1.1.1.1', ttl: 1 },
+      ]);
+
+      const records = await service.listRecords('sub-1', 'item-1', 'grant-1', customer);
+
+      expect(records.map((record) => record.id)).toEqual(['r1', 'r2']);
+      expect(records[1]?.relativeName).toBe('www');
+    });
+
+    it('creates records confined to the grant', async () => {
+      await service.createRecord(
+        'sub-1',
+        'item-1',
+        'grant-1',
+        { type: 'a', name: 'www', content: '1.2.3.4' },
+        customer,
+      );
+
+      expect(provider['createRecord']).toHaveBeenCalledWith(ZONE_REF, {
+        type: 'A',
+        name: 'www.acme.spirde.com',
+        content: '1.2.3.4',
+        ttl: 1,
+        proxied: false,
+      });
+      expect(notifications['publishDnsRecord']).toHaveBeenCalledWith(
+        'dns_zone.record.created',
+        expect.not.objectContaining({ content: expect.anything() }),
+      );
+    });
+
+    it('refuses names outside the grant', async () => {
+      await expect(
+        service.createRecord(
+          'sub-1',
+          'item-1',
+          'grant-1',
+          { type: 'A', name: 'victim.spirde.com.', content: '1.2.3.4' },
+          customer,
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(provider['createRecord']).not.toHaveBeenCalled();
+    });
+
+    it('refuses NS records in subdomain grants (no sub-delegation)', async () => {
+      await expect(
+        service.createRecord('sub-1', 'item-1', 'grant-1', { type: 'NS', name: 'x', content: 'ns.evil.com' }, customer),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('refuses writes on read-only grants for customers, allows admins', async () => {
+      mockOf(grants, 'findByIdAndSubscriptionId').mockResolvedValue(grant({ access: 'read' }));
+
+      await expect(
+        service.createRecord('sub-1', 'item-1', 'grant-1', { type: 'A', name: 'www', content: '1.2.3.4' }, customer),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+      await expect(
+        service.createRecord(
+          'sub-1',
+          'item-1',
+          'grant-1',
+          { type: 'A', name: 'www', content: '1.2.3.4' },
+          { asAdmin: true },
+        ),
+      ).resolves.toBeDefined();
+    });
+
+    it('enforces the record quota from the catalog add-on (not the order snapshot)', async () => {
+      (moduleRow['addon'] as Record<string, unknown>)['configDefaultValues'] = { DNS_RECORD_QUOTA: '1' };
+      mockOf(provider, 'listRecords').mockResolvedValue([
+        { id: 'r1', type: 'A', name: 'acme.spirde.com', content: '1.1.1.1', ttl: 1 },
+      ]);
+
+      await expect(
+        service.createRecord('sub-1', 'item-1', 'grant-1', { type: 'A', name: 'www', content: '1.2.3.4' }, customer),
+      ).rejects.toThrow('record limit');
+    });
+
+    it('re-reads records before update and refuses records of other names (IDOR)', async () => {
+      mockOf(provider, 'getRecord').mockResolvedValue({
+        id: 'r9',
+        type: 'A',
+        name: 'victim.spirde.com',
+        content: '1.1.1.1',
+        ttl: 1,
+      });
+
+      await expect(
+        service.updateRecord(
+          'sub-1',
+          'item-1',
+          'grant-1',
+          'r9',
+          { type: 'A', name: 'www', content: '1.2.3.4' },
+          customer,
+        ),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      await expect(service.deleteRecord('sub-1', 'item-1', 'grant-1', 'r9', { asAdmin: true })).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+      expect(provider['updateRecord']).not.toHaveBeenCalled();
+      expect(provider['deleteRecord']).not.toHaveBeenCalled();
+    });
+
+    it('protects the zone apex NS / SOA of customer zones', async () => {
+      const zone = platformZone({ id: 'zone-c', name: 'customer.example', kind: 'customer' });
+
+      mockOf(grants, 'findByIdAndSubscriptionId').mockResolvedValue(
+        grant({ scope: 'zone', label: '@', zone, zoneId: zone.id }),
+      );
+      mockOf(provider, 'getRecord').mockResolvedValue({
+        id: 'ns1',
+        type: 'NS',
+        name: 'customer.example',
+        content: 'a.ns',
+        ttl: 1,
+      });
+
+      await expect(service.deleteRecord('sub-1', 'item-1', 'grant-1', 'ns1', { asAdmin: true })).rejects.toBeInstanceOf(
+        ForbiddenException,
+      );
+      await expect(
+        service.createRecord('sub-1', 'item-1', 'grant-1', { type: 'NS', name: '@', content: 'ns.evil.com' }, customer),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('deletes records of the grant', async () => {
+      mockOf(provider, 'getRecord').mockResolvedValue({
+        id: 'r2',
+        type: 'TXT',
+        name: 'www.acme.spirde.com',
+        content: 'x',
+        ttl: 1,
+      });
+
+      await service.deleteRecord('sub-1', 'item-1', 'grant-1', 'r2', customer);
+
+      expect(provider['deleteRecord']).toHaveBeenCalledWith(ZONE_REF, 'r2');
+    });
+
+    it('hides grants of other subscriptions', async () => {
+      mockOf(grants, 'findByIdAndSubscriptionId').mockResolvedValue(null);
+
+      await expect(service.listRecords('sub-1', 'item-1', 'grant-x', customer)).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+    });
+  });
+
+  describe('subdomains', () => {
+    beforeEach(() => {
+      mockOf(planZones, 'findByPlanAndZone').mockResolvedValue({
+        zoneId: 'zone-1',
+        zone: platformZone(),
+        labelMode: 'custom_or_generated',
+      });
+    });
+
+    it('claims a custom label of an offered zone', async () => {
+      const view = await service.claimSubdomain('sub-1', 'item-1', { zoneId: 'zone-1', label: 'Shop' }, customer);
+
+      expect(view.root).toBe('shop.spirde.com');
+      expect(grants['create']).toHaveBeenCalledWith(
+        expect.objectContaining({ label: 'shop', origin: 'custom', access: 'write' }),
+      );
+    });
+
+    it('refuses zones the plan does not offer', async () => {
+      mockOf(planZones, 'findByPlanAndZone').mockResolvedValue(null);
+
+      await expect(
+        service.claimSubdomain('sub-1', 'item-1', { zoneId: 'zone-2', label: 'shop' }, customer),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+
+    it('respects the label mode', async () => {
+      mockOf(planZones, 'findByPlanAndZone').mockResolvedValue({
+        zoneId: 'zone-1',
+        zone: platformZone(),
+        labelMode: 'generated',
+      });
+      await expect(
+        service.claimSubdomain('sub-1', 'item-1', { zoneId: 'zone-1', label: 'shop' }, customer),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      mockOf(planZones, 'findByPlanAndZone').mockResolvedValue({
+        zoneId: 'zone-1',
+        zone: platformZone(),
+        labelMode: 'custom',
+      });
+      await expect(
+        service.claimSubdomain('sub-1', 'item-1', { zoneId: 'zone-1', generate: true }, customer),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('refuses taken labels, also generated service host names', async () => {
+      mockOf(reserved, 'existsByHostname').mockResolvedValue(true);
+
+      await expect(
+        service.claimSubdomain('sub-1', 'item-1', { zoneId: 'zone-1', label: 'shop' }, customer),
+      ).rejects.toBeInstanceOf(ConflictException);
+    });
+
+    it('generates a held label without creating anything', async () => {
+      const suggestion = await service.suggestSubdomain('sub-1', 'item-1', { zoneId: 'zone-1' }, customer);
+
+      expect(suggestion.name).toBe(`${suggestion.label}.spirde.com`);
+      expect(holds['replace']).toHaveBeenCalledWith(
+        expect.objectContaining({ zoneId: 'zone-1', label: suggestion.label, subscriptionId: 'sub-1' }),
+      );
+      expect(grants['create']).not.toHaveBeenCalled();
+      expect(provider['createRecord']).not.toHaveBeenCalled();
+    });
+
+    it('refuses to generate in custom-only zones', async () => {
+      mockOf(planZones, 'findByPlanAndZone').mockResolvedValue({
+        zoneId: 'zone-1',
+        zone: platformZone(),
+        labelMode: 'custom',
+      });
+
+      await expect(service.suggestSubdomain('sub-1', 'item-1', { zoneId: 'zone-1' }, customer)).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+    });
+
+    it('claims an own held label as generated, also in generated-only zones, and releases the hold', async () => {
+      mockOf(planZones, 'findByPlanAndZone').mockResolvedValue({
+        zoneId: 'zone-1',
+        zone: platformZone(),
+        labelMode: 'generated',
+      });
+      mockOf(holds, 'findActive').mockResolvedValue({ subscriptionId: 'sub-1' });
+
+      await service.claimSubdomain('sub-1', 'item-1', { zoneId: 'zone-1', label: 'brave-otter-ab12c' }, customer);
+
+      expect(grants['create']).toHaveBeenCalledWith(
+        expect.objectContaining({ label: 'brave-otter-ab12c', origin: 'generated' }),
+      );
+      expect(holds['release']).toHaveBeenCalledWith('zone-1', 'brave-otter-ab12c', 'sub-1');
+    });
+
+    it('treats labels held by another service as taken', async () => {
+      mockOf(holds, 'findActive').mockResolvedValue({ subscriptionId: 'sub-other' });
+
+      await expect(
+        service.claimSubdomain('sub-1', 'item-1', { zoneId: 'zone-1', label: 'brave-otter-ab12c' }, customer),
+      ).rejects.toBeInstanceOf(ConflictException);
+      expect(grants['create']).not.toHaveBeenCalled();
+    });
+
+    it('refuses reserved labels', async () => {
+      await expect(
+        service.claimSubdomain('sub-1', 'item-1', { zoneId: 'zone-1', label: 'www' }, customer),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('enforces the subdomain limit for customers', async () => {
+      mockOf(grants, 'countBySubscriptionAndScope').mockResolvedValue(3);
+
+      await expect(
+        service.claimSubdomain('sub-1', 'item-1', { zoneId: 'zone-1', label: 'shop' }, customer),
+      ).rejects.toThrow('subdomain limit');
+    });
+
+    it('purges subdomain records when a grant is released', async () => {
+      mockOf(provider, 'listRecords').mockResolvedValue([
+        { id: 'r1', type: 'A', name: 'www.acme.spirde.com', content: '1.1.1.1', ttl: 1 },
+        { id: 'r2', type: 'A', name: 'acmex.spirde.com', content: '1.1.1.1', ttl: 1 },
+      ]);
+
+      await service.removeGrant('sub-1', 'item-1', 'grant-1', customer);
+
+      expect(provider['deleteRecord']).toHaveBeenCalledTimes(1);
+      expect(provider['deleteRecord']).toHaveBeenCalledWith(ZONE_REF, 'r1');
+      expect(grants['delete']).toHaveBeenCalledWith('grant-1');
+    });
+
+    it('keeps admin-assigned grants out of customer removal', async () => {
+      mockOf(grants, 'findByIdAndSubscriptionIdOrThrow').mockResolvedValue(grant({ origin: 'admin' }));
+
+      await expect(service.removeGrant('sub-1', 'item-1', 'grant-1', customer)).rejects.toBeInstanceOf(
+        ForbiddenException,
+      );
+    });
+
+    it('creates generated subdomains on add-on activation (idempotent)', async () => {
+      mockOf(planZones, 'findByPlanId').mockResolvedValue([
+        { zoneId: 'zone-1', zone: platformZone(), labelMode: 'generated' },
+      ]);
+      mockOf(grants, 'findBySubscriptionId').mockResolvedValue([]);
+
+      await service.provisionForSubscription('sub-1');
+      expect(grants['create']).toHaveBeenCalledWith(
+        expect.objectContaining({ origin: 'generated', scope: 'subdomain' }),
+      );
+
+      mockOf(grants, 'create').mockClear();
+      mockOf(grants, 'findBySubscriptionId').mockResolvedValue([grant({ origin: 'generated' })]);
+      await service.provisionForSubscription('sub-1');
+      expect(grants['create']).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('customer zones', () => {
+    it('is disabled unless the add-on allows it', async () => {
+      await expect(
+        service.addCustomerZone('sub-1', 'item-1', { name: 'example.org' }, customer),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+    });
+
+    describe('when allowed', () => {
+      beforeEach(() => {
+        (moduleRow['addon'] as Record<string, unknown>)['configDefaultValues'] = { DNS_ALLOW_CUSTOMER_ZONES: 'true' };
+      });
+
+      it('creates the zone at the provider and grants it', async () => {
+        const view = await service.addCustomerZone('sub-1', 'item-1', { name: 'Example.org' }, customer);
+
+        expect(zonesService['create']).toHaveBeenCalledWith(
+          expect.objectContaining({
+            name: 'example.org',
+            kind: 'customer',
+            createAtProvider: true,
+            ownerUserId: 'user-1',
+          }),
+        );
+        expect(view.scope).toBe('zone');
+      });
+
+      it('never overlaps managed zones', async () => {
+        await expect(
+          service.addCustomerZone('sub-1', 'item-1', { name: 'x.spirde.com' }, customer),
+        ).rejects.toBeInstanceOf(ConflictException);
+        await expect(service.addCustomerZone('sub-1', 'item-1', { name: 'com.' }, customer)).rejects.toBeInstanceOf(
+          BadRequestException,
+        );
+      });
+
+      it('never adopts a zone that already exists at the provider', async () => {
+        mockOf(provider, 'findZoneByName').mockResolvedValue({
+          ref: ZONE_REF,
+          name: 'example.org',
+          status: 'active',
+          nameservers: [],
+        });
+
+        await expect(
+          service.addCustomerZone('sub-1', 'item-1', { name: 'example.org' }, customer),
+        ).rejects.toBeInstanceOf(ConflictException);
+        expect(zonesService['create']).not.toHaveBeenCalled();
+      });
+    });
+  });
+});

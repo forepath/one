@@ -5,8 +5,10 @@ import type { DeclaredMeterDefinition } from '../dto/declared-meter.dto';
 import type { MeterCollectContext, MeterCollectSample } from '../dto/meter-collect.types';
 import type { ProviderLocationDto } from '../dto/provider-location.dto';
 import type { ServerTypeDto } from '../dto/server-type.dto';
+import type { MetricChart, MetricQuery } from '../metrics/service-metrics.types';
 import type { ContributorJobDefinition } from '../utils/contributor-job.types';
 import type { ProvisioningCredentials } from '../utils/provider-env-defaults.utils';
+import type { ProviderSettingDefinition } from '../utils/provider-settings.types';
 import type { ServerInfo } from '../utils/provisioning.utils';
 
 export interface ProviderAvailabilityParams {
@@ -48,6 +50,8 @@ export interface ProviderSuspensionState {
 export interface BillingProviderModule {
   /** Matches provider metadata id (hetzner, digital-ocean, …). */
   readonly id: string;
+  /** Console settings (credentials etc.), shown under Administration → Settings → Providers. */
+  readonly settings?: readonly ProviderSettingDefinition[];
   /**
    * Optional declared meters for interval resolution / sync helpers.
    * Catalog sync still prefers metadata meters when present on ProviderDetailDto.
@@ -74,6 +78,15 @@ export interface BillingProviderModule {
     state: ProviderSuspensionState,
     credentials?: ProvisioningCredentials,
   ): Promise<void>;
+  /**
+   * Optional server metrics (standard charts) read live from the provider for the given window. Providers without the
+   * hook simply show no provider metrics. Failures are shown as "not available" (never break the page).
+   */
+  getServerMetrics?(
+    serverId: string,
+    query: MetricQuery,
+    credentials?: ProvisioningCredentials,
+  ): Promise<MetricChart[]>;
   getLocations?(providerDefaults?: Record<string, string>): Promise<ProviderLocationDto[]>;
   getServerTypes?(providerDefaults?: Record<string, string>): Promise<ServerTypeDto[]>;
   /**

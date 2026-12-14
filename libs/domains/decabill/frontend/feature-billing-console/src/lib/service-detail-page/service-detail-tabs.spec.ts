@@ -1,5 +1,4 @@
-import { CONTAINER_MANAGER_TAB_ID } from '@forepath/decabill/frontend/data-access-billing-console';
-
+import { CONTAINER_MANAGER_TAB_ID } from '../contributors/container-manager/container-manager.constants';
 import { collectContributorTabComponents } from '../contributors/contributor-ui.registry';
 import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
 

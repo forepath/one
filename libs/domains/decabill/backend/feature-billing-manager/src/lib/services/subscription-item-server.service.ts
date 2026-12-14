@@ -8,7 +8,7 @@ import {
   Optional,
 } from '@nestjs/common';
 
-import { ContainerManagerService } from '../contributors/container-manager/services/container-manager.service';
+import { ServiceHostnameDnsService } from '../dns/services/service-hostname-dns.service';
 import {
   SubscriptionItemDetailResponseDto,
   SubscriptionItemResponseDto,
@@ -30,7 +30,6 @@ import {
   CloudInitServiceType,
   canonicalizeIntegratedProvisioningService,
 } from '../utils/cloud-init/integrated-provisioning-service';
-import { CONTAINER_MANAGER_MODULE_KEY } from '../utils/plan-addons.utils';
 import { getProvisioningCredentials } from '../utils/provider-env-defaults.utils';
 import { resolveItemProvider } from '../utils/provider-selection.utils';
 import { ServerInfo } from '../utils/provisioning.utils';
@@ -53,7 +52,6 @@ import { isLiveAccessibleSubscriptionStatus } from '../utils/subscription-live-a
 import { AddonModuleRegistryService } from './addon-module-registry.service';
 import { CloudInitDeliveryService } from './cloud-init-delivery.service';
 import { CloudInitModuleRegistryService } from './cloud-init-module-registry.service';
-import { CloudflareDnsService } from './cloudflare-dns.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
 import { SUSPENDED_SERVICE_MESSAGE, ServiceSuspensionService } from './service-suspension.service';
@@ -71,12 +69,11 @@ export class SubscriptionItemServerService {
     private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
     private readonly subscriptionAddonsRepository: SubscriptionAddonsRepository,
     private readonly provisioningDispatchService: ProvisioningDispatchService,
-    private readonly cloudflareDnsService: CloudflareDnsService,
+    private readonly serviceHostnameDnsService: ServiceHostnameDnsService,
     private readonly servicePlansRepository: ServicePlansRepository,
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
     private readonly billingEmailPublisher: BillingEmailPublisher,
     private readonly addonModuleRegistry: AddonModuleRegistryService,
-    private readonly containerManagerService: ContainerManagerService,
     private readonly integratedStackRegistry: IntegratedStackRegistryService,
     private readonly cloudInitModuleRegistry: CloudInitModuleRegistryService,
     private readonly cloudInitConfigsRepository: CloudInitConfigsRepository,
@@ -351,7 +348,7 @@ export class SubscriptionItemServerService {
     }
 
     const hostname = item.hostname;
-    const hostnameFqdn = hostname ? this.cloudflareDnsService.getFqdn(hostname) : undefined;
+    const hostnameFqdn = await this.serviceHostnameDnsService.getFqdn(item);
     const provider = resolveItemProvider(item);
     let serverInfo = item.serverInfoSnapshot
       ? mapServerInfoSnapshotToResponse(item.serverInfoSnapshot, hostname, hostnameFqdn)
@@ -393,6 +390,7 @@ export class SubscriptionItemServerService {
       }));
     const tabs: ResolvedServiceDetailTab[] = [createDetailsTab()];
     const tabCtx = { subscriptionId, itemId };
+    const addonSummaries: Record<string, Record<string, unknown>> = {};
 
     for (const row of activeAddonRows) {
       if (row.status !== 'active') {
@@ -408,6 +406,29 @@ export class SubscriptionItemServerService {
       const module = this.addonModuleRegistry.get(moduleKey);
 
       appendServiceTabs(tabs, module?.serviceTabs, 'addon', moduleKey, tabCtx);
+
+      if (module?.getServiceSummary && row.addon) {
+        try {
+          const summary = await module.getServiceSummary({
+            subscriptionId,
+            subscriptionItemId: item.id,
+            addonId: row.addon.id,
+            addonKey: row.addon.key,
+            provider: provider ?? '',
+            providerReference: item.providerReference,
+            configSnapshot: row.configSnapshot,
+            hostname: item.hostname,
+          });
+
+          if (summary) {
+            addonSummaries[moduleKey] = summary;
+          }
+        } catch (error: unknown) {
+          this.logger.warn(
+            `Add-on summary of ${moduleKey} failed for item ${itemId}: ${error instanceof Error ? error.message : String(error)}`,
+          );
+        }
+      }
     }
 
     await this.appendProvisioningContributorTabs(tabs, item, tabCtx);
@@ -415,21 +436,8 @@ export class SubscriptionItemServerService {
     response.tabs = sortResolvedServiceTabs(tabs) as ServiceDetailTabDto[];
     response.activeAddons = activeAddons;
 
-    const hasContainerManager = activeAddonRows.some(
-      (row) =>
-        row.status === 'active' &&
-        row.addon?.moduleKey === CONTAINER_MANAGER_MODULE_KEY &&
-        row.addon.implementationType === 'module',
-    );
-
-    if (hasContainerManager) {
-      const cached = await this.containerManagerService.getCachedSummary(itemId);
-
-      response.containerManager = {
-        containerCount: cached?.containerCount ?? 0,
-        healthyCount: cached?.healthyCount ?? 0,
-        lastCollectedAt: cached?.lastCollectedAt ?? null,
-      };
+    if (Object.keys(addonSummaries).length > 0) {
+      response.addonSummaries = addonSummaries;
     }
 
     return response;
@@ -511,7 +519,7 @@ export class SubscriptionItemServerService {
 
     const metadata = { ...info.metadata, provider };
     const hostname = item.hostname;
-    const hostnameFqdn = hostname ? this.cloudflareDnsService.getFqdn(hostname) : undefined;
+    const hostnameFqdn = await this.serviceHostnameDnsService.getFqdn(item);
 
     await this.subscriptionItemsRepository.updateServerInfoSnapshot(item.id, {
       serverId: info.serverId,

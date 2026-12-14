@@ -1,5 +1,7 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 
+import { DnsZoneGrantsRepository } from '../dns/repositories/dns-zone-grants.repository';
+import { DnsZonesRepository } from '../dns/repositories/dns-zones.repository';
 import { ReservedHostnamesRepository } from '../repositories/reserved-hostnames.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { generateHostnameCandidate } from '../utils/hostname-generator.utils';
@@ -18,6 +20,8 @@ export class HostnameReservationService {
   constructor(
     private readonly reservedHostnamesRepository: ReservedHostnamesRepository,
     private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
+    @Optional() private readonly dnsZonesRepository?: DnsZonesRepository,
+    @Optional() private readonly dnsZoneGrantsRepository?: DnsZoneGrantsRepository,
   ) {}
 
   /**
@@ -30,7 +34,9 @@ export class HostnameReservationService {
   async reserveHostname(subscriptionItemId: string): Promise<string> {
     for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
       const candidate = generateHostnameCandidate();
-      const exists = await this.reservedHostnamesRepository.existsByHostname(candidate);
+      const exists =
+        (await this.reservedHostnamesRepository.existsByHostname(candidate)) ||
+        (await this.isGrantedSubdomain(candidate));
 
       if (exists) {
         continue;
@@ -52,6 +58,17 @@ export class HostnameReservationService {
     }
 
     throw new Error(`Could not reserve a unique hostname after ${MAX_ATTEMPTS} attempts`);
+  }
+
+  /** Labels granted as customer subdomains of the hostname zone are never reused as service host names. */
+  private async isGrantedSubdomain(label: string): Promise<boolean> {
+    if (!this.dnsZonesRepository || !this.dnsZoneGrantsRepository) {
+      return false;
+    }
+
+    const zone = await this.dnsZonesRepository.findServiceHostnameZone();
+
+    return zone ? await this.dnsZoneGrantsRepository.existsByZoneAndLabel(zone.id, label) : false;
   }
 
   /**

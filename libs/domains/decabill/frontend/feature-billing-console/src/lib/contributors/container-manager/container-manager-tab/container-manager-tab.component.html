@@ -1,0 +1,788 @@
+<div class="container-manager-tab d-flex flex-column h-100 min-h-0">
+  @if (error(); as err) {
+    <fpc-alert [flush]="true" variant="danger" [message]="err" />
+  }
+
+  <div class="container-manager-tab__layout flex-grow-1 min-h-0">
+    @if (showMain()) {
+      <div class="container-manager-tab__main min-h-0">
+        <div class="container-manager-tab__main-toolbar">
+          <fpc-button
+            variant="dark"
+            (clicked)="toggleSidebar()"
+            [attr.aria-expanded]="sidebarOpen()"
+            aria-controls="containerManagerSidebar"
+            class="d-lg-none"
+          >
+            <i class="bi bi-layout-sidebar me-1" aria-hidden="true"></i>
+            <span i18n="@@featureContainerManager-showResources">Resources</span>
+          </fpc-button>
+        </div>
+
+        @if (actionError(); as err) {
+          <fpc-alert
+            [flush]="true"
+            variant="danger"
+            [message]="err"
+            [dismissible]="true"
+            (closed)="dismissActionError()"
+            data-testid="container-manager-action-error"
+          />
+        }
+
+        <div class="container-manager-tab__main-body overflow-auto">
+          <!-- Sections like the audit pages: one panel grid, every section title bar sticks while it scrolls. -->
+          <fpc-panel-grid class="container-manager-tab__panels" [columns]="2" data-testid="container-manager-panels">
+            @if (composeEditor(); as editor) {
+              <!-- Compose editor: new project or the files of an existing one -->
+              <fpc-panel
+                class="container-manager-tab__compose-editor"
+                [title]="editor.name ?? newComposeLabel"
+                [span]="2"
+                data-testid="container-manager-compose-editor"
+              >
+                @if (editor.loading) {
+                  <div class="d-flex align-items-center gap-2 text-body-secondary">
+                    <fpc-spinner size="sm" />
+                    <span i18n="@@featureContainerManager-loadingCompose">Loading compose files...</span>
+                  </div>
+                } @else {
+                  @if (editor.name === null) {
+                    <fpc-form-field
+                      forId="cmComposeName"
+                      i18n-label="@@featureContainerManager-composeName"
+                      label="Project name"
+                      i18n-hint="@@featureContainerManager-composeNameHint"
+                      hint="Lower-case letters, digits, - and _. The files go to /opt/compose/<name>."
+                      required
+                    >
+                      <fpc-form-control
+                        controlId="cmComposeName"
+                        name="cmComposeName"
+                        [(ngModel)]="composeName"
+                        placeholder="my-app"
+                        data-testid="container-manager-compose-name"
+                      />
+                    </fpc-form-field>
+                  } @else if (editor.files; as files) {
+                    <p class="small text-body-secondary font-monospace mb-3">{{ files.configFiles[0] }}</p>
+                  }
+                  <fpc-form-field i18n-label="@@featureContainerManager-composeFile" label="Compose file">
+                    <framework-monaco-editor-wrapper
+                      [value]="composeYaml"
+                      (valueChange)="composeYaml = $event"
+                      language="yaml"
+                      editorHeight="24rem"
+                      data-testid="container-manager-compose-yaml"
+                    ></framework-monaco-editor-wrapper>
+                  </fpc-form-field>
+                  <fpc-form-field
+                    i18n-label="@@featureContainerManager-envFile"
+                    label=".env (optional)"
+                    i18n-hint="@@featureContainerManager-envFileHint"
+                    hint="Variables for the compose file. Stored encrypted; empty removes the file."
+                  >
+                    @if (editor.name !== null && !envRevealed()) {
+                      <!-- Editing: values stay masked until revealed (keys and comments stay readable). -->
+                      <div class="container-manager-tab__env-masked" data-testid="container-manager-compose-env-masked">
+                        <pre class="mb-0">{{ maskedEnv() || noEnvText }}</pre>
+                        <fpc-button
+                          size="sm"
+                          variant="secondary"
+                          iconOnly
+                          [title]="showEnvLabel"
+                          [ariaLabel]="showEnvLabel"
+                          (clicked)="envRevealed.set(true)"
+                          data-testid="container-manager-compose-env-reveal"
+                        >
+                          <i class="bi bi-eye" aria-hidden="true"></i>
+                        </fpc-button>
+                      </div>
+                    } @else {
+                      <framework-monaco-editor-wrapper
+                        [value]="composeEnv"
+                        (valueChange)="composeEnv = $event"
+                        language="ini"
+                        editorHeight="8rem"
+                        data-testid="container-manager-compose-env"
+                      ></framework-monaco-editor-wrapper>
+                    }
+                  </fpc-form-field>
+                  <div class="d-flex flex-wrap gap-3 mb-3">
+                    <fpc-form-check
+                      checkId="cmComposePull"
+                      name="cmComposePull"
+                      [(ngModel)]="composePull"
+                      i18n-label="@@featureContainerManager-optionPull"
+                      label="Pull newer images first"
+                    />
+                    <fpc-form-check
+                      checkId="cmComposeRenew"
+                      name="cmComposeRenew"
+                      [(ngModel)]="composeRenewVolumes"
+                      i18n-label="@@featureContainerManager-optionRenewVolumes"
+                      label="Recreate anonymous volumes (their data is lost)"
+                    />
+                  </div>
+                }
+                @if (!editor.loading) {
+                  <div fpcPanelFooter class="container-manager-tab__editor-actions">
+                    <fpc-button variant="secondary" (clicked)="cancelComposeEditor()">
+                      <span i18n="@@featureContainerManager-cancel">Cancel</span>
+                    </fpc-button>
+                    <fpc-button
+                      variant="primary"
+                      [disabled]="
+                        !composeYaml.trim() ||
+                        (editor.name === null && !composeNameValid()) ||
+                        isPending('compose', editor.name ?? 'new')
+                      "
+                      [loading]="isPending('compose', editor.name ?? 'new')"
+                      (clicked)="saveComposeEditor()"
+                      data-testid="container-manager-compose-save"
+                    >
+                      <span i18n="@@featureContainerManager-saveDeploy">Save and deploy</span>
+                    </fpc-button>
+                  </div>
+                }
+              </fpc-panel>
+            } @else {
+              <!-- Container: facts + actions, usage, monitoring, links, logs -->
+              @if (selectedContainer(); as container) {
+                <fpc-panel [title]="container.name" [span]="2" data-testid="container-manager-container">
+                  <div fpcPanelActions class="d-flex align-items-center gap-2">
+                    <fpc-badge size="sm" [tone]="containerState(container).tone">{{
+                      containerState(container).label
+                    }}</fpc-badge>
+                    <fpc-button-group size="sm" [ariaLabel]="containerActionsLabel">
+                      <ng-container
+                        *ngTemplateOutlet="copyButton; context: { $implicit: container.name }"
+                      ></ng-container>
+                      @if (!isRunning(container)) {
+                        <fpc-button
+                          class="fpc-action-solid"
+                          variant="success"
+                          iconOnly
+                          [title]="startLabel"
+                          [ariaLabel]="startLabel"
+                          [disabled]="isPending('container', container.id)"
+                          (clicked)="containerAction(container, 'start')"
+                          data-testid="container-manager-start"
+                        >
+                          <i class="bi bi-play-fill" aria-hidden="true"></i>
+                        </fpc-button>
+                      } @else {
+                        <fpc-button
+                          class="fpc-action-solid"
+                          variant="danger"
+                          iconOnly
+                          [title]="stopLabel"
+                          [ariaLabel]="stopLabel"
+                          [disabled]="isPending('container', container.id)"
+                          (clicked)="containerAction(container, 'stop')"
+                          data-testid="container-manager-stop"
+                        >
+                          <i class="bi bi-stop-fill" aria-hidden="true"></i>
+                        </fpc-button>
+                      }
+                      <fpc-button
+                        class="fpc-action-solid"
+                        variant="warning"
+                        iconOnly
+                        [title]="restartLabel"
+                        [ariaLabel]="restartLabel"
+                        [disabled]="isPending('container', container.id)"
+                        (clicked)="containerAction(container, 'restart')"
+                        data-testid="container-manager-restart"
+                      >
+                        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+                      </fpc-button>
+                    </fpc-button-group>
+                  </div>
+                  <fpc-key-value-list [items]="containerFacts(container)" [columns]="2">
+                    <ng-template fpcKeyValue="image">
+                      @if (imageRef(container); as ref) {
+                        <a href="" class="text-break" (click)="$event.preventDefault(); open(ref)">{{
+                          container.image
+                        }}</a>
+                      } @else {
+                        <span class="text-break">{{ container.image }}</span>
+                      }
+                    </ng-template>
+                    <ng-template fpcKeyValue="compose">
+                      <ng-container
+                        *ngTemplateOutlet="composeLink; context: { $implicit: container.composeProject }"
+                      ></ng-container>
+                      @if (container.composeService) {
+                        <span class="text-body-secondary"> ({{ container.composeService }})</span>
+                      }
+                    </ng-template>
+                  </fpc-key-value-list>
+                </fpc-panel>
+
+                @if (container.stats; as stats) {
+                  <fpc-panel title="Resource usage" i18n-title="@@featureContainerManager-statsTitle" [span]="2">
+                    <dl class="row small mb-0">
+                      <dt class="col-sm-3 text-body-secondary" i18n="@@featureContainerManager-cpu">CPU</dt>
+                      <dd class="col-sm-9">{{ formatPercent(stats.cpuPercent) }}</dd>
+                      <dt class="col-sm-3 text-body-secondary" i18n="@@featureContainerManager-memory">Memory</dt>
+                      <dd class="col-sm-9">
+                        {{ formatPercent(stats.memoryPercent) }}
+                        @if (stats.memoryUsageBytes !== null) {
+                          ({{ formatBytes(stats.memoryUsageBytes) }}
+                          @if (stats.memoryLimitBytes !== null) {
+                            / {{ formatBytes(stats.memoryLimitBytes) }}
+                          }
+                          )
+                        }
+                      </dd>
+                      <dt class="col-sm-3 text-body-secondary" i18n="@@featureContainerManager-network">Network</dt>
+                      <dd class="col-sm-9">
+                        <div class="container-manager-tab__metric-row">
+                          <span class="container-manager-tab__metric">
+                            <span class="container-manager-tab__metric-circle" aria-hidden="true">
+                              <i class="bi bi-arrow-down"></i>
+                            </span>
+                            <span>{{ formatBytes(stats.networkRxBytes) }}</span>
+                          </span>
+                          <span class="container-manager-tab__metric">
+                            <span class="container-manager-tab__metric-circle" aria-hidden="true">
+                              <i class="bi bi-arrow-up"></i>
+                            </span>
+                            <span>{{ formatBytes(stats.networkTxBytes) }}</span>
+                          </span>
+                        </div>
+                      </dd>
+                      <dt class="col-sm-3 text-body-secondary" i18n="@@featureContainerManager-blockIo">Block I/O</dt>
+                      <dd class="col-sm-9">
+                        <div class="container-manager-tab__metric-row">
+                          <span class="container-manager-tab__metric">
+                            <span class="container-manager-tab__metric-circle" aria-hidden="true">R</span>
+                            <span>{{ formatBytes(stats.blockReadBytes) }}</span>
+                          </span>
+                          <span class="container-manager-tab__metric">
+                            <span class="container-manager-tab__metric-circle" aria-hidden="true">W</span>
+                            <span>{{ formatBytes(stats.blockWriteBytes) }}</span>
+                          </span>
+                        </div>
+                      </dd>
+                    </dl>
+                  </fpc-panel>
+                }
+
+                <!-- Monitoring like the Details tab: range selector in the sticky header, one nested panel per chart. -->
+                <fpc-panel
+                  class="container-manager-tab__monitoring"
+                  title="Monitoring"
+                  i18n-title="@@featureServiceMetrics-title"
+                  [span]="2"
+                  flush
+                >
+                  <framework-metric-range-selector
+                    fpcPanelActions
+                    [range]="statsRange()"
+                    (rangeChange)="setStatsRange($event)"
+                  />
+                  @if (loadingStatsHistory() && !cpuChart()) {
+                    <div class="d-flex align-items-center gap-2 text-body-secondary p-3">
+                      <fpc-spinner size="sm" />
+                      <span i18n="@@featureContainerManager-loadingStats">Loading resource history...</span>
+                    </div>
+                  } @else if (cpuChart(); as chart) {
+                    <fpc-panel-grid [columns]="2">
+                      <fpc-panel [title]="cpuChartTitle" [span]="memoryChart() ? 1 : 2">
+                        <apx-chart
+                          [series]="chart.series"
+                          [chart]="chart.chart"
+                          [colors]="chart.colors"
+                          [stroke]="chart.stroke"
+                          [fill]="chart.fill"
+                          [dataLabels]="chart.dataLabels"
+                          [xaxis]="chart.xaxis"
+                          [yaxis]="chart.yaxis"
+                          [grid]="chart.grid"
+                          [legend]="chart.legend"
+                          [responsive]="chart.responsive"
+                        ></apx-chart>
+                      </fpc-panel>
+                      @if (memoryChart(); as memory) {
+                        <fpc-panel [title]="memoryChartTitle">
+                          <apx-chart
+                            [series]="memory.series"
+                            [chart]="memory.chart"
+                            [colors]="memory.colors"
+                            [stroke]="memory.stroke"
+                            [fill]="memory.fill"
+                            [dataLabels]="memory.dataLabels"
+                            [xaxis]="memory.xaxis"
+                            [yaxis]="memory.yaxis"
+                            [grid]="memory.grid"
+                            [legend]="memory.legend"
+                            [tooltip]="memory.tooltip"
+                            [responsive]="memory.responsive"
+                          ></apx-chart>
+                        </fpc-panel>
+                      }
+                    </fpc-panel-grid>
+                  } @else {
+                    <p class="text-body-secondary mb-0 p-3" i18n="@@featureContainerManager-noStatsHistory">
+                      No resource history is available for this container yet.
+                    </p>
+                  }
+                </fpc-panel>
+
+                <fpc-panel title="Networks" i18n-title="@@featureContainerManager-groupNetworks" flush>
+                  <ng-container
+                    *ngTemplateOutlet="rowList; context: { $implicit: networkRowsByName(container.networks) }"
+                  ></ng-container>
+                </fpc-panel>
+                <fpc-panel title="Volumes" i18n-title="@@featureContainerManager-groupVolumes" flush>
+                  <ng-container
+                    *ngTemplateOutlet="rowList; context: { $implicit: volumeRowsOf(container) }"
+                  ></ng-container>
+                </fpc-panel>
+
+                <fpc-panel title="Container logs" i18n-title="@@featureContainerManager-logsTitle" [span]="2" flush>
+                  @if (logsCollectedAt(); as collectedAt) {
+                    <span fpcPanelActions class="small text-body-secondary fw-normal">
+                      <span i18n="@@featureContainerManager-collectedAt">Collected</span>
+                      {{ collectedAt | fpcDate: 'datetime' }}
+                    </span>
+                  }
+                  @if (loadingLogs() && logLines().length === 0) {
+                    <div class="d-flex align-items-center gap-2 text-body-secondary p-3">
+                      <fpc-spinner size="sm" />
+                      <span i18n="@@featureContainerManager-loadingLogs">Loading logs...</span>
+                    </div>
+                  } @else if (logLines().length === 0) {
+                    <p class="text-body-secondary mb-0 p-3" i18n="@@featureContainerManager-noLogs">
+                      No log output is available for this container yet.
+                    </p>
+                  } @else {
+                    @if (logsTruncated()) {
+                      <p
+                        class="small text-body-secondary mb-0 px-3 pt-3"
+                        i18n="@@featureContainerManager-logsTruncated"
+                      >
+                        Showing the most recent log chunk; older lines were truncated.
+                      </p>
+                    }
+                    <pre
+                      #logsViewport
+                      class="container-manager-tab__logs mb-0"
+                      tabindex="0"
+                      role="log"
+                      aria-live="polite"
+                      aria-relevant="additions"
+                      [attr.aria-label]="container.name + ' logs'"
+                      (scroll)="onLogsScroll($event)"
+                    >@for (line of highlightedLogLines(); track $index) {<span class="container-manager-tab__log-line">@for (token of line; track $index) {<span [class]="'container-manager-tab__log--' + token.kind">{{ token.text }}</span>}</span>}</pre>
+                  }
+                </fpc-panel>
+              }
+
+              <!-- Compose project: aggregate facts, its containers, volumes and networks -->
+              @if (selectedCompose(); as project) {
+                <fpc-panel [title]="project.name" [span]="2" data-testid="container-manager-compose">
+                  <fpc-button-group fpcPanelActions size="sm" [ariaLabel]="composeActionsLabel">
+                    <ng-container *ngTemplateOutlet="copyButton; context: { $implicit: project.name }"></ng-container>
+                    <fpc-button
+                      variant="secondary"
+                      iconOnly
+                      [title]="composeEditable(project) ? editComposeLabel : multiFileHint"
+                      [ariaLabel]="editComposeLabel"
+                      [disabled]="!composeEditable(project) || isPending('compose', project.name)"
+                      (clicked)="editCompose(project.name)"
+                      data-testid="container-manager-compose-edit"
+                    >
+                      <i class="bi bi-pencil" aria-hidden="true"></i>
+                    </fpc-button>
+                    <fpc-button
+                      class="fpc-action-solid"
+                      variant="warning"
+                      iconOnly
+                      [title]="redeployLabel"
+                      [ariaLabel]="redeployLabel"
+                      [disabled]="isPending('compose', project.name)"
+                      [loading]="isPending('compose', project.name)"
+                      (clicked)="openRedeploy(project.name)"
+                      data-testid="container-manager-compose-redeploy"
+                    >
+                      <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+                    </fpc-button>
+                    <fpc-button
+                      class="fpc-action-solid"
+                      variant="danger"
+                      iconOnly
+                      [title]="removeComposeLabel"
+                      [ariaLabel]="removeComposeLabel"
+                      [disabled]="isPending('compose', project.name)"
+                      (clicked)="openRemoveCompose(project.name)"
+                      data-testid="container-manager-compose-remove"
+                    >
+                      <i class="bi bi-trash" aria-hidden="true"></i>
+                    </fpc-button>
+                  </fpc-button-group>
+                  <fpc-key-value-list [items]="composeFacts(project)" [columns]="2" />
+                </fpc-panel>
+                <fpc-panel title="Containers" i18n-title="@@featureContainerManager-groupContainers" [span]="2" flush>
+                  <ng-container
+                    *ngTemplateOutlet="rowList; context: { $implicit: rowsFor('container', project.containerIds) }"
+                  ></ng-container>
+                </fpc-panel>
+                <fpc-panel title="Volumes" i18n-title="@@featureContainerManager-groupVolumes" flush>
+                  <ng-container
+                    *ngTemplateOutlet="rowList; context: { $implicit: rowsFor('volume', project.volumeNames) }"
+                  ></ng-container>
+                </fpc-panel>
+                <fpc-panel title="Networks" i18n-title="@@featureContainerManager-groupNetworks" flush>
+                  <ng-container
+                    *ngTemplateOutlet="rowList; context: { $implicit: rowsFor('network', project.networkIds) }"
+                  ></ng-container>
+                </fpc-panel>
+              }
+
+              <!-- Image -->
+              @if (selectedImage(); as image) {
+                <fpc-panel
+                  [title]="image.tags[0] ?? shortImageId(image.id)"
+                  [span]="2"
+                  data-testid="container-manager-image"
+                >
+                  <fpc-button-group fpcPanelActions size="sm" [ariaLabel]="resourceActionsLabel">
+                    <ng-container
+                      *ngTemplateOutlet="copyButton; context: { $implicit: image.tags[0] ?? image.id }"
+                    ></ng-container>
+                    <ng-container
+                      *ngTemplateOutlet="
+                        removeButton;
+                        context: {
+                          type: 'image',
+                          id: image.id,
+                          name: image.tags[0] ?? shortImageId(image.id),
+                          inUse: image.containerIds.length > 0,
+                        }
+                      "
+                    ></ng-container>
+                  </fpc-button-group>
+                  <fpc-key-value-list [items]="imageFacts(image)" [columns]="2" />
+                </fpc-panel>
+                <fpc-panel title="Containers" i18n-title="@@featureContainerManager-groupContainers" [span]="2" flush>
+                  <ng-container
+                    *ngTemplateOutlet="rowList; context: { $implicit: rowsFor('container', image.containerIds) }"
+                  ></ng-container>
+                </fpc-panel>
+              }
+
+              <!-- Volume -->
+              @if (selectedVolume(); as volume) {
+                <fpc-panel [title]="volume.name" [span]="2" data-testid="container-manager-volume">
+                  <fpc-button-group fpcPanelActions size="sm" [ariaLabel]="resourceActionsLabel">
+                    <ng-container *ngTemplateOutlet="copyButton; context: { $implicit: volume.name }"></ng-container>
+                    <ng-container
+                      *ngTemplateOutlet="
+                        removeButton;
+                        context: {
+                          type: 'volume',
+                          id: volume.name,
+                          name: volume.name,
+                          inUse: volume.containerIds.length > 0,
+                        }
+                      "
+                    ></ng-container>
+                  </fpc-button-group>
+                  <fpc-key-value-list [items]="volumeFacts(volume)" [columns]="2">
+                    <ng-template fpcKeyValue="compose">
+                      <ng-container
+                        *ngTemplateOutlet="composeLink; context: { $implicit: volume.composeProject }"
+                      ></ng-container>
+                    </ng-template>
+                  </fpc-key-value-list>
+                </fpc-panel>
+                <fpc-panel title="Containers" i18n-title="@@featureContainerManager-groupContainers" [span]="2" flush>
+                  <ng-container
+                    *ngTemplateOutlet="rowList; context: { $implicit: rowsFor('container', volume.containerIds) }"
+                  ></ng-container>
+                </fpc-panel>
+              }
+
+              <!-- Network -->
+              @if (selectedNetwork(); as network) {
+                <fpc-panel [title]="network.name" [span]="2" data-testid="container-manager-network">
+                  <fpc-button-group fpcPanelActions size="sm" [ariaLabel]="resourceActionsLabel">
+                    <ng-container *ngTemplateOutlet="copyButton; context: { $implicit: network.name }"></ng-container>
+                    @if (!network.builtin) {
+                      <ng-container
+                        *ngTemplateOutlet="
+                          removeButton;
+                          context: {
+                            type: 'network',
+                            id: network.id,
+                            name: network.name,
+                            inUse: network.containerIds.length > 0,
+                          }
+                        "
+                      ></ng-container>
+                    }
+                  </fpc-button-group>
+                  <fpc-key-value-list [items]="networkFacts(network)" [columns]="2">
+                    <ng-template fpcKeyValue="compose">
+                      <ng-container
+                        *ngTemplateOutlet="composeLink; context: { $implicit: network.composeProject }"
+                      ></ng-container>
+                    </ng-template>
+                  </fpc-key-value-list>
+                </fpc-panel>
+                <fpc-panel title="Containers" i18n-title="@@featureContainerManager-groupContainers" [span]="2" flush>
+                  <ng-container
+                    *ngTemplateOutlet="rowList; context: { $implicit: rowsFor('container', network.containerIds) }"
+                  ></ng-container>
+                </fpc-panel>
+              }
+            }
+          </fpc-panel-grid>
+        </div>
+      </div>
+    }
+
+    @if (sidebarOpen() && showMain()) {
+      <button
+        type="button"
+        class="container-manager-tab__backdrop d-lg-none"
+        (click)="closeSidebar()"
+        i18n-aria-label="@@featureContainerManager-closeSidebar"
+        aria-label="Close resources panel"
+      ></button>
+    }
+
+    <aside
+      id="containerManagerSidebar"
+      class="container-manager-tab__sidebar"
+      [class.container-manager-tab__sidebar--open]="sidebarOpen()"
+      [class.container-manager-tab__sidebar--full]="!showMain()"
+      aria-label="Docker resources"
+      i18n-aria-label="@@featureContainerManager-resourcesTitle"
+    >
+      <fpc-lane-header class="container-manager-tab__section-header" flush>
+        <span fpcLaneHeaderTitle i18n="@@featureContainerManager-resourcesTitle">Docker resources</span>
+        <fpc-button-group fpcLaneHeaderActions size="sm" [ariaLabel]="newComposeLabel">
+          <fpc-button
+            variant="primary"
+            iconOnly
+            [title]="newComposeLabel"
+            [ariaLabel]="newComposeLabel"
+            (clicked)="newCompose()"
+            data-testid="container-manager-new-compose"
+          >
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+          </fpc-button>
+          <fpc-button
+            variant="secondary"
+            iconOnly
+            [title]="refreshLabel"
+            [ariaLabel]="refreshLabel"
+            [loading]="loadingResources()"
+            (clicked)="refresh()"
+            data-testid="container-manager-refresh"
+          >
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+          </fpc-button>
+        </fpc-button-group>
+      </fpc-lane-header>
+      <!-- Search on top (bottom border), everything below scrolls; group headers stick. -->
+      <fpc-list-search
+        class="container-manager-tab__sidebar-list"
+        [(query)]="searchQuery"
+        [placeholder]="searchPlaceholder"
+        [ariaLabel]="searchPlaceholder"
+        data-testid="container-manager-search"
+      >
+        @if (dockerMissing(); as docker) {
+          <fpc-empty-state
+            icon="box"
+            [message]="docker.installing ? installingDockerText : noDockerText"
+            data-testid="container-manager-no-docker"
+          >
+            <fpc-button
+              fpcEmptyStateActions
+              variant="primary"
+              [disabled]="docker.installing"
+              [loading]="docker.installing"
+              (clicked)="installDocker()"
+              data-testid="container-manager-install-docker"
+            >
+              <span i18n="@@featureContainerManager-installDocker">Install Docker</span>
+            </fpc-button>
+          </fpc-empty-state>
+        } @else if (loadingResources() && !resources()) {
+          <fpc-empty-state size="sm" loading />
+        } @else if (resources() && totalResources() === 0) {
+          <fpc-empty-state
+            icon="box"
+            message="No Docker resources found on this host."
+            i18n-message="@@featureContainerManager-noResources"
+            data-testid="container-manager-no-resources"
+          />
+        } @else if (resources() && groups().length === 0) {
+          <fpc-empty-state
+            size="sm"
+            icon="search"
+            message="No resources match the search."
+            i18n-message="@@featureContainerManager-noMatches"
+          />
+        } @else {
+          @for (group of groups(); track group.type) {
+            <fpc-list-header
+              [title]="group.title"
+              [count]="group.rows.length"
+              [total]="searchQuery().trim() ? group.total : null"
+              [attr.data-testid]="'container-manager-group-' + group.type"
+            />
+            <ng-container *ngTemplateOutlet="rowList; context: { $implicit: group.rows }"></ng-container>
+          }
+        }
+      </fpc-list-search>
+    </aside>
+  </div>
+</div>
+
+<!-- One resource list (left column and related lists in the details) -->
+<ng-template #rowList let-rows>
+  @if (rows.length === 0) {
+    <p class="small text-body-secondary mb-0 px-3 py-2" i18n="@@featureContainerManager-noneLinked">None</p>
+  } @else {
+    <fpc-list [flush]="true">
+      @for (row of rows; track row.ref.type + ':' + row.ref.id) {
+        <fpc-list-item
+          [clickable]="true"
+          [active]="isActive(row.ref)"
+          (selected)="open(row.ref)"
+          [attr.data-testid]="'container-manager-row-' + row.ref.type"
+        >
+          <span fpcListItemTitle class="container-manager-tab__row-title">{{ row.title }}</span>
+          @if (row.meta) {
+            <span fpcListItemMeta class="container-manager-tab__row-meta">{{ row.meta }}</span>
+          }
+          <span fpcListItemActions class="d-flex align-items-center gap-2 small text-body-secondary">
+            @if (row.aside) {
+              <span>{{ row.aside }}</span>
+            }
+            @if (row.state; as state) {
+              <fpc-badge size="sm" [tone]="state.tone">{{ state.label }}</fpc-badge>
+            }
+          </span>
+        </fpc-list-item>
+      }
+    </fpc-list>
+  }
+</ng-template>
+
+<!-- Compose project as a link (when it is listed) -->
+<ng-template #composeLink let-name>
+  @if (composeRef(name); as ref) {
+    <a href="" (click)="$event.preventDefault(); open(ref)">{{ name }}</a>
+  } @else {
+    <span>{{ name || '-' }}</span>
+  }
+</ng-template>
+
+<!-- Remove an image / volume / network (Docker refuses resources in use; the button says why it is disabled) -->
+<!-- Copy a resource reference (name, tag) for the Docker CLI; shows a check mark for 2 seconds. -->
+<ng-template #copyButton let-value>
+  <fpc-button
+    variant="secondary"
+    iconOnly
+    [title]="copiedValue() === value ? copiedLabel : copyLabel"
+    [ariaLabel]="copyLabel"
+    (clicked)="copyReference(value)"
+    data-testid="container-manager-copy"
+  >
+    <i
+      class="bi"
+      [class.bi-clipboard]="copiedValue() !== value"
+      [class.bi-check2]="copiedValue() === value"
+      aria-hidden="true"
+    ></i>
+  </fpc-button>
+</ng-template>
+
+<ng-template #removeButton let-type="type" let-id="id" let-name="name" let-inUse="inUse">
+  <fpc-button
+    class="fpc-action-solid"
+    variant="danger"
+    iconOnly
+    [title]="inUse ? inUseHint : removeLabel"
+    [ariaLabel]="removeLabel"
+    [disabled]="inUse || isPending(type, id)"
+    (clicked)="remove(type, id, name)"
+    data-testid="container-manager-remove"
+  >
+    <i class="bi bi-trash" aria-hidden="true"></i>
+  </fpc-button>
+</ng-template>
+
+<fpc-confirm-dialog
+  [(open)]="confirmOpen"
+  [title]="confirmation()?.title ?? ''"
+  [message]="confirmation()?.message ?? null"
+  [confirmLabel]="confirmation()?.confirmLabel ?? ''"
+  [danger]="confirmation()?.danger ?? false"
+  [warning]="!(confirmation()?.danger ?? false)"
+  (confirmed)="confirm()"
+  (cancelled)="cancelConfirmation()"
+  data-testid="container-manager-confirm"
+/>
+
+<fpc-modal [(open)]="redeployOpen" [title]="redeployLabel" data-testid="container-manager-redeploy-modal">
+  <p i18n="@@featureContainerManager-redeployText">
+    Validates the current files and recreates the containers of {{ composeTarget() }}, even without changes.
+  </p>
+  <div class="d-flex flex-column gap-2">
+    <fpc-form-check
+      checkId="cmRedeployPull"
+      name="cmRedeployPull"
+      [(ngModel)]="redeployPull"
+      i18n-label="@@featureContainerManager-optionPull"
+      label="Pull newer images first"
+    />
+    <fpc-form-check
+      checkId="cmRedeployRenew"
+      name="cmRedeployRenew"
+      [(ngModel)]="redeployRenewVolumes"
+      i18n-label="@@featureContainerManager-optionRenewVolumes"
+      label="Recreate anonymous volumes (their data is lost)"
+    />
+  </div>
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button variant="warning" (clicked)="confirmRedeploy()" data-testid="container-manager-redeploy-submit">
+      <span i18n="@@featureContainerManager-redeploy">Redeploy</span>
+    </fpc-button>
+  </div>
+</fpc-modal>
+
+<fpc-modal
+  [(open)]="removeComposeOpen"
+  [title]="removeComposeLabel"
+  accent="danger"
+  data-testid="container-manager-remove-compose-modal"
+>
+  <p i18n="@@featureContainerManager-removeComposeText">
+    Stops and removes the containers and networks of {{ composeTarget() }} (docker compose down).
+  </p>
+  <fpc-form-check
+    checkId="cmRemoveVolumes"
+    name="cmRemoveVolumes"
+    [(ngModel)]="removeComposeVolumes"
+    i18n-label="@@featureContainerManager-removeComposeVolumes"
+    label="Also delete the project's volumes (their data cannot be restored)"
+  />
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button
+      variant="danger"
+      (clicked)="confirmRemoveCompose()"
+      data-testid="container-manager-remove-compose-submit"
+    >
+      <span i18n="@@featureContainerManager-removeCompose">Remove project</span>
+    </fpc-button>
+  </div>
+</fpc-modal>

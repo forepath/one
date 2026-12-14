@@ -23,6 +23,11 @@ export type SettingValueSource = 'tenant' | 'global' | 'environment' | 'default'
 export interface SettingStateView {
   key: string;
   category: string;
+  /** Sub-heading inside the category (provider settings: the provider's display name). */
+  group?: string;
+  /** Fallback labels for settings the console has no localized label for (provider plugins). */
+  title?: string;
+  description?: string;
   type: SettingValueType;
   scope: SettingScope;
   sensitive: boolean;

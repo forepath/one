@@ -18,6 +18,12 @@
   overflow-y: auto;
 }
 
+// One scroller: projected rows and group headers keep their natural height (the body scrolls instead of squeezing
+// them); empty states (basis 0) still grow into the free space.
+.fpc-list-search__body > ::ng-deep * {
+  flex-shrink: 0;
+}
+
 .fpc-list-search__footer {
   flex: 0 0 auto;
 }

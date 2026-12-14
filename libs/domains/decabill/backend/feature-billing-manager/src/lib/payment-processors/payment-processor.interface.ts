@@ -1,3 +1,5 @@
+import type { ProviderSettingDefinition } from '../utils/provider-settings.types';
+
 export interface CreateCheckoutSessionParams {
   invoiceId: string;
   amount: number;
@@ -119,6 +121,8 @@ export interface ListBalanceTransactionsParams {
 export interface PaymentProcessor {
   getType(): string;
   getDisplayName(): string;
+  /** Console settings (credentials etc.), shown under Administration → Settings → Providers. */
+  readonly settings?: readonly ProviderSettingDefinition[];
   /** Marker: processor can collect a default PM and charge invoices off-session. */
   supportsAutoPayment(): boolean;
   createCheckoutSession(params: CreateCheckoutSessionParams): Promise<CheckoutSessionResult>;

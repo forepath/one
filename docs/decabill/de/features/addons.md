@@ -26,10 +26,10 @@ Ist `supportsAddons` für den Servicetyp-Provider eines Tarifs `false`, gilt:
 
 ## Implementierungstypen
 
-| Typ                 | Verhalten                                                                                                                                                                      |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `module`            | Node-Submodul, geladen über `DYNAMIC_ADDON_MODULES`; muss `provision` / `teardown` implementieren und kann `configFields` sowie optional ein `nestModule` für HTTP deklarieren |
-| `cloud_init_script` | Skriptvorlage, die bei der Bereitstellung interpoliert und danach an die primären Cloud-init-User-Data angehängt wird                                                          |
+| Typ                 | Verhalten                                                                                                                                                                                           |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `module`            | Node-Submodul, geladen über `DYNAMIC_ADDON_MODULES`; muss `provision` / `teardown` implementieren und kann `configFields` sowie optional ein `nestModule` für HTTP deklarieren                      |
+| `cloud_init_script` | Skriptvorlage, die bei der Bereitstellung interpoliert und danach an die primären Cloud-init-User-Data angehängt wird; ein optionales Metrikskript liefert [Service-Metriken](./service-metrics.md) |
 
 ## Konfiguration
 
@@ -149,6 +149,10 @@ Es gibt keine neuen Webhook-Ereignisse; der Payload von `addon.updated` bleibt u
 
 Integriertes hauseigenes Contributor-Modul (`ContainerManagerContributorModule` + UI-Modul zur Kompilierzeit). Es ist in der Registry für Add-on-Module registriert (neben `DYNAMIC_ADDON_MODULES`). Bereitstellung und Rückbau sind reine Bereitschaftsprüfungen ohne Wirkung; die Diagnose läuft per SSH, wenn das Add-on des Abonnements `active` ist. Das Modul deklariert einen Tab in den Servicedetails (`id: container-manager`, Reihenfolge `100`). Code-Module können außerdem ein `nestModule` exportieren, um HTTP bereitzustellen. Details: [Container Manager](./container-manager.md).
 
+## Hauseigenes Modul: DNS Manager
+
+Integriertes Add-on-Modul `dns-manager` (ohne Katalog-Seed: Legen Sie ein Katalog-Add-on mit dem Implementierungstyp `module` und dem Modulschlüssel `dns-manager` an). Das Modul deklariert den Tab `DNS` in den Servicedetails (`id: dns-manager`, Reihenfolge `110`), in dem Kunden Einträge von Subdomains und eigenen Domains verwalten. `provision` legt die generierten Subdomains der DNS-Zonen-Angebote des Tarifs an; `teardown` gibt Subdomains frei (Einträge werden gelöscht) und löst Kundenzonen vom Service. Die Konfigurationsfelder (`DNS_DEFAULT_ACCESS`, `DNS_RECORD_QUOTA`, `DNS_SUBDOMAIN_LIMIT`, `DNS_ALLOW_CUSTOMER_ZONES`) sind reine Admin-Standardwerte und erscheinen nicht im Bestellformular; Werte aus der Bestellung werden für Limits nie verwendet. Details: [DNS Manager](./dns-manager.md).
+
 ## Bestellung und Lebenszyklus
 
 1. Der Kunde wählt Add-ons → `addonIds` + optional `addonConfigs`; der Server ergänzt Pflicht-Unter-Add-ons und ausgewählt gelassene optionale Unter-Add-ons
@@ -202,6 +206,7 @@ Zu den Ereignissen `addon.*`, einschließlich `addon.collection_failed` (nur Web
 ## Weiterführende Dokumentation
 
 - [Container Manager](./container-manager.md) Add-on zur Diagnose von Docker-Hosts und Service-Tab
+- [DNS Manager](./dns-manager.md) Add-on für DNS-Zonen und Service-Tab
 - [Servicedetails](./service-details.md) Tabs und Erweiterungs-Registry
 - [Dynamische Provider-Plugins](./dynamic-provider-plugins.md) `DYNAMIC_ADDON_MODULES` und `configFields`
 - [CloudInit-Konfigurationen](./cloud-init-configs.md) Muster für Umgebungsvariablen und zufällige Standardwerte

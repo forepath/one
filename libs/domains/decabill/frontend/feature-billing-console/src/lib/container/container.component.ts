@@ -46,6 +46,7 @@ import {
   FpcThemeSwitcherComponent,
   fpcSidebarNavEntries,
   fpcSidebarNavGroupActive,
+  fpcSidebarNavLinkActive,
   type FpcSidebarNavEntry,
   type FpcSidebarNavGroup,
 } from '@forepath/shared/frontend/ui-components';
@@ -609,7 +610,7 @@ export class BillingConsoleContainerComponent implements OnInit {
       },
       {
         routerLink: ['/administration/service-types'],
-        activePaths: ['/administration/service-types'],
+        activePaths: ['/administration/service-types', '/administration/dns-zones'],
         icon: 'bi-box',
         title: $localize`:@@featureContainer-serviceTypesTitle:Providers`,
         label: $localize`:@@featureContainer-serviceTypes:Providers`,
@@ -957,6 +958,11 @@ export class BillingConsoleContainerComponent implements OnInit {
   /** The area tile is active while one of its pages is open. */
   isNavGroupActive(group: FpcSidebarNavGroup<ContributorNavItem>): boolean {
     return fpcSidebarNavGroupActive(group, this.currentUrl());
+  }
+
+  /** An admin link is active on any of its `activePaths` (e.g. Providers also on the DNS zones page). */
+  isNavLinkActive(item: ContributorNavItem): boolean {
+    return fpcSidebarNavLinkActive(item, this.currentUrl());
   }
 
   navGroupHasKey(group: FpcSidebarNavGroup<ContributorNavItem>, navKey: string): boolean {

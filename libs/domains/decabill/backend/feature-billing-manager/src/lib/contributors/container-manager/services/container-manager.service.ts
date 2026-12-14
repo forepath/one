@@ -1,37 +1,63 @@
 import { isIP } from 'node:net';
 
-import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  Optional,
+} from '@nestjs/common';
 
 import { ProvisioningStatus, type SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
+import type { MetricRange } from '../../../metrics/service-metrics.types';
+import { buildMetricQuery } from '../../../metrics/service-metrics.utils';
 import { BillingNotificationPublisher } from '../../../notifications/billing-notification.publisher';
-import { ContainerStatsSamplesRepository } from '../../../repositories/container-stats-samples.repository';
-import { ContainerStatsSummariesRepository } from '../../../repositories/container-stats-summaries.repository';
 import { ServicePlansRepository } from '../../../repositories/service-plans.repository';
 import { SubscriptionAddonsRepository } from '../../../repositories/subscription-addons.repository';
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../../../repositories/subscriptions.repository';
 import { AddonModuleRegistryService } from '../../../services/addon-module-registry.service';
+import { BillingAuditLogService } from '../../../services/billing-audit-log.service';
 import { SUSPENDED_SERVICE_MESSAGE } from '../../../services/service-suspension.service';
 import { SshExecutorService } from '../../../services/ssh-executor.service';
-import {
-  mergeHostNetworkingIntoTopology,
-  parseIpAddrJson,
-  parseIpRouteJson,
-} from '../../../utils/container-manager-host-network.utils';
-import { CONTAINER_MANAGER_MODULE_KEY } from '../../../utils/plan-addons.utils';
 import { isLiveAccessibleSubscriptionStatus } from '../../../utils/subscription-live-access.utils';
 import {
   CONTAINER_MANAGER_HISTORY_MAX_POINTS,
+  CONTAINER_MANAGER_MODULE_KEY,
   DOCKER_CONTAINER_ID_PATTERN,
+  DOCKER_IMAGE_ID_PATTERN,
+  DOCKER_NETWORK_ID_PATTERN,
+  DOCKER_VOLUME_NAME_PATTERN,
 } from '../constants/container-manager.constants';
 import type {
   ContainerManagerContainersResponseDto,
   ContainerManagerLogsResponseDto,
-  ContainerManagerNetworkDto,
-  ContainerManagerNetworksResponseDto,
+  ContainerManagerActionResponseDto,
+  ContainerManagerContainerAction,
+  ContainerManagerResourcesResponseDto,
   ContainerManagerStatsHistoryResponseDto,
 } from '../dto/container-manager.dto';
+import { ContainerStatsSamplesRepository } from '../repositories/container-stats-samples.repository';
+import { ContainerStatsSummariesRepository } from '../repositories/container-stats-summaries.repository';
+import {
+  DOCKER_NOT_INSTALLED_CODE,
+  DOCKER_NOT_RUNNING_CODE,
+  isDockerMissing,
+} from '../utils/container-manager-docker.utils';
+import {
+  buildResourcesResponse,
+  CONTAINER_MANAGER_RESOURCES_COMMAND,
+  DOCKER_NOT_RUNNING_EXIT_CODE,
+  mapStatsRow,
+  parseNdjson,
+} from '../utils/container-manager-resources.utils';
 
+import { ContainerManagerDockerService } from './container-manager-docker.service';
+
+/** Length of the container ids `docker ps` prints (the stats samples are keyed by them). */
+const SHORT_CONTAINER_ID_LENGTH = 12;
 const SSH_USER = 'root';
 const SSH_PORT = 22;
 const DEFAULT_SSH_TIMEOUT_MS = 60_000;
@@ -54,6 +80,8 @@ export class ContainerManagerService {
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
     private readonly samplesRepository: ContainerStatsSamplesRepository,
     private readonly summariesRepository: ContainerStatsSummariesRepository,
+    private readonly auditLog: BillingAuditLogService,
+    @Optional() private readonly dockerService?: ContainerManagerDockerService,
   ) {}
 
   async getCachedSummary(itemId: string): Promise<{
@@ -97,7 +125,7 @@ export class ContainerManagerService {
 
     await this.sshExecutor.waitUntilReachable(host, SSH_PORT, { timeoutMs: DEFAULT_SSH_TIMEOUT_MS });
     const listRaw = await this.execDockerJson(item.id, host, privateKey, `docker ps -a --format '{{json .}}'`);
-    const containersMeta = this.parseNdjson(listRaw);
+    const containersMeta = parseNdjson(listRaw);
     const statsRaw = await this.execDockerJson(
       item.id,
       host,
@@ -106,7 +134,7 @@ export class ContainerManagerService {
     );
     const statsByName = new Map<string, Record<string, unknown>>();
 
-    for (const row of this.parseNdjson(statsRaw)) {
+    for (const row of parseNdjson(statsRaw)) {
       const name = typeof row['Name'] === 'string' ? row['Name'] : null;
 
       if (name) {
@@ -121,7 +149,7 @@ export class ContainerManagerService {
       const state = String(row['State'] ?? '');
       const status = String(row['Status'] ?? '');
       const statsRow = statsByName.get(name) ?? null;
-      const stats = statsRow ? this.mapStatsRow(statsRow) : null;
+      const stats = statsRow ? mapStatsRow(statsRow) : null;
 
       return {
         id,
@@ -141,15 +169,17 @@ export class ContainerManagerService {
     subscriptionId: string,
     itemId: string,
     containerId: string,
-    options?: { userId?: string; asAdmin?: boolean },
+    options?: { userId?: string; asAdmin?: boolean; range?: MetricRange },
   ): Promise<ContainerManagerStatsHistoryResponseDto> {
     await this.assertContainerManagerAccess(subscriptionId, itemId, options);
     const safeContainerId = this.assertSafeDockerContainerId(containerId);
-    const points = await this.samplesRepository.findLatestPoints(
-      itemId,
-      safeContainerId,
-      CONTAINER_MANAGER_HISTORY_MAX_POINTS,
-    );
+    // Samples are stored under the short id `docker ps` prints; the resource listing uses full ids from `inspect`.
+    const sampleId = safeContainerId.slice(0, SHORT_CONTAINER_ID_LENGTH);
+    // With a range: the window, bucketed by the database; without: the latest points (unchanged API behaviour).
+    const query = options?.range ? buildMetricQuery(options.range) : null;
+    const points = query
+      ? await this.samplesRepository.findBucketedPoints(itemId, sampleId, query.from, query.to, query.stepSeconds)
+      : await this.samplesRepository.findLatestPoints(itemId, sampleId, CONTAINER_MANAGER_HISTORY_MAX_POINTS);
 
     return {
       containerId: safeContainerId,
@@ -205,189 +235,224 @@ export class ContainerManagerService {
     await this.publishCollectionFailed(subscriptionId, itemId, error);
   }
 
-  async listNetworks(
+  /** Every Docker resource of the host (compose projects, containers with usage, images, volumes, networks). */
+  async listResources(
     subscriptionId: string,
     itemId: string,
     options?: { userId?: string; asAdmin?: boolean },
-  ): Promise<ContainerManagerNetworksResponseDto> {
-    const item = await this.assertContainerManagerAccess(subscriptionId, itemId, options);
+  ): Promise<ContainerManagerResourcesResponseDto> {
+    const { item } = await this.assertContainerManagerAccessWithOwner(subscriptionId, itemId, options);
     const host = this.resolvePublicIp(item);
-    const privateKey = item.sshPrivateKey;
-
-    if (!privateKey) {
-      throw new BadRequestException('SSH access is not available for this service');
-    }
+    const privateKey = this.requirePrivateKey(item);
 
     try {
       await this.sshExecutor.waitUntilReachable(host, SSH_PORT, { timeoutMs: DEFAULT_SSH_TIMEOUT_MS });
-      const listRaw = await this.execDockerJson(item.id, host, privateKey, `docker network ls --format '{{json .}}'`);
-      const networksMeta = this.parseNdjson(listRaw);
-      const networks: ContainerManagerNetworkDto[] = [];
+      const result = await this.sshExecutor.exec(
+        host,
+        SSH_PORT,
+        SSH_USER,
+        privateKey,
+        CONTAINER_MANAGER_RESOURCES_COMMAND,
+        {
+          commandTimeoutMs: DEFAULT_SSH_TIMEOUT_MS,
+          subscriptionItemId: item.id,
+        },
+      );
 
-      for (const row of networksMeta) {
-        const id = String(row['ID'] ?? '');
-        const name = String(row['Name'] ?? '');
-
-        if (!id || !name) {
-          continue;
-        }
-
-        let inspectRaw: string;
-
-        try {
-          inspectRaw = await this.execDockerJson(
-            item.id,
-            host,
-            privateKey,
-            `docker network inspect ${this.shellQuote(name)}`,
-          );
-        } catch (inspectError: unknown) {
-          // Skip networks with unsafe names rather than aborting the whole collection.
-          const inspectMessage = inspectError instanceof Error ? inspectError.message : String(inspectError);
-
-          this.logger.warn(`Skipping docker network inspect for item ${itemId}: ${inspectMessage}`);
-          continue;
-        }
-
-        const inspected = this.parseJsonArray(inspectRaw)[0] as Record<string, unknown> | undefined;
-        const driver = String(inspected?.['Driver'] ?? row['Driver'] ?? '');
-        const scope = String(inspected?.['Scope'] ?? row['Scope'] ?? '');
-        const isOverlay = driver === 'overlay';
-        const containersObj =
-          inspected && typeof inspected['Containers'] === 'object' && inspected['Containers']
-            ? (inspected['Containers'] as Record<string, Record<string, unknown>>)
-            : {};
-        const containers = Object.values(containersObj)
-          .map((c) => (typeof c['Name'] === 'string' ? c['Name'] : null))
-          .filter((n): n is string => !!n);
-        const ipam = inspected?.['IPAM'] as { Config?: Array<{ Gateway?: string; Subnet?: string }> } | undefined;
-        const routes = (ipam?.Config ?? []).map((cfg) => ({
-          destination: cfg.Subnet ?? '',
-          gateway: cfg.Gateway,
-        }));
-        const exitNodes = routes.map((r) => r.gateway).filter((g): g is string => !!g);
-
-        networks.push({
-          id,
-          name,
-          driver,
-          scope,
-          isOverlay,
-          containers,
-          exitNodes,
-          routes: routes.filter((r) => r.destination),
+      if (isDockerMissing(result)) {
+        throw new ConflictException({
+          statusCode: 409,
+          error: 'Conflict',
+          code: DOCKER_NOT_INSTALLED_CODE,
+          message: 'Docker is not installed on this host',
+          installing: this.dockerService?.isInstalling(item.id) ?? false,
         });
       }
 
-      const nodes: ContainerManagerNetworksResponseDto['topology']['nodes'] = [];
-      const edges: ContainerManagerNetworksResponseDto['topology']['edges'] = [];
-      const seenNodes = new Set<string>();
-      const ensureNode = (
-        id: string,
-        label: string,
-        kind: ContainerManagerNetworksResponseDto['topology']['nodes'][number]['kind'],
-      ): void => {
-        if (seenNodes.has(id)) {
-          return;
-        }
-
-        seenNodes.add(id);
-        nodes.push({ id, label, kind });
-      };
-
-      for (const network of networks) {
-        ensureNode(`net:${network.id}`, network.name, 'network');
-
-        for (const containerName of network.containers) {
-          const containerNodeId = `ctr:${containerName}`;
-
-          ensureNode(containerNodeId, containerName, 'container');
-          edges.push({
-            id: `${network.id}-${containerName}`,
-            from: containerNodeId,
-            to: `net:${network.id}`,
-            label: network.driver,
-          });
-        }
-
-        for (const exit of network.exitNodes) {
-          const exitId = `exit:${exit}`;
-
-          ensureNode(exitId, exit, 'exit');
-          edges.push({
-            id: `${network.id}-exit-${exit}`,
-            from: `net:${network.id}`,
-            to: exitId,
-            label: 'exit',
-          });
-        }
-
-        for (const route of network.routes) {
-          const routeId = `route:${network.id}:${route.destination}`;
-
-          ensureNode(routeId, route.destination, 'route');
-          edges.push({
-            id: `${network.id}-route-${route.destination}`,
-            from: `net:${network.id}`,
-            to: routeId,
-            label: route.gateway ? `via ${route.gateway}` : undefined,
-          });
-        }
-      }
-
-      let hostInterfaces: ContainerManagerNetworksResponseDto['hostInterfaces'] = [];
-      let hostRoutes: ContainerManagerNetworksResponseDto['hostRoutes'] = [];
-      let topologyNodes = nodes;
-      let topologyEdges = edges;
-
-      try {
-        hostInterfaces = parseIpAddrJson(await this.execHostJson(item.id, host, privateKey, 'ip -j addr'));
-      } catch (addrError: unknown) {
-        const addrMessage = addrError instanceof Error ? addrError.message : String(addrError);
-
-        this.logger.warn(`Host address collection unavailable for item ${itemId}: ${addrMessage}`);
-      }
-
-      try {
-        // Prefer IPv4 table so default egress is present even when mixed-family JSON omits it.
-        let routeRaw = '';
-
-        try {
-          routeRaw = await this.execHostJson(item.id, host, privateKey, 'ip -4 -j route');
-        } catch {
-          routeRaw = await this.execHostJson(item.id, host, privateKey, 'ip -j route');
-        }
-
-        hostRoutes = parseIpRouteJson(routeRaw);
-      } catch (routeError: unknown) {
-        const routeMessage = routeError instanceof Error ? routeError.message : String(routeError);
-
-        this.logger.warn(`Host route collection unavailable for item ${itemId}: ${routeMessage}`);
-      }
-
-      if (hostInterfaces.length > 0 || hostRoutes.length > 0) {
-        const merged = mergeHostNetworkingIntoTopology({
-          nodes,
-          edges,
-          hostInterfaces,
-          hostRoutes,
+      if (result.code === DOCKER_NOT_RUNNING_EXIT_CODE) {
+        throw new ConflictException({
+          statusCode: 409,
+          error: 'Conflict',
+          code: DOCKER_NOT_RUNNING_CODE,
+          message: 'Docker is installed but not running on this host',
         });
-
-        topologyNodes = merged.nodes;
-        topologyEdges = merged.edges;
       }
 
-      return {
-        networks,
-        topology: { nodes: topologyNodes, edges: topologyEdges },
-        hostInterfaces,
-        hostRoutes,
-        collectedAt: new Date().toISOString(),
-      };
+      if (result.code !== 0) {
+        throw new Error(`Docker command failed: exit ${result.code}`);
+      }
+
+      return buildResourcesResponse(result.stdout ?? '', new Date().toISOString());
     } catch (error: unknown) {
+      if (error instanceof BadRequestException || error instanceof ConflictException) {
+        throw error;
+      }
+
       await this.publishCollectionFailed(subscriptionId, itemId, error);
-      throw new BadRequestException('Unable to collect network information');
+      throw new BadRequestException('Unable to collect Docker resources');
     }
+  }
+
+  /** Starts, stops or restarts one container. */
+  async runContainerAction(
+    subscriptionId: string,
+    itemId: string,
+    containerId: string,
+    action: ContainerManagerContainerAction,
+    options: { userId?: string; asAdmin?: boolean; actorUserId?: string },
+  ): Promise<ContainerManagerActionResponseDto> {
+    const safeId = this.assertSafeDockerContainerId(containerId);
+
+    return await this.performAction(subscriptionId, itemId, options, {
+      action,
+      resourceType: 'container',
+      resourceId: safeId,
+      command: `docker ${action} ${safeId}`,
+    });
+  }
+
+  /** Removes an unused image, volume or network (Docker refuses resources in use; nothing is forced). */
+  async removeResource(
+    subscriptionId: string,
+    itemId: string,
+    resourceType: 'image' | 'volume' | 'network',
+    resourceId: string,
+    options: { userId?: string; asAdmin?: boolean; actorUserId?: string },
+  ): Promise<ContainerManagerActionResponseDto> {
+    const id = this.assertSafeDockerResourceId(resourceType, resourceId);
+
+    return await this.performAction(subscriptionId, itemId, options, {
+      action: 'remove',
+      resourceType,
+      resourceId: id,
+      command: `docker ${resourceType} rm ${id}`,
+    });
+  }
+
+  private async performAction(
+    subscriptionId: string,
+    itemId: string,
+    options: { userId?: string; asAdmin?: boolean; actorUserId?: string },
+    target: {
+      action: ContainerManagerActionResponseDto['action'];
+      resourceType: ContainerManagerActionResponseDto['resourceType'];
+      resourceId: string;
+      command: string;
+    },
+  ): Promise<ContainerManagerActionResponseDto> {
+    const { item, ownerUserId } = await this.assertContainerManagerAccessWithOwner(subscriptionId, itemId, options);
+    const host = this.resolvePublicIp(item);
+    const privateKey = this.requirePrivateKey(item);
+
+    await this.sshExecutor.waitUntilReachable(host, SSH_PORT, { timeoutMs: DEFAULT_SSH_TIMEOUT_MS });
+    const result = await this.sshExecutor.exec(host, SSH_PORT, SSH_USER, privateKey, target.command, {
+      commandTimeoutMs: DEFAULT_SSH_TIMEOUT_MS,
+      subscriptionItemId: item.id,
+    });
+
+    if (result.code !== 0) {
+      // Docker explains refusals (resource in use, not found): pass its first line on, without host details.
+      const reason = (result.stderr ?? '')
+        .split('\n')
+        .find((line) => line.trim())
+        ?.trim()
+        .slice(0, 300);
+
+      throw new ConflictException(reason || `Docker could not ${target.action} the ${target.resourceType}`);
+    }
+
+    const performedAt = new Date().toISOString();
+
+    await this.recordAction(subscriptionId, itemId, ownerUserId, options, target);
+
+    return {
+      action: target.action,
+      resourceType: target.resourceType,
+      resourceId: target.resourceId,
+      performedAt,
+    };
+  }
+
+  /** Access-checked SSH target of a service (owner for audit / webhooks). Used by every Container Manager action. */
+  async resolveSshTarget(
+    subscriptionId: string,
+    itemId: string,
+    options?: { userId?: string; asAdmin?: boolean },
+  ): Promise<{ item: SubscriptionItemEntity; ownerUserId: string; host: string; privateKey: string }> {
+    const { item, ownerUserId } = await this.assertContainerManagerAccessWithOwner(subscriptionId, itemId, options);
+
+    return { item, ownerUserId, host: this.resolvePublicIp(item), privateKey: this.requirePrivateKey(item) };
+  }
+
+  /** Audit entry `container_manager.<type>.<action>` plus the `addon.action_performed` webhook (ids only). */
+  async recordAction(
+    subscriptionId: string,
+    itemId: string,
+    ownerUserId: string,
+    options: { userId?: string; asAdmin?: boolean; actorUserId?: string },
+    target: { action: string; resourceType: string; resourceId: string },
+  ): Promise<void> {
+    const event = {
+      subscriptionId,
+      itemId,
+      addonKey: CONTAINER_MANAGER_MODULE_KEY,
+      moduleKey: CONTAINER_MANAGER_MODULE_KEY,
+      action: target.action,
+      resourceType: target.resourceType,
+      resourceId: target.resourceId,
+    };
+
+    await this.auditLog.log({
+      process: `container_manager.${target.resourceType}.${target.action}`,
+      level: 'info',
+      message: `Container Manager: ${target.action} ${target.resourceType} ${target.resourceId}`,
+      userId: ownerUserId,
+      correlationId: `container-manager:${itemId}`,
+      context: { ...event, actorUserId: options.actorUserId ?? options.userId ?? null, asAdmin: !!options.asAdmin },
+    });
+    this.billingNotificationPublisher.publish('addon.action_performed', event, ownerUserId);
+  }
+
+  /** Starts the Docker setup in the background (the tab's "Install Docker"). */
+  async installDocker(
+    subscriptionId: string,
+    itemId: string,
+    options: { userId?: string; asAdmin?: boolean; actorUserId?: string },
+  ): Promise<{ started: boolean }> {
+    const { ownerUserId } = await this.resolveSshTarget(subscriptionId, itemId, options);
+    const started =
+      this.dockerService?.startEnsureDocker({ subscriptionId, subscriptionItemId: itemId }, (error) =>
+        this.notifyCollectionFailed(subscriptionId, itemId, error),
+      ) ?? false;
+
+    if (started) {
+      await this.recordAction(subscriptionId, itemId, ownerUserId, options, {
+        action: 'install',
+        resourceType: 'docker',
+        resourceId: itemId,
+      });
+    }
+
+    return { started };
+  }
+
+  private requirePrivateKey(item: SubscriptionItemEntity): string {
+    if (!item.sshPrivateKey) {
+      throw new BadRequestException('SSH access is not available for this service');
+    }
+
+    return item.sshPrivateKey;
+  }
+
+  private async assertContainerManagerAccessWithOwner(
+    subscriptionId: string,
+    itemId: string,
+    options?: { userId?: string; asAdmin?: boolean },
+  ): Promise<{ item: SubscriptionItemEntity; ownerUserId: string }> {
+    const item = await this.assertContainerManagerAccess(subscriptionId, itemId, options);
+    const subscription = await this.subscriptionsRepository.findByIdOrThrow(subscriptionId);
+
+    return { item, ownerUserId: subscription.userId };
   }
 
   private async assertContainerManagerAccess(
@@ -449,6 +514,25 @@ export class ContainerManagerService {
     return ip;
   }
 
+  /** Same as {@link assertSafeDockerContainerId}, one fixed pattern per type (the id ends up in a shell command). */
+  private assertSafeDockerResourceId(resourceType: 'image' | 'volume' | 'network', resourceId: string): string {
+    const trimmed = resourceId.trim();
+
+    if (resourceType === 'image' && DOCKER_IMAGE_ID_PATTERN.test(trimmed)) {
+      return trimmed;
+    }
+
+    if (resourceType === 'volume' && DOCKER_VOLUME_NAME_PATTERN.test(trimmed)) {
+      return trimmed;
+    }
+
+    if (resourceType === 'network' && DOCKER_NETWORK_ID_PATTERN.test(trimmed)) {
+      return trimmed;
+    }
+
+    throw new BadRequestException(`Invalid ${resourceType} id`);
+  }
+
   private assertSafeDockerContainerId(containerId: string): string {
     const trimmed = containerId.trim();
 
@@ -505,135 +589,6 @@ export class ContainerManagerService {
     }
 
     return result.stdout ?? '';
-  }
-
-  /** Read-only host commands (`ip -j …`); same SSH timeout/quoting rules as Docker JSON exec. */
-  private async execHostJson(itemId: string, host: string, privateKey: string, command: string): Promise<string> {
-    const result = await this.sshExecutor.exec(host, SSH_PORT, SSH_USER, privateKey, command, {
-      commandTimeoutMs: DEFAULT_SSH_TIMEOUT_MS,
-      subscriptionItemId: itemId,
-    });
-
-    if (result.code !== 0) {
-      this.logger.warn(`Host command failed on ${host}: exit ${result.code}`);
-      throw new Error('Host command failed');
-    }
-
-    return result.stdout ?? '';
-  }
-
-  private parseNdjson(raw: string): Array<Record<string, unknown>> {
-    return raw
-      .split('\n')
-      .map((line) => line.trim())
-      .filter(Boolean)
-      .map((line) => {
-        try {
-          return JSON.parse(line) as Record<string, unknown>;
-        } catch {
-          return null;
-        }
-      })
-      .filter((row): row is Record<string, unknown> => row !== null);
-  }
-
-  private parseJsonArray(raw: string): unknown[] {
-    try {
-      const parsed = JSON.parse(raw) as unknown;
-
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  }
-
-  private mapStatsRow(row: Record<string, unknown>) {
-    const cpuPercent = this.parsePercent(row['CPUPerc'] ?? row['cpu_percent']);
-    const memPerc = this.parsePercent(row['MemPerc'] ?? row['memory_percent']);
-    const memUsage = this.parseMemUsage(String(row['MemUsage'] ?? ''));
-    const blockIo = this.parsePairBytes(String(row['BlockIO'] ?? ''));
-    const netIo = this.parsePairBytes(String(row['NetIO'] ?? ''));
-
-    return {
-      cpuPercent,
-      memoryUsageBytes: memUsage.used,
-      memoryLimitBytes: memUsage.limit,
-      memoryPercent: memPerc,
-      blockReadBytes: blockIo.a,
-      blockWriteBytes: blockIo.b,
-      networkRxBytes: netIo.a,
-      networkTxBytes: netIo.b,
-    };
-  }
-
-  private parsePercent(value: unknown): number | null {
-    if (typeof value === 'number' && Number.isFinite(value)) {
-      return value;
-    }
-
-    if (typeof value !== 'string') {
-      return null;
-    }
-
-    const n = Number.parseFloat(value.replace('%', '').trim());
-
-    return Number.isFinite(n) ? n : null;
-  }
-
-  private parseMemUsage(raw: string): { used: number | null; limit: number | null } {
-    const parts = raw.split('/').map((p) => p.trim());
-
-    return {
-      used: parts[0] ? this.parseByteSize(parts[0]) : null,
-      limit: parts[1] ? this.parseByteSize(parts[1]) : null,
-    };
-  }
-
-  private parsePairBytes(raw: string): { a: number | null; b: number | null } {
-    const parts = raw.split('/').map((p) => p.trim());
-
-    return {
-      a: parts[0] ? this.parseByteSize(parts[0]) : null,
-      b: parts[1] ? this.parseByteSize(parts[1]) : null,
-    };
-  }
-
-  private parseByteSize(raw: string): number | null {
-    const match = raw.trim().match(/^([\d.]+)\s*([KMGTP]?i?B)?$/i);
-
-    if (!match) {
-      return null;
-    }
-
-    const value = Number.parseFloat(match[1]);
-    const unit = (match[2] ?? 'B').toUpperCase();
-
-    if (!Number.isFinite(value)) {
-      return null;
-    }
-
-    const factors: Record<string, number> = {
-      B: 1,
-      KB: 1000,
-      MB: 1000 ** 2,
-      GB: 1000 ** 3,
-      TB: 1000 ** 4,
-      KIB: 1024,
-      MIB: 1024 ** 2,
-      GIB: 1024 ** 3,
-      TIB: 1024 ** 4,
-    };
-
-    return value * (factors[unit] ?? 1);
-  }
-
-  private shellQuote(value: string): string {
-    // Reject values that cannot be safely represented in a single-quoted SSH remote command.
-    if (!value || value.includes('\0') || /[\r\n]/.test(value)) {
-      throw new BadRequestException('Invalid docker network name');
-    }
-
-    return `'${value.replace(/'/g, `'\\''`)}'`;
   }
 
   private async publishCollectionFailed(subscriptionId: string, itemId: string, error: unknown): Promise<void> {

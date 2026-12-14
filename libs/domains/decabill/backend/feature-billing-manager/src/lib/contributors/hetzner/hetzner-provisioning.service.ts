@@ -2,9 +2,12 @@ import { resolveHetznerLocationNameFromMetadata } from '@forepath/shared/backend
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import axios, { AxiosError } from 'axios';
 
+import type { MetricChart, MetricQuery } from '../../metrics/service-metrics.types';
 import { resolvePlainTextUserData } from '../../utils/cloud-init/user-data.utils';
 import { ServerInfo } from '../../utils/provisioning.utils';
 import { waitForTcpPort } from '../../utils/wait-for-tcp-port.util';
+
+import { HETZNER_METRIC_TYPES, mapHetznerMetrics, type HetznerTimeSeries } from './hetzner-metrics';
 
 const HETZNER_STATUS_POLL_INTERVAL_MS = 3000;
 /** Hetzner Cloud rejects `user_data` longer than 32 KiB ("Length must be between 0 and 32768"). */
@@ -289,6 +292,35 @@ export class HetznerProvisioningService {
    * @param serverId - The Hetzner server ID (from provider_reference)
    * @returns Provider-agnostic ServerInfo (reusable shape for other providers)
    */
+  /** Standard server metrics (CPU, network, disk) for the window, read live from Hetzner. */
+  async getServerMetrics(serverId: string, query: MetricQuery, apiToken?: string): Promise<MetricChart[]> {
+    const token = this.resolveApiToken(apiToken);
+
+    if (!token) {
+      throw new BadRequestException('HETZNER_API_TOKEN environment variable is not set');
+    }
+
+    if (!/^\d{1,20}$/.test(serverId)) {
+      throw new BadRequestException('Invalid Hetzner server id');
+    }
+
+    const response = await axios.get<{ metrics?: { time_series?: HetznerTimeSeries } }>(
+      `https://api.hetzner.cloud/v1/servers/${serverId}/metrics`,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+        params: {
+          type: HETZNER_METRIC_TYPES,
+          start: query.from.toISOString(),
+          end: query.to.toISOString(),
+          step: query.stepSeconds,
+        },
+        timeout: 15_000,
+      },
+    );
+
+    return mapHetznerMetrics(response.data?.metrics?.time_series);
+  }
+
   async getServerInfo(serverId: string, apiToken?: string): Promise<ServerInfo> {
     const token = this.resolveApiToken(apiToken);
 

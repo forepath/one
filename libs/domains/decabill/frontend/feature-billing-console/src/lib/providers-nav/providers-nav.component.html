@@ -1,0 +1,11 @@
+<fpc-tab-group
+  class="flex-shrink-0"
+  [activeId]="active()"
+  (activeIdChange)="navigate($event)"
+  i18n-ariaLabel="@@featureProvidersNav-aria"
+  ariaLabel="Provider sections"
+  data-testid="providers-nav"
+>
+  <fpc-tab id="plans" icon="box" i18n-label="@@featureProvidersNav-plans" label="Plans" />
+  <fpc-tab id="dns" icon="globe2" i18n-label="@@featureProvidersNav-dns" label="DNS" />
+</fpc-tab-group>

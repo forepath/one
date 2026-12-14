@@ -1050,6 +1050,10 @@
         <source>Hosting products provision on the clouds your team already operates</source>
         <target state="translated">Hosting-Produkte werden in den Clouds bereitgestellt, die Ihr Team bereits betreibt</target>
       </trans-unit>
+      <trans-unit id="featureDecabillHome-howPointDns" datatype="html">
+        <source>Customers manage DNS for their services, on their own domains or subdomains of yours</source>
+        <target state="translated">Kunden verwalten das DNS ihrer Services, auf eigenen Domains oder auf Subdomains Ihrer Zonen</target>
+      </trans-unit>
       <trans-unit id="featureDecabillHome-howPoint4" datatype="html">
         <source>Invoices and offers reach customers by email or as printed letters through Pingen</source>
         <target state="translated">Rechnungen und Angebote erreichen Kunden per E-Mail oder als gedruckter Brief über Pingen</target>

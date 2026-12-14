@@ -149,9 +149,11 @@ export class SubscriptionItemsRepository {
   async updateHostname(id: string, hostname: string | null): Promise<SubscriptionItemEntity> {
     const entity = await this.findByIdInTenant(id);
 
+    // `undefined` is skipped by `save`: write NULL explicitly so a released hostname is really cleared.
+    await this.repository.update({ id: entity.id }, { hostname: hostname ?? (null as unknown as undefined) });
     entity.hostname = hostname ?? undefined;
 
-    return await this.repository.save(entity);
+    return entity;
   }
 
   async updateDisplayName(id: string, displayName: string | null): Promise<SubscriptionItemEntity> {
@@ -338,6 +340,27 @@ export class SubscriptionItemsRepository {
     const rows = await qb.getRawMany<{ id: string }>();
 
     return rows.map((row) => row.id);
+  }
+
+  /** Items whose hostname record lives in the given DNS zone (zone deletion guard). */
+  async countByDnsZoneId(zoneId: string): Promise<number> {
+    const qb = this.repository
+      .createQueryBuilder('item')
+      .innerJoin('item.subscription', 'sub')
+      .innerJoin('users', 'user', 'user.id = sub.user_id')
+      .where('item.dns_zone_id = :zoneId', { zoneId })
+      .andWhere('item.hostname IS NOT NULL');
+
+    applyUserTenantFilter(qb, 'user');
+
+    return await qb.getCount();
+  }
+
+  /** Stores the zone (and provider record) of the hostname record. */
+  async updateDnsTarget(id: string, dnsZoneId: string | null, dnsRecordRef: string | null): Promise<void> {
+    const entity = await this.findByIdInTenant(id);
+
+    await this.repository.update({ id: entity.id }, { dnsZoneId, dnsRecordRef });
   }
 
   private async findByIdInTenant(id: string): Promise<SubscriptionItemEntity> {

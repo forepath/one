@@ -26,10 +26,10 @@ When `supportsAddons` is false for a plan's service-type provider:
 
 ## Implementation types
 
-| Type                | Behavior                                                                                                                                                 |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `module`            | Node submodule loaded via `DYNAMIC_ADDON_MODULES`; must implement `provision` / `teardown` and may declare `configFields` and optional `nestModule` HTTP |
-| `cloud_init_script` | Script template interpolated then appended after the primary cloud-init user-data at provision time                                                      |
+| Type                | Behavior                                                                                                                                                                      |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `module`            | Node submodule loaded via `DYNAMIC_ADDON_MODULES`; must implement `provision` / `teardown` and may declare `configFields` and optional `nestModule` HTTP                      |
+| `cloud_init_script` | Script template interpolated then appended after the primary cloud-init user-data at provision time; an optional metrics script feeds [Service metrics](./service-metrics.md) |
 
 ## Configuration
 
@@ -149,6 +149,10 @@ There are no new webhook events; the `addon.updated` payload is unchanged. Editi
 
 Builtin first-party contributor module (`ContainerManagerContributorModule` + compile-time UI module). Registered with the addon module registry (alongside `DYNAMIC_ADDON_MODULES`). Provision/teardown are readiness no-ops; diagnostics run over SSH when the subscription addon is `active`. Declares a service-details tab (`id: container-manager`, order `100`). Code modules may also export `nestModule` to ship HTTP. Details: [Container Manager](./container-manager.md).
 
+## First-party module: DNS Manager
+
+Builtin addon module `dns-manager` (no catalog seed: create a catalog addon with implementation type `module` and module key `dns-manager`). Declares the service-details tab `DNS` (`id: dns-manager`, order `110`) where customers manage records of subdomains and own domains. `provision` creates the generated subdomains of the plan's DNS zone offers; `teardown` releases subdomains (records deleted) and detaches customer zones. Its config fields (`DNS_DEFAULT_ACCESS`, `DNS_RECORD_QUOTA`, `DNS_SUBDOMAIN_LIMIT`, `DNS_ALLOW_CUSTOMER_ZONES`) are admin defaults only and hidden from the order form; order-time values are never used for limits. Details: [DNS Manager](./dns-manager.md).
+
 ## Order and lifecycle
 
 1. Customer selects addons → `addonIds` + optional `addonConfigs`; the server adds mandatory and kept optional child addons
@@ -202,6 +206,7 @@ See [Webhooks](./webhooks.md) and [Email notifications](./email-notifications.md
 ## Related documentation
 
 - [Container Manager](./container-manager.md) Docker host diagnostics addon and service tab
+- [DNS Manager](./dns-manager.md) DNS zones addon and service tab
 - [Service details](./service-details.md) Tabs and extension registry
 - [Dynamic provider plugins](./dynamic-provider-plugins.md) `DYNAMIC_ADDON_MODULES` and `configFields`
 - [CloudInit configs](./cloud-init-configs.md) Env var and random default pattern

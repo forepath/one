@@ -25,8 +25,8 @@ describe('SubscriptionTeardownService', () => {
   const hostnameReservationService = {
     releaseHostname: jest.fn(),
   };
-  const cloudflareDnsService = {
-    deleteRecord: jest.fn(),
+  const serviceHostnameDnsService = {
+    deleteHostnameRecord: jest.fn(),
   };
   const withdrawalRefundService = {
     applyProvisionedWithdrawalRefund: jest.fn(),
@@ -52,7 +52,7 @@ describe('SubscriptionTeardownService', () => {
     provisioningService as never,
     openPositionsRepository as never,
     hostnameReservationService as never,
-    cloudflareDnsService as never,
+    serviceHostnameDnsService as never,
     withdrawalRefundService as never,
     billingNotificationPublisher as never,
     billingEmailPublisher as never,
@@ -91,14 +91,16 @@ describe('SubscriptionTeardownService', () => {
     subscriptionItemsRepository.clearProviderReference.mockResolvedValue(undefined);
     openPositionsRepository.create.mockResolvedValue(undefined);
     hostnameReservationService.releaseHostname.mockResolvedValue(undefined);
-    cloudflareDnsService.deleteRecord.mockResolvedValue(undefined);
+    serviceHostnameDnsService.deleteHostnameRecord.mockResolvedValue(undefined);
     subscriptionsRepository.update.mockResolvedValue({ id: 'sub-1', status: SubscriptionStatus.CANCELED });
   });
 
   it('deprovisions items, records open position, and cancels subscription', async () => {
     await service.teardownImmediate('sub-1');
 
-    expect(cloudflareDnsService.deleteRecord).toHaveBeenCalledWith('awesome-armadillo-abc12');
+    expect(serviceHostnameDnsService.deleteHostnameRecord).toHaveBeenCalledWith(
+      expect.objectContaining({ hostname: 'awesome-armadillo-abc12' }),
+    );
     expect(hostnameReservationService.releaseHostname).toHaveBeenCalledWith('item-1');
     expect(provisioningService.deprovision).toHaveBeenCalledWith('hetzner', 'srv-1', {});
     expect(cloudInitDeliveryService.wipeForItem).toHaveBeenCalledWith('item-1');

@@ -31,6 +31,7 @@ export const BillingJobName = {
   SUBSCRIPTION_CONFIG_CHANGE_COORDINATOR: 'subscription-config-change.coordinator',
   SUBSCRIPTION_CONFIG_CHANGE_UNIT: 'subscription-config-change.unit',
   CLOUD_INIT_PAYLOAD_CLEANUP_COORDINATOR: 'cloud-init-payload-cleanup.coordinator',
+  ADDON_METRICS_COLLECT_COORDINATOR: 'addon-metrics-collect.coordinator',
   INVOICE_OVERDUE_COORDINATOR: 'invoice-overdue.coordinator',
   INVOICE_OVERDUE_UNIT: 'invoice-overdue.unit',
   OPEN_POSITION_INVOICE_COORDINATOR: 'open-position-invoice.coordinator',
@@ -187,6 +188,12 @@ export function getBillingRepeatableJobs(): BillingRepeatableJobDefinition[] {
       name: BillingJobName.CLOUD_INIT_PAYLOAD_CLEANUP_COORDINATOR,
       coordinatorJobId: buildCoordinatorJobId('cloud-init-payload-cleanup'),
       everyMs: parseIntervalMs('CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL', 300_000),
+    },
+    {
+      // Script add-on metrics: runs the metrics scripts over SSH, stores the samples, deletes samples past retention.
+      name: BillingJobName.ADDON_METRICS_COLLECT_COORDINATOR,
+      coordinatorJobId: buildCoordinatorJobId('addon-metrics-collect'),
+      everyMs: parseIntervalMs('BILLING_ADDON_METRICS_COLLECT_INTERVAL', 300_000),
     },
     {
       name: BillingJobName.INVOICE_OVERDUE_COORDINATOR,

@@ -1,6 +1,7 @@
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 
+import { ServiceHostnameDnsService } from '../dns/services/service-hostname-dns.service';
 import type { BackorderResponseDto } from '../dto/backorder-response.dto';
 import { BackorderEntity, BackorderStatus } from '../entities/backorder.entity';
 import { SubscriptionStatus } from '../entities/subscription.entity';
@@ -57,7 +58,6 @@ import { BillingScheduleService, scheduleColumns } from './billing-schedule.serv
 import { CloudInitConfigService } from './cloud-init-config.service';
 import { CloudInitDeliveryService } from './cloud-init-delivery.service';
 import { CloudInitDispatchService } from './cloud-init-dispatch.service';
-import { CloudflareDnsService } from './cloudflare-dns.service';
 import { CustomerCurrencyService } from './customer-currency.service';
 import { HostnameReservationService } from './hostname-reservation.service';
 import { InvoiceTaxContextService } from './invoice-tax-context.service';
@@ -84,7 +84,7 @@ export class BackorderService {
     private readonly billingScheduleService: BillingScheduleService,
     private readonly provisioningDispatchService: ProvisioningDispatchService,
     private readonly hostnameReservationService: HostnameReservationService,
-    private readonly cloudflareDnsService: CloudflareDnsService,
+    private readonly serviceHostnameDnsService: ServiceHostnameDnsService,
     private readonly cloudInitConfigService: CloudInitConfigService,
     private readonly providerServerTypesService: ProviderServerTypesService,
     private readonly pricingService: PricingService,
@@ -471,11 +471,14 @@ export class BackorderService {
 
       try {
         hostname = await this.hostnameReservationService.reserveHostname(baseItem.id);
+        const dnsTarget = await this.serviceHostnameDnsService.resolveTarget();
+
+        await this.serviceHostnameDnsService.assignTarget(baseItem.id, dnsTarget);
         const { publicKey, privateKey } = generateSshKeyPair();
 
         await this.subscriptionItemsRepository.updateSshPrivateKey(baseItem.id, privateKey);
         effectiveConfig.sshPublicKey = publicKey;
-        const baseDomain = process.env.DNS_BASE_DOMAIN ?? 'spirde.com';
+        const baseDomain = dnsTarget.baseDomain;
         const builtUserData = this.cloudInitDispatchService.buildUserData({
           service: effectiveConfig.service as string | undefined,
           effectiveConfig,
@@ -521,7 +524,7 @@ export class BackorderService {
 
           if (publicIp) {
             try {
-              await this.cloudflareDnsService.createARecord(hostname, publicIp);
+              await this.serviceHostnameDnsService.createHostnameRecord(baseItem.id, hostname, publicIp, dnsTarget);
             } catch (dnsError) {
               this.logger.warn(
                 `DNS record creation failed for ${hostname}, server provisioned with IP ${publicIp}: ${(dnsError as Error).message}`,

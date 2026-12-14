@@ -85,6 +85,36 @@ export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
       section: $localize`:@@featureBillingSettings-section-operations:Operations`,
       label: $localize`:@@featureBillingSettings-category-provisioning:Provisioning`,
     },
+    providers_provisioning: {
+      icon: 'hdd-stack',
+      section: $localize`:@@featureBillingSettings-section-providers:Providers`,
+      label: $localize`:@@featureBillingSettings-category-providers_provisioning:Provisioning`,
+    },
+    providers_dns: {
+      icon: 'globe2',
+      section: $localize`:@@featureBillingSettings-section-providers:Providers`,
+      label: $localize`:@@featureBillingSettings-category-providers_dns:DNS`,
+    },
+    providers_payment: {
+      icon: 'credit-card-2-front',
+      section: $localize`:@@featureBillingSettings-section-providers:Providers`,
+      label: $localize`:@@featureBillingSettings-category-providers_payment:Payment`,
+    },
+    providers_postal: {
+      icon: 'mailbox2',
+      section: $localize`:@@featureBillingSettings-section-providers:Providers`,
+      label: $localize`:@@featureBillingSettings-category-providers_postal:Postal`,
+    },
+    providers_collection: {
+      icon: 'briefcase',
+      section: $localize`:@@featureBillingSettings-section-providers:Providers`,
+      label: $localize`:@@featureBillingSettings-category-providers_collection:Collection`,
+    },
+    providers_addon: {
+      icon: 'puzzle',
+      section: $localize`:@@featureBillingSettings-section-providers:Providers`,
+      label: $localize`:@@featureBillingSettings-category-providers_addon:Add-ons`,
+    },
     files: {
       icon: 'folder2-open',
       section: $localize`:@@featureBillingSettings-section-operations:Operations`,
@@ -667,17 +697,25 @@ export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
       title: $localize`:@@featureBillingSettings-title-DIGITALOCEAN_API_TOKEN:DigitalOcean API token`,
       description: $localize`:@@featureBillingSettings-description-DIGITALOCEAN_API_TOKEN:Default DigitalOcean token for server provisioning.`,
     },
+    BILLING_DEFAULT_DNS_PROVIDER: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_DEFAULT_DNS_PROVIDER:Default DNS provider`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_DEFAULT_DNS_PROVIDER:Provider of new zones and own domains of customers (e.g. cloudflare).`,
+    },
     CLOUDFLARE_API_TOKEN: {
       title: $localize`:@@featureBillingSettings-title-CLOUDFLARE_API_TOKEN:Cloudflare API token`,
-      description: $localize`:@@featureBillingSettings-description-CLOUDFLARE_API_TOKEN:Token for DNS records of provisioned servers.`,
+      description: $localize`:@@featureBillingSettings-description-CLOUDFLARE_API_TOKEN:Token with DNS edit access to the zones (and zone create access for own domains of customers).`,
+    },
+    CLOUDFLARE_ACCOUNT_ID: {
+      title: $localize`:@@featureBillingSettings-title-CLOUDFLARE_ACCOUNT_ID:Cloudflare account ID`,
+      description: $localize`:@@featureBillingSettings-description-CLOUDFLARE_ACCOUNT_ID:Account own domains of customers are created in.`,
     },
     CLOUDFLARE_ZONE_ID: {
-      title: $localize`:@@featureBillingSettings-title-CLOUDFLARE_ZONE_ID:Cloudflare zone`,
-      description: $localize`:@@featureBillingSettings-description-CLOUDFLARE_ZONE_ID:Zone ID for DNS records.`,
+      title: $localize`:@@featureBillingSettings-title-CLOUDFLARE_ZONE_ID:Legacy host name zone`,
+      description: $localize`:@@featureBillingSettings-description-CLOUDFLARE_ZONE_ID:Cloudflare zone ID of service host names without a DNS zone (adopted as a zone at startup).`,
     },
     DNS_BASE_DOMAIN: {
-      title: $localize`:@@featureBillingSettings-title-DNS_BASE_DOMAIN:Base domain`,
-      description: $localize`:@@featureBillingSettings-description-DNS_BASE_DOMAIN:Base domain of provisioned host names.`,
+      title: $localize`:@@featureBillingSettings-title-DNS_BASE_DOMAIN:Legacy base domain`,
+      description: $localize`:@@featureBillingSettings-description-DNS_BASE_DOMAIN:Base domain of service host names without a DNS zone (adopted as a zone at startup).`,
     },
     LETS_ENCRYPT_EMAIL: {
       title: $localize`:@@featureBillingSettings-title-LETS_ENCRYPT_EMAIL:Let’s Encrypt email`,
@@ -726,14 +764,6 @@ export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
     BILLING_CONTRIBUTOR_COLLECT_ENABLED: {
       title: $localize`:@@featureBillingSettings-title-BILLING_CONTRIBUTOR_COLLECT_ENABLED:Contributor collection`,
       description: $localize`:@@featureBillingSettings-description-BILLING_CONTRIBUTOR_COLLECT_ENABLED:Collects usage from integrated products.`,
-    },
-    BILLING_CONTAINER_MANAGER_COLLECT_INTERVAL: {
-      title: $localize`:@@featureBillingSettings-title-BILLING_CONTAINER_MANAGER_COLLECT_INTERVAL:Container usage interval (ms)`,
-      description: $localize`:@@featureBillingSettings-description-BILLING_CONTAINER_MANAGER_COLLECT_INTERVAL:How often container usage is collected.`,
-    },
-    BILLING_CONTAINER_MANAGER_COLLECT_CONCURRENCY: {
-      title: $localize`:@@featureBillingSettings-title-BILLING_CONTAINER_MANAGER_COLLECT_CONCURRENCY:Container usage concurrency`,
-      description: $localize`:@@featureBillingSettings-description-BILLING_CONTAINER_MANAGER_COLLECT_CONCURRENCY:Parallel container usage requests.`,
     },
     STATUS_POLL_INTERVAL: {
       title: $localize`:@@featureBillingSettings-title-STATUS_POLL_INTERVAL:Dashboard status interval (ms)`,
@@ -798,6 +828,14 @@ export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
     CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL: {
       title: $localize`:@@featureBillingSettings-title-CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL:Cloud-init script cleanup: interval`,
       description: $localize`:@@featureBillingSettings-description-CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL:How often expired cloud-init scripts are removed (e.g. 300000 or 5m).`,
+    },
+    BILLING_ADDON_METRICS_COLLECT_INTERVAL: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_ADDON_METRICS_COLLECT_INTERVAL:Add-on metrics: interval`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_ADDON_METRICS_COLLECT_INTERVAL:How often add-on metrics scripts run over SSH (e.g. 300000 or 5m).`,
+    },
+    BILLING_ADDON_METRICS_RETENTION_DAYS: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_ADDON_METRICS_RETENTION_DAYS:Add-on metrics: retention (days)`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_ADDON_METRICS_RETENTION_DAYS:Add-on metric samples older than this are deleted.`,
     },
     CONFIG_CHANGE_SCHEDULER_BATCH_SIZE: {
       title: $localize`:@@featureBillingSettings-title-CONFIG_CHANGE_SCHEDULER_BATCH_SIZE:Configuration changes: batch size`,

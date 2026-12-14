@@ -2,7 +2,7 @@
 
 # Dynamische Provider-Plugins
 
-Erweitern Sie den Billing Manager zur Laufzeit um zusätzliche Zahlungsanbieter und Provider-Metadaten für die Billing-Oberfläche, ohne das Anwendungs-Image forken zu müssen.
+Erweitern Sie den Billing Manager zur Laufzeit um zusätzliche Zahlungsanbieter, Postdienstleister, Inkasso- und DNS-Provider, Bereitstellungs-Provider und Provider-Metadaten für die Billing-Oberfläche, ohne das Anwendungs-Image forken zu müssen.
 
 ## Übersicht
 
@@ -22,6 +22,7 @@ Diese Seite behandelt ausschließlich die Registries des **Decabill Billing Mana
 | `DYNAMIC_CLOUD_INIT_MODULES`        | optional     | Code-Module für CloudInit-Konfigurationen, zugeordnet über den `key` der Vorlage (`serviceTabs`, `childAddons`, `jobs`, `migrations`, optional `nestModule`)                                                                                                                     |
 | `DYNAMIC_POSTAL_PROVIDERS`          | optional     | Postdienstleister (`PostalProvider`: `sendLetter`, Webhook-Signatur und Event-Zuordnung) neben dem eingebauten Pingen; Auswahl pro Mandant über `BILLING_DEFAULT_POSTAL_PROVIDER`, siehe [Postversand](./postal-delivery.md#eigene-dienstleister)                                |
 | `DYNAMIC_COLLECTION_PROVIDERS`      | optional     | Inkasso-Provider (`CollectionProvider`: `submitCase`, optional Zurückziehen / direkte Zahlung, Webhook-Signatur und Event-Zuordnung) neben dem eingebauten `manual`; Auswahl pro Mandant über `BILLING_DEFAULT_COLLECTION_PROVIDER`, siehe [Inkasso-Provider](#inkasso-provider) |
+| `DYNAMIC_DNS_PROVIDERS`             | optional     | DNS-Provider (`DnsProvider`: Zonen und Einträge) neben dem eingebauten Cloudflare; Auswahl pro Mandant über `BILLING_DEFAULT_DNS_PROVIDER`, siehe [DNS-Provider](#dns-provider)                                                                                                  |
 
 Capability-Flags der Provider-Metadaten (alle **im Zweifel abgelehnt**: fehlen sie, gelten sie als `false`):
 
@@ -207,6 +208,53 @@ Inkasso-Provider (Inkassounternehmen mit API) implementieren das Interface `Coll
 
 Eingebaut: `manual` über `ManualCollectionProvider` (Fallakte für jedes Inkassounternehmen, optional per E-Mail an `COLLECTION_AGENCY_EMAIL`; Auszahlungen und Ergebnisse erfassen Administratoren). Siehe [Mahnwesen und Inkasso](./dunning.md#übergabe-an-das-inkasso).
 
+## DNS-Provider
+
+DNS-Provider implementieren das Interface `DnsProvider` (exportiert aus `@forepath/decabill/backend`) und werden beim Bootstrap des Moduls bei `DnsProviderFactory` registriert (`DYNAMIC_DNS_PROVIDERS`, optional: ein Ladefehler blockiert den Start nie):
+
+- `getType()` (eindeutig, `[a-z0-9-]`, bis 63 Zeichen, entspricht `BILLING_DEFAULT_DNS_PROVIDER` und dem `providerType` der Zonen; eine spätere Registrierung desselben Typs ersetzt die frühere) und `getDisplayName()`
+- `getCapabilities()`: unterstützte `recordTypes`, `zoneCreation` (kann Zonen anlegen und löschen, nötig für Kundendomains) und `proxied` (Proxy für `A` / `AAAA` / `CNAME`)
+- `isConfigured()` und alle anderen Aufrufe lesen ihre Einstellungen bei jedem Aufruf im Mandantenkontext, sodass jeder Mandant ein eigenes Konto beim Provider nutzen kann
+- `isValidZoneRef(ref)`: Syntaxprüfung einer Zonenreferenz, vor jedem Aufruf beim Provider
+- Zonen: `getZone(ref)`, optional `findZoneByName(name)`, `createZone(name)` und `deleteZone(ref)`; Zonen liefern `ref`, `name`, `status` (`pending` | `active` | `error`) und `nameservers`
+- Einträge: `listRecords(ref, filter?)`, `getRecord(ref, id)`, `createRecord(ref, input)`, `updateRecord(ref, id, input)`, `deleteRecord(ref, id)`; Namen sind absolut, in Kleinbuchstaben und ohne abschließenden Punkt, TTL `1` bedeutet automatisch
+- Werfen Sie `DnsProviderError` mit `retryable` (und dem HTTP-`status` des Providers, falls bekannt); Meldungen dürfen keine Zugangsdaten enthalten
+
+Decabill prüft Namen und beschränkt sie auf die Zone oder Subdomain, bevor der Provider aufgerufen wird; ein Provider darf trotzdem nie außerhalb der übergebenen Zonenreferenz handeln. Eingebaut: `cloudflare` über `CloudflareDnsProvider`. Siehe [DNS Manager](./dns-manager.md).
+
+## Provider-Einstellungen
+
+Jede Provider-Art kann in einem optionalen Array `settings` Einstellungen für die Konsole deklarieren: DNS-Provider, Zahlungsanbieter, Postdienstleister, Inkasso-Provider und Bereitstellungs-Provider-Module (`DYNAMIC_BILLING_PROVIDER_MODULES`). Sie erscheinen unter **Administration → Einstellungen → Anbieter** in der Kategorie der Provider-Art (Bereitstellung, DNS, Zahlung, Post, Inkasso), gruppiert unter dem Anzeigenamen des Providers.
+
+| Feld                                                                                            | Bedeutung                                                                                                    |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `key`                                                                                           | Schlüssel in Großbuchstaben (`[A-Z][A-Z0-9_]`, 3 bis 64 Zeichen), gelesen aus der Umgebung bzw. dem Override |
+| `type`                                                                                          | Typ der Einstellung (`string`, `secret`, `boolean`, `integer`, `number`, `enum`, `url`, …)                   |
+| `scope`                                                                                         | `tenant` (Standard) oder `global`                                                                            |
+| `title`, `description`                                                                          | Ersatzbezeichnungen für die Konsole                                                                          |
+| `options`, `min`, `max`, `defaultValue`, `maxLength`, `pattern`, `httpsOnly`, `restartRequired` | Validierung und Verhalten wie bei eingebauten Einstellungen                                                  |
+
+Schlüssel des eingebauten Katalogs haben Vorrang (der Plugin-Eintrag wird ignoriert). Ungültige oder reservierte Schlüssel werden mit einer Warnung abgelehnt, etwa `ENCRYPTION_KEY`, `PORT`, `NODE_ENV` und die Präfixe `DB_`, `DATABASE_`, `TYPEORM_`, `DYNAMIC_`, `TENANTS`, `KEYCLOAK_`, `JWT_`, `CORS_`, `AUTH_`, `SESSION_`, `VALKEY_`, `REDIS_`, `OPENSEARCH_`, `FILE_STORAGE_`, `S3_`, `RATE_LIMIT`, `THROTTLE`. Bei doppelten Schlüsseln verschiedener Provider gilt der erste. Lesen Sie die Werte bei jedem Aufruf im Mandantenkontext, damit Mandanten-Overrides wirken.
+
+## Service-Metriken
+
+Provisioning-Provider-Module (`DYNAMIC_BILLING_PROVIDER_MODULES`) können `getServerMetrics(serverId, query, credentials?)` implementieren, Add-on-Module (`DYNAMIC_ADDON_MODULES`) `getMetrics(ctx, query)`. Beide liefern `MetricChart[]` im gemeinsamen Diagrammformat; Decabill bereinigt das Ergebnis und zeigt es im Abschnitt Monitoring des Tabs Details eines Services. Beide Hooks sind optional. Siehe [Service-Metriken](./service-metrics.md).
+
+## Hooks für Add-on-Module
+
+Neben `provision` / `teardown` kann ein Add-on-Modul (`BillingAddonModule`, `DYNAMIC_ADDON_MODULES`) über optionale Hooks an den Host andocken, sodass sein Code im Modul bleibt:
+
+| Hook                     | Zweck                                                                                                                                                      |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `serviceTabs`            | Tabs in den Servicedetails, solange das Add-on aktiv ist                                                                                                   |
+| `jobs`                   | Wiederkehrende Worker-Jobs (Contributor-Erfassung)                                                                                                         |
+| `getMetrics`             | Standarddiagramme für den Abschnitt Monitoring                                                                                                             |
+| `settings`               | Konsolen-Einstellungen unter **Administration → Einstellungen → Anbieter → Add-ons**, gruppiert nach `displayName` (Regeln wie bei Provider-Einstellungen) |
+| `onPlanSaved(ctx)`       | Wird beim Speichern eines Tarifs aufgerufen (z. B. damit das Katalog-Add-on des Moduls existiert); darf den Tarif nicht ändern                             |
+| `getServiceSummary(ctx)` | Kleine JSON-Zusammenfassung in den Positionsdetails als `addonSummaries[moduleKey]`; nur zwischengespeicherte Werte, keine Fernaufrufe                     |
+
+Konsolen-Module (`ContributorUiModule`) bringen die Tab-Komponente, ihren NgRx-Store und die übersetzten Bezeichnungen ihrer Einstellungen (`settingLabels`) mit. Der eigene Container Manager ist so aufgebaut (siehe [Container Manager](./container-manager.md)).
+
 ## Billing-Provider-Metadaten
 
 `DYNAMIC_BILLING_PROVIDER_METADATA` ergänzt `GET /service-types/providers` um Einträge für Dropdowns der Admin-Oberfläche und die Darstellung von Konfigurationsschemas, ohne dass dasselbe Paket die vollständige Bereitstellung implementieren muss.
@@ -269,6 +317,7 @@ Siehe [Docker-Bereitstellung](../deployment/docker-deployment.md).
 
 - **[Zahlungsabwicklung](./payment-processing.md)** Eingebauter Zahlungsanbieter Stripe
 - **[Postversand](./postal-delivery.md)** und **[Mahnwesen und Inkasso](./dunning.md)** Postdienstleister und Inkasso-Provider
+- **[DNS Manager](./dns-manager.md)** DNS-Zonen und der eingebaute Cloudflare-Provider
 - **[Servicetypen und Tarife](./service-types-and-plans.md)** Nutzung der Provider-Registry
 - **[Umgebungskonfiguration](../deployment/environment-configuration.md)** Referenz zu `DYNAMIC_*`
 - **[Backend Billing Manager](../applications/backend-billing-manager.md)** Compose und Umgebungsvariablen

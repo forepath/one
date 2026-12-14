@@ -1,5 +1,6 @@
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
+import { ServiceHostnameDnsService } from '../dns/services/service-hostname-dns.service';
 import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { SubscriptionStatus } from '../entities/subscription.entity';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
@@ -15,7 +16,6 @@ import { resolveItemProvider as resolveSubscriptionItemProvider } from '../utils
 
 import { AddonLifecycleService } from './addon-lifecycle.service';
 import { CloudInitDeliveryService } from './cloud-init-delivery.service';
-import { CloudflareDnsService } from './cloudflare-dns.service';
 import { HostnameReservationService } from './hostname-reservation.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
 import { WithdrawalRefundService } from './withdrawal-refund.service';
@@ -37,7 +37,7 @@ export class SubscriptionTeardownService {
     private readonly provisioningDispatchService: ProvisioningDispatchService,
     private readonly openPositionsRepository: OpenPositionsRepository,
     private readonly hostnameReservationService: HostnameReservationService,
-    private readonly cloudflareDnsService: CloudflareDnsService,
+    private readonly serviceHostnameDnsService: ServiceHostnameDnsService,
     private readonly withdrawalRefundService: WithdrawalRefundService,
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
     private readonly billingEmailPublisher: BillingEmailPublisher,
@@ -148,7 +148,7 @@ export class SubscriptionTeardownService {
     for (const item of items) {
       if (item.hostname) {
         try {
-          await this.cloudflareDnsService.deleteRecord(item.hostname);
+          await this.serviceHostnameDnsService.deleteHostnameRecord(item);
         } catch (error) {
           this.logger.warn(
             `Failed to remove DNS record for ${item.hostname} (subscription ${subscription.id}): ${(error as Error).message}`,

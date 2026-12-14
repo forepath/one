@@ -10,13 +10,15 @@ Most settings below (everything except infrastructure, cryptography, authenticat
 
 Resolution, most specific first:
 
-1. **Tenant** override: applies to that tenant only. Available for settings read per request or job (issuer, document terms and branding, tax, withdrawal, minimum payable amount, email / SMTP, postal delivery, dunning and collection, DATEV accounts and numbers, accounting ledger parameters).
+1. **Tenant** override: applies to that tenant only. Available for settings read per request or job (issuer, document terms and branding, tax, withdrawal, minimum payable amount, email / SMTP, postal delivery, DNS providers and their credentials, dunning and collection, DATEV accounts and numbers, accounting ledger parameters).
 2. **All tenants** override: applies to every tenant without its own value.
 3. The **environment variable** (as documented below), then the built-in default.
 
 Resetting removes the override, so the next layer applies again; the environment itself is never changed. Settings marked **Restart required** (scheduler intervals, cron schedules, kill switches, Stripe keys) are read at startup and apply after the backend processes restart. Other processes pick up changes within `SETTINGS_OVERRIDES_REFRESH_INTERVAL_MS` (default `30000`).
 
 Access: billing admins manage the tenant settings of their own tenant. Admins of tenants listed in `TENANTS_ALLOW_GLOBAL_VIEWS` also manage the overrides for all tenants and the settings of every configured tenant (tenant switch in the page header). API: `GET/PUT/DELETE /api/admin/billing/settings[/:settingKey]?level=global|tenant&viewTenantId=…` (scope `settings:admin`).
+
+The sidebar section **Providers** holds the credentials and options of the providers, one category per provider kind: **Provisioning** (`HETZNER_API_TOKEN`, `DIGITALOCEAN_API_TOKEN`), **DNS** (`BILLING_DEFAULT_DNS_PROVIDER`, Cloudflare settings, legacy hostname zone), **Payment** (`STRIPE_*`), **Postal** (`PINGEN_*`), **Collection** and **Add-ons** (settings declared by add-on modules, e.g. Container Manager's `BILLING_CONTAINER_MANAGER_*`). Within a category, settings are grouped per provider or module. Provider plugins and add-on modules can add their own settings there (see [Dynamic provider plugins](../features/dynamic-provider-plugins.md#provider-settings)).
 
 Values are stored in `billing_settings_overrides`, encrypted with `ENCRYPTION_KEY` (AES-256-GCM). Secret settings are write-only: the API never returns their values, and tenant admins without global access do not see the values they inherit (only that one is configured and from which layer).
 
@@ -272,6 +274,8 @@ Vehicles, logbook, maps and geocoding (see [Vehicles and logbook](../features/ve
 
 ### Stripe and Payment Processors
 
+The `STRIPE_*` settings are listed in the console under **Providers → Payment** (group **Stripe**).
+
 | Variable                                       | Description                                                                                                                                                                                    |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `BILLING_DEFAULT_PAYMENT_PROCESSOR`            | Default processor (default `stripe`)                                                                                                                                                           |
@@ -288,6 +292,7 @@ Vehicles, logbook, maps and geocoding (see [Vehicles and logbook](../features/ve
 | `DYNAMIC_BILLING_PROVIDER_METADATA`            | Extra billing provider metadata packages                                                                                                                                                       |
 | `DYNAMIC_POSTAL_PROVIDERS`                     | Comma-separated extra postal provider packages (optional; see [Postal delivery](../features/postal-delivery.md))                                                                               |
 | `DYNAMIC_COLLECTION_PROVIDERS`                 | Comma-separated extra collection provider packages (optional; the `manual` provider is built in; see [Dynamic provider plugins](../features/dynamic-provider-plugins.md#collection-providers)) |
+| `DYNAMIC_DNS_PROVIDERS`                        | Comma-separated extra DNS provider packages (optional; Cloudflare is built in; see [Dynamic provider plugins](../features/dynamic-provider-plugins.md#dns-providers))                          |
 | `DYNAMIC_PROVIDERS_FAIL_FAST`                  | Abort startup if critical dynamic provider fails                                                                                                                                               |
 | `DYNAMIC_PROVIDER_PLUGIN_PATH`                 | Plugin root (e.g. `/var/lib/forepath/provider-plugins`)                                                                                                                                        |
 | `DYNAMIC_PROVIDER_PLUGIN_INSTALL`              | `npm install` targets at container startup                                                                                                                                                     |
@@ -315,7 +320,7 @@ When `EMAIL_COMPANY_*` is unset, Decabill typically relies on `BILLING_ISSUER_*`
 
 ### Postal delivery
 
-Sending invoices, credit notes and offers as physical letters. All variables are tenant settings (console category **Postal delivery**), so each tenant can use its own provider account. See [Postal delivery](../features/postal-delivery.md).
+Sending invoices, credit notes and offers as physical letters. All variables are tenant settings, so each tenant can use its own provider account. The general options are in the console category **Postal delivery**, the `PINGEN_*` credentials under **Providers → Postal** (group **Pingen**). See [Postal delivery](../features/postal-delivery.md).
 
 | Variable                          | Description                                                                                                         | Default      |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------ |
@@ -363,13 +368,19 @@ Handing invoices that stay unpaid over to a collection agency. All variables are
 
 ### Provisioning and DNS
 
-| Variable                 | Description                                             |
-| ------------------------ | ------------------------------------------------------- |
-| `HETZNER_API_TOKEN`      | Hetzner Cloud API token (default for all service types) |
-| `DIGITALOCEAN_API_TOKEN` | DigitalOcean API token (default for all service types)  |
-| `CLOUDFLARE_API_TOKEN`   | Cloudflare API token                                    |
-| `CLOUDFLARE_ZONE_ID`     | Cloudflare zone for DNS records                         |
-| `DNS_BASE_DOMAIN`        | Base domain for provisioned hostnames                   |
+Console section **Providers** (categories **Provisioning** and **DNS**). See [DNS Manager](../features/dns-manager.md).
+
+| Variable                       | Description                                                                                                                                                                          |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `HETZNER_API_TOKEN`            | Hetzner Cloud API token (default for all service types)                                                                                                                              |
+| `DIGITALOCEAN_API_TOKEN`       | DigitalOcean API token (default for all service types)                                                                                                                               |
+| `BILLING_DEFAULT_DNS_PROVIDER` | DNS provider for new zones and customer domains (built-in: `cloudflare`; more via `DYNAMIC_DNS_PROVIDERS`). Tenant setting, default `cloudflare`                                     |
+| `CLOUDFLARE_API_TOKEN`         | Cloudflare API token. Tenant setting, no restart. Permissions: **Zone → DNS → Edit** on the managed zones; **Zone → Zone → Edit** on the account to create and delete customer zones |
+| `CLOUDFLARE_ACCOUNT_ID`        | Cloudflare account (32 hex characters) for new zones; only needed to create zones. Tenant setting                                                                                    |
+| `CLOUDFLARE_ZONE_ID`           | Legacy: zone of the service host names when the tenant has no hostname zone. Tenant setting                                                                                          |
+| `DNS_BASE_DOMAIN`              | Legacy: base domain of the service host names when the tenant has no hostname zone (falls back to `spirde.com`). Tenant setting                                                      |
+
+DNS zones, including the service hostname zone, are managed under **Administration → Providers → DNS**. At startup, a tenant without DNS zones adopts `CLOUDFLARE_ZONE_ID` and `DNS_BASE_DOMAIN` once as its hostname zone; after that the two legacy settings are no longer read for new services.
 
 Per-service-type overrides for `HETZNER_API_TOKEN` and `DIGITALOCEAN_API_TOKEN` can be configured in the billing console under **Administration → Providers → Provider defaults**. Overrides are stored encrypted in the database using `ENCRYPTION_KEY` (AES-256-GCM). When unset for a service type, the global environment variables above apply.
 
@@ -390,35 +401,38 @@ With `BILLING_PUBLIC_API_URL` empty, every script stays inline as before. See [S
 
 These variables control repeatable **coordinator** intervals in milliseconds:
 
-| Variable                                   | Default    | Purpose                                                                   |
-| ------------------------------------------ | ---------- | ------------------------------------------------------------------------- |
-| `BILLING_SCHEDULER_INTERVAL`               | `60000`    | Subscription billing coordinator                                          |
-| `BILLING_SCHEDULER_BATCH_SIZE`             | `100`      | Batch size for billing runs                                               |
-| `EXPIRATION_SCHEDULER_INTERVAL`            | `60000`    | Subscription expiration                                                   |
-| `EXPIRATION_SCHEDULER_BATCH_SIZE`          | `100`      | Expiration batch size                                                     |
-| `WITHDRAWAL_SCHEDULER_INTERVAL`            | `60000`    | Subscription withdrawal teardown                                          |
-| `WITHDRAWAL_SCHEDULER_BATCH_SIZE`          | `100`      | Withdrawal batch size                                                     |
-| `INSTANT_CANCEL_SCHEDULER_INTERVAL`        | `60000`    | Admin instant-cancel teardown                                             |
-| `INSTANT_CANCEL_SCHEDULER_BATCH_SIZE`      | `100`      | Instant-cancel batch size                                                 |
-| `PROVISIONING_SCHEDULER_INTERVAL`          | `30000`    | Subscription server provisioning                                          |
-| `PROVISIONING_SCHEDULER_BATCH_SIZE`        | `100`      | Provisioning batch size                                                   |
-| `CONFIG_CHANGE_SCHEDULER_INTERVAL`         | `30000`    | Mid-life subscription config change                                       |
-| `CONFIG_CHANGE_SCHEDULER_BATCH_SIZE`       | `100`      | Config-change coordinator batch size                                      |
-| `CONFIG_CHANGE_PROCESSING_TIMEOUT_MS`      | `900000`   | Stuck config-change reclaim (15m)                                         |
-| `BILLING_ADDON_SSH_COMMAND_TIMEOUT_MS`     | `120000`   | Mid-life / teardown addon SSH script timeout                              |
-| `REMINDER_SCHEDULER_INTERVAL`              | `3600000`  | Renewal reminders                                                         |
-| `REMINDER_SCHEDULER_BATCH_SIZE`            | `100`      | Reminder batch size                                                       |
-| `REMINDER_DAYS`                            | `3`        | Days before renewal to remind                                             |
-| `BACKORDER_RETRY_INTERVAL_MS`              | `60000`    | Backorder retry coordinator                                               |
-| `BACKORDER_RETRY_BATCH_SIZE`               | `100`      | Backorder batch size                                                      |
-| `INVOICE_OVERDUE_SCHEDULER_INTERVAL`       | `86400000` | Invoice overdue coordinator                                               |
-| `INVOICE_OVERDUE_SCHEDULER_BATCH_SIZE`     | `100`      | Overdue batch size                                                        |
-| `DUNNING_SCHEDULER_INTERVAL`               | `3600000`  | Dunning coordinator (cases, notices, interest, handover, suspensions)     |
-| `DUNNING_SCHEDULER_BATCH_SIZE`             | `100`      | Dunning coordinator page size (invoices per query)                        |
-| `OPEN_POSITION_INVOICE_SCHEDULER_INTERVAL` | `86400000` | Open position invoicing                                                   |
-| `SUBSCRIPTION_UPDATE_SCHEDULER_INTERVAL`   | `86400000` | Subscription item updates                                                 |
-| `SPOOLER_COORDINATOR_INTERVAL`             | `60000`    | Spooler: re-enqueue lost / stuck jobs, purge finished jobs past retention |
-| `STATUS_POLL_INTERVAL`                     | `15000`    | Dashboard status polling                                                  |
+| Variable                                         | Default    | Purpose                                                                   |
+| ------------------------------------------------ | ---------- | ------------------------------------------------------------------------- |
+| `BILLING_SCHEDULER_INTERVAL`                     | `60000`    | Subscription billing coordinator                                          |
+| `BILLING_SCHEDULER_BATCH_SIZE`                   | `100`      | Batch size for billing runs                                               |
+| `EXPIRATION_SCHEDULER_INTERVAL`                  | `60000`    | Subscription expiration                                                   |
+| `EXPIRATION_SCHEDULER_BATCH_SIZE`                | `100`      | Expiration batch size                                                     |
+| `WITHDRAWAL_SCHEDULER_INTERVAL`                  | `60000`    | Subscription withdrawal teardown                                          |
+| `WITHDRAWAL_SCHEDULER_BATCH_SIZE`                | `100`      | Withdrawal batch size                                                     |
+| `INSTANT_CANCEL_SCHEDULER_INTERVAL`              | `60000`    | Admin instant-cancel teardown                                             |
+| `INSTANT_CANCEL_SCHEDULER_BATCH_SIZE`            | `100`      | Instant-cancel batch size                                                 |
+| `PROVISIONING_SCHEDULER_INTERVAL`                | `30000`    | Subscription server provisioning                                          |
+| `PROVISIONING_SCHEDULER_BATCH_SIZE`              | `100`      | Provisioning batch size                                                   |
+| `CONFIG_CHANGE_SCHEDULER_INTERVAL`               | `30000`    | Mid-life subscription config change                                       |
+| `CONFIG_CHANGE_SCHEDULER_BATCH_SIZE`             | `100`      | Config-change coordinator batch size                                      |
+| `CONFIG_CHANGE_PROCESSING_TIMEOUT_MS`            | `900000`   | Stuck config-change reclaim (15m)                                         |
+| `BILLING_ADDON_SSH_COMMAND_TIMEOUT_MS`           | `120000`   | Mid-life / teardown addon SSH script timeout                              |
+| `BILLING_ADDON_METRICS_COLLECT_INTERVAL`         | `300000`   | Add-on metrics scripts over SSH                                           |
+| `BILLING_ADDON_METRICS_RETENTION_DAYS`           | `30`       | Add-on metric sample retention (days)                                     |
+| `BILLING_CONTAINER_MANAGER_STATS_RETENTION_DAYS` | `30`       | Container Manager usage sample retention (days)                           |
+| `REMINDER_SCHEDULER_INTERVAL`                    | `3600000`  | Renewal reminders                                                         |
+| `REMINDER_SCHEDULER_BATCH_SIZE`                  | `100`      | Reminder batch size                                                       |
+| `REMINDER_DAYS`                                  | `3`        | Days before renewal to remind                                             |
+| `BACKORDER_RETRY_INTERVAL_MS`                    | `60000`    | Backorder retry coordinator                                               |
+| `BACKORDER_RETRY_BATCH_SIZE`                     | `100`      | Backorder batch size                                                      |
+| `INVOICE_OVERDUE_SCHEDULER_INTERVAL`             | `86400000` | Invoice overdue coordinator                                               |
+| `INVOICE_OVERDUE_SCHEDULER_BATCH_SIZE`           | `100`      | Overdue batch size                                                        |
+| `DUNNING_SCHEDULER_INTERVAL`                     | `3600000`  | Dunning coordinator (cases, notices, interest, handover, suspensions)     |
+| `DUNNING_SCHEDULER_BATCH_SIZE`                   | `100`      | Dunning coordinator page size (invoices per query)                        |
+| `OPEN_POSITION_INVOICE_SCHEDULER_INTERVAL`       | `86400000` | Open position invoicing                                                   |
+| `SUBSCRIPTION_UPDATE_SCHEDULER_INTERVAL`         | `86400000` | Subscription item updates                                                 |
+| `SPOOLER_COORDINATOR_INTERVAL`                   | `60000`    | Spooler: re-enqueue lost / stuck jobs, purge finished jobs past retention |
+| `STATUS_POLL_INTERVAL`                           | `15000`    | Dashboard status polling                                                  |
 
 DATEV export uses a **cron** coordinator (not `everyMs`):
 

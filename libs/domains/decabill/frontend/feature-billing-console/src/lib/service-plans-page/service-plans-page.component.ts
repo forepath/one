@@ -53,6 +53,8 @@ import {
   type UpdateServicePlanDto,
   type EffectiveDocumentTerms,
   isNoneServiceTypeId,
+  AdminDnsZonesService,
+  type DnsPlanZoneOffer,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
   FpcAlertComponent,
@@ -108,6 +110,7 @@ import {
   getProviderDisplayName,
   getUnavailableLabel,
 } from '../billing-status-labels';
+import { DNS_LABEL_MODE_OPTIONS, dnsLabelModeLabels } from '../dns-zones-page/dns-label-modes';
 import { DocumentTermsFieldsComponent } from '../document-terms/document-terms-fields/document-terms-fields.component';
 import {
   documentTermsFormFromTerms,
@@ -140,6 +143,7 @@ import {
   type PlanAddonLocks,
   type PlanChildAddonSources,
 } from './plan-addon-children.util';
+import { PlanDnsZoneOffers } from './plan-dns-zone-offers';
 import {
   areServicePlanInventoryArticleRowsValid,
   isDuplicateServicePlanInventoryArticle,
@@ -225,7 +229,13 @@ export class ServicePlansPageComponent implements OnInit {
   private readonly servicePlansService = inject(ServicePlansService);
   private readonly serviceTypesService = inject(ServiceTypesService);
   private readonly adminBillingService = inject(AdminBillingService);
+  private readonly dnsZonesService = inject(AdminDnsZonesService);
   private readonly destroyRef = inject(DestroyRef);
+
+  /** "Customer-selectable DNS zones" of both dialogs (the way back of the DNS zones page's plan offers). */
+  readonly dnsZoneOffers = new PlanDnsZoneOffers(this.dnsZonesService, this.destroyRef);
+  readonly dnsLabelModes = DNS_LABEL_MODE_OPTIONS;
+  readonly dnsLabelModeLabels = dnsLabelModeLabels();
 
   readonly searchQuery = signal('');
   readonly createProductDefaultsExpanded = signal(false);
@@ -1074,6 +1084,35 @@ export class ServicePlansPageComponent implements OnInit {
       source: 'manual',
       required: false,
     };
+  }
+
+  /** Create: the DNS zones follow once the new plan exists (same as the pending meters). */
+  private flushPendingCreateDnsZoneOffers(offers: DnsPlanZoneOffer[]): void {
+    if (offers.length === 0) {
+      return;
+    }
+
+    this.plansFacade
+      .getSelectedServicePlan$()
+      .pipe(take(1))
+      .subscribe((plan) => {
+        if (plan) {
+          this.savePlanDnsZoneOffers(plan.id, offers);
+        }
+      });
+  }
+
+  private savePlanDnsZoneOffers(planId: string, offers: DnsPlanZoneOffer[]): void {
+    this.dnsZonesService
+      .setPlanZoneOffers(planId, offers)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        error: () =>
+          this.bulkResult.set({
+            tone: 'danger',
+            message: $localize`:@@featureServicePlans-dnsZonesSaveFailed:The plan was saved, but its DNS zones could not be saved.`,
+          }),
+      });
   }
 
   private flushPendingCreatePlanMeters(pendingMeters?: AttachedMeterResponse[]): void {
@@ -2883,6 +2922,7 @@ export class ServicePlansPageComponent implements OnInit {
     this.providerLocationCatalog = new Map();
     this.providerLocationsLoading = false;
     this.resetProductDefaultsCollapse('create');
+    this.dnsZoneOffers.load('create');
     showBillingModal(this.createModalOpen);
   }
 
@@ -2964,6 +3004,7 @@ export class ServicePlansPageComponent implements OnInit {
         this.refreshPlanProviderDependentUi('edit', serviceTypes, providerDetails);
       });
     this.resetProductDefaultsCollapse('edit');
+    this.dnsZoneOffers.load('edit', plan.id);
     showBillingModal(this.editModalOpen);
   }
 
@@ -3285,6 +3326,7 @@ export class ServicePlansPageComponent implements OnInit {
     this.createProvisioningOptionKeys = new Set();
     this.createAttachedMeters = [];
     this.createAllowedProviders = [];
+    this.dnsZoneOffers.reset('create');
     this.resetPlanMeterAttachForm('create');
     this.planMeterAttachError = null;
   }
@@ -3297,6 +3339,7 @@ export class ServicePlansPageComponent implements OnInit {
     this.editStaleCustomConfigIds = [];
     this.editAttachedMeters = [];
     this.editAllowedProviders = [];
+    this.dnsZoneOffers.reset('edit');
     this.resetPlanMeterAttachForm('edit');
     this.planMeterAttachError = null;
   }
@@ -3309,9 +3352,14 @@ export class ServicePlansPageComponent implements OnInit {
       destroyRef: this.destroyRef,
       onSuccess: () => {
         const pendingMeters = [...this.createAttachedMeters];
+        // Plans without a service type have no DNS zones (the section is hidden for them).
+        const pendingDnsZoneOffers = isNoneServiceTypeId(this.createForm.serviceTypeId)
+          ? []
+          : this.dnsZoneOffers.offers('create');
 
         this.resetCreateForm();
         this.flushPendingCreatePlanMeters(pendingMeters);
+        this.flushPendingCreateDnsZoneOffers(pendingDnsZoneOffers);
       },
     });
     watchBillingMutationModalClose({
@@ -3319,7 +3367,18 @@ export class ServicePlansPageComponent implements OnInit {
       error$: this.error$,
       open: this.editModalOpen,
       destroyRef: this.destroyRef,
-      onSuccess: () => this.resetEditForm(),
+      onSuccess: () => {
+        const planId = this.editForm.id;
+        const dnsZoneOffers = isNoneServiceTypeId(this.editingPlan?.serviceTypeId)
+          ? null
+          : this.dnsZoneOffers.editChanges();
+
+        this.resetEditForm();
+
+        if (planId && dnsZoneOffers) {
+          this.savePlanDnsZoneOffers(planId, dnsZoneOffers);
+        }
+      },
     });
     watchBillingMutationModalClose({
       loading$: this.deleting$,

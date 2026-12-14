@@ -2,9 +2,12 @@
 
 # Container Manager
 
-First-party Decabill addon module that surfaces Docker host insights (containers, resource usage, overlay networking) on the [service details](./service-details.md) page for integrated (Docker-host) stacks.
+First-party Decabill add-on module that shows every Docker resource of a service's host (compose projects, containers, images, volumes, networks) on the [service details](./service-details.md) page, with usage history, logs and basic actions.
 
-Container Manager is a **first-party contributor module**: Nest HTTP lives in `ContainerManagerContributorModule` (imported before listen), and the console tab/NgRx live in `containerManagerContributorUi`. REST paths, operationIds, and authz are unchanged. Plugin HTTP for other contributors is env-loaded; this UI is compile-time baked in.
+Container Manager is a **self-contained first-party contributor**:
+
+- **Backend** (`contributors/container-manager`): Nest module with its controllers, services, entities, repositories, settings and the add-on module definition. The rest of Decabill only knows the generic add-on module hooks (service tabs, jobs, metrics, settings, `onPlanSaved`, `getServiceSummary`).
+- **Console** (`contributors/container-manager`): the `containerManagerContributorUi` module with the service tab, its NgRx store, HTTP service, types and the labels of its settings.
 
 ## Overview
 
@@ -17,81 +20,117 @@ Container Manager is a **first-party contributor module**: Nest HTTP lives in `C
 | Provisioning | `provision` / `teardown` are no-ops (Docker already on integrated host)       |
 | Pricing      | Catalog seed uses free monthly base price (`0`) by default                    |
 
-Container Manager is **not** forced onto plans. Plans with integrated provisioning only make sure the catalog addon exists; admins offer it like any other addon, either in the plan's addon lists (optionally mandatory) or as a child addon of the integrated stack (see [Addons: Child addons](./addons.md#child-addons)). Plans saved while it was attached automatically keep their stored lists. See [Addons: Integrated stacks and Container Manager](./addons.md#integrated-stacks-and-container-manager).
+Container Manager is **not** forced onto plans. When a plan with integrated provisioning is saved, the module's `onPlanSaved` hook only makes sure the catalog add-on exists; admins offer it like any other add-on, in the plan's add-on lists (optionally mandatory) or as a child add-on of the integrated stack (see [Addons: Child addons](./addons.md#child-addons)).
+
+## The tab
+
+| Area        | Content                                                                                                                                                                                                                                                                                                                                            |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Left column | **Docker resources**: one list grouped by type (Compose projects, Containers, Images, Volumes, Networks) with sticky group headers and counts; one search across all groups; refresh button                                                                                                                                                        |
+| Details     | Opens when a resource is clicked. **Compose project**: running count, services, directory, compose files, and its containers, volumes and networks. **Container**: state, image, compose project and service, health, restarts, ports, usage, Monitoring, networks, volumes, logs. **Image / volume / network**: facts and the containers using it |
+| Copy        | The details header starts with a copy button for the reference to use on the Docker CLI (container, project, volume or network name; first image tag)                                                                                                                                                                                              |
+| Links       | Related resources open their own details (e.g. compose project → container, container → image or volume)                                                                                                                                                                                                                                           |
+
+Compose projects come from the `com.docker.compose.*` labels Docker Compose sets on containers, volumes and networks; no compose plugin is needed on the host.
+
+### Actions
+
+| Resource               | Actions                                                      | Confirmation                               |
+| ---------------------- | ------------------------------------------------------------ | ------------------------------------------ |
+| Container              | Start (stopped), stop (running), restart                     | Stop and restart ask first                 |
+| Image, volume, network | Remove when unused (button disabled while containers use it) | Always; removing a volume deletes its data |
+
+Docker is never forced: it refuses resources still in use and its message is shown. Docker's own networks (`bridge`, `host`, `none`) cannot be removed. Every action writes an audit entry (`container_manager.<type>.<action>`) and publishes the webhook `addon.action_performed`.
+
+### Docker on the host
+
+Activating the add-on makes sure Docker runs on the host: in the background, Decabill waits for cloud-init to finish, then installs Docker and the compose plugin when they are missing (the same convenience script the integrated stacks use). Provisioning is not held up; a failed setup publishes `addon.collection_failed`. If the tab finds no Docker, it shows **Install Docker**, which starts the same setup and refreshes the list until Docker answers.
+
+The list marks networks **Internal** (Docker `internal` networks and `none`) or **External**. Container logs are highlighted (timestamps, log levels, HTTP methods and status codes, IP addresses, quoted strings).
+
+### Compose projects
+
+| Action   | What happens                                                                                                                                                                                               |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Create   | **+** in the resource list: project name, compose file and optional `.env`. Files go to `/opt/compose/<name>`; Decabill validates them (`docker compose config`), optionally pulls images and runs `up -d` |
+| Edit     | Pencil on the project: the files as they are on the host. Saving validates first (nothing changes on errors), then installs them and runs `up -d --remove-orphans`                                         |
+| Redeploy | Re-applies the current files without changes (`up -d --force-recreate`)                                                                                                                                    |
+| Remove   | `docker compose down --remove-orphans`; optionally also the project's volumes. Projects created here also lose their directory                                                                             |
+
+Create, edit and redeploy can pull newer images first and recreate anonymous volumes (`--renew-anon-volumes`, their data is lost). Projects started from several compose files can be redeployed and removed but not edited. The last saved compose file and `.env` are also stored in Decabill, encrypted (AES-256-GCM); they never appear in webhooks or audit entries.
 
 ## REST API
 
-Requires an **active** subscription addon with `moduleKey: container-manager`, plus a reachable public IP and item SSH private key.
+Requires an **active** subscription add-on with `moduleKey: container-manager`, plus a reachable public IP and item SSH private key.
 
-| Audience | Method | Path                                                                                                      | Scope                 |
-| -------- | ------ | --------------------------------------------------------------------------------------------------------- | --------------------- |
-| Customer | GET    | `/subscriptions/{subscriptionId}/items/{itemId}/container-manager/containers`                             | `subscriptions:read`  |
-| Customer | GET    | `/subscriptions/{subscriptionId}/items/{itemId}/container-manager/containers/{containerId}/stats-history` | `subscriptions:read`  |
-| Customer | GET    | `/subscriptions/{subscriptionId}/items/{itemId}/container-manager/containers/{containerId}/logs`          | `subscriptions:read`  |
-| Customer | GET    | `/subscriptions/{subscriptionId}/items/{itemId}/container-manager/networks`                               | `subscriptions:read`  |
-| Admin    | GET    | `/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/container-manager/...` (same suffixes)      | `subscriptions:admin` |
+| Audience | Method | Path (`/subscriptions/{subscriptionId}/items/{itemId}/container-manager/…`)        | Scope                 |
+| -------- | ------ | ---------------------------------------------------------------------------------- | --------------------- |
+| Customer | GET    | `resources`                                                                        | `subscriptions:read`  |
+| Customer | GET    | `containers`                                                                       | `subscriptions:read`  |
+| Customer | GET    | `containers/{containerId}/stats-history?range=`                                    | `subscriptions:read`  |
+| Customer | GET    | `containers/{containerId}/logs?tail=`                                              | `subscriptions:read`  |
+| Customer | POST   | `containers/{containerId}/{start\|stop\|restart}`                                  | `subscriptions:write` |
+| Customer | DELETE | `{images\|volumes\|networks}/{resourceId}`                                         | `subscriptions:write` |
+| Customer | GET    | `compose/{name}` (compose file and `.env`)                                         | `subscriptions:write` |
+| Customer | POST   | `compose` (create)                                                                 | `subscriptions:write` |
+| Customer | PUT    | `compose/{name}` (update)                                                          | `subscriptions:write` |
+| Customer | POST   | `compose/{name}/redeploy`                                                          | `subscriptions:write` |
+| Customer | DELETE | `compose/{name}?volumes=`                                                          | `subscriptions:write` |
+| Customer | POST   | `docker/install` (Docker setup in the background, 202)                             | `subscriptions:write` |
+| Admin    | same   | `/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/container-manager/…` | `subscriptions:admin` |
 
-Response shapes match OpenAPI `ContainerManagerContainersResponse`, `ContainerManagerStatsHistoryResponse`, `ContainerManagerLogsResponse`, and `ContainerManagerNetworksResponse`.
+`GET resources` returns `composeProjects`, `containers` (with live usage, image id, compose project and service, health, restart count, networks, ports and mounts), `images` (tags, size, containers), `volumes` (driver, mount point, compose project, containers) and `networks` (driver, scope, subnets, gateways, compose project, containers), collected over SSH in one command. A host without Docker answers `GET resources` with `409` and `code: DOCKER_NOT_INSTALLED` (`installing` while a setup runs); a stopped Docker daemon answers `409` with `code: DOCKER_NOT_RUNNING` (never an empty list). Actions return `{ action, resourceType, resourceId, performedAt }`; Docker refusals answer `409` with Docker's message.
 
-Item detail may embed a lightweight `containerManager` summary (`containerCount`, `healthyCount`, `lastCollectedAt`) from the last successful **worker** collection (`billing_container_stats_summaries`). Counts stay at `0` until the first collect-stats run.
+The item detail carries `addonSummaries['container-manager']` (`containerCount`, `healthyCount`, `lastCollectedAt`) from the last successful **worker** collection (`billing_container_stats_summaries`), through the generic `getServiceSummary` hook. Counts stay at `0` until the first collect-stats run.
 
 ## Periodic collection
 
-Graph samples are **not** collected when the Container Manager tab or stats-history endpoint is opened. A builtin contributor job `collect-stats` on the `container-manager` addon module runs on the billing BullMQ worker:
+Graph samples are **not** collected when the tab or stats-history endpoint is opened. A builtin contributor job `collect-stats` on the `container-manager` add-on module runs on the billing BullMQ worker:
 
-| Piece                | Detail                                                                                                   |
-| -------------------- | -------------------------------------------------------------------------------------------------------- |
-| Dispatcher           | Repeatable `contributor-collect.coordinator` fans out per-tenant `contributor-collect.unit`              |
-| Coordinator interval | `BILLING_CONTRIBUTOR_COLLECT_INTERVAL` (default `30000`)                                                 |
-| Disable              | `BILLING_CONTRIBUTOR_COLLECT_ENABLED=false`                                                              |
-| Job interval         | `BILLING_CONTAINER_MANAGER_COLLECT_INTERVAL` (default `60000`, clamped 15s–24h)                          |
-| SSH concurrency      | `BILLING_CONTAINER_MANAGER_COLLECT_CONCURRENCY` (default `3`)                                            |
-| Persistence          | `billing_container_stats_samples` (60 points per item+container) and `billing_container_stats_summaries` |
+| Piece                | Detail                                                                                                                                          |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dispatcher           | Repeatable `contributor-collect.coordinator` fans out per-tenant `contributor-collect.unit`                                                     |
+| Coordinator interval | `BILLING_CONTRIBUTOR_COLLECT_INTERVAL` (default `30000`)                                                                                        |
+| Disable              | `BILLING_CONTRIBUTOR_COLLECT_ENABLED=false`                                                                                                     |
+| Job interval         | `BILLING_CONTAINER_MANAGER_COLLECT_INTERVAL` (default `60000`, clamped 15s–24h)                                                                 |
+| SSH concurrency      | `BILLING_CONTAINER_MANAGER_COLLECT_CONCURRENCY` (default `3`)                                                                                   |
+| Persistence          | `billing_container_stats_samples` (kept `BILLING_CONTAINER_MANAGER_STATS_RETENTION_DAYS`, default `30`) and `billing_container_stats_summaries` |
 
-Eligibility (fail closed): live subscription status, `provisioningStatus === active`, provider reference, literal public IPv4/IPv6, SSH key, and an **active** `container-manager` module addon. Custom CloudInit hosts are included only when that addon is on the subscription.
+The three settings are declared by the add-on module and appear under **Administration → Settings → Providers → Add-ons → Container Manager**.
 
-`GET .../stats-history` reads cached samples (authz + hex container id only). Empty `points` is valid before the first successful job (including the window after create, before the host is provisioned). Live table/topology/logs still use on-demand SSH (`listContainers` / `listNetworks` / `getLogs`) and do **not** append graph history.
+Eligibility (fail closed): live subscription status, `provisioningStatus === active`, provider reference, literal public IPv4/IPv6, SSH key, and an **active** `container-manager` module add-on. Custom CloudInit hosts are included only when that add-on is on the subscription.
 
-The Container Manager tab polls stats-history about every 30s while open (same cancel pattern as log polling).
+`GET .../stats-history` reads cached samples. Without `range` it returns the latest 60 samples; with `range=1h|24h|7d|30d` it returns averages (CPU, memory) and maxima (counters) in buckets of `max(60 s, window / 180)`. The container details poll it about every 30s and show it in a **Monitoring** panel with the same 1 hour / 24 hours / 7 days / 30 days selector as the Details tab (default 1 hour).
 
 ## SSH collection
 
-On-demand REST collection (containers, logs, networks) runs as `root` on port 22 using the provisioning SSH key and the item’s cached public IP:
+On-demand REST calls run as `root` on port 22 using the provisioning SSH key and the item's cached public IP:
 
 1. Wait until the host is reachable
-2. Run read-only Docker CLI (`docker ps`, `docker stats --no-stream`, `docker logs --timestamps --tail`, `docker network ls` / `inspect`)
-3. For the network map, also run read-only host networking (`ip -j addr`, `ip -j route`) when available; merge host interfaces, default gateway, and an `internet` egress node into the Docker topology (fail soft to Docker-only if `ip` is unavailable)
-4. Parse NDJSON / JSON / log text into DTOs; cap log payload size for the UI
-5. On failure, return a generic client error and publish `addon.collection_failed`
+2. Run Docker CLI: `docker ps`, `docker inspect` (containers, volumes, networks), `docker stats --no-stream`, `docker image ls`, `docker logs --timestamps --tail`; actions run `docker start|stop|restart <id>` and `docker image|volume|network rm <id>` (never `--force`)
+3. Parse NDJSON / JSON / log text into DTOs; cap log payload size for the UI
+4. On collection failure, return a generic client error and publish `addon.collection_failed`
 
-The worker collect-stats path reuses the same docker `ps` + `stats --no-stream` parsing, writes samples, and publishes the same webhook on SSH failure (it does not throw to HTTP clients).
-
-No mutating Docker commands are issued. Script output and private keys are never included in webhook payloads, `last_error`, or customer-facing messages.
-
-The Container Manager tab loads logs when a container is selected and refreshes them on a short REST poll interval (logstream-style without a dedicated websocket).
+The worker collect-stats path reuses the same `ps` + `stats --no-stream` parsing, writes samples, and publishes the same webhook on SSH failure. Script output and private keys are never included in webhook payloads or customer-facing messages.
 
 ## Security
 
 - Customer routes require subscription ownership; missing ownership returns 404 (no existence leak)
-- Access requires the same live subscription statuses as service details (`active`, `pending_cancel`, `pending_withdrawal`, `pending_instant_cancel`, `pending_config_change`, `pending_backorder`) and an active provisioned item
+- Access requires the same live subscription statuses as service details and an active provisioned item
 - Admin routes require ADMIN + `subscriptions:admin`; ownership is not required
 - Customer routes return 403 while the service is [suspended](./service-details.md#suspension); admin routes stay available. The `collect-stats` job skips suspended services
 - Endpoints 404 when Container Manager is not active on the subscription
-- Collection failures use a generic message (`Unable to collect container information`); details stay in server logs only
-- SSH private keys remain server-side; Container Manager responses never include them
-- SSH targets must be literal IPv4/IPv6 from the server-info snapshot; docker network names are single-quote escaped and reject null/newline bytes; stats-history container IDs must be hex docker IDs
-
-## Realtime
-
-Primary delivery is **REST polling** from the Container Manager tab. AsyncAPI documents an optional future push event `billing/containerManagerUpdate` for room `subscription:{id}:container-manager` aligned with the containers summary. Until the gateway emits it, clients should keep polling REST.
+- Ids are validated before any SSH call: container and network ids hex, image ids `sha256:<hex>` or hex, volume names `[a-zA-Z0-9][a-zA-Z0-9_.-]*`; listing commands only pass ids that Docker printed itself
+- SSH targets must be literal IPv4/IPv6 from the server-info snapshot; private keys stay server-side
 
 ## Notifications
 
-| Event                     | Channel            | When                                     |
-| ------------------------- | ------------------ | ---------------------------------------- |
-| `addon.collection_failed` | Webhook (no email) | SSH/Docker collection failed for an item |
+| Event                     | Channel            | When                                                                     |
+| ------------------------- | ------------------ | ------------------------------------------------------------------------ |
+| `addon.collection_failed` | Webhook (no email) | SSH/Docker collection failed for an item                                 |
+| `addon.action_performed`  | Webhook (no email) | A container was started, stopped or restarted, or a resource was removed |
 
-Payload includes subscription/plan/addon identifiers, `itemId`, and a generic `errorMessage`. Config snapshots and secrets are never included. See [Webhooks](./webhooks.md).
+`addon.action_performed` carries `subscriptionId`, `itemId`, `addonKey`, `moduleKey`, `action`, `resourceType` and `resourceId`. See [Webhooks](./webhooks.md).
 
 ## Related
 

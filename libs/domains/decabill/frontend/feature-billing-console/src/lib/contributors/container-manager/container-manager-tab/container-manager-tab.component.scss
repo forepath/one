@@ -1,0 +1,259 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.container-manager-tab {
+  min-height: 0;
+}
+
+.container-manager-tab__layout {
+  display: flex;
+  position: relative;
+  min-height: 0;
+}
+
+.container-manager-tab__main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.container-manager-tab__main-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  padding: 1rem 1rem 0;
+
+  @media (min-width: 992px) {
+    display: none;
+  }
+}
+
+.container-manager-tab__main-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  // Panel grid edge to edge (no outer padding): the panel dividers separate the sections.
+  padding: 0;
+}
+
+.container-manager-tab__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 0;
+  padding: 0;
+  background: rgba(var(--bs-body-color-rgb, 33, 37, 41), 0.35);
+  cursor: pointer;
+}
+
+.container-manager-tab__sidebar {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 22rem;
+  width: 22rem;
+  max-width: 100%;
+  min-height: 0;
+  border-left: 1px solid var(--bs-border-color);
+  background-color: var(--bs-body-bg);
+  z-index: 3;
+
+  @media (max-width: 991.98px) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(22rem, 92vw);
+    transform: translateX(100%);
+    transition: transform 0.2s ease;
+    box-shadow: none;
+
+    &--open {
+      transform: translateX(0);
+      box-shadow: -0.5rem 0 1.5rem rgba(0, 0, 0, 0.12);
+    }
+  }
+}
+
+.container-manager-tab__metric-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.container-manager-tab__metric {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.container-manager-tab__metric-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 1.5rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background-color: var(--bs-tertiary-bg);
+  color: var(--bs-secondary-color);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1;
+
+  .bi {
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+}
+
+.container-manager-tab__logs {
+  max-height: 28rem;
+  overflow: auto;
+  padding: var(--bs-card-spacer-y, 1rem) var(--bs-card-spacer-x, 1rem);
+  background-color: var(--bs-card-bg, var(--bs-body-bg));
+  font-family: var(--bs-font-monospace, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+// Nothing selected: the container list is the whole tab (also on phones, where it is otherwise an off-canvas panel).
+.container-manager-tab__sidebar.container-manager-tab__sidebar--full {
+  flex: 1 1 auto;
+  width: auto;
+  border-left: 0;
+  border-right: 0;
+
+  @media (max-width: 991.98px) {
+    position: static;
+    width: auto;
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+// Containers on the left, content on the right (user): the sidebar comes first in the row and slides in from the left
+// on phones.
+.container-manager-tab__sidebar {
+  order: -1;
+  border-left: 0;
+  border-right: var(--bs-border-width) solid var(--bs-border-color);
+
+  @media (max-width: 991.98px) {
+    left: 0;
+    right: auto;
+    transform: translateX(-100%);
+
+    &.container-manager-tab__sidebar--open {
+      transform: translateX(0);
+      box-shadow: 0.5rem 0 1.5rem rgba(0, 0, 0, 0.12);
+    }
+  }
+}
+
+// Section headers (containers list, networking) are the same lane header as the sticky panel titles: same height.
+.container-manager-tab__section-header {
+  flex-shrink: 0;
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+// Resource list: search plus its scrolling body (fpc-list-search) fill the rest of the sidebar.
+.container-manager-tab__sidebar-list {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.container-manager-tab__row-title,
+.container-manager-tab__row-meta {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Related lists in the detail panels: the panel grid already draws the line under the last row (no double border).
+.container-manager-tab__panels ::ng-deep fpc-list-item:last-child::after {
+  display: none;
+}
+
+// Container logs: one block per line; token colours follow the theme (Bootstrap emphasis colours).
+.container-manager-tab__log-line {
+  display: block;
+  min-height: 1lh;
+}
+
+.container-manager-tab__log--timestamp,
+.container-manager-tab__log--debug {
+  color: var(--bs-secondary-color);
+}
+
+.container-manager-tab__log--error,
+.container-manager-tab__log--status-server {
+  color: var(--bs-danger-text-emphasis);
+  font-weight: 600;
+}
+
+.container-manager-tab__log--warn,
+.container-manager-tab__log--status-client {
+  color: var(--bs-warning-text-emphasis);
+  font-weight: 600;
+}
+
+.container-manager-tab__log--info,
+.container-manager-tab__log--method {
+  color: var(--bs-info-text-emphasis);
+}
+
+.container-manager-tab__log--status-ok {
+  color: var(--bs-success-text-emphasis);
+}
+
+.container-manager-tab__log--status-redirect,
+.container-manager-tab__log--ip {
+  color: var(--bs-primary-text-emphasis);
+}
+
+.container-manager-tab__log--string {
+  color: var(--bs-emphasis-color);
+}
+
+// Compose editor: the actions stick to the bottom of the scrolling area like a modal footer (panel footer = divider).
+.container-manager-tab__compose-editor ::ng-deep .fpc-panel__footer {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--fpc-z-sticky-local, 2);
+  background-color: var(--bs-body-bg);
+}
+
+.container-manager-tab__editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+// Masked .env of an existing project (revealed with the eye button).
+.container-manager-tab__env-masked {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  background-color: var(--bs-tertiary-bg);
+
+  pre {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 0.8125rem;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+}

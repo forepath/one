@@ -2,7 +2,7 @@
 
 # Dynamic Provider Plugins
 
-Extend the billing manager with extra payment processors and billing UI provider metadata at runtime without forking the application image.
+Extend the billing manager with extra payment processors, postal, collection and DNS providers, provisioning providers and billing UI provider metadata at runtime without forking the application image.
 
 ## Overview
 
@@ -22,6 +22,7 @@ This page covers **Decabill billing manager** registries only.
 | `DYNAMIC_CLOUD_INIT_MODULES`        | optional    | CloudInit config code modules keyed by template `key` (`serviceTabs`, `childAddons`, `jobs`, `migrations`, optional `nestModule`)                                                                                                                                                          |
 | `DYNAMIC_POSTAL_PROVIDERS`          | optional    | Postal providers (`PostalProvider`: `sendLetter`, webhook signature and event mapping) next to the built-in Pingen; selected per tenant with `BILLING_DEFAULT_POSTAL_PROVIDER`, see [Postal delivery](./postal-delivery.md#custom-providers)                                               |
 | `DYNAMIC_COLLECTION_PROVIDERS`      | optional    | Collection agency providers (`CollectionProvider`: `submitCase`, optional withdraw / direct payment, webhook signature and event mapping) next to the built-in `manual`; selected per tenant with `BILLING_DEFAULT_COLLECTION_PROVIDER`, see [Collection Providers](#collection-providers) |
+| `DYNAMIC_DNS_PROVIDERS`             | optional    | DNS providers (`DnsProvider`: zones and records) next to the built-in Cloudflare; selected per tenant with `BILLING_DEFAULT_DNS_PROVIDER`, see [DNS Providers](#dns-providers)                                                                                                             |
 
 Provider metadata capability flags (all **fail closed** when omitted, treated as `false`):
 
@@ -207,6 +208,53 @@ Collection providers (agencies with an API) implement the `CollectionProvider` i
 
 Built-in: `manual` via `ManualCollectionProvider` (case file for any agency, optionally emailed to `COLLECTION_AGENCY_EMAIL`; payouts and outcomes are recorded by admins). See [Dunning and collection](./dunning.md#collection-handover).
 
+## DNS Providers
+
+DNS providers implement the `DnsProvider` interface (exported from `@forepath/decabill/backend`) and are registered with `DnsProviderFactory` at module bootstrap (`DYNAMIC_DNS_PROVIDERS`, optional: a load error never blocks startup):
+
+- `getType()` (unique, `[a-z0-9-]`, up to 63 characters, matching `BILLING_DEFAULT_DNS_PROVIDER` and the zones' `providerType`; a later registration of the same type replaces the earlier one) and `getDisplayName()`
+- `getCapabilities()`: supported `recordTypes`, `zoneCreation` (can create and delete zones, needed for customer domains) and `proxied` (proxied `A` / `AAAA` / `CNAME`)
+- `isConfigured()` and every other call read their settings per call inside the tenant context, so each tenant can use its own provider account
+- `isValidZoneRef(ref)`: syntax check of a zone reference, run before any provider call
+- Zones: `getZone(ref)`, optional `findZoneByName(name)`, `createZone(name)` and `deleteZone(ref)`; zones report `ref`, `name`, `status` (`pending` | `active` | `error`) and `nameservers`
+- Records: `listRecords(ref, filter?)`, `getRecord(ref, id)`, `createRecord(ref, input)`, `updateRecord(ref, id, input)`, `deleteRecord(ref, id)`; names are absolute, lower case and without trailing dot, TTL `1` means automatic
+- Throw `DnsProviderError` with `retryable` (and the provider's HTTP `status` when known); messages must not contain credentials
+
+Decabill validates and confines names to the zone or subdomain before calling the provider, but a provider must still never act outside the given zone reference. Built-in: `cloudflare` via `CloudflareDnsProvider`. See [DNS Manager](./dns-manager.md).
+
+## Provider settings
+
+Every provider kind may declare console settings in an optional `settings` array: DNS providers, payment processors, postal providers, collection providers and provisioning provider modules (`DYNAMIC_BILLING_PROVIDER_MODULES`). They appear under **Administration → Settings → Providers** in the category of the provider kind (Provisioning, DNS, Payment, Postal, Collection), grouped under the provider's display name.
+
+| Field                                                                                           | Meaning                                                                                                  |
+| ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `key`                                                                                           | Upper-case setting key (`[A-Z][A-Z0-9_]`, 3 to 64 characters), read from the environment or the override |
+| `type`                                                                                          | Setting type (`string`, `secret`, `boolean`, `integer`, `number`, `enum`, `url`, …)                      |
+| `scope`                                                                                         | `tenant` (default) or `global`                                                                           |
+| `title`, `description`                                                                          | Fallback labels shown in the console                                                                     |
+| `options`, `min`, `max`, `defaultValue`, `maxLength`, `pattern`, `httpsOnly`, `restartRequired` | Validation and behavior as for built-in settings                                                         |
+
+Keys of the built-in catalog win (the plugin entry is ignored). Invalid or reserved keys are refused with a warning, for example `ENCRYPTION_KEY`, `PORT`, `NODE_ENV` and the prefixes `DB_`, `DATABASE_`, `TYPEORM_`, `DYNAMIC_`, `TENANTS`, `KEYCLOAK_`, `JWT_`, `CORS_`, `AUTH_`, `SESSION_`, `VALKEY_`, `REDIS_`, `OPENSEARCH_`, `FILE_STORAGE_`, `S3_`, `RATE_LIMIT`, `THROTTLE`. Duplicate keys of different providers keep the first. Read the values per call inside the tenant context so tenant overrides apply.
+
+## Service metrics
+
+Provisioning provider modules (`DYNAMIC_BILLING_PROVIDER_MODULES`) may implement `getServerMetrics(serverId, query, credentials?)` and addon modules (`DYNAMIC_ADDON_MODULES`) `getMetrics(ctx, query)`. Both return `MetricChart[]` in the common chart format; Decabill sanitises the result and shows it in the Monitoring section of the service's Details tab. Both hooks are optional. See [Service metrics](./service-metrics.md).
+
+## Add-on module hooks
+
+Besides `provision` / `teardown`, an add-on module (`BillingAddonModule`, `DYNAMIC_ADDON_MODULES`) can plug into the host through optional hooks, so its code stays in the module:
+
+| Hook                     | Purpose                                                                                                                                |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `serviceTabs`            | Service-detail tabs while the add-on is active                                                                                         |
+| `jobs`                   | Periodic worker jobs (contributor collect)                                                                                             |
+| `getMetrics`             | Standard metric charts for the Monitoring section                                                                                      |
+| `settings`               | Console settings under **Administration → Settings → Providers → Add-ons**, grouped by `displayName` (same rules as provider settings) |
+| `onPlanSaved(ctx)`       | Called when a service plan is saved (e.g. to make sure the module's catalog add-on exists); must not change the plan                   |
+| `getServiceSummary(ctx)` | Small JSON summary embedded in the item detail as `addonSummaries[moduleKey]`; cached values only, no remote calls                     |
+
+Console modules (`ContributorUiModule`) bring the tab component, their NgRx store and the localized labels of their settings (`settingLabels`). The first-party Container Manager is built this way (see [Container Manager](./container-manager.md)).
+
 ## Billing Provider Metadata
 
 `DYNAMIC_BILLING_PROVIDER_METADATA` adds entries to `GET /service-types/providers` for admin UI dropdowns and config schema rendering without implementing full provisioning in the same package.
@@ -269,6 +317,7 @@ See [Docker Deployment](../deployment/docker-deployment.md).
 
 - **[Payment Processing](./payment-processing.md)** Stripe built-in processor
 - **[Postal delivery](./postal-delivery.md)** and **[Dunning and collection](./dunning.md)** Postal and collection providers
+- **[DNS Manager](./dns-manager.md)** DNS zones and the built-in Cloudflare provider
 - **[Service Types and Plans](./service-types-and-plans.md)** Provider registry consumption
 - **[Environment Configuration](../deployment/environment-configuration.md)** `DYNAMIC_*` reference
 - **[Backend Billing Manager](../applications/backend-billing-manager.md)** Compose and env

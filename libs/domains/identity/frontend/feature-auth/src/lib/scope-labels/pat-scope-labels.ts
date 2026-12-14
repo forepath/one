@@ -213,6 +213,10 @@ function patScopeResourceTexts(): Readonly<Record<string, PatScopeResourceText>>
       label: $localize`:@@identityPatScope-accounting-label:Accounting`,
       description: $localize`:@@identityPatScope-accounting-description:Bookings, imports, reconciliation, closing and charts of accounts`,
     },
+    dns: {
+      label: $localize`:@@identityPatScope-dns-label:DNS`,
+      description: $localize`:@@identityPatScope-dns-description:DNS zones and records (DNS Manager add-on, zone administration)`,
+    },
     cost_centers: {
       label: $localize`:@@identityPatScope-cost_centers-label:Cost centers`,
       description: $localize`:@@identityPatScope-cost_centers-description:Cost centers, budgets, journal and allocations`,

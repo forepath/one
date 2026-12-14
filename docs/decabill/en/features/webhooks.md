@@ -133,6 +133,7 @@ Events are published from the **billing** service after successful mutations. Ch
 - `subscription.ssh_access_granted` (metadata only: subscription/item ids, hostname, grantedAt — never the private key)
 - `addon.activated`, `addon.deactivated`, `addon.provision_failed`, `addon.teardown_failed`
 - `addon.collection_failed` (webhook-only; no email — Container Manager SSH/Docker collection failed)
+- `addon.action_performed` (webhook-only; no email — an add-on module ran an action on the service, e.g. Container Manager started a container or removed an image)
 - `meter.created`, `meter.updated`, `meter.deleted`
 - `service_plan.meter_attached`, `service_plan.meter_updated`, `service_plan.meter_detached`
 - `addon.meter_attached`, `addon.meter_updated`, `addon.meter_detached`
@@ -154,7 +155,7 @@ Catalog CRUD emits `service_type.*`, `service_plan.*` and `addon.created|updated
 
 Addon payloads include subscription id/number, plan id/name, addon id/key/name, and status timestamps. Config snapshots and secrets are never included. See [Addons](./addons.md).
 
-`addon.collection_failed` also includes `itemId` and a generic `errorMessage` (never Docker stdout or SSH material). See [Container Manager](./container-manager.md).
+`addon.collection_failed` also includes `itemId` and a generic `errorMessage` (never Docker stdout or SSH material). `addon.action_performed` carries `subscriptionId`, `itemId`, `addonKey`, `moduleKey`, `action`, `resourceType` and `resourceId`. See [Container Manager](./container-manager.md).
 
 Config-change payloads carry the subscription payload plus `configChangeId`, `appliedSteps` (step keys such as `serverType` or `addonAdd:<addonId>`), `billingOutcome` (`none` | `charged` | `credited` | `deferred`), and `errorCode`. The requested payload is never included because addon configuration can hold credentials.
 
@@ -215,6 +216,12 @@ Settlement-driven events from bank reconciliation and the processor sync (`payme
 - `spool_job.completed`, `spool_job.failed` (final failures only, after the last retry), `spool_job.canceled` (see [Spooler](./spooler.md)). Payload: `spoolJobId`, `kind`, `outputTarget`, `status`, `documentType`, `documentId`, `attempts`, `createdByUserId`, `finishedAt`; `failed` adds `errorCode` (`retries_exhausted` | `permanent_error` | `no_handler`). Title, payload, file name and error text are never included.
 
 Both are scoped to the tenant of the letter / job; `client_id` is the customer for letters and omitted for spool jobs.
+
+### DNS
+
+- `dns_zone.created`, `dns_zone.updated` (also plan offers changed), `dns_zone.deleted`, `dns_zone.verified` (status and nameservers refreshed): zone administration (see [DNS Manager](./dns-manager.md)). Payload: `id`, `name`, `kind`, `providerType`, `status`, `isServiceHostnameZone`.
+- `dns_zone.grant.created`, `dns_zone.grant.updated`, `dns_zone.grant.deleted`: a zone or subdomain granted to a service, its access changed, or released. Payload: `id`, `subscriptionId`, `zoneId`, `scope`, `label` (subdomains only), `access`, `origin`.
+- `dns_zone.record.created`, `dns_zone.record.updated`, `dns_zone.record.deleted`: record changes through the DNS Manager. Payload: `subscriptionId`, `grantId`, `zoneId`, `recordId`, `recordType`, `name`, `actor` (`admin` | `customer`). Record content is never included.
 
 ### Accounting
 
@@ -750,6 +757,7 @@ Endpoints that use `GET` receive the event as query parameters. They cannot subs
 - Shop: `article_order.*`
 - Accounting: `accounting.*`
 - Letters and spooler: `letter.*`, `spool_job.*` (document numbers and user ids)
+- DNS: `dns_zone.*` (customer domains, subdomains and record names)
 - Fleet and inventory: `vehicle.trip.*`, `vehicle.fuel_entry.*`, `vehicle.accident.*`, `vehicle.licence_check.*`, `inventory_lending.*`, `inventory_movement.created`, `withdrawal_request.*`
 - Settings: `setting.*`
 
