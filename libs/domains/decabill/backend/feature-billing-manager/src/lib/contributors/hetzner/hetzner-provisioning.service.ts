@@ -229,7 +229,7 @@ export class HetznerProvisioningService {
         {
           name: config.name,
           server_type: config.serverType,
-          image: 'ubuntu-22.04',
+          image: 'ubuntu-26.04',
           location: config.location,
           user_data: userData,
           ...(sshKeyId ? { ssh_keys: [sshKeyId] } : {}),
